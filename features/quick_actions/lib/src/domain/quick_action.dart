@@ -8,7 +8,8 @@ enum QuickAction {
   exchange('exchange'),
   support('support'),
   priceHistory('priceHistory'),
-  toggleAmounts('toggleAmounts');
+  toggleAmounts('toggleAmounts'),
+  scan('scan');
 
   const QuickAction(this.id);
   final String id;
@@ -54,6 +55,7 @@ final class QuickActionsLayout {
     QuickAction.support,
     QuickAction.priceHistory,
     QuickAction.map,
+    QuickAction.scan,
     QuickAction.transfer,
     QuickAction.history,
     QuickAction.settings,

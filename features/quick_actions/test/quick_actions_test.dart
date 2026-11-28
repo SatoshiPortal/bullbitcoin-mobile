@@ -22,6 +22,7 @@ void main() {
       QuickAction.support,
       QuickAction.priceHistory,
       QuickAction.map,
+      QuickAction.scan,
     ]);
     final disabled = QuickActionsLayout.resolve(available: defaults.toSet());
     expect(disabled.primary, defaults.take(3));
@@ -45,8 +46,8 @@ void main() {
     expect(layout.more, isNot(contains(QuickAction.transfer)));
   });
 
-  test('the catalogue has nine actions and iOS shares the default row', () {
-    expect(all, hasLength(9));
+  test('the catalogue has ten actions and iOS shares the default row', () {
+    expect(all, hasLength(10));
     expect(all.map((action) => action.id), isNot(contains('buy')));
     expect(all.map((action) => action.id), isNot(contains('sell')));
     expect(QuickActionsLayout.defaults, [
