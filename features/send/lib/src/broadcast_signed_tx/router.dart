@@ -33,6 +33,10 @@ enum BroadcastSignedTxRoute {
     broadcastHome.name,
     extra: (prepared: prepared, network: network),
   );
+
+  /// Opens the reader with a signed transaction or PSBT already read.
+  static Future<void> openSigned(BuildContext context, String payload) =>
+      context.pushNamed<void>(broadcastHome.name, extra: (signed: payload));
 }
 
 ShellRoute broadcastSignedTxRoute({
@@ -56,16 +60,25 @@ ShellRoute broadcastSignedTxRoute({
         _ => (null, null),
       };
 
+      final signed = switch (state.extra) {
+        (signed: final String payload) => payload.trim(),
+        _ => null,
+      };
+
       return BlocProvider(
-        create: (_) => BroadcastSignedTxCubit(
-          broadcastImportedBitcoin: BroadcastImportedBitcoinUsecase(
-            spend,
-            environment,
-          ),
-          verifySignedTxUsecase: VerifyBroadcastSignedTxUsecase(spend),
-          prepared: prepared,
-          network: network,
-        ),
+        create: (_) {
+          final cubit = BroadcastSignedTxCubit(
+            broadcastImportedBitcoin: BroadcastImportedBitcoinUsecase(
+              spend,
+              environment,
+            ),
+            verifySignedTxUsecase: VerifyBroadcastSignedTxUsecase(spend),
+            prepared: prepared,
+            network: network,
+          );
+          if (signed != null) cubit.onQrScanned(signed);
+          return cubit;
+        },
         child: child,
       );
     },
