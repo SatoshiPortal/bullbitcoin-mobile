@@ -19,4 +19,11 @@ abstract final class NetworkNavigation {
     NetworkSection.tor => TorSettingsRoute.torSettings.name,
     NetworkSection.status => serviceStatusRouteName,
   });
+
+  /// Opens the Electrum servers with [server] offered for adding.
+  static Future<void> addElectrumServer(BuildContext context, String server) =>
+      context.pushNamed<void>(
+        ElectrumSettingsRoute.electrumSettings.name,
+        extra: (addServer: server),
+      );
 }

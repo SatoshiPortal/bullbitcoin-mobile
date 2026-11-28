@@ -17,10 +17,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ElectrumSettingsScreen extends StatelessWidget {
-  const ElectrumSettingsScreen({super.key});
+  /// A server to offer for adding once the servers have loaded.
+  final String? addServer;
+
+  const ElectrumSettingsScreen({super.key, this.addServer});
 
   @override
   Widget build(BuildContext context) {
+    final server = addServer;
+    return server == null
+        ? _buildScreen(context)
+        : _AddServerOnOpen(server: server, child: _buildScreen(context));
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final isLoading = context.select(
       (ElectrumSettingsBloc bloc) => bloc.state.isLoading,
     );
@@ -107,4 +117,34 @@ class ElectrumSettingsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AddServerOnOpen extends StatefulWidget {
+  final String server;
+  final Widget child;
+
+  const _AddServerOnOpen({required this.server, required this.child});
+
+  @override
+  State<_AddServerOnOpen> createState() => _AddServerOnOpenState();
+}
+
+class _AddServerOnOpenState extends State<_AddServerOnOpen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+  }
+
+  Future<void> _open() async {
+    final bloc = context.read<ElectrumSettingsBloc>();
+    if (bloc.state.isLoading) {
+      await bloc.stream.firstWhere((state) => !state.isLoading);
+    }
+    if (!mounted) return;
+    await addCustomElectrumServer(context, initialUrl: widget.server);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
