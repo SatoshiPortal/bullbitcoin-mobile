@@ -33,6 +33,7 @@ flowchart TD
   pkg_overview["overview"]
   pkg_physical_backup_verification["physical_backup_verification"]
   pkg_receive["receive"]
+  pkg_scan_anything["scan_anything"]
   pkg_scanning["scanning"]
   pkg_send["send"]
   pkg_settings["settings"]
@@ -77,6 +78,10 @@ flowchart TD
   pkg_receive --> pkg_label_editor
   pkg_receive --> pkg_signers
   pkg_receive --> pkg_transactions
+  pkg_scan_anything --> pkg_address_view
+  pkg_scan_anything --> pkg_scanning
+  pkg_scan_anything --> pkg_silent
+  pkg_scan_anything --> pkg_wallet_import
   pkg_scanning --> pkg_signers
   pkg_send --> pkg_address_view
   pkg_send --> pkg_bull_ark
@@ -301,6 +306,7 @@ flowchart TD
 | [`overview`](features/overview/pubspec.yaml) | `bull_logger`, `bull_ui`, `preferences`, `primitives`, `secrets`, `swaps`, `sync` | — |
 | [`physical_backup_verification`](features/physical_backup_verification/pubspec.yaml) | `bull_ui`, `primitives`, `screen_privacy`, `secrets` | — |
 | [`receive`](features/receive/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_ui`, `labels`, `preferences`, `primitives`, `secrets`, `swaps`, `sync` | — |
+| [`scan_anything`](features/scan_anything/pubspec.yaml) | `bull_logger`, `bull_ui`, `electrum`, `mempool`, `preferences`, `primitives`, `satoshifier`, `secrets`, `sync` | — |
 | [`scanning`](features/scanning/pubspec.yaml) | `bull_logger`, `bull_ui` | — |
 | [`send`](features/send/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_ui`, `electrum`, `fees`, `labels`, `preferences`, `primitives`, `rust_bindings`, `satoshifier`, `secrets`, `spend`, `swaps`, `sync` | `ark` |
 | [`settings`](features/settings/pubspec.yaml) | `background_tasks`, `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_reporting`, `bull_tor`, `bull_ui`, `electrum`, `exchange`, `notifications`, `preferences`, `primitives`, `screen_privacy`, `secrets`, `swaps`, `sync` | `legacy_storage` |

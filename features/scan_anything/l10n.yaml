@@ -1,0 +1,7 @@
+arb-dir: lib/l10n
+template-arb-file: scan_anything_en.arb
+output-localization-file: scan_anything_localizations.dart
+output-class: ScanAnythingLocalizations
+output-dir: lib/generated/l10n
+nullable-getter: false
+untranslated-messages-file: untranslated-messages.txt

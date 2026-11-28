@@ -24,6 +24,7 @@ workspace:
   - features/onboarding
   - features/mnemonic_entry
   - features/scanning
+  - features/scan_anything
   - features/settings
   - features/signers
   - features/access
@@ -85,6 +86,7 @@ dependencies:
   send:
   all_seed_view:
   bip85:
+  scan_anything:
   access:
   startup:
   overview:

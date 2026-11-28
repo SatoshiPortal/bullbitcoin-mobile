@@ -1,0 +1,269 @@
+{
+  "@@locale": "en",
+  "scanTitle": "Scan",
+  "@scanTitle": {
+    "description": "Title of the scan anything screen"
+  },
+  "scanInstruction": "Scan a QR code or paste text to see what it is and what you can do with it.",
+  "@scanInstruction": {
+    "description": "Instruction above the paste field"
+  },
+  "scanPasteHint": "Paste or type here",
+  "@scanPasteHint": {
+    "description": "Hint of the paste field"
+  },
+  "scanPaste": "Paste",
+  "@scanPaste": {
+    "description": "Paste button"
+  },
+  "scanContinue": "Continue",
+  "@scanContinue": {
+    "description": "Button that identifies the typed text"
+  },
+  "scanCameraUnavailable": "The camera is not available on this device. Paste the text instead.",
+  "@scanCameraUnavailable": {
+    "description": "Shown where the camera would be on desktop"
+  },
+  "scanActionsTitle": "What you can do",
+  "@scanActionsTitle": {
+    "description": "Heading above the list of actions for scanned content"
+  },
+  "scanAgain": "Scan again",
+  "@scanAgain": {
+    "description": "Button that returns to the scanner"
+  },
+  "scanTypeBitcoinAddress": "Bitcoin address",
+  "@scanTypeBitcoinAddress": {
+    "description": "Scanned content type"
+  },
+  "scanTypeLiquidAddress": "Liquid address",
+  "@scanTypeLiquidAddress": {
+    "description": "Scanned content type"
+  },
+  "scanTypePaymentRequest": "Payment request",
+  "@scanTypePaymentRequest": {
+    "description": "Scanned content type: a payment URI with an amount, label or other details"
+  },
+  "scanTypeLightningInvoice": "Lightning invoice",
+  "@scanTypeLightningInvoice": {
+    "description": "Scanned content type"
+  },
+  "scanTypeLightningAddress": "Lightning address",
+  "@scanTypeLightningAddress": {
+    "description": "Scanned content type: a Lightning address or LNURL"
+  },
+  "scanTypeSilentPayment": "Silent payment address",
+  "@scanTypeSilentPayment": {
+    "description": "Scanned content type"
+  },
+  "scanTypeWatchOnly": "Public key or descriptor",
+  "@scanTypeWatchOnly": {
+    "description": "Scanned content type: an extended public key or an output descriptor"
+  },
+  "scanTypeWalletExport": "Wallet export",
+  "@scanTypeWalletExport": {
+    "description": "Scanned content type: a signing device's export with several script types"
+  },
+  "scanTypePsbt": "Partially signed transaction",
+  "@scanTypePsbt": {
+    "description": "Scanned content type: a PSBT"
+  },
+  "scanTypeSignedTransaction": "Signed transaction",
+  "@scanTypeSignedTransaction": {
+    "description": "Scanned content type: a raw transaction"
+  },
+  "scanTypeTransactionId": "Transaction ID",
+  "@scanTypeTransactionId": {
+    "description": "Scanned content type"
+  },
+  "scanTypeElectrumServer": "Electrum server",
+  "@scanTypeElectrumServer": {
+    "description": "Scanned content type"
+  },
+  "scanTypeRecoveryPhrase": "Recovery phrase",
+  "@scanTypeRecoveryPhrase": {
+    "description": "Scanned content type: BIP39 words or a SeedQR"
+  },
+  "scanTypePrivateKey": "Private key",
+  "@scanTypePrivateKey": {
+    "description": "Scanned content type: a WIF or extended private key"
+  },
+  "scanContent": "Content",
+  "@scanContent": {
+    "description": "Row label for the scanned value"
+  },
+  "scanNetwork": "Network",
+  "@scanNetwork": {
+    "description": "Row label for the network of the scanned value"
+  },
+  "scanAmount": "Amount",
+  "@scanAmount": {
+    "description": "Row label for the amount requested"
+  },
+  "scanLabel": "Label",
+  "@scanLabel": {
+    "description": "Row label for the label in a payment request"
+  },
+  "scanDescription": "Description",
+  "@scanDescription": {
+    "description": "Row label for a Lightning invoice description"
+  },
+  "scanExpires": "Expires",
+  "@scanExpires": {
+    "description": "Row label for a Lightning invoice expiry date"
+  },
+  "scanConnection": "Connection",
+  "@scanConnection": {
+    "description": "Row label for an Electrum server connection type"
+  },
+  "scanScriptTypes": "Script types",
+  "@scanScriptTypes": {
+    "description": "Row label for the script types in a wallet export"
+  },
+  "scanNetworkMainnet": "Mainnet",
+  "@scanNetworkMainnet": {
+    "description": "Network name"
+  },
+  "scanNetworkTestnet": "Testnet",
+  "@scanNetworkTestnet": {
+    "description": "Network name"
+  },
+  "scanNetworkSignet": "Signet",
+  "@scanNetworkSignet": {
+    "description": "Network name"
+  },
+  "scanNetworkRegtest": "Regtest",
+  "@scanNetworkRegtest": {
+    "description": "Network name"
+  },
+  "scanConnectionSsl": "SSL",
+  "@scanConnectionSsl": {
+    "description": "Electrum connection type"
+  },
+  "scanConnectionTcp": "TCP, not encrypted",
+  "@scanConnectionTcp": {
+    "description": "Electrum connection type"
+  },
+  "scanIncludesLightning": "Can also be paid over Lightning.",
+  "@scanIncludesLightning": {
+    "description": "Note on a payment request with a Lightning fallback"
+  },
+  "scanIncludesPayjoin": "Supports payjoin.",
+  "@scanIncludesPayjoin": {
+    "description": "Note on a payment request with a payjoin endpoint"
+  },
+  "scanInvoiceExpired": "This invoice has expired.",
+  "@scanInvoiceExpired": {
+    "description": "Note on an expired Lightning invoice"
+  },
+  "scanAlreadyImported": "This wallet is already in the app.",
+  "@scanAlreadyImported": {
+    "description": "Note when a scanned public key matches a wallet the user has"
+  },
+  "scanSilentPaymentNotSetUp": "To send to this address, set up silent payments first.",
+  "@scanSilentPaymentNotSetUp": {
+    "description": "Note on a silent payment address when the user cannot send to it"
+  },
+  "scanRecoveryPhraseWarning": "This is a recovery phrase. Anyone who sees it can take the funds. Keep it offline and never share it.",
+  "@scanRecoveryPhraseWarning": {
+    "description": "Warning after scanning a recovery phrase"
+  },
+  "scanPrivateKeyWarning": "This is a private key. Anyone who sees it can take the funds. The app cannot import it.",
+  "@scanPrivateKeyWarning": {
+    "description": "Warning after scanning a private key"
+  },
+  "scanWrongNetwork": "This is for {network}, but the app is on {active}.",
+  "@scanWrongNetwork": {
+    "description": "Message for content of another network than the app's",
+    "placeholders": {
+      "network": {
+        "type": "String"
+      },
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "scanAmountSats": "{amount} sats",
+  "@scanAmountSats": {
+    "description": "An amount in satoshis",
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "scanActionSend": "Send",
+  "@scanActionSend": {
+    "description": "Action"
+  },
+  "scanActionOpenInExplorer": "Open in mempool explorer",
+  "@scanActionOpenInExplorer": {
+    "description": "Action"
+  },
+  "scanActionSwap": "Swap to this address",
+  "@scanActionSwap": {
+    "description": "Action: transfer from the other chain to the scanned address"
+  },
+  "scanActionReviewBroadcast": "Review and broadcast",
+  "@scanActionReviewBroadcast": {
+    "description": "Action"
+  },
+  "scanActionImportWatchOnly": "Import as watch-only wallet",
+  "@scanActionImportWatchOnly": {
+    "description": "Action"
+  },
+  "scanActionOpenWallet": "Open wallet",
+  "@scanActionOpenWallet": {
+    "description": "Action"
+  },
+  "scanActionAddElectrumServer": "Add as Electrum server",
+  "@scanActionAddElectrumServer": {
+    "description": "Action"
+  },
+  "scanActionCopy": "Copy",
+  "@scanActionCopy": {
+    "description": "Action"
+  },
+  "scanCopied": "Copied",
+  "@scanCopied": {
+    "description": "Shown after copying"
+  },
+  "scanFailureEmpty": "Paste or scan something first.",
+  "@scanFailureEmpty": {
+    "description": "Error"
+  },
+  "scanFailureUnrecognized": "The app does not recognize this.",
+  "@scanFailureUnrecognized": {
+    "description": "Error when scanned text is not a known format"
+  },
+  "scanFailureMultipart": "This multi-part code does not hold a transaction.",
+  "@scanFailureMultipart": {
+    "description": "Error"
+  },
+  "scanFailureExplorer": "The explorer could not be opened. Check your mempool server in settings.",
+  "@scanFailureExplorer": {
+    "description": "Error"
+  },
+  "oopsSomethingWentWrong": "Oops! Something went wrong",
+  "@oopsSomethingWentWrong": {
+    "description": "Generic error"
+  },
+  "scanMultipartProgress": "Scanned {received} of {total} parts",
+  "@scanMultipartProgress": {
+    "description": "Progress while scanning a multi-part QR code",
+    "placeholders": {
+      "received": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scanReadNfc": "Read NFC",
+  "@scanReadNfc": {
+    "description": "Button that reads an NFC tag instead of a QR code"
+  }
+}

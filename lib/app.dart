@@ -7,6 +7,7 @@ import 'package:spend/spend.dart' show Spend;
 import 'package:startup/setup.dart';
 import 'package:bb_mobile/generated/novlang/novlang_all_seed_view_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_bull_exchange_localizations.dart';
+import 'package:scan_anything/scan_anything.dart';
 import 'package:bip85/bip85.dart';
 import 'package:address_view/routes.dart' show AddressViewLocalizations;
 import 'package:backups/backups.dart';
@@ -275,6 +276,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                           const QuickActionsFallbackDelegate(),
                         ),
                         Bip85Localizations.delegate,
+                        ScanAnythingLocalizations.delegate,
                         NovlangAllSeedViewLocalizationsDelegate(novlangPolicy),
                         bullUiLocalizationsDelegate,
                         backupMetadataLocalizationsDelegate,
