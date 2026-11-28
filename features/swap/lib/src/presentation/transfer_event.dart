@@ -2,7 +2,9 @@ part of 'transfer_bloc.dart';
 
 @freezed
 sealed class TransferEvent with _$TransferEvent {
-  const factory TransferEvent.started() = TransferStarted;
+  /// [external] prefills a destination outside the user's wallets.
+  const factory TransferEvent.started({TransferExternalDestination? external}) =
+      TransferStarted;
   const factory TransferEvent.walletsChanged({
     required SwapWallet fromWallet,
     required SwapWallet toWallet,

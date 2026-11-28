@@ -1,4 +1,6 @@
 import 'package:swaps/order_swaps.dart';
+import 'package:swap_feature/src/domain/entities/transfer_external_destination.dart';
+import 'package:swap_feature/src/domain/usecases/select_external_transfer_source_usecase.dart';
 import 'package:sync/sync.dart' hide Wallet;
 import 'package:swap_feature/src/domain/swap_environment.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
@@ -87,6 +89,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     required this._watchSwapUsecase,
     required this._watchSettlement,
     ReadTransferPaymentAnimationsUsecase? readPaymentAnimationsUsecase,
+    this._selectExternalSource = const SelectExternalTransferSourceUsecase(),
   }) : _readPaymentAnimationsUsecase = readPaymentAnimationsUsecase,
        super(
          TransferState(
@@ -195,6 +198,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   };
 
   final CheckSwapSpendAdmissionUsecase _checkSwapSpendAdmissionUsecase;
+  final SelectExternalTransferSourceUsecase _selectExternalSource;
   StreamSubscription<Result<OrderSwapRecord, SwapFailure>>?
   _orderSwapSubscription;
   final DetectBitcoinStringUsecase _detectBitcoinStringUsecase;
@@ -307,10 +311,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           return;
       }
       final liquidWallets = wallets
-          .where(
-            (wallet) =>
-                wallet.isLiquid && (wallet.isDefault || wallet.signsLocally),
-          )
+          .where((wallet) => wallet.isLiquid && wallet.canFundTransfer)
           .toList();
       final bitcoinWallets = wallets
           .where((wallet) => !wallet.isLiquid && wallet.signsLocally)
@@ -374,10 +375,37 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       emit(state.copyWith(maxAmountSat: maxAmountSat));
       await _loadSwapRoute(emit);
       await _resumePendingTransfer(emit);
+      if (event.external case final external? when state.orderSwap == null) {
+        await _prefillExternalDestination(external, emit);
+      }
     } catch (e) {
       emit(state.copyWith(startError: SwapUnexpectedFailure(e.toString())));
     } finally {
       emit(state.copyWith(isStarting: false));
+    }
+  }
+
+  /// Sends from a wallet on the other chain to [external].
+  Future<void> _prefillExternalDestination(
+    TransferExternalDestination external,
+    Emitter<TransferState> emit,
+  ) async {
+    switch (_selectExternalSource.execute(state.wallets, external)) {
+      case Err(:final failure):
+        emit(state.copyWith(startError: failure));
+      case Ok(value: (:final from, :final to)):
+        await _onWalletsChanged(
+          TransferWalletsChanged(fromWallet: from, toWallet: to),
+          emit,
+        );
+        await _onSendToExternalToggled(
+          const TransferSendToExternalToggled(true),
+          emit,
+        );
+        await _onExternalAddressChanged(
+          TransferExternalAddressChanged(external.address),
+          emit,
+        );
     }
   }
 
