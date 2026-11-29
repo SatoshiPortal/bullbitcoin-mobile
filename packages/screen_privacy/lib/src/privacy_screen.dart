@@ -5,7 +5,10 @@ import 'package:screen_privacy/src/screen_capture_protection.dart';
 /// Call [enableScreenPrivacy] when the screen appears (in `initState` or a
 /// stored future) and [disableScreenPrivacy] once when it goes away (in
 /// `dispose`). A screen that shows a secret draws it only once
-/// [enableScreenPrivacy] has returned `true`.
+/// [enableScreenPrivacy] has returned `true`, and keeps watching
+/// [screenPrivacyPermitted]: that answer can be taken back afterwards, so the
+/// secret is hidden again through [screenPrivacyChanges] until a later pass is
+/// confirmed.
 mixin PrivacyScreen {
   bool _privacyAcquired = false;
 

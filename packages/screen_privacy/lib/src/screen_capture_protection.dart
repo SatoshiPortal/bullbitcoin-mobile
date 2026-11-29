@@ -78,17 +78,23 @@ class ScreenCaptureProtection {
   /// failed, and the secret must stay hidden.
   ///
   /// The answer covers the state after this pass has settled, never the state
-  /// it started from.
+  /// it started from. It is not final either: a later pass can revoke it, which
+  /// is what [permitsSecret] and [permissionChanges] report.
   Future<bool> acquire() {
     _activeCount++;
     return _reconcile();
   }
 
   /// Applies the current state again — the retry for an [acquire] that
-  /// returned `false`. Same verdict as [acquire].
+  /// returned `false`. Same verdict as [acquire], and the only way to give a
+  /// revoked permission back.
   Future<bool> resync() => _reconcile();
 
   /// Unregisters one previously [acquire]d protected screen.
+  ///
+  /// Its verdict is not delivered to anyone: when the pass that releases one
+  /// screen repairs the flag for the others, a refusal is published through
+  /// [permissionChanges] instead.
   Future<void> release() async {
     if (_activeCount > 0) _activeCount--;
     await _reconcile();
