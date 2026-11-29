@@ -81,10 +81,12 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   }
 
   Future<void> _copy() async {
-    // Read the permission as it stands now: the published change reaches this
-    // screen a hop later, so a release that follows a revoked permission would
-    // otherwise still read the reveal it was built with.
-    if (!screenPrivacyPermitted) return;
+    // Both answers are read now. `_protected` is what this page is still
+    // revealing, and it is cleared when the page leaves the foreground without
+    // asking the platform for anything. The live permission is the authority a
+    // later pass can take back, and its published change reaches this screen a
+    // hop later, so neither one alone refuses every revoked copy.
+    if (_protected != true || !screenPrivacyPermitted) return;
     final copied = await _clipboard.copy(widget.vaultKey.hex);
     if (copied && mounted) {
       BullSnackBar.show(context, message: widget.copiedMessage);

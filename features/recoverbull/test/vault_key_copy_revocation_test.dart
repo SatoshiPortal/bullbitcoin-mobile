@@ -27,6 +27,10 @@ Widget _app(Widget child) => MaterialApp(
 /// while the screen was protected can still reach the copy action after a later
 /// pass took the permission away. The copy must therefore read the permission
 /// at the moment of the write, not the one the screen revealed on.
+///
+/// The page can also stop revealing on its own: leaving the foreground drops
+/// what it shows without asking the platform for anything, so the permission
+/// still stands while the reveal it was built with is gone.
 void main() {
   final key = VaultKey('ab' * 32);
   final controller = ScreenCaptureProtection.instance;
@@ -139,5 +143,57 @@ void main() {
 
     await tester.pumpWidget(_app(const SizedBox.shrink()));
     await settle(tester);
+  });
+
+  testWidgets('a copy released after the page stops revealing writes nothing', (
+    tester,
+  ) async {
+    await reveal(tester);
+    expect(controller.permitsSecret, isTrue);
+
+    // The finger goes down while the copy action is still on screen.
+    final down = await tester.startGesture(
+      tester.getCenter(find.byIcon(Icons.copy_sharp)),
+    );
+
+    // The app goes inactive. The page stops revealing at once and asks the
+    // platform for nothing, so the permission it was granted still stands while
+    // the frame that would hide the copy action is deferred until the finger is
+    // up. The release therefore reaches the action after the page itself
+    // stopped showing the key.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(
+      controller.permitsSecret,
+      isTrue,
+      reason: 'leaving the foreground asks the platform for nothing',
+    );
+    expect(
+      find.byIcon(Icons.copy_sharp),
+      findsOneWidget,
+      reason: 'no frame has hidden the copy action the finger is on',
+    );
+
+    await down.up();
+    await settle(tester);
+
+    final written = List<String?>.of(writes);
+    final claimedSuccess = find.text(_copiedMessage).evaluate().isNotEmpty;
+
+    // Restore the lifecycle before asserting, so no failure leaks it.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(tester);
+    await tester.pumpWidget(_app(const SizedBox.shrink()));
+    await settle(tester);
+
+    expect(
+      written,
+      isEmpty,
+      reason: 'a page that stopped revealing must not copy its vault key',
+    );
+    expect(
+      claimedSuccess,
+      isFalse,
+      reason: 'a copy that was not made must not claim success',
+    );
   });
 }
