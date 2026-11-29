@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/buttons/bull_button.dart';
 import 'package:bull_ui/src/data_display/bull_text.dart';
@@ -12,7 +14,13 @@ import 'package:material_ui/material_ui.dart';
 /// completes nothing is drawn; if it reports `false`, the secret stays hidden
 /// behind a message and [onRetry], which should call `enableScreenPrivacy()`
 /// again.
-class BullScreenPrivacyGate extends StatelessWidget {
+///
+/// That future settles once, so it cannot take back a secret it has already
+/// allowed: the OS flag can be cleared later by a call issued for an older
+/// state, and the repair can be refused. Pass [protectionChanges] — the screen's
+/// live permission — and a secret on screen is hidden the moment protection is
+/// revoked, until a later confirmed permission allows it again.
+class BullScreenPrivacyGate extends StatefulWidget {
   const BullScreenPrivacyGate({
     super.key,
     required this.protection,
@@ -20,10 +28,20 @@ class BullScreenPrivacyGate extends StatelessWidget {
     required this.retryLabel,
     required this.onRetry,
     required this.builder,
+    this.protectionChanges,
     this.unavailableBuilder,
   });
 
   final Future<bool> protection;
+
+  /// Live permission updates for a screen that may already be showing its
+  /// secret, typically the `PrivacyScreen` mixin's `screenPrivacyChanges`.
+  ///
+  /// `false` hides the secret until a later `true`. When omitted, only
+  /// [protection] decides, which is enough for a screen whose first answer
+  /// cannot change underneath it.
+  final Stream<bool>? protectionChanges;
+
   final String unavailableMessage;
   final String retryLabel;
   final VoidCallback onRetry;
@@ -34,15 +52,58 @@ class BullScreenPrivacyGate extends StatelessWidget {
   final WidgetBuilder? unavailableBuilder;
 
   @override
+  State<BullScreenPrivacyGate> createState() => _BullScreenPrivacyGateState();
+}
+
+class _BullScreenPrivacyGateState extends State<BullScreenPrivacyGate> {
+  StreamSubscription<bool>? _permission;
+  bool? _permitted;
+
+  @override
+  void initState() {
+    super.initState();
+    _followPermission();
+  }
+
+  @override
+  void didUpdateWidget(covariant BullScreenPrivacyGate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.protectionChanges == widget.protectionChanges) return;
+    unawaited(_permission?.cancel());
+    _permission = null;
+    _permitted = null;
+    _followPermission();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_permission?.cancel());
+    _permission = null;
+    super.dispose();
+  }
+
+  void _followPermission() {
+    _permission = widget.protectionChanges?.listen((permitted) {
+      if (!mounted || permitted == _permitted) return;
+      setState(() => _permitted = permitted);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FutureBuilder<bool>(
-      future: protection,
+      future: widget.protection,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const SizedBox.shrink();
         }
-        if (snapshot.data ?? false) return builder(context);
-        final unavailable = unavailableBuilder;
+        // A revocation holds while the future that granted the secret is still
+        // in its completed state: it never expires, so the live permission has
+        // to be able to override it.
+        if ((snapshot.data ?? false) && _permitted != false) {
+          return widget.builder(context);
+        }
+        final unavailable = widget.unavailableBuilder;
         if (unavailable != null) return unavailable(context);
         return Scaffold(
           appBar: AppBar(),
@@ -53,7 +114,7 @@ class BullScreenPrivacyGate extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   BullText(
-                    unavailableMessage,
+                    widget.unavailableMessage,
                     textAlign: .center,
                     style: context.bullType.body
                         .copyWith(fontWeight: FontWeight.w500)
@@ -62,8 +123,8 @@ class BullScreenPrivacyGate extends StatelessWidget {
                   const Gap(BullSpacing.md),
                   BullButton.secondary(
                     size: BullButtonSize.small,
-                    label: retryLabel,
-                    onPressed: onRetry,
+                    label: widget.retryLabel,
+                    onPressed: widget.onRetry,
                   ),
                 ],
               ),
