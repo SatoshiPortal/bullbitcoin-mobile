@@ -456,6 +456,7 @@ class _PasswordInputPageState extends State<PasswordInputPage>
     bool unavailable = false,
   }) => BullScreenPrivacyGate(
     protection: _protection,
+    protectionGranted: screenPrivacyPermitted,
     protectionChanges: screenPrivacyChanges,
     unavailableMessage: context.loc.recoverbullUnexpectedError,
     retryLabel: context.loc.recoverbullRetry,

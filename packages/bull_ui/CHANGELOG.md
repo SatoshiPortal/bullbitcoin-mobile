@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `BullScreenPrivacyGate` takes `protectionChanges`, the live capture permission, so a secret already on screen is hidden when the OS protection is revoked after the gate allowed it; a later confirmed permission draws it again.
+- `BullScreenPrivacyGate` takes `protectionGranted`, the capture permission as it stands when the gate is built, and `protectionChanges`, its live updates, so a secret is hidden when the OS protection is revoked after the gate allowed it — even when the revocation settles before the gate is first built — and a later confirmed permission draws it again. `protectionGranted` is required: the feed is a broadcast stream, so it cannot supply what settled before the gate listened.
 - Restyle `BullOnchainSendInfoSection` like the send review: values in regular `text`, the fiat equivalent muted and `border` dividers; the fee priority action keeps its accent.
 - Add `BullKeyboardActions.onDone`, run when Done on the iOS accessory bar is tapped, so a form can apply its value there: the iOS number pad has no check key.
 - Add `BullInputText.suffixStyle`, so a large amount can show its unit smaller and muted.

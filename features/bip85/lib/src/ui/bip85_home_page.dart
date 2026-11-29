@@ -141,6 +141,7 @@ class _Bip85HomePageState extends State<Bip85HomePage> with PrivacyScreen {
     unavailableMessage: context.bip85Loc.screenPrivacyUnavailable,
     retryLabel: context.bip85Loc.retry,
     protection: _privacyFuture,
+    protectionGranted: screenPrivacyPermitted,
     protectionChanges: screenPrivacyChanges,
     onRetry: () => setState(() {
       _privacyFuture = enableScreenPrivacy();

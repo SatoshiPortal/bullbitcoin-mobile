@@ -17,13 +17,16 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// That future settles once, so it cannot take back a secret it has already
 /// allowed: the OS flag can be cleared later by a call issued for an older
-/// state, and the repair can be refused. Pass [protectionChanges] — the screen's
-/// live permission — and a secret on screen is hidden the moment protection is
-/// revoked, until a later confirmed permission allows it again.
+/// state, and the repair can be refused. Both [protectionGranted] and
+/// [protectionChanges] carry the permission that can be revoked: the value as
+/// it stands when the gate is built, and its updates afterwards. A revocation
+/// from either source hides the secret on screen, and only a later confirmed
+/// permission draws it again.
 class BullScreenPrivacyGate extends StatefulWidget {
   const BullScreenPrivacyGate({
     super.key,
     required this.protection,
+    required this.protectionGranted,
     required this.unavailableMessage,
     required this.retryLabel,
     required this.onRetry,
@@ -34,12 +37,22 @@ class BullScreenPrivacyGate extends StatefulWidget {
 
   final Future<bool> protection;
 
+  /// The capture permission as it stands when this gate is built, typically the
+  /// `PrivacyScreen` mixin's `screenPrivacyPermitted`.
+  ///
+  /// It is required because the stream alone loses whatever settled before the
+  /// gate was built: a broadcast feed keeps no history, so a screen whose
+  /// acquisition succeeded and was later revoked would be drawn unprotected on
+  /// its first frame. `false` hides the secret immediately; a `true` here never
+  /// overrides a revocation reported by [protectionChanges].
+  final bool protectionGranted;
+
   /// Live permission updates for a screen that may already be showing its
   /// secret, typically the `PrivacyScreen` mixin's `screenPrivacyChanges`.
   ///
   /// `false` hides the secret until a later `true`. When omitted, only
-  /// [protection] decides, which is enough for a screen whose first answer
-  /// cannot change underneath it.
+  /// [protection] and [protectionGranted] decide, which is enough for a screen
+  /// that has no live permission to follow.
   final Stream<bool>? protectionChanges;
 
   final String unavailableMessage;
@@ -57,7 +70,10 @@ class BullScreenPrivacyGate extends StatefulWidget {
 
 class _BullScreenPrivacyGateState extends State<BullScreenPrivacyGate> {
   StreamSubscription<bool>? _permission;
-  bool? _permitted;
+
+  /// The last permission a live update reported, or `null` when none has since
+  /// the gate started following the stream.
+  bool? _reported;
 
   @override
   void initState() {
@@ -71,7 +87,8 @@ class _BullScreenPrivacyGateState extends State<BullScreenPrivacyGate> {
     if (oldWidget.protectionChanges == widget.protectionChanges) return;
     unawaited(_permission?.cancel());
     _permission = null;
-    _permitted = null;
+    // A different feed says nothing about the previous one.
+    _reported = null;
     _followPermission();
   }
 
@@ -84,10 +101,20 @@ class _BullScreenPrivacyGateState extends State<BullScreenPrivacyGate> {
 
   void _followPermission() {
     _permission = widget.protectionChanges?.listen((permitted) {
-      if (!mounted || permitted == _permitted) return;
-      setState(() => _permitted = permitted);
+      if (!mounted || permitted == _reported) return;
+      setState(() => _reported = permitted);
     });
   }
+
+  /// Whether the secret may be drawn: the latest permission known.
+  ///
+  /// A live update is the latest word, because the caller's last build can be
+  /// older than it: the future that granted the secret may have completed
+  /// without a rebuild, leaving [BullScreenPrivacyGate.protectionGranted] at the
+  /// value it had before. Until an update arrives, that value is the latest
+  /// word, so a rebuild that hands over a revoked permission hides the secret
+  /// on that same frame.
+  bool get _permitted => _reported ?? widget.protectionGranted;
 
   @override
   Widget build(BuildContext context) {
@@ -98,9 +125,9 @@ class _BullScreenPrivacyGateState extends State<BullScreenPrivacyGate> {
           return const SizedBox.shrink();
         }
         // A revocation holds while the future that granted the secret is still
-        // in its completed state: it never expires, so the live permission has
-        // to be able to override it.
-        if ((snapshot.data ?? false) && _permitted != false) {
+        // in its completed state: it never expires, so the permission has to be
+        // able to override it.
+        if ((snapshot.data ?? false) && _permitted) {
           return widget.builder(context);
         }
         final unavailable = widget.unavailableBuilder;

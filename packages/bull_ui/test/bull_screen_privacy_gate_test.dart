@@ -23,6 +23,7 @@ class _HostState extends State<_Host> {
   @override
   Widget build(BuildContext context) => BullScreenPrivacyGate(
     protection: _protection,
+    protectionGranted: true,
     unavailableMessage: 'Capture protection unavailable',
     retryLabel: 'Retry',
     onRetry: () => setState(() {
@@ -90,6 +91,7 @@ void main() {
       wrapWithTheme(
         BullScreenPrivacyGate(
           protection: future,
+          protectionGranted: true,
           unavailableMessage: 'Capture protection unavailable',
           retryLabel: 'Retry',
           onRetry: () {},

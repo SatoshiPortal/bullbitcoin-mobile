@@ -91,6 +91,7 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   @override
   Widget build(BuildContext context) => BullScreenPrivacyGate(
     protection: _protection,
+    protectionGranted: screenPrivacyPermitted,
     protectionChanges: screenPrivacyChanges,
     unavailableMessage: context.loc.recoverbullUnexpectedError,
     retryLabel: context.loc.recoverbullRetry,

@@ -21,6 +21,7 @@ void main() {
   }) => wrapWithTheme(
     BullScreenPrivacyGate(
       protection: protection,
+      protectionGranted: true,
       protectionChanges: changes,
       unavailableMessage: 'Capture protection unavailable',
       retryLabel: 'Retry',
@@ -95,6 +96,7 @@ void main() {
       wrapWithTheme(
         BullScreenPrivacyGate(
           protection: Future.value(true),
+          protectionGranted: true,
           unavailableMessage: 'Capture protection unavailable',
           retryLabel: 'Retry',
           onRetry: () {},
