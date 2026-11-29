@@ -211,7 +211,8 @@ final class StorageCutover {
   ///
   /// An unpublished temporary marker that never decoded restarts the first
   /// publication, but only after the checks below re-prove that no destination
-  /// and no owner receipt exists; any other evidence still refuses.  @useResult
+  /// and no owner receipt exists; any other evidence still refuses.
+  @useResult
   Future<Result<RuntimeAdmission, LegacyImportFailure>> prepare({
     Duration timeout = const Duration(seconds: 2),
   }) async {
