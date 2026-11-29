@@ -9,6 +9,22 @@ import 'package:screen_privacy/src/screen_capture_protection.dart';
 mixin PrivacyScreen {
   bool _privacyAcquired = false;
 
+  /// Whether this screen may show its secret right now.
+  ///
+  /// The live view of the confirmation [enableScreenPrivacy] waited for: it
+  /// turns `false` when a later platform call takes the protection back, so a
+  /// screen that reveals on tap or on a command reads it at that moment instead
+  /// of trusting the answer it got when it mounted.
+  bool get screenPrivacyPermitted =>
+      ScreenCaptureProtection.instance.permitsSecret;
+
+  /// [screenPrivacyPermitted] as it changes.
+  ///
+  /// Pass it to `BullScreenPrivacyGate` as `protectionChanges` so a secret that
+  /// is already on screen is hidden when the protection is revoked.
+  Stream<bool> get screenPrivacyChanges =>
+      ScreenCaptureProtection.instance.permissionChanges;
+
   /// Whether the secret may be shown. Calling it again after `false` retries
   /// without counting the screen twice.
   Future<bool> enableScreenPrivacy() async {

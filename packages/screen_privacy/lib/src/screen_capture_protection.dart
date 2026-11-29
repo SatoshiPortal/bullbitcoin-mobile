@@ -19,6 +19,13 @@ final _log = Logger('ScreenCaptureProtection');
 /// one takes it could leave capture blocked off on a screen that was just told
 /// it may show its words. Every pass therefore re-reads the state it wants once
 /// its call returns, and applies it again if a request changed it meanwhile.
+///
+/// That repair is itself a platform call, and the platform can refuse it. The
+/// verdict of a repair cannot be delivered through the `Future<bool>` of an
+/// [acquire] that already returned `true`, so the permission is also published
+/// ([permitsSecret], [permissionChanges]) as each pass settles. A screen that
+/// was allowed to show its secret hides it again when a later outcome takes
+/// that permission back, and only a later confirmed pass gives it back.
 class ScreenCaptureProtection {
   ScreenCaptureProtection._();
 
@@ -26,8 +33,31 @@ class ScreenCaptureProtection {
 
   final NoScreenshot _noScreenshot = NoScreenshot.instance;
 
+  final StreamController<bool> _permissionChanges =
+      StreamController<bool>.broadcast();
+
+  bool _permitsSecret = false;
   int _activeCount = 0;
   bool _enabledByUser = true;
+
+  /// Whether a mounted protected screen may show its secret now.
+  ///
+  /// `true` means capture blocking is in effect for it, or the user turned
+  /// protection off. `false` is the only safe answer while nothing has been
+  /// confirmed: the platform refused, failed, or the flag may have been left
+  /// off by a call issued for an older state. Starts `false`, because nothing
+  /// has been confirmed yet.
+  ///
+  /// This is the live view of [acquire]'s answer: it changes after the call it
+  /// describes has settled, so an acquisition that succeeded can be revoked.
+  bool get permitsSecret => _permitsSecret;
+
+  /// [permitsSecret] as it changes, for screens that already show a secret.
+  ///
+  /// Emits after every pass that settles on a new verdict. A listener that
+  /// needs the initial value reads [permitsSecret]; `false` means the secret it
+  /// is showing must be hidden at once.
+  Stream<bool> get permissionChanges => _permissionChanges.stream;
 
   /// Whether the user wants sensitive screens protected from capture.
   ///
@@ -75,12 +105,31 @@ class ScreenCaptureProtection {
   /// the new state, so the flag can never be left at the value of a request
   /// that has been superseded. It terminates because each further round needs
   /// a request to have changed the state, and requests are finite.
+  ///
+  /// The verdict is also published, because it is the last word on a screen
+  /// that was already told it may show its secret: a refused repair revokes
+  /// that permission instead of leaving it to a future that cannot be retracted.
   Future<bool> _reconcile() async {
     while (true) {
       final wanted = _shouldProtect;
       final verdict = await _apply(wanted);
-      if (wanted == _shouldProtect) return verdict;
+      if (wanted == _shouldProtect) {
+        _publishPermission(verdict);
+        return verdict;
+      }
     }
+  }
+
+  /// Records the permission a settled pass leaves behind and tells the screens
+  /// that show secrets about a change.
+  ///
+  /// Only a settled pass publishes: while a call is in flight nothing has been
+  /// confirmed, and the pass that issued it will report the outcome that
+  /// counts.
+  void _publishPermission(bool permitsSecret) {
+    if (_permitsSecret == permitsSecret) return;
+    _permitsSecret = permitsSecret;
+    _permissionChanges.add(permitsSecret);
   }
 
   /// Starts a pass whose answer nobody waits for, as the preference setter
