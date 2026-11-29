@@ -58,6 +58,7 @@ class _ShowMnemonicScreenState extends State<ShowMnemonicScreen>
       unavailableMessage: context.loc.screenPrivacyUnavailable,
       retryLabel: context.loc.retry,
       protection: _privacyFuture,
+      protectionChanges: screenPrivacyChanges,
       onRetry: () => setState(() {
         _privacyFuture = enableScreenPrivacy();
       }),
