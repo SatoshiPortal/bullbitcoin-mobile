@@ -110,7 +110,7 @@ class LegacyImportReceipts extends Table {
   ],
 )
 final class RecoverBullDatabase extends _$RecoverBullDatabase {
-  static const schema = 2;
+  static const schema = 1;
 
   RecoverBullDatabase(super.executor);
   RecoverBullDatabase.forTesting(super.executor);
@@ -124,18 +124,11 @@ final class RecoverBullDatabase extends _$RecoverBullDatabase {
     onCreate: (migrator) => transaction(() async {
       if (!await _hasTable('recoverbull_state')) await migrator.createAll();
     }),
-    onUpgrade: (migrator, from, to) async {
-      if (from != 1 || to != 2) {
-        throw const RecoverBullUnsupportedSchemaException();
-      }
-      await transaction(() async {
-        if (!await _hasTable('recoverbull_wallet_backups')) {
-          await migrator.createTable(recoverbullWalletBackups);
-        }
-        if (!await _hasTable('legacy_import_receipts')) {
-          await migrator.createTable(legacyImportReceipts);
-        }
-      });
+    // The owner schema starts at 1 and no earlier version was ever published.
+    // drift also routes a downgrade here, so refusing every upgrade keeps an
+    // existing file from being relabelled with a version it does not satisfy.
+    onUpgrade: (_, _, _) async {
+      throw const RecoverBullUnsupportedSchemaException();
     },
   );
 

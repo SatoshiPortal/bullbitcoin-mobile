@@ -47,6 +47,8 @@ final class RecoverBullCutover {
             source,
           ) async {
             if (source == null) return true;
+            // Standalone *source* version, independent of the owner schema:
+            // the Documents file keeps its own v1 format.
             if (source.userVersion != 1) {
               return _reject('standalone_schema_unsupported');
             }
