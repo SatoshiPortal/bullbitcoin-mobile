@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:primitives/primitives.dart';
+import 'package:silent/src/domain/entities/sp_address_kind.dart';
 import 'package:silent/src/domain/entities/sp_recipient.dart';
 import 'package:silent/src/domain/entities/sp_tx_draft.dart';
 import 'package:silent/src/domain/usecases/check_sp_wallet_setup_usecase.dart';
@@ -10,6 +11,7 @@ import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/is_sp_scanning_usecase.dart';
 import 'package:silent/src/domain/usecases/is_sp_set_up_now_usecase.dart';
 import 'package:silent/src/domain/usecases/prepare_sp_payment_usecase.dart';
+import 'package:silent/src/domain/usecases/recognize_sp_address_usecase.dart';
 import 'package:silent/src/domain/usecases/sync_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/send_sp_payment_usecase.dart';
@@ -87,6 +89,12 @@ abstract interface class Silent {
     required Sats amountSat,
     required bool isMax,
   });
+
+  /// The kind of a silent payment address, checksum and network checked by
+  /// BWK; [SilentInvalidAddress] for anything else. Needs no SP wallet.
+  Future<Result<SilentAddressKind, SilentFailure>> recognizeAddress(
+    String input,
+  );
   Future<Result<SilentTxDraft, SilentFailure>> preparePayment({
     required List<SilentRecipient> recipients,
     required BigInt feerateSatVb,
@@ -109,6 +117,7 @@ final class SilentCapability implements Silent {
   final SyncSpWalletUsecase _syncSpWalletUsecase;
   final ValidateSpRecipientUsecase _validateSpRecipientUsecase;
   final ValidateSpAmountUsecase _validateSpAmountUsecase;
+  final RecognizeSpAddressUsecase _recognizeSpAddressUsecase;
   final PrepareSpPaymentUsecase _prepareSpPaymentUsecase;
   final SendSpPaymentUsecase _sendSpPaymentUsecase;
 
@@ -125,6 +134,7 @@ final class SilentCapability implements Silent {
     required this._syncSpWalletUsecase,
     required this._validateSpRecipientUsecase,
     required this._validateSpAmountUsecase,
+    required this._recognizeSpAddressUsecase,
     required this._prepareSpPaymentUsecase,
     required this._sendSpPaymentUsecase,
   });
@@ -223,6 +233,11 @@ final class SilentCapability implements Silent {
     amountSat: amountSat,
     isMax: isMax,
   );
+
+  @override
+  Future<Result<SilentAddressKind, SilentFailure>> recognizeAddress(
+    String input,
+  ) => _recognizeSpAddressUsecase.execute(input);
 
   @override
   Future<Result<SilentTxDraft, SilentFailure>> preparePayment({

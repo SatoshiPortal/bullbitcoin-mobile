@@ -52,6 +52,7 @@ import 'package:silent/src/domain/usecases/set_sp_auto_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/sync_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/test_sp_backend_usecase.dart';
+import 'package:silent/src/domain/usecases/recognize_sp_address_usecase.dart';
 import 'package:silent/src/domain/usecases/validate_sp_amount_usecase.dart';
 import 'package:silent/src/domain/usecases/validate_sp_recipient_usecase.dart';
 import 'package:silent/src/domain/usecases/watch_sp_notification_log_usecase.dart';
@@ -433,6 +434,9 @@ abstract final class SilentGraph {
         syncSpWalletUsecase: locator<SyncSpWalletUsecase>(),
         validateSpRecipientUsecase: locator<ValidateSpRecipientUsecase>(),
         validateSpAmountUsecase: locator<ValidateSpAmountUsecase>(),
+        recognizeSpAddressUsecase: RecognizeSpAddressUsecase(
+          validator: locator<SpRecipientAddressValidatorPort>(),
+        ),
         prepareSpPaymentUsecase: locator<PrepareSpPaymentUsecase>(),
         sendSpPaymentUsecase: locator<SendSpPaymentUsecase>(),
       ),
