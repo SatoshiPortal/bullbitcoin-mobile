@@ -39,6 +39,7 @@ final class WriterSession {
   final WriterDiagnosticSink diagnostics;
   final bool reportFailures;
   final LeaseScope leaseScope;
+  final Duration _spendGateBusyTimeout;
   final Map<WalletKey, Type> _failures = {};
 
   WriterSession.app({
@@ -50,7 +51,8 @@ final class WriterSession {
     this.diagnostics = persistWriterDiagnostic,
     this.reportFailures = true,
     this.leaseScope = LeaseScope.foreground,
-  }) : _resolve = catalog.find;
+  }) : _resolve = catalog.find,
+       _spendGateBusyTimeout = const Duration(milliseconds: 1000);
 
   WriterSession.worker({
     required this.documentsDirectory,
@@ -61,6 +63,7 @@ final class WriterSession {
     required this.diagnostics,
     required this.leaseScope,
   }) : reportFailures = false,
+       _spendGateBusyTimeout = const Duration(milliseconds: 5000),
        _resolve = ((key) async => key == descriptor.key
            ? Ok(descriptor)
            : const Err(SyncNotFoundFailure()));
@@ -509,9 +512,11 @@ final class WriterSession {
   }
 
   /// The foreground provisioned the spend gate; it is never created here.
+  /// Only a worker, off the UI isolate, waits out another wallet's write.
   SpendGateStoreDatasource openSpendGate() =>
       SpendGateStoreDatasource.openExisting(
         spendGateStorePath(documentsDirectory),
+        busyTimeout: _spendGateBusyTimeout,
       );
 
   /// Recovery cannot silently forget protection when native metadata changes.

@@ -13,12 +13,17 @@ final class SpendGateStoreDatasource {
 
   SpendGateStoreDatasource._(this._db);
 
-  /// Opens the provisioned store at its version; never creates it.
-  static SpendGateStoreDatasource openExisting(String path) {
+  /// Opens the provisioned store at its version; never creates it nor changes
+  /// its journal mode. Keep [busyTimeout] short on the UI isolate: the wait
+  /// blocks the calling thread.
+  static SpendGateStoreDatasource openExisting(
+    String path, {
+    Duration busyTimeout = const Duration(milliseconds: 1000),
+  }) {
     Database? db;
     try {
       db = sqlite3.open(path, mode: OpenMode.readWrite);
-      db.execute('PRAGMA busy_timeout = 1000');
+      db.execute('PRAGMA busy_timeout = ${busyTimeout.inMilliseconds}');
       db.execute('PRAGMA synchronous = FULL');
       if (db.userVersion != _version) {
         throw const BitcoinSpendGateUnavailable();
@@ -62,10 +67,22 @@ final class SpendGateStoreDatasource {
       }
       if (db.userVersion != _version) throw const BitcoinSpendGateUnavailable();
       marker.writeAsStringSync('1\n', flush: true);
+      _enableWal(db);
     } on Exception {
       throw const BitcoinSpendGateUnavailable();
     } finally {
       db?.close();
+    }
+  }
+
+  /// Best effort and never waits: a connection still open in rollback mode
+  /// blocks the switch, which the next foreground start retries.
+  static void _enableWal(Database db) {
+    try {
+      db.execute('PRAGMA busy_timeout = 0');
+      db.execute('PRAGMA journal_mode = WAL');
+    } on SqliteException {
+      return;
     }
   }
 

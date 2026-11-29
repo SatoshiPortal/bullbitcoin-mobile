@@ -1,16 +1,79 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
+import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
 
+import '../../../tools/testing/sqlite_test_timing.dart';
 import 'support/connections.dart';
+import 'support/dart_executable.dart';
+
+final _gateWallet = BitcoinWalletDescriptor(
+  key: WalletKey(id: 'gate-wallet', network: BitcoinNetwork.testnet),
+  scriptType: ScriptType.bip84,
+  origin: 'public-fixture',
+  externalDescriptor: 'wpkh(public/gate-wallet/0)',
+  internalDescriptor: 'wpkh(public/gate-wallet/1)',
+);
+
+String _txid(int seed) => seed.toRadixString(16).padLeft(64, '0');
+
+String _journalMode(String path) {
+  final db = sqlite3.open(path);
+  try {
+    return db.select('PRAGMA journal_mode').single.values.single as String;
+  } finally {
+    db.close();
+  }
+}
+
+/// A provisioned spend gate in the rollback journal mode of earlier builds,
+/// holding one obligation for [_gateWallet].
+void _rollbackGate(String path) {
+  SpendGateStoreDatasource.provision(path);
+  final db = sqlite3.open(path);
+  try {
+    db.select('PRAGMA journal_mode = DELETE');
+  } finally {
+    db.close();
+  }
+  final store = SpendGateStoreDatasource.openExisting(path);
+  try {
+    store.accepted(_gateWallet, 1, _txid(1));
+  } finally {
+    store.close();
+  }
+  expect(_journalMode(path), 'delete');
+}
+
+void _expectGateIntact(String path, List<String> txids) {
+  final store = SpendGateStoreDatasource.openExisting(path);
+  try {
+    expect(store.tracked(_gateWallet), txids, reason: path);
+  } finally {
+    store.close();
+  }
+  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  try {
+    expect(db.userVersion, 1, reason: path);
+    expect(
+      db.select('PRAGMA integrity_check').single.values.single,
+      'ok',
+      reason: path,
+    );
+  } finally {
+    db.close();
+  }
+}
 
 final class _Catalog implements WalletCatalogPort {
   final List<PublicWalletDescriptor> wallets;
@@ -214,6 +277,171 @@ void main() {
       }
     },
   );
+
+  group('spend gate journal', () {
+    test('the foreground provisions the spend gate in WAL mode', () async {
+      await foreground().close();
+      expect(_journalMode(spendGateStorePath(dir.path)), 'wal');
+    });
+
+    test(
+      'provisioning converts a rollback store to WAL once and keeps its rows',
+      () {
+        final path = spendGateStorePath(dir.path);
+        _rollbackGate(path);
+
+        SpendGateStoreDatasource.provision(path);
+        expect(_journalMode(path), 'wal');
+        _expectGateIntact(path, [_txid(1)]);
+
+        SpendGateStoreDatasource.provision(path);
+        expect(_journalMode(path), 'wal');
+        expect(File('$path.provisioned').existsSync(), isTrue);
+        _expectGateIntact(path, [_txid(1)]);
+      },
+    );
+
+    for (final (holder, begin) in [
+      ('read', 'BEGIN; SELECT COUNT(*) FROM broadcasts;'),
+      ('write', 'BEGIN IMMEDIATE; UPDATE broadcasts SET observed = observed;'),
+    ]) {
+      test('a provision blocked by a $holder transaction returns at once and '
+          'leaves the store usable', () {
+        final path = spendGateStorePath(dir.path);
+        _rollbackGate(path);
+        File('$path.provisioned').deleteSync();
+        final background = sqlite3.open(path);
+        try {
+          background.execute(begin);
+          final watch = Stopwatch()..start();
+          SpendGateStoreDatasource.provision(path);
+          expect(watch.elapsedMilliseconds, lessThan(500));
+          expect(File('$path.provisioned').existsSync(), isTrue);
+        } finally {
+          background.execute('ROLLBACK');
+          background.close();
+        }
+        final store = SpendGateStoreDatasource.openExisting(path);
+        try {
+          store.accepted(_gateWallet, 1, _txid(2));
+        } finally {
+          store.close();
+        }
+        _expectGateIntact(path, [_txid(1), _txid(2)]);
+      }, skip: sqliteTimingSkipReason);
+
+      test(
+        'a provision blocked by a $holder transaction switches to WAL at the '
+        'next foreground start',
+        () {
+          final path = spendGateStorePath(dir.path);
+          _rollbackGate(path);
+          final background = sqlite3.open(path);
+          try {
+            background.execute(begin);
+            SpendGateStoreDatasource.provision(path);
+          } finally {
+            background.execute('ROLLBACK');
+            background.close();
+          }
+          SpendGateStoreDatasource.provision(path);
+          expect(_journalMode(path), 'wal');
+          _expectGateIntact(path, [_txid(1)]);
+        },
+      );
+    }
+
+    test(
+      'a journal switch that cannot be written keeps the marker and does not '
+      'refuse Bitcoin',
+      () {
+        final path = spendGateStorePath(dir.path);
+        _rollbackGate(path);
+        final marker = File('$path.provisioned')..deleteSync();
+        Process.runSync('chmod', ['0444', path]);
+        addTearDown(() => Process.runSync('chmod', ['0644', path]));
+        expect(File(path).statSync().modeString(), 'r--r--r--');
+
+        expect(() => SpendGateStoreDatasource.provision(path), returnsNormally);
+        expect(marker.existsSync(), isTrue);
+
+        Process.runSync('chmod', ['0644', path]);
+        _expectGateIntact(path, [_txid(1)]);
+      },
+    );
+
+    test('opening an existing spend gate never changes its journal mode', () {
+      final path = spendGateStorePath(dir.path);
+      _rollbackGate(path);
+      final store = SpendGateStoreDatasource.openExisting(path);
+      try {
+        store.trackedInputs(_gateWallet);
+        store.requireValidation(_gateWallet.key);
+        store.accepted(_gateWallet, 1, _txid(2));
+        store.observed(_gateWallet, 1, {_txid(1)});
+      } finally {
+        store.close();
+      }
+      expect(_journalMode(path), 'delete');
+      _expectGateIntact(path, [_txid(1), _txid(2)]);
+    });
+
+    test(
+      'a provision killed at any point leaves stores that open with their rows',
+      () async {
+        const stores = 200;
+        for (final delay in const [0, 5, 20]) {
+          final round = Directory('${dir.path}/kill-$delay')..createSync();
+          final paths = [
+            for (var index = 0; index < stores; index++)
+              '${round.path}/s$index/spend_gate.sqlite',
+          ];
+          paths.forEach(_rollbackGate);
+
+          final child = await Process.start(dartExecutable, [
+            'run',
+            'test/support/spend_gate_provision_child.dart',
+            round.path,
+            '$stores',
+          ]);
+          final errors = child.stderr.transform(utf8.decoder).join();
+          final lines = StreamIterator(
+            child.stdout
+                .transform(utf8.decoder)
+                .transform(const LineSplitter()),
+          );
+          try {
+            final started = await lines.moveNext().timeout(
+              const Duration(seconds: 90),
+            );
+            expect(started ? lines.current : await errors, 'start');
+            await Future<void>.delayed(Duration(milliseconds: delay));
+            child.kill(ProcessSignal.sigkill);
+            expect(await child.exitCode, -9);
+            final rest = <String>[];
+            while (await lines.moveNext()) {
+              rest.add(lines.current);
+            }
+            expect(rest, isNot(contains('done')), reason: 'delay $delay');
+          } finally {
+            child.kill(ProcessSignal.sigkill);
+            await child.exitCode;
+            await lines.cancel();
+          }
+
+          for (final path in paths) {
+            expect(
+              () => SpendGateStoreDatasource.provision(path),
+              returnsNormally,
+            );
+            expect(_journalMode(path), anyOf('delete', 'wal'), reason: path);
+            _expectGateIntact(path, [_txid(1)]);
+          }
+        }
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+    );
+  });
 
   test('two keys resolving to one native store share one lock', () {
     final mainnet = WalletKey(id: 'same', network: BitcoinNetwork.mainnet);

@@ -12,13 +12,17 @@ import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/lease_diagnostics.dart';
 import 'package:sync/src/data/native_store_paths.dart';
+import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/data/write/native_write_session.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/src/data/write/writer_session.dart';
 
 import '../../../tools/testing/sqlite_test_timing.dart';
 
 const _revisionPasses = 200;
 const _gatePasses = 100;
 const _obligations = 50;
+const _held = Duration(milliseconds: 2500);
 
 BitcoinWalletDescriptor _descriptor(String id) => BitcoinWalletDescriptor(
   key: WalletKey(id: id, network: BitcoinNetwork.testnet),
@@ -209,6 +213,34 @@ void _gateLooper((String, String, SendPort) args) async {
   reply.send(tally.message);
 }
 
+final class _NoNativeSessions implements NativeWriteSessions {
+  @override
+  Future<NativeWriteSession> open(
+    PublicWalletDescriptor descriptor, {
+    required bool create,
+  }) => throw StateError('no native store in this test');
+
+  @override
+  Future<void> delete(WalletKey key) =>
+      throw StateError('no native store in this test');
+}
+
+/// Another wallet's connection: runs [begin] on the spend gate, reports it
+/// holds the lock, keeps the transaction open for the given time, then ends it.
+void _holdSpendGate((String, String, int, SendPort) args) async {
+  final (path, begin, holdMs, reply) = args;
+  final db = sqlite3.open(path);
+  try {
+    db.execute(begin);
+    reply.send('held');
+    await Future<void>.delayed(Duration(milliseconds: holdMs));
+    db.execute('COMMIT');
+  } finally {
+    db.close();
+  }
+  reply.send('released');
+}
+
 String _format(Map<String, int> counts) =>
     counts.isEmpty ? '{}' : counts.toString();
 
@@ -281,6 +313,32 @@ void main() {
     ];
   }
 
+  Future<StreamIterator<Object?>> holdSpendGate(
+    String begin,
+    Duration hold,
+  ) async {
+    final port = ReceivePort();
+    final inbox = StreamIterator<Object?>(port);
+    final isolate = await Isolate.spawn(_holdSpendGate, (
+      spendGateStorePath(root.path),
+      begin,
+      hold.inMilliseconds,
+      port.sendPort,
+    ), onError: port.sendPort);
+    addTearDown(() async {
+      isolate.kill(priority: Isolate.immediate);
+      await inbox.cancel();
+    });
+    expect(await inbox.moveNext(), isTrue);
+    expect(inbox.current, 'held');
+    return inbox;
+  }
+
+  Future<void> released(StreamIterator<Object?> holder) async {
+    expect(await holder.moveNext(), isTrue);
+    expect(holder.current, 'released');
+  }
+
   setUp(() {
     root = Directory.systemTemp.createTempSync('shared-store-contention-');
     revisions = RevisionStoreDatasource.openForeground(
@@ -344,91 +402,80 @@ void main() {
     skip: sqliteTimingSkipReason,
   );
 
-  test(
-    'five isolates run the worker spend-gate sequence without corrupting rows',
-    () async {
-      final wallets = [for (var i = 0; i < 5; i++) _descriptor('gate-$i')];
-      seed(wallets);
-      seedObligations(wallets);
-      final mode = spendGateJournalMode();
+  test('five isolates run the worker spend-gate sequence in WAL mode without '
+      'a busy failure or a corrupted row', () async {
+    final wallets = [for (var i = 0; i < 5; i++) _descriptor('gate-$i')];
+    seed(wallets);
+    seedObligations(wallets);
+    expect(spendGateJournalMode(), 'wal');
 
-      final results = await spawnAll(_gateWriter, [
-        for (final wallet in wallets) wallet.key.id,
-      ]);
+    final results = await spawnAll(_gateWriter, [
+      for (final wallet in wallets) wallet.key.id,
+    ]);
 
-      final busy = <String, int>{};
-      final other = <String, int>{};
-      final store = SpendGateStoreDatasource.openExisting(
-        spendGateStorePath(root.path),
-      );
-      try {
-        for (final (index, result) in results.indexed) {
-          final (walletBusy, walletOther, passes, completed, expected) =
-              result as (Map<String, int>, Map<String, int>, int, int, int);
-          final wallet = wallets[index];
-          for (final entry in walletBusy.entries) {
-            busy.update(
-              entry.key,
-              (count) => count + entry.value,
-              ifAbsent: () => entry.value,
-            );
-          }
-          for (final entry in walletOther.entries) {
-            other.update(
-              entry.key,
-              (count) => count + entry.value,
-              ifAbsent: () => entry.value,
-            );
-          }
-          expect(passes, _gatePasses, reason: wallet.key.id);
-          expect(walletOther, isEmpty, reason: wallet.key.id);
-          print(
-            'P1 baseline spend_gate wallet=${wallet.key.id} mode=$mode '
-            'passes=$passes completed=$completed busy=${_format(walletBusy)} '
-            'other=${_format(walletOther)}',
-          );
-          expect(store.tracked(wallet), [_seededTxid(wallet.key.id)]);
-          expect(
-            store.isObserved(wallet.key, _seededTxid(wallet.key.id)),
-            expected == 1,
-            reason: wallet.key.id,
+    final busy = <String, int>{};
+    final other = <String, int>{};
+    final store = SpendGateStoreDatasource.openExisting(
+      spendGateStorePath(root.path),
+    );
+    try {
+      for (final (index, result) in results.indexed) {
+        final (walletBusy, walletOther, passes, completed, expected) =
+            result as (Map<String, int>, Map<String, int>, int, int, int);
+        final wallet = wallets[index];
+        for (final entry in walletBusy.entries) {
+          busy.update(
+            entry.key,
+            (count) => count + entry.value,
+            ifAbsent: () => entry.value,
           );
         }
-      } finally {
-        store.close();
-      }
-      print(
-        'P1 baseline spend_gate total mode=$mode busy=${_format(busy)} '
-        'busy_total=${busy.values.fold(0, (a, b) => a + b)} '
-        'other=${_format(other)}',
-      );
-      final check = sqlite3.open(spendGateStorePath(root.path));
-      try {
+        for (final entry in walletOther.entries) {
+          other.update(
+            entry.key,
+            (count) => count + entry.value,
+            ifAbsent: () => entry.value,
+          );
+        }
+        expect(passes, _gatePasses, reason: wallet.key.id);
+        expect(walletOther, isEmpty, reason: wallet.key.id);
+        expect(walletBusy, isEmpty, reason: wallet.key.id);
+        expect(completed, _gatePasses, reason: wallet.key.id);
+        expect(store.tracked(wallet), [_seededTxid(wallet.key.id)]);
         expect(
-          check.select('PRAGMA integrity_check').single.values.single,
-          'ok',
+          store.isObserved(wallet.key, _seededTxid(wallet.key.id)),
+          expected == 1,
+          reason: wallet.key.id,
         );
-        final rows = check.select(
-          'SELECT wallet, network, generation, txid, observed FROM broadcasts '
-          'ORDER BY wallet',
-        );
-        expect(rows.length, wallets.length);
-        for (final (index, row) in rows.indexed) {
-          final wallet = wallets[index];
-          expect(row['wallet'], wallet.key.id);
-          expect(row['network'], wallet.key.network.env.name);
-          expect(row['generation'], 1);
-          expect(row['txid'], _seededTxid(wallet.key.id));
-          expect(row['observed'], anyOf(0, 1));
-        }
-      } finally {
-        check.close();
       }
-    },
-  );
+    } finally {
+      store.close();
+    }
+    expect(busy, isEmpty, reason: 'busy=${_format(busy)}');
+    expect(other, isEmpty, reason: 'other=${_format(other)}');
+    final check = sqlite3.open(spendGateStorePath(root.path));
+    try {
+      expect(check.select('PRAGMA integrity_check').single.values.single, 'ok');
+      final rows = check.select(
+        'SELECT wallet, network, generation, txid, observed FROM broadcasts '
+        'ORDER BY wallet',
+      );
+      expect(rows.length, wallets.length);
+      for (final (index, row) in rows.indexed) {
+        final wallet = wallets[index];
+        expect(row['wallet'], wallet.key.id);
+        expect(row['network'], wallet.key.network.env.name);
+        expect(row['generation'], 1);
+        expect(row['txid'], _seededTxid(wallet.key.id));
+        expect(row['observed'], anyOf(0, 1));
+      }
+    } finally {
+      check.close();
+    }
+  }, skip: sqliteTimingSkipReason);
 
   test(
-    'baseline: post-broadcast obligation writes while four wallets sync',
+    'every post-broadcast obligation is durable while four wallets sync',
     () async {
       final target = _descriptor('obligation-target');
       final syncing = [
@@ -436,7 +483,7 @@ void main() {
       ];
       seed([target, ...syncing]);
       seedObligations(syncing);
-      final mode = spendGateJournalMode();
+      expect(spendGateJournalMode(), 'wal');
       final gate = BitcoinSpendGate(
         revisions: revisions,
         documentsDirectory: root.path,
@@ -507,17 +554,169 @@ void main() {
         }
       }
 
-      print(
-        'P1 baseline obligation mode=$mode attempts=$_obligations '
-        'durable=$durable not_durable=$notDurable refused=$refused '
-        'sync_passes=$syncPasses sync_busy=${_format(syncBusy)} '
-        'accepted_ms_max=${acceptedMs.fold(0, (a, b) => a > b ? a : b)}',
-      );
+      final summary =
+          'durable=$durable not_durable=$notDurable refused=$refused '
+          'sync_passes=$syncPasses sync_busy=${_format(syncBusy)} '
+          'accepted_ms_max=${acceptedMs.fold(0, (a, b) => a > b ? a : b)}';
       expect(
         durable + notDurable + refused.values.fold(0, (a, b) => a + b),
         _obligations,
       );
+      expect(durable, _obligations, reason: summary);
       expect(syncPasses, everyElement(greaterThan(0)));
     },
+    skip: sqliteTimingSkipReason,
   );
+
+  test(
+    "an obligation commits at once while another wallet's connection reads",
+    () async {
+      final target = _descriptor('obligation-target');
+      final other = _descriptor('obligation-reader');
+      seed([target, other]);
+      seedObligations([other]);
+      final gate = BitcoinSpendGate(
+        revisions: revisions,
+        documentsDirectory: root.path,
+        catalog: _Catalog([target, other]),
+      );
+      final admission = await gate.acquire(target.key, handoff: true);
+      expect(admission, isA<BitcoinSpendAdmission>());
+      if (admission is! BitcoinSpendAdmission) return;
+      try {
+        final reader = await holdSpendGate(
+          'BEGIN; SELECT COUNT(*) FROM broadcasts;',
+          const Duration(milliseconds: 1500),
+        );
+        final watch = Stopwatch()..start();
+        final receipt = admission.accepted(_txid(2000));
+        final elapsed = watch.elapsedMilliseconds;
+        expect(receipt.durable, isTrue, reason: 'accepted after ${elapsed}ms');
+        expect(elapsed, lessThan(500));
+        await released(reader);
+      } finally {
+        admission.close();
+      }
+      final store = SpendGateStoreDatasource.openExisting(
+        spendGateStorePath(root.path),
+      );
+      try {
+        expect(store.tracked(target), [_txid(2000)]);
+      } finally {
+        store.close();
+      }
+    },
+    skip: sqliteTimingSkipReason,
+  );
+
+  group('spend gate busy wait', () {
+    final wallet = _descriptor('busy-wallet');
+    const writing =
+        'BEGIN IMMEDIATE; UPDATE broadcasts SET observed = observed;';
+
+    WriterSession worker() => WriterSession.worker(
+      documentsDirectory: root.path,
+      revisions: revisions,
+      reader: SqliteWalletRevisionReader(revisions),
+      sessions: _NoNativeSessions(),
+      descriptor: wallet,
+      diagnostics: (_, _) {},
+      leaseScope: LeaseScope.compute,
+    );
+
+    WriterSession app() => WriterSession.app(
+      documentsDirectory: root.path,
+      revisions: revisions,
+      reader: SqliteWalletRevisionReader(revisions),
+      sessions: _NoNativeSessions(),
+      catalog: _Catalog([wallet]),
+      diagnostics: (_, _) {},
+    );
+
+    setUp(() {
+      seed([wallet]);
+      seedObligations([wallet]);
+    });
+
+    test("a sync worker's spend-gate write waits out another wallet's "
+        'transaction longer than one second', () async {
+      final holder = await holdSpendGate(writing, _held);
+      final watch = Stopwatch()..start();
+      final gates = worker().openSpendGate();
+      try {
+        gates.requireValidation(wallet.key);
+      } finally {
+        gates.close();
+      }
+      expect(watch.elapsedMilliseconds, greaterThan(1500));
+      expect(watch.elapsedMilliseconds, lessThan(5000));
+      await released(holder);
+    }, skip: sqliteTimingSkipReason);
+
+    for (final (name, open) in <(String, SpendGateStoreDatasource Function())>[
+      ('the app writer session', () => app().openSpendGate()),
+      (
+        'a default existing-store open',
+        () => SpendGateStoreDatasource.openExisting(
+          spendGateStorePath(root.path),
+        ),
+      ),
+    ]) {
+      test(
+        '$name still gives up after about one second on the UI isolate',
+        () async {
+          final holder = await holdSpendGate(writing, _held);
+          final watch = Stopwatch()..start();
+          final gates = open();
+          try {
+            expect(
+              () => gates.requireValidation(wallet.key),
+              throwsA(
+                isA<SqliteException>().having(
+                  (error) => error.resultCode,
+                  'resultCode',
+                  5,
+                ),
+              ),
+            );
+          } finally {
+            gates.close();
+          }
+          expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(900));
+          expect(watch.elapsedMilliseconds, lessThan(2000));
+          await released(holder);
+        },
+        skip: sqliteTimingSkipReason,
+      );
+    }
+
+    test(
+      'the post-broadcast write still gives up after about one second on the '
+      'UI isolate',
+      () async {
+        final target = _descriptor('busy-target');
+        seed([target]);
+        final gate = BitcoinSpendGate(
+          revisions: revisions,
+          documentsDirectory: root.path,
+          catalog: _Catalog([wallet, target]),
+        );
+        final admission = await gate.acquire(target.key, handoff: true);
+        expect(admission, isA<BitcoinSpendAdmission>());
+        if (admission is! BitcoinSpendAdmission) return;
+        try {
+          final holder = await holdSpendGate(writing, _held);
+          final watch = Stopwatch()..start();
+          final receipt = admission.accepted(_txid(3000));
+          expect(receipt.durable, isFalse);
+          expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(900));
+          expect(watch.elapsedMilliseconds, lessThan(2000));
+          await released(holder);
+        } finally {
+          admission.close();
+        }
+      },
+      skip: sqliteTimingSkipReason,
+    );
+  });
 }
