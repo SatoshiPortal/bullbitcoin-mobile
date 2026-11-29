@@ -163,24 +163,24 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         .whenComplete(completer.complete);
   }
 
-  /// Runs one engine creation call. Boltz may create the swap as soon as the
-  /// request leaves the device, and its create method re-checks the quote and
-  /// records the swap afterwards, so only a refusal proves that nothing
-  /// exists: every other failure becomes an unconfirmed creation, never a
-  /// [SwapsBoltzUnavailableFailure] the exchange fallback may act on.
+  /// Runs one engine creation call. The engine keeps the phase a failure came
+  /// from: a preflight cause keeps its original meaning, a refusal of the
+  /// creation request stands, and anything else proves nothing about the swap
+  /// Boltz may hold — including a failure the engine left unclassified, which
+  /// is never a [SwapsBoltzUnavailableFailure] the exchange fallback may act
+  /// on.
   Future<T> _acceptedCreation<T>(Future<T> Function() create) async {
     try {
       return await create();
     } catch (e) {
-      if (e is Error || _isCreationRefusal(e)) rethrow;
+      if (e is Error) rethrow;
+      if (e is SwapCreationPreflightException) throw e.cause;
+      if (e is SwapCreationUnconfirmedException || isSwapCreationRefusal(e)) {
+        rethrow;
+      }
       throw SwapCreationUnconfirmedException(_errorMessage(e));
     }
   }
-
-  /// An answer Boltz sent back refusing the request itself: nothing exists.
-  static bool _isCreationRefusal(Object error) =>
-      error is SwapsAmountOutOfLimitsException ||
-      (error is BoltzApiException && !error.isUnreachable);
 
   Stream<Swap> get swapUpdatesStream => _boltz.swapUpdatesStream.map(
     (swapModel) => swapModel.toEntity(

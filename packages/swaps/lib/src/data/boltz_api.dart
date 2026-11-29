@@ -476,24 +476,31 @@ class BoltzDatasource {
     required String magicRouteHintAddress,
     String? description,
   }) async {
+    final attempt = SwapCreationAttempt();
     try {
       if (_reverseFeesAndLimits == null || _isStale(_reverseFeesFetchedAt)) {
         await updateFees(swapType: swap_entity.SwapType.lightningToBitcoin);
       }
       final reverseFees = _reverseFeesAndLimits!;
-      final btcLnSwap = await BtcLnSwap.newReverse(
-        swapMasterKey: (await getSwapMasterKey(environment: environment))
-            .toBoltz(),
-        index: BigInt.from(index),
-        outAmount: BigInt.from(outAmount),
-        network: BoltzNetwork.fromEnvironment(environment)
-            .nativeChain(isLiquid: false),
-        electrumUrl: electrum.url,
-        electrumSettings: _electrumOverride(electrum),
-        boltzUrl: _httpsUrl,
-        outAddress: magicRouteHintAddress,
-        description: description,
-        referralId: boltzReferralId,
+      // The master key read and every argument are resolved before the
+      // request leaves the device, so a failure here still proves Boltz holds
+      // nothing for this swap.
+      final swapMasterKey = (await getSwapMasterKey(environment: environment))
+          .toBoltz();
+      final btcLnSwap = await attempt.send(
+        () => BtcLnSwap.newReverse(
+          swapMasterKey: swapMasterKey,
+          index: BigInt.from(index),
+          outAmount: BigInt.from(outAmount),
+          network: BoltzNetwork.fromEnvironment(environment)
+              .nativeChain(isLiquid: false),
+          electrumUrl: electrum.url,
+          electrumSettings: _electrumOverride(electrum),
+          boltzUrl: _httpsUrl,
+          outAddress: magicRouteHintAddress,
+          description: description,
+          referralId: boltzReferralId,
+        ),
       );
       await _requireReverseQuote(
         invoice: btcLnSwap.invoice,
@@ -522,11 +529,12 @@ class BoltzDatasource {
       subscribeToSwaps([swapModel.id]);
       return swapModel;
     } catch (e) {
-      if (e is BoltzError) {
-        throw BoltzApiException(kind: e.kind, message: e.message);
-      } else {
-        rethrow;
-      }
+      if (e is Error) rethrow;
+      throw attempt.classify(
+        e is BoltzError
+            ? BoltzApiException(kind: e.kind, message: e.message)
+            : e,
+      );
     }
   }
 
@@ -565,24 +573,28 @@ class BoltzDatasource {
     required String magicRouteHintAddress,
     String? description,
   }) async {
+    final attempt = SwapCreationAttempt();
     try {
       if (_reverseFeesAndLimits == null || _isStale(_reverseFeesFetchedAt)) {
         await updateFees(swapType: swap_entity.SwapType.lightningToLiquid);
       }
       final reverseFees = _reverseFeesAndLimits!;
-      final lbtcLnSwap = await LbtcLnSwap.newReverse(
-        swapMasterKey: (await getSwapMasterKey(environment: environment))
-            .toBoltz(),
-        index: BigInt.from(index),
-        outAmount: BigInt.from(outAmount),
-        network: BoltzNetwork.fromEnvironment(environment)
-            .nativeChain(isLiquid: true),
-        electrumUrl: electrum.url,
-        electrumSettings: _electrumOverride(electrum),
-        boltzUrl: _httpsUrl,
-        outAddress: magicRouteHintAddress,
-        description: description,
-        referralId: boltzReferralId,
+      final swapMasterKey = (await getSwapMasterKey(environment: environment))
+          .toBoltz();
+      final lbtcLnSwap = await attempt.send(
+        () => LbtcLnSwap.newReverse(
+          swapMasterKey: swapMasterKey,
+          index: BigInt.from(index),
+          outAmount: BigInt.from(outAmount),
+          network: BoltzNetwork.fromEnvironment(environment)
+              .nativeChain(isLiquid: true),
+          electrumUrl: electrum.url,
+          electrumSettings: _electrumOverride(electrum),
+          boltzUrl: _httpsUrl,
+          outAddress: magicRouteHintAddress,
+          description: description,
+          referralId: boltzReferralId,
+        ),
       );
 
       await _requireReverseQuote(
@@ -615,11 +627,12 @@ class BoltzDatasource {
 
       return swapModel;
     } catch (e) {
-      if (e is BoltzError) {
-        throw BoltzApiException(kind: e.kind, message: e.message);
-      } else {
-        rethrow;
-      }
+      if (e is Error) rethrow;
+      throw attempt.classify(
+        e is BoltzError
+            ? BoltzApiException(kind: e.kind, message: e.message)
+            : e,
+      );
     }
   }
 
@@ -704,23 +717,27 @@ class BoltzDatasource {
     required NetworkEnv environment,
     required ElectrumConnection electrum,
   }) async {
+    final attempt = SwapCreationAttempt();
     try {
       if (_submarineFeesAndLimits == null ||
           _isStale(_submarineFeesFetchedAt)) {
         await updateFees(swapType: swap_entity.SwapType.bitcoinToLightning);
       }
       final submarineFees = _submarineFeesAndLimits!;
-      final btcLnSwap = await BtcLnSwap.newSubmarine(
-        swapMasterKey: (await getSwapMasterKey(environment: environment))
-            .toBoltz(),
-        index: BigInt.from(index),
-        invoice: invoice,
-        network: BoltzNetwork.fromEnvironment(environment)
-            .nativeChain(isLiquid: false),
-        electrumUrl: electrum.url,
-        electrumSettings: _electrumOverride(electrum),
-        boltzUrl: _httpsUrl,
-        referralId: boltzReferralId,
+      final swapMasterKey = (await getSwapMasterKey(environment: environment))
+          .toBoltz();
+      final btcLnSwap = await attempt.send(
+        () => BtcLnSwap.newSubmarine(
+          swapMasterKey: swapMasterKey,
+          index: BigInt.from(index),
+          invoice: invoice,
+          network: BoltzNetwork.fromEnvironment(environment)
+              .nativeChain(isLiquid: false),
+          electrumUrl: electrum.url,
+          electrumSettings: _electrumOverride(electrum),
+          boltzUrl: _httpsUrl,
+          referralId: boltzReferralId,
+        ),
       );
 
       await _requireSubmarineQuote(
@@ -756,11 +773,12 @@ class BoltzDatasource {
 
       return swapModel;
     } catch (e) {
-      if (e is BoltzError) {
-        throw BoltzApiException(kind: e.kind, message: e.message);
-      } else {
-        rethrow;
-      }
+      if (e is Error) rethrow;
+      throw attempt.classify(
+        e is BoltzError
+            ? BoltzApiException(kind: e.kind, message: e.message)
+            : e,
+      );
     }
   }
 
@@ -771,23 +789,27 @@ class BoltzDatasource {
     required NetworkEnv environment,
     required ElectrumConnection electrum,
   }) async {
+    final attempt = SwapCreationAttempt();
     try {
       if (_submarineFeesAndLimits == null ||
           _isStale(_submarineFeesFetchedAt)) {
         await updateFees(swapType: swap_entity.SwapType.liquidToLightning);
       }
       final submarineFees = _submarineFeesAndLimits!;
-      final lbtcLnSwap = await LbtcLnSwap.newSubmarine(
-        swapMasterKey: (await getSwapMasterKey(environment: environment))
-            .toBoltz(),
-        index: BigInt.from(index),
-        invoice: invoice,
-        network: BoltzNetwork.fromEnvironment(environment)
-            .nativeChain(isLiquid: true),
-        electrumUrl: electrum.url,
-        electrumSettings: _electrumOverride(electrum),
-        boltzUrl: _httpsUrl,
-        referralId: boltzReferralId,
+      final swapMasterKey = (await getSwapMasterKey(environment: environment))
+          .toBoltz();
+      final lbtcLnSwap = await attempt.send(
+        () => LbtcLnSwap.newSubmarine(
+          swapMasterKey: swapMasterKey,
+          index: BigInt.from(index),
+          invoice: invoice,
+          network: BoltzNetwork.fromEnvironment(environment)
+              .nativeChain(isLiquid: true),
+          electrumUrl: electrum.url,
+          electrumSettings: _electrumOverride(electrum),
+          boltzUrl: _httpsUrl,
+          referralId: boltzReferralId,
+        ),
       );
 
       await _requireSubmarineQuote(
@@ -824,11 +846,12 @@ class BoltzDatasource {
 
       return swapModel;
     } catch (e) {
-      if (e is BoltzError) {
-        throw BoltzApiException(kind: e.kind, message: e.message);
-      } else {
-        rethrow;
-      }
+      if (e is Error) rethrow;
+      throw attempt.classify(
+        e is BoltzError
+            ? BoltzApiException(kind: e.kind, message: e.message)
+            : e,
+      );
     }
   }
 
@@ -947,24 +970,28 @@ class BoltzDatasource {
     String? receiveWalletId,
     String? externalRecipientAddress,
   }) async {
+    final attempt = SwapCreationAttempt();
     try {
       if (_chainFeesAndLimits == null || _isStale(_chainFeesFetchedAt)) {
         await updateFees(swapType: swap_entity.SwapType.bitcoinToLiquid);
       }
       final chainFees = _chainFeesAndLimits!;
-      final chainSwap = await ChainSwap.newSwap(
-        swapMasterKey: (await getSwapMasterKey(environment: environment))
-            .toBoltz(),
-        index: BigInt.from(index),
-        boltzUrl: _httpsUrl,
-        direction: ChainSwapDirection.btcToLbtc,
-        amount: BigInt.from(amountSat),
-        network: BoltzNetwork.fromEnvironment(environment).nativeNetwork,
-        btcElectrumUrl: btcElectrum.url,
-        btcElectrumSettings: _electrumOverride(btcElectrum),
-        lbtcElectrumUrl: lbtcElectrum.url,
-        lbtcElectrumSettings: _electrumOverride(lbtcElectrum),
-        referralId: boltzReferralId,
+      final swapMasterKey = (await getSwapMasterKey(environment: environment))
+          .toBoltz();
+      final chainSwap = await attempt.send(
+        () => ChainSwap.newSwap(
+          swapMasterKey: swapMasterKey,
+          index: BigInt.from(index),
+          boltzUrl: _httpsUrl,
+          direction: ChainSwapDirection.btcToLbtc,
+          amount: BigInt.from(amountSat),
+          network: BoltzNetwork.fromEnvironment(environment).nativeNetwork,
+          btcElectrumUrl: btcElectrum.url,
+          btcElectrumSettings: _electrumOverride(btcElectrum),
+          lbtcElectrumUrl: lbtcElectrum.url,
+          lbtcElectrumSettings: _electrumOverride(lbtcElectrum),
+          referralId: boltzReferralId,
+        ),
       );
 
       await _requireChainQuote(
@@ -999,11 +1026,12 @@ class BoltzDatasource {
       subscribeToSwaps([swapModel.id]);
       return swapModel;
     } catch (e) {
-      if (e is BoltzError) {
-        throw BoltzApiException(kind: e.kind, message: e.message);
-      } else {
-        rethrow;
-      }
+      if (e is Error) rethrow;
+      throw attempt.classify(
+        e is BoltzError
+            ? BoltzApiException(kind: e.kind, message: e.message)
+            : e,
+      );
     }
   }
 
@@ -1017,25 +1045,29 @@ class BoltzDatasource {
     String? receiveWalletId,
     String? externalRecipientAddress,
   }) async {
+    final attempt = SwapCreationAttempt();
     try {
       if (_chainFeesAndLimits == null || _isStale(_chainFeesFetchedAt)) {
         await updateFees(swapType: swap_entity.SwapType.liquidToBitcoin);
       }
       final chainFees = _chainFeesAndLimits!;
 
-      final chainSwap = await ChainSwap.newSwap(
-        swapMasterKey: (await getSwapMasterKey(environment: environment))
-            .toBoltz(),
-        index: BigInt.from(index),
-        boltzUrl: _httpsUrl,
-        direction: ChainSwapDirection.lbtcToBtc,
-        amount: BigInt.from(amountSat),
-        network: BoltzNetwork.fromEnvironment(environment).nativeNetwork,
-        btcElectrumUrl: btcElectrum.url,
-        btcElectrumSettings: _electrumOverride(btcElectrum),
-        lbtcElectrumUrl: lbtcElectrum.url,
-        lbtcElectrumSettings: _electrumOverride(lbtcElectrum),
-        referralId: boltzReferralId,
+      final swapMasterKey = (await getSwapMasterKey(environment: environment))
+          .toBoltz();
+      final chainSwap = await attempt.send(
+        () => ChainSwap.newSwap(
+          swapMasterKey: swapMasterKey,
+          index: BigInt.from(index),
+          boltzUrl: _httpsUrl,
+          direction: ChainSwapDirection.lbtcToBtc,
+          amount: BigInt.from(amountSat),
+          network: BoltzNetwork.fromEnvironment(environment).nativeNetwork,
+          btcElectrumUrl: btcElectrum.url,
+          btcElectrumSettings: _electrumOverride(btcElectrum),
+          lbtcElectrumUrl: lbtcElectrum.url,
+          lbtcElectrumSettings: _electrumOverride(lbtcElectrum),
+          referralId: boltzReferralId,
+        ),
       );
 
       await _requireChainQuote(
@@ -1071,11 +1103,12 @@ class BoltzDatasource {
 
       return swapModel;
     } catch (e) {
-      if (e is BoltzError) {
-        throw BoltzApiException(kind: e.kind, message: e.message);
-      } else {
-        rethrow;
-      }
+      if (e is Error) rethrow;
+      throw attempt.classify(
+        e is BoltzError
+            ? BoltzApiException(kind: e.kind, message: e.message)
+            : e,
+      );
     }
   }
 
