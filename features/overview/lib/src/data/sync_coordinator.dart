@@ -36,9 +36,11 @@ final class WalletRead<W extends Object, F extends Failure> {
 /// Schedules per-kind sync work (bitcoin and liquid) so that:
 ///  - the same kind is **never** run concurrently — duplicate requests are
 ///    dropped while one is queued or running;
+///  - the wallets of one kind sync concurrently; each wallet's writer lock
+///    serializes the writes to that wallet's store, and the pass settles once
+///    every wallet has finished;
 ///  - different kinds are **queued** and executed sequentially in FIFO order
-///    (matching the [SyncKind] enum declaration), avoiding concurrent writes
-///    to the shared drift database, avoiding "database is locked" errors;
+///    (matching the [SyncKind] enum declaration);
 ///  - sync requests issued while the app is not foreground-`resumed` (i.e.
 ///    `inactive`/`hidden`/`paused`/`detached`) are dropped — there is no point
 ///    burning bandwidth/CPU for a UI no-one is interacting with;
@@ -469,8 +471,7 @@ class SyncCoordinator<W extends Object, F extends Failure> {
   }
 
   void _settle(_SyncPass pass, Object? error) {
-    final busy =
-        error is WalletSnapshotException && error.failure is SyncBusyFailure;
+    final busy = _isBusy(error);
     final walletId = pass.walletId;
     if (walletId != null && pass.isActive == null) {
       _manualPasses.remove(walletId);
@@ -535,16 +536,30 @@ class SyncCoordinator<W extends Object, F extends Failure> {
     switch (await read) {
       case Ok(:final value):
         pass.wallets = value.wallets.length;
-        for (final wallet in value.wallets) {
-          await _syncWallet(
-            wallet,
-            discover: pass.discover,
-            reason: pass.reason,
-          );
+        final failures = (await Future.wait([
+          for (final wallet in value.wallets) _syncOne(wallet, pass),
+        ])).nonNulls;
+        final failure =
+            failures.where((failure) => !_isBusy(failure.error)).firstOrNull ??
+            failures.firstOrNull;
+        if (failure != null) {
+          Error.throwWithStackTrace(failure.error, failure.stackTrace);
         }
         return value.incomplete;
       case Err(:final failure):
         return failure;
+    }
+  }
+
+  Future<({Object error, StackTrace stackTrace})?> _syncOne(
+    W wallet,
+    _SyncPass pass,
+  ) async {
+    try {
+      await _syncWallet(wallet, discover: pass.discover, reason: pass.reason);
+      return null;
+    } catch (error, stackTrace) {
+      return (error: error, stackTrace: stackTrace);
     }
   }
 
@@ -696,3 +711,6 @@ final class _SyncPass {
       ? SyncReason.pull
       : SyncReason.auto;
 }
+
+bool _isBusy(Object? error) =>
+    error is WalletSnapshotException && error.failure is SyncBusyFailure;
