@@ -713,6 +713,30 @@ void main() {
     );
 
     test(
+      'a string version keeps an otherwise complete temporary marker refused',
+      () async {
+        final content = jsonEncode({
+          'version': '4',
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': false,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(content);
+        final result = await fixtureCutover(directory).prepare();
+        if (result case Ok(:final value)) await value.close();
+        expect(result, isA<Err<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pendingMarker().readAsString(), content);
+        expect(publishedMarker().existsSync(), isFalse);
+        expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+        expect(File('${directory.path}/pilot.sqlite').existsSync(), isFalse);
+      },
+    );
+
+    test(
       'a published marker keeps authority over a decodable temporary marker',
       () async {
         await (await prepare()).close();
@@ -734,6 +758,17 @@ void main() {
         await resumed.close();
         expect(await publishedMarker().readAsString(), published);
         expect(await pendingMarker().readAsString(), stale);
+      },
+    );
+
+    test(
+      'a truncated string version still restarts the first publication',
+      () async {
+        await tearPending('{"version": "4", "protocol": "split-v1", "sourceS');
+        final admitted = await prepare();
+        await admitted.close();
+        expect(publishedMarker().existsSync(), isTrue);
+        expect(pendingMarker().existsSync(), isFalse);
       },
     );
 

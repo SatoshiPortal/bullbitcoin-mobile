@@ -808,21 +808,30 @@ final class _CutoverMarker {
       },
   };
 
+  /// Refuses a present header field that advertises a format this build does
+  /// not read, including a version or protocol written in another JSON
+  /// representation.
+  ///
+  /// A missing field is incomplete rather than foreign: `{"version": 2}` keeps
+  /// its reviewed recovery, and a truncated document never reaches this check.
+  static void _rejectForeignFormat(Map<String, dynamic> value) {
+    final version = value['version'];
+    final protocol = value['protocol'];
+    if ((value.containsKey('version') &&
+            (version is! int || !_supportedMarkerVersions.contains(version))) ||
+        (value.containsKey('protocol') && protocol != _markerProtocol)) {
+      throw const _IncompatibleMarker();
+    }
+  }
+
   static _CutoverMarker decode(String text) {
     final value = jsonDecode(text);
     if (value is! Map<String, dynamic>) {
       throw const FormatException('Invalid cutover marker');
     }
-    // A complete marker that advertises a format this build does not read is
-    // evidence of another version's state, not of an incomplete first write.
-    final version = value['version'];
-    final protocol = value['protocol'];
-    if ((version is int && !_supportedMarkerVersions.contains(version)) ||
-        (protocol is String && protocol != _markerProtocol)) {
-      throw const _IncompatibleMarker();
-    }
-    if (version is! int ||
-        protocol != _markerProtocol ||
+    _rejectForeignFormat(value);
+    if (value['version'] is! int ||
+        value['protocol'] != _markerProtocol ||
         value['sourceSchemaVersion'] is! int ||
         value['initialFresh'] is! bool ||
         value['sourceEstablished'] is! bool ||
