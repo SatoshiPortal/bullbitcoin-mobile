@@ -25,6 +25,28 @@ void _holder((String, SendPort) args) async {
   }
 }
 
+void _walletWriter((String, String, SendPort) args) async {
+  final commands = ReceivePort();
+  final acquired = await WriterLock.acquireWriter(
+    args.$1,
+    WalletKey(id: args.$2, network: BitcoinNetwork.testnet),
+    diagnostics: LeaseDiagnostics(
+      role: LeaseRole.writer,
+      intent: LeaseIntent.sync,
+    ),
+  );
+  switch (acquired) {
+    case Err():
+      args.$3.send('busy');
+      commands.close();
+    case Ok(:final value):
+      args.$3.send(commands.sendPort);
+      await commands.first;
+      value.release();
+      args.$3.send('released');
+  }
+}
+
 void main() {
   late Directory directory;
   setUp(() {
@@ -133,4 +155,53 @@ void main() {
     final third = WriterLock.acquire(directory.path, _key) as Ok;
     (third.value as WriterLock).release();
   });
+
+  test(
+    'five bitcoin wallets hold their writer locks at once in separate isolates',
+    () async {
+      final ids = [for (var i = 0; i < 5; i++) 'concurrent-$i'];
+      final inboxes = <StreamIterator<Object?>>[];
+      final commands = <SendPort>[];
+      for (final id in ids) {
+        final messages = ReceivePort();
+        final inbox = StreamIterator<Object?>(messages);
+        final isolate = await Isolate.spawn(_walletWriter, (
+          directory.path,
+          id,
+          messages.sendPort,
+        ));
+        addTearDown(() async {
+          isolate.kill(priority: Isolate.immediate);
+          await inbox.cancel();
+        });
+        inboxes.add(inbox);
+        expect(await inbox.moveNext(), isTrue);
+        expect(inbox.current, isA<SendPort>(), reason: id);
+        commands.add(inbox.current as SendPort);
+      }
+
+      for (final id in ids) {
+        final held = WriterLock.acquire(
+          directory.path,
+          WalletKey(id: id, network: BitcoinNetwork.testnet),
+        );
+        expect(held, isA<Err<WriterLock, SyncFailure>>(), reason: id);
+        expect((held as Err).failure, isA<SyncBusyFailure>(), reason: id);
+      }
+      final unrelated = WriterLock.acquire(
+        directory.path,
+        WalletKey(id: 'concurrent-other', network: BitcoinNetwork.testnet),
+      );
+      expect(unrelated, isA<Ok<WriterLock, SyncFailure>>());
+      ((unrelated as Ok).value as WriterLock).release();
+
+      for (final command in commands) {
+        command.send('release');
+      }
+      for (final inbox in inboxes) {
+        expect(await inbox.moveNext(), isTrue);
+        expect(inbox.current, 'released');
+      }
+    },
+  );
 }
