@@ -81,7 +81,10 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   }
 
   Future<void> _copy() async {
-    if (_protected != true) return;
+    // Read the permission as it stands now: the published change reaches this
+    // screen a hop later, so a release that follows a revoked permission would
+    // otherwise still read the reveal it was built with.
+    if (!screenPrivacyPermitted) return;
     final copied = await _clipboard.copy(widget.vaultKey.hex);
     if (copied && mounted) {
       BullSnackBar.show(context, message: widget.copiedMessage);
