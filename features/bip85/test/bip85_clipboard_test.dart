@@ -17,20 +17,36 @@ void main() {
           return null;
         },
       );
-      await Bip85Clipboard.copy('test-only-entropy');
+      await Bip85Clipboard.copy('test-only-entropy', mayCopy: () => true);
       await tester.pump(const Duration(seconds: 30));
       expect(clipboard, '');
-      await Bip85Clipboard.copy('test-only-next');
+      await Bip85Clipboard.copy('test-only-next', mayCopy: () => true);
       clipboard = 'unrelated copy';
       await tester.pump(const Duration(seconds: 30));
       expect(clipboard, 'unrelated copy');
-      await Bip85Clipboard.copy('first');
+      await Bip85Clipboard.copy('first', mayCopy: () => true);
       await tester.pump(const Duration(seconds: 20));
-      await Bip85Clipboard.copy('second');
+      await Bip85Clipboard.copy('second', mayCopy: () => true);
       await tester.pump(const Duration(seconds: 10));
       expect(clipboard, 'second');
       await tester.pump(const Duration(seconds: 20));
       expect(clipboard, '');
+
+      // A refused copy writes nothing and reports it, and leaves the clear of
+      // the copy before it in place.
+      expect(await Bip85Clipboard.copy('kept', mayCopy: () => true), isTrue);
+      expect(clipboard, 'kept');
+      expect(
+        await Bip85Clipboard.copy('refused', mayCopy: () => false),
+        isFalse,
+      );
+      expect(clipboard, 'kept', reason: 'a refused copy writes nothing');
+      await tester.pump(const Duration(seconds: 30));
+      expect(
+        clipboard,
+        '',
+        reason: 'a refused copy must not disturb the earlier clear',
+      );
     },
   );
 }

@@ -61,6 +61,7 @@ void main() {
               application: Bip85Application.hex,
             ),
             entropy: 'test-only-value',
+            canCopy: () => true,
           ),
         ),
       ),

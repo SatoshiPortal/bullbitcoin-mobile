@@ -9,6 +9,11 @@ import 'package:bull_ui/bull_ui.dart'
 class Bip85DerivationWidget extends StatefulWidget {
   final Bip85Derivation derivation;
   final String entropy;
+
+  /// Answers whether this screen may currently write a secret to the
+  /// clipboard, read again at the moment of the write rather than at the tap.
+  final bool Function() canCopy;
+
   final Future<void> Function(Bip85Derivation, String)? onAliasChanged;
   final Future<void> Function(Bip85Derivation)? onDerivationRevoked;
   final Future<void> Function(Bip85Derivation)? onDerivationActivated;
@@ -17,6 +22,7 @@ class Bip85DerivationWidget extends StatefulWidget {
     super.key,
     required this.derivation,
     required this.entropy,
+    required this.canCopy,
     this.onAliasChanged,
     this.onDerivationRevoked,
     this.onDerivationActivated,
@@ -185,8 +191,13 @@ class _Bip85DerivationWidgetState extends State<Bip85DerivationWidget> {
                 IconButton(
                   icon: Icon(Icons.copy, color: context.bull.onSurface),
                   onPressed: () async {
-                    await Bip85Clipboard.copy(widget.entropy);
-                    if (!context.mounted) return;
+                    final copied = await Bip85Clipboard.copy(
+                      widget.entropy,
+                      mayCopy: widget.canCopy,
+                    );
+                    // A refused copy must not claim the secret reached the
+                    // clipboard.
+                    if (!copied || !context.mounted) return;
                     BullSnackBar.show(
                       context,
                       message: context.bip85Loc.copiedToClipboard,

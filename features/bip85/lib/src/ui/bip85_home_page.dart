@@ -29,7 +29,9 @@ class Bip85HomePage extends StatefulWidget {
 }
 
 class _Bip85HomePageView extends StatelessWidget {
-  const _Bip85HomePageView();
+  final bool Function() canCopy;
+
+  const _Bip85HomePageView({required this.canCopy});
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +94,7 @@ class _Bip85HomePageView extends StatelessWidget {
                               )),
                               derivation: derivationWithEntropy.derivation,
                               entropy: derivationWithEntropy.entropy,
+                              canCopy: canCopy,
                               onAliasChanged: cubit.aliasDerivation,
                               onDerivationRevoked: cubit.revokeDerivation,
                               onDerivationActivated: cubit.activateDerivation,
@@ -148,7 +151,7 @@ class _Bip85HomePageState extends State<Bip85HomePage> with PrivacyScreen {
     }),
     builder: (context) => BlocProvider(
       create: (_) => widget.createCubit()..init(),
-      child: const _Bip85HomePageView(),
+      child: _Bip85HomePageView(canCopy: () => screenPrivacyPermitted),
     ),
   );
 
