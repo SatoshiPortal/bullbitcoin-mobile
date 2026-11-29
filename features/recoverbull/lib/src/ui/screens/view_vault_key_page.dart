@@ -34,9 +34,9 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   @override
   void initState() {
     super.initState();
-    // The reveal and the copy action read `_protected`; it follows the live
-    // permission so a later platform call can take back the protection this
-    // page was granted when it mounted.
+    // The reveal follows `_protected`: this subscription updates it so a later
+    // confirmed pass can take back the protection the page was granted when it
+    // mounted. The copy action reads the live permission when it writes.
     _protectionChanges = screenPrivacyChanges.listen((permitted) {
       if (!mounted) return;
       setState(() => _protected = permitted);
