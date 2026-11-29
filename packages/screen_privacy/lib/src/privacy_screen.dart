@@ -18,6 +18,11 @@ mixin PrivacyScreen {
   /// turns `false` when a later platform call takes the protection back, so a
   /// screen that reveals on tap or on a command reads it at that moment instead
   /// of trusting the answer it got when it mounted.
+  ///
+  /// A screen that hands a secret to `BullScreenPrivacyGate` also passes this
+  /// value as the gate's `protectionGranted`: the gate builds after its screen's
+  /// future may have settled, so it needs the permission as it stands rather
+  /// than only [screenPrivacyChanges], which cannot replay what it missed.
   bool get screenPrivacyPermitted =>
       ScreenCaptureProtection.instance.permitsSecret;
 

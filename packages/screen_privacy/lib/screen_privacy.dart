@@ -17,7 +17,10 @@
 ///   permission as each pass settles: `false` means a mounted screen must hide
 ///   the secret it is showing, and only a later confirmed `true` brings it back.
 ///   `screenPrivacyPermitted` is the same value for an action taken at that
-///   moment, such as copying a key.
+///   moment, such as copying a key, and for a gate that starts after the
+///   stream's last event: a `BullScreenPrivacyGate` takes it as
+///   `protectionGranted` beside the stream, because a broadcast stream cannot
+///   replay a revocation that settled before the gate listened.
 ///
 /// Between the stale call landing and the repair settling, the flag can be off
 /// while a screen still shows its secret: that window is one platform round
