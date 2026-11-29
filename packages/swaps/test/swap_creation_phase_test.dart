@@ -139,6 +139,25 @@ void main() {
       expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
+    test('a 303 answer to the creation request is unconfirmed', () async {
+      /// The native creation client no longer follows a redirect, so the 303
+      /// Boltz answered the creation POST with reaches this boundary instead
+      /// of a 404 from the redirect target. It proves the POST was accepted,
+      /// not that anything was refused.
+      final attempt = SwapCreationAttempt();
+      final error = _answered(303);
+
+      await expectLater(
+        attempt.send(() async => throw error),
+        throwsA(same(error)),
+      );
+
+      final failure = failureOf(attempt.classify(error));
+
+      expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+      expect(route.fallsBackToExchangeAfter(failure), isFalse);
+    });
+
     test(
       'an amount limit raised while the request runs is unconfirmed',
       () async {
@@ -213,6 +232,7 @@ void main() {
     test('only a parsed 4xx answer other than 418 refuses', () {
       expect(isSwapCreationRefusal(_answered(400)), isTrue);
       expect(isSwapCreationRefusal(_answered(429)), isTrue);
+      expect(isSwapCreationRefusal(_answered(303)), isFalse);
       expect(isSwapCreationRefusal(_answered(418)), isFalse);
       expect(isSwapCreationRefusal(_answered(503)), isFalse);
       expect(isSwapCreationRefusal(_answered(302)), isFalse);
