@@ -139,7 +139,9 @@ void main() {
             },
       );
       addTearDown(coordinator.dispose);
-      final auto = coordinator.sync(only: {SyncKind.bitcoin, SyncKind.liquid});
+      final auto = coordinator.sync(only: {SyncKind.bitcoin});
+      await pumpEventQueue();
+      final queued = coordinator.sync(only: {SyncKind.liquid});
       await pumpEventQueue();
       final pull = coordinator.sync(
         only: {SyncKind.bitcoin, SyncKind.liquid},
@@ -147,7 +149,7 @@ void main() {
       );
       await pumpEventQueue();
       gate.complete();
-      await Future.wait([auto, pull]);
+      await Future.wait([auto, queued, pull]);
       expect(calls, [
         (bitcoin, true, SyncReason.auto),
         (liquid, false, SyncReason.pull),
