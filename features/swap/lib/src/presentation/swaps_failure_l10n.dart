@@ -11,6 +11,7 @@ extension SwapsFailureL10n on SwapsFailure {
     SwapsRefundNotFinalFailure() => context.loc.swapsFailureRefundNotFinal,
     SwapsNetworkFailure() ||
     SwapsBoltzUnavailableFailure() => context.loc.swapsFailureNetwork,
+    SwapsBoltzCreationUnconfirmedFailure() ||
     SwapsBoltzRejectedFailure() ||
     SwapsAmountOutOfLimitsFailure() => context.loc.swapsFailureUnexpected,
 

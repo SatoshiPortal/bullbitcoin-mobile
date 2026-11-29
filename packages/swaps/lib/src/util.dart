@@ -212,6 +212,18 @@ class SwapInProgressException implements Exception {
   const SwapInProgressException();
 }
 
+/// The provider may hold a swap for this payment: the creation request left
+/// the device without a definitive answer, or the swap was created and the
+/// steps that follow it failed. Never treated as proof that nothing exists.
+class SwapCreationUnconfirmedException implements Exception {
+  final String message;
+
+  const SwapCreationUnconfirmedException(this.message);
+
+  @override
+  String toString() => message;
+}
+
 /// A call to the Boltz backend failed. [kind] is boltz-client's error
 /// variant name; [statusCode] is set only when Boltz answered with a non-2xx
 /// status, so a null code with an `HTTP`/`IO` kind means no answer at all.

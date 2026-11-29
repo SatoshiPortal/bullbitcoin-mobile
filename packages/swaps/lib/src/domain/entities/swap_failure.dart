@@ -72,9 +72,18 @@ final class SwapsNetworkFailure extends SwapsFailure {
 }
 
 /// The Boltz backend did not answer, answered with a server error, or
-/// answered 418. Nothing was created and no funds moved.
+/// answered 418 while no creation request had been sent. Nothing was created
+/// and no funds moved, so another provider may still take the payment.
 final class SwapsBoltzUnavailableFailure extends SwapsFailure {
   const SwapsBoltzUnavailableFailure([super.logMessage]);
+}
+
+/// Boltz may hold a swap for this payment: the creation request got no
+/// definitive answer, or Boltz created the swap and the quote re-check or the
+/// local record that follows failed. A retry elsewhere could create a second
+/// swap for the same payment, so this never falls back to another provider.
+final class SwapsBoltzCreationUnconfirmedFailure extends SwapsFailure {
+  const SwapsBoltzCreationUnconfirmedFailure([super.logMessage]);
 }
 
 /// Boltz answered and refused the request (any other 4xx). Nothing was
@@ -144,6 +153,9 @@ SwapsFailure classifySwapCreationFailure(Object error) {
       minSat: error.minSat,
       maxSat: error.maxSat,
     );
+  }
+  if (error is SwapCreationUnconfirmedException) {
+    return SwapsBoltzCreationUnconfirmedFailure(error.message);
   }
   if (error is SwapInProgressException) {
     return const SwapsBoltzRejectedFailure(
