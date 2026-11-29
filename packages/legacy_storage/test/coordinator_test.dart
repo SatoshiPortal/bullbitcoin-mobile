@@ -653,6 +653,91 @@ void main() {
     }
 
     test(
+      'an incompatible temporary marker blocks a ready published store',
+      () async {
+        await (await prepare()).close();
+        final published = await publishedMarker().readAsString();
+        final foreign = jsonEncode({
+          'version': 2,
+          'protocol': 'split-v2',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': true,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(foreign);
+        final admitted = await fixtureCutover(directory).admit();
+        if (admitted case Ok(:final value)) await value.close();
+        expect(admitted, isA<Err<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pendingMarker().readAsString(), foreign);
+        expect(await publishedMarker().readAsString(), published);
+      },
+    );
+
+    test(
+      'a publication never replaces an incompatible temporary marker',
+      () async {
+        final published = jsonEncode({
+          'version': 2,
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': false,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await publishedMarker().parent.create(recursive: true);
+        await publishedMarker().writeAsString(published);
+        final foreign = jsonEncode({
+          'version': 4,
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': false,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(foreign);
+        final result = await fixtureCutover(directory).prepare();
+        if (result case Ok(:final value)) await value.close();
+        expect(result, isA<Err<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pendingMarker().readAsString(), foreign);
+        expect(await publishedMarker().readAsString(), published);
+        expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+        expect(File('${directory.path}/pilot.sqlite').existsSync(), isFalse);
+      },
+    );
+
+    test(
+      'a published marker keeps authority over a decodable temporary marker',
+      () async {
+        await (await prepare()).close();
+        final published = await publishedMarker().readAsString();
+        // Decodable but semantically stale: the published marker keeps
+        // authority, so this temporary file is never validated or promoted.
+        final stale = jsonEncode({
+          'version': 2,
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': false,
+          'sourceEstablished': true,
+          'origins': {'stale': 'legacy'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(stale);
+        final resumed = await prepare();
+        await resumed.close();
+        expect(await publishedMarker().readAsString(), published);
+        expect(await pendingMarker().readAsString(), stale);
+      },
+    );
+
+    test(
       'a torn first publication keeps the established source and imports it',
       () async {
         final sourceFile = File('${directory.path}/legacy.sqlite');

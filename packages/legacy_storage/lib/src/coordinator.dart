@@ -680,6 +680,10 @@ final class StorageCutover {
   }
 
   Future<_CutoverMarker?> _read({bool recover = false}) async {
+    // An explicitly foreign temporary marker is refused before a ready
+    // admission could ignore it or a publication could replace it. Every other
+    // temporary content leaves the published marker's authority untouched.
+    await _refuseForeignTemporary();
     if (!await _marker.exists()) {
       if (await File('${_marker.path}.tmp').exists()) {
         if (!recover) throw const LifecycleException('unpublished_marker');
@@ -705,7 +709,28 @@ final class StorageCutover {
     return marker;
   }
 
+  /// Refuses a temporary marker that explicitly advertises a format this build
+  /// does not read.
+  ///
+  /// The temporary file is scratch space for the next publication, so it is
+  /// only inspected for that claim: empty, truncated or missing-field content
+  /// makes none and keeps the reviewed recovery, whether a marker is published
+  /// or not. A published marker still keeps authority over such content.
+  Future<void> _refuseForeignTemporary() async {
+    final temporary = File('${_marker.path}.tmp');
+    if (!await temporary.exists()) return;
+    try {
+      _CutoverMarker.decode(await temporary.readAsString());
+    } on _IncompatibleMarker {
+      rethrow;
+    } on FormatException {
+      // Without a parsed header there is no format claim to refuse.
+    }
+  }
+
   Future<void> _publish(_CutoverMarker marker, {String? stage}) async {
+    // Never replace a temporary marker that another format published.
+    await _refuseForeignTemporary();
     directory.createSync(recursive: true);
     final temporary = File('${_marker.path}.tmp');
     await temporary.writeAsString(jsonEncode(marker.json), flush: true);
