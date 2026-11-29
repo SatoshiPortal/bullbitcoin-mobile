@@ -2376,6 +2376,32 @@ void main() {
       },
     );
 
+    test(
+      'a creation Boltz may have accepted buys no exchange order, even with '
+      'the fallback on',
+      () async {
+        when(() => getSwapRoute.execute())
+            .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+        stubBoltz(
+          const Err(
+            swaps.SwapsBoltzCreationUnconfirmedFailure('quote re-check failed'),
+          ),
+        );
+
+        final bloc = await confirmLightning();
+
+        expect(bloc.state.failure, isA<ReceiveUnexpectedFailure>());
+        expect(bloc.state.creatingSwap, isFalse);
+        verifyNever(
+          () => createOrderSwap.execute(
+            wallet: any(named: 'wallet'),
+            amountSat: any(named: 'amountSat'),
+            note: any(named: 'note'),
+          ),
+        );
+      },
+    );
+
     test('an amount outside the Boltz limits reports the minimum', () async {
       stubBoltz(
         const Err(
