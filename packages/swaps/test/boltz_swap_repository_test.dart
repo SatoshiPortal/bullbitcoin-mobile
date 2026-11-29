@@ -10,6 +10,7 @@ import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
 import 'package:swaps/src/domain/entities/restored_swap.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
+import 'package:swaps/src/domain/entities/swap_route.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
@@ -2023,6 +2024,135 @@ void main() {
 
       expect(created, isA<Err<LnSendSwap, SwapsFailure>>());
       verifyNever(() => storage.fetchAll(walletId: any(named: 'walletId')));
+    });
+  });
+
+  /// The exchange fallback may only act when Boltz certainly created nothing.
+  /// A creation request carries no such proof once it leaves the device, and
+  /// Boltz's create call re-checks the quote and records the swap after the
+  /// swap exists, so every failure of that call has to stay non-eligible.
+  group('creation fallback boundary', () {
+    const masterKey = SwapMasterKeyModel(
+      xprv: 'xprv',
+      xpub: 'xpub',
+      network: 'bitcoin',
+      mnemonic: 'ab cd',
+      fingerprint: 'cafe0001',
+    );
+    const liquidWallets = [
+      SwapWalletInfo(id: 'w-liquid', isLiquid: true, isDefault: true),
+    ];
+
+    BoltzApiException noAnswer() =>
+        BoltzApiException(kind: 'HTTP', message: 'Failed to send request');
+
+    void stubPreflight() {
+      when(
+        () => boltz.getSwapMasterKey(environment: any(named: 'environment')),
+      ).thenAnswer((_) async => masterKey);
+      when(() => storage.getSwapKeyIndex(any())).thenAnswer((_) async => 0);
+      when(() => storage.reserveSwapKeyIndex(any(), any(), any())).thenAnswer(
+        (invocation) async => invocation.positionalArguments[2] as int,
+      );
+      when(
+        () => boltz.swapMasterKeyReady(
+          walletFingerprint: any(named: 'walletFingerprint'),
+          environment: any(named: 'environment'),
+        ),
+      ).thenAnswer((_) async => true);
+      when(() => boltz.getLbtcReverseSwapLimits())
+          .thenAnswer((_) async => (1000, 1000000));
+      when(
+        () => boltz.getSwapFees(SwapType.lightningToLiquid),
+      ).thenAnswer((_) async => const SwapFees());
+    }
+
+    void stubCreateThrows(Object error) {
+      when(
+        () => boltz.createLBtcReverseSwap(
+          walletId: 'w-liquid',
+          index: 0,
+          outAmount: 100000,
+          environment: NetworkEnv.mainnet,
+          electrum: _PassthroughElectrum.connection,
+          magicRouteHintAddress: 'addr-of-w-liquid',
+          description: null,
+        ),
+      ).thenThrow(error);
+    }
+
+    Future<SwapsFailure> createLiquidReceive() async {
+      final created = await repo(wallets: liquidWallets)
+          .createLightningToLiquidSwap(walletId: 'w-liquid', amountSat: 100000);
+      return (created as Err<LnReceiveSwap, SwapsFailure>).failure;
+    }
+
+    test('preflight unavailability stays fallback-eligible', () async {
+      stubPreflight();
+      when(() => boltz.getLbtcReverseSwapLimits()).thenThrow(noAnswer());
+
+      final failure = await createLiquidReceive();
+
+      expect(failure, isA<SwapsBoltzUnavailableFailure>());
+      expect(
+        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+        isTrue,
+      );
+    });
+
+    test('a creation request with no answer is never fallback-eligible', () async {
+      stubPreflight();
+      stubCreateThrows(noAnswer());
+
+      final failure = await createLiquidReceive();
+
+      expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+      expect(
+        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+        isFalse,
+      );
+    });
+
+    test(
+      'a created swap whose quote re-check fails is never fallback-eligible',
+      () async {
+        stubPreflight();
+        /// Boltz created the swap; the fee re-check that follows it got no
+        /// answer. The swap exists, so the fallback would create a second one.
+        stubCreateThrows(
+          BoltzApiException(
+            kind: 'IO',
+            message: 'Connection closed before full header was received',
+          ),
+        );
+
+        final failure = await createLiquidReceive();
+
+        expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+        expect(
+          SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+          isFalse,
+        );
+      },
+    );
+
+    test('a refusal from Boltz keeps its own meaning', () async {
+      stubPreflight();
+      stubCreateThrows(
+        BoltzApiException(
+          kind: 'HTTPStatusNotSuccess',
+          message: 'HTTP Status Not Success: 400 Bad Request, '
+              '{"error":"invoice expiry too short"}',
+        ),
+      );
+
+      final failure = await createLiquidReceive();
+
+      expect(failure, isA<SwapsInvoiceExpiryTooShortFailure>());
+      expect(
+        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+        isFalse,
+      );
     });
   });
 }

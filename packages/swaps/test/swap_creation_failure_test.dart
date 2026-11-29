@@ -33,4 +33,14 @@ void main() {
       isA<SwapsBoltzUnavailableFailure>(),
     );
   });
+
+  test('an unconfirmed creation is never reported as Boltz unavailable', () {
+    final failure = classifySwapCreationFailure(
+      const SwapCreationUnconfirmedException('no answer to the creation call'),
+    );
+
+    expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+    expect(failure, isNot(isA<SwapsBoltzUnavailableFailure>()));
+    expect(failure.logMessage, 'no answer to the creation call');
+  });
 }

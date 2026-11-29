@@ -63,6 +63,7 @@ void main() {
 
   group('SwapRoute.fallsBackToExchangeAfter', () {
     const unavailable = SwapsBoltzUnavailableFailure();
+    const creationUnconfirmed = SwapsBoltzCreationUnconfirmedFailure();
     const outOfLimits = SwapsAmountOutOfLimitsFailure(minSat: 1, maxSat: 2);
     const rejected = SwapsBoltzRejectedFailure();
     const network = SwapsNetworkFailure();
@@ -71,6 +72,7 @@ void main() {
       const route = SwapRoute.boltzWithExchangeFallback;
       expect(route.fallsBackToExchangeAfter(unavailable), isTrue);
       expect(route.fallsBackToExchangeAfter(outOfLimits), isTrue);
+      expect(route.fallsBackToExchangeAfter(creationUnconfirmed), isFalse);
       expect(route.fallsBackToExchangeAfter(rejected), isFalse);
       expect(route.fallsBackToExchangeAfter(network), isFalse);
     });
