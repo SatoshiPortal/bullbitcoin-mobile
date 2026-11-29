@@ -30,9 +30,22 @@ void main() {
   late GetIt services;
   late Completer<Result<List<LedgerDeviceEntity>, LedgerFailure>> scanResult;
 
+  setUpAll(() {
+    registerFallbackValue(
+      const LedgerDeviceEntity(
+        id: 'fallback',
+        name: 'Nano X',
+        connectionType: LedgerConnectionType.ble,
+        deviceType: SignerDevice.ledgerNanoX,
+      ),
+    );
+  });
+
   setUp(() {
-    scanResult = Completer();
     final scan = _MockScan();
+    final connect = _MockConnect();
+    when(() => connect.execute(any()))
+        .thenAnswer((_) => Completer<Result<void, LedgerFailure>>().future);
     final dispose = _MockDispose();
     when(() => scan.execute(deviceType: any(named: 'deviceType')))
         .thenAnswer((_) => scanResult.future);
@@ -40,13 +53,14 @@ void main() {
         .thenAnswer((_) async => const Ok<void, LedgerFailure>(null));
     services = GetIt.asNewInstance()
       ..registerSingleton<ScanLedgerDevicesUsecase>(scan)
-      ..registerSingleton<ConnectLedgerDeviceUsecase>(_MockConnect())
+      ..registerSingleton<ConnectLedgerDeviceUsecase>(connect)
       ..registerSingleton<DisconnectLedgerDeviceUsecase>(_MockDisconnect())
       ..registerSingleton<DisposeLedgerConnectionsUsecase>(dispose);
   });
   tearDown(() => services.reset());
 
   Future<void> startScanning(WidgetTester tester, SignerDevice? device) async {
+    scanResult = Completer();
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
@@ -80,7 +94,6 @@ void main() {
     await startScanning(tester, SignerDevice.ledgerNanoX);
     expect(find.byIcon(Icons.bluetooth_searching), findsOneWidget);
     expect(find.byIcon(Icons.usb), findsNothing);
-    scanResult.complete(const Ok([]));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -90,7 +103,32 @@ void main() {
     await startScanning(tester, SignerDevice.ledgerNanoSPlus);
     expect(find.byIcon(Icons.usb), findsOneWidget);
     expect(find.byIcon(Icons.bluetooth_searching), findsNothing);
-    scanResult.complete(const Ok([]));
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final (transport, icon, other) in [
+    (LedgerConnectionType.usb, Icons.usb, Icons.bluetooth_searching),
+    (LedgerConnectionType.ble, Icons.bluetooth_searching, Icons.usb),
+  ]) {
+    testWidgets('a Nano X connecting over ${transport.name} shows its icon', (
+      tester,
+    ) async {
+      await startScanning(tester, SignerDevice.ledgerNanoX);
+      scanResult.complete(
+        Ok([
+          LedgerDeviceEntity(
+            id: 'device-1',
+            name: 'Nano X',
+            connectionType: transport,
+            deviceType: SignerDevice.ledgerNanoX,
+          ),
+        ]),
+      );
+      await tester.pump();
+      expect(find.textContaining('Nano X'), findsOneWidget);
+      expect(find.byIcon(icon), findsOneWidget);
+      expect(find.byIcon(other), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }
