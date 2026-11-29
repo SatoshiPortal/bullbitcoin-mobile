@@ -1,3 +1,4 @@
+use crate::client::creation_client;
 use crate::util::{
     ensure_boltz_url, ensure_http_prefix, force_https, get_electrum_configs, liquid_tip_height,
     strip_protocol_prefix, HTTP_TIMEOUT,
@@ -163,7 +164,7 @@ impl LbtcLnSwap {
         };
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = BoltzApiClientV2::new(boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = creation_client(boltz_url.clone())?;
         let create_swap_req = boltz_client::swaps::boltz::CreateSubmarineRequest {
             from: "L-BTC".to_string(),
             to: "BTC".to_string(),
@@ -284,7 +285,7 @@ impl LbtcLnSwap {
 
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = BoltzApiClientV2::new(boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = creation_client(boltz_url.clone())?;
         let requested_magic_routing_hint = out_address.is_some();
         let create_reverse_req = if out_address.is_some() {
             let address = out_address.unwrap();
