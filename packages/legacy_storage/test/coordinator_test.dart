@@ -722,6 +722,54 @@ void main() {
       },
     );
   });
+
+  group('quarantined lease', () {
+    Future<({File lock, void Function(bool) confirm})> quarantined() async {
+      final lock = File('${directory.path}/coordination/lifecycle.lock');
+      await lock.parent.create(recursive: true);
+      final lease = await NativeFileGate(lock)
+          .acquire(exclusive: true, timeout: Duration.zero);
+      var unconfirmed = true;
+      lease.track(() async {
+        if (unconfirmed) throw const LifecycleException('injected_late_close');
+      });
+      await expectLater(lease.close(), throwsA(isA<LifecycleException>()));
+      return (lock: lock, confirm: (value) => unconfirmed = value);
+    }
+
+    test('the next preparation retries a late close acknowledgement', () async {
+      final lease = await quarantined();
+      lease.confirm(false);
+      final admitted = await prepare();
+      await admitted.close();
+    });
+
+    test(
+      'an unconfirmed handle keeps every other admission excluded',
+      () async {
+        final (:lock, :confirm) = await quarantined();
+        await expectLater(
+          NativeFileGate(lock)
+              .acquire(exclusive: false, timeout: Duration.zero),
+          throwsA(isA<LifecycleException>()),
+        );
+        expect(await fixtureCutover(directory).prepare(), isA<Err>());
+        expect(
+          await fixtureCutover(directory).admit(timeout: Duration.zero),
+          isA<Err>(),
+        );
+        await expectLater(
+          NativeFileGate(lock).acquire(exclusive: true, timeout: Duration.zero),
+          throwsA(isA<LifecycleException>()),
+        );
+        confirm(false);
+        await LifecycleAdmission.retryQuarantined();
+        final released = await NativeFileGate(lock)
+            .acquire(exclusive: true, timeout: Duration.zero);
+        await released.close();
+      },
+    );
+  });
 }
 
 class _InspectionOwner extends FixtureOwner {
