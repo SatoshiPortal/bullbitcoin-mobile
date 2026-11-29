@@ -30,6 +30,12 @@ Bull Bitcoin Mobile: self-custodial Bitcoin + Liquid + Lightning wallet. Flutter
 - **Analyze the whole project, never specific files.** `fvm flutter analyze` (no path arg). CI runs `--fatal-warnings --fatal-infos` ([analyze_and_test.yml](.github/workflows/analyze_and_test.yml)) — match it locally.
 - **`fvm dart fix --dry-run` must print `Nothing to fix!`** before commit. If not, run `fvm dart fix --apply` and stage the result.
 - **Pre-commit hook is the floor.** When Dart files are staged it runs analyze + dart fix dry-run ([`.git_hooks/pre-commit`](.git_hooks/pre-commit)). **Never `--no-verify`.** If it fails, fix the cause.
+- **CocoaPods follows `make deps`.** After any dependency change, run `make deps` before any CocoaPods command. Keep `ios/Podfile.lock` committed: install with the repository's required CocoaPods version and `install --deployment`, and never delete the lockfile or run a routine `pod update`. A CocoaPods resolution does not validate iOS — only a full Xcode build does; report that check as unavailable when it cannot run.
+- **Development Android builds are debug and single-ABI.** For device testing, build only a debug APK for the phone's ABI, normally `android-arm64`, through the existing makefile targets and device documentation. Do not produce release, multi-architecture or reproducibility builds for that purpose unless explicitly requested.
+
+## Regtest development
+
+Regtest is developer-mode only, on the stack the build explicitly selects. Read README.md "Explicit regtest development profile" and use the repository's own tooling: [`tools/local_regtest_integration.sh`](tools/local_regtest_integration.sh) for a disposable local stack, and `make regtest-hosted-check` for a read-only reachability check of the hosted endpoints. Prefer the configuration the repository selects explicitly; never invent endpoints, ports or host profiles, and never restore a former regtest stack — the local and hosted profiles documented in README.md are the supported ones. Scuttle is our Bark fork used by Ark, not the name of the hosted regtest stack. Before concluding that a branch is wired to regtest, verify the checked-out SHA and the effective APK configuration: a regtest URL in a build does not prove which revision it runs.
 
 ## Database ownership and schema migration support
 
