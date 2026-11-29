@@ -8,7 +8,8 @@ import 'package:drift/drift.dart'
         DriftWrappedException,
         QueryInterceptor,
         QueryExecutor,
-        QueryExecutorUser;
+        QueryExecutorUser,
+        TransactionExecutor;
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:drift/native.dart';
 import 'package:electrum/electrum.dart';
@@ -63,85 +64,141 @@ ElectrumTestDatabase _openCatalog(QueryExecutor executor) =>
       schemaVersion: SqliteDatabase.currentSchemaVersion,
     );
 
+/// A typed SQLite refusal observed by [_EntryContentionInterceptor].
+typedef _Refusal = ({int resultCode, String? causingStatement});
+
 /// Test-only executor interceptor for transaction-entry contention.
 ///
-/// It records the typed SQLite result code a refused statement was reported
-/// with, and calls [onBusy] as soon as the refusal happened, so a lock holder
+/// It records the typed SQLite refusal each statement was reported with, and
+/// calls [onBusy] as soon as a `SQLITE_BUSY` refusal happened, so a lock holder
 /// can be released deterministically instead of on a timed delay.
 final class _EntryContentionInterceptor extends QueryInterceptor {
   _EntryContentionInterceptor({this.onBusy});
 
   final void Function()? onBusy;
 
-  /// Every SQLite result code a statement was refused with, so the assertions
-  /// see the typed value instead of a message.
-  final sqliteResultCodes = <int>[];
+  /// Refusals raised while a transaction was running, with the statement that
+  /// was refused, so the assertions see the typed values instead of a message.
+  final transactionEntryRefusals = <_Refusal>[];
 
-  /// Drift sends the transaction's `BEGIN IMMEDIATE` from
-  /// [TransactionExecutor.ensureOpen], before it runs the callback, so entry
-  /// contention is only observable here.
+  /// Refusals this test injects while drift opens the parent connection. They
+  /// are kept apart so no assertion can credit them to a transaction attempt.
+  final parentOpenRefusals = <_Refusal>[];
+
+  /// Parent connection opens requested since [armParentOpenFailure].
+  var parentOpenAttempts = 0;
+
+  var _armed = false;
+  var _failParentOpenOnce = false;
+
+  /// Arms a one-shot `SQLITE_BUSY` on the next parent connection open, which
+  /// drift requests before it creates any transaction.
+  void armParentOpenFailure() {
+    _armed = true;
+    _failParentOpenOnce = true;
+    parentOpenAttempts = 0;
+  }
+
+  /// Drift opens the parent connection in `DatabaseConnectionUser.transaction`
+  /// before it creates the transaction, and sends the transaction's
+  /// `BEGIN IMMEDIATE` from [TransactionExecutor.ensureOpen], before it runs
+  /// the callback. Both openings pass through here and must stay distinguished.
   @override
-  Future<bool> ensureOpen(QueryExecutor executor, QueryExecutorUser user) =>
-      _observe(executor.ensureOpen(user));
+  Future<bool> ensureOpen(QueryExecutor executor, QueryExecutorUser user) {
+    final inTransaction = executor is TransactionExecutor;
+    if (!inTransaction && _armed) parentOpenAttempts++;
+    if (!inTransaction && _failParentOpenOnce) {
+      _failParentOpenOnce = false;
+      final failure = SqliteException(
+        extendedResultCode: 5,
+        message: 'database is locked',
+        causingStatement: 'PRAGMA foreign_keys = ON',
+      );
+      parentOpenRefusals.add(_describe(failure));
+      return Future<bool>.error(failure);
+    }
+    return _observe(executor.ensureOpen(user), inTransaction: inTransaction);
+  }
 
   @override
   Future<void> runCustom(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _observe(executor.runCustom(statement, args));
+  ) => _observe(
+    executor.runCustom(statement, args),
+    inTransaction: executor is TransactionExecutor,
+  );
 
   @override
   Future<int> runDelete(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _observe(executor.runDelete(statement, args));
+  ) => _observe(
+    executor.runDelete(statement, args),
+    inTransaction: executor is TransactionExecutor,
+  );
 
   @override
   Future<int> runInsert(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _observe(executor.runInsert(statement, args));
+  ) => _observe(
+    executor.runInsert(statement, args),
+    inTransaction: executor is TransactionExecutor,
+  );
 
   @override
   Future<int> runUpdate(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _observe(executor.runUpdate(statement, args));
+  ) => _observe(
+    executor.runUpdate(statement, args),
+    inTransaction: executor is TransactionExecutor,
+  );
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) => _observe(executor.runSelect(statement, args));
+  ) => _observe(
+    executor.runSelect(statement, args),
+    inTransaction: executor is TransactionExecutor,
+  );
 
-  Future<T> _observe<T>(Future<T> operation) async {
+  Future<T> _observe<T>(
+    Future<T> operation, {
+    required bool inTransaction,
+  }) async {
     try {
       return await operation;
     } on Exception catch (error) {
-      switch (_sqliteResultCode(error)) {
-        case final code?:
-          sqliteResultCodes.add(code);
-          if (code == 5) onBusy?.call();
-        case null:
-          break;
+      final failure = _sqliteException(error);
+      if (failure != null && inTransaction) {
+        transactionEntryRefusals.add(_describe(failure));
+        if (failure.resultCode == 5) onBusy?.call();
       }
       rethrow;
     }
   }
 }
 
-int? _sqliteResultCode(Object error) {
+_Refusal _describe(SqliteException failure) => (
+  resultCode: failure.resultCode,
+  causingStatement: failure.causingStatement,
+);
+
+SqliteException? _sqliteException(Object error) {
   Object? current = error;
   final seen = <Object>{};
   while (current != null && seen.add(current)) {
     switch (current) {
-      case SqliteException(:final resultCode):
-        return resultCode;
+      case SqliteException():
+        return current;
       case DriftRemoteException(:final remoteCause):
         current = remoteCause;
       case DriftWrappedException(:final cause):
@@ -512,6 +569,43 @@ void main() {
   });
 
   test(
+    'a parent connection open failure is not retried as entry contention',
+    () async {
+      final directory = Directory.systemTemp.createTempSync(
+        'electrum-provision-parent-open-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/test.sqlite');
+      await _initializeLegacyDatabase(file);
+      final interceptor = _EntryContentionInterceptor();
+      final database = _openCatalog(
+        NativeDatabase.createInBackground(file).interceptWith(interceptor),
+      );
+      addTearDown(database.close);
+      // Model an interrupted or older unreleased foreground provisioning.
+      await database.select(database.electrumSettings).get();
+      await database.delete(database.electrumSettings).go();
+      await database.delete(database.electrumServers).go();
+      interceptor.armParentOpenFailure();
+      final result = await _prepare(
+        ElectrumDefaultsProvisioner(database),
+        NetworkEnv.regtest,
+      );
+      // Drift opens the parent connection before it creates the transaction,
+      // so this refused open must fail once instead of being retried.
+      expect(interceptor.parentOpenAttempts, 1);
+      expect(interceptor.parentOpenRefusals, hasLength(1));
+      expect(interceptor.transactionEntryRefusals, isEmpty);
+      expect(switch (result) {
+        Err(:final failure) => failure,
+        Ok() => null,
+      }, isA<ElectrumSaveFailure>());
+      expect(await database.select(database.electrumSettings).get(), isEmpty);
+      expect(await database.select(database.electrumServers).get(), isEmpty);
+    },
+  );
+
+  test(
     'transaction entry contention is retried until the holder commits',
     () async {
       final directory = Directory.systemTemp.createTempSync(
@@ -528,8 +622,20 @@ void main() {
             ElectrumDefaultsProvisioner(database),
             NetworkEnv.regtest,
           );
-          expect(interceptor.sqliteResultCodes, isNotEmpty);
-          expect(interceptor.sqliteResultCodes, everyElement(5));
+          expect(interceptor.parentOpenRefusals, isEmpty);
+          expect(interceptor.transactionEntryRefusals, isNotEmpty);
+          expect(
+            interceptor.transactionEntryRefusals.map(
+              (refusal) => refusal.resultCode,
+            ),
+            everyElement(5),
+          );
+          expect(
+            interceptor.transactionEntryRefusals.map(
+              (refusal) => refusal.causingStatement,
+            ),
+            everyElement('BEGIN IMMEDIATE'),
+          );
           expect(result, isA<Ok>());
           final settings = await database
               .select(database.electrumSettings)
@@ -575,8 +681,20 @@ void main() {
           Ok() => null,
         }, isA<ElectrumSaveFailure>());
         // One immediate attempt and four retries, each refused at entry.
-        expect(interceptor.sqliteResultCodes, hasLength(5));
-        expect(interceptor.sqliteResultCodes, everyElement(5));
+        expect(interceptor.parentOpenRefusals, isEmpty);
+        expect(interceptor.transactionEntryRefusals, hasLength(5));
+        expect(
+          interceptor.transactionEntryRefusals.map(
+            (refusal) => refusal.resultCode,
+          ),
+          everyElement(5),
+        );
+        expect(
+          interceptor.transactionEntryRefusals.map(
+            (refusal) => refusal.causingStatement,
+          ),
+          everyElement('BEGIN IMMEDIATE'),
+        );
         expect(await database.select(database.electrumSettings).get(), isEmpty);
         expect(await database.select(database.electrumServers).get(), isEmpty);
       },
