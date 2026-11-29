@@ -630,17 +630,15 @@ void main() {
         await tearPending('');
         final admitted = await prepare();
         await admitted.close();
-        final published =
-            jsonDecode(await publishedMarker().readAsString())
-                as Map<String, dynamic>;
+        final published = jsonDecode(
+          await publishedMarker().readAsString(),
+        ) as Map<String, dynamic>;
         expect(published['initialFresh'], isFalse);
         expect(published['sourceEstablished'], isTrue);
         expect(published['origins'], {'pilot': 'legacy', 'later': 'legacy'});
         final pilot = FixtureDatabase(File('${directory.path}/pilot.sqlite'));
         final rows = await pilot.customSelect('SELECT data FROM sample').get();
-        expect(rows.map((row) => row.read<String>('data')), [
-          'legacy-payload',
-        ]);
+        expect(rows.map((row) => row.read<String>('data')), ['legacy-payload']);
         await pilot.close();
         expect(sourceFile.existsSync(), isTrue);
         final preserved = sqlite3.open(
@@ -673,7 +671,9 @@ void main() {
       await resumed.close();
       expect(publishedMarker().existsSync(), isTrue);
       expect(pendingMarker().existsSync(), isFalse);
-      final ownerAfter = FixtureDatabase(File('${directory.path}/pilot.sqlite'));
+      final ownerAfter = FixtureDatabase(
+        File('${directory.path}/pilot.sqlite'),
+      );
       final after = await ownerAfter
           .customSelect('SELECT id, data FROM sample ORDER BY id')
           .get();
