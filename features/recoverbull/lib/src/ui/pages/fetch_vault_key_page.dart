@@ -324,6 +324,7 @@ class _PassphrasePageState extends State<PassphrasePage> with PrivacyScreen {
       ),
       body: BullScreenPrivacyGate(
         protection: _protection,
+        protectionChanges: screenPrivacyChanges,
         unavailableMessage: context.loc.recoverbullUnexpectedError,
         retryLabel: context.loc.recoverbullRetry,
         onRetry: () => _retryPrivacy(),

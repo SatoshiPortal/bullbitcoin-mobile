@@ -27,12 +27,20 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   bool _revealed = false;
   bool? _protected;
   late Future<bool> _protection;
+  late final StreamSubscription<bool> _protectionChanges;
   int _privacyGeneration = 0;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // The reveal and the copy action read `_protected`; it follows the live
+    // permission so a later platform call can take back the protection this
+    // page was granted when it mounted.
+    _protectionChanges = screenPrivacyChanges.listen((permitted) {
+      if (!mounted) return;
+      setState(() => _protected = permitted);
+    });
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
         if (state == AppLifecycleState.resumed) {
@@ -65,6 +73,7 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   @override
   void dispose() {
     _privacyGeneration++;
+    unawaited(_protectionChanges.cancel());
     _lifecycle.dispose();
     _clipboard.dispose();
     disableScreenPrivacy();
@@ -82,6 +91,7 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   @override
   Widget build(BuildContext context) => BullScreenPrivacyGate(
     protection: _protection,
+    protectionChanges: screenPrivacyChanges,
     unavailableMessage: context.loc.recoverbullUnexpectedError,
     retryLabel: context.loc.recoverbullRetry,
     onRetry: _acquirePrivacy,
