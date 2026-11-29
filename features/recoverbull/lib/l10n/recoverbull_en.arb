@@ -943,5 +943,13 @@
   "recoverbullRecoveryIncompleteDescription": "Your backup was imported, but its wallets could not be created. Retry to finish the recovery.",
   "@recoverbullRecoveryIncompleteDescription": {"description": "Explains that the backup was imported but its wallets could not be created, with a retry"},
   "recoverbullScrambleKeypadHint": "Scramble the digits on every tap",
-  "@recoverbullScrambleKeypadHint": {"description": "Tooltip on the PIN keypad key that shuffles the digit keys after each press so an onlooker cannot follow their positions"}
+  "@recoverbullScrambleKeypadHint": {"description": "Tooltip on the PIN keypad key that shuffles the digit keys after each press so an onlooker cannot follow their positions"},
+  "recoverbullUsePasskeyInstead": "Use a passkey instead",
+  "@recoverbullUsePasskeyInstead": {
+    "description": "Secondary button on the password or PIN screen that switches a new backup, a test or a recovery to its passkey"
+  },
+  "recoverbullPasskeyUnavailable": "Passkey unavailable or unsupported. Please try again.",
+  "@recoverbullPasskeyUnavailable": {
+    "description": "Shown when the platform passkey ceremony fails, returns no usable PRF result, or is cancelled without a typed reason"
+  }
 }

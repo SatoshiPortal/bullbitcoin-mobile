@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show VaultKey;
@@ -6,7 +7,10 @@ import 'package:secrets/secrets.dart' show VaultKey;
 import '../entities/backup_settings.dart';
 import '../entities/encrypted_vault.dart';
 import '../entities/vault_completion.dart';
+import '../entities/vault_passkey.dart';
 import '../entities/vault_provider.dart';
+import '../passkey_password_port.dart';
+import '../passkey_port.dart';
 import '../recoverbull_failure.dart';
 import '../repositories/backup_metadata_repository.dart';
 import '../repositories/key_server_repository.dart';
@@ -23,6 +27,8 @@ final class ManageVaultSessionUsecase {
   final FetchVaultKeyUsecase _fetch;
   final CreateAndStoreVaultUsecase _create;
   final CompleteVaultUsecase _complete;
+  final PasskeyPort? _passkeys;
+  final PasskeyPasswordPort? _passkeyPasswords;
   KeyServerRepository? _server;
   BackupSettings? _settings;
   Completer<void>? _active;
@@ -34,10 +40,27 @@ final class ManageVaultSessionUsecase {
     this._open,
     this._fetch,
     this._create,
-    this._complete,
-  );
+    this._complete, {
+    this._passkeys,
+    this._passkeyPasswords,
+  });
 
   bool get hasPendingProviderSave => _create.hasPendingProviderSave;
+
+  /// Whether this flow may offer passkeys at all: the build and the network
+  /// allowed it, and both ceremony and derivation ports are wired.
+  bool get passkeysAvailable => _passkeys != null && _passkeyPasswords != null;
+
+  /// A stored vault can only be opened with a passkey when this build's
+  /// relying party is the one the file was created with.
+  bool offersPasskeyFor(EncryptedVault vault) {
+    final passkey = vault.passkey;
+    final port = _passkeys;
+    return passkey != null &&
+        port != null &&
+        _passkeyPasswords != null &&
+        passkey.rpId == port.rpId;
+  }
 
   /// [restartTor] restarts a Tor bootstrap that failed or stalled, as Retry
   /// does when Tor is not ready; [viaSnowflake] restarts it through Snowflake.
@@ -72,6 +95,30 @@ final class ManageVaultSessionUsecase {
         server: server,
         provider: provider,
         password: password,
+        passphraseWarningAccepted: passphraseWarningAccepted,
+      ),
+    );
+  }
+
+  Future<Result<VaultCompletion, RecoverBullFailure>> createWithPasskey({
+    required VaultProvider provider,
+    bool passphraseWarningAccepted = false,
+  }) {
+    final passkeys = _passkeys;
+    final passwords = _passkeyPasswords;
+    if (passkeys == null || passwords == null) {
+      return Future.value(const Err(VaultPasskeyUnavailableFailure()));
+    }
+    if (hasPendingProviderSave) {
+      return Future.value(const Err(VaultContextChangedFailure()));
+    }
+    return _run(
+      (server, settings) => _create.executeWithPasskey(
+        settings: settings,
+        server: server,
+        provider: provider,
+        passkeys: passkeys,
+        passwords: passwords,
         passphraseWarningAccepted: passphraseWarningAccepted,
       ),
     );
@@ -135,6 +182,38 @@ final class ManageVaultSessionUsecase {
   /// protected. Retrying the passphrase never fetches the server key again.
   Future<Result<({VaultKey key, BackupSettings settings}), RecoverBullFailure>>
   verificationKey({required EncryptedVault vault, required String password}) =>
+      _verificationKey(vault: vault, password: password);
+
+  /// The same verification, with its password derived from the vault's passkey.
+  ///
+  /// The single authentication call happens before any route, probe or counted
+  /// fetch: a cancelled, missing or foreign credential leaves no server trace.
+  /// The store accepts no relying party other than this build's.
+  Future<Result<({VaultKey key, BackupSettings settings}), RecoverBullFailure>>
+  verificationKeyWithPasskey({required EncryptedVault vault}) async {
+    final passkey = vault.passkey;
+    final passkeys = _passkeys;
+    final passwords = _passkeyPasswords;
+    if (passkey == null || passkeys == null || passwords == null) {
+      return const Err(VaultPasskeyUnavailableFailure());
+    }
+    if (passkey.rpId != passkeys.rpId) {
+      return const Err(VaultPasskeyUnavailableFailure());
+    }
+    if (_closed) return const Err(VaultCancelledFailure());
+    final derived = await _passkeyPassword(passkeys, passwords, vault, passkey);
+    final String password;
+    switch (derived) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        password = value;
+    }
+    return _verificationKey(vault: vault, password: password);
+  }
+
+  Future<Result<({VaultKey key, BackupSettings settings}), RecoverBullFailure>>
+  _verificationKey({required EncryptedVault vault, required String password}) =>
       _run((server, settings) async {
         final fetched = await _fetch.execute(
           settings: settings,
@@ -148,6 +227,33 @@ final class ManageVaultSessionUsecase {
         }
         return fetched.map((value) => (key: value.key, settings: settings));
       });
+
+  /// One authentication call, then the derived password. The PRF is erased
+  /// here even when the derivation or the flow refuses to continue.
+  Future<Result<String, RecoverBullFailure>> _passkeyPassword(
+    PasskeyPort passkeys,
+    PasskeyPasswordPort passwords,
+    EncryptedVault vault,
+    VaultPasskey passkey,
+  ) async {
+    final authenticated = await passkeys.authenticate(passkey);
+    final Uint8List prf;
+    switch (authenticated) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        prf = value;
+    }
+    try {
+      if (prf.length != 32) return const Err(VaultPasskeyUnavailableFailure());
+      if (_closed) return const Err(VaultCancelledFailure());
+      return Ok(passwords.derive(prf, vault));
+    } on ArgumentError {
+      return const Err(VaultPasskeyUnavailableFailure());
+    } finally {
+      prf.fillRange(0, prf.length, 0);
+    }
+  }
 
   Future<Result<VaultKey, RecoverBullFailure>> reveal({
     required EncryptedVault vault,

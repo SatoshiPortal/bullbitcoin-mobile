@@ -16,6 +16,11 @@ final class VaultInvalidFailure extends RecoverBullFailure {
   const VaultInvalidFailure();
 }
 
+/// The passkey could not produce the key material this vault needs.
+final class VaultPasskeyUnavailableFailure extends RecoverBullFailure {
+  const VaultPasskeyUnavailableFailure();
+}
+
 /// The key, from the server or typed in, does not open this vault.
 final class VaultDecryptionFailure extends RecoverBullFailure {
   const VaultDecryptionFailure();

@@ -1,3 +1,5 @@
+import 'vault_passkey.dart';
+
 /// A validated encrypted vault. Wire encoding belongs to the data layer.
 class EncryptedVault {
   static const maxCiphertextBytes = 1024 * 1024;
@@ -7,12 +9,16 @@ class EncryptedVault {
   final DateTime createdAt;
   final String? derivationPath;
 
+  /// Set only for a vault whose server password is derived from a passkey.
+  final VaultPasskey? passkey;
+
   EncryptedVault({
     required String id,
     required String salt,
     required List<int> ciphertext,
     required this.createdAt,
     this.derivationPath,
+    this.passkey,
   }) : id = id.toLowerCase(),
        salt = salt.toLowerCase(),
        ciphertext = List.unmodifiable(ciphertext) {

@@ -52,6 +52,7 @@ class _PasswordInputPageState extends State<PasswordInputPage>
   bool _passphraseAccepted = false;
   final _inputController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _passphraseAcknowledgementKey = GlobalKey();
   Future<bool> _protection = Completer<bool>().future;
   bool _visible = false;
   late final AppLifecycleListener _lifecycle;
@@ -159,6 +160,46 @@ class _PasswordInputPageState extends State<PasswordInputPage>
     );
   }
 
+  /// The passkey entry point: a new backup chooses its provider first and only
+  /// registers once that choice is confirmed, so no secret crosses a route; a
+  /// test or a recovery starts its single authentication from here.
+  Future<void> _usePasskey(
+    RecoverBullFlow flow,
+    bool needsPassphraseAck,
+  ) async {
+    final cubit = context.read<VaultFlowCubit>();
+    if (cubit.state.busy) return;
+    _inputController.clear();
+    setState(() => _validatedPassword = '');
+    if (flow == RecoverBullFlow.secureVault) {
+      if (needsPassphraseAck && !_passphraseAccepted) {
+        final acknowledgement = _passphraseAcknowledgementKey.currentContext;
+        if (acknowledgement != null) {
+          await Scrollable.ensureVisible(
+            acknowledgement,
+            duration: const Duration(milliseconds: 250),
+          );
+        }
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => VaultProviderSelectionPage(
+            usePasskey: true,
+            passphraseWarningAccepted: _passphraseAccepted,
+          ),
+        ),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            FetchVaultKeyPage(outcome: startPasskeyVaultKeyFetch(context)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scope = RecoverBullFlowScope.of(context);
@@ -173,6 +214,17 @@ class _PasswordInputPageState extends State<PasswordInputPage>
       RecoverBullFlow.recoverVault,
     ].contains(flow);
     final inputTypeString = _inputTypeString(context, _inputType);
+    final cubit = context.read<VaultFlowCubit>();
+    final vault = cubit.state.vault;
+    final passkeyOffered =
+        !widget.vaultKeyOnly &&
+        !confirming &&
+        switch (flow) {
+          RecoverBullFlow.secureVault => cubit.passkeysAvailable,
+          RecoverBullFlow.testVault || RecoverBullFlow.recoverVault =>
+            vault != null && cubit.offersPasskeyFor(vault),
+          _ => false,
+        };
 
     final title = switch (flow) {
       RecoverBullFlow.secureVault => context.loc.recoverbullSecureBackup,
@@ -337,6 +389,18 @@ class _PasswordInputPageState extends State<PasswordInputPage>
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
+                                    if (passkeyOffered) ...[
+                                      BullButton.secondary(
+                                        label: context
+                                            .loc
+                                            .recoverbullUsePasskeyInstead,
+                                        onPressed: () => _usePasskey(
+                                          flow,
+                                          needsPassphraseAck,
+                                        ),
+                                      ),
+                                      const Gap(8),
+                                    ],
                                     BullButton.secondary(
                                       label: _inputType == InputType.pin
                                           ? context
@@ -374,6 +438,7 @@ class _PasswordInputPageState extends State<PasswordInputPage>
                                   maxLines: 4,
                                 ),
                                 Row(
+                                  key: _passphraseAcknowledgementKey,
                                   children: [
                                     BullCheckbox(
                                       checked: _passphraseAccepted,

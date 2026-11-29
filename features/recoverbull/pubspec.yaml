@@ -43,6 +43,7 @@ dependencies:
   sqlite3: ^3.5.2
   convert: ^3.1.2
   crypto: ^3.0.7
+  passkeys: ^2.24.2
   meta: ^1.17.0
   recoverbull:
     git:

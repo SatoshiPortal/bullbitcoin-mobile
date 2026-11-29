@@ -140,6 +140,40 @@ Future<VaultKeyOutcome> startVaultKeyFetch(
   return const _Nothing();
 }
 
+Future<VaultKeyOutcome> startPasskeyVaultKeyFetch(BuildContext context) async {
+  final cubit = context.read<VaultFlowCubit>();
+  final BitcoinNetwork? network;
+  switch (_network(context)) {
+    case Err(:final failure):
+      return _Failed(failure);
+    case Ok(:final value):
+      network = value;
+  }
+
+  VaultKey? key;
+  BackupSettings? settings;
+  final recovered = await cubit.passkeyVerificationKey();
+  if (recovered != null) {
+    key = recovered.key;
+    settings = recovered.settings;
+    await cubit.manual(key, network, capturedSettings: settings);
+  }
+
+  final state = cubit.state;
+  if (state.failure is VaultCancelledFailure) {
+    // Dismissing the platform sheet is a choice, not an error.
+    cubit.clearFailure();
+    return const _Nothing();
+  }
+  if (state.failure is VaultPassphraseRequiredFailure && key != null) {
+    cubit.clearFailure();
+    return _NeedsPassphrase(key, settings, network);
+  }
+  if (state.failure case final failure?) return _Failed(failure);
+  if (state.completion case final completion?) return _Completed(completion);
+  return const _Nothing();
+}
+
 /// Shows progress while the vault key is fetched, then leads to the outcome.
 class FetchVaultKeyPage extends StatefulWidget {
   final Future<VaultKeyOutcome> outcome;

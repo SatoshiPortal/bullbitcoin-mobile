@@ -79,6 +79,15 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   /// no server, so it must not wait for it.
   bool _connecting = false;
 
+  /// Whether this flow may offer a passkey at all; the build and network
+  /// decide, so an ordinary build never shows the entry point.
+  bool get passkeysAvailable => _session?.passkeysAvailable ?? false;
+
+  /// A stored vault offers its passkey only when it was created with this
+  /// build's relying party.
+  bool offersPasskeyFor(EncryptedVault vault) =>
+      _session?.offersPasskeyFor(vault) ?? false;
+
   VaultFlowCubit(
     this._settings,
     this._files,
@@ -301,6 +310,39 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
     if (value != null) _publish(vault: value.vault, completion: value);
+  }
+
+  /// Seals a new vault whose server password comes from a passkey; the
+  /// credential is registered only once the provider is confirmed.
+  Future<void> createWithPasskey(
+    VaultProvider provider, {
+    bool passphraseWarningAccepted = false,
+  }) async {
+    final value = await _run(
+      () =>
+          _session?.createWithPasskey(
+            provider: provider,
+            passphraseWarningAccepted: passphraseWarningAccepted,
+          ) ??
+          Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
+    );
+    if (value != null) _publish(vault: value.vault, completion: value);
+  }
+
+  /// One passkey authentication, then the same fetch the typed password runs.
+  Future<({VaultKey key, BackupSettings settings})?>
+  passkeyVerificationKey() async {
+    final vault = state.vault;
+    if (vault == null) return null;
+    return _run(
+      () =>
+          _session?.verificationKeyWithPasskey(vault: vault) ??
+          Future.value(
+            Err<({VaultKey key, BackupSettings settings}), RecoverBullFailure>(
+              unavailable,
+            ),
+          ),
+    );
   }
 
   /// Without [provider], the vault goes where the user first chose.
