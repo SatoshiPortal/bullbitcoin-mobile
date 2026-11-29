@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -743,6 +744,32 @@ void main() {
       final admitted = await prepare();
       await admitted.close();
     });
+
+    test(
+      'a close future held open does not stall a compatible preparation',
+      () async {
+        final first = await prepare();
+        final held = Completer<void>();
+        first.track(() => held.future);
+        // close() quarantines the lease before it awaits the disposer, so the
+        // next preparation retries a close that this test never lets return
+        // until the bounded preparation has already answered.
+        final closing = first.close();
+        final result = await fixtureCutover(directory)
+            .prepare(timeout: const Duration(milliseconds: 100))
+            .timeout(
+              const Duration(seconds: 2),
+              onTimeout: () => fail('prepare waited on a held close future'),
+            );
+        held.complete();
+        await closing;
+        // A shared lease is compatible with the quarantined one: the bounded
+        // retry leaves the lock held and the admission proceeds under its own.
+        expect(result, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
+        await (result as Ok<RuntimeAdmission, LegacyImportFailure>).value
+            .close();
+      },
+    );
 
     test(
       'an unconfirmed handle keeps every other admission excluded',

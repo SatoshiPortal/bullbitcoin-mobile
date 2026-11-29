@@ -218,12 +218,15 @@ final class StorageCutover {
   /// admission can succeed while it holds the OS lock, and this is the only
   /// production path that closes it. The retry refuses to release the lock for
   /// as long as one of its handles stays unconfirmed, so a competing or
-  /// background admission stays excluded.
+  /// background admission stays excluded. It is bounded by the same [timeout]
+  /// as the acquisition, because a disposer held on database closure or worker
+  /// shutdown must not strand preparation; a retry that runs out leaves that
+  /// close running and the admission below reports the contention.
   @useResult
   Future<Result<RuntimeAdmission, LegacyImportFailure>> prepare({
     Duration timeout = const Duration(seconds: 2),
   }) async {
-    await _retryQuarantinedLeases();
+    await _retryQuarantinedLeases(timeout: timeout);
     // Validate ready stores under a shared lease, even while WorkManager is
     // running. An unsuccessful probe can still need exclusive recovery, such
     // as an unpublished marker or a legacy schema that needs migration.
@@ -457,10 +460,13 @@ final class StorageCutover {
   ///
   /// A lease that still cannot confirm its handles keeps its OS lock, so this
   /// retry never weakens exclusion: the acquisition that follows reports the
-  /// contention to the caller instead of this step failing the start.
-  Future<void> _retryQuarantinedLeases() async {
+  /// contention to the caller instead of this step failing the start. It waits
+  /// at most [timeout], the budget the caller already allowed for acquiring its
+  /// own lease, so a held disposer cannot stall preparation that could still
+  /// admit a compatible shared lease.
+  Future<void> _retryQuarantinedLeases({required Duration timeout}) async {
     try {
-      await LifecycleAdmission.retryQuarantined();
+      await LifecycleAdmission.retryQuarantined(timeout: timeout);
     } on LifecycleException {
       return;
     }

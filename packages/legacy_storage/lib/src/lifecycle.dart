@@ -139,9 +139,28 @@ sealed class LifecycleAdmission {
     }
   }
 
-  static Future<void> retryQuarantined() async {
+  /// Retries leases that stayed quarantined after a late or failed native close.
+  ///
+  /// [timeout] bounds how long a caller waits. A disposer can wait on database
+  /// closure or worker shutdown, and one that never returns must not strand the
+  /// caller or a preparation that could still admit a compatible shared lease.
+  /// A timed-out wait leaves the close running and the lease quarantined, so
+  /// exclusion is unchanged and the next retry resumes the same close.
+  static Future<void> retryQuarantined({
+    Duration timeout = const Duration(seconds: 2),
+  }) async {
+    final clock = Stopwatch()..start();
     for (final admission in _quarantine.toList()) {
-      await admission.close();
+      final remaining = timeout - clock.elapsed;
+      if (remaining <= Duration.zero) return;
+      try {
+        await admission.close().timeout(remaining);
+      } on TimeoutException {
+        // The wait is abandoned, never the close: the lease stays quarantined
+        // with its OS lock and every outstanding handle until its resources
+        // confirm closure, and a later retry awaits that same close.
+        return;
+      }
     }
   }
 }
