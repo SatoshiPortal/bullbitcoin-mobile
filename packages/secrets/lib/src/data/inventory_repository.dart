@@ -357,6 +357,30 @@ final class InventoryRepository {
     }, Err.new);
   }
 
+  /// The first visible wallet on [network], by ID, whose external descriptor
+  /// holds one of [keys].
+  Future<Result<WalletRegistration?, SecretFailure>> findByPublicKey(
+    String view,
+    BitcoinNetwork network,
+    Set<String> keys,
+  ) async {
+    final networkCode = storedWalletNetwork(network);
+    if (networkCode == null) return const Err(UnsupportedNetworkFailure());
+    final result = await boundary(
+      () => _listRows(view, networkCode: networkCode),
+      orElse: FetchSecretFailure.new,
+    );
+    return result.fold((rows) {
+      for (final row in rows) {
+        final held = recipientKeys(row.read<String>('external_descriptor'));
+        if (held.intersection(keys).isEmpty) continue;
+        final wallet = decodeWalletRegistration(row.data);
+        if (wallet != null) return Ok(wallet);
+      }
+      return const Ok(null);
+    }, Err.new);
+  }
+
   Future<List<QueryRow>> _listRows(
     String view, {
     String? networkCode,

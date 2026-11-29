@@ -48,4 +48,10 @@ final class _UnavailableInventory implements WalletInventory {
   Future<Result<WalletSelection, SecretFailure>> walletsForNetwork(
     Network network,
   ) => throw StateError('Spend must resolve the exact wallet ID');
+
+  @override
+  Future<Result<WalletRegistration?, SecretFailure>> findWalletByPublicKey(
+    String text, {
+    required BitcoinNetwork network,
+  }) => throw StateError('Spend must resolve the exact wallet ID');
 }

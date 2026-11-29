@@ -302,6 +302,41 @@ void main() {
     );
   });
 
+  test('finds the wallet holding a key, in any version prefix', () async {
+    const key =
+        'tpubD6NzVbkrYhZ4XgiXtGrdW5XDAPFCL9h7we1vwNCpn8tGbBcgfVYjXyhWo4E1xkh56hjod1RhGjxbaTLV3X4FyWuejifB9jusQ46QzG87VKp';
+    const sameKeyAsVpub =
+        'vpub5SLqN2bLY4WeZJ9SmNJHsyzqVKreTXD4ZnPC22MugDNcjhKX5xNX9QiQWcE4SSRzVWyHWUihpKRT7hckDGNzVc69wSX2JPcfGeNiT5c2XZy';
+    const otherKey =
+        'tpubD6NzVbkrYhZ4XJDrzRvuxHEyQaPd1mwwdDofEJwekX18tAdsqeKfxss79AJzg1431FybXg5rfpTrJF4iAhyR7RubberdzEQXiRmXGADH2eA';
+    const other = 'wpkh([01234567/84h/1h/0h])';
+    const holder = 'wpkh([89abcdef/84h/1h/0h])';
+    const regtest = '$holder:regtest';
+    for (final (id, network, descriptor) in [
+      (other, 'bitcoinTestnet', "wpkh([01234567/84'/1'/0']$otherKey/0/*)"),
+      (holder, 'bitcoinTestnet', "wpkh([89abcdef/84'/1'/0']$key/0/*)"),
+      (regtest, 'bitcoinRegtest', "wpkh([89abcdef/84'/1'/0']$key/0/*)"),
+    ]) {
+      _value(
+        await inventory.registerWallet(
+          _registration(id, network: network, external: descriptor),
+        ),
+      );
+    }
+
+    Future<String?> find(String text, BitcoinNetwork network) async =>
+        _value(await inventory.findWalletByPublicKey(text, network: network))
+            ?.id;
+
+    expect(await find(sameKeyAsVpub, BitcoinNetwork.testnet), holder);
+    expect(
+      await find("wpkh([89abcdef/84'/1'/0']$key/0/*)", BitcoinNetwork.regtest),
+      regtest,
+    );
+    expect(await find(key, BitcoinNetwork.mainnet), isNull);
+    expect(await find('no key here', BitcoinNetwork.testnet), isNull);
+  });
+
   test(
     'selection is exact, stable, and preserves conflicting defaults',
     () async {
@@ -630,6 +665,7 @@ RegisteredWallet _registration(
   required String network,
   String signer = 'none',
   String? internal,
+  String? external,
   bool isDefault = false,
 }) => RegisteredWallet(
   id: id,
@@ -638,7 +674,8 @@ RegisteredWallet _registration(
   signer: signer,
   network: network,
   xpub: 'public-key-marker',
-  externalDescriptor: "wpkh([01234567/84'/1'/7']public-key-marker/0/*)",
+  externalDescriptor:
+      external ?? "wpkh([01234567/84'/1'/7']public-key-marker/0/*)",
   internalDescriptor: internal ?? 'wpkh(public-key-marker/1/*)',
   label: '',
   birthday: '2026-11-21T00:00:00Z',

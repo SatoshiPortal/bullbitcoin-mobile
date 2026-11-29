@@ -20,6 +20,16 @@ abstract interface class WalletInventory {
   @useResult
   Future<bool> mayNotifyArk(Fingerprint parent);
 
+  /// The visible wallet on [network] whose descriptor holds an extended
+  /// public key of [text], a key or a descriptor in any version prefix.
+  /// Compares the public keys inside the inventory; no descriptor leaves it.
+  /// `Ok(null)` when no wallet holds one, or [text] holds no key.
+  @useResult
+  Future<Result<WalletRegistration?, SecretFailure>> findWalletByPublicKey(
+    String text, {
+    required BitcoinNetwork network,
+  });
+
   /// Read choices for exactly [network], with no fallback to another network.
   /// Skips unreadable rows and marks the selection incomplete. If all rows
   /// are unreadable, returns an [UnreadableWalletFailure].
