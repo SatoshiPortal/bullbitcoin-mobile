@@ -2029,8 +2029,11 @@ void main() {
 
   /// The exchange fallback may only act when Boltz certainly created nothing.
   /// A creation request carries no such proof once it leaves the device, and
-  /// Boltz's create call re-checks the quote and records the swap after the
-  /// swap exists, so every failure of that call has to stay non-eligible.
+  /// Boltz's create call re-checks the quote and records the swap before it
+  /// answers, so the engine marks every failure after that point unconfirmed
+  /// and leaves only a preflight cause with its original meaning. These
+  /// doubles model that contract: they are the datasource, they do not
+  /// re-derive a phase of their own.
   group('creation fallback boundary', () {
     const masterKey = SwapMasterKeyModel(
       xprv: 'xprv',
@@ -2099,10 +2102,28 @@ void main() {
     });
 
     test(
+      'a preflight creation failure keeps its availability meaning',
+      () async {
+        stubPreflight();
+        stubCreateThrows(SwapCreationPreflightException(noAnswer()));
+
+        final failure = await createLiquidReceive();
+
+        expect(failure, isA<SwapsBoltzUnavailableFailure>());
+        expect(
+          SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+          isTrue,
+        );
+      },
+    );
+
+    test(
       'a creation request with no answer is never fallback-eligible',
       () async {
         stubPreflight();
-        stubCreateThrows(noAnswer());
+        stubCreateThrows(
+          const SwapCreationUnconfirmedException('no answer to the request'),
+        );
 
         final failure = await createLiquidReceive();
 
@@ -2122,11 +2143,29 @@ void main() {
         /// Boltz created the swap; the fee re-check that follows it got no
         /// answer. The swap exists, so the fallback would create a second one.
         stubCreateThrows(
-          BoltzApiException(
-            kind: 'IO',
-            message: 'Connection closed before full header was received',
+          const SwapCreationUnconfirmedException(
+            'quote re-check got no answer',
           ),
         );
+
+        final failure = await createLiquidReceive();
+
+        expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+        expect(
+          SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'a failure the datasource left unclassified is never fallback-eligible',
+      () async {
+        stubPreflight();
+
+        /// Last-resort guard: an engine path that forgets to mark its phase
+        /// must still not hand the fallback a swap that may exist.
+        stubCreateThrows(noAnswer());
 
         final failure = await createLiquidReceive();
 
