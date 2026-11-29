@@ -16,6 +16,15 @@ import 'package:bull_recoverbull/src/domain/usecases/delete_drive_vault_usecase.
 import 'package:bull_recoverbull/src/domain/usecases/export_drive_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
+import 'package:bull_recoverbull/src/data/passkey_password_deriver.dart';
+import 'package:bull_recoverbull/src/domain/passkey_port.dart';
+import 'package:bull_recoverbull/src/domain/repositories/key_server_session_repository.dart';
+import 'package:bull_recoverbull/src/domain/usecases/create_and_store_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/create_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/fetch_vault_key_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/manage_vault_session_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/open_key_server_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/save_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/ui/pages/password_input_page.dart';
@@ -72,6 +81,8 @@ VaultFlowPresentation flow({
   RecoverBullWalletPort? wallets,
   BackupMetadataRepository? metadata,
   AttemptMonitoringRepository? monitoring,
+  ManageVaultSessionUsecase? session,
+  EncryptedVault? vault,
 }) => VaultFlowPresentation(
   VaultFlowCubit(
     const ManageBackupSettingsUsecase(null, RecoverBullStorageFullFailure()),
@@ -82,7 +93,7 @@ VaultFlowPresentation flow({
       delete: DeleteDriveVaultUsecase(_Drive()),
       export: ExportDriveVaultUsecase(_Files(), _Drive()),
     ),
-    null,
+    session,
     CompleteVaultUsecase(
       TestVaultUsecase(vaults ?? _Vaults(), wallets ?? _Wallets()),
       RestoreVaultUsecase(vaults ?? _Vaults(), wallets ?? _Wallets()),
@@ -90,15 +101,56 @@ VaultFlowPresentation flow({
       monitoring,
     ),
     unavailable: const RecoverBullStorageFullFailure(),
-    vault: EncryptedVault(
-      id: '11' * 32,
-      salt: '22' * 16,
-      ciphertext: List.filled(64, 0),
-      createdAt: DateTime.utc(2026),
-    ),
+    vault:
+        vault ??
+        EncryptedVault(
+          id: '11' * 32,
+          salt: '22' * 16,
+          ciphertext: List.filled(64, 0),
+          createdAt: DateTime.utc(2026),
+        ),
   ),
   const Ok(BitcoinNetwork.testnet),
   null,
+);
+
+/// A flow whose build allows passkeys, so the page can offer them.
+ManageVaultSessionUsecase passkeySession() {
+  final metadata = _Metadata();
+  final monitoring = _Monitoring();
+  final fetch = FetchVaultKeyUsecase(monitoring);
+  return ManageVaultSessionUsecase(
+    metadata,
+    OpenKeyServerUsecase(metadata, _Sessions()),
+    fetch,
+    CreateAndStoreVaultUsecase(
+      CreateVaultUsecase(_Vaults(), _Wallets()),
+      SaveVaultUsecase(_Files(), _Drive()),
+      metadata,
+      monitoring,
+      fetch,
+    ),
+    CompleteVaultUsecase(
+      TestVaultUsecase(_Vaults(), _Wallets()),
+      RestoreVaultUsecase(_Vaults(), _Wallets()),
+      metadata,
+      monitoring,
+    ),
+    passkeys: _Passkeys(),
+    passkeyPasswords: const PasskeyPasswordDeriver(),
+  );
+}
+
+EncryptedVault passkeyVault() => EncryptedVault(
+  id: '11' * 32,
+  salt: '22' * 16,
+  ciphertext: List.filled(64, 0),
+  createdAt: DateTime.utc(2026),
+  passkey: VaultPasskey(
+    rpId: _Passkeys._rpId,
+    credentialId: const [1, 2, 3],
+    prfSalt: List.generate(32, (i) => i),
+  ),
 );
 
 void main() {
@@ -327,6 +379,85 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the passkey entry point comes first, above a fixed keypad', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (_) async => true,
+    );
+    final presentation = flow(session: passkeySession());
+    await tester.pumpWidget(secure(presentation));
+    await tester.pumpAndSettle();
+
+    final passkey = find.widgetWithText(BullButton, 'Use a passkey instead');
+    final password = find.widgetWithText(BullButton, 'Pick a password instead');
+    expect(passkey, findsOneWidget);
+    expect(password, findsOneWidget);
+    expect(
+      tester.getTopLeft(passkey).dy,
+      lessThan(tester.getTopLeft(password).dy),
+    );
+
+    // The keypad and its action stay pinned under the scrollable choices.
+    final screen =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final action = find.widgetWithText(BullButton, 'Continue');
+    expect(tester.getBottomLeft(action).dy, greaterThan(screen * 0.8));
+    expect(
+      tester.getBottomLeft(action).dy,
+      greaterThan(tester.getBottomLeft(passkey).dy),
+    );
+    await tester.pumpWidget(app(const SizedBox.shrink()));
+    await presentation.close();
+  });
+
+  testWidgets('a passkey vault offers its passkey before the manual key', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (_) async => true,
+    );
+    final presentation = flow(session: passkeySession(), vault: passkeyVault());
+    await tester.pumpWidget(recovery(presentation));
+    await tester.pumpAndSettle();
+
+    final passkey = find.widgetWithText(BullButton, 'Use a passkey instead');
+    final manual = find.widgetWithText(BullButton, 'Enter a vault key instead');
+    expect(passkey, findsOneWidget);
+    expect(manual, findsOneWidget);
+    expect(
+      tester.getTopLeft(passkey).dy,
+      lessThan(tester.getTopLeft(manual).dy),
+    );
+    await tester.pumpWidget(app(const SizedBox.shrink()));
+    await presentation.close();
+  });
+
+  testWidgets('a vault without passkey metadata hides the entry point', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (_) async => true,
+    );
+    final presentation = flow(session: passkeySession());
+    await tester.pumpWidget(recovery(presentation));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Use a passkey instead'), findsNothing);
+    expect(
+      find.widgetWithText(BullButton, 'Enter a vault key instead'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(app(const SizedBox.shrink()));
+    await presentation.close();
+  });
+
   for (final proceedWithout in [false, true]) {
     testWidgets(
       'passphrase retry and explicit sibling choice: $proceedWithout',
@@ -385,6 +516,26 @@ void main() {
     );
   }
 }
+
+/// A build-configured relying party whose ceremonies always succeed.
+final class _Passkeys implements PasskeyPort {
+  static const _rpId = 'passkey-demo.ethicnology.com';
+
+  @override
+  String get rpId => _rpId;
+
+  @override
+  Future<Result<({VaultPasskey passkey, Uint8List prf}), RecoverBullFailure>>
+  register({required String userId}) async =>
+      const Err(VaultPasskeyUnavailableFailure());
+
+  @override
+  Future<Result<Uint8List, RecoverBullFailure>> authenticate(
+    VaultPasskey passkey,
+  ) async => Ok(Uint8List.fromList(List.filled(32, 7)));
+}
+
+final class _Sessions extends Fake implements KeyServerSessionRepository {}
 
 final class _Files extends Fake implements FileSystem {}
 
