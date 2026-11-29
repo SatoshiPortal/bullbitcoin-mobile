@@ -212,10 +212,18 @@ final class StorageCutover {
   /// An unpublished temporary marker that never decoded restarts the first
   /// publication, but only after the checks below re-prove that no destination
   /// and no owner receipt exists; any other evidence still refuses.
+  ///
+  /// A leased resource whose native closure was acknowledged only after an
+  /// earlier attempt is retried here before any new lease is requested: no
+  /// admission can succeed while it holds the OS lock, and this is the only
+  /// production path that closes it. The retry refuses to release the lock for
+  /// as long as one of its handles stays unconfirmed, so a competing or
+  /// background admission stays excluded.
   @useResult
   Future<Result<RuntimeAdmission, LegacyImportFailure>> prepare({
     Duration timeout = const Duration(seconds: 2),
   }) async {
+    await _retryQuarantinedLeases();
     // Validate ready stores under a shared lease, even while WorkManager is
     // running. An unsuccessful probe can still need exclusive recovery, such
     // as an unpublished marker or a legacy schema that needs migration.
@@ -442,6 +450,19 @@ final class StorageCutover {
       } on LifecycleException {
         // Failed resources remain strongly retained by the admission.
       }
+    }
+  }
+
+  /// Retries leases that stayed quarantined after a late or failed native close.
+  ///
+  /// A lease that still cannot confirm its handles keeps its OS lock, so this
+  /// retry never weakens exclusion: the acquisition that follows reports the
+  /// contention to the caller instead of this step failing the start.
+  Future<void> _retryQuarantinedLeases() async {
+    try {
+      await LifecycleAdmission.retryQuarantined();
+    } on LifecycleException {
+      return;
     }
   }
 
