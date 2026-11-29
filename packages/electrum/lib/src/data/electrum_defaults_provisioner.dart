@@ -126,13 +126,27 @@ class ElectrumDefaultsProvisioner {
   }
 }
 
-/// Whether [error] is SQLite refusing transaction entry because another writer
-/// holds the database.
+/// The statement drift uses to acquire the write transaction.
 ///
-/// Only `SQLITE_BUSY` (result code 5) on entry is retried. `SQLITE_LOCKED` (6),
-/// a rollback failure or a failure raised after the transaction callback
-/// started describe a different problem and are reported as failures.
-bool _isEntryContention(Exception error) => _sqliteResultCode(error) == 5;
+/// A refusal of any other statement, including the parent connection open that
+/// drift performs before it creates the transaction, is not contention on this
+/// transaction's entry.
+const _transactionEntryStatement = 'BEGIN IMMEDIATE';
+
+/// Whether [error] is SQLite refusing this transaction's entry because another
+/// writer holds the database.
+///
+/// Only `SQLITE_BUSY` (result code 5) while running
+/// [_transactionEntryStatement] is retried. `SQLITE_LOCKED` (6), a failure
+/// while opening the parent connection, a rollback failure or a failure raised
+/// after the transaction callback started describe a different problem and are
+/// reported as failures.
+bool _isEntryContention(Exception error) {
+  final failure = _sqliteException(error);
+  return failure != null &&
+      failure.resultCode == 5 &&
+      failure.causingStatement == _transactionEntryStatement;
+}
 
 /// Unwraps the exception drift and sqflite layers add around the engine's own.
 ///
@@ -140,13 +154,13 @@ bool _isEntryContention(Exception error) => _sqliteResultCode(error) == 5;
 /// reports it as [DriftRemoteException.remoteCause], and drift can add context
 /// with [DriftWrappedException.cause]. The chain is walked until an engine
 /// exception is found, without classifying on message text.
-int? _sqliteResultCode(Object error) {
+SqliteException? _sqliteException(Object error) {
   Object? current = error;
   final seen = <Object>{};
   while (current != null && seen.add(current)) {
     switch (current) {
-      case SqliteException(:final resultCode):
-        return resultCode;
+      case SqliteException():
+        return current;
       case DriftRemoteException(:final remoteCause):
         current = remoteCause;
       case DriftWrappedException(:final cause):
