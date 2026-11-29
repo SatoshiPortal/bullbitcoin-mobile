@@ -228,7 +228,17 @@ class _LedgerActionViewState extends State<_LedgerActionView> {
 
     if (state.status == LedgerOperationStatus.scanning ||
         state.status == LedgerOperationStatus.connecting) {
-      return const SizedBox(width: 80, height: 80);
+      final usb = switch ((state.status, state.connectedDevice)) {
+        (LedgerOperationStatus.connecting, final device?) =>
+          device.connectionType == LedgerConnectionType.usb,
+        _ =>
+          !(widget.parameters.requestedDeviceType?.supportsBluetooth ?? true),
+      };
+      return Icon(
+        usb ? Icons.usb : Icons.bluetooth_searching,
+        size: 80,
+        color: context.bull.primary,
+      );
     }
 
     IconData icon;
