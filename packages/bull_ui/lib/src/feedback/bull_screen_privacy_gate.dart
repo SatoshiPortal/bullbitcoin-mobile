@@ -22,6 +22,12 @@ import 'package:material_ui/material_ui.dart';
 /// it stands when the gate is built, and its updates afterwards. A revocation
 /// from either source hides the secret on screen, and only a later confirmed
 /// permission draws it again.
+///
+/// The gate only hides controls: a press released after a revocation still
+/// reaches the control it went down on, so an action that hands the secret
+/// somewhere else — a clipboard copy, a share sheet — must read the permission
+/// again at the moment it acts, typically `screenPrivacyPermitted`, and do
+/// nothing when it is `false`.
 class BullScreenPrivacyGate extends StatefulWidget {
   const BullScreenPrivacyGate({
     super.key,
