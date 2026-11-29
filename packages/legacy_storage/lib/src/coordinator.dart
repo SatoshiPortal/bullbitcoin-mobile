@@ -713,14 +713,17 @@ final class StorageCutover {
   /// does not read.
   ///
   /// The temporary file is scratch space for the next publication, so it is
-  /// only inspected for that claim: empty, truncated or missing-field content
-  /// makes none and keeps the reviewed recovery, whether a marker is published
-  /// or not. A published marker still keeps authority over such content.
+  /// only inspected for that claim: empty, truncated, undecodable or
+  /// missing-field content makes none and keeps the reviewed recovery, whether
+  /// a marker is published or not. A published marker still keeps authority
+  /// over such content. The bytes are decoded here because [File.readAsString]
+  /// reports invalid UTF-8 as a [FileSystemException] instead, which would turn
+  /// an incomplete first write into a failed start.
   Future<void> _refuseForeignTemporary() async {
     final temporary = File('${_marker.path}.tmp');
     if (!await temporary.exists()) return;
     try {
-      _CutoverMarker.decode(await temporary.readAsString());
+      _CutoverMarker.decode(utf8.decode(await temporary.readAsBytes()));
     } on _IncompatibleMarker {
       rethrow;
     } on FormatException {

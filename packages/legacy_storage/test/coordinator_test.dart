@@ -761,6 +761,31 @@ void main() {
       },
     );
 
+    // Incomplete UTF-8 is not a format claim either: the published marker keeps
+    // authority, and the bytes survive untouched.
+    for (final (label, tail) in [
+      ('a trailing single byte', [0xC3]),
+      ('a truncated multibyte sequence', [0xE2, 0x82]),
+    ]) {
+      test('a published marker keeps authority over $label', () async {
+        await (await prepare()).close();
+        final published = await publishedMarker().readAsBytes();
+        final pending = pendingMarker();
+        await pending.parent.create(recursive: true);
+        await pending.writeAsBytes([
+          ...utf8.encode('{"version": 2, "protocol": "split-v1"'),
+          0x2C,
+          ...tail,
+        ]);
+        final torn = await pending.readAsBytes();
+        final admitted = await fixtureCutover(directory).admit();
+        if (admitted case Ok(:final value)) await value.close();
+        expect(admitted, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pending.readAsBytes(), torn);
+        expect(await publishedMarker().readAsBytes(), published);
+      });
+    }
+
     test(
       'a truncated string version still restarts the first publication',
       () async {
