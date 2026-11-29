@@ -17,6 +17,12 @@ import 'retirement.dart';
 /// Last published schema of the source imported by split-v1.
 const splitV1SourceSchemaVersion = 16;
 
+/// Marker protocol and the versions this build reads. A retirement bumps the
+/// version and an older decoder refuses it: that is the anti-rollback
+/// protection, so a version outside this set is never recovery material.
+const _markerProtocol = 'split-v1';
+const _supportedMarkerVersions = {1, 2, 3};
+
 /// Every legacy obligation, including projections from shared historical rows.
 const splitV1Owners = <String>{
   'electrum',
@@ -211,7 +217,9 @@ final class StorageCutover {
   ///
   /// An unpublished temporary marker that never decoded restarts the first
   /// publication, but only after the checks below re-prove that no destination
-  /// and no owner receipt exists; any other evidence still refuses.
+  /// and no owner receipt exists; any other evidence still refuses. A complete
+  /// temporary marker that advertises a version or protocol this build does not
+  /// read is refused and left untouched.
   ///
   /// A leased resource whose native closure was acknowledged only after an
   /// earlier attempt is retried here before any new lease is requested: no
@@ -680,6 +688,9 @@ final class StorageCutover {
         try {
           pending = _CutoverMarker.decode(await temporary.readAsString());
           _validate(pending);
+        } on _IncompatibleMarker {
+          // Another format owns this store: refuse it and leave it untouched.
+          rethrow;
         } on FormatException {
           throw const _TornUnpublishedMarker();
         }
@@ -758,7 +769,7 @@ final class _CutoverMarker {
   /// older decoders reject it: that is the anti-rollback protection.
   Map<String, Object> get json => {
     'version': state == RetirementState.importing ? 2 : 3,
-    'protocol': 'split-v1',
+    'protocol': _markerProtocol,
     'sourceSchemaVersion': sourceSchemaVersion,
     'state': state.name,
     'initialFresh': initialFresh,
@@ -774,11 +785,19 @@ final class _CutoverMarker {
 
   static _CutoverMarker decode(String text) {
     final value = jsonDecode(text);
-    if (value is! Map<String, dynamic> ||
-        (value['version'] != 1 &&
-            value['version'] != 2 &&
-            value['version'] != 3) ||
-        value['protocol'] != 'split-v1' ||
+    if (value is! Map<String, dynamic>) {
+      throw const FormatException('Invalid cutover marker');
+    }
+    // A complete marker that advertises a format this build does not read is
+    // evidence of another version's state, not of an incomplete first write.
+    final version = value['version'];
+    final protocol = value['protocol'];
+    if ((version is int && !_supportedMarkerVersions.contains(version)) ||
+        (protocol is String && protocol != _markerProtocol)) {
+      throw const _IncompatibleMarker();
+    }
+    if (version is! int ||
+        protocol != _markerProtocol ||
         value['sourceSchemaVersion'] is! int ||
         value['initialFresh'] is! bool ||
         value['sourceEstablished'] is! bool ||
@@ -857,6 +876,17 @@ final class _CutoverMarker {
 /// undecodable temporary file can be the torn first publication.
 final class _TornUnpublishedMarker implements Exception {
   const _TornUnpublishedMarker();
+}
+
+/// A complete temporary marker that explicitly advertises a version or
+/// protocol this build does not read.
+///
+/// Regenerating that file would destroy the only record of another format's
+/// state, so it is refused. It stays a [FormatException] so every caller keeps
+/// mapping it to its bounded failure instead of the torn-first-publication
+/// recovery.
+final class _IncompatibleMarker extends FormatException {
+  const _IncompatibleMarker();
 }
 
 Future<DriftIsolate> _spawnSourceWorker(

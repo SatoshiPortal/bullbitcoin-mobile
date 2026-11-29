@@ -619,6 +619,39 @@ void main() {
       );
     }
 
+    // Complete JSON whose only defect is the advertised format. Recovery of an
+    // incomplete first write must not overwrite another version's evidence.
+    for (final incompatible in [
+      ('version', 4, 'split-v1'),
+      ('protocol', 2, 'split-v2'),
+    ]) {
+      test(
+        'an unsupported temporary marker ${incompatible.$1} stays refused and '
+        'untouched',
+        () async {
+          final content = jsonEncode({
+            'version': incompatible.$2,
+            'protocol': incompatible.$3,
+            'sourceSchemaVersion': 16,
+            'state': 'importing',
+            'initialFresh': true,
+            'sourceEstablished': false,
+            'origins': {'pilot': 'fresh', 'later': 'fresh'},
+            'admittedOwners': <String>[],
+          });
+          await tearPending(content);
+          expect(
+            await fixtureCutover(directory).prepare(),
+            isA<Err<RuntimeAdmission, LegacyImportFailure>>(),
+          );
+          expect(await pendingMarker().readAsString(), content);
+          expect(publishedMarker().existsSync(), isFalse);
+          expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+          expect(File('${directory.path}/pilot.sqlite').existsSync(), isFalse);
+        },
+      );
+    }
+
     test(
       'a torn first publication keeps the established source and imports it',
       () async {
