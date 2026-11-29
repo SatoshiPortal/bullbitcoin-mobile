@@ -1,7 +1,15 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:settings/testing.dart';
-import 'package:drift/drift.dart' show QueryExecutor;
+import 'package:drift/drift.dart'
+    show
+        ApplyInterceptor,
+        DriftWrappedException,
+        QueryInterceptor,
+        QueryExecutor,
+        QueryExecutorUser;
+import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:drift/native.dart';
 import 'package:electrum/electrum.dart';
 import 'package:electrum/setup.dart';
@@ -55,6 +63,96 @@ ElectrumTestDatabase _openCatalog(QueryExecutor executor) =>
       schemaVersion: SqliteDatabase.currentSchemaVersion,
     );
 
+/// Test-only executor interceptor for transaction-entry contention.
+///
+/// It records the typed SQLite result code a refused statement was reported
+/// with, and calls [onBusy] as soon as the refusal happened, so a lock holder
+/// can be released deterministically instead of on a timed delay.
+final class _EntryContentionInterceptor extends QueryInterceptor {
+  _EntryContentionInterceptor({this.onBusy});
+
+  final void Function()? onBusy;
+
+  /// Every SQLite result code a statement was refused with, so the assertions
+  /// see the typed value instead of a message.
+  final sqliteResultCodes = <int>[];
+
+  /// Drift sends the transaction's `BEGIN IMMEDIATE` from
+  /// [TransactionExecutor.ensureOpen], before it runs the callback, so entry
+  /// contention is only observable here.
+  @override
+  Future<bool> ensureOpen(QueryExecutor executor, QueryExecutorUser user) =>
+      _observe(executor.ensureOpen(user));
+
+  @override
+  Future<void> runCustom(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _observe(executor.runCustom(statement, args));
+
+  @override
+  Future<int> runDelete(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _observe(executor.runDelete(statement, args));
+
+  @override
+  Future<int> runInsert(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _observe(executor.runInsert(statement, args));
+
+  @override
+  Future<int> runUpdate(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _observe(executor.runUpdate(statement, args));
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _observe(executor.runSelect(statement, args));
+
+  Future<T> _observe<T>(Future<T> operation) async {
+    try {
+      return await operation;
+    } on Exception catch (error) {
+      switch (_sqliteResultCode(error)) {
+        case final code?:
+          sqliteResultCodes.add(code);
+          if (code == 5) onBusy?.call();
+        case null:
+          break;
+      }
+      rethrow;
+    }
+  }
+}
+
+int? _sqliteResultCode(Object error) {
+  Object? current = error;
+  final seen = <Object>{};
+  while (current != null && seen.add(current)) {
+    switch (current) {
+      case SqliteException(:final resultCode):
+        return resultCode;
+      case DriftRemoteException(:final remoteCause):
+        current = remoteCause;
+      case DriftWrappedException(:final cause):
+        current = cause;
+      case _:
+        return null;
+    }
+  }
+  return null;
+}
+
 Future<void> _withLegacyDatabase(
   File file,
   Future<void> Function(SqliteDatabase) use,
@@ -71,6 +169,59 @@ Future<void> _initializeLegacyDatabase(File file) =>
     _withLegacyDatabase(file, (legacy) async {
       await legacy.customSelect('SELECT 1').getSingle();
     });
+
+/// Opens [file] on two independent connections and holds a real write
+/// transaction on the holder for the duration of [use]. The connection under
+/// test runs in a background isolate and is intercepted by
+/// [_EntryContentionInterceptor]; with [releaseOnContention] the holder commits
+/// as soon as transaction entry was refused.
+Future<void> _withHeldWriteTransaction(
+  File file, {
+  required bool releaseOnContention,
+  required Future<void> Function(
+    ElectrumTestDatabase database,
+    _EntryContentionInterceptor interceptor,
+  )
+  use,
+}) async {
+  final release = Completer<void>();
+  final interceptor = _EntryContentionInterceptor(
+    onBusy: releaseOnContention
+        ? () {
+            if (!release.isCompleted) release.complete();
+          }
+        : null,
+  );
+  final holder = _openCatalog(NativeDatabase(file));
+  final database = _openCatalog(
+    NativeDatabase.createInBackground(file).interceptWith(interceptor),
+  );
+  final lockHeld = Completer<void>();
+  try {
+    // Model an interrupted or older unreleased foreground provisioning.
+    await database.select(database.electrumSettings).get();
+    await database.delete(database.electrumSettings).go();
+    await database.delete(database.electrumServers).go();
+    await holder.customStatement(
+      'CREATE TABLE IF NOT EXISTS lock_holder (id INTEGER)',
+    );
+    final held = holder.transaction(() async {
+      await holder.customInsert('INSERT INTO lock_holder (id) VALUES (1)');
+      lockHeld.complete();
+      await release.future;
+    });
+    await lockHeld.future;
+    try {
+      await use(database, interceptor);
+    } finally {
+      if (!release.isCompleted) release.complete();
+      await held;
+    }
+  } finally {
+    await database.close();
+    await holder.close();
+  }
+}
 
 void main() {
   late File legacyFile;
@@ -358,6 +509,78 @@ void main() {
       await first.close();
       directory.deleteSync(recursive: true);
     }
+  });
+
+  test(
+    'transaction entry contention is retried until the holder commits',
+    () async {
+      final directory = Directory.systemTemp.createTempSync(
+        'electrum-provision-contention-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/test.sqlite');
+      await _initializeLegacyDatabase(file);
+      await _withHeldWriteTransaction(
+        file,
+        releaseOnContention: true,
+        use: (database, interceptor) async {
+          final result = await _prepare(
+            ElectrumDefaultsProvisioner(database),
+            NetworkEnv.regtest,
+          );
+          expect(interceptor.sqliteResultCodes, isNotEmpty);
+          expect(interceptor.sqliteResultCodes, everyElement(5));
+          expect(result, isA<Ok>());
+          final settings = await database
+              .select(database.electrumSettings)
+              .get();
+          expect(
+            settings.map((row) => row.network),
+            unorderedEquals([
+              ElectrumServerNetwork.bitcoinRegtest,
+              ElectrumServerNetwork.liquidRegtest,
+            ]),
+          );
+          final servers = await database.select(database.electrumServers).get();
+          expect(
+            servers.map((row) => row.url),
+            unorderedEquals([
+              _fixtureProfile.endpoint(isLiquid: false),
+              _fixtureProfile.endpoint(isLiquid: true),
+            ]),
+          );
+          expect(servers, hasLength(2));
+        },
+      );
+    },
+  );
+
+  test('contention held through every attempt fails without writing', () async {
+    final directory = Directory.systemTemp.createTempSync(
+      'electrum-provision-exhaustion-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/test.sqlite');
+    await _initializeLegacyDatabase(file);
+    await _withHeldWriteTransaction(
+      file,
+      releaseOnContention: false,
+      use: (database, interceptor) async {
+        final result = await _prepare(
+          ElectrumDefaultsProvisioner(database),
+          NetworkEnv.regtest,
+        );
+        expect(switch (result) {
+          Err(:final failure) => failure,
+          Ok() => null,
+        }, isA<ElectrumSaveFailure>());
+        // One immediate attempt and four retries, each refused at entry.
+        expect(interceptor.sqliteResultCodes, hasLength(5));
+        expect(interceptor.sqliteResultCodes, everyElement(5));
+        expect(await database.select(database.electrumSettings).get(), isEmpty);
+        expect(await database.select(database.electrumServers).get(), isEmpty);
+      },
+    );
   });
 
   test('configured host replaces only managed defaults, preserving priority and custom URLs', () async {
