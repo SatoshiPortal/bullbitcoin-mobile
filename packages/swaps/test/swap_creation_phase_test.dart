@@ -11,6 +11,14 @@ BoltzApiException _answered(int status) => BoltzApiException(
   message: 'HTTP Status Not Success: $status, {"error":"quote moved"}',
 );
 
+/// A rejection the native factory raised after Boltz had already answered —
+/// boltz-client itself reports mismatched response data this way. It carries
+/// no HTTP status, so the swap it describes may exist.
+BoltzApiException _protocolError() => BoltzApiException(
+  kind: 'Protocol',
+  message: 'reverse swap response is missing the lockup address',
+);
+
 /// Boltz creates the swap inside the request it answers: it re-checks the
 /// quote and records the swap before answering. Only a refusal it sent back
 /// proves that nothing exists, so which phase a failure belongs to decides
@@ -51,6 +59,20 @@ void main() {
 
       expect(failure, isA<SwapsBoltzRejectedFailure>());
       expect(route.fallsBackToExchangeAfter(failure), isFalse);
+    });
+
+    test('an amount limit before the request keeps its amount meaning', () {
+      const error = SwapsAmountOutOfLimitsException(
+        minSat: 25000,
+        maxSat: 1000000,
+      );
+
+      final classified = SwapCreationAttempt().classify(error);
+
+      final failure = failureOf(preflightCause(classified));
+
+      expect(failure, isA<SwapsAmountOutOfLimitsFailure>());
+      expect(route.fallsBackToExchangeAfter(failure), isTrue);
     });
   });
 
@@ -101,6 +123,42 @@ void main() {
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
       expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
+
+    test('a statusless native rejection is unconfirmed', () async {
+      final attempt = SwapCreationAttempt();
+      final error = _protocolError();
+
+      await expectLater(
+        attempt.send(() async => throw error),
+        throwsA(same(error)),
+      );
+
+      final failure = failureOf(attempt.classify(error));
+
+      expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+      expect(route.fallsBackToExchangeAfter(failure), isFalse);
+    });
+
+    test(
+      'an amount limit raised while the request runs is unconfirmed',
+      () async {
+        final attempt = SwapCreationAttempt();
+        const error = SwapsAmountOutOfLimitsException(
+          minSat: 25000,
+          maxSat: 1000000,
+        );
+
+        await expectLater(
+          attempt.send(() async => throw error),
+          throwsA(same(error)),
+        );
+
+        final failure = failureOf(attempt.classify(error));
+
+        expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+        expect(route.fallsBackToExchangeAfter(failure), isFalse);
+      },
+    );
   });
 
   group('once the request returned', () {
@@ -152,16 +210,19 @@ void main() {
   });
 
   group('refusal predicate', () {
-    test('a definitive answer is a refusal, a missing one is not', () {
+    test('only a parsed 4xx answer other than 418 refuses', () {
       expect(isSwapCreationRefusal(_answered(400)), isTrue);
-      expect(isSwapCreationRefusal(_noAnswer()), isFalse);
-      expect(isSwapCreationRefusal(_answered(503)), isFalse);
+      expect(isSwapCreationRefusal(_answered(429)), isTrue);
       expect(isSwapCreationRefusal(_answered(418)), isFalse);
+      expect(isSwapCreationRefusal(_answered(503)), isFalse);
+      expect(isSwapCreationRefusal(_answered(302)), isFalse);
+      expect(isSwapCreationRefusal(_noAnswer()), isFalse);
+      expect(isSwapCreationRefusal(_protocolError()), isFalse);
       expect(
         isSwapCreationRefusal(
           const SwapsAmountOutOfLimitsException(minSat: 1000, maxSat: 1000000),
         ),
-        isTrue,
+        isFalse,
       );
       expect(isSwapCreationRefusal(SwapsException('other')), isFalse);
     });
