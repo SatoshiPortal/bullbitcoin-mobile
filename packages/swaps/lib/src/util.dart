@@ -236,11 +236,21 @@ class SwapCreationPreflightException implements Exception {
   String toString() => cause.toString();
 }
 
-/// Whether [error] is Boltz refusing a creation request it did receive: a
-/// definite answer, so nothing was created.
+/// Whether [error] is Boltz refusing a creation request it did receive: only
+/// a parsed HTTP 4xx answer proves the server declined the request, so nothing
+/// was created. A statusless native validation or protocol error is not a
+/// refusal — Boltz may have answered before the native factory rejected what
+/// it read — and neither is 418, which the engine treats as no answer. Amount
+/// limits are only a refusal when preflight, where [SwapCreationAttempt]
+/// wraps them before this predicate is consulted.
 bool isSwapCreationRefusal(Object error) =>
-    error is SwapsAmountOutOfLimitsException ||
-    (error is BoltzApiException && !error.isUnreachable);
+    error is BoltzApiException && _isAnsweredRefusal(error.statusCode);
+
+bool _isAnsweredRefusal(int? statusCode) =>
+    statusCode != null &&
+    statusCode >= 400 &&
+    statusCode < 500 &&
+    statusCode != 418;
 
 /// The one boundary that decides what a creation failure proves: before
 /// [send] nothing was sent, a refusal *by* [send] shows Boltz declined, and
