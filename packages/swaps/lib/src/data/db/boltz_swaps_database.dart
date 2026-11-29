@@ -73,7 +73,7 @@ class LegacyImportReceipts extends Table {
 )
 class BoltzSwapsDatabase extends _$BoltzSwapsDatabase {
   static const String name = 'boltz_swaps';
-  static const schema = 3;
+  static const schema = 1;
 
   BoltzSwapsDatabase(super.executor);
 
@@ -87,39 +87,12 @@ class BoltzSwapsDatabase extends _$BoltzSwapsDatabase {
         if (!await _hasTable(table.actualTableName)) await m.createTable(table);
       }
     }),
-    onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from >= to || to > schema) {
-        throw const _UnsupportedBoltzSchema();
-      }
-      if (from < 2) {
-        // Guarded: a re-run of this step (another connection upgraded
-        // first) must leave the table unchanged.
-        final existing = {
-          for (final row in await customSelect(
-            "PRAGMA table_info('swaps')",
-          ).get())
-            row.read<String>('name'),
-        };
-        if (!existing.contains('pending_lockup_tx')) {
-          await migrator.addColumn(swaps, swaps.pendingLockupTx);
-        }
-        if (!existing.contains('pending_lockup_txid')) {
-          await migrator.addColumn(swaps, swaps.pendingLockupTxid);
-        }
-        if (!existing.contains('provider')) {
-          await migrator.addColumn(swaps, swaps.provider);
-        }
-      }
-      if (from < 3) {
-        await transaction(() async {
-          if (!await _hasTable('auto_swap')) {
-            await migrator.createTable(autoSwap);
-          }
-          if (!await _hasTable('legacy_import_receipts')) {
-            await migrator.createTable(legacyImportReceipts);
-          }
-        });
-      }
+    onUpgrade: (_, _, _) async {
+      // The owner schema starts at 1 and no earlier version was ever
+      // published. drift also routes a downgrade here, so refusing every
+      // upgrade keeps an existing file from being relabelled with a version
+      // it does not satisfy.
+      throw const _UnsupportedBoltzSchema();
     },
   );
 

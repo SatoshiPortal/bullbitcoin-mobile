@@ -151,6 +151,8 @@ void main() {
     try {
       await old.customStatement('DROP TABLE auto_swap');
       await old.customStatement('DROP TABLE legacy_import_receipts');
+      // `2` is the standalone *source* version the cutover accepts, not the
+      // owner schema (now 1). The rows above came from the owner DDL.
       await old.customStatement('PRAGMA user_version = 2');
       await old.customStatement(
         "INSERT INTO swap_data_migrations (name,completed_at) "
