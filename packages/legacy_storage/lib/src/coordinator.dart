@@ -208,7 +208,10 @@ final class StorageCutover {
 
   /// Production must supply the complete manifest in one release. An incomplete
   /// development slice never retires the source or advances to retired.
-  @useResult
+  ///
+  /// An unpublished temporary marker that never decoded restarts the first
+  /// publication, but only after the checks below re-prove that no destination
+  /// and no owner receipt exists; any other evidence still refuses.  @useResult
   Future<Result<RuntimeAdmission, LegacyImportFailure>> prepare({
     Duration timeout = const Duration(seconds: 2),
   }) async {
@@ -233,7 +236,12 @@ final class StorageCutover {
       if (exclusive is! ExclusiveAdmission) {
         throw const LifecycleException('admission');
       }
-      var marker = await _read(recover: true);
+      _CutoverMarker? marker;
+      try {
+        marker = await _read(recover: true);
+      } on _TornUnpublishedMarker {
+        marker = null;
+      }
       if (marker != null && marker.state != RetirementState.importing) {
         _validate(marker);
         return Err(_retirementBlock(marker));
@@ -640,8 +648,13 @@ final class StorageCutover {
       if (await File('${_marker.path}.tmp').exists()) {
         if (!recover) throw const LifecycleException('unpublished_marker');
         final temporary = File('${_marker.path}.tmp');
-        final pending = _CutoverMarker.decode(await temporary.readAsString());
-        _validate(pending);
+        final _CutoverMarker pending;
+        try {
+          pending = _CutoverMarker.decode(await temporary.readAsString());
+          _validate(pending);
+        } on FormatException {
+          throw const _TornUnpublishedMarker();
+        }
         await temporary.rename(_marker.path);
         syncLifecycleDirectory(directory);
         return pending;
@@ -804,6 +817,18 @@ final class _CutoverMarker {
       retireDoneSteps: doneSteps,
     );
   }
+}
+
+/// An unpublished temporary marker whose contents never decoded.
+///
+/// It exists only while no marker file has been published, and the first
+/// publication happens before any owner is prepared and before the source is
+/// opened, so a caller may restart that publication after proving that no
+/// destination and no owner receipt exists. A temporary marker that decodes but
+/// fails validation, and any marker that was published, keep refusing: only an
+/// undecodable temporary file can be the torn first publication.
+final class _TornUnpublishedMarker implements Exception {
+  const _TornUnpublishedMarker();
 }
 
 Future<DriftIsolate> _spawnSourceWorker(
