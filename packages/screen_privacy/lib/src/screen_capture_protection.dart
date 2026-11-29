@@ -83,8 +83,14 @@ class ScreenCaptureProtection {
     }
   }
 
-  /// Applies the state that was wanted when the call was issued, and reports
-  /// it where nobody waits for the answer, as the preference setter does.
+  /// Starts a pass whose answer nobody waits for, as the preference setter
+  /// needs, and logs a failure it cannot otherwise report.
+  ///
+  /// The pass re-derives the state it applies when it runs and settles the
+  /// latest applicable call, as every pass does: the state it settles on is
+  /// the one wanted now, not the one in force when it was requested. Passes
+  /// may overlap, so this one does not exclude a concurrent one; each
+  /// re-checks the wanted state after its own call returns.
   void _request() {
     unawaited(
       _reconcile().then<void>(
