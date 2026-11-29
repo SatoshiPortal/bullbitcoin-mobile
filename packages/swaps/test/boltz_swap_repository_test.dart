@@ -2047,9 +2047,8 @@ void main() {
         BoltzApiException(kind: 'HTTP', message: 'Failed to send request');
 
     void stubPreflight() {
-      when(
-        () => boltz.getSwapMasterKey(environment: any(named: 'environment')),
-      ).thenAnswer((_) async => masterKey);
+      when(() => boltz.getSwapMasterKey(environment: any(named: 'environment')))
+          .thenAnswer((_) async => masterKey);
       when(() => storage.getSwapKeyIndex(any())).thenAnswer((_) async => 0);
       when(() => storage.reserveSwapKeyIndex(any(), any(), any())).thenAnswer(
         (invocation) async => invocation.positionalArguments[2] as int,
@@ -2062,9 +2061,8 @@ void main() {
       ).thenAnswer((_) async => true);
       when(() => boltz.getLbtcReverseSwapLimits())
           .thenAnswer((_) async => (1000, 1000000));
-      when(
-        () => boltz.getSwapFees(SwapType.lightningToLiquid),
-      ).thenAnswer((_) async => const SwapFees());
+      when(() => boltz.getSwapFees(SwapType.lightningToLiquid))
+          .thenAnswer((_) async => const SwapFees());
     }
 
     void stubCreateThrows(Object error) {
@@ -2100,23 +2098,27 @@ void main() {
       );
     });
 
-    test('a creation request with no answer is never fallback-eligible', () async {
-      stubPreflight();
-      stubCreateThrows(noAnswer());
+    test(
+      'a creation request with no answer is never fallback-eligible',
+      () async {
+        stubPreflight();
+        stubCreateThrows(noAnswer());
 
-      final failure = await createLiquidReceive();
+        final failure = await createLiquidReceive();
 
-      expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(
-        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-        isFalse,
-      );
-    });
+        expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+        expect(
+          SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+          isFalse,
+        );
+      },
+    );
 
     test(
       'a created swap whose quote re-check fails is never fallback-eligible',
       () async {
         stubPreflight();
+
         /// Boltz created the swap; the fee re-check that follows it got no
         /// answer. The swap exists, so the fallback would create a second one.
         stubCreateThrows(
@@ -2141,7 +2143,8 @@ void main() {
       stubCreateThrows(
         BoltzApiException(
           kind: 'HTTPStatusNotSuccess',
-          message: 'HTTP Status Not Success: 400 Bad Request, '
+          message:
+              'HTTP Status Not Success: 400 Bad Request, '
               '{"error":"invoice expiry too short"}',
         ),
       );
