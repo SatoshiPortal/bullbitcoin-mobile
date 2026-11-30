@@ -58,8 +58,11 @@ void main() {
     LegacyRescueTransport transport, {
     void Function(secrets.LegacyRescue rescue)? onOpen,
   }) => LegacyRescueAdapter(
-    open: () async {
-      final result = await openLegacyRescueForTest(transport);
+    open: ({bool Function()? isCancelled}) async {
+      final result = await openLegacyRescueForTest(
+        transport,
+        isCancelled: isCancelled,
+      );
       if (result case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
         onOpen?.call(rescue);
       }
@@ -68,7 +71,9 @@ void main() {
   );
 
   LegacyRescueAdapter failingOpener(secrets.LegacyRescueFailure failure) =>
-      LegacyRescueAdapter(open: () async => Err(failure));
+      LegacyRescueAdapter(
+        open: ({bool Function()? isCancelled}) async => Err(failure),
+      );
 
   Future<LegacyRescueReady> admitted(LegacyRescueAdapter adapter) async =>
       _ready(_value<LegacyRescueAdmission>(await adapter.inspect()));
@@ -235,7 +240,8 @@ void main() {
       'an opener that throws becomes the bounded unreadable state',
       () async {
         final adapter = LegacyRescueAdapter(
-          open: () async => throw Exception('plugin went away'),
+          open: ({bool Function()? isCancelled}) async =>
+              throw Exception('plugin went away'),
         );
 
         expect(
@@ -446,6 +452,12 @@ void main() {
           hasLength(1),
         );
         expect(transport.calls, contains('readSeeds'));
+        expect(
+          transport.calls.where((call) => call == 'lock'),
+          isEmpty,
+          reason:
+              'an authorized session is read as is, never closed and reopened',
+        );
       },
     );
 
@@ -649,6 +661,47 @@ void main() {
         expect(inner.calls.where((call) => call == 'prepare'), hasLength(2));
       },
     );
+  });
+
+  group('revocation while the inspection is suspended', () {
+    test('a revoke during the native classification cancels the open before it '
+        'prepares the store', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final gate = Completer<void>();
+      transport.pendingInspection = gate;
+      // The real opener, the real rescue and the real native seam: only the
+      // transport is scripted, so the adapter's cancellation predicate and
+      // the package's check between inspection and preparation both run.
+      final adapter = adapterFor(transport);
+
+      final inspecting = adapter.inspect();
+      await pumpEventQueue();
+      expect(transport.calls, ['inspect']);
+
+      // The screen ends while the native classification is still suspended.
+      _value(await adapter.revoke());
+      expect(transport.calls, [
+        'inspect',
+      ], reason: 'an inspection in flight has no session to close yet');
+
+      gate.complete();
+
+      expect(
+        _failure(await inspecting),
+        isA<LegacyRescueStoreAmbiguousFailure>(),
+        reason: 'the store is not the one this session was inspecting',
+      );
+      expect(
+        transport.calls,
+        ['inspect'],
+        reason:
+            'the predicate was true before preparation, so the store was '
+            'neither prepared nor granted',
+      );
+      expect(transport.grants, isEmpty);
+      expect(transport.pins, isEmpty);
+    });
   });
 
   group('work submitted before a revoke', () {
@@ -906,6 +959,220 @@ void main() {
       },
     );
   });
+
+  group('re-inspecting a prepared store', () {
+    /// A prepared store the first admission never read: the state from which an
+    /// uninformed "check storage again" could confirm metadata alone.
+    Map<String, String> oneSeed() => {
+      'seed_${fingerprintOfWords(words)}': mnemonicValue(words),
+    };
+
+    test(
+      'a store without a PIN is read again instead of answered from admission',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..preparation = const LegacyPreparation(
+            format: LegacyStoreFormat.cbc,
+            pinRequired: false,
+            seedCount: 1,
+            retryAfter: Duration.zero,
+          )
+          ..seeds = oneSeed();
+        final adapter = adapterFor(transport);
+        await admitted(adapter);
+        expect(transport.calls, ['inspect', 'prepare']);
+        expect(transport.pins, isEmpty);
+
+        final rechecked = _ready(
+          _value<LegacyRescueAdmission>(await adapter.inspect()),
+        );
+
+        expect(rechecked.pinRequired, isFalse);
+        expect(rechecked.wallets.single.isReadable, isTrue);
+        expect(
+          transport.calls,
+          [
+            'inspect',
+            'prepare',
+            'lock',
+            'inspect',
+            'prepare',
+            'authorize',
+            'readSeeds',
+          ],
+          reason:
+              'the prepared session is closed and the store physically read '
+              'again; only the admission metadata would prove nothing',
+        );
+        expect(transport.pins, ['']);
+      },
+    );
+
+    test('a PIN gate is re-opened without spending an attempt', () async {
+      final transport = FakeLegacyRescueTransport()..seeds = oneSeed();
+      final adapter = adapterFor(transport);
+      await admitted(adapter);
+
+      final rechecked = await admitted(adapter);
+
+      expect(rechecked.pinRequired, isTrue);
+      expect(rechecked.wallets.single.isReadable, isTrue);
+      expect(
+        transport.calls,
+        ['inspect', 'prepare', 'lock', 'inspect', 'prepare'],
+        reason:
+            'a store prepared but never authorized is read physically too, '
+            'and no PIN is presented for it',
+      );
+      expect(transport.pins, isEmpty);
+    });
+
+    test('a store that disappeared is never confirmed as present', () async {
+      const shapes = [
+        (
+          inspection: LegacyInspection(
+            format: LegacyStoreFormat.empty,
+            sourcePresent: false,
+            priorStoreHint: true,
+          ),
+          cause: LegacyRescueBlockedCause.storeMissing,
+        ),
+        (
+          inspection: LegacyInspection(
+            format: LegacyStoreFormat.mixed,
+            sourcePresent: true,
+            priorStoreHint: true,
+          ),
+          cause: LegacyRescueBlockedCause.storeAmbiguous,
+        ),
+      ];
+      for (final shape in shapes) {
+        final transport = FakeLegacyRescueTransport()..seeds = oneSeed();
+        final adapter = adapterFor(transport);
+        await admitted(adapter);
+
+        transport.inspection = shape.inspection;
+        final rechecked = _value<LegacyRescueAdmission>(
+          await adapter.inspect(),
+        );
+
+        expect(
+          rechecked,
+          isA<LegacyRescueBlocked>(),
+          reason: '${shape.inspection.format}',
+        );
+        expect((rechecked as LegacyRescueBlocked).cause, shape.cause);
+        expect(
+          transport.calls.where(
+            (call) => call == 'authorize' || call == 'readSeeds',
+          ),
+          isEmpty,
+          reason:
+              'a store that is no longer there authorizes and reads nothing',
+        );
+      }
+    });
+
+    test('a prepared store with no trace left fails closed', () async {
+      final transport = FakeLegacyRescueTransport()..seeds = oneSeed();
+      final adapter = adapterFor(transport);
+      await admitted(adapter);
+
+      // The native probe now classifies a fresh install. A store this adapter
+      // prepared cannot have become one, so this is not the normal flow
+      // continuing.
+      transport.inspection = const LegacyInspection(
+        format: LegacyStoreFormat.empty,
+        sourcePresent: false,
+        priorStoreHint: false,
+      );
+
+      expect(
+        _failure(await adapter.inspect()),
+        isA<LegacyRescueStoreAmbiguousFailure>(),
+      );
+      expect(
+        transport.calls.where(
+          (call) => call == 'authorize' || call == 'readSeeds',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('an unconfirmed close never opens the store again', () async {
+      final inner = FakeLegacyRescueTransport()
+        ..preparation = const LegacyPreparation(
+          format: LegacyStoreFormat.cbc,
+          pinRequired: false,
+          seedCount: 1,
+          retryAfter: Duration.zero,
+        )
+        ..seeds = oneSeed();
+      final transport = _LockFailingTransport(inner);
+      final adapter = adapterFor(transport);
+      await admitted(adapter);
+
+      expect(
+        _failure(await adapter.inspect()),
+        isA<LegacyRescueStoreAmbiguousFailure>(),
+        reason: 'a grant that may still be live is not read over',
+      );
+      expect(inner.calls.where((call) => call == 'inspect'), hasLength(1));
+      expect(inner.calls.where((call) => call == 'prepare'), hasLength(1));
+      expect(inner.pins, isEmpty);
+
+      // Once the engine confirms the close, the same re-check reads the store.
+      transport.failLock = false;
+      final before = inner.calls.length;
+      final reopened = await admitted(adapter);
+
+      expect(reopened.wallets.single.isReadable, isTrue);
+      expect(inner.calls.sublist(before), [
+        'lock',
+        'inspect',
+        'prepare',
+        'authorize',
+        'readSeeds',
+      ]);
+    });
+
+    test('a lock during the close prevents the new preparation', () async {
+      final inner = FakeLegacyRescueTransport()
+        ..preparation = const LegacyPreparation(
+          format: LegacyStoreFormat.cbc,
+          pinRequired: false,
+          seedCount: 1,
+          retryAfter: Duration.zero,
+        )
+        ..seeds = oneSeed();
+      final transport = _HeldLockTransport(inner);
+      final adapter = adapterFor(transport);
+      await admitted(adapter);
+
+      final recheck = adapter.inspect();
+      await pumpEventQueue();
+      expect(
+        transport.lockCalls,
+        1,
+        reason: 'the prepared session is closed before the store is read again',
+      );
+
+      final revoking = adapter.revoke();
+      await pumpEventQueue();
+
+      transport.releaseLock();
+      _value(await revoking);
+
+      expect(_failure(await recheck), isA<LegacyRescueStoreAmbiguousFailure>());
+      expect(
+        inner.calls,
+        ['inspect', 'prepare', 'lock'],
+        reason:
+            'the session ended by the lock neither inspects nor prepares again',
+      );
+      expect(inner.pins, isEmpty);
+    });
+  });
 }
 
 T _value<T>(Result<T, LegacyRescueFailure> result) => result.fold(
@@ -950,7 +1217,7 @@ final class _HeldLockTransport implements LegacyRescueTransport {
   Future<LegacyAuthorization> authorize(String pin) => inner.authorize(pin);
 
   @override
-  Future<Map<String, String>> readSeeds(String grant) => inner.readSeeds(grant);
+  Future<LegacySeedInventory> readSeeds(String grant) => inner.readSeeds(grant);
 
   @override
   Future<void> lock() async {
@@ -977,7 +1244,7 @@ final class _LockFailingTransport implements LegacyRescueTransport {
   Future<LegacyAuthorization> authorize(String pin) => inner.authorize(pin);
 
   @override
-  Future<Map<String, String>> readSeeds(String grant) => inner.readSeeds(grant);
+  Future<LegacySeedInventory> readSeeds(String grant) => inner.readSeeds(grant);
 
   @override
   Future<void> lock() async {
