@@ -71,11 +71,10 @@ final class LegacyKeystoreReader {
     }
 
     /**
-     * Classification only; no stored value is decrypted.
+     * Classification only; no historical value is decrypted.
      *
-     * A historical CBC store hidden under rewritten GCM markers is reported as
-     * its candidate format, not proven by opening a value: that proof belongs to
-     * the authorized preparation and read.
+     * A current GCM store is authenticated value by value, with each temporary plaintext byte buffer cleared without conversion to text or delivery to Flutter.
+     * A historical CBC store hidden under rewritten GCM markers is reported as its candidate format, not proven by opening a value: that proof belongs to the authorized preparation and read.
      */
     LegacyInspection inspect() throws LegacyReadException {
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);

@@ -86,17 +86,14 @@ LegacyRescuePresence _presenceOf(_StoreKind kind) => switch (kind) {
   _StoreKind.ambiguousStore => LegacyRescuePresence.blocked,
 };
 
-/// Answers, from any engine and without opening anything, whether this device
-/// still holds a previous install's seeds.
+/// Answers, from any engine and without opening a historical seed, whether this device still holds a previous install's seeds.
 ///
-/// It is the background-safe probe, not a rescue: it calls the native
-/// inspection only. It never prepares, never reads or compares the historical
-/// PIN, never decrypts a seed, mints no grant and starts no attempt budget, so
-/// it is safe in a WorkManager engine while the foreground owns the store. A
-/// [LegacyRescuePresence.legacyCandidate] means the foreground `LegacyRescue`
-/// is the only thing that may read them; this probe says nothing about them
-/// beyond that, and a failed inspection is a [LegacyRescueFailure] — never
-/// [LegacyRescuePresence.normal].
+/// It is the background-safe probe, not a rescue: it calls the native inspection only.
+/// It never prepares, never reads or compares the historical PIN, and never decrypts a historical seed.
+/// Authenticating an already-current GCM store produces temporary plaintext bytes that are cleared without being converted to text or delivered to Dart.
+/// The probe mints no grant and starts no attempt budget, so it is safe in a WorkManager engine while the foreground owns the store.
+/// A [LegacyRescuePresence.legacyCandidate] means the foreground `LegacyRescue` is the only thing that may read them; this probe says nothing about them beyond that.
+/// A failed inspection is a [LegacyRescueFailure] — never [LegacyRescuePresence.normal].
 final class LegacyRescueProbe {
   const LegacyRescueProbe._();
 
