@@ -147,10 +147,13 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       }
     }
 
-    // A flow that `go`es here leaves this screen alone on the stack, so back
-    // had nothing to pop and closed the app. Veto the pop in that case and let
-    // closeScreen navigate; when there is a route below, back still pops.
-    final canPopBack = context.canPop();
+    // Back always leaves the way closeScreen does when the flow asked for a
+    // destination: popping would reveal the send or swap screen the payment
+    // just finished on, which this screen replaced. Otherwise a flow that
+    // `go`es here leaves this screen alone on the stack, so back had nothing
+    // to pop and closed the app; veto the pop in that case too and let
+    // closeScreen navigate. A route below still pops.
+    final canPopBack = !returnHome && !returnToExchange && context.canPop();
 
     final detailsState = context.watch<TransactionDetailsCubit>().state;
     final statusState = context.watch<TransactionStatusCubit>().state;
