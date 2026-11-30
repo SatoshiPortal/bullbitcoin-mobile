@@ -177,19 +177,36 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     }
   }
 
+  /// The epoch of the session a request belongs to.
+  ///
+  /// A widget that must wait before it can act — the screen acquires capture
+  /// protection before it reveals a wallet — captures this value at the touch
+  /// and hands it back to [readWalletSecret]. A lock that lands during that
+  /// wait advances the epoch, and the request is then refused instead of
+  /// reaching the adapter with the newer one.
+  int get sessionEpoch => _sessionEpoch;
+
   /// Reads one wallet's secret after authorization.
   ///
   /// The handle is returned to the widget that asked for it and never enters
   /// [LegacyRescueState]. A result from a session that ended while the read
   /// was in flight is discarded.
+  ///
+  /// [expectedEpoch] is the session the caller started in. When it no longer
+  /// matches, the request is refused here, before any adapter call: a reveal
+  /// that waited through a lock must not reopen, authorize or read the store.
   @useResult
   Future<Result<LegacyRescueSecret, LegacyRescueFailure>> readWalletSecret(
-    LegacyRescueWalletRef wallet,
-  ) async {
+    LegacyRescueWalletRef wallet, {
+    int? expectedEpoch,
+  }) async {
     if (isClosed || state.stage != LegacyRescueStage.backup) {
       return const Err(LegacyRescueUnexpectedFailure());
     }
     final epoch = _sessionEpoch;
+    if (expectedEpoch != null && expectedEpoch != epoch) {
+      return const Err(LegacyRescueUnexpectedFailure());
+    }
     final result = await _readSecret.execute(wallet);
     if (isClosed || epoch != _sessionEpoch) {
       return const Err(LegacyRescueUnexpectedFailure());
@@ -565,46 +582,26 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
     switch (result) {
       case Ok(:final value):
-        final previousRevision = state.labelsRevision;
-        final hadProof =
-            state.labelsSavedRevision != null ||
-            state.labelsVerifiedRevision != null;
         final changed =
-            hadProof &&
-            previousRevision != null &&
-            previousRevision != value.revision;
-        if (changed) {
-          // A proof for the previous opaque revision cannot survive a capture
-          // of different bytes, even when the count is unchanged.
-          emit(
-            state.copyWith(
-              labelCount: value.count,
-              labelsRevision: value.revision,
-              labelsSavedRevision: null,
-              labelsVerifiedRevision: null,
-              labelsLoading: false,
-              labelsFailure: value.count == 0
-                  ? null
-                  : const LegacyRescueLabelsOutdatedFailure(),
+            state.labelsRevision != null &&
+            state.labelsRevision != value.revision;
+        emit(
+          state.copyWith(
+            labelCount: value.count,
+            labelsRevision: value.revision,
+            // A proof for the previous opaque revision cannot survive a capture
+            // of different bytes, even when the count is unchanged.
+            labelsSavedRevision: changed ? null : state.labelsSavedRevision,
+            labelsVerifiedRevision: changed
+                ? null
+                : state.labelsVerifiedRevision,
+            labelsLoading: false,
+            labelsFailure: _labelsFailureAfterCapture(
+              revision: value.revision,
+              count: value.count,
             ),
-          );
-        } else {
-          emit(
-            state.copyWith(
-              labelCount: value.count,
-              labelsRevision: value.revision,
-              labelsLoading: false,
-              // Recapturing the same bytes answers nothing about a save or
-              // readback that failed: that reason belongs to the user's own
-              // picker action and stays readable. A failure recorded without a
-              // revision is a capture failure, and this successful capture
-              // replaces it.
-              labelsFailure: previousRevision == null
-                  ? null
-                  : state.labelsFailure,
-            ),
-          );
-        }
+          ),
+        );
       case Err(:final failure):
         emit(
           state.copyWith(
@@ -630,39 +627,27 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
     switch (result) {
       case Ok(:final value):
-        final previousCount = state.labelCount;
-        final previousRevision = state.labelsRevision;
-        if (previousCount == null && previousRevision == null) {
-          // Nothing was captured before (the last read failed), so there is no
-          // earlier proof to invalidate.
-          emit(
-            state.copyWith(
-              labelCount: value.count,
-              labelsRevision: value.revision,
-              labelsLoading: false,
-              labelsFailure: null,
+        final changed =
+            state.labelsRevision != null &&
+            state.labelsRevision != value.revision;
+        emit(
+          state.copyWith(
+            labelCount: value.count,
+            labelsRevision: value.revision,
+            // A different count or a different opaque revision means the
+            // validated bytes changed, even when the count did not. A save or
+            // a readback for the old revision is no proof for this one.
+            labelsSavedRevision: changed ? null : state.labelsSavedRevision,
+            labelsVerifiedRevision: changed
+                ? null
+                : state.labelsVerifiedRevision,
+            labelsLoading: false,
+            labelsFailure: _labelsFailureAfterCapture(
+              revision: value.revision,
+              count: value.count,
             ),
-          );
-        } else if (previousCount == value.count &&
-            previousRevision == value.revision) {
-          // The same bytes were re-read: a save or readback failure for them
-          // still explains the screen and is preserved.
-          emit(state.copyWith(labelsLoading: false));
-        } else {
-          // A different count or a different opaque revision means the
-          // validated bytes changed, even when the count did not. A save or a
-          // readback for the old revision is no proof for this one.
-          emit(
-            state.copyWith(
-              labelCount: value.count,
-              labelsRevision: value.revision,
-              labelsSavedRevision: null,
-              labelsVerifiedRevision: null,
-              labelsLoading: false,
-              labelsFailure: const LegacyRescueLabelsOutdatedFailure(),
-            ),
-          );
-        }
+          ),
+        );
       case Err(:final failure):
         emit(
           state.copyWith(
@@ -675,5 +660,31 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
           ),
         );
     }
+  }
+
+  /// The labels failure that survives a capture answering [revision].
+  ///
+  /// A save or readback failure describes the user's own file action on the
+  /// bytes that were current when it happened: re-reading the same opaque
+  /// revision preserves it. Reading different bytes makes that reason
+  /// inapplicable, so it is dropped even when the failed action had already
+  /// cleared its own proof; an earlier proof for those bytes becomes outdated
+  /// instead. A store with nothing to export has no file action to describe.
+  LegacyRescueFailure? _labelsFailureAfterCapture({
+    required int revision,
+    required int count,
+  }) {
+    final previousRevision = state.labelsRevision;
+    if (previousRevision == null) {
+      // No earlier capture answered: a failed first capture is replaced.
+      return null;
+    }
+    if (previousRevision == revision) return state.labelsFailure;
+    final hadProof =
+        state.labelsSavedRevision != null ||
+        state.labelsVerifiedRevision != null;
+    return hadProof && count > 0
+        ? const LegacyRescueLabelsOutdatedFailure()
+        : null;
   }
 }

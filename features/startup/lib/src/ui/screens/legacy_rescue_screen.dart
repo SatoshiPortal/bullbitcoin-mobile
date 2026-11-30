@@ -983,6 +983,12 @@ class _WalletSecretCardState extends State<_WalletSecretCard> {
 
   Future<void> _open() async {
     final generation = ++_generation;
+    // The session this reveal belongs to is the one on screen when the user
+    // asked for it, captured before the capture-protection wait: a lock can
+    // land during that wait, and its read must then never reach the adapter
+    // with the newer session.
+    final cubit = context.read<LegacyRescueCubit>();
+    final epoch = cubit.sessionEpoch;
     setState(() {
       _revealed = true;
       _loading = true;
@@ -998,8 +1004,9 @@ class _WalletSecretCardState extends State<_WalletSecretCard> {
     }
     // Rebuild so the gate sees the permission it just acquired.
     setState(() {});
-    final result = await context.read<LegacyRescueCubit>().readWalletSecret(
+    final result = await cubit.readWalletSecret(
       widget.wallet.wallet,
+      expectedEpoch: epoch,
     );
     if (!mounted || generation != _generation || !_revealed) return;
     switch (result) {

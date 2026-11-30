@@ -11,6 +11,12 @@ typedef LegacyRescueOpener =
     Future<Result<secrets.LegacyRescueAdmission, secrets.LegacyRescueFailure>>
     Function();
 
+/// What the adapter keeps of one read entry: nothing that can decrypt it.
+///
+/// The material stays in the frame that read it; this projection is all that
+/// outlives that frame.
+typedef _EntryMetadata = ({bool readable, LegacyRescueRecoveryKind? recovery});
+
 /// The real [LegacyRescuePort]: one native rescue session, serialized.
 ///
 /// It owns every lifecycle decision the native capability leaves to its caller:
@@ -44,7 +50,14 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   int? _expectedSeedCount;
   Duration _pinLockout = Duration.zero;
   List<LegacyRescueWalletRef> _refs = const [];
-  Map<int, secrets.LegacySeedEntry> _entries = const {};
+
+  /// The safe projection of the last validated read: whether each entry is
+  /// readable and, when it is, its safe recovery kind. The entries themselves
+  /// are never kept. Each one holds the words, passphrase or bytes of a
+  /// wallet, so retaining the inventory would leave every wallet the user has
+  /// not opened in memory until the session ends.
+  List<_EntryMetadata> _inventory = const [];
+
   List<String>? _actualFingerprints;
   int _generation = 0;
 
@@ -106,7 +119,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
       // An expected inventory exists only after a previous admission, so this
       // is a re-inspection after a revoked session and not a first launch.
       final hadExpected = _pinRequired != null && _expectedSeedCount != null;
-      final opened = await _openOnce();
+      final opened = await _openOnce(generation);
       if (generation != _generation) {
         if (opened case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
           await _closeQuietly(rescue);
@@ -187,7 +200,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
         // inventory to authorize against.
         return const Err(LegacyRescuePinUnavailableFailure());
       }
-      final opened = await _openOnce();
+      final opened = await _openOnce(generation);
       if (generation != _generation) {
         if (opened case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
           await _closeQuietly(rescue);
@@ -232,25 +245,30 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
       return const Err(LegacyRescuePinUnavailableFailure());
     }
     // One whole read per request: it also refreshes a wallet whose entry could
-    // not be read before, which is what its own retry action expects.
-    final read = await _readInventory(generation);
-    if (read case Err(:final failure)) return Err(failure);
-    if (generation != _generation) {
-      return const Err(LegacyRescuePinUnavailableFailure());
+    // not be read before, which is what its own retry action expects. Only this
+    // wallet's entry is handed back; the read's other entries, with every
+    // other wallet's material, become unreachable as soon as it returns.
+    final read = await _readInventory(generation, wanted: ordinal);
+    switch (read) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        if (generation != _generation) {
+          return const Err(LegacyRescuePinUnavailableFailure());
+        }
+        return switch (value) {
+          null => const Err(LegacyRescueStoreAmbiguousFailure()),
+          secrets.UnreadableLegacySeed() => const Err(
+            LegacyRescueSecretUnreadableFailure(),
+          ),
+          final secrets.LegacySeed seed => Ok(
+            LegacyRescuedSeedSecret._(
+              seed,
+              () => _authorized && generation == _generation,
+            ),
+          ),
+        };
     }
-    final entry = _entries[ordinal];
-    if (entry == null) return const Err(LegacyRescueStoreAmbiguousFailure());
-    return switch (entry) {
-      secrets.UnreadableLegacySeed() => const Err(
-        LegacyRescueSecretUnreadableFailure(),
-      ),
-      final secrets.LegacySeed seed => Ok(
-        LegacyRescuedSeedSecret._(
-          seed,
-          () => _authorized && generation == _generation,
-        ),
-      ),
-    };
   }
 
   /// Reopens and authorizes an unprotected session after a revoke.
@@ -263,7 +281,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
       return const Err(LegacyRescuePinUnavailableFailure());
     }
     if (_session == null) {
-      final opened = await _openOnce();
+      final opened = await _openOnce(generation);
       if (generation != _generation) {
         if (opened case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
           await _closeQuietly(rescue);
@@ -304,7 +322,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
     switch (result) {
       case Ok():
         _authorized = true;
-        _entries = const {};
+        _inventory = const [];
         _pinLockout = Duration.zero;
         return const Ok<void, LegacyRescueFailure>(null);
       case Err(:final failure):
@@ -316,9 +334,17 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
     }
   }
 
-  Future<Result<void, LegacyRescueFailure>> _readInventory(
-    int generation,
-  ) async {
+  /// Reads and validates the whole inventory, keeping only its safe projection.
+  ///
+  /// An authorization refresh reads everything and returns no entry. When
+  /// [wanted] is given, that entry alone is returned: it is the seed of the
+  /// wallet whose card asked for it, and it is the only material that leaves
+  /// this call. Everything else is dropped here, so opening one wallet never
+  /// leaves the others readable in memory.
+  Future<Result<secrets.LegacySeedEntry?, LegacyRescueFailure>> _readInventory(
+    int generation, {
+    int? wanted,
+  }) async {
     final rescue = _session;
     if (rescue == null || !_authorized) {
       return const Err(LegacyRescuePinUnavailableFailure());
@@ -351,18 +377,35 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
           return const Err(LegacyRescueStoreAmbiguousFailure());
         }
         _actualFingerprints = fingerprints;
-        _entries = {
-          for (var index = 0; index < value.length; index++)
-            index: value[index],
-        };
-        return const Ok<void, LegacyRescueFailure>(null);
+        _inventory = [
+          for (final entry in value)
+            (
+              readable: entry is secrets.LegacySeed,
+              recovery: _recoveryOf(entry),
+            ),
+        ];
+        if (wanted == null || wanted < 0 || wanted >= value.length) {
+          return const Ok<secrets.LegacySeedEntry?, LegacyRescueFailure>(null);
+        }
+        return Ok<secrets.LegacySeedEntry?, LegacyRescueFailure>(value[wanted]);
     }
   }
 
   Future<Result<secrets.LegacyRescueAdmission, secrets.LegacyRescueFailure>>
-  _openOnce() async {
+  _openOnce(int generation) async {
     final drained = await _drainRetired();
     if (drained case Err(:final failure)) return Err(failure);
+    if (generation != _generation) {
+      // A second lock ended the session while the previous close was still
+      // unconfirmed. Nothing native may run for it: no inspection and no
+      // preparation in the background. The caller's own generation check
+      // reports the request as stale with its usual failure.
+      return const Err(
+        secrets.LegacyStoreUnavailableFailure(
+          secrets.LegacyStoreProblem.changed,
+        ),
+      );
+    }
     try {
       return await _open();
     } on Exception {
@@ -430,7 +473,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   void _adopt(secrets.LegacyRescue rescue) {
     _session = rescue;
     _authorized = false;
-    _entries = const {};
+    _inventory = const [];
     _actualFingerprints = null;
     _pinRequired = rescue.state.pinRequired;
     _expectedSeedCount = rescue.state.seedCount;
@@ -448,7 +491,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   secrets.LegacyRescue? _detach() {
     _generation++;
     _authorized = false;
-    _entries = const {};
+    _inventory = const [];
     _actualFingerprints = null;
     final rescue = _session;
     _session = null;
@@ -458,7 +501,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   void _invalidate() {
     _generation++;
     _authorized = false;
-    _entries = const {};
+    _inventory = const [];
   }
 
   bool _matchesExpected(secrets.LegacyRescueState state) {
@@ -478,15 +521,21 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
           LegacyRescueWallet(
             ref: _refs[index],
             // Before authorization only the prepared count is known.
-            isReadable: !actual || _entries[index] is secrets.LegacySeed,
+            isReadable: !actual || _readableAt(index),
             // The safe kind is known only after an authorized read. Raw
             // material never leaves the package.
-            recovery: actual ? _recoveryOf(_entries[index]) : null,
+            recovery: actual ? _recoveryAt(index) : null,
           ),
       ],
       pinLockout: _pinLockout,
     );
   }
+
+  bool _readableAt(int index) =>
+      index < _inventory.length && _inventory[index].readable;
+
+  LegacyRescueRecoveryKind? _recoveryAt(int index) =>
+      index < _inventory.length ? _inventory[index].recovery : null;
 
   LegacyRescueRecoveryKind? _recoveryOf(secrets.LegacySeedEntry? entry) {
     return switch (entry) {
