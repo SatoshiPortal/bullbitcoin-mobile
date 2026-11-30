@@ -986,6 +986,115 @@ void main() {
     });
   });
 
+  group('a folder pick is confirmed before it replaces the working grant', () {
+    Future<Result<BackupConfirmation, BackupMetadataFailure>> stage({
+      required bool reselect,
+    }) =>
+        repository().stage(storage.destination, {'group'}, reselect: reselect);
+
+    test('a declined reselection keeps the first folder working', () async {
+      await enable();
+      await run();
+      expect(storage.commits, 1);
+
+      storage.discoveryAccountId = 'b';
+      final staged = await stage(reselect: true);
+      expect(staged, isA<Ok>());
+      expect(storage.accountOf('scope'), 'a', reason: 'still unconfirmed');
+      expect((await run()).failure, isNull);
+      expect(storage.created, 1, reason: 'the first folder keeps backing up');
+
+      expect(await repository().discardStaged(), isA<Ok>());
+      expect(storage.discards, 1);
+      expect(storage.hasPending('scope'), isFalse);
+      expect(storage.accountOf('scope'), 'a');
+      expect((await run()).failure, isNull);
+    });
+
+    test('a confirmed reselection replaces it', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final confirmation = (await stage(reselect: true))
+          .fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(
+        await repository().include({'group'}, confirmation),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      expect(storage.commits, 2);
+      expect(storage.accountOf('scope'), 'b');
+      expect((await run()).failure, isNull);
+    });
+
+    test('an abandoned pick is dropped when the staging fails', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      storage.onAuthorize = () async => secrets.reopen();
+      final result = await stage(reselect: true);
+      expect(
+        result.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataScopeChangedFailure>(),
+      );
+      expect(storage.discards, 1);
+      expect(storage.accountOf('scope'), 'a');
+    });
+
+    test('two views keep independent folders', () async {
+      await enable();
+      secrets.reopen('other');
+      storage.discoveryAccountId = 'b';
+      await enable();
+      expect(storage.accountOf('scope'), 'a');
+      expect(storage.accountOf('other'), 'b');
+
+      expect((await run()).failure, isNull);
+      secrets.reopen('scope');
+      expect((await run()).failure, isNull);
+      expect(storage.scopes.toSet(), {'scope', 'other'});
+    });
+
+    test('editing the wallets reuses the grant without the picker', () async {
+      await enable();
+      expect(storage.interactiveAuthorizations, 1);
+
+      final confirmation = (await stage(reselect: false))
+          .fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(storage.interactiveAuthorizations, 1);
+      expect(confirmation.account, 'a');
+      expect(
+        await repository().include({'group'}, confirmation),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      expect(storage.interactiveAuthorizations, 1);
+      expect(storage.commits, 1);
+    });
+
+    test('the picker opens on first setup and for a changed account', () async {
+      expect(await stage(reselect: false), isA<Ok>());
+      expect(storage.interactiveAuthorizations, 1);
+
+      await enable();
+      expect(storage.interactiveAuthorizations, 2);
+      storage.accountId = 'b';
+      expect(await stage(reselect: false), isA<Ok>());
+      expect(storage.interactiveAuthorizations, 3);
+    });
+
+    test('a pending pick does not hold the journal', () async {
+      await enable();
+      final picking = Completer<void>();
+      storage.onAuthorize = () => picking.future;
+      final staging = stage(reselect: true);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      final summary = await repository().summary().timeout(
+        const Duration(seconds: 5),
+      );
+      expect(summary, isA<Ok>());
+      picking.complete();
+      expect(await staging, isA<Ok>());
+    });
+  });
+
   group('revocation reaches the point of effect', () {
     test('after the authorization nothing is selected', () async {
       storage.onAuthorize = () async => secrets.reopen();

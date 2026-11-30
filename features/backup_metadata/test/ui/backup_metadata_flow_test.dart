@@ -41,6 +41,8 @@ final class _Repository implements BackupMetadataRepository {
   int excluded = 0;
   bool failConfigure = false;
   bool accountChanged = false;
+  String? accountName;
+  BackupActionReason? actionReason;
   List<DiscoveredBackup> found = const [];
 
   final group = BackupGroup(
@@ -64,12 +66,16 @@ final class _Repository implements BackupMetadataRepository {
         lastDurableBackup: included.contains('g')
             ? DateTime.utc(2026, 11, 1)
             : null,
-        failure: accountChanged && included.contains('g')
+        failure: actionReason != null && included.contains('g')
+            ? const BackupMetadataUnexpectedFailure()
+            : accountChanged && included.contains('g')
             ? const BackupMetadataAccountChangedFailure()
             : failRun && included.contains('g')
             ? const BackupMetadataUnexpectedFailure()
             : null,
-        actionNeeded: accountChanged && included.contains('g')
+        actionNeeded: actionReason != null && included.contains('g')
+            ? actionReason
+            : accountChanged && included.contains('g')
             ? BackupActionReason.accountChanged
             : null,
       ),
@@ -108,6 +114,7 @@ final class _Repository implements BackupMetadataRepository {
       BackupConfirmation(
         destination: destination,
         account: account ?? 'unknown',
+        accountName: accountName,
         generation: 0,
         session: FakeSession('scope'),
         token: 'token',
@@ -453,6 +460,81 @@ void main() {
         expect(repository.calls, isNot(contains('run')));
       },
     );
+  });
+
+  group('the folder and the reconnection', () {
+    testWidgets('the confirmation names the folder, not its identifier', (
+      tester,
+    ) async {
+      repository
+        ..account = 'f3a1c0de'
+        ..accountName = 'Documents';
+      await pump(tester);
+      await chooseDriveAndWallet(tester);
+      await tapText(tester, l10n.turnOn);
+
+      expect(find.text(l10n.confirmAccount('Documents')), findsOneWidget);
+      expect(find.textContaining('f3a1c0de'), findsNothing);
+      await tapText(tester, l10n.cancel);
+    });
+
+    for (final reason in [
+      BackupActionReason.ambiguous,
+      BackupActionReason.unexpected,
+      BackupActionReason.quotaExceeded,
+    ]) {
+      testWidgets('no reconnection is offered for $reason', (tester) async {
+        repository
+          ..destination = BackupDestination.googleDrive
+          ..included = {'g'}
+          ..actionReason = reason;
+        await pump(tester);
+        expect(find.text(l10n.actionNeeded), findsOneWidget);
+        expect(find.text(l10n.reconnect(l10n.googleDrive)), findsNothing);
+      });
+    }
+
+    for (final reason in [
+      BackupActionReason.authorizationRequired,
+      BackupActionReason.permissionRevoked,
+    ]) {
+      testWidgets('reconnecting chooses again for $reason', (tester) async {
+        repository
+          ..destination = BackupDestination.googleDrive
+          ..included = {'g'}
+          ..actionReason = reason;
+        await pump(tester);
+        await tapText(tester, l10n.reconnect(l10n.googleDrive));
+        expect(repository.reselects, [true]);
+        await tapText(tester, l10n.cancel);
+      });
+    }
+
+    testWidgets('editing the wallets reuses the granted destination', (
+      tester,
+    ) async {
+      repository
+        ..destination = BackupDestination.googleDrive
+        ..included = {'g'};
+      await pump(tester);
+      await tapText(tester, l10n.walletsTitle);
+      await tapText(tester, l10n.turnOn);
+      expect(repository.reselects, [false]);
+      await tapText(tester, l10n.cancel);
+    });
+
+    testWidgets('changing the destination chooses again', (tester) async {
+      repository
+        ..destination = BackupDestination.googleDrive
+        ..included = {'g'};
+      await pump(tester);
+      await tapText(tester, l10n.destination);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, l10n.turnOn);
+      expect(repository.reselects, [true]);
+      await tapText(tester, l10n.cancel);
+    });
   });
 
   group('turning off and restoring', () {

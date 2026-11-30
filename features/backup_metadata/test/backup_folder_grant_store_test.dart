@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
@@ -83,4 +84,26 @@ void main() {
     );
     expect(read, 'inside');
   });
+
+  test(
+    'first use from several isolates never fails the schema creation',
+    () async {
+      for (var round = 0; round < 5; round++) {
+        final fresh = '${directory.path}/race$round/journal.sqlite';
+        final results = await Future.wait([
+          for (var i = 0; i < 4; i++)
+            Isolate.run(() async {
+              final store = BackupMetadataStore(
+                path: fresh,
+                key: testJournalKey,
+              );
+              await BackupFolderGrantStore(store).write('grant');
+              await store.locked((_) async {}, view: 'scope');
+              return true;
+            }),
+        ]);
+        expect(results, everyElement(isTrue));
+      }
+    },
+  );
 }

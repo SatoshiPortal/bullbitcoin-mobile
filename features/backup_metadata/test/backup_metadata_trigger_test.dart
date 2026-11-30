@@ -1,0 +1,99 @@
+import 'dart:async';
+
+import 'package:backup_metadata/setup.dart';
+import 'package:backup_metadata/src/domain/backup_metadata_failure.dart';
+import 'package:backup_metadata/src/domain/entities/backup_status.dart';
+import 'package:backup_metadata/src/domain/repositories/backup_metadata_repository.dart';
+import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart';
+
+final class _Repository extends Fake implements BackupMetadataRepository {
+  final List<Completer<void>> gates = [];
+  int runs = 0;
+
+  @override
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> run() async {
+    runs++;
+    final gate = Completer<void>();
+    gates.add(gate);
+    await gate.future;
+    return const Ok(
+      BackupRunStatus(
+        destination: null,
+        groups: [],
+        unsupported: [],
+        unattributedCount: 0,
+      ),
+    );
+  }
+}
+
+void main() {
+  late _Repository repository;
+  late StreamController<void> changes;
+  late BackupMetadataTrigger trigger;
+  var afterRuns = 0;
+
+  setUp(() {
+    repository = _Repository();
+    changes = StreamController<void>.broadcast();
+    afterRuns = 0;
+    trigger = BackupMetadataTrigger(
+      run: RunBackupUsecase(repository),
+      changes: changes.stream,
+      hasJournal: () => true,
+      afterRun: () async => afterRuns++,
+      debounce: const Duration(milliseconds: 10),
+    )..start();
+  });
+
+  tearDown(() async {
+    await trigger.dispose();
+    await changes.close();
+  });
+
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 60));
+
+  test('a change during a run triggers exactly one trailing run', () async {
+    final first = trigger.onResumed();
+    await settle();
+    expect(repository.runs, 1);
+
+    changes.add(null);
+    await settle();
+    await trigger.onResumed();
+    changes.add(null);
+    await settle();
+    expect(repository.runs, 1, reason: 'the run in progress is not doubled');
+
+    repository.gates.first.complete();
+    await settle();
+    expect(repository.runs, 2, reason: 'one run follows the changes');
+    repository.gates.last.complete();
+    await first;
+    await settle();
+    expect(repository.runs, 2);
+    expect(afterRuns, 2);
+  });
+
+  test('without a change there is no trailing run', () async {
+    final first = trigger.onResumed();
+    await settle();
+    repository.gates.single.complete();
+    await first;
+    expect(repository.runs, 1);
+  });
+
+  test('a call without a journal runs nothing', () async {
+    final quiet = BackupMetadataTrigger(
+      run: RunBackupUsecase(repository),
+      changes: changes.stream,
+      hasJournal: () => false,
+      afterRun: () async {},
+    );
+    await quiet.onResumed();
+    expect(repository.runs, 0);
+  });
+}
