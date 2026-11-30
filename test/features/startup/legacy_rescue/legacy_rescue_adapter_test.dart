@@ -651,6 +651,149 @@ void main() {
     );
   });
 
+  group('work submitted before a revoke', () {
+    /// A prepared store without a PIN, already admitted, plus one suspended
+    /// native read: the state from which a queued request can be overtaken by
+    /// the close.
+    Future<
+      (
+        LegacyRescueAdapter,
+        FakeLegacyRescueTransport,
+        LegacyRescueReady,
+        Completer<void>,
+        Future<Result<LegacyRescueSecret, LegacyRescueFailure>>,
+      )
+    >
+    suspendedRead() async {
+      final transport = FakeLegacyRescueTransport()
+        ..preparation = const LegacyPreparation(
+          format: LegacyStoreFormat.cbc,
+          pinRequired: false,
+          seedCount: 1,
+          retryAfter: Duration.zero,
+        )
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final adapter = adapterFor(transport);
+      final ready = await admitted(adapter);
+
+      final pending = Completer<void>();
+      transport.pendingRead = pending;
+      final reading = adapter.readSecret(ready.wallets.single.ref);
+      await pumpEventQueue();
+      expect(transport.calls.last, 'readSeeds');
+      expect(transport.grants, hasLength(1), reason: 'the first read holds it');
+
+      return (adapter, transport, ready, pending, reading);
+    }
+
+    test(
+      'a second read submitted before the revoke never reaches the engine',
+      () async {
+        final (adapter, transport, ready, pending, reading) =
+            await suspendedRead();
+
+        // Submitted while the first native read is suspended: this one waits in
+        // the queue, not in the engine.
+        final second = adapter.readSecret(ready.wallets.single.ref);
+
+        final revoking = adapter.revoke();
+        await pumpEventQueue();
+        expect(transport.calls.last, 'lock');
+
+        pending.complete();
+        final before = transport.calls.length;
+        expect(
+          _failure(await reading),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        _value(await revoking);
+
+        // The queued read settles after the close. It must not adopt the newer
+        // generation: no reopen, no prepare, no authorize and no read.
+        expect(
+          _failure(await second),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        expect(
+          transport.calls.sublist(before),
+          isEmpty,
+          reason: 'a read submitted before the revoke never reopens the store',
+        );
+        expect(
+          transport.grants,
+          hasLength(1),
+          reason: 'no new grant was minted',
+        );
+        expect(transport.pins, <String>[
+          '',
+        ], reason: 'no new authorization ran for the queued read');
+      },
+    );
+
+    test(
+      'a re-inspection submitted before the revoke never reopens the store',
+      () async {
+        final (adapter, transport, _, pending, reading) = await suspendedRead();
+
+        final recheck = adapter.inspect();
+        final revoking = adapter.revoke();
+        await pumpEventQueue();
+        expect(transport.calls.last, 'lock');
+
+        pending.complete();
+        final before = transport.calls.length;
+        expect(
+          _failure(await reading),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        _value(await revoking);
+
+        expect(
+          _failure(await recheck),
+          isA<LegacyRescueStoreAmbiguousFailure>(),
+        );
+        expect(
+          transport.calls.sublist(before),
+          isEmpty,
+          reason: 'no inspect, prepare, authorize or read reaches the engine',
+        );
+      },
+    );
+
+    test(
+      'an authorization submitted before the revoke never reaches the engine',
+      () async {
+        final (adapter, transport, _, pending, reading) = await suspendedRead();
+
+        final queued = adapter.authorize('1234');
+        final revoking = adapter.revoke();
+        await pumpEventQueue();
+        expect(transport.calls.last, 'lock');
+
+        pending.complete();
+        final before = transport.calls.length;
+        expect(
+          _failure(await reading),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        _value(await revoking);
+
+        expect(
+          _failure(await queued),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        expect(
+          transport.calls.sublist(before),
+          isEmpty,
+          reason: 'no open or authorize runs for a request the revoke overtook',
+        );
+        expect(transport.pins, <String>[
+          '',
+        ], reason: 'the queued PIN was never presented to the engine');
+      },
+    );
+  });
+
   group('session recovery', () {
     test(
       'a store without a PIN reopens and authorizes itself after a revoke',

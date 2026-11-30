@@ -326,6 +326,55 @@ void main() {
 
         await cubit.submitPin('1234');
         expect(cubit.state.labelsVerified, isFalse);
+        // The recapture saw the same bytes, so the reason for the failed
+        // readback still applies; only the proof is gone.
+        expect(
+          cubit.state.labelsFailure,
+          isA<LegacyRescueLabelsWrongFileFailure>(),
+        );
+        expect(cubit.state.labelsSaved, isTrue);
+      },
+    );
+
+    test(
+      'a changed revision replaces a file reason with the outdated state',
+      () async {
+        final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+        final verify = FakeLabelsVerifyPort(
+          verify: Future.value(const Err(LegacyRescueLabelsWrongFileFailure())),
+        );
+        final cubit = buildLegacyRescueCubit(
+          rescue: FakeRescuePort(pinRequired: true),
+          labelsSnapshot: snapshot,
+          labelsVerify: verify,
+        );
+        addTearDown(cubit.close);
+        await cubit.start();
+        await cubit.submitPin('1234');
+        await openEveryWallet(cubit);
+        cubit.setAttested(true);
+        await cubit.saveLabels();
+        await cubit.verifyLabels();
+        expect(
+          cubit.state.labelsFailure,
+          isA<LegacyRescueLabelsWrongFileFailure>(),
+        );
+
+        // Different validated bytes: the previous reason described another
+        // snapshot and cannot stay on screen as if it applied to this one.
+        snapshot.onCapture = Future.value(
+          const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 2)),
+        );
+        await cubit.lock();
+        await cubit.submitPin('1234');
+
+        expect(cubit.state.labelsRevision, 2);
+        expect(
+          cubit.state.labelsFailure,
+          isA<LegacyRescueLabelsOutdatedFailure>(),
+        );
+        expect(cubit.state.labelsSaved, isFalse);
+        expect(cubit.state.labelsVerified, isFalse);
       },
     );
 
@@ -1138,6 +1187,39 @@ void main() {
       expect(cubit.state.labelsVerified, isFalse);
       expect(cubit.state.labelsSatisfied, isFalse);
       expect(cubit.state.nextStepsUnlocked, isFalse);
+    });
+
+    test('a file reason survives the resume recapture of the same bytes', () async {
+      final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+      final verify = FakeLabelsVerifyPort(
+        verify: Future.value(const Err(LegacyRescueLabelsWrongFileFailure())),
+      );
+      final cubit = buildLegacyRescueCubit(
+        labelsSnapshot: snapshot,
+        labelsVerify: verify,
+      );
+      addTearDown(cubit.close);
+      await cubit.start();
+      await cubit.saveLabels();
+      await cubit.verifyLabels();
+      expect(
+        cubit.state.labelsFailure,
+        isA<LegacyRescueLabelsWrongFileFailure>(),
+      );
+
+      // The no-PIN store resumes the same session and captures its labels
+      // again: the same bytes were read, so the failed readback still explains
+      // the screen and only the proof stays gone.
+      await cubit.lock();
+      await cubit.recaptureLabels();
+
+      expect(cubit.state.labelsRevision, 1);
+      expect(
+        cubit.state.labelsFailure,
+        isA<LegacyRescueLabelsWrongFileFailure>(),
+      );
+      expect(cubit.state.labelsSaved, isTrue);
+      expect(cubit.state.labelsVerified, isFalse);
     });
 
     test('a changed expected inventory fails closed', () async {

@@ -364,6 +364,86 @@ void main() {
     },
   );
 
+  testWidgets('a cancelled save explains itself even without a saved proof', (
+    tester,
+  ) async {
+    final save = FakeLabelsSavePort(
+      save: Future.value(const Err(LegacyRescueLabelsSaveCancelledFailure())),
+    );
+    await _pump(
+      tester,
+      _screen(snapshot: FakeLabelsSnapshotPort(count: 3), save: save),
+    );
+
+    await _tap(tester, find.text('Save labels file'));
+
+    expect(
+      find.text(
+        'No file was selected. The labels file was not saved. Try again.',
+      ),
+      findsOneWidget,
+      reason: 'the reason is rendered outside the saved-proof branch',
+    );
+    expect(find.text('Verify saved labels'), findsNothing);
+    expect(
+      find.text(
+        'Labels file saved. Keep it somewhere you can find after reinstalling.',
+      ),
+      findsNothing,
+    );
+    expect(find.text('Next steps'), findsNothing);
+  });
+
+  testWidgets(
+    'a resumed capture hides the previous zero count and its guidance',
+    (tester) async {
+      final snapshot = FakeLabelsSnapshotPort(count: 0);
+      await _pump(tester, _screen(snapshot: snapshot));
+      expect(
+        find.text(
+          'No transaction labels were found. There is nothing to export.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('You do not need a labels file to continue.'),
+        findsOneWidget,
+      );
+
+      final pending =
+          Completer<Result<LegacyLabelsSnapshotStatus, LegacyRescueFailure>>();
+      snapshot.onCapture = pending.future;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await _settle(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+
+      expect(snapshot.calls, 2, reason: 'the resume recaptures the source');
+      expect(
+        find.text(
+          'No transaction labels were found. There is nothing to export.',
+        ),
+        findsNothing,
+        reason: 'the old zero count is not evidence while the capture runs',
+      );
+      expect(
+        find.text('You do not need a labels file to continue.'),
+        findsNothing,
+        reason: 'the stale no-file guidance is not shown during the capture',
+      );
+      expect(find.text('0 transaction labels found.'), findsNothing);
+      expect(find.text('Save labels file'), findsNothing);
+      expect(find.byType(BullLoader), findsOneWidget);
+
+      pending.complete(
+        const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 1)),
+      );
+      await _settle(tester);
+      expect(find.text('3 transaction labels found.'), findsOneWidget);
+      expect(find.text('Save labels file'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'saving the labels file hands capture protection back before the picker',
     (tester) async {
