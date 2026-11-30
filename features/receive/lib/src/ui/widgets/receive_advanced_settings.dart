@@ -203,6 +203,8 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
               focusNode: _messageFocus,
               value: _message.text,
               onChanged: _changeMessage,
+              // Notes reject line breaks, so the keyboard must not offer one.
+              maxLines: 1,
               disabled: messageReadOnly,
               hint: context.loc.receiveRecipientMessageHint,
             ),
