@@ -786,4 +786,62 @@ void main() {
     expect(find.text(context.loc.testBackupAllWordsSelected), findsNothing);
     await drainSnackBar(tester);
   });
+
+  Widget showScreen() => ShowMnemonicScreen(
+    onTestSucceeded: (_) {},
+    successImage: AssetImage(Assets.animations.successTick.path),
+  );
+
+  testWidgets('backup screen ends the spinner when the wallets fail to load', (
+    tester,
+  ) async {
+    await pumpScreen(tester, screen: showScreen());
+    await flush(tester);
+    expect(spinner, findsOneWidget);
+
+    bloc.seed(
+      const TestWalletBackupState(
+        failure: TestWalletBackupWalletsUnavailableFailure(),
+      ),
+    );
+    await flush(tester);
+
+    expect(spinner, findsNothing);
+    verifyNever(() => getSecretUsecase.execute(any()));
+    final context = tester.element(find.byType(ShowMnemonicScreen));
+    expect(
+      find.text(
+        const TestWalletBackupWalletsUnavailableFailure().toTranslated(context),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(context.loc.testBackupNext), findsNothing);
+  });
+
+  testWidgets('backup screen reports a wallet without a fingerprint', (
+    tester,
+  ) async {
+    const wallet = BackupWallet(
+      id: 'no-fingerprint',
+      label: 'Watch only',
+      network: BitcoinNetwork.mainnet,
+      isDefault: true,
+      fingerprint: null,
+    );
+    bloc.seed(
+      const TestWalletBackupState(wallets: [wallet], selectedWallet: wallet),
+    );
+
+    await pumpScreen(tester, screen: showScreen());
+    await flush(tester);
+
+    expect(spinner, findsNothing);
+    final context = tester.element(find.byType(ShowMnemonicScreen));
+    expect(
+      find.text(
+        const TestWalletBackupSeedUnavailableFailure().toTranslated(context),
+      ),
+      findsOneWidget,
+    );
+  });
 }

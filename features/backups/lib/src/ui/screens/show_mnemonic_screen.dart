@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:screen_privacy/screen_privacy.dart';
 import 'package:backups/src/backups_l10n.dart';
 import 'package:primitives/primitives.dart';
+import 'package:backups/src/domain/backup_wallet.dart';
 import 'package:backups/src/domain/test_wallet_backup_failure.dart';
 import 'package:backups/src/presentation/bloc/test_wallet_backup_bloc.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
@@ -78,45 +79,66 @@ class _ShowMnemonicScreenState extends State<ShowMnemonicScreen>
                 preferredSize: const Size.fromHeight(kToolbarHeight),
                 child: AppBarWidget(title: title),
               ),
-              body: Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: _MnemonicDisplay(
-                        key: ValueKey(state.selectedWallet?.id),
-                        access: widget.access,
-                      ),
+              body: switch (wallet) {
+                // LoadWallets failed: no wallet will ever be selected, so no
+                // read is coming that would end the loading line.
+                null => switch (state.failure) {
+                  final failure? => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _DisplayError(failure: failure),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Column(
-                      children: [
-                        BullButton.primary(
-                          label: context.loc.testBackupNext,
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => VerifyMnemonicScreen(
-                                  onTestSucceeded: widget.onTestSucceeded,
-                                  successImage: widget.successImage,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        Gap(MediaQuery.sizeOf(context).height * 0.05),
-                      ],
+                  null => Align(
+                    alignment: Alignment.topCenter,
+                    child: BullFadingLinearProgress(
+                      trigger: true,
+                      foregroundColor: context.bull.primary,
                     ),
                   ),
-                ],
-              ),
+                },
+                _ => _body(context, wallet),
+              },
             );
           },
         );
       },
     );
   }
+
+  Widget _body(BuildContext context, BackupWallet wallet) => Column(
+    children: [
+      Expanded(
+        child: SingleChildScrollView(
+          child: _MnemonicDisplay(
+            key: ValueKey(wallet.id),
+            access: widget.access,
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Column(
+          children: [
+            BullButton.primary(
+              label: context.loc.testBackupNext,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => VerifyMnemonicScreen(
+                      onTestSucceeded: widget.onTestSucceeded,
+                      successImage: widget.successImage,
+                    ),
+                  ),
+                );
+              },
+            ),
+            Gap(MediaQuery.sizeOf(context).height * 0.05),
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 /// Sealed secret display: `MnemonicView` reads the mnemonic inside itself and
@@ -166,13 +188,13 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
         .selectedWallet
         ?.fingerprint
         ?.hex;
-    if (fingerprint != _fingerprint) {
+    // A wallet without a fingerprint is still asked for: the bloc answers with
+    // a typed failure, which ends the loading line instead of leaving it up.
+    if (_secret == null || fingerprint != _fingerprint) {
       _revealGeneration++;
       _fingerprint = fingerprint;
       _showPassphrase = false;
-      _secret = fingerprint == null
-          ? null
-          : context.read<TestWalletBackupBloc>().loadSelectedWalletSecret();
+      _secret = context.read<TestWalletBackupBloc>().loadSelectedWalletSecret();
     }
   }
 
