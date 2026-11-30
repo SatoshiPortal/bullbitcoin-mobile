@@ -21,8 +21,9 @@ BoltzApiException _protocolError() => BoltzApiException(
 
 /// Boltz creates the swap inside the request it answers: it re-checks the
 /// quote and records the swap before answering. Only a refusal it sent back
-/// proves that nothing exists, so which phase a failure belongs to decides
-/// what the caller may do with it.
+/// proves that nothing exists, but the accepted fallback rule also treats a
+/// creation request that got no answer or a 5xx as a request outage the
+/// exchange may act on. Which phase a failure belongs to decides that.
 void main() {
   const route = SwapRoute.boltzWithExchangeFallback;
 
@@ -43,13 +44,13 @@ void main() {
       expect(preflightCause(classified), same(error));
     });
 
-    test('keeps the availability meaning the fallback depends on', () {
+    test('never earns the fallback before the request', () {
       final classified = SwapCreationAttempt().classify(_noAnswer());
 
       final failure = failureOf(preflightCause(classified));
 
-      expect(failure, isA<SwapsBoltzUnavailableFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isTrue);
+      expect(failure, isA<SwapsNetworkFailure>());
+      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('keeps a refusal-shaped cause refused', () {
@@ -72,7 +73,7 @@ void main() {
       final failure = failureOf(preflightCause(classified));
 
       expect(failure, isA<SwapsAmountOutOfLimitsFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isTrue);
+      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
   });
 
@@ -92,8 +93,8 @@ void main() {
       expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
-    for (final status in [500, 502, 418]) {
-      test('an answer with status $status is unconfirmed', () async {
+    for (final status in [500, 502, 503]) {
+      test('an answer with status $status is a creation outage', () async {
         final attempt = SwapCreationAttempt();
         final error = _answered(status);
 
@@ -104,14 +105,14 @@ void main() {
 
         final failure = failureOf(attempt.classify(error));
 
-        expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-        expect(route.fallsBackToExchangeAfter(failure), isFalse);
+        expect(failure, isA<SwapsBoltzUnavailableFailure>());
+        expect(route.fallsBackToExchangeAfter(failure), isTrue);
       });
     }
 
-    test('no answer at all is unconfirmed', () async {
+    test('a 418 answer is unconfirmed', () async {
       final attempt = SwapCreationAttempt();
-      final error = _noAnswer();
+      final error = _answered(418);
 
       await expectLater(
         attempt.send(() async => throw error),
@@ -122,6 +123,22 @@ void main() {
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
       expect(route.fallsBackToExchangeAfter(failure), isFalse);
+    });
+
+    test('no answer at all is a creation outage', () async {
+      final attempt = SwapCreationAttempt();
+      final error = _noAnswer();
+
+      await expectLater(
+        attempt.send(() async => throw error),
+        throwsA(same(error)),
+      );
+
+      final failure = failureOf(attempt.classify(error));
+
+      expect(failure, isA<SwapsBoltzUnavailableFailure>());
+      expect(failure.logMessage, _noAnswer().message);
+      expect(route.fallsBackToExchangeAfter(failure), isTrue);
     });
 
     test('a statusless native rejection is unconfirmed', () async {
@@ -225,6 +242,31 @@ void main() {
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
       expect(route.fallsBackToExchangeAfter(failure), isFalse);
+    });
+
+    test('a later server error is unconfirmed too', () async {
+      final attempt = SwapCreationAttempt();
+      await attempt.send(() async => 'created swap');
+
+      final failure = failureOf(attempt.classify(_answered(503)));
+
+      expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+      expect(route.fallsBackToExchangeAfter(failure), isFalse);
+    });
+  });
+
+  group('outage predicate', () {
+    test('only no answer or a 5xx is a creation outage', () {
+      expect(isSwapCreationOutage(_noAnswer()), isTrue);
+      expect(isSwapCreationOutage(_answered(500)), isTrue);
+      expect(isSwapCreationOutage(_answered(502)), isTrue);
+      expect(isSwapCreationOutage(_answered(503)), isTrue);
+      expect(isSwapCreationOutage(_answered(400)), isFalse);
+      expect(isSwapCreationOutage(_answered(418)), isFalse);
+      expect(isSwapCreationOutage(_answered(303)), isFalse);
+      expect(isSwapCreationOutage(_answered(302)), isFalse);
+      expect(isSwapCreationOutage(_protocolError()), isFalse);
+      expect(isSwapCreationOutage(SwapsException('other')), isFalse);
     });
   });
 

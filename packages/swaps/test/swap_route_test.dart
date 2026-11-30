@@ -68,10 +68,10 @@ void main() {
     const rejected = SwapsBoltzRejectedFailure();
     const network = SwapsNetworkFailure();
 
-    test('falls back only when Boltz is unavailable or out of limits', () {
+    test('falls back only when the creation request to Boltz failed', () {
       const route = SwapRoute.boltzWithExchangeFallback;
       expect(route.fallsBackToExchangeAfter(unavailable), isTrue);
-      expect(route.fallsBackToExchangeAfter(outOfLimits), isTrue);
+      expect(route.fallsBackToExchangeAfter(outOfLimits), isFalse);
       expect(route.fallsBackToExchangeAfter(creationUnconfirmed), isFalse);
       expect(route.fallsBackToExchangeAfter(rejected), isFalse);
       expect(route.fallsBackToExchangeAfter(network), isFalse);

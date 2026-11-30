@@ -113,8 +113,9 @@ BoltzApiException _answered(int status) => BoltzApiException(
 );
 
 /// Every creation starts by refreshing the fees the quote is checked against.
-/// That refresh happens before the native request is built, so its failure
-/// proves Boltz holds nothing and the exchange fallback stays available.
+/// That refresh happens before the native request is built, so it is a
+/// preflight failure: nothing exists, but Boltz is only proved unavailable by
+/// the creation request itself, so the exchange fallback stays out of reach.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -219,19 +220,33 @@ void main() {
       };
 
   for (final creation in creations.entries) {
-    test('${creation.key}: a failed fee refresh before the request stays '
-        'fallback-eligible', () async {
+    test('${creation.key}: a failed fee refresh before the request never '
+        'falls back', () async {
       final failure = await failureOf(
         creation.value(repository(() async => throw _noAnswer())),
       );
 
-      expect(failure, isA<SwapsBoltzUnavailableFailure>());
+      expect(failure, isA<SwapsNetworkFailure>());
       expect(
         SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-        isTrue,
+        isFalse,
       );
     });
   }
+
+  test('a fee refresh Boltz answered with a server error never falls back '
+      'either', () async {
+    final failure = await failureOf(
+      repository(() async => throw _answered(503))
+          .createLightningToLiquidSwap(walletId: 'w-liquid', amountSat: 100000),
+    );
+
+    expect(failure, isA<SwapsNetworkFailure>());
+    expect(
+      SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+      isFalse,
+    );
+  });
 
   test(
     'a fee refresh Boltz answered with a refusal keeps its own meaning',

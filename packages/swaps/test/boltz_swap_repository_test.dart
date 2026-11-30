@@ -584,7 +584,7 @@ void main() {
     });
 
     test(
-      'a refused request is a rejection, an unanswered one is not',
+      'a refused request is a rejection, a server error a network failure',
       () async {
         when(() => boltz.updateFees(swapType: any(named: 'swapType')))
             .thenThrow(
@@ -614,7 +614,7 @@ void main() {
           isA<Err<void, SwapsFailure>>().having(
             (result) => result.failure,
             'failure',
-            isA<SwapsBoltzUnavailableFailure>(),
+            isA<SwapsNetworkFailure>(),
           ),
         );
       },
@@ -2027,13 +2027,13 @@ void main() {
     });
   });
 
-  /// The exchange fallback may only act when Boltz certainly created nothing.
-  /// A creation request carries no such proof once it leaves the device, and
-  /// Boltz's create call re-checks the quote and records the swap before it
-  /// answers, so the engine marks every failure after that point unconfirmed
-  /// and leaves only a preflight cause with its original meaning. These
-  /// doubles model that contract: they are the datasource, they do not
-  /// re-derive a phase of their own.
+  /// The exchange fallback acts only on an explicitly classified creation
+  /// request outage: the request itself got no answer, or Boltz answered with
+  /// a 5xx. Boltz's create call re-checks the quote and records the swap before
+  /// it answers, so any other failure once the request leaves the device is
+  /// unconfirmed, and a preflight failure never earns the fallback because the
+  /// request was never tried. These doubles model that contract: they are the
+  /// datasource, they do not re-derive a phase of their own.
   group('creation fallback boundary', () {
     const masterKey = SwapMasterKeyModel(
       xprv: 'xprv',
@@ -2088,52 +2088,46 @@ void main() {
       return (created as Err<LnReceiveSwap, SwapsFailure>).failure;
     }
 
-    test('preflight unavailability stays fallback-eligible', () async {
+    test('preflight unavailability never falls back', () async {
       stubPreflight();
       when(() => boltz.getLbtcReverseSwapLimits()).thenThrow(noAnswer());
 
       final failure = await createLiquidReceive();
 
-      expect(failure, isA<SwapsBoltzUnavailableFailure>());
+      expect(failure, isA<SwapsNetworkFailure>());
       expect(
         SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-        isTrue,
+        isFalse,
       );
     });
 
-    test(
-      'a preflight creation failure keeps its availability meaning',
-      () async {
-        stubPreflight();
-        stubCreateThrows(SwapCreationPreflightException(noAnswer()));
+    test('a preflight creation failure never falls back', () async {
+      stubPreflight();
+      stubCreateThrows(SwapCreationPreflightException(noAnswer()));
 
-        final failure = await createLiquidReceive();
+      final failure = await createLiquidReceive();
 
-        expect(failure, isA<SwapsBoltzUnavailableFailure>());
-        expect(
-          SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-          isTrue,
-        );
-      },
-    );
+      expect(failure, isA<SwapsNetworkFailure>());
+      expect(
+        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+        isFalse,
+      );
+    });
 
-    test(
-      'a creation request with no answer is never fallback-eligible',
-      () async {
-        stubPreflight();
-        stubCreateThrows(
-          const SwapCreationUnconfirmedException('no answer to the request'),
-        );
+    test('an unconfirmed creation is never fallback-eligible', () async {
+      stubPreflight();
+      stubCreateThrows(
+        const SwapCreationUnconfirmedException('no answer to the request'),
+      );
 
-        final failure = await createLiquidReceive();
+      final failure = await createLiquidReceive();
 
-        expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-        expect(
-          SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-          isFalse,
-        );
-      },
-    );
+      expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+      expect(
+        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+        isFalse,
+      );
+    });
 
     test(
       'a created swap whose quote re-check fails is never fallback-eligible',
@@ -2176,6 +2170,43 @@ void main() {
         );
       },
     );
+
+    test(
+      'a raw server error the datasource left unclassified stays unconfirmed',
+      () async {
+        stubPreflight();
+        stubCreateThrows(
+          BoltzApiException(
+            kind: 'HTTPStatusNotSuccess',
+            message: 'HTTP Status Not Success: 503, {"error":"down"}',
+          ),
+        );
+
+        final failure = await createLiquidReceive();
+
+        expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+        expect(
+          SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+          isFalse,
+        );
+      },
+    );
+
+    test('a classified creation outage stays fallback-eligible', () async {
+      stubPreflight();
+      stubCreateThrows(
+        const SwapCreationUnavailableException('Failed to send request'),
+      );
+
+      final failure = await createLiquidReceive();
+
+      expect(failure, isA<SwapsBoltzUnavailableFailure>());
+      expect(failure.logMessage, 'Failed to send request');
+      expect(
+        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
+        isTrue,
+      );
+    });
 
     test('a refusal from Boltz keeps its own meaning', () async {
       stubPreflight();

@@ -30,7 +30,7 @@ void main() {
     }
     expect(
       classifySwapCreationFailure(_response('500 Internal Server Error', body)),
-      isA<SwapsBoltzUnavailableFailure>(),
+      isA<SwapsNetworkFailure>(),
     );
   });
 

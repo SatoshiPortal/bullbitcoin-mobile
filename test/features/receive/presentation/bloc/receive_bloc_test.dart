@@ -2415,6 +2415,29 @@ void main() {
       expect(failure.limitAmountSat, BigInt.from(2500));
     });
 
+    test('an amount outside the Boltz limits buys no exchange order, even '
+        'with the fallback on', () async {
+      when(() => getSwapRoute.execute())
+          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+      stubBoltz(
+        const Err(
+          swaps.SwapsAmountOutOfLimitsFailure(minSat: 2500, maxSat: 2500000),
+        ),
+      );
+
+      final bloc = await confirmLightning();
+
+      expect(bloc.state.failure, isA<ReceiveAmountOutOfBoundsFailure>());
+      expect(bloc.state.creatingSwap, isFalse);
+      verifyNever(
+        () => createOrderSwap.execute(
+          wallet: any(named: 'wallet'),
+          amountSat: any(named: 'amountSat'),
+          note: any(named: 'note'),
+        ),
+      );
+    });
+
     test('a bitcoin wallet the flow was entered with receives Lightning '
         'on-chain through Boltz', () async {
       final bitcoinWallet = _testWallet(
