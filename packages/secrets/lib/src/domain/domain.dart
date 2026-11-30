@@ -19,6 +19,7 @@ export 'legacy_seed.dart'
         LegacySeedEntry,
         LegacySeedKind,
         LegacySeedMaterial,
+        LegacySeedSeal,
         UnreadableLegacySeed;
 export 'revealed_mnemonic.dart' show RevealedMnemonic, RevealReason;
 export 'secret_info.dart' show SecretInfo, SecretKind;

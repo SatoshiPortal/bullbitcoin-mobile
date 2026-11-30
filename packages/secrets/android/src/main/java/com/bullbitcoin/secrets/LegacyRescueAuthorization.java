@@ -15,14 +15,21 @@ import java.util.Arrays;
  * Every revocation increments a generation. A request captures that generation
  * when it is submitted and mints only while it still matches, so a comparison
  * that finishes after a lock can never leave a live grant behind it.
+ *
+ * A grant also carries the stamp of the store its PIN state was authenticated
+ * against. A read presenting the grant learns that stamp and must find the same
+ * bytes before it decrypts a value, so a store replaced after authorization is
+ * refused even when it holds the same number of seeds. The stamp is derived
+ * from ciphertext, is never secret and never crosses the channel.
  */
 final class LegacyRescueAuthorization {
     private static final int GRANT_BYTES = 16;
 
     private final SecureRandom random = new SecureRandom();
-    /** Guards [grant] and [revocations] together, so mint and revoke cannot interleave. */
+    /** Guards [grant], [stamp] and [revocations] together, so mint and revoke cannot interleave. */
     private int revocations;
     private String grant;
+    private String stamp;
 
     /** The revocation generation a request submitted now belongs to. */
     synchronized int generation() {
@@ -33,23 +40,45 @@ final class LegacyRescueAuthorization {
         return grant != null;
     }
 
-    /** Issues a new grant, replacing any previous one. */
-    synchronized String mint() {
-        return mintLocked();
+    /** Issues a store-bound grant, replacing any previous one. */
+    synchronized String mint(String storeStamp) {
+        return mintLocked(storeStamp);
     }
 
     /**
-     * Issues a grant only if nothing was revoked since [generation].
+     * Issues a store-bound grant only if nothing was revoked since [generation].
      *
      * Returns null instead, which is what a queued authorize that outlived its
      * lock must see: a lock is a lifecycle decision, not a race to win.
      */
-    synchronized String mintSince(int generation) {
-        return generation == revocations ? mintLocked() : null;
+    synchronized String mintSince(int generation, String storeStamp) {
+        return generation == revocations ? mintLocked(storeStamp) : null;
     }
 
     /** Whether [candidate] is the exact live grant of this instance. */
     synchronized boolean accept(String candidate) {
+        return matchesLocked(candidate);
+    }
+
+    /**
+     * The store stamp bound to [candidate], or null when it is not the live
+     * grant of this instance.
+     *
+     * A read that gets a stamp may decrypt against it; a read that gets null
+     * must not run at all.
+     */
+    synchronized String stampOf(String candidate) {
+        return matchesLocked(candidate) ? stamp : null;
+    }
+
+    /** Revokes the live grant; every ticket taken before this call is dead. */
+    synchronized void revoke() {
+        revocations++;
+        grant = null;
+        stamp = null;
+    }
+
+    private boolean matchesLocked(String candidate) {
         String current = grant;
         if (current == null || candidate == null) return false;
         return MessageDigest.isEqual(
@@ -57,13 +86,9 @@ final class LegacyRescueAuthorization {
                 candidate.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    /** Revokes the live grant; every ticket taken before this call is dead. */
-    synchronized void revoke() {
-        revocations++;
-        grant = null;
-    }
-
-    private String mintLocked() {
+    private String mintLocked(String storeStamp) {
+        // No store, no grant: an authorization always names what it opened.
+        if (storeStamp == null || storeStamp.isEmpty()) return null;
         byte[] bytes = new byte[GRANT_BYTES];
         try {
             random.nextBytes(bytes);
@@ -73,6 +98,7 @@ final class LegacyRescueAuthorization {
                 value.append(Character.forDigit(b & 0xF, 16));
             }
             grant = value.toString();
+            stamp = storeStamp;
             return grant;
         } finally {
             Arrays.fill(bytes, (byte) 0);

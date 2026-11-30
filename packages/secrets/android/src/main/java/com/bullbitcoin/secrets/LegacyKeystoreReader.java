@@ -19,6 +19,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.Key;
+import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashSet;
@@ -69,7 +70,13 @@ final class LegacyKeystoreReader {
         this.keys = keys;
     }
 
-    /** Classification only; ESP values are not decrypted. */
+    /**
+     * Classification only; no stored value is decrypted.
+     *
+     * A historical CBC store hidden under rewritten GCM markers is reported as
+     * its candidate format, not proven by opening a value: that proof belongs to
+     * the authorized preparation and read.
+     */
     LegacyInspection inspect() throws LegacyReadException {
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
         LegacyStoreFormat format = resolveFormat(snapshot);
@@ -89,7 +96,8 @@ final class LegacyKeystoreReader {
         LegacyStoreFormat format = resolveFormat(snapshot);
         if (format != LegacyStoreFormat.ESP && format != LegacyStoreFormat.CBC) {
             snapshot.verifyUnchanged();
-            return new LegacyPinState(format, 0, null, 0, 0);
+            // Nothing decryptable, so nothing a grant could be bound to.
+            return new LegacyPinState(format, 0, null, 0, 0, null);
         }
         Selection selection;
         try {
@@ -105,20 +113,34 @@ final class LegacyKeystoreReader {
         }
         return new LegacyPinState(format, selection.seedCount,
                 selection.values.get(PIN_KEY), attempts(selection.values.get(ATTEMPTS_KEY)),
-                lockedUntil(selection.values.get(LOCKED_UNTIL_KEY)));
+                lockedUntil(selection.values.get(LOCKED_UNTIL_KEY)), snapshot.stamp());
     }
 
     /**
-     * The whitelisted seed entries, keyed by their logical name.
+     * The whitelisted seed entries, keyed by their logical name, opened only
+     * against the exact store the authorization was granted on.
+     *
+     * [authorizedStamp] is the stamp of the store the PIN was authenticated
+     * against. This re-reads the files and compares before decrypting: a store
+     * replaced after authorization is refused even when it holds the same
+     * number of seeds, because it is not the inventory the user authorized.
      *
      * Only seed values are decrypted: a historical PIN, an attempt counter or
      * any other stored preference is recognised by its name and skipped
      * without touching its ciphertext. Every seed value is authenticated
      * before any is returned, so a partially readable inventory cannot pass as
-     * a complete one.
+     * a complete one, and an empty one is refused rather than reported as a
+     * successful read.
      */
-    Map<String, String> readSeeds() throws LegacyReadException {
+    Map<String, String> readSeeds(String authorizedStamp) throws LegacyReadException {
+        if (authorizedStamp == null || authorizedStamp.isEmpty()) {
+            // No store was authenticated for this read: never serve one.
+            throw new LegacyReadException("inconsistent");
+        }
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
+        if (!sameStamp(authorizedStamp, snapshot.stamp())) {
+            throw new LegacyReadException("changed");
+        }
         LegacyStoreFormat format = resolveFormat(snapshot);
         if (format != LegacyStoreFormat.ESP && format != LegacyStoreFormat.CBC) {
             throw new LegacyReadException("unsupported");
@@ -129,12 +151,22 @@ final class LegacyKeystoreReader {
                     : readCbc(snapshot.get(LegacyPreferencesSnapshot.KEYS),
                             snapshot.get(LegacyPreferencesSnapshot.DATA));
             snapshot.verifyUnchanged();
+            if (seeds.isEmpty()) {
+                // A historical store with no seed is ambiguous, never an empty success.
+                throw new LegacyReadException("inconsistent");
+            }
             return seeds;
         } catch (LegacyReadException e) {
             throw e;
         } catch (Exception e) {
             throw failure(e);
         }
+    }
+
+    /** Constant-time-enough for two digests; neither is secret. */
+    private static boolean sameStamp(String expected, String actual) {
+        return MessageDigest.isEqual(expected.getBytes(StandardCharsets.US_ASCII),
+                actual.getBytes(StandardCharsets.US_ASCII));
     }
 
     private boolean priorStoreHint(LegacyPreferencesSnapshot snapshot) throws LegacyReadException {
@@ -165,15 +197,13 @@ final class LegacyKeystoreReader {
                 authenticateGcm(snapshot);
             } catch (Exception e) {
                 // develop's markerless probe can create a GCM key and markers
-                // before refusing CBC. Never permit normal storage on that evidence.
+                // before refusing CBC. Never permit normal storage on that
+                // evidence. A CBC key beside unauthenticated GCM markers makes
+                // the store a CBC candidate only: decrypting a value here would
+                // be an unauthorized read, so the authorized preparation and
+                // read own the actual values.
                 if (!snapshot.get(LegacyPreferencesSnapshot.KEYS).containsKey(CBC_KEY)) throw failure(e);
-                try {
-                    readCbc(snapshot.get(LegacyPreferencesSnapshot.KEYS),
-                            snapshot.get(LegacyPreferencesSnapshot.DATA));
-                    return LegacyStoreFormat.CBC;
-                } catch (Exception cbcFailure) {
-                    throw failure(cbcFailure);
-                }
+                return LegacyStoreFormat.CBC;
             }
         }
         return format;
@@ -211,8 +241,13 @@ final class LegacyKeystoreReader {
         Object storageAlgorithm = marker(snapshot, STORAGE_ALGORITHM);
         boolean currentMarkers = "RSA_ECB_OAEPwithSHA_256andMGF1Padding".equals(keyAlgorithm)
                 && "AES_GCM_NoPadding".equals(storageAlgorithm);
-        if (currentMarkers && snapshot.get(LegacyPreferencesSnapshot.KEYS).containsKey(GCM_KEY)) {
+        if (currentMarkers
+                && snapshot.hasFile(LegacyPreferencesSnapshot.DATA)
+                && snapshot.get(LegacyPreferencesSnapshot.KEYS).containsKey(GCM_KEY)) {
             // Only inspect(), after authenticating every entry, may publish this format.
+            // Markers and a wrapped key without the data file are not a current
+            // store: no value was ever written under them, so they can never be
+            // classified as one.
             return LegacyStoreFormat.GCM;
         }
         if (raw == 0) {

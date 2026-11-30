@@ -45,6 +45,11 @@ final class LegacyPinSession {
      */
     Prepared prepare() throws LegacyReadException, LegacyThrottleException {
         LegacyPinState state = reader.readPinState();
+        if (state.seedCount <= 0) {
+            // A historical store with no seed has nothing to rescue, and an
+            // empty inventory must never look like a completed preparation.
+            throw new LegacyReadException("inconsistent");
+        }
         if (!state.pinRequired) {
             return new Prepared(state.format, state.seedCount, false, 0);
         }
@@ -60,13 +65,18 @@ final class LegacyPinSession {
     LegacyPinGate.Outcome authorize(String candidate, LegacyAuthorizeTicket ticket)
             throws LegacyReadException, LegacyThrottleException {
         LegacyPinState state = reader.readPinState();
+        if (state.stamp == null) {
+            // Nothing decryptable to bind the grant to: never authorize.
+            throw new LegacyReadException("inconsistent");
+        }
         LegacyPinGate gate = gate();
         if (state.pinRequired) {
             gate.seed(state.failedAttempts, state.lockedUntilMillis);
         }
         // The ticket decides whether a grant is still permitted: a correct
-        // comparison that finished after a lock must not mint one.
-        return gate.authorize(state.storedPin, candidate, ticket);
+        // comparison that finished after a lock must not mint one. The grant is
+        // bound to the store these values came from.
+        return gate.authorize(state.storedPin, candidate, ticket, state.stamp);
     }
 
     private LegacyPinGate gate() throws LegacyThrottleException {

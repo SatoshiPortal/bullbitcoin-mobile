@@ -86,12 +86,19 @@ final class LegacyPinGate {
         throttle.seedOnce(historicalAttempts, historicalLockedUntilMillis);
     }
 
-    Outcome authorize(String storedPin, String candidate, LegacyAuthorizeTicket ticket) {
+    /**
+     * Compares and, when it accepts, mints a grant bound to [storeStamp].
+     *
+     * [storeStamp] names the exact store the PIN was authenticated against, so
+     * a later read can prove it opens the same bytes before decrypting.
+     */
+    Outcome authorize(String storedPin, String candidate, LegacyAuthorizeTicket ticket,
+            String storeStamp) {
         if (storedPin == null) {
             // Nothing to compare and no lockout to inherit: a missing PIN is
             // not an unreadable one (the reader throws instead of returning
             // null when it cannot decrypt the entry).
-            String grant = ticket.mint();
+            String grant = ticket.mint(storeStamp);
             return grant == null
                     ? new Outcome(Status.REVOKED, 0, null)
                     : new Outcome(Status.NOT_REQUIRED, 0, grant);
@@ -105,7 +112,7 @@ final class LegacyPinGate {
                 // The comparison stands — a correct PIN resets a budget the
                 // policy says it resets — but the grant needs an unrevoked
                 // ticket. Minting after a lock would resurrect it.
-                String grant = ticket.mint();
+                String grant = ticket.mint(storeStamp);
                 return grant == null
                         ? new Outcome(Status.REVOKED, 0, null)
                         : new Outcome(Status.AUTHORIZED, 0, grant);

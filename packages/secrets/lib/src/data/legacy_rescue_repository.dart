@@ -26,8 +26,17 @@ final class LegacyRescueRepository {
   Future<Result<LegacyInspection, LegacyRescueFailure>> inspect() =>
       _guard(_transport.inspect);
 
-  Future<Result<LegacyPreparation, LegacyRescueFailure>> prepare() =>
-      _guard(_transport.prepare);
+  Future<Result<LegacyPreparation, LegacyRescueFailure>> prepare() async {
+    final result = await _guard(_transport.prepare);
+    return switch (result) {
+      // A historical store with no seed has nothing to rescue, and an empty
+      // inventory must never look like a completed preparation.
+      Ok(:final value) when value.seedCount <= 0 => const Err(
+        LegacyStoreUnavailableFailure(LegacyStoreProblem.inconsistent),
+      ),
+      _ => result,
+    };
+  }
 
   @useResult
   Future<Result<LegacyAuthorization, LegacyRescueFailure>> authorize(
@@ -61,6 +70,13 @@ final class LegacyRescueRepository {
     SessionScope scope,
     int expectedCount,
   ) async {
+    if (expectedCount <= 0) {
+      // No prepared inventory to read: an empty one is ambiguous, never a
+      // successful read, so the native side is not even asked.
+      return const Err(
+        LegacyStoreUnavailableFailure(LegacyStoreProblem.inconsistent),
+      );
+    }
     final result = await _guard(() => _transport.readSeeds(grant));
     return switch (result) {
       Err(:final failure) => Err(failure),

@@ -18,8 +18,11 @@ final class LegacyAuthorizeTicket {
         this.generation = authorization.generation();
     }
 
-    /** The grant for this request, or null when it was revoked meanwhile. */
-    String mint() {
-        return authorization.mintSince(generation);
+    /**
+     * The grant for this request, bound to [storeStamp], or null when it was
+     * revoked meanwhile or no store was authenticated.
+     */
+    String mint(String storeStamp) {
+        return authorization.mintSince(generation, storeStamp);
     }
 }

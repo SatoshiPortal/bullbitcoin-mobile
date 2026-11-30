@@ -114,7 +114,12 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                     return;
                 }
                 final String grant = (String) arguments;
-                READER.execute(() -> deliver(result, () -> readLegacy(current, grant)));
+                final LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
+                // The last check runs on the main thread, immediately before
+                // result.success: a lock or a detach that landed while the
+                // answer was queued still withholds it.
+                READER.execute(() -> deliver(result,
+                        () -> readLegacy(current, grant, guard), () -> guard.deliverable(grant)));
                 return;
             case "lock":
                 if (arguments != null) {
@@ -134,10 +139,27 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                 LegacyRescueDeniedException;
     }
 
+    /** Whether the completed work may still be handed to Dart, asked on main. */
+    private interface Live {
+        boolean get();
+    }
+
     private void deliver(MethodChannel.Result result, Work work) {
+        deliver(result, work, () -> true);
+    }
+
+    private void deliver(MethodChannel.Result result, Work work, Live live) {
         try {
             Object value = work.run();
-            main.post(() -> result.success(value));
+            main.post(() -> {
+                // A lock, a detach or a replacement can run on this thread while
+                // the reader's answer is queued; this is the final word.
+                if (!live.get()) {
+                    result.error("denied", "Legacy store unavailable", null);
+                    return;
+                }
+                result.success(value);
+            });
         } catch (LegacyRescueDeniedException e) {
             main.post(() -> result.error("denied", "Legacy store unavailable", null));
         } catch (LegacyThrottleException e) {
@@ -202,13 +224,14 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
     }
 
     /**
-     * Reads the seeds behind the grant, and delivers them only if that grant is
-     * still the engine's live one when the read returns.
+     * Reads the seeds behind the grant and its bound store stamp. The guard
+     * refuses a grant that is not live at either check and a store that no
+     * longer matches the one the PIN was authenticated against.
      */
-    private Map<String, Object> readLegacy(LegacyKeystoreReader current, String grant)
+    private Map<String, Object> readLegacy(LegacyKeystoreReader current, String grant,
+            LegacyRescueReadGuard guard)
             throws LegacyReadException, LegacyRescueDeniedException {
-        Map<String, String> seeds =
-                new LegacyRescueReadGuard(authorization).read(grant, current::readSeeds);
+        Map<String, String> seeds = guard.read(grant, current::readSeeds);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("seeds", seeds);
         return result;

@@ -45,12 +45,21 @@ final class LegacySeed extends LegacySeedEntry {
     this._scope,
   );
 
-  /// The stored value, for this package's sealed view only.
-  @internal
-  LegacySeedMaterial get material => _material;
-
   /// Whether the rescue that produced this handle is still authorized.
   bool get isCurrent => _scope.isCurrent;
+}
+
+/// The stored value of [seed], for this package's sealed view only.
+///
+/// There is deliberately no getter on [LegacySeed] itself: a member is part of
+/// the class wherever the class is exported, so a host holding a handle would
+/// hold the words. This extension is exported only through the package's
+/// internal domain barrel, and it answers `null` for a handle whose rescue
+/// closed, so the one read of the material is also the liveness check.
+@internal
+extension LegacySeedSeal on LegacySeed {
+  @internal
+  LegacySeedMaterial? get sealedMaterial => isCurrent ? _material : null;
 }
 
 /// A seed-named entry the rescue could not honour.

@@ -1,15 +1,19 @@
 package com.bullbitcoin.secrets;
 
+import com.google.crypto.tink.subtle.Hex;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.StandardOpenOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -31,6 +35,14 @@ final class LegacyPreferencesSnapshot {
     static final String NAMED_CONFIG = CONFIG + ":" + DATA;
     static final String HINT = "FlutterSharedPreferences";
     private static final String[] NAMES = {DATA, KEYS, CONFIG, NAMED_CONFIG, HINT};
+    /**
+     * The encrypted store's files, in the fixed order a stamp hashes them.
+     *
+     * [HINT] is deliberately absent: it is the app's own preference file, not
+     * part of the secure store, and it authenticates no seed. Stamping it would
+     * let an unrelated write invalidate an authorized read.
+     */
+    private static final String[] STAMPED = {DATA, KEYS, CONFIG, NAMED_CONFIG};
     // A limit is a safe refusal, never a truncated inventory.
     private static final int MAX_FILE_BYTES = 16 * 1024 * 1024;
 
@@ -54,6 +66,45 @@ final class LegacyPreferencesSnapshot {
 
     boolean hasFile(String name) {
         return bytes.get(name) != null;
+    }
+
+    /**
+     * A digest of the exact store bytes this snapshot read.
+     *
+     * It binds what an authorization was granted against to what a later read
+     * opens: a store replaced between the two has a different stamp even when
+     * it holds the same number of seeds. It is derived from the ciphertext
+     * files and never from a decrypted value, and it never leaves this package.
+     * A missing file is part of the digest too, so deleting one is a change.
+     */
+    String stamp() {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            digest.update("bullbitcoin-legacy-store-v1".getBytes(StandardCharsets.US_ASCII));
+            for (String name : STAMPED) {
+                byte[] nameBytes = name.getBytes(StandardCharsets.US_ASCII);
+                digest.update((byte) nameBytes.length);
+                digest.update(nameBytes);
+                byte[] content = bytes.get(name);
+                if (content == null) {
+                    digest.update((byte) 0);
+                    continue;
+                }
+                digest.update((byte) 1);
+                digest.update(ByteBuffer.allocate(8).putLong(content.length).array());
+                digest.update(content);
+            }
+            byte[] value = digest.digest();
+            try {
+                return Hex.encode(value);
+            } finally {
+                Arrays.fill(value, (byte) 0);
+            }
+        } catch (NoSuchAlgorithmException e) {
+            // Every supported platform requires SHA-256; its absence is a broken
+            // runtime, never a property of the store.
+            throw new IllegalStateException("SHA-256 unavailable");
+        }
     }
 
     void verifyUnchanged() throws LegacyReadException {

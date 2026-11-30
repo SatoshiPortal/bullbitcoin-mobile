@@ -192,6 +192,8 @@ final class LegacyRescue {
   ) async {
     final prepared = await repository.prepare();
     return switch (prepared) {
+      // A zero-seed store is refused before any rescue, token or native grant
+      // exists, so nothing is released here: there is no session to close.
       Err(:final failure) => Err(failure),
       Ok(:final value) => Ok(
         LegacyRescueReady(

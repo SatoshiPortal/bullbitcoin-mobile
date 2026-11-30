@@ -42,8 +42,9 @@ final class LegacySeedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!seed.isCurrent) return const SizedBox.shrink();
-    return switch (seed.material) {
+    final material = seed.sealedMaterial;
+    if (material == null) return const SizedBox.shrink();
+    return switch (material) {
       LegacyBytesMaterial(:final bytes) => ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
