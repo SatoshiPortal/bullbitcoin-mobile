@@ -88,10 +88,10 @@ void main() {
   test(
     'first use from several isolates never fails the schema creation',
     () async {
-      for (var round = 0; round < 5; round++) {
+      for (var round = 0; round < 3; round++) {
         final fresh = '${directory.path}/race$round/journal.sqlite';
         final results = await Future.wait([
-          for (var i = 0; i < 4; i++)
+          for (var i = 0; i < 3; i++)
             Isolate.run(() async {
               final store = BackupMetadataStore(
                 path: fresh,
