@@ -741,15 +741,21 @@ void main() {
       }
 
       await pumpFlowOver(tester, second);
-      await settleUntil(find.text('Restore from backup'));
-      await tester.tap(find.text('Restore from backup'));
+      await settleUntil(find.text('Restore a backup'));
+      await tester.tap(find.text('Restore a backup'));
+      await settleUntil(find.text('Google Drive'));
+      await tester.tap(find.text('Google Drive'));
+      await tester.pump();
+      await tester.tap(find.text('Continue'));
       await settleUntil(find.text(seedBackup.group.displayName));
       await tester.tap(find.text(seedBackup.group.displayName));
+      await tester.pump();
+      await tester.tap(find.text('Continue'));
       await settleUntil(find.text('Restore'));
       await tester.tap(find.text('Restore').last);
-      await settleUntil(find.text('Labels restored'));
+      await settleUntil(find.text('Metadata restored'));
 
-      expect(find.text('Labels restored'), findsOneWidget);
+      expect(find.text('Metadata restored'), findsOneWidget);
       await tester.runAsync(() async {
         // Nothing twice: Secrets did not add its children again, Labels wrote
         // once.

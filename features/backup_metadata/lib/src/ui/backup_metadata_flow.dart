@@ -1,7 +1,6 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:labels/backup.dart';
 import 'package:material_ui/material_ui.dart' show StatefulBuilder, showDialog;
 
@@ -9,21 +8,40 @@ import '../../generated/l10n/backup_metadata_localizations.dart';
 import '../domain/backup_metadata_failure.dart';
 import '../domain/entities/backup_status.dart';
 import '../domain/entities/discovered_backup.dart';
+import '../domain/entities/restore_report.dart';
 import '../presentation/backup_metadata_failure_l10n.dart';
 import '../presentation/backup_metadata_restore_cubit.dart';
 import '../presentation/backup_metadata_settings_cubit.dart';
-import '../domain/entities/restore_report.dart';
-import 'backup_metadata_restore_views.dart';
-import 'backup_metadata_views.dart';
+import '../presentation/backup_wallet_draft.dart';
+import 'backup_metadata_format.dart';
+import 'pages/backup_metadata_management_page.dart';
+import 'pages/backup_metadata_restore_pages.dart';
+import 'pages/backup_metadata_setup_pages.dart';
 import 'widgets/backup_metadata_widgets.dart';
 
-enum _Step { intro, wallets, status, restore }
+enum _Step {
+  intro,
+  location,
+  wallets,
+  authorizing,
+  notChanged,
+  confirm,
+  firstBackup,
+  management,
+  restoreLocation,
+  restore,
+}
 
-/// The whole data backup journey: turn on, status, restore, turn off.
+enum _RestoreAction { discover, preview, apply }
+
+/// The whole metadata backup journey as separate pages: turn on, manage,
+/// restore, turn off.
 ///
-/// It talks only to the two cubits of the member and renders the member's
-/// own views, so every control is named, localized and reachable through the
-/// semantics tree.
+/// It talks only to the two cubits of the member and renders the member's own
+/// pages, so every control is named, localized and reachable through the
+/// semantics tree. Back always leaves the page it is on: an unconfirmed
+/// choice of wallets or location is dropped, and nothing is sent or changed
+/// before the user confirms.
 class BackupMetadataFlow extends StatefulWidget {
   final BackupMetadataSettingsCubit settings;
   final BackupMetadataRestoreCubit restore;
@@ -43,15 +61,33 @@ class BackupMetadataFlow extends StatefulWidget {
 }
 
 class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
-  _Step? _step;
+  final List<_Step> _stack = [];
 
-  /// Nothing is preselected: the user picks the provider.
-  BackupDestination? _selected;
-  Set<String> _chosen = {};
+  /// The location being chosen for a backup, until the user confirms it.
+  BackupDestination? _choice;
 
-  /// The user asked to change the destination: the next turn on asks them to
-  /// choose again, even for the destination already in use.
-  bool _changeDestination = false;
+  /// The wallets being chosen; null outside the wallet pages.
+  BackupWalletDraft? _draft;
+
+  /// The next authorization asks the user to choose again, even for the
+  /// location already in use.
+  bool _reselect = false;
+
+  /// The authorization in progress opens a picker or a sign-in.
+  bool _choosing = true;
+  BackupDestination? _authorizing;
+
+  /// What the user is asked to confirm.
+  BackupMetadataSettingsConfirming? _pending;
+
+  /// The confirmed first backup is running.
+  bool _running = false;
+
+  BackupDestination? _restoreFrom;
+  List<DiscoveredBackup> _found = const [];
+  DiscoveredBackup? _picked;
+  bool _previewOpen = false;
+  _RestoreAction _restoreAction = _RestoreAction.discover;
 
   @override
   void initState() {
@@ -68,6 +104,64 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         BackupMetadataSettingsInitial() => null,
       };
 
+  // ------------------------------------------------------------- navigation
+
+  _Step? get _top => _stack.lastOrNull;
+
+  void _push(_Step step) => setState(() => _stack.add(step));
+
+  void _replaceTop(_Step step) => setState(() {
+    if (_stack.isNotEmpty) _stack.removeLast();
+    _stack.add(step);
+  });
+
+  void _reset(_Step step) => setState(() {
+    _stack
+      ..clear()
+      ..add(step);
+  });
+
+  void _pop() {
+    if (_stack.length <= 1) {
+      widget.onClose();
+      return;
+    }
+    setState(() => _stack.removeLast());
+  }
+
+  void _back() {
+    switch (_top) {
+      case null:
+        widget.onClose();
+      case _Step.authorizing:
+        // Busy: the choice is made in the system screen.
+        return;
+      case _Step.firstBackup:
+        if (!_running &&
+            widget.settings.state is! BackupMetadataSettingsLoading) {
+          _changeLocation();
+        }
+      case _Step.wallets:
+        // Leaving the wallets drops the unconfirmed edits.
+        setState(() => _draft = null);
+        _pop();
+      case _Step.confirm:
+        _pop();
+        widget.settings.decline();
+      case _Step.restore:
+        if (_previewOpen &&
+            widget.restore.state is BackupMetadataRestorePreview) {
+          setState(() => _previewOpen = false);
+        } else {
+          _pop();
+        }
+      case _:
+        _pop();
+    }
+  }
+
+  // --------------------------------------------------------------- building
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<
@@ -79,28 +173,10 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
           current is BackupMetadataSettingsReady ||
           current is BackupMetadataSettingsConfirming ||
           current is BackupMetadataSettingsFailed,
-      listener: (context, state) {
-        if (state is BackupMetadataSettingsFailed && _step != null) {
-          BullSnackBar.show(
-            context,
-            message: state.failure.toTranslated(context),
-          );
-        }
-        if (state is BackupMetadataSettingsConfirming) {
-          _confirm(context, state);
-          return;
-        }
-        if (state is BackupMetadataSettingsReady && _step == null) {
-          final destination = state.status.destination;
-          setState(() {
-            _step = destination == null ? _Step.intro : _Step.status;
-            _selected = destination;
-          });
-        }
-      },
+      listener: _onSettings,
       builder: (context, state) {
         final status = _statusOf(state);
-        final step = _step;
+        final step = _top;
         if (status == null || step == null) {
           return _Waiting(
             failure: state is BackupMetadataSettingsFailed
@@ -109,331 +185,481 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             onBack: widget.onClose,
           );
         }
-        return switch (step) {
-          _Step.intro => BackupMetadataIntroView(
-            destinations: widget.destinations,
-            selected: _selected,
-            onSelect: (destination) => setState(() => _selected = destination),
-            onBack: status.destination == null
-                ? widget.onClose
-                : () => setState(() => _step = _Step.status),
-            onContinue: _selected == null
-                ? null
-                : () => setState(() => _step = _Step.wallets),
-            // Restoring needs no activation and sends nothing: the discovery
-            // only reads.
-            onRestore: status.destination != null || _restoreSource == null
-                ? null
-                : _startRestore,
-          ),
-          _Step.wallets => _wallets(context, status),
-          _Step.status => _statusView(context, status),
-          _Step.restore => _restore(context, status),
-        };
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _back();
+          },
+          child: switch (step) {
+            _Step.intro => BackupMetadataIntroPage(
+              onBack: widget.onClose,
+              onCreate: () => _startCreate(status),
+              onRestore: _startRestore,
+            ),
+            _Step.location => _location(restore: false),
+            _Step.restoreLocation => _location(restore: true),
+            _Step.wallets => _wallets(context, status),
+            _Step.authorizing => _authorizingPage(),
+            _Step.notChanged => BackupMetadataNotChangedPage(
+              kept: status.destination,
+              onTryAgain: () => _authorize(status),
+              onBack: _back,
+            ),
+            _Step.confirm => _confirm(context, status),
+            _Step.firstBackup => _firstBackup(context, state),
+            _Step.management => _management(context, status, state),
+            _Step.restore => _restorePage(context, status),
+          },
+        );
       },
     );
   }
 
-  // ---------------------------------------------------------------- wallets
-
-  BackupDestination? get _restoreSource =>
-      _selected ??
-      (widget.destinations.length == 1 ? widget.destinations.first : null);
-
-  void _startRestore() {
-    final source = _restoreSource;
-    if (source == null) return;
-    widget.restore.discover(source);
-    setState(() => _step = _Step.restore);
+  void _onSettings(BuildContext context, BackupMetadataSettingsState state) {
+    switch (state) {
+      case BackupMetadataSettingsReady(:final status) when _stack.isEmpty:
+        _reset(status.destination == null ? _Step.intro : _Step.management);
+      case BackupMetadataSettingsConfirming() when _top == _Step.authorizing:
+        _reselect = false;
+        _pending = state;
+        _replaceTop(_Step.confirm);
+      case BackupMetadataSettingsFailed() when _top == _Step.authorizing:
+        _replaceTop(_Step.notChanged);
+      case BackupMetadataSettingsFailed(:final failure)
+          when _top != null && _top != _Step.firstBackup:
+        BullSnackBar.show(context, message: failure.toTranslated(context));
+      case _:
+        return;
+    }
   }
 
-  Future<void> _confirm(
-    BuildContext context,
-    BackupMetadataSettingsConfirming state,
-  ) async {
-    final names = [
-      for (final entry in state.status.groups)
-        if (state.groups.contains(entry.group.id)) entry.group.displayName,
-    ];
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialog) => BackupMetadataConfirmDialog(
-        destination: state.destination,
-        account: state.confirmation.accountName ?? state.confirmation.account,
-        wallets: names,
-        onCancel: () => Navigator.of(dialog).pop(false),
-        onConfirm: () => Navigator.of(dialog).pop(true),
-      ),
+  // ----------------------------------------------------------------- set up
+
+  void _startCreate(BackupRunStatus status) {
+    setState(() {
+      _choice = null;
+      _draft = BackupWalletDraft.from(status);
+    });
+    _push(_Step.location);
+  }
+
+  void _changeLocation() {
+    final status = _statusOf(widget.settings.state);
+    if (status == null) return;
+    setState(() {
+      _choice = null;
+      _reselect = true;
+      _draft = BackupWalletDraft.from(status);
+    });
+    _reset(_Step.management);
+    _push(_Step.location);
+  }
+
+  Widget _location({required bool restore}) {
+    final chosen = restore ? _restoreFrom : _choice;
+    return BackupMetadataLocationPage(
+      restore: restore,
+      destinations: widget.destinations,
+      selected: chosen,
+      onSelect: (destination) => setState(() {
+        if (restore) {
+          _restoreFrom = destination;
+        } else {
+          _choice = destination;
+        }
+      }),
+      onBack: _back,
+      onContinue: chosen == null
+          ? null
+          : restore
+          ? _discover
+          : () => _push(_Step.wallets),
     );
-    if (!mounted) return;
-    if (confirmed == true) {
-      await widget.settings.confirm();
-      if (mounted) setState(() => _step = _Step.status);
-    } else {
-      await widget.settings.decline();
-      if (mounted) setState(() => _step = _Step.intro);
-    }
   }
 
   Widget _wallets(BuildContext context, BackupRunStatus status) {
     final l10n = BackupMetadataLocalizations.of(context);
-    final destination = _selected ?? status.destination;
-    final included = {
-      for (final group in status.groups)
-        if (group.included) group.group.id,
-    };
-    final chosen = _chosen.isEmpty && included.isNotEmpty ? included : _chosen;
-    return BackupMetadataWalletsView(
+    final draft = _draft ?? BackupWalletDraft.from(status);
+    final editing = status.destination != null && !_reselect;
+    return BackupMetadataWalletsPage(
+      keptLocation: editing ? status.destination : null,
       rows: [
         for (final entry in status.groups)
           BackupMetadataWalletRow(
             name: entry.group.displayName,
-            subtitle: l10n.labelCount(entry.group.bitcoinWalletIds.length),
-            color: chosen.contains(entry.group.id)
-                ? context.bull.primary
-                : context.bull.textMuted,
-            included: chosen.contains(entry.group.id),
-            seedBackupVerified: entry.group.seedBackupVerified,
-            watchOnly: entry.group.isWatchOnly,
-            onChanged: (value) => setState(() {
-              _chosen = {...chosen};
-              value
-                  ? _chosen.add(entry.group.id)
-                  : _chosen.remove(entry.group.id);
-            }),
+            kind: entry.group.isWatchOnly
+                ? l10n.watchOnlyKind
+                : l10n.recoveryPhraseKind,
+            selected: draft.contains(entry.group.id),
+            unavailableReason: entry.group.ambiguous
+                ? l10n.sharedKeyReason
+                : null,
+            onChanged: (on) =>
+                setState(() => _draft = draft.set(entry.group.id, on: on)),
           ),
         for (final wallet in status.unsupported)
           BackupMetadataWalletRow(
             name: wallet.walletId,
-            subtitle: l10n.unsupported,
-            color: context.bull.textMuted,
-            included: false,
-            supported: false,
+            kind: l10n.unsupported,
+            selected: false,
+            unavailableReason: l10n.unsupported,
           ),
+      ],
+      unverified: [
+        for (final entry in status.groups)
+          if (draft.contains(entry.group.id) &&
+              !entry.group.isWatchOnly &&
+              !entry.group.seedBackupVerified)
+            entry.group.displayName,
       ],
       unattributedLabelCount: status.unattributedCount,
-      onBack: () => setState(
-        () => _step = status.destination == null ? _Step.intro : _Step.status,
-      ),
-      onTurnOn: chosen.isEmpty || destination == null
-          ? null
-          : () async {
-              final reselect =
-                  _changeDestination || destination != status.destination;
-              await widget.settings.turnOn(
-                destination: destination,
-                groups: chosen,
-                reselect: reselect,
-              );
-              // The intent to choose again is spent only once a choice was
-              // made: after a cancelled or failed picker the next try asks
-              // again instead of silently reusing the old destination.
-              if (widget.settings.state is BackupMetadataSettingsConfirming) {
-                _changeDestination = false;
-              }
-            },
+      onBack: _back,
+      onContinue: draft.isEmpty ? null : () => _authorize(status),
     );
   }
 
-  // ----------------------------------------------------------------- status
-
-  Widget _statusView(BuildContext context, BackupRunStatus status) {
-    final l10n = BackupMetadataLocalizations.of(context);
-    final destination =
-        status.destination ?? _selected ?? widget.destinations.first;
-    final provider = backupDestinationLabel(l10n, destination);
-    final groups = [
-      for (final group in status.groups)
-        if (group.included) group,
-    ];
-    final needsAction = groups.any(
-      (group) => group.failure != null || group.actionNeeded != null,
-    );
-    // Only what choosing the destination again fixes: an ambiguous or
-    // incompatible wallet, a full quota or a network error stay as they are.
-    final reconnectable = groups.any(
-      (group) => switch (group.actionNeeded) {
-        BackupActionReason.accountChanged ||
-        BackupActionReason.authorizationRequired ||
-        BackupActionReason.permissionRevoked => true,
-        _ => false,
-      },
-    );
-    final waiting = groups.where((group) => group.pendingChanges).length;
-    final latest = groups
-        .map((group) => group.lastDurableBackup)
-        .whereType<DateTime>()
-        .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
-    final date = latest == null
-        ? ''
-        : DateFormat.yMMMd(Localizations.localeOf(context).toString())
-              .add_jm()
-              .format(latest.toLocal());
-    final failure = groups
-        .map((group) => group.failure)
-        .whereType<BackupMetadataFailure>()
-        .firstOrNull;
-    final detail = needsAction
-        ? (failure?.toTranslated(context) ??
-              l10n.reconnectStatus(provider, waiting))
-        : waiting > 0
-        ? l10n.pendingStatus(date)
-        : l10n.recentStatus(date);
-    return BackupMetadataStatusView(
-      status: needsAction
-          ? BackupMetadataStatus.actionNeeded
-          : waiting > 0
-          ? BackupMetadataStatus.changesWaiting
-          : BackupMetadataStatus.upToDate,
-      detail: detail,
-      changesWaiting: waiting,
-      excluded: status.excluded,
-      groups: [
-        for (final group in groups)
-          BackupMetadataGroupStatus(
-            color: group.failure == null
-                ? context.bull.success
-                : context.bull.warning,
-            name: group.group.displayName,
-            detail: group.lastDurableBackup == null
-                ? l10n.off
-                : group.previousVersionKept
-                ? l10n.previousVersionKept(l10n.latestVersion(date))
-                : l10n.latestVersion(date),
-          ),
-      ],
-      walletTotal: status.groups.length,
+  Future<void> _authorize(BackupRunStatus status) async {
+    final draft = _draft;
+    final destination = _choice ?? status.destination;
+    if (draft == null || destination == null) return;
+    final reselect = _reselect || destination != status.destination;
+    setState(() {
+      _choosing = reselect;
+      _authorizing = destination;
+    });
+    if (_top == _Step.notChanged) {
+      _replaceTop(_Step.authorizing);
+    } else {
+      _push(_Step.authorizing);
+    }
+    await widget.settings.turnOn(
       destination: destination,
-      onBack: widget.onClose,
-      // Reconnecting is a new choice: the provider, the account and the wallets
-      // are confirmed again before anything is sent.
-      onReconnect: reconnectable
-          ? () => widget.settings.turnOn(
-              destination: destination,
-              groups: {for (final group in groups) group.group.id},
-              reselect: true,
-            )
-          : null,
-      onBackUpNow: widget.settings.backupNow,
-      onWallets: () => setState(() {
-        _chosen = {for (final group in groups) group.group.id};
-        _step = _Step.wallets;
-      }),
-      onDestination: () => setState(() {
-        _changeDestination = true;
-        _step = _Step.intro;
-      }),
-      onRestore: () {
-        widget.restore.discover(destination);
-        setState(() => _step = _Step.restore);
-      },
-      onTurnOff: () => _turnOff(context),
+      groups: draft.selected,
+      reselect: reselect,
     );
   }
 
-  Future<void> _turnOff(BuildContext context) async {
-    var deleteBackups = false;
+  Widget _authorizingPage() => BackupMetadataAuthorizingPage(
+    destination: _authorizing ?? _choice ?? widget.destinations.first,
+    choosing: _choosing,
+  );
+
+  Widget _confirm(BuildContext context, BackupRunStatus status) {
+    final pending = _pending;
+    if (pending == null) return const _Waiting(onBack: null);
+    final names = [
+      for (final entry in pending.status.groups)
+        if (pending.groups.contains(entry.group.id)) entry.group.displayName,
+    ];
+    return BackupMetadataConfirmPage(
+      destination: pending.destination,
+      account: pending.confirmation.accountName ?? pending.confirmation.account,
+      wallets: names,
+      editing: status.destination != null,
+      onBack: _back,
+      onConfirm: () async {
+        final editing = status.destination != null;
+        setState(() {
+          _draft = null;
+          _running = true;
+        });
+        _reset(editing ? _Step.management : _Step.firstBackup);
+        await widget.settings.confirm();
+        if (mounted) setState(() => _running = false);
+      },
+    );
+  }
+
+  // ------------------------------------------------------------ first backup
+
+  Widget _firstBackup(BuildContext context, BackupMetadataSettingsState state) {
+    final status = _statusOf(state);
+    final destination =
+        status?.destination ??
+        _pending?.destination ??
+        widget.destinations.first;
+    final included = [
+      for (final entry in status?.groups ?? const <BackupGroupStatus>[])
+        if (entry.included) entry,
+    ];
+    final verified =
+        state is BackupMetadataSettingsReady &&
+        included.isNotEmpty &&
+        included.every(
+          (entry) =>
+              entry.lastDurableBackup != null &&
+              entry.failure == null &&
+              entry.actionNeeded == null,
+        );
+    final current = _running || state is BackupMetadataSettingsLoading
+        ? BackupMetadataFirstBackupState.running
+        : verified
+        ? BackupMetadataFirstBackupState.verified
+        : BackupMetadataFirstBackupState.failed;
+    final locale = Localizations.localeOf(context).toString();
+    final latest = _latest(included);
+    return BackupMetadataFirstBackupPage(
+      state: current,
+      destination: destination,
+      verifiedAt: latest == null ? null : formatBackupMoment(locale, latest),
+      onDone: () => _reset(_Step.management),
+      onRetry: widget.settings.backupNow,
+      onChangeLocation: _changeLocation,
+    );
+  }
+
+  String _stored(String locale, DateTime? at) =>
+      at == null ? '' : formatBackupMoment(locale, at);
+
+  DateTime? _latest(Iterable<BackupGroupStatus> groups) => groups
+      .map((group) => group.lastDurableBackup)
+      .whereType<DateTime>()
+      .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+
+  // ------------------------------------------------------------- management
+
+  Widget _management(
+    BuildContext context,
+    BackupRunStatus status,
+    BackupMetadataSettingsState state,
+  ) {
+    final destination = status.destination;
+    if (destination == null) return const _Waiting(onBack: null);
+    final included = [
+      for (final entry in status.groups)
+        if (entry.included) entry,
+    ];
+    final live = included.where((entry) => !entry.group.ambiguous).toList();
+    final shared = included.where((entry) => entry.group.ambiguous).toList();
+    final waiting = live.where((entry) => entry.pendingChanges).length;
+    bool reasonIn(Set<BackupActionReason> reasons) =>
+        live.any((entry) => reasons.contains(entry.actionNeeded));
+    final kind = state is BackupMetadataSettingsLoading
+        ? BackupMetadataManagementState.backingUp
+        : reasonIn({
+            BackupActionReason.authorizationRequired,
+            BackupActionReason.permissionRevoked,
+            BackupActionReason.accountChanged,
+          })
+        ? BackupMetadataManagementState.accessRemoved
+        : live.any(
+            (entry) => entry.failure != null || entry.actionNeeded != null,
+          )
+        ? BackupMetadataManagementState.unavailable
+        : shared.isNotEmpty
+        ? BackupMetadataManagementState.sharedKey
+        : waiting > 0
+        ? BackupMetadataManagementState.waiting
+        : BackupMetadataManagementState.upToDate;
+    final latest = _latest(live);
+    final locale = Localizations.localeOf(context).toString();
+    return BackupMetadataManagementPage(
+      state: kind,
+      destination: destination,
+      lastVerified: latest == null ? null : formatBackupMoment(locale, latest),
+      wallets: [for (final entry in live) entry.group.displayName],
+      walletsWaiting: waiting,
+      sharedKeyWallet: shared.firstOrNull?.group.displayName,
+      excluded: status.excluded,
+      onBack: widget.onClose,
+      onBackUpNow: widget.settings.backupNow,
+      // Choosing the location again is a new choice: the account and the
+      // wallets are confirmed before anything is sent.
+      onChooseAgain: () {
+        setState(() {
+          _choice = destination;
+          _reselect = true;
+          _draft = BackupWalletDraft.from(status);
+        });
+        _authorize(status);
+      },
+      onChangeWallets: () {
+        setState(() {
+          _choice = destination;
+          _reselect = false;
+          _draft = BackupWalletDraft.from(status);
+        });
+        _push(_Step.wallets);
+      },
+      onChangeLocation: () {
+        setState(() {
+          _choice = null;
+          _reselect = true;
+          _draft = BackupWalletDraft.from(status);
+        });
+        _push(_Step.location);
+      },
+      onRestore: _startRestore,
+      onTurnOff: () => _turnOff(context, destination),
+    );
+  }
+
+  Future<void> _turnOff(
+    BuildContext context,
+    BackupDestination destination,
+  ) async {
+    var deleteFiles = false;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (dialog, setDialog) => BackupMetadataTurnOffDialog(
-          deleteBackups: deleteBackups,
-          onDeleteBackupsChanged: (value) =>
-              setDialog(() => deleteBackups = value),
+          destination: destination,
+          deleteFiles: deleteFiles,
+          onDeleteFilesChanged: (value) => setDialog(() => deleteFiles = value),
           onCancel: () => Navigator.of(dialog).pop(false),
           onTurnOff: () => Navigator.of(dialog).pop(true),
         ),
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     await widget.settings.configure(
       destination: null,
       groups: const {},
-      deleteOwnedFiles: deleteBackups,
+      deleteOwnedFiles: deleteFiles,
     );
-    if (mounted) setState(() => _step = _Step.intro);
+    if (mounted && widget.settings.state is BackupMetadataSettingsReady) {
+      widget.onClose();
+    }
   }
 
   // ---------------------------------------------------------------- restore
 
-  Widget _restore(BuildContext context, BackupRunStatus status) {
-    final l10n = BackupMetadataLocalizations.of(context);
-    return BlocBuilder<BackupMetadataRestoreCubit, BackupMetadataRestoreState>(
+  void _startRestore() {
+    setState(() => _restoreFrom = null);
+    _push(_Step.restoreLocation);
+  }
+
+  void _discover() {
+    final source = _restoreFrom;
+    if (source == null) return;
+    setState(() {
+      _restoreAction = _RestoreAction.discover;
+      _found = const [];
+      _picked = null;
+      _previewOpen = false;
+    });
+    widget.restore.discover(source);
+    _push(_Step.restore);
+  }
+
+  void _finishRestore(BackupRunStatus status) {
+    if (status.destination == null) {
+      widget.onClose();
+      return;
+    }
+    _reset(_Step.management);
+    widget.settings.refresh();
+  }
+
+  Widget _restorePage(BuildContext context, BackupRunStatus status) {
+    final locale = Localizations.localeOf(context).toString();
+    final source = _restoreFrom ?? widget.destinations.first;
+    return BlocConsumer<BackupMetadataRestoreCubit, BackupMetadataRestoreState>(
       bloc: widget.restore,
+      listenWhen: (_, current) => current is BackupMetadataRestoreDiscovered,
+      listener: (context, state) {
+        if (state is BackupMetadataRestoreDiscovered) {
+          setState(() => _found = state.backups);
+        }
+      },
       builder: (context, state) {
-        void back() => setState(
-          () => _step = status.destination == null ? _Step.intro : _Step.status,
+        Widget list() => BackupMetadataRestoreListPage(
+          destination: source,
+          choices: [
+            for (final backup in _found)
+              BackupMetadataRestoreChoice(
+                wallet: backup.group.displayName,
+                stored: _stored(locale, backup.storedAt),
+                selected: identical(_picked, backup),
+                onSelect: () => setState(() => _picked = backup),
+              ),
+          ],
+          onBack: _back,
+          onContinue: _picked == null
+              ? null
+              : () {
+                  final picked = _picked;
+                  if (picked == null) return;
+                  setState(() {
+                    _restoreAction = _RestoreAction.preview;
+                    _previewOpen = true;
+                  });
+                  widget.restore.preview(picked);
+                },
         );
         return switch (state) {
-          BackupMetadataRestoreInitial() ||
-          BackupMetadataRestoreLoading() => _Waiting(onBack: back),
-          BackupMetadataRestoreFailed(:final failure) => _Waiting(
-            failure: failure,
-            onBack: back,
-          ),
+          BackupMetadataRestoreInitial() || BackupMetadataRestoreLoading() =>
+            const BackupMetadataRestoreRunningPage(),
+          BackupMetadataRestoreFailed(:final failure) =>
+            BackupMetadataRestoreProblemPage(
+              destination: source,
+              problem: switch ((_restoreAction, failure)) {
+                (_RestoreAction.discover, _) =>
+                  BackupMetadataRestoreProblem.checkFailed,
+                (_RestoreAction.preview, BackupMetadataIncompatibleFailure()) =>
+                  BackupMetadataRestoreProblem.cannotRestore,
+                _ => BackupMetadataRestoreProblem.other,
+              },
+              message: failure.toTranslated(context),
+              onChooseAnother: _pop,
+            ),
           BackupMetadataRestoreDiscovered(:final backups) =>
             backups.isEmpty
-                ? _Waiting(message: l10n.nothingDeleted, onBack: back)
-                : _Picker(
-                    backups: backups,
-                    onPick: widget.restore.preview,
-                    onBack: back,
-                  ),
+                ? BackupMetadataRestoreProblemPage(
+                    problem: BackupMetadataRestoreProblem.none,
+                    destination: source,
+                    onChooseAnother: _pop,
+                  )
+                : list(),
           BackupMetadataRestorePreview(
             :final backup,
             :final plan,
             :final choices,
           ) =>
-            BackupMetadataRestorePreviewView(
-              groupName: backup.group.displayName,
-              destination: backup.destination,
-              versions: [
-                BackupMetadataVersionRow(
-                  title: l10n.latestVersion(_date(context, backup.storedAt)),
-                  selected: true,
-                  onSelect: () {},
-                ),
-              ],
-              differences: [
-                for (final conflict in plan.conflicts)
-                  BackupMetadataDifference(
-                    title: conflict.ref,
-                    localLabel: conflict.localLabel,
-                    backupLabel: conflict.incomingLabel,
-                    choice:
-                        choices.resolutions[conflict] ??
-                        ConflictResolution.keepLocal,
-                    onChoose: (resolution) =>
-                        widget.restore.choose(conflict, resolution),
-                  ),
-              ],
-              labelsToAdd: plan.additions.length,
-              coinsToFreeze: plan.freezes.length,
-              alreadySame: plan.unchanged,
-              filteredFields: backup.content.excluded,
-              onBack: back,
-              onRestore: widget.restore.apply,
-            ),
-          BackupMetadataRestoreReported(:final report) => _result(
-            context,
-            report,
-            back,
-          ),
+            _previewOpen
+                ? BackupMetadataRestorePreviewPage(
+                    wallet: backup.group.displayName,
+                    stored: _stored(locale, backup.storedAt),
+                    differences: [
+                      for (final conflict in plan.conflicts)
+                        BackupMetadataDifference(
+                          title: conflict.ref,
+                          localLabel: conflict.localLabel,
+                          backupLabel: conflict.incomingLabel,
+                          choice:
+                              choices.resolutions[conflict] ??
+                              ConflictResolution.keepLocal,
+                          onChoose: (resolution) =>
+                              widget.restore.choose(conflict, resolution),
+                        ),
+                    ],
+                    labelsToAdd: plan.additions.length,
+                    coinsToFreeze: plan.freezes.length,
+                    alreadySame: plan.unchanged,
+                    filteredFields: backup.content.excluded,
+                    onBack: _back,
+                    onRestore: () {
+                      setState(() => _restoreAction = _RestoreAction.apply);
+                      widget.restore.apply();
+                    },
+                  )
+                : list(),
+          BackupMetadataRestoreReported(:final report, :final choices) =>
+            _result(report, choices, () => _finishRestore(status)),
         };
       },
     );
   }
 
   Widget _result(
-    BuildContext context,
     RestoreReport report,
-    VoidCallback back,
+    MergeChoices choices,
+    VoidCallback done,
   ) {
     final freezes = report.labels?.freezes.values ?? const <FreezeOutcome>[];
     int count(bool Function(FreezeOutcome) test) => freezes.where(test).length;
     final secrets = report.secrets;
-    return BackupMetadataRestoreResultView(
+    return BackupMetadataRestoreResultPage(
       labelsRestored: report.labels?.labelsApplied ?? 0,
       coinsFrozen: count((outcome) => outcome == FreezeOutcome.applied),
       coinsPending: count(
@@ -447,6 +673,9 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       labelsRejected:
           report.labels?.labelsRejected.values.fold<int>(0, (a, b) => a + b) ??
           0,
+      labelsKept: choices.resolutions.values
+          .where((resolution) => resolution == ConflictResolution.keepLocal)
+          .length,
       walletsRestored:
           (secrets?.walletLabelsApplied ?? 0) +
           (secrets?.walletBirthdaysApplied ?? 0),
@@ -458,67 +687,32 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       registryRefused: secrets?.derivationsRefused ?? false,
       labelsStepFailed: report.labelsFailure != null,
       excluded: report.excluded,
-      onDone: back,
+      onDone: done,
       onRetry: report.isPartial || count((o) => o != FreezeOutcome.applied) > 0
-          ? widget.restore.apply
+          ? () {
+              setState(() => _restoreAction = _RestoreAction.apply);
+              widget.restore.apply();
+            }
           : null,
     );
   }
-
-  String _date(BuildContext context, DateTime? value) => value == null
-      ? ''
-      : DateFormat.yMMMd(Localizations.localeOf(context).toString())
-            .format(value.toLocal());
 }
 
 class _Waiting extends StatelessWidget {
   final BackupMetadataFailure? failure;
-  final String? message;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
 
-  const _Waiting({this.failure, this.message, required this.onBack});
+  const _Waiting({this.failure, required this.onBack});
 
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
-    final text = message ?? failure?.toTranslated(context);
+    final text = failure?.toTranslated(context);
     return BackupPage(
-      title: l10n.dataBackup,
+      title: l10n.metadataBackupBar,
       onBack: onBack,
       loading: text == null,
       children: [if (text != null) Text(text, style: context.bullType.body)],
-    );
-  }
-}
-
-class _Picker extends StatelessWidget {
-  final List<DiscoveredBackup> backups;
-  final ValueChanged<DiscoveredBackup> onPick;
-  final VoidCallback onBack;
-
-  const _Picker({
-    required this.backups,
-    required this.onPick,
-    required this.onBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = BackupMetadataLocalizations.of(context);
-    return BackupPage(
-      title: l10n.restoreFromBackup,
-      onBack: onBack,
-      children: [
-        for (final backup in backups)
-          BackupPickerRow(
-            icon: BullIcons.history,
-            title: backup.group.displayName,
-            subtitle: l10n.foundIn(
-              backupDestinationLabel(l10n, backup.destination),
-            ),
-            onTap: () => onPick(backup),
-          ),
-      ],
     );
   }
 }
