@@ -146,6 +146,13 @@ final class RecoverBullWalletBackups {
   Future<void> close() => _store.handle.close();
 }
 
+/// Package-internal: lets the runtime storage reuse this owner's connection
+/// instead of opening a second one on the same file. The capability export
+/// names only [RecoverBullWalletBackups], so this extension stays private.
+extension RecoverBullWalletBackupsConnection on RecoverBullWalletBackups {
+  RecoverBullDatabase get connection => _store.database;
+}
+
 /// Fixture-only access; exposed exclusively from the testing library.
 Future<Result<void, RecoverBullFailure>> writeWalletBackupForTesting(
   RecoverBullWalletBackups backups,

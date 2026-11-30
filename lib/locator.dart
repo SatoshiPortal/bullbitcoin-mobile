@@ -70,8 +70,6 @@ import 'package:bb_mobile/core_locator.dart';
 import 'package:bb_mobile/native_runtime_setup.dart';
 import 'package:settings/setup.dart' show SettingsRecoverBullBindings;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/migration.dart';
-import 'package:legacy_storage/coordination.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:settings/settings.dart';
 import 'package:transactions/routes.dart';
@@ -190,7 +188,6 @@ class AppLocator {
       locator<DefaultWalletProvisioning>(),
     );
     locator.registerSingleton<RecoverBullWalletPort>(wallets);
-    final family = settings.path == databasePath ? null : 'regtest';
     final feature = await RecoverBullFeature.mount(
       server: settings.server,
       secrets: locator<Secrets>(),
@@ -199,14 +196,13 @@ class AppLocator {
       permission: locator<RecoverBullPermissionPort>(),
       routes: locator<RecoverBullRoutePort>(),
       clients: locator<TorHttpClientFactory>(),
-      admission: locator<RuntimeAdmission>(),
+      regtest: settings.path != databasePath,
       inventory: locator<SecretsInventory>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       normalBackups: locator<RecoverBullWalletBackups>(),
       regtestBackups: locator<RecoverBullWalletBackups>(
         instanceName: 'regtest',
       ),
-      cutover: locator<RecoverBullCutover>(instanceName: family),
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,
