@@ -20,6 +20,7 @@ const testBullTheme = BullTheme(
   bitcoinOrange: Color(0xFFF7931A),
   actionButton: Color(0xFF000000),
   onActionButton: Color(0xFFFFFFFF),
+  cardBorder: Color(0x00000000),
   background: Color(0xFFFFFFFF),
   surface: Color(0xFFF5F5F5),
   surfaceContainer: Color(0xFFE8E8E8),

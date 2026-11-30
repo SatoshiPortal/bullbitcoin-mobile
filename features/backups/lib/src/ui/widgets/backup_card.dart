@@ -31,6 +31,11 @@ class BackupCard extends StatelessWidget {
               ),
             ],
           ),
+          // Painted over the card so a visible border leaves the layout alone.
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(color: colors.bannerBorder),
+            borderRadius: BorderRadius.circular(context.bullShapes.card),
+          ),
           child: Row(
             children: [
               Image(image: icon, height: 32, width: 32, color: colors.onBanner),

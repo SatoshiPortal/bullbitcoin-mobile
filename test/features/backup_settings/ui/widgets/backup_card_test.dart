@@ -37,6 +37,10 @@ void main() {
           tester.widget<Container>(card.first).decoration as BoxDecoration?;
       expect(decoration?.color, colors.banner);
       expect(decoration?.border, isNull);
+      final outline =
+          tester.widget<Container>(card.first).foregroundDecoration
+              as BoxDecoration?;
+      expect(outline?.border, Border.all(color: colors.bannerBorder));
       expect(decoration?.boxShadow?.single.color, colors.scrim);
       final icon = find.byType(Image);
       expect(tester.widget<Image>(icon).color, colors.onBanner);

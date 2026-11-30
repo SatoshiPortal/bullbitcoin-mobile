@@ -44,7 +44,10 @@ class WalletCard extends StatelessWidget {
         elevation: 2,
         shadowColor: context.appColors.onSurface.withValues(alpha: 0.5),
         color: context.appColors.walletCardBackground,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.bullShapes.card),
+          side: BorderSide(color: context.appColors.cardBorder),
+        ),
         child: Container(
           constraints: const BoxConstraints(minHeight: BullSizes.homeCard),
           decoration: BoxDecoration(
