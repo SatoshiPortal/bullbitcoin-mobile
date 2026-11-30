@@ -202,6 +202,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             _Step.authorizing => _authorizingPage(),
             _Step.notChanged => BackupMetadataNotChangedPage(
               kept: status.destination,
+              keptName: status.accountName,
               onTryAgain: () => _authorize(status),
               onBack: _back,
             ),
@@ -283,6 +284,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     final editing = status.destination != null && !_reselect;
     return BackupMetadataWalletsPage(
       keptLocation: editing ? status.destination : null,
+      keptLocationName: status.accountName,
       rows: [
         for (final entry in status.groups)
           BackupMetadataWalletRow(
@@ -401,6 +403,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     return BackupMetadataFirstBackupPage(
       state: current,
       destination: destination,
+      accountName: status?.accountName,
       verifiedAt: latest == null ? null : formatBackupMoment(locale, latest),
       onDone: () => _reset(_Step.management),
       onRetry: widget.settings.backupNow,
@@ -456,6 +459,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     return BackupMetadataManagementPage(
       state: kind,
       destination: destination,
+      accountName: status.accountName,
       lastVerified: latest == null ? null : formatBackupMoment(locale, latest),
       wallets: [for (final entry in live) entry.group.displayName],
       walletsWaiting: waiting,
@@ -490,13 +494,14 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         _push(_Step.location);
       },
       onRestore: _startRestore,
-      onTurnOff: () => _turnOff(context, destination),
+      onTurnOff: () => _turnOff(context, destination, status.accountName),
     );
   }
 
   Future<void> _turnOff(
     BuildContext context,
     BackupDestination destination,
+    String? accountName,
   ) async {
     var deleteFiles = false;
     final confirmed = await showDialog<bool>(
@@ -504,6 +509,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       builder: (dialog) => StatefulBuilder(
         builder: (dialog, setDialog) => BackupMetadataTurnOffDialog(
           destination: destination,
+          accountName: accountName,
           deleteFiles: deleteFiles,
           onDeleteFilesChanged: (value) => setDialog(() => deleteFiles = value),
           onCancel: () => Navigator.of(dialog).pop(false),

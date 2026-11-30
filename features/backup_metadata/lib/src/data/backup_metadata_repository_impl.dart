@@ -85,6 +85,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         unsupported: inventory.unsupported,
         unattributedCount: 0,
         account: selection.account,
+        accountName: selection.accountName,
       );
     }
 
@@ -226,6 +227,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         unsupported: inventory.unsupported,
         unattributedCount: unattributedCount,
         account: selection.account,
+        accountName: selection.accountName,
       );
     } on _OperationFailure catch (error) {
       if (write) seen.add(_signature(error, destination));
@@ -246,6 +248,8 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         ],
         unsupported: inventory.unsupported,
         unattributedCount: 0,
+        account: selection.account,
+        accountName: selection.accountName,
       );
     } finally {
       authorized?.dispose();
@@ -586,6 +590,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         return BackupSummary(
           enabled: selection.destination != null && selection.groups.isNotEmpty,
           destination: selection.destination,
+          accountName: selection.accountName,
           lastDurableBackup: state.lastVerified(selection.lineage),
         );
       });
@@ -665,16 +670,24 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     StorageSession session,
     Set<String> groups,
   ) {
+    // A wallet-only confirmation reuses the account: keep the name the
+    // journal already has when the storage gives none.
+    final name =
+        session.account.displayName ??
+        (state.selection.account == session.account.id
+            ? state.selection.accountName
+            : null);
     final token = state.stage(
       destination,
       session.account.id,
       groups,
       pick: session.account.pendingPick,
+      accountName: name,
     );
     return BackupConfirmation(
       destination: destination,
       account: session.account.id,
-      accountName: session.account.displayName,
+      accountName: name,
       pick: session.account.pendingPick,
       generation: state.selection.generation,
       session: live,
@@ -741,6 +754,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       confirmation.destination,
       pick: confirmation.pick,
       account: confirmation.account,
+      accountName: confirmation.accountName,
       groups: groups,
     );
   });
@@ -754,6 +768,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     BackupDestination destination, {
     required String? pick,
     required String account,
+    String? accountName,
     required Set<String> groups,
   }) async {
     try {
@@ -777,6 +792,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       state.configure(
         destination: destination,
         account: account,
+        accountName: accountName,
         groups: groups,
       );
     } finally {
@@ -809,6 +825,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           destination,
           pick: session.account.pendingPick,
           account: session.account.id,
+          accountName: session.account.displayName,
           groups: groups,
         );
       });

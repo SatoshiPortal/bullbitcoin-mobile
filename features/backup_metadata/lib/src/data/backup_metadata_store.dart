@@ -29,6 +29,10 @@ typedef BackupGeneration = ({
 typedef BackupSelection = ({
   BackupDestination? destination,
   String? account,
+
+  /// What the storage calls the account: a folder's name. Display only, never
+  /// compared; absent in a journal written before it existed.
+  String? accountName,
   int generation,
   String lineage,
   Set<String> groups,
@@ -38,6 +42,7 @@ typedef BackupSelection = ({
   /// selection.
   BackupDestination? pendingDestination,
   String? pendingAccount,
+  String? pendingAccountName,
 
   /// The single-use identifier of the staged intent and the exact groups it
   /// was shown with.
@@ -242,8 +247,14 @@ final class BackupMetadataStore {
       for (final row in state.select('PRAGMA table_info(selection)'))
         row['name'] as String,
     };
-    if (!columns.contains('pending_pick')) {
-      state.execute('ALTER TABLE selection ADD COLUMN pending_pick TEXT');
+    for (final column in const [
+      'pending_pick',
+      'account_name',
+      'pending_account_name',
+    ]) {
+      if (!columns.contains(column)) {
+        state.execute('ALTER TABLE selection ADD COLUMN $column TEXT');
+      }
     }
   }
 
@@ -318,6 +329,7 @@ final class BackupMetadataStore {
     state.execute('''
       CREATE TABLE selection (
         view TEXT PRIMARY KEY, destination TEXT, account TEXT,
+        account_name TEXT, pending_account_name TEXT,
         generation INTEGER NOT NULL, lineage TEXT NOT NULL,
         pending_destination TEXT, pending_account TEXT,
         pending_token TEXT, pending_groups TEXT, pending_pick TEXT
@@ -382,12 +394,14 @@ final class BackupMetadataState {
           ? null
           : BackupDestination.values.byName(destination),
       account: row['account'] as String?,
+      accountName: row['account_name'] as String?,
       generation: row['generation'] as int,
       lineage: row['lineage'] as String,
       pendingDestination: pending == null
           ? null
           : BackupDestination.values.byName(pending),
       pendingAccount: row['pending_account'] as String?,
+      pendingAccountName: row['pending_account_name'] as String?,
       pendingToken: row['pending_token'] as String?,
       pendingPick: row['pending_pick'] as String?,
       pendingGroups: {
@@ -413,13 +427,15 @@ final class BackupMetadataState {
     String account,
     Set<String> groups, {
     String? pick,
+    String? accountName,
   }) {
     final token = randomHex(16);
     _db.execute(
-      'UPDATE selection SET pending_destination = ?, pending_account = ?, pending_token = ?, pending_groups = ?, pending_pick = ? WHERE view = ?',
+      'UPDATE selection SET pending_destination = ?, pending_account = ?, pending_account_name = ?, pending_token = ?, pending_groups = ?, pending_pick = ? WHERE view = ?',
       [
         destination.name,
         account,
+        accountName,
         token,
         (groups.toList()..sort()).join(','),
         pick,
@@ -430,7 +446,7 @@ final class BackupMetadataState {
   }
 
   void clearStaged() => _db.execute(
-    'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
+    'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_account_name = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
     [_view],
   );
 
@@ -438,16 +454,18 @@ final class BackupMetadataState {
     required BackupDestination? destination,
     required String? account,
     required Set<String> groups,
+    String? accountName,
   }) {
     final previous = selection;
     final changed =
         previous.destination != destination || previous.account != account;
     _atomic(() {
       _db.execute(
-        'UPDATE selection SET destination = ?, account = ?, generation = ?, pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
+        'UPDATE selection SET destination = ?, account = ?, account_name = ?, generation = ?, pending_destination = NULL, pending_account = NULL, pending_account_name = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
         [
           destination?.name,
           account,
+          account == null ? null : accountName,
           previous.generation + (changed ? 1 : 0),
           _view,
         ],

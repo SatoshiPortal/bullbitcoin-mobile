@@ -187,12 +187,14 @@ class BackupMetadataAuthorizingPage extends StatelessWidget {
 class BackupMetadataNotChangedPage extends StatelessWidget {
   /// The location backups still go to, when one is already in use.
   final BackupDestination? kept;
+  final String? keptName;
   final VoidCallback onTryAgain;
   final VoidCallback onBack;
 
   const BackupMetadataNotChangedPage({
     super.key,
     required this.kept,
+    this.keptName,
     required this.onTryAgain,
     required this.onBack,
   });
@@ -203,7 +205,7 @@ class BackupMetadataNotChangedPage extends StatelessWidget {
     final location = kept;
     final place = location == null
         ? null
-        : backupDestinationLabel(l10n, location);
+        : backupPlaceLabel(l10n, location, keptName);
     return BackupPage(
       title: l10n.whereToSave,
       onBack: onBack,
@@ -251,6 +253,7 @@ class BackupMetadataWalletsPage extends StatelessWidget {
 
   /// The location kept while the wallets change: no file explorer opens.
   final BackupDestination? keptLocation;
+  final String? keptLocationName;
   final VoidCallback onBack;
   final VoidCallback? onContinue;
 
@@ -262,6 +265,7 @@ class BackupMetadataWalletsPage extends StatelessWidget {
     this.unverified = const [],
     this.unattributedLabelCount = 0,
     this.keptLocation,
+    this.keptLocationName,
   });
 
   @override
@@ -273,7 +277,9 @@ class BackupMetadataWalletsPage extends StatelessWidget {
       children: [
         if (keptLocation case final location?) ...[
           BullInfoBar(
-            message: l10n.locationKept(backupDestinationLabel(l10n, location)),
+            message: l10n.locationKept(
+              backupPlaceLabel(l10n, location, keptLocationName),
+            ),
           ),
           const Gap(BullSpacing.md),
         ],
@@ -392,6 +398,7 @@ enum BackupMetadataFirstBackupState { running, verified, failed }
 class BackupMetadataFirstBackupPage extends StatelessWidget {
   final BackupMetadataFirstBackupState state;
   final BackupDestination destination;
+  final String? accountName;
 
   /// When the verified copy was made; shown on success.
   final String? verifiedAt;
@@ -403,6 +410,7 @@ class BackupMetadataFirstBackupPage extends StatelessWidget {
     super.key,
     required this.state,
     required this.destination,
+    this.accountName,
     required this.verifiedAt,
     required this.onDone,
     required this.onRetry,
@@ -412,7 +420,7 @@ class BackupMetadataFirstBackupPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
-    final place = backupDestinationLabel(l10n, destination);
+    final place = backupPlaceLabel(l10n, destination, accountName);
     return switch (state) {
       BackupMetadataFirstBackupState.running => BackupPage(
         title: '',

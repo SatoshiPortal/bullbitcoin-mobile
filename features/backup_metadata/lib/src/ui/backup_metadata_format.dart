@@ -12,6 +12,21 @@ String backupDestinationLabel(
   BackupDestination.folder => l10n.customLocation,
 };
 
+/// Where the backups go, as the user knows it: a folder by its name when the
+/// journal has one, otherwise the provider.
+String backupPlaceLabel(
+  BackupMetadataLocalizations l10n,
+  BackupDestination destination,
+  String? accountName,
+) {
+  final name = accountName?.trim();
+  return destination == BackupDestination.folder &&
+          name != null &&
+          name.isNotEmpty
+      ? name
+      : backupDestinationLabel(l10n, destination);
+}
+
 /// A moment as the reader's locale writes it: the time alone for today, the
 /// date and the time for any other day.
 String formatBackupMoment(String locale, DateTime at, {DateTime? now}) {

@@ -27,6 +27,9 @@ class BackupMetadataManagementPage extends StatelessWidget {
   final BackupMetadataManagementState state;
   final BackupDestination destination;
 
+  /// The folder's or account's name from the journal, when it has one.
+  final String? accountName;
+
   /// When the last verified copy was made; null when there is none yet.
   final String? lastVerified;
   final List<String> wallets;
@@ -58,6 +61,7 @@ class BackupMetadataManagementPage extends StatelessWidget {
     required this.onChangeLocation,
     required this.onRestore,
     required this.onTurnOff,
+    this.accountName,
     this.walletsWaiting = 0,
     this.sharedKeyWallet,
     this.excluded = 0,
@@ -67,7 +71,7 @@ class BackupMetadataManagementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
     final colors = context.bull;
-    final place = backupDestinationLabel(l10n, destination);
+    final place = backupPlaceLabel(l10n, destination, accountName);
     final when = lastVerified ?? l10n.factNone;
     final (headline, icon, tint) = switch (state) {
       BackupMetadataManagementState.upToDate => (
@@ -146,6 +150,9 @@ class BackupMetadataManagementPage extends StatelessWidget {
           ),
           facts: [
             BackupFact(l10n.factLocation, place),
+            if (destination != BackupDestination.folder &&
+                accountName?.trim().isNotEmpty == true)
+              BackupFact(l10n.factAccount, accountName?.trim() ?? ''),
             BackupFact(l10n.factLastVerified, when),
             BackupFact(l10n.factWallets, wallets.join(', ')),
           ],
@@ -214,6 +221,7 @@ class BackupMetadataManagementPage extends StatelessWidget {
 /// the confirming button is destructive.
 class BackupMetadataTurnOffDialog extends StatelessWidget {
   final BackupDestination destination;
+  final String? accountName;
   final bool deleteFiles;
   final ValueChanged<bool> onDeleteFilesChanged;
   final VoidCallback onCancel;
@@ -222,6 +230,7 @@ class BackupMetadataTurnOffDialog extends StatelessWidget {
   const BackupMetadataTurnOffDialog({
     super.key,
     required this.destination,
+    this.accountName,
     required this.deleteFiles,
     required this.onDeleteFilesChanged,
     required this.onCancel,
@@ -232,7 +241,7 @@ class BackupMetadataTurnOffDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
     final colors = context.bull;
-    final place = backupDestinationLabel(l10n, destination);
+    final place = backupPlaceLabel(l10n, destination, accountName);
     return BullDialog(
       child: Semantics(
         scopesRoute: true,

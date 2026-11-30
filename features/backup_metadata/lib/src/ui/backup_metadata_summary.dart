@@ -11,7 +11,7 @@ String backupSummaryLabel(
 ) {
   final destination = summary.destination;
   if (!summary.enabled || destination == null) return l10n.off;
-  final place = backupDestinationLabel(l10n, destination);
+  final place = backupPlaceLabel(l10n, destination, summary.accountName);
   final at = summary.lastDurableBackup;
   if (at == null) return l10n.summaryOnNoBackup(place);
   return l10n.summaryOn(place, formatBackupMoment(locale, at));
