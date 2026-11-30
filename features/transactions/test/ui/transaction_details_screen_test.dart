@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
+import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/setup.dart' show TransactionUiActions;
@@ -18,6 +22,10 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   _FakeDetailsCubit(super.initialState);
 
   int refreshes = 0;
+
+  @override
+  Future<Result<bool, TransactionFailure>>
+  canBroadcastPayjoinOriginalTx() async => const Ok(false);
 
   @override
   Future<void> refresh() async => refreshes++;
@@ -94,6 +102,7 @@ void main() {
     SettlementPoll? pollOverride,
     Size size = const Size(800, 1600),
     double textScale = 1,
+    bool reducedMotion = false,
     Locale? locale,
   }) async {
     details = _FakeDetailsCubit(
@@ -149,8 +158,10 @@ void main() {
         locale: locale,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: reducedMotion,
+          ),
           child: child ?? const SizedBox.shrink(),
         ),
         theme: AppTheme.themeData(AppThemeType.dark),
@@ -166,31 +177,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  Finder viewDetails() => find.text('View details');
+  Finder button(String label) => find.widgetWithText(BullToolButton, label);
 
-  Future<void> openStatus(WidgetTester tester) async {
-    final showStatus = find.text('View status');
-    await tester.scrollUntilVisible(
-      showStatus,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(showStatus);
-    await tester.pump();
-  }
+  bool selected(WidgetTester tester, String label) =>
+      tester.getSemantics(button(label)).flagsCollection.isSelected ==
+      Tristate.isTrue;
 
   for (final (language, label) in [
-    ('en', 'View details'),
-    ('fr', 'Voir les détails'),
-    ('es', 'Ver detalles'),
+    ('en', 'Status'),
+    ('fr', 'Statut'),
+    ('es', 'Estado'),
   ]) {
-    testWidgets('the status offers its details in $language', (tester) async {
+    testWidgets('payment view uses the status label in $language', (
+      tester,
+    ) async {
       await pump(tester, locale: Locale(language));
-      expect(find.text(label), findsOneWidget);
+      expect(button(label), findsOneWidget);
     });
   }
 
-  testWidgets('broadcast keeps its scene across observation', (tester) async {
+  testWidgets('broadcast keeps its scene and switch across observation', (
+    tester,
+  ) async {
     await pump(
       tester,
       query: '?walletId=w1',
@@ -200,13 +208,17 @@ void main() {
       ),
     );
     final transition = find.byType(BullPaymentTransition);
-    expect(find.byType(BullPaymentViewSwitch), findsNothing);
+    final switcher = find.byType(BullPaymentViewSwitch);
+    expect(find.byType(BullPaymentViews), findsOneWidget);
+    expect(switcher, findsOneWidget);
     final oldState = tester.state(transition);
     final sceneRect = tester.getRect(transition);
+    final switchRect = tester.getRect(switcher);
     details.emit(TransactionDetailsState(transaction: pendingSend()));
     await tester.pump();
     expect(tester.state(transition), same(oldState));
     expect(tester.getRect(transition), sceneRect);
+    expect(tester.getRect(switcher), switchRect);
   });
 
   for (final animated in [true, false]) {
@@ -237,7 +249,7 @@ void main() {
     });
   }
 
-  testWidgets('waiting status fits a narrow screen with enlarged text', (
+  testWidgets('waiting selector fits a narrow screen with enlarged text', (
     tester,
   ) async {
     await pump(
@@ -251,7 +263,9 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    await tester.tap(viewDetails());
+    expect(find.widgetWithText(BullToolButton, 'Status'), findsOneWidget);
+    expect(find.widgetWithText(BullToolButton, 'Details'), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullToolButton, 'Details'));
     await tester.pump();
     expect(find.text('Waiting for the transaction'), findsOneWidget);
   });
@@ -331,7 +345,7 @@ void main() {
         failure: TransactionNotFoundFailure(),
       ),
     );
-    await tester.tap(viewDetails());
+    await tester.tap(button('Details'));
     await tester.pump();
     expect(find.text('Waiting for the transaction'), findsOneWidget);
     await tester.pump(const Duration(seconds: 20));
@@ -469,6 +483,49 @@ void main() {
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
     });
 
+    testWidgets('view=status opens on the payment status', (tester) async {
+      await pump(tester, query: '?view=status');
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      expect(find.byType(BullTransactionDetailsPage), findsNothing);
+    });
+
+    testWidgets('reduced motion shows the details alone with no bar', (
+      tester,
+    ) async {
+      await pump(tester, reducedMotion: true);
+      expect(find.byType(BullPaymentTransition), findsNothing);
+      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+    });
+
+    testWidgets('a finished payment still offers both views', (tester) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('tx', confirmed: true),
+        ),
+        statusState: TransactionStatusState(
+          animationsEnabled: true,
+          settlement: walletTx('tx', confirmed: true),
+        ),
+      );
+      // The animation plays its final state, and the bar still switches.
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      expect(button('Status'), findsOneWidget);
+      expect(button('Details'), findsOneWidget);
+      expect(selected(tester, 'Status'), isTrue);
+
+      await tester.tap(button('Details'));
+      await tester.pump();
+      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(find.byType(BullPaymentTransition), findsNothing);
+      expect(selected(tester, 'Details'), isTrue);
+
+      await tester.tap(button('Status'));
+      await tester.pump();
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+    });
+
     testWidgets('animations off opens on the details', (tester) async {
       await pump(tester, animationsEnabled: false);
       expect(find.byType(BullPaymentTransition), findsNothing);
@@ -514,7 +571,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      await tester.tap(viewDetails());
+      await tester.tap(button('Details'));
       await tester.pump();
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
       await tester.binding.handlePopRoute();
@@ -531,66 +588,118 @@ void main() {
     });
   });
 
-  group('moving between the views', () {
-    testWidgets('View details and View status move between the views', (
+  group('switching', () {
+    testWidgets('the buttons switch between status and details', (
       tester,
     ) async {
       await pump(tester);
-      expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+      expect(button('Status'), findsOneWidget);
+      expect(button('Details'), findsOneWidget);
+      expect(find.text('Transaction details'), findsNothing);
 
-      await tester.tap(viewDetails());
+      await tester.tap(button('Details'));
       await tester.pump();
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
       expect(find.byType(BullPaymentTransition), findsNothing);
+      expect(button('Status'), findsOneWidget);
 
-      await openStatus(tester);
+      await tester.tap(button('Status'));
+      await tester.pump();
       expect(find.byType(BullPaymentTransition), findsOneWidget);
       expect(find.byType(BullTransactionDetailsPage), findsNothing);
     });
 
-    testWidgets('back on a status opened from the details returns to them', (
+    testWidgets('the switch sits at the same place on both views', (
       tester,
     ) async {
-      await pump(tester, query: '?view=details&returnHome=true');
-      await openStatus(tester);
-      await tester.tap(find.byType(BackButton));
+      await pump(tester);
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      final onStatus = tester.getRect(find.byType(BullPaymentViewSwitch));
+
+      await tester.tap(button('Details'));
       await tester.pump();
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(_MockActions.homes, 0);
+      final onDetails = tester.getRect(find.byType(BullPaymentViewSwitch));
+      expect(onDetails, onStatus);
+
+      await tester.tap(button('Status'));
+      await tester.pump();
+      expect(tester.getRect(find.byType(BullPaymentViewSwitch)), onStatus);
+      // Centred on the screen.
+      expect(onStatus.center.dx, 400);
     });
 
-    testWidgets(
-      'system back on a status opened from the details returns to them',
-      (tester) async {
-        await pump(tester, query: '?view=details&returnHome=true');
-        await openStatus(tester);
-        await tester.binding.handlePopRoute();
-        await tester.pump();
-        expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-        expect(_MockActions.homes, 0);
-        await tester.binding.handlePopRoute();
-        await tester.pump();
-        expect(_MockActions.homes, 1);
-      },
-    );
-
-    testWidgets('animations off or unknown offers no status', (tester) async {
+    testWidgets('animations off or unknown shows no switch', (tester) async {
       await pump(tester, animationsEnabled: false);
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(find.text('View status', skipOffstage: false), findsNothing);
+      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+      expect(find.byType(BullToolButton), findsNothing);
 
       await pump(tester, animationsEnabled: null);
-      expect(find.text('View status', skipOffstage: false), findsNothing);
+      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+    });
+
+    testWidgets('the switch is reachable and activated from the keyboard', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      var guard = 0;
+      bool onDetails() =>
+          FocusManager.instance.primaryFocus?.context
+              ?.findAncestorWidgetOfExactType<BullToolButton>()
+              ?.label ==
+          'Details';
+      while (!onDetails() && guard++ < 20) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(guard, lessThan(20));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(find.byType(BullPaymentTransition), findsNothing);
+    });
+
+    testWidgets('the shown view is primary and selected', (tester) async {
+      await pump(tester);
+      expect(tester.widget<BullToolButton>(button('Status')).primary, isTrue);
+      expect(tester.widget<BullToolButton>(button('Details')).primary, isFalse);
+      expect(selected(tester, 'Status'), isTrue);
+      expect(selected(tester, 'Details'), isFalse);
+
+      await tester.tap(button('Details'));
+      await tester.pump();
+      expect(selected(tester, 'Status'), isFalse);
+      expect(selected(tester, 'Details'), isTrue);
+      expect(tester.widget<BullToolButton>(button('Details')).primary, isTrue);
+    });
+
+    testWidgets('the buttons are semantic buttons', (tester) async {
+      await pump(tester);
+      expect(
+        tester.getSemantics(button('Details')),
+        matchesSemantics(
+          label: 'Details',
+          isButton: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
     });
 
     testWidgets('the hidden status view does not tick', (tester) async {
       await pump(tester, query: '?view=details');
-      await openStatus(tester);
+      await tester.tap(button('Status'));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.binding.transientCallbackCount, greaterThan(0));
 
-      await tester.tap(viewDetails());
+      await tester.tap(button('Details'));
       await tester.pump();
       // Past the button's own ink splash, nothing is left ticking.
       await tester.pump(const Duration(seconds: 1));
@@ -615,37 +724,15 @@ void main() {
       expect(details.refreshes, 1);
     });
 
-    testWidgets('offers the status while the payment is in progress', (
-      tester,
-    ) async {
+    testWidgets('carries the same Status | Details pair', (tester) async {
       await pump(tester, query: '?view=details');
       await tester.scrollUntilVisible(
-        find.text('View status'),
+        button('Status'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('View status'), findsOneWidget);
-    });
-
-    testWidgets('a finished payment opens on the details with no status', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        transaction: Transaction(
-          walletTransaction: walletTx('tx', confirmed: true),
-        ),
-        statusState: TransactionStatusState(
-          animationsEnabled: true,
-          settlement: walletTx('tx', confirmed: true),
-        ),
-      );
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(
-        find.byType(BullPaymentTransition, skipOffstage: false),
-        findsNothing,
-      );
-      expect(find.text('View status', skipOffstage: false), findsNothing);
+      expect(button('Status'), findsOneWidget);
+      expect(selected(tester, 'Details'), isTrue);
     });
   });
 
@@ -709,6 +796,32 @@ void main() {
       expect(polls, ['wallet']);
     });
 
+    testWidgets('polls a payjoin settlement from the status view', (
+      tester,
+    ) async {
+      final now = DateTime(2026);
+      await pump(
+        tester,
+        transaction: Transaction(
+          payjoin: PayjoinReceiverSession(
+            status: PayjoinStatus.completed,
+            id: 'pj',
+            network: BitcoinNetwork.mainnet,
+            walletId: 'wallet',
+            createdAt: now,
+            expiresAt: now.add(const Duration(hours: 1)),
+            payjoinUri: 'https://example.com',
+            transactionId: 'tx',
+          ),
+        ),
+        statusState: const TransactionStatusState(
+          animationsEnabled: true,
+          settlementTarget: target,
+        ),
+      );
+      expect(polls, ['wallet']);
+    });
+
     testWidgets('does not poll once the settlement is confirmed', (
       tester,
     ) async {
@@ -733,7 +846,8 @@ void main() {
         ),
       );
       expect(polls, isEmpty);
-      await openStatus(tester);
+      await tester.tap(button('Status'));
+      await tester.pump();
       expect(polls, ['wallet']);
     });
   });
