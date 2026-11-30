@@ -914,7 +914,7 @@ void main() {
       expect(polls, isEmpty);
     });
 
-    testWidgets('does not poll while the details are shown', (tester) async {
+    testWidgets('polls while the details are shown', (tester) async {
       await pump(
         tester,
         query: '?view=details',
@@ -923,9 +923,19 @@ void main() {
           settlementTarget: target,
         ),
       );
-      expect(polls, isEmpty);
-      await tester.tap(button('Status'));
-      await tester.pump();
+      expect(polls, ['wallet']);
+    });
+
+    testWidgets('polls on a details-only screen', (tester) async {
+      await pump(
+        tester,
+        reducedMotion: true,
+        statusState: const TransactionStatusState(
+          animationsEnabled: true,
+          settlementTarget: target,
+        ),
+      );
+      expect(find.byType(BullPaymentViewSwitch), findsNothing);
       expect(polls, ['wallet']);
     });
   });
