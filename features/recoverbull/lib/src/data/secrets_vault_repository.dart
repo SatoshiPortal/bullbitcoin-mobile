@@ -5,6 +5,7 @@ import 'package:secrets/secrets.dart' as custody;
 import '../domain/entities/encrypted_vault.dart';
 import '../domain/entities/vault_backup.dart';
 import '../domain/entities/vault_context.dart';
+import '../domain/entities/vault_passkey.dart';
 import '../domain/recoverbull_failure.dart';
 import '../domain/repositories/vault_repository.dart';
 import 'mappers/encrypted_vault_mapper.dart';
@@ -55,6 +56,41 @@ final class SecretsVaultRepository implements VaultRepository {
       Err(:final failure) => Err(_failure(failure)),
       Ok(:final value) => parse(value.vault.json).map((vault) {
         log.fine('recoverbull vault sealed');
+        return VaultBackup(vault: vault, key: value.key, context: context);
+      }),
+    };
+  }
+
+  @override
+  Future<Result<VaultBackup, RecoverBullFailure>> createPasskey(
+    VaultContext context, {
+    required List<int> backupId,
+    required VaultPasskey passkey,
+  }) async {
+    final custody.Secret secret;
+    switch (await _secrets.fetch(context.fingerprint)) {
+      case Err(:final failure):
+        return Err(_failure(failure));
+      case Ok(:final value):
+        secret = value;
+    }
+    if (!secret.info.isMnemonic) {
+      return const Err(VaultUnsupportedSecretFailure());
+    }
+    final result = await secret.backup.recoverbullPasskey(
+      backupId: backupId,
+      rpId: passkey.rpId,
+      credentialId: passkey.credentialId,
+      metadata: {
+        'masterFingerprint': context.fingerprint.hex,
+        'isEncryptedVaultTested': false,
+        'latestEncryptedBackup': null,
+      },
+    );
+    return switch (result) {
+      Err(:final failure) => Err(_failure(failure)),
+      Ok(:final value) => parse(value.vault.json).map((vault) {
+        log.fine('recoverbull passkey vault sealed');
         return VaultBackup(vault: vault, key: value.key, context: context);
       }),
     };

@@ -77,6 +77,26 @@ final class ManageVaultSessionUsecase {
     );
   }
 
+  /// Creates a version 2 vault through this flow's route. The passkey replaces
+  /// the server password: no password, PRF output or server key is retained by
+  /// the session.
+  Future<Result<VaultCompletion, RecoverBullFailure>> createWithPasskey({
+    required VaultProvider provider,
+    bool passphraseWarningAccepted = false,
+  }) {
+    if (hasPendingProviderSave) {
+      return Future.value(const Err(VaultContextChangedFailure()));
+    }
+    return _run(
+      (server, settings) => _create.executeWithPasskey(
+        settings: settings,
+        server: server,
+        provider: provider,
+        passphraseWarningAccepted: passphraseWarningAccepted,
+      ),
+    );
+  }
+
   /// Without [provider], the vault goes where the user first chose.
   Future<Result<VaultCompletion, RecoverBullFailure>> retryProviderSave([
     VaultProvider? provider,

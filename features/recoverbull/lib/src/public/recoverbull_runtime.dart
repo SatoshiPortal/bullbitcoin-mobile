@@ -1,5 +1,8 @@
+import 'dart:io' show Platform;
+
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_tor/tor.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../data/datasources/google_drive_datasource.dart';
 
@@ -15,8 +18,10 @@ import '../data/database/recoverbull_cutover.dart';
 import '../data/database/wallet_backup_import.dart';
 import '../data/google_drive_repository.dart';
 import '../data/key_server_session_repository_impl.dart';
+import '../data/passkeys_authenticator.dart';
 import '../data/secrets_vault_repository.dart';
 import '../domain/entities/encrypted_vault.dart';
+import '../domain/entities/passkey_backup_policy.dart';
 import '../domain/entities/recoverbull_flow.dart';
 import '../domain/recoverbull_environment_port.dart';
 import '../domain/recoverbull_failure.dart';
@@ -40,6 +45,7 @@ import '../domain/usecases/delete_drive_vault_usecase.dart';
 import '../domain/usecases/export_drive_vault_usecase.dart';
 import '../domain/usecases/manage_vault_session_usecase.dart';
 import '../domain/usecases/open_key_server_usecase.dart';
+import '../domain/usecases/passkey_ceremony_usecase.dart';
 import '../domain/usecases/read_backup_status_usecase.dart';
 import '../domain/usecases/recover_server_vault_usecase.dart';
 import '../domain/usecases/parse_vault_usecase.dart';
@@ -203,12 +209,30 @@ final class RecoverBullRuntime {
       ManageBackupSettingsUsecase(_metadata, unavailable);
   RecoverServerVaultUsecase get recoverServerVault => RecoverServerVaultUsecase(
     _startFlow,
-    (context) => _operations(context).session,
+    (context) =>
+        _operations(context, passkeys: _passkeyCeremony(context)).session,
     unavailable,
   );
 
+  /// Builds the passkey ceremony only for the exact approved build: a debug
+  /// Android app on regtest. Every other build never constructs the plugin.
+  PasskeyCeremonyUsecase? _passkeyCeremony(VaultFlowContext captured) {
+    final network = switch (captured.network) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    if (network == null) return null;
+    final policy = PasskeyBackupPolicy(
+      debug: kDebugMode,
+      android: Platform.isAndroid,
+      network: network,
+    );
+    if (!policy.isAvailable) return null;
+    return PasskeyCeremonyUsecase(policy, PasskeysAuthenticator());
+  }
+
   ({ManageVaultSessionUsecase? session, CompleteVaultUsecase complete})
-  _operations(VaultFlowContext captured) {
+  _operations(VaultFlowContext captured, {PasskeyCeremonyUsecase? passkeys}) {
     final wallets = CapturedRecoverBullWalletPort(_wallets, captured);
     final metadata = _metadata;
     final monitoring = _monitoring;
@@ -232,6 +256,7 @@ final class RecoverBullRuntime {
           metadata,
           monitoring,
           fetch,
+          passkeys,
         ),
         complete,
       );
@@ -244,7 +269,8 @@ final class RecoverBullRuntime {
     EncryptedVault? vault,
   }) async {
     final captured = await _startFlow.execute(kind);
-    final operations = _operations(captured);
+    final passkeys = _passkeyCeremony(captured);
+    final operations = _operations(captured, passkeys: passkeys);
     final metadata = _metadata;
     final monitoring = _monitoring;
     return VaultFlowPresentation(
@@ -263,6 +289,7 @@ final class RecoverBullRuntime {
         vault: vault,
         tor: _routes.watch(),
         snowflakeAvailable: () => _routes.snowflakeAvailable,
+        passkeyAvailable: passkeys != null,
       ),
       captured.network,
       monitoring == null

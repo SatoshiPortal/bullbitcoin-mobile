@@ -40,6 +40,10 @@ final class VaultFlowState {
   final VaultCompletion? completion;
   final RecoverBullFailure? failure;
 
+  /// Whether this flow may offer the passkey creation path. It carries no key,
+  /// PRF or server-key state.
+  final bool passkeyAvailable;
+
   const VaultFlowState({
     this.busy = false,
     this.keyServer = KeyServerStatus.unknown,
@@ -52,6 +56,7 @@ final class VaultFlowState {
     this.files,
     this.completion,
     this.failure,
+    this.passkeyAvailable = false,
   });
 }
 
@@ -88,8 +93,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     EncryptedVault? vault,
     Stream<TorConnectionState>? tor,
     bool Function()? snowflakeAvailable,
+    bool passkeyAvailable = false,
   }) : _snowflakeAvailable = snowflakeAvailable ?? (() => false),
-       super(VaultFlowState(vault: vault)) {
+       super(VaultFlowState(vault: vault, passkeyAvailable: passkeyAvailable)) {
     _torSubscription = tor?.listen((value) {
       if (_closing || isClosed) return;
       // A ready route stays ready through Tor's own directory refreshes, which
@@ -125,6 +131,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     files: state.files,
     completion: state.completion,
     failure: failure == null ? state.failure : failure(),
+    passkeyAvailable: state.passkeyAvailable,
   );
 
   void _publish({
@@ -149,6 +156,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         files: files,
         completion: completion,
         failure: failure,
+        passkeyAvailable: state.passkeyAvailable,
       ),
     );
   }
@@ -232,6 +240,10 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   /// Whether the user's Tor settings let this flow restart through Snowflake.
   bool get snowflakeAvailable => _snowflakeAvailable();
 
+  /// Whether this flow may offer the passkey creation path. It carries no key,
+  /// PRF or server-key state.
+  bool get passkeyAvailable => state.passkeyAvailable;
+
   /// Probes the key server through this flow's route; the connection screen
   /// calls it once consent is granted, and again on Retry or New route.
   Future<void> connect({
@@ -296,6 +308,24 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
           _session?.create(
             provider: provider,
             password: password,
+            passphraseWarningAccepted: passphraseWarningAccepted,
+          ) ??
+          Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
+    );
+    if (value != null) _publish(vault: value.vault, completion: value);
+  }
+
+  /// Creates a version 2 vault through a passkey. The passkey replaces the
+  /// server password, so this operation takes none; the cubit keeps only the
+  /// resulting public vault and completion.
+  Future<void> createWithPasskey(
+    VaultProvider provider, {
+    bool passphraseWarningAccepted = false,
+  }) async {
+    final value = await _run(
+      () =>
+          _session?.createWithPasskey(
+            provider: provider,
             passphraseWarningAccepted: passphraseWarningAccepted,
           ) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
