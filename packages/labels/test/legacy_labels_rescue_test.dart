@@ -1096,6 +1096,121 @@ void main() {
     });
   });
 
+  group('decoder-exact projection', () {
+    /// The statement that recognizes the stored prefix in SQLite. It is the
+    /// last statement reading `labels` before the sorted select.
+    String prefixGuard(List<String> statements) => statements.lastWhere(
+      (statement) => statement.contains('hex(substr(label, 1, 1))'),
+    );
+
+    int statementIndex(List<String> statements, String needle) =>
+        statements.indexWhere((statement) => statement.contains(needle));
+
+    test('a leading U+FEFF label is refused before the sorted select', () {
+      // The locked sqlite3 3.9.1 reads every TEXT value through Dart's
+      // `utf8.decode`, which drops a leading byte-order mark. This one-code-
+      // point label would otherwise reach the projection as the empty string
+      // and pass the representability checks, so the export would lose it.
+      createV11(
+        rows: [
+          ['\uFEFF', 'plain-placeholder-reference', 'address'],
+        ],
+      );
+      final statements = <String>[];
+      final reader = LegacyLabelsSourceReader(
+        statementObserver: statements.add,
+      );
+      expect(
+        () => reader.read(legacy),
+        throwsA(isA<LegacyLabelsNotRepresentable>()),
+      );
+      expect(
+        statements.where((statement) => statement.contains('ORDER BY')),
+        isEmpty,
+      );
+      final guard = prefixGuard(statements);
+      // The guard projects the constant only: no stored value reaches a Dart
+      // string before the refusal.
+      expect(guard, startsWith('SELECT 1 AS leading_bom FROM labels'));
+      expect(
+        statementIndex(statements, 'octet_length(label)'),
+        lessThan(statements.lastIndexOf(guard)),
+      );
+    });
+
+    test('a leading U+FEFF in any projected column fails the capture', () async {
+      // Each row would pass the byte bounds and, after the decoder dropped the
+      // prefix, the representability checks: the shortened value would be
+      // exported as if it were exact.
+      final cases = [
+        const ['\uFEFFnote', 'plain-placeholder-reference', 'address'],
+        const ['\uFEFF', 'plain-placeholder-reference', 'address'],
+        const ['note', '\uFEFFplain-placeholder-reference', 'address'],
+        // `\uFEFFtx` stays inside the type bound and decodes to `tx`.
+        const ['note', _txid, '\uFEFFtx'],
+      ];
+      for (final row in cases) {
+        createV11(rows: [row]);
+        expect(
+          await captureFailure(),
+          isA<LegacyLabelsNotRepresentableFailure>(),
+          reason: 'row $row',
+        );
+        legacy.deleteSync();
+      }
+    });
+
+    test(
+      'a U+FEFF after the first code point is preserved, not refused',
+      () async {
+        // Only a leading byte-order mark is dropped by the locked decoder. This
+        // value reaches the importer unchanged, so refusing it would be a
+        // speculative narrowing.
+        const label = 'no\uFEFFte';
+        createV11(
+          rows: [
+            [label, 'plain-placeholder-reference', 'address'],
+          ],
+        );
+        final snapshot = await captureSnapshot();
+        expect(snapshot.annotations.single.label, label);
+      },
+    );
+
+    test('a trailing U+FEFF is still refused as not import-exact', () async {
+      // The decoder preserves this one, but the importer trims it. The guard
+      // covers only what decoding drops; the existing sanitizer comparison
+      // keeps refusing the rest.
+      createV11(
+        rows: [
+          ['note\uFEFF', 'plain-placeholder-reference', 'address'],
+        ],
+      );
+      expect(
+        await captureFailure(),
+        isA<LegacyLabelsNotRepresentableFailure>(),
+      );
+    });
+
+    test('a normal label runs the guard and the sorted select once', () async {
+      createV11(
+        rows: [
+          ['note', 'plain-placeholder-reference', 'address'],
+        ],
+      );
+      final statements = <String>[];
+      final read = LegacyLabelsSourceReader(statementObserver: statements.add)
+          .read(legacy);
+      expect(read.annotations.single.label, 'note');
+      final sizeProbe = statementIndex(statements, 'octet_length(label)');
+      final guard = statements.indexOf(prefixGuard(statements));
+      final sorted = statementIndex(statements, 'ORDER BY');
+      expect(sizeProbe, greaterThanOrEqualTo(0));
+      expect(sizeProbe, lessThan(guard));
+      expect(guard, lessThan(sorted));
+    });
+  });
+
   group('projection', () {
     test('a successful empty select is the only empty result', () async {
       createV11();
