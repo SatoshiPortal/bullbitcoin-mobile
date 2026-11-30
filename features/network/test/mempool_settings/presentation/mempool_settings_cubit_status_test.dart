@@ -209,4 +209,102 @@ void main() {
     verify(() => deleteCustom.execute(LiquidNetwork.testnet)).called(1);
     await cubit.close();
   });
+
+  group('concurrent loads', () {
+    late Map<Network, Completer<Result<MempoolServerSelection, MempoolFailure>>>
+    pending;
+
+    setUp(() {
+      pending = {};
+      when(() => loadData.execute(any())).thenAnswer((invocation) {
+        final network = invocation.positionalArguments.first as Network;
+        final completer = pending[network];
+        if (completer == null) {
+          // Fail fast: an unexpected load must not leave the test waiting on a
+          // future nobody completes.
+          throw StateError('No pending load for $network');
+        }
+        return completer.future;
+      });
+    });
+
+    MempoolServerSelection selection(Network network, String url) =>
+        MempoolServerSelection(
+          defaultServer: _Server(url, network),
+          customServer: null,
+        );
+
+    Completer<Result<MempoolServerSelection, MempoolFailure>> pendingLoad(
+      Network network,
+    ) {
+      final completer =
+          Completer<Result<MempoolServerSelection, MempoolFailure>>();
+      pending[network] = completer;
+      return completer;
+    }
+
+    test('a late load never replaces the newer selected chain', () async {
+      final liquid = pendingLoad(LiquidNetwork.mainnet);
+      final bitcoin = pendingLoad(BitcoinNetwork.mainnet);
+      final liquidLoad = cubit.loadData(chain: MempoolSettingsChain.liquid);
+      final bitcoinLoad = cubit.loadData(chain: MempoolSettingsChain.bitcoin);
+
+      bitcoin.complete(
+        Ok(selection(BitcoinNetwork.testnet, 'bitcoin.example')),
+      );
+      await bitcoinLoad;
+      expect(cubit.state.network, BitcoinNetwork.testnet);
+
+      liquid.complete(Ok(selection(LiquidNetwork.testnet, 'liquid.example')));
+      await liquidLoad;
+
+      expect(cubit.state.network, BitcoinNetwork.testnet);
+      expect(cubit.state.defaultServer?.server.url, 'bitcoin.example');
+      expect(cubit.state.isLoading, isFalse);
+
+      await cubit.deleteCustomServer();
+      verify(() => deleteCustom.execute(BitcoinNetwork.testnet)).called(1);
+      verifyNever(() => deleteCustom.execute(LiquidNetwork.testnet));
+      await cubit.close();
+    });
+
+    test('a late failed load never replaces the newer state', () async {
+      final liquid = pendingLoad(LiquidNetwork.mainnet);
+      final bitcoin = pendingLoad(BitcoinNetwork.mainnet);
+      final liquidLoad = cubit.loadData(chain: MempoolSettingsChain.liquid);
+      final bitcoinLoad = cubit.loadData(chain: MempoolSettingsChain.bitcoin);
+
+      bitcoin.complete(
+        Ok(selection(BitcoinNetwork.testnet, 'bitcoin.example')),
+      );
+      await bitcoinLoad;
+
+      liquid.complete(
+        const Err(MempoolLoadFailure(MempoolServerKind.defaultServer)),
+      );
+      await liquidLoad;
+
+      expect(cubit.state.network, BitcoinNetwork.testnet);
+      expect(cubit.state.failure, isNull);
+      await cubit.close();
+    });
+
+    test('a stale load never clears the newer loading flag', () async {
+      final liquid = pendingLoad(LiquidNetwork.mainnet);
+      final bitcoin = pendingLoad(BitcoinNetwork.mainnet);
+      final liquidLoad = cubit.loadData(chain: MempoolSettingsChain.liquid);
+      final bitcoinLoad = cubit.loadData(chain: MempoolSettingsChain.bitcoin);
+
+      liquid.complete(Ok(selection(LiquidNetwork.testnet, 'liquid.example')));
+      await liquidLoad;
+      expect(cubit.state.isLoading, isTrue);
+
+      bitcoin.complete(
+        Ok(selection(BitcoinNetwork.testnet, 'bitcoin.example')),
+      );
+      await bitcoinLoad;
+      expect(cubit.state.isLoading, isFalse);
+      await cubit.close();
+    });
+  });
 }
