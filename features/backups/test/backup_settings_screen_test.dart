@@ -15,20 +15,24 @@ class _BackupCubit extends Fake implements BackupSettingsCubit {
 }
 
 void main() {
-  Future<void> pumpScreen(WidgetTester tester, {VoidCallback? open}) =>
-      tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: const [BackupsFeature.localizationsDelegate],
-          home: BlocProvider<BackupSettingsCubit>.value(
-            value: _BackupCubit(),
-            child: BackupSettingsScreen(
-              onExportTransactions: () {},
-              onOpenAutomaticBackup: open,
-            ),
-          ),
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    VoidCallback? open,
+    Locale? locale,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      theme: ThemeData(extensions: testBullExtensions),
+      localizationsDelegates: const [BackupsFeature.localizationsDelegate],
+      home: BlocProvider<BackupSettingsCubit>.value(
+        value: _BackupCubit(),
+        child: BackupSettingsScreen(
+          onExportTransactions: () {},
+          onOpenAutomaticBackup: open,
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets('metadata backup stays hidden before host setup', (tester) async {
     await pumpScreen(tester);
@@ -50,5 +54,14 @@ void main() {
     await tester.tap(entry);
 
     expect(opens, 1);
+  });
+
+  testWidgets('the entry falls back to the English name in other locales', (
+    tester,
+  ) async {
+    await pumpScreen(tester, open: () {}, locale: const Locale('es'));
+
+    expect(find.text('Metadata backup'), findsOneWidget);
+    expect(find.text('Copia de seguridad automática'), findsNothing);
   });
 }
