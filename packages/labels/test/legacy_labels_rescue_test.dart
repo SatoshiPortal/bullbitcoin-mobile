@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:labels/src/data/legacy_labels_source.dart';
 import 'package:labels/src/domain/label_entity.dart';
 import 'package:labels/rescue.dart';
 import 'package:labels/src/data/bip329_codec.dart';
@@ -825,6 +827,34 @@ void main() {
     );
 
     test(
+      'an oversized multi-byte label fails closed',
+      timeout: const Timeout(Duration(minutes: 3)),
+      () async {
+        // 150 characters, 300 UTF-8 bytes: inside the character probe and
+        // outside the octet bound, so the exact byte limit still applies.
+        createV11(
+          rows: [
+            ['é' * 150, 'plain-placeholder-reference', 'address'],
+          ],
+        );
+        expect(
+          await captureFailure(),
+          isA<LegacyLabelsBoundsFailure>()
+              .having(
+                (failure) => failure.bound,
+                'bound',
+                LegacyLabelsBound.label,
+              )
+              .having(
+                (failure) => failure.limit,
+                'limit',
+                LegacyLabelsRescue.maxLabelBytes,
+              ),
+        );
+      },
+    );
+
+    test(
       'a document above the import limit fails closed',
       timeout: const Timeout(Duration(minutes: 3)),
       () async {
@@ -854,6 +884,96 @@ void main() {
         );
       },
     );
+  });
+
+  group('bounded projection', () {
+    Matcher boundsFailure(LegacyLabelsBound bound, int limit) =>
+        isA<LegacyLabelsBoundsExceeded>()
+            .having((failure) => failure.bound, 'bound', bound)
+            .having((failure) => failure.limit, 'limit', limit);
+
+    Matcher malformedTable() => isA<LegacyLabelsSourceRejected>().having(
+      (rejection) => rejection.problem,
+      'problem',
+      LegacyLabelsSourceProblem.malformedTable,
+    );
+
+    test('an oversized label is refused before the sorted select runs', () {
+      createV11(
+        rows: [
+          ['note', 'plain-placeholder-reference', 'address'],
+          [
+            'y' * (LegacyLabelsRescue.maxLabelBytes * 1000),
+            'second-placeholder-reference',
+            'address',
+          ],
+        ],
+      );
+      final statements = <String>[];
+      final reader = LegacyLabelsSourceReader(
+        statementObserver: statements.add,
+      );
+      expect(
+        () => reader.read(legacy),
+        throwsA(
+          boundsFailure(
+            LegacyLabelsBound.label,
+            LegacyLabelsRescue.maxLabelBytes,
+          ),
+        ),
+      );
+      // The refused read never reached the statement that sorts and copies
+      // every value.
+      expect(
+        statements.where((statement) => statement.contains('ORDER BY')),
+        isEmpty,
+      );
+      expect(
+        statements.where(
+          (statement) => statement.toUpperCase().contains('FROM LABELS'),
+        ),
+        isNotEmpty,
+      );
+    });
+
+    test('a mistyped label is refused before the sorted select runs', () {
+      // TEXT affinity stores a BLOB unchanged, which the projection cannot
+      // read as text.
+      createV11(
+        rows: [
+          [
+            Uint8List.fromList([1, 2, 3]),
+            'plain-placeholder-reference',
+            'address',
+          ],
+        ],
+      );
+      final statements = <String>[];
+      final reader = LegacyLabelsSourceReader(
+        statementObserver: statements.add,
+      );
+      expect(() => reader.read(legacy), throwsA(malformedTable()));
+      expect(
+        statements.where((statement) => statement.contains('ORDER BY')),
+        isEmpty,
+      );
+    });
+
+    test('a label within the bound still runs the sorted select', () {
+      createV11(
+        rows: [
+          ['note', 'plain-placeholder-reference', 'address'],
+        ],
+      );
+      final statements = <String>[];
+      final read = LegacyLabelsSourceReader(statementObserver: statements.add)
+          .read(legacy);
+      expect(read.annotations, hasLength(1));
+      expect(
+        statements.where((statement) => statement.contains('ORDER BY')),
+        hasLength(1),
+      );
+    });
   });
 
   group('projection', () {
