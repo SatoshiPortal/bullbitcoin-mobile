@@ -53,6 +53,7 @@ extension RecoverBullFailureL10n on RecoverBullFailure {
     VaultContextChangedFailure() ||
     VaultWalletMissingFailure() ||
     VaultCancelledFailure() ||
+    VaultPasskeyUnavailableFailure() ||
     RecoverBullUnexpectedFailure() => context.loc.recoverbullGenericFailure,
   };
 

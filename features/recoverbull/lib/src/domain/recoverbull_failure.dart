@@ -53,6 +53,13 @@ final class VaultCancelledFailure extends RecoverBullFailure {
   const VaultCancelledFailure();
 }
 
+/// A passkey ceremony could not produce the vault's server keys: the build is
+/// not enabled, the vault is not bound to the pinned relying party, or the
+/// returned credential, user handle or PRF result did not match.
+final class VaultPasskeyUnavailableFailure extends RecoverBullFailure {
+  const VaultPasskeyUnavailableFailure();
+}
+
 final class RecoverBullUnexpectedFailure extends RecoverBullFailure {
   const RecoverBullUnexpectedFailure();
 }

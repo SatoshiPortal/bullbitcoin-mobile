@@ -30,7 +30,8 @@ export 'src/domain/recoverbull_failure.dart'
         VaultContextChangedFailure,
         VaultWalletMissingFailure,
         VaultWalletMismatchFailure,
-        VaultCancelledFailure;
+        VaultCancelledFailure,
+        VaultPasskeyUnavailableFailure;
 export 'src/domain/recoverbull_failure.dart'
     show
         RecoverBullStorageFullFailure,
