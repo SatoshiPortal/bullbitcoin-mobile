@@ -96,7 +96,7 @@ final class BackupMetadataStore {
       final state = await _open(OpenMode.readWriteCreate);
       try {
         state.execute('PRAGMA synchronous = FULL');
-        _initialize(state);
+        await _initializeWhenFree(state);
         _ensureView(state, view);
         return await action(BackupMetadataState._(state, view));
       } finally {
@@ -152,7 +152,7 @@ final class BackupMetadataStore {
     final state = await _open(OpenMode.readWriteCreate);
     try {
       state.execute('PRAGMA synchronous = FULL');
-      _initialize(state);
+      await _initializeWhenFree(state);
       // A journal prepared before the grant table existed gains it here.
       _createFolderGrant(state);
       return action(state);
@@ -226,6 +226,25 @@ final class BackupMetadataStore {
     while (true) {
       try {
         guard.execute('BEGIN IMMEDIATE');
+        return;
+      } on SqliteException catch (error) {
+        if (error.resultCode != SqlError.SQLITE_BUSY ||
+            waiting.elapsed >= lockTimeout) {
+          rethrow;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  }
+
+  /// The folder grant path and the journal guard may both create the schema
+  /// on a first use. A connection that loses that race is told the database
+  /// is busy before its wait elapses, so it retries until the other is done.
+  Future<void> _initializeWhenFree(Database state) async {
+    final waiting = Stopwatch()..start();
+    while (true) {
+      try {
+        _initialize(state);
         return;
       } on SqliteException catch (error) {
         if (error.resultCode != SqlError.SQLITE_BUSY ||
