@@ -411,5 +411,9 @@
   "rescueWalletBytesOnlyMessage": "This wallet was stored as raw seed bytes. This app can show the stored value but cannot turn it back into a recovery phrase. Do not uninstall or delete anything; contact support.",
   "@rescueWalletBytesOnlyMessage": {
     "description": "Explains that a raw-bytes wallet is viewable but has no proven restore path"
+  },
+  "rescuePassphraseSpaceHint": "Each · marks one space to type.",
+  "@rescuePassphraseSpaceHint": {
+    "description": "Explains the middle dot painted for each ordinary space of a recovered passphrase; shown only when the passphrase contains one"
   }
 }

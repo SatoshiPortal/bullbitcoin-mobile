@@ -3,6 +3,22 @@ import 'package:flutter/widgets.dart';
 import 'package:secrets/src/domain/domain.dart';
 import 'package:secrets/src/widgets/painted_text.dart';
 
+/// The mark painted for one ordinary space of a legacy passphrase.
+///
+/// U+00B7 MIDDLE DOT, which the app's type family covers, so the mark paints
+/// without a fallback font. The sealed renderer gives a space no ink of its
+/// own, so without a mark a leading, trailing or repeated space would be
+/// invisible and the user could not count the spaces to type back.
+const _passphraseSpaceMark = '\u00b7';
+
+/// [passphrase] with every ordinary U+0020 replaced by [_passphraseSpaceMark].
+///
+/// Only U+0020 changes: a tab, a no-break space and a newline stay exactly as
+/// stored. The replacement is one rune for one, so the painted length still
+/// reveals nothing beyond the character count the renderer already sizes from.
+String _withVisibleSpaces(String passphrase) =>
+    passphrase.replaceAll(' ', _passphraseSpaceMark);
+
 /// Shows one readable legacy seed without handing its material to the caller.
 ///
 /// The same seal as `MnemonicView`: words, passphrase and raw hex are painted,
@@ -27,6 +43,13 @@ final class LegacySeedView extends StatelessWidget {
   /// Whether to paint the passphrase.
   final bool showPassphrase;
 
+  /// Safe copy explaining the mark painted for each ordinary space.
+  ///
+  /// Every U+0020 of a painted passphrase is drawn as `·`, so the hint is
+  /// shown under a passphrase that contains one and stays absent otherwise.
+  /// It is ordinary copy, not secret material, so it sits outside the seal.
+  final String? passphraseSpaceHint;
+
   /// Shown above the raw seed's hex when it was stored as bytes.
   final String? bytesLabel;
 
@@ -37,6 +60,7 @@ final class LegacySeedView extends StatelessWidget {
     this.passphraseLabel,
     this.passphraseLabelStyle,
     this.showPassphrase = false,
+    this.passphraseSpaceHint,
     this.bytesLabel,
   });
 
@@ -59,26 +83,61 @@ final class LegacySeedView extends StatelessWidget {
           ],
         ),
       ),
-      LegacyMnemonicMaterial(:final words, :final passphrase) =>
+      LegacyMnemonicMaterial(:final words, :final passphrase) => _mnemonic(
+        words,
+        passphrase,
+      ),
+    };
+  }
+
+  /// The words, then the passphrase and its copy when the host asks for them.
+  ///
+  /// The secret stays inside one `ExcludeSemantics`, so the words and the
+  /// passphrase never reach the semantics tree. [passphraseSpaceHint] carries
+  /// no part of the value, so it is placed outside that seal and a reader can
+  /// hear what the mark means.
+  Widget _mnemonic(List<String> words, String? passphrase) {
+    final hint = _spaceHint(passphrase);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
         ExcludeSemantics(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               PaintedMnemonic(words, language: Language.english, style: style),
-              if (showPassphrase &&
-                  passphrase != null &&
-                  passphrase.isNotEmpty) ...[
-                if (passphraseLabel case final label?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(label, style: passphraseLabelStyle ?? style),
-                  ),
-                PaintedPassphrase(passphrase, style: style),
-              ],
+              if (showPassphrase)
+                if (passphrase case final pass? when pass.isNotEmpty) ...[
+                  if (passphraseLabel case final label?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(label, style: passphraseLabelStyle ?? style),
+                    ),
+                  PaintedPassphrase(_withVisibleSpaces(pass), style: style),
+                ],
             ],
           ),
         ),
-    };
+        if (hint != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(hint, style: passphraseLabelStyle ?? style),
+          ),
+      ],
+    );
+  }
+
+  /// The host's copy, only while a mark is actually painted.
+  ///
+  /// Kept to a passphrase that is shown and holds an ordinary space: copy
+  /// about a mark the user cannot see would describe nothing.
+  String? _spaceHint(String? passphrase) {
+    final hint = passphraseSpaceHint;
+    if (hint == null || hint.isEmpty) return null;
+    if (!showPassphrase || passphrase == null) return null;
+    if (!passphrase.contains(' ')) return null;
+    return hint;
   }
 }
