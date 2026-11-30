@@ -16,7 +16,6 @@ import 'package:secrets/storage.dart';
 import 'package:settings/settings.dart' show LanguageExtension;
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:sync/inventory.dart';
-import 'package:sync/storage.dart' show SyncFreshness;
 import 'package:sync/sync.dart';
 import 'package:sync/write.dart';
 
@@ -42,7 +41,6 @@ void registerNativeRuntime(
       resume: native.resumeProvisioning,
       properties: [
         locator<SignerDevices>(),
-        locator<SyncFreshness>(),
         locator<RecoverBullWalletProperties>(),
       ],
     );
