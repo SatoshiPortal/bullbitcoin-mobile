@@ -75,7 +75,7 @@ class SecretRepository {
     final id = info.id;
     final loaded = await _read(
       id,
-      (model) => _readOffIsolate(() => materialize(id, model)),
+      (model) => _materializeOffIsolate(id, model),
     );
     switch (loaded) {
       case Err(:final failure):
@@ -400,6 +400,14 @@ class SecretRepository {
         );
     }
   }
+
+  /// [materialize] in an isolate, from a static frame.
+  ///
+  /// `Isolate.run` sends its closure with the whole context it was created in. Built inside [use], that context also holds the caller's `body`, which can reach objects that cannot cross isolates, and the spawn fails with an `ArgumentError`. Here the closure can capture only [id] and [model].
+  static Future<SecretMaterial> _materializeOffIsolate(
+    Fingerprint id,
+    SecretModel model,
+  ) => _readOffIsolate(() => materialize(id, model));
 
   /// A derivation on *stored* words. They passed bip39 when written, so a refusal now is a corrupt entry — a read failure, like a value that does not parse — not an "invalid mnemonic", which is what user-typed words get in [store].
   static Future<T> _readOffIsolate<T>(T Function() body) async {
