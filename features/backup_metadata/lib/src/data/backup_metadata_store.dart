@@ -93,7 +93,7 @@ final class BackupMetadataStore {
     final guard = sqlite3.open('$path.guard');
     try {
       await _acquire(guard);
-      final state = await _open(OpenMode.readWriteCreate);
+      final state = await _openWhenFree();
       try {
         state.execute('PRAGMA synchronous = FULL');
         await _initializeWhenFree(state);
@@ -149,7 +149,7 @@ final class BackupMetadataStore {
 
   Future<T> _withFolderGrant<T>(T Function(Database) action) async {
     await File(path).parent.create(recursive: true);
-    final state = await _open(OpenMode.readWriteCreate);
+    final state = await _openWhenFree();
     try {
       state.execute('PRAGMA synchronous = FULL');
       await _initializeWhenFree(state);
@@ -189,6 +189,24 @@ final class BackupMetadataStore {
           as String;
     } finally {
       state.close();
+    }
+  }
+
+  /// Opens for the first use too: while another connection creates the
+  /// schema, even reading the header is told the database is busy before the
+  /// wait elapses, so the open is retried like the creation.
+  Future<Database> _openWhenFree() async {
+    final waiting = Stopwatch()..start();
+    while (true) {
+      try {
+        return await _open(OpenMode.readWriteCreate);
+      } on SqliteException catch (error) {
+        if (error.resultCode != SqlError.SQLITE_BUSY ||
+            waiting.elapsed >= lockTimeout) {
+          rethrow;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
     }
   }
 
