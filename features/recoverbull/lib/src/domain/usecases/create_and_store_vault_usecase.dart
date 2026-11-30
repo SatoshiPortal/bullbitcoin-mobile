@@ -116,14 +116,26 @@ final class CreateAndStoreVaultUsecase {
             );
         }
       },
-      store: (backup) => server.storeWithKeys(backup.vault, keys!, backup.key),
-      cleanup: (backup) => _fetch.executeWithKeys(
-        settings: settings,
-        server: server,
-        vault: backup.vault,
-        keys: keys!,
-        trash: true,
-      ),
+      store: (backup) {
+        final serverKeys = keys;
+        if (serverKeys == null) {
+          return Future.value(const Err(VaultPasskeyUnavailableFailure()));
+        }
+        return server.storeWithKeys(backup.vault, serverKeys, backup.key);
+      },
+      cleanup: (backup) {
+        final serverKeys = keys;
+        if (serverKeys == null) {
+          return Future.value(const Err(VaultPasskeyUnavailableFailure()));
+        }
+        return _fetch.executeWithKeys(
+          settings: settings,
+          server: server,
+          vault: backup.vault,
+          keys: serverKeys,
+          trash: true,
+        );
+      },
     );
   }
 

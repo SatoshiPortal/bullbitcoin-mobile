@@ -180,17 +180,23 @@ void main() {
       () async {
         final result = ok(await execute());
 
-        expect(convert.hex.encode(port.backupId!), result.vault.id);
-        expect(convert.hex.encode(vaults.backupId!), result.vault.id);
+        expect(
+          convert.hex.encode(present(port.backupId, 'backup id')),
+          result.vault.id,
+        );
+        expect(
+          convert.hex.encode(present(vaults.backupId, 'sealed backup id')),
+          result.vault.id,
+        );
         expect(result.vault.isPasskey, isTrue);
       },
     );
 
     test('two creations use distinct 32-byte backup ids', () async {
       final first = ok(await execute());
-      final firstId = convert.hex.encode(port.backupId!);
+      final firstId = convert.hex.encode(present(port.backupId, 'first id'));
       final second = ok(await execute());
-      final secondId = convert.hex.encode(port.backupId!);
+      final secondId = convert.hex.encode(present(port.backupId, 'second id'));
 
       expect(firstId, hasLength(64));
       expect(first.vault.id, firstId);
@@ -479,8 +485,8 @@ void main() {
 
         await cubit.createWithPasskey(VaultProvider.customLocation);
 
-        expect(cubit.state.completion, isNotNull);
-        expect(cubit.state.completion!.vault.isPasskey, isTrue);
+        final completion = present(cubit.state.completion, 'completion');
+        expect(completion.vault.isPasskey, isTrue);
         expect(cubit.state.vault?.isPasskey, isTrue);
         expect(cubit.state.failure, isNull);
         expect(cubit.state.busy, isFalse);
@@ -572,6 +578,13 @@ VaultFlowCubit _cancelledCubit(BackupSettings settings, VaultContext context) {
 T ok<T, F extends Failure>(Result<T, F> result) => switch (result) {
   Ok(:final value) => value,
   Err(:final failure) => fail('unexpected failure: ${failure.runtimeType}'),
+};
+
+/// Rejects a missing value with the test's own failure instead of an unchecked
+/// postfix assertion.
+T present<T>(T? value, String what) => switch (value) {
+  final value? => value,
+  null => fail('$what was not recorded'),
 };
 
 final class _RecordingPort implements PasskeyAuthenticatorPort {

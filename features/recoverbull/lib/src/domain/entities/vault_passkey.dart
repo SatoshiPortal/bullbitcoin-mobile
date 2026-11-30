@@ -4,8 +4,9 @@ import 'package:recoverbull/recoverbull.dart'
 /// The WebAuthn binding of a version 2 RecoverBull vault.
 ///
 /// The passkey itself never reaches this package: this value only records the
-/// canonical relying-party ID and the raw credential ID, both of which are
-/// non-secret and travel inside the encrypted file. Validation and
+/// canonical relying-party ID and the raw credential ID. Both are non-secret
+/// root metadata of the vault file, carried beside the ciphertext and outside
+/// the encrypted payload and its associated data. Validation and
 /// canonicalization reuse the format library so there is exactly one set of
 /// protocol rules.
 final class VaultPasskey {
