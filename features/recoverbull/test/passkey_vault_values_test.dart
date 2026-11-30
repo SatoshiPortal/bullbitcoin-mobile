@@ -1,4 +1,5 @@
 import 'package:bull_recoverbull/src/domain/entities/encrypted_vault.dart';
+import 'package:bull_recoverbull/src/domain/entities/passkey_server_keys.dart';
 import 'package:bull_recoverbull/src/domain/entities/vault_passkey.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recoverbull/recoverbull.dart' show encodeCredentialId;
@@ -142,6 +143,50 @@ void main() {
         ),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('server keys are transient and validated', () {
+    test('copies the bytes so later mutation cannot change them', () {
+      final authentication = List<int>.filled(32, 0x11);
+      final encryption = List<int>.filled(32, 0x22);
+      final keys = PasskeyServerKeys(
+        authenticationKey: authentication,
+        encryptionKey: encryption,
+      );
+      authentication.fillRange(0, 32, 0);
+      encryption.fillRange(0, 32, 0);
+
+      expect(keys.authenticationKey, List<int>.filled(32, 0x11));
+      expect(keys.encryptionKey, List<int>.filled(32, 0x22));
+      expect(() => keys.authenticationKey.add(0), throwsUnsupportedError);
+      expect(() => keys.encryptionKey.add(0), throwsUnsupportedError);
+    });
+
+    test('rejects short or long keys before any request', () {
+      for (final length in [0, 31, 33]) {
+        expect(
+          () => PasskeyServerKeys(
+            authenticationKey: List<int>.filled(length, 0),
+            encryptionKey: List<int>.filled(32, 0),
+          ),
+          throwsArgumentError,
+        );
+      }
+    });
+
+    test('compares by value without exposing key material in toString', () {
+      final keys = PasskeyServerKeys(
+        authenticationKey: List<int>.filled(32, 0x11),
+        encryptionKey: List<int>.filled(32, 0x22),
+      );
+      final same = PasskeyServerKeys(
+        authenticationKey: List<int>.filled(32, 0x11),
+        encryptionKey: List<int>.filled(32, 0x22),
+      );
+
+      expect(keys, same);
+      expect(keys.toString(), isNot(contains('1111')));
     });
   });
 }
