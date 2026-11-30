@@ -821,6 +821,101 @@ void main() {
     expect(tester, meetsGuideline(labeledTapTargetGuideline));
   });
 
+  testWidgets('resuming without a PIN captures the labels again', (
+    tester,
+  ) async {
+    final snapshot = FakeLabelsSnapshotPort(count: 0, revision: 1);
+    await _pump(tester, _screen(snapshot: snapshot));
+    await _openEveryWallet(tester, 2);
+    await _attest(tester);
+    expect(find.text('Next steps'), findsOneWidget);
+    expect(snapshot.calls, 1);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await _settle(tester);
+    expect(
+      snapshot.calls,
+      1,
+      reason: 'the snapshot is recaptured on resume, not while hidden',
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+
+    expect(
+      snapshot.calls,
+      2,
+      reason: 'the resumed session captures the labels source again',
+    );
+    expect(find.text('Next steps'), findsNothing);
+    expect(find.text('Enter your PIN'), findsNothing);
+  });
+
+  testWidgets('a revealed PIN entry is reset and hidden after backgrounding', (
+    tester,
+  ) async {
+    await _pump(tester, _screen(rescue: FakeRescuePort(pinRequired: true)));
+
+    for (final digit in ['1', '2', '3']) {
+      await _tap(tester, find.text(digit));
+    }
+    await _tap(tester, find.byTooltip('Show PIN'));
+    var dots = tester.widget<BullPinDots>(find.byType(BullPinDots));
+    expect(dots.obscure, isFalse);
+    expect(dots.value, '123');
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await _settle(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+
+    dots = tester.widget<BullPinDots>(find.byType(BullPinDots));
+    expect(dots.value, isEmpty, reason: 'the entered digits do not survive');
+    expect(dots.obscure, isTrue, reason: 'the digits are not revealed again');
+    expect(find.byTooltip('Show PIN'), findsOneWidget);
+  });
+
+  testWidgets('revealing the PIN takes capture protection first', (
+    tester,
+  ) async {
+    answer = false;
+    await _pump(tester, _screen(rescue: FakeRescuePort(pinRequired: true)));
+
+    for (final digit in ['1', '2', '3', '4']) {
+      await _tap(tester, find.text(digit));
+    }
+    await _tap(tester, find.byTooltip('Show PIN'));
+
+    expect(
+      find.byType(BullPinDots),
+      findsNothing,
+      reason: 'an unprotected frame never shows the digits',
+    );
+    expect(find.text('1234'), findsNothing);
+    expect(
+      find.text('Screen protection is unavailable, so the PIN stays hidden.'),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsOneWidget);
+
+    answer = true;
+    await _tap(tester, find.text('Try again'));
+    final dots = tester.widget<BullPinDots>(find.byType(BullPinDots));
+    expect(dots.obscure, isFalse);
+    expect(dots.value, '1234');
+    expect(find.byTooltip('Hide PIN'), findsOneWidget);
+
+    // A later pass takes the protection back: the digits are hidden again.
+    answer = false;
+    final controller = ScreenCaptureProtection.instance;
+    controller.enabledByUser = false;
+    controller.enabledByUser = true;
+    await _settle(tester);
+
+    expect(find.byType(BullPinDots), findsNothing);
+    expect(find.text('1234'), findsNothing);
+  });
+
   testWidgets('back never leaves the rescue', (tester) async {
     await _pump(tester, _screen());
 

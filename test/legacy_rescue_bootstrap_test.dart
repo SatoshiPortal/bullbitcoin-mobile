@@ -30,15 +30,25 @@ Future<Result<LegacyRescuePresence, LegacyRescueFailure>> _forbiddenProbe() =>
 
 /// Application directories. A null directory throws, so a path the rescue
 /// branch was not supposed to request fails the test instead of resolving.
+/// [documentsFailure] and [supportFailure] script a resolver that cannot answer,
+/// as the platform does on a device whose storage is unavailable.
 class _Paths {
-  _Paths({this.documents, this.support});
+  _Paths({
+    this.documents,
+    this.support,
+    this.documentsFailure,
+    this.supportFailure,
+  });
 
   final Directory? documents;
   final Directory? support;
+  Exception? documentsFailure;
+  Exception? supportFailure;
   int calls = 0;
 
   Future<Directory> documentsDirectory() async {
     calls++;
+    if (documentsFailure case final failure?) throw failure;
     final directory = documents;
     if (directory == null) {
       throw StateError('the documents directory must not be requested');
@@ -48,12 +58,24 @@ class _Paths {
 
   Future<Directory> supportDirectory() async {
     calls++;
+    if (supportFailure case final failure?) throw failure;
     final directory = support;
     if (directory == null) {
       throw StateError('the support directory must not be requested');
     }
     return directory;
   }
+}
+
+/// The terminal screen a non-normal store reaches when a directory it needs
+/// cannot be resolved. It depends on no directory and offers retry only.
+class _UnavailableRescue extends StatelessWidget {
+  const _UnavailableRescue({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// The step that shows the app and attaches its background work. It is the
@@ -155,6 +177,157 @@ void main() {
       expect(appLaunch.calls, 0);
     });
   }
+
+  test(
+    'a documents directory failure stays in the rescue terminal screen',
+    () async {
+      final paths = _Paths(
+        documentsFailure: Exception('documents unavailable'),
+      );
+      final probe = _ScriptedProbe(
+        const Ok(LegacyRescuePresence.legacyCandidate),
+      );
+      final launched = <Widget>[];
+      final unavailable = <_UnavailableRescue>[];
+      var prepared = 0;
+      final appLaunch = _AppLaunch();
+
+      await startAppWith(
+        admit: () => admitLegacyRescue(
+          inspect: probe.inspect,
+          isAndroid: true,
+          documentsDirectory: paths.documentsDirectory,
+          supportDirectory: paths.supportDirectory,
+          initializeSupportLogging: (directory) async =>
+              fail('no support logs without a directory'),
+          mountRescue: (documents, support) =>
+              fail('the rescue cannot open without its paths'),
+          mountRescueUnavailable: (onRetry) {
+            final screen = _UnavailableRescue(onRetry: onRetry);
+            unavailable.add(screen);
+            return screen;
+          },
+          launch: launched.add,
+        ),
+        prepare: () async {
+          prepared++;
+          return true;
+        },
+        launch: appLaunch.call,
+      );
+
+      expect(
+        paths.calls,
+        1,
+        reason: 'nothing resolves support without documents',
+      );
+      expect(unavailable, hasLength(1));
+      expect(launched, [unavailable.single]);
+      expect(prepared, 0, reason: 'the generic init error path never runs');
+      expect(appLaunch.calls, 0);
+    },
+  );
+
+  test(
+    'a support directory failure stays in the rescue terminal screen',
+    () async {
+      final paths = _Paths(
+        documents: documents,
+        supportFailure: Exception('support unavailable'),
+      );
+      final probe = _ScriptedProbe(const Ok(LegacyRescuePresence.blocked));
+      final launched = <Widget>[];
+      final unavailable = <_UnavailableRescue>[];
+      var prepared = 0;
+      final appLaunch = _AppLaunch();
+
+      await startAppWith(
+        admit: () => admitLegacyRescue(
+          inspect: probe.inspect,
+          isAndroid: true,
+          documentsDirectory: paths.documentsDirectory,
+          supportDirectory: paths.supportDirectory,
+          initializeSupportLogging: (directory) async =>
+              fail('no support logs without a directory'),
+          mountRescue: (documents, support) =>
+              fail('the rescue cannot open without its paths'),
+          mountRescueUnavailable: (onRetry) {
+            final screen = _UnavailableRescue(onRetry: onRetry);
+            unavailable.add(screen);
+            return screen;
+          },
+          launch: launched.add,
+        ),
+        prepare: () async {
+          prepared++;
+          return true;
+        },
+        launch: appLaunch.call,
+      );
+
+      expect(
+        paths.calls,
+        2,
+        reason: 'both resolvers are attempted independently',
+      );
+      expect(unavailable, hasLength(1));
+      expect(launched, [unavailable.single]);
+      expect(prepared, 0);
+      expect(appLaunch.calls, 0);
+    },
+  );
+
+  test('a failed directory resolution retries into the rescue', () async {
+    final paths = _Paths(
+      documents: documents,
+      support: support,
+      documentsFailure: Exception('documents unavailable'),
+    );
+    final probe = _ScriptedProbe(
+      const Ok(LegacyRescuePresence.legacyCandidate),
+    );
+    final launched = <Widget>[];
+    final unavailable = <_UnavailableRescue>[];
+    final mounted = <(Directory, Directory)>[];
+
+    final startup = startAppWith(
+      admit: () => admitLegacyRescue(
+        inspect: probe.inspect,
+        isAndroid: true,
+        documentsDirectory: paths.documentsDirectory,
+        supportDirectory: paths.supportDirectory,
+        initializeSupportLogging: (directory) async {},
+        mountRescue: (documents, support) {
+          mounted.add((documents, support));
+          return const SizedBox.shrink();
+        },
+        mountRescueUnavailable: (onRetry) {
+          final screen = _UnavailableRescue(onRetry: onRetry);
+          unavailable.add(screen);
+          return screen;
+        },
+        launch: launched.add,
+      ),
+      prepare: () async => true,
+      launch: () {},
+    );
+
+    await startup;
+    expect(unavailable, hasLength(1));
+    expect(mounted, isEmpty);
+
+    paths.documentsFailure = null;
+    unavailable.single.onRetry();
+    await pumpEventQueue();
+
+    expect(
+      unavailable,
+      hasLength(1),
+      reason: 'a resolved path leaves the screen',
+    );
+    expect(mounted, [(documents, support)]);
+    expect(launched, hasLength(2));
+  });
 
   test('a normal store continues the ordinary startup untouched', () async {
     final paths = _Paths();

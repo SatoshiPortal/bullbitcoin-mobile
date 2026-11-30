@@ -493,6 +493,9 @@ void main() {
       final stale = cubit.saveLabels();
       await cubit.lock();
       expect(cubit.state.stage, LegacyRescueStage.backup);
+      // A store without a PIN recaptures its labels on resume; this test keeps
+      // the same snapshot so the earlier proof is untouched.
+      await cubit.recaptureLabels();
 
       save.onSave = second.future;
       final current = cubit.saveLabels();
@@ -1011,6 +1014,11 @@ void main() {
 
         await cubit.lock();
 
+        // The snapshot is captured again on resume before any proof counts.
+        expect(cubit.state.labelsLoading, isTrue);
+        expect(cubit.state.labelsSatisfied, isFalse);
+        await cubit.recaptureLabels();
+
         expect(cubit.state.labelsVerified, isTrue);
         expect(cubit.state.attested, isFalse);
         expect(cubit.state.nextStepsUnlocked, isFalse);
@@ -1037,6 +1045,99 @@ void main() {
 
       expect(cubit.state.stage, LegacyRescueStage.backup);
       expect(cubit.state.terminal, isNull);
+    });
+
+    test(
+      'a temporary re-inspection error ends the session and revokes the grant',
+      () async {
+        var failInspection = false;
+        final rescue = FakeRescuePort(
+          pinRequired: true,
+          onInspect: () => Future.value(
+            failInspection
+                ? const Err(LegacyRescueStoreUnreadableFailure())
+                : Ok(legacyRescueReady(pinRequired: true)),
+          ),
+          onAuthorize: (pin) async => pin == '1234'
+              ? const Ok(null)
+              : const Err(LegacyRescuePinRejectedFailure()),
+        );
+        final cubit = await started(rescue: rescue);
+        addTearDown(cubit.close);
+        await cubit.submitPin('1234');
+        expect(cubit.state.stage, LegacyRescueStage.backup);
+
+        // "Check storage again" fails temporarily: the screen is terminal, so
+        // the authorized session must not outlive it.
+        failInspection = true;
+        await cubit.checkStorageAgain();
+        expect(cubit.state.stage, LegacyRescueStage.terminal);
+        expect(
+          rescue.revokeCalls,
+          1,
+          reason: 'the terminal transition ends the authorized session',
+        );
+
+        // The next inspection succeeds: the gate comes back and the entered
+        // PIN is really compared instead of reusing the old authorization.
+        failInspection = false;
+        await cubit.checkStorageAgain();
+        expect(cubit.state.stage, LegacyRescueStage.pinGate);
+
+        await cubit.submitPin('9999');
+
+        expect(rescue.lastPin, '9999');
+        expect(
+          cubit.state.stage,
+          LegacyRescueStage.pinGate,
+          reason: 'a wrong PIN must not reopen the backup view',
+        );
+        expect(cubit.state.pinFailure, isA<LegacyRescuePinRejectedFailure>());
+      },
+    );
+
+    test('a store without a PIN recaptures the labels before unlocking the '
+        'next steps again', () async {
+      final snapshot = FakeLabelsSnapshotPort(count: 0, revision: 1);
+      final cubit = buildLegacyRescueCubit(labelsSnapshot: snapshot);
+      addTearDown(cubit.close);
+      await cubit.start();
+      await openEveryWallet(cubit);
+      cubit.setAttested(true);
+      expect(cubit.state.nextStepsUnlocked, isTrue);
+
+      // The labels source changed while the app was backgrounded. The old
+      // zero count and its proof are not evidence for the resumed session.
+      final pending =
+          Completer<Result<LegacyLabelsSnapshotStatus, LegacyRescueFailure>>();
+      snapshot.onCapture = pending.future;
+      await cubit.lock();
+
+      expect(cubit.state.stage, LegacyRescueStage.backup);
+      expect(cubit.state.labelsLoading, isTrue);
+      expect(cubit.state.labelsSatisfied, isFalse);
+      expect(cubit.state.nextStepsUnlocked, isFalse);
+
+      // Re-attesting the reopened wallets does not unlock the instructions:
+      // the snapshot is still unknown.
+      await openEveryWallet(cubit);
+      cubit.setAttested(true);
+      expect(cubit.state.nextStepsUnlocked, isFalse);
+
+      final resume = cubit.recaptureLabels();
+      await pumpEventQueue();
+      expect(snapshot.calls, 2, reason: 'the resumed session captures again');
+
+      pending.complete(
+        const Ok(LegacyLabelsSnapshotStatus(count: 2, revision: 2)),
+      );
+      await resume;
+
+      expect(cubit.state.labelCount, 2);
+      expect(cubit.state.labelsRevision, 2);
+      expect(cubit.state.labelsVerified, isFalse);
+      expect(cubit.state.labelsSatisfied, isFalse);
+      expect(cubit.state.nextStepsUnlocked, isFalse);
     });
 
     test('a changed expected inventory fails closed', () async {

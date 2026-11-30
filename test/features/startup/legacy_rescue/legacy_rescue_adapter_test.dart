@@ -263,6 +263,29 @@ void main() {
       expect(transport.pins, ['9999']);
     });
 
+    test(
+      'a PIN submitted to an already-authorized rescue is compared',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final adapter = adapterFor(transport);
+        await authorized(adapter);
+        expect(transport.pins, ['1234']);
+
+        // The session stayed authorized after the first success. A later guess
+        // is compared natively, never answered from the adapter's own belief
+        // that it is already open.
+        transport.authorization = const LegacyAuthorization(
+          status: LegacyAuthorizationStatus.rejected,
+          retryAfter: Duration.zero,
+        );
+        final failure = _failure(await adapter.authorize('9999'));
+
+        expect(failure, isA<LegacyRescuePinRejectedFailure>());
+        expect(transport.pins, ['1234', '9999']);
+      },
+    );
+
     test('a locked budget reports the native cooldown in seconds', () async {
       final transport = FakeLegacyRescueTransport()
         ..authorization = const LegacyAuthorization(
@@ -546,6 +569,88 @@ void main() {
     });
   });
 
+  group('revocation while a native read runs', () {
+    test(
+      'revoking sends the native lock while a read is still suspended',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final adapter = adapterFor(transport);
+        final ready = await authorized(adapter);
+
+        final pending = Completer<void>();
+        transport.pendingRead = pending;
+        final reading = adapter.readSecret(ready.wallets.first.ref);
+        await pumpEventQueue();
+        expect(transport.calls.last, 'readSeeds');
+
+        final revoking = adapter.revoke();
+        await pumpEventQueue();
+
+        expect(
+          transport.calls.last,
+          'lock',
+          reason:
+              'the native revocation is not queued behind the suspended '
+              'read it must interrupt',
+        );
+
+        pending.complete();
+        expect(
+          _failure(await reading),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        _value(await revoking);
+      },
+    );
+
+    test(
+      'no rescue reopens before the revoked session confirms its close',
+      () async {
+        final inner = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final transport = _HeldLockTransport(inner);
+        final adapter = adapterFor(transport);
+        final ready = await authorized(adapter);
+
+        final pending = Completer<void>();
+        inner.pendingRead = pending;
+        final reading = adapter.readSecret(ready.wallets.first.ref);
+        await pumpEventQueue();
+
+        final revoking = adapter.revoke();
+        await pumpEventQueue();
+        expect(transport.lockCalls, 1, reason: 'the lock starts at revoke');
+
+        // A re-inspection queues behind the read. Once the read settles it must
+        // still wait for a native close nobody has confirmed yet.
+        final recheck = adapter.inspect();
+        pending.complete();
+        await pumpEventQueue();
+        expect(
+          _failure(await reading),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        await pumpEventQueue();
+
+        expect(
+          inner.calls.where((call) => call == 'inspect'),
+          hasLength(1),
+          reason: 'no new rescue opens while the old grant may still be live',
+        );
+        expect(inner.calls.where((call) => call == 'prepare'), hasLength(1));
+
+        transport.releaseLock();
+        final reopened = _ready(_value(await recheck));
+        _value(await revoking);
+
+        expect(reopened.pinRequired, isTrue);
+        expect(inner.calls.where((call) => call == 'inspect'), hasLength(2));
+        expect(inner.calls.where((call) => call == 'prepare'), hasLength(2));
+      },
+    );
+  });
+
   group('session recovery', () {
     test(
       'a store without a PIN reopens and authorizes itself after a revoke',
@@ -627,6 +732,36 @@ void _secretOk(Result<void, secrets.LegacyRescueFailure> result) => result.fold(
   (_) {},
   (failure) => fail('unexpected failure ${failure.runtimeType}'),
 );
+
+/// Delegates to the scripted transport, and can hold the native lock open.
+final class _HeldLockTransport implements LegacyRescueTransport {
+  _HeldLockTransport(this.inner);
+
+  final FakeLegacyRescueTransport inner;
+  final Completer<void> _release = Completer<void>();
+  int lockCalls = 0;
+
+  void releaseLock() => _release.complete();
+
+  @override
+  Future<LegacyInspection> inspect() => inner.inspect();
+
+  @override
+  Future<LegacyPreparation> prepare() => inner.prepare();
+
+  @override
+  Future<LegacyAuthorization> authorize(String pin) => inner.authorize(pin);
+
+  @override
+  Future<Map<String, String>> readSeeds(String grant) => inner.readSeeds(grant);
+
+  @override
+  Future<void> lock() async {
+    lockCalls++;
+    await _release.future;
+    await inner.lock();
+  }
+}
 
 /// Delegates to the scripted transport, and can refuse the native lock.
 final class _LockFailingTransport implements LegacyRescueTransport {
