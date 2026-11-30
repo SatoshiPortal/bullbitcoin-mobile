@@ -1,4 +1,5 @@
 import 'package:bb_mobile/generated/novlang/novlang_label_editor_localizations.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:labels/labels.dart';
 import 'package:label_editor/label_editor.dart';
 import 'package:bb_mobile/generated/l10n/localization.dart';
@@ -20,7 +21,12 @@ Future<void> _pump(
         ...novlangLocalizationsDelegates(policy),
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: LabelText(label)),
+      theme: ThemeData(extensions: testBullExtensions),
+      home: Scaffold(
+        body: LabelsWidget(
+          labels: [Label.tx(id: 1, transactionId: 'tx', label: label)],
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();

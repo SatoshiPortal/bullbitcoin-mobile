@@ -6,6 +6,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullBottomSheet,
         BullButton,
         BullFadingLinearProgress,
+        BullLabelChip,
+        BullShapesX,
         BullText,
         BullThemeX,
         BullTypographyX,
@@ -19,7 +21,6 @@ import 'package:material_ui/material_ui.dart';
 import '../label_editor_feature.dart' show labelEditorRouteName;
 import '../label_editor_l10n.dart';
 import '../presentation/label_failure_l10n.dart';
-import 'labels_widget.dart';
 
 /// Shared bottom-sheet editor for user-entered annotations on payment
 /// entities. Two distinct semantic modes are exposed via static factories:
@@ -355,9 +356,20 @@ class _LabelEntryBottomSheetState extends State<_LabelEntryBottomSheet> {
                       SizedBox(width: MediaQuery.sizeOf(context).width * 0.01),
                   itemBuilder: (context, index) {
                     final suggestion = filtered[index];
-                    return LabelChip(
-                      label: suggestion,
-                      onTap: () => _applySuggestion(suggestion),
+                    return Semantics(
+                      button: true,
+                      child: InkWell(
+                        onTap: () => _applySuggestion(suggestion),
+                        borderRadius: BorderRadius.circular(
+                          context.bullShapes.chip,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minWidth: 48),
+                          child: Center(
+                            child: BullLabelChip(label: suggestion),
+                          ),
+                        ),
+                      ),
                     );
                   },
                 ),
