@@ -216,7 +216,7 @@ class _AddressDisplay extends StatelessWidget {
           child: BullCopyField.withView(
             text: address,
             viewTitle: context.silentLoc.silentAddressLabel,
-            viewLabel: context.silentLoc.receiveViewDetails,
+            viewLabel: context.silentLoc.receiveViewAddress,
             copyLabel: context.silentLoc.copyDialogButton,
             copiedMessage: context.silentLoc.copiedToClipboard,
           ),
