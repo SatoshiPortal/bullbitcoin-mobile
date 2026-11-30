@@ -6,6 +6,7 @@ import 'package:secrets/secrets.dart' show VaultKey;
 
 import '../entities/attempt_observation.dart';
 import '../entities/encrypted_vault.dart';
+import '../entities/passkey_server_keys.dart';
 import '../entities/vault_key_fetch.dart';
 import '../recoverbull_failure.dart';
 
@@ -42,6 +43,30 @@ abstract interface class KeyServerRepository {
   Future<Result<VaultKeyFetch, RecoverBullFailure>> trash(
     EncryptedVault vault,
     String password,
+  );
+
+  /// Stores the version 2 vault key wrapped with [keys] under the vault's raw
+  /// backup id. A non-passkey vault is rejected before any request.
+  @useResult
+  Future<Result<void, RecoverBullFailure>> storeWithKeys(
+    EncryptedVault vault,
+    PasskeyServerKeys keys,
+    VaultKey key,
+  );
+
+  /// Fetches and unwraps the version 2 vault key with [keys].
+  @useResult
+  Future<Result<VaultKeyFetch, RecoverBullFailure>> fetchWithKeys(
+    EncryptedVault vault,
+    PasskeyServerKeys keys,
+  );
+
+  /// Deletes the version 2 vault key with [keys] and returns the recovered
+  /// key, exactly like [trash].
+  @useResult
+  Future<Result<VaultKeyFetch, RecoverBullFailure>> trashWithKeys(
+    EncryptedVault vault,
+    PasskeyServerKeys keys,
   );
 
   @useResult
