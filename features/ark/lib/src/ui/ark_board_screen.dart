@@ -21,9 +21,6 @@ class ArkBoardScreen extends StatefulWidget {
   final VoidCallback onReconcile;
   final ArkDisplayData? displayData;
 
-  /// Opens this Board, by its funding transaction, in Ark's activity.
-  final ValueChanged<String>? onViewDetails;
-
   /// Leaves the finished flow; without it, the screen just closes.
   final VoidCallback? onClose;
 
@@ -38,7 +35,6 @@ class ArkBoardScreen extends StatefulWidget {
     this.displayData,
     required this.cubit,
     required this.onReconcile,
-    this.onViewDetails,
     this.onClose,
     this.confirmIcon,
     this.readPaymentAnimations,
@@ -255,20 +251,17 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
     ),
   );
 
-  /// Like the app's other completed flows: a success check, what
-  /// reaches Ark, and the way to this Board's details.
+  /// Like the app's other completed flows: a success check and what
+  /// reaches Ark. The Board stays listed in Ark's activity.
   Widget _success(ArkOperation operation) {
     final l10n = arkLocalizationsOf(context);
     final completed =
         operation.status == ArkOperationStatus.succeeded &&
         (_transitionId == null || operation.id == _transitionId);
-    // For a Board the native reference is its funding transaction.
-    final txid = operation.nativeReference;
     final net = _confirmed?.net;
     final fiat = net == null
         ? null
         : arkFiatText(context, net, widget.displayData?.price);
-    final view = widget.onViewDetails;
     final colors = context.bull;
     return BullSuccessScreen(
       title: l10n.boardToArk,
@@ -324,16 +317,6 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
         ],
       ),
       onClose: widget.onClose ?? () => Navigator.pop(context),
-      actions: [
-        if (view != null &&
-            txid != null &&
-            txid.trim().isNotEmpty &&
-            (_transitionId == null || operation.id == _transitionId))
-          BullButton.secondary(
-            label: l10n.viewDetails,
-            onPressed: () => view(txid),
-          ),
-      ],
     );
   }
 
@@ -388,8 +371,6 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
         statusTag: operation?.status.toTranslated(context),
         progress: progress,
         status: operation?.status.toTranslated(context) ?? l10n.loading,
-        skipLabel: BullUiLocalizations.of(context).paymentViewStatus,
-        onSkip: dismiss,
         onBackdropTap: dismiss,
         onDone: dismiss,
       );

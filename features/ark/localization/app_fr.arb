@@ -377,7 +377,6 @@
   "vtxoCount": "VTXOs",
   "exitWaitingForFunds": "Votre sortie d’urgence attend ses frais. Ajoutez au moins {amount} à votre portefeuille Secure Bitcoin et elle reprendra d’elle-même.",
   "boardUncertain": "Impossible de confirmer si votre Board a été envoyé. Ark le vérifie et se mettra à jour de lui-même.",
-  "viewDetails": "Voir les détails",
   "paymentUncertain": "Impossible de confirmer si votre paiement a été envoyé. Ark le vérifie et se mettra à jour de lui-même.",
   "paymentPendingNote": "Il sera finalisé lors de la prochaine ronde Ark.",
   "exitFeesUnfunded": "Secure Bitcoin n’a pas assez pour payer les frais de sortie. Ajoutez au moins {amount} et réessayez.",

@@ -27,9 +27,6 @@ class ArkPaymentScreen extends StatefulWidget {
   /// Leaves the finished payment for the app's home; without it, closes.
   final VoidCallback? onHome;
 
-  /// Opens this payment's details, by the reference Ark recorded for it.
-  final ValueChanged<String>? onViewDetails;
-
   /// The app's confirmation arrow, for the review header.
   final Widget? confirmIcon;
 
@@ -45,7 +42,6 @@ class ArkPaymentScreen extends StatefulWidget {
     this.observedSpendable,
     this.onScan,
     this.onHome,
-    this.onViewDetails,
     this.confirmIcon,
     this.readPaymentAnimations,
   });
@@ -154,7 +150,6 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     final fiat = amount == null
         ? null
         : arkFiatText(context, amount, widget.displayData?.price);
-    final view = widget.onViewDetails;
     return BullSuccessScreen(
       title: l10n.send,
       headline: completed
@@ -186,16 +181,6 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
               maxLines: 4,
             ),
       onClose: _home,
-      actions: [
-        if ((view, operation.nativeReference)
-            case (final open?, final reference?)
-            when reference.trim().isNotEmpty &&
-                (_transitionId == null || operation.id == _transitionId))
-          BullButton.secondary(
-            label: l10n.viewDetails,
-            onPressed: () => open(reference),
-          ),
-      ],
     );
   }
 
@@ -487,8 +472,6 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
         statusTag: operation?.status.toTranslated(context),
         progress: progress,
         status: operation?.status.toTranslated(context) ?? l10n.loading,
-        skipLabel: BullUiLocalizations.of(context).paymentViewStatus,
-        onSkip: dismiss,
         onBackdropTap: dismiss,
         onDone: dismiss,
       );

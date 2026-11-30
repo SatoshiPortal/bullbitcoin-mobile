@@ -1360,7 +1360,6 @@
     }
   },
   "boardUncertain": "We couldn’t confirm whether your Board was sent. Ark is checking it and will update by itself.",
-  "viewDetails": "View details",
   "paymentUncertain": "We couldn’t confirm whether your payment was sent. Ark is checking it and will update by itself.",
   "paymentPendingNote": "It completes with Ark’s next round.",
   "exitFeesUnfunded": "Secure Bitcoin doesn’t have enough to pay the exit fees. Add at least {amount} and try again.",
