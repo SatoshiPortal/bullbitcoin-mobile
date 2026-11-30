@@ -863,9 +863,11 @@ void main() {
   group('a confirmation is bound to the exact choice shown', () {
     Future<BackupConfirmation> stage([
       Set<String> groups = const {'group'},
+      bool reselect = true,
     ]) async => (await repository().stage(
       storage.destination,
       groups,
+      reselect: reselect,
     )).fold((value) => value, (failure) => throw StateError('$failure'));
 
     Future<bool> enabled() async => (await repository().summary()).fold(

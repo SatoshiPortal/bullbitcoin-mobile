@@ -71,14 +71,20 @@ final class BackupMetadataSettingsCubit
   /// Turning on, step one: stores the destination and the account the user
   /// authorized, with no wallet selected, so nothing can be sent. A failure
   /// stops here: there is no backup after a failed configuration. Success
-  /// moves to [BackupMetadataSettingsConfirming].
+  /// moves to [BackupMetadataSettingsConfirming]. A destination that is
+  /// already on and granted is reused unless [reselect] asks for a new choice.
   Future<void> turnOn({
     required BackupDestination destination,
     required Set<String> groups,
+    bool reselect = false,
   }) async {
     if (isClosed || state is BackupMetadataSettingsLoading) return;
     emit(BackupMetadataSettingsLoading(_lastStatus));
-    final staged = await _configure.stage(destination, groups);
+    final staged = await _configure.stage(
+      destination,
+      groups,
+      reselect: reselect,
+    );
     if (isClosed) return;
     final confirmation = switch (staged) {
       Ok(:final value) => value,

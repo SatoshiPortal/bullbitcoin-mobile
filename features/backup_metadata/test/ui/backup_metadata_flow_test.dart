@@ -33,6 +33,7 @@ final class _Repository implements BackupMetadataRepository {
   String? account = 'user@example.test';
   Set<String> included = {};
   final List<String> calls = [];
+  final List<bool> reselects = [];
   ({BackupDestination? destination, Set<String> groups, bool delete})?
   configured;
   BackupDestination? staged;
@@ -96,9 +97,11 @@ final class _Repository implements BackupMetadataRepository {
   @override
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
     BackupDestination destination,
-    Set<String> groups,
-  ) async {
+    Set<String> groups, {
+    required bool reselect,
+  }) async {
     calls.add('stage');
+    reselects.add(reselect);
     if (failConfigure) return const Err(BackupMetadataUnexpectedFailure());
     staged = destination;
     return Ok(

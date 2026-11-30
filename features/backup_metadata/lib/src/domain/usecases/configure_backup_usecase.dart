@@ -21,10 +21,12 @@ final class ConfigureBackupUsecase {
   );
 
   /// Grants the destination and returns what to confirm; selects nothing.
+  /// [reselect] asks the user to choose again even when it is already granted.
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
     BackupDestination destination,
-    Set<String> groups,
-  ) => _repository.stage(destination, groups);
+    Set<String> groups, {
+    bool reselect = false,
+  }) => _repository.stage(destination, groups, reselect: reselect);
 
   Future<Result<void, BackupMetadataFailure>> discardStaged() =>
       _repository.discardStaged();

@@ -124,8 +124,8 @@ final class BackupMetadataStore {
     }
   }
 
-  /// The folder destination's opaque grant, shared by every view like the
-  /// Drive account. Null when no folder was chosen.
+  /// The folder destination's opaque grants, one value for every view: the
+  /// storage partitions it by view itself. Null when no folder was chosen.
   Future<String?> readFolderGrant() => _withFolderGrant(
     (state) =>
         switch (state.select('SELECT state FROM folder_grant WHERE id = 0')) {
@@ -245,6 +245,13 @@ final class BackupMetadataStore {
     }
     state.execute('BEGIN IMMEDIATE');
     try {
+      // The folder grant path opens the database outside the journal guard:
+      // another connection may have created the schema while this one waited
+      // for the write lock.
+      if (state.userVersion == schemaVersion) {
+        state.execute('COMMIT');
+        return;
+      }
       _createSchema(state);
       state.userVersion = schemaVersion;
       state.execute('COMMIT');

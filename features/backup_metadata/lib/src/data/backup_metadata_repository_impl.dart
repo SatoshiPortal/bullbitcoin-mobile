@@ -78,7 +78,11 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
 
     StorageSession? authorized;
     try {
-      final session = await _authorize(destination, interactive: false);
+      final session = await _authorize(
+        destination,
+        view: live.view,
+        interactive: false,
+      );
       authorized = session;
       if (session.account.id != selection.account) {
         // The account behind the grant is not the one the user confirmed:
@@ -538,30 +542,79 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   @override
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
     BackupDestination destination,
-    Set<String> groups,
-  ) => _locked((state, live) async {
-    final session = await _authorize(destination, interactive: true);
-    try {
-      _admit(live);
-      final token = state.stage(destination, session.account.id, groups);
-      return BackupConfirmation(
-        destination: destination,
-        account: session.account.id,
-        generation: state.selection.generation,
-        session: live,
-        token: token,
-        groups: Set.unmodifiable(groups),
-      );
-    } finally {
-      session.dispose();
+    Set<String> groups, {
+    required bool reselect,
+  }) async {
+    if (!reselect) {
+      // The destination is already granted: a wallet edit reuses it without
+      // asking the user to choose again.
+      final reused = await _locked((state, live) async {
+        final selection = state.selection;
+        if (selection.destination != destination || selection.account == null) {
+          return null;
+        }
+        final StorageSession session;
+        try {
+          session = await _authorize(
+            destination,
+            view: live.view,
+            interactive: false,
+          );
+        } on _OperationFailure {
+          // Revoked or gone: choosing again is the way forward.
+          return null;
+        }
+        try {
+          if (session.account.id != selection.account) return null;
+          _admit(live);
+          return _stage(state, live, destination, session, groups);
+        } finally {
+          session.dispose();
+        }
+      });
+      switch (reused) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(value: final confirmation?):
+          return Ok(confirmation);
+        case Ok():
+          break;
+      }
     }
-  });
+    return _afterPick(
+      destination,
+      (state, live, session) async =>
+          _stage(state, live, destination, session, groups),
+    );
+  }
+
+  BackupConfirmation _stage(
+    BackupMetadataState state,
+    BackupSessionRef live,
+    BackupDestination destination,
+    StorageSession session,
+    Set<String> groups,
+  ) {
+    final token = state.stage(destination, session.account.id, groups);
+    return BackupConfirmation(
+      destination: destination,
+      account: session.account.id,
+      accountName: session.account.displayName,
+      generation: state.selection.generation,
+      session: live,
+      token: token,
+      groups: Set.unmodifiable(groups),
+    );
+  }
 
   @override
   Future<Result<void, BackupMetadataFailure>> discardStaged() =>
       _locked((state, live) async {
         _admit(live);
+        final staged = state.selection.pendingDestination;
         state.clearStaged();
+        // The declined pick never replaces the folder that works.
+        if (staged != null) await _discardPick(staged, live.view);
       });
 
   @override
@@ -588,6 +641,8 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       );
     }
     _admit(live);
+    await _commitPick(confirmation.destination, live.view);
+    _admit(live);
     state.configure(
       destination: confirmation.destination,
       account: confirmation.account,
@@ -600,63 +655,118 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required BackupDestination? destination,
     required Set<String> groups,
     required bool deleteOwnedFiles,
-  }) => _locked((state, live) async {
-    final previous = state.selection;
-    final previousDestination = previous.destination;
-    if (destination == null &&
-        deleteOwnedFiles &&
-        previousDestination != null) {
-      final session = await _authorize(previousDestination, interactive: false);
-      try {
-        if (session.account.id != previous.account) {
-          throw const _OperationFailure.unexpected();
+  }) {
+    if (destination != null) {
+      return _afterPick(destination, (state, live, session) async {
+        if (groups.isEmpty) {
+          // Nothing is chosen: granted, not on.
+          state.stage(destination, session.account.id, const {});
+          return;
         }
-        final owned = state.owned(
-          previousDestination,
-          session.account.id,
-          previous.lineage,
+        await _commitPick(destination, live.view);
+        _admit(live);
+        state.configure(
+          destination: destination,
+          account: session.account.id,
+          groups: groups,
         );
-        final listed = await _list(session);
-        for (final id in owned) {
-          final object = listed[id];
-          if (object != null) {
-            await _delete(
-              state,
-              live,
-              previousDestination,
-              session,
-              previous.lineage,
-              object,
-            );
-          }
-        }
-      } finally {
-        session.dispose();
-      }
+      });
     }
-    if (destination == null) {
+    return _locked((state, live) async {
+      final previous = state.selection;
+      final previousDestination = previous.destination;
+      if (deleteOwnedFiles && previousDestination != null) {
+        final session = await _authorize(
+          previousDestination,
+          view: live.view,
+          interactive: false,
+        );
+        try {
+          if (session.account.id != previous.account) {
+            throw const _OperationFailure.unexpected();
+          }
+          final owned = state.owned(
+            previousDestination,
+            session.account.id,
+            previous.lineage,
+          );
+          final listed = await _list(session);
+          for (final id in owned) {
+            final object = listed[id];
+            if (object != null) {
+              await _delete(
+                state,
+                live,
+                previousDestination,
+                session,
+                previous.lineage,
+                object,
+              );
+            }
+          }
+        } finally {
+          session.dispose();
+        }
+      }
       _admit(live);
       state.configure(destination: null, account: null, groups: groups);
-      return;
+    });
+  }
+
+  /// Lets the user choose a location outside the journal guard, which a
+  /// chooser would otherwise hold for minutes, then revalidates the live
+  /// session inside it. A failure drops the pick, so the folder that works is
+  /// never replaced by one nobody confirmed.
+  Future<Result<T, BackupMetadataFailure>> _afterPick<T>(
+    BackupDestination destination,
+    Future<T> Function(
+      BackupMetadataState state,
+      BackupSessionRef live,
+      StorageSession session,
+    )
+    action,
+  ) async {
+    final opened = await _secrets.session();
+    if (opened is! Ok<BackupSessionRef, BackupMetadataFailure>) {
+      return const Err(BackupMetadataNotReadyFailure());
     }
-    final session = await _authorize(destination, interactive: true);
+    final live = opened.value;
+    final StorageSession session;
     try {
-      // The grant may have taken time (a chooser): the session may have ended.
-      _admit(live);
-      if (groups.isEmpty) {
-        // Nothing is chosen: granted, not on.
-        state.stage(destination, session.account.id, const {});
-        return;
-      }
-      state.configure(
-        destination: destination,
-        account: session.account.id,
-        groups: groups,
+      session = await _authorize(
+        destination,
+        view: live.view,
+        interactive: true,
       );
+    } on _OperationFailure catch (error) {
+      return Err(error.failure);
+    }
+    try {
+      final result = await _locked((state, live) async {
+        // The chooser may have taken time: the session may have ended.
+        _admit(live);
+        return action(state, live, session);
+      }, opened: live);
+      if (result is Err) await _discardPick(destination, live.view);
+      return result;
     } finally {
       session.dispose();
     }
-  });
+  }
+
+  Future<void> _commitPick(BackupDestination destination, String view) async {
+    final storage = _storages[destination];
+    if (storage == null) throw const _OperationFailure.unexpected();
+    _storageValue(await storage.commitAuthorization(scope: view));
+  }
+
+  /// Best effort: the pick is dropped when it was not confirmed, and a failure
+  /// only leaves a pending choice the next pick replaces.
+  Future<void> _discardPick(BackupDestination destination, String view) async {
+    final storage = _storages[destination];
+    if (storage == null) return;
+    await storage.discardAuthorization(scope: view).then((_) {});
+  }
 
   Future<void> _delete(
     BackupMetadataState state,
@@ -680,11 +790,14 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
 
   Future<StorageSession> _authorize(
     BackupDestination destination, {
+    required String view,
     required bool interactive,
   }) async {
     final storage = _storages[destination];
     if (storage == null) throw const _OperationFailure.unexpected();
-    return _storageValue(await storage.authorize(interactive: interactive));
+    return _storageValue(
+      await storage.authorize(interactive: interactive, scope: view),
+    );
   }
 
   /// Reads a destination without touching the configured grant: browsing for
@@ -725,13 +838,19 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   }
 
   Future<Result<T, BackupMetadataFailure>> _locked<T>(
-    Future<T> Function(BackupMetadataState, BackupSessionRef live) action,
-  ) async {
-    final opened = await _secrets.session();
-    if (opened is! Ok<BackupSessionRef, BackupMetadataFailure>) {
-      return const Err(BackupMetadataNotReadyFailure());
+    Future<T> Function(BackupMetadataState, BackupSessionRef live) action, {
+    BackupSessionRef? opened,
+  }) async {
+    final BackupSessionRef live;
+    if (opened != null) {
+      live = opened;
+    } else {
+      final session = await _secrets.session();
+      if (session is! Ok<BackupSessionRef, BackupMetadataFailure>) {
+        return const Err(BackupMetadataNotReadyFailure());
+      }
+      live = session.value;
     }
-    final live = opened.value;
     try {
       return Ok(
         await _store.locked((state) => action(state, live), view: live.view),

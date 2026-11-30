@@ -25,16 +25,24 @@ abstract interface class BackupMetadataRepository {
   @useResult
   Future<Result<BackupSummary, BackupMetadataFailure>> summary();
 
-  /// Grants a destination and asks the storage for the account, with the
-  /// authorization the user gives. Nothing is selected: the result only
-  /// describes what to confirm, and an interruption leaves nothing on.
+  /// Grants a destination and asks the storage for the account. Nothing is
+  /// selected: the result only describes what to confirm, and an interruption
+  /// leaves nothing on.
+  ///
+  /// A destination that is already selected and still granted is reused
+  /// without asking the user again, unless [reselect] asks for a new choice
+  /// (first setup, another destination, a reconnection). A choice the user
+  /// makes stays pending: it replaces the working grant only when [include]
+  /// confirms it.
   @useResult
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
     BackupDestination destination,
-    Set<String> groups,
-  );
+    Set<String> groups, {
+    required bool reselect,
+  });
 
-  /// Drops a staged destination the user declined.
+  /// Drops a staged destination the user declined, and the pending choice
+  /// that came with it.
   @useResult
   Future<Result<void, BackupMetadataFailure>> discardStaged();
 
