@@ -272,7 +272,12 @@ final class LegacyKeystoreReader {
             String name = entry.getKey();
             if (name.equals(KEYSET) || name.equals(VALUESET)
                     || name.equals(KEY_ALGORITHM) || name.equals(STORAGE_ALGORITHM)) continue;
-            if (!(entry.getValue() instanceof String)) throw new LegacyReadException("unreadable");
+            // A value's XML type is not classified here: in ESP the name is
+            // encrypted, so the entry's role is only known after decryption.
+            // Value-type control belongs there, where a seed-named entry is one
+            // unreadable wallet rather than a store-wide refusal. Keysets and
+            // wrapped keys fail when they are used, and PIN state fails in the
+            // reader wherever its name is resolved.
             if (name.startsWith(PREFIX)) raw++; else encrypted++;
         }
         boolean keyset = data.containsKey(KEYSET);
@@ -400,6 +405,19 @@ final class LegacyKeystoreReader {
         selection.seedCount++;
     }
 
+    /**
+     * A PIN-state entry whose stored XML value is not text is store-wide damage.
+     *
+     * The PIN, the attempt counter and the deadline govern the attempt budget,
+     * so they keep the global refusal that a seed value no longer triggers.
+     * Only the XML type is inspected: the ciphertext is never opened here.
+     */
+    private static void requireTextValue(String name, Object value) throws LegacyReadException {
+        if (PIN_STATE_KEYS.contains(name) && !(value instanceof String)) {
+            throw new LegacyReadException("unreadable");
+        }
+    }
+
     private SeedInventory readEsp(Map<String, Object> data) throws Exception {
         AeadConfig.register();
         DeterministicAeadConfig.register();
@@ -426,6 +444,10 @@ final class LegacyKeystoreReader {
             try {
                 String name = logicalName(utf8(nameBytes));
                 if (!seen.add(name)) throw new LegacyReadException("unreadable");
+                // The PIN state is the store's budget, not one wallet: a
+                // non-string value there is damage the whole read refuses.
+                // Its ciphertext is never opened to learn that.
+                requireTextValue(name, entry.getValue());
                 // Names are decrypted to classify every entry; only a seed's
                 // value is. The historical PIN and every other preference stay
                 // encrypted and never enter this inventory.
@@ -476,6 +498,9 @@ final class LegacyKeystoreReader {
             if (rawName.equals(KEYSET) || rawName.equals(VALUESET)
                     || rawName.equals(KEY_ALGORITHM) || rawName.equals(STORAGE_ALGORITHM)) continue;
             String name = logicalName(rawName);
+            // Same rule as ESP: the PIN state stays a global refusal, while a
+            // non-textual seed value below is one unreadable wallet.
+            requireTextValue(name, entry.getValue());
             // A non-seed ciphertext is never decoded: its shape must not be able
             // to abort a rescue of the seeds beside it.
             if (!seedValueWanted(name)) continue;
