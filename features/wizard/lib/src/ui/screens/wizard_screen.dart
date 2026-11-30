@@ -1,15 +1,12 @@
-import 'dart:math';
-
+import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:wizard/src/wizard_localizations_context.dart';
-import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
 import 'package:wizard/src/ui/wizard_page.dart';
 import 'package:wizard/src/ui/wizard_branding.dart';
 import 'package:wizard/src/ui/widgets/customize_step.dart';
 import 'package:wizard/src/ui/widgets/journey_step.dart';
-import 'package:wizard/src/ui/widgets/mission_consent_row.dart';
 import 'package:wizard/src/ui/widgets/mission_step.dart';
 import 'package:wizard/src/ui/widgets/welcome_bg_pattern.dart';
 import 'package:wizard/src/ui/widgets/welcome_step.dart';
@@ -19,7 +16,7 @@ import 'package:wizard/src/ui/widgets/wizard_network_control.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullShapesX, BullSnackBar;
+    show BullButton, BullShapesX, BullText, BullTypographyX;
 
 /// 4-page wizard body rendered inside [WizardApp] pre-init. Pure UI —
 /// reads choices from the surrounding [WizardBloc] and dispatches
@@ -58,10 +55,6 @@ class _WizardScreenState extends State<WizardScreen> {
   /// choices it leads to are in the bloc.
   bool _superuser = false;
   bool _networkConsented = false;
-
-  /// Side of the mission Yes button, drawn at random so neither hand is
-  /// favoured, and once so it stays put while the user swipes back and forth.
-  final bool _yesFirst = Random().nextBool();
 
   static const List<WizardPage> _pages = WizardPage.values;
 
@@ -106,19 +99,12 @@ class _WizardScreenState extends State<WizardScreen> {
     super.dispose();
   }
 
-  void _advance(WizardChoices choices) {
+  void _advance() {
     if (_page.isLast) {
-      _tryFinish(choices);
+      _tryFinish();
     } else {
       _controller.nextPage(duration: _pageDuration, curve: _pageCurve);
     }
-  }
-
-  /// Mission step Yes/No tap → record consent + advance to journey
-  /// step. Replaces the dots + Next button on the mission page.
-  void _pickConsent(bool consent) {
-    context.read<WizardBloc>().add(WizardEvent.consentPicked(consent));
-    _controller.nextPage(duration: _pageDuration, curve: _pageCurve);
   }
 
   /// The wizard offers no exchange choice: where the platform allows the
@@ -158,17 +144,8 @@ class _WizardScreenState extends State<WizardScreen> {
     );
   }
 
-  void _tryFinish(WizardChoices choices) {
+  void _tryFinish() {
     _confirmExchange();
-    if (choices.reportingConsent == null) {
-      _controller.animateToPage(
-        _pages.indexOf(WizardPage.mission),
-        duration: _pageDuration,
-        curve: _pageCurve,
-      );
-      BullSnackBar.show(context, message: context.loc.wizardMissionRequired);
-      return;
-    }
     context.read<WizardBloc>().add(const WizardEvent.completed());
   }
 
@@ -178,16 +155,14 @@ class _WizardScreenState extends State<WizardScreen> {
     final vGap = Device.screen.height * 0.02;
 
     final isWelcome = _page == WizardPage.welcome;
-    final isMission = _page == WizardPage.mission;
     final isLast = _page.isLast;
     return PopScope(
       // Block the actual app pop. The handler below intercepts the
       // gesture and steps the PageView back one page instead — except
-      // on page 1, where we silently swallow the pop so the consent
-      // collection can't be skipped before `Bull.init` migrations run.
+      // on page 1, where the wizard remains open.
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop || !_controller.hasClients) return;
         if (!_page.isFirst) {
           _controller.previousPage(duration: _pageDuration, curve: _pageCurve);
         }
@@ -206,16 +181,46 @@ class _WizardScreenState extends State<WizardScreen> {
             SafeArea(
               child: BlocBuilder<WizardBloc, WizardState>(
                 buildWhen: (a, b) =>
+                    a.completion != b.completion ||
                     a.choices != b.choices ||
                     a.notificationsAllowed != b.notificationsAllowed ||
                     a.notificationsRefused != b.notificationsRefused,
                 builder: (context, state) {
                   final c = state.choices;
                   final bloc = context.read<WizardBloc>();
+                  if (state.completion != WizardCompletion.idle) {
+                    final failed =
+                        state.completion == WizardCompletion.saveFailed;
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!failed) const CircularProgressIndicator(),
+                          const SizedBox(height: 24),
+                          Semantics(
+                            liveRegion: true,
+                            child: BullText(switch (state.completion) {
+                              WizardCompletion.starting =>
+                                context.loc.wizardStartingWallet,
+                              WizardCompletion.saveFailed =>
+                                context.loc.wizardSaveFailed,
+                              _ => context.loc.wizardSavingPreferences,
+                            }, style: context.bullType.subtitle),
+                          ),
+                          if (failed)
+                            BullButton.primary(
+                              label: SettingsLocalizations.of(context)
+                                  .statisticsConsentRetry,
+                              onPressed: _tryFinish,
+                            ),
+                        ],
+                      ),
+                    );
+                  }
                   return Stack(
                     children: [
                       // Page content fills the whole SafeArea. The
-                      // bottom chrome (dots + button or Yes/No) floats
+                      // bottom chrome (dots and navigation button) floats
                       // on top via a Positioned overlay so steps can
                       // scroll their content past it without a hard
                       // visual cut. Each step's `WizardStepLayout`
@@ -227,7 +232,7 @@ class _WizardScreenState extends State<WizardScreen> {
                           if (!isWelcome)
                             WizardHeader(
                               logo: widget.branding.headerLogo,
-                              onSkip: () => _tryFinish(c),
+                              onSkip: _tryFinish,
                             ),
                           Expanded(
                             child: PageView(
@@ -284,7 +289,12 @@ class _WizardScreenState extends State<WizardScreen> {
                                     WizardEvent.notificationsPicked(value),
                                   ),
                                 ),
-                                const MissionStep(),
+                                MissionStep(
+                                  reporting: c.reportingConsent ?? false,
+                                  onReportingChanged: (value) => bloc.add(
+                                    WizardEvent.consentPicked(value),
+                                  ),
+                                ),
                                 const JourneyStep(),
                               ],
                             ),
@@ -326,28 +336,20 @@ class _WizardScreenState extends State<WizardScreen> {
                                 ),
                                 SizedBox(height: vGap),
                               ],
-                              if (isMission)
-                                MissionConsentRow(
-                                  consent: c.reportingConsent,
-                                  onYes: () => _pickConsent(true),
-                                  onNo: () => _pickConsent(false),
-                                  yesFirst: _yesFirst,
-                                )
-                              else
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: isWelcome
-                                      ? BullButton.secondary(
-                                          label: context.loc.wizardNextButton,
-                                          onPressed: () => _advance(c),
-                                        )
-                                      : BullButton.primary(
-                                          label: isLast
-                                              ? context.loc.getStartedButton
-                                              : context.loc.wizardNextButton,
-                                          onPressed: () => _advance(c),
-                                        ),
-                                ),
+                              SizedBox(
+                                width: double.infinity,
+                                child: isWelcome
+                                    ? BullButton.secondary(
+                                        label: context.loc.wizardNextButton,
+                                        onPressed: _advance,
+                                      )
+                                    : BullButton.primary(
+                                        label: isLast
+                                            ? context.loc.getStartedButton
+                                            : context.loc.wizardNextButton,
+                                        onPressed: _advance,
+                                      ),
+                              ),
                             ],
                           ),
                         ),

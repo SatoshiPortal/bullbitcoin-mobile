@@ -16,10 +16,6 @@
   "wizardMissionTitle": "Sostieni la missione di Bull",
   "wizardMissionBody1": "Per aiutarci a migliorare il nostro software e garantire il massimo livello di sicurezza, privacy e usabilità, la tua app può inviarci segnalazioni di errore che ci permettono di rilevare e risolvere rapidamente i problemi nei nostri prossimi aggiornamenti. Potrebbero essere inviati anche log di diagnostica.",
   "wizardMissionBody2": "Questi registri sono anonimizzati, non sono collegati al tuo indirizzo IP e non condividono mai informazioni sulle tue transazioni o sulla tua identità. Sono puramente tecnici e non ti espongono ad alcun rischio. È molto utile per noi e non ti costa nulla.",
-  "wizardMissionQuestion": "Accetti di partecipare al nostro programma automatizzato di segnalazione dei problemi?",
-  "wizardMissionYes": "Sì",
-  "wizardMissionNo": "No",
-  "wizardMissionRequired": "Scegli Sì o No prima di continuare.",
   "wizardJourneyTitle": "Procedi nel tuo percorso",
   "wizardJourneyBody": "Se usi il portafoglio BULL per la prima volta, ecco alcune funzioni che puoi sfruttare per migliorare la tua privacy, la sicurezza e l'esperienza d'uso.",
   "wizardJourneyTip1": "Aggiungi un PIN di sicurezza per sbloccare il tuo portafoglio",
@@ -45,5 +41,10 @@
   "blockedInSystemSettings": "Bloccato nelle impostazioni di sistema",
   "notificationsTitle": "Notifiche",
   "wizardBackgroundTasksDescription": "Controlla i pagamenti ad app chiusa.",
-  "wizardNotificationsDescription": "Sappi quando arriva un pagamento."
+  "wizardNotificationsDescription": "Sappi quando arriva un pagamento.",
+  "wizardSendErrorReports": "Invia segnalazioni di errore",
+  "wizardSendErrorReportsDescription": "Invia segnalazioni di errore e registri diagnostici anonimizzati per aiutarci a risolvere i problemi.",
+  "wizardSavingPreferences": "Salvataggio delle preferenze…",
+  "wizardStartingWallet": "Avvio del portafoglio…",
+  "wizardSaveFailed": "Impossibile salvare le preferenze."
 }

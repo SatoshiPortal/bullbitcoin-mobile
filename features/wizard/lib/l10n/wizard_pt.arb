@@ -16,10 +16,6 @@
   "wizardMissionTitle": "Apoia a missão da Bull",
   "wizardMissionBody1": "Para nos ajudares a melhorar o nosso software e garantir o mais alto nível de segurança, privacidade e usabilidade, a tua aplicação pode enviar-nos relatórios de erros que nos permitem detetar e corrigir rapidamente problemas nas próximas atualizações. Também podem ser enviados registos de diagnóstico.",
   "wizardMissionBody2": "Estes registos são anonimizados, não estão associados ao teu endereço IP e nunca partilham informações sobre as tuas transações ou identidade. São puramente técnicos e não te expõem a qualquer risco. É muito útil para nós e não te custa nada.",
-  "wizardMissionQuestion": "Aceitas participar no nosso programa automatizado de reporte de problemas?",
-  "wizardMissionYes": "Sim",
-  "wizardMissionNo": "Não",
-  "wizardMissionRequired": "Por favor, escolhe Sim ou Não antes de continuar.",
   "wizardJourneyTitle": "Avança no teu percurso",
   "wizardJourneyBody": "Se és novo na carteira BULL, eis algumas funcionalidades que podes aproveitar para melhorar a tua privacidade, segurança e experiência.",
   "wizardJourneyTip1": "Adiciona um PIN de segurança para desbloquear a tua carteira",
@@ -45,5 +41,10 @@
   "blockedInSystemSettings": "Bloqueado nas definições do sistema",
   "notificationsTitle": "Notificações",
   "wizardBackgroundTasksDescription": "Verifica pagamentos com a app fechada.",
-  "wizardNotificationsDescription": "Saiba quando chega um pagamento."
+  "wizardNotificationsDescription": "Saiba quando chega um pagamento.",
+  "wizardSendErrorReports": "Enviar relatórios de erros",
+  "wizardSendErrorReportsDescription": "Envie relatórios de erros e registos de diagnóstico anonimizados para ajudar a corrigir problemas.",
+  "wizardSavingPreferences": "A guardar as suas preferências…",
+  "wizardStartingWallet": "A iniciar a carteira…",
+  "wizardSaveFailed": "Não foi possível guardar as suas preferências."
 }
