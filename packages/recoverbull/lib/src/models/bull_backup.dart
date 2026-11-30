@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:hex/hex.dart';
 import 'package:recoverbull/src/models/exceptions.dart';
 import 'package:recoverbull/src/passkey.dart';
+import 'package:recoverbull/src/services/envelope_v2.dart';
 
 /// Shared read-only view over an encrypted RecoverBull backup, whichever
 /// format version carries it.
@@ -15,11 +16,15 @@ sealed class BackupContainer {
   /// Maximum UTF-8 encoded JSON accepted for a backup.
   static const maxJsonBytes = 2 * 1024 * 1024;
 
-  /// Maximum encoded nonce + ciphertext + HMAC container size.
+  /// Maximum encoded container size: `nonce || ciphertext || tag or HMAC`.
   static const maxCiphertextBytes = 1024 * 1024;
 
-  /// Maximum plaintext that fits in [maxCiphertextBytes]. AES-CBC/PKCS7 adds
-  /// one 16-byte padding block even when the plaintext is block-aligned.
+  /// Conservative maximum plaintext shared by both formats.
+  ///
+  /// The version 1 AES-CBC/PKCS7 layout adds a whole padding block even when
+  /// the plaintext is aligned, on top of its 16-byte nonce and 32-byte HMAC,
+  /// so it fits less than version 2: [PasskeyBackup.maxPlaintextBytes] is the
+  /// exact version 2 bound.
   static const maxPlaintextBytes = maxCiphertextBytes - 16 - 32 - 16;
 
   /// Unix timestamp in milliseconds when the backup was created.
@@ -217,9 +222,25 @@ class BullBackup implements BackupContainer {
 /// server. There is no password salt and no `prf_salt` field: the PRF salt is
 /// derived deterministically from the backup id, so this container carries
 /// only the id, the ciphertext, the optional path, and the passkey metadata.
+///
+/// The ciphertext is an AES-256-GCM envelope (`nonce || ciphertext || tag`)
+/// sealed with a per-file key derived from the vault key and the raw backup id,
+/// not with the vault key itself.
 class PasskeyBackup implements BackupContainer {
   /// The root `version` value of this format.
   static const formatVersion = 2;
+
+  /// Smallest accepted sealed file envelope: one plaintext byte plus the
+  /// 12-byte nonce and 16-byte GCM tag.
+  static const minCiphertextBytes = V2Envelope.minEnvelopeBytes;
+
+  /// Largest accepted sealed file envelope.
+  static const maxCiphertextBytes = V2Envelope.maxEnvelopeBytes;
+
+  /// Largest plaintext that fits in [maxCiphertextBytes]. GCM adds no
+  /// padding, so this is the remaining room once the nonce and tag are
+  /// accounted for.
+  static const maxPlaintextBytes = V2Envelope.maxPlaintextBytes;
 
   /// Unix timestamp in milliseconds when the backup was created.
   @override
@@ -229,7 +250,7 @@ class PasskeyBackup implements BackupContainer {
   @override
   final List<int> id;
 
-  /// Base64 encoded nonce + ciphertext + HMAC.
+  /// Base64 encoded AES-256-GCM envelope: nonce, ciphertext and tag.
   @override
   final List<int> ciphertext;
 
@@ -255,10 +276,11 @@ class PasskeyBackup implements BackupContainer {
   /// Creates an explicit version 2 container.
   ///
   /// [createdAt] is non-negative epoch milliseconds, [id] must be exactly 32
-  /// raw bytes, [ciphertext] must satisfy the shared container layout, [rpId]
-  /// must be a valid relying-party domain, and [credentialId] must be 1..1023
-  /// raw bytes. Use `RecoverBull.createPasskeyBackup` to build one from a
-  /// plaintext secret.
+  /// raw bytes, [ciphertext] must be a sealed file envelope between
+  /// [minCiphertextBytes] and [maxCiphertextBytes] bytes, [rpId] must be a
+  /// valid relying-party domain, and [credentialId] must be 1..1023 raw bytes.
+  /// Use `RecoverBull.createPasskeyBackup` to build one from a plaintext
+  /// secret.
   factory PasskeyBackup({
     required int createdAt,
     required List<int> id,
@@ -275,7 +297,7 @@ class PasskeyBackup implements BackupContainer {
     if (id.length != 32) {
       throw RecoverBullException('Backup id must be 32 bytes');
     }
-    _checkCiphertextSize(ciphertext);
+    _checkV2CiphertextSize(ciphertext);
     if (credentialId.isEmpty || credentialId.length > maxCredentialIdBytes) {
       throw RecoverBullException(
         'Credential id must have 1 to $maxCredentialIdBytes bytes',
@@ -412,11 +434,17 @@ List<int> _decodeHex(String value) {
 final _backupIdPattern = RegExp(r'^[0-9a-fA-F]{64}$');
 
 List<int> _decodeV2Ciphertext(Object? value) {
+  if (value is! String) {
+    throw RecoverBullException('Invalid ciphertext type');
+  }
+  final List<int> ciphertext;
   try {
-    return _decodeCiphertext(value);
+    ciphertext = base64.decode(value);
   } on FormatException catch (e) {
     throw RecoverBullException('Invalid ciphertext encoding: ${e.message}');
   }
+  _checkV2CiphertextSize(ciphertext);
+  return ciphertext;
 }
 
 List<int> _decodeCiphertext(Object? value) {
@@ -424,14 +452,25 @@ List<int> _decodeCiphertext(Object? value) {
     throw RecoverBullException('Invalid ciphertext type');
   }
   final ciphertext = base64.decode(value);
-  _checkCiphertextSize(ciphertext);
+  _checkCbcCiphertextSize(ciphertext);
   return ciphertext;
 }
 
-void _checkCiphertextSize(List<int> ciphertext) {
+/// Version 1 layout: 16-byte nonce, block-aligned AES-CBC/PKCS7 ciphertext,
+/// 32-byte HMAC.
+void _checkCbcCiphertextSize(List<int> ciphertext) {
   if (ciphertext.length < 16 + 16 + 32 ||
       ciphertext.length > BackupContainer.maxCiphertextBytes ||
       (ciphertext.length - 16 - 32) % 16 != 0) {
+    throw RecoverBullException('Invalid encrypted data size');
+  }
+}
+
+/// Version 2 layout: AES-256-GCM envelope of 12-byte nonce, ciphertext,
+/// 16-byte tag. No block alignment and no padding rule exist.
+void _checkV2CiphertextSize(List<int> ciphertext) {
+  if (ciphertext.length < PasskeyBackup.minCiphertextBytes ||
+      ciphertext.length > PasskeyBackup.maxCiphertextBytes) {
     throw RecoverBullException('Invalid encrypted data size');
   }
 }

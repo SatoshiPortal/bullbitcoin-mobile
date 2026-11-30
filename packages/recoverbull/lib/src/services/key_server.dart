@@ -6,6 +6,7 @@ import 'package:hex/hex.dart';
 import 'package:recoverbull/recoverbull.dart';
 import 'package:recoverbull/src/services/argon2.dart';
 import 'package:recoverbull/src/services/encryption.dart';
+import 'package:recoverbull/src/services/envelope_v2.dart';
 
 /// The [KeyServer] class provides functionalities to store and recover
 /// backup keys securely by interacting with a remote key server API. It handles
@@ -157,9 +158,13 @@ class KeyServer {
   /// Stores a v2 backup key using pre-derived passkey keys.
   ///
   /// [keys] must be the 32-byte authentication and encryption keys from
-  /// [PasskeyDerivation.deriveKeys], and [backupKey] must be exactly the
-  /// 32-byte vault key. A wrong-length key is rejected with a
-  /// [KeyServerException] before any HTTP request.
+  /// [PasskeyDerivation.deriveKeys], [backupId] must be the raw 32-byte
+  /// identifier, and [backupKey] must be exactly the 32-byte vault key. Wrong
+  /// lengths are rejected with a [KeyServerException] before any HTTP request.
+  ///
+  /// The vault key is wrapped with AES-256-GCM under [BackupKeys.encryptionKey]
+  /// and the server AAD, producing exactly 60 bytes (80 Base64 characters)
+  /// with a fresh random nonce.
   Future<void> storeBackupKeyWithKeys({
     required List<int> backupId,
     required BackupKeys keys,
@@ -167,13 +172,14 @@ class KeyServer {
   }) async {
     await _storeGuarded(() async {
       _requireDerivedKeys(keys);
-      if (backupKey.length != 32) {
+      _requireBackupId(backupId);
+      if (backupKey.length != V2Envelope.serverVaultKeyBytes) {
         throw KeyServerException(
           message: '32 bytes expected for the backup key',
         );
       }
 
-      await _store(backupId: backupId, keys: keys, backupKey: backupKey);
+      await _storeV2(backupId: backupId, keys: keys, backupKey: backupKey);
     });
   }
 
@@ -218,20 +224,19 @@ class KeyServer {
   /// Fetches a v2 backup key using pre-derived passkey keys.
   ///
   /// [keys] must be the 32-byte authentication and encryption keys from
-  /// [PasskeyDerivation.deriveKeys]. Wrong-length keys are rejected before any
-  /// HTTP request, and a successful response must decrypt to exactly the
-  /// 32-byte vault key.
+  /// [PasskeyDerivation.deriveKeys] and [backupId] must be the raw 32-byte
+  /// identifier. Wrong lengths are rejected before any HTTP request, and a
+  /// successful response must decrypt to exactly the 32-byte vault key: the
+  /// server envelope is an AES-256-GCM envelope of exactly 60 bytes,
+  /// authenticated with the server AAD, otherwise the call fails without
+  /// returning any plaintext.
   Future<FetchBackupKeyResult> fetchBackupKeyWithStatusWithKeys({
     required List<int> backupId,
     required BackupKeys keys,
   }) async {
     _requireDerivedKeys(keys);
-    return _fetchKey(
-      backupId: backupId,
-      keys: keys,
-      isTrashingSecret: false,
-      requireVaultKey: true,
-    );
+    _requireBackupId(backupId);
+    return _fetchKeyV2(backupId: backupId, keys: keys, isTrashingSecret: false);
   }
 
   /// Delete an encryptedBackupKey backup key from the key server.
@@ -271,20 +276,19 @@ class KeyServer {
   /// Deletes a v2 backup key using pre-derived passkey keys.
   ///
   /// [keys] must be the 32-byte authentication and encryption keys from
-  /// [PasskeyDerivation.deriveKeys]. Wrong-length keys are rejected before any
-  /// HTTP request, and a successful response must decrypt to exactly the
-  /// 32-byte vault key.
+  /// [PasskeyDerivation.deriveKeys] and [backupId] must be the raw 32-byte
+  /// identifier. Wrong lengths are rejected before any HTTP request, and a
+  /// successful response must decrypt to exactly the 32-byte vault key: the
+  /// server envelope is an AES-256-GCM envelope of exactly 60 bytes,
+  /// authenticated with the server AAD, otherwise the call fails without
+  /// returning any plaintext.
   Future<FetchBackupKeyResult> trashBackupKeyWithStatusWithKeys({
     required List<int> backupId,
     required BackupKeys keys,
   }) async {
     _requireDerivedKeys(keys);
-    return _fetchKey(
-      backupId: backupId,
-      keys: keys,
-      isTrashingSecret: true,
-      requireVaultKey: true,
-    );
+    _requireBackupId(backupId);
+    return _fetchKeyV2(backupId: backupId, keys: keys, isTrashingSecret: true);
   }
 
   /// Conditional `GET /attempts`: the public brute-force telemetry snapshot.
@@ -405,15 +409,95 @@ class KeyServer {
         encryptionKey: derivatedKeys.$2,
       ),
       isTrashingSecret: isTrashingSecret,
-      requireVaultKey: false,
     );
   }
 
+  /// Version 1 fetch/trash: AES-CBC/PKCS7 with an HMAC under the encryption
+  /// key, and the historical acceptance of any decrypted backup key length.
   Future<FetchBackupKeyResult> _fetchKey({
     required List<int> backupId,
     required BackupKeys keys,
     required bool isTrashingSecret,
-    required bool requireVaultKey,
+  }) async {
+    final data = await _fetchPayload(
+      backupId: backupId,
+      keys: keys,
+      isTrashingSecret: isTrashingSecret,
+    );
+
+    final encryptedBackupKey = base64.decode(data['encrypted_secret']);
+    final encryption = EncryptionService.splitBytes(encryptedBackupKey);
+    final nonce = encryption.nonce;
+    final ciphertext = encryption.ciphertext;
+
+    // Decrypts the encrypted backup key using the encryption key derived from
+    // the passkey or the password salt.
+    // The HMAC MUST be verified: a malicious or compromised key server (or a
+    // row planted through the public /store endpoint) could otherwise return
+    // a tampered ciphertext that decrypts silently into a forged backup key.
+    final backupKey = EncryptionService.decrypt(
+      key: keys.encryptionKey,
+      ciphertext: ciphertext,
+      nonce: nonce,
+      hmac: encryption.hmac,
+    );
+
+    return FetchBackupKeyResult(
+      backupKey: backupKey,
+      attemptStatus: _parseAttemptStatus(data),
+    );
+  }
+
+  /// Version 2 fetch/trash: a 60-byte AES-256-GCM server envelope wrapping
+  /// exactly the 32-byte vault key.
+  Future<FetchBackupKeyResult> _fetchKeyV2({
+    required List<int> backupId,
+    required BackupKeys keys,
+    required bool isTrashingSecret,
+  }) async {
+    final data = await _fetchPayload(
+      backupId: backupId,
+      keys: keys,
+      isTrashingSecret: isTrashingSecret,
+    );
+
+    final envelope = base64.decode(data['encrypted_secret']);
+    if (envelope.length != V2Envelope.serverEnvelopeBytes) {
+      throw KeyServerException(
+        message:
+            'The key server returned a server envelope that is not '
+            '${V2Envelope.serverEnvelopeBytes} bytes',
+      );
+    }
+
+    // The tag is verified before anything is returned: a malicious or
+    // compromised key server, or a row planted through the public /store
+    // endpoint, cannot turn a tampered envelope into a vault key.
+    final backupKey = V2Envelope.open(
+      key: keys.encryptionKey,
+      envelope: envelope,
+      aad: V2Envelope.serverAad(backupId),
+    );
+
+    if (backupKey.length != V2Envelope.serverVaultKeyBytes) {
+      throw KeyServerException(
+        message: 'The key server returned a vault key that is not 32 bytes',
+      );
+    }
+
+    return FetchBackupKeyResult(
+      backupKey: backupKey,
+      attemptStatus: _parseAttemptStatus(data),
+    );
+  }
+
+  /// Posts the version 1 and version 2 request body and returns the decoded
+  /// JSON response, mapping status codes and transport errors identically for
+  /// both formats.
+  Future<dynamic> _fetchPayload({
+    required List<int> backupId,
+    required BackupKeys keys,
+    required bool isTrashingSecret,
   }) async {
     try {
       final body = json.encode({
@@ -440,46 +524,7 @@ class KeyServer {
         );
       }
 
-      final data = json.decode(responseBody);
-
-      final encryptedBackupKey = base64.decode(data['encrypted_secret']);
-      final encryption = EncryptionService.splitBytes(encryptedBackupKey);
-      final nonce = encryption.nonce;
-      final ciphertext = encryption.ciphertext;
-
-      // Decrypts the encrypted backup key using the encryption key derived from
-      // the passkey or the password salt.
-      // The HMAC MUST be verified: a malicious or compromised key server (or a
-      // row planted through the public /store endpoint) could otherwise return
-      // a tampered ciphertext that decrypts silently into a forged backup key.
-      final backupKey = EncryptionService.decrypt(
-        key: keys.encryptionKey,
-        ciphertext: ciphertext,
-        nonce: nonce,
-        hmac: encryption.hmac,
-      );
-
-      // v2 stores exactly the 32-byte vault key. v1 keeps its historical
-      // acceptance of any decrypted length.
-      if (requireVaultKey && backupKey.length != 32) {
-        throw KeyServerException(
-          message: 'The key server returned a vault key that is not 32 bytes',
-        );
-      }
-
-      // attempt_status is additive on the server side; older servers do not
-      // send it. Null means "no telemetry": consumers must skip baseline
-      // reconciliation rather than treat a fabricated value as authoritative.
-      final attemptStatus = data['attempt_status'] != null
-          ? AttemptStatus.fromMap(
-              data['attempt_status'] as Map<String, dynamic>,
-            )
-          : null;
-
-      return FetchBackupKeyResult(
-        backupKey: backupKey,
-        attemptStatus: attemptStatus,
-      );
+      return json.decode(responseBody);
     } catch (e) {
       if (e is HttpClientResponse) {
         final responseBody = await e.transform(utf8.decoder).join();
@@ -491,6 +536,15 @@ class KeyServer {
       }
       rethrow;
     }
+  }
+
+  /// attempt_status is additive on the server side; older servers do not send
+  /// it. Null means "no telemetry": consumers must skip baseline
+  /// reconciliation rather than treat a fabricated value as authoritative.
+  static AttemptStatus? _parseAttemptStatus(dynamic data) {
+    return data['attempt_status'] != null
+        ? AttemptStatus.fromMap(data['attempt_status'] as Map<String, dynamic>)
+        : null;
   }
 
   /// Encrypts [backupKey] with [keys] and stores it under [backupId].
@@ -512,6 +566,44 @@ class KeyServer {
       'identifier': HEX.encode(backupId),
       'authentication_key': HEX.encode(keys.authenticationKey),
       'encrypted_secret': base64.encode(encryptedBackupKey),
+    });
+
+    const endpoint = '/store';
+    HttpClientResponse response = await _request(
+      url: address.replace(path: endpoint),
+      body: body,
+    );
+
+    final responseBody = await response.transform(utf8.decoder).join();
+
+    if (response.statusCode != 201) {
+      throw KeyServerException.fromResponse(
+        response.statusCode,
+        responseBody,
+        retryAfterHeader: response.headers.value('retry-after'),
+      );
+    }
+  }
+
+  /// Wraps [backupKey] with the v2 AES-256-GCM server envelope under [keys]
+  /// and stores it under [backupId].
+  Future<void> _storeV2({
+    required List<int> backupId,
+    required BackupKeys keys,
+    required List<int> backupKey,
+  }) async {
+    // The vault key is wrapped with the passkey-derived encryption key and the
+    // server AAD; the envelope is exactly 60 bytes with a fresh random nonce.
+    final envelope = V2Envelope.seal(
+      key: keys.encryptionKey,
+      plaintext: backupKey,
+      aad: V2Envelope.serverAad(backupId),
+    );
+
+    final body = json.encode({
+      'identifier': HEX.encode(backupId),
+      'authentication_key': HEX.encode(keys.authenticationKey),
+      'encrypted_secret': base64.encode(envelope),
     });
 
     const endpoint = '/store';
@@ -555,6 +647,12 @@ class KeyServer {
       throw KeyServerException(
         message: 'Each key should have exactly 32 bytes',
       );
+    }
+  }
+
+  static void _requireBackupId(List<int> backupId) {
+    if (backupId.length != V2Envelope.backupIdLength) {
+      throw KeyServerException(message: '32 bytes expected for the backup id');
     }
   }
 
