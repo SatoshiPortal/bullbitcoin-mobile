@@ -3,8 +3,8 @@ import 'package:swaps/src/domain/entities/swap_route.dart';
 import 'package:swaps/src/util.dart';
 import 'package:test/test.dart';
 
-BoltzApiException _noAnswer() =>
-    BoltzApiException(kind: 'HTTP', message: 'Failed to send request');
+BoltzApiException _noAnswer([String kind = 'HTTP']) =>
+    BoltzApiException(kind: kind, message: 'Failed to send request');
 
 BoltzApiException _answered(int status) => BoltzApiException(
   kind: 'HTTPStatusNotSuccess',
@@ -125,9 +125,27 @@ void main() {
       expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
-    test('no answer at all is a creation outage', () async {
+    for (final kind in ['HTTP', 'IO', 'WebSocket']) {
+      test('a statusless $kind transport error is a creation outage', () async {
+        final attempt = SwapCreationAttempt();
+        final error = _noAnswer(kind);
+
+        await expectLater(
+          attempt.send(() async => throw error),
+          throwsA(same(error)),
+        );
+
+        final failure = failureOf(attempt.classify(error));
+
+        expect(failure, isA<SwapsBoltzUnavailableFailure>());
+        expect(failure.logMessage, error.message);
+        expect(route.fallsBackToExchangeAfter(failure), isTrue);
+      });
+    }
+
+    test('a malformed success response is unconfirmed', () async {
       final attempt = SwapCreationAttempt();
-      final error = _noAnswer();
+      final error = _answered(200);
 
       await expectLater(
         attempt.send(() async => throw error),
@@ -136,9 +154,8 @@ void main() {
 
       final failure = failureOf(attempt.classify(error));
 
-      expect(failure, isA<SwapsBoltzUnavailableFailure>());
-      expect(failure.logMessage, _noAnswer().message);
-      expect(route.fallsBackToExchangeAfter(failure), isTrue);
+      expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('a statusless native rejection is unconfirmed', () async {

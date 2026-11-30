@@ -2318,7 +2318,11 @@ void main() {
 
     test('Boltz unreachable without the fallback surfaces a network failure '
         'and never asks the exchange', () async {
-      stubBoltz(const Err(swaps.SwapsBoltzUnavailableFailure('418')));
+      stubBoltz(
+        const Err(
+          swaps.SwapsBoltzUnavailableFailure('creation POST timed out'),
+        ),
+      );
 
       final bloc = await confirmLightning();
 
@@ -2337,7 +2341,11 @@ void main() {
         'order instead', () async {
       when(() => getSwapRoute.execute())
           .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
-      stubBoltz(const Err(swaps.SwapsBoltzUnavailableFailure('418')));
+      stubBoltz(
+        const Err(
+          swaps.SwapsBoltzUnavailableFailure('creation POST timed out'),
+        ),
+      );
       final record = _receiveOrderSwapRecord();
       when(
         () => createOrderSwap.execute(
