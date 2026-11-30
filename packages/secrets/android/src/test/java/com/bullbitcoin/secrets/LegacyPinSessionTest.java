@@ -69,6 +69,24 @@ public class LegacyPinSessionTest {
         assertEquals(0, store.state.failedAttempts);
         assertEquals(0, store.state.lockedUntilMillis);
         assertTrue(authorization.accept(outcome.grant));
+        // The grant names the exact store the PIN state was read from, so a
+        // later read can prove it opens the same bytes.
+        assertEquals(fixture.reader().readPinState().stamp,
+                authorization.stampOf(outcome.grant));
+    }
+
+    @Test
+    public void aSeedlessHistoricalStoreCannotPrepare() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234"));
+
+        try {
+            session().prepare();
+            fail("a legacy store with no seed must never prepare a rescue");
+        } catch (LegacyReadException e) {
+            assertEquals("inconsistent", e.code);
+        }
+        // Nothing was adopted for a store that holds nothing to rescue.
+        assertEquals(0, store.saves);
     }
 
     @Test
@@ -132,7 +150,8 @@ public class LegacyPinSessionTest {
 
     @Test
     public void aRequestSubmittedBeforeALockIssuesNoGrantAndNeverThrows() throws Exception {
-        fixture.writeCbc(Map.of(PIN, "1234"));
+        fixture.writeCbc(Map.of(PIN, "1234", "seed_00112233",
+                "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
         LegacyPinSession session = session();
         session.prepare();
         // The request is submitted, then the lock lands before it completes.

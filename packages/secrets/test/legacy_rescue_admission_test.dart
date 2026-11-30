@@ -136,6 +136,30 @@ void main() {
     });
   }
 
+  test('a legacy store with no seed is inconsistent, never ready', () async {
+    final transport = FakeLegacyRescueTransport()
+      ..preparation = const LegacyPreparation(
+        format: LegacyStoreFormat.cbc,
+        pinRequired: true,
+        seedCount: 0,
+        retryAfter: Duration.zero,
+      );
+
+    final result = await openLegacyRescueForTest(transport);
+
+    // An empty inventory is ambiguous: it must not admit a rescue whose PIN
+    // gate leads to a successful read of nothing.
+    expect(
+      failureOf(result),
+      isA<LegacyStoreUnavailableFailure>().having(
+        (f) => f.problem,
+        'problem',
+        LegacyStoreProblem.inconsistent,
+      ),
+    );
+    expect(transport.calls, ['inspect', 'prepare']);
+  });
+
   test('a failed inspection is retryable and never a classification', () async {
     final transport = FakeLegacyRescueTransport()
       ..inspectFailure = const LegacyRescueException('changed');

@@ -19,6 +19,7 @@ import org.junit.Test;
 public class LegacyPinGateTest {
     private static final long SECOND = 1000L;
     private static final String PIN = "1234";
+    private static final String STAMP = "synthetic-store-stamp";
 
     private final LegacyThrottleFixture.Clock clock = new LegacyThrottleFixture.Clock(1_000_000);
     private final LegacyThrottleFixture.MemoryStore store = new LegacyThrottleFixture.MemoryStore();
@@ -37,7 +38,7 @@ public class LegacyPinGateTest {
         LegacyPinGate gate = gate();
         gate.seed(0, 0);
 
-        LegacyPinGate.Outcome outcome = gate.authorize(PIN, PIN, ticket(authorization));
+        LegacyPinGate.Outcome outcome = gate.authorize(PIN, PIN, ticket(authorization), STAMP);
 
         assertEquals(LegacyPinGate.Status.AUTHORIZED, outcome.status);
         assertNotNull(outcome.grant);
@@ -50,11 +51,11 @@ public class LegacyPinGateTest {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyPinGate gate = gate();
         gate.seed(0, 0);
-        gate.authorize(PIN, "0000", ticket(authorization));
-        gate.authorize(PIN, "1111", ticket(authorization));
+        gate.authorize(PIN, "0000", ticket(authorization), STAMP);
+        gate.authorize(PIN, "1111", ticket(authorization), STAMP);
         assertEquals(2, gate.failedAttempts());
 
-        assertEquals(LegacyPinGate.Status.AUTHORIZED, gate.authorize(PIN, PIN, ticket(authorization)).status);
+        assertEquals(LegacyPinGate.Status.AUTHORIZED, gate.authorize(PIN, PIN, ticket(authorization), STAMP).status);
 
         assertEquals(0, gate.failedAttempts());
         assertEquals(0, gate.remainingMillis());
@@ -67,7 +68,7 @@ public class LegacyPinGateTest {
         LegacyPinGate gate = gate();
         gate.seed(0, 0);
 
-        LegacyPinGate.Outcome outcome = gate.authorize(PIN, "0000", ticket(authorization));
+        LegacyPinGate.Outcome outcome = gate.authorize(PIN, "0000", ticket(authorization), STAMP);
 
         assertEquals(LegacyPinGate.Status.REJECTED, outcome.status);
         assertNull(outcome.grant);
@@ -83,11 +84,11 @@ public class LegacyPinGateTest {
         gate.seed(0, 0);
 
         for (int attempt = 1; attempt <= 3; attempt++) {
-            assertEquals(LegacyPinGate.Status.REJECTED, gate.authorize(PIN, "0000", ticket(authorization)).status);
+            assertEquals(LegacyPinGate.Status.REJECTED, gate.authorize(PIN, "0000", ticket(authorization), STAMP).status);
             assertEquals(0, gate.remainingMillis());
         }
 
-        LegacyPinGate.Outcome fourth = gate.authorize(PIN, "0000", ticket(authorization));
+        LegacyPinGate.Outcome fourth = gate.authorize(PIN, "0000", ticket(authorization), STAMP);
 
         assertEquals(LegacyPinGate.Status.LOCKED, fourth.status);
         assertNull(fourth.grant);
@@ -109,14 +110,14 @@ public class LegacyPinGateTest {
         gate.seed(5, 0);
         assertTrue(gate.remainingMillis() > 0);
 
-        LegacyPinGate.Outcome locked = gate.authorize(PIN, PIN, ticket(authorization));
+        LegacyPinGate.Outcome locked = gate.authorize(PIN, PIN, ticket(authorization), STAMP);
 
         assertEquals(LegacyPinGate.Status.LOCKED, locked.status);
         assertFalse(authorization.isGranted());
         // Five historical failures are two paid ones: sixty seconds.
         assertEquals(60 * SECOND, locked.remainingMillis);
         // A refused attempt does not extend the wait, and still does not compare.
-        assertEquals(60 * SECOND, gate.authorize(PIN, PIN, ticket(authorization)).remainingMillis);
+        assertEquals(60 * SECOND, gate.authorize(PIN, PIN, ticket(authorization), STAMP).remainingMillis);
     }
 
     @Test
@@ -124,12 +125,12 @@ public class LegacyPinGateTest {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyPinGate gate = gate();
         gate.seed(0, 0);
-        for (int attempt = 1; attempt <= 4; attempt++) gate.authorize(PIN, "0000", ticket(authorization));
+        for (int attempt = 1; attempt <= 4; attempt++) gate.authorize(PIN, "0000", ticket(authorization), STAMP);
         assertEquals(30 * SECOND, gate.remainingMillis());
 
         clock.now += 30 * SECOND;
 
-        assertEquals(LegacyPinGate.Status.AUTHORIZED, gate.authorize(PIN, PIN, ticket(authorization)).status);
+        assertEquals(LegacyPinGate.Status.AUTHORIZED, gate.authorize(PIN, PIN, ticket(authorization), STAMP).status);
         assertTrue(authorization.isGranted());
     }
 
@@ -142,7 +143,7 @@ public class LegacyPinGateTest {
         gate.seed(6, 0);
 
         assertEquals(90 * SECOND, gate.remainingMillis());
-        assertEquals(LegacyPinGate.Status.LOCKED, gate.authorize(PIN, PIN, ticket(authorization)).status);
+        assertEquals(LegacyPinGate.Status.LOCKED, gate.authorize(PIN, PIN, ticket(authorization), STAMP).status);
         assertFalse(authorization.isGranted());
     }
 
@@ -151,7 +152,7 @@ public class LegacyPinGateTest {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyPinGate gate = gate();
         gate.seed(0, 0);
-        for (int attempt = 1; attempt <= 4; attempt++) gate.authorize(PIN, "0000", ticket(authorization));
+        for (int attempt = 1; attempt <= 4; attempt++) gate.authorize(PIN, "0000", ticket(authorization), STAMP);
 
         // A second engine or a new process builds a fresh gate over the same store.
         LegacyRescueAuthorization second = new LegacyRescueAuthorization();
@@ -161,7 +162,7 @@ public class LegacyPinGateTest {
         assertEquals(4, restarted.failedAttempts());
         assertEquals(30 * SECOND, restarted.remainingMillis());
         assertEquals(LegacyPinGate.Status.LOCKED,
-                restarted.authorize(PIN, PIN, ticket(second)).status);
+                restarted.authorize(PIN, PIN, ticket(second), STAMP).status);
     }
 
     @Test
@@ -172,7 +173,7 @@ public class LegacyPinGateTest {
                     throw new AssertionError("there was no stored PIN to compare");
                 });
 
-        LegacyPinGate.Outcome outcome = gate.authorize(null, "", ticket(authorization));
+        LegacyPinGate.Outcome outcome = gate.authorize(null, "", ticket(authorization), STAMP);
 
         assertEquals(LegacyPinGate.Status.NOT_REQUIRED, outcome.status);
         assertTrue(authorization.accept(outcome.grant));
@@ -185,7 +186,7 @@ public class LegacyPinGateTest {
         gate.seed(0, 0);
         store.failSaves = true;
 
-        LegacyPinGate.Outcome outcome = gate.authorize(PIN, PIN, ticket(authorization));
+        LegacyPinGate.Outcome outcome = gate.authorize(PIN, PIN, ticket(authorization), STAMP);
 
         assertEquals(LegacyPinGate.Status.FAILED, outcome.status);
         assertNull(outcome.grant);
@@ -215,7 +216,7 @@ public class LegacyPinGateTest {
         AtomicReference<Throwable> failure = new AtomicReference<>();
         Thread worker = new Thread(() -> {
             try {
-                outcome.set(gate.authorize(PIN, PIN, ticket));
+                outcome.set(gate.authorize(PIN, PIN, ticket, STAMP));
             } catch (Throwable e) {
                 failure.set(e);
             }
@@ -242,9 +243,9 @@ public class LegacyPinGateTest {
         gate.seed(3, 0);
         LegacyAuthorizeTicket stale = ticket(authorization);
         authorization.revoke();
-        assertNull(stale.mint());
+        assertNull(stale.mint(STAMP));
 
-        LegacyPinGate.Outcome outcome = gate.authorize(PIN, PIN, ticket(authorization));
+        LegacyPinGate.Outcome outcome = gate.authorize(PIN, PIN, ticket(authorization), STAMP);
 
         assertEquals(LegacyPinGate.Status.AUTHORIZED, outcome.status);
         assertNotNull(outcome.grant);
@@ -258,7 +259,7 @@ public class LegacyPinGateTest {
         LegacyAuthorizeTicket ticket = ticket(authorization);
         authorization.revoke();
 
-        LegacyPinGate.Outcome outcome = gate.authorize(null, "", ticket);
+        LegacyPinGate.Outcome outcome = gate.authorize(null, "", ticket, STAMP);
 
         assertEquals(LegacyPinGate.Status.REVOKED, outcome.status);
         assertNull(outcome.grant);

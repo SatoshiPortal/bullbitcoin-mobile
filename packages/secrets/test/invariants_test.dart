@@ -589,4 +589,41 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       reason: 'the four that hand back key material; README must match',
     );
   });
+  test('a legacy seed handle has no material accessor', () {
+    // The handle names one wallet; its words and bytes reach a screen only
+    // through LegacySeedView. A getter here would hand them to any host code.
+    final unit = parseString(content: read('lib/src/domain/legacy_seed.dart'))
+        .unit;
+    final seed = unit.declarations.whereType<ClassDeclaration>().singleWhere(
+      (declaration) => declaration.namePart.typeName.lexeme == 'LegacySeed',
+    );
+    final members = switch (seed.body) {
+      BlockClassBody(:final members) => members,
+      EmptyClassBody() => const <ClassMember>[],
+    };
+
+    final exposed = <String>[];
+    for (final member in members) {
+      switch (member) {
+        case FieldDeclaration(:final fields):
+          for (final variable in fields.variables) {
+            final name = variable.name.lexeme;
+            if (!name.startsWith('_')) exposed.add(name);
+          }
+        case MethodDeclaration(:final name) when !name.lexeme.startsWith('_'):
+          exposed.add(name.lexeme);
+        case ConstructorDeclaration():
+          break;
+        default:
+          break;
+      }
+    }
+
+    expect(
+      exposed,
+      unorderedEquals(['kind', 'isCurrent']),
+      reason:
+          'LegacySeed exposes identity and currency only, never its material',
+    );
+  });
 }

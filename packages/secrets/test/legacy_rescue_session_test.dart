@@ -472,11 +472,16 @@ void main() {
     final seeds = seedListOf(await rescue.read());
 
     expect(seeds, hasLength(2));
-    final materials = seeds.map((s) => s.material).toList();
-    expect(materials, hasLength(2));
-    // The handles keep the distinct values apart by fingerprint, so both are
-    // representable and neither is silently deduplicated.
-    expect(seeds.map((s) => s.fingerprint).toSet(), {withPassphrase, without});
+    // Both stored values are readable handles, and the handles keep the
+    // distinct values apart by fingerprint, so both are representable and
+    // neither is silently deduplicated.
+    final handles = seeds.whereType<LegacySeed>().toList();
+    expect(handles, hasLength(2));
+    expect(handles.map((s) => s.kind), everyElement(LegacySeedKind.mnemonic));
+    expect(handles.map((s) => s.fingerprint).toSet(), {
+      withPassphrase,
+      without,
+    });
   });
 
   test('failures never carry the PIN or the grant', () async {

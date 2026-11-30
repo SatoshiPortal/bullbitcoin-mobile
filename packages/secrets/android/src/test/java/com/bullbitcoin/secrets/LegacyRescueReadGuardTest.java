@@ -1,6 +1,7 @@
 package com.bullbitcoin.secrets;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -8,6 +9,7 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 
 /**
@@ -18,12 +20,13 @@ import org.junit.Test;
  * on another thread exactly as `lock` arrives on the method-call thread.
  */
 public class LegacyRescueReadGuardTest {
+    private static final String STAMP = "synthetic-store-stamp";
     private static final Map<String, String> SEEDS = Map.of("seed_00112233", "synthetic");
 
     @Test
     public void aRevocationDuringTheReadWithholdsTheSeeds() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
-        String grant = authorization.mint();
+        String grant = authorization.mint(STAMP);
         LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
@@ -31,7 +34,7 @@ public class LegacyRescueReadGuardTest {
 
         Thread reader = new Thread(() -> {
             try {
-                Map<String, String> seeds = guard.read(grant, () -> {
+                Map<String, String> seeds = guard.read(grant, storedStamp -> {
                     entered.countDown();
                     try {
                         release.await(10, TimeUnit.SECONDS);
@@ -59,13 +62,13 @@ public class LegacyRescueReadGuardTest {
     @Test
     public void aGrantReplacedDuringTheReadIsAlsoDenied() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
-        String grant = authorization.mint();
+        String grant = authorization.mint(STAMP);
         LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
 
         // The read itself mints the next grant, as an engine that locked and
         // authorized again would.
-        expectDenied(guard, grant, () -> {
-            authorization.mint();
+        expectDenied(guard, grant, storedStamp -> {
+            authorization.mint(STAMP);
             return SEEDS;
         });
 
@@ -76,20 +79,20 @@ public class LegacyRescueReadGuardTest {
     @Test
     public void aForgedOrMissingGrantNeverRunsTheRead() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
-        authorization.mint();
+        authorization.mint(STAMP);
         LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
         AtomicBoolean ran = new AtomicBoolean(false);
 
         for (String candidate : new String[] {null, "", "forged"}) {
-            expectDenied(guard, candidate, () -> {
+            expectDenied(guard, candidate, storedStamp -> {
                 ran.set(true);
                 return SEEDS;
             });
         }
 
         // Another engine's grant is foreign to this one.
-        String foreign = new LegacyRescueAuthorization().mint();
-        expectDenied(guard, foreign, () -> {
+        String foreign = new LegacyRescueAuthorization().mint(STAMP);
+        expectDenied(guard, foreign, storedStamp -> {
             ran.set(true);
             return SEEDS;
         });
@@ -97,19 +100,53 @@ public class LegacyRescueReadGuardTest {
     }
 
     @Test
+    public void theReadIsAskedAgainstTheStoreStampOfItsGrant() throws Exception {
+        LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
+        LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
+        AtomicReference<String> seen = new AtomicReference<>();
+
+        // The read can only compare the store the PIN was accepted against.
+        assertEquals(SEEDS, guard.read(authorization.mint("store-one"), stamp -> {
+            seen.set(stamp);
+            return SEEDS;
+        }));
+        assertEquals("store-one", seen.get());
+    }
+
+    @Test
     public void anAcceptedReadIsDeliveredOnce() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
-        assertEquals(SEEDS, guard.read(authorization.mint(), () -> SEEDS));
+        assertEquals(SEEDS, guard.read(authorization.mint(STAMP), stamp -> SEEDS));
+    }
+
+    @Test
+    public void aReadThatCompletedBeforeARevocationIsNotDeliverable() throws Exception {
+        LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
+        LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
+        String grant = authorization.mint(STAMP);
+
+        assertEquals(SEEDS, guard.read(grant, stamp -> SEEDS));
+        // The reader has answered; the main thread has not delivered yet.
+        assertTrue(guard.deliverable(grant));
+
+        authorization.revoke();
+
+        // A lock or a detach that lands before the queued success wins.
+        assertFalse(guard.deliverable(grant));
+        // A replacement grant does not revive the old one.
+        String replacement = authorization.mint(STAMP);
+        assertFalse(guard.deliverable(grant));
+        assertTrue(guard.deliverable(replacement));
     }
 
     @Test
     public void aFailingReadKeepsItsOwnCode() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
-        String grant = authorization.mint();
+        String grant = authorization.mint(STAMP);
         try {
-            guard.read(grant, () -> {
+            guard.read(grant, stamp -> {
                 throw new LegacyReadException("unreadable");
             });
             fail("the read's own failure must not be swallowed");

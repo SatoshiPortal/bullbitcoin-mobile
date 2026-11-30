@@ -5,18 +5,19 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
 /** Authorization is this instance's grant, and nothing else. */
 public class LegacyRescueAuthorizationTest {
+    private static final String STAMP = "synthetic-store-stamp";
+
     @Test
     public void aGrantIsFreshUnguessableHexAndOnlyAcceptedByItsOwner() {
         LegacyRescueAuthorization first = new LegacyRescueAuthorization();
         LegacyRescueAuthorization second = new LegacyRescueAuthorization();
 
-        String grant = first.mint();
+        String grant = first.mint(STAMP);
 
         assertEquals(32, grant.length());
         assertTrue(grant.matches("[0-9a-f]{32}"));
@@ -30,21 +31,49 @@ public class LegacyRescueAuthorizationTest {
         assertFalse(first.accept(""));
 
         // Minting replaces the previous grant rather than adding one.
-        assertFalse(grant.equals(first.mint()));
+        assertFalse(grant.equals(first.mint(STAMP)));
         assertFalse(first.accept(grant));
+    }
+
+    @Test
+    public void aGrantCarriesTheStoreStampItWasMintedAgainst() {
+        LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
+        String first = authorization.mint("store-one");
+
+        assertEquals("store-one", authorization.stampOf(first));
+
+        String second = authorization.mint("store-two");
+        // The replacement is the live one, and the old stamp is gone with it.
+        assertNull(authorization.stampOf(first));
+        assertEquals("store-two", authorization.stampOf(second));
+        assertNull(authorization.stampOf("forged"));
+        assertNull(authorization.stampOf(null));
+
+        authorization.revoke();
+        assertNull(authorization.stampOf(second));
+    }
+
+    @Test
+    public void noGrantIsMintedWithoutAStoreToBindItTo() {
+        LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
+
+        assertNull(authorization.mint(null));
+        assertNull(authorization.mint(""));
+        assertFalse(authorization.isGranted());
     }
 
     @Test
     public void revokingDropsTheGrantForGood() {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
-        String grant = authorization.mint();
+        String grant = authorization.mint(STAMP);
 
         authorization.revoke();
 
         assertFalse(authorization.isGranted());
         assertFalse(authorization.accept(grant));
+        assertNull(authorization.stampOf(grant));
         // A revoked instance may be granted again, with a new value.
-        String next = authorization.mint();
+        String next = authorization.mint(STAMP);
         assertNotNull(next);
         assertFalse(grant.equals(next));
         assertTrue(authorization.accept(next));
@@ -55,27 +84,28 @@ public class LegacyRescueAuthorizationTest {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         assertFalse(authorization.isGranted());
         assertFalse(authorization.accept(null));
+        assertNull(authorization.stampOf(null));
     }
 
     @Test
     public void aTicketFromBeforeARevocationCannotMint() {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
-        assertTrue(authorization.accept(authorization.mint()));
+        assertTrue(authorization.accept(authorization.mint(STAMP)));
 
         // Submitted before the lock, completing after it: no grant, and the
         // pre-lock grant is not resurrected either.
         LegacyAuthorizeTicket stale = new LegacyAuthorizeTicket(authorization);
         authorization.revoke();
-        assertNull(stale.mint());
+        assertNull(stale.mint(STAMP));
         assertFalse(authorization.isGranted());
 
         // A request submitted after the lock mints normally.
         LegacyAuthorizeTicket fresh = new LegacyAuthorizeTicket(authorization);
-        String granted = fresh.mint();
+        String granted = fresh.mint(STAMP);
         assertNotNull(granted);
         assertTrue(authorization.accept(granted));
         // And the stale ticket stays dead.
-        assertNull(stale.mint());
+        assertNull(stale.mint(STAMP));
         assertTrue(authorization.accept(granted));
     }
 
@@ -87,9 +117,9 @@ public class LegacyRescueAuthorizationTest {
         LegacyAuthorizeTicket second = new LegacyAuthorizeTicket(authorization);
         authorization.revoke();
 
-        assertNull(first.mint());
-        assertNull(second.mint());
+        assertNull(first.mint(STAMP));
+        assertNull(second.mint(STAMP));
         assertFalse(authorization.isGranted());
-        assertNotNull(new LegacyAuthorizeTicket(authorization).mint());
+        assertNotNull(new LegacyAuthorizeTicket(authorization).mint(STAMP));
     }
 }
