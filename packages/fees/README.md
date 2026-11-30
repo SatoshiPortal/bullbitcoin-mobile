@@ -8,7 +8,7 @@ Electrum is the default Bitcoin fee source. `readSource` resolves anything other
 
 Only the selected Bitcoin source is queried. An unavailable Electrum estimate is not retried against Mempool, and an unavailable Mempool estimate is not retried against Electrum. The connection port may retry another Electrum server within the Electrum source; the Mempool datasource requests `/api/v1/fees/precise` and falls back to `/api/v1/fees/recommended` on the same server.
 
-Network routing takes precedence over that preference:
+Network routing takes precedence over both the explicit override and the saved preference:
 
 - Liquid returns four tiers at the network minimum-relay rate without querying either Bitcoin source.
 - Bitcoin regtest uses Electrum with confirmation targets 1, 3 and 6; other Bitcoin networks use 1, 6 and 24 when Electrum is selected.
