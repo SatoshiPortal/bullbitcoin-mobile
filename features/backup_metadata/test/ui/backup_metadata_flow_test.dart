@@ -148,6 +148,7 @@ final class _Repository implements BackupMetadataRepository {
   Set<String>? stagedGroups;
   bool failStageGroups = false;
 
+  @override
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stageGroups(
     BackupConfirmation authorized,
     Set<String> groups,

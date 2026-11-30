@@ -697,6 +697,42 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   }
 
   @override
+  Future<Result<BackupConfirmation, BackupMetadataFailure>> stageGroups(
+    BackupConfirmation authorized,
+    Set<String> groups,
+  ) => _locked((state, live) async {
+    final selection = state.selection;
+    final stale =
+        !authorized.session.isCurrent ||
+        authorized.session.view != live.view ||
+        selection.pendingDestination != authorized.destination ||
+        selection.pendingAccount != authorized.account ||
+        selection.pendingToken != authorized.token ||
+        selection.generation != authorized.generation;
+    if (stale || !state.stageGroups(authorized.token, groups)) {
+      // Dead: its own pick, if it made one, goes with it.
+      final pick = authorized.pick;
+      if (pick != null) {
+        await _discardPick(authorized.destination, live.view, pick: pick);
+      }
+      throw const _OperationFailure(
+        BackupMetadataScopeChangedFailure(),
+        BackupActionReason.unexpected,
+      );
+    }
+    return BackupConfirmation(
+      destination: authorized.destination,
+      account: authorized.account,
+      accountName: authorized.accountName,
+      pick: authorized.pick,
+      generation: authorized.generation,
+      session: authorized.session,
+      token: authorized.token,
+      groups: Set.unmodifiable(groups),
+    );
+  });
+
+  @override
   Future<Result<void, BackupMetadataFailure>> discardStaged(
     BackupConfirmation confirmation,
   ) => _locked((state, live) async {

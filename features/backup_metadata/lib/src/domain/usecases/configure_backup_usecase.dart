@@ -28,6 +28,12 @@ final class ConfigureBackupUsecase {
     bool reselect = false,
   }) => _repository.stage(destination, groups, reselect: reselect);
 
+  /// Binds the chosen wallets to a destination granted with none.
+  Future<Result<BackupConfirmation, BackupMetadataFailure>> stageGroups(
+    BackupConfirmation authorized,
+    Set<String> groups,
+  ) => _repository.stageGroups(authorized, groups);
+
   Future<Result<void, BackupMetadataFailure>> discardStaged(
     BackupConfirmation confirmation,
   ) => _repository.discardStaged(confirmation);

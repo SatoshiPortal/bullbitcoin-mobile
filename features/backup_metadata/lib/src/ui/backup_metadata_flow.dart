@@ -101,6 +101,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         BackupMetadataSettingsLoading(:final previous) => previous,
         BackupMetadataSettingsFailed(:final previous) => previous,
         BackupMetadataSettingsConfirming(:final status) => status,
+        BackupMetadataSettingsAuthorized(:final status) => status,
         BackupMetadataSettingsInitial() => null,
       };
 

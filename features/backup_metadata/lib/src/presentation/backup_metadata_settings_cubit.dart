@@ -47,6 +47,19 @@ final class BackupMetadataSettingsConfirming
   BackupDestination get destination => confirmation.destination;
 }
 
+/// The user authorized a destination (picked a folder, signed in) before
+/// choosing wallets. Nothing is selected and nothing can be sent: the wallets
+/// are chosen next, bound to this same authorization.
+final class BackupMetadataSettingsAuthorized
+    extends BackupMetadataSettingsState {
+  final BackupRunStatus status;
+  final BackupConfirmation confirmation;
+
+  const BackupMetadataSettingsAuthorized(this.status, this.confirmation);
+
+  BackupDestination get destination => confirmation.destination;
+}
+
 final class BackupMetadataSettingsFailed extends BackupMetadataSettingsState {
   final BackupMetadataFailure failure;
   final BackupRunStatus? previous;
@@ -77,16 +90,53 @@ final class BackupMetadataSettingsCubit
     required BackupDestination destination,
     required Set<String> groups,
     bool reselect = false,
-  }) async {
+  }) => _stage(
+    destination,
+    groups,
+    reselect,
+    (status, confirmation) =>
+        BackupMetadataSettingsConfirming(status, confirmation, groups),
+  );
+
+  /// Turning on from a new location, step one: lets the user pick the folder
+  /// or sign in before any wallet is chosen. Nothing is selected. Success
+  /// moves to [BackupMetadataSettingsAuthorized]; [chooseWallets] follows.
+  Future<void> authorize(BackupDestination destination) =>
+      _stage(destination, const {}, true, BackupMetadataSettingsAuthorized.new);
+
+  /// Turning on from a new location, step two: binds the wallets to the
+  /// authorization of [BackupMetadataSettingsAuthorized], with no second
+  /// pick. Success moves to [BackupMetadataSettingsConfirming].
+  Future<void> chooseWallets(Set<String> groups) async {
+    final current = state;
+    if (current is! BackupMetadataSettingsAuthorized || isClosed) return;
+    emit(BackupMetadataSettingsLoading(current.status));
+    final staged = await _configure.stageGroups(current.confirmation, groups);
+    if (isClosed) return;
+    switch (staged) {
+      case Ok(:final value):
+        emit(BackupMetadataSettingsConfirming(current.status, value, groups));
+      case Err(:final failure):
+        emit(BackupMetadataSettingsFailed(failure, current.status));
+    }
+  }
+
+  Future<void> _stage(
+    BackupDestination destination,
+    Set<String> groups,
+    bool reselect,
+    BackupMetadataSettingsState Function(BackupRunStatus, BackupConfirmation)
+    staged,
+  ) async {
     if (isClosed || state is BackupMetadataSettingsLoading) return;
     emit(BackupMetadataSettingsLoading(_lastStatus));
-    final staged = await _configure.stage(
+    final staging = await _configure.stage(
       destination,
       groups,
       reselect: reselect,
     );
     if (isClosed) return;
-    final confirmation = switch (staged) {
+    final confirmation = switch (staging) {
       Ok(:final value) => value,
       Err(:final failure) => () {
         emit(BackupMetadataSettingsFailed(failure, _lastStatus));
@@ -99,7 +149,7 @@ final class BackupMetadataSettingsCubit
     switch (status) {
       case Ok(:final value):
         _lastStatus = value;
-        emit(BackupMetadataSettingsConfirming(value, confirmation, groups));
+        emit(staged(value, confirmation));
       case Err(:final failure):
         emit(BackupMetadataSettingsFailed(failure, _lastStatus));
     }
@@ -128,15 +178,23 @@ final class BackupMetadataSettingsCubit
   /// was sent and nothing of this installation is deleted.
   Future<void> decline() async {
     final current = state;
-    if (current is! BackupMetadataSettingsConfirming || isClosed) return;
-    emit(BackupMetadataSettingsLoading(current.status));
-    final off = await _configure.discardStaged(current.confirmation);
+    final (BackupRunStatus, BackupConfirmation)? staged = switch (current) {
+      BackupMetadataSettingsConfirming(:final status, :final confirmation) ||
+      BackupMetadataSettingsAuthorized(
+        :final status,
+        :final confirmation,
+      ) => (status, confirmation),
+      _ => null,
+    };
+    if (staged == null || isClosed) return;
+    emit(BackupMetadataSettingsLoading(staged.$1));
+    final off = await _configure.discardStaged(staged.$2);
     if (isClosed) return;
     if (off case Err(:final failure)) {
-      emit(BackupMetadataSettingsFailed(failure, current.status));
+      emit(BackupMetadataSettingsFailed(failure, staged.$1));
       return;
     }
-    emit(BackupMetadataSettingsReady(current.status));
+    emit(BackupMetadataSettingsReady(staged.$1));
     await refresh();
   }
 

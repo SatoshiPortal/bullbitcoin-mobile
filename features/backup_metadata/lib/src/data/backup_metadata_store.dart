@@ -445,6 +445,18 @@ final class BackupMetadataState {
     return token;
   }
 
+  /// Sets the groups of the staged intent, only while [token] is still its
+  /// identifier: the choice of wallets is bound to the authorization it
+  /// follows, and a newer staging leaves it unchanged. Returns whether it
+  /// applied.
+  bool stageGroups(String token, Set<String> groups) {
+    _db.execute(
+      'UPDATE selection SET pending_groups = ? WHERE view = ? AND pending_token = ?',
+      [(groups.toList()..sort()).join(','), _view, token],
+    );
+    return _db.updatedRows == 1;
+  }
+
   void clearStaged() => _db.execute(
     'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_account_name = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
     [_view],
