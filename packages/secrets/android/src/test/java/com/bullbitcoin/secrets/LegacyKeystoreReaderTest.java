@@ -353,6 +353,17 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
+    public void anAuthenticatedNonUtf8CurrentValueIsStillTheModernStore() throws Exception {
+        // A current store authenticates its values; inspection must not turn
+        // them into text to decide that. These bytes authenticate under the
+        // current key but are not UTF-8, so a reader that decoded the value as
+        // a String would reject the store.
+        fixture.writeGcmBytes(Map.of(SEED, new byte[] {(byte) 0xC3, 0x28, (byte) 0xFF, 0x00}));
+
+        assertEquals(LegacyStoreFormat.GCM, reader().inspect().format);
+    }
+
+    @Test
     public void oneUnauthenticatedGcmEntryRejectsTheWholeInventory() throws Exception {
         fixture.writeGcm(Map.of("first", "synthetic-a", "second", "synthetic-b"));
         Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);

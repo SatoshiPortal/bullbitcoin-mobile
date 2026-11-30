@@ -165,6 +165,21 @@ final class LegacyStoreFixture {
     }
 
     void writeGcm(Map<String, String> values) throws Exception {
+        Map<String, byte[]> raw = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            raw.put(entry.getKey(), entry.getValue().getBytes(StandardCharsets.UTF_8));
+        }
+        writeGcmBytes(raw);
+    }
+
+    /**
+     * A current store whose values are encrypted from raw bytes.
+     *
+     * The GCM path authenticates whatever it is given; a value that is not
+     * UTF-8 text is still genuine current-store ciphertext, which is what lets
+     * a test prove inspection does not decode values.
+     */
+    void writeGcmBytes(Map<String, byte[]> values) throws Exception {
         KeyGenerator generator = KeyGenerator.getInstance("AES");
         generator.init(128);
         Key aes = generator.generateKey();
@@ -176,10 +191,10 @@ final class LegacyStoreFixture {
                 LegacyKeystoreReader.KEY_ALGORITHM, "RSA_ECB_OAEPwithSHA_256andMGF1Padding",
                 LegacyKeystoreReader.STORAGE_ALGORITHM, "AES_GCM_NoPadding"));
         Map<String, String> raw = new LinkedHashMap<>();
-        for (Map.Entry<String, String> entry : values.entrySet()) {
+        for (Map.Entry<String, byte[]> entry : values.entrySet()) {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, aes);
-            byte[] encrypted = cipher.doFinal(entry.getValue().getBytes(StandardCharsets.UTF_8));
+            byte[] encrypted = cipher.doFinal(entry.getValue());
             raw.put(LegacyKeystoreReader.PREFIX + entry.getKey(), Base64.getEncoder().encodeToString(
                     ByteBuffer.allocate(12 + encrypted.length).put(cipher.getIV()).put(encrypted).array()));
         }

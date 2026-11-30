@@ -90,8 +90,54 @@ public class LegacyPinSessionTest {
     }
 
     @Test
+    public void aStoreReplacedByAZeroSeedCbcStoreCannotAuthorize() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", "seed_00112233",
+                "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+        assertEquals(1, session().prepare().seedCount);
+        int saves = store.saves;
+        assertEquals(1, saves);
+
+        // The store that prepared is replaced, before any guess, by one that
+        // holds the same PIN and no seed at all.
+        fixture.writeCbc(Map.of(PIN, "1234"));
+
+        assertAuthorizeRefused(() -> session().authorize("1234", ticket()));
+        // No budget was adopted, written or reset, and no grant was minted.
+        assertEquals(saves, store.saves);
+        assertEquals(0, store.state.failedAttempts);
+        assertFalse(authorization.isGranted());
+    }
+
+    @Test
+    public void aStoreReplacedByAZeroSeedEspStoreCannotAuthorize() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", "seed_00112233",
+                "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+        assertEquals(1, session().prepare().seedCount);
+        int saves = store.saves;
+
+        // Same replacement, under the other historical cipher: the count check
+        // is about the inventory, not the file layout.
+        fixture.writeEsp(Map.of(PIN, "1234"), false);
+
+        assertAuthorizeRefused(() -> session().authorize("1234", ticket()));
+        assertEquals(saves, store.saves);
+        assertEquals(0, store.state.failedAttempts);
+        assertFalse(authorization.isGranted());
+    }
+
+    private void assertAuthorizeRefused(Checked action) throws Exception {
+        try {
+            action.run();
+            fail("a store that now holds no seed must not authorize, compare or mint");
+        } catch (LegacyReadException e) {
+            assertEquals("inconsistent", e.code);
+        }
+    }
+
+    @Test
     public void aWrongGuessIsChargedAgainstTheAdoptedBudget() throws Exception {
-        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "2"));
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "2",
+                "seed_00112233", "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
 
         // The third historical failure is still free.
         LegacyPinGate.Outcome rejected = session().authorize("9999", ticket());
