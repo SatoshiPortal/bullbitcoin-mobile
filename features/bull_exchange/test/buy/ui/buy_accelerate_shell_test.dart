@@ -37,11 +37,7 @@ Future<void> _pump(
 
 void main() {
   final loading = accelerateFlowStart(buySession, 'b-1').state;
-  final quote = AccelerateQuote(
-    buyOrder(status: OrderStatus.inProgress),
-    _fee,
-    const [],
-  );
+  final quote = AccelerateQuote(buyOrder(status: OrderStatus.inProgress), _fee);
   final ready = transitionAccelerateFlow(
     loading,
     AccelerateLoaded(1, ReadGot(quote)),

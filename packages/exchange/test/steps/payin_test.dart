@@ -1,6 +1,5 @@
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
-import 'package:exchange/testing.dart';
 import 'package:test/test.dart';
 
 typedef _S = PayinState<String>;
@@ -62,19 +61,6 @@ const _policy = PayinPolicy(
 );
 const _busy = WriteGateBusy(FinancialWriteKind.orderConfirm);
 const _unreachable = ReadProblemUnreachable(isNetwork: true);
-
-UnknownWrite _entry(String id, UnknownWriteKind kind, String? orderId) =>
-    UnknownWrite(
-      id: id,
-      kind: kind,
-      environment: ExchangeEnvironment.mainnet,
-      request: {'orderId': ?orderId, 'txid': 'tx-journal'},
-      recordedAt: DateTime.utc(2026, 11, 24),
-      orderId: orderId,
-    );
-
-final _ownEntry = _entry('e1', UnknownWriteKind.payin, 'o-1');
-final _otherEntry = _entry('e2', UnknownWriteKind.buyConfirm, 'o-9');
 
 WatchWatching<Order> _w(Order order) => WatchWatching<Order>(order, 0, 0, 1);
 
@@ -183,41 +169,39 @@ final _events = <_E>[
   const PayinSendAnswered(1, GateAdmitted(PayinBroadcastOutcomeUnknown(null))),
   // 9
   const PayinSendAnswered(1, GateRefused(_busy)), // 10
-  PayinSendAnswered(1, GateRefused(WriteGateUnsettled(_ownEntry))), // 11
-  PayinSendAnswered(1, GateRefused(WriteGateUnsettled(_otherEntry))), // 12
-  const PayinSendAnswered(2, GateAdmitted(PayinBroadcastAccepted('tx1'))), // 13
-  PayinRechecked(2, ReadGot(_o), _before), // 14
-  PayinRechecked(2, ReadGot(_seen), _before), // 15
-  PayinRechecked(2, ReadGot(_ended), _before), // 16
-  PayinRechecked(2, ReadGot(_moved), _before), // 17
-  PayinRechecked(2, ReadGot(_o), _after), // 18
+  const PayinSendAnswered(2, GateAdmitted(PayinBroadcastAccepted('tx1'))), // 11
+  PayinRechecked(2, ReadGot(_o), _before), // 12
+  PayinRechecked(2, ReadGot(_seen), _before), // 13
+  PayinRechecked(2, ReadGot(_ended), _before), // 14
+  PayinRechecked(2, ReadGot(_moved), _before), // 15
+  PayinRechecked(2, ReadGot(_o), _after), // 16
   PayinRechecked(2, const ReadUnreachable('down', isNetwork: true), _before),
-  // 19
-  PayinRechecked(2, _rejected, _before), // 20
-  PayinRechecked(1, ReadGot(_o), _before), // 21
-  const PayinVerified(1, PayinCheckSeenOnNetwork('tx1')), // 22
-  PayinVerified(1, PayinCheckSeenByExchange(_seen)), // 23
-  const PayinVerified(1, PayinCheckNotSeen()), // 24
-  const PayinVerified(1, PayinCheckFailed(_unreachable)), // 25
-  const PayinVerified(1, PayinCheckSessionRejected()), // 26
-  const PayinVerified(2, PayinCheckNotSeen()), // 27
-  const PayinPayjoinUpdated('s1', PayjoinNegotiating()), // 28
-  const PayinPayjoinUpdated('s1', PayjoinPaused()), // 29
-  const PayinPayjoinUpdated('s1', PayjoinSent('pjtx')), // 30
-  const PayinPayjoinUpdated('s1', PayjoinExpired()), // 31
-  const PayinPayjoinUpdated('s9', PayjoinSent('x')), // 32
-  const PayinPayjoinWatchEnded('s1'), // 33
-  const PayinPayjoinWatchEnded('s9'), // 34
-  PayinWatchEvent(WatchPolled('o-1', 1, ReadGot(_seen))), // 35
-  PayinWatchEvent(WatchPolled('o-1', 1, ReadGot(_ended))), // 36
-  const PayinWatchEvent(WatchVisibilityChanged(visible: false)), // 37
-  const PayinWatchEvent(WatchLeavePressed()), // 38
-  PayinWatchEvent(WatchPolled('o-1', 9, ReadGot(_seen))), // 39
-  const PayinRetryPressed(), // 40
-  const PayinResendPressed(), // 41
-  const PayinBackPressed(), // 42
-  const PayinLeaveConfirmed(), // 43
-  const PayinLeaveCancelled(), // 44
+  // 17
+  PayinRechecked(2, _rejected, _before), // 18
+  PayinRechecked(1, ReadGot(_o), _before), // 19
+  const PayinVerified(1, PayinCheckSeenOnNetwork('tx1')), // 20
+  PayinVerified(1, PayinCheckSeenByExchange(_seen)), // 21
+  const PayinVerified(1, PayinCheckNotSeen()), // 22
+  const PayinVerified(1, PayinCheckFailed(_unreachable)), // 23
+  const PayinVerified(1, PayinCheckSessionRejected()), // 24
+  const PayinVerified(2, PayinCheckNotSeen()), // 25
+  const PayinPayjoinUpdated('s1', PayjoinNegotiating()), // 26
+  const PayinPayjoinUpdated('s1', PayjoinPaused()), // 27
+  const PayinPayjoinUpdated('s1', PayjoinSent('pjtx')), // 28
+  const PayinPayjoinUpdated('s1', PayjoinExpired()), // 29
+  const PayinPayjoinUpdated('s9', PayjoinSent('x')), // 30
+  const PayinPayjoinWatchEnded('s1'), // 31
+  const PayinPayjoinWatchEnded('s9'), // 32
+  PayinWatchEvent(WatchPolled('o-1', 1, ReadGot(_seen))), // 33
+  PayinWatchEvent(WatchPolled('o-1', 1, ReadGot(_ended))), // 34
+  const PayinWatchEvent(WatchVisibilityChanged(visible: false)), // 35
+  const PayinWatchEvent(WatchLeavePressed()), // 36
+  PayinWatchEvent(WatchPolled('o-1', 9, ReadGot(_seen))), // 37
+  const PayinRetryPressed(), // 38
+  const PayinResendPressed(), // 39
+  const PayinBackPressed(), // 40
+  const PayinLeaveConfirmed(), // 41
+  const PayinLeaveCancelled(), // 42
 ];
 
 const _stop = PayinWatchEffect<String>(WatchStop('o-1'));
@@ -250,7 +234,7 @@ final _table = <_S, Map<int, _Next>>{
     0: _Next(_broadcasting, [PayinSend(_o, _t, 1, _built)]),
     1: _Next(_lapsed),
     2: _Next(_sendFailed),
-    42: const _Next(_left),
+    40: const _Next(_left),
   },
   _broadcasting: {
     4: _toWatching('tx1'),
@@ -276,79 +260,75 @@ final _table = <_S, Map<int, _Next>>{
     8: _Next(_lapsed),
     9: _toVerifying,
     10: _Next(_writeRefused),
-    11: _toVerifying,
-    12: _Next(
-      PayinWriteRefused(_o, _t, 1, _built, WriteGateUnsettled(_otherEntry)),
-    ),
   },
-  _writeRefused: {40: _toResendCheck, 42: const _Next(_left)},
-  _sendFailed: {40: _toRebuildCheck, 42: const _Next(_left)},
+  _writeRefused: {38: _toResendCheck, 40: const _Next(_left)},
+  _sendFailed: {38: _toRebuildCheck, 40: const _Next(_left)},
   _rechecking: {
-    14: _Next(PayinBuilding(_o, _t, _spend, 2), [
+    12: _Next(PayinBuilding(_o, _t, _spend, 2), [
       PayinBuild(_o, _t, _spend, 2),
     ]),
-    15: _Next(PayinCompleted(_seen, null)),
-    16: _Next(_orderEnded),
-    17: _Next(_depositRefused),
-    18: _Next(_lapsed),
-    19: _Next(_recheckFailed),
-    20: const _Next(_sessionEnded),
+    13: _Next(PayinCompleted(_seen, null)),
+    14: _Next(_orderEnded),
+    15: _Next(_depositRefused),
+    16: _Next(_lapsed),
+    17: _Next(_recheckFailed),
+    18: const _Next(_sessionEnded),
   },
-  _recheckFailed: {40: _toRebuildCheck, 42: const _Next(_left)},
+  _recheckFailed: {38: _toRebuildCheck, 40: const _Next(_left)},
   _negotiating: {
-    29: _Next(_paused),
-    30: _toWatching('pjtx', [const PayinStopPayjoin('s1')]),
-    31: _toPayjoinExpired,
-    33: _toPayjoinVerify,
+    27: _Next(_paused),
+    28: _toWatching('pjtx', [const PayinStopPayjoin('s1')]),
+    29: _toPayjoinExpired,
+    31: _toPayjoinVerify,
   },
   _paused: {
-    28: _Next(_negotiating),
-    30: _toWatching('pjtx', [const PayinStopPayjoin('s1')]),
-    31: _toPayjoinExpired,
-    33: _toPayjoinVerify,
-    40: _Next(_negotiating, [const PayinRetryPayjoin('s1')]),
+    26: _Next(_negotiating),
+    28: _toWatching('pjtx', [const PayinStopPayjoin('s1')]),
+    29: _toPayjoinExpired,
+    31: _toPayjoinVerify,
+    38: _Next(_negotiating, [const PayinRetryPayjoin('s1')]),
   },
   _verifying: {
-    22: _toWatching('tx1'),
-    23: _Next(PayinCompleted(_seen, 'tx1')),
-    24: _Next(_unseen),
-    25: _Next(_unverified),
-    26: const _Next(_sessionEnded),
+    20: _toWatching('tx1'),
+    21: _Next(PayinCompleted(_seen, 'tx1')),
+    22: _Next(_unseen),
+    23: _Next(_unverified),
+    24: const _Next(_sessionEnded),
   },
-  _unseen: {40: _toVerifying, 41: _toResendCheck, 42: _Next(_leftPending)},
+  _unseen: {38: _toVerifying, 39: _toResendCheck, 40: _Next(_leftPending)},
   _unseenNothingHeld: {
-    40: _toPayjoinVerify,
-    42: _Next(PayinLeftPending(_o, 'otx')),
+    38: _toPayjoinVerify,
+    40: _Next(PayinLeftPending(_o, 'otx')),
   },
-  _unverified: {40: _toVerifying, 42: _Next(_leftPending)},
+  _unverified: {38: _toVerifying, 40: _Next(_leftPending)},
   _watching: {
-    35: _Next(_completed, [_stop]),
-    36: _Next(_refused, [_stop]),
-    37: _Next(PayinWatching(_o, _t, 'tx1', WatchPaused<Order>(_o, 0, 0, 2)), [
+    33: _Next(_completed, [_stop]),
+    34: _Next(_refused, [_stop]),
+    35: _Next(PayinWatching(_o, _t, 'tx1', WatchPaused<Order>(_o, 0, 0, 2)), [
       _cancelPoll,
     ]),
-    38: _Next(_leftPending, [_stop]),
-    42: _Next(_leftPending, [_stop]),
+    36: _Next(_leftPending, [_stop]),
+    40: _Next(_leftPending, [_stop]),
   },
   _external: {
-    35: _Next(PayinCompleted(_seen, null), [_stop]),
-    36: _Next(PayinRefusedByExchange(_ended, null), [_stop]),
-    37: _Next(PayinExternal(_o, _t, WatchPaused<Order>(_o, 0, 0, 2)), [
+    33: _Next(PayinCompleted(_seen, null), [_stop]),
+    34: _Next(PayinRefusedByExchange(_ended, null), [_stop]),
+    35: _Next(PayinExternal(_o, _t, WatchPaused<Order>(_o, 0, 0, 2)), [
       _cancelPoll,
     ]),
-    38: _Next(PayinLeftPending(_o, null), [_stop]),
-    42: _Next(_leaving),
+    36: _Next(PayinLeftPending(_o, null), [_stop]),
+    40: _Next(_leaving),
   },
   _leaving: {
-    35: _Next(PayinCompleted(_seen, null), [_stop]),
-    36: _Next(PayinRefusedByExchange(_ended, null), [_stop]),
-    37: _Next(PayinExternalLeaving(_o, _t, WatchPaused<Order>(_o, 0, 0, 2)), [
+    33: _Next(PayinCompleted(_seen, null), [_stop]),
+    34: _Next(PayinRefusedByExchange(_ended, null), [_stop]),
+    35: _Next(PayinExternalLeaving(_o, _t, WatchPaused<Order>(_o, 0, 0, 2)), [
       _cancelPoll,
     ]),
-    38: _Next(PayinLeftPending(_o, null), [_stop]),
+    36: _Next(PayinLeftPending(_o, null), [_stop]),
+    40: _Next(_external),
+    41: _Next(PayinLeftPending(_o, null), [_stop]),
     42: _Next(_external),
-    43: _Next(PayinLeftPending(_o, null), [_stop]),
-    44: _Next(_external),
   },
   _completed: {},
   _refused: {},
@@ -360,19 +340,14 @@ final _table = <_S, Map<int, _Next>>{
   _sessionEnded: {},
 };
 
-_Next _start(
-  Order order,
-  PayinSource source, {
-  DateTime? now,
-  UnknownWrite? openEntry,
-}) => payinStart<String>(
-  _policy,
-  order: order,
-  source: source,
-  now: now ?? _before,
-  options: source is PayinFromAppWallet ? _options : null,
-  openEntry: openEntry,
-);
+_Next _start(Order order, PayinSource source, {DateTime? now}) =>
+    payinStart<String>(
+      _policy,
+      order: order,
+      source: source,
+      now: now ?? _before,
+      options: source is PayinFromAppWallet ? _options : null,
+    );
 
 void main() {
   test('the table has a row for every state', () {
@@ -466,18 +441,6 @@ void main() {
 
     test('an external payin shows the deposit and watches the order', () {
       expect(_start(_o, external), _Next(_external, _watchStart));
-    });
-
-    test('an open payin entry of the order verifies, never sends', () {
-      final open = openPayinEntryFor('o-1', [_otherEntry, _ownEntry]);
-      expect(open, _ownEntry);
-      expect(
-        _start(_o, wallet, openEntry: open),
-        _Next(PayinVerifying(_o, _t, 1, 'tx-journal', null), [
-          PayinVerify(_o, _t, 1, 'tx-journal'),
-        ]),
-      );
-      expect(openPayinEntryFor('o-1', [_otherEntry]), isNull);
     });
 
     test('a payin the exchange already shows is watched, not sent', () {
@@ -640,11 +603,6 @@ void main() {
     var frontier = <_S>[
       _start(_o, const PayinFromAppWallet('w1', BtcNetwork.bitcoin)).state,
       _start(_o, const PayinFromExternal(BtcNetwork.bitcoin)).state,
-      _start(
-        _o,
-        const PayinFromAppWallet('w1', BtcNetwork.bitcoin),
-        openEntry: _ownEntry,
-      ).state,
     ];
     seen.addAll(frontier);
     for (final state in frontier) {
@@ -671,11 +629,9 @@ void main() {
       sessionId: 's',
     );
     final effect = PayinSend<String>(_o, _t, 1, _built);
-    late List<(String, BtcNetwork, String?)> journaled;
     late List<String> sent;
 
     setUp(() {
-      journaled = [];
       sent = [];
     });
 
@@ -692,8 +648,6 @@ void main() {
         sent.add(built.payload);
         return answer();
       },
-      journalUnknown: (orderId, network, txid) async =>
-          journaled.add((orderId, network, txid)),
     );
 
     test('sends through the gate as the payin write', () async {
@@ -711,37 +665,31 @@ void main() {
         ),
       );
       expect(sent, ['signed']);
-      expect(journaled, isEmpty);
     });
 
-    test('an unknown outcome is journaled before it is answered', () async {
+    test('an unknown outcome is answered and verifies', () async {
       final answered = await run(
         ExchangeWriteGate(),
         () async => const PayinBroadcastOutcomeUnknown(null),
       );
-      expect(journaled, [('o-1', BtcNetwork.bitcoin, 'tx1')]);
       expect(
         transitionPayin(_policy, _broadcasting, answered).state,
         _verifying,
       );
     });
 
-    test(
-      'a payin handed to payjoin is journaled with the original txid',
-      () async {
-        final answered = await run(
-          ExchangeWriteGate(),
-          () async => const PayinHandedToPayjoin('pj-1', 'orig-1'),
-        );
-        expect(journaled, [('o-1', BtcNetwork.bitcoin, 'orig-1')]);
-        expect(
-          transitionPayin(_policy, _broadcasting, answered).state,
-          isA<PayinPayjoinNegotiating<String>>(),
-        );
-      },
-    );
+    test('a payin handed to payjoin moves to negotiating', () async {
+      final answered = await run(
+        ExchangeWriteGate(),
+        () async => const PayinHandedToPayjoin('pj-1', 'orig-1'),
+      );
+      expect(
+        transitionPayin(_policy, _broadcasting, answered).state,
+        isA<PayinPayjoinNegotiating<String>>(),
+      );
+    });
 
-    test('a send that throws counts as unknown and is journaled', () async {
+    test('a send that throws counts as unknown', () async {
       final answered = await run(
         ExchangeWriteGate(),
         () async => throw StateError('relay died'),
@@ -754,7 +702,6 @@ void main() {
           const PayinBroadcastOutcomeUnknown('tx1'),
         ),
       );
-      expect(journaled, [('o-1', BtcNetwork.bitcoin, 'tx1')]);
     });
 
     test('past the order deadline nothing is sent', () async {
@@ -765,24 +712,6 @@ void main() {
       );
       expect(sent, isEmpty);
       expect(transitionPayin(_policy, _broadcasting, answered).state, _lapsed);
-    });
-
-    test('an unsettled payin of this order verifies instead', () async {
-      final journal = InMemoryUnknownWriteJournal();
-      final _ = await journal.record(
-        const UnknownWriteDraft(
-          kind: UnknownWriteKind.payin,
-          environment: ExchangeEnvironment.mainnet,
-          orderId: 'o-1',
-          request: {'orderId': 'o-1'},
-        ),
-      );
-      final answered = await run(
-        ExchangeWriteGate(journal: journal),
-        () async => const PayinBroadcastAccepted('tx1'),
-      );
-      expect(sent, isEmpty);
-      expect(transitionPayin(_policy, _broadcasting, answered), _toVerifying);
     });
 
     test('a write in flight is an explicit refusal, nothing sent', () async {

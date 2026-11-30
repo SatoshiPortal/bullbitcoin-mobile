@@ -1418,8 +1418,6 @@
   "exchangeOrderAboveMaximum": "الحد الأقصى للمبلغ هو {amount} {currency}",
   "exchangePayeeInactive": "هذا المستلم غير مفعّل لـ SEPA السري بعد.",
   "exchangeWriteGateBusy": "لا يزال طلب آخر إلى المنصة قيد التنفيذ. انتظر حتى ينتهي، ثم حاول مرة أخرى.",
-  "exchangeWriteGateUnsettled": "لا يزال طلب سابق إلى المنصة قيد التحقق. حاول مرة أخرى بعد حسمه.",
-  "exchangeWriteGateJournalUnreadable": "تعذّر التحقق من طلباتك السابقة إلى المنصة. حاول مرة أخرى.",
   "exchangeStepUnverified": "تعذّر التحقق مما إذا كانت المنصة قد استلمت هذا. تحقّق مرة أخرى قبل بدء عملية جديدة.",
   "exchangeStepTimedOut": "يستغرق هذا وقتًا أطول من المتوقع. يمكنك التحقق مرة أخرى أو المغادرة والعودة لاحقًا.",
   "exchangeAmountNoRate": "سعر البيتكوين غير متاح الآن. حاول مرة أخرى.",

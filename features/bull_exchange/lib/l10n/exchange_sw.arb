@@ -852,8 +852,6 @@
   "exchangeOrderAboveMaximum": "Kiasi cha juu ni {amount} {currency}",
   "exchangePayeeInactive": "Mpokeaji huyu bado hajawezeshwa kwa SEPA ya Siri.",
   "exchangeWriteGateBusy": "Ombi lingine kwa exchange bado linaendelea. Subiri likamilike, kisha ujaribu tena.",
-  "exchangeWriteGateUnsettled": "Ombi la awali kwa exchange bado linakaguliwa. Jaribu tena likishakamilika.",
-  "exchangeWriteGateJournalUnreadable": "Hatukuweza kuangalia maombi yako ya awali kwa exchange. Jaribu tena.",
   "exchangeStepUnverified": "Hatukuweza kuangalia kama exchange ilipokea hili. Angalia tena kabla ya kuanzisha jipya.",
   "exchangeStepTimedOut": "Hii inachukua muda mrefu kuliko ilivyotarajiwa. Unaweza kuangalia tena au kuondoka na kurudi baadaye.",
   "exchangeAmountNoRate": "Bei ya bitcoin haipatikani kwa sasa. Jaribu tena.",

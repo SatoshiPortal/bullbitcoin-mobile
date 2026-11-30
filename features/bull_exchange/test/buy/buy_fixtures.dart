@@ -52,12 +52,10 @@ BuyContext buyContextWith({
   UserSummary? summary,
   List<BuyPayoutWallet> wallets = const [buyBitcoinWallet, buyLiquidWallet],
   bool payjoinAllowed = true,
-  List<UnknownWrite> openEntries = const [],
 }) => BuyContext(
   summary: summary ?? buySummary,
   wallets: wallets,
   payjoinAllowed: payjoinAllowed,
-  openEntries: openEntries,
 );
 
 final buyContext = buyContextWith();

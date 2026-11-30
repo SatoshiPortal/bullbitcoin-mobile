@@ -33,13 +33,12 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
   return true;
 }
 
-/// The account and the open journal entries of AutoBuy writes.
+/// The account of AutoBuy.
 @immutable
 final class AutoBuyContext {
   final UserSummary summary;
-  final List<UnknownWrite> openEntries;
 
-  const AutoBuyContext(this.summary, this.openEntries);
+  const AutoBuyContext(this.summary);
 
   bool get isActive => summary.autoBuy.isActive;
 
@@ -54,12 +53,10 @@ final class AutoBuyContext {
 
   @override
   bool operator ==(Object other) =>
-      other is AutoBuyContext &&
-      other.summary == summary &&
-      identical(other.openEntries, openEntries);
+      other is AutoBuyContext && other.summary == summary;
 
   @override
-  int get hashCode => Object.hash(summary, openEntries.length);
+  int get hashCode => summary.hashCode;
 }
 
 @immutable
@@ -97,23 +94,10 @@ final class AutoBuyTarget {
   String toString() => 'AutoBuyTarget($enabled)';
 }
 
-String? _noResourceId(AutoBuyTarget _) => null;
-
-/// An AutoBuy switch is a preference write, journaled as a preferences save.
-const autoBuyWritePolicy = ServerConfirmPolicy<AutoBuyTarget>(
+/// An AutoBuy switch is a preference write.
+const autoBuyWritePolicy = ServerConfirmPolicy(
   writeKind: FinancialWriteKind.preferenceWrite,
-  journalKind: UnknownWriteKind.preferencesSave,
-  resourceIdOf: _noResourceId,
 );
-
-/// The open preference saves that changed AutoBuy: only those start the
-/// write in Verifying.
-List<UnknownWrite> autoBuyEntries(List<UnknownWrite> entries) => [
-  for (final entry in entries)
-    if (entry.kind == UnknownWriteKind.preferencesSave &&
-        entry.request.containsKey('autoBuyEnabled'))
-      entry,
-];
 
 /// What a re-read of the account shows about [target].
 ConfirmCheck<bool> autoBuyCheck(
@@ -572,14 +556,7 @@ AutoBuyFlowNext _review(AutoBuyReview state, AutoBuyFlowEvent event) =>
         state.cleared,
         state.kyc,
         state.wallets,
-        serverConfirmStart<AutoBuyTarget, bool>(
-          _activate,
-          openEntry: openEntryFor(
-            autoBuyWritePolicy,
-            _activate,
-            autoBuyEntries(state.open.context.openEntries),
-          ),
-        ),
+        serverConfirmStart<AutoBuyTarget, bool>(_activate),
       ),
       AutoBuyDonePressed() when state.alreadyActive => _closed,
       AutoBuyBackPressed() => AutoBuyFlowNext(
@@ -638,11 +615,7 @@ AutoBuyFlowNext _activating(AutoBuyActivating state, AutoBuyFlowEvent event) {
         AutoBuySessionChanged():
       return AutoBuyFlowNext.stay(state);
   }
-  final next = transitionServerConfirm(
-    autoBuyWritePolicy,
-    state.confirm,
-    stepEvent,
-  );
+  final next = transitionServerConfirm(state.confirm, stepEvent);
   if (identical(next.state, state.confirm) && next.effects.isEmpty) {
     return AutoBuyFlowNext.stay(state);
   }

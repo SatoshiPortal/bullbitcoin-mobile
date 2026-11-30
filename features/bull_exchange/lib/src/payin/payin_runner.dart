@@ -55,16 +55,13 @@ typedef PayinCalls = ({
   Future<bool?> Function(String txid) txSeen,
   Stream<PayjoinProgress> Function(String sessionId) watchPayjoin,
   Future<void> Function(String sessionId) retryPayjoin,
-  Future<void> Function(String orderId, BtcNetwork network, String? txid)
-  journalUnknown,
 });
 
 /// Runs the payin machine's effects (C4 `payin.dart`) for sell and pay:
-/// build, the send through the account's write gate (journaled when its
-/// outcome is unknown or handed to payjoin), the order re-read before any
-/// retry, the look-up after a doubtful send, the payjoin session watch and
-/// the order watch. Every answer carries the attempt, session id or ticket
-/// of its effect.
+/// build, the send through the account's write gate, the order re-read
+/// before any retry, the look-up after a doubtful send, the payjoin session
+/// watch and the order watch. Every answer carries the attempt, session id
+/// or ticket of its effect.
 final class PayinRunner {
   final PayinCalls _calls;
   final ExchangeWriteGate _gate;
@@ -99,7 +96,6 @@ final class PayinRunner {
               effect: send,
               now: clock.now,
               send: _calls.send,
-              journalUnknown: _calls.journalUnknown,
             ),
           );
         case PayinRecheck(:final orderId, :final attempt):

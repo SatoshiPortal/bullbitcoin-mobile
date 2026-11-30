@@ -34,8 +34,7 @@ UserSummary autoBuySummary({
 AutoBuyContext autoBuyContext({
   bool active = false,
   List<String> groups = const ['KYC_IDENTITY_VERIFIED'],
-  List<UnknownWrite> entries = const [],
-}) => AutoBuyContext(autoBuySummary(active: active, groups: groups), entries);
+}) => AutoBuyContext(autoBuySummary(active: active, groups: groups));
 
 const autoBuyWallets = DefaultWallets(
   bitcoin: DefaultWallet(

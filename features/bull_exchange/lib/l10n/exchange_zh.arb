@@ -904,8 +904,6 @@
   "exchangeOrderAboveMaximum": "最高金额为 {amount} {currency}",
   "exchangePayeeInactive": "此收款人尚未激活保密 SEPA。",
   "exchangeWriteGateBusy": "另一个交易平台请求仍在进行中。请等待其完成后重试。",
-  "exchangeWriteGateUnsettled": "之前的交易平台请求仍在核实中。请在其处理完毕后重试。",
-  "exchangeWriteGateJournalUnreadable": "我们无法检查您之前的交易平台请求。请重试。",
   "exchangeStepUnverified": "我们无法确认交易平台是否已收到此请求。请先重新检查，再发起新的请求。",
   "exchangeStepTimedOut": "所需时间比预期长。您可以重新检查，或稍后再回来查看。",
   "exchangeAmountNoRate": "目前无法获取 bitcoin 价格。请重试。",

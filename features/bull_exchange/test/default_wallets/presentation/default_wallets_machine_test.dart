@@ -29,14 +29,6 @@ const _rejected = ReadSessionRejected<DefaultWallets>(
   ExchangeSessionRejection.server,
 );
 const _saveIntent = SlotSaveIntent(draft: 'bc1qnew', address: 'bc1qnorm');
-final _entry = UnknownWrite(
-  id: 'j1',
-  kind: UnknownWriteKind.defaultWalletSave,
-  environment: ExchangeEnvironment.mainnet,
-  request: const {},
-  recordedAt: DateTime(2026),
-);
-
 WalletsReady _ready(
   WalletSlot bitcoin, {
   WalletSlot lightning = const SlotShowing(),
@@ -192,10 +184,6 @@ final _table = <String, (DefaultWalletsEvent, Map<int, DefaultWalletsState>)>{
         const SlotEditing('bc1qnew', problem: DefaultWalletsBusyFailure()),
       ),
     },
-  ),
-  'save refused by the gate, unsettled': (
-    SlotSaveAnswered(_btc, 5, GateRefused(WriteGateUnsettled(_entry))),
-    {7: _ready(const SlotVerifying(_saveIntent, 6), attempts: 6)},
   ),
   'save answer, stale attempt': (
     SlotSaveAnswered(_btc, 4, _saveAnswer(const WriteDone(_newWallet))),

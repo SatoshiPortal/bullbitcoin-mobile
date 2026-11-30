@@ -49,8 +49,5 @@ extension ExchangeRefusalL10n on ExchangeRefusal {
 extension WriteGateRefusalL10n on WriteGateRefusal {
   String toTranslated(BuildContext context) => switch (this) {
     WriteGateBusy() => context.loc.exchangeWriteGateBusy,
-    WriteGateUnsettled() => context.loc.exchangeWriteGateUnsettled,
-    WriteGateJournalUnreadable() =>
-      context.loc.exchangeWriteGateJournalUnreadable,
   };
 }

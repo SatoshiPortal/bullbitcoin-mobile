@@ -852,8 +852,6 @@
   "exchangeOrderAboveMaximum": "Số tiền tối đa là {amount} {currency}",
   "exchangePayeeInactive": "Người nhận này chưa được kích hoạt cho SEPA Bảo mật.",
   "exchangeWriteGateBusy": "Một yêu cầu khác đến sàn giao dịch vẫn đang xử lý. Hãy đợi nó hoàn tất rồi thử lại.",
-  "exchangeWriteGateUnsettled": "Một yêu cầu trước đó đến sàn giao dịch vẫn đang được kiểm tra. Hãy thử lại khi nó đã được xử lý xong.",
-  "exchangeWriteGateJournalUnreadable": "Chúng tôi không thể kiểm tra các yêu cầu trước đó của bạn đến sàn giao dịch. Hãy thử lại.",
   "exchangeStepUnverified": "Chúng tôi không thể kiểm tra sàn giao dịch đã nhận yêu cầu này hay chưa. Hãy kiểm tra lại trước khi tạo yêu cầu mới.",
   "exchangeStepTimedOut": "Việc này mất nhiều thời gian hơn dự kiến. Bạn có thể kiểm tra lại hoặc rời đi và quay lại sau.",
   "exchangeAmountNoRate": "Giá bitcoin hiện không khả dụng. Hãy thử lại.",

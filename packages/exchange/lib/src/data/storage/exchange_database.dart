@@ -28,34 +28,8 @@ class LegacyImportReceipts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Exchange writes that ended with an unknown outcome. An entry is open while
-/// [settledAtMs] is null. [request] is a JSON object of text values: what was
-/// sent, without secrets.
-@DataClassName('UnknownWriteRow')
-class UnknownWrites extends Table {
-  TextColumn get id => text()();
-  TextColumn get kind => text()();
-  TextColumn get environment => text().customConstraint(
-    "NOT NULL CHECK (environment IN ('mainnet', 'testnet'))",
-  )();
-  IntColumn get sessionEpoch => integer().nullable()();
-  TextColumn get orderId => text().nullable()();
-  TextColumn get request => text()();
-  IntColumn get recordedAtMs => integer()();
-  IntColumn get settledAtMs => integer().nullable()();
-  TextColumn get settlement => text().nullable()();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
-
 @DriftDatabase(
-  tables: [
-    ExchangeApiCredentials,
-    ExchangeBasicAuth,
-    LegacyImportReceipts,
-    UnknownWrites,
-  ],
+  tables: [ExchangeApiCredentials, ExchangeBasicAuth, LegacyImportReceipts],
 )
 class ExchangeDatabase extends $ExchangeDatabase {
   static const schema = 1;

@@ -398,7 +398,7 @@ void main() {
     test('the create carries the amount in the unit it was entered in', () {
       final ordering = buyOrderingState as BuyOrdering;
       expect(ordering.request.orderAmount, isA<FiatAmount>());
-      expect(ordering.request.journal.type, OrderType.buy);
+      expect(ordering.request.sent.type, OrderType.buy);
       expect(
         transitionBuyFlow(buyEntryState, const BuyContinuePressed()).state,
         isA<BuyEntry>(),
@@ -473,38 +473,6 @@ void main() {
         const BuyOrderEffect(OrderStopTimers('b-1')),
         BuyConfirmEffect(ConfirmSend(BuyConfirmTarget(buyOrder()), 1)),
       ]);
-    });
-
-    test('an open buyConfirm entry starts the confirm in Verifying', () {
-      final entry = UnknownWrite(
-        id: 'u',
-        kind: UnknownWriteKind.buyConfirm,
-        environment: ExchangeEnvironment.mainnet,
-        sessionEpoch: 1,
-        orderId: 'b-1',
-        request: const {},
-        recordedAt: DateTime.utc(2026, 11, 24),
-      );
-      final review = applyBuy(buyFlowStart(buySession).state, [
-        BuyContextLoaded(1, ReadGot(buyContextWith(openEntries: [entry]))),
-        const BuyAmountChanged(
-          AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
-        ),
-        BuyDestinationChanged(
-          PickResolved(buyLiquidWallet.option, const Ok(buyLiquidDestination)),
-        ),
-        const BuyAmountChanged(AmountTyped('10')),
-        const BuyContinuePressed(),
-        BuyOrderChanged(OrderCreateAnswered(1, buyDone(buyOrder()))),
-      ]).state;
-      final next = transitionBuyFlow(
-        review,
-        BuyConfirmPressed(buyBeforeDeadline),
-      );
-      expect(
-        (next.state as BuyConfirming).confirm,
-        isA<ConfirmVerifying<BuyConfirmTarget, BuyOrder>>(),
-      );
     });
   });
 

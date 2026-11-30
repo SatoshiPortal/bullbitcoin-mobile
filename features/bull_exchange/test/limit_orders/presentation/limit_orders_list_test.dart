@@ -162,7 +162,9 @@ void main() {
         cancelling,
         ListCancelAllAnswered(
           cancelling.attempt,
-          const CancelAllGateRefused(WriteGateJournalUnreadable()),
+          const CancelAllGateRefused(
+            WriteGateBusy(FinancialWriteKind.limitOrderCancel),
+          ),
         ),
       ).state,
       isA<ListShown>().having(

@@ -7,7 +7,7 @@ import '../buy_fixtures.dart';
 
 final _order = buyOrder(status: OrderStatus.inProgress);
 const _fee = AccelerateFee(satPerVbyte: 2.5, sats: 350, fiatPerBitcoin: 50000);
-final _quote = AccelerateQuote(_order, _fee, const []);
+final _quote = AccelerateQuote(_order, _fee);
 
 AccelerateFlowNext _apply(
   AccelerateFlowState state,
@@ -157,26 +157,6 @@ void main() {
         _confirming,
       ),
       isTrue,
-    );
-  });
-
-  test('an open accelerate entry starts in Verifying', () {
-    final entry = UnknownWrite(
-      id: 'u',
-      kind: UnknownWriteKind.accelerate,
-      environment: ExchangeEnvironment.mainnet,
-      orderId: 'b-1',
-      request: const {},
-      recordedAt: DateTime.utc(2026, 11, 24),
-    );
-    final ready = _apply(_loading, [
-      AccelerateLoaded(1, ReadGot(AccelerateQuote(_order, _fee, [entry]))),
-    ]).state;
-    expect(
-      _confirmOf(
-        transitionAccelerateFlow(ready, const AccelerateConfirmPressed()).state,
-      ),
-      isA<ConfirmVerifying<AccelerateTarget, BuyOrder>>(),
     );
   });
 
