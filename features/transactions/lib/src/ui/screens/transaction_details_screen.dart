@@ -259,10 +259,9 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       // The single route-level back handler for both views.
       child: SettlementSyncPoller(
         walletId: waiting ? broadcast.walletId : target?.walletId,
-        active: waiting
-            ? !expired
-            : view == TransactionDetailsView.status &&
-                  statusState.settlementPending,
+        // Settlement is observed while either view is shown: the details
+        // display it too, and a user may stay there until it confirms.
+        active: waiting ? !expired : statusState.settlementPending,
         isLiquid: waiting ? broadcast.isLiquid : (target?.isLiquid ?? false),
         poll: waiting ? _syncBroadcast : widget.pollSettlement,
         child: PopScope(
