@@ -540,7 +540,13 @@ void main() {
     );
     expect(seedGroup.group.ambiguous, isTrue);
     expect(seedGroup.failure, isA<BackupMetadataIncompatibleFailure>());
-    expect(storage.created, before, reason: 'nothing of it was published');
+    // The watch-only account has no label to its name: it is published, the
+    // ambiguous seed account is not.
+    expect(
+      storage.created,
+      before + 1,
+      reason: 'nothing of the ambiguous account was published',
+    );
     // And a file another phone published for that key is attributed to no one.
     expect(
       (await discover(b)).where((backup) => !backup.group.isWatchOnly),

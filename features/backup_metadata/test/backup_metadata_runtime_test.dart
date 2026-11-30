@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:labels/backup.dart';
 import 'package:backup_storage/backup_storage.dart';
@@ -13,11 +12,14 @@ import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
+import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'support/fake_backup_secrets.dart';
+import 'support/fake_folder_platform.dart';
 import 'support/memory_backup_storage.dart';
 
 void main() {
@@ -984,6 +986,65 @@ void main() {
         (_) => throw StateError('status'),
       );
       expect(status.destination, isNull);
+    });
+  });
+
+  group('with the real folder storage over a native fake', () {
+    late FakeFolderPlatform platform;
+    late FolderBackupStorage folder;
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+
+    BackupMetadataRepositoryImpl folderRepository() =>
+        BackupMetadataRepositoryImpl(
+          store: BackupMetadataStore(path: path, key: testJournalKey),
+          inventory: inventory,
+          labels: labels,
+          secrets: secrets,
+          codec: const _Codec(),
+          storages: [folder],
+        );
+
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      platform = FakeFolderPlatform();
+      folder = FolderBackupStorage(
+        BackupFolderGrantStore(
+          BackupMetadataStore(path: path, key: testJournalKey),
+        ),
+      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, platform.invoke);
+    });
+
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    test('stage, confirm and back up writes the folder', () async {
+      final repository = folderRepository();
+      final staged = await repository.stage(BackupDestination.folder, {
+        'group',
+      }, reselect: true);
+      final confirmation = staged.fold(
+        (value) => value,
+        (failure) => throw StateError('stage $failure'),
+      );
+      expect(confirmation.accountName, 'Documents');
+      expect(platform.persisted, {platform.tree}, reason: 'pick survives');
+
+      final included = await repository.include({'group'}, confirmation);
+      expect(included, isA<Ok<void, BackupMetadataFailure>>());
+      expect(platform.persisted, {platform.tree}, reason: 'grant survives');
+
+      final status = (await repository.run()).fold(
+        (value) => value,
+        (failure) => throw StateError('run $failure'),
+      );
+      final group = status.groups.single;
+      expect(group.failure, isNull, reason: '${group.actionNeeded}');
+      expect(platform.files(platform.tree), hasLength(1));
+      expect(group.lastDurableBackup, isNotNull);
     });
   });
 

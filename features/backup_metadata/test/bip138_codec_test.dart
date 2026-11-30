@@ -145,6 +145,28 @@ void main() {
     },
   );
 
+  test(
+    'a wallet without any Bitcoin label is encrypted and read back',
+    () async {
+      final group = _group();
+      final empty = BackupContent(
+        labels: LabelsSnapshot(
+          records: const [],
+          unattributedCount: 0,
+          skippedCount: 0,
+        ),
+        wallets: [_wallet()],
+        derivations: const [],
+      );
+
+      final bytes = await _encrypt(group, empty);
+      final restored = await _decode(group, bytes);
+
+      expect(restored?.labels.records, isEmpty);
+      expect(restored?.wallets.single.label, 'Savings');
+    },
+  );
+
   test('the digest follows the content, not the order of its records', () {
     final group = _group();
     String digest(BackupContent content) => (_codec.prepare(
