@@ -585,6 +585,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         final selection = state.selection;
         return BackupSummary(
           enabled: selection.destination != null && selection.groups.isNotEmpty,
+          destination: selection.destination,
           lastDurableBackup: state.lastVerified(selection.lineage),
         );
       });
