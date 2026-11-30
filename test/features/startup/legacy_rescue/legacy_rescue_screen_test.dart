@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:screen_privacy/screen_privacy.dart';
+import 'package:secrets/testing.dart';
 import 'package:startup/testing.dart';
 
 import 'fakes.dart';
@@ -13,7 +14,7 @@ import 'fakes.dart';
 const _privacyChannel = MethodChannel('com.flutterplaza.no_screenshot_methods');
 
 Widget _screen({
-  FakeRescuePort? rescue,
+  LegacyRescuePort? rescue,
   FakeLabelsSnapshotPort? snapshot,
   LegacyLabelsSavePort? save,
   LegacyLabelsVerifyPort? verify,
@@ -980,6 +981,67 @@ void main() {
     expect(find.text('Next steps'), findsNothing);
     expect(find.text('Enter your PIN'), findsNothing);
   });
+
+  testWidgets(
+    'a lock during the first inspection admits it again only on resume',
+    (tester) async {
+      // The real adapter over the scripted transport: only a real revoke
+      // cancels the classification that is already suspended natively.
+      final transport = FakeLegacyRescueTransport();
+      final gate = Completer<void>();
+      transport.pendingInspection = gate;
+
+      await tester.pumpWidget(
+        _screen(
+          rescue: LegacyRescueAdapter(
+            open: ({bool Function()? isCancelled}) =>
+                openLegacyRescueForTest(transport, isCancelled: isCancelled),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(transport.calls, ['inspect']);
+      expect(find.text('Enter your PIN'), findsNothing);
+
+      // The app becomes inactive while the classification is suspended. The
+      // paused state disables frames, so only the ports are observed until the
+      // resume rebuilds the screen.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+
+      gate.complete();
+      await tester.pump();
+
+      expect(
+        transport.calls,
+        ['inspect'],
+        reason:
+            'the store is not prepared and the historical PIN budget is not '
+            'started while the app is away',
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+
+      expect(
+        transport.calls,
+        ['inspect', 'inspect', 'prepare'],
+        reason: 'the resume is the only thing that admits again, exactly once',
+      );
+      expect(find.text('Enter your PIN'), findsOneWidget);
+
+      // A later background pass keeps the admitted store: the resume recaptures
+      // labels, it never admits a second time.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await _settle(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+
+      expect(transport.calls.where((call) => call == 'prepare'), hasLength(1));
+      expect(transport.calls.where((call) => call == 'inspect'), hasLength(2));
+      expect(find.text('Enter your PIN'), findsOneWidget);
+    },
+  );
 
   testWidgets('a revealed PIN entry is reset and hidden after backgrounding', (
     tester,

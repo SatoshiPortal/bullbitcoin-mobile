@@ -2,9 +2,40 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/testing.dart';
 import 'package:startup/testing.dart';
 
 import 'fakes.dart';
+
+/// The real adapter over the package's scripted transport.
+///
+/// These admission tests use it instead of [FakeRescuePort] because the defect
+/// they cover lives in the adapter's generation: only a real revoke cancels an
+/// inspection that is already suspended in the native classification.
+LegacyRescueAdapter adapterOver(FakeLegacyRescueTransport transport) {
+  return LegacyRescueAdapter(
+    open: ({bool Function()? isCancelled}) =>
+        openLegacyRescueForTest(transport, isCancelled: isCancelled),
+  );
+}
+
+/// The cubit over [adapter], with the labels ports scripted as usual.
+LegacyRescueCubit cubitOver(
+  LegacyRescueAdapter adapter, {
+  FakeLabelsSnapshotPort? labelsSnapshot,
+}) {
+  return LegacyRescueCubit(
+    inspect: InspectLegacyRescueUsecase(adapter),
+    authorizePin: AuthorizeLegacyRescuePinUsecase(adapter),
+    readSecret: ReadLegacyRescueSecretUsecase(adapter),
+    release: ReleaseLegacyRescueUsecase(adapter),
+    readLabelsSnapshot: ReadLegacyLabelsSnapshotUsecase(
+      labelsSnapshot ?? FakeLabelsSnapshotPort(count: 0),
+    ),
+    saveLabels: SaveLegacyLabelsUsecase(FakeLabelsSavePort()),
+    verifyLabels: VerifyLegacyLabelsUsecase(FakeLabelsVerifyPort()),
+  );
+}
 
 Future<LegacyRescueCubit> started({
   FakeRescuePort? rescue,
@@ -1393,6 +1424,124 @@ void main() {
         isFalse,
         reason: 'an unreadable wallet must close the final instructions',
       );
+    });
+  });
+
+  group('admission and the lifecycle lock', () {
+    test('a lock during the first inspection stops it before it prepares the '
+        'store', () async {
+      final transport = FakeLegacyRescueTransport();
+      final gate = Completer<void>();
+      transport.pendingInspection = gate;
+      final cubit = cubitOver(adapterOver(transport));
+      addTearDown(cubit.close);
+
+      final starting = cubit.start();
+      await pumpEventQueue();
+      expect(transport.calls, ['inspect']);
+
+      // The app goes inactive while the native classification is suspended.
+      await cubit.lock();
+      gate.complete();
+      await starting;
+
+      expect(
+        transport.calls,
+        ['inspect'],
+        reason:
+            'the preparation that reads the historical PIN state and starts '
+            'its persistent budget never runs in the background',
+      );
+      expect(
+        cubit.state.stage,
+        LegacyRescueStage.admitting,
+        reason: 'nothing is admitted while the app is away',
+      );
+      expect(transport.pins, isEmpty);
+
+      // Only the foreground may admit again, and it does so exactly once.
+      await cubit.resume();
+
+      expect(transport.calls, [
+        'inspect',
+        'inspect',
+        'prepare',
+      ], reason: 'one fresh classification, then its preparation');
+      expect(cubit.state.stage, LegacyRescueStage.pinGate);
+      expect(cubit.state.pinRequired, isTrue);
+
+      // A resume with no new lock never admits a second time.
+      await cubit.resume();
+      expect(transport.calls.where((call) => call == 'inspect'), hasLength(2));
+      expect(transport.calls.where((call) => call == 'prepare'), hasLength(1));
+    });
+
+    test('a lock during the resumed admission cancels that one too', () async {
+      final transport = FakeLegacyRescueTransport();
+      final first = Completer<void>();
+      transport.pendingInspection = first;
+      final cubit = cubitOver(adapterOver(transport));
+      addTearDown(cubit.close);
+
+      final starting = cubit.start();
+      await pumpEventQueue();
+      await cubit.lock();
+      first.complete();
+      await starting;
+      expect(cubit.state.stage, LegacyRescueStage.admitting);
+
+      // The resume starts a second classification, which a second lock ends
+      // while it is suspended too.
+      final second = Completer<void>();
+      transport.pendingInspection = second;
+      final resuming = cubit.resume();
+      await pumpEventQueue();
+      expect(transport.calls.where((call) => call == 'inspect'), hasLength(2));
+
+      await cubit.lock();
+      second.complete();
+      await resuming;
+
+      expect(
+        transport.calls.where((call) => call == 'prepare'),
+        isEmpty,
+        reason: 'neither attempt prepared the store while the app was away',
+      );
+      expect(cubit.state.stage, LegacyRescueStage.admitting);
+
+      transport.pendingInspection = null;
+      await cubit.resume();
+
+      expect(transport.calls.where((call) => call == 'inspect'), hasLength(3));
+      expect(transport.calls.where((call) => call == 'prepare'), hasLength(1));
+      expect(cubit.state.stage, LegacyRescueStage.pinGate);
+    });
+
+    test('a session that survived its lock is never admitted again', () async {
+      final transport = FakeLegacyRescueTransport();
+      final cubit = cubitOver(adapterOver(transport));
+      addTearDown(cubit.close);
+
+      await cubit.start();
+      expect(cubit.state.stage, LegacyRescueStage.pinGate);
+
+      await cubit.lock();
+      expect(cubit.state.stage, LegacyRescueStage.pinGate);
+      expect(
+        transport.calls.where((call) => call == 'lock'),
+        hasLength(1),
+        reason: 'the prepared session is closed natively, as before',
+      );
+
+      await cubit.resume();
+
+      expect(
+        transport.calls.where((call) => call == 'inspect'),
+        hasLength(1),
+        reason: 'an admitted session keeps its admission',
+      );
+      expect(transport.calls.where((call) => call == 'prepare'), hasLength(1));
+      expect(cubit.state.stage, LegacyRescueStage.pinGate);
     });
   });
 }
