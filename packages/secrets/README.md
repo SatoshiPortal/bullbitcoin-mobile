@@ -71,7 +71,8 @@ Secret
 |   |-- psbt(psbt, network:, scriptType:, [accountIndex: 0]) -> String
 |   `-- pset(pset, network:) -> String
 |-- backup
-|   `-- recoverbull([metadata: const {}]) -> ({VaultKey key, EncryptedVault vault})
+|   |-- recoverbull([metadata: const {}]) -> ({VaultKey key, EncryptedVault vault})
+|   `-- recoverbullPasskey(backupId:, rpId:, credentialId:, [metadata: const {}]) -> ({VaultKey key, EncryptedVault vault})
 |-- verify
 |   |-- passphrase(candidate) -> bool
 |   |-- mnemonic(words) -> bool
@@ -189,6 +190,8 @@ Sealed display and challenge widgets obtain language in the same read as the wor
 ## Recovery and module keys
 
 `secret.backup.recoverbull(metadata:)` returns `({EncryptedVault vault, VaultKey key})`. `EncryptedVault.json` is the encoded document, not a filesystem path. It contains no key. `secrets.recoverbull.restore(vault:, key:, passphrase:)` decrypts and imports the words internally, returning `RestoredVault`: a `Secret` and the caller's metadata. Restoring a vault whose secret already exists returns the existing handle, described with that entry's own language even when the vault's differs; direct `import` remains strict about duplicates. Every new RecoverBull vault stores its language in the reserved `mnemonicLanguage` plaintext field spelled as bip39's `Language.label`, including `english`. Historical keyless vaults restore as English unchanged. Open, restore and fingerprint inspection honor it; unknown values return `InvalidVaultFailure`. Caller metadata cannot override `mnemonic` or `mnemonicLanguage` and is snapshotted before the keystore read; a historical caller `language` key stays free and is returned untouched. The vault contains no passphrase; supply one separately when restoring a passphrase-protected Bitcoin wallet. The passphrase is supplied separately and verified against the vault key before import.
+
+`secret.backup.recoverbullPasskey(backupId:, rpId:, credentialId:, metadata:)` seals the same words, language and caller metadata into a version 2 RecoverBull file bound to those bytes, and returns the same `({EncryptedVault vault, VaultKey key})`. The passkey protects only the server copy of that key; the file keeps the ordinary BIP85 key, including its passphrase, so open, restore and fingerprint verification are unchanged and a passphrase-protected wallet still reports `VaultIdentityMismatchFailure` until the passphrase is supplied. The RecoverBull format library owns the id, relying-party and credential validation; no passkey material enters this package.
 
 `secrets.recoverbull.fingerprint(vault:, key:, passphrase:)` checks the candidate against the derived vault key and returns its fingerprint without accessing the keystore. It never trusts a fingerprint in metadata and never imports a temporary secret. Explicitly allowing an unverified empty-passphrase sibling does not certify the backup. The vault encryption key is derived from the original secret, including its passphrase, even though the encrypted payload contains words and their language without the passphrase.
 

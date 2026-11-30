@@ -483,6 +483,8 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'silentPaymentsAccount': 'capability',
       // ciphertext plus the key that opens it
       'backupRecoverbull': 'ciphertext',
+      // ciphertext plus the same ordinary BIP85 key, in the version 2 container
+      'backupRecoverbullPasskey': 'ciphertext',
     };
 
     // Every public member of `Secret`, whatever it returns. M2 (Codex,

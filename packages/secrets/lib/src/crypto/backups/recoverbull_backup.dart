@@ -24,6 +24,11 @@ import 'package:meta/meta.dart';
 /// already in users' hands: the plaintext is a JSON object with the
 /// words under [_kMnemonic] alongside whatever the caller adds, and the
 /// encrypted file carries its own derivation path under `path`.
+///
+/// Two file formats share that contract. Version 1 is password-derived;
+/// version 2 ([RecoverBull.createPasskeyBackup]) binds the file to a raw
+/// backup id and a passkey, but keeps the same BIP85 [backupKey] and the
+/// same plaintext. The passkey never reaches this class.
 final class RecoverBullBackup {
   @internal
   const RecoverBullBackup();
@@ -90,6 +95,56 @@ final class RecoverBullBackup {
     required Map<String, dynamic> metadata,
     required String backupKey,
     required String derivationPath,
+  }) => _sealFile(
+    words: words,
+    language: language,
+    metadata: metadata,
+    backupKey: backupKey,
+    derivationPath: derivationPath,
+    create: (secret, key) =>
+        RecoverBull.createBackup(secret: secret, backupKey: key),
+  );
+
+  /// Seals [words] as a version 2 file under the same BIP85 [backupKey].
+  ///
+  /// The passkey only protects the server envelope that carries this key;
+  /// the file itself keeps the password-derived contract: the format library
+  /// derives its encryption key from [backupKey] and [backupId], and the
+  /// plaintext is assembled exactly as in [seal]. [rpId] and [credentialId]
+  /// are validated and canonicalized by that library, so this layer adds no
+  /// protocol rules of its own.
+  String sealPasskey({
+    required List<String> words,
+    required Language language,
+    required Map<String, dynamic> metadata,
+    required String backupKey,
+    required String derivationPath,
+    required List<int> backupId,
+    required String rpId,
+    required List<int> credentialId,
+  }) => _sealFile(
+    words: words,
+    language: language,
+    metadata: metadata,
+    backupKey: backupKey,
+    derivationPath: derivationPath,
+    create: (secret, key) => RecoverBull.createPasskeyBackup(
+      backupId: backupId,
+      rpId: rpId,
+      credentialId: credentialId,
+      secret: secret,
+      backupKey: key,
+    ),
+  );
+
+  String _sealFile({
+    required List<String> words,
+    required Language language,
+    required Map<String, dynamic> metadata,
+    required String backupKey,
+    required String derivationPath,
+    required BackupContainer Function(List<int> secret, List<int> backupKey)
+    create,
   }) {
     // Validated by `Secret.backupRecoverbull` before the boundary, where the
     // caller still gets an ArgumentError with this package's message.
@@ -103,9 +158,9 @@ final class RecoverBullBackup {
       _kMnemonic: words,
       _kLanguage: language.label,
     });
-    final sealed = RecoverBull.createBackup(
-      secret: utf8.encode(plaintext),
-      backupKey: convert.hex.decode(_normalize(backupKey)),
+    final sealed = create(
+      utf8.encode(plaintext),
+      convert.hex.decode(_normalize(backupKey)),
     ).toJson();
 
     // The path travels with the file so a restore can re-derive the key
@@ -127,9 +182,9 @@ final class RecoverBullBackup {
   /// file that was never a vault.
   ({List<String> words, Language language, Map<String, dynamic> metadata})
   open({required String file, required String backupKey}) {
-    final BullBackup backup;
+    final BackupContainer backup;
     try {
-      backup = BullBackup.fromJson(file);
+      backup = BackupContainer.fromJson(file);
     } on Exception {
       throw const InvalidVault('file is not a RecoverBull vault');
     }

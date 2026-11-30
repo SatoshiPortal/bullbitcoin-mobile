@@ -177,6 +177,21 @@ extension type const SecretBackup._(Secret _secret) {
   Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
   recoverbull({Map<String, dynamic> metadata = const {}}) =>
       _secret.backupRecoverbull(metadata: metadata);
+
+  /// Seals words into a version 2 RecoverBull vault bound to a backup id, relying party and credential. The key derivation still honours the passphrase. See [Secret.backupRecoverbullPasskey].
+  @useResult
+  Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
+  recoverbullPasskey({
+    required List<int> backupId,
+    required String rpId,
+    required List<int> credentialId,
+    Map<String, dynamic> metadata = const {},
+  }) => _secret.backupRecoverbullPasskey(
+    backupId: backupId,
+    rpId: rpId,
+    credentialId: credentialId,
+    metadata: metadata,
+  );
 }
 
 /// The Silent Payments account, opened inside the package.

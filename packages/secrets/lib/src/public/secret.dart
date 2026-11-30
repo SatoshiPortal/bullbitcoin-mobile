@@ -10,6 +10,15 @@ import 'package:secrets/src/domain/domain.dart';
 import 'package:secrets/src/crypto/crypto.dart';
 import 'package:unorm_dart/unorm_dart.dart' show nfkd;
 
+/// Seals an assembled vault plaintext under a BIP85 backup key.
+typedef _SealRecoverbull = String Function({
+  required List<String> words,
+  required Language language,
+  required Map<String, dynamic> metadata,
+  required String backupKey,
+  required String derivationPath,
+});
+
 /// An entry found in the keystore, either usable or individually unreadable.
 sealed class SecretEntry {
   const SecretEntry._();
@@ -268,7 +277,49 @@ final class Secret extends SecretEntry {
   /// The vault contains the words and their language, without the passphrase. Its encryption key derives from the original seed, including the passphrase. Restoring a passphrase-protected wallet requires that passphrase separately.
   @internal
   Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
-  backupRecoverbull({Map<String, dynamic> metadata = const {}}) async {
+  backupRecoverbull({Map<String, dynamic> metadata = const {}}) =>
+      _backupRecoverbull(metadata: metadata, seal: Backup.recoverbull.seal);
+
+  /// Seals this secret into a version 2 RecoverBull vault bound to [backupId], [rpId] and [credentialId], returning the same shapes as [backupRecoverbull].
+  ///
+  /// The passkey protects only the server copy of [VaultKey]; the file keeps the ordinary BIP85 key, so restoration still verifies the passphrase and requires it separately. The three binding values are validated and canonicalized by the backup format library. [backupId] and [credentialId] are copied before sealing so later mutation cannot change what the file binds. No network.
+  @internal
+  Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
+  backupRecoverbullPasskey({
+    required List<int> backupId,
+    required String rpId,
+    required List<int> credentialId,
+    Map<String, dynamic> metadata = const {},
+  }) {
+    final id = List<int>.of(backupId);
+    final credential = List<int>.of(credentialId);
+    return _backupRecoverbull(
+      metadata: metadata,
+      seal:
+          ({
+            required List<String> words,
+            required Language language,
+            required Map<String, dynamic> metadata,
+            required String backupKey,
+            required String derivationPath,
+          }) => Backup.recoverbull.sealPasskey(
+            words: words,
+            language: language,
+            metadata: metadata,
+            backupKey: backupKey,
+            derivationPath: derivationPath,
+            backupId: id,
+            rpId: rpId,
+            credentialId: credential,
+          ),
+    );
+  }
+
+  Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
+  _backupRecoverbull({
+    required Map<String, dynamic> metadata,
+    required _SealRecoverbull seal,
+  }) async {
     // The repository awaits the keystore. Freeze the validated top-level
     // fields so the caller cannot inject a reserved key before sealing ends.
     final snapshot = Map<String, dynamic>.unmodifiable(metadata);
@@ -284,7 +335,7 @@ final class Secret extends SecretEntry {
       log.fine('secret.backup.sealed');
       return (
         vault: EncryptedVault(
-          json: Backup.recoverbull.seal(
+          json: seal(
             words: m.words,
             language: m.language,
             metadata: snapshot,
