@@ -151,3 +151,33 @@ final class _VerificationRejected implements Exception {
 final class LegacyImportDeferred extends LegacyImportFailure {
   const LegacyImportDeferred();
 }
+
+/// A marker a read-only inspection cannot read or cannot trust.
+///
+/// A nested `sealed` family of [LegacyImportFailure]: marker inspection is one
+/// more way the legacy import refuses, so it stays in the member's single
+/// public failure hierarchy while its own switches stay exhaustive. Failures
+/// here never carry a path or file content.
+sealed class CutoverMarkerFailure extends LegacyImportFailure {
+  const CutoverMarkerFailure();
+}
+
+/// No marker has been published yet.
+final class CutoverMarkerMissing extends CutoverMarkerFailure {
+  const CutoverMarkerMissing();
+}
+
+/// The marker is temporary, truncated, malformed or internally contradictory.
+final class CutoverMarkerUnreadable extends CutoverMarkerFailure {
+  const CutoverMarkerUnreadable();
+}
+
+/// The marker advertises a protocol or version this build does not decode.
+final class CutoverMarkerUnsupported extends CutoverMarkerFailure {
+  const CutoverMarkerUnsupported();
+}
+
+/// The marker is `retiring` or `retired`.
+final class CutoverMarkerNotImporting extends CutoverMarkerFailure {
+  const CutoverMarkerNotImporting();
+}
