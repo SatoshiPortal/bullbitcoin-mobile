@@ -40,10 +40,15 @@ final class LegacyRescueWalletState {
 
   final LegacyRescueWalletStatus status;
 
+  /// The safe recovery kind, or `null` until an authorized read has seen the
+  /// entry. Raw bytes still render, but they never unlock the final steps.
+  final LegacyRescueRecoveryKind? recovery;
+
   const LegacyRescueWalletState({
     required this.wallet,
     required this.number,
     this.status = LegacyRescueWalletStatus.sealed,
+    this.recovery,
   });
 
   String get id => wallet.id;
@@ -51,6 +56,8 @@ final class LegacyRescueWalletState {
   bool get isOpened => status == LegacyRescueWalletStatus.opened;
 
   bool get isUnreadable => status == LegacyRescueWalletStatus.unreadable;
+
+  bool get isBytesOnly => recovery == LegacyRescueRecoveryKind.bytesOnly;
 }
 
 const Object _unset = Object();
@@ -83,12 +90,20 @@ final class LegacyRescueState {
   final int? labelCount;
 
   /// The adapter's opaque revision of the validated labels bytes, or `null`
-  /// while unknown. A saved file and its readback are preserved only while a
-  /// later capture keeps the same count *and* the same revision.
+  /// while unknown. A saved file and its readback are proof only for the exact
+  /// revision they started from; see [labelsSavedRevision].
   final int? labelsRevision;
 
-  final bool labelsSaved;
-  final bool labelsVerified;
+  /// The revision of the validated bytes the saved file was produced from.
+  ///
+  /// A save or a readback is proof only for the exact snapshot it started
+  /// from: [labelsSaved] and [labelsVerified] compare this with the current
+  /// [labelsRevision], so a captured revision B cannot inherit a result for A.
+  final int? labelsSavedRevision;
+
+  /// The revision of the validated bytes the readback proved.
+  final int? labelsVerifiedRevision;
+
   final bool labelsLoading;
   final bool labelsSaving;
   final bool labelsVerifying;
@@ -113,8 +128,8 @@ final class LegacyRescueState {
     this.wallets = const [],
     this.labelCount,
     this.labelsRevision,
-    this.labelsSaved = false,
-    this.labelsVerified = false,
+    this.labelsSavedRevision,
+    this.labelsVerifiedRevision,
     this.labelsLoading = false,
     this.labelsSaving = false,
     this.labelsVerifying = false,
@@ -133,16 +148,55 @@ final class LegacyRescueState {
 
   bool get anyWalletUnreadable => wallets.any((wallet) => wallet.isUnreadable);
 
+  /// At least one expected wallet is stored as raw seed bytes. This app can
+  /// show them but has no verified restore path, so the final instructions must
+  /// never be offered.
+  bool get anyBytesOnlyWallet => wallets.any((wallet) => wallet.isBytesOnly);
+
   /// The single attestation is offered only once every expected wallet was
-  /// read and its sealed viewer rendered. A wallet that cannot be read keeps
-  /// it unavailable, without affecting the other wallets or the labels.
+  /// read, its sealed viewer rendered and every entry has a recovery path this
+  /// app can prove. An unreadable or raw-bytes wallet keeps it unavailable,
+  /// without affecting the other wallets or the labels.
   bool get attestationAvailable =>
       stage == LegacyRescueStage.backup &&
       !anyWalletUnreadable &&
+      !anyBytesOnlyWallet &&
       allExpectedWalletsOpened;
 
+  /// A saved file counts only for the exact opaque snapshot revision it was
+  /// produced from, and only once that snapshot is the current one: while a
+  /// capture is in flight the held revision may be about to be replaced.
+  bool get labelsSaved {
+    final count = labelCount;
+    final revision = labelsRevision;
+    return !labelsLoading &&
+        count != null &&
+        count > 0 &&
+        revision != null &&
+        labelsSavedRevision == revision;
+  }
+
+  /// A readback proves only the exact opaque snapshot revision it started from,
+  /// and only while no capture is in flight: a capture that started after the
+  /// readback may return revision B, so the proof names the previous bytes
+  /// until the answer arrives. The recorded revisions are preserved, not
+  /// cleared, so an unchanged answer makes the proof usable again.
+  bool get labelsVerified {
+    final count = labelCount;
+    final revision = labelsRevision;
+    return !labelsLoading &&
+        count != null &&
+        count > 0 &&
+        revision != null &&
+        labelsVerifiedRevision == revision;
+  }
+
   /// Zero labels needs no file; a non-zero count needs an exact readback.
-  bool get labelsSatisfied => labelsVerified || labelCount == 0;
+  ///
+  /// A capture in flight leaves both branches unresolved: the revision, and
+  /// even a zero count, are what the next answer may change.
+  bool get labelsSatisfied =>
+      labelsVerified || (!labelsLoading && labelCount == 0);
 
   /// Final instructions are derived from the gates only, never stored.
   bool get nextStepsUnlocked =>
@@ -164,8 +218,8 @@ final class LegacyRescueState {
     List<LegacyRescueWalletState>? wallets,
     Object? labelCount = _unset,
     Object? labelsRevision = _unset,
-    bool? labelsSaved,
-    bool? labelsVerified,
+    Object? labelsSavedRevision = _unset,
+    Object? labelsVerifiedRevision = _unset,
     bool? labelsLoading,
     bool? labelsSaving,
     bool? labelsVerifying,
@@ -191,8 +245,12 @@ final class LegacyRescueState {
       labelsRevision: identical(labelsRevision, _unset)
           ? this.labelsRevision
           : labelsRevision as int?,
-      labelsSaved: labelsSaved ?? this.labelsSaved,
-      labelsVerified: labelsVerified ?? this.labelsVerified,
+      labelsSavedRevision: identical(labelsSavedRevision, _unset)
+          ? this.labelsSavedRevision
+          : labelsSavedRevision as int?,
+      labelsVerifiedRevision: identical(labelsVerifiedRevision, _unset)
+          ? this.labelsVerifiedRevision
+          : labelsVerifiedRevision as int?,
       labelsLoading: labelsLoading ?? this.labelsLoading,
       labelsSaving: labelsSaving ?? this.labelsSaving,
       labelsVerifying: labelsVerifying ?? this.labelsVerifying,
@@ -217,6 +275,29 @@ final class LegacyRescueState {
               wallet: wallet.wallet,
               number: wallet.number,
               status: status,
+              recovery: wallet.recovery,
+            )
+          else
+            wallet,
+      ],
+    );
+  }
+
+  /// Records the safe recovery kind an authorized read reported, keeping the
+  /// wallet's status and ordinal.
+  LegacyRescueState withWalletRecovery(
+    String id,
+    LegacyRescueRecoveryKind recovery,
+  ) {
+    return copyWith(
+      wallets: [
+        for (final wallet in wallets)
+          if (wallet.id == id)
+            LegacyRescueWalletState(
+              wallet: wallet.wallet,
+              number: wallet.number,
+              status: wallet.status,
+              recovery: recovery,
             )
           else
             wallet,
@@ -229,8 +310,10 @@ final class LegacyRescueState {
   ///
   /// Labels are not protected by the historical PIN, so their count, a saved
   /// file, a verified readback and the result of an operation that is still in
-  /// flight are session-independent and stay. Only the snapshot refresh is
-  /// abandoned, because it belongs to the session that just ended.
+  /// flight are session-independent and stay. A proof still counts only while
+  /// its opaque revision matches the next capture; a changed revision makes
+  /// [labelsSaved] and [labelsVerified] false by derivation. Only the snapshot
+  /// refresh is abandoned, because it belongs to the session that just ended.
   LegacyRescueState locked(int epoch) {
     final stage = pinRequired
         ? LegacyRescueStage.pinGate
@@ -242,7 +325,11 @@ final class LegacyRescueState {
       pinChecking: false,
       wallets: [
         for (final wallet in wallets)
-          LegacyRescueWalletState(wallet: wallet.wallet, number: wallet.number),
+          LegacyRescueWalletState(
+            wallet: wallet.wallet,
+            number: wallet.number,
+            recovery: wallet.recovery,
+          ),
       ],
       labelsLoading: false,
       labelsSaving: false,

@@ -24,6 +24,21 @@ final class LegacyRescueWalletRef {
   int get hashCode => id.hashCode;
 }
 
+/// What this build can prove about restoring one expected wallet.
+///
+/// The kind is derived from the stored entry, never from its material: no
+/// words, passphrase or bytes cross this boundary. It stays `null` until an
+/// authorized read has seen the entry, because the pre-authorization inventory
+/// reports a count only.
+enum LegacyRescueRecoveryKind {
+  /// Stored BIP39 words, which this app can restore from a recovery phrase.
+  mnemonic,
+
+  /// Stored raw seed bytes, which this app can display but has no verified
+  /// path to restore. The final instructions stay unavailable.
+  bytesOnly,
+}
+
 /// The adapter's verdict for one expected wallet.
 ///
 /// The native reader returns every entry, including the ones it could not
@@ -38,7 +53,15 @@ final class LegacyRescueWallet {
   /// card offers support and a retry only.
   final bool isReadable;
 
-  const LegacyRescueWallet({required this.ref, this.isReadable = true});
+  /// The safe recovery kind of a readable entry, or `null` while the entry has
+  /// not been read yet. Never carries the seed itself.
+  final LegacyRescueRecoveryKind? recovery;
+
+  const LegacyRescueWallet({
+    required this.ref,
+    this.isReadable = true,
+    this.recovery,
+  });
 }
 
 /// A readable legacy seed, held by the adapter that produced it.
@@ -50,6 +73,10 @@ final class LegacyRescueWallet {
 abstract interface class LegacyRescueSecret {
   /// Whether the adapter still considers this handle readable.
   bool get isCurrent;
+
+  /// The safe recovery kind of this entry. Raw bytes are viewable but have no
+  /// proven restore path in this app.
+  LegacyRescueRecoveryKind get recovery;
 }
 
 /// What the previous install's storage means for this screen.

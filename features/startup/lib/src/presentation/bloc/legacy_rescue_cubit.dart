@@ -108,6 +108,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
                 LegacyRescueWalletState(
                   wallet: wallet.wallet,
                   number: wallet.number,
+                  recovery: wallet.recovery,
                 ),
             ],
           ),
@@ -190,6 +191,13 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     switch (result) {
       case Ok(:final value):
         _readWalletIds.add(wallet.id);
+        // The authorized read is where a safe recovery kind becomes known.
+        // Raw bytes stay viewable, but the state records them so the final
+        // instructions never claim a restore path this app cannot prove.
+        final current = state.walletById(wallet.id);
+        if (current != null && current.recovery != value.recovery) {
+          emit(state.withWalletRecovery(wallet.id, value.recovery));
+        }
         // A successful retry makes the wallet readable again, still closed: a
         // recovered secret is not an opening until its viewer renders.
         if (state.walletById(wallet.id)?.isUnreadable ?? false) {
@@ -253,10 +261,13 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   /// Saves the labels file. Separate from verification by design.
   Future<void> saveLabels() async {
     final count = state.labelCount;
+    final revision = state.labelsRevision;
     if (isClosed ||
         state.stage != LegacyRescueStage.backup ||
         count == null ||
         count == 0 ||
+        revision == null ||
+        state.labelsLoading ||
         state.labelsSaving ||
         state.labelsVerifying) {
       return;
@@ -268,20 +279,32 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     emit(
       state.copyWith(
         labelsSaving: true,
-        labelsSaved: false,
-        labelsVerified: false,
+        labelsSavedRevision: null,
+        labelsVerifiedRevision: null,
         labelsFailure: null,
       ),
     );
     final result = await _saveLabels.execute();
     if (isClosed || call != _labelsProofCall) return;
+    if (state.labelsRevision != revision) {
+      // A capture replaced the snapshot while the picker was open. The file
+      // this save produced belongs to bytes that are no longer current, so it
+      // is never recorded as proof for the new revision.
+      emit(
+        state.copyWith(
+          labelsSaving: false,
+          labelsFailure: const LegacyRescueLabelsOutdatedFailure(),
+        ),
+      );
+      return;
+    }
     switch (result) {
       case Ok():
         emit(
           state.copyWith(
             labelsSaving: false,
-            labelsSaved: true,
-            labelsVerified: false,
+            labelsSavedRevision: revision,
+            labelsVerifiedRevision: null,
             labelsFailure: null,
           ),
         );
@@ -289,8 +312,8 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
         emit(
           state.copyWith(
             labelsSaving: false,
-            labelsSaved: false,
-            labelsVerified: false,
+            labelsSavedRevision: null,
+            labelsVerifiedRevision: null,
             labelsFailure: failure,
           ),
         );
@@ -299,9 +322,12 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
 
   /// Reselects the saved labels file and proves a byte-identical readback.
   Future<void> verifyLabels() async {
+    final revision = state.labelsRevision;
     if (isClosed ||
         state.stage != LegacyRescueStage.backup ||
+        revision == null ||
         !state.labelsSaved ||
+        state.labelsLoading ||
         state.labelsSaving ||
         state.labelsVerifying) {
       return;
@@ -312,18 +338,29 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     emit(
       state.copyWith(
         labelsVerifying: true,
-        labelsVerified: false,
+        labelsVerifiedRevision: null,
         labelsFailure: null,
       ),
     );
     final result = await _verifyLabels.execute();
     if (isClosed || call != _labelsProofCall) return;
+    if (state.labelsRevision != revision) {
+      // The snapshot changed while the picker was open: this readback proved
+      // the previous bytes, not the ones the screen now holds.
+      emit(
+        state.copyWith(
+          labelsVerifying: false,
+          labelsFailure: const LegacyRescueLabelsOutdatedFailure(),
+        ),
+      );
+      return;
+    }
     switch (result) {
       case Ok():
         emit(
           state.copyWith(
             labelsVerifying: false,
-            labelsVerified: true,
+            labelsVerifiedRevision: revision,
             labelsFailure: null,
           ),
         );
@@ -331,7 +368,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
         emit(
           state.copyWith(
             labelsVerifying: false,
-            labelsVerified: false,
+            labelsVerifiedRevision: null,
             labelsFailure: failure,
           ),
         );
@@ -391,6 +428,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
             status: admission.wallets[index].isReadable
                 ? LegacyRescueWalletStatus.sealed
                 : LegacyRescueWalletStatus.unreadable,
+            recovery: admission.wallets[index].recovery,
           ),
       ],
       attested: false,
@@ -418,6 +456,11 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
           entry.ref.id,
           LegacyRescueWalletStatus.sealed,
         );
+      }
+      final recovery = entry.recovery;
+      if (recovery != null &&
+          next.walletById(entry.ref.id)?.recovery != recovery) {
+        next = next.withWalletRecovery(entry.ref.id, recovery);
       }
     }
     return next.copyWith(storageRechecked: true);
@@ -447,8 +490,8 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
         wallets: const [],
         labelCount: null,
         labelsRevision: null,
-        labelsSaved: false,
-        labelsVerified: false,
+        labelsSavedRevision: null,
+        labelsVerifiedRevision: null,
         labelsLoading: false,
         labelsSaving: false,
         labelsVerifying: false,
@@ -483,22 +526,47 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
     switch (result) {
       case Ok(:final value):
-        emit(
-          state.copyWith(
-            labelCount: value.count,
-            labelsRevision: value.revision,
-            labelsLoading: false,
-            labelsFailure: null,
-          ),
-        );
+        final previousRevision = state.labelsRevision;
+        final hadProof =
+            state.labelsSavedRevision != null ||
+            state.labelsVerifiedRevision != null;
+        final changed =
+            hadProof &&
+            previousRevision != null &&
+            previousRevision != value.revision;
+        if (changed) {
+          // A proof for the previous opaque revision cannot survive a capture
+          // of different bytes, even when the count is unchanged.
+          emit(
+            state.copyWith(
+              labelCount: value.count,
+              labelsRevision: value.revision,
+              labelsSavedRevision: null,
+              labelsVerifiedRevision: null,
+              labelsLoading: false,
+              labelsFailure: value.count == 0
+                  ? null
+                  : const LegacyRescueLabelsOutdatedFailure(),
+            ),
+          );
+        } else {
+          emit(
+            state.copyWith(
+              labelCount: value.count,
+              labelsRevision: value.revision,
+              labelsLoading: false,
+              labelsFailure: null,
+            ),
+          );
+        }
       case Err(:final failure):
         emit(
           state.copyWith(
             labelCount: null,
             labelsRevision: null,
+            labelsSavedRevision: null,
+            labelsVerifiedRevision: null,
             labelsLoading: false,
-            labelsSaved: false,
-            labelsVerified: false,
             labelsFailure: failure,
           ),
         );
@@ -506,11 +574,12 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   }
 
   /// Re-reads the labels count after a physical re-inspection. An unchanged
-  /// count preserves a verified file; a changed one makes the earlier
+  /// opaque revision preserves a verified file; a changed one makes the earlier
   /// readback outdated without touching the seed attestation.
   Future<void> _recheckLabels() async {
     final epoch = _sessionEpoch;
     final call = ++_labelsCall;
+    emit(state.copyWith(labelsLoading: true, labelsFailure: null));
     final result = await _readLabelsSnapshot.execute();
     if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
     switch (result) {
@@ -524,21 +593,24 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
             state.copyWith(
               labelCount: value.count,
               labelsRevision: value.revision,
+              labelsLoading: false,
               labelsFailure: null,
             ),
           );
         } else if (previousCount == value.count &&
             previousRevision == value.revision) {
-          emit(state.copyWith(labelsFailure: null));
+          emit(state.copyWith(labelsLoading: false, labelsFailure: null));
         } else {
           // A different count or a different opaque revision means the
-          // validated bytes changed, even when the count did not.
+          // validated bytes changed, even when the count did not. A save or a
+          // readback for the old revision is no proof for this one.
           emit(
             state.copyWith(
               labelCount: value.count,
               labelsRevision: value.revision,
-              labelsSaved: false,
-              labelsVerified: false,
+              labelsSavedRevision: null,
+              labelsVerifiedRevision: null,
+              labelsLoading: false,
               labelsFailure: const LegacyRescueLabelsOutdatedFailure(),
             ),
           );
@@ -548,8 +620,9 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
           state.copyWith(
             labelCount: null,
             labelsRevision: null,
-            labelsSaved: false,
-            labelsVerified: false,
+            labelsSavedRevision: null,
+            labelsVerifiedRevision: null,
+            labelsLoading: false,
             labelsFailure: failure,
           ),
         );

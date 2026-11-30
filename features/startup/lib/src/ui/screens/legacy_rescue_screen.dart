@@ -424,6 +424,16 @@ class _BackupView extends StatelessWidget {
     final colors = context.bull;
     final loc = context.loc;
     final cubit = context.read<LegacyRescueCubit>();
+    final attestationHint = switch ((
+      state.anyBytesOnlyWallet,
+      state.anyWalletUnreadable,
+    )) {
+      (true, _) => loc.rescueBytesOnlyWalletHint,
+      (_, true) => loc.rescueUnreadableWalletHint,
+      _ => loc.rescueOpenAllHint,
+    };
+    final attestationWarning =
+        state.anyBytesOnlyWallet || state.anyWalletUnreadable;
     return BullScaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -518,11 +528,9 @@ class _BackupView extends StatelessWidget {
                 Semantics(
                   liveRegion: true,
                   child: BullText(
-                    state.anyWalletUnreadable
-                        ? loc.rescueUnreadableWalletHint
-                        : loc.rescueOpenAllHint,
+                    attestationHint,
                     role: BullTextRole.caption,
-                    color: state.anyWalletUnreadable
+                    color: attestationWarning
                         ? colors.warning
                         : colors.textMuted,
                   ),
@@ -887,6 +895,23 @@ class _WalletSecretCardState extends State<_WalletSecretCard> {
               ),
             ],
           ),
+          if (wallet.isBytesOnly && !wallet.isUnreadable) ...[
+            const Gap(12),
+            BullText(
+              loc.rescueWalletBytesOnlyTitle,
+              role: BullTextRole.label,
+              fontWeight: FontWeight.w700,
+              color: colors.warning,
+            ),
+            const Gap(4),
+            BullText(
+              loc.rescueWalletBytesOnlyMessage,
+              role: BullTextRole.caption,
+              color: colors.textMuted,
+            ),
+            const Gap(12),
+            BullSupportButton.text(label: loc.rescueWalletSupport),
+          ],
           if (wallet.isUnreadable) ...[
             const Gap(12),
             BullText(

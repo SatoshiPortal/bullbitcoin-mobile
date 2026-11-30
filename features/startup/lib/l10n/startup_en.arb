@@ -395,5 +395,17 @@
   "rescueRecoverySeedHex": "Recovery seed (hex)",
   "@rescueRecoverySeedHex": {
     "description": "Label above the raw hex of a seed the old store saved as bytes instead of words"
+  },
+  "rescueBytesOnlyWalletHint": "One wallet was stored as raw seed bytes. This app has no verified way to restore it from that backup, so the final steps stay locked. Do not uninstall or delete anything. Contact support.",
+  "@rescueBytesOnlyWalletHint": {
+    "description": "Explains why the attestation is disabled when a wallet holds raw seed bytes"
+  },
+  "rescueWalletBytesOnlyTitle": "This wallet needs another recovery path",
+  "@rescueWalletBytesOnlyTitle": {
+    "description": "Warning title inside a wallet card whose stored entry is raw seed bytes"
+  },
+  "rescueWalletBytesOnlyMessage": "This wallet was stored as raw seed bytes. This app can show the stored value but cannot turn it back into a recovery phrase. Do not uninstall or delete anything; contact support.",
+  "@rescueWalletBytesOnlyMessage": {
+    "description": "Explains that a raw-bytes wallet is viewable but has no proven restore path"
   }
 }

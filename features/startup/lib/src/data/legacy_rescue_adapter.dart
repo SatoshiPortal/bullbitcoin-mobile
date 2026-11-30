@@ -428,10 +428,23 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
             ref: _refs[index],
             // Before authorization only the prepared count is known.
             isReadable: !actual || _entries[index] is secrets.LegacySeed,
+            // The safe kind is known only after an authorized read. Raw
+            // material never leaves the package.
+            recovery: actual ? _recoveryOf(_entries[index]) : null,
           ),
       ],
       pinLockout: _pinLockout,
     );
+  }
+
+  LegacyRescueRecoveryKind? _recoveryOf(secrets.LegacySeedEntry? entry) {
+    return switch (entry) {
+      secrets.LegacySeed(:final kind) =>
+        kind == secrets.LegacySeedKind.mnemonic
+            ? LegacyRescueRecoveryKind.mnemonic
+            : LegacyRescueRecoveryKind.bytesOnly,
+      _ => null,
+    };
   }
 
   LegacyRescueFailure _admissionFailure(secrets.LegacyRescueFailure failure) {
@@ -504,4 +517,10 @@ final class LegacyRescuedSeedSecret implements LegacyRescueSecret {
 
   @override
   bool get isCurrent => _stillCurrent() && seed.isCurrent;
+
+  @override
+  LegacyRescueRecoveryKind get recovery =>
+      seed.kind == secrets.LegacySeedKind.mnemonic
+      ? LegacyRescueRecoveryKind.mnemonic
+      : LegacyRescueRecoveryKind.bytesOnly;
 }
