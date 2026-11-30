@@ -97,7 +97,10 @@ void main() {
                 path: fresh,
                 key: testJournalKey,
               );
-              await BackupFolderGrantStore(store).write('grant');
+              // As the storage does: every grant operation holds the folder guard.
+              await BackupFolderGrantStore(
+                store,
+              ).exclusive(() => BackupFolderGrantStore(store).write('grant'));
               await store.locked((_) async {}, view: 'scope');
               return true;
             }),
