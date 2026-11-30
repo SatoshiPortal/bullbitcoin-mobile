@@ -26,6 +26,8 @@ BullTheme _bullThemeFrom(AppColors colors) {
     onTertiary: colors.onTertiary,
     tertiaryContainer: colors.tertiaryContainer,
     bitcoinOrange: colors.bitcoinOrange,
+    actionButton: colors.actionButton,
+    onActionButton: colors.onActionButton,
     background: colors.background,
     surface: colors.surface,
     surfaceContainer: colors.surfaceContainer,

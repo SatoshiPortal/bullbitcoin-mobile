@@ -21,7 +21,7 @@ class BackupCard extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: BullSizes.homeCard),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: colors.inverseSurface,
+            color: colors.banner,
             borderRadius: BorderRadius.circular(context.bullShapes.card),
             boxShadow: [
               BoxShadow(
@@ -33,7 +33,7 @@ class BackupCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Image(image: icon, height: 32, width: 32, color: colors.surface),
+              Image(image: icon, height: 32, width: 32, color: colors.onBanner),
               const Gap(16),
               Expanded(
                 child: Column(
@@ -43,19 +43,19 @@ class BackupCard extends StatelessWidget {
                     BullText(
                       context.loc.backupCardTitle,
                       role: BullTextRole.body,
-                      color: colors.surface,
+                      color: colors.onBanner,
                       fontWeight: FontWeight.w700,
                     ),
                     BullText(
                       context.loc.backupCardSubtitle,
                       role: BullTextRole.body,
-                      color: colors.surface,
+                      color: colors.onBanner,
                     ),
                   ],
                 ),
               ),
               const Gap(8),
-              BullIcon(Icons.arrow_forward, color: colors.surface),
+              BullIcon(Icons.arrow_forward, color: colors.onBanner),
             ],
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'test_app.dart';
 
@@ -44,5 +45,38 @@ void main() {
     );
     await tester.tap(find.text('Receive'));
     expect(receives, 1);
+  });
+
+  testWidgets('fills both buttons with the action button colours', (
+    tester,
+  ) async {
+    const fill = Color(0xFFE08848);
+    const label = Color(0xFF1D1D1D);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: [
+            testBullTheme.copyWith(actionButton: fill, onActionButton: label),
+            BullShapes.standard,
+            BullTypography.standard,
+          ],
+        ),
+        home: Scaffold(
+          body: BullReceiveSendButtons(
+            receiveLabel: 'Receive',
+            sendLabel: 'Send',
+            onReceive: () {},
+            onSend: () {},
+          ),
+        ),
+      ),
+    );
+
+    final buttons = tester.widgetList<BullButton>(find.byType(BullButton));
+    expect(buttons, hasLength(2));
+    for (final button in buttons) {
+      expect(button.bgColor, fill);
+      expect(button.textColor, label);
+    }
   });
 }
