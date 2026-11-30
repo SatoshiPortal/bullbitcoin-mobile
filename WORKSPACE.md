@@ -213,6 +213,7 @@ flowchart TD
   pkg_google_drive --> pkg_primitives
   pkg_labels --> pkg_bull_logger
   pkg_labels --> pkg_bull_payjoin
+  pkg_labels --> pkg_file_system
   pkg_labels --> pkg_legacy_storage
   pkg_labels --> pkg_primitives
   pkg_labels --> pkg_secrets

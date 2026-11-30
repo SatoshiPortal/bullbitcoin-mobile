@@ -19,6 +19,7 @@ dependencies:
   bull_payjoin:
   convert: ^3.1.2
   drift: ^2.35.4
+  file_system:
   get_it: ^9.1.1
   meta: ^1.17.0
   primitives:
@@ -30,6 +31,7 @@ dependencies:
 dev_dependencies:
   build_runner: ^2.10.4
   drift_dev: ^2.35.3
+  file_picker: ^13.3.3
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.4
