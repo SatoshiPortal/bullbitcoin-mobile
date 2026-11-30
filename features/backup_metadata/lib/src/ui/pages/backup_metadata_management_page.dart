@@ -126,6 +126,10 @@ class BackupMetadataManagementPage extends StatelessWidget {
       ),
     };
     final busy = state == BackupMetadataManagementState.backingUp;
+    final errorState =
+        state == BackupMetadataManagementState.unavailable ||
+        state == BackupMetadataManagementState.accessRemoved ||
+        state == BackupMetadataManagementState.sharedKey;
     return BackupPage(
       title: l10n.metadataBackupBar,
       onBack: onBack,
@@ -175,15 +179,20 @@ class BackupMetadataManagementPage extends StatelessWidget {
                   : l10n.reconnect(place),
               onPressed: onChooseAgain,
             )
-          else if (state == BackupMetadataManagementState.sharedKey)
+          else if (state == BackupMetadataManagementState.sharedKey) ...[
+            BullButton.secondary(
+              label: l10n.changeWallets,
+              onPressed: onChangeWallets,
+            ),
+            const Gap(BullSpacing.sm),
             BullDisclosureLink(
               label: l10n.learnMore,
               semanticLabel: l10n.learnMore,
               title: l10n.sharedKeyTitle,
               body: l10n.sharedKeyBody,
               closeLabel: l10n.close,
-            )
-          else
+            ),
+          ] else
             BullButton.secondary(
               label: state == BackupMetadataManagementState.upToDate
                   ? l10n.backUpNow
@@ -191,21 +200,26 @@ class BackupMetadataManagementPage extends StatelessWidget {
               onPressed: onBackUpNow,
             ),
           const Gap(BullSpacing.md),
-          BullSettingsEntryItem(
-            icon: BullIcons.accountBalanceWallet,
-            title: l10n.changeWallets,
-            onTap: onChangeWallets,
-          ),
-          BullSettingsEntryItem(
-            icon: BullIcons.accountTree,
-            title: l10n.changeLocation,
-            onTap: onChangeLocation,
-          ),
-          BullSettingsEntryItem(
-            icon: BullIcons.history,
-            title: l10n.restore,
-            onTap: onRestore,
-          ),
+          // The error states of the approved design show only their own
+          // action. Turn off stays: a revoked access or an unreachable
+          // storage must never trap the user in a backup they cannot leave.
+          if (!errorState) ...[
+            BullSettingsEntryItem(
+              icon: BullIcons.accountBalanceWallet,
+              title: l10n.changeWallets,
+              onTap: onChangeWallets,
+            ),
+            BullSettingsEntryItem(
+              icon: BullIcons.accountTree,
+              title: l10n.changeLocation,
+              onTap: onChangeLocation,
+            ),
+            BullSettingsEntryItem(
+              icon: BullIcons.history,
+              title: l10n.restore,
+              onTap: onRestore,
+            ),
+          ],
           BullSettingsEntryItem(
             icon: BullIcons.close,
             title: l10n.turnOff,
