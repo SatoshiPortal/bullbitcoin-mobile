@@ -1,0 +1,93 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork, ScriptType;
+import 'package:receive/receive.dart';
+import 'package:receive/setup.dart' show ReceiveLocalizations;
+import 'package:receive/src/presentation/bloc/receive_bloc.dart';
+import 'package:receive/src/ui/widgets/receive_advanced_settings.dart';
+
+class _FakeBloc extends Fake implements ReceiveBloc {
+  _FakeBloc(this.state);
+
+  @override
+  final ReceiveState state;
+
+  @override
+  Stream<ReceiveState> get stream => const Stream.empty();
+
+  @override
+  bool get isClosed => false;
+
+  @override
+  Future<Set<String>> fetchDistinctLabels() async => {};
+}
+
+ReceiveWallet _wallet() => ReceiveWallet(
+  id: 'w1',
+  network: BitcoinNetwork.mainnet,
+  scriptType: ScriptType.bip84,
+  signsLocally: true,
+  balanceSat: BigInt.zero,
+  confirmedBalanceSat: BigInt.zero,
+);
+
+void main() {
+  late _FakeBloc bloc;
+  late List<BuildContext> opened;
+
+  Future<void> pump(WidgetTester tester) async {
+    bloc = _FakeBloc(
+      ReceiveState(
+        type: ReceiveType.bitcoin,
+        wallet: _wallet(),
+        wallets: [_wallet()],
+        payjoinGloballyEnabled: true,
+      ),
+    );
+    opened = [];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.dark),
+        localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
+          ReceiveLocalizations.delegate,
+        ],
+        supportedLocales: ReceiveLocalizations.supportedLocales,
+        home: BlocProvider<ReceiveBloc>.value(
+          value: bloc,
+          child: Scaffold(
+            body: ReceiveAdvancedSettings(openPayjoinSettings: opened.add),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('a long press on Payjoin opens the Payjoin settings', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+
+    expect(find.text('Payjoin settings'), findsNothing);
+    final payjoin = find.text('Payjoin');
+    expect(payjoin, findsOneWidget);
+    expect(
+      tester.getSemantics(payjoin),
+      isSemantics(
+        hasLongPressAction: true,
+        onLongPressHint: 'Payjoin settings',
+      ),
+    );
+
+    await tester.longPress(payjoin);
+    await tester.pump();
+
+    expect(opened, hasLength(1));
+    semantics.dispose();
+  });
+}
