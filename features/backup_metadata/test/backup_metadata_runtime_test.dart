@@ -1021,6 +1021,33 @@ void main() {
           .setMockMethodCallHandler(channel, null),
     );
 
+    test('only recorded trees are released, never enumerated', () async {
+      final repository = folderRepository();
+      final first = (await repository.stage(
+        BackupDestination.folder,
+        {'group'},
+        reselect: true,
+      )).fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(await repository.include({'group'}, first), isA<Ok>());
+      platform.persisted.add('content://other/app/tree');
+
+      platform
+        ..tree = 'content://documents/tree/primary%3ABackups'
+        ..name = 'Backups';
+      final second = (await repository.stage(
+        BackupDestination.folder,
+        {'group'},
+        reselect: true,
+      )).fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(await repository.include({'group'}, second), isA<Ok>());
+
+      expect(platform.calls, isNot(contains('persisted')));
+      expect(platform.persisted, {
+        platform.tree,
+        'content://other/app/tree',
+      }, reason: 'the replaced tree is released, a foreign one never');
+    });
+
     test('stage, confirm and back up writes the folder', () async {
       final repository = folderRepository();
       final staged = await repository.stage(BackupDestination.folder, {
@@ -1224,6 +1251,79 @@ void main() {
             expect(await stage(reselect: false), isA<BackupConfirmation>());
             expect(storage.interactiveAuthorizations, before + 1);
           }
+        },
+      );
+
+      test('a confirmation stays valid however long it is open', () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final confirmation = await stage(reselect: true);
+
+        // The app resumes, runs and reads its status while the dialog is open:
+        // nothing reconciled drops the pick its staged intent refers to.
+        expect((await run()).failure, isNull);
+        expect(await repository().status(), isA<Ok>());
+        expect(storage.pendingPick('scope'), confirmation.pick);
+
+        expect(await repository().include({'group'}, confirmation), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+      });
+
+      test('an interrupted first setup with no selection is cleaned', () async {
+        storage.leavePending('scope', 'b');
+        expect(storage.pendingPick('scope'), isNotNull);
+
+        expect(await repository().status(), isA<Ok>());
+        expect(storage.pendingPick('scope'), isNull);
+        expect(storage.dropped, 1);
+      });
+
+      test(
+        'declining a replaced confirmation spares the newer intent',
+        () async {
+          await enable();
+          storage.discoveryAccountId = 'b';
+          final older = await stage(reselect: true);
+          final newer = await stage(reselect: true);
+
+          expect(await repository().discardStaged(older), isA<Ok>());
+          expect(storage.pendingPick('scope'), newer.pick);
+          expect(await repository().include({'group'}, newer), isA<Ok>());
+          expect(storage.accountOf('scope'), 'b');
+        },
+      );
+
+      test(
+        'declining a stale wallet-only confirmation drops nothing',
+        () async {
+          await enable();
+          final reused = await stage(reselect: false);
+          expect(reused.pick, isNull);
+          storage.discoveryAccountId = 'b';
+          final newer = await stage(reselect: true);
+
+          expect(await repository().discardStaged(reused), isA<Ok>());
+          expect(storage.pendingPick('scope'), newer.pick);
+          expect(storage.discards, 0);
+          expect(await repository().include({'group'}, newer), isA<Ok>());
+        },
+      );
+
+      test(
+        'a stale wallet-only confirmation never drops a newer pick',
+        () async {
+          await enable();
+          final reused = await stage(reselect: false);
+          storage.discoveryAccountId = 'b';
+          final newer = await stage(reselect: true);
+
+          expect(
+            await repository().include({'group'}, reused),
+            isA<Err<void, BackupMetadataFailure>>(),
+          );
+          expect(storage.pendingPick('scope'), newer.pick);
+          expect(await repository().include({'group'}, newer), isA<Ok>());
+          expect(storage.accountOf('scope'), 'b');
         },
       );
 

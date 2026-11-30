@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:backup_metadata/setup.dart';
+import 'package:backup_storage/backup_storage.dart' show BackupDestination;
 import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -48,6 +49,26 @@ void main() {
     expect(await open().read(), 'grant');
     await store.locked((state) async {
       expect(state.selection.destination, isNull);
+    }, view: 'scope');
+  });
+
+  test('a journal prepared without the staged pick column gains it', () async {
+    final store = BackupMetadataStore(path: path, key: testJournalKey);
+    await store.locked((_) async {}, view: 'scope');
+    final database = sqlite3.open(path)
+      ..execute("PRAGMA cipher = 'chacha20'")
+      ..execute('PRAGMA key = "${await testJournalKey()}"')
+      ..execute('ALTER TABLE selection DROP COLUMN pending_pick');
+    database.close();
+
+    await store.locked((state) async {
+      final token = state.stage(BackupDestination.folder, 'account', {
+        'group',
+      }, pick: 'pick');
+      expect(state.selection.pendingToken, token);
+      expect(state.selection.pendingPick, 'pick');
+      state.clearStaged();
+      expect(state.selection.pendingPick, isNull);
     }, view: 'scope');
   });
 
