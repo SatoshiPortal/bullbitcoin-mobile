@@ -1,4 +1,6 @@
 import 'package:secrets/migration.dart' show SecretsImport;
+import 'package:secrets/secrets.dart'
+    show LegacyRescueFailure, LegacyRescuePresence, LegacyRescueProbe;
 
 import 'dart:io';
 
@@ -32,12 +34,34 @@ Future<BackgroundTaskRunner> bootstrapBackgroundRunner(
   return bootstrapAdmittedBackgroundRunner(task, clock: clock);
 }
 
+/// The background-safe legacy-store classification. Production passes
+/// [LegacyRescueProbe.inspect]; tests script it without a MethodChannel.
+typedef LegacyRescueInspect =
+    Future<Result<LegacyRescuePresence, LegacyRescueFailure>> Function();
+
 /// Runs storage admission after the platform rollout decision.
 @visibleForTesting
 Future<BackgroundTaskRunner> bootstrapAdmittedBackgroundRunner(
   BackgroundTask task, {
   required Stopwatch clock,
+  LegacyRescueInspect? inspect,
+  bool? isAndroid,
 }) async {
+  // The native inspection exists only on Android. Every other platform keeps
+  // the admitted path exactly as it was: an unsupported platform is not
+  // evidence about the user's seeds.
+  if (isAndroid ?? Platform.isAndroid) {
+    final inspection = await (inspect ?? LegacyRescueProbe.inspect)();
+    final normal = switch (inspection) {
+      Ok(value: LegacyRescuePresence.normal) => true,
+      Ok() || Err() => false,
+    };
+    // A normal store is the only classification that lets this headless engine
+    // open platform paths, databases or secrets. A candidate, a blocked store
+    // and a failed inspection all defer to the foreground rescue, and retry
+    // instead of acknowledging work that is not ours to complete.
+    if (!normal) return _deferredBackgroundRunner(task);
+  }
   final documents = await getApplicationDocumentsDirectory();
   final logger = await LoggerBackgroundTaskLogger.open(documents);
   const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
@@ -104,5 +128,27 @@ Future<BackgroundTaskRunner> bootstrapAdmittedBackgroundRunner(
         );
       },
     },
+  );
+}
+
+/// Defers a task whose previous install's store is not classified as normal.
+///
+/// No platform path, database, secret or log file is opened: the existing
+/// process logger is reused, only a fixed category is written, and the run
+/// retries so WorkManager never acknowledges work that may still need the
+/// foreground rescue.
+BackgroundTaskRunner _deferredBackgroundRunner(BackgroundTask task) {
+  final logger = LoggerBackgroundTaskLogger.current;
+  try {
+    logger.write(
+      BackgroundLogLevel.fine,
+      'Background admission deferred: category=legacy_rescue',
+    );
+  } catch (_) {
+    // Diagnostics never change the admission decision.
+  }
+  return BackgroundTaskRunner(
+    logger: logger,
+    handlers: {task: () async => const BackgroundTaskExecutionResult.retry()},
   );
 }
