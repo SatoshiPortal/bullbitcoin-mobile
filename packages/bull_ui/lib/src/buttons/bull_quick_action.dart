@@ -211,26 +211,34 @@ class BullQuickActionBar extends StatelessWidget {
     final colors = context.bull;
     final radius = BorderRadius.circular(context.bullShapes.card);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final bordered = colors.cardBorder.a > 0;
     return _BullQuickActionBarScope(
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
-          // A dark shadow is invisible on the black dark-theme page, so the
-          // bar lifts off it with a faint light glow instead.
+          // A dark shadow is invisible on the black dark-theme page, so an
+          // unbordered bar lifts off it with a faint light glow instead.
           boxShadow: [
-            BoxShadow(
-              color: dark
-                  ? colors.onSurface.withValues(alpha: 0.12)
-                  : colors.scrim,
-              blurRadius: 12,
-              offset: dark ? Offset.zero : const Offset(0, 4),
-            ),
+            if (!dark)
+              BoxShadow(
+                color: colors.scrim,
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              )
+            else if (!bordered)
+              BoxShadow(
+                color: colors.onSurface.withValues(alpha: 0.12),
+                blurRadius: 12,
+              ),
           ],
         ),
         child: Material(
           color: dark ? colors.background : colors.surface,
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: radius),
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: colors.cardBorder),
+          ),
           child: SizedBox(
             height: heightOf(context),
             child: Row(

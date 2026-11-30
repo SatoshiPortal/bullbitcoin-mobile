@@ -29,6 +29,10 @@ class AppColors {
   // Banner: a card that asks for attention (e.g. the backup reminder)
   final Color banner;
   final Color onBanner;
+  final Color bannerBorder;
+
+  // Outline of a card that sits on the page (wallet cards, quick actions)
+  final Color cardBorder;
 
   // Behind the home header, seen when the page is pulled down
   final Color homeHeaderBackground;
@@ -97,6 +101,8 @@ class AppColors {
     required this.onActionButton,
     required this.banner,
     required this.onBanner,
+    required this.bannerBorder,
+    required this.cardBorder,
     required this.homeHeaderBackground,
     required this.walletCardBackground,
     required this.background,
@@ -146,8 +152,10 @@ class AppColors {
     bitcoinOrange: Color(0xFFF7931A),
     actionButton: Color(0xFF000000),
     onActionButton: Color(0xFFFFFFFF),
-    banner: Color(0xFFF5F5F5),
-    onBanner: Color(0xFF000000),
+    banner: Color(0xFF000000),
+    onBanner: Color(0xFFF5F5F5),
+    bannerBorder: Color(0x00000000),
+    cardBorder: Color(0x00000000),
     homeHeaderBackground: Color(0xFF000000),
     walletCardBackground: Color(0xFFF5F5F5),
     background: Color(0xFFFFFFFF),
@@ -197,8 +205,10 @@ class AppColors {
     bitcoinOrange: Color(0xFFF7931A),
     actionButton: Color(0xFFFFFFFF),
     onActionButton: Color(0xFF15171C),
-    banner: Color(0xFF1C1C1E),
-    onBanner: Color(0xFFFFFFFF),
+    banner: Color(0xFFFFFFFF),
+    onBanner: Color(0xFF1C1C1E),
+    bannerBorder: Color(0x00000000),
+    cardBorder: Color(0x00000000),
     homeHeaderBackground: Color(0xFF000000),
     walletCardBackground: Color(0xFF1C1C1E),
     background: Color(0xFF000000),
