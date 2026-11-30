@@ -296,8 +296,6 @@ class Bull {
           (pendingNetwork as Ok<Environment?, WizardFailure>).value;
       locator.registerSingleton(payjoin);
       locator.registerSingleton(regtestPayjoin, instanceName: 'regtest');
-      locator.registerSingleton(recoverBull);
-      locator.registerSingleton(regtestRecoverBull, instanceName: 'regtest');
       final openedBoltz = await boltz.open(admission);
       if (openedBoltz case Err(:final failure)) return Err(failure);
       if (openedBoltz case Ok(:final value)) {

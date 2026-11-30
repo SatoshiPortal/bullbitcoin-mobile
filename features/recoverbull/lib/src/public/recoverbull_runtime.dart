@@ -4,14 +4,13 @@ import 'package:bull_tor/tor.dart';
 import '../data/datasources/google_drive_datasource.dart';
 
 import 'package:file_system/file_system.dart';
-import 'package:legacy_storage/coordination.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show Secrets;
 
 import '../data/attempt_monitoring_repository_impl.dart';
 import '../data/backup_metadata_repository_impl.dart';
 import '../data/database/recoverbull_storage.dart';
-import '../data/database/recoverbull_cutover.dart';
+import '../data/database/recoverbull_wallet_backups.dart';
 import '../data/database/wallet_backup_import.dart';
 import '../data/google_drive_repository.dart';
 import '../data/key_server_session_repository_impl.dart';
@@ -102,10 +101,9 @@ final class RecoverBullRuntime {
     required RecoverBullPermissionPort permission,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
-    required RecoverBullCutover cutover,
-    required RuntimeAdmission admission,
+    required RecoverBullWalletBackups backups,
   }) => openWithStorage(
-    storage: RecoverBullStorage(cutover: cutover, admission: admission),
+    storage: RecoverBullStorage.borrowing(backups),
     secrets: secrets,
     wallets: wallets,
     environment: environment,
