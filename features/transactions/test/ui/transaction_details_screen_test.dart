@@ -104,6 +104,7 @@ void main() {
     double textScale = 1,
     bool reducedMotion = false,
     Locale? locale,
+    bool routeBelow = false,
   }) async {
     details = _FakeDetailsCubit(
       detailsState ??
@@ -119,7 +120,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final router = GoRouter(
-      initialLocation: '/transaction/tx$query',
+      initialLocation: routeBelow ? '/below' : '/transaction/tx$query',
       initialExtra: extra,
       routes: [
         GoRoute(
@@ -129,6 +130,18 @@ void main() {
         GoRoute(
           path: '/other',
           builder: (context, _) => const Scaffold(body: Text('other')),
+        ),
+        // A screen from which the details are pushed, as a flow that pushes
+        // them above its own route does.
+        GoRoute(
+          path: '/below',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () =>
+                  context.push('/transaction/tx$query', extra: extra),
+              child: const Text('below'),
+            ),
+          ),
         ),
         GoRoute(
           name: 'transactionDetails',
@@ -585,6 +598,20 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(_MockActions.homes, 1);
+    });
+
+    testWidgets('returnHome wins over a route below', (tester) async {
+      await pump(tester, routeBelow: true);
+      await tester.tap(find.text('below'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(_MockActions.homes, 1);
+      expect(find.text('home'), findsOneWidget);
+      expect(find.text('below'), findsNothing);
     });
   });
 
