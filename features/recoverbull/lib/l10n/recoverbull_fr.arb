@@ -357,5 +357,11 @@
   "recoverbullRecoveryIncompleteTitle": "Portefeuilles pas encore créés",
   "recoverbullRecoveryIncompleteDescription": "Votre sauvegarde a été importée, mais ses portefeuilles n’ont pas pu être créés. Réessayez pour terminer la récupération.",
   "recoverbullScrambleKeypadHint": "Mélanger les chiffres à chaque appui",
+  "recoverbullUsePasskeyInstead": "Utiliser une clé d’accès à la place",
+  "recoverbullCreatePasskeyBackup": "Créer une sauvegarde avec clé d’accès",
+  "recoverbullUsePinInstead": "Utiliser un NIP à la place",
+  "recoverbullPasskeyBackupTag": "Sauvegarde par clé d’accès",
+  "recoverbullPasskeyBackupIntro": "Cette sauvegarde sera déverrouillée avec une clé d’accès au lieu d’un NIP.",
+  "recoverbullPasskeyBackupBody": "Aucun NIP ni mot de passe n’est créé. Conservez la clé de coffre-fort exportée : c’est le seul autre moyen de déverrouiller cette sauvegarde.",
   "torTitle": "Tor"
 }

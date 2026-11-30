@@ -943,5 +943,17 @@
   "recoverbullRecoveryIncompleteDescription": "Your backup was imported, but its wallets could not be created. Retry to finish the recovery.",
   "@recoverbullRecoveryIncompleteDescription": {"description": "Explains that the backup was imported but its wallets could not be created, with a retry"},
   "recoverbullScrambleKeypadHint": "Scramble the digits on every tap",
-  "@recoverbullScrambleKeypadHint": {"description": "Tooltip on the PIN keypad key that shuffles the digit keys after each press so an onlooker cannot follow their positions"}
+  "@recoverbullScrambleKeypadHint": {"description": "Tooltip on the PIN keypad key that shuffles the digit keys after each press so an onlooker cannot follow their positions"},
+  "recoverbullUsePasskeyInstead": "Use a passkey instead",
+  "@recoverbullUsePasskeyInstead": {"description": "Secondary action on the new-backup form that switches to a passkey-protected backup"},
+  "recoverbullCreatePasskeyBackup": "Create passkey backup",
+  "@recoverbullCreatePasskeyBackup": {"description": "Primary action starting the passkey creation ceremony for a new backup"},
+  "recoverbullUsePinInstead": "Use a PIN instead",
+  "@recoverbullUsePinInstead": {"description": "Secondary action returning from passkey creation to the PIN form"},
+  "recoverbullPasskeyBackupTag": "Passkey backup",
+  "@recoverbullPasskeyBackupTag": {"description": "Tag marking a backup as passkey-protected"},
+  "recoverbullPasskeyBackupIntro": "This backup will be unlocked with a passkey instead of a PIN.",
+  "@recoverbullPasskeyBackupIntro": {"description": "One-line summary of passkey backup creation"},
+  "recoverbullPasskeyBackupBody": "No PIN or password is created. Keep the exported vault key: it is the only other way to unlock this backup.",
+  "@recoverbullPasskeyBackupBody": {"description": "Explains that passkey creation skips the password stage and names the vault key fallback"}
 }

@@ -40,6 +40,9 @@ class VaultProviderSelectionPage extends StatefulWidget {
   final SealingPassword? password;
   final bool passphraseWarningAccepted;
 
+  /// Creates a version 2 vault through a passkey instead of a password.
+  final bool usePasskey;
+
   /// The user skipped the key server and will open the vault with its key.
   final bool vaultKeyOnly;
 
@@ -47,6 +50,7 @@ class VaultProviderSelectionPage extends StatefulWidget {
     super.key,
     this.password,
     this.passphraseWarningAccepted = false,
+    this.usePasskey = false,
     this.vaultKeyOnly = false,
   });
 
@@ -104,6 +108,15 @@ class _VaultProviderSelectionPageState
     final flow = RecoverBullFlowScope.of(context).flow;
     if (flow == RecoverBullFlow.secureVault) {
       setState(() => _provider = provider);
+      if (widget.usePasskey) {
+        setState(() => _creating = true);
+        await cubit.createWithPasskey(
+          provider,
+          passphraseWarningAccepted: widget.passphraseWarningAccepted,
+        );
+        if (mounted) setState(() => _creating = false);
+        return;
+      }
       final password = widget.password?.value;
       if (password == null) return;
       setState(() => _creating = true);

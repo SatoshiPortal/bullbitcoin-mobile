@@ -12,6 +12,7 @@ import '../../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
 import 'fetch_vault_key_page.dart';
+import 'v2_create_passkey_page.dart';
 import 'vault_provider_selection_page.dart';
 
 enum InputType { pin, password, vaultKey }
@@ -119,6 +120,22 @@ class _PasswordInputPageState extends State<PasswordInputPage>
       _inputController.clear();
       _validatedPassword = '';
     });
+  }
+
+  /// Leaves for the password-less passkey screen: neither the typed secret nor
+  /// a staged one may outlive this page.
+  void _openPasskey() {
+    _inputController.clear();
+    setState(() => _validatedPassword = '');
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => V2CreatePasskeyPage(
+            passphraseWarningAccepted: _passphraseAccepted,
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _continue(RecoverBullFlow flow, bool needsPassphraseAck) async {
@@ -358,6 +375,20 @@ class _PasswordInputPageState extends State<PasswordInputPage>
                                             .recoverbullEnterVaultKeyInstead,
                                         onPressed: () =>
                                             _switchTo(InputType.vaultKey),
+                                      ),
+                                    ],
+                                    if (flow == RecoverBullFlow.secureVault &&
+                                        state.passkeyAvailable) ...[
+                                      const Gap(8),
+                                      BullButton.secondary(
+                                        label: context
+                                            .loc
+                                            .recoverbullUsePasskeyInstead,
+                                        onPressed:
+                                            (needsPassphraseAck &&
+                                                !_passphraseAccepted)
+                                            ? null
+                                            : _openPasskey,
                                       ),
                                     ],
                                   ],
