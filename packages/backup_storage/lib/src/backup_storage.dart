@@ -10,13 +10,34 @@ enum BackupDestination { googleDrive, iCloud, folder }
 abstract interface class BackupStorage {
   BackupDestination get destination;
 
-  /// Opens the configured destination grant.
+  /// Opens the destination grant configured for [scope].
   ///
-  /// Interactive authorization replaces the configured grant and releases the
-  /// previous one, so only an explicit configuration action may request it.
+  /// A scope partitions the grants: one scope's choice never changes or
+  /// releases another's. Backends with a single account ignore it.
+  ///
+  /// An interactive authorization of a backend that asks the user to choose a
+  /// location (the folder) leaves that choice pending: the configured grant
+  /// keeps working until [commitAuthorization]. Backends that sign in to one
+  /// account apply it at once.
   @useResult
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
+  });
+
+  /// Makes the choice of the last interactive [authorize] for [scope] the
+  /// configured grant. The previous grant is released only when no scope and
+  /// no pending choice still uses it. A no-op without a pending choice.
+  @useResult
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+  });
+
+  /// Drops the pending choice of [scope] and releases it unless something
+  /// else still uses it. The configured grant is untouched.
+  @useResult
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
   });
 
   /// Opens a temporary view of a destination to find restore files.

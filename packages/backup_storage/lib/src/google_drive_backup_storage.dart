@@ -21,6 +21,7 @@ final class GoogleDriveBackupStorage implements BackupStorage {
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) async {
     final drive = _open();
     var acquired = false;
@@ -45,6 +46,18 @@ final class GoogleDriveBackupStorage implements BackupStorage {
       if (!acquired) drive.dispose();
     }
   }
+
+  /// Signing in applies at once: there is no pending choice to commit.
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+  }) async => const Ok(null);
+
+  /// Signing in applies at once: there is no pending choice to drop.
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+  }) async => const Ok(null);
 
   /// Signs in to read another account's app folder. The sign-in owner is
   /// shared, so this never revokes a grant and never rewrites the backup

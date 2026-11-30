@@ -42,9 +42,22 @@ final class ICloudBackupStorage implements BackupStorage {
   @override
   BackupDestination get destination => BackupDestination.iCloud;
 
+  /// Signing in applies at once: there is no pending choice to commit.
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+  }) async => const Ok(null);
+
+  /// Signing in applies at once: there is no pending choice to drop.
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+  }) async => const Ok(null);
+
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) => _run((remaining) async {
     final revision = await _connections.readRevision(containerId);
     if (revision.isOdd && !interactive) {

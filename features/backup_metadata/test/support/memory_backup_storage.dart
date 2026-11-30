@@ -9,15 +9,28 @@ final class MemoryBackupStorage implements BackupStorage {
   final Set<String> unavailableReads = {};
   final Durability durability;
 
-  /// Account the configured grant currently resolves to.
-  String accountId = 'a';
+  String _accountId = 'a';
+  final Map<String, String> _scoped = {};
+  final Map<String, String> _pending = {};
 
-  /// Account the user would pick in a discovery dialog. An interactive
-  /// authorization adopts it; a discovery view reads it and leaves
-  /// [accountId] alone.
+  /// Account the configured grant currently resolves to, for every scope that
+  /// has not committed a choice of its own. Assigning it simulates a change
+  /// of the account behind all of them.
+  String get accountId => _accountId;
+  set accountId(String value) {
+    _accountId = value;
+    _scoped.clear();
+  }
+
+  /// Account the user would pick in a discovery dialog or an interactive
+  /// authorization. An interactive authorization keeps it pending until
+  /// [commitAuthorization]; a discovery view reads it and changes nothing.
   String discoveryAccountId = 'a';
   int created = 0;
   int interactiveAuthorizations = 0;
+  int commits = 0;
+  int discards = 0;
+  final List<String> scopes = [];
   int discoveries = 0;
   bool failAfterCreate = false;
   bool corruptRead = false;
@@ -38,16 +51,50 @@ final class MemoryBackupStorage implements BackupStorage {
   Map<StoredObject, Uint8List> get objects =>
       accounts.putIfAbsent(accountId, () => {});
 
+  String accountOf(String scope) => _scoped[scope] ?? _accountId;
+
+  bool hasPending(String scope) => _pending.containsKey(scope);
+
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) async {
+    scopes.add(scope);
     await onAuthorize?.call();
     if (interactive) {
       interactiveAuthorizations++;
-      accountId = discoveryAccountId;
+      _pending[scope] = discoveryAccountId;
+      return Ok(
+        _Session(
+          this,
+          discoveryAccountId,
+          accounts.putIfAbsent(discoveryAccountId, () => {}),
+        ),
+      );
     }
-    return Ok(_Session(this, accountId, objects));
+    final account = accountOf(scope);
+    return Ok(_Session(this, account, accounts.putIfAbsent(account, () => {})));
+  }
+
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+  }) async {
+    final pending = _pending.remove(scope);
+    if (pending == null) return const Ok(null);
+    commits++;
+    _scoped[scope] = pending;
+    _accountId = pending;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+  }) async {
+    if (_pending.remove(scope) != null) discards++;
+    return const Ok(null);
   }
 
   @override

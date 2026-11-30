@@ -10,7 +10,18 @@ final class InMemoryStorage implements BackupStorage {
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) async => Ok(_Session());
+
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+  }) async => const Ok(null);
+
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+  }) async => const Ok(null);
 
   @override
   Future<Result<StorageReadSession, BackupStorageFailure>>
