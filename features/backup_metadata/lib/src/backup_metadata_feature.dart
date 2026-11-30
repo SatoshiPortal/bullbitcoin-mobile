@@ -39,6 +39,7 @@ final class BackupMetadataTrigger {
   StreamSubscription<void>? _subscription;
   Timer? _timer;
   bool _running = false;
+  bool _trailing = false;
 
   BackupMetadataTrigger({
     required this._run,
@@ -55,15 +56,24 @@ final class BackupMetadataTrigger {
     });
   }
 
-  /// Also the entry point for a resume; safe to call at any time.
+  /// Also the entry point for a resume; safe to call at any time. A call made
+  /// while a run is in progress is not lost: exactly one more run follows it,
+  /// whatever the number of calls, so a change made mid-run is backed up.
   Future<void> onResumed() async {
     // The journal exists only once the user opened the feature: before that
     // nothing is read, created or sent.
-    if (_running || !_hasJournal()) return;
+    if (!_hasJournal()) return;
+    if (_running) {
+      _trailing = true;
+      return;
+    }
     _running = true;
     try {
-      await _run.execute();
-      await _afterRun();
+      do {
+        _trailing = false;
+        await _run.execute();
+        await _afterRun();
+      } while (_trailing);
     } finally {
       _running = false;
     }
