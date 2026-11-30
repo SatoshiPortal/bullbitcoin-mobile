@@ -108,6 +108,59 @@ final class BackupMetadataStore {
     }
   }
 
+  /// Runs [action] under the folder grant's own cross-isolate guard.
+  ///
+  /// It is separate from the journal guard because folder operations run
+  /// while a journal operation holds that guard; nothing takes the two in the
+  /// opposite order.
+  Future<T> folderGrantLocked<T>(Future<T> Function() action) async {
+    await File(path).parent.create(recursive: true);
+    final guard = sqlite3.open('$path.folder.guard');
+    try {
+      await _acquire(guard);
+      return await action();
+    } finally {
+      guard.close();
+    }
+  }
+
+  /// The folder destination's opaque grant, shared by every view like the
+  /// Drive account. Null when no folder was chosen.
+  Future<String?> readFolderGrant() => _withFolderGrant(
+    (state) =>
+        switch (state.select('SELECT state FROM folder_grant WHERE id = 0')) {
+          [final row] => row['state'] as String,
+          _ => null,
+        },
+  );
+
+  /// Atomically replaces the folder grant; null deletes it.
+  Future<void> writeFolderGrant(String? grant) => _withFolderGrant((state) {
+    if (grant == null) {
+      state.execute('DELETE FROM folder_grant WHERE id = 0');
+    } else {
+      state.execute(
+        '''INSERT INTO folder_grant (id, state) VALUES (0, ?)
+           ON CONFLICT (id) DO UPDATE SET state = excluded.state''',
+        [grant],
+      );
+    }
+  });
+
+  Future<T> _withFolderGrant<T>(T Function(Database) action) async {
+    await File(path).parent.create(recursive: true);
+    final state = await _open(OpenMode.readWriteCreate);
+    try {
+      state.execute('PRAGMA synchronous = FULL');
+      _initialize(state);
+      // A journal prepared before the grant table existed gains it here.
+      _createFolderGrant(state);
+      return action(state);
+    } finally {
+      state.close();
+    }
+  }
+
   /// The installation-stable id of one reference and environment in [view].
   ///
   /// It uses its own short-lived connection so callers outside [locked] can
@@ -230,7 +283,14 @@ final class BackupMetadataStore {
         PRIMARY KEY (view, secret_ref, environment)
       );
     ''');
+    _createFolderGrant(state);
   }
+
+  void _createFolderGrant(Database state) => state.execute('''
+    CREATE TABLE IF NOT EXISTS folder_grant (
+      id INTEGER PRIMARY KEY CHECK (id = 0), state TEXT NOT NULL
+    )
+  ''');
 }
 
 /// The journal key is unavailable or the journal cannot be opened: no

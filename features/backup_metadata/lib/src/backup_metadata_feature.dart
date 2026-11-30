@@ -12,6 +12,7 @@ import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../generated/l10n/backup_metadata_localizations.dart';
 import 'backup_metadata_locator.dart';
+import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
 import 'data/bip138_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
@@ -121,9 +122,17 @@ final class BackupMetadataFeature {
     required Future<bool> Function() hasSilentPaymentsWallet,
     required Future<bool> Function(Fingerprint, BitcoinNetwork) backupVerified,
   }) {
-    final all = storages ?? [GoogleDriveBackupStorage()];
-    final english = lookupBackupMetadataLocalizations(const Locale('en'));
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
+    // The folder is offered on Android only: iOS has not been qualified on a
+    // device yet.
+    final all =
+        storages ??
+        [
+          GoogleDriveBackupStorage(),
+          if (Platform.isAndroid)
+            FolderBackupStorage(BackupFolderGrantStore(store)),
+        ];
+    final english = lookupBackupMetadataLocalizations(const Locale('en'));
     final secretsPort = MetadataBackupSecrets(inventory);
     final inventoryPort = data.MetadataBackupInventory(
       wallets: () => inventory.metadataBackupWallets(secrets),
