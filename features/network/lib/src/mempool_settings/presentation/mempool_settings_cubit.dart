@@ -23,6 +23,8 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
   final CheckMempoolServerStatusUsecase _checkStatusUsecase;
   // Latest probe per row (custom or default); an older probe never writes.
   final _latestProbe = <bool, int>{};
+  // Latest load/refresh token; an answer from an older request never writes.
+  int _loadGeneration = 0;
 
   MempoolSettingsCubit({
     required this._loadDataUsecase,
@@ -32,6 +34,7 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
   }) : super(const MempoolSettingsState());
 
   Future<void> loadData({MempoolSettingsChain? chain}) async {
+    final generation = ++_loadGeneration;
     emit(
       state.copyWith(
         network: chain?.selection ?? state.network,
@@ -40,10 +43,13 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
       ),
     );
     try {
-      await _fetchAndApplyData(state.network);
+      await _fetchAndApplyData(state.network, generation);
     } finally {
-      emit(state.copyWith(isLoading: false));
+      if (generation == _loadGeneration) {
+        emit(state.copyWith(isLoading: false));
+      }
     }
+    if (generation != _loadGeneration) return;
     // Probe the listed servers so the screen shows a real status on open, as
     // the Electrum settings do. Not awaited: callers (and a save) only wait
     // for the list, and a late answer is dropped if the list moved on.
@@ -61,9 +67,11 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
   /// under a single `isLoading` flag so the top progress bar reflects the
   /// full pull-to-refresh duration.
   Future<void> refresh() async {
+    final generation = ++_loadGeneration;
     emit(state.copyWith(isLoading: true));
     try {
-      await _fetchAndApplyData(state.network);
+      await _fetchAndApplyData(state.network, generation);
+      if (generation != _loadGeneration) return;
       final defaultServer = state.defaultServer;
       final customServer = state.customServer;
       await Future.wait([
@@ -71,12 +79,17 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
         if (customServer != null) checkServerStatus(customServer),
       ]);
     } finally {
-      emit(state.copyWith(isLoading: false));
+      if (generation == _loadGeneration) {
+        emit(state.copyWith(isLoading: false));
+      }
     }
   }
 
-  Future<void> _fetchAndApplyData(Network network) async {
-    switch (await _loadDataUsecase.execute(network)) {
+  Future<void> _fetchAndApplyData(Network network, int generation) async {
+    final result = await _loadDataUsecase.execute(network);
+    // A newer load or refresh owns the state now; this answer is stale.
+    if (generation != _loadGeneration) return;
+    switch (result) {
       case Ok(:final value):
         final custom = value.customServer;
         emit(
