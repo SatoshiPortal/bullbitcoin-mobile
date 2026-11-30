@@ -276,7 +276,6 @@ void main() {
         poll: PollReceiveWalletUsecase((_, {required isActive}) async {}),
         openHome: (_) {},
         openPayjoinSettings: (_) {},
-        successAnimation: const AssetImage('unused'),
       );
       final electrum = _Electrum();
       when(() => electrum.transactions).thenReturn(_ElectrumTransactions());

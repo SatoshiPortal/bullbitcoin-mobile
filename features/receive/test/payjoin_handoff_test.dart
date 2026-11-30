@@ -12,7 +12,6 @@ import 'package:receive/setup.dart' show ReceiveLocalizations;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/ui/receive_router.dart';
-import 'package:receive/src/ui/screens/receive_payjoin_fallback_screen.dart';
 import 'package:transactions/routes.dart';
 import 'package:transactions/setup.dart' show TransactionsLocalizations;
 
@@ -100,7 +99,6 @@ void main() {
           poll: PollReceiveWalletUsecase((_, {required isActive}) async {}),
           openHome: (_) {},
           openPayjoinSettings: (_) {},
-          successAnimation: const AssetImage('unused'),
         ),
         GoRoute(
           name: TransactionsRoute.payjoinTransactionDetails.name,
@@ -170,7 +168,6 @@ void main() {
         findsNothing,
       );
       expect(find.text('View Details', skipOffstage: false), findsNothing);
-      expect(find.byType(ReceivePayjoinFallbackScreen), findsNothing);
     });
   }
 
@@ -190,7 +187,7 @@ void main() {
     expect(opened?.queryParameters['view'], 'details');
   });
 
-  testWidgets('an expired payjoin keeps its explanation and recovery', (
+  testWidgets('an expired payjoin opens the transaction details', (
     tester,
   ) async {
     final bloc = await pump(tester, reduced: false);
@@ -210,28 +207,24 @@ void main() {
       ),
     );
     await settle(tester);
-    expect(find.byType(ReceivePayjoinFallbackScreen), findsOneWidget);
-    expect(find.byType(BullPaymentTransition), findsNothing);
-    expect(find.byType(BullPaymentViewSwitch), findsNothing);
-    expect(find.text('Payjoin timed out'), findsOneWidget);
-    expect(find.text('Receive payment normally'), findsOneWidget);
-    expect(find.text('View Details'), findsNothing);
-    expect(opened, isNull);
+    expect(opened?.path, '/transaction/payjoin/session');
+    // The details screen carries the outcome and the recovery action; no
+    // intermediate page and no "View Details" detour remain.
+    expect(find.text('View Details', skipOffstage: false), findsNothing);
+    expect(find.text('Payjoin timed out', skipOffstage: false), findsNothing);
   });
 
-  testWidgets('an aborted payjoin explains the fallback and opens details', (
+  testWidgets('an aborted payjoin opens the transaction details', (
     tester,
   ) async {
     final bloc = await pump(tester, reduced: false);
     bloc.emit(payjoin(PayjoinStatus.aborted));
     await settle(tester);
-    expect(find.byType(ReceivePayjoinFallbackScreen), findsOneWidget);
-    expect(find.text('Received Without Payjoin'), findsOneWidget);
-    final details = find.text('View Details');
-    expect(details, findsOneWidget);
-    await tester.tap(details);
-    await settle(tester);
     expect(opened?.path, '/transaction/payjoin/session');
-    expect(opened?.queryParameters['view'], 'details');
+    expect(find.text('View Details', skipOffstage: false), findsNothing);
+    expect(
+      find.text('Received Without Payjoin', skipOffstage: false),
+      findsNothing,
+    );
   });
 }

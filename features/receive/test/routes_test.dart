@@ -34,7 +34,6 @@ void main() {
           throw StateError('consent not needed'),
       openHome: (_) {},
       openPayjoinSettings: (_) {},
-      successAnimation: const AssetImage('unused.gif'),
       orderSwapUnderReview: (_) => const SizedBox(),
     );
     final paths = <String?, String>{};
@@ -55,17 +54,7 @@ void main() {
       'receiveLiquid': '/receive/liquid',
       'lightningAmount': '/receive/lightning/qr/amount',
       'lightningQr': '/receive/lightning/qr',
-      'payjoinFallback': '/receive/bitcoin/payjoin',
-      'lightningPaymentInProgress': '/receive/lightning/qr/in-progress',
-      'lightningPaymentReceived': '/receive/lightning/qr/received',
     });
-    expect(
-      overlays,
-      unorderedEquals([
-        'payjoinFallback',
-        'lightningPaymentInProgress',
-        'lightningPaymentReceived',
-      ]),
-    );
+    expect(overlays, isEmpty);
   });
 }

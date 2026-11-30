@@ -344,48 +344,6 @@ void main() {
     });
   });
 
-  group('ReceiveState.isPayjoinBelowMinimum', () {
-    test('true when the session aborted below the configured minimum', () {
-      final state = ReceiveState(
-        type: ReceiveType.bitcoin,
-        payjoin: payjoinWith(status: PayjoinStatus.aborted, amountSat: 5000),
-        payjoinMinAmountSat: 10000,
-      );
-
-      expect(state.isPayjoinBelowMinimum, isTrue);
-    });
-
-    test('false when the aborted amount is exactly the minimum', () {
-      final state = ReceiveState(
-        type: ReceiveType.bitcoin,
-        payjoin: payjoinWith(status: PayjoinStatus.aborted, amountSat: 10000),
-        payjoinMinAmountSat: 10000,
-      );
-
-      expect(state.isPayjoinBelowMinimum, isFalse);
-    });
-
-    test('false when below the minimum but not aborted (still requested)', () {
-      final state = ReceiveState(
-        type: ReceiveType.bitcoin,
-        payjoin: payjoinWith(status: PayjoinStatus.requested, amountSat: 5000),
-        payjoinMinAmountSat: 10000,
-      );
-
-      expect(state.isPayjoinBelowMinimum, isFalse);
-    });
-
-    test('false when the minimum is unknown (settings not read yet)', () {
-      final state = ReceiveState(
-        type: ReceiveType.bitcoin,
-        payjoin: payjoinWith(status: PayjoinStatus.aborted, amountSat: 5000),
-        payjoinMinAmountSat: null,
-      );
-
-      expect(state.isPayjoinBelowMinimum, isFalse);
-    });
-  });
-
   group('ReceiveState requested-amount payjoin suppression', () {
     // Settled: these tests are about amount-based suppression of an existing
     // session, not about the loading gate.

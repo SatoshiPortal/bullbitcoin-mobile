@@ -509,7 +509,6 @@ void main() {
               throw StateError('Unexpected Payjoin consent change'),
           openHome: (_) {},
           openPayjoinSettings: (_) {},
-          successAnimation: const AssetImage('unused.gif'),
           orderSwapUnderReview: (_) => const SizedBox(),
         ),
       );
