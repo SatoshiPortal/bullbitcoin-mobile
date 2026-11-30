@@ -1,4 +1,4 @@
-//! The HTTP client used by the five swap-creation requests.
+//! The HTTP client used by every swap-creation request.
 
 use boltz_client::swaps::boltz::BoltzApiClientV2;
 
@@ -15,7 +15,7 @@ use crate::util::HTTP_TIMEOUT;
 /// and a `404` at the redirect target would be reported instead of the `303`
 /// that already created a swap. Restoring and status lookups keep the default
 /// client; only creation needs the request's own answer.
-pub(crate) fn creation_client(base_url: String) -> Result<BoltzApiClientV2, BoltzError> {
+pub(crate) fn no_redirect_client(base_url: String) -> Result<BoltzApiClientV2, BoltzError> {
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .build()
@@ -121,9 +121,9 @@ mod tests {
     /// swap did, so the client must not trade a `303` for the status of a
     /// redirect target.
     #[tokio::test]
-    async fn the_creation_client_keeps_the_status_boltz_answered_the_post_with() {
+    async fn the_no_redirect_client_keeps_the_status_boltz_answered_the_post_with() {
         let (base_url, seen) = redirecting_boltz();
-        let client = creation_client(base_url).expect("build the creation client");
+        let client = no_redirect_client(base_url).expect("build the creation client");
 
         let error = client
             .post_swap_req(&creation_request())
