@@ -271,5 +271,6 @@
   "transactionPayjoinFallbackProcessing": "Traitement sous forme de transaction classique…",
   "transactionListPending": "En attente",
   "viewerCopyLinkDisclosePayjoin": "Copier le lien (révèle le Payjoin)",
-  "viewerViewInExplorerDisclosePayjoin": "Voir dans l’explorateur (révèle le Payjoin)"
+  "viewerViewInExplorerDisclosePayjoin": "Voir dans l’explorateur (révèle le Payjoin)",
+  "transactionPayjoinSentWithout": "Envoyé sans Payjoin : le destinataire n’a pas terminé le Payjoin, donc une transaction classique a été diffusée."
 }

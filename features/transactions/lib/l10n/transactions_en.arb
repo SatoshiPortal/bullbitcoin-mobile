@@ -1051,5 +1051,9 @@
   "paymentStatusRefunded": "Refunded",
   "@paymentStatusRefunded": {
     "description": "Payment status: refunded"
+  },
+  "transactionPayjoinSentWithout": "Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.",
+  "@transactionPayjoinSentWithout": {
+    "description": "Explains an aborted Payjoin send: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead."
   }
 }

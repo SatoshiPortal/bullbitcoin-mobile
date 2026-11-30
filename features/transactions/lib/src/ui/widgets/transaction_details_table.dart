@@ -1278,6 +1278,20 @@ class TransactionDetailsTable extends StatelessWidget {
               PayjoinStatus.proposed =>
                 context.loc.transactionDetailLabelPayjoinInProgress,
             },
+            // A sender's aborted Payjoin landed as a plain transaction: the
+            // status alone does not say so, and the flow no longer shows its
+            // own explanation, so the details carry it.
+            expandableChild:
+                payjoin is PayjoinSenderSession &&
+                    transaction.displayPayjoinStatus == PayjoinStatus.aborted
+                ? BullText(
+                    context.loc.transactionPayjoinSentWithout,
+                    style: context.bullType.label
+                        .copyWith(fontWeight: FontWeight.w400)
+                        .copyWith(color: context.bull.secondary),
+                  )
+                : null,
+            initiallyExpanded: true,
           ),
           BullDetailsTableItem(
             label: context.loc.transactionDetailLabelPayjoinCreationTime,
