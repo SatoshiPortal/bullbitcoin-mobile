@@ -56,7 +56,7 @@ One private encrypted database (SQLCipher raw key held by `secrets` under the mo
 
 ## Destinations
 
-Google Drive (`appDataFolder`) is the only destination the app wires. iCloud and folder storages exist in `backup_storage` but need a connection store, a grant store and a container identifier that the app does not provide yet; they are not offered.
+The app wires Google Drive (`appDataFolder`) everywhere and, on Android, a custom location: the system folder picker (Storage Access Framework) grants a persistable tree permission, and the journal keeps that grant with its write receipts in its `folder_grant` table, so later backups reuse the folder without a new pick. The grant is shared by every view, like the Drive account. iCloud and the iOS folder need a container identifier and a device qualification that the app does not have yet; they are not offered.
 
 ## Known follow-ups
 
