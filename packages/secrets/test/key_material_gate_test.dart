@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/key_material_gate.dart';
 
+// Interpolation keeps fixture directives out of the repository import scanner.
+const _recoverBullEncryptionImport =
+    "import 'package:recoverbull/src/services/encryption.dart';";
+
 void main() {
   late Directory fixture;
   late AnalysisContextCollection collection;
@@ -524,7 +528,7 @@ Object extract(bdk.DescriptorSecretKeyInterface key) => key.secretBytes;
     () async {
       final violations = await inspect('crypto', '''
 import 'package:bip85_entropy/bip85_entropy.dart';
-import 'package:recoverbull/src/services/encryption.dart';
+$_recoverBullEncryptionImport
 final child = Bip85Entropy.deriveMnemonic;
 final decrypt = EncryptionService.decrypt;
 ''');
@@ -538,8 +542,9 @@ final decrypt = EncryptionService.decrypt;
       'restore', () async {
     const keyServerPath =
         'packages/recoverbull/lib/src/services/key_server.dart';
-    const keyServerFetch = '''
-import 'package:recoverbull/src/services/encryption.dart';
+    const keyServerFetch =
+        '''
+$_recoverBullEncryptionImport
 class KeyServer {
   List<int> _fetchKey(List<int> key, List<int> ciphertext, List<int> nonce) =>
       EncryptionService.decrypt(
@@ -583,8 +588,9 @@ class KeyServer {
 
     const restorePath =
         'packages/recoverbull/lib/src/services/recover_bull.dart';
-    const restore = '''
-import 'package:recoverbull/src/services/encryption.dart';
+    const restore =
+        '''
+$_recoverBullEncryptionImport
 class RecoverBull {
   static List<int> restoreBackup(
     List<int> key,
@@ -627,7 +633,7 @@ class RecoverBull {
 
     expect(
       await inspect('recoverbull_consumer_decrypt', '''
-import 'package:recoverbull/src/services/encryption.dart';
+$_recoverBullEncryptionImport
 List<int> unwrap(List<int> key, List<int> ciphertext, List<int> nonce) =>
     EncryptionService.decrypt(key: key, ciphertext: ciphertext, nonce: nonce);
 '''),
