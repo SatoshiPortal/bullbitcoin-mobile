@@ -750,20 +750,21 @@ class _LabelsPanel extends StatelessWidget {
             ],
           ),
           const Gap(8),
-          if (count == null) ...[
-            if (state.labelsLoading)
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: BullLoader.small(),
-              )
-            else
-              BullText(
-                (failure ??
-                        const LegacyRescueLabelsSnapshotUnavailableFailure())
-                    .toTranslated(context),
-                role: BullTextRole.body,
-                color: colors.error,
-              ),
+          // A capture in flight decides which branch is true, so it is shown
+          // first: the count, the no-file guidance and the export actions all
+          // describe an answer that may still change.
+          if (state.labelsLoading)
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: BullLoader.small(),
+            )
+          else if (count == null) ...[
+            BullText(
+              (failure ?? const LegacyRescueLabelsSnapshotUnavailableFailure())
+                  .toTranslated(context),
+              role: BullTextRole.body,
+              color: colors.error,
+            ),
           ] else if (count == 0) ...[
             BullText(loc.rescueNoLabelsMessage, role: BullTextRole.body),
             const Gap(4),
@@ -813,41 +814,44 @@ class _LabelsPanel extends StatelessWidget {
                 role: BullTextRole.caption,
                 color: colors.textMuted,
               ),
-              if (failure case final failure?) ...[
-                const Gap(8),
-                Semantics(
-                  liveRegion: true,
-                  child: BullText(
-                    failure.toTranslated(context),
-                    role: BullTextRole.caption,
-                    color: colors.error,
-                  ),
+            ],
+            // A cancelled or failed picker drops the saved proof, so the
+            // reason is rendered outside that branch: it explains what to
+            // repeat even when no file was produced.
+            if (failure case final failure?) ...[
+              const Gap(8),
+              Semantics(
+                liveRegion: true,
+                child: BullText(
+                  failure.toTranslated(context),
+                  role: BullTextRole.caption,
+                  color: colors.error,
                 ),
-              ],
-              if (state.labelsVerified) ...[
-                const Gap(8),
-                Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BullIcon(
-                        BullIcons.checkCircle,
-                        size: 18,
+              ),
+            ],
+            if (state.labelsVerified) ...[
+              const Gap(8),
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    BullIcon(
+                      BullIcons.checkCircle,
+                      size: 18,
+                      color: colors.success,
+                    ),
+                    const Gap(8),
+                    Expanded(
+                      child: BullText(
+                        loc.rescueLabelsVerified,
+                        role: BullTextRole.caption,
                         color: colors.success,
                       ),
-                      const Gap(8),
-                      Expanded(
-                        child: BullText(
-                          loc.rescueLabelsVerified,
-                          role: BullTextRole.caption,
-                          color: colors.success,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ],
           ],
         ],

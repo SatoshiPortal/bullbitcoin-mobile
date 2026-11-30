@@ -51,18 +51,30 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   LegacyRescueAdapter({LegacyRescueOpener? open})
     : _open = open ?? secrets.LegacyRescue.open;
 
-  @override
-  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> inspect() =>
-      _queue.run(_inspect);
+  // Every public request captures the generation when it is *submitted*, not
+  // when its queued body starts. A request that waits behind a suspended native
+  // read while [revoke] ends the session must not adopt the newer generation
+  // and reopen, authorize or read the store in the background.
 
   @override
-  Future<Result<void, LegacyRescueFailure>> authorize(String pin) =>
-      _queue.run(() => _authorize(pin));
+  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> inspect() {
+    final generation = _generation;
+    return _queue.run(() => _inspect(generation));
+  }
+
+  @override
+  Future<Result<void, LegacyRescueFailure>> authorize(String pin) {
+    final generation = _generation;
+    return _queue.run(() => _authorize(pin, generation));
+  }
 
   @override
   Future<Result<LegacyRescueSecret, LegacyRescueFailure>> readSecret(
     LegacyRescueWalletRef wallet,
-  ) => _queue.run(() => _readSecret(wallet));
+  ) {
+    final generation = _generation;
+    return _queue.run(() => _readSecret(wallet, generation));
+  }
 
   @override
   Future<Result<void, LegacyRescueFailure>> revoke() {
@@ -81,8 +93,15 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
     return closing;
   }
 
-  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> _inspect() async {
-    final generation = _generation;
+  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> _inspect(
+    int generation,
+  ) async {
+    if (generation != _generation) {
+      // The session that submitted this re-inspection ended before its turn:
+      // nothing native may run for it, and the older inventory it was meant to
+      // confirm is no longer the one this adapter holds.
+      return const Err(LegacyRescueStoreAmbiguousFailure());
+    }
     if (_session == null) {
       // An expected inventory exists only after a previous admission, so this
       // is a re-inspection after a revoked session and not a first launch.
@@ -153,8 +172,15 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
     return Ok(_ready(actual: true));
   }
 
-  Future<Result<void, LegacyRescueFailure>> _authorize(String pin) async {
-    final generation = _generation;
+  Future<Result<void, LegacyRescueFailure>> _authorize(
+    String pin,
+    int generation,
+  ) async {
+    // Waited past the end of the session it was submitted in: the PIN is never
+    // presented to a store this request no longer belongs to.
+    if (generation != _generation) {
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
     if (_session == null) {
       if (_pinRequired == null || _expectedSeedCount == null) {
         // Nothing was ever prepared in this process: there is no expected
@@ -189,10 +215,15 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
 
   Future<Result<LegacyRescueSecret, LegacyRescueFailure>> _readSecret(
     LegacyRescueWalletRef wallet,
+    int generation,
   ) async {
+    if (generation != _generation) {
+      // The request waited past the end of the session it was submitted in, so
+      // it never reopens the store, authorizes itself or reads a seed.
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
     final ordinal = _refs.indexOf(wallet);
     if (ordinal < 0) return const Err(LegacyRescueStoreAmbiguousFailure());
-    final generation = _generation;
     if (!_authorized) {
       final reestablished = await _reestablish(generation);
       if (reestablished case Err(:final failure)) return Err(failure);

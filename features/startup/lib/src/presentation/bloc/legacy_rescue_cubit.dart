@@ -555,7 +555,12 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   Future<void> _loadLabels() async {
     final epoch = _sessionEpoch;
     final call = ++_labelsCall;
-    emit(state.copyWith(labelsLoading: true, labelsFailure: null));
+    // A pending capture leaves the current reason on screen only until this
+    // call answers: the panel shows the loader while [labelsLoading] is true.
+    // It is not cleared here, because a save or verify failure describes the
+    // user's own file action on the same bytes, and the answer below decides
+    // whether it still applies.
+    emit(state.copyWith(labelsLoading: true));
     final result = await _readLabelsSnapshot.execute();
     if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
     switch (result) {
@@ -589,7 +594,14 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
               labelCount: value.count,
               labelsRevision: value.revision,
               labelsLoading: false,
-              labelsFailure: null,
+              // Recapturing the same bytes answers nothing about a save or
+              // readback that failed: that reason belongs to the user's own
+              // picker action and stays readable. A failure recorded without a
+              // revision is a capture failure, and this successful capture
+              // replaces it.
+              labelsFailure: previousRevision == null
+                  ? null
+                  : state.labelsFailure,
             ),
           );
         }
@@ -613,7 +625,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   Future<void> _recheckLabels() async {
     final epoch = _sessionEpoch;
     final call = ++_labelsCall;
-    emit(state.copyWith(labelsLoading: true, labelsFailure: null));
+    emit(state.copyWith(labelsLoading: true));
     final result = await _readLabelsSnapshot.execute();
     if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
     switch (result) {
@@ -633,7 +645,9 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
           );
         } else if (previousCount == value.count &&
             previousRevision == value.revision) {
-          emit(state.copyWith(labelsLoading: false, labelsFailure: null));
+          // The same bytes were re-read: a save or readback failure for them
+          // still explains the screen and is preserved.
+          emit(state.copyWith(labelsLoading: false));
         } else {
           // A different count or a different opaque revision means the
           // validated bytes changed, even when the count did not. A save or a
