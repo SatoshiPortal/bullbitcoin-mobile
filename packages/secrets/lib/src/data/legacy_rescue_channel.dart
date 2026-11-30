@@ -56,7 +56,7 @@ final class LegacyChannelReply {
     );
   }
 
-  static Map<String, String> seeds(Object? reply) {
+  static LegacySeedInventory seeds(Object? reply) {
     final record = _record(reply);
     final seeds = record['seeds'];
     if (seeds is! Map) throw const LegacyRescueException('unreadable');
@@ -69,7 +69,14 @@ final class LegacyChannelReply {
       }
       result[name] = value;
     }
-    return result;
+    final unreadable = record['unreadable'];
+    if (unreadable is! List) throw const LegacyRescueException('unreadable');
+    final names = <String>[];
+    for (final name in unreadable) {
+      if (name is! String) throw const LegacyRescueException('unreadable');
+      names.add(name);
+    }
+    return LegacySeedInventory(seeds: result, unreadable: names);
   }
 
   static Map<Object?, Object?> _record(Object? reply) {
@@ -132,7 +139,7 @@ final class MethodChannelLegacyRescueTransport
       LegacyChannelReply.authorization(await _invoke('authorize', pin));
 
   @override
-  Future<Map<String, String>> readSeeds(String grant) async =>
+  Future<LegacySeedInventory> readSeeds(String grant) async =>
       LegacyChannelReply.seeds(await _invoke('readLegacy', grant));
 
   @override

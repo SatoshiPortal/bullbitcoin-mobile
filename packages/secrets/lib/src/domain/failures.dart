@@ -268,6 +268,17 @@ final class LegacyRescueNotAuthorizedFailure extends LegacyRescueFailure {
     : super('legacy rescue not authorized');
 }
 
+/// The engine that owns the previous install's storage already has a live
+/// rescue session.
+///
+/// One engine holds one grant. A second open would prepare over the first
+/// session's grant, and its close would revoke that grant, so it is refused
+/// before anything native runs. Close the live session first; nothing here
+/// inspected, prepared or replaced it.
+final class LegacyRescueInUseFailure extends LegacyRescueFailure {
+  const LegacyRescueInUseFailure() : super('legacy rescue in use');
+}
+
 /// The native rescue is not present in this build or platform, or its engine
 /// went away between calls. Nothing was read.
 final class LegacyRescueUnavailableFailure extends LegacyRescueFailure {

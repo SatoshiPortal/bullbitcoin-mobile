@@ -129,6 +129,21 @@ final class LegacyRescueProbe {
 final class LegacyRescue {
   static const _view = 'legacy rescue';
 
+  /// The rescue that owns each engine, by the transport that speaks to it.
+  ///
+  /// An entry exists from the moment an open starts (`null` until a rescue is
+  /// handed back) until that rescue's close is confirmed on the engine. One
+  /// engine holds one grant, so a second open must not prepare over the first
+  /// session's grant, and a close the engine has not confirmed must not free
+  /// the engine for a second owner. The package's own entry points use one
+  /// canonical const transport, so they always key the same channel. The map
+  /// compares transports by identity, so an overridden `==` cannot make two
+  /// channels share one owner; identity is still not proof of which engine a
+  /// channel reaches.
+  static final Map<LegacyRescueTransport, LegacyRescue?> _owners =
+      Map<LegacyRescueTransport, LegacyRescue?>.identity();
+
+  final LegacyRescueTransport _transport;
   final LegacyRescueRepository _repository;
   final SessionAuthority _authority = SessionAuthority();
   SessionToken? _token;
@@ -141,7 +156,7 @@ final class LegacyRescue {
   /// revocation, which never waits on the native side; this is the native one.
   bool _revoked = false;
 
-  LegacyRescue._(this._repository, this._state);
+  LegacyRescue._(this._transport, this._repository, this._state);
 
   /// Inspects the previous install's storage and admits the rescue only when
   /// it is unambiguous.
@@ -150,61 +165,99 @@ final class LegacyRescue {
   /// current format, is [LegacyRescueNotApplicable] — the normal flow owns
   /// those. Everything ambiguous is [LegacyRescueBlocked]; everything
   /// unreadable is a failure, and retryable. Nothing here is destructive.
-  static Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> open() =>
-      openWith(const MethodChannelLegacyRescueTransport());
+  /// [isCancelled] lets a caller whose screen was revoked while the inspection
+  /// was suspended stop before the store is prepared.
+  static Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> open({
+    bool Function()? isCancelled,
+  }) => openWith(
+    const MethodChannelLegacyRescueTransport(),
+    isCancelled: isCancelled,
+  );
 
   /// The seam the package's own tests use. Not part of the capability.
+  ///
+  /// One rescue owns an engine at a time: a second open on the same engine is
+  /// [LegacyRescueInUseFailure] and touches nothing. [isCancelled] is checked
+  /// after the awaited inspection and before the store is prepared, so a
+  /// caller whose screen was revoked while the classification was suspended
+  /// gets [LegacyRescueUnavailableFailure] and no PIN state is initialized for
+  /// a session nobody owns.
   @internal
   static Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> openWith(
-    LegacyRescueTransport transport,
-  ) async {
-    final repository = LegacyRescueRepository(transport);
-    final inspection = await repository.inspect();
-    return switch (inspection) {
-      Err(:final failure) => Err(failure),
-      Ok(:final value) => switch (_kindOf(value)) {
-        _StoreKind.legacyStore => await _prepare(repository),
-        _StoreKind.freshInstall => const Ok(
-          LegacyRescueNotApplicable(
-            LegacyRescueNotApplicableReason.freshInstall,
+    LegacyRescueTransport transport, {
+    bool Function()? isCancelled,
+  }) async {
+    if (_owners.containsKey(transport)) {
+      // A live rescue already holds this engine's grant: preparing here would
+      // replace it, and this session's close would revoke it.
+      return const Err(LegacyRescueInUseFailure());
+    }
+    _owners[transport] = null;
+    try {
+      final repository = LegacyRescueRepository(transport);
+      final inspection = await repository.inspect();
+      return switch (inspection) {
+        Err(:final failure) => Err(failure),
+        Ok(:final value) => switch (_kindOf(value)) {
+          _StoreKind.legacyStore when isCancelled?.call() ?? false => const Err(
+            LegacyRescueUnavailableFailure(),
           ),
-        ),
-        _StoreKind.modernStore => const Ok(
-          LegacyRescueNotApplicable(
-            LegacyRescueNotApplicableReason.modernStore,
+          _StoreKind.legacyStore => await _admit(transport, repository),
+          _StoreKind.freshInstall => const Ok(
+            LegacyRescueNotApplicable(
+              LegacyRescueNotApplicableReason.freshInstall,
+            ),
           ),
-        ),
-        _StoreKind.missingStore => const Ok(
-          LegacyRescueBlocked(LegacyRescueBlockedReason.storeMissing),
-        ),
-        _StoreKind.ambiguousStore => const Ok(
-          LegacyRescueBlocked(LegacyRescueBlockedReason.storeAmbiguous),
-        ),
-      },
-    };
+          _StoreKind.modernStore => const Ok(
+            LegacyRescueNotApplicable(
+              LegacyRescueNotApplicableReason.modernStore,
+            ),
+          ),
+          _StoreKind.missingStore => const Ok(
+            LegacyRescueBlocked(LegacyRescueBlockedReason.storeMissing),
+          ),
+          _StoreKind.ambiguousStore => const Ok(
+            LegacyRescueBlocked(LegacyRescueBlockedReason.storeAmbiguous),
+          ),
+        },
+      };
+    } finally {
+      // Every terminal path that did not hand a rescue back releases the
+      // engine: a failure, a blocked classification, a cancellation. A rescue
+      // releases its own entry only once its close is confirmed.
+      if (_owners[transport] == null) _owners.remove(transport);
+    }
   }
 
-  static Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> _prepare(
+  static Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> _admit(
+    LegacyRescueTransport transport,
     LegacyRescueRepository repository,
   ) async {
     final prepared = await repository.prepare();
     return switch (prepared) {
-      // A zero-seed store is refused before any rescue, token or native grant
-      // exists, so nothing is released here: there is no session to close.
+      // A zero-seed store is refused before any rescue or native grant exists;
+      // the caller's reservation is released by `openWith`.
       Err(:final failure) => Err(failure),
-      Ok(:final value) => Ok(
-        LegacyRescueReady(
-          LegacyRescue._(
-            repository,
-            LegacyRescueState(
-              pinRequired: value.pinRequired,
-              seedCount: value.seedCount,
-              retryAfter: value.retryAfter,
-            ),
-          ),
-        ),
-      ),
+      Ok(:final value) => _ready(transport, repository, value),
     };
+  }
+
+  static Result<LegacyRescueAdmission, LegacyRescueFailure> _ready(
+    LegacyRescueTransport transport,
+    LegacyRescueRepository repository,
+    LegacyPreparation value,
+  ) {
+    final rescue = LegacyRescue._(
+      transport,
+      repository,
+      LegacyRescueState(
+        pinRequired: value.pinRequired,
+        seedCount: value.seedCount,
+        retryAfter: value.retryAfter,
+      ),
+    );
+    _owners[transport] = rescue;
+    return Ok(LegacyRescueReady(rescue));
   }
 
   /// Whether a PIN is configured, how many seeds exist, and how long the
@@ -313,7 +366,13 @@ final class LegacyRescue {
       _authority.revoke();
     }
     final result = await _repository.lock();
-    if (result case Ok()) _revoked = true;
+    if (result case Ok()) {
+      _revoked = true;
+      // The engine's grant is confirmed gone, so the next open may own it. Only
+      // this rescue releases its own entry: a close that lands after another
+      // owner exists cannot free that owner's engine.
+      if (identical(_owners[_transport], this)) _owners.remove(_transport);
+    }
     return result;
   }
 }

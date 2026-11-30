@@ -24,9 +24,12 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.IvParameterSpec;
 
@@ -126,12 +129,14 @@ final class LegacyKeystoreReader {
      *
      * Only seed values are decrypted: a historical PIN, an attempt counter or
      * any other stored preference is recognised by its name and skipped
-     * without touching its ciphertext. Every seed value is authenticated
-     * before any is returned, so a partially readable inventory cannot pass as
-     * a complete one, and an empty one is refused rather than reported as a
-     * successful read.
+     * without touching its ciphertext. A seed-named entry whose own value
+     * cannot be authenticated or decoded is reported as unreadable instead of
+     * aborting the read, so a readable wallet beside it is still served. The
+     * store-wide refusals stay global: a replaced store, an unusable key or
+     * keyset, a mixed format, an undecryptable or duplicate entry name, and an
+     * inventory with no seed entry at all.
      */
-    Map<String, String> readSeeds(String authorizedStamp) throws LegacyReadException {
+    SeedInventory readSeeds(String authorizedStamp) throws LegacyReadException {
         if (authorizedStamp == null || authorizedStamp.isEmpty()) {
             // No store was authenticated for this read: never serve one.
             throw new LegacyReadException("inconsistent");
@@ -145,20 +150,30 @@ final class LegacyKeystoreReader {
             throw new LegacyReadException("unsupported");
         }
         try {
-            Map<String, String> seeds = format == LegacyStoreFormat.ESP
+            SeedInventory inventory = format == LegacyStoreFormat.ESP
                     ? readEsp(snapshot.get(LegacyPreferencesSnapshot.DATA))
                     : readCbc(snapshot.get(LegacyPreferencesSnapshot.KEYS),
                             snapshot.get(LegacyPreferencesSnapshot.DATA));
             snapshot.verifyUnchanged();
-            if (seeds.isEmpty()) {
+            if (inventory.isEmpty()) {
                 // A historical store with no seed is ambiguous, never an empty success.
                 throw new LegacyReadException("inconsistent");
             }
-            return seeds;
+            return inventory;
         } catch (LegacyReadException e) {
             throw e;
         } catch (Exception e) {
             throw failure(e);
+        }
+    }
+
+    /** The seeds this read could serve, and the seed entries it could not. */
+    static final class SeedInventory {
+        final Map<String, String> seeds = new LinkedHashMap<>();
+        final Set<String> unreadable = new LinkedHashSet<>();
+
+        boolean isEmpty() {
+            return seeds.isEmpty() && unreadable.isEmpty();
         }
     }
 
@@ -173,6 +188,25 @@ final class LegacyKeystoreReader {
                 || hasPriorInstallData();
     }
 
+    /** The previous install's application database, and the family it leaves. */
+    private static final String PRIOR_DATABASE = "bullbitcoin_sqlite.sqlite";
+
+    /**
+     * The members the labels owner treats as one SQLite family.
+     *
+     * A surviving sidecar, retirement marker or quarantined copy is evidence
+     * of a previous install even when the main database is gone, exactly as
+     * it is for the labels rescue. The admission runs before that rescue, so
+     * this probe must not call such a device a fresh install.
+     */
+    private static final String[] PRIOR_DATABASE_FAMILY = {
+            PRIOR_DATABASE,
+            PRIOR_DATABASE + "-wal",
+            PRIOR_DATABASE + "-shm",
+            PRIOR_DATABASE + "-journal",
+            PRIOR_DATABASE + ".retire-pending",
+    };
+
     private boolean hasPriorInstallData() throws LegacyReadException {
         Path documents = directory.getParent().resolve("app_flutter");
         if (Files.notExists(documents, LinkOption.NOFOLLOW_LINKS)) return false;
@@ -180,12 +214,22 @@ final class LegacyKeystoreReader {
         try (DirectoryStream<Path> files = Files.newDirectoryStream(documents)) {
             for (Path file : files) {
                 String name = file.getFileName().toString();
-                if (name.equals("bullbitcoin_sqlite.sqlite") || name.endsWith(".hive")) return true;
+                if (name.endsWith(".hive") || isPriorDatabaseFamily(name)) return true;
             }
             return false;
         } catch (IOException | SecurityException e) {
             throw new LegacyReadException("unreadable");
         }
+    }
+
+    /** A member of the historical database's family, or a quarantined copy of one. */
+    private static boolean isPriorDatabaseFamily(String name) {
+        for (String member : PRIOR_DATABASE_FAMILY) {
+            // The owner repair path renames what it cannot read to
+            // `<name>.unreadable-N`, so the copy may be the only witness left.
+            if (name.equals(member) || name.startsWith(member + ".unreadable-")) return true;
+        }
+        return false;
     }
 
     private LegacyStoreFormat resolveFormat(LegacyPreferencesSnapshot snapshot)
@@ -356,7 +400,7 @@ final class LegacyKeystoreReader {
         selection.seedCount++;
     }
 
-    private Map<String, String> readEsp(Map<String, Object> data) throws Exception {
+    private SeedInventory readEsp(Map<String, Object> data) throws Exception {
         AeadConfig.register();
         DeterministicAeadConfig.register();
         Aead master = null;
@@ -370,37 +414,63 @@ final class LegacyKeystoreReader {
                 .getPrimitive(RegistryConfiguration.get(), DeterministicAead.class);
         Aead values = keyset(stringValue(data, VALUESET), master, masterFailure)
                 .getPrimitive(RegistryConfiguration.get(), Aead.class);
-        Map<String, String> seeds = new LinkedHashMap<>();
+        SeedInventory inventory = new SeedInventory();
+        Set<String> seen = new HashSet<>();
         for (Map.Entry<String, Object> entry : data.entrySet()) {
             String encryptedName = entry.getKey();
             if (encryptedName.equals(KEYSET) || encryptedName.equals(VALUESET)) continue;
-            // Raw marker entries make an ESP source mixed, not something to silently omit.
+            // A name that cannot be decrypted is the store's identity failing,
+            // not one wallet's value: the read stops here.
             byte[] nameBytes = names.decryptDeterministically(
                     base64(encryptedName), LegacyPreferencesSnapshot.DATA.getBytes(StandardCharsets.UTF_8));
             try {
                 String name = logicalName(utf8(nameBytes));
+                if (!seen.add(name)) throw new LegacyReadException("unreadable");
                 // Names are decrypted to classify every entry; only a seed's
                 // value is. The historical PIN and every other preference stay
-                // encrypted and never enter this map.
+                // encrypted and never enter this inventory.
                 if (!seedValueWanted(name)) continue;
-                byte[] clear = values.decrypt(base64(stringValue(data, encryptedName)),
-                        encryptedName.getBytes(StandardCharsets.UTF_8));
-                try {
-                    put(seeds, name, decodeEnvelope(clear));
-                } finally {
-                    Arrays.fill(clear, (byte) 0);
+                String value = espValue(values, data, encryptedName);
+                if (value == null) {
+                    // This entry's ciphertext or envelope failed: one wallet is
+                    // unreadable, and a readable sibling is still served.
+                    inventory.unreadable.add(name);
+                    continue;
                 }
+                put(inventory.seeds, name, value);
             } finally {
                 Arrays.fill(nameBytes, (byte) 0);
             }
         }
-        return seeds;
+        return inventory;
     }
 
-    private Map<String, String> readCbc(Map<String, Object> keysMap, Map<String, Object> data)
+    /**
+     * One ESP seed value, or null when this entry alone cannot be opened.
+     *
+     * Authentication and envelope decoding are per value. An unusable keyset
+     * or key is not: those are read before the loop and fail it there.
+     */
+    private static String espValue(Aead values, Map<String, Object> data, String encryptedName) {
+        try {
+            byte[] clear = values.decrypt(base64(stringValue(data, encryptedName)),
+                    encryptedName.getBytes(StandardCharsets.UTF_8));
+            try {
+                String text = decodeEnvelope(clear);
+                return "__NULL__".equals(text) ? null : text;
+            } finally {
+                Arrays.fill(clear, (byte) 0);
+            }
+        } catch (LegacyReadException | GeneralSecurityException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private SeedInventory readCbc(Map<String, Object> keysMap, Map<String, Object> data)
             throws Exception {
+        // An unusable wrapped key is the store's, not one entry's.
         Key aes = keys.unwrapCbc(base64(stringValue(keysMap, CBC_KEY)));
-        Map<String, String> seeds = new LinkedHashMap<>();
+        SeedInventory inventory = new SeedInventory();
         for (Map.Entry<String, Object> entry : data.entrySet()) {
             String rawName = entry.getKey();
             if (rawName.equals(KEYSET) || rawName.equals(VALUESET)
@@ -409,19 +479,48 @@ final class LegacyKeystoreReader {
             // A non-seed ciphertext is never decoded: its shape must not be able
             // to abort a rescue of the seeds beside it.
             if (!seedValueWanted(name)) continue;
-            byte[] ciphertext = base64(stringValue(data, rawName));
-            if (ciphertext.length < 32 || ciphertext.length % 16 != 0) throw new LegacyReadException("unreadable");
+            String value = cbcValue(aes, data, rawName);
+            if (value == null) {
+                inventory.unreadable.add(name);
+                continue;
+            }
+            put(inventory.seeds, name, value);
+        }
+        return inventory;
+    }
+
+    /**
+     * One CBC seed value, or null when this entry alone cannot be opened.
+     *
+     * A malformed ciphertext, a wrong padding or text that is not UTF-8 is this
+     * value's failure, so its wallet is unreadable and the others still read.
+     * An unusable key is store-wide and is thrown instead.
+     */
+    private static String cbcValue(Key aes, Map<String, Object> data, String rawName)
+            throws LegacyReadException {
+        byte[] ciphertext;
+        try {
+            ciphertext = base64(stringValue(data, rawName));
+        } catch (LegacyReadException | IllegalArgumentException e) {
+            return null;
+        }
+        if (ciphertext.length < 32 || ciphertext.length % 16 != 0) return null;
+        try {
             // PKCS5Padding is the JCA spelling of PKCS7 padding for AES's 16-byte blocks.
             Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
             cipher.init(Cipher.DECRYPT_MODE, aes, new IvParameterSpec(ciphertext, 0, 16));
             byte[] clear = cipher.doFinal(ciphertext, 16, ciphertext.length - 16);
             try {
-                put(seeds, name, utf8(clear));
+                String text = utf8(clear);
+                return "__NULL__".equals(text) ? null : text;
             } finally {
                 Arrays.fill(clear, (byte) 0);
             }
+        } catch (BadPaddingException | IllegalBlockSizeException | LegacyReadException e) {
+            return null;
+        } catch (GeneralSecurityException e) {
+            throw new LegacyReadException("unreadable");
         }
-        return seeds;
     }
 
     /**
@@ -506,7 +605,9 @@ final class LegacyKeystoreReader {
 
     private static void put(Map<String, String> entries, String name, String value)
             throws LegacyReadException {
-        if ("__NULL__".equals(value) || entries.putIfAbsent(name, value) != null) {
+        if (entries.putIfAbsent(name, value) != null) {
+            // Two entries resolved to one seed: that is the store's identity
+            // failing, never a value to skip.
             throw new LegacyReadException("unreadable");
         }
     }

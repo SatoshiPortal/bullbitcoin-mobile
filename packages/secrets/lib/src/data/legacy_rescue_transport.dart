@@ -52,6 +52,24 @@ final class LegacyAuthorization {
   });
 }
 
+/// The seed entries one authorized read could serve, and the seed names it
+/// could not open.
+///
+/// A damaged value is reported per entry, so a readable wallet beside it is
+/// still rescued: [seeds] are the entries whose stored value was returned,
+/// [unreadable] are the `seed_<fingerprint>` names the native side found but
+/// could not authenticate or decode. Both together are the inventory the
+/// store holds, which is what a count check must compare against.
+final class LegacySeedInventory {
+  final Map<String, String> seeds;
+  final List<String> unreadable;
+
+  const LegacySeedInventory({required this.seeds, required this.unreadable});
+
+  /// Every `seed_` entry the read found, readable or not.
+  int get length => seeds.length + unreadable.length;
+}
+
 /// The native channel, behind a typed seam.
 ///
 /// The Dart side tests through this interface rather than through a
@@ -65,8 +83,9 @@ abstract interface class LegacyRescueTransport {
 
   Future<LegacyAuthorization> authorize(String pin);
 
-  /// The whitelisted seed entries, keyed by `seed_<fingerprint>`.
-  Future<Map<String, String>> readSeeds(String grant);
+  /// The whitelisted seed entries: served ones keyed by `seed_<fingerprint>`,
+  /// and the seed names whose own value could not be opened.
+  Future<LegacySeedInventory> readSeeds(String grant);
 
   /// Revokes the native grant. Idempotent.
   Future<void> lock();

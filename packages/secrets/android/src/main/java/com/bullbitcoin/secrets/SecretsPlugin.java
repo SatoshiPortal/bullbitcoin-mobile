@@ -13,6 +13,7 @@ import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.MGF1ParameterSpec;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -231,9 +232,13 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
     private Map<String, Object> readLegacy(LegacyKeystoreReader current, String grant,
             LegacyRescueReadGuard guard)
             throws LegacyReadException, LegacyRescueDeniedException {
-        Map<String, String> seeds = guard.read(grant, current::readSeeds);
+        LegacyKeystoreReader.SeedInventory inventory = guard.read(grant, current::readSeeds);
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("seeds", seeds);
+        result.put("seeds", inventory.seeds);
+        // Seed-named entries this read could not open keep their fingerprint:
+        // one damaged wallet is reported, never silently dropped or turned into
+        // a store-wide refusal that would hide its readable siblings.
+        result.put("unreadable", new ArrayList<>(inventory.unreadable));
         return result;
     }
 

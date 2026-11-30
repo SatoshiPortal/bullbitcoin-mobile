@@ -13,8 +13,10 @@ import 'package:secrets/src/domain/domain.dart';
 ///
 /// The stored seed values are parsed and checked here too, before a handle
 /// exists: a value that is not a legacy seed record, or that does not derive
-/// the fingerprint it is filed under, fails the whole read. Nothing is
-/// skipped, so a partial inventory can never look complete.
+/// the fingerprint it is filed under, is reported as one unreadable entry. A
+/// store-wide mismatch (another count, a duplicated fingerprint, a name that is
+/// not a seed) still fails the whole read, so a partial inventory can never
+/// look complete.
 final class LegacyRescueRepository {
   static const _seedPrefix = 'seed_';
 
@@ -61,9 +63,12 @@ final class LegacyRescueRepository {
 
   /// The previous install's seed inventory, one entry per prepared seed.
   ///
-  /// [expectedCount] is the count `prepare` reported. A store that now holds a
-  /// different number of seeds — or two names that resolve to the same
-  /// fingerprint — is not the store the host prepared, so nothing is returned.
+  /// [expectedCount] is the count `prepare` reported, readable and unreadable
+  /// entries together. A store that now holds a different number of seeds — or
+  /// two names that resolve to the same fingerprint — is not the store the host
+  /// prepared, so nothing is returned. A seed-named entry the native read could
+  /// not open keeps its fingerprint as [UnreadableLegacySeed], so the wallets
+  /// beside it are still served.
   @useResult
   Future<Result<List<LegacySeedEntry>, LegacyRescueFailure>> readSeeds(
     String grant,
@@ -120,35 +125,44 @@ final class LegacyRescueRepository {
   };
 
   static Result<List<LegacySeedEntry>, LegacyRescueFailure> _seeds(
-    Map<String, String> entries,
+    LegacySeedInventory inventory,
     SessionScope scope,
     int expectedCount,
   ) {
-    if (entries.length != expectedCount) {
+    if (inventory.length != expectedCount) {
       // The store is not the one that was prepared: retry, do not guess.
       return const Err(
         LegacyStoreUnavailableFailure(LegacyStoreProblem.changed),
       );
     }
-    final seeds = <LegacySeedEntry>[];
     final fingerprints = <String>{};
-    for (final entry in entries.entries) {
-      final name = entry.key;
-      if (!name.startsWith(_seedPrefix)) {
-        // The native side returns seed entries only. Anything else is a
-        // channel that is not this build's, so no part of it is trusted.
-        return const Err(LegacySeedUnreadableFailure());
-      }
+    // The native side returns seed entries only. A name that is not one, or a
+    // fingerprint filed twice, is a channel that is not this build's: no part
+    // of the reply is trusted.
+    Fingerprint? claim(String name) {
+      if (!name.startsWith(_seedPrefix)) return null;
       final fingerprint = Fingerprint.tryParse(
         name.substring(_seedPrefix.length),
       );
       if (fingerprint == null || !fingerprints.add(fingerprint.hex)) {
-        return const Err(LegacySeedUnreadableFailure());
+        return null;
       }
+      return fingerprint;
+    }
+
+    final seeds = <LegacySeedEntry>[];
+    for (final entry in inventory.seeds.entries) {
+      final fingerprint = claim(entry.key);
+      if (fingerprint == null) return const Err(LegacySeedUnreadableFailure());
       seeds.add(
         _seed(fingerprint, entry.value, scope) ??
             UnreadableLegacySeed(fingerprint.hex),
       );
+    }
+    for (final name in inventory.unreadable) {
+      final fingerprint = claim(name);
+      if (fingerprint == null) return const Err(LegacySeedUnreadableFailure());
+      seeds.add(UnreadableLegacySeed(fingerprint.hex));
     }
     seeds.sort((a, b) => a.fingerprint.compareTo(b.fingerprint));
     return Ok(List.unmodifiable(seeds));

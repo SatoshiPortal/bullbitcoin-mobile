@@ -1,7 +1,5 @@
 package com.bullbitcoin.secrets;
 
-import java.util.Map;
-
 /**
  * Runs one seed read and delivers it only while the grant that asked for it is
  * still the live one.
@@ -22,7 +20,8 @@ import java.util.Map;
 final class LegacyRescueReadGuard {
     /** The slow part, kept behind an interface so a test can interleave a revocation. */
     interface Read {
-        Map<String, String> read(String storedStamp) throws LegacyReadException;
+        LegacyKeystoreReader.SeedInventory read(String storedStamp)
+                throws LegacyReadException;
     }
 
     private final LegacyRescueAuthorization authorization;
@@ -38,14 +37,14 @@ final class LegacyRescueReadGuard {
      * The read is handed the store stamp bound to the live grant, so it can
      * re-read the files and refuse a replacement before decrypting.
      */
-    Map<String, String> read(String grant, Read read)
+    LegacyKeystoreReader.SeedInventory read(String grant, Read read)
             throws LegacyReadException, LegacyRescueDeniedException {
         String storedStamp = authorization.stampOf(grant);
         if (storedStamp == null) throw new LegacyRescueDeniedException();
-        Map<String, String> seeds = read.read(storedStamp);
+        LegacyKeystoreReader.SeedInventory inventory = read.read(storedStamp);
         // A revocation during the read must not deliver what it revoked.
         if (!authorization.accept(grant)) throw new LegacyRescueDeniedException();
-        return seeds;
+        return inventory;
     }
 
     /**

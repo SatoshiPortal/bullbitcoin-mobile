@@ -20,6 +20,7 @@ export 'package:secrets/src/data/data.dart'
         LegacyPreparation,
         LegacyRescueException,
         LegacyRescueTransport,
+        LegacySeedInventory,
         LegacyStoreFormat;
 
 export 'exchange_keychain_probe.dart' show ExchangeKeychainProbe;

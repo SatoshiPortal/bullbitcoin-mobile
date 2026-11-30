@@ -55,6 +55,12 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
     );
   }
 
+  /// Seed names the native read could not open, reported by fingerprint.
+  ///
+  /// They count toward the prepared inventory, so a test that scripts one also
+  /// sets [preparation] to the matching `seedCount`.
+  List<String> unreadableSeeds = const [];
+
   /// Thrown by the next call to the named method, when set.
   LegacyRescueException? inspectFailure;
   LegacyRescueException? prepareFailure;
@@ -75,12 +81,17 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// start another.
   Completer<void>? pendingAuthorization;
 
+  /// Awaited before [inspect] answers, so a test can hold the classification
+  /// open and act while it is suspended.
+  Completer<void>? pendingInspection;
+
   /// Awaited before [readSeeds] answers.
   Completer<void>? pendingRead;
 
   @override
   Future<LegacyInspection> inspect() async {
     calls.add('inspect');
+    if (pendingInspection case final pending?) await pending.future;
     if (inspectFailure case final failure?) throw failure;
     return inspection;
   }
@@ -102,12 +113,12 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   }
 
   @override
-  Future<Map<String, String>> readSeeds(String grant) async {
+  Future<LegacySeedInventory> readSeeds(String grant) async {
     calls.add('readSeeds');
     grants.add(grant);
     if (pendingRead case final pending?) await pending.future;
     if (readFailure case final failure?) throw failure;
-    return seeds;
+    return LegacySeedInventory(seeds: seeds, unreadable: unreadableSeeds);
   }
 
   @override
@@ -121,5 +132,7 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
 /// device.
 @useResult
 Future<Result<LegacyRescueAdmission, LegacyRescueFailure>>
-openLegacyRescueForTest(LegacyRescueTransport transport) =>
-    LegacyRescue.openWith(transport);
+openLegacyRescueForTest(
+  LegacyRescueTransport transport, {
+  bool Function()? isCancelled,
+}) => LegacyRescue.openWith(transport, isCancelled: isCancelled);

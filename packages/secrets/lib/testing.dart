@@ -17,6 +17,7 @@ export 'src/testing/testing.dart'
         LegacyPreparation,
         LegacyRescueException,
         LegacyRescueTransport,
+        LegacySeedInventory,
         LegacyStoreFormat,
         ExchangeKeychainProbe,
         LegacyExchangeKeychainFixture,
