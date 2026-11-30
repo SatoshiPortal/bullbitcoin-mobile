@@ -14,6 +14,7 @@ class BullSettingsEntryItem extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.onTap,
+    this.onLongPress,
     this.iconColor,
     this.textColor,
     this.isSuperUser = false,
@@ -33,6 +34,10 @@ class BullSettingsEntryItem extends StatelessWidget {
 
   /// Tap callback.
   final VoidCallback? onTap;
+
+  /// Long-press callback. A long press is not discoverable on its own: give
+  /// the action a translated semantics hint or another visible entry point.
+  final VoidCallback? onLongPress;
 
   /// Icon colour override.
   final Color? iconColor;
@@ -89,6 +94,7 @@ class BullSettingsEntryItem extends StatelessWidget {
             ),
       trailing: trailing ?? const Icon(Icons.chevron_right),
       onTap: onTap,
+      onLongPress: onLongPress,
     );
   }
 }
