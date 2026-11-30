@@ -44,6 +44,7 @@ final class _Repository implements BackupMetadataRepository {
   bool failDiscover = false;
   int excluded = 0;
   bool failConfigure = false;
+  bool cancelStage = false;
   bool accountChanged = false;
   String? accountName;
   BackupActionReason? actionReason;
@@ -63,12 +64,14 @@ final class _Repository implements BackupMetadataRepository {
   /// Groups beyond [group], such as a watch-only wallet or a shared key.
   final List<BackupGroup> others = [];
   bool pending = false;
+  String? savedName;
 
   List<BackupGroup> get allGroups => [group, ...others];
 
   BackupRunStatus get _status => BackupRunStatus(
     destination: destination,
     account: account,
+    accountName: destination == null ? null : savedName,
     groups: [
       for (final g in allGroups)
         BackupGroupStatus(
@@ -130,6 +133,7 @@ final class _Repository implements BackupMetadataRepository {
   }) async {
     calls.add('stage');
     reselects.add(reselect);
+    if (cancelStage) return const Err(BackupMetadataCancelledFailure());
     if (failConfigure) return const Err(BackupMetadataUnexpectedFailure());
     staged = destination;
     return Ok(
@@ -637,6 +641,167 @@ void main() {
       await tapText(tester, l10n.continueAction);
       await tapText(tester, l10n.turnOn);
       expect(repository.included, {'g', 'c', 'u'});
+    });
+  });
+
+  group('authorizing before choosing the wallets', () {
+    testWidgets(
+      'the location is authorized first, then wallets, then confirm',
+      (tester) async {
+        await pump(tester);
+        await tapText(tester, l10n.createBackup);
+        await tapText(tester, l10n.googleDrive);
+        await tapText(tester, l10n.continueAction);
+
+        // The picker or sign-in came before any wallet choice.
+        expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+        expect(repository.calls, ['status', 'stage', 'status']);
+        expect(repository.reselects, [true]);
+        expect(repository.included, isEmpty);
+
+        await tapText(tester, l10n.continueAction);
+        // The wallets are bound to the same authorization: no second stage.
+        expect(repository.calls, ['status', 'stage', 'status', 'stageGroups']);
+        expect(repository.stagedGroups, {'g'});
+        expect(find.text(l10n.confirmTitle), findsOneWidget);
+        expect(repository.included, isEmpty);
+
+        await tapText(tester, l10n.turnOn);
+        expect(repository.calls.where((call) => call == 'stage'), hasLength(1));
+        expect(repository.included, {'g'});
+      },
+    );
+
+    testWidgets('going back to the wallets binds them again, without a pick', (
+      tester,
+    ) async {
+      await pump(tester);
+      await createToConfirm(tester);
+      await tapBack(tester);
+      await tester.tap(find.byType(BullSwitch).first, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BullSwitch).first, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      await tapText(tester, l10n.continueAction);
+
+      expect(repository.calls.where((call) => call == 'stage'), hasLength(1));
+      expect(
+        repository.calls.where((call) => call == 'stageGroups'),
+        hasLength(2),
+      );
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+    });
+
+    testWidgets('a wallet-only edit stays non-interactive', (tester) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.changeWallets);
+      await tapText(tester, l10n.continueAction);
+      expect(repository.calls, isNot(contains('stageGroups')));
+      expect(repository.reselects, [false]);
+      await tapBack(tester);
+    });
+
+    testWidgets('a dismissed picker is a cancellation, not a failure', (
+      tester,
+    ) async {
+      repository.cancelStage = true;
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+
+      expect(
+        find.text('${l10n.cancelledNothing} ${l10n.noLocationYet}'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('could not be set up'), findsNothing);
+      await accessible(tester);
+
+      repository.cancelStage = false;
+      await tapText(tester, l10n.tryAgain);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+    });
+
+    testWidgets('a cancelled change keeps saying where backups still go', (
+      tester,
+    ) async {
+      on();
+      repository.cancelStage = true;
+      await pump(tester);
+      await tapText(tester, l10n.changeLocation);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(
+        find.text(
+          '${l10n.cancelledNothing} '
+          '${l10n.backupsStillGoTo(l10n.googleDrive)}',
+        ),
+        findsOneWidget,
+      );
+      await tapText(tester, l10n.back);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+    });
+
+    testWidgets('a stale binding is reported and nothing is confirmed', (
+      tester,
+    ) async {
+      repository.failStageGroups = true;
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.confirmTitle), findsNothing);
+      expect(find.text(l10n.failureScopeChanged), findsOneWidget);
+      expect(repository.included, isEmpty);
+      await tester.pump(const Duration(seconds: 4));
+    });
+  });
+
+  group('the folder or account name', () {
+    testWidgets('management shows the folder by name and the provider row', (
+      tester,
+    ) async {
+      repository
+        ..destination = BackupDestination.folder
+        ..included = {'g'}
+        ..savedName = 'Documents';
+      await pump(
+        tester,
+        destinations: const [
+          BackupDestination.googleDrive,
+          BackupDestination.folder,
+        ],
+      );
+      expect(find.text('Documents'), findsOneWidget);
+      expect(find.text(l10n.customLocation), findsNothing);
+    });
+
+    testWidgets('an older journal without a name falls back to the provider', (
+      tester,
+    ) async {
+      repository
+        ..destination = BackupDestination.folder
+        ..included = {'g'};
+      await pump(
+        tester,
+        destinations: const [
+          BackupDestination.googleDrive,
+          BackupDestination.folder,
+        ],
+      );
+      expect(find.text(l10n.customLocation), findsOneWidget);
+    });
+
+    testWidgets('management shows the Drive account next to the location', (
+      tester,
+    ) async {
+      on();
+      repository.savedName = 'you@example.com';
+      await pump(tester);
+      expect(find.text(l10n.googleDrive), findsOneWidget);
+      expect(find.text('you@example.com'), findsOneWidget);
     });
   });
 
@@ -1229,6 +1394,38 @@ void main() {
       startsWith('Activée · Emplacement personnalisé · Dernière sauvegarde '),
     );
     expect(l10n.off, isNot(l10n.summaryOnNoBackup('x')));
+    // A folder is named; without a name the provider stands in.
+    expect(
+      label(
+        BackupSummary(
+          enabled: true,
+          destination: BackupDestination.folder,
+          accountName: 'Documents',
+          lastDurableBackup: at,
+        ),
+      ),
+      startsWith('On · Documents · Last backup '),
+    );
+    expect(
+      label(
+        const BackupSummary(
+          enabled: true,
+          destination: BackupDestination.folder,
+          accountName: ' ',
+        ),
+      ),
+      l10n.summaryOnNoBackup(l10n.customLocation),
+    );
+    expect(
+      label(
+        const BackupSummary(
+          enabled: true,
+          destination: BackupDestination.googleDrive,
+          accountName: 'you@example.com',
+        ),
+      ),
+      l10n.summaryOnNoBackup(l10n.googleDrive),
+    );
   });
 
   test('a moment is a time today and a date and time another day', () {

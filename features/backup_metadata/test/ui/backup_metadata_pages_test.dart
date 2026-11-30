@@ -117,6 +117,13 @@ void main() {
       destination: BackupDestination.googleDrive,
       choosing: true,
     ),
+    'cancelled': () => const BackupMetadataNotChangedPage(
+      cancelled: true,
+      attempted: BackupDestination.folder,
+      kept: null,
+      onTryAgain: _noop,
+      onBack: _noop,
+    ),
     'not changed': () => const BackupMetadataNotChangedPage(
       cancelled: false,
       attempted: BackupDestination.googleDrive,
@@ -280,6 +287,37 @@ void main() {
       expect(find.text('Backing up…'), findsOneWidget);
       expect(find.text('Back up now'), findsNothing);
       expect(find.text('Turn off'), findsNothing);
+    });
+
+    testWidgets('error states keep only their repair action and turn off', (
+      tester,
+    ) async {
+      for (final state in [
+        BackupMetadataManagementState.accessRemoved,
+        BackupMetadataManagementState.unavailable,
+        BackupMetadataManagementState.sharedKey,
+      ]) {
+        await pump(tester, management(state));
+        expect(find.text('Turn off'), findsOneWidget, reason: '$state');
+        expect(find.text('Change location'), findsNothing, reason: '$state');
+        expect(find.text('Restore'), findsNothing, reason: '$state');
+      }
+      await pump(tester, management(BackupMetadataManagementState.sharedKey));
+      expect(find.text('Change wallets'), findsOneWidget);
+      expect(find.text('Learn more'), findsOneWidget);
+    });
+
+    testWidgets('a healthy backup offers every action', (tester) async {
+      await pump(tester, management(BackupMetadataManagementState.upToDate));
+      for (final label in [
+        'Back up now',
+        'Change wallets',
+        'Change location',
+        'Restore',
+        'Turn off',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
     });
 
     testWidgets('a lost access names the folder action, not a retry', (
