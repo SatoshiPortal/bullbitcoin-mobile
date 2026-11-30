@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart';
@@ -73,8 +74,10 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
               ),
             );
           } on Bip138Error catch (error) {
+            _logFailure('encrypt', error.name);
             return Err(_failure(error));
-          } on Exception {
+          } on Exception catch (error) {
+            _logFailure('encrypt', error.runtimeType.toString());
             return const Err(BackupMetadataUnexpectedFailure());
           }
         },
@@ -117,6 +120,17 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
     } on FormatException {
       return const Err(BackupMetadataUnexpectedFailure());
     }
+  }
+
+  static String? _lastLogged;
+
+  /// The operation and the library's error code or the exception's type only,
+  /// once per distinct cause: never a message, descriptor or label.
+  static void _logFailure(String operation, String cause) {
+    final message = 'backup_metadata.codec.failed op=$operation error=$cause';
+    if (_lastLogged == message) return;
+    _lastLogged = message;
+    log.warning(message);
   }
 
   static BackupMetadataFailure _failure(Bip138Error error) => switch (error) {
@@ -220,14 +234,19 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
           'accounts': account,
         }),
       ),
-      Bip138Item(
-        contentType: const Bip138ContentType.bip(number: 329),
-        bytes: Uint8List.fromList(
-          utf8.encode(
-            bitcoin.map((record) => '${jsonEncode(_bip329(record))}\n').join(),
+      // The encryption library refuses an item without bytes: a wallet with
+      // no Bitcoin label (a fresh one) carries no BIP329 item at all.
+      if (bitcoin.isNotEmpty)
+        Bip138Item(
+          contentType: const Bip138ContentType.bip(number: 329),
+          bytes: Uint8List.fromList(
+            utf8.encode(
+              bitcoin
+                  .map((record) => '${jsonEncode(_bip329(record))}\n')
+                  .join(),
+            ),
           ),
         ),
-      ),
       Bip138Item(
         contentType: Bip138ContentType.vendor(
           tag: Uint8List.fromList(utf8.encode(backupMetadataVendorTag)),
@@ -294,7 +313,7 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
           throw const _Rejected();
       }
     }
-    if (accounts == null || labels == null || vendor == null) {
+    if (accounts == null || vendor == null) {
       throw const _Rejected();
     }
     final document = _only(
@@ -431,7 +450,8 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
       );
     }
     final records = <BackupLabelRecord>[];
-    final lines = utf8.decode(labels.bytes).split('\n');
+    // No BIP329 item means no Bitcoin label.
+    final lines = utf8.decode(labels?.bytes ?? Uint8List(0)).split('\n');
     for (final line in lines) {
       if (line.isEmpty) continue;
       final data = _only(
