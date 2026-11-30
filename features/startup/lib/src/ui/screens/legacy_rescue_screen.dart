@@ -138,6 +138,10 @@ class _LegacyRescueScreenState extends State<LegacyRescueScreen>
       case AppLifecycleState.resumed:
         _lockRequested = false;
         if (_veiled) setState(() => _veiled = false);
+        // The first admission may have been suspended in its native
+        // classification when the lock landed: it was revoked there, and it is
+        // admitted again here, once.
+        unawaited(_cubit.resume());
         // A store without a PIN resumes the same backup view: its labels
         // snapshot must be captured again before any proof counts, because the
         // one preserved by the lock belongs to the hidden session.

@@ -18,7 +18,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// every external read goes through a use case. It does own the session
 /// boundary: the epoch that makes a stale read unable to open anything, the
 /// opened set that a viewer render completes, and the cleanup that ends an
-/// authorized session on background.
+/// authorized session on background — the first admission included, which a
+/// lock revokes so it never prepares the store in the background, and which
+/// [resume] attempts again once.
 final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   final InspectLegacyRescueUsecase _inspect;
   final AuthorizeLegacyRescuePinUsecase _authorizePin;
@@ -43,6 +45,19 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   final Set<String> _readWalletIds = {};
   bool _inspecting = false;
 
+  /// Whether a [start] attempt is suspended in the adapter. A second attempt
+  /// would submit a second admission to the one engine this screen owns.
+  bool _admitting = false;
+
+  /// Whether a lock ended the admission attempt before it answered. Nothing is
+  /// admitted again until the app is back in the foreground.
+  bool _admissionInvalidated = false;
+
+  /// Whether a resume was observed while the attempt a lock ended was still in
+  /// flight: that attempt's answer is discarded and the next one starts at
+  /// once, instead of waiting for a second resume.
+  bool _resumePending = false;
+
   LegacyRescueCubit({
     required this._inspect,
     required this._authorizePin,
@@ -58,32 +73,58 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   /// The shell routes a not-applicable store away before mounting the screen;
   /// if it still arrives here, it fails closed to the ambiguous terminal
   /// state rather than offering a restore or an uninstall instruction.
+  ///
+  /// An admission only runs in the foreground. A lock that lands while this
+  /// attempt is suspended in the native inspection revokes it and marks it
+  /// invalidated; [resume] then attempts it again, exactly once more, because
+  /// the inspection still ends at a preparation that reads the historical PIN
+  /// state and initializes its persistent attempt budget.
   Future<void> start() async {
-    if (isClosed || state.stage != LegacyRescueStage.admitting) return;
-    final epoch = _sessionEpoch;
-    final result = await _inspect.execute();
-    if (isClosed || epoch != _sessionEpoch) return;
-    switch (result) {
-      case Err(:final failure):
-        await _enterTerminal(_terminalFor(failure), rechecked: false);
-      case Ok(:final value):
-        switch (value) {
-          case final LegacyRescueReady ready:
-            emit(_readyState(ready));
-            if (!ready.pinRequired) await _loadLabels();
-          case LegacyRescueBlocked(:final cause):
-            await _enterTerminal(
-              cause == LegacyRescueBlockedCause.storeMissing
-                  ? LegacyRescueTerminal.unreadable
-                  : LegacyRescueTerminal.ambiguous,
-              rechecked: false,
-            );
-          case LegacyRescueNotApplicable():
-            await _enterTerminal(
-              LegacyRescueTerminal.ambiguous,
-              rechecked: false,
-            );
+    if (isClosed || _admitting) return;
+    _admitting = true;
+    try {
+      while (true) {
+        if (isClosed || state.stage != LegacyRescueStage.admitting) return;
+        if (_admissionInvalidated) {
+          if (!_resumePending) return;
+          _resumePending = false;
+          _admissionInvalidated = false;
         }
+        final epoch = _sessionEpoch;
+        final result = await _inspect.execute();
+        if (isClosed) return;
+        if (epoch != _sessionEpoch) {
+          // A lock ended this attempt while its classification was suspended.
+          // Its answer is not this session's; the loop only attempts again
+          // once a resume was actually observed.
+          continue;
+        }
+        switch (result) {
+          case Err(:final failure):
+            await _enterTerminal(_terminalFor(failure), rechecked: false);
+          case Ok(:final value):
+            switch (value) {
+              case final LegacyRescueReady ready:
+                emit(_readyState(ready));
+                if (!ready.pinRequired) await _loadLabels();
+              case LegacyRescueBlocked(:final cause):
+                await _enterTerminal(
+                  cause == LegacyRescueBlockedCause.storeMissing
+                      ? LegacyRescueTerminal.unreadable
+                      : LegacyRescueTerminal.ambiguous,
+                  rechecked: false,
+                );
+              case LegacyRescueNotApplicable():
+                await _enterTerminal(
+                  LegacyRescueTerminal.ambiguous,
+                  rechecked: false,
+                );
+            }
+        }
+        return;
+      }
+    } finally {
+      _admitting = false;
     }
   }
 
@@ -395,11 +436,14 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
 
   /// Ends the authorized session: nothing stays open, the attestation is
   /// cleared and the adapter's grant is revoked.
+  ///
+  /// A first admission that is still running ends here too. Nothing secret
+  /// exists yet, but the suspended classification still ends at a preparation
+  /// that reads the historical PIN state and initializes its persistent attempt
+  /// budget; revoking the adapter's generation cancels that admission before it
+  /// prepares anything. The next one belongs to [resume], once.
   Future<void> lock() async {
     if (isClosed) return;
-    // Nothing secret exists yet while the first inspection is running; leave
-    // it alone so a backgrounded start still reaches its gate.
-    if (state.stage == LegacyRescueStage.admitting) return;
     _sessionEpoch++;
     // The snapshot belongs to the ended session and is captured again after
     // reauthorization; a save/verify proof is session-independent, so its
@@ -407,6 +451,14 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     _labelsCall++;
     _inspectionCall++;
     _readWalletIds.clear();
+    if (state.stage == LegacyRescueStage.admitting) {
+      _admissionInvalidated = true;
+      emit(state.copyWith(sessionEpoch: _sessionEpoch));
+      if (await _release.execute() case Err()) {
+        // The local session is over either way; there is nothing to show.
+      }
+      return;
+    }
     if (state.stage == LegacyRescueStage.pinGate ||
         state.stage == LegacyRescueStage.backup) {
       // A store without a PIN resumes the same session on return: its labels
@@ -418,6 +470,19 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     if (await _release.execute() case Err()) {
       // The local session is over either way; there is nothing to show.
     }
+  }
+
+  /// The app is back in the foreground.
+  ///
+  /// An admission a lock ended is attempted again, exactly once, and never
+  /// while the app is away. A session that survived its lock keeps its own
+  /// resume path: [recaptureLabels] for a store without a PIN, and nothing at
+  /// all for an authorized one, which must not be admitted a second time.
+  Future<void> resume() async {
+    if (isClosed || state.stage != LegacyRescueStage.admitting) return;
+    if (!_admissionInvalidated) return;
+    _resumePending = true;
+    await start();
   }
 
   /// Captures the labels source again for a session that survived a lock.
