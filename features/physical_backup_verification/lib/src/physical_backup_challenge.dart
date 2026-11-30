@@ -170,6 +170,8 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
     final labels = widget.labels;
     return BullScreenPrivacyGate(
       protection: _protection,
+      protectionGranted: screenPrivacyPermitted,
+      protectionChanges: screenPrivacyChanges,
       unavailableMessage: labels.privacyUnavailable,
       retryLabel: labels.retry,
       onRetry: () => setState(() => _protection = enableScreenPrivacy()),

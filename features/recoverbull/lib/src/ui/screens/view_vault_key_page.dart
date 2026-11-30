@@ -27,12 +27,20 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   bool _revealed = false;
   bool? _protected;
   late Future<bool> _protection;
+  late final StreamSubscription<bool> _protectionChanges;
   int _privacyGeneration = 0;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // The reveal follows `_protected`: this subscription updates it so a later
+    // confirmed pass can take back the protection the page was granted when it
+    // mounted. The copy action reads the live permission when it writes.
+    _protectionChanges = screenPrivacyChanges.listen((permitted) {
+      if (!mounted) return;
+      setState(() => _protected = permitted);
+    });
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
         if (state == AppLifecycleState.resumed) {
@@ -65,6 +73,7 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   @override
   void dispose() {
     _privacyGeneration++;
+    unawaited(_protectionChanges.cancel());
     _lifecycle.dispose();
     _clipboard.dispose();
     disableScreenPrivacy();
@@ -72,7 +81,12 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   }
 
   Future<void> _copy() async {
-    if (_protected != true) return;
+    // Both answers are read now. `_protected` is what this page is still
+    // revealing, and it is cleared when the page leaves the foreground without
+    // asking the platform for anything. The live permission is the authority a
+    // later pass can take back, and its published change reaches this screen a
+    // hop later, so neither one alone refuses every revoked copy.
+    if (_protected != true || !screenPrivacyPermitted) return;
     final copied = await _clipboard.copy(widget.vaultKey.hex);
     if (copied && mounted) {
       BullSnackBar.show(context, message: widget.copiedMessage);
@@ -82,6 +96,8 @@ class _ViewVaultKeyPageState extends State<ViewVaultKeyPage>
   @override
   Widget build(BuildContext context) => BullScreenPrivacyGate(
     protection: _protection,
+    protectionGranted: screenPrivacyPermitted,
+    protectionChanges: screenPrivacyChanges,
     unavailableMessage: context.loc.recoverbullUnexpectedError,
     retryLabel: context.loc.recoverbullRetry,
     onRetry: _acquirePrivacy,
