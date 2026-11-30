@@ -7,9 +7,14 @@ import 'package:startup/src/domain/legacy_rescue_ports.dart';
 /// Opens the terminal rescue over the engine that owns the previous install's
 /// storage. Production uses [secrets.LegacyRescue.open]; tests inject the
 /// package's transport seam.
+///
+/// [isCancelled] is the session's own liveness: the opener re-checks it after
+/// the awaited inspection and before it prepares the store, so a session this
+/// adapter revoked while the classification was suspended initializes no PIN
+/// state for a screen nobody owns.
 typedef LegacyRescueOpener =
     Future<Result<secrets.LegacyRescueAdmission, secrets.LegacyRescueFailure>>
-    Function();
+    Function({bool Function()? isCancelled});
 
 /// What the adapter keeps of one read entry: nothing that can decrypt it.
 ///
@@ -21,10 +26,11 @@ typedef _EntryMetadata = ({bool readable, LegacyRescueRecoveryKind? recovery});
 ///
 /// It owns every lifecycle decision the native capability leaves to its caller:
 /// it opens once for the initial admission, reuses that same rescue for later
-/// physical inspections after authorization, and tracks authorization itself
-/// because the native class exposes no getter. A revoked session clears its
-/// local state synchronously, so a stale completion can never repopulate the
-/// cache or authorize the screen.
+/// physical inspections after authorization, and physically reopens a store
+/// that was prepared but never read, because confirming that one from the
+/// admission metadata would never touch it. A revoked session clears its local
+/// state synchronously, so a stale completion can never repopulate the cache or
+/// authorize the screen.
 ///
 /// Only safe values leave this class. Wallet references are locally allocated
 /// ordinals, never fingerprints; failures are this feature's own family; the
@@ -115,9 +121,24 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
       // confirm is no longer the one this adapter holds.
       return const Err(LegacyRescueStoreAmbiguousFailure());
     }
+    final prepared = _session;
+    if (prepared != null && !_authorized) {
+      // The store was prepared but never read: everything this adapter holds
+      // for it is the metadata of its admission, and the labels a re-check
+      // recaptures do not read the keystore. Confirming such a store must read
+      // it physically, so its session is detached and the store opened again
+      // through the path a revoked session already takes. The close is
+      // published before the reopen, which therefore waits for its
+      // confirmation, retries an unconfirmed one, and lets a second lock stop
+      // the new preparation instead of opening over a live grant.
+      _session = null;
+      _inventory = const [];
+      _closing = _close(prepared);
+    }
     if (_session == null) {
       // An expected inventory exists only after a previous admission, so this
-      // is a re-inspection after a revoked session and not a first launch.
+      // is a re-inspection — after a revoked session, or of the prepared
+      // session detached above — and not a first launch.
       final hadExpected = _pinRequired != null && _expectedSeedCount != null;
       final opened = await _openOnce(generation);
       if (generation != _generation) {
@@ -163,6 +184,13 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
                 ),
               );
             case secrets.LegacyRescueNotApplicable(:final reason):
+              if (hadExpected) {
+                // A store this adapter already prepared cannot become a fresh
+                // install or a current one: confirming it is not the normal
+                // flow continuing, it is a store that is no longer the one
+                // this screen prepared.
+                return const Err(LegacyRescueStoreAmbiguousFailure());
+              }
               return Ok(
                 LegacyRescueNotApplicable(
                   reason == secrets.LegacyRescueNotApplicableReason.freshInstall
@@ -173,10 +201,12 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
           }
       }
     }
-    if (!_authorized) return Ok(_ready(actual: false));
-    // Once authorized, a physical inspection reads the existing rescue. Opening
-    // a second one would mint another grant and make the opened cards' handles
-    // silently non-current.
+    // Only an authorized session reaches this point: one that was prepared but
+    // never read was physically reopened above, so its admission metadata can
+    // no longer be confirmed without reading the store. Once authorized, a
+    // physical inspection reads the existing rescue. Opening a second one would
+    // mint another grant and make the opened cards' handles silently
+    // non-current.
     final read = await _readInventory(generation);
     if (read case Err(:final failure)) return Err(failure);
     if (generation != _generation) {
@@ -407,7 +437,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
       );
     }
     try {
-      return await _open();
+      return await _open(isCancelled: () => generation != _generation);
     } on Exception {
       // The opener crosses the native boundary; nothing it throws may crash
       // the only screen this cohort can reach.
