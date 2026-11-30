@@ -117,6 +117,9 @@ Future<bool> _complete(
 }) async {
   if (standalone != null) {
     final version = standalone.userVersion;
+    // Standalone *source* versions, independent of the owner schema (now 1):
+    // a v1 source predates the lockup/provider columns and is projected with
+    // their defaults. Never compare against BoltzSwapsDatabase.schema here.
     if (version != 1 && version != 2) {
       return reject('standalone_schema_unsupported');
     }
