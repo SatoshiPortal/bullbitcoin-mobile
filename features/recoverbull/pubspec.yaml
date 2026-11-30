@@ -44,6 +44,7 @@ dependencies:
   convert: ^3.1.2
   crypto: ^3.0.7
   meta: ^1.17.0
+  passkeys: ^2.24.2
   recoverbull:
 
 dev_dependencies:
