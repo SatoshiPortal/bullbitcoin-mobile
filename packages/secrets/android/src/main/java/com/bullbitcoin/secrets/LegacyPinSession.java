@@ -65,6 +65,12 @@ final class LegacyPinSession {
     LegacyPinGate.Outcome authorize(String candidate, LegacyAuthorizeTicket ticket)
             throws LegacyReadException, LegacyThrottleException {
         LegacyPinState state = reader.readPinState();
+        if (state.seedCount <= 0) {
+            // A store prepared with seeds and replaced by one without any must
+            // not spend a guess, adopt or reset a budget, or mint a grant: no
+            // grant could ever be bound to an inventory that holds nothing.
+            throw new LegacyReadException("inconsistent");
+        }
         if (state.stamp == null) {
             // Nothing decryptable to bind the grant to: never authorize.
             throw new LegacyReadException("inconsistent");

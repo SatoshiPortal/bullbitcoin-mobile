@@ -480,8 +480,9 @@ final class LegacyKeystoreReader {
             cipher.init(Cipher.DECRYPT_MODE, aes, new GCMParameterSpec(128, ciphertext, 0, 12));
             byte[] clear = cipher.doFinal(ciphertext, 12, ciphertext.length - 12);
             try {
-                // FSS writes UTF-8 strings. An authenticated non-string is not current FSS data.
-                utf8(clear);
+                // Authentication is the whole check: inspection never reads,
+                // converts or retains a value, so it makes no String from this
+                // plaintext. Only an authorized preparation or read does.
             } finally {
                 Arrays.fill(clear, (byte) 0);
             }
