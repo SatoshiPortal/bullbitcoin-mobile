@@ -24,7 +24,7 @@ Lightning invoices can be paid from either wallet; incoming Lightning payments a
 
 ### Transaction fees
 
-Bitcoin fee estimates are fetched from a mempool instance, with three presets (Fastest, Economic and Slow) and a custom fee option. Use replace-by-fee (RBF) to increase fees on eligible unconfirmed Bitcoin transactions. Warnings highlight high fees and potentially slow Bitcoin-funded Lightning payments.
+Bitcoin fee estimates come from the source chosen under Settings → Wallet → Bitcoin fee source: your configured Electrum server, which is the default, or your configured Mempool server. Either gives three presets (Fast, Economy and Slow) and a custom fee; when the selected source cannot answer, the estimate is reported as unavailable instead of being taken from the other source. Liquid transactions use the network's 0.1 sat/vB minimum relay rate. Use replace-by-fee (RBF) to increase fees on eligible unconfirmed Bitcoin transactions. Warnings highlight high fees and potentially slow Bitcoin-funded Lightning payments.
 
 ## Wallet security
 
