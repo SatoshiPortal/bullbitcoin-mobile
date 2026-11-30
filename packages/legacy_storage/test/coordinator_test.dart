@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -5,6 +6,7 @@ import 'dart:isolate';
 import 'package:legacy_storage/coordination.dart';
 import 'package:legacy_storage/legacy_storage.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 import 'support/dart_executable.dart';
@@ -585,6 +587,394 @@ void main() {
       await check.close();
     });
   }
+
+  group('torn first publication', () {
+    File publishedMarker() =>
+        File('${directory.path}/coordination/split-v1.json');
+    File pendingMarker() =>
+        File('${directory.path}/coordination/split-v1.json.tmp');
+
+    Future<void> tearPending(String content) async {
+      final pending = pendingMarker();
+      await pending.parent.create(recursive: true);
+      await pending.writeAsString(content);
+    }
+
+    for (final torn in [
+      ('an empty', ''),
+      ('a truncated', '{"version": 2, "protocol": "split-v1", "sourceS'),
+      ('a malformed', '{"version": 2}'),
+    ]) {
+      test(
+        '${torn.$1} unpublished marker restarts the first publication',
+        () async {
+          await tearPending(torn.$2);
+          final admitted = await prepare();
+          await admitted.close();
+          expect(publishedMarker().existsSync(), isTrue);
+          expect(pendingMarker().existsSync(), isFalse);
+          expect(File('${directory.path}/legacy.sqlite').existsSync(), isTrue);
+          expect(File('${directory.path}/pilot.sqlite').existsSync(), isTrue);
+        },
+      );
+    }
+
+    // Complete JSON whose only defect is the advertised format. Recovery of an
+    // incomplete first write must not overwrite another version's evidence.
+    for (final incompatible in [
+      ('version', 4, 'split-v1'),
+      ('protocol', 2, 'split-v2'),
+    ]) {
+      test(
+        'an unsupported temporary marker ${incompatible.$1} stays refused and '
+        'untouched',
+        () async {
+          final content = jsonEncode({
+            'version': incompatible.$2,
+            'protocol': incompatible.$3,
+            'sourceSchemaVersion': 16,
+            'state': 'importing',
+            'initialFresh': true,
+            'sourceEstablished': false,
+            'origins': {'pilot': 'fresh', 'later': 'fresh'},
+            'admittedOwners': <String>[],
+          });
+          await tearPending(content);
+          expect(
+            await fixtureCutover(directory).prepare(),
+            isA<Err<RuntimeAdmission, LegacyImportFailure>>(),
+          );
+          expect(await pendingMarker().readAsString(), content);
+          expect(publishedMarker().existsSync(), isFalse);
+          expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+          expect(File('${directory.path}/pilot.sqlite').existsSync(), isFalse);
+        },
+      );
+    }
+
+    test(
+      'an incompatible temporary marker blocks a ready published store',
+      () async {
+        await (await prepare()).close();
+        final published = await publishedMarker().readAsString();
+        final foreign = jsonEncode({
+          'version': 2,
+          'protocol': 'split-v2',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': true,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(foreign);
+        final admitted = await fixtureCutover(directory).admit();
+        if (admitted case Ok(:final value)) await value.close();
+        expect(admitted, isA<Err<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pendingMarker().readAsString(), foreign);
+        expect(await publishedMarker().readAsString(), published);
+      },
+    );
+
+    test(
+      'a publication never replaces an incompatible temporary marker',
+      () async {
+        final published = jsonEncode({
+          'version': 2,
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': false,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await publishedMarker().parent.create(recursive: true);
+        await publishedMarker().writeAsString(published);
+        final foreign = jsonEncode({
+          'version': 4,
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': false,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(foreign);
+        final result = await fixtureCutover(directory).prepare();
+        if (result case Ok(:final value)) await value.close();
+        expect(result, isA<Err<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pendingMarker().readAsString(), foreign);
+        expect(await publishedMarker().readAsString(), published);
+        expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+        expect(File('${directory.path}/pilot.sqlite').existsSync(), isFalse);
+      },
+    );
+
+    test(
+      'a string version keeps an otherwise complete temporary marker refused',
+      () async {
+        final content = jsonEncode({
+          'version': '4',
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': true,
+          'sourceEstablished': false,
+          'origins': {'pilot': 'fresh', 'later': 'fresh'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(content);
+        final result = await fixtureCutover(directory).prepare();
+        if (result case Ok(:final value)) await value.close();
+        expect(result, isA<Err<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pendingMarker().readAsString(), content);
+        expect(publishedMarker().existsSync(), isFalse);
+        expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+        expect(File('${directory.path}/pilot.sqlite').existsSync(), isFalse);
+      },
+    );
+
+    test(
+      'a published marker keeps authority over a decodable temporary marker',
+      () async {
+        await (await prepare()).close();
+        final published = await publishedMarker().readAsString();
+        // Decodable but semantically stale: the published marker keeps
+        // authority, so this temporary file is never validated or promoted.
+        final stale = jsonEncode({
+          'version': 2,
+          'protocol': 'split-v1',
+          'sourceSchemaVersion': 16,
+          'state': 'importing',
+          'initialFresh': false,
+          'sourceEstablished': true,
+          'origins': {'stale': 'legacy'},
+          'admittedOwners': <String>[],
+        });
+        await tearPending(stale);
+        final resumed = await prepare();
+        await resumed.close();
+        expect(await publishedMarker().readAsString(), published);
+        expect(await pendingMarker().readAsString(), stale);
+      },
+    );
+
+    // Incomplete UTF-8 is not a format claim either: the published marker keeps
+    // authority, and the bytes survive untouched.
+    for (final (label, tail) in [
+      ('a trailing single byte', [0xC3]),
+      ('a truncated multibyte sequence', [0xE2, 0x82]),
+    ]) {
+      test('a published marker keeps authority over $label', () async {
+        await (await prepare()).close();
+        final published = await publishedMarker().readAsBytes();
+        final pending = pendingMarker();
+        await pending.parent.create(recursive: true);
+        await pending.writeAsBytes([
+          ...utf8.encode('{"version": 2, "protocol": "split-v1"'),
+          0x2C,
+          ...tail,
+        ]);
+        final torn = await pending.readAsBytes();
+        final admitted = await fixtureCutover(directory).admit();
+        if (admitted case Ok(:final value)) await value.close();
+        expect(admitted, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
+        expect(await pending.readAsBytes(), torn);
+        expect(await publishedMarker().readAsBytes(), published);
+      });
+    }
+
+    test(
+      'a truncated string version still restarts the first publication',
+      () async {
+        await tearPending('{"version": "4", "protocol": "split-v1", "sourceS');
+        final admitted = await prepare();
+        await admitted.close();
+        expect(publishedMarker().existsSync(), isTrue);
+        expect(pendingMarker().existsSync(), isFalse);
+      },
+    );
+
+    test(
+      'a torn first publication keeps the established source and imports it',
+      () async {
+        final sourceFile = File('${directory.path}/legacy.sqlite');
+        final source = FixtureDatabase(sourceFile, legacy: true);
+        await source.customStatement(
+          "INSERT INTO sample VALUES (7, 'legacy-payload')",
+        );
+        await source.close();
+        await tearPending('');
+        final admitted = await prepare();
+        await admitted.close();
+        final published = jsonDecode(
+          await publishedMarker().readAsString(),
+        ) as Map<String, dynamic>;
+        expect(published['initialFresh'], isFalse);
+        expect(published['sourceEstablished'], isTrue);
+        expect(published['origins'], {'pilot': 'legacy', 'later': 'legacy'});
+        final pilot = FixtureDatabase(File('${directory.path}/pilot.sqlite'));
+        final rows = await pilot.customSelect('SELECT data FROM sample').get();
+        expect(rows.map((row) => row.read<String>('data')), ['legacy-payload']);
+        await pilot.close();
+        expect(sourceFile.existsSync(), isTrue);
+        final preserved = sqlite3.open(
+          sourceFile.path,
+          mode: OpenMode.readOnly,
+        );
+        try {
+          expect(preserved.userVersion, 16);
+          final source = preserved.select('SELECT id, data FROM sample');
+          expect(source, hasLength(1));
+          expect(source.single['data'], 'legacy-payload');
+        } finally {
+          preserved.close();
+        }
+      },
+    );
+
+    test('a complete unpublished marker still resumes', () async {
+      final first = await prepare();
+      await first.close();
+      final published = await publishedMarker().readAsString();
+      await publishedMarker().delete();
+      await tearPending(published);
+      final owner = FixtureDatabase(File('${directory.path}/pilot.sqlite'));
+      final before = await owner
+          .customSelect('SELECT id, data FROM sample ORDER BY id')
+          .get();
+      await owner.close();
+      final resumed = await prepare();
+      await resumed.close();
+      expect(publishedMarker().existsSync(), isTrue);
+      expect(pendingMarker().existsSync(), isFalse);
+      final ownerAfter = FixtureDatabase(
+        File('${directory.path}/pilot.sqlite'),
+      );
+      final after = await ownerAfter
+          .customSelect('SELECT id, data FROM sample ORDER BY id')
+          .get();
+      await ownerAfter.close();
+      expect(after.length, before.length);
+      expect(after.map((row) => row.data), before.map((row) => row.data));
+      expect(await publishedMarker().readAsString(), published);
+    });
+
+    test('a published marker keeps authority over a torn temporary', () async {
+      final first = await prepare();
+      await first.close();
+      final published = await publishedMarker().readAsString();
+      await tearPending('{"version": 2,');
+      final resumed = await prepare();
+      await resumed.close();
+      expect(await publishedMarker().readAsString(), published);
+    });
+
+    test('owner state keeps a torn marker refused and untouched', () async {
+      final state = File('${directory.path}/pilot.sqlite');
+      await state.writeAsString('owner-state');
+      await tearPending('');
+      final result = await fixtureCutover(directory).prepare();
+      expect(result, isA<Err>());
+      expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+      expect(await state.readAsString(), 'owner-state');
+      expect(await pendingMarker().readAsString(), isEmpty);
+    });
+
+    test(
+      'a destination family keeps a torn marker refused and untouched',
+      () async {
+        final family = File('${directory.path}/databases/labels.sqlite');
+        await family.parent.create(recursive: true);
+        await family.writeAsString('destination');
+        await tearPending('');
+        final result = await fixtureCutover(
+          directory,
+          destinationFamilies: [family],
+        ).prepare();
+        expect(result, isA<Err>());
+        expect(await family.readAsString(), 'destination');
+        expect(await pendingMarker().readAsString(), isEmpty);
+        expect(File('${directory.path}/legacy.sqlite').existsSync(), isFalse);
+      },
+    );
+  });
+
+  group('quarantined lease', () {
+    Future<({File lock, void Function(bool) confirm})> quarantined() async {
+      final lock = File('${directory.path}/coordination/lifecycle.lock');
+      await lock.parent.create(recursive: true);
+      final lease = await NativeFileGate(lock)
+          .acquire(exclusive: true, timeout: Duration.zero);
+      var unconfirmed = true;
+      lease.track(() async {
+        if (unconfirmed) throw const LifecycleException('injected_late_close');
+      });
+      await expectLater(lease.close(), throwsA(isA<LifecycleException>()));
+      return (lock: lock, confirm: (value) => unconfirmed = value);
+    }
+
+    test('the next preparation retries a late close acknowledgement', () async {
+      final lease = await quarantined();
+      lease.confirm(false);
+      final admitted = await prepare();
+      await admitted.close();
+    });
+
+    test(
+      'a close future held open does not stall a compatible preparation',
+      () async {
+        final first = await prepare();
+        final held = Completer<void>();
+        first.track(() => held.future);
+        // close() quarantines the lease before it awaits the disposer, so the
+        // next preparation retries a close that this test never lets return
+        // until the bounded preparation has already answered.
+        final closing = first.close();
+        final result = await fixtureCutover(directory)
+            .prepare(timeout: const Duration(milliseconds: 100))
+            .timeout(
+              const Duration(seconds: 2),
+              onTimeout: () => fail('prepare waited on a held close future'),
+            );
+        held.complete();
+        await closing;
+        // A shared lease is compatible with the quarantined one: the bounded
+        // retry leaves the lock held and the admission proceeds under its own.
+        expect(result, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
+        await (result as Ok<RuntimeAdmission, LegacyImportFailure>).value
+            .close();
+      },
+    );
+
+    test(
+      'an unconfirmed handle keeps every other admission excluded',
+      () async {
+        final (:lock, :confirm) = await quarantined();
+        await expectLater(
+          NativeFileGate(lock)
+              .acquire(exclusive: false, timeout: Duration.zero),
+          throwsA(isA<LifecycleException>()),
+        );
+        expect(await fixtureCutover(directory).prepare(), isA<Err>());
+        expect(
+          await fixtureCutover(directory).admit(timeout: Duration.zero),
+          isA<Err>(),
+        );
+        await expectLater(
+          NativeFileGate(lock).acquire(exclusive: true, timeout: Duration.zero),
+          throwsA(isA<LifecycleException>()),
+        );
+        confirm(false);
+        await LifecycleAdmission.retryQuarantined();
+        final released = await NativeFileGate(lock)
+            .acquire(exclusive: true, timeout: Duration.zero);
+        await released.close();
+      },
+    );
+  });
 }
 
 class _InspectionOwner extends FixtureOwner {

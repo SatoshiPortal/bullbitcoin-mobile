@@ -17,6 +17,12 @@ import 'retirement.dart';
 /// Last published schema of the source imported by split-v1.
 const splitV1SourceSchemaVersion = 16;
 
+/// Marker protocol and the versions this build reads. A retirement bumps the
+/// version and an older decoder refuses it: that is the anti-rollback
+/// protection, so a version outside this set is never recovery material.
+const _markerProtocol = 'split-v1';
+const _supportedMarkerVersions = {1, 2, 3};
+
 /// Every legacy obligation, including projections from shared historical rows.
 const splitV1Owners = <String>{
   'electrum',
@@ -208,10 +214,27 @@ final class StorageCutover {
 
   /// Production must supply the complete manifest in one release. An incomplete
   /// development slice never retires the source or advances to retired.
+  ///
+  /// An unpublished temporary marker that never decoded restarts the first
+  /// publication, but only after the checks below re-prove that no destination
+  /// and no owner receipt exists; any other evidence still refuses. A complete
+  /// temporary marker that advertises a version or protocol this build does not
+  /// read is refused and left untouched.
+  ///
+  /// A leased resource whose native closure was acknowledged only after an
+  /// earlier attempt is retried here before any new lease is requested: no
+  /// admission can succeed while it holds the OS lock, and this is the only
+  /// production path that closes it. The retry refuses to release the lock for
+  /// as long as one of its handles stays unconfirmed, so a competing or
+  /// background admission stays excluded. It is bounded by the same [timeout]
+  /// as the acquisition, because a disposer held on database closure or worker
+  /// shutdown must not strand preparation; a retry that runs out leaves that
+  /// close running and the admission below reports the contention.
   @useResult
   Future<Result<RuntimeAdmission, LegacyImportFailure>> prepare({
     Duration timeout = const Duration(seconds: 2),
   }) async {
+    await _retryQuarantinedLeases(timeout: timeout);
     // Validate ready stores under a shared lease, even while WorkManager is
     // running. An unsuccessful probe can still need exclusive recovery, such
     // as an unpublished marker or a legacy schema that needs migration.
@@ -233,7 +256,12 @@ final class StorageCutover {
       if (exclusive is! ExclusiveAdmission) {
         throw const LifecycleException('admission');
       }
-      var marker = await _read(recover: true);
+      _CutoverMarker? marker;
+      try {
+        marker = await _read(recover: true);
+      } on _TornUnpublishedMarker {
+        marker = null;
+      }
       if (marker != null && marker.state != RetirementState.importing) {
         _validate(marker);
         return Err(_retirementBlock(marker));
@@ -433,6 +461,22 @@ final class StorageCutover {
       } on LifecycleException {
         // Failed resources remain strongly retained by the admission.
       }
+    }
+  }
+
+  /// Retries leases that stayed quarantined after a late or failed native close.
+  ///
+  /// A lease that still cannot confirm its handles keeps its OS lock, so this
+  /// retry never weakens exclusion: the acquisition that follows reports the
+  /// contention to the caller instead of this step failing the start. It waits
+  /// at most [timeout], the budget the caller already allowed for acquiring its
+  /// own lease, so a held disposer cannot stall preparation that could still
+  /// admit a compatible shared lease.
+  Future<void> _retryQuarantinedLeases({required Duration timeout}) async {
+    try {
+      await LifecycleAdmission.retryQuarantined(timeout: timeout);
+    } on LifecycleException {
+      return;
     }
   }
 
@@ -636,12 +680,24 @@ final class StorageCutover {
   }
 
   Future<_CutoverMarker?> _read({bool recover = false}) async {
+    // An explicitly foreign temporary marker is refused before a ready
+    // admission could ignore it or a publication could replace it. Every other
+    // temporary content leaves the published marker's authority untouched.
+    await _refuseForeignTemporary();
     if (!await _marker.exists()) {
       if (await File('${_marker.path}.tmp').exists()) {
         if (!recover) throw const LifecycleException('unpublished_marker');
         final temporary = File('${_marker.path}.tmp');
-        final pending = _CutoverMarker.decode(await temporary.readAsString());
-        _validate(pending);
+        final _CutoverMarker pending;
+        try {
+          pending = _CutoverMarker.decode(await temporary.readAsString());
+          _validate(pending);
+        } on _IncompatibleMarker {
+          // Another format owns this store: refuse it and leave it untouched.
+          rethrow;
+        } on FormatException {
+          throw const _TornUnpublishedMarker();
+        }
         await temporary.rename(_marker.path);
         syncLifecycleDirectory(directory);
         return pending;
@@ -653,7 +709,31 @@ final class StorageCutover {
     return marker;
   }
 
+  /// Refuses a temporary marker that explicitly advertises a format this build
+  /// does not read.
+  ///
+  /// The temporary file is scratch space for the next publication, so it is
+  /// only inspected for that claim: empty, truncated, undecodable or
+  /// missing-field content makes none and keeps the reviewed recovery, whether
+  /// a marker is published or not. A published marker still keeps authority
+  /// over such content. The bytes are decoded here because [File.readAsString]
+  /// reports invalid UTF-8 as a [FileSystemException] instead, which would turn
+  /// an incomplete first write into a failed start.
+  Future<void> _refuseForeignTemporary() async {
+    final temporary = File('${_marker.path}.tmp');
+    if (!await temporary.exists()) return;
+    try {
+      _CutoverMarker.decode(utf8.decode(await temporary.readAsBytes()));
+    } on _IncompatibleMarker {
+      rethrow;
+    } on FormatException {
+      // Without a parsed header there is no format claim to refuse.
+    }
+  }
+
   Future<void> _publish(_CutoverMarker marker, {String? stage}) async {
+    // Never replace a temporary marker that another format published.
+    await _refuseForeignTemporary();
     directory.createSync(recursive: true);
     final temporary = File('${_marker.path}.tmp');
     await temporary.writeAsString(jsonEncode(marker.json), flush: true);
@@ -717,7 +797,7 @@ final class _CutoverMarker {
   /// older decoders reject it: that is the anti-rollback protection.
   Map<String, Object> get json => {
     'version': state == RetirementState.importing ? 2 : 3,
-    'protocol': 'split-v1',
+    'protocol': _markerProtocol,
     'sourceSchemaVersion': sourceSchemaVersion,
     'state': state.name,
     'initialFresh': initialFresh,
@@ -731,13 +811,30 @@ final class _CutoverMarker {
       },
   };
 
+  /// Refuses a present header field that advertises a format this build does
+  /// not read, including a version or protocol written in another JSON
+  /// representation.
+  ///
+  /// A missing field is incomplete rather than foreign: `{"version": 2}` keeps
+  /// its reviewed recovery, and a truncated document never reaches this check.
+  static void _rejectForeignFormat(Map<String, dynamic> value) {
+    final version = value['version'];
+    final protocol = value['protocol'];
+    if ((value.containsKey('version') &&
+            (version is! int || !_supportedMarkerVersions.contains(version))) ||
+        (value.containsKey('protocol') && protocol != _markerProtocol)) {
+      throw const _IncompatibleMarker();
+    }
+  }
+
   static _CutoverMarker decode(String text) {
     final value = jsonDecode(text);
-    if (value is! Map<String, dynamic> ||
-        (value['version'] != 1 &&
-            value['version'] != 2 &&
-            value['version'] != 3) ||
-        value['protocol'] != 'split-v1' ||
+    if (value is! Map<String, dynamic>) {
+      throw const FormatException('Invalid cutover marker');
+    }
+    _rejectForeignFormat(value);
+    if (value['version'] is! int ||
+        value['protocol'] != _markerProtocol ||
         value['sourceSchemaVersion'] is! int ||
         value['initialFresh'] is! bool ||
         value['sourceEstablished'] is! bool ||
@@ -804,6 +901,29 @@ final class _CutoverMarker {
       retireDoneSteps: doneSteps,
     );
   }
+}
+
+/// An unpublished temporary marker whose contents never decoded.
+///
+/// It exists only while no marker file has been published, and the first
+/// publication happens before any owner is prepared and before the source is
+/// opened, so a caller may restart that publication after proving that no
+/// destination and no owner receipt exists. A temporary marker that decodes but
+/// fails validation, and any marker that was published, keep refusing: only an
+/// undecodable temporary file can be the torn first publication.
+final class _TornUnpublishedMarker implements Exception {
+  const _TornUnpublishedMarker();
+}
+
+/// A complete temporary marker that explicitly advertises a version or
+/// protocol this build does not read.
+///
+/// Regenerating that file would destroy the only record of another format's
+/// state, so it is refused. It stays a [FormatException] so every caller keeps
+/// mapping it to its bounded failure instead of the torn-first-publication
+/// recovery.
+final class _IncompatibleMarker extends FormatException {
+  const _IncompatibleMarker();
 }
 
 Future<DriftIsolate> _spawnSourceWorker(

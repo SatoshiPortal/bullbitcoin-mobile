@@ -195,6 +195,7 @@ StorageCutover fixtureCutover(
   Future<void> Function(String)? durableStep,
   List<LegacyRetirementParticipant> retirement = const [],
   List<LegacyImportParticipant>? participants,
+  List<File> destinationFamilies = const [],
 }) => StorageCutover(
   directory: Directory('${directory.path}/coordination'),
   legacy: LegacySourceStore(
@@ -209,6 +210,7 @@ StorageCutover fixtureCutover(
         if (later)
           FixtureOwner('later', File('${directory.path}/later.sqlite')),
       ],
+  destinationFamilies: destinationFamilies,
   retirementParticipants: retirement,
   requiredRetirementOwners: const {'pilot', 'later'},
   durableStep: durableStep,
