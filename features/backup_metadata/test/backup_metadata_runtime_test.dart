@@ -1330,7 +1330,7 @@ void main() {
     expect(messages, [
       'backup_metadata.run.failed failure=BackupMetadataUnexpectedFailure'
           ' reason=unavailable destination=googleDrive'
-          ' storage=BackupStorageUnavailableFailure',
+          ' site=storage storage=BackupStorageUnavailableFailure',
     ]);
   });
 

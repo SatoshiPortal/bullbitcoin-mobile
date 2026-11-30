@@ -63,7 +63,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required bool write,
   }) => _locked((state, live) async {
     final seen = <String>{};
-    final inventory = _value(await _inventory.read());
+    final inventory = _value(await _inventory.read(), 'inventory.read');
     var selection = state.selection;
     final destination = selection.destination;
     final selected = inventory.groups.where(
@@ -142,7 +142,10 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           if (write) {
             await _reconcile(state, live, scope, session, listed);
           }
-          final captured = _value(await _labels.capture(live, group));
+          final captured = _value(
+            await _labels.capture(live, group),
+            'labels.capture',
+          );
           snapshot = captured;
           unattributedCount = max(
             unattributedCount,
@@ -150,18 +153,24 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           );
           if (captured.skippedCount > 0) {
             throw const _OperationFailure.unexpected(
-              BackupActionReason.incompleteCapture,
+              reason: BackupActionReason.incompleteCapture,
             );
           }
           final content = sanitizeContent(
             BackupContent(
               labels: captured,
               wallets: group.wallets,
-              derivations: _value(await _secrets.derivations(live, group)),
+              derivations: _value(
+                await _secrets.derivations(live, group),
+                'secrets.derivations',
+              ),
             ),
           );
           excluded = content.excluded;
-          final prepared = _value(_codec.prepare(group, content));
+          final prepared = _value(
+            _codec.prepare(group, content),
+            'codec.prepare',
+          );
           digest = prepared.digest;
           if (write && state.intent(scope) == null) {
             _admit(live);
@@ -258,7 +267,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           object.name == intent.name &&
           (objectId == null || object.id == objectId),
     );
-    if (candidates.length > 1) throw const _OperationFailure.unexpected();
+    if (candidates.length > 1) {
+      throw const _OperationFailure.unexpected(site: 'reconcile.ambiguous');
+    }
     final object = candidates.firstOrNull;
     if (object == null) {
       // A create can finish after its response was lost. Retire this name
@@ -297,7 +308,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     Map<String, StoredObject> listed,
     PreparedBackup prepared,
   ) async {
-    final bytes = _value(await prepared.encrypt());
+    final bytes = _value(await prepared.encrypt(), 'codec.encrypt');
     if (bytes.length > backupMetadataMaxBytes) {
       throw const _OperationFailure(
         BackupMetadataTooLargeFailure(),
@@ -354,7 +365,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     // The intent's original ciphertext digest also proves a folder write
     // whose response or durable receipt was lost.
     if (sha256.convert(bytes).toString() != intent.envelopeDigest) {
-      throw const _OperationFailure.unexpected();
+      throw const _OperationFailure.unexpected(site: 'verify.mismatch');
     }
     await _confirm(state, live, scope, session, listed, object, intent);
   }
@@ -508,7 +519,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     BackupSessionRef live,
     StorageReadSession session,
   ) async {
-    final inventory = _value(await _inventory.read());
+    final inventory = _value(await _inventory.read(), 'inventory.read');
     {
       final objects = (await _list(session)).values.toList()
         ..sort((a, b) {
@@ -1010,6 +1021,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   String _signature(_OperationFailure error, BackupDestination destination) =>
       'backup_metadata.run.failed failure=${error.failure.runtimeType}'
       ' reason=${error.reason.name} destination=${destination.name}'
+      '${error.site == null ? '' : ' site=${error.site}'}'
       '${error.storage == null ? '' : ' storage=${error.storage}'}';
 
   /// Logs a failure on the transition into it and the recovery from it, never
@@ -1030,22 +1042,28 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   void _logOperation(_OperationFailure error) => log.warning(
     'backup_metadata.operation.failed failure=${error.failure.runtimeType}'
     ' reason=${error.reason.name}'
+    '${error.site == null ? '' : ' site=${error.site}'}'
     '${error.storage == null ? '' : ' storage=${error.storage}'}',
   );
 
+  /// The type of an unexpected exception, and a SQLite result code: never
+  /// its message, which may carry a path or a statement.
   void _logCause(Object error) => log.warning(
-    'backup_metadata.operation.failed cause=${error.runtimeType}',
+    'backup_metadata.operation.failed site=guard cause=${error.runtimeType}'
+    '${error is SqliteException ? ' code=${error.resultCode}' : ''}',
   );
 
-  T _value<T>(Result<T, BackupMetadataFailure> result) => switch (result) {
-    Ok(:final value) => value,
-    Err(:final failure) => throw _OperationFailure(
-      failure,
-      failure is BackupMetadataTooLargeFailure
-          ? BackupActionReason.tooLarge
-          : BackupActionReason.unexpected,
-    ),
-  };
+  T _value<T>(Result<T, BackupMetadataFailure> result, String site) =>
+      switch (result) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw _OperationFailure(
+          failure,
+          failure is BackupMetadataTooLargeFailure
+              ? BackupActionReason.tooLarge
+              : BackupActionReason.unexpected,
+          site: site,
+        ),
+      };
 
   T _storageValue<T>(Result<T, BackupStorageFailure> result) =>
       switch (result) {
@@ -1063,19 +1081,21 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         ),
         BackupStorageAuthorizationRequiredFailure() =>
           const _OperationFailure.unexpected(
-            BackupActionReason.authorizationRequired,
+            reason: BackupActionReason.authorizationRequired,
           ),
         BackupStorageCancelledFailure() => const _OperationFailure.unexpected(
-          BackupActionReason.cancelled,
+          reason: BackupActionReason.cancelled,
         ),
         BackupStoragePermissionRevokedFailure() =>
           const _OperationFailure.unexpected(
-            BackupActionReason.permissionRevoked,
+            reason: BackupActionReason.permissionRevoked,
           ),
         BackupStorageQuotaExceededFailure() =>
-          const _OperationFailure.unexpected(BackupActionReason.quotaExceeded),
+          const _OperationFailure.unexpected(
+            reason: BackupActionReason.quotaExceeded,
+          ),
         BackupStorageUnavailableFailure() => const _OperationFailure.unexpected(
-          BackupActionReason.unavailable,
+          reason: BackupActionReason.unavailable,
         ),
         BackupStorageNotFoundFailure() || BackupStorageUnexpectedFailure() =>
           const _OperationFailure.unexpected(),
@@ -1089,13 +1109,17 @@ final class _OperationFailure implements Exception {
   /// The type of the storage failure behind this one, for the support log.
   final String? storage;
 
-  const _OperationFailure(this.failure, this.reason, [this.storage]);
+  /// A fixed label naming where it was raised, for the support log.
+  final String? site;
 
-  const _OperationFailure.unexpected([
+  const _OperationFailure(this.failure, this.reason, {this.storage, this.site});
+
+  const _OperationFailure.unexpected({
     this.reason = BackupActionReason.unexpected,
-  ]) : failure = const BackupMetadataUnexpectedFailure(),
+    this.site,
+  }) : failure = const BackupMetadataUnexpectedFailure(),
        storage = null;
 
   _OperationFailure withStorage(String type) =>
-      _OperationFailure(failure, reason, type);
+      _OperationFailure(failure, reason, storage: type, site: 'storage');
 }
