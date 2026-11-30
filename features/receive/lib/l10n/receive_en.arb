@@ -1,22 +1,9 @@
 {
   "@@locale": "en",
   "receiveStepDetected": "Detected",
-  "receiveStepConfirmed": "Confirmed",
   "receiveStepBroadcast": "Broadcast",
   "receiveStepClaiming": "Claiming",
   "receiveStepReceived": "Received",
-  "receiveStepComplete": "Complete",
-  "receiveStepPending": "Pending",
-  "receiveStepFailed": "Failed",
-  "receiveStepPaymentDetected": "Payment detected",
-  "receiveStepBoltzLockup": "Boltz lockup",
-  "receiveStepClaimBroadcast": "Claim broadcast",
-  "receiveStatusClaimable": "Claimable",
-  "receiveStatusExpired": "Expired",
-  "receiveStatusRefundable": "Refundable",
-  "receiveStatusRefunded": "Refunded",
-  "receiveStatusCooperative": "Cooperative claim",
-  "receiveStatusPaid": "Paid",
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -60,22 +47,6 @@
   "receiveNewAddress": "New address",
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"
-  },
-  "receivePaymentReceived": "Payment received!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
-  "receiveDetails": "Details",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
-  },
-  "receivePaymentInProgress": "Payment in progress",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
-  "receivePaymentNormally": "Receive payment normally",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
   },
   "receiveContinue": "Continue",
   "@receiveContinue": {
@@ -125,18 +96,6 @@
   "receiveVerifyAddressLedger": "Verify on Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "receiveBitcoinConfirmationMessage": "Bitcoin transaction will take a while to confirm.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "receiveLiquidConfirmationMessage": "It will be confirmed in a few seconds",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "receivePayjoinFailQuestion": "No time to wait or did the payjoin fail on the sender's side?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "transactionNetworkLightning": "Lightning",
   "@transactionNetworkLightning": {
@@ -247,34 +206,6 @@
   "settingsPayjoinDisclaimerTitle": "Payjoin disclaimer",
   "@settingsPayjoinDisclaimerTitle": {
     "description": "Title of the one-time payjoin disclaimer pop-up (also reachable from the payjoin settings screen)."
-  },
-  "receivePayjoinExpired": "Payjoin timed out",
-  "@receivePayjoinExpired": {
-    "description": "Title on the receive payjoin screen when the session expired without completing."
-  },
-  "receivePayjoinExpiredSubtext": "The payjoin window closed. The payment is being received as a regular transaction instead.",
-  "@receivePayjoinExpiredSubtext": {
-    "description": "Subtext explaining the expired payjoin fallback on the receive screen."
-  },
-  "receivePayjoinBelowMinimum": "Amount Below Payjoin Minimum",
-  "@receivePayjoinBelowMinimum": {
-    "description": "Title when an incoming payment was below the payjoin minimum and received as a regular transaction."
-  },
-  "receivePayjoinBelowMinimumSubtext": "This payment was smaller than your Payjoin minimum, so it was received as a regular transaction. You can change this threshold in Bitcoin settings.",
-  "@receivePayjoinBelowMinimumSubtext": {
-    "description": "Subtext for a below-minimum payjoin decline on the receive screen."
-  },
-  "receivePayjoinFallbackCompleted": "Received Without Payjoin",
-  "@receivePayjoinFallbackCompleted": {
-    "description": "Title when a payjoin could not be completed and the payment was received as a regular transaction."
-  },
-  "receivePayjoinFallbackCompletedSubtext": "A Payjoin could not be completed this time, so the payment was received as a regular transaction.",
-  "@receivePayjoinFallbackCompletedSubtext": {
-    "description": "Subtext for a generic payjoin fallback completion on the receive screen."
-  },
-  "receiveViewDetails": "View Details",
-  "@receiveViewDetails": {
-    "description": "Button to open transaction details from the receive payjoin screen."
   },
   "receivePayjoinQrBadge": "Payjoin",
   "@receivePayjoinQrBadge": {

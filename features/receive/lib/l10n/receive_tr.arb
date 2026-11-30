@@ -31,10 +31,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "Ödeme alındı!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "appStartupErrorMessage": "Uygulama başlatılamadı. Uygulamayı tamamen kapatıp yeniden başlatmayı deneyin. Hata devam ederse destek ekibiyle iletişime geçin ve loglarınızı paylaşın.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -56,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "Birkaç saniye içinde doğrulanacaktır",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "Lightning in bill",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -72,10 +64,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "Normalde ödeme alın",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -84,10 +72,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "Bitcoin işlemi onaylandığında bir süre alacaktır.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "Toplam Ücret",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
@@ -95,10 +79,6 @@
   "closeDialogButton": "Close",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "İlerlemede Ödeme",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "Sıvı",
   "@receiveLiquid": {
@@ -124,10 +104,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "receivePayjoinFailQuestion": "Kiracının tarafında beklemek veya parajoin başarısız oldu mu?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -139,10 +115,6 @@
   "amountLabel": "$",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "Detaylar",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "Bu ücret gönderilen miktardan silinecektir",
   "@receiveFeeExplanation": {

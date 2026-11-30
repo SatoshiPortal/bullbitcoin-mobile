@@ -84,17 +84,10 @@ class _ReceivePollingState extends State<ReceivePolling> {
     final visible =
         path == bitcoin ||
         path == '$bitcoin/amount' ||
-        // The Payjoin fallback screen still awaits confirmation of the
-        // receiving wallet before it can explain the outcome.
-        path == '$bitcoin/${ReceiveRoute.payjoinFallback.path}' ||
         path == liquid ||
         path == '$liquid/amount' ||
         path == lightning ||
-        path == lightningQr ||
-        path ==
-            '$lightningQr/${ReceiveRoute.lightningPaymentInProgress.path}' ||
-        // The claim still awaits confirmation once the payment is received.
-        path == '$lightningQr/${ReceiveRoute.lightningPaymentReceived.path}';
+        path == lightningQr;
     if (_visible == visible) return;
     _visible = visible;
     _restart();

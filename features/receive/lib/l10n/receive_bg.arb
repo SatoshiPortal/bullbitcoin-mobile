@@ -36,10 +36,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "Платежът е получен!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "swapErrorAmountBelowMinimum": "Сумата е под минималната сума за размяна: {min} сатове",
   "@swapErrorAmountBelowMinimum": {
     "description": "Error shown when amount is below minimum",
@@ -57,10 +53,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "Ще бъде потвърдена след няколко секунди.",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "Lightning фактура",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -73,10 +65,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "Приемайте плащания по обичайния начин",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "Повтори",
   "@retry": {
     "description": "Generic retry button label"
@@ -85,17 +73,9 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "Транзакцията с Bitcoin ще отнеме известно време за потвърждение.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "Обща такса",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
-  },
-  "receivePaymentInProgress": "Плащането се обработва",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "Liquid",
   "@receiveLiquid": {
@@ -121,10 +101,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "receivePayjoinFailQuestion": "Нямате време за чакане или PayJoin се провали от страна на изпращача?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
   "receiveBitcoin": "Биткойн",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -136,10 +112,6 @@
   "amountLabel": "Сума",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "Детайли",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "Тази такса ще бъде приспадната от изпратената сума",
   "@receiveFeeExplanation": {

@@ -35,10 +35,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "پرداخت!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "swapErrorAmountBelowMinimum": "مقدار کمتر از حداقل مقدار مبادله است: {min}",
   "@swapErrorAmountBelowMinimum": {
     "description": "Error shown when amount is below minimum",
@@ -56,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "در چند ثانیه تایید خواهد شد",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "کاهش فاکتور",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -72,10 +64,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "دریافت پرداخت به طور معمول",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -84,10 +72,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "معامله Bitcoin مدتی طول می کشد تا تایید شود.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "مجموع هزینه",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
@@ -95,10 +79,6 @@
   "closeDialogButton": "نزدیک",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "پرداخت در پیشرفت",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "مایع",
   "@receiveLiquid": {
@@ -124,10 +104,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "receivePayjoinFailQuestion": "هیچ زمانی برای صبر و یا انجام پرداخت در سمت فرستنده شکست نمی خورد؟?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -139,10 +115,6 @@
   "amountLabel": "مبلغ",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "جزئیات",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "این هزینه از مبلغ ارسال شده کسر خواهد شد",
   "@receiveFeeExplanation": {

@@ -40,22 +40,6 @@
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"
   },
-  "receivePaymentReceived": "Payment aa gayi!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
-  "receiveDetails": "Jaankari",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
-  },
-  "receivePaymentInProgress": "Payment chal rahi hai",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
-  "receivePaymentNormally": "Aam taur par payment prapt karo",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "receiveContinue": "Aage Badho",
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
@@ -83,18 +67,6 @@
   "receiveVerifyAddressLedger": "Ledger par pata verify karo",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "receiveBitcoinConfirmationMessage": "Bitcoin transaction confirm hone mein thoda waqt lagega.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "receiveLiquidConfirmationMessage": "Kuch seconds mein confirm ho jayega",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "receivePayjoinFailQuestion": "Intezaar karne ka samay nahi ya payjoin bhejne wale ki taraf se fail ho gaya?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "transactionNetworkLightning": "Lightning",
   "@transactionNetworkLightning": {

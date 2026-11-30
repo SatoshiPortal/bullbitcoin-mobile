@@ -31,10 +31,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "Η πληρωμή έλαβε!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "appStartupErrorMessage": "Η εφαρμογή απέτυχε να ξεκινήσει. Δοκιμάστε να την κλείσετε εντελώς και να την επανεκκινήσετε. Αν το πρόβλημα συνεχιστεί, επικοινωνήστε με την υποστήριξη και μοιραστείτε τα logs σας.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -56,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "Θα επιβεβαιωθεί σε λίγα δευτερόλεπτα",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "Lightning τιμολόγιο",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -72,10 +64,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "Λήψη πληρωμής κανονικά",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -84,10 +72,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "Η συναλλαγή Bitcoin θα πάρει λίγο χρόνο για να επιβεβαιώσει.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "Total Fee",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
@@ -95,10 +79,6 @@
   "closeDialogButton": "Κλείστε κοντά",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "Πληρωμή σε πρόοδο",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "Υγρό",
   "@receiveLiquid": {
@@ -124,10 +104,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "receivePayjoinFailQuestion": "Δεν υπάρχει χρόνος να περιμένουμε ή να αποτύχει το payjoin στο πλευρό του αποστολέα?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -139,10 +115,6 @@
   "amountLabel": "Ποσο Ποσό Ποσο",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "Λεπτομέρειες λεπτομέρειες",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "Αυτό το τέλος θα αφαιρεθεί από το ποσό που αποστέλλεται",
   "@receiveFeeExplanation": {

@@ -32,10 +32,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "পেমেন্ট প্রাপ্ত হয়েছে!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "appStartupErrorMessage": "অ্যাপটি শুরু করতে ব্যর্থ হয়েছে। অ্যাপটিকে সম্পূর্ণভাবে বন্ধ করে পুনরায় শুরু করার চেষ্টা করুন। যদি ত্রুটি থেকে যায়, সমর্থনকে সমস্যা জানান এবং আপনার লগ শেয়ার করুন।",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -57,10 +53,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "এটি কয়েক সেকেন্ডের মধ্যে নিশ্চিত হয়ে যাবে",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "Lightning ইনভয়েস",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -73,10 +65,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "স্বাভাবিকভাবে পেমেন্ট গ্রহণ করুন",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "পুনরায় চেষ্টা করুন",
   "@retry": {
     "description": "Generic retry button label"
@@ -85,10 +73,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "Bitcoin লেনদেন নিশ্চিত হতে কিছুটা সময় লাগবে।",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "মোট ফি",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
@@ -96,10 +80,6 @@
   "closeDialogButton": "বন্ধ",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "পেমেন্ট প্রক্রিয়াধীন",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "Liquid",
   "@receiveLiquid": {
@@ -125,10 +105,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "receivePayjoinFailQuestion": "অপেক্ষা করার সময় নেই বা প্রেরকের পক্ষে payjoin ব্যর্থ হয়েছে?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -140,10 +116,6 @@
   "amountLabel": "পরিমাণ",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "বিবরণ",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "এই ফি প্রেরিত পরিমাণ থেকে কেটে নেওয়া হবে",
   "@receiveFeeExplanation": {

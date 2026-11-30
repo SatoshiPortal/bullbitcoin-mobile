@@ -31,10 +31,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "Pagamento recebido!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "swapErrorAmountBelowMinimum": "O valor está abaixo do valor mínimo de swap: {min} sats",
   "@swapErrorAmountBelowMinimum": {
     "description": "Error shown when amount is below minimum",
@@ -56,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "Ele será confirmado em alguns segundos",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveVerifyAddressError": "Incapaz de verificar o endereço: Falta de informações de carteira ou endereço",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
@@ -71,10 +63,6 @@
   "copyDialogButton": "Entendido",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  },
-  "receivePaymentNormally": "Receber pagamento normalmente",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
   },
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
@@ -88,17 +76,9 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receiveBitcoinConfirmationMessage": "Bitcoin transação levará um tempo para confirmar.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "closeDialogButton": "Fechar",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "Pagamento em curso",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "Líquido",
   "@receiveLiquid": {
@@ -131,14 +111,6 @@
   "receiveVerifyAddressLedger": "Verificar endereço no Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "receivePayjoinFailQuestion": "Não há tempo para esperar ou o payjoin falhou no lado do remetente?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
-  "receiveDetails": "Detalhes",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "Esta taxa será deduzida do montante enviado",
   "@receiveFeeExplanation": {

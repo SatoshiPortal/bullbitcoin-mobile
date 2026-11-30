@@ -31,10 +31,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "지불받은!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "appStartupErrorMessage": "앱을 시작하지 못했습니다. 앱을 완전히 종료한 후 다시 시작해 보세요. 오류가 계속되면 지원팀에 문의하고 로그를 공유하세요.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -56,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "몇 초 안에 확인됩니다",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "연락처",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -72,10 +64,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "지불을 일반적으로 받으십시오",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "이름 *",
   "@retry": {
     "description": "Generic retry button label"
@@ -84,10 +72,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "Bitcoin 거래는 확인하는 동안 걸릴 것입니다.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "총 비용",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
@@ -95,10 +79,6 @@
   "closeDialogButton": "뚱 베어",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "결제 진행",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "제품정보",
   "@receiveLiquid": {
@@ -124,10 +104,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "receivePayjoinFailQuestion": "기다리거나 payjoin이 보낸 사람의 측에 실패 했습니까?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
   "receiveBitcoin": "비트 코인",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -139,10 +115,6 @@
   "amountLabel": "계정 정보",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "제품 정보",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "이 요금은 전송된 금액에서 공제됩니다",
   "@receiveFeeExplanation": {

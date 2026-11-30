@@ -31,10 +31,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receivePaymentReceived": "ชําระเงิน!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
-  },
   "appStartupErrorMessage": "แอปไม่สามารถเริ่มต้นได้ ลองปิดแอปทั้งหมดแล้วเปิดใหม่อีกครั้ง หากยังมีปัญหา กรุณาติดต่อฝ่ายสนับสนุนและส่งบันทึกของคุณ",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -56,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "มันจะได้รับการยืนยันในไม่กี่วินาที",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "ใบแจ้งหนี้",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -72,10 +64,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "รับการชําระเงิน",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "ปรึกษา",
   "@retry": {
     "description": "Generic retry button label"
@@ -84,10 +72,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "การทําธุรกรรม Bitcoin จะใช้เวลาประมาณ.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "ค่าธรรมเนียม",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
@@ -95,10 +79,6 @@
   "closeDialogButton": "ปิด",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "การชําระเงินในความคืบหน้า",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "ของเหลว",
   "@receiveLiquid": {
@@ -124,10 +104,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "receivePayjoinFailQuestion": "ไม่มีเวลาที่จะรอหรือไม่ชําระเงินในผู้รับ?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -139,10 +115,6 @@
   "amountLabel": "จํานวน",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "รายละเอียด",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "ค่าธรรมเนียมนี้จะถูกหักจากจํานวนเงิน",
   "@receiveFeeExplanation": {
