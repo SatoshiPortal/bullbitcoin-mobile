@@ -2318,7 +2318,11 @@ void main() {
 
     test('Boltz unreachable without the fallback surfaces a network failure '
         'and never asks the exchange', () async {
-      stubBoltz(const Err(swaps.SwapsBoltzUnavailableFailure('418')));
+      stubBoltz(
+        const Err(
+          swaps.SwapsBoltzUnavailableFailure('creation POST timed out'),
+        ),
+      );
 
       final bloc = await confirmLightning();
 
@@ -2337,7 +2341,11 @@ void main() {
         'order instead', () async {
       when(() => getSwapRoute.execute())
           .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
-      stubBoltz(const Err(swaps.SwapsBoltzUnavailableFailure('418')));
+      stubBoltz(
+        const Err(
+          swaps.SwapsBoltzUnavailableFailure('creation POST timed out'),
+        ),
+      );
       final record = _receiveOrderSwapRecord();
       when(
         () => createOrderSwap.execute(
@@ -2376,6 +2384,29 @@ void main() {
       },
     );
 
+    test('a creation Boltz may have accepted buys no exchange order, even with '
+        'the fallback on', () async {
+      when(() => getSwapRoute.execute())
+          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+      stubBoltz(
+        const Err(
+          swaps.SwapsBoltzCreationUnconfirmedFailure('quote re-check failed'),
+        ),
+      );
+
+      final bloc = await confirmLightning();
+
+      expect(bloc.state.failure, isA<ReceiveUnexpectedFailure>());
+      expect(bloc.state.creatingSwap, isFalse);
+      verifyNever(
+        () => createOrderSwap.execute(
+          wallet: any(named: 'wallet'),
+          amountSat: any(named: 'amountSat'),
+          note: any(named: 'note'),
+        ),
+      );
+    });
+
     test('an amount outside the Boltz limits reports the minimum', () async {
       stubBoltz(
         const Err(
@@ -2390,6 +2421,29 @@ void main() {
       failure as ReceiveAmountOutOfBoundsFailure;
       expect(failure.isMinimum, isTrue);
       expect(failure.limitAmountSat, BigInt.from(2500));
+    });
+
+    test('an amount outside the Boltz limits buys no exchange order, even '
+        'with the fallback on', () async {
+      when(() => getSwapRoute.execute())
+          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+      stubBoltz(
+        const Err(
+          swaps.SwapsAmountOutOfLimitsFailure(minSat: 2500, maxSat: 2500000),
+        ),
+      );
+
+      final bloc = await confirmLightning();
+
+      expect(bloc.state.failure, isA<ReceiveAmountOutOfBoundsFailure>());
+      expect(bloc.state.creatingSwap, isFalse);
+      verifyNever(
+        () => createOrderSwap.execute(
+          wallet: any(named: 'wallet'),
+          amountSat: any(named: 'amountSat'),
+          note: any(named: 'note'),
+        ),
+      );
     });
 
     test('a bitcoin wallet the flow was entered with receives Lightning '

@@ -163,6 +163,33 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         .whenComplete(completer.complete);
   }
 
+  /// Runs one engine creation call. The engine keeps the phase a failure came
+  /// from: a preflight cause keeps its original meaning, a refusal stands, and
+  /// only an explicit creation-request outage may be read as Boltz being
+  /// unavailable. Anything else proves nothing about the swap Boltz may hold —
+  /// including a raw transport or server error the engine left unclassified,
+  /// which is never a [SwapsBoltzUnavailableFailure] the exchange fallback may
+  /// act on.
+  Future<T> _acceptedCreation<T>(Future<T> Function() create) async {
+    try {
+      return await create();
+    } catch (e, stackTrace) {
+      if (e is Error) rethrow;
+      if (e is SwapCreationPreflightException) {
+        Error.throwWithStackTrace(e.cause, stackTrace);
+      }
+      if (e is SwapCreationUnavailableException ||
+          e is SwapCreationUnconfirmedException ||
+          isSwapCreationRefusal(e)) {
+        rethrow;
+      }
+      Error.throwWithStackTrace(
+        SwapCreationUnconfirmedException(_errorMessage(e)),
+        stackTrace,
+      );
+    }
+  }
+
   Stream<Swap> get swapUpdatesStream => _boltz.swapUpdatesStream.map(
     (swapModel) => swapModel.toEntity(
       environment: Environment.fromName(_environment.name),
@@ -180,14 +207,16 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) async {
     return _withCreationLock(() async {
       final index = await _reserveSwapKeyIndex(1);
-      final btcLnSwap = await _boltz.createBtcReverseSwap(
-        walletId: walletId,
-        index: index,
-        outAmount: amountSat,
-        environment: _environment,
-        electrum: electrum,
-        magicRouteHintAddress: claimAddress,
-        description: description,
+      final btcLnSwap = await _acceptedCreation(
+        () => _boltz.createBtcReverseSwap(
+          walletId: walletId,
+          index: index,
+          outAmount: amountSat,
+          environment: _environment,
+          electrum: electrum,
+          magicRouteHintAddress: claimAddress,
+          description: description,
+        ),
       );
       return btcLnSwap.toEntity(
         environment: Environment.fromName(_environment.name),
@@ -230,14 +259,16 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) async {
     return _withCreationLock(() async {
       final index = await _reserveSwapKeyIndex(1);
-      final lbtcLnSwap = await _boltz.createLBtcReverseSwap(
-        walletId: walletId,
-        index: index,
-        outAmount: amountSat,
-        environment: _environment,
-        electrum: electrum,
-        magicRouteHintAddress: claimAddress,
-        description: description,
+      final lbtcLnSwap = await _acceptedCreation(
+        () => _boltz.createLBtcReverseSwap(
+          walletId: walletId,
+          index: index,
+          outAmount: amountSat,
+          environment: _environment,
+          electrum: electrum,
+          magicRouteHintAddress: claimAddress,
+          description: description,
+        ),
       );
 
       return lbtcLnSwap.toEntity(
@@ -279,12 +310,14 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) async {
     return _withCreationLock(() async {
       final index = await _reserveSwapKeyIndex(1);
-      final btcLnSwap = await _boltz.createBtcSubmarineSwap(
-        walletId: walletId,
-        index: index,
-        invoice: invoice,
-        environment: _environment,
-        electrum: electrum,
+      final btcLnSwap = await _acceptedCreation(
+        () => _boltz.createBtcSubmarineSwap(
+          walletId: walletId,
+          index: index,
+          invoice: invoice,
+          environment: _environment,
+          electrum: electrum,
+        ),
       );
 
       return btcLnSwap.toEntity(
@@ -333,12 +366,14 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) async {
     return _withCreationLock(() async {
       final index = await _reserveSwapKeyIndex(1);
-      final lbtcLnSwap = await _boltz.createLbtcSubmarineSwap(
-        walletId: walletId,
-        index: index,
-        invoice: invoice,
-        environment: _environment,
-        electrum: electrum,
+      final lbtcLnSwap = await _acceptedCreation(
+        () => _boltz.createLbtcSubmarineSwap(
+          walletId: walletId,
+          index: index,
+          invoice: invoice,
+          environment: _environment,
+          electrum: electrum,
+        ),
       );
 
       return lbtcLnSwap.toEntity(
@@ -388,15 +423,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) async {
     return _withCreationLock(() async {
       final index = await _reserveSwapKeyIndex(2);
-      final chainSwap = await _boltz.createBtcToLbtcChainSwap(
-        sendWalletId: sendWalletId,
-        index: index,
-        amountSat: amountSat,
-        environment: _environment,
-        btcElectrum: btcElectrum,
-        lbtcElectrum: lbtcElectrum,
-        receiveWalletId: receiveWalletId,
-        externalRecipientAddress: externalRecipientAddress,
+      final chainSwap = await _acceptedCreation(
+        () => _boltz.createBtcToLbtcChainSwap(
+          sendWalletId: sendWalletId,
+          index: index,
+          amountSat: amountSat,
+          environment: _environment,
+          btcElectrum: btcElectrum,
+          lbtcElectrum: lbtcElectrum,
+          receiveWalletId: receiveWalletId,
+          externalRecipientAddress: externalRecipientAddress,
+        ),
       );
 
       return chainSwap.toEntity(
@@ -415,15 +452,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) async {
     return _withCreationLock(() async {
       final index = await _reserveSwapKeyIndex(2);
-      final chainSwap = await _boltz.createLbtcToBtcChainSwap(
-        sendWalletId: sendWalletId,
-        index: index,
-        amountSat: amountSat,
-        environment: _environment,
-        btcElectrum: btcElectrum,
-        lbtcElectrum: lbtcElectrum,
-        receiveWalletId: receiveWalletId,
-        externalRecipientAddress: externalRecipientAddress,
+      final chainSwap = await _acceptedCreation(
+        () => _boltz.createLbtcToBtcChainSwap(
+          sendWalletId: sendWalletId,
+          index: index,
+          amountSat: amountSat,
+          environment: _environment,
+          btcElectrum: btcElectrum,
+          lbtcElectrum: lbtcElectrum,
+          receiveWalletId: receiveWalletId,
+          externalRecipientAddress: externalRecipientAddress,
+        ),
       );
 
       return chainSwap.toEntity(

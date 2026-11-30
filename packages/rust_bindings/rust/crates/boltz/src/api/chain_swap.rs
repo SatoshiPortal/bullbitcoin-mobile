@@ -1,3 +1,4 @@
+use crate::client::no_redirect_client;
 use crate::util::{
     bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https, get_electrum_configs,
     liquid_tip_height, strip_protocol_prefix, HTTP_TIMEOUT,
@@ -232,7 +233,7 @@ impl ChainSwap {
         let preimage: Preimage = Preimage::from_swap_key(&claim_kps);
         let boltz_url = ensure_boltz_url(&boltz_url, network != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = BoltzApiClientV2::new(boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = no_redirect_client(boltz_url.clone())?;
         match direction {
             ChainSwapDirection::BtcToLbtc => {
                 let create_swap_req = boltz_client::swaps::boltz::CreateChainRequest {
