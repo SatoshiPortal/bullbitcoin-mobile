@@ -37,8 +37,6 @@ void main() {
                     completed: 2,
                   ),
                   status: 'En attente de confirmation',
-                  skipLabel: 'Détails',
-                  onSkip: () {},
                   onDone: () {},
                 ),
               ),
@@ -73,8 +71,6 @@ void main() {
               refund: BullPaymentRefund.done,
             ),
             status: 'Refunded',
-            skipLabel: 'Details',
-            onSkip: () {},
             onDone: () {},
           ),
         ),
@@ -118,12 +114,9 @@ void main() {
     }
   }
 
-  testWidgets('pending transition offers a named skip without settling', (
+  testWidgets('bottom shows the owner supplied control under the rail', (
     tester,
   ) async {
-    var skipped = 0;
-    var backdropTaps = 0;
-    var done = 0;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.dark),
@@ -133,46 +126,15 @@ void main() {
             network: BullPaymentNetwork.lightning,
             phase: BullPaymentPhase.sending,
             status: 'Payment pending',
-            skipLabel: 'View details',
-            onSkip: () => skipped++,
-            onBackdropTap: () => backdropTaps++,
-            onDone: () => done++,
-          ),
-        ),
-      ),
-    );
-    await tester.tapAt(const Offset(100, 100));
-    expect(backdropTaps, 1);
-    expect(skipped, 0);
-    await tester.tap(find.text('View details'));
-    await tester.pump();
-    expect(skipped, 1);
-    expect(backdropTaps, 1);
-    expect(done, 0);
-  });
-
-  testWidgets('bottom replaces the skip button in its slot', (tester) async {
-    var skipped = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.dark),
-        home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: BullPaymentTransition(
-            network: BullPaymentNetwork.lightning,
-            phase: BullPaymentPhase.sending,
-            status: 'Payment pending',
-            skipLabel: 'View details',
-            onSkip: () => skipped++,
-            bottom: const Text('Switch'),
+            bottom: const Text('Status | Details'),
             onDone: () {},
           ),
         ),
       ),
     );
-    expect(find.text('Switch'), findsOneWidget);
+    expect(find.text('Status | Details'), findsOneWidget);
     expect(find.text('View details'), findsNothing);
-    expect(skipped, 0);
+    expect(find.text('View status'), findsNothing);
   });
 
   testWidgets('fast completion keeps the intro then plays one terminal phase', (
@@ -185,8 +147,6 @@ void main() {
         network: BullPaymentNetwork.bitcoin,
         phase: phase,
         status: phase == BullPaymentPhase.sending ? 'Sending' : 'Sent',
-        skipLabel: 'View details',
-        onSkip: null,
         onDone: () => done++,
       ),
     );
@@ -256,8 +216,6 @@ void main() {
     direction: direction,
     progress: progress,
     status: 'Sending',
-    skipLabel: 'View details',
-    onSkip: () {},
     onDone: onDone ?? () {},
   );
 
@@ -395,8 +353,6 @@ void main() {
           phase: BullPaymentPhase.sending,
           descriptor: 'EXCHANGE // ORDER',
           status: 'Sending',
-          skipLabel: 'View details',
-          onSkip: () {},
           onDone: () {},
         ),
       ),
@@ -438,8 +394,6 @@ void main() {
             refund: BullPaymentRefund.available,
           ),
           status: 'Refund available',
-          skipLabel: 'View details',
-          onSkip: () {},
           onDone: () => done++,
         ),
       ),
@@ -467,8 +421,6 @@ void main() {
             refund: BullPaymentRefund.done,
           ),
           status: 'Refunded',
-          skipLabel: 'View details',
-          onSkip: () {},
           onDone: () => done++,
         ),
       ),
@@ -694,7 +646,10 @@ void main() {
   testWidgets('a transition without progress shows no rail', (tester) async {
     await tester.pumpWidget(host(transition()));
     expect(find.textContaining('Step '), findsNothing);
-    expect(find.text('View details'), findsOneWidget);
+    // The transition no longer offers a skip detour: the Status | Details
+    // switch lives in [bottom], owned by the caller.
+    expect(find.text('View details'), findsNothing);
+    expect(find.text('View status'), findsNothing);
   });
 
   testWidgets('complete progress never plays a result before the phase', (
