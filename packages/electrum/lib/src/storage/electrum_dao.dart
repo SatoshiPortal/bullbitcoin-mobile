@@ -21,6 +21,23 @@ final class ElectrumDao extends DatabaseAccessor<GeneratedDatabase> {
 
   $$ElectrumServersTableTableManager get serverRows =>
       $$ElectrumServersTableTableManager(attachedDatabase, electrumServers);
+
+  // Historical managed endpoints can still be present after a legacy import.
+  Expression<bool> retiredMainnetDefault(
+    $$ElectrumServersTableFilterComposer f,
+  ) =>
+      f.isCustom(false) &
+      ((f.network.equals('bitcoinMainnet') &
+              f.url.isIn([
+                'ssl://bitcoin-mainnet.blockstream.info:50002',
+                'ssl://blockstream.info:700',
+              ])) |
+          (f.network.equals('liquidMainnet') &
+              f.url.isIn([
+                'elements-mainnet.blockstream.info:50002',
+                'blockstream.info:995',
+              ])));
+
   $$ElectrumSettingsTableTableManager get settingsRows =>
       $$ElectrumSettingsTableTableManager(attachedDatabase, electrumSettings);
   $$TransactionsTableTableManager get transactionRows =>

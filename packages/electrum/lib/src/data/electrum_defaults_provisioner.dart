@@ -22,7 +22,7 @@ const _entryContentionRetryDelays = [
   Duration(milliseconds: 100),
 ];
 
-/// Feature-owned, local-only bootstrap of the two regtest tables.
+/// Maintains managed endpoints during foreground bootstrap.
 /// Only the explicit foreground entry point may write.
 class ElectrumDefaultsProvisioner {
   final ElectrumDao _database;
@@ -60,6 +60,17 @@ class ElectrumDefaultsProvisioner {
       // failure raised inside the callback is not contention and is reported.
       var enteredTransaction = false;
       try {
+        if (environment == NetworkEnv.mainnet) {
+          final retired = _database.serverRows.filter(
+            _database.retiredMainnetDefault,
+          );
+          if (await retired.exists()) {
+            await _database.transaction(() async {
+              enteredTransaction = true;
+              await retired.delete();
+            });
+          }
+        }
         if (environment == NetworkEnv.regtest) {
           final profile =
               regtestProfile ?? RegtestElectrumProfile.fromBuildEnvironment();
