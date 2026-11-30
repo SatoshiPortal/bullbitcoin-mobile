@@ -51,7 +51,6 @@ export 'src/ui/screens/bitcoin/payjoin_settings_screen.dart';
 export 'src/ui/screens/bitcoin/wallet_settings_screen.dart';
 export 'src/ui/settings_item.dart';
 export 'src/ui/widgets/amount_input_mode_setting.dart';
-export 'src/ui/widgets/ark_debug_notification.dart';
 export 'src/ui/widgets/dark_mode_switch.dart';
 export 'src/ui/widgets/dev_mode_switch.dart';
 export 'src/ui/widgets/error_reporting_confirmation_bottom_sheet.dart';

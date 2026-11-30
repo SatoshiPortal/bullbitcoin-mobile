@@ -26,6 +26,7 @@ GoRoute exchangeAccessSettingsRoute({
   required ExchangeAccessSettingsHost host,
   required bool Function(BuildContext) websiteOnly,
   required void Function(BuildContext) onOpenAccount,
+  Widget Function(BuildContext)? footer,
 }) => GoRoute(
   name: ExchangeAccessSettingsNavigation.name,
   path: ExchangeAccessSettingsNavigation.path,
@@ -42,6 +43,7 @@ GoRoute exchangeAccessSettingsRoute({
         onAuthenticate: () => host.onAuthenticate(context),
         onOpenAccount: () => onOpenAccount(context),
         onDisabled: () => host.onDisabled(context),
+        footer: footer?.call(context),
       ),
     ),
   ),
