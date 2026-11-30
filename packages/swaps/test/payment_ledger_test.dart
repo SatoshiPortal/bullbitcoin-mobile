@@ -177,10 +177,23 @@ void main() {
   test(
     'independent connections converge by hash and preserve exact millisatoshis',
     () async {
-      final results = await Future.wait([
-        ok(first.createOrReadReview(request(), review)),
-        ok(second.createOrReadReview(request(), review)),
-      ]);
+      final commands = [
+        () => first.createOrReadReview(request(), review),
+        () => second.createOrReadReview(request(), review),
+      ];
+      final raw = await Future.wait(commands.map((command) => command()));
+      final results = <PaymentSnapshot>[];
+      for (final (index, result) in raw.indexed) {
+        // A competing writer can refuse entry, so retry the same idempotent
+        // command once, and only after both results have settled.
+        final settled = switch (result) {
+          Err(failure: final rejection)
+              when rejection == PaymentLedgerFailure.busy =>
+            commands[index](),
+          _ => Future.value(result),
+        };
+        results.add(await ok(settled));
+      }
       expect(results.map((p) => p.revision), everyElement(1));
       expect(results.first.request.amountMsat, 1000001);
       await expectLater(
