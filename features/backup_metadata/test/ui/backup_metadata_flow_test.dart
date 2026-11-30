@@ -1,0 +1,1209 @@
+import 'dart:io';
+import 'dart:ui' show Tristate;
+import 'dart:typed_data';
+
+import 'package:backup_metadata/backup_metadata.dart';
+import 'package:backup_metadata/backup_metadata_ui.dart';
+import 'package:backup_metadata/setup.dart'
+    show BackupLabelsPort, BackupSessionRef, SecretsRestoreReport;
+import 'package:backup_metadata/src/domain/content_sanitizer.dart';
+import 'package:backup_metadata/src/domain/repositories/backup_metadata_repository.dart';
+import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/discover_backups_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/get_backup_status_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
+import 'package:backup_metadata/src/presentation/backup_metadata_restore_cubit.dart';
+import 'package:backup_metadata/src/presentation/backup_metadata_settings_cubit.dart';
+import 'package:backup_metadata/src/ui/backup_metadata_flow.dart';
+import 'package:backup_metadata/src/ui/backup_metadata_format.dart';
+import 'package:backup_storage/backup_storage.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:labels/backup.dart';
+import 'package:material_ui/material_ui.dart'
+    show Brightness, MaterialApp, Size, ThemeData;
+import 'package:primitives/primitives.dart';
+
+import '../support/fake_backup_secrets.dart';
+
+final class _Repository implements BackupMetadataRepository {
+  BackupDestination? destination;
+  String? account = 'user@example.test';
+  Set<String> included = {};
+  final List<String> calls = [];
+  final List<bool> reselects = [];
+  ({BackupDestination? destination, Set<String> groups, bool delete})?
+  configured;
+  BackupDestination? staged;
+  bool failRun = false;
+  bool failDiscover = false;
+  int excluded = 0;
+  bool failConfigure = false;
+  bool accountChanged = false;
+  String? accountName;
+  BackupActionReason? actionReason;
+  List<DiscoveredBackup> found = const [];
+
+  final group = BackupGroup(
+    id: 'g',
+    displayName: 'Savings',
+    network: BitcoinNetwork.regtest,
+    bitcoinWalletIds: ['w'],
+    liquidWalletIds: [],
+    bitcoinPublicDescriptors: ['d'],
+    seedBackupVerified: true,
+    secretReference: 'secret',
+  );
+
+  /// Groups beyond [group], such as a watch-only wallet or a shared key.
+  final List<BackupGroup> others = [];
+  bool pending = false;
+
+  List<BackupGroup> get allGroups => [group, ...others];
+
+  BackupRunStatus get _status => BackupRunStatus(
+    destination: destination,
+    account: account,
+    groups: [
+      for (final g in allGroups)
+        BackupGroupStatus(
+          group: g,
+          included: included.contains(g.id),
+          excluded: included.contains(g.id) && g == group ? excluded : 0,
+          pendingChanges: included.contains(g.id) && (pending || g.ambiguous),
+          lastDurableBackup: included.contains(g.id)
+              ? DateTime.utc(2026, 11, 1)
+              : null,
+          failure: !included.contains(g.id)
+              ? null
+              : g.ambiguous
+              ? const BackupMetadataIncompatibleFailure()
+              : actionReason != null
+              ? const BackupMetadataUnexpectedFailure()
+              : accountChanged
+              ? const BackupMetadataAccountChangedFailure()
+              : failRun
+              ? const BackupMetadataUnexpectedFailure()
+              : null,
+          actionNeeded: !included.contains(g.id)
+              ? null
+              : g.ambiguous
+              ? BackupActionReason.ambiguous
+              : actionReason ??
+                    (accountChanged ? BackupActionReason.accountChanged : null),
+        ),
+    ],
+    unsupported: const [],
+    unattributedCount: 0,
+  );
+
+  @override
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> run() async {
+    calls.add('run');
+    return Ok(_status);
+  }
+
+  @override
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> status() async {
+    calls.add('status');
+    return Ok(_status);
+  }
+
+  @override
+  Future<Result<BackupSummary, BackupMetadataFailure>> summary() async => Ok(
+    BackupSummary(
+      enabled: destination != null && included.isNotEmpty,
+      destination: destination,
+    ),
+  );
+
+  @override
+  Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
+    BackupDestination destination,
+    Set<String> groups, {
+    required bool reselect,
+  }) async {
+    calls.add('stage');
+    reselects.add(reselect);
+    if (failConfigure) return const Err(BackupMetadataUnexpectedFailure());
+    staged = destination;
+    return Ok(
+      BackupConfirmation(
+        destination: destination,
+        account: account ?? 'unknown',
+        accountName: accountName,
+        generation: 0,
+        session: FakeSession('scope'),
+        token: 'token',
+        groups: groups,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void, BackupMetadataFailure>> discardStaged(
+    BackupConfirmation confirmation,
+  ) async {
+    calls.add('discard');
+    staged = null;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, BackupMetadataFailure>> include(
+    Set<String> groups,
+    BackupConfirmation confirmation,
+  ) async {
+    calls.add('include');
+    included = groups;
+    destination = confirmation.destination;
+    accountChanged = false;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<List<DiscoveredBackup>, BackupMetadataFailure>> discover(
+    BackupDestination destination,
+  ) async {
+    calls.add('discover:${destination.name}');
+    if (failDiscover) return const Err(BackupMetadataUnexpectedFailure());
+    return Ok(found);
+  }
+
+  @override
+  Future<Result<void, BackupMetadataFailure>> configure({
+    required BackupDestination? destination,
+    required Set<String> groups,
+    required bool deleteOwnedFiles,
+  }) async {
+    calls.add('configure');
+    if (failConfigure && destination != null) {
+      return const Err(BackupMetadataUnexpectedFailure());
+    }
+    configured = (
+      destination: destination,
+      groups: groups,
+      delete: deleteOwnedFiles,
+    );
+    this.destination = destination;
+    included = groups;
+    if (destination != null) accountChanged = false;
+    return const Ok(null);
+  }
+}
+
+/// Labels that preview a plan and apply when allowed, counting each effect.
+final class _Labels implements BackupLabelsPort {
+  bool failApply = false;
+  List<LabelConflict> conflicts = const [];
+  MergeChoices? applied;
+  void Function()? onApply;
+  int previews = 0;
+  int applies = 0;
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  Future<Result<LabelsSnapshot, BackupMetadataFailure>> capture(
+    BackupSessionRef session,
+    BackupGroup group,
+  ) async => Ok(
+    LabelsSnapshot(records: const [], unattributedCount: 0, skippedCount: 0),
+  );
+
+  @override
+  Future<Result<MergePlan, BackupMetadataFailure>> preview(
+    BackupSessionRef session,
+    BackupGroup group,
+    LabelsSnapshot incoming,
+  ) async {
+    previews++;
+    return Ok(
+      MergePlan(
+        groupId: group.id,
+        baseDigest: 'base',
+        additions: const [],
+        unchanged: 0,
+        conflicts: conflicts,
+        freezes: const [],
+      ),
+    );
+  }
+
+  @override
+  Future<Result<ApplyReport, BackupMetadataFailure>> apply(
+    BackupSessionRef session,
+    MergePlan plan,
+    MergeChoices choices,
+  ) async {
+    applies++;
+    applied = choices;
+    onApply?.call();
+    if (failApply) return const Err(BackupMetadataUnexpectedFailure());
+    return Ok(
+      ApplyReport(
+        labelsApplied: 3,
+        labelsUnchanged: 0,
+        labelsRejected: const {},
+        freezes: const {},
+      ),
+    );
+  }
+}
+
+SecretsRestoreReport _secretsReport({
+  int added = 0,
+  bool refused = false,
+  int labels = 0,
+}) => SecretsRestoreReport(
+  walletsMatched: 1,
+  walletsUnmatched: 0,
+  walletLabelsApplied: labels,
+  walletBirthdaysApplied: 0,
+  derivationsAdded: added,
+  derivationsUpdated: 0,
+  derivationsRefused: refused,
+);
+
+BackupGroup _group(
+  String id,
+  String name, {
+  bool watchOnly = false,
+  bool ambiguous = false,
+  bool verified = true,
+}) => BackupGroup(
+  id: id,
+  displayName: name,
+  network: BitcoinNetwork.regtest,
+  bitcoinWalletIds: ['w$id'],
+  liquidWalletIds: const [],
+  bitcoinPublicDescriptors: ['d$id'],
+  seedBackupVerified: verified,
+  secretReference: watchOnly ? null : 'secret$id',
+  ambiguous: ambiguous,
+);
+
+void main() {
+  late _Repository repository;
+  late _Labels labels;
+  late FakeBackupSecrets secrets;
+  var excludedInFile = 0;
+  late BackupMetadataSettingsCubit settings;
+  late BackupMetadataRestoreCubit restore;
+  final l10n = lookupBackupMetadataLocalizations(const Locale('en'));
+  final french = lookupBackupMetadataLocalizations(const Locale('fr'));
+  var closed = 0;
+
+  setUpAll(() async {
+    await initializeDateFormatting();
+    final font = [
+      File('assets/fonts/GolosText.ttf'),
+      File('../../assets/fonts/GolosText.ttf'),
+    ].firstWhere((file) => file.existsSync());
+    await (FontLoader(
+      BullTypography.fontFamily,
+    )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+  });
+
+  DiscoveredBackup backup({BackupContent? content, BackupGroup? group}) =>
+      DiscoveredBackup(
+        group: group ?? repository.group,
+        destination: BackupDestination.googleDrive,
+        storedAt: DateTime.utc(2026, 11, 1),
+        content:
+            content ??
+            BackupContent(
+              excluded: excludedInFile,
+              labels: LabelsSnapshot(
+                records: const [],
+                unattributedCount: 0,
+                skippedCount: 0,
+              ),
+              wallets: const [],
+              derivations: const [],
+            ),
+        scope: secrets.live,
+      );
+
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    List<BackupDestination> destinations = const [
+      BackupDestination.googleDrive,
+    ],
+  }) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final type = BullTypography.standard.resolved(testBullTheme.text);
+    settings = BackupMetadataSettingsCubit(
+      GetBackupStatusUsecase(repository),
+      ConfigureBackupUsecase(repository),
+      RunBackupUsecase(repository),
+    );
+    restore = BackupMetadataRestoreCubit(
+      DiscoverBackupsUsecase(repository),
+      PreviewRestoreUsecase(labels),
+      ApplyRestoreUsecase(labels, secrets),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        supportedLocales: const [Locale('en'), Locale('fr')],
+        localizationsDelegates: const [
+          backupMetadataLocalizationsDelegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        theme: ThemeData(
+          fontFamily: BullTypography.fontFamily,
+          textTheme: type.toTextTheme(),
+          extensions: bullUiExtensions(
+            colors: testBullTheme,
+            brightness: Brightness.light,
+            typography: type,
+          ),
+        ),
+        home: BackupMetadataFlow(
+          settings: settings,
+          restore: restore,
+          destinations: destinations,
+          onClose: () => closed++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() {
+    repository = _Repository();
+    labels = _Labels();
+    secrets = FakeBackupSecrets();
+    closed = 0;
+    excludedInFile = 0;
+  });
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapBack(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+  }
+
+  void on() => repository
+    ..destination = BackupDestination.googleDrive
+    ..included = {'g'};
+
+  /// Intro to the confirmation with Drive chosen and the default wallets.
+  Future<void> createToConfirm(WidgetTester tester) async {
+    await tapText(tester, l10n.createBackup);
+    await tapText(tester, l10n.googleDrive);
+    await tapText(tester, l10n.continueAction);
+    await tapText(tester, l10n.continueAction);
+  }
+
+  Future<void> accessible(WidgetTester tester) async {
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  }
+
+  group('turning on', () {
+    testWidgets('nothing is preselected and nothing is read or sent', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      expect(repository.calls, ['status'], reason: 'reading the status only');
+      expect(find.text(l10n.createBackup), findsOneWidget);
+      await accessible(tester);
+
+      await tapText(tester, l10n.createBackup);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(find.text(l10n.googleDrive), findsOneWidget);
+      expect(find.text(l10n.iCloud), findsNothing);
+      expect(find.text(l10n.customLocation), findsNothing);
+      Tristate drive() => tester
+          .getSemantics(find.bySemanticsLabel(RegExp(l10n.driveDescription)))
+          .getSemanticsData()
+          .flagsCollection
+          .isSelected;
+      expect(drive(), Tristate.isFalse);
+      // Continue stays disabled until a location is picked.
+      await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.chooseWhatToBackUp), findsNothing);
+      await accessible(tester);
+
+      await tapText(tester, l10n.googleDrive);
+      expect(drive(), Tristate.isTrue);
+      expect(repository.calls, ['status']);
+      await accessible(tester);
+      handle.dispose();
+    });
+
+    testWidgets('the location, the account and the wallets are confirmed', (
+      tester,
+    ) async {
+      await pump(tester);
+      await createToConfirm(tester);
+
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(find.text('user@example.test'), findsOneWidget);
+      expect(find.text('Savings'), findsOneWidget);
+      expect(find.text(l10n.savesWhileOpen), findsOneWidget);
+      await accessible(tester);
+      // The destination is stored with no wallet: nothing can be sent yet.
+      expect(repository.staged, BackupDestination.googleDrive);
+      expect(repository.destination, isNull);
+      expect(repository.calls, isNot(contains('run')));
+      expect(repository.calls, isNot(contains('include')));
+
+      await tapText(tester, l10n.turnOn);
+      expect(repository.calls, containsAllInOrder(['stage', 'include', 'run']));
+      expect(repository.included, {'g'});
+      // Success appears once the copy is verified.
+      expect(find.text(l10n.successTitle), findsOneWidget);
+      await accessible(tester);
+      await tapText(tester, l10n.done);
+      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+    });
+
+    testWidgets('Back on the confirmation sends nothing and keeps it off', (
+      tester,
+    ) async {
+      await pump(tester);
+      await createToConfirm(tester);
+      await tapBack(tester);
+
+      expect(repository.calls, isNot(contains('run')));
+      expect(repository.calls, isNot(contains('include')));
+      expect(repository.calls, contains('discard'));
+      expect(repository.destination, isNull);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+    });
+
+    testWidgets('an interrupted turn-on starts again from the intro', (
+      tester,
+    ) async {
+      // A destination was granted, but never confirmed.
+      repository.staged = BackupDestination.googleDrive;
+      await pump(tester);
+      expect(find.text(l10n.createBackup), findsOneWidget);
+      expect(find.text(l10n.backUpNow), findsNothing);
+      expect(repository.calls, isNot(contains('run')));
+    });
+
+    testWidgets('a cancelled or failed choice changes nothing', (tester) async {
+      repository.failConfigure = true;
+      await pump(tester);
+      await createToConfirm(tester);
+
+      expect(repository.calls, isNot(contains('run')));
+      expect(repository.calls, isNot(contains('include')));
+      expect(find.text(l10n.confirmTitle), findsNothing);
+      expect(find.text(l10n.notChangedNone), findsOneWidget);
+      expect(repository.included, isEmpty);
+      await accessible(tester);
+
+      repository.failConfigure = false;
+      await tapText(tester, l10n.tryAgain);
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      await tapBack(tester);
+    });
+
+    testWidgets('the first backup fails: retry or change the location', (
+      tester,
+    ) async {
+      repository.failRun = true;
+      await pump(tester);
+      await createToConfirm(tester);
+      await tapText(tester, l10n.turnOn);
+
+      expect(find.text(l10n.successTitle), findsNothing);
+      expect(
+        find.text(l10n.firstBackupFailed(l10n.googleDrive)),
+        findsOneWidget,
+      );
+      await accessible(tester);
+      await tapText(tester, l10n.retry);
+      expect(repository.calls.where((call) => call == 'run'), hasLength(2));
+      expect(find.text(l10n.successTitle), findsNothing);
+
+      await tapText(tester, l10n.changeLocation);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+    });
+
+    testWidgets('Back from the wallets discards the unconfirmed edits', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      BullSwitch walletSwitch() =>
+          tester.widget<BullSwitch>(find.byType(BullSwitch).first);
+      expect(walletSwitch().value, isTrue);
+
+      await tester.tap(find.byType(BullSwitch).first, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(walletSwitch().value, isFalse);
+      // With no wallet selected there is nothing to confirm.
+      await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(repository.calls, ['status']);
+
+      await tapBack(tester);
+      await tapText(tester, l10n.continueAction);
+      expect(walletSwitch().value, isTrue);
+    });
+
+    testWidgets('watch-only and shared-key wallets are told apart', (
+      tester,
+    ) async {
+      repository.others.addAll([
+        _group('c', 'Cold storage', watchOnly: true),
+        _group('s', 'Joint account', ambiguous: true),
+        _group('u', 'Spare', verified: false),
+      ]);
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+
+      expect(find.text(l10n.watchOnlyKind), findsOneWidget);
+      expect(find.text(l10n.sharedKeyReason), findsOneWidget);
+      final switches = tester
+          .widgetList<BullSwitch>(find.byType(BullSwitch))
+          .map((widget) => widget.value)
+          .toList();
+      // Savings and Spare on; Cold storage off; Joint account unavailable.
+      expect(switches, [true, false, false, true]);
+      expect(
+        tester.widget<BullSwitch>(find.byType(BullSwitch).at(2)).onChanged,
+        isNull,
+      );
+      expect(find.text(l10n.unverifiedWallet('Spare')), findsOneWidget);
+      await accessible(tester);
+
+      await tester.tap(find.byType(BullSwitch).at(1), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, l10n.turnOn);
+      expect(repository.included, {'g', 'c', 'u'});
+    });
+  });
+
+  group('managing', () {
+    testWidgets('an up to date backup shows its facts and backs up now', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      on();
+      await pump(tester);
+      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+      expect(find.text(l10n.googleDrive), findsOneWidget);
+      expect(find.text('Savings'), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.text(l10n.statusUpToDate))
+            .getSemanticsData()
+            .flagsCollection
+            .isHeader,
+        isTrue,
+      );
+      await accessible(tester);
+
+      await tapText(tester, l10n.backUpNow);
+      expect(repository.calls, contains('run'));
+      handle.dispose();
+    });
+
+    testWidgets('changes waiting count wallets and can be retried', (
+      tester,
+    ) async {
+      on();
+      repository.pending = true;
+      await pump(tester);
+      expect(find.text(l10n.statusWaiting(1)), findsOneWidget);
+      expect(find.textContaining('Savings'), findsWidgets);
+      await accessible(tester);
+      await tapText(tester, l10n.retry);
+      expect(repository.calls, contains('run'));
+    });
+
+    testWidgets('a storage that cannot be reached is not a lost access', (
+      tester,
+    ) async {
+      on();
+      repository.actionReason = BackupActionReason.unavailable;
+      await pump(tester);
+      expect(find.text(l10n.statusUnavailable), findsOneWidget);
+      expect(find.text(l10n.reconnect(l10n.googleDrive)), findsNothing);
+      expect(find.text(l10n.retry), findsOneWidget);
+    });
+
+    for (final reason in [
+      BackupActionReason.authorizationRequired,
+      BackupActionReason.permissionRevoked,
+    ]) {
+      testWidgets('reconnecting chooses again for $reason', (tester) async {
+        on();
+        repository.actionReason = reason;
+        await pump(tester);
+        expect(find.text(l10n.actionNeeded), findsOneWidget);
+        await tapText(tester, l10n.reconnect(l10n.googleDrive));
+        expect(repository.reselects, [true]);
+        expect(find.text(l10n.confirmTitle), findsOneWidget);
+        await tapBack(tester);
+        expect(repository.calls, isNot(contains('run')));
+      });
+    }
+
+    testWidgets('a changed account needs a new choice before sending', (
+      tester,
+    ) async {
+      on();
+      repository.accountChanged = true;
+      await pump(tester);
+      expect(find.text(l10n.actionNeeded), findsOneWidget);
+      expect(
+        find.text(l10n.barAccessRemoved(l10n.googleDrive)),
+        findsOneWidget,
+      );
+      await tapText(tester, l10n.reconnect(l10n.googleDrive));
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(repository.calls, isNot(contains('run')));
+    });
+
+    testWidgets('a removed folder is chosen again', (tester) async {
+      repository
+        ..destination = BackupDestination.folder
+        ..included = {'g'}
+        ..actionReason = BackupActionReason.permissionRevoked;
+      await pump(
+        tester,
+        destinations: const [
+          BackupDestination.googleDrive,
+          BackupDestination.folder,
+        ],
+      );
+      expect(
+        find.text(l10n.barAccessRemoved(l10n.customLocation)),
+        findsOneWidget,
+      );
+      await tapText(tester, l10n.chooseFolderAgain);
+      expect(repository.reselects, [true]);
+      expect(repository.staged, BackupDestination.folder);
+    });
+
+    testWidgets('a shared-key wallet is left out and explained', (
+      tester,
+    ) async {
+      repository.others.add(_group('s', 'Joint account', ambiguous: true));
+      repository
+        ..destination = BackupDestination.googleDrive
+        ..included = {'g', 's'};
+      await pump(tester);
+      expect(find.text(l10n.actionNeeded), findsOneWidget);
+      expect(find.text(l10n.barSharedKey('Joint account')), findsOneWidget);
+      await accessible(tester);
+      await tapText(tester, l10n.learnMore);
+      expect(
+        find.textContaining('Two wallets built from the same key'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('changing the wallets reuses the granted location', (
+      tester,
+    ) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.changeWallets);
+      expect(find.text(l10n.locationKept(l10n.googleDrive)), findsOneWidget);
+      await tapText(tester, l10n.continueAction);
+      expect(repository.reselects, [false]);
+      expect(find.text(l10n.saveChanges), findsOneWidget);
+      await tapBack(tester);
+      expect(repository.calls, contains('discard'));
+      expect(repository.calls, isNot(contains('run')));
+    });
+
+    testWidgets('changing the location chooses again', (tester) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.changeLocation);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, l10n.continueAction);
+      expect(repository.reselects, [true]);
+      await tapBack(tester);
+    });
+
+    testWidgets('a cancelled choice keeps the old location and the intent', (
+      tester,
+    ) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.changeLocation);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+
+      repository.failConfigure = true;
+      await tapText(tester, l10n.continueAction);
+      expect(repository.reselects, [true]);
+      expect(find.text(l10n.notChangedKept(l10n.googleDrive)), findsOneWidget);
+
+      repository.failConfigure = false;
+      await tapText(tester, l10n.tryAgain);
+      expect(repository.reselects, [true, true]);
+      await tapBack(tester);
+    });
+
+    testWidgets('turning off keeps the files unless the box is ticked', (
+      tester,
+    ) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.turnOff);
+      expect(find.text(l10n.turnOffKept(l10n.googleDrive)), findsOneWidget);
+      await accessible(tester);
+      await tester.tap(find.text(l10n.turnOff).last);
+      // The page behind shows its loading bar until the host closes it.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(repository.configured?.destination, isNull);
+      expect(repository.configured?.delete, isFalse);
+      expect(closed, 1);
+    });
+
+    testWidgets('deleting the files is an explicit option', (tester) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.turnOff);
+      await tapText(tester, l10n.alsoDeleteFiles);
+      expect(find.text(l10n.turnOffDeleted(l10n.googleDrive)), findsOneWidget);
+      await tester.tap(find.text(l10n.turnOff).last);
+      // The page behind shows its loading bar until the host closes it.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(repository.configured?.delete, isTrue);
+    });
+
+    testWidgets('cancelling the turn-off changes nothing', (tester) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.turnOff);
+      await tapText(tester, l10n.cancel);
+      expect(repository.configured, isNull);
+      expect(closed, 0);
+    });
+
+    testWidgets('notes left out as secrets are counted, never shown', (
+      tester,
+    ) async {
+      on();
+      repository.excluded = 2;
+      await pump(tester);
+      expect(find.text(l10n.excludedRecords(2)), findsOneWidget);
+    });
+  });
+
+  group('restoring', () {
+    testWidgets('on a new phone restore needs no activation', (tester) async {
+      await pump(tester);
+      await tapText(tester, l10n.restoreBackup);
+      expect(find.text(l10n.restoreFromTitle), findsOneWidget);
+      // Nothing is preselected: Continue is disabled.
+      await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(repository.calls, ['status']);
+      await accessible(tester);
+
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(repository.calls, contains('discover:googleDrive'));
+      expect(repository.calls, isNot(contains('configure')));
+      expect(repository.calls, isNot(contains('include')));
+      expect(repository.calls, isNot(contains('run')));
+    });
+
+    testWidgets('restoring never changes the configured location', (
+      tester,
+    ) async {
+      on();
+      repository.found = [backup()];
+      await pump(tester);
+      await tapText(tester, l10n.restore);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      await tapBack(tester);
+      await tapBack(tester);
+      expect(repository.destination, BackupDestination.googleDrive);
+      expect(repository.included, {'g'});
+      expect(repository.configured, isNull);
+      expect(repository.calls, isNot(contains('stage')));
+      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+    });
+
+    testWidgets('no match explains how to import the wallet first', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tapText(tester, l10n.restoreBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.restoreNoneTitle), findsOneWidget);
+      expect(find.text(l10n.restoreNone(l10n.googleDrive)), findsOneWidget);
+      await accessible(tester);
+      await tapText(tester, l10n.chooseAnotherLocation);
+      expect(find.text(l10n.restoreFromTitle), findsOneWidget);
+    });
+
+    testWidgets(
+      'a failed discovery says only that files could not be checked',
+      (tester) async {
+        repository.failDiscover = true;
+        await pump(tester);
+        await tapText(tester, l10n.restoreBackup);
+        await tapText(tester, l10n.googleDrive);
+        await tapText(tester, l10n.continueAction);
+        expect(find.text(l10n.restoreCheckFailedTitle), findsOneWidget);
+        expect(find.text(l10n.restoreCheckFailed), findsOneWidget);
+        await accessible(tester);
+      },
+    );
+
+    testWidgets('a shared-key backup cannot be restored separately', (
+      tester,
+    ) async {
+      repository.found = [
+        backup(group: _group('s', 'Joint account', ambiguous: true)),
+      ];
+      await pump(tester);
+      await tapText(tester, l10n.restoreBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, 'Joint account');
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.restoreCantTitle), findsOneWidget);
+      expect(find.text(l10n.restoreCant), findsOneWidget);
+    });
+
+    /// Drives the UI to the restore preview of the found backup.
+    Future<void> toPreview(WidgetTester tester) async {
+      repository.found = [backup()];
+      await pump(tester);
+      await tapText(tester, l10n.restoreBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.backupsFound), findsOneWidget);
+      // Nothing is selected, so there is no preview to open.
+      await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.restorePreviewTitle), findsNothing);
+      await accessible(tester);
+      await tapText(tester, 'Savings');
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.restorePreviewTitle), findsOneWidget);
+    }
+
+    testWidgets('Back from the preview returns to the found backups', (
+      tester,
+    ) async {
+      await toPreview(tester);
+      await tapBack(tester);
+      expect(find.text(l10n.backupsFound), findsOneWidget);
+      expect(
+        repository.calls.where((c) => c.startsWith('discover')),
+        hasLength(1),
+      );
+    });
+
+    testWidgets(
+      'each difference keeps this phone unless the backup is chosen',
+      (tester) async {
+        const conflict = LabelConflict(
+          chain: BackupLabelChain.bitcoin,
+          type: BackupLabelType.addr,
+          ref: 'Transaction 1',
+          localLabel: 'Coffee',
+          incomingLabel: 'Coffee shop',
+        );
+        labels.conflicts = [conflict];
+        final handle = tester.ensureSemantics();
+        await toPreview(tester);
+        bool? chosen(String title) =>
+            tester
+                .getSemantics(find.bySemanticsLabel(RegExp('^$title')))
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue;
+        expect(chosen(l10n.keepLocal('Coffee')), isTrue);
+        expect(chosen(l10n.useBackup('Coffee shop')), isFalse);
+        expect(find.text(l10n.differentCount(1)), findsOneWidget);
+        await accessible(tester);
+
+        await tapText(tester, l10n.useBackup('Coffee shop'));
+        expect(chosen(l10n.useBackup('Coffee shop')), isTrue);
+        expect(chosen(l10n.keepLocal('Coffee')), isFalse);
+        await tapText(tester, l10n.restore);
+        expect(
+          labels.applied?.resolutions[conflict],
+          ConflictResolution.useBackup,
+        );
+        handle.dispose();
+      },
+    );
+
+    testWidgets('the preview reports fields filtered while reading', (
+      tester,
+    ) async {
+      excludedInFile = 3;
+      await toPreview(tester);
+      expect(find.text(l10n.restoreFilteredFields(3)), findsOneWidget);
+      expect(find.text(l10n.excludedRecords(3)), findsNothing);
+      await tapText(tester, l10n.restore);
+      expect(find.text(l10n.restoreFilteredFields(3)), findsOneWidget);
+    });
+
+    testWidgets('zero read-time filtered fields are not reported', (
+      tester,
+    ) async {
+      await toPreview(tester);
+      expect(find.text(l10n.restoreFilteredFields(0)), findsNothing);
+      await tapText(tester, l10n.restore);
+      expect(find.text(l10n.restoreFilteredFields(0)), findsNothing);
+    });
+
+    testWidgets('filtered reference and text never appear in restore pages', (
+      tester,
+    ) async {
+      const phrase =
+          'abandon abandon abandon abandon abandon abandon '
+          'abandon abandon abandon abandon abandon about';
+      final content = sanitizeContent(
+        BackupContent(
+          labels: LabelsSnapshot(
+            records: [
+              BackupLabelRecord(
+                chain: BackupLabelChain.bitcoin,
+                type: BackupLabelType.addr,
+                ref: 'reference $phrase',
+                label: phrase,
+              ),
+            ],
+            unattributedCount: 0,
+            skippedCount: 0,
+          ),
+          wallets: const [],
+          derivations: const [],
+        ),
+      );
+      repository.found = [backup(content: content)];
+      await pump(tester);
+      await tapText(tester, l10n.restoreBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, 'Savings');
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.restoreFilteredFields(2)), findsOneWidget);
+      expect(find.textContaining(phrase), findsNothing);
+      await tapText(tester, l10n.restore);
+      expect(find.text(l10n.restoreFilteredFields(2)), findsOneWidget);
+      expect(find.textContaining(phrase), findsNothing);
+    });
+
+    /// Drives the UI to the result page of a backup with one apply.
+    Future<void> restoreOnce(WidgetTester tester) async {
+      await toPreview(tester);
+      await tapText(tester, l10n.restore);
+    }
+
+    testWidgets(
+      'retrying recomputes the plan and applies again: two effective calls',
+      (tester) async {
+        labels.failApply = true;
+        secrets.report = _secretsReport(added: 2);
+        await restoreOnce(tester);
+
+        // The first apply: Secrets wrote, Labels failed.
+        expect(secrets.restored, hasLength(1));
+        expect(labels.applies, 1);
+        expect(find.text(l10n.restoredPartialTitle), findsOneWidget);
+        expect(find.text(l10n.restoreLabelsFailed), findsOneWidget);
+        expect(find.text(l10n.registryRestored(2)), findsOneWidget);
+
+        // The user retries from the result: the plan is recomputed, both
+        // owners are asked again, and this time it completes.
+        labels.failApply = false;
+        await tapText(tester, l10n.retryRestore);
+        expect(labels.previews, 2, reason: 'the plan is recomputed');
+        expect(secrets.restored, hasLength(2));
+        expect(labels.applies, 2);
+        expect(find.text(l10n.restoredTitle), findsOneWidget);
+        expect(find.text(l10n.retryRestore), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'a failed Secrets step is its own warning, never a failed freeze',
+      (tester) async {
+        secrets.failRestore = true;
+        await restoreOnce(tester);
+
+        expect(find.text(l10n.restoredPartialTitle), findsOneWidget);
+        expect(find.text(l10n.restoreSecretsFailed), findsOneWidget);
+        expect(find.text(l10n.freezeFailed(1)), findsNothing);
+        expect(find.text(l10n.freezePending(1)), findsNothing);
+        // A generic retry, not the freezes one.
+        expect(find.text(l10n.retryRestore), findsOneWidget);
+        expect(find.text(l10n.retryFreezes), findsNothing);
+        // Labels did succeed and are reported as such.
+        expect(find.text(l10n.restoredAmounts(3, 0)), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a refused BIP85 list never ends on the complete success page',
+      (tester) async {
+        secrets.report = _secretsReport(refused: true);
+        await restoreOnce(tester);
+
+        expect(find.text(l10n.restoredTitle), findsNothing);
+        expect(find.text(l10n.restoredPartialTitle), findsOneWidget);
+        expect(find.text(l10n.restoreRegistryRefused), findsOneWidget);
+        expect(find.text(l10n.retryRestore), findsOneWidget);
+      },
+    );
+
+    testWidgets('ignored secret-shaped fields make the result partial', (
+      tester,
+    ) async {
+      excludedInFile = 3;
+      await restoreOnce(tester);
+      expect(find.text(l10n.restoredPartialTitle), findsOneWidget);
+      expect(find.text(l10n.restoreFilteredFields(3)), findsOneWidget);
+      expect(find.text(l10n.restoredTitle), findsNothing);
+    });
+
+    testWidgets('a report is never published after the session ended', (
+      tester,
+    ) async {
+      labels.onApply = () => secrets.reopen();
+      secrets.report = _secretsReport(added: 2);
+      await restoreOnce(tester);
+
+      expect(labels.applies, 1);
+      expect(find.text(l10n.restoredTitle), findsNothing);
+      expect(find.text(l10n.restoredPartialTitle), findsNothing);
+      expect(find.text(l10n.failureScopeChanged), findsOneWidget);
+    });
+
+    testWidgets('a complete restore reports what was written', (tester) async {
+      secrets.report = _secretsReport(added: 4, labels: 1);
+      await restoreOnce(tester);
+
+      expect(find.text(l10n.restoredTitle), findsOneWidget);
+      expect(find.text(l10n.registryRestored(4)), findsOneWidget);
+      expect(find.text(l10n.walletsRestored(1)), findsOneWidget);
+      expect(find.text(l10n.retryRestore), findsNothing);
+      await accessible(tester);
+      await tapText(tester, l10n.done);
+      expect(closed, 1, reason: 'not configured: back to the settings');
+    });
+  });
+
+  testWidgets('the journey is translated in French', (tester) async {
+    await pump(tester, locale: const Locale('fr'));
+    expect(find.text(french.createBackup), findsOneWidget);
+    expect(find.text(french.restoreBackup), findsOneWidget);
+    expect(french.confirmTitle, isNot(l10n.confirmTitle));
+    expect(french.restoreSecretsFailed, isNot(l10n.restoreSecretsFailed));
+    await accessible(tester);
+
+    await tapText(tester, french.createBackup);
+    await tapText(tester, french.googleDrive);
+    await tapText(tester, french.continueAction);
+    await tapText(tester, french.continueAction);
+    expect(find.text(french.turnOn), findsOneWidget);
+    await accessible(tester);
+  });
+
+  testWidgets('the management page is accessible in French', (tester) async {
+    on();
+    await pump(tester, locale: const Locale('fr'));
+    expect(find.text(french.statusUpToDate), findsOneWidget);
+    expect(find.text(french.metadataBackupBar), findsOneWidget);
+    await accessible(tester);
+  });
+
+  test('the entry shows the real status, not a fixed word', () {
+    String label(BackupSummary summary, [String locale = 'en']) =>
+        backupSummaryLabel(
+          lookupBackupMetadataLocalizations(Locale(locale)),
+          summary,
+          locale,
+        );
+    expect(label(BackupSummary.off), l10n.off);
+    expect(
+      label(
+        const BackupSummary(
+          enabled: true,
+          destination: BackupDestination.folder,
+        ),
+      ),
+      l10n.summaryOnNoBackup(l10n.customLocation),
+    );
+    final at = DateTime.now().toUtc();
+    final line = label(
+      BackupSummary(
+        enabled: true,
+        destination: BackupDestination.googleDrive,
+        lastDurableBackup: at,
+      ),
+    );
+    expect(line, startsWith('On · Google Drive · Last backup '));
+    expect(
+      label(
+        BackupSummary(
+          enabled: true,
+          destination: BackupDestination.folder,
+          lastDurableBackup: at,
+        ),
+        'fr',
+      ),
+      startsWith('Activée · Emplacement personnalisé · Dernière sauvegarde '),
+    );
+    expect(l10n.off, isNot(l10n.summaryOnNoBackup('x')));
+  });
+
+  test('a moment is a time today and a date and time another day', () {
+    final now = DateTime(2026, 11, 30, 12);
+    expect(
+      formatBackupMoment('en', DateTime(2026, 11, 30, 22, 41), now: now),
+      matches(RegExp(r'10:41\sPM')),
+    );
+    expect(
+      formatBackupMoment('fr', DateTime(2026, 11, 30, 22, 41), now: now),
+      '22:41',
+    );
+    expect(
+      formatBackupMoment('en', DateTime(2026, 11, 28, 21, 15), now: now),
+      contains('Nov 28, 2026'),
+    );
+  });
+}
