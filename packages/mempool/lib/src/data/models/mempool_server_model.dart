@@ -1,19 +1,21 @@
-import 'package:mempool/src/domain/entities/mempool_server.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
+import 'package:mempool/src/data/mempool_network_code.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.drift.dart';
-import 'package:primitives/primitives.dart';
+import 'package:mempool/src/domain/entities/mempool_server.dart';
 
+/// Pure persistence mirror of a `mempool_servers` row.
+///
+/// [network] holds a [MempoolNetworkCode] name. Encoding and decoding live
+/// here so every write goes through one total, chain-qualified mapping, and a
+/// row this build does not understand can never be turned into an entity.
 class MempoolServerModel {
   final String url;
-  final bool isTestnet;
-  final bool isLiquid;
+  final String network;
   final bool isCustom;
   final bool enableSsl;
 
   MempoolServerModel({
     required this.url,
-    required this.isTestnet,
-    required this.isLiquid,
+    required this.network,
     required this.isCustom,
     this.enableSsl = true,
   });
@@ -21,42 +23,42 @@ class MempoolServerModel {
   factory MempoolServerModel.fromSqlite(MempoolServerRow row) {
     return MempoolServerModel(
       url: row.url,
-      isTestnet: row.isTestnet,
-      isLiquid: row.isLiquid,
+      network: row.network,
       isCustom: row.isCustom,
       enableSsl: row.enableSsl,
+    );
+  }
+
+  /// Encodes [entity] for storage, or `null` when Mempool has no public
+  /// explorer for its network.
+  static MempoolServerModel? fromEntity(MempoolServer entity) {
+    final code = MempoolNetworkCode.encode(entity.network);
+    if (code == null) return null;
+    return MempoolServerModel(
+      url: entity.url,
+      network: code.code,
+      isCustom: entity.isCustom,
+      enableSsl: entity.enableSsl,
     );
   }
 
   MempoolServerRow toSqlite() {
     return MempoolServerRow(
       url: url,
-      isTestnet: isTestnet,
-      isLiquid: isLiquid,
+      network: network,
       isCustom: isCustom,
       enableSsl: enableSsl,
     );
   }
 
-  factory MempoolServerModel.fromEntity(MempoolServer entity) {
-    return MempoolServerModel(
-      url: entity.url,
-      isTestnet: entity.network.env == NetworkEnv.testnet,
-      isLiquid: entity.network is LiquidNetwork,
-      isCustom: entity.isCustom,
-      enableSsl: entity.enableSsl,
-    );
-  }
-
-  MempoolServer toEntity() {
-    final network = MempoolServerNetwork.fromEnvironment(
-      isTestnet: isTestnet,
-      isLiquid: isLiquid,
-    );
-
+  /// Decodes the row into a domain entity, or `null` when [network] is a code
+  /// this build does not know.
+  MempoolServer? toEntity() {
+    final code = MempoolNetworkCode.tryFromCode(network);
+    if (code == null) return null;
     return MempoolServer.existing(
       url: url,
-      network: network.network,
+      network: code.network,
       isCustom: isCustom,
       enableSsl: enableSsl,
     );
@@ -68,20 +70,15 @@ class MempoolServerModel {
       other is MempoolServerModel &&
           runtimeType == other.runtimeType &&
           url == other.url &&
-          isTestnet == other.isTestnet &&
-          isLiquid == other.isLiquid &&
+          network == other.network &&
           isCustom == other.isCustom &&
           enableSsl == other.enableSsl;
 
   @override
   int get hashCode =>
-      url.hashCode ^
-      isTestnet.hashCode ^
-      isLiquid.hashCode ^
-      isCustom.hashCode ^
-      enableSsl.hashCode;
+      url.hashCode ^ network.hashCode ^ isCustom.hashCode ^ enableSsl.hashCode;
 
   @override
   String toString() =>
-      'MempoolServerModel(url: $url, isTestnet: $isTestnet, isLiquid: $isLiquid, isCustom: $isCustom, enableSsl: $enableSsl)';
+      'MempoolServerModel(url: $url, network: $network, isCustom: $isCustom, enableSsl: $enableSsl)';
 }

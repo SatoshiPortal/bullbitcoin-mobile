@@ -4,7 +4,6 @@ import 'package:meta/meta.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/ports/mempool_server_validator_port.dart';
 import 'package:mempool/src/domain/ports/mempool_tor_session_port.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
 import 'package:mempool/src/domain/value_objects/normalized_mempool_url.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
@@ -31,20 +30,29 @@ class HttpMempoolServerValidator implements MempoolServerValidatorPort {
 
   /// Genesis block hash per network — the chain's own, checksum-protected
   /// identity. Used to prove a custom server really serves the network the
-  /// user picked.
-  static const _knownGenesisHashes = <MempoolServerNetwork, String>{
-    MempoolServerNetwork.bitcoinMainnet:
+  /// user picked. Keyed by [Network]: the two chains' `mainnet`/`testnet`
+  /// names collide, so the chain must qualify the key.
+  static const _knownGenesisHashes = <Network, String>{
+    BitcoinNetwork.mainnet:
         '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f',
-    MempoolServerNetwork.bitcoinTestnet:
+    BitcoinNetwork.testnet:
         '000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943',
   };
 
   @override
   Future<Result<void, MempoolFailure>> validateServer({
     required String url,
-    required MempoolServerNetwork network,
+    required Network network,
     bool enableSsl = true,
   }) async {
+    // Refuse a network with no public explorer before touching the network
+    // stack: no Tor session, no DNS lookup, no request.
+    if (!NetworkCapabilities.supports(
+      network,
+      NetworkCapability.publicExplorer,
+    )) {
+      return Err(MempoolUnsupportedNetworkFailure(network));
+    }
     MempoolTorRoute? route;
     HttpClient? torClient;
     try {

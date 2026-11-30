@@ -6,9 +6,10 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sqlite3/sqlite3.dart' show SqliteException;
+import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import 'mempool_database.dart';
+import 'mempool_network_code.dart';
 import 'mempool_seeds.dart';
 import 'mempool_store.dart';
 
@@ -160,30 +161,13 @@ final class _PreparedMempool implements PreparedOwner {
         if (fresh is! Ok<bool, LegacyImportFailure> || fresh.value) {
           return false;
         }
-        for (final entry in _columns.entries) {
-          final table = entry.key;
-          final columns = entry.value;
-          final oldRows = source.select(
-            'SELECT $columns FROM $table ORDER BY $columns',
-          );
-          final count = columns.split(',').length;
-          for (final row in oldRows) {
-            await store.database.customStatement(
-              'INSERT INTO $table ($columns) VALUES (${List.filled(count, '?').join(',')})',
-              row.values.toList(),
-            );
-          }
-          await checkpoint?.call('import-rows');
-          final copied = await store.database
-              .customSelect('SELECT $columns FROM $table ORDER BY $columns')
-              .get();
-          if (jsonEncode(oldRows.map((row) => row.values.toList()).toList()) !=
-              jsonEncode(
-                copied.map((row) => row.data.values.toList()).toList(),
-              )) {
-            return false;
-          }
-        }
+        // Settings keep the legacy vocabulary verbatim, including values this
+        // build does not know, so a downgrade never loses a stored choice.
+        if (!await _copySettings(source)) return false;
+        // Servers change representation: the two legacy booleans become one
+        // chain-qualified code. Verified by key, never by row order, because
+        // the two orderings differ.
+        if (!await _copyServers(source)) return false;
         await checkpoint?.call('import-verify');
         return true;
       },
@@ -194,10 +178,90 @@ final class _PreparedMempool implements PreparedOwner {
     return result;
   }
 
-  static const _columns = {
-    'mempool_servers': 'url,is_testnet,is_liquid,is_custom,enable_ssl',
-    'mempool_settings': 'network,use_for_fee_estimation',
-  };
+  static const _settingsTable = 'mempool_settings';
+  static const _settingsColumns = 'network,use_for_fee_estimation';
+  static const _serversTable = 'mempool_servers';
+  static const _serversColumns = 'url,network,is_custom,enable_ssl';
+  static const _legacyServersColumns =
+      'url,is_testnet,is_liquid,is_custom,enable_ssl';
+
+  Future<bool> _copySettings(Database source) async {
+    final originals = source.select(
+      'SELECT $_settingsColumns FROM $_settingsTable ORDER BY $_settingsColumns',
+    );
+    for (final row in originals) {
+      await store.database.customStatement(
+        'INSERT INTO $_settingsTable ($_settingsColumns) VALUES (?, ?)',
+        row.values.toList(),
+      );
+    }
+    await checkpoint?.call('import-settings-rows');
+    final copied = await store.database
+        .customSelect(
+          'SELECT $_settingsColumns FROM $_settingsTable '
+          'ORDER BY $_settingsColumns',
+        )
+        .get();
+    if (copied.length != originals.length) return false;
+    for (var index = 0; index < originals.length; index++) {
+      if (jsonEncode(originals[index].values.toList()) !=
+          jsonEncode(copied[index].data.values.toList())) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<bool> _copyServers(Database source) async {
+    final originals = source.select(
+      'SELECT $_legacyServersColumns FROM $_serversTable',
+    );
+    final expected =
+        <(String, String), ({Object? isCustom, Object? enableSsl})>{};
+    for (final row in originals) {
+      final isTestnet = _legacyFlag(row['is_testnet']);
+      final isLiquid = _legacyFlag(row['is_liquid']);
+      if (isTestnet == null || isLiquid == null) return false;
+      final code = _legacyNetworkCode(isTestnet: isTestnet, isLiquid: isLiquid);
+      final key = (row['url'] as String, code.code);
+      if (expected.containsKey(key)) {
+        // Two legacy rows for one (url, network) cannot be represented.
+        return false;
+      }
+      expected[key] = (
+        isCustom: row['is_custom'],
+        enableSsl: row['enable_ssl'],
+      );
+    }
+
+    for (final entry in expected.entries) {
+      await store.database.customStatement(
+        'INSERT INTO $_serversTable ($_serversColumns) VALUES (?, ?, ?, ?)',
+        [
+          entry.key.$1,
+          entry.key.$2,
+          entry.value.isCustom,
+          entry.value.enableSsl,
+        ],
+      );
+    }
+    await checkpoint?.call('import-servers-rows');
+
+    final copied = await store.database
+        .customSelect('SELECT $_serversColumns FROM $_serversTable')
+        .get();
+    if (copied.length != expected.length) return false;
+    for (final row in copied) {
+      final wanted =
+          expected[(row.read<String>('url'), row.read<String>('network'))];
+      if (wanted == null ||
+          row.data['is_custom'] != wanted.isCustom ||
+          row.data['enable_ssl'] != wanted.enableSsl) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   @override
   Future<Result<void, LegacyImportFailure>> initializeFresh() async {
@@ -211,7 +275,7 @@ final class _PreparedMempool implements PreparedOwner {
             readiness.value != OwnerReadiness.pending) {
           throw const _FreshConflict();
         }
-        for (final table in _columns.keys) {
+        for (final table in [_settingsTable, _serversTable]) {
           final rows = await store.database
               .customSelect('SELECT 1 FROM $table LIMIT 1')
               .get();
@@ -242,8 +306,8 @@ final class _PreparedMempool implements PreparedOwner {
           if (!servers.any(
             (row) =>
                 row.read<String>('url') == defaults[index] &&
-                row.read<int>('is_testnet') == index % 2 &&
-                row.read<int>('is_liquid') == index ~/ 2 &&
+                row.read<String>('network') ==
+                    MempoolSeeds.defaultNetworks[index].code &&
                 row.read<int>('is_custom') == 0 &&
                 row.read<int>('enable_ssl') == 1,
           )) {
@@ -284,3 +348,24 @@ final class _PreparedMempool implements PreparedOwner {
 final class _FreshConflict implements Exception {
   const _FreshConflict();
 }
+
+/// Reads a legacy SQLite boolean, accepting only the 0/1 the published schema
+/// allows. Anything else fails the import rather than guessing a network.
+bool? _legacyFlag(Object? value) => switch (value) {
+  0 => false,
+  1 => true,
+  _ => null,
+};
+
+/// The one place the published legacy representation becomes a stored code.
+/// All four combinations exist in published data; `(true, true)` is the
+/// easiest to swap.
+MempoolNetworkCode _legacyNetworkCode({
+  required bool isTestnet,
+  required bool isLiquid,
+}) => switch ((isLiquid, isTestnet)) {
+  (true, true) => MempoolNetworkCode.liquidTestnet,
+  (true, false) => MempoolNetworkCode.liquidMainnet,
+  (false, true) => MempoolNetworkCode.bitcoinTestnet,
+  (false, false) => MempoolNetworkCode.bitcoinMainnet,
+};

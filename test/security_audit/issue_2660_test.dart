@@ -19,7 +19,7 @@ void main() {
       expect(datasource, contains('return false;'));
       expect(
         repository,
-        contains('await _datasource.deleteCustomServer(network);'),
+        contains('await _datasource.deleteCustomServer(code);'),
       );
       expect(repository, contains('if (!deleted)'));
       expect(repository, contains('MempoolDeleteFailure'));

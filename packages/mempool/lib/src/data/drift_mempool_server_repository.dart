@@ -1,8 +1,8 @@
 import 'package:mempool/src/domain/entities/mempool_server.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/repositories/mempool_server_repository.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
 import 'package:mempool/src/data/mempool_dao.dart';
+import 'package:mempool/src/data/mempool_network_code.dart';
 import 'package:mempool/src/data/models/mempool_server_model.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
@@ -16,8 +16,11 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
 
   @override
   Future<Result<void, MempoolFailure>> save(MempoolServer server) async {
+    final model = MempoolServerModel.fromEntity(server);
+    if (model == null) {
+      return Err(MempoolUnsupportedNetworkFailure(server.network));
+    }
     try {
-      final model = MempoolServerModel.fromEntity(server);
       await _datasource.store(model);
       return const Ok(null);
     } catch (e, st) {
@@ -28,11 +31,23 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
 
   @override
   Future<Result<MempoolServer?, MempoolFailure>> fetchCustomServer(
-    MempoolServerNetwork network,
+    Network network,
   ) async {
+    final code = MempoolNetworkCode.encode(network);
+    if (code == null) return Err(MempoolUnsupportedNetworkFailure(network));
     try {
-      final model = await _datasource.fetchCustomServerByNetwork(network);
-      return Ok(model?.toEntity());
+      final model = await _datasource.fetchCustomServerByNetwork(code);
+      if (model == null) return const Ok(null);
+      final server = model.toEntity();
+      if (server == null) {
+        return Err(
+          MempoolLoadFailure(
+            MempoolServerKind.custom,
+            'Unknown stored network code: ${model.network}',
+          ),
+        );
+      }
+      return Ok(server);
     } catch (e, st) {
       log.severe(
         message: 'Failed to fetch custom mempool server',
@@ -45,10 +60,12 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
 
   @override
   Future<Result<MempoolServer, MempoolFailure>> fetchDefaultServer(
-    MempoolServerNetwork network,
+    Network network,
   ) async {
+    final code = MempoolNetworkCode.encode(network);
+    if (code == null) return Err(MempoolUnsupportedNetworkFailure(network));
     try {
-      final model = await _datasource.fetchDefaultServerByNetwork(network);
+      final model = await _datasource.fetchDefaultServerByNetwork(code);
       if (model == null) {
         return const Err(
           MempoolLoadFailure(
@@ -57,7 +74,16 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
           ),
         );
       }
-      return Ok(model.toEntity());
+      final server = model.toEntity();
+      if (server == null) {
+        return Err(
+          MempoolLoadFailure(
+            MempoolServerKind.defaultServer,
+            'Unknown stored network code: ${model.network}',
+          ),
+        );
+      }
+      return Ok(server);
     } catch (e, st) {
       log.severe(
         message: 'Failed to fetch default mempool server',
@@ -72,10 +98,12 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
 
   @override
   Future<Result<void, MempoolFailure>> deleteCustomServer(
-    MempoolServerNetwork network,
+    Network network,
   ) async {
+    final code = MempoolNetworkCode.encode(network);
+    if (code == null) return Err(MempoolUnsupportedNetworkFailure(network));
     try {
-      final deleted = await _datasource.deleteCustomServer(network);
+      final deleted = await _datasource.deleteCustomServer(code);
       if (!deleted) return const Err(MempoolDeleteFailure('No row deleted'));
       return const Ok(null);
     } catch (e, st) {

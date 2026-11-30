@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:bull_tor/tor.dart';
 import 'package:mempool/mempool.dart';
 import 'package:mempool/testing.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
+import 'package:mempool/src/data/mempool_network_code.dart';
+import 'package:mempool/src/data/mempool_seeds.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.drift.dart';
 import 'package:mempool/src/data/tables/mempool_settings_table.dart';
@@ -35,7 +36,7 @@ class _ServerReads extends QueryInterceptor {
     String statement,
     List<Object?> args,
   ) async {
-    if (statement.contains('FROM "mempool_servers"') && args.length == 3) {
+    if (statement.contains('FROM "mempool_servers"') && args.length == 2) {
       final custom = args.last == true || args.last == 1;
       if (custom) {
         customReads++;
@@ -77,33 +78,34 @@ void main() {
   tearDown(() async => database.close());
 
   Future<void> insertServer(
-    MempoolServerNetwork network,
+    Network network,
     String url, {
     bool isCustom = false,
     bool enableSsl = true,
   }) async {
+    final code = MempoolNetworkCode.encode(network);
+    if (code == null) throw StateError('Unsupported test network: $network');
     await database
         .into(database.mempoolServers)
         .insert(
           MempoolServersCompanion.insert(
             url: url,
-            isTestnet: network.isTestnet,
-            isLiquid: network.isLiquid,
+            network: code.code,
             isCustom: isCustom,
             enableSsl: Value(enableSsl),
           ),
         );
   }
 
-  for (final persisted in MempoolServerNetwork.values) {
+  for (final persisted in MempoolSeeds.defaultNetworks) {
     final network = persisted.network;
     group('$network storage resolution', () {
-      setUp(() => insertServer(persisted, 'public.example.com/base'));
+      setUp(() => insertServer(network, 'public.example.com/base'));
 
       test(
         'transaction lookup returns the storage failure as a value',
         () async {
-          await insertServer(persisted, 'private.example.com', isCustom: true);
+          await insertServer(network, 'private.example.com', isCustom: true);
           reads.failCustom = true;
           final result = await mempool.links.transaction(
             'txid',
@@ -127,7 +129,7 @@ void main() {
 
       test('configured custom server prevents default lookup', () async {
         await insertServer(
-          persisted,
+          network,
           'private.example.com:8080',
           isCustom: true,
           enableSsl: false,
@@ -185,7 +187,7 @@ void main() {
       });
 
       test('fetch and trash select the persisted network', () async {
-        await insertServer(persisted, 'private.example.com', isCustom: true);
+        await insertServer(network, 'private.example.com', isCustom: true);
         final selection = await mempool.servers.fetch(network: network);
         expect(
           selection,
@@ -234,10 +236,7 @@ void main() {
   }
 
   test('keeps the Bitcoin output fragment and seeded testnet path', () async {
-    await insertServer(
-      MempoolServerNetwork.bitcoinTestnet,
-      'public.example.com/testnet',
-    );
+    await insertServer(BitcoinNetwork.testnet, 'public.example.com/testnet');
     expect(
       await mempool.links.transaction(
         'txid',
@@ -255,7 +254,7 @@ void main() {
   test('keeps the Liquid unblinded path and stored transport', () async {
     const host = 'private.example.com:8080';
     await insertServer(
-      MempoolServerNetwork.liquidTestnet,
+      LiquidNetwork.testnet,
       host,
       isCustom: true,
       enableSsl: false,
@@ -276,11 +275,10 @@ void main() {
   test(
     'fees use the custom base then the default only after a successful miss',
     () async {
-      const persisted = MempoolServerNetwork.bitcoinTestnet;
       const network = BitcoinNetwork.testnet;
-      await insertServer(persisted, 'default.example.com/testnet');
+      await insertServer(network, 'default.example.com/testnet');
       await insertServer(
-        persisted,
+        network,
         'private.example.com:8080',
         isCustom: true,
         enableSsl: false,
@@ -334,8 +332,8 @@ void main() {
       }
       request.response.close();
     });
-    const mainnet = MempoolServerNetwork.bitcoinMainnet;
-    const testnet = MempoolServerNetwork.bitcoinTestnet;
+    const mainnet = BitcoinNetwork.mainnet;
+    const testnet = BitcoinNetwork.testnet;
     await insertServer(mainnet, 'mainnet.example.com');
     await insertServer(mainnet, 'previous.example.com', isCustom: true);
     await insertServer(testnet, 'testnet.example.com');

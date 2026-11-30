@@ -155,8 +155,7 @@ void main() {
     } else {
       expect(servers.single.data, {
         'url': 'EXACT.example/path',
-        'is_testnet': 1,
-        'is_liquid': 0,
+        'network': 'bitcoinTestnet',
         'is_custom': 1,
         'enable_ssl': 0,
       });
@@ -351,12 +350,80 @@ void main() {
     },
   );
 
+  test('imports every legacy network combination as its stored code', () async {
+    final db = sqlite3.open('${directory.path}/legacy.sqlite');
+    db.execute(
+      'CREATE TABLE mempool_servers (url TEXT NOT NULL,is_testnet INTEGER NOT NULL,is_liquid INTEGER NOT NULL,is_custom INTEGER NOT NULL,enable_ssl INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(url,is_testnet,is_liquid))',
+    );
+    db.execute(
+      'CREATE TABLE mempool_settings (network TEXT PRIMARY KEY NOT NULL,use_for_fee_estimation INTEGER NOT NULL DEFAULT 1)',
+    );
+    for (final (url, isTestnet, isLiquid) in [
+      ('btc-main.example', 0, 0),
+      ('btc-test.example', 1, 0),
+      ('liq-main.example', 0, 1),
+      ('liq-test.example', 1, 1),
+    ]) {
+      db.execute('INSERT INTO mempool_servers VALUES (?, ?, ?, 0, 1)', [
+        url,
+        isTestnet,
+        isLiquid,
+      ]);
+    }
+    db.userVersion = 16;
+    db.close();
+
+    final lease = await gate.acquire(
+      exclusive: true,
+      timeout: Duration.zero,
+    ) as ExclusiveAdmission;
+    final owner = await prepare(lease);
+    expect(
+      await owner.importLegacy(
+        LegacySource(File('${directory.path}/legacy.sqlite'), 16),
+      ),
+      isA<Ok>(),
+    );
+    expect(await owner.close(), isA<Ok>());
+    await lease.close();
+
+    final shared = await gate.acquire(
+      exclusive: false,
+      timeout: Duration.zero,
+    ) as RuntimeAdmission;
+    final opened = await MempoolStore.open(
+      File('${directory.path}/mempool.sqlite'),
+      shared,
+      existing: true,
+      testingKeys: keys,
+    );
+    final store = (opened as Ok<MempoolStore, DatabaseOpenFailure>).value;
+    final rows = await store.database
+        .customSelect('SELECT url, network FROM mempool_servers')
+        .get();
+    expect(
+      {
+        for (final row in rows)
+          row.read<String>('url'): row.read<String>('network'),
+      },
+      {
+        'btc-main.example': 'bitcoinMainnet',
+        'btc-test.example': 'bitcoinTestnet',
+        'liq-main.example': 'liquidMainnet',
+        'liq-test.example': 'liquidTestnet',
+      },
+      reason: '(is_testnet, is_liquid) must decode as (testnet, liquid) codes',
+    );
+    await shared.close();
+  });
+
   for (final step in [
     'fresh-schema',
     'fresh-seeds',
     'fresh-receipt',
     'fresh-commit',
-    'import-rows',
+    'import-settings-rows',
+    'import-servers-rows',
     'import-verify',
     'import-commit',
   ]) {

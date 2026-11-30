@@ -2,7 +2,6 @@ import 'package:mempool/src/domain/entities/mempool_server.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/ports/mempool_server_validator_port.dart';
 import 'package:mempool/src/domain/repositories/mempool_server_repository.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
 import 'package:mempool/src/domain/value_objects/normalized_mempool_url.dart';
 import 'package:primitives/primitives.dart';
 import 'package:meta/meta.dart';
@@ -17,13 +16,11 @@ class SetCustomMempoolServerUsecase {
   });
 
   @useResult
-  Future<Result<void, MempoolFailure>> execute(
-    MempoolServer server, {
-    required MempoolServerNetwork network,
-  }) async {
+  Future<Result<void, MempoolFailure>> execute(MempoolServer server) async {
     if (!server.isCustom) {
       return const Err(MempoolServerSameAsDefaultFailure());
     }
+    final network = server.network;
 
     // Compare against the default server. A failure fetching the default is
     // non-fatal here — just skip the comparison.

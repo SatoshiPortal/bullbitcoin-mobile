@@ -1,6 +1,6 @@
 import 'package:bull_logger/bull_logger.dart';
 import 'package:drift/drift.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
+import 'package:mempool/src/data/mempool_network_code.dart';
 
 import 'mempool_dao.drift.dart';
 import 'models/mempool_server_model.dart';
@@ -17,8 +17,7 @@ class MempoolDao extends DatabaseAccessor<GeneratedDatabase>
       final row = server.toSqlite();
       await transaction(() async {
         await managers.mempoolServers
-            .filter((f) => f.isLiquid(server.isLiquid))
-            .filter((f) => f.isTestnet(server.isTestnet))
+            .filter((f) => f.network(server.network))
             .filter((f) => f.isCustom(true))
             .delete();
         await into(mempoolServers).insert(row);
@@ -36,35 +35,33 @@ class MempoolDao extends DatabaseAccessor<GeneratedDatabase>
   }
 
   Future<MempoolServerModel?> fetchCustomServerByNetwork(
-    MempoolServerNetwork network,
+    MempoolNetworkCode network,
   ) async {
     return _fetchServerByNetwork(network, isCustom: true);
   }
 
   Future<MempoolServerModel?> fetchDefaultServerByNetwork(
-    MempoolServerNetwork network,
+    MempoolNetworkCode network,
   ) async {
     return _fetchServerByNetwork(network, isCustom: false);
   }
 
   Future<MempoolServerModel?> _fetchServerByNetwork(
-    MempoolServerNetwork network, {
+    MempoolNetworkCode network, {
     required bool isCustom,
   }) async {
     final row = await managers.mempoolServers
-        .filter((f) => f.isLiquid(network.isLiquid))
-        .filter((f) => f.isTestnet(network.isTestnet))
+        .filter((f) => f.network(network.code))
         .filter((f) => f.isCustom(isCustom))
         .getSingleOrNull();
 
     return row == null ? null : MempoolServerModel.fromSqlite(row);
   }
 
-  Future<bool> deleteCustomServer(MempoolServerNetwork network) async {
+  Future<bool> deleteCustomServer(MempoolNetworkCode network) async {
     try {
       final deleted = await managers.mempoolServers
-          .filter((f) => f.isLiquid(network.isLiquid))
-          .filter((f) => f.isTestnet(network.isTestnet))
+          .filter((f) => f.network(network.code))
           .filter((f) => f.isCustom(true))
           .delete();
 

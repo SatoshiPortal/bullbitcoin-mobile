@@ -86,8 +86,7 @@ void main() {
               .data,
           {
             'url': 'custom.example',
-            'is_testnet': 1,
-            'is_liquid': 0,
+            'network': 'bitcoinTestnet',
             'is_custom': 1,
             'enable_ssl': 0,
           },
