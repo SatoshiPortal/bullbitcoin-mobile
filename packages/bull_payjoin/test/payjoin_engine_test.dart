@@ -706,6 +706,99 @@ void main() {
     expect(logs.withCode(PayjoinLogCode.storageFailure), isNotEmpty);
   });
 
+  group('receiver directory discovery', () {
+    test('a receiver the policy does not permit discovers nothing', () async {
+      // defaults(): receiving from users off.
+      await policy.save(PayjoinPolicy.defaults());
+
+      await expectLater(
+        engine.discoverReceiverDirectory(isTrade: false),
+        throwsStateError,
+      );
+      verifyNever(() => pdk.fetchDirectoryKeys());
+    });
+
+    test(
+      'a buy receiver whose switch is off discovers nothing either',
+      () async {
+        await policy.save(
+          PayjoinPolicy.defaults().copyWith(
+            receiveEnabled: true,
+            buyEnabled: false,
+          ),
+        );
+
+        await expectLater(
+          engine.discoverReceiverDirectory(isTrade: true),
+          throwsStateError,
+        );
+        verifyNever(() => pdk.fetchDirectoryKeys());
+      },
+    );
+
+    test('a permitted receiver gets the discovered directory', () async {
+      final discovered = directory();
+      when(() => pdk.fetchDirectoryKeys()).thenAnswer((_) async => discovered);
+
+      expect(
+        await engine.discoverReceiverDirectory(isTrade: false),
+        discovered,
+      );
+      verify(() => pdk.fetchDirectoryKeys()).called(1);
+    });
+
+    test('an inactive runtime refusal is not wrapped', () async {
+      when(
+        () => pdk.fetchDirectoryKeys(),
+      ).thenAnswer((_) async => throw const PayjoinRuntimeInactiveException());
+
+      await expectLater(
+        engine.discoverReceiverDirectory(isTrade: false),
+        throwsA(isA<PayjoinRuntimeInactiveException>()),
+      );
+    });
+
+    test('receiver creation hands the prepared directory on', () async {
+      final model = receiver();
+      final discovered = directory(url: 'https://pj.example');
+      when(
+        () => pdk.createReceiver(
+          walletId: any(named: 'walletId'),
+          address: any(named: 'address'),
+          isTestnet: any(named: 'isTestnet'),
+          maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
+          expireAfterSec: any(named: 'expireAfterSec'),
+          directory: any(named: 'directory'),
+          amountSat: any(named: 'amountSat'),
+          isTrade: any(named: 'isTrade'),
+        ),
+      ).thenAnswer((_) async => model);
+
+      await engine.createPayjoinReceiver(
+        walletId: model.walletId,
+        address: model.address,
+        isTestnet: true,
+        maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
+        expireAfterSec: model.expireAfterSec,
+        amountSat: model.amountSat,
+        directory: discovered,
+      );
+
+      verify(
+        () => pdk.createReceiver(
+          walletId: model.walletId,
+          address: model.address,
+          isTestnet: true,
+          maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
+          expireAfterSec: model.expireAfterSec,
+          directory: discovered,
+          amountSat: model.amountSat,
+          isTrade: false,
+        ),
+      ).called(1);
+    });
+  });
+
   test('receiver creation fails closed when policy is disabled', () async {
     await policy.save(PayjoinPolicy.defaults());
 
