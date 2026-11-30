@@ -89,9 +89,8 @@ void main() {
     await tester.pump();
     expect(find.byType(BullPaymentStepRail), findsOneWidget);
     expect(opened, isEmpty);
-
-    await tester.tap(find.text('View details'));
-    expect(opened, [buyOrder().orderId]);
+    // No details shortcut: the success page is terminal.
+    expect(find.text('View details'), findsNothing);
   });
 
   testWidgets('waits for the preference before choosing a path', (

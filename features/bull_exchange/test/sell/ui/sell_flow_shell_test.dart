@@ -265,6 +265,9 @@ void main() {
   testWidgets('done says the payment was received', (tester) async {
     final labels = await _pump(tester, sellDoneState);
     expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+    // The received page is terminal: no status or details detour.
+    expect(find.text('View details'), findsNothing);
+    expect(find.text('View status'), findsNothing);
     expect(
       find.text(
         labels.sellYouSold(

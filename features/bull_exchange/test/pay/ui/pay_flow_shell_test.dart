@@ -155,6 +155,9 @@ void main() {
     );
     await _pump(tester, payDoneState);
     expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+    // The received page is terminal: no status or details detour.
+    expect(find.text('View details'), findsNothing);
+    expect(find.text('View status'), findsNothing);
     final done = payDoneState.order as FiatPaymentOrder;
     expect(
       find.text(
