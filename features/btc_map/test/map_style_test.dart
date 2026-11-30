@@ -1,5 +1,7 @@
-/// Which style asset a theme and a locale select, including the fallback to
+/// Which style URL a theme and a locale select, including the fallback to
 /// English for an app language Protomaps does not label.
+///
+/// These are pure URL-construction tests: they never touch the network.
 library;
 
 import 'dart:io';
@@ -43,6 +45,10 @@ const _appLocaleLabelLanguages = {
   'vi': 'vi',
   'zh': 'zh-Hans',
 };
+
+/// The URL a theme and label language select on the Bull style server.
+String _styleUrl(String theme, String language) =>
+    '$bullMapStyleServer/styles/$theme/$language.json';
 
 void main() {
   group('resolveMapLabelLanguage', () {
@@ -111,84 +117,88 @@ void main() {
     });
   });
 
-  group('bullMapStyleAsset', () {
-    test('uses a package-qualified asset key', () {
-      // MapLibre Native resolves the key against the root app's bundle, so the
-      // package name has to be part of it; an unqualified key would not load.
+  group('bullMapStyleUrl', () {
+    test('points at the Bull style server', () {
+      // The style is fetched over HTTPS from one centralized host, so a theme
+      // or language change only ever swaps the URL path.
+      expect(bullMapStyleServer, 'https://maps.bullbitcoin.com');
       expect(
-        bullMapStyleAsset(brightness: Brightness.light, localeTag: 'en'),
-        'packages/btc_map/assets/map_styles/light/en.json',
+        bullMapStyleUrl(brightness: Brightness.light, localeTag: 'en'),
+        _styleUrl('light', 'en'),
       );
       expect(
-        bullMapStyleAsset(brightness: Brightness.dark, localeTag: 'en'),
-        'packages/btc_map/assets/map_styles/dark/en.json',
+        bullMapStyleUrl(brightness: Brightness.dark, localeTag: 'en'),
+        _styleUrl('dark', 'en'),
       );
       expect(
-        bullMapStyleAsset(brightness: Brightness.light, localeTag: 'en'),
-        startsWith('packages/btc_map/$bullMapStyleAssetRoot/'),
+        bullMapStyleUrl(brightness: Brightness.light, localeTag: 'en'),
+        startsWith('https://maps.bullbitcoin.com/styles/'),
       );
     });
 
-    test('follows the locale into a shipped language', () {
+    test('follows the locale into a labelled language', () {
       expect(
-        bullMapStyleAsset(brightness: Brightness.dark, localeTag: 'fr-CA'),
-        'packages/btc_map/assets/map_styles/dark/fr.json',
+        bullMapStyleUrl(brightness: Brightness.dark, localeTag: 'fr-CA'),
+        _styleUrl('dark', 'fr'),
       );
       expect(
-        bullMapStyleAsset(brightness: Brightness.light, localeTag: 'zh-CN'),
-        'packages/btc_map/assets/map_styles/light/zh-Hans.json',
+        bullMapStyleUrl(brightness: Brightness.light, localeTag: 'zh-CN'),
+        _styleUrl('light', 'zh-Hans'),
       );
     });
 
     test('falls back to en for an app language Protomaps does not label', () {
       expect(
-        bullMapStyleAsset(brightness: Brightness.light, localeTag: 'th'),
-        'packages/btc_map/assets/map_styles/light/en.json',
+        bullMapStyleUrl(brightness: Brightness.light, localeTag: 'th'),
+        _styleUrl('light', 'en'),
       );
     });
 
-    test('never selects a language without a shipped style', () {
+    test('never requests a language the map does not show', () {
       // `zh-Hant` is a Protomaps language the app cannot reach: it resolves,
-      // then clamps to the English style rather than a missing asset.
+      // then clamps to the English style rather than a style it never asks for.
       expect(resolveMapLabelLanguage('zh-TW'), 'zh-Hant');
       expect(
-        bullMapStyleAsset(brightness: Brightness.light, localeTag: 'zh-TW'),
-        'packages/btc_map/assets/map_styles/light/en.json',
+        bullMapStyleUrl(brightness: Brightness.light, localeTag: 'zh-TW'),
+        _styleUrl('light', 'en'),
       );
       for (final theme in Brightness.values) {
         for (final language in protomapsLabelLanguages) {
           // Every Protomaps language ends up either in its own style or in
-          // English, never in an asset this package does not ship.
-          final expected = bullMapShippedLabelLanguages.contains(language)
+          // English, never in a language the app cannot select.
+          final expected = bullMapStyleLabelLanguages.contains(language)
               ? language
               : 'en';
           expect(
-            bullMapStyleAsset(brightness: theme, localeTag: language),
-            endsWith('/${theme.name}/$expected.json'),
+            bullMapStyleUrl(brightness: theme, localeTag: language),
+            _styleUrl(theme.name, expected),
             reason: '$theme $language',
           );
         }
       }
     });
 
-    test('every shipped language has an asset and no other language does', () {
-      expect(bullMapShippedLabelLanguages, hasLength(19));
-      for (final theme in Brightness.values) {
-        for (final language in bullMapShippedLabelLanguages) {
-          expect(
-            bullMapStyleAsset(brightness: theme, localeTag: language),
-            endsWith('/${theme.name}/$language.json'),
-            reason: '$theme $language',
-          );
-        }
-      }
+    test('covers one style URL per theme and label language', () {
+      expect(bullMapStyleLabelLanguages, hasLength(19));
+      final urls = {
+        for (final theme in Brightness.values)
+          for (final language in bullMapStyleLabelLanguages)
+            bullMapStyleUrl(brightness: theme, localeTag: language),
+      };
+      // 2 themes x 19 languages, each URL distinct.
+      expect(urls, hasLength(38));
+      expect(urls, {
+        for (final theme in Brightness.values)
+          for (final language in bullMapStyleLabelLanguages)
+            _styleUrl(theme.name, language),
+      });
     });
   });
 
   group('the app locales', () {
-    test('every shipped language is one the app can reach', () {
+    test('every requested language is one the app can reach', () {
       final reachable = _appLocaleLabelLanguages.values.toSet();
-      expect(reachable, bullMapShippedLabelLanguages);
+      expect(reachable, bullMapStyleLabelLanguages);
     });
 
     test('the six app locales without Protomaps labels read English', () {
@@ -212,13 +222,13 @@ void main() {
         for (final tag in {entry.key, entry.key.replaceAll('_', '-')}) {
           expect(resolveMapLabelLanguage(tag), language, reason: tag);
           expect(
-            bullMapStyleAsset(brightness: Brightness.light, localeTag: tag),
-            'packages/btc_map/assets/map_styles/light/$language.json',
+            bullMapStyleUrl(brightness: Brightness.light, localeTag: tag),
+            _styleUrl('light', language),
             reason: tag,
           );
           expect(
-            bullMapStyleAsset(brightness: Brightness.dark, localeTag: tag),
-            'packages/btc_map/assets/map_styles/dark/$language.json',
+            bullMapStyleUrl(brightness: Brightness.dark, localeTag: tag),
+            _styleUrl('dark', language),
             reason: tag,
           );
         }

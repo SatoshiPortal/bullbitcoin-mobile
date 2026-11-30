@@ -376,30 +376,30 @@ void main() {
       ),
     );
 
-    String styleAsset(WidgetTester tester) =>
+    String styleUrl(WidgetTester tester) =>
         tester.widget<MapLibreMap>(find.byType(MapLibreMap)).styleString;
 
     testWidgets('light English by default', (tester) async {
       await show(tester);
       expect(
-        styleAsset(tester),
-        'packages/btc_map/assets/map_styles/light/en.json',
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/en.json',
       );
     });
 
     testWidgets('a dark theme loads the dark style', (tester) async {
       await show(tester, brightness: Brightness.dark);
       expect(
-        styleAsset(tester),
-        'packages/btc_map/assets/map_styles/dark/en.json',
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/dark/en.json',
       );
     });
 
     testWidgets('French loads the French style', (tester) async {
       await show(tester, locale: const Locale('fr', 'FR'));
       expect(
-        styleAsset(tester),
-        'packages/btc_map/assets/map_styles/light/fr.json',
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/fr.json',
       );
     });
 
@@ -408,8 +408,8 @@ void main() {
     ) async {
       await show(tester, locale: const Locale('zh', 'CN'));
       expect(
-        styleAsset(tester),
-        'packages/btc_map/assets/map_styles/light/zh-Hans.json',
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/zh-Hans.json',
       );
     });
 
@@ -418,8 +418,8 @@ void main() {
     ) async {
       await show(tester, locale: const Locale('th'));
       expect(
-        styleAsset(tester),
-        'packages/btc_map/assets/map_styles/light/en.json',
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/en.json',
       );
     });
 
@@ -439,8 +439,8 @@ void main() {
           ?.call();
       await waitForPins(tester);
       expect(
-        styleAsset(tester),
-        'packages/btc_map/assets/map_styles/light/en.json',
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/en.json',
       );
       expect(platform.layers, 3);
 
@@ -454,8 +454,8 @@ void main() {
       // loaded, as the API swaps the style as soon as the brightness flips.
       await tester.pump(const Duration(milliseconds: 300));
       expect(
-        styleAsset(tester),
-        'packages/btc_map/assets/map_styles/dark/fr.json',
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/dark/fr.json',
       );
       // The swapped style starts empty, so the layers and the pins come back
       // with it.
