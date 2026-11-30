@@ -2034,10 +2034,6 @@
   "@allSeedViewShowSeedsButton": {
     "description": "Button label to show seed phrases"
   },
-  "receivePaymentInProgress": "Pagamento em curso",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "tapWordsInOrderTitle": "Toque nas palavras de recuperação no\nordem certa",
   "@tapWordsInOrderTitle": {
     "description": "Title instructing user to tap words in order"
@@ -2794,10 +2790,6 @@
   "coreSwapsLnReceiveExpired": "Expirou.",
   "@coreSwapsLnReceiveExpired": {
     "description": "Status message for expired Lightning receive swap"
-  },
-  "sendViewDetails": "Ver detalhes",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "testBackupWhatIsWordNumber": "Qual é o número da palavra {number}?",
   "@testBackupWhatIsWordNumber": {
