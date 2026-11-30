@@ -271,7 +271,5 @@
   "paymentStatusFailed": "Fallido",
   "paymentStatusExpired": "Expirado",
   "paymentStatusRefundInProgress": "Reembolso en curso",
-  "paymentStatusRefunded": "Reembolsado",
-  "transactionDetailViewStatus": "Ver estado",
-  "transactionDetailViewDetails": "Ver detalles"
+  "paymentStatusRefunded": "Reembolsado"
 }
