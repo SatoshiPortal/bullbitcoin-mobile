@@ -196,7 +196,7 @@
   "app__coreScreensTransferFeeLabel_apple": "Transfergebühr",
   "label_editor__systemLabelSwaps_apple": "Transfers",
   "label_editor__systemLabelAutoSwap_apple": "Auto-Transfer",
-  "wizard__wizardJourneyTip5_apple": "Transferiere zwischen Bitcoin und Liquid ohne KYC",
+  "wizard__wizardJourneyTip5_apple": "Transferieren Sie zwischen Bitcoin und Liquid ohne KYC.",
   "wizard__wizardJourneyTip6_apple": "Passen Sie Ihre Auto-Transfer-Einstellungen an",
   "app__transactionSwapOpenWithin24h_apple": "Öffnen Sie die App innerhalb von 24 Stunden, um Ihren Transfer abzuschließen.",
   "app__homeActionTransfer_apple": "Transfer",

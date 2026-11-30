@@ -42,7 +42,7 @@
   "pinCodeNotSetError": "Es wurde kein PIN-Code festgelegt.",
   "appUnlockTryAgainIn": "Zu viele fehlgeschlagene Versuchen Sie. Versuchen Sie es in {seconds} s erneut.",
   "pinCodeScrambleKeypadHint": "Ziffern bei jedem Tippen neu anordnen",
-  "pinCodeLengthHint": "Gib {min} bis {max} Ziffern ein",
+  "pinCodeLengthHint": "Geben Sie {min} bis {max} Ziffern ein.",
   "pinCodeShowPin": "PIN anzeigen",
   "pinCodeHidePin": "PIN verbergen"
 }
