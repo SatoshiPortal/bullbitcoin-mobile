@@ -1871,15 +1871,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
-  recoverbull:
-    dependency: transitive
-    description:
-      path: "."
-      ref: "293b0d709f6c7775180f775c6a5fe99a39f175ce"
-      resolved-ref: "293b0d709f6c7775180f775c6a5fe99a39f175ce"
-      url: "https://github.com/SatoshiPortal/recoverbull-client-dart.git"
-    source: git
-    version: "1.0.0"
   resizable_widget:
     dependency: transitive
     description:

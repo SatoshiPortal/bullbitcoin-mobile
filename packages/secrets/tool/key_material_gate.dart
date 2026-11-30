@@ -534,6 +534,19 @@ bool _isException(String path, AstNode node, String symbol) {
           true) {
     return true;
   }
+  // The absorbed RecoverBull client owns its v1 backup container, so it alone
+  // decrypts what it wraps: the key-server fetch path unwraps the backup key,
+  // and the restore path decrypts the vault itself. A consumer of either
+  // symbol stays flagged above; only these two exact call sites are exempt.
+  if (member == 'EncryptionService.decrypt' &&
+      ((path == 'packages/recoverbull/lib/src/services/key_server.dart' &&
+              owner == 'KeyServer' &&
+              function == '_fetchKey') ||
+          (path == 'packages/recoverbull/lib/src/services/recover_bull.dart' &&
+              owner == 'RecoverBull' &&
+              function == 'restoreBackup'))) {
+    return true;
+  }
   // The exported swap master key is a documented, independent child secret.
   if (path == 'packages/swaps/lib/src/data/models/swap_master_key_model.dart' &&
       owner == 'SwapMasterKeyModel') {
