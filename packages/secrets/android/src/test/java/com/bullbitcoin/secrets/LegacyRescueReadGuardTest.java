@@ -23,6 +23,13 @@ public class LegacyRescueReadGuardTest {
     private static final String STAMP = "synthetic-store-stamp";
     private static final Map<String, String> SEEDS = Map.of("seed_00112233", "synthetic");
 
+    /** A fresh inventory for one read; the guard hands back exactly what it read. */
+    private static LegacyKeystoreReader.SeedInventory seeds() {
+        LegacyKeystoreReader.SeedInventory inventory = new LegacyKeystoreReader.SeedInventory();
+        inventory.seeds.putAll(SEEDS);
+        return inventory;
+    }
+
     @Test
     public void aRevocationDuringTheReadWithholdsTheSeeds() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
@@ -34,14 +41,14 @@ public class LegacyRescueReadGuardTest {
 
         Thread reader = new Thread(() -> {
             try {
-                Map<String, String> seeds = guard.read(grant, storedStamp -> {
+                LegacyKeystoreReader.SeedInventory seeds = guard.read(grant, storedStamp -> {
                     entered.countDown();
                     try {
                         release.await(10, TimeUnit.SECONDS);
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
-                    return SEEDS;
+                    return seeds();
                 });
                 delivered.set(!seeds.isEmpty());
             } catch (LegacyRescueDeniedException expected) {
@@ -69,7 +76,7 @@ public class LegacyRescueReadGuardTest {
         // authorized again would.
         expectDenied(guard, grant, storedStamp -> {
             authorization.mint(STAMP);
-            return SEEDS;
+            return seeds();
         });
 
         // The replacement is the live one, and the old value is dead.
@@ -86,7 +93,7 @@ public class LegacyRescueReadGuardTest {
         for (String candidate : new String[] {null, "", "forged"}) {
             expectDenied(guard, candidate, storedStamp -> {
                 ran.set(true);
-                return SEEDS;
+                return seeds();
             });
         }
 
@@ -94,7 +101,7 @@ public class LegacyRescueReadGuardTest {
         String foreign = new LegacyRescueAuthorization().mint(STAMP);
         expectDenied(guard, foreign, storedStamp -> {
             ran.set(true);
-            return SEEDS;
+            return seeds();
         });
         assertEquals(false, ran.get());
     }
@@ -108,8 +115,8 @@ public class LegacyRescueReadGuardTest {
         // The read can only compare the store the PIN was accepted against.
         assertEquals(SEEDS, guard.read(authorization.mint("store-one"), stamp -> {
             seen.set(stamp);
-            return SEEDS;
-        }));
+            return seeds();
+        }).seeds);
         assertEquals("store-one", seen.get());
     }
 
@@ -117,7 +124,7 @@ public class LegacyRescueReadGuardTest {
     public void anAcceptedReadIsDeliveredOnce() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
-        assertEquals(SEEDS, guard.read(authorization.mint(STAMP), stamp -> SEEDS));
+        assertEquals(SEEDS, guard.read(authorization.mint(STAMP), stamp -> seeds()).seeds);
     }
 
     @Test
@@ -126,7 +133,7 @@ public class LegacyRescueReadGuardTest {
         LegacyRescueReadGuard guard = new LegacyRescueReadGuard(authorization);
         String grant = authorization.mint(STAMP);
 
-        assertEquals(SEEDS, guard.read(grant, stamp -> SEEDS));
+        assertEquals(SEEDS, guard.read(grant, stamp -> seeds()).seeds);
         // The reader has answered; the main thread has not delivered yet.
         assertTrue(guard.deliverable(grant));
 

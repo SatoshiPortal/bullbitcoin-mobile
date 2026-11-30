@@ -96,9 +96,18 @@ final class LegacyStoreFixture {
     }
 
     void writePriorDatabase() throws Exception {
+        writePriorFile("bullbitcoin_sqlite.sqlite");
+    }
+
+    /** One surviving file of the previous install, beside the secure storage. */
+    void writePriorFile(String name) throws Exception {
         Path documents = dataDir.resolve("app_flutter");
-        Files.createDirectory(documents);
-        Files.write(documents.resolve("bullbitcoin_sqlite.sqlite"), new byte[] {1});
+        Files.createDirectories(documents);
+        Files.write(documents.resolve(name), new byte[] {1});
+    }
+
+    void deletePriorFile(String name) throws Exception {
+        Files.delete(dataDir.resolve("app_flutter").resolve(name));
     }
 
     void writeEsp(Map<String, String> values, boolean cleartext) throws Exception {

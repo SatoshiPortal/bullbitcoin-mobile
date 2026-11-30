@@ -168,24 +168,59 @@ void main() {
 
   group('seeds', () {
     test('the whitelisted entries are returned as sent', () {
-      final seeds = LegacyChannelReply.seeds({
+      final inventory = LegacyChannelReply.seeds({
         'seeds': {'seed_73c5da0a': '{"runtimeType":"bytes","bytes":[1]}'},
+        'unreadable': <Object?>[],
       });
 
-      expect(seeds, {'seed_73c5da0a': '{"runtimeType":"bytes","bytes":[1]}'});
+      expect(inventory.seeds, {
+        'seed_73c5da0a': '{"runtimeType":"bytes","bytes":[1]}',
+      });
+      expect(inventory.unreadable, isEmpty);
+      expect(inventory.length, 1);
     });
 
-    test('an empty store is an empty map, not a failure', () {
-      expect(LegacyChannelReply.seeds({'seeds': <String, Object?>{}}), isEmpty);
+    test('seed names the read could not open are returned by name', () {
+      final inventory = LegacyChannelReply.seeds({
+        'seeds': {'seed_73c5da0a': '{"runtimeType":"bytes","bytes":[1]}'},
+        'unreadable': <Object?>['seed_44556677'],
+      });
+
+      expect(inventory.seeds, hasLength(1));
+      expect(inventory.unreadable, ['seed_44556677']);
+      expect(inventory.length, 2);
+    });
+
+    test('an empty store is an empty inventory, not a failure', () {
+      final inventory = LegacyChannelReply.seeds({
+        'seeds': <String, Object?>{},
+        'unreadable': <Object?>[],
+      });
+
+      expect(inventory.seeds, isEmpty);
+      expect(inventory.unreadable, isEmpty);
+      expect(inventory.length, 0);
     });
 
     test('a non-map or non-string entry is refused', () {
       for (final reply in <Object?>[
         null,
         <String, Object?>{},
-        <String, Object?>{'seeds': <Object?>[]},
+        <String, Object?>{'seeds': <Object?>[], 'unreadable': <Object?>[]},
         <String, Object?>{
           'seeds': <String, Object?>{'seed_73c5da0a': 42},
+          'unreadable': <Object?>[],
+        },
+        // Both halves are required: a reply without the unreadable list is
+        // not this build's contract, so no part of it is trusted.
+        <String, Object?>{'seeds': <String, Object?>{}},
+        <String, Object?>{
+          'seeds': <String, Object?>{},
+          'unreadable': 'seed_44556677',
+        },
+        <String, Object?>{
+          'seeds': <String, Object?>{},
+          'unreadable': <Object?>[42],
         },
       ]) {
         expect(

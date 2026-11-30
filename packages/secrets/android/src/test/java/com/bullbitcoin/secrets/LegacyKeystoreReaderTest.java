@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -44,9 +45,14 @@ public class LegacyKeystoreReaderTest {
         return new LegacyPreferencesSnapshot(fixture.prefs).stamp();
     }
 
-    /** A read bound to the store currently on disk. */
-    private Map<String, String> readSeeds() throws Exception {
+    /** The full inventory a read bound to the store on disk now returns. */
+    private LegacyKeystoreReader.SeedInventory readInventory() throws Exception {
         return reader().readSeeds(stamp());
+    }
+
+    /** Only the seeds of that inventory, as most tests care about. */
+    private Map<String, String> readSeeds() throws Exception {
+        return readInventory().seeds;
     }
 
     @Test
@@ -61,6 +67,68 @@ public class LegacyKeystoreReaderTest {
         LegacyInspection inspection = reader().inspect();
         assertEquals(LegacyStoreFormat.EMPTY, inspection.format);
         assertTrue(inspection.priorStoreHint);
+    }
+
+    @Test
+    public void anOrphanSqliteFamilyWitnessIsPriorInstallData() throws Exception {
+        // The main database is gone; only a sidecar, a retirement marker or a
+        // quarantined copy survives. The labels owner already refuses to call
+        // that family fresh, and the admission runs before it, so the probe
+        // must never classify this as a normal fresh install.
+        String[] witnesses = {
+                "bullbitcoin_sqlite.sqlite-wal",
+                "bullbitcoin_sqlite.sqlite-shm",
+                "bullbitcoin_sqlite.sqlite-journal",
+                "bullbitcoin_sqlite.sqlite.retire-pending",
+                "bullbitcoin_sqlite.sqlite.unreadable-1",
+                "bullbitcoin_sqlite.sqlite-wal.unreadable-2",
+                "bullbitcoin_sqlite.sqlite-shm.unreadable-1",
+                "bullbitcoin_sqlite.sqlite-journal.unreadable-1",
+                "bullbitcoin_sqlite.sqlite.retire-pending.unreadable-1",
+                "legacy.hive",
+        };
+        for (String witness : witnesses) {
+            fixture.writePriorFile(witness);
+            try {
+                LegacyInspection inspection = reader().inspect();
+                assertEquals(witness, LegacyStoreFormat.EMPTY, inspection.format);
+                assertTrue(witness, inspection.priorStoreHint);
+            } finally {
+                fixture.deletePriorFile(witness);
+            }
+        }
+
+        // An unrelated document is not evidence of a previous install; the
+        // witness list must not degrade into "the directory is not empty".
+        fixture.writePriorFile("notes.txt");
+        LegacyInspection unrelated = reader().inspect();
+        assertEquals(LegacyStoreFormat.EMPTY, unrelated.format);
+        assertFalse(unrelated.priorStoreHint);
+    }
+
+    @Test
+    public void aDamagedEspValueDoesNotHideItsReadableSibling() throws Exception {
+        // Two valid seed names. The second value cannot authenticate; the
+        // first wallet is intact and the user's only copy of it may live here.
+        fixture.writeEspCorrupting("seed_44556677",
+                Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON));
+        assertEquals(LegacyStoreFormat.ESP, reader().inspect().format);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertEquals(Set.of("seed_44556677"), inventory.unreadable);
+    }
+
+    @Test
+    public void anUndecodableCbcValueDoesNotHideItsReadableSibling() throws Exception {
+        // The same rule on the historical CBC path: one entry whose ciphertext
+        // is not even a well-formed AES-CBC value is that wallet's failure.
+        fixture.writeCbc(Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON));
+        Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
+        raw.put(LegacyKeystoreReader.PREFIX + "seed_44556677", "AAAA");
+        fixture.write(LegacyPreferencesSnapshot.DATA, raw);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertEquals(Set.of("seed_44556677"), inventory.unreadable);
     }
 
     @Test
@@ -113,7 +181,7 @@ public class LegacyKeystoreReaderTest {
 
         String authorized = reader().readPinState().stamp;
 
-        assertEquals(Map.of(SEED, SEED_JSON), reader().readSeeds(authorized));
+        assertEquals(Map.of(SEED, SEED_JSON), reader().readSeeds(authorized).seeds);
     }
 
     @Test
@@ -148,9 +216,9 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
-    public void changedEspCiphertextCannotProduceAPartialRead() throws Exception {
-        // Two seeds, one of them tampered: a partially readable inventory must
-        // never be returned as a complete one.
+    public void changedEspCiphertextIsUnreadableWithoutHidingTheOtherSeed() throws Exception {
+        // Two seeds, one of them tampered. The damaged entry is reported by
+        // fingerprint so the sibling the user may still need is rescued.
         fixture.writeEsp(Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON), false);
         Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
         String name = raw.keySet().stream().filter(key -> !key.equals(LegacyKeystoreReader.KEYSET)
@@ -160,7 +228,10 @@ public class LegacyKeystoreReaderTest {
         raw.put(name, Base64.getEncoder().encodeToString(ciphertext));
         fixture.write(LegacyPreferencesSnapshot.DATA, raw);
         byte[] before = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
-        fails("unreadable", () -> readSeeds());
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(1, inventory.seeds.size());
+        assertEquals(SEED_JSON, inventory.seeds.values().iterator().next());
+        assertEquals(1, inventory.unreadable.size());
         assertArrayEquals(before, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
     }
 
@@ -338,8 +409,11 @@ public class LegacyKeystoreReaderTest {
         fixture.write(LegacyPreferencesSnapshot.DATA, broken);
 
         assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
-        // The authorized read owns the values, and this one cannot be opened.
-        fails("unreadable", () -> readSeeds());
+        // The authorized read owns the values, and this one cannot be opened:
+        // it is reported as one unreadable seed, not a store-wide refusal.
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertTrue(inventory.seeds.isEmpty());
+        assertEquals(Set.of(SEED), inventory.unreadable);
     }
 
     @Test
@@ -448,8 +522,11 @@ public class LegacyKeystoreReaderTest {
         LegacyPinState state = reader().readPinState();
         assertFalse(state.pinRequired);
         assertEquals(1, state.seedCount);
-        // ...while a full read still authenticates every value before returning any.
-        fails("unreadable", () -> readSeeds());
+        // ...while a full read reports that one damaged seed by fingerprint,
+        // so a readable sibling beside it would still be rescued.
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertTrue(inventory.seeds.isEmpty());
+        assertEquals(Set.of(SEED), inventory.unreadable);
     }
 
     @Test

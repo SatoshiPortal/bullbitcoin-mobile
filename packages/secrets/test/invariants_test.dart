@@ -387,6 +387,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'LegacyPinRejectedFailure', 'LegacyPinLockedFailure',
       'LegacyRescueThrottleUnavailableFailure',
       'LegacyRescueNotAuthorizedFailure', 'LegacyRescueUnavailableFailure',
+      'LegacyRescueInUseFailure',
       'LegacySeed', 'LegacySeedKind', 'LegacySeedView',
       'LegacySeedEntry', 'UnreadableLegacySeed',
       'LegacyRescueProbe', 'LegacyRescuePresence',

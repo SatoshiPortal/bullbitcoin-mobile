@@ -383,6 +383,34 @@ void main() {
     );
   });
 
+  test('a seed the native read could not open is a typed entry', () async {
+    final fake = transport();
+    final good = fingerprintOfWords(words);
+    // The native side authenticated one value and could not open the other:
+    // the damaged fingerprint is reported, the sibling is still served, and
+    // both belong to the prepared inventory.
+    fake
+      ..unreadableSeeds = ['seed_00112233']
+      ..seeds = {'seed_$good': mnemonicValue(words)}
+      ..preparation = LegacyPreparation(
+        format: fake.preparation.format,
+        pinRequired: fake.preparation.pinRequired,
+        seedCount: 2,
+        retryAfter: fake.preparation.retryAfter,
+      );
+    final rescue = await open(fake);
+    final _ = await rescue.authorize('1234');
+
+    final entries = entriesOf(await rescue.read());
+
+    expect(entries, hasLength(2));
+    expect(entries.whereType<LegacySeed>().single.fingerprint, good);
+    expect(
+      entries.whereType<UnreadableLegacySeed>().single.fingerprint,
+      '00112233',
+    );
+  });
+
   test('a store that changed since prepare returns no partial list', () async {
     final fake = transport();
     final good = fingerprintOfWords(words);
@@ -530,4 +558,115 @@ void main() {
       expect(fake.pins, ['1234']);
     },
   );
+
+  group('one session owner per engine', () {
+    test('a second open is refused and the first session stays live', () async {
+      final fake = transport();
+      final rescue = await open(
+        fake,
+        seeds: {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)},
+      );
+      final _ = await rescue.authorize('1234');
+      final seeds = seedListOf(await rescue.read());
+
+      final second = await openLegacyRescueForTest(fake);
+
+      expect(failureOf(second), isA<LegacyRescueInUseFailure>());
+      // The refused open touched nothing native: no second inspection, and no
+      // preparation that would replace the grant the first session holds.
+      expect(fake.calls, ['inspect', 'prepare', 'authorize', 'readSeeds']);
+      expect(fake.calls.where((call) => call == 'prepare'), hasLength(1));
+      expect(seeds.single.isCurrent, isTrue);
+    });
+
+    test('a second open is refused even before the first authorizes', () async {
+      final fake = transport();
+      final _ = await open(fake);
+
+      expect(
+        failureOf(await openLegacyRescueForTest(fake)),
+        isA<LegacyRescueInUseFailure>(),
+      );
+      expect(fake.calls.where((call) => call == 'prepare'), hasLength(1));
+    });
+
+    test('a confirmed close frees the engine for the next owner', () async {
+      final fake = transport();
+      final first = await open(
+        fake,
+        seeds: {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)},
+      );
+      expect((await first.close()).fold((_) => true, (_) => false), isTrue);
+
+      final second = await open(fake);
+      expect(fake.calls.where((call) => call == 'prepare'), hasLength(2));
+      final _ = await second.authorize('1234');
+      final seeds = seedListOf(await second.read());
+
+      // A close already confirmed cannot revoke the owner that came after it:
+      // it never reaches the engine again, and the second grant stays live.
+      expect((await first.close()).fold((_) => true, (_) => false), isTrue);
+      expect(fake.calls.where((call) => call == 'lock'), hasLength(1));
+      expect(second.state.seedCount, 1);
+      expect(seeds.single.isCurrent, isTrue);
+      expect(seedListOf(await second.read()), hasLength(1));
+
+      expect((await second.close()).fold((_) => true, (_) => false), isTrue);
+    });
+
+    test('an unconfirmed close keeps the engine owned', () async {
+      final fake = transport();
+      final first = await open(fake);
+
+      fake.lockFailure = const LegacyRescueException('unavailable');
+      expect(
+        failureOf(await first.close()),
+        isA<LegacyRescueUnavailableFailure>(),
+      );
+      // The engine may still hold the grant, so it is not handed to a second
+      // owner; only the retried, confirmed close releases it.
+      expect(
+        failureOf(await openLegacyRescueForTest(fake)),
+        isA<LegacyRescueInUseFailure>(),
+      );
+
+      fake.lockFailure = null;
+      expect((await first.close()).fold((_) => true, (_) => false), isTrue);
+      await open(fake);
+    });
+
+    test('a failed open releases the engine', () async {
+      final fake = transport()
+        ..prepareFailure = const LegacyRescueException('inconsistent');
+      expect(
+        failureOf(await openLegacyRescueForTest(fake)),
+        isA<LegacyStoreUnavailableFailure>(),
+      );
+
+      fake.prepareFailure = null;
+      await open(fake);
+    });
+  });
+
+  test('a cancellation during the inspection never prepares', () async {
+    final fake = transport();
+    final gate = Completer<void>();
+    fake.pendingInspection = gate;
+    var cancelled = false;
+
+    final opening = LegacyRescue.openWith(fake, isCancelled: () => cancelled);
+    await Future<void>.delayed(Duration.zero);
+    expect(fake.calls, ['inspect']);
+
+    // The screen is revoked while the native classification is suspended.
+    cancelled = true;
+    gate.complete();
+
+    expect(failureOf(await opening), isA<LegacyRescueUnavailableFailure>());
+    // Preparation initializes the PIN state of a session nobody owns; a
+    // cancelled open must not reach it.
+    expect(fake.calls, ['inspect']);
+    // The cancelled attempt released the engine for the next one.
+    await open(fake);
+  });
 }
