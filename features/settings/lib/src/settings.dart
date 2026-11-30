@@ -4,7 +4,9 @@ import 'background_setup.dart';
 import 'ui/settings_item.dart';
 import 'ui/settings_route.dart';
 import 'data/payjoin_disclaimer_repository_impl.dart';
+import 'ui/widgets/error_reporting_switch.dart';
 import 'ui/widgets/settings_failure_listener.dart';
+import 'ui/widgets/statistics_consent_switch.dart';
 import 'ui/screens/app_settings/app_settings_screen.dart';
 import 'ui/screens/app_settings/permissions_screen.dart';
 import 'ui/screens/bitcoin/payjoin_advanced_settings_screen.dart';
@@ -318,7 +320,16 @@ class Settings {
           create: (_) =>
               BackgroundPreferencesCubit(settings()._backgroundPreferences)
                 ..load(),
-          child: const PermissionsScreen(),
+          child: PermissionsScreen(
+            backgroundTasksAvailable: backgroundSyncAvailable,
+            consents: const [
+              StatisticsConsentSwitch(
+                showRestartNotice: true,
+                contentPadding: null,
+              ),
+              ErrorReportingSetting(contentPadding: null),
+            ],
+          ),
         ),
       ),
     ],

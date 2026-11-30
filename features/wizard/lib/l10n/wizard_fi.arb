@@ -43,8 +43,6 @@
   "notificationsTitle": "Ilmoitukset",
   "wizardBackgroundTasksDescription": "Tarkistaa maksut, kun sovellus on suljettu.",
   "wizardNotificationsDescription": "Tiedät, kun maksu saapuu.",
-  "wizardSendErrorReports": "Lähetä virheraportteja",
-  "wizardSendErrorReportsDescription": "Lähetä anonymisoituja virheraportteja ja diagnostiikkalokeja ongelmien korjaamisen tueksi.",
   "wizardSavingPreferences": "Tallennetaan asetuksia…",
   "wizardStartingWallet": "Käynnistetään lompakkoa…",
   "wizardSaveFailed": "Asetuksia ei voitu tallentaa."

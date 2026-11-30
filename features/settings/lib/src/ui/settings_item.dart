@@ -1,7 +1,5 @@
 import 'package:all_seed_view/all_seed_view.dart';
 import 'package:access/access.dart';
-import 'package:background_tasks/background_tasks.dart'
-    show backgroundSyncAvailable;
 import 'package:primitives/primitives.dart';
 import 'package:bull_ark/ark_ui.dart';
 import 'package:settings/src/l10n.dart';
@@ -76,7 +74,7 @@ enum SettingsItemId {
   permissions,
 }
 
-enum SettingsItemSection { root, backup, wallet, exchange, app }
+enum SettingsItemSection { root, backup, wallet, exchange, app, permissions }
 
 const walletSettingsItemOrder = [
   SettingsItemId.payjoin,
@@ -209,7 +207,6 @@ List<SettingsItem> settingsItemsOf(
     isDevModeEnabled: isDevModeEnabled,
     isSpWalletSetup: isSpWalletSetup,
     accountReady: accountReady,
-    backgroundTasksAvailable: backgroundSyncAvailable,
     environment: context.select(
       (SettingsCubit cubit) => cubit.state.storedSettings?.activeNetwork,
     ),
@@ -222,7 +219,6 @@ List<SettingsItem> buildSettingsItems({
   bool isDevModeEnabled = false,
   bool isSpWalletSetup = false,
   bool accountReady = false,
-  bool backgroundTasksAvailable = false,
   required NetworkEnv? environment,
 }) {
   final english = SettingsLocalizationsEn();
@@ -234,6 +230,7 @@ List<SettingsItem> buildSettingsItems({
   final walletSection = localization.settingsWalletTitle;
   final exchangeSection = localization.settingsExchangeTitle;
   final appSection = localization.settingsAppTitle;
+  final permissionsSection = localization.permissionsTitle;
 
   List<String> path(SettingsItemSection section, String title) =>
       switch (section) {
@@ -242,6 +239,12 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.wallet => [rootSection, walletSection, title],
         SettingsItemSection.exchange => [rootSection, exchangeSection, title],
         SettingsItemSection.app => [rootSection, appSection, title],
+        SettingsItemSection.permissions => [
+          rootSection,
+          appSection,
+          permissionsSection,
+          title,
+        ],
       };
 
   return [
@@ -781,35 +784,36 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.errorReporting,
-      section: SettingsItemSection.app,
-      title: localization.settingsErrorReportingTitle,
+      section: SettingsItemSection.permissions,
+      title: localization.errorReportingConsentTitle,
       path: path(
-        SettingsItemSection.app,
-        localization.settingsErrorReportingTitle,
+        SettingsItemSection.permissions,
+        localization.errorReportingConsentTitle,
       ),
-      icon: Icons.bug_report,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      icon: Icons.bug_report_outlined,
+      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
       keywords: _keywords(
         localization.settingsSearchErrorReportingKeywords,
         english.settingsSearchErrorReportingKeywords,
-        [english.settingsErrorReportingTitle],
+        [
+          english.settingsErrorReportingTitle,
+          english.errorReportingConsentTitle,
+        ],
       ),
-      isInlineControl: true,
     ),
-    if (backgroundTasksAvailable)
-      SettingsItem(
-        id: SettingsItemId.permissions,
-        section: SettingsItemSection.app,
-        title: localization.permissionsTitle,
-        path: path(SettingsItemSection.app, localization.permissionsTitle),
-        icon: Icons.verified_user_outlined,
-        open: (context) => context.pushNamed(SettingsRoute.permissions.name),
-        keywords: _keywords(
-          localization.settingsSearchPermissionsKeywords,
-          english.settingsSearchPermissionsKeywords,
-          [english.permissionsTitle],
-        ),
+    SettingsItem(
+      id: SettingsItemId.permissions,
+      section: SettingsItemSection.app,
+      title: localization.permissionsTitle,
+      path: path(SettingsItemSection.app, localization.permissionsTitle),
+      icon: Icons.verified_user_outlined,
+      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      keywords: _keywords(
+        localization.settingsSearchPermissionsKeywords,
+        english.settingsSearchPermissionsKeywords,
+        [english.permissionsTitle],
       ),
+    ),
     if (isSuperuser)
       SettingsItem(
         id: SettingsItemId.devMode,

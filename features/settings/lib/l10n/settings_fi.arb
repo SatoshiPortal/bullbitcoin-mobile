@@ -159,5 +159,7 @@
   "notificationsTitle": "Ilmoitukset",
   "openSystemSettings": "Avaa järjestelmäasetukset",
   "permissionsTitle": "Käyttöoikeudet",
-  "settingsSearchPermissionsKeywords": "ilmoitukset|taustatehtävät|akku|hälytykset"
+  "settingsSearchPermissionsKeywords": "ilmoitukset|taustatehtävät|akku|hälytykset",
+  "errorReportingConsentTitle": "Lähetä virheraportteja",
+  "errorReportingConsentDescription": "Lähetä anonymisoituja virheraportteja ja diagnostiikkalokeja ongelmien korjaamisen tueksi."
 }

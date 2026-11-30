@@ -43,8 +43,6 @@
   "notificationsTitle": "Notifications",
   "wizardBackgroundTasksDescription": "Vérifie les paiements app fermée.",
   "wizardNotificationsDescription": "Sachez quand un paiement arrive.",
-  "wizardSendErrorReports": "Envoyer des rapports d’erreur",
-  "wizardSendErrorReportsDescription": "Envoyez des rapports d’erreur et des journaux de diagnostic anonymisés pour aider à corriger les problèmes.",
   "wizardSavingPreferences": "Enregistrement de vos préférences…",
   "wizardStartingWallet": "Démarrage du portefeuille…",
   "wizardSaveFailed": "Impossible d’enregistrer vos préférences."
