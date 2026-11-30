@@ -30,23 +30,21 @@ void main() {
         ),
       );
 
-  testWidgets('automatic backup stays hidden before host setup', (
-    tester,
-  ) async {
+  testWidgets('metadata backup stays hidden before host setup', (tester) async {
     await pumpScreen(tester);
 
-    expect(find.text('Automatic backup'), findsNothing);
+    expect(find.text('Metadata backup'), findsNothing);
     expect(find.text('Money backup'), findsOneWidget);
     expect(find.text('Data backup'), findsOneWidget);
     expect(find.text('Labels'), findsOneWidget);
     expect(find.text('Transaction History'), findsOneWidget);
   });
 
-  testWidgets('opens the supplied automatic backup action', (tester) async {
+  testWidgets('opens the supplied metadata backup action', (tester) async {
     var opens = 0;
     await pumpScreen(tester, open: () => opens++);
 
-    final entry = find.text('Automatic backup');
+    final entry = find.text('Metadata backup');
     expect(find.text('Unknown'), findsOneWidget);
     await tester.ensureVisible(entry);
     await tester.tap(entry);
