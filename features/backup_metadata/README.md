@@ -56,7 +56,13 @@ One private encrypted database (SQLCipher raw key held by `secrets` under the mo
 
 ## Destinations
 
-The app wires Google Drive (`appDataFolder`) everywhere and, on Android, a custom location: the system folder picker (Storage Access Framework) grants a persistable tree permission, and the journal keeps that grant with its write receipts in its `folder_grant` table, so later backups reuse the folder without a new pick. The grant is shared by every view, like the Drive account. iCloud and the iOS folder need a container identifier and a device qualification that the app does not have yet; they are not offered.
+The app wires Google Drive (`appDataFolder`) everywhere and, on Android, a custom location: the system folder picker (Storage Access Framework) grants a persistable tree permission, and the journal keeps that grant with its write receipts in its `folder_grant` table, so later backups reuse the folder without a new pick.
+
+Grants are scoped per view: one view's folder never changes or releases another's, and a tree permission is released only when no view and no pending pick still names it. A pick is pending until the user confirms it: declining the confirmation, or any failure after the pick, drops it and the folder that worked keeps working. The picker runs outside the journal guard, and the live session is revalidated inside it before the pick is staged. Editing the wallet selection of a destination that is already on and granted reuses the grant without the picker; the picker opens only on first setup, an explicit destination change, or a reconnection, which is offered only when the account changed, the authorization is missing or the permission was revoked.
+
+A change that lands while a foreground run is in progress triggers exactly one more run.
+
+iCloud and the iOS folder need a container identifier and a device qualification that the app does not have yet; they are not offered.
 
 ## Known follow-ups
 
