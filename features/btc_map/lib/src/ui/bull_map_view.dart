@@ -11,6 +11,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'map_marker_index.dart';
+import 'map_style.dart';
 
 class BullMapController {
   _BullMapViewState? _view;
@@ -46,19 +47,16 @@ class BullMapView extends StatefulWidget {
 }
 
 class _BullMapViewState extends State<BullMapView> {
-  /// OpenFreeMap vector styles, the ones btcmap.org itself uses, so the map
-  /// looks the way users already know it. OpenFreeMap serves the tiles and
-  /// sees which areas are loaded; BTC Map only sees the bulk merchant sync.
-  static const _lightStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
-  static const _darkStyleUrl = 'https://tiles.openfreemap.org/styles/dark';
-
+  /// The styles come from Bull Bitcoin's style server (see [bullMapStyleUrl]):
+  /// its Protomaps tiles, labelled in the app's language. That server sees
+  /// which areas are loaded; BTC Map only sees the bulk merchant sync.
   static const _sourceId = 'merchants';
   static const _clusterLayerId = 'merchant-clusters';
   static const _clusterCountLayerId = 'merchant-cluster-counts';
   static const _merchantLayerId = 'merchant-points';
   static const _merchantIdProperty = 'merchantId';
 
-  /// Fonts the OpenFreeMap styles' glyph server provides.
+  /// Fonts the Protomaps glyph server provides, the ones our styles name.
   static const _labelFont = ['Noto Sans Regular'];
 
   /// Taps are this many logical pixels wide, so a 7 px dot is easy to hit.
@@ -82,12 +80,13 @@ class _BullMapViewState extends State<BullMapView> {
   int _styleRevision = 0;
   bool _isPreparing = false;
 
-  /// The style the merchant layers were added to. A theme change swaps the
-  /// style, which drops every runtime layer, so they are added again once the
-  /// new style has loaded.
+  /// The style the merchant layers were added to. A theme or language change
+  /// swaps the style, which drops every runtime layer, so they are added again
+  /// once the new style has loaded.
   bool _layersReady = false;
 
-  /// The style the map was last given, to notice a theme change.
+  /// The style URL the map was last given, to notice a theme or language
+  /// change.
   String? _styleUrl;
   bool _initialCenterConsumed = false;
 
@@ -120,8 +119,8 @@ class _BullMapViewState extends State<BullMapView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final styleUrl = _styleUrlFor(context);
-    // A theme change swaps the style, dropping every runtime layer: until
-    // _onStyleLoaded adds them again, merchant updates must wait.
+    // A theme or language change swaps the style, dropping every runtime
+    // layer: until _onStyleLoaded adds them again, merchant updates must wait.
     if (_styleUrl != null && _styleUrl != styleUrl) {
       _layersReady = false;
       _styleRevision++;
@@ -137,8 +136,8 @@ class _BullMapViewState extends State<BullMapView> {
       behavior: HitTestBehavior.opaque,
       onPointerDown: (_) => _initialCenterConsumed = true,
       child: MapLibreMap(
-        // A theme change swaps the style in place; _onStyleLoaded then adds the
-        // merchant layers again, in the new theme's colours.
+        // A theme or language change swaps the style in place; _onStyleLoaded
+        // then adds the merchant layers again, in the new theme's colours.
         styleString: _styleUrlFor(context),
         initialCameraPosition: _initialCamera,
         onMapCreated: (controller) {
@@ -454,10 +453,13 @@ class _BullMapViewState extends State<BullMapView> {
     }
   }
 
-  static String _styleUrlFor(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? _darkStyleUrl
-      : _lightStyleUrl;
+  /// The style for the current theme and the app's language. Reading the
+  /// locale here, and in `build`, is what makes a language change swap the
+  /// style along with a theme change.
+  static String _styleUrlFor(BuildContext context) => bullMapStyleUrl(
+    brightness: Theme.of(context).brightness,
+    localeTag: Localizations.localeOf(context).toLanguageTag(),
+  );
 
   static LatLng? _coordinatesOf(Map<Object?, Object?> feature) {
     final geometry = feature['geometry'];
