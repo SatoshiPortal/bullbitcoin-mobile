@@ -42,8 +42,6 @@
   "notificationsTitle": "Benachrichtigungen",
   "wizardBackgroundTasksDescription": "Prüft Zahlungen bei geschlossener App.",
   "wizardNotificationsDescription": "Erfahren Sie, wann eine Zahlung eingeht.",
-  "wizardSendErrorReports": "Fehlerberichte senden",
-  "wizardSendErrorReportsDescription": "Anonymisierte Fehlerberichte und Diagnoseprotokolle senden, um bei der Fehlerbehebung zu helfen.",
   "wizardSavingPreferences": "Einstellungen werden gespeichert…",
   "wizardStartingWallet": "Wallet wird gestartet…",
   "wizardSaveFailed": "Die Einstellungen konnten nicht gespeichert werden."

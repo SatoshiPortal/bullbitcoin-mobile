@@ -206,5 +206,7 @@
   "statisticsConsentTitle": "Compartir estadísticas de uso",
   "statisticsConsentDescription": "Comparte un registro diario de actividad con la versión de la app y su entorno, sin un identificador persistente de la instalación. Puedes cambiar esta opción en cualquier momento.",
   "statisticsConsentWriteFailed": "No se pudo guardar esta opción. Es posible que se restaure la opción anterior al reiniciar. Inténtalo de nuevo.",
-  "statisticsConsentRetry": "Reintentar"
+  "statisticsConsentRetry": "Reintentar",
+  "errorReportingConsentTitle": "Enviar informes de errores",
+  "errorReportingConsentDescription": "Envía informes de errores y registros de diagnóstico anonimizados para ayudar a corregir problemas."
 }

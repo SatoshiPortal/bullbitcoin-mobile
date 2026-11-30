@@ -42,8 +42,6 @@
   "notificationsTitle": "Ծանուցումներ",
   "wizardBackgroundTasksDescription": "Ստուգում է վճարումները, երբ հավելվածը փակ է։",
   "wizardNotificationsDescription": "Իմացեք, երբ վճարում է ստացվում։",
-  "wizardSendErrorReports": "Ուղարկել սխալների հաշվետվություններ",
-  "wizardSendErrorReportsDescription": "Ուղարկեք ապանձնավորված սխալների հաշվետվություններ և ախտորոշման մատյաններ՝ խնդիրները շտկելուն օգնելու համար։",
   "wizardSavingPreferences": "Նախընտրանքները պահպանվում են…",
   "wizardStartingWallet": "Դրամապանակը գործարկվում է…",
   "wizardSaveFailed": "Չհաջողվեց պահպանել նախընտրանքները։"

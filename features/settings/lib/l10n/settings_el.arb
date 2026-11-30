@@ -311,5 +311,7 @@
   "notificationsTitle": "Ειδοποιήσεις",
   "openSystemSettings": "Άνοιγμα ρυθμίσεων συστήματος",
   "permissionsTitle": "Άδειες",
-  "settingsSearchPermissionsKeywords": "ειδοποιήσεις|εργασίες παρασκηνίου|μπαταρία|ειδοποιήσεις πληρωμών"
+  "settingsSearchPermissionsKeywords": "ειδοποιήσεις|εργασίες παρασκηνίου|μπαταρία|ειδοποιήσεις πληρωμών",
+  "errorReportingConsentTitle": "Αποστολή αναφορών σφαλμάτων",
+  "errorReportingConsentDescription": "Στείλτε ανωνυμοποιημένες αναφορές σφαλμάτων και αρχεία καταγραφής διαγνωστικών για να βοηθήσετε στη διόρθωση προβλημάτων."
 }

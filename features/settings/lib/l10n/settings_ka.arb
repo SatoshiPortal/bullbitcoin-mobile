@@ -128,5 +128,7 @@
   "notificationsTitle": "შეტყობინებები",
   "openSystemSettings": "სისტემის პარამეტრების გახსნა",
   "permissionsTitle": "ნებართვები",
-  "settingsSearchPermissionsKeywords": "შეტყობინებები|ფონური ამოცანები|ბატარეა|გაფრთხილებები"
+  "settingsSearchPermissionsKeywords": "შეტყობინებები|ფონური ამოცანები|ბატარეა|გაფრთხილებები",
+  "errorReportingConsentTitle": "შეცდომის ანგარიშების გაგზავნა",
+  "errorReportingConsentDescription": "პრობლემების გამოსწორებაში დასახმარებლად გაგზავნეთ ანონიმიზებული შეცდომის ანგარიშები და დიაგნოსტიკის ჟურნალები."
 }

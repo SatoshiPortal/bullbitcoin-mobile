@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem, BullSwitch;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/ui/widgets/error_reporting_confirmation_bottom_sheet.dart';
@@ -5,8 +6,37 @@ import 'package:settings/src/ui/widgets/settings_restart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ErrorReportingSwitch extends StatelessWidget {
-  const ErrorReportingSwitch({super.key});
+/// The error reporting consent row, shared by the wizard and the settings.
+class ErrorReportingConsentTile extends StatelessWidget {
+  const ErrorReportingConsentTile({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.contentPadding = EdgeInsets.zero,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final EdgeInsetsGeometry? contentPadding;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: BullSettingsEntryItem(
+      icon: Icons.bug_report_outlined,
+      contentPadding: contentPadding,
+      title: context.loc.errorReportingConsentTitle,
+      subtitle: context.loc.errorReportingConsentDescription,
+      trailing: BullSwitch(value: value, onChanged: onChanged),
+    ),
+  );
+}
+
+/// The saved error reporting choice: turning it on asks for confirmation,
+/// turning it off takes effect after a restart.
+class ErrorReportingSetting extends StatelessWidget {
+  const ErrorReportingSetting({super.key, this.contentPadding});
+
+  final EdgeInsetsGeometry? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -15,8 +45,9 @@ class ErrorReportingSwitch extends StatelessWidget {
         .state
         .isErrorReportingEnabled;
 
-    return Switch(
+    return ErrorReportingConsentTile(
       value: isEnabled,
+      contentPadding: contentPadding,
       onChanged: (value) async {
         if (value) {
           await ErrorReportingConfirmationBottomSheet.show(context);

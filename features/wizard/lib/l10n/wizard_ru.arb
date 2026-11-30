@@ -42,8 +42,6 @@
   "notificationsTitle": "Уведомления",
   "wizardBackgroundTasksDescription": "Проверяет платежи, когда приложение закрыто.",
   "wizardNotificationsDescription": "Узнавайте о поступлении платежей.",
-  "wizardSendErrorReports": "Отправлять отчёты об ошибках",
-  "wizardSendErrorReportsDescription": "Отправляйте обезличенные отчёты об ошибках и диагностические журналы, чтобы помочь исправить неполадки.",
   "wizardSavingPreferences": "Сохранение настроек…",
   "wizardStartingWallet": "Запуск кошелька…",
   "wizardSaveFailed": "Не удалось сохранить настройки."

@@ -311,5 +311,7 @@
   "notificationsTitle": "الإشعارات",
   "openSystemSettings": "فتح إعدادات النظام",
   "permissionsTitle": "الأذونات",
-  "settingsSearchPermissionsKeywords": "الإشعارات|المهام في الخلفية|البطارية|التنبيهات"
+  "settingsSearchPermissionsKeywords": "الإشعارات|المهام في الخلفية|البطارية|التنبيهات",
+  "errorReportingConsentTitle": "إرسال تقارير الأخطاء",
+  "errorReportingConsentDescription": "أرسل تقارير أخطاء وسجلات تشخيصية مجهولة الهوية للمساعدة في إصلاح المشكلات."
 }
