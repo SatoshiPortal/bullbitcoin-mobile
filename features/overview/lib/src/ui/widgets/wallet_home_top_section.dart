@@ -15,6 +15,7 @@ class WalletHomeTopSection extends StatelessWidget {
     super.key,
     required this.actions,
     required this.background,
+    this.darkBackground,
     required this.totalSat,
     required this.isLoading,
     required this.hideAmounts,
@@ -28,6 +29,10 @@ class WalletHomeTopSection extends StatelessWidget {
 
   final Widget actions;
   final ImageProvider background;
+
+  /// Shown instead of [background] in a dark theme, when given.
+  final ImageProvider? darkBackground;
+
   final int? totalSat;
   final bool isLoading;
   final bool? hideAmounts;
@@ -69,7 +74,7 @@ class WalletHomeTopSection extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: _actionsOverhang(context),
-          child: BullHeaderBackground(background),
+          child: BullHeaderBackground(background, darkImage: darkBackground),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

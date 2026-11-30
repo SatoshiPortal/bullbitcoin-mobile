@@ -27,6 +27,7 @@ Future<void> _pump(
   bool chart = false,
   VoidCallback? closeChart,
   double scale = 1,
+  ImageProvider? darkBackground,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -66,6 +67,7 @@ Future<void> _pump(
                   width: 360,
                   child: WalletHomeTopSection(
                     background: AssetImage(Assets.backgrounds.bgRed.path),
+                    darkBackground: darkBackground,
                     totalSat: total,
                     isLoading: false,
                     hideAmounts: hide,
@@ -144,6 +146,18 @@ void main() {
       expect(closed, isTrue);
     },
   );
+
+  testWidgets('hands the dark background to the header backdrop', (
+    tester,
+  ) async {
+    final dark = AssetImage(Assets.backgrounds.bgLong.path);
+    await _pump(tester, darkBackground: dark);
+    final backdrop = tester.widget<BullHeaderBackground>(
+      find.byType(BullHeaderBackground),
+    );
+    expect(backdrop.image, AssetImage(Assets.backgrounds.bgRed.path));
+    expect(backdrop.darkImage, dark);
+  });
 
   testWidgets('background retains its quick-action overhang with large text', (
     tester,
