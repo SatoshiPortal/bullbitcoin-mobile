@@ -22,6 +22,8 @@ import 'support/fake_backup_secrets.dart';
 import 'support/fake_folder_platform.dart';
 import 'support/memory_backup_storage.dart';
 
+typedef BackupSelectionView = (bool, BackupDestination?, String?);
+
 void main() {
   late Directory directory;
   late String path;
@@ -1363,6 +1365,242 @@ void main() {
       );
     },
   );
+
+  group('authorizing a location before choosing its wallets', () {
+    Future<BackupConfirmation> authorize({bool reselect = true}) async =>
+        (await repository().stage(
+          storage.destination,
+          const {},
+          reselect: reselect,
+        )).fold((value) => value, (failure) => throw StateError('$failure'));
+
+    Future<BackupConfirmation> choose(
+      BackupConfirmation authorized,
+      Set<String> groups,
+    ) async => (await repository().stageGroups(
+      authorized,
+      groups,
+    )).fold((value) => value, (failure) => throw StateError('$failure'));
+
+    Future<BackupSelectionView> summary() async =>
+        (await repository().summary()).fold(
+          (value) => (value.enabled, value.destination, value.accountName),
+          (_) => throw StateError('summary'),
+        );
+
+    test(
+      'the wallets bind to the same pick and token, confirmed once',
+      () async {
+        storage.discoveryAccountId = 'b';
+        final authorized = await authorize();
+        expect(authorized.groups, isEmpty);
+        expect(storage.interactiveAuthorizations, 1);
+        expect((await summary()).$1, isFalse, reason: 'nothing is on yet');
+
+        final chosen = await choose(authorized, {'group'});
+        expect(chosen.token, authorized.token);
+        expect(chosen.pick, authorized.pick);
+        expect(chosen.groups, {'group'});
+        expect(storage.interactiveAuthorizations, 1, reason: 'no second pick');
+        expect(storage.commits, 0, reason: 'the pick is not committed yet');
+
+        expect(await repository().include({'group'}, chosen), isA<Ok>());
+        expect(storage.commits, 1);
+        expect((await summary()).$1, isTrue);
+        expect(storage.accountOf('scope'), 'b');
+      },
+    );
+
+    test('the chosen wallets can change until the user confirms', () async {
+      final authorized = await authorize();
+      await choose(authorized, {'group'});
+      final again = await choose(authorized, {'other'});
+      // Confirming wallets that were replaced is refused.
+      expect(
+        await repository().include({'group'}, again),
+        isA<Err<void, BackupMetadataFailure>>(),
+      );
+    });
+
+    test('the confirmation refuses groups it was not bound to', () async {
+      final authorized = await authorize();
+      final chosen = await choose(authorized, {'group'});
+      expect(
+        await repository().include({'group', 'other'}, chosen),
+        isA<Err<void, BackupMetadataFailure>>(),
+      );
+      expect((await summary()).$1, isFalse);
+    });
+
+    test(
+      'a newer authorization makes the older one stale and drops its pick',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final older = await authorize();
+        final newer = await authorize();
+        expect(
+          await repository().stageGroups(older, {'group'}),
+          isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+        );
+        expect(storage.pendingPick('scope'), newer.pick);
+        final chosen = await choose(newer, {'group'});
+        expect(await repository().include({'group'}, chosen), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+      },
+    );
+
+    test('a revoked session binds nothing and drops its own pick', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final authorized = await authorize();
+      secrets.reopen();
+      expect(
+        await repository().stageGroups(authorized, {'group'}),
+        isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+      );
+      expect(storage.pendingPick('scope'), isNull);
+      expect(storage.accountOf('scope'), 'a');
+    });
+
+    test('a declined authorization leaves the working grant alone', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final authorized = await authorize();
+      await choose(authorized, {'group'});
+      expect(await repository().discardStaged(authorized), isA<Ok>());
+      expect(storage.pendingPick('scope'), isNull);
+      expect(storage.accountOf('scope'), 'a');
+      expect(
+        await repository().include({'group'}, authorized),
+        isA<Err<void, BackupMetadataFailure>>(),
+      );
+    });
+
+    test('a wallet-only edit stays non-interactive', () async {
+      await enable();
+      final before = storage.interactiveAuthorizations;
+      final confirmation = (await repository().stage(
+        storage.destination,
+        {'group'},
+        reselect: false,
+      )).fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(storage.interactiveAuthorizations, before);
+      expect(confirmation.pick, isNull);
+    });
+  });
+
+  group('a dismissed authorization is a cancellation', () {
+    test(
+      'the picker or sign-in that is dismissed is reported as such',
+      () async {
+        storage.failInteractive = const BackupStorageCancelledFailure();
+        final result = await repository().stage(
+          storage.destination,
+          const {},
+          reselect: true,
+        );
+        expect(
+          result.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataCancelledFailure>(),
+        );
+        expect(
+          (await repository().summary()).fold((v) => v.enabled, (_) => true),
+          isFalse,
+        );
+      },
+    );
+
+    test('any other storage failure stays a plain failure', () async {
+      storage.failInteractive = const BackupStorageUnavailableFailure();
+      final result = await repository().stage(
+        storage.destination,
+        const {},
+        reselect: true,
+      );
+      expect(
+        result.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataUnexpectedFailure>(),
+      );
+    });
+  });
+
+  group('the name of the folder or account is kept with the selection', () {
+    Future<BackupSummary> summary() async => (await repository().summary())
+        .fold((value) => value, (_) => throw StateError('summary'));
+
+    test(
+      'it is saved on confirmation and shown by status and summary',
+      () async {
+        storage.displayName = 'Documents';
+        final confirmation = (await repository().stage(
+          storage.destination,
+          {'group'},
+          reselect: true,
+        )).fold((value) => value, (failure) => throw StateError('$failure'));
+        expect(confirmation.accountName, 'Documents');
+        expect((await summary()).accountName, isNull, reason: 'not confirmed');
+
+        expect(await repository().include({'group'}, confirmation), isA<Ok>());
+        expect((await summary()).accountName, 'Documents');
+        final status = (await repository().status()).fold(
+          (value) => value,
+          (_) => throw StateError('status'),
+        );
+        expect(status.accountName, 'Documents');
+      },
+    );
+
+    test(
+      'a wallet-only edit keeps the saved name when the storage gives none',
+      () async {
+        storage.displayName = 'Documents';
+        await enable();
+        storage.displayName = null;
+        final confirmation = (await repository().stage(
+          storage.destination,
+          {'group'},
+          reselect: false,
+        )).fold((value) => value, (failure) => throw StateError('$failure'));
+        expect(confirmation.accountName, 'Documents');
+        expect(await repository().include({'group'}, confirmation), isA<Ok>());
+        expect((await summary()).accountName, 'Documents');
+      },
+    );
+
+    test('turning off forgets it', () async {
+      storage.displayName = 'Documents';
+      await enable();
+      expect((await summary()).accountName, 'Documents');
+      await repository().configure(
+        destination: null,
+        groups: const {},
+        deleteOwnedFiles: false,
+      );
+      expect((await summary()).accountName, isNull);
+    });
+
+    test(
+      'a journal written before the name existed opens without one',
+      () async {
+        await enable();
+        // Remove the columns as an older journal never had them.
+        final database = sqlite3.open(path);
+        final key = await testJournalKey();
+        database.execute("PRAGMA cipher = 'chacha20'");
+        database.execute('PRAGMA key = "$key"');
+        database.execute('ALTER TABLE selection DROP COLUMN account_name');
+        database.execute(
+          'ALTER TABLE selection DROP COLUMN pending_account_name',
+        );
+        database.close();
+
+        final read = await summary();
+        expect(read.enabled, isTrue);
+        expect(read.accountName, isNull);
+      },
+    );
+  });
 
   group('a folder pick is confirmed before it replaces the working grant', () {
     Future<Result<BackupConfirmation, BackupMetadataFailure>> stage({

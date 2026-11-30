@@ -38,6 +38,12 @@ final class MemoryBackupStorage implements BackupStorage {
   final List<String> scopes = [];
   int discoveries = 0;
   bool failAfterCreate = false;
+
+  /// Fails every interactive authorization, as a dismissed picker does.
+  BackupStorageFailure? failInteractive;
+
+  /// What the storage calls the account, when it has a name.
+  String? displayName;
   bool corruptRead = false;
 
   /// Runs at the start of every read / listing: a test ends a session here.
@@ -74,6 +80,8 @@ final class MemoryBackupStorage implements BackupStorage {
     await onAuthorize?.call();
     final failing = failAuthorize;
     if (!interactive && failing != null) return Err(failing);
+    final dismissed = failInteractive;
+    if (interactive && dismissed != null) return Err(dismissed);
     if (interactive) {
       interactiveAuthorizations++;
       final pick = 'pick${++_picks}';
@@ -84,11 +92,19 @@ final class MemoryBackupStorage implements BackupStorage {
           discoveryAccountId,
           accounts.putIfAbsent(discoveryAccountId, () => {}),
           pick: pick,
+          name: displayName,
         ),
       );
     }
     final account = accountOf(scope);
-    return Ok(_Session(this, account, accounts.putIfAbsent(account, () => {})));
+    return Ok(
+      _Session(
+        this,
+        account,
+        accounts.putIfAbsent(account, () => {}),
+        name: displayName,
+      ),
+    );
   }
 
   /// The pick still pending for [scope], if any.
@@ -176,8 +192,17 @@ final class _Session implements StorageSession {
   @override
   final StorageAccount account;
 
-  _Session(this.storage, String accountId, this.objects, {String? pick})
-    : account = StorageAccount(id: accountId, pendingPick: pick);
+  _Session(
+    this.storage,
+    String accountId,
+    this.objects, {
+    String? pick,
+    String? name,
+  }) : account = StorageAccount(
+         id: accountId,
+         displayName: name,
+         pendingPick: pick,
+       );
 
   @override
   Future<Result<StoredObject, BackupStorageFailure>> create({
