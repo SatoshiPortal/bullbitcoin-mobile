@@ -1063,6 +1063,14 @@ void main() {
             return const Scaffold(body: Text('Details'));
           },
         ),
+        GoRoute(
+          name: TransactionsRoute.payjoinTransactionDetailsByTxId.name,
+          path: TransactionsRoute.payjoinTransactionDetailsByTxId.path,
+          builder: (_, routeState) {
+            opened.add(routeState.uri.toString());
+            return const Scaffold(body: Text('Details'));
+          },
+        ),
       ],
     );
 
@@ -1223,7 +1231,110 @@ void main() {
       pending.complete();
       await tester.pumpAndSettle();
       expect(opened, hasLength(1));
+      expect(opened.single, contains('/transaction/payjoin/tx/final-tx'));
       expect(opened.single, contains('view=details'));
+    });
+
+    testWidgets(
+      'Payjoin send plays the full-screen status, never an embedded animation',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.bitcoin);
+        final cubit = await pump(
+          tester,
+          base.copyWith(payjoinSender: sender(PayjoinStatus.started)),
+          updates: updates.stream,
+          router: router,
+        );
+        final pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+
+        // The status fills the screen: no app bar, no letterboxed miniature.
+        expect(find.byType(BullPaymentTransition), findsOneWidget);
+        expect(
+          tester.getSize(find.byType(BullPaymentTransition)),
+          const Size(390, 844),
+        );
+        expect(find.byType(BullPaymentAnimation), findsOneWidget);
+        expect(
+          find.ancestor(
+            of: find.byType(BullPaymentAnimation),
+            matching: find.byType(BullPaymentTransition),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('View Details'), findsNothing);
+
+        updates.add(
+          base.copyWith(
+            step: SendStep.sending,
+            txId: 'orig-tx',
+            payjoinSender: sender(PayjoinStatus.requested),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(BullPaymentTransition), findsOneWidget);
+        expect(opened, isEmpty);
+
+        updates.add(
+          base.copyWith(
+            step: SendStep.success,
+            payjoinSender: sender(PayjoinStatus.completed, txId: 'final-tx'),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        pending.complete();
+        await tester.pumpAndSettle();
+        expect(opened, hasLength(1));
+        expect(opened.single, contains('/transaction/payjoin/tx/final-tx'));
+        expect(opened.single, isNot(contains('view=details')));
+      },
+    );
+
+    testWidgets('an aborted Payjoin hands off on its broadcast original', (
+      tester,
+    ) async {
+      final updates = StreamController<SendState>.broadcast();
+      addTearDown(updates.close);
+      final opened = <String>[];
+      final router = routerFor(opened);
+      addTearDown(router.dispose);
+      final base = state(step: SendStep.confirm)
+          .copyWith(sendType: SendType.bitcoin);
+      final cubit = await pump(
+        tester,
+        base.copyWith(payjoinSender: sender(PayjoinStatus.requested)),
+        updates: updates.stream,
+        router: router,
+      );
+      final pending = Completer<void>();
+      when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
+      tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+      await tester.pump();
+
+      updates.add(
+        base.copyWith(
+          step: SendStep.success,
+          payjoinSender: sender(PayjoinStatus.aborted),
+        ),
+      );
+      await tester.pumpAndSettle();
+      pending.complete();
+      await tester.pumpAndSettle();
+
+      expect(opened, hasLength(1));
+      expect(opened.single, contains('/transaction/payjoin/tx/orig-tx'));
+      expect(opened.single, isNot(contains('view=details')));
     });
   });
 
