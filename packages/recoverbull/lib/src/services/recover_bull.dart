@@ -53,13 +53,84 @@ class RecoverBull {
     }
   }
 
-  /// Restores data from an encrypted backup using a provided backup key
+  /// Creates a version 2 passkey backup of [secret] using [backupKey].
+  ///
+  /// The caller supplies [backupId] so the same 32-byte id is used for the
+  /// PRF salt, the platform passkey's `userHandle`, the sealed file and the
+  /// key-server row. [rpId] and [credentialId] are the passkey metadata; the
+  /// credential id is raw bytes and is encoded canonically in JSON.
   ///
   /// Parameters:
-  /// - `backup` JSON string encoding the encrypted backup
+  /// - `backupId` - The raw 32-byte backup identifier, chosen before passkey
+  ///   registration
+  /// - `rpId` - The relying-party domain of the passkey
+  /// - `credentialId` - The raw WebAuthn credential id, 1..1023 bytes
+  /// - `secret` - The bytes of your plaintext to encrypt
+  /// - `backupKey` - The 32-byte vault key that encrypts the backup
+  /// - `path` - Optional BIP85 derivation path of the backup key
+  /// - `createdAt` - Creation time, in milliseconds since the Unix epoch
+  static PasskeyBackup createPasskeyBackup({
+    required List<int> backupId,
+    required String rpId,
+    required List<int> credentialId,
+    required List<int> secret,
+    required List<int> backupKey,
+    String? path,
+    DateTime? createdAt,
+  }) {
+    createdAt ??= DateTime.now().toUtc();
+
+    try {
+      if (backupId.length != 32) {
+        throw RecoverBullException('32 bytes expected for the backup id');
+      }
+
+      if (secret.isEmpty) {
+        throw RecoverBullException('Backup data cannot be empty');
+      }
+
+      if (secret.length > BullBackup.maxPlaintextBytes) {
+        throw RecoverBullException(
+          'Backup data exceeds ${BullBackup.maxPlaintextBytes} bytes',
+        );
+      }
+
+      if (backupKey.length != 32) {
+        throw RecoverBullException('32 bytes expected for the backup key');
+      }
+
+      final encryption = EncryptionService.encrypt(
+        key: backupKey,
+        plaintext: secret,
+      );
+
+      return PasskeyBackup(
+        createdAt: createdAt.millisecondsSinceEpoch,
+        id: backupId,
+        ciphertext: EncryptionService.mergeBytes(encryption),
+        path: path,
+        rpId: rpId,
+        credentialId: credentialId,
+      );
+    } catch (e) {
+      if (e is RecoverBullException) rethrow;
+      throw RecoverBullException(
+        'Failed to create passkey backup: ${e.toString()}',
+      );
+    }
+  }
+
+  /// Restores data from an encrypted backup using a provided backup key.
+  ///
+  /// Accepts either container format: version 1 ([BullBackup]) and version 2
+  /// ([PasskeyBackup]) share the same ciphertext layout, so the same backup
+  /// key decrypts both.
+  ///
+  /// Parameters:
+  /// - `backup` the encrypted backup container
   /// - `backupkey` encryption key to decrypt the backup
   static List<int> restoreBackup({
-    required BullBackup backup,
+    required BackupContainer backup,
     required List<int> backupKey,
   }) {
     try {
