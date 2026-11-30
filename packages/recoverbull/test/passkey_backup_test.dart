@@ -198,8 +198,14 @@ void main() {
       }
     });
 
-    test('rejects ciphertext outside the shared container layout', () {
-      for (final length in [0, 63, 65, 16 + 32]) {
+    test('rejects ciphertext outside the version 2 envelope layout', () {
+      for (final length in [
+        0,
+        1,
+        27,
+        28,
+        PasskeyBackup.maxCiphertextBytes + 1,
+      ]) {
         final map = v2Map()
           ..['ciphertext'] = base64.encode(List.filled(length, 1));
         expect(
@@ -209,6 +215,25 @@ void main() {
         );
       }
     });
+
+    test(
+      'accepts every envelope length in 29..1 MiB, block-aligned or not',
+      () {
+        for (final length in [
+          29,
+          30,
+          64,
+          65,
+          81,
+          PasskeyBackup.maxCiphertextBytes,
+        ]) {
+          final map = v2Map()
+            ..['ciphertext'] = base64.encode(List.filled(length, 1));
+          final parsed = BackupContainer.fromMap(map) as PasskeyBackup;
+          expect(parsed.ciphertext, hasLength(length), reason: '$length bytes');
+        }
+      },
+    );
 
     test('rejects a non-string path', () {
       final map = v2Map()..['path'] = 1;
@@ -554,10 +579,11 @@ void main() {
           backupId: List.filled(32, 1),
           rpId: _rpId,
           credentialId: HEX.decode(_credentialHex),
-          secret: List.filled(BullBackup.maxPlaintextBytes + 1, 0),
+          secret: List.filled(PasskeyBackup.maxPlaintextBytes + 1, 0),
           backupKey: vaultKey,
         ),
         throwsA(isA<RecoverBullException>()),
+        reason: 'GCM fits ${PasskeyBackup.maxPlaintextBytes} bytes, not more',
       );
     });
 
@@ -572,6 +598,89 @@ void main() {
           createdAt: DateTime.fromMillisecondsSinceEpoch(-1, isUtc: true),
         ),
         throwsA(isA<RecoverBullException>()),
+      );
+    });
+
+    test('rejects a tampered file envelope without returning plaintext', () {
+      final backup = RecoverBull.createPasskeyBackup(
+        backupId: List.filled(32, 3),
+        rpId: _rpId,
+        credentialId: HEX.decode(_credentialHex),
+        secret: secret,
+        backupKey: vaultKey,
+      );
+      final tampered = List<int>.from(backup.ciphertext);
+      tampered[20] ^= 1;
+
+      List<int>? restored;
+      expect(() {
+        restored = RecoverBull.restoreBackup(
+          backup: PasskeyBackup(
+            createdAt: backup.createdAt,
+            id: backup.id,
+            ciphertext: tampered,
+            rpId: _rpId,
+            credentialId: HEX.decode(_credentialHex),
+          ),
+          backupKey: vaultKey,
+        );
+      }, throwsA(isA<RecoverBullException>()));
+      expect(restored, isNull);
+    });
+
+    test('version 1 and version 2 envelopes never cross-open', () {
+      // Version 1 CBC bytes carried by a version 2 container: the GCM tag
+      // cannot verify, and nothing falls back to CBC.
+      final v1 = RecoverBull.createBackup(secret: secret, backupKey: vaultKey);
+      expect(
+        () => RecoverBull.restoreBackup(
+          backup: PasskeyBackup(
+            createdAt: v1.createdAt,
+            id: v1.id,
+            ciphertext: v1.ciphertext,
+            rpId: _rpId,
+            credentialId: HEX.decode(_credentialHex),
+          ),
+          backupKey: vaultKey,
+        ),
+        throwsA(
+          isA<RecoverBullException>().having(
+            (error) => error.message,
+            'message',
+            contains('AES-256-GCM'),
+          ),
+        ),
+      );
+
+      // A version 2 envelope carried by a version 1 container: the CBC HMAC
+      // cannot verify, and nothing falls back to GCM. A 36-byte secret yields
+      // the 64 bytes a version 1 container accepts, so only the construction
+      // rejects it.
+      final v2 = RecoverBull.createPasskeyBackup(
+        backupId: List.filled(32, 7),
+        rpId: _rpId,
+        credentialId: HEX.decode(_credentialHex),
+        secret: List.filled(36, 0x41),
+        backupKey: vaultKey,
+      );
+      expect(v2.ciphertext, hasLength(64));
+      expect(
+        () => RecoverBull.restoreBackup(
+          backup: BullBackup(
+            createdAt: 1,
+            id: v2.id,
+            ciphertext: v2.ciphertext,
+            salt: List.filled(16, 2),
+          ),
+          backupKey: vaultKey,
+        ),
+        throwsA(
+          isA<RecoverBullException>().having(
+            (error) => error.message,
+            'message',
+            isNot(contains('AES-256-GCM')),
+          ),
+        ),
       );
     });
   });

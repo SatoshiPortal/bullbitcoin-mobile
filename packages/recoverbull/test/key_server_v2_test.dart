@@ -6,6 +6,7 @@ import 'package:hex/hex.dart';
 import 'package:recoverbull/recoverbull.dart';
 import 'package:recoverbull/src/services/argon2.dart';
 import 'package:recoverbull/src/services/encryption.dart';
+import 'package:recoverbull/src/services/envelope_v2.dart';
 import 'package:test/test.dart';
 
 class _Captured {
@@ -25,7 +26,9 @@ final _credentialId = HEX.decode('202122232425262728292a2b2c2d2e2f');
 final _prfOutput = HEX.decode(
   '404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f',
 );
-final _vaultKey = List<int>.generate(32, (index) => index + 1);
+final _vaultKey = HEX.decode(
+  '606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f',
+);
 
 final _keys = PasskeyDerivation.deriveKeys(
   prfOutput: _prfOutput,
@@ -33,6 +36,12 @@ final _keys = PasskeyDerivation.deriveKeys(
   credentialId: _credentialId,
   backupId: _backupId,
 );
+
+// Independent known-answer server envelope: the 32-byte vault key wrapped
+// under the passkey encryption key with the server AAD and the fixed nonce
+// `000102030405060708090a0b`.
+const _serverEnvelopeHex =
+    '000102030405060708090a0bca4b4a357f2492008719dcaf3da10f3a64fc1066265528a0d87a361db548ad48679227c82d1154d40f937e8d8077eb06';
 
 final _attemptStatus = {
   'version': 1,
@@ -45,12 +54,27 @@ final _attemptStatus = {
   'resets_at': '2026-11-30T01:00:00Z',
 };
 
+/// Version 1 response: AES-CBC/PKCS7 with an HMAC.
 String _encryptedSecret(List<int> plaintext, List<int> encryptionKey) =>
     base64.encode(
       EncryptionService.mergeBytes(
         EncryptionService.encrypt(key: encryptionKey, plaintext: plaintext),
       ),
     );
+
+/// Version 2 response: a 60-byte AES-256-GCM envelope, 59 or 61 bytes when the
+/// wrapped secret is not the 32-byte vault key.
+String _sealedServerSecret(
+  List<int> plaintext, {
+  List<int>? key,
+  List<int>? backupId,
+}) => base64.encode(
+  V2Envelope.seal(
+    key: key ?? _keys.encryptionKey,
+    plaintext: plaintext,
+    aad: V2Envelope.serverAad(backupId ?? _backupId),
+  ),
+);
 
 Future<void> _json(
   HttpRequest request, {
@@ -91,8 +115,15 @@ Future<T> _withServer<T>(
 }
 
 void main() {
+  test('the fixture keys are the reviewed version 2 ones', () {
+    expect(
+      HEX.encode(_keys.encryptionKey),
+      '3d14d910429a51282a9a9f4506885a65ec6af3510ca4c7a8b3387cc847d2eb1c',
+    );
+  });
+
   group('v2 store', () {
-    test('posts the exact identifier, authentication key and ciphertext', () {
+    test('posts the exact identifier, authentication key and envelope', () {
       return _withServer(
         (server, captured) async {
           await server.storeBackupKeyWithKeys(
@@ -118,14 +149,17 @@ void main() {
             HEX.encode(_keys.authenticationKey),
           );
 
-          final encrypted = base64.decode(body['encrypted_secret'] as String);
-          final split = EncryptionService.splitBytes(encrypted);
+          // The vault key is wrapped in exactly 60 bytes: 80 standard Base64
+          // characters, one 12-byte nonce, one 16-byte tag, no padding.
+          final encoded = body['encrypted_secret'] as String;
+          expect(encoded, hasLength(80));
+          final envelope = base64.decode(encoded);
+          expect(envelope, hasLength(60));
           expect(
-            EncryptionService.decrypt(
+            V2Envelope.open(
               key: _keys.encryptionKey,
-              ciphertext: split.ciphertext,
-              nonce: split.nonce,
-              hmac: split.hmac,
+              envelope: envelope,
+              aad: V2Envelope.serverAad(_backupId),
             ),
             _vaultKey,
           );
@@ -175,7 +209,7 @@ void main() {
       );
     });
 
-    test('rejects invalid keys before any HTTP request', () async {
+    test('rejects invalid keys, ids and vault keys before any HTTP', () async {
       await _withServer(
         (server, captured) async {
           final cases = <Future<void> Function()>[
@@ -197,9 +231,56 @@ void main() {
             ),
             () async => server.storeBackupKeyWithKeys(
               backupId: _backupId,
+              keys: (
+                authenticationKey: _keys.authenticationKey,
+                encryptionKey: List.filled(33, 1),
+              ),
+              backupKey: _vaultKey,
+            ),
+            () async => server.storeBackupKeyWithKeys(
+              backupId: _backupId,
               keys: _keys,
               backupKey: List.filled(31, 1),
             ),
+            () async => server.storeBackupKeyWithKeys(
+              backupId: _backupId,
+              keys: _keys,
+              backupKey: List.filled(33, 1),
+            ),
+            () async => server.storeBackupKeyWithKeys(
+              backupId: List.filled(31, 1),
+              keys: _keys,
+              backupKey: _vaultKey,
+            ),
+            () async => server.storeBackupKeyWithKeys(
+              backupId: List.filled(33, 1),
+              keys: _keys,
+              backupKey: _vaultKey,
+            ),
+            () async {
+              await server.fetchBackupKeyWithStatusWithKeys(
+                backupId: List.filled(31, 1),
+                keys: _keys,
+              );
+            },
+            () async {
+              await server.fetchBackupKeyWithStatusWithKeys(
+                backupId: List.filled(33, 1),
+                keys: _keys,
+              );
+            },
+            () async {
+              await server.trashBackupKeyWithStatusWithKeys(
+                backupId: List.filled(31, 1),
+                keys: _keys,
+              );
+            },
+            () async {
+              await server.trashBackupKeyWithStatusWithKeys(
+                backupId: List.filled(33, 1),
+                keys: _keys,
+              );
+            },
             () async {
               await server.fetchBackupKeyWithStatusWithKeys(
                 backupId: _backupId,
@@ -255,45 +336,45 @@ void main() {
   });
 
   group('v2 fetch and trash', () {
-    test('fetch posts the exact request and returns the 32-byte vault key', () {
-      return _withServer(
-        (server, captured) async {
-          final result = await server.fetchBackupKeyWithStatusWithKeys(
-            backupId: _backupId,
-            keys: _keys,
-          );
+    test(
+      'fetch posts the exact request and opens the known-answer envelope',
+      () {
+        return _withServer(
+          (server, captured) async {
+            final result = await server.fetchBackupKeyWithStatusWithKeys(
+              backupId: _backupId,
+              keys: _keys,
+            );
 
-          expect(result.backupKey, _vaultKey);
-          final status = result.attemptStatus;
-          expect(status, isNotNull);
-          expect(status!.totalAttempts, 3);
-          expect(status.totalRequests, 5);
-          expect(status.failedAttempts, 2);
-          expect(status.remainingAttempts, 7);
+            expect(result.backupKey, _vaultKey);
+            final status = result.attemptStatus;
+            expect(status, isNotNull);
+            expect(status!.totalAttempts, 3);
+            expect(status.totalRequests, 5);
+            expect(status.failedAttempts, 2);
+            expect(status.remainingAttempts, 7);
 
-          final request = captured.single;
-          expect(request.method, 'POST');
-          expect(request.uri.path, '/fetch');
-          expect(
-            request.body,
-            jsonEncode({
-              'identifier': HEX.encode(_backupId),
-              'authentication_key': HEX.encode(_keys.authenticationKey),
-            }),
-          );
-        },
-        respond: (request, index) => _json(
-          request,
-          body: {
-            'encrypted_secret': _encryptedSecret(
-              _vaultKey,
-              _keys.encryptionKey,
-            ),
-            'attempt_status': _attemptStatus,
+            final request = captured.single;
+            expect(request.method, 'POST');
+            expect(request.uri.path, '/fetch');
+            expect(
+              request.body,
+              jsonEncode({
+                'identifier': HEX.encode(_backupId),
+                'authentication_key': HEX.encode(_keys.authenticationKey),
+              }),
+            );
           },
-        ),
-      );
-    });
+          respond: (request, index) => _json(
+            request,
+            body: {
+              'encrypted_secret': base64.encode(HEX.decode(_serverEnvelopeHex)),
+              'attempt_status': _attemptStatus,
+            },
+          ),
+        );
+      },
+    );
 
     test('fetch leaves attemptStatus null when the server omits it', () {
       return _withServer(
@@ -307,12 +388,7 @@ void main() {
         },
         respond: (request, index) => _json(
           request,
-          body: {
-            'encrypted_secret': _encryptedSecret(
-              _vaultKey,
-              _keys.encryptionKey,
-            ),
-          },
+          body: {'encrypted_secret': _sealedServerSecret(_vaultKey)},
         ),
       );
     });
@@ -341,17 +417,12 @@ void main() {
         respond: (request, index) => _json(
           request,
           status: 202,
-          body: {
-            'encrypted_secret': _encryptedSecret(
-              _vaultKey,
-              _keys.encryptionKey,
-            ),
-          },
+          body: {'encrypted_secret': _sealedServerSecret(_vaultKey)},
         ),
       );
     });
 
-    test('rejects a v2 response whose vault key is not exactly 32 bytes', () {
+    test('rejects a server envelope that is not exactly 60 bytes', () {
       return _withServer(
         (server, captured) async {
           for (final length in [31, 33]) {
@@ -360,24 +431,29 @@ void main() {
                 backupId: _backupId,
                 keys: _keys,
               ),
-              throwsA(isA<KeyServerException>()),
-              reason: '$length bytes',
+              throwsA(
+                isA<KeyServerException>().having(
+                  (error) => error.message,
+                  'message',
+                  contains('60 bytes'),
+                ),
+              ),
+              reason: '${length + 28} byte envelope',
             );
           }
         },
         respond: (request, index) => _json(
           request,
           body: {
-            'encrypted_secret': _encryptedSecret(
+            'encrypted_secret': _sealedServerSecret(
               List<int>.filled(index == 0 ? 31 : 33, 1),
-              _keys.encryptionKey,
             ),
           },
         ),
       );
     });
 
-    test('rejects a tampered v2 response through the HMAC', () {
+    test('rejects a tampered server envelope through the GCM tag', () {
       return _withServer(
         (server, captured) async {
           await expectLater(
@@ -389,16 +465,52 @@ void main() {
           );
         },
         respond: (request, index) async {
-          final encrypted = base64.decode(
-            _encryptedSecret(_vaultKey, _keys.encryptionKey),
-          );
-          encrypted[encrypted.length - 1] ^= 1;
+          final envelope = base64.decode(_sealedServerSecret(_vaultKey));
+          envelope[envelope.length - 1] ^= 1;
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
-            ..write(jsonEncode({'encrypted_secret': base64.encode(encrypted)}));
+            ..write(jsonEncode({'encrypted_secret': base64.encode(envelope)}));
           await request.response.close();
         },
+      );
+    });
+
+    test('never authenticates a server envelope for another backup id', () {
+      return _withServer(
+        (server, captured) async {
+          // The known-answer envelope is bound to _backupId: requesting it
+          // under another 32-byte id must fail authentication and return no
+          // vault key.
+          final otherId = List<int>.filled(32, 0x11);
+          await expectLater(
+            server.fetchBackupKeyWithStatusWithKeys(
+              backupId: otherId,
+              keys: _keys,
+            ),
+            throwsA(isA<EncryptionException>()),
+          );
+
+          await expectLater(
+            server.trashBackupKeyWithStatusWithKeys(
+              backupId: otherId,
+              keys: _keys,
+            ),
+            throwsA(isA<EncryptionException>()),
+          );
+
+          expect(captured.map((request) => request.uri.path), [
+            '/fetch',
+            '/trash',
+          ]);
+        },
+        respond: (request, index) => _json(
+          request,
+          status: request.uri.path == '/trash' ? 202 : 200,
+          body: {
+            'encrypted_secret': base64.encode(HEX.decode(_serverEnvelopeHex)),
+          },
+        ),
       );
     });
 
@@ -430,7 +542,8 @@ void main() {
             }),
           );
 
-          // The same response is rejected by the v2 boundary.
+          // The same v1 response is rejected by the v2 boundary: its envelope
+          // is not the 60-byte AES-256-GCM server envelope.
           await expectLater(
             server.fetchBackupKeyWithStatusWithKeys(
               backupId: _backupId,
