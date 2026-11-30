@@ -93,6 +93,36 @@ void main() {
       expect(cubit.state.pinFailure, isNull);
       expect(cubit.state.wallets.every((wallet) => !wallet.isOpened), isTrue);
     });
+
+    test('a reveal started before a lock never reaches the adapter', () async {
+      final rescue = FakeRescuePort();
+      final cubit = await started(
+        rescue: rescue,
+        labelsSnapshot: FakeLabelsSnapshotPort(count: 0),
+      );
+      addTearDown(cubit.close);
+
+      // The card captures the session it was built in and then waits on
+      // capture protection; the lock lands during that wait.
+      final epoch = cubit.sessionEpoch;
+      await cubit.lock();
+
+      final result = await cubit.readWalletSecret(
+        const LegacyRescueWalletRef('w1'),
+        expectedEpoch: epoch,
+      );
+
+      expect(
+        result,
+        isA<Err<LegacyRescueSecret, LegacyRescueFailure>>(),
+        reason: 'the reveal belongs to the session that just ended',
+      );
+      expect(
+        rescue.readCalls,
+        0,
+        reason: 'the adapter is never asked to reopen, authorize or read',
+      );
+    });
   });
 
   group('admission', () {
@@ -1221,6 +1251,79 @@ void main() {
       expect(cubit.state.labelsSaved, isTrue);
       expect(cubit.state.labelsVerified, isFalse);
     });
+
+    test(
+      'a failed save on the earlier revision does not survive a new capture',
+      () async {
+        final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+        final save = FakeLabelsSavePort(
+          save: Future.value(const Err(LegacyRescueLabelsWrongFileFailure())),
+        );
+        final cubit = buildLegacyRescueCubit(
+          rescue: FakeRescuePort(pinRequired: true),
+          labelsSnapshot: snapshot,
+          labelsSave: save,
+        );
+        addTearDown(cubit.close);
+        await cubit.start();
+        await cubit.submitPin('1234');
+        await cubit.saveLabels();
+
+        expect(
+          cubit.state.labelsFailure,
+          isA<LegacyRescueLabelsWrongFileFailure>(),
+        );
+        expect(
+          cubit.state.labelsSaved,
+          isFalse,
+          reason: 'a failed save clears its own proof',
+        );
+
+        // The reauthorization captures different validated bytes. The reason
+        // described a file action on the previous ones, and no proof existed
+        // for them either, so it cannot stay on screen as if it applied here.
+        snapshot.onCapture = Future.value(
+          const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 2)),
+        );
+        await cubit.lock();
+        await cubit.submitPin('1234');
+
+        expect(cubit.state.labelsRevision, 2);
+        expect(cubit.state.labelsFailure, isNull);
+        expect(cubit.state.labelsSaved, isFalse);
+        expect(cubit.state.labelsVerified, isFalse);
+      },
+    );
+
+    test(
+      'a proven save on the earlier revision still reads as outdated',
+      () async {
+        final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+        final cubit = buildLegacyRescueCubit(
+          rescue: FakeRescuePort(pinRequired: true),
+          labelsSnapshot: snapshot,
+        );
+        addTearDown(cubit.close);
+        await cubit.start();
+        await cubit.submitPin('1234');
+        await cubit.saveLabels();
+        expect(cubit.state.labelsSaved, isTrue);
+
+        snapshot.onCapture = Future.value(
+          const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 2)),
+        );
+        await cubit.lock();
+        await cubit.submitPin('1234');
+
+        expect(cubit.state.labelsRevision, 2);
+        expect(cubit.state.labelsSaved, isFalse);
+        expect(
+          cubit.state.labelsFailure,
+          isA<LegacyRescueLabelsOutdatedFailure>(),
+          reason: 'the saved file covers bytes that are no longer current',
+        );
+      },
+    );
 
     test('a changed expected inventory fails closed', () async {
       var wallets = ['w1', 'w2'];

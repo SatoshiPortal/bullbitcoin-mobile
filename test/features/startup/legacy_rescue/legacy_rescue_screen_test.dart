@@ -592,6 +592,56 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a reveal waiting on capture protection cannot read after a lock',
+    (tester) async {
+      // The OS capture flag does not answer yet: the reveal is waiting on it
+      // when the session ends.
+      final pending = Completer<bool>();
+      var armed = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_privacyChannel, (call) async {
+            if (call.method != 'screenshotOff') return true;
+            if (!armed) return true;
+            return pending.future;
+          });
+      final rescue = FakeRescuePort();
+      await _pump(tester, _screen(rescue: rescue));
+      expect(rescue.inspectCalls, 1);
+      expect(rescue.readCalls, 0);
+
+      await tester.ensureVisible(
+        find.text('Show recovery phrase and passphrase').first,
+      );
+      await tester.pump();
+      armed = true;
+      await tester.tap(find.text('Show recovery phrase and passphrase').first);
+      await tester.pump();
+      expect(rescue.readCalls, 0, reason: 'the read waits on the protection');
+
+      // The app is backgrounded while the old card is still mounted and its
+      // protection has not answered. The lock ends the session and advances
+      // its epoch, but the card is not rebuilt yet.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+
+      // The protection answers before the next frame, so that old card resumes
+      // its reveal with the session it started in.
+      pending.complete(true);
+      await tester.pump();
+      await _settle(tester);
+
+      expect(
+        rescue.readCalls,
+        0,
+        reason: 'the reveal belongs to the session the lock ended',
+      );
+      expect(rescue.authorizeCalls, 0);
+      expect(rescue.revokeCalls, greaterThanOrEqualTo(1));
+      expect(find.text('SEED WORDS'), findsNothing);
+      expect(find.text('Loaded from the old store'), findsNothing);
+    },
+  );
+
   testWidgets('a failed read never claims the phrase was loaded', (
     tester,
   ) async {

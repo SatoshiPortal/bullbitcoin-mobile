@@ -794,6 +794,60 @@ void main() {
     );
   });
 
+  group('a second lock during the close confirmation', () {
+    test(
+      'a re-inspection waiting on the close never inspects or prepares',
+      () async {
+        final inner = FakeLegacyRescueTransport()
+          ..preparation = const LegacyPreparation(
+            format: LegacyStoreFormat.cbc,
+            pinRequired: false,
+            seedCount: 1,
+            retryAfter: Duration.zero,
+          )
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final transport = _HeldLockTransport(inner);
+        final adapter = adapterFor(transport);
+        final ready = await admitted(adapter);
+        expect(ready.pinRequired, isFalse);
+
+        // The first lock detaches the session; its native close is held, so
+        // the engine is not yet confirmed free.
+        final closing = adapter.revoke();
+        await pumpEventQueue();
+        expect(transport.lockCalls, 1, reason: 'the lock starts at revoke');
+
+        // The resumed view asks for a re-inspection: it is submitted after the
+        // lock and waits on the close confirmation.
+        final recheck = adapter.inspect();
+        await pumpEventQueue();
+
+        // The app locks a second time while that confirmation is still pending.
+        final second = adapter.revoke();
+        await pumpEventQueue();
+
+        transport.releaseLock();
+        _value(await closing);
+        _value(await second);
+
+        expect(
+          _failure(await recheck),
+          isA<LegacyRescueStoreAmbiguousFailure>(),
+        );
+        expect(
+          inner.calls.where((call) => call == 'inspect'),
+          hasLength(1),
+          reason: 'the ended session never inspects the store again',
+        );
+        expect(
+          inner.calls.where((call) => call == 'prepare'),
+          hasLength(1),
+          reason: 'the ended session never prepares the store again',
+        );
+      },
+    );
+  });
+
   group('session recovery', () {
     test(
       'a store without a PIN reopens and authorizes itself after a revoke',
