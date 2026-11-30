@@ -4,8 +4,6 @@ import 'package:background_tasks/background_tasks.dart'
     show backgroundSyncAvailable;
 import 'package:primitives/primitives.dart';
 import 'package:bull_ark/ark_ui.dart';
-import 'package:settings/src/ui/widgets/ark_debug_notification.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/settings_links.dart';
 import 'package:backups/backups.dart';
@@ -74,7 +72,6 @@ enum SettingsItemId {
   paymentAnimations,
   devMode,
   testnetCredentials,
-  arkDebugNotification,
   errorReporting,
   permissions,
 }
@@ -845,17 +842,6 @@ List<SettingsItem> buildSettingsItems({
         ),
         isSuperuser: true,
         isInlineControl: true,
-      ),
-    if (kDebugMode && isDevModeEnabled)
-      SettingsItem(
-        id: SettingsItemId.arkDebugNotification,
-        section: SettingsItemSection.app,
-        title: localization.localeName.startsWith('fr')
-            ? 'Tester la notification d’échéance Ark'
-            : 'Test Ark expiry notification',
-        path: path(SettingsItemSection.app, 'Ark notification'),
-        icon: Icons.notifications_active_outlined,
-        open: showArkDebugNotification,
       ),
     if (isDevModeEnabled)
       SettingsItem(

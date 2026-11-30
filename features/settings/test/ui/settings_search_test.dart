@@ -212,12 +212,10 @@ void main() {
         isDevModeEnabled: true,
       ).inSection(SettingsItemSection.app).map((item) => item.id).toList();
 
-      // Tests run in debug mode, so the debug-only Ark notification item is listed.
-      expect(ids.sublist(ids.length - 5), [
+      expect(ids.sublist(ids.length - 4), [
         SettingsItemId.errorReporting,
         SettingsItemId.devMode,
         SettingsItemId.testnetMode,
-        SettingsItemId.arkDebugNotification,
         SettingsItemId.testnetCredentials,
       ]);
       expect(
