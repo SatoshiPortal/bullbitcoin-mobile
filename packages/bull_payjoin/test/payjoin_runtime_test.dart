@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_payjoin/src/data/local_payjoin_datasource.dart';
 import 'package:bull_payjoin/src/data/payjoin_model.dart';
+import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:bull_payjoin/testing.dart';
+import 'package:payjoin/payjoin.dart' show OhttpKeys;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
@@ -155,12 +158,36 @@ final class _SigningWallet extends _WalletPort {
 
 final class _GatedFees extends _FeesPort {
   final gate = Completer<void>();
+  bool started = false;
 
   @override
   Future<FeeRate> fastestFeeRate({required BitcoinNetwork network}) async {
+    started = true;
     await gate.future;
     return FeeRate(10);
   }
+}
+
+// Public OHTTP key configuration from payjoin-test-utils.
+const _ohttpKeyConfig =
+    'AQAWBFJz2qj2TN+Ajx6UA5gJ9kf8Icposr0x5zCpxX3zaISy54JuL6GtK58jiBV2WqZ7H1bMcsZpg0BpiYaHgO5Zmx8ABAABAAM=';
+
+OhttpKeys _ohttpKeys() =>
+    OhttpKeys.decode(bytes: base64Decode(_ohttpKeyConfig));
+
+/// Holds key discovery open and records the directories it was asked for, so a
+/// test can see when discovery started and decide when and how it answers.
+final class _GatedDiscovery {
+  final List<String> directories = [];
+  final gate = Completer<OhttpKeys>();
+
+  bool get started => directories.isNotEmpty;
+
+  OhttpKeysFetcher get fetcher =>
+      ({required ohttpRelayUrl, required directoryUrl, required timeout}) {
+        directories.add(directoryUrl);
+        return gate.future;
+      };
 }
 
 void main() {
@@ -181,20 +208,23 @@ void main() {
     PayjoinLogPort? log,
     bool offline = false,
     PayjoinWalletPort? wallet,
+    PayjoinFeesPort? fees,
     PayjoinRegtestProfile? profile,
     RegtestHostProfile? host,
     PayjoinLegacyDataPort? legacy,
     Future<bool> Function()? isCurrent,
+    OhttpKeysFetcher? ohttpKeysFetcher,
   }) {
     return openPayjoinForTesting(
       regtestProfile: profile,
       regtestHostProfile: host,
       isCurrent: isCurrent,
+      ohttpKeysFetcher: ohttpKeysFetcher,
       codec: const TestPayjoinCodec(),
       databasePath: '${directory.path}/payjoin.sqlite',
       wallet: wallet ?? _WalletPort(),
       blockchain: _BlockchainPort(),
-      fees: _FeesPort(),
+      fees: fees ?? _FeesPort(),
       transactions: _TransactionPort(offline: offline),
       labels: _LabelsPort(),
       legacyData: legacy ?? const _LegacyData(),
@@ -666,9 +696,11 @@ void main() {
       PayjoinWalletPort? wallet,
       Future<bool> Function()? isCurrent,
       PayjoinFeesPort? fees,
+      OhttpKeysFetcher? ohttpKeysFetcher,
     }) async {
       final lifecycle = switch (await openPayjoinForTesting(
         isCurrent: isCurrent,
+        ohttpKeysFetcher: ohttpKeysFetcher,
         codec: const TestPayjoinCodec(),
         databasePath: '${directory.path}/payjoin.sqlite',
         wallet: wallet ?? _WalletPort(),
@@ -750,7 +782,20 @@ void main() {
       'a lock while the receiver waits for fees creates no session',
       () async {
         final fees = _GatedFees();
-        final runtime = await wrapped(fees: fees);
+        final discovery = _GatedDiscovery();
+        final runtime = await wrapped(
+          fees: fees,
+          ohttpKeysFetcher: discovery.fetcher,
+        );
+        // The receiver has to be permitted, or key discovery would refuse it
+        // before the lock is even observable.
+        expect(
+          await runtime.payjoin.policy.setActionEnabled(
+            PayjoinAction.receive,
+            enabled: true,
+          ),
+          isA<Ok>(),
+        );
 
         final starting = runtime.payjoin.receiver.start(
           StartPayjoinReceiver(
@@ -761,6 +806,7 @@ void main() {
         );
         await pumpEventQueue();
         final suspending = runtime.suspend();
+        discovery.gate.complete(_ohttpKeys());
         fees.gate.complete();
 
         final result = await starting;

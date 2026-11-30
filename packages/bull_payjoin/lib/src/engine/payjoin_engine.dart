@@ -355,12 +355,26 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   @override
+  Future<ReceiverDirectory?> discoverReceiverDirectory({
+    required bool isTrade,
+  }) async {
+    // Refused before the network, exactly like the creation that follows: a
+    // receiver the policy does not permit must not discover keys either.
+    final policy = await _policy.load();
+    if (!_isReceiverPermitted(policy, isTrade: isTrade)) {
+      throw StateError('Payjoin is disabled for this receiver');
+    }
+    return _pdkPayjoinDatasource.fetchDirectoryKeys();
+  }
+
+  @override
   Future<PayjoinReceiver> createPayjoinReceiver({
     required String walletId,
     required String address,
     required bool isTestnet,
     required BigInt maxFeeRateSatPerVb,
     required int expireAfterSec,
+    required ReceiverDirectory directory,
     int? amountSat,
     bool isTrade = false,
   }) async {
@@ -375,6 +389,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       isTestnet: isTestnet,
       maxFeeRateSatPerVb: maxFeeRateSatPerVb,
       expireAfterSec: expireAfterSec,
+      directory: directory,
       amountSat: amountSat,
       isTrade: isTrade,
     );

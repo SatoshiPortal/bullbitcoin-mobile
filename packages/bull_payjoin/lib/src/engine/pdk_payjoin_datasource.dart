@@ -34,6 +34,11 @@ typedef OhttpKeysFetcher = Future<OhttpKeys> Function({
   required Duration timeout,
 });
 
+/// A directory and the OHTTP keys it published, discovered in one budgeted
+/// pass. Receiver creation takes this prepared result instead of discovering
+/// again, so key discovery can run alongside the live fee estimate.
+typedef ReceiverDirectory = ({OhttpKeys keys, String directory});
+
 class PdkPayjoinDatasource {
   final List<core.Uri> _servers;
   final BitcoinNetwork? _networkOverride;
@@ -161,7 +166,7 @@ class PdkPayjoinDatasource {
   /// Fetches the OHTTP keys of a random directory through its relays, moving
   /// to the next directory when none of them reaches it. Null when no
   /// directory can be reached. The total budget also bounds the wait for a plain receive QR.
-  Future<({OhttpKeys keys, String directory})?> fetchDirectoryKeys({
+  Future<ReceiverDirectory?> fetchDirectoryKeys({
     Duration timeout = const Duration(seconds: 30),
   }) async {
     await _requireCurrent();
@@ -177,7 +182,7 @@ class PdkPayjoinDatasource {
       }
     }
 
-    Future<({OhttpKeys keys, String directory})?> discover() async {
+    Future<ReceiverDirectory?> discover() async {
       final directories = [..._servers]..shuffle(_random);
       for (final directory in directories) {
         try {
@@ -342,26 +347,26 @@ class PdkPayjoinDatasource {
   /// to the backend once and can never be updated afterwards — passes it here
   /// so the PDK writes it into the URI itself, which avoids re-encoding a
   /// canonical URI by hand.
+  ///
+  /// [directory] is the result of a separate, already budgeted key discovery.
+  /// Building the session makes no network request, so the caller can run that
+  /// discovery alongside its fee estimate instead of after it.
   Future<PayjoinReceiverModel> createReceiver({
     required String walletId,
     required String address,
     required bool isTestnet,
     required BigInt maxFeeRateSatPerVb,
     required int expireAfterSec,
+    required ReceiverDirectory directory,
     int? amountSat,
     bool isTrade = false,
   }) async {
     try {
-      final directoryKeys = await fetchDirectoryKeys();
-      if (directoryKeys == null) {
-        throw Exception('No payjoin directory reachable');
-      }
-
       var receiverBuilder =
           ReceiverBuilder(
                 address: address,
-                directory: directoryKeys.directory,
-                ohttpKeys: directoryKeys.keys,
+                directory: directory.directory,
+                ohttpKeys: directory.keys,
               )
               .withExpiration(expirationSecs: expireAfterSec)
               .withMaxFeeRate(
