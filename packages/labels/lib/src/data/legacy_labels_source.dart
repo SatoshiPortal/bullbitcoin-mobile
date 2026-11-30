@@ -7,6 +7,7 @@ import 'package:labels/src/domain/legacy_label_annotation.dart';
 import 'package:labels/src/domain/primitive/label_system.dart';
 import 'package:labels/src/domain/primitive/label_type.dart';
 import 'package:labels/src/domain/label_failure.dart';
+import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// Why the legacy labels table is not a proven, complete annotation source.
@@ -56,6 +57,11 @@ final class LegacyLabelsSourceRead {
   }) : annotations = List.unmodifiable(annotations);
 }
 
+/// Receives every statement the reader is about to run.
+///
+/// Test-only: production passes none, so the reader has no observer.
+typedef LegacyLabelsSourceObserver = void Function(String statement);
+
 /// Reads the legacy `labels` table read-only, under an already-held exclusive
 /// coordination lease.
 ///
@@ -77,7 +83,12 @@ final class LegacyLabelsSourceReader {
   /// is the most those code units can occupy.
   static const maxLabelBytes = 200;
 
-  const LegacyLabelsSourceReader();
+  /// Receives every statement the reader runs. Test-only: production leaves it
+  /// null, so the reader has no observer.
+  @visibleForTesting
+  final LegacyLabelsSourceObserver? statementObserver;
+
+  const LegacyLabelsSourceReader({@visibleForTesting this.statementObserver});
 
   LegacyLabelsSourceRead read(File file) {
     try {
@@ -97,8 +108,8 @@ final class LegacyLabelsSourceReader {
     }
     var begun = false;
     try {
-      database.execute('PRAGMA busy_timeout = 500');
-      database.execute('BEGIN');
+      _execute(database, 'PRAGMA busy_timeout = 500');
+      _execute(database, 'BEGIN');
       begun = true;
       final version = database.userVersion;
       if (version < 11 || version > 16) {
@@ -108,9 +119,10 @@ final class LegacyLabelsSourceReader {
       }
       final referenceColumn = version == 11 ? 'ref' : 'reference';
       _requireShape(database, version, referenceColumn);
-      final count = database
-          .select('SELECT COUNT(*) AS count FROM labels')
-          .single['count'];
+      final count = _select(
+        database,
+        'SELECT COUNT(*) AS count FROM labels',
+      ).single['count'];
       if (count is! int) {
         throw const LegacyLabelsSourceRejected(
           LegacyLabelsSourceProblem.malformedTable,
@@ -122,7 +134,9 @@ final class LegacyLabelsSourceReader {
           limit: maxRows,
         );
       }
-      final rows = database.select(
+      _requireBoundedProjection(database, referenceColumn);
+      final rows = _select(
+        database,
         'SELECT label, type, $referenceColumn FROM labels '
         'ORDER BY type, $referenceColumn, label',
       );
@@ -144,7 +158,7 @@ final class LegacyLabelsSourceReader {
     } finally {
       if (begun) {
         try {
-          database.execute('ROLLBACK');
+          _execute(database, 'ROLLBACK');
         } on SqliteException {
           // The read already happened; a failed rollback of a read-only
           // transaction changes nothing.
@@ -152,6 +166,112 @@ final class LegacyLabelsSourceReader {
       }
       database.close();
     }
+  }
+
+  ResultSet _select(
+    Database database,
+    String statement, [
+    List<Object?> parameters = const [],
+  ]) {
+    statementObserver?.call(statement);
+    return database.select(statement, parameters);
+  }
+
+  void _execute(Database database, String statement) {
+    statementObserver?.call(statement);
+    database.execute(statement);
+  }
+
+  /// Refuses a mistyped or oversized projected value before the sorted select
+  /// can materialize the table.
+  ///
+  /// Both probes run in the caller's transaction and stop at the first
+  /// offending row, so no unbounded value reaches a result set this reader
+  /// sorts, copies or keeps. The first probe compares character counts, which
+  /// SQLite reads without copying and which are never greater than the UTF-8
+  /// length: a value that passes it is at most four times the byte bound, so
+  /// the exact octet probe that follows copies only small values and
+  /// [_project] keeps the byte-for-byte contract.
+  void _requireBoundedProjection(Database database, String referenceColumn) {
+    final unbounded = _select(
+      database,
+      'SELECT typeof(label) AS label_type, typeof(type) AS type_type, '
+      'typeof($referenceColumn) AS reference_type, '
+      'length(label) AS label_length, '
+      'length($referenceColumn) AS reference_length '
+      'FROM labels '
+      "WHERE typeof(label) <> 'text' OR typeof(type) <> 'text' "
+      "OR typeof($referenceColumn) <> 'text' "
+      'OR length(label) > $maxLabelBytes '
+      'OR length($referenceColumn) > $maxReferenceBytes '
+      'LIMIT 1',
+    );
+    if (unbounded.isNotEmpty) {
+      final row = unbounded.single;
+      if (row['label_type'] != 'text' ||
+          row['type_type'] != 'text' ||
+          row['reference_type'] != 'text') {
+        throw const LegacyLabelsSourceRejected(
+          LegacyLabelsSourceProblem.malformedTable,
+        );
+      }
+      final referenceLength = row['reference_length'];
+      final labelLength = row['label_length'];
+      if (referenceLength is! int || labelLength is! int) {
+        throw const LegacyLabelsSourceRejected(
+          LegacyLabelsSourceProblem.malformedTable,
+        );
+      }
+      if (referenceLength > maxReferenceBytes) {
+        throw const LegacyLabelsBoundsExceeded(
+          bound: LegacyLabelsBound.reference,
+          limit: maxReferenceBytes,
+        );
+      }
+      if (labelLength > maxLabelBytes) {
+        throw const LegacyLabelsBoundsExceeded(
+          bound: LegacyLabelsBound.label,
+          limit: maxLabelBytes,
+        );
+      }
+      // The probe only returns a row when one of the conditions above holds.
+      throw const LegacyLabelsSourceRejected(
+        LegacyLabelsSourceProblem.malformedTable,
+      );
+    }
+    final oversized = _select(
+      database,
+      'SELECT length(CAST($referenceColumn AS BLOB)) AS reference_bytes, '
+      'length(CAST(label AS BLOB)) AS label_bytes '
+      'FROM labels '
+      'WHERE length(CAST($referenceColumn AS BLOB)) > $maxReferenceBytes '
+      'OR length(CAST(label AS BLOB)) > $maxLabelBytes '
+      'LIMIT 1',
+    );
+    if (oversized.isEmpty) return;
+    final row = oversized.single;
+    final referenceBytes = row['reference_bytes'];
+    final labelBytes = row['label_bytes'];
+    if (referenceBytes is! int || labelBytes is! int) {
+      throw const LegacyLabelsSourceRejected(
+        LegacyLabelsSourceProblem.malformedTable,
+      );
+    }
+    if (referenceBytes > maxReferenceBytes) {
+      throw const LegacyLabelsBoundsExceeded(
+        bound: LegacyLabelsBound.reference,
+        limit: maxReferenceBytes,
+      );
+    }
+    if (labelBytes > maxLabelBytes) {
+      throw const LegacyLabelsBoundsExceeded(
+        bound: LegacyLabelsBound.label,
+        limit: maxLabelBytes,
+      );
+    }
+    throw const LegacyLabelsSourceRejected(
+      LegacyLabelsSourceProblem.malformedTable,
+    );
   }
 
   static const _types = {
@@ -203,9 +323,10 @@ final class LegacyLabelsSourceReader {
   }
 
   void _requireShape(Database database, int version, String referenceColumn) {
-    final table = database
-        .select("SELECT type FROM sqlite_master WHERE name = 'labels'")
-        .toList();
+    final table = _select(
+      database,
+      "SELECT type FROM sqlite_master WHERE name = 'labels'",
+    ).toList();
     if (table.isEmpty) {
       throw const LegacyLabelsSourceRejected(
         LegacyLabelsSourceProblem.missingTable,
@@ -217,7 +338,8 @@ final class LegacyLabelsSourceReader {
       );
     }
     final columns = <String, ({String type, bool notNull})>{};
-    for (final row in database.select(
+    for (final row in _select(
+      database,
       "SELECT name, type, \"notnull\" FROM pragma_table_info('labels')",
     )) {
       final name = row['name'];
