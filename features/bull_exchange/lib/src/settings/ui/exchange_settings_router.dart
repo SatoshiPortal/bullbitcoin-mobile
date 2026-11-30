@@ -41,6 +41,9 @@ final class ExchangeSettingsHost {
   final void Function(BuildContext) onOpenRecipients;
   final void Function(BuildContext) onOpenTransactions;
   final String Function(BuildContext)? accessDescription;
+
+  /// Builds host entries listed below the exchange access controls.
+  final Widget Function(BuildContext)? accessFooter;
   final bool includeDefaultWallets;
 
   const ExchangeSettingsHost({
@@ -51,6 +54,7 @@ final class ExchangeSettingsHost {
     required this.onOpenRecipients,
     required this.onOpenTransactions,
     this.accessDescription,
+    this.accessFooter,
     this.includeDefaultWallets = false,
   });
 
@@ -97,6 +101,7 @@ class ExchangeSettingsRouter {
         ),
         websiteOnly: config._websiteOnly,
         onOpenAccount: ExchangeSettingsRoute.home.open,
+        footer: config.accessFooter,
       ),
     GoRoute(
       name: ExchangeSettingsRoute.home.name,

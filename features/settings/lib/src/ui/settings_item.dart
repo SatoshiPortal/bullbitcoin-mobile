@@ -76,7 +76,7 @@ enum SettingsItemId {
   permissions,
 }
 
-enum SettingsItemSection { root, backup, wallet, app }
+enum SettingsItemSection { root, backup, wallet, exchange, app }
 
 const walletSettingsItemOrder = [
   SettingsItemId.payjoin,
@@ -232,6 +232,7 @@ List<SettingsItem> buildSettingsItems({
   final rootSection = localization.settingsScreenTitle;
   final backupSection = localization.settingsBackupTitle;
   final walletSection = localization.settingsWalletTitle;
+  final exchangeSection = localization.settingsExchangeTitle;
   final appSection = localization.settingsAppTitle;
 
   List<String> path(SettingsItemSection section, String title) =>
@@ -239,6 +240,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.root => [rootSection, title],
         SettingsItemSection.backup => [rootSection, backupSection, title],
         SettingsItemSection.wallet => [rootSection, walletSection, title],
+        SettingsItemSection.exchange => [rootSection, exchangeSection, title],
         SettingsItemSection.app => [rootSection, appSection, title],
       };
 
@@ -846,10 +848,10 @@ List<SettingsItem> buildSettingsItems({
     if (isDevModeEnabled)
       SettingsItem(
         id: SettingsItemId.testnetCredentials,
-        section: SettingsItemSection.app,
+        section: SettingsItemSection.exchange,
         title: localization.exchangeTestnetBasicAuthTitle,
         path: path(
-          SettingsItemSection.app,
+          SettingsItemSection.exchange,
           localization.exchangeTestnetBasicAuthTitle,
         ),
         icon: Icons.lock_outline,

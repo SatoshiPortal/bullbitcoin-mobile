@@ -212,11 +212,10 @@ void main() {
         isDevModeEnabled: true,
       ).inSection(SettingsItemSection.app).map((item) => item.id).toList();
 
-      expect(ids.sublist(ids.length - 4), [
+      expect(ids.sublist(ids.length - 3), [
         SettingsItemId.errorReporting,
         SettingsItemId.devMode,
         SettingsItemId.testnetMode,
-        SettingsItemId.testnetCredentials,
       ]);
       expect(
         _englishItems(
@@ -290,6 +289,18 @@ void main() {
       expect(searchSettings(items, 'dev mode'), isEmpty);
       expect(searchSettings(items, 'seed viewer'), isEmpty);
       expect(searchSettings(items, 'testnet user credentials'), isEmpty);
+    });
+
+    test('lists testnet credentials under Exchange', () {
+      final credentials = _englishItems(isDevModeEnabled: true)
+          .byId(SettingsItemId.testnetCredentials);
+
+      expect(credentials.section, SettingsItemSection.exchange);
+      expect(credentials.path, [
+        'Settings',
+        'Exchange',
+        'Testnet exchange credentials',
+      ]);
     });
 
     test('testnet credentials is not marked as a superuser item', () {
