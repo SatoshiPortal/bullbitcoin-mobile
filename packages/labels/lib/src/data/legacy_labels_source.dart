@@ -182,77 +182,63 @@ final class LegacyLabelsSourceReader {
     database.execute(statement);
   }
 
+  /// The longest supported type identifier, in UTF-8 bytes.
+  ///
+  /// Derived from the identifiers [_types] maps, so a `type` value longer than
+  /// this cannot name a supported annotation kind. Tests pin the bound from
+  /// both sides: the longest identifier stays readable, one byte more is
+  /// refused.
+  static final int maxTypeBytes = _types.keys
+      .map((type) => utf8.encode(type).length)
+      .reduce((longest, bytes) => bytes > longest ? bytes : longest);
+
   /// Refuses a mistyped or oversized projected value before the sorted select
   /// can materialize the table.
   ///
-  /// Both probes run in the caller's transaction and stop at the first
-  /// offending row, so no unbounded value reaches a result set this reader
-  /// sorts, copies or keeps. The first probe compares character counts, which
-  /// SQLite reads without copying and which are never greater than the UTF-8
-  /// length: a value that passes it is at most four times the byte bound, so
-  /// the exact octet probe that follows copies only small values and
-  /// [_project] keeps the byte-for-byte contract.
+  /// One probe runs in the caller's transaction and stops at the first
+  /// offending row. It selects only `typeof()` tags and `octet_length()`
+  /// integers, so no projected text or blob reaches a result row:
+  /// `octet_length()` reports the stored UTF-8 byte count, whereas `length()`
+  /// stops at the first NUL character and a `CAST(.. AS BLOB)` copied the whole
+  /// value before its size could be compared. All three projected columns are
+  /// bounded, including the short `type` tag, and [_project] keeps the
+  /// byte-for-byte contract for values that pass.
   void _requireBoundedProjection(Database database, String referenceColumn) {
-    final unbounded = _select(
+    final probe = _select(
       database,
       'SELECT typeof(label) AS label_type, typeof(type) AS type_type, '
       'typeof($referenceColumn) AS reference_type, '
-      'length(label) AS label_length, '
-      'length($referenceColumn) AS reference_length '
+      'octet_length(label) AS label_bytes, '
+      'octet_length(type) AS type_bytes, '
+      'octet_length($referenceColumn) AS reference_bytes '
       'FROM labels '
       "WHERE typeof(label) <> 'text' OR typeof(type) <> 'text' "
       "OR typeof($referenceColumn) <> 'text' "
-      'OR length(label) > $maxLabelBytes '
-      'OR length($referenceColumn) > $maxReferenceBytes '
+      'OR octet_length(label) > $maxLabelBytes '
+      'OR octet_length(type) > $maxTypeBytes '
+      'OR octet_length($referenceColumn) > $maxReferenceBytes '
       'LIMIT 1',
     );
-    if (unbounded.isNotEmpty) {
-      final row = unbounded.single;
-      if (row['label_type'] != 'text' ||
-          row['type_type'] != 'text' ||
-          row['reference_type'] != 'text') {
-        throw const LegacyLabelsSourceRejected(
-          LegacyLabelsSourceProblem.malformedTable,
-        );
-      }
-      final referenceLength = row['reference_length'];
-      final labelLength = row['label_length'];
-      if (referenceLength is! int || labelLength is! int) {
-        throw const LegacyLabelsSourceRejected(
-          LegacyLabelsSourceProblem.malformedTable,
-        );
-      }
-      if (referenceLength > maxReferenceBytes) {
-        throw const LegacyLabelsBoundsExceeded(
-          bound: LegacyLabelsBound.reference,
-          limit: maxReferenceBytes,
-        );
-      }
-      if (labelLength > maxLabelBytes) {
-        throw const LegacyLabelsBoundsExceeded(
-          bound: LegacyLabelsBound.label,
-          limit: maxLabelBytes,
-        );
-      }
-      // The probe only returns a row when one of the conditions above holds.
+    if (probe.isEmpty) return;
+    final row = probe.single;
+    if (row['label_type'] != 'text' ||
+        row['type_type'] != 'text' ||
+        row['reference_type'] != 'text') {
       throw const LegacyLabelsSourceRejected(
         LegacyLabelsSourceProblem.malformedTable,
       );
     }
-    final oversized = _select(
-      database,
-      'SELECT length(CAST($referenceColumn AS BLOB)) AS reference_bytes, '
-      'length(CAST(label AS BLOB)) AS label_bytes '
-      'FROM labels '
-      'WHERE length(CAST($referenceColumn AS BLOB)) > $maxReferenceBytes '
-      'OR length(CAST(label AS BLOB)) > $maxLabelBytes '
-      'LIMIT 1',
-    );
-    if (oversized.isEmpty) return;
-    final row = oversized.single;
+    final typeBytes = row['type_bytes'];
     final referenceBytes = row['reference_bytes'];
     final labelBytes = row['label_bytes'];
-    if (referenceBytes is! int || labelBytes is! int) {
+    if (typeBytes is! int || referenceBytes is! int || labelBytes is! int) {
+      throw const LegacyLabelsSourceRejected(
+        LegacyLabelsSourceProblem.malformedTable,
+      );
+    }
+    if (typeBytes > maxTypeBytes) {
+      // Longer than any supported tag: this column does not carry the tags the
+      // projection understands, so the table is not the one this reader means.
       throw const LegacyLabelsSourceRejected(
         LegacyLabelsSourceProblem.malformedTable,
       );
@@ -269,6 +255,7 @@ final class LegacyLabelsSourceReader {
         limit: maxLabelBytes,
       );
     }
+    // The probe only returns a row when one of the conditions above holds.
     throw const LegacyLabelsSourceRejected(
       LegacyLabelsSourceProblem.malformedTable,
     );
