@@ -132,6 +132,81 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
+    public void aNonTextualEspSeedValueDoesNotHideItsReadableSibling() throws Exception {
+        // The typed entry keeps its encrypted name, so the reader can still
+        // learn that this is a seed. Only its stored value is the wrong type;
+        // that is one unreadable wallet, not the whole store.
+        fixture.writeEspTyped("seed_44556677",
+                Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON));
+        byte[] before = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
+        assertEquals(LegacyStoreFormat.ESP, reader().inspect().format);
+        // Preparation reads the seed count without opening any seed value, so
+        // the PIN budget is unchanged by the damaged sibling.
+        LegacyPinState pinState = reader().readPinState();
+        assertEquals(LegacyStoreFormat.ESP, pinState.format);
+        assertEquals(2, pinState.seedCount);
+        assertFalse(pinState.pinRequired);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertEquals(Set.of("seed_44556677"), inventory.unreadable);
+        assertArrayEquals(before, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
+        try (var paths = Files.list(fixture.prefs)) {
+            assertEquals(1, paths.count());
+        }
+    }
+
+    @Test
+    public void aNonTextualCbcSeedValueDoesNotHideItsReadableSibling() throws Exception {
+        // The same damaged shape on the historical CBC path: the raw name is
+        // intact, the ciphertext position holds an integer instead.
+        fixture.writeCbcTyped("seed_44556677",
+                Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON));
+        byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
+        byte[] keys = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        LegacyPinState pinState = reader().readPinState();
+        assertEquals(LegacyStoreFormat.CBC, pinState.format);
+        assertEquals(2, pinState.seedCount);
+        assertFalse(pinState.pinRequired);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertEquals(Set.of("seed_44556677"), inventory.unreadable);
+        assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
+        assertArrayEquals(keys, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
+    }
+
+    @Test
+    public void nonTextualPinStateStillRejectsTheWholeReadInBothFormats() throws Exception {
+        // Deferring the value-type check must not loosen the PIN budget: the
+        // PIN, the counter and the deadline stay store-wide failures.
+        for (String pinState : new String[] {LegacyKeystoreReader.PIN_KEY,
+                LegacyKeystoreReader.ATTEMPTS_KEY, LegacyKeystoreReader.LOCKED_UNTIL_KEY}) {
+            fixture.writeEspTyped(pinState, Map.of(SEED, SEED_JSON, pinState, "1234"));
+            fails("unreadable", () -> readSeeds());
+            fails("unreadable", () -> reader().readPinState());
+
+            fixture.writeCbcTyped(pinState, Map.of(SEED, SEED_JSON, pinState, "1234"));
+            fails("unreadable", () -> readSeeds());
+            fails("unreadable", () -> reader().readPinState());
+        }
+    }
+
+    @Test
+    public void nonTextualKeysetsAndWrappedKeysStillRejectTheWholeRead() throws Exception {
+        // A keyset or wrapped key that is not text is the store's identity
+        // failing, never one wallet's value.
+        fixture.writeEsp(Map.of(SEED, SEED_JSON), false);
+        fixture.replaceStringWithInt(LegacyPreferencesSnapshot.DATA, LegacyKeystoreReader.KEYSET, 7);
+        fails("unreadable", () -> readSeeds());
+        fails("unreadable", () -> reader().readPinState());
+
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        fixture.replaceStringWithInt(LegacyPreferencesSnapshot.KEYS, LegacyKeystoreReader.CBC_KEY, 7);
+        fails("unreadable", () -> readSeeds());
+        fails("unreadable", () -> reader().readPinState());
+    }
+
+    @Test
     public void espReadsAuthenticatedSeedsAndPreservesEverySourceByte() throws Exception {
         fixture.writeEsp(Map.of(SEED, SEED_JSON, "pin_code", "synthetic"), false);
         byte[] before = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));

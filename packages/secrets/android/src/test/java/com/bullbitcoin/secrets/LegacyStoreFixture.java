@@ -111,7 +111,7 @@ final class LegacyStoreFixture {
     }
 
     void writeEsp(Map<String, String> values, boolean cleartext) throws Exception {
-        writeEsp(values, cleartext, Set.of());
+        writeEsp(values, cleartext, Set.of(), Set.of());
     }
 
     /**
@@ -122,16 +122,27 @@ final class LegacyStoreFixture {
      * skips it succeeds.
      */
     void writeEspCorrupting(String corrupt, Map<String, String> values) throws Exception {
-        writeEsp(values, false, Set.of(corrupt));
+        writeEsp(values, false, Set.of(corrupt), Set.of());
     }
 
-    private void writeEsp(Map<String, String> values, boolean cleartext, Set<String> corrupt)
-            throws Exception {
+    /**
+     * A real ESP store where [typed] keeps its encrypted name but its value is
+     * stored as an integer instead of ciphertext.
+     *
+     * The name is intact, so the entry's seed role is discoverable; only its
+     * value is the wrong XML type. Every other entry is genuine.
+     */
+    void writeEspTyped(String typed, Map<String, String> values) throws Exception {
+        writeEsp(values, false, Set.of(), Set.of(typed));
+    }
+
+    private void writeEsp(Map<String, String> values, boolean cleartext, Set<String> corrupt,
+            Set<String> typed) throws Exception {
         KeysetHandle namesHandle = KeysetHandle.generateNew(DeterministicAeadKeyTemplates.AES256_SIV);
         KeysetHandle valuesHandle = KeysetHandle.generateNew(AeadKeyTemplates.AES256_GCM);
         DeterministicAead names = namesHandle.getPrimitive(RegistryConfiguration.get(), DeterministicAead.class);
         Aead aead = valuesHandle.getPrimitive(RegistryConfiguration.get(), Aead.class);
-        Map<String, String> raw = new LinkedHashMap<>();
+        Map<String, Object> raw = new LinkedHashMap<>();
         raw.put(LegacyKeystoreReader.KEYSET, Hex.encode(cleartext
                 ? TinkProtoKeysetFormat.serializeKeyset(namesHandle, InsecureSecretKeyAccess.get())
                 : TinkProtoKeysetFormat.serializeEncryptedKeyset(namesHandle, master, new byte[0])));
@@ -142,6 +153,10 @@ final class LegacyStoreFixture {
             String encryptedName = Base64.getEncoder().encodeToString(names.encryptDeterministically(
                     (LegacyKeystoreReader.PREFIX + entry.getKey()).getBytes(StandardCharsets.UTF_8),
                     LegacyPreferencesSnapshot.DATA.getBytes(StandardCharsets.UTF_8)));
+            if (typed.contains(entry.getKey())) {
+                raw.put(encryptedName, 7);
+                continue;
+            }
             byte[] text = entry.getValue().getBytes(StandardCharsets.UTF_8);
             byte[] envelope = ByteBuffer.allocate(8 + text.length).putInt(0).putInt(text.length).put(text).array();
             byte[] encrypted = aead.encrypt(envelope,
@@ -155,6 +170,18 @@ final class LegacyStoreFixture {
     }
 
     void writeCbc(Map<String, String> values) throws Exception {
+        writeCbc(values, Set.of());
+    }
+
+    /**
+     * A real CBC store where [typed] keeps its raw name but its value is an
+     * integer instead of a ciphertext.
+     */
+    void writeCbcTyped(String typed, Map<String, String> values) throws Exception {
+        writeCbc(values, Set.of(typed));
+    }
+
+    private void writeCbc(Map<String, String> values, Set<String> typed) throws Exception {
         KeyGenerator generator = KeyGenerator.getInstance("AES");
         generator.init(128);
         Key aes = generator.generateKey();
@@ -162,8 +189,12 @@ final class LegacyStoreFixture {
         wrapper.init(Cipher.WRAP_MODE, rsa.getPublic());
         write(LegacyPreferencesSnapshot.KEYS,
                 Map.of(LegacyKeystoreReader.CBC_KEY, Base64.getEncoder().encodeToString(wrapper.wrap(aes))));
-        Map<String, String> raw = new LinkedHashMap<>();
+        Map<String, Object> raw = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : values.entrySet()) {
+            if (typed.contains(entry.getKey())) {
+                raw.put(LegacyKeystoreReader.PREFIX + entry.getKey(), 7);
+                continue;
+            }
             Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
             cipher.init(Cipher.ENCRYPT_MODE, aes);
             byte[] encrypted = cipher.doFinal(entry.getValue().getBytes(StandardCharsets.UTF_8));
@@ -235,14 +266,36 @@ final class LegacyStoreFixture {
         return Files.readAllBytes(path);
     }
 
-    void write(String name, Map<String, String> entries) throws Exception {
+    /**
+     * Writes one preference file. A String value becomes normal secure-storage
+     * text; an Integer is deliberately written as the wrong XML type.
+     */
+    void write(String name, Map<String, ?> entries) throws Exception {
         StringBuilder xml = new StringBuilder(
                 "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><map>");
-        for (Map.Entry<String, String> entry : entries.entrySet()) {
+        for (Map.Entry<String, ?> entry : entries.entrySet()) {
+            if (entry.getValue() instanceof Integer) {
+                xml.append("<int name=\"").append(escape(entry.getKey())).append("\" value=\"")
+                        .append(entry.getValue()).append("\"/>");
+                continue;
+            }
             xml.append("<string name=\"").append(escape(entry.getKey())).append("\">")
-                    .append(escape(entry.getValue())).append("</string>");
+                    .append(escape((String) entry.getValue())).append("</string>");
         }
         writeText(file(name), xml.append("</map>").toString());
+    }
+
+    /** Retags one existing string entry as an integer, leaving the rest as is. */
+    void replaceStringWithInt(String name, String key, int value) throws Exception {
+        Path file = file(name);
+        String xml = readText(file);
+        String open = "<string name=\"" + escape(key) + "\">";
+        int start = xml.indexOf(open);
+        if (start < 0) throw new IllegalArgumentException("missing entry " + key);
+        int end = xml.indexOf("</string>", start) + "</string>".length();
+        writeText(file, xml.substring(0, start)
+                + "<int name=\"" + escape(key) + "\" value=\"" + value + "\"/>"
+                + xml.substring(end));
     }
 
     void delete() throws Exception {
