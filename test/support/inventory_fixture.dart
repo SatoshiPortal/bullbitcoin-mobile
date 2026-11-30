@@ -4,7 +4,6 @@ import 'package:bb_mobile/wallet_inventory_setup.dart';
 import 'package:bull_recoverbull/testing.dart';
 import 'package:drift/native.dart';
 import 'package:legacy_storage/app_database.dart' show SqliteDatabase;
-import 'package:sync/storage.dart' show syncWalletMetadataImport;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:legacy_storage/coordination.dart';
@@ -141,10 +140,9 @@ final class InventoryFixture {
 
   /// Composes the wallet owners the way production does: the storage cutover
   /// admits the owners, then `openWalletInventory` opens and registers the
-  /// inventory, Signers, Sync freshness, both RecoverBull backups and the
-  /// wallet projections in [services]. [services] owns the opened stores and
-  /// closes them on reset; call [close] after the reset to release the
-  /// admission.
+  /// inventory, Signers, both RecoverBull backups and the wallet projections
+  /// in [services]. [services] owns the opened stores and closes them on
+  /// reset; call [close] after the reset to release the admission.
   static Future<InventoryFixture> compose(
     Directory directory,
     GetIt services,
@@ -155,7 +153,6 @@ final class InventoryFixture {
       scratchDirectory: () async => directory.path,
     );
     final signerKeys = secrets.databaseKeys(module: 'signers');
-    final syncKeys = secrets.databaseKeys(module: 'sync');
     final legacyFile = owner('legacy');
     final source = SqliteDatabase(NativeDatabase(legacyFile));
     try {
@@ -184,7 +181,6 @@ final class InventoryFixture {
       expectedOwners: const {
         'secrets',
         'signers',
-        'sync',
         'recoverbull',
         'recoverbull_regtest',
       },
@@ -193,7 +189,6 @@ final class InventoryFixture {
         regtestRecoverBull.participant,
         SecretsImport(file: owner('secrets')),
         signersWalletMetadataImport(file: owner('signers'), keys: signerKeys),
-        syncWalletMetadataImport(file: owner('sync'), keys: syncKeys),
       ],
     ).prepare();
     final admission = switch (prepared) {
@@ -211,9 +206,7 @@ final class InventoryFixture {
       authority: authority,
       inventoryFile: owner('secrets'),
       signersFile: owner('signers'),
-      syncFile: owner('sync'),
       signerKeys: signerKeys,
-      syncKeys: syncKeys,
       recoverBull: recoverBull,
       regtestRecoverBull: regtestRecoverBull,
     );
