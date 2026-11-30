@@ -43,7 +43,6 @@ class Rig {
     ..observed = Ok(prepared());
   late final ArkBoardCubit cubit;
   int refreshes = 0;
-  final viewed = <String>[];
   int closes = 0;
   Future<bool> Function()? readAnimations;
   Rig() {
@@ -61,7 +60,6 @@ class Rig {
     cubit: cubit,
     readPaymentAnimations: readAnimations,
     onReconcile: () => refreshes++,
-    onViewDetails: viewed.add,
     onClose: () => closes++,
   );
 }
@@ -245,8 +243,13 @@ void main() {
       // Not done yet: no success check.
       expect(find.byIcon(BullIcons.checkCircle), findsNothing);
       expect(find.widgetWithText(BullButton, 'Refresh'), findsNothing);
-      button(tester, 'View details').onPressed();
-      expect(rig.viewed, [fundingTxid]);
+      // No details detour: the Board is terminal here and stays listed in
+      // Ark's activity, which owns the way to its details.
+      expect(
+        find.widgetWithText(BullButton, 'Operation details'),
+        findsNothing,
+      );
+      expect(find.widgetWithText(BullButton, 'View details'), findsNothing);
       // Closing leaves the finished flow through the host (its home).
       await tester.tap(find.byTooltip('Close').first);
       expect(rig.closes, 1);
@@ -262,7 +265,9 @@ void main() {
     expect(find.text('Boarding started'), findsNothing);
     expect(find.textContaining('moving into Ark'), findsNothing);
     expect(find.byIcon(BullIcons.checkCircle), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'View details'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'Operation details'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'View details'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'View status'), findsNothing);
   });
 
   testWidgets('the success screen shows what reaches Ark', (tester) async {
@@ -274,10 +279,8 @@ void main() {
     await review(tester, rig);
     button(tester, 'Confirm').onPressed();
     await tester.pump();
-    tester
-        .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
-        .onSkip
-        ?.call();
+    // The transition offers no status shortcut: a backdrop tap only hides it.
+    await tester.tapAt(const Offset(100, 100));
     await tester.pumpAndSettle();
     expect(find.text('Boarding started'), findsOneWidget);
     expect(find.text('990 sats'), findsOneWidget);
@@ -435,7 +438,7 @@ void main() {
     await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
   });
 
-  testWidgets('View status reveals the locked review during Board submission', (
+  testWidgets('the transition covers the locked review during Board funding', (
     tester,
   ) async {
     final rig = Rig();
@@ -456,7 +459,8 @@ void main() {
     expect(find.textContaining('Sending funding'), findsWidgets);
     expect(find.textContaining('Funding sent'), findsNothing);
     expect(find.text('Confirm board'), findsNothing);
-    await tester.tap(find.text('View status'));
+    // A backdrop tap only hides the presentation; the review stays locked.
+    await tester.tapAt(const Offset(100, 100));
     await tester.pump();
     expect(find.text('Confirm board'), findsOneWidget);
     expect(button(tester, 'Confirm').disabled, true);

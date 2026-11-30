@@ -166,11 +166,10 @@ void main() {
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
 
-  testWidgets('skipping a pending payment reveals status without details', (
+  testWidgets('a pending payment offers no status or details shortcut', (
     tester,
   ) async {
     final r = PaymentRig();
-    final viewed = <String>[];
     r.client.submitted = Ok(
       ArkOperation(
         id: 'payment-1',
@@ -186,7 +185,6 @@ void main() {
           cubit: r.cubit,
           initialDestination: destination,
           onReconcile: () {},
-          onViewDetails: viewed.add,
         ),
       ),
     );
@@ -195,12 +193,16 @@ void main() {
     action(tester, 'Confirm').onPressed();
     await frame(tester);
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    await tester.tap(find.text('View status'));
+    // The transition is the payment status; it offers no detour button. A
+    // backdrop tap only hides the presentation.
+    expect(find.text('View status'), findsNothing);
+    expect(find.text('View details'), findsNothing);
+    await tester.tapAt(const Offset(100, 100));
     await frame(tester);
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text('Payment sent'), findsNothing);
     expect(find.widgetWithText(BullButton, 'View details'), findsNothing);
-    expect(viewed, isEmpty);
+    expect(find.widgetWithText(BullButton, 'Operation details'), findsNothing);
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
 
