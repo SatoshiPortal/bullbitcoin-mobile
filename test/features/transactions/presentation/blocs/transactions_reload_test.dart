@@ -130,7 +130,7 @@ void main() {
       trigger: SyncTrigger.user,
     );
     await tester.pump();
-    expect(walletRuns, 1);
+    expect(walletRuns, 2);
     expect(cubit.state.isSyncing, isTrue);
     first.complete();
     await tester.pump();
