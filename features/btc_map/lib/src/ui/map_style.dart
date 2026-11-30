@@ -1,12 +1,10 @@
-/// Which Protomaps label language the map shows, and which generated style
-/// asset draws it.
+/// Which Protomaps label language the map shows, and which Bull style server
+/// URL draws it.
 ///
-/// The styles are JSON documents generated from @protomaps/basemaps 5.7.2 by
-/// `features/btc_map/tool/generate_map_styles.js` and shipped as assets of this
-/// package. Each one points at the Bull Bitcoin tile server's TileJSON for its
-/// tiles and at the official Protomaps GitHub assets for glyphs and sprites:
-/// our server serves only `/planet.json` and `/planet/{z}/{x}/{y}.mvt` (its
-/// `/styles`, `/fonts` and `/sprites` paths answer 404).
+/// The Bull Bitcoin style server serves one generated Protomaps basemap per
+/// theme and label language at
+/// `https://maps.bullbitcoin.com/styles/{theme}/{language}.json`. Each document
+/// points at the same server's TileJSON, glyphs and sprites.
 library;
 
 import 'dart:ui' show Brightness, PlatformDispatcher;
@@ -58,17 +56,17 @@ const Set<String> protomapsLabelLanguages = {
   'vi',
 };
 
-/// The label languages this package ships a style for, one per theme: the 18
-/// app languages Protomaps labels, plus simplified Chinese for the app's `zh`
+/// The label languages the map requests a style for, one per theme: the 18 app
+/// languages Protomaps labels, plus simplified Chinese for the app's `zh`
 /// locale.
 ///
 /// The app's Assamese, Bengali, Armenian, Georgian, Swahili and Thai have no
-/// Protomaps label fields, so they read English labels. Every other Protomaps
-/// language (`ja`, `zh-Hant`, …) is unreachable from the app and gets no asset.
+/// Protomaps label fields, so they read English labels. Protomaps languages
+/// outside this set (`ja`, `zh-Hant`, …) also end up in English.
 ///
-/// Keep in sync with `LANGUAGES` in `tool/generate_map_styles.js`; the asset
-/// test fails on a mismatch in either direction.
-const Set<String> bullMapShippedLabelLanguages = {
+/// The style server serves one style per theme and language; the URL test
+/// covers every combination below.
+const Set<String> bullMapStyleLabelLanguages = {
   'ar',
   'bg',
   'cs',
@@ -90,14 +88,9 @@ const Set<String> bullMapShippedLabelLanguages = {
   'zh-Hans',
 };
 
-/// Where the generated styles live, relative to this package.
-const bullMapStyleAssetRoot = 'assets/map_styles';
-
-/// MapLibre Native resolves `MapLibreMap.styleString` against the root app's
-/// bundled assets, and the plugin passes the key through without adding a
-/// package, so the key carries the package name explicitly. An unqualified key
-/// would resolve to the root app's own `assets/` and fail to load.
-const _packageAssetPrefix = 'packages/btc_map';
+/// The Bull Bitcoin style server, which serves the Protomaps basemaps the map
+/// draws. It is the single host these styles come from.
+const bullMapStyleServer = 'https://maps.bullbitcoin.com';
 
 /// The best Protomaps label language for [userLocaleTag], or for the device
 /// locale when it is null. Falls back to `en` when nothing matches.
@@ -127,21 +120,21 @@ String resolveMapLabelLanguage(String? userLocaleTag) {
   return 'en';
 }
 
-/// The style asset for [brightness] and [localeTag], as the key
+/// The style URL for [brightness] and [localeTag], as the value
 /// `MapLibreMap.styleString` takes.
 ///
 /// [localeTag] is the app's own locale, so a language change relabels the map
-/// with the app. A language Protomaps labels but this package ships no style
-/// for (`zh-Hant`) reads English: MapLibre cannot fall back from a style that
-/// is not there.
-String bullMapStyleAsset({
+/// with the app. A language Protomaps labels but the map does not request
+/// (`zh-Hant`) reads English: the style is selected by URL, so there is no
+/// fallback from a style that is never asked for.
+String bullMapStyleUrl({
   required Brightness brightness,
   required String? localeTag,
 }) {
   final requested = resolveMapLabelLanguage(localeTag);
-  final language = bullMapShippedLabelLanguages.contains(requested)
+  final language = bullMapStyleLabelLanguages.contains(requested)
       ? requested
       : 'en';
   final theme = brightness == Brightness.dark ? 'dark' : 'light';
-  return '$_packageAssetPrefix/$bullMapStyleAssetRoot/$theme/$language.json';
+  return '$bullMapStyleServer/styles/$theme/$language.json';
 }

@@ -47,10 +47,9 @@ class BullMapView extends StatefulWidget {
 }
 
 class _BullMapViewState extends State<BullMapView> {
-  /// The styles are assets of this package (see [bullMapStyleAsset]): Bull
-  /// Bitcoin's Protomaps tiles, labelled in the app's language. That tile
-  /// server sees which areas are loaded; BTC Map only sees the bulk merchant
-  /// sync.
+  /// The styles come from Bull Bitcoin's style server (see [bullMapStyleUrl]):
+  /// its Protomaps tiles, labelled in the app's language. That server sees
+  /// which areas are loaded; BTC Map only sees the bulk merchant sync.
   static const _sourceId = 'merchants';
   static const _clusterLayerId = 'merchant-clusters';
   static const _clusterCountLayerId = 'merchant-cluster-counts';
@@ -86,9 +85,9 @@ class _BullMapViewState extends State<BullMapView> {
   /// once the new style has loaded.
   bool _layersReady = false;
 
-  /// The style asset the map was last given, to notice a theme or language
+  /// The style URL the map was last given, to notice a theme or language
   /// change.
-  String? _styleAsset;
+  String? _styleUrl;
   bool _initialCenterConsumed = false;
 
   @override
@@ -119,16 +118,16 @@ class _BullMapViewState extends State<BullMapView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final styleAsset = _styleAssetFor(context);
+    final styleUrl = _styleUrlFor(context);
     // A theme or language change swaps the style, dropping every runtime
     // layer: until _onStyleLoaded adds them again, merchant updates must wait.
-    if (_styleAsset != null && _styleAsset != styleAsset) {
+    if (_styleUrl != null && _styleUrl != styleUrl) {
       _layersReady = false;
       _styleRevision++;
       _loadedBounds = null;
       _shownIndex = null;
     }
-    _styleAsset = styleAsset;
+    _styleUrl = styleUrl;
   }
 
   @override
@@ -139,7 +138,7 @@ class _BullMapViewState extends State<BullMapView> {
       child: MapLibreMap(
         // A theme or language change swaps the style in place; _onStyleLoaded
         // then adds the merchant layers again, in the new theme's colours.
-        styleString: _styleAssetFor(context),
+        styleString: _styleUrlFor(context),
         initialCameraPosition: _initialCamera,
         onMapCreated: (controller) {
           _map = controller;
@@ -457,7 +456,7 @@ class _BullMapViewState extends State<BullMapView> {
   /// The style for the current theme and the app's language. Reading the
   /// locale here, and in `build`, is what makes a language change swap the
   /// style along with a theme change.
-  static String _styleAssetFor(BuildContext context) => bullMapStyleAsset(
+  static String _styleUrlFor(BuildContext context) => bullMapStyleUrl(
     brightness: Theme.of(context).brightness,
     localeTag: Localizations.localeOf(context).toLanguageTag(),
   );
