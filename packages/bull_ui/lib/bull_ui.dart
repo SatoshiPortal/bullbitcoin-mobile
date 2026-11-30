@@ -134,6 +134,7 @@ export 'package:flutter/widgets.dart' show FocusNode;
 export 'src/layout/gap.dart' show Gap;
 
 // Theme.
+export 'src/theme/bull_header_style.dart';
 export 'src/theme/bull_icon.dart';
 export 'src/theme/bull_keypad_colors.dart';
 export 'src/theme/bull_shapes.dart';

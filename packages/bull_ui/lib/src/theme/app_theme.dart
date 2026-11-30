@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controls/bull_switch.dart';
 import 'app_colors.dart';
+import 'bull_header_style.dart';
 import 'bull_shapes.dart';
 import 'bull_theme.dart';
 import 'bull_typography.dart';
@@ -60,6 +61,7 @@ BullTheme _bullThemeFrom(AppColors colors) {
 class AppTheme {
   static const shapes = BullShapes.standard;
   static const typography = BullTypography.standard;
+  static const headerStyle = BullHeaderStyle.standard;
 
   static ThemeData themeData(AppThemeType themeType) {
     final colors = themeType == AppThemeType.dark
@@ -124,6 +126,7 @@ class AppTheme {
         brightness: brightness,
         shapes: shapes,
         typography: typography,
+        headerStyle: headerStyle,
       ),
       // Material widgets read Bull's colours, so nothing is derived from the red seed. Roles without a Bull colour use the nearest one.
       colorScheme: ColorScheme.fromSeed(

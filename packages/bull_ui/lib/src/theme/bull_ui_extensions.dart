@@ -1,3 +1,4 @@
+import 'package:bull_ui/src/theme/bull_header_style.dart';
 import 'package:bull_ui/src/theme/bull_keypad_colors.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
@@ -7,16 +8,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// Every theme extension `bull_ui` components read, for a [ThemeData] of [brightness] whose palette is [colors].
 ///
-/// Register the whole list in `ThemeData.extensions`, so a new extension reaches the app, the catalogue and the tests at once. [shapes] and [typography] default to Bull's values.
+/// Register the whole list in `ThemeData.extensions`, so a new extension reaches the app, the catalogue and the tests at once. [shapes], [typography] and [headerStyle] default to Bull's values.
 List<ThemeExtension<dynamic>> bullUiExtensions({
   required BullTheme colors,
   required Brightness brightness,
   BullShapes shapes = BullShapes.standard,
   BullTypography typography = BullTypography.standard,
+  BullHeaderStyle headerStyle = BullHeaderStyle.standard,
 }) => [
   colors,
   shapes,
   typography,
+  headerStyle,
   BullKeypadColors.of(brightness),
   PaymentAnimationPalette.standard,
 ];
