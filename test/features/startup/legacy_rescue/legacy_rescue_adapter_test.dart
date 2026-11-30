@@ -1,0 +1,623 @@
+import 'dart:async';
+import 'dart:convert' show jsonEncode;
+import 'dart:typed_data';
+
+import 'package:bip32_keys/bip32_keys.dart';
+import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language, Mnemonic;
+import 'package:convert/convert.dart' show hex;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart';
+import 'package:secrets/secrets.dart' as secrets;
+import 'package:secrets/testing.dart';
+import 'package:startup/testing.dart';
+
+/// The real adapter over the package's scripted native transport.
+///
+/// These tests exercise the concrete [LegacyRescueAdapter] and the real
+/// [secrets.LegacyRescue] lifecycle: they are the composition's proof that the
+/// ports are backed by the native capability and not only by fakes.
+void main() {
+  const words = [
+    'abandon', 'abandon', 'abandon', 'abandon', 'abandon', 'abandon', //
+    'abandon', 'abandon', 'abandon', 'abandon', 'abandon', 'about',
+  ];
+
+  String fingerprintOfWords(List<String> words, {String passphrase = ''}) {
+    final seed = Mnemonic.fromWords(
+      words: words,
+      language: Language.english,
+      passphrase: passphrase,
+    ).seed;
+    return hex.encode(Bip32Keys.fromSeed(Uint8List.fromList(seed)).fingerprint);
+  }
+
+  String fingerprintOfBytes(List<int> bytes) =>
+      hex.encode(Bip32Keys.fromSeed(Uint8List.fromList(bytes)).fingerprint);
+
+  String mnemonicValue(List<String> words, {String? passphrase}) => jsonEncode({
+    'runtimeType': 'mnemonic',
+    'mnemonicWords': words,
+    'passphrase': ?passphrase,
+  });
+
+  String bytesValue(List<int> bytes) =>
+      jsonEncode({'runtimeType': 'bytes', 'bytes': bytes});
+
+  /// Two readable seeds plus one malformed entry with its own valid filename.
+  Map<String, String> mixedSeeds() {
+    final bytes = List<int>.generate(32, (index) => index);
+    return {
+      'seed_${fingerprintOfWords(words)}': mnemonicValue(words),
+      'seed_${fingerprintOfBytes(bytes)}': bytesValue(bytes),
+      'seed_${fingerprintOfBytes(List<int>.generate(32, (index) => 255 - index))}':
+          'not a legacy seed record',
+    };
+  }
+
+  LegacyRescueAdapter adapterFor(
+    LegacyRescueTransport transport, {
+    void Function(secrets.LegacyRescue rescue)? onOpen,
+  }) => LegacyRescueAdapter(
+    open: () async {
+      final result = await openLegacyRescueForTest(transport);
+      if (result case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
+        onOpen?.call(rescue);
+      }
+      return result;
+    },
+  );
+
+  LegacyRescueAdapter failingOpener(secrets.LegacyRescueFailure failure) =>
+      LegacyRescueAdapter(open: () async => Err(failure));
+
+  Future<LegacyRescueReady> admitted(LegacyRescueAdapter adapter) async =>
+      _ready(_value<LegacyRescueAdmission>(await adapter.inspect()));
+
+  Future<LegacyRescueReady> authorized(
+    LegacyRescueAdapter adapter, {
+    String pin = '1234',
+  }) async {
+    _value<LegacyRescueAdmission>(await adapter.inspect());
+    _value<void>(await adapter.authorize(pin));
+    return admitted(adapter);
+  }
+
+  group('admission', () {
+    test(
+      'a prepared legacy store is admitted once through the native capability',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final adapter = adapterFor(transport);
+
+        final ready = await admitted(adapter);
+
+        expect(ready.pinRequired, isTrue);
+        expect(ready.wallets, hasLength(1));
+        expect(ready.wallets.single.isReadable, isTrue);
+        expect(ready.pinLockout, Duration.zero);
+        expect(transport.calls, ['inspect', 'prepare']);
+      },
+    );
+
+    test(
+      'the prepared cooldown is reported as the native budget says',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..preparation = const LegacyPreparation(
+            format: LegacyStoreFormat.cbc,
+            pinRequired: true,
+            seedCount: 1,
+            retryAfter: Duration(seconds: 30),
+          )
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+
+        final ready = await admitted(adapterFor(transport));
+
+        expect(ready.pinLockout, const Duration(seconds: 30));
+      },
+    );
+
+    test(
+      'a prepared store with no seed fails closed and releases the grant',
+      () async {
+        final transport = FakeLegacyRescueTransport()..seeds = {};
+        final adapter = adapterFor(transport);
+
+        final failure = _failure(await adapter.inspect());
+
+        expect(failure, isA<LegacyRescueStoreAmbiguousFailure>());
+        // The zero-seed inventory is out of scope, so the native session is
+        // not kept open behind a screen that could never back anything up.
+        expect(transport.calls, ['inspect', 'prepare', 'lock']);
+      },
+    );
+
+    test(
+      'a fresh install and a modern store are nominal, not failures',
+      () async {
+        final fresh = FakeLegacyRescueTransport()
+          ..inspection = const LegacyInspection(
+            format: LegacyStoreFormat.empty,
+            sourcePresent: false,
+            priorStoreHint: false,
+          );
+        final modern = FakeLegacyRescueTransport()
+          ..inspection = const LegacyInspection(
+            format: LegacyStoreFormat.gcm,
+            sourcePresent: true,
+            priorStoreHint: true,
+          );
+
+        final freshAdmission = _value(await adapterFor(fresh).inspect());
+        final modernAdmission = _value(await adapterFor(modern).inspect());
+
+        expect(
+          (freshAdmission as LegacyRescueNotApplicable).reason,
+          LegacyRescueNotApplicableReason.freshInstall,
+        );
+        expect(
+          (modernAdmission as LegacyRescueNotApplicable).reason,
+          LegacyRescueNotApplicableReason.modernStore,
+        );
+      },
+    );
+
+    test('surviving data without a store is blocked, never a rescue', () async {
+      final missing = FakeLegacyRescueTransport()
+        ..inspection = const LegacyInspection(
+          format: LegacyStoreFormat.empty,
+          sourcePresent: false,
+          priorStoreHint: true,
+        );
+      final ambiguous = FakeLegacyRescueTransport()
+        ..inspection = const LegacyInspection(
+          format: LegacyStoreFormat.mixed,
+          sourcePresent: true,
+          priorStoreHint: true,
+        );
+
+      final missingAdmission = _value(await adapterFor(missing).inspect());
+      final ambiguousAdmission = _value(await adapterFor(ambiguous).inspect());
+
+      expect(
+        (missingAdmission as LegacyRescueBlocked).cause,
+        LegacyRescueBlockedCause.storeMissing,
+      );
+      expect(
+        (ambiguousAdmission as LegacyRescueBlocked).cause,
+        LegacyRescueBlockedCause.storeAmbiguous,
+      );
+    });
+
+    test('store failures split into unreadable and ambiguous', () async {
+      for (final problem in [
+        secrets.LegacyStoreProblem.locked,
+        secrets.LegacyStoreProblem.unreadable,
+      ]) {
+        final failure = _failure(
+          await failingOpener(secrets.LegacyStoreUnavailableFailure(problem))
+              .inspect(),
+        );
+        expect(
+          failure,
+          isA<LegacyRescueStoreUnreadableFailure>(),
+          reason: '$problem',
+        );
+      }
+      for (final problem in [
+        secrets.LegacyStoreProblem.changed,
+        secrets.LegacyStoreProblem.inconsistent,
+        secrets.LegacyStoreProblem.unsupported,
+      ]) {
+        final failure = _failure(
+          await failingOpener(secrets.LegacyStoreUnavailableFailure(problem))
+              .inspect(),
+        );
+        expect(
+          failure,
+          isA<LegacyRescueStoreAmbiguousFailure>(),
+          reason: '$problem',
+        );
+      }
+      for (final failure in <secrets.LegacyRescueFailure>[
+        const secrets.LegacyRescueUnavailableFailure(),
+        const secrets.LegacySeedUnreadableFailure(),
+      ]) {
+        expect(
+          _failure(await failingOpener(failure).inspect()),
+          isA<LegacyRescueStoreUnreadableFailure>(),
+        );
+      }
+    });
+
+    test(
+      'an opener that throws becomes the bounded unreadable state',
+      () async {
+        final adapter = LegacyRescueAdapter(
+          open: () async => throw Exception('plugin went away'),
+        );
+
+        expect(
+          _failure(await adapter.inspect()),
+          isA<LegacyRescueStoreUnreadableFailure>(),
+        );
+      },
+    );
+  });
+
+  group('authorization', () {
+    test('a wrong PIN is rejected without an invented attempt count', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..authorization = const LegacyAuthorization(
+          status: LegacyAuthorizationStatus.rejected,
+          retryAfter: Duration.zero,
+        )
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final adapter = adapterFor(transport);
+      await admitted(adapter);
+
+      final failure = _failure(await adapter.authorize('9999'));
+
+      expect(failure, isA<LegacyRescuePinRejectedFailure>());
+      expect(transport.pins, ['9999']);
+    });
+
+    test('a locked budget reports the native cooldown in seconds', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..authorization = const LegacyAuthorization(
+          status: LegacyAuthorizationStatus.locked,
+          retryAfter: Duration(seconds: 60),
+        )
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final adapter = adapterFor(transport);
+      await admitted(adapter);
+
+      final failure = _failure(await adapter.authorize('1234'));
+
+      expect(
+        failure,
+        isA<LegacyRescuePinLockedFailure>().having(
+          (value) => value.remainingSeconds,
+          'remainingSeconds',
+          60,
+        ),
+      );
+    });
+
+    test('authorizing before admission is refused locally', () async {
+      final transport = FakeLegacyRescueTransport();
+      final adapter = adapterFor(transport);
+
+      expect(
+        _failure(await adapter.authorize('1234')),
+        isA<LegacyRescuePinUnavailableFailure>(),
+      );
+      expect(transport.calls, isEmpty);
+    });
+
+    test('the entered PIN stays out of the rescue and its failures', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..authorization = const LegacyAuthorization(
+          status: LegacyAuthorizationStatus.rejected,
+          retryAfter: Duration.zero,
+        )
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final adapter = adapterFor(transport);
+      await admitted(adapter);
+
+      final failure = _failure(await adapter.authorize('4242'));
+
+      expect(transport.pins, ['4242']);
+      expect(failure.logMessage, isNot(contains('4242')));
+      expect(failure.toString(), isNot(contains('4242')));
+    });
+
+    test(
+      'a PIN-protected store is never guessed open after a revoke',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final adapter = adapterFor(transport);
+        final ready = await admitted(adapter);
+        _value(await adapter.revoke());
+
+        expect(
+          _failure(await adapter.readSecret(ready.wallets.first.ref)),
+          isA<LegacyRescuePinUnavailableFailure>(),
+        );
+        expect(transport.pins, isEmpty);
+
+        // The user can still reopen it with the PIN: a fresh rescue is admitted
+        // and compared against the expected inventory before it is authorized.
+        _value(await adapter.authorize('1234'));
+        expect(transport.pins, ['1234']);
+        final reopened = await admitted(adapter);
+        expect(
+          _value(await adapter.readSecret(reopened.wallets.first.ref))
+              .isCurrent,
+          isTrue,
+        );
+      },
+    );
+  });
+
+  group('reading', () {
+    test(
+      'one unreadable wallet keeps its position beside readable ones',
+      () async {
+        final transport = FakeLegacyRescueTransport()..seeds = mixedSeeds();
+        final adapter = adapterFor(transport);
+        await authorized(adapter);
+
+        final ready = await admitted(adapter);
+
+        expect(ready.wallets, hasLength(3));
+        expect(
+          ready.wallets.where((wallet) => !wallet.isReadable),
+          hasLength(1),
+        );
+        for (final wallet in ready.wallets) {
+          final result = await adapter.readSecret(wallet.ref);
+          if (wallet.isReadable) {
+            final secret = _value(result);
+            expect(secret.isCurrent, isTrue);
+          } else {
+            expect(
+              _failure(result),
+              isA<LegacyRescueSecretUnreadableFailure>(),
+            );
+          }
+        }
+      },
+    );
+
+    test(
+      'a post-authorization inspection reads instead of reopening',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final adapter = adapterFor(transport);
+        await authorized(adapter);
+
+        await admitted(adapter);
+
+        expect(
+          transport.calls.where((call) => call == 'inspect'),
+          hasLength(1),
+        );
+        expect(
+          transport.calls.where((call) => call == 'prepare'),
+          hasLength(1),
+        );
+        expect(transport.calls, contains('readSeeds'));
+      },
+    );
+
+    test('a store holding a different count fails globally', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..seeds = {
+          'seed_${fingerprintOfWords(words)}': mnemonicValue(words),
+          'seed_${fingerprintOfBytes(List<int>.generate(32, (i) => i))}':
+              bytesValue(List<int>.generate(32, (i) => i)),
+        };
+      final adapter = adapterFor(transport);
+      final ready = await authorized(adapter);
+
+      // The store now holds one seed while the prepared inventory said two.
+      transport.seeds = {
+        'seed_${fingerprintOfWords(words)}': mnemonicValue(words),
+      };
+      transport.preparation = const LegacyPreparation(
+        format: LegacyStoreFormat.cbc,
+        pinRequired: true,
+        seedCount: 2,
+        retryAfter: Duration.zero,
+      );
+
+      expect(
+        _failure(await adapter.readSecret(ready.wallets.first.ref)),
+        isA<LegacyRescueStoreAmbiguousFailure>(),
+      );
+    });
+
+    test('a same-count replacement of the seeds fails globally', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..seeds = {
+          'seed_${fingerprintOfWords(words)}': mnemonicValue(words),
+          'seed_${fingerprintOfBytes(List<int>.generate(32, (i) => i))}':
+              bytesValue(List<int>.generate(32, (i) => i)),
+        };
+      final adapter = adapterFor(transport);
+      final ready = await authorized(adapter);
+      _value(await adapter.readSecret(ready.wallets.first.ref));
+
+      // Same count, different identities: the prepared inventory changed under
+      // the session, so nothing may be served as if it were the same store.
+      transport.seeds = {
+        'seed_${fingerprintOfBytes(List<int>.generate(32, (i) => 255 - i))}':
+            bytesValue(List<int>.generate(32, (i) => 255 - i)),
+        'seed_${fingerprintOfBytes(List<int>.generate(32, (i) => i + 1))}':
+            bytesValue(List<int>.generate(32, (i) => i + 1)),
+      };
+
+      expect(
+        _failure(await adapter.readSecret(ready.wallets.first.ref)),
+        isA<LegacyRescueStoreAmbiguousFailure>(),
+      );
+    });
+
+    test('a grant revoked outside the adapter fails closed', () async {
+      late secrets.LegacyRescue rescue;
+      final transport = FakeLegacyRescueTransport()
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final adapter = adapterFor(
+        transport,
+        onOpen: (opened) => rescue = opened,
+      );
+      final ready = await authorized(adapter);
+
+      // Another owner of the same engine revoked the native grant.
+      _secretOk(await rescue.close());
+
+      expect(
+        _failure(await adapter.readSecret(ready.wallets.first.ref)),
+        isA<LegacyRescueStoreAmbiguousFailure>(),
+      );
+    });
+
+    test('revoking invalidates a handed-out handle immediately', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final adapter = adapterFor(transport);
+      final ready = await authorized(adapter);
+      final secret = _value(await adapter.readSecret(ready.wallets.first.ref));
+      expect(secret.isCurrent, isTrue);
+
+      _value(await adapter.revoke());
+
+      expect(secret.isCurrent, isFalse);
+      expect(
+        _failure(await adapter.readSecret(ready.wallets.first.ref)),
+        isA<LegacyRescuePinUnavailableFailure>(),
+      );
+    });
+
+    test('a stale read neither caches nor authorizes', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final adapter = adapterFor(transport);
+      final ready = await authorized(adapter);
+
+      final pending = Completer<void>();
+      transport.pendingRead = pending;
+      final reading = adapter.readSecret(ready.wallets.first.ref);
+      final revoking = adapter.revoke();
+      pending.complete();
+      transport.pendingRead = null;
+
+      expect(_failure(await reading), isA<LegacyRescuePinUnavailableFailure>());
+      _value(await revoking);
+
+      // The inventory the stale read saw was never cached: the reopened
+      // session is not authorized and refuses to serve anything yet.
+      final reopened = await admitted(adapter);
+      expect(
+        _failure(await adapter.readSecret(reopened.wallets.first.ref)),
+        isA<LegacyRescuePinUnavailableFailure>(),
+      );
+      _value(await adapter.authorize('1234'));
+      expect(
+        _value(await adapter.readSecret(reopened.wallets.first.ref)).isCurrent,
+        isTrue,
+      );
+    });
+  });
+
+  group('session recovery', () {
+    test(
+      'a store without a PIN reopens and authorizes itself after a revoke',
+      () async {
+        final transport = FakeLegacyRescueTransport()
+          ..preparation = const LegacyPreparation(
+            format: LegacyStoreFormat.cbc,
+            pinRequired: false,
+            seedCount: 1,
+            retryAfter: Duration.zero,
+          )
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final adapter = adapterFor(transport);
+        final ready = await admitted(adapter);
+        _value(await adapter.revoke());
+
+        final secret = _value(
+          await adapter.readSecret(ready.wallets.first.ref),
+        );
+
+        expect(secret.isCurrent, isTrue);
+        expect(transport.pins, ['']);
+        expect(
+          transport.calls.where((call) => call == 'inspect'),
+          hasLength(2),
+        );
+
+        final reopened = await admitted(adapter);
+        expect(reopened.wallets.single.isReadable, isTrue);
+      },
+    );
+
+    test(
+      'an unconfirmed native close is retried before a new rescue opens',
+      () async {
+        final inner = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final transport = _LockFailingTransport(inner);
+        final adapter = adapterFor(transport);
+        await admitted(adapter);
+        await adapter.authorize('1234');
+
+        expect(
+          _failure(await adapter.revoke()),
+          isA<LegacyRescueUnexpectedFailure>(),
+        );
+
+        // The old grant is retried first, then the new rescue opens. Two live
+        // grants never share one engine.
+        transport.failLock = false;
+        final before = inner.calls.length;
+        final reopened = await admitted(adapter);
+
+        expect(reopened.wallets, hasLength(1));
+        expect(inner.calls.sublist(before), ['lock', 'inspect', 'prepare']);
+      },
+    );
+  });
+}
+
+T _value<T>(Result<T, LegacyRescueFailure> result) => result.fold(
+  (value) => value,
+  (failure) => fail('unexpected failure ${failure.runtimeType}'),
+);
+
+LegacyRescueFailure _failure<T>(Result<T, LegacyRescueFailure> result) =>
+    result.fold(
+      (value) => fail('unexpected value ${value.runtimeType}'),
+      (failure) => failure,
+    );
+
+LegacyRescueReady _ready(LegacyRescueAdmission admission) =>
+    switch (admission) {
+      final LegacyRescueReady ready => ready,
+      _ => fail('unexpected admission ${admission.runtimeType}'),
+    };
+
+void _secretOk(Result<void, secrets.LegacyRescueFailure> result) => result.fold(
+  (_) {},
+  (failure) => fail('unexpected failure ${failure.runtimeType}'),
+);
+
+/// Delegates to the scripted transport, and can refuse the native lock.
+final class _LockFailingTransport implements LegacyRescueTransport {
+  _LockFailingTransport(this.inner);
+
+  final FakeLegacyRescueTransport inner;
+  bool failLock = true;
+
+  @override
+  Future<LegacyInspection> inspect() => inner.inspect();
+
+  @override
+  Future<LegacyPreparation> prepare() => inner.prepare();
+
+  @override
+  Future<LegacyAuthorization> authorize(String pin) => inner.authorize(pin);
+
+  @override
+  Future<Map<String, String>> readSeeds(String grant) => inner.readSeeds(grant);
+
+  @override
+  Future<void> lock() async {
+    if (failLock) throw Exception('lock refused');
+    await inner.lock();
+  }
+}
