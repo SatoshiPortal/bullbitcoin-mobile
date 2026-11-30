@@ -538,8 +538,14 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       _picked = null;
       _previewOpen = false;
     });
-    widget.restore.discover(source);
     _push(_Step.restore);
+    final discovery = widget.restore.discover(source);
+    discovery.whenComplete(() {
+      final state = widget.restore.state;
+      if (mounted && state is BackupMetadataRestoreDiscovered) {
+        setState(() => _found = state.backups);
+      }
+    });
   }
 
   void _finishRestore(BackupRunStatus status) {
@@ -554,39 +560,34 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   Widget _restorePage(BuildContext context, BackupRunStatus status) {
     final locale = Localizations.localeOf(context).toString();
     final source = _restoreFrom ?? widget.destinations.first;
-    return BlocConsumer<BackupMetadataRestoreCubit, BackupMetadataRestoreState>(
+    return BlocBuilder<BackupMetadataRestoreCubit, BackupMetadataRestoreState>(
       bloc: widget.restore,
-      listenWhen: (_, current) => current is BackupMetadataRestoreDiscovered,
-      listener: (context, state) {
-        if (state is BackupMetadataRestoreDiscovered) {
-          setState(() => _found = state.backups);
-        }
-      },
       builder: (context, state) {
-        Widget list() => BackupMetadataRestoreListPage(
-          destination: source,
-          choices: [
-            for (final backup in _found)
-              BackupMetadataRestoreChoice(
-                wallet: backup.group.displayName,
-                stored: _stored(locale, backup.storedAt),
-                selected: identical(_picked, backup),
-                onSelect: () => setState(() => _picked = backup),
-              ),
-          ],
-          onBack: _back,
-          onContinue: _picked == null
-              ? null
-              : () {
-                  final picked = _picked;
-                  if (picked == null) return;
-                  setState(() {
-                    _restoreAction = _RestoreAction.preview;
-                    _previewOpen = true;
-                  });
-                  widget.restore.preview(picked);
-                },
-        );
+        Widget list(List<DiscoveredBackup> backups) =>
+            BackupMetadataRestoreListPage(
+              destination: source,
+              choices: [
+                for (final backup in backups)
+                  BackupMetadataRestoreChoice(
+                    wallet: backup.group.displayName,
+                    stored: _stored(locale, backup.storedAt),
+                    selected: identical(_picked, backup),
+                    onSelect: () => setState(() => _picked = backup),
+                  ),
+              ],
+              onBack: _back,
+              onContinue: _picked == null
+                  ? null
+                  : () {
+                      final picked = _picked;
+                      if (picked == null) return;
+                      setState(() {
+                        _restoreAction = _RestoreAction.preview;
+                        _previewOpen = true;
+                      });
+                      widget.restore.preview(picked);
+                    },
+            );
         return switch (state) {
           BackupMetadataRestoreInitial() || BackupMetadataRestoreLoading() =>
             const BackupMetadataRestoreRunningPage(),
@@ -610,7 +611,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
                     destination: source,
                     onChooseAnother: _pop,
                   )
-                : list(),
+                : list(backups),
           BackupMetadataRestorePreview(
             :final backup,
             :final plan,
@@ -643,7 +644,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
                       widget.restore.apply();
                     },
                   )
-                : list(),
+                : list(_found),
           BackupMetadataRestoreReported(:final report, :final choices) =>
             _result(report, choices, () => _finishRestore(status)),
         };
