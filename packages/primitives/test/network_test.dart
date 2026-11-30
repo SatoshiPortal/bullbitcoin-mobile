@@ -144,6 +144,110 @@ void main() {
     });
   });
 
+  group('Network persistence code', () {
+    const expectedCodes = <Network, String>{
+      BitcoinNetwork.mainnet: 'bitcoinMainnet',
+      BitcoinNetwork.testnet: 'bitcoinTestnet',
+      BitcoinNetwork.signet: 'bitcoinSignet',
+      BitcoinNetwork.regtest: 'bitcoinRegtest',
+      LiquidNetwork.mainnet: 'liquidMainnet',
+      LiquidNetwork.testnet: 'liquidTestnet',
+      LiquidNetwork.regtest: 'liquidRegtest',
+    };
+    final allNetworks = <Network>[
+      ...BitcoinNetwork.values,
+      ...LiquidNetwork.values,
+    ];
+
+    test('covers every network exactly once', () {
+      expect(allNetworks.toSet(), hasLength(allNetworks.length));
+      expect(expectedCodes.keys.toSet(), allNetworks.toSet());
+    });
+
+    test('maps each network to its exact chain-qualified code', () {
+      for (final network in allNetworks) {
+        expect(network.persistenceCode, expectedCodes[network]);
+      }
+    });
+
+    test('codes are unique', () {
+      final codes = allNetworks.map((network) => network.persistenceCode);
+      expect(codes.toSet(), hasLength(allNetworks.length));
+    });
+
+    test('tryNetworkFromPersistenceCode round-trips every code', () {
+      for (final network in allNetworks) {
+        expect(
+          tryNetworkFromPersistenceCode(network.persistenceCode),
+          network,
+          reason: network.persistenceCode,
+        );
+      }
+      for (final entry in expectedCodes.entries) {
+        expect(tryNetworkFromPersistenceCode(entry.value), entry.key);
+      }
+    });
+
+    test('rejects bare environment names', () {
+      for (final bare in ['mainnet', 'testnet', 'signet', 'regtest']) {
+        expect(tryNetworkFromPersistenceCode(bare), isNull, reason: bare);
+      }
+    });
+
+    test('rejects incorrect casing', () {
+      for (final rejected in [
+        'BitcoinMainnet',
+        'bitcoinmainnet',
+        'BITCOINMAINNET',
+        'liquidMainNet',
+        'LiquidTestnet',
+      ]) {
+        expect(
+          tryNetworkFromPersistenceCode(rejected),
+          isNull,
+          reason: rejected,
+        );
+      }
+    });
+
+    test('rejects surrounding or embedded whitespace', () {
+      for (final rejected in [
+        ' bitcoinMainnet',
+        'bitcoinMainnet ',
+        ' bitcoinMainnet ',
+        'bitcoin Mainnet',
+        'bitcoinMainnet\n',
+        '\tliquidRegtest',
+      ]) {
+        expect(
+          tryNetworkFromPersistenceCode(rejected),
+          isNull,
+          reason: rejected,
+        );
+      }
+    });
+
+    test('rejects the empty string', () {
+      expect(tryNetworkFromPersistenceCode(''), isNull);
+    });
+
+    test('rejects liquidSignet, which Liquid does not support', () {
+      expect(tryNetworkFromPersistenceCode('liquidSignet'), isNull);
+    });
+
+    test('rejects unknown codes without guessing', () {
+      for (final unknown in [
+        'dogecoinMainnet',
+        'bitcoin',
+        'liquid',
+        'bitcoinMainnetV2',
+        'network:bitcoinMainnet',
+      ]) {
+        expect(tryNetworkFromPersistenceCode(unknown), isNull, reason: unknown);
+      }
+    });
+  });
+
   test('the sealed Network base exposes env, isMainnet and coinType', () {
     // A caller holding the sealed type crosses the chain without knowing it.
     const networks = <Network>[
