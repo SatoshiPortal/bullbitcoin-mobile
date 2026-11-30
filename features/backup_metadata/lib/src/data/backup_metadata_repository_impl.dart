@@ -1115,8 +1115,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           const _OperationFailure.unexpected(
             reason: BackupActionReason.authorizationRequired,
           ),
-        BackupStorageCancelledFailure() => const _OperationFailure.unexpected(
-          reason: BackupActionReason.cancelled,
+        BackupStorageCancelledFailure() => const _OperationFailure(
+          BackupMetadataCancelledFailure(),
+          BackupActionReason.cancelled,
         ),
         BackupStoragePermissionRevokedFailure() =>
           const _OperationFailure.unexpected(

@@ -348,5 +348,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "failureCancelled": "Annulé. Rien n’a changé."
 }

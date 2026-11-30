@@ -38,6 +38,12 @@ final class BackupMetadataAccountChangedFailure extends BackupMetadataFailure {
   const BackupMetadataAccountChangedFailure();
 }
 
+/// The user dismissed the system screen that chooses or authorizes the
+/// location. Nothing changed.
+final class BackupMetadataCancelledFailure extends BackupMetadataFailure {
+  const BackupMetadataCancelledFailure();
+}
+
 final class BackupMetadataUnexpectedFailure extends BackupMetadataFailure {
   const BackupMetadataUnexpectedFailure();
 }

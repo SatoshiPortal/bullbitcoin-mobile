@@ -431,5 +431,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "failureCancelled": "Cancelled. Nothing changed."
 }
