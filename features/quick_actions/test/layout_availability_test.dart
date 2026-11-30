@@ -2,9 +2,9 @@ import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const defaults = [
-  QuickAction.settings,
   QuickAction.history,
   QuickAction.transfer,
+  QuickAction.support,
   QuickAction.toggleAmounts,
 ];
 const walletActions = {...defaults, QuickAction.map};
@@ -31,7 +31,6 @@ void main() {
       QuickAction.priceHistory,
       QuickAction.transfer,
       QuickAction.history,
-      QuickAction.settings,
     ]);
     expect(selection.actions, [QuickAction.pay, QuickAction.map]);
   });
@@ -50,10 +49,10 @@ void main() {
       expect(layout.primary, isEmpty);
       expect(layout.more, [
         QuickAction.toggleAmounts,
+        QuickAction.support,
         QuickAction.map,
         QuickAction.transfer,
         QuickAction.history,
-        QuickAction.settings,
       ]);
       expect(selection.actions, chosen);
     }

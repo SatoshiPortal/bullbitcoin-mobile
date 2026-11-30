@@ -3,7 +3,6 @@ enum QuickAction {
   map('map'),
   transfer('transfer'),
   history('history'),
-  settings('settings'),
   pay('pay'),
   exchange('exchange'),
   support('support'),
@@ -36,9 +35,9 @@ final class QuickActionsLayout {
   QuickActionsLayout._(this.primary, this.more);
 
   static const defaults = [
-    QuickAction.settings,
     QuickAction.history,
     QuickAction.transfer,
+    QuickAction.support,
   ];
 
   /// The Home row on iOS, where the exchange stays hidden.
@@ -56,7 +55,6 @@ final class QuickActionsLayout {
     QuickAction.map,
     QuickAction.transfer,
     QuickAction.history,
-    QuickAction.settings,
   ];
 
   final List<QuickAction> primary;

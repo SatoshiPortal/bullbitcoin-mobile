@@ -4,8 +4,13 @@ import 'package:flutter/services.dart';
 
 class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
+  final List<Widget> actions;
 
-  const WalletHomeAppBar({super.key, required this.title});
+  const WalletHomeAppBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -20,6 +25,8 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       centerTitle: true,
       title: title,
+      actionsPadding: const EdgeInsets.only(right: 8),
+      actions: actions,
     );
   }
 }

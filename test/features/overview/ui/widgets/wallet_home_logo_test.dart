@@ -1,5 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:settings/testing.dart';
+import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bb_mobile/router.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,6 +39,35 @@ void main() {
       expect(AppRouter.walletHomeAppBar().preferredSize.height, kToolbarHeight);
     });
   }
+
+  testWidgets('the top bar shows the shared settings gear', (tester) async {
+    final settings = _Settings();
+    when(() => settings.state).thenReturn(const SettingsState());
+    when(() => settings.stream).thenAnswer((_) => const Stream.empty());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<SettingsCubit>.value(
+          value: settings,
+          child: Scaffold(appBar: AppRouter.walletHomeAppBar()),
+        ),
+      ),
+    );
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    final gear = find.byTooltip(l10n.settingsScreenTitle);
+    expect(gear, findsOneWidget);
+    expect(tester.getSize(gear).width, greaterThanOrEqualTo(48));
+    expect(tester.getSize(gear).height, greaterThanOrEqualTo(48));
+    final icon = tester.widget<Image>(
+      find.descendant(of: gear, matching: find.byType(Image)),
+    );
+    expect(
+      (icon.image as AssetImage).assetName,
+      Assets.icons.settingsLine.path,
+    );
+  });
 
   testWidgets('the wallet logo keeps its size and seven-tap activation', (
     tester,

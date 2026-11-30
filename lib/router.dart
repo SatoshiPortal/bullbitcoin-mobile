@@ -20,6 +20,7 @@ import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:backups/backups.dart';
 import 'package:bull_recoverbull/storage.dart';
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ark/ark_ui_setup.dart';
 import 'package:bull_exchange/bull_exchange.dart'
@@ -112,6 +113,20 @@ class AppRouter {
         ),
       ),
     ),
+    actions: [
+      Builder(
+        builder: (context) => IconButton(
+          tooltip: context.loc.settingsScreenTitle,
+          onPressed: () => SettingsNavigation.open(context),
+          icon: Image.asset(
+            Assets.icons.settingsLine.path,
+            width: 32,
+            height: 32,
+            color: context.appColors.onPrimary,
+          ),
+        ),
+      ),
+    ],
   );
 
   static Widget withBackupWarning(Widget child) =>
@@ -259,8 +274,6 @@ class AppRouter {
         SwapNavigation.open(context);
       case QuickAction.history:
         TransactionsNavigation.openHistory(context);
-      case QuickAction.settings:
-        SettingsNavigation.open(context);
       case QuickAction.support:
         Support.contactSupport(context);
       case QuickAction.priceHistory:

@@ -27,10 +27,10 @@ void main() {
   const transfer = QuickAction.transfer;
   const support = QuickAction.support;
   const history = QuickAction.history;
-  const settings = QuickAction.settings;
+  const other = QuickAction.priceHistory;
   const pay = QuickAction.pay;
   const amounts = QuickAction.toggleAmounts;
-  const available = {map, transfer, support, history, settings, pay, amounts};
+  const available = {map, transfer, support, history, other, pay, amounts};
 
   QuickActionsEditorLayout editor(QuickActionSelection selection) =>
       QuickActionsEditorLayout(selection: selection, available: available);
@@ -38,26 +38,26 @@ void main() {
   group('divider layout', () {
     test('post-removal indices include the fixed separator', () {
       final layout = editor(
-        QuickActionSelection([map, transfer], more: [history, settings]),
+        QuickActionSelection([map, transfer], more: [history, other]),
       );
       expect(layout.items, [
         map,
         transfer,
         null,
         history,
-        settings,
+        other,
         pay,
         amounts,
         support,
       ]);
       final moved = layout.move(0, 1);
       expect(moved.actions, [transfer, map]);
-      expect(moved.more, [history, settings, pay, amounts, support]);
+      expect(moved.more, [history, other, pay, amounts, support]);
       final toMore = layout.move(0, 2);
       expect(toMore.actions, [transfer]);
-      expect(toMore.more, [map, history, settings, pay, amounts, support]);
+      expect(toMore.more, [map, history, other, pay, amounts, support]);
       expect(layout.move(2, 0).actions, [map, transfer]);
-      expect(layout.move(2, 0).more, [history, settings]);
+      expect(layout.move(2, 0).more, [history, other]);
     });
 
     test(
@@ -66,32 +66,29 @@ void main() {
         final layout = editor(
           QuickActionSelection(
             [map, transfer, support],
-            more: [history, settings],
+            more: [history, other],
           ),
         );
         final moved = layout.move(4, 3);
         expect(moved.actions, [map, transfer, history]);
-        expect(moved.more, [support, settings, pay, amounts]);
+        expect(moved.more, [support, other, pay, amounts]);
       },
     );
 
     test('moves into empty Home and preserves More ordering', () {
       final layout = editor(
-        QuickActionSelection([], more: [settings, history, pay]),
+        QuickActionSelection([], more: [other, history, pay]),
       );
       final moved = layout.move(2, 0);
       expect(moved.actions, [history]);
-      expect(moved.more, [settings, pay, amounts, support, map, transfer]);
+      expect(moved.more, [other, pay, amounts, support, map, transfer]);
       final reordered = editor(moved).move(2, 4);
-      expect(reordered.more, [pay, amounts, settings, support, map, transfer]);
+      expect(reordered.more, [pay, amounts, other, support, map, transfer]);
     });
 
     test('semantic moves match their drag destinations', () {
       final layout = editor(
-        QuickActionSelection(
-          [map, transfer, support],
-          more: [history, settings],
-        ),
+        QuickActionSelection([map, transfer, support], more: [history, other]),
       );
       final home = layout.moveToHome(history);
       final dragHome = layout.move(
@@ -111,49 +108,43 @@ void main() {
 
     test('a drop on a tile of the same zone takes that cell', () {
       final layout = editor(
-        QuickActionSelection(
-          [map, transfer, support],
-          more: [history, settings],
-        ),
+        QuickActionSelection([map, transfer, support], more: [history, other]),
       );
       expect(layout.dropOn(map, support).actions, [transfer, support, map]);
       expect(layout.dropOn(support, map).actions, [support, map, transfer]);
       final more = layout.dropOn(history, pay);
       expect(more.actions, [map, transfer, support]);
-      expect(more.more, [settings, pay, history, amounts]);
+      expect(more.more, [other, pay, history, amounts]);
       expect(layout.dropOn(map, map), same(layout.move(0, 0)));
     });
 
     test('a drop across zones lands before the target tile', () {
       final layout = editor(
-        QuickActionSelection([map, transfer], more: [history, settings]),
+        QuickActionSelection([map, transfer], more: [history, other]),
       );
-      final toMore = layout.dropOn(map, settings);
+      final toMore = layout.dropOn(map, other);
       expect(toMore.actions, [transfer]);
-      expect(toMore.more, [history, map, settings, pay, amounts, support]);
-      final toHome = layout.dropOn(settings, transfer);
-      expect(toHome.actions, [map, settings, transfer]);
+      expect(toMore.more, [history, map, other, pay, amounts, support]);
+      final toHome = layout.dropOn(other, transfer);
+      expect(toHome.actions, [map, other, transfer]);
       expect(toHome.more, [history, pay, amounts, support]);
     });
 
     test('a drop on a full Home ejects its last action into More', () {
       final layout = editor(
-        QuickActionSelection(
-          [map, transfer, support],
-          more: [history, settings],
-        ),
+        QuickActionSelection([map, transfer, support], more: [history, other]),
       );
-      final onTile = layout.dropOn(settings, map);
-      expect(onTile.actions, [settings, map, transfer]);
+      final onTile = layout.dropOn(other, map);
+      expect(onTile.actions, [other, map, transfer]);
       expect(onTile.more, [support, history, pay, amounts]);
-      final atEnd = layout.dropAtEnd(settings, onHome: true);
-      expect(atEnd.actions, layout.moveToHome(settings).actions);
-      expect(atEnd.more, layout.moveToHome(settings).more);
+      final atEnd = layout.dropAtEnd(other, onHome: true);
+      expect(atEnd.actions, layout.moveToHome(other).actions);
+      expect(atEnd.more, layout.moveToHome(other).more);
     });
 
     test('a drop at the end of a zone appends to it', () {
       final layout = editor(
-        QuickActionSelection([map, transfer], more: [history, settings]),
+        QuickActionSelection([map, transfer], more: [history, other]),
       );
       expect(layout.dropAtEnd(map, onHome: true).actions, [transfer, map]);
       expect(layout.dropAtEnd(history, onHome: true).actions, [
@@ -163,7 +154,7 @@ void main() {
       ]);
       final toMore = layout.dropAtEnd(map, onHome: false);
       expect(toMore.actions, [transfer]);
-      expect(toMore.more, [history, settings, pay, amounts, support, map]);
+      expect(toMore.more, [history, other, pay, amounts, support, map]);
       expect(layout.dropAtEnd(transfer, onHome: true), same(layout.move(1, 1)));
     });
 
@@ -171,13 +162,13 @@ void main() {
       final layout = QuickActionsEditorLayout(
         selection: QuickActionSelection(
           [map, QuickAction.exchange, transfer],
-          more: [history, QuickAction.support, settings],
+          more: [history, QuickAction.support, other],
         ),
-        available: {map, transfer, history, settings},
+        available: {map, transfer, history, other},
       );
       final moved = layout.move(layout.items.indexOf(history), 0);
       expect(moved.actions, [history, QuickAction.exchange, map, transfer]);
-      expect(moved.more, [settings, QuickAction.support]);
+      expect(moved.more, [other, QuickAction.support]);
     });
 
     test(
@@ -254,13 +245,13 @@ void main() {
         });
         expect(
           await facade.save(
-            QuickActionSelection([map], more: [settings, history]),
+            QuickActionSelection([map], more: [other, history]),
           ),
           isA<Ok<void, QuickActionsFailure>>(),
         );
         expect(jsonDecode(storage.value as String), {
           'home': ['map'],
-          'more': ['settings', 'history'],
+          'more': ['priceHistory', 'history'],
         });
         facade.close();
         final reloadedFacade = createQuickActionsCubit(
@@ -270,7 +261,7 @@ void main() {
         );
         final reloaded = await reloadedFacade.load();
         expect(reloaded?.actions, [map]);
-        expect(reloaded?.more, [settings, history]);
+        expect(reloaded?.more, [other, history]);
         expect(storage.writes, 2);
         reloadedFacade.close();
       },
