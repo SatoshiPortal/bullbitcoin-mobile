@@ -1,6 +1,6 @@
-import 'package:preferences/preferences.dart';
 import 'package:mempool/mempool.dart';
 import 'package:meta/meta.dart';
+import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 
 import '../mempool_settings_network.dart';
@@ -12,11 +12,11 @@ class LoadMempoolServerDataUsecase {
   const LoadMempoolServerDataUsecase(this._mempool, this._preferences);
 
   @useResult
-  Future<Result<MempoolServerSelection, MempoolFailure>> execute({
-    required bool isLiquid,
-  }) async => withMempoolSettingsNetwork(
+  Future<Result<MempoolServerSelection, MempoolFailure>> execute(
+    Network network,
+  ) async => withMempoolSettingsNetwork(
     await _preferences.readActiveEnvironment(),
-    isLiquid: isLiquid,
+    network: network,
     operation: (network) => _mempool.servers.fetch(network: network),
   );
 }

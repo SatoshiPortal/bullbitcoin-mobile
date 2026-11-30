@@ -6,10 +6,9 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
+import 'package:sqlite3/sqlite3.dart' show Database, Row, SqliteException;
 
 import 'mempool_database.dart';
-import 'mempool_network_code.dart';
 import 'mempool_seeds.dart';
 import 'mempool_store.dart';
 
@@ -18,7 +17,7 @@ const mempoolFreshReceipt = 'fresh-v1/mempool';
 
 final class MempoolImport implements LegacyImportParticipant {
   final File file;
-  final List<String> defaultServers;
+  final Map<Network, String> defaultServers;
   final DatabaseKeys? testingKeys;
   final Future<void> Function(String)? checkpoint;
   final bool retainRuntimeStore;
@@ -26,12 +25,13 @@ final class MempoolImport implements LegacyImportParticipant {
 
   MempoolImport({
     required this.file,
-    required List<String> defaultServers,
+    required Map<Network, String> defaultServers,
     this.testingKeys,
     this.checkpoint,
     this.retainRuntimeStore = false,
-  }) : defaultServers = List.unmodifiable(defaultServers) {
-    if (defaultServers.length != 4) {
+  }) : defaultServers = Map.unmodifiable(defaultServers) {
+    if (defaultServers.length != MempoolSeeds.supportedNetworks.length ||
+        !MempoolSeeds.supportedNetworks.every(defaultServers.containsKey)) {
       throw ArgumentError('Four networks required');
     }
   }
@@ -139,7 +139,7 @@ Future<Result<OwnerReadiness, LegacyImportFailure>> readMempoolReadiness(
 
 final class _PreparedMempool implements PreparedOwner {
   final MempoolStore store;
-  final List<String> defaults;
+  final Map<Network, String> defaults;
   final Future<void> Function(String)? checkpoint;
 
   const _PreparedMempool(this.store, this.defaults, this.checkpoint);
@@ -219,11 +219,9 @@ final class _PreparedMempool implements PreparedOwner {
     final expected =
         <(String, String), ({Object? isCustom, Object? enableSsl})>{};
     for (final row in originals) {
-      final isTestnet = _legacyFlag(row['is_testnet']);
-      final isLiquid = _legacyFlag(row['is_liquid']);
-      if (isTestnet == null || isLiquid == null) return false;
-      final code = _legacyNetworkCode(isTestnet: isTestnet, isLiquid: isLiquid);
-      final key = (row['url'] as String, code.code);
+      final network = _legacyServerNetwork(row);
+      if (network == null) return false;
+      final key = (row['url'] as String, network.persistenceCode);
       if (expected.containsKey(key)) {
         // Two legacy rows for one (url, network) cannot be represented.
         return false;
@@ -283,10 +281,7 @@ final class _PreparedMempool implements PreparedOwner {
         }
         await MempoolSeeds.seedDefaultServers(
           store.database,
-          bitcoinMainnet: defaults[0],
-          bitcoinTestnet: defaults[1],
-          liquidMainnet: defaults[2],
-          liquidTestnet: defaults[3],
+          servers: defaults,
         );
         await MempoolSeeds.seedDefaultSettings(store.database);
         final servers = await store.database
@@ -302,12 +297,11 @@ final class _PreparedMempool implements PreparedOwner {
             )) {
           throw const _FreshConflict();
         }
-        for (var index = 0; index < defaults.length; index++) {
+        for (final entry in defaults.entries) {
           if (!servers.any(
             (row) =>
-                row.read<String>('url') == defaults[index] &&
-                row.read<String>('network') ==
-                    MempoolSeeds.defaultNetworks[index].code &&
+                row.read<String>('url') == entry.value &&
+                row.read<String>('network') == entry.key.persistenceCode &&
                 row.read<int>('is_custom') == 0 &&
                 row.read<int>('enable_ssl') == 1,
           )) {
@@ -349,23 +343,18 @@ final class _FreshConflict implements Exception {
   const _FreshConflict();
 }
 
-/// Reads a legacy SQLite boolean, accepting only the 0/1 the published schema
-/// allows. Anything else fails the import rather than guessing a network.
-bool? _legacyFlag(Object? value) => switch (value) {
-  0 => false,
-  1 => true,
-  _ => null,
-};
-
-/// The one place the published legacy representation becomes a stored code.
-/// All four combinations exist in published data; `(true, true)` is the
-/// easiest to swap.
-MempoolNetworkCode _legacyNetworkCode({
-  required bool isTestnet,
-  required bool isLiquid,
-}) => switch ((isLiquid, isTestnet)) {
-  (true, true) => MempoolNetworkCode.liquidTestnet,
-  (true, false) => MempoolNetworkCode.liquidMainnet,
-  (false, true) => MempoolNetworkCode.bitcoinTestnet,
-  (false, false) => MempoolNetworkCode.bitcoinMainnet,
-};
+/// The one place the published legacy representation becomes a [Network].
+///
+/// The legacy table stores `is_testnet` and `is_liquid` as SQLite integers.
+/// All four 0/1 combinations exist in published data, and any other value —
+/// including NULL, text or 2 — fails the import rather than guessing a
+/// network. This reads raw SQL values on purpose: no Dart boolean identity
+/// crosses this boundary.
+Network? _legacyServerNetwork(Row row) =>
+    switch ((row['is_testnet'], row['is_liquid'])) {
+      (0, 0) => BitcoinNetwork.mainnet,
+      (1, 0) => BitcoinNetwork.testnet,
+      (0, 1) => LiquidNetwork.mainnet,
+      (1, 1) => LiquidNetwork.testnet,
+      _ => null,
+    };

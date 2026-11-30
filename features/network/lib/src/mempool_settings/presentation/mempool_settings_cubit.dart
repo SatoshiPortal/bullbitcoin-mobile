@@ -31,16 +31,16 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
     required this._checkStatusUsecase,
   }) : super(const MempoolSettingsState());
 
-  Future<void> loadData({bool? isLiquid}) async {
+  Future<void> loadData({MempoolSettingsChain? chain}) async {
     emit(
       state.copyWith(
-        isLiquid: isLiquid ?? state.isLiquid,
+        network: chain?.selection ?? state.network,
         isLoading: true,
         failure: null,
       ),
     );
     try {
-      await _fetchAndApplyData();
+      await _fetchAndApplyData(state.network);
     } finally {
       emit(state.copyWith(isLoading: false));
     }
@@ -63,7 +63,7 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
   Future<void> refresh() async {
     emit(state.copyWith(isLoading: true));
     try {
-      await _fetchAndApplyData();
+      await _fetchAndApplyData(state.network);
       final defaultServer = state.defaultServer;
       final customServer = state.customServer;
       await Future.wait([
@@ -75,12 +75,13 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
     }
   }
 
-  Future<void> _fetchAndApplyData() async {
-    switch (await _loadDataUsecase.execute(isLiquid: state.isLiquid)) {
+  Future<void> _fetchAndApplyData(Network network) async {
+    switch (await _loadDataUsecase.execute(network)) {
       case Ok(:final value):
         final custom = value.customServer;
         emit(
           state.copyWith(
+            network: value.defaultServer.network,
             defaultServer: MempoolServerRow(value.defaultServer),
             customServer: custom == null ? null : MempoolServerRow(custom),
           ),
@@ -95,7 +96,7 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
 
     switch (await _setCustomServerUsecase.execute(
       url,
-      isLiquid: state.isLiquid,
+      network: state.network,
       enableSsl: enableSsl,
     )) {
       case Ok():
@@ -111,9 +112,7 @@ class MempoolSettingsCubit extends Cubit<MempoolSettingsState> {
   Future<void> deleteCustomServer() async {
     emit(state.copyWith(isDeletingServer: true, failure: null));
 
-    switch (await _deleteCustomServerUsecase.execute(
-      isLiquid: state.isLiquid,
-    )) {
+    switch (await _deleteCustomServerUsecase.execute(state.network)) {
       case Ok():
         emit(state.copyWith(customServer: null, isDeletingServer: false));
       case Err(:final failure):

@@ -1,10 +1,11 @@
 import 'package:bull_logger/bull_logger.dart';
 import 'package:drift/drift.dart';
-import 'package:mempool/src/data/mempool_network_code.dart';
+import 'package:primitives/primitives.dart';
 
 import 'mempool_dao.drift.dart';
 import 'models/mempool_server_model.dart';
 import 'tables/mempool_servers_table.dart';
+import 'tables/mempool_servers_table.drift.dart';
 import 'tables/mempool_settings_table.dart';
 
 @DriftAccessor(tables: [MempoolServers, MempoolSettings])
@@ -17,7 +18,7 @@ class MempoolDao extends DatabaseAccessor<GeneratedDatabase>
       final row = server.toSqlite();
       await transaction(() async {
         await managers.mempoolServers
-            .filter((f) => f.network(server.network))
+            .filter((f) => f.network(server.network.persistenceCode))
             .filter((f) => f.isCustom(true))
             .delete();
         await into(mempoolServers).insert(row);
@@ -34,34 +35,28 @@ class MempoolDao extends DatabaseAccessor<GeneratedDatabase>
     }
   }
 
-  Future<MempoolServerModel?> fetchCustomServerByNetwork(
-    MempoolNetworkCode network,
-  ) async {
+  Future<MempoolServerRow?> fetchCustomServerByNetwork(Network network) {
     return _fetchServerByNetwork(network, isCustom: true);
   }
 
-  Future<MempoolServerModel?> fetchDefaultServerByNetwork(
-    MempoolNetworkCode network,
-  ) async {
+  Future<MempoolServerRow?> fetchDefaultServerByNetwork(Network network) {
     return _fetchServerByNetwork(network, isCustom: false);
   }
 
-  Future<MempoolServerModel?> _fetchServerByNetwork(
-    MempoolNetworkCode network, {
+  Future<MempoolServerRow?> _fetchServerByNetwork(
+    Network network, {
     required bool isCustom,
-  }) async {
-    final row = await managers.mempoolServers
-        .filter((f) => f.network(network.code))
+  }) {
+    return managers.mempoolServers
+        .filter((f) => f.network(network.persistenceCode))
         .filter((f) => f.isCustom(isCustom))
         .getSingleOrNull();
-
-    return row == null ? null : MempoolServerModel.fromSqlite(row);
   }
 
-  Future<bool> deleteCustomServer(MempoolNetworkCode network) async {
+  Future<bool> deleteCustomServer(Network network) async {
     try {
       final deleted = await managers.mempoolServers
-          .filter((f) => f.network(network.code))
+          .filter((f) => f.network(network.persistenceCode))
           .filter((f) => f.isCustom(true))
           .delete();
 

@@ -1,15 +1,17 @@
-import 'package:mempool/src/data/mempool_network_code.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.drift.dart';
 import 'package:mempool/src/domain/entities/mempool_server.dart';
+import 'package:primitives/primitives.dart';
 
 /// Pure persistence mirror of a `mempool_servers` row.
 ///
-/// [network] holds a [MempoolNetworkCode] name. Encoding and decoding live
-/// here so every write goes through one total, chain-qualified mapping, and a
-/// row this build does not understand can never be turned into an entity.
+/// [network] is decoded from its chain-qualified
+/// [NetworkPersistenceCode.persistenceCode] once, in [fromSqlite], and encoded
+/// in [toSqlite]. A stored code this build does not know — or one for a
+/// network Mempool has no public explorer for — never becomes a network: the
+/// decode returns `null` and the repository reports a typed load failure.
 class MempoolServerModel {
   final String url;
-  final String network;
+  final Network network;
   final bool isCustom;
   final bool enableSsl;
 
@@ -20,23 +22,29 @@ class MempoolServerModel {
     this.enableSsl = true,
   });
 
-  factory MempoolServerModel.fromSqlite(MempoolServerRow row) {
+  /// Decodes a row, or `null` when its stored code is not a network this
+  /// build can reach.
+  static MempoolServerModel? fromSqlite(MempoolServerRow row) {
+    final network = tryNetworkFromPersistenceCode(row.network);
+    if (network == null ||
+        !NetworkCapabilities.supports(
+          network,
+          NetworkCapability.publicExplorer,
+        )) {
+      return null;
+    }
     return MempoolServerModel(
       url: row.url,
-      network: row.network,
+      network: network,
       isCustom: row.isCustom,
       enableSsl: row.enableSsl,
     );
   }
 
-  /// Encodes [entity] for storage, or `null` when Mempool has no public
-  /// explorer for its network.
-  static MempoolServerModel? fromEntity(MempoolServer entity) {
-    final code = MempoolNetworkCode.encode(entity.network);
-    if (code == null) return null;
+  static MempoolServerModel fromEntity(MempoolServer entity) {
     return MempoolServerModel(
       url: entity.url,
-      network: code.code,
+      network: entity.network,
       isCustom: entity.isCustom,
       enableSsl: entity.enableSsl,
     );
@@ -45,20 +53,16 @@ class MempoolServerModel {
   MempoolServerRow toSqlite() {
     return MempoolServerRow(
       url: url,
-      network: network,
+      network: network.persistenceCode,
       isCustom: isCustom,
       enableSsl: enableSsl,
     );
   }
 
-  /// Decodes the row into a domain entity, or `null` when [network] is a code
-  /// this build does not know.
-  MempoolServer? toEntity() {
-    final code = MempoolNetworkCode.tryFromCode(network);
-    if (code == null) return null;
+  MempoolServer toEntity() {
     return MempoolServer.existing(
       url: url,
-      network: code.network,
+      network: network,
       isCustom: isCustom,
       enableSsl: enableSsl,
     );

@@ -1,50 +1,36 @@
 import 'package:drift/drift.dart';
+import 'package:primitives/primitives.dart';
 
 import 'mempool_dao.dart';
-import 'mempool_network_code.dart';
 import 'tables/mempool_servers_table.drift.dart';
 import 'tables/mempool_settings_table.drift.dart';
 
 class MempoolSeeds {
-  /// Persisted network of each default server URL, in seed order. Callers pass
-  /// the four URLs positionally, so this list is the single place that order
-  /// is defined.
-  static const defaultNetworks = <MempoolNetworkCode>[
-    MempoolNetworkCode.bitcoinMainnet,
-    MempoolNetworkCode.bitcoinTestnet,
-    MempoolNetworkCode.liquidMainnet,
-    MempoolNetworkCode.liquidTestnet,
+  /// The networks Mempool can reach with a public explorer. Seeds, settings and
+  /// import all cover exactly these four.
+  static const supportedNetworks = <Network>[
+    BitcoinNetwork.mainnet,
+    BitcoinNetwork.testnet,
+    LiquidNetwork.mainnet,
+    LiquidNetwork.testnet,
   ];
 
-  /// The four default URLs, ordered like [defaultNetworks].
-  static List<String> orderedUrls({
-    required String bitcoinMainnet,
-    required String bitcoinTestnet,
-    required String liquidMainnet,
-    required String liquidTestnet,
-  }) => [bitcoinMainnet, bitcoinTestnet, liquidMainnet, liquidTestnet];
-
+  /// Seeds the four default servers, one per supported network.
+  ///
+  /// [servers] maps each network to its URL, so a URL can never drift onto
+  /// another network through positional ordering.
   static Future<void> seedDefaultServers(
     GeneratedDatabase database, {
-    required String bitcoinMainnet,
-    required String bitcoinTestnet,
-    required String liquidMainnet,
-    required String liquidTestnet,
+    required Map<Network, String> servers,
   }) async {
     final dao = MempoolDao(database);
-    final urls = orderedUrls(
-      bitcoinMainnet: bitcoinMainnet,
-      bitcoinTestnet: bitcoinTestnet,
-      liquidMainnet: liquidMainnet,
-      liquidTestnet: liquidTestnet,
-    );
-    for (var index = 0; index < defaultNetworks.length; index++) {
+    for (final entry in servers.entries) {
       await dao
           .into(dao.mempoolServers)
           .insertOnConflictUpdate(
             MempoolServerRow(
-              url: urls[index],
-              network: defaultNetworks[index].code,
+              url: entry.value,
+              network: entry.key.persistenceCode,
               isCustom: false,
               enableSsl: true,
             ),
@@ -54,12 +40,12 @@ class MempoolSeeds {
 
   static Future<void> seedDefaultSettings(GeneratedDatabase database) async {
     final dao = MempoolDao(database);
-    for (final network in defaultNetworks) {
+    for (final network in supportedNetworks) {
       await dao
           .into(dao.mempoolSettings)
           .insertOnConflictUpdate(
             MempoolSettingsRow(
-              network: network.code,
+              network: network.persistenceCode,
               useForFeeEstimation: true,
             ),
           );

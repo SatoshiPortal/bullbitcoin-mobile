@@ -4,8 +4,8 @@ import 'package:drift/drift.dart';
 class MempoolServers extends Table {
   TextColumn get url => text()();
 
-  /// A [MempoolNetworkCode] name — never a bare `Network.name`, which is not
-  /// unique across chains.
+  /// The chain-qualified persistence code from `package:primitives` — never a
+  /// bare `Network.name`, which is not unique across chains.
   TextColumn get network => text()();
 
   BoolColumn get isCustom => boolean()();

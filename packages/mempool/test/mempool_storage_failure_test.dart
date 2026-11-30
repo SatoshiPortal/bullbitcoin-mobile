@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:bull_tor/tor.dart';
 import 'package:mempool/mempool.dart';
 import 'package:mempool/testing.dart';
-import 'package:mempool/src/data/mempool_network_code.dart';
 import 'package:mempool/src/data/mempool_seeds.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.drift.dart';
@@ -83,22 +82,20 @@ void main() {
     bool isCustom = false,
     bool enableSsl = true,
   }) async {
-    final code = MempoolNetworkCode.encode(network);
-    if (code == null) throw StateError('Unsupported test network: $network');
+    final storedNetwork = network.persistenceCode;
     await database
         .into(database.mempoolServers)
         .insert(
           MempoolServersCompanion.insert(
             url: url,
-            network: code.code,
+            network: storedNetwork,
             isCustom: isCustom,
             enableSsl: Value(enableSsl),
           ),
         );
   }
 
-  for (final persisted in MempoolSeeds.defaultNetworks) {
-    final network = persisted.network;
+  for (final network in MempoolSeeds.supportedNetworks) {
     group('$network storage resolution', () {
       setUp(() => insertServer(network, 'public.example.com/base'));
 
@@ -401,9 +398,61 @@ void main() {
             isA<Err>(),
           );
         }
+        final server = MempoolServer.existing(
+          url: 'unsupported.example.com',
+          network: network,
+          isCustom: true,
+        );
+        expect(await mempool.servers.store(server), isA<Err>());
+        expect(await mempool.servers.trash(network: network), isA<Err>());
+        expect(await mempool.servers.validate(server), isA<Err>());
+        expect(
+          MempoolServer.tryCreateCustom(
+            url: 'unsupported.example.com',
+            network: network,
+          ),
+          isA<Err>(),
+        );
         expect(reads.customReads, 0);
         expect(reads.defaultReads, 0);
       },
     );
   }
+
+  group('default seeds', () {
+    test(
+      'associates each URL with its network whatever the map order',
+      () async {
+        await MempoolSeeds.seedDefaultServers(
+          database,
+          servers: {
+            LiquidNetwork.testnet: 'shared.example',
+            BitcoinNetwork.mainnet: 'shared.example',
+            LiquidNetwork.mainnet: 'liquid.example',
+            BitcoinNetwork.testnet: 'test.example',
+          },
+        );
+
+        final rows = await database.select(database.mempoolServers).get();
+        expect(rows.map((row) => (row.url, row.network)).toSet(), {
+          ('shared.example', 'bitcoinMainnet'),
+          ('shared.example', 'liquidTestnet'),
+          ('liquid.example', 'liquidMainnet'),
+          ('test.example', 'bitcoinTestnet'),
+        });
+      },
+    );
+
+    test('seeds one settings row per supported network', () async {
+      await MempoolSeeds.seedDefaultSettings(database);
+
+      final rows = await database.select(database.mempoolSettings).get();
+      expect(rows.map((row) => row.network).toSet(), {
+        'bitcoinMainnet',
+        'bitcoinTestnet',
+        'liquidMainnet',
+        'liquidTestnet',
+      });
+    });
+  });
 }
