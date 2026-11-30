@@ -145,6 +145,30 @@ final class _Repository implements BackupMetadataRepository {
     );
   }
 
+  Set<String>? stagedGroups;
+  bool failStageGroups = false;
+
+  Future<Result<BackupConfirmation, BackupMetadataFailure>> stageGroups(
+    BackupConfirmation authorized,
+    Set<String> groups,
+  ) async {
+    calls.add('stageGroups');
+    if (failStageGroups) return const Err(BackupMetadataScopeChangedFailure());
+    stagedGroups = groups;
+    return Ok(
+      BackupConfirmation(
+        destination: authorized.destination,
+        account: authorized.account,
+        accountName: authorized.accountName,
+        pick: authorized.pick,
+        generation: authorized.generation,
+        session: authorized.session,
+        token: authorized.token,
+        groups: groups,
+      ),
+    );
+  }
+
   @override
   Future<Result<void, BackupMetadataFailure>> discardStaged(
     BackupConfirmation confirmation,
