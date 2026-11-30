@@ -363,5 +363,7 @@
   "recoverbullPasskeyBackupTag": "Sauvegarde par clé d’accès",
   "recoverbullPasskeyBackupIntro": "Cette sauvegarde sera déverrouillée avec une clé d’accès au lieu d’un NIP.",
   "recoverbullPasskeyBackupBody": "Aucun NIP ni mot de passe n’est créé. Conservez la clé de coffre-fort exportée : c’est le seul autre moyen de déverrouiller cette sauvegarde.",
+  "recoverbullUnlockWithPasskey": "Déverrouiller avec une clé d’accès",
+  "recoverbullPendingPasskeyProviderSave": "Votre sauvegarde par clé d’accès est prête, mais son enregistrement n’a pas abouti. Réessayez d’enregistrer cette même sauvegarde. Aucune nouvelle clé d’accès n’est créée.",
   "torTitle": "Tor"
 }

@@ -92,6 +92,22 @@ final class _Nothing extends VaultKeyOutcome {
   const _Nothing();
 }
 
+VaultKeyOutcome _conclude(
+  VaultFlowCubit cubit,
+  VaultKey? key,
+  BackupSettings? settings,
+  BitcoinNetwork? network,
+) {
+  final state = cubit.state;
+  if (state.failure is VaultPassphraseRequiredFailure && key != null) {
+    cubit.clearFailure();
+    return _NeedsPassphrase(key, settings, network);
+  }
+  if (state.failure case final failure?) return _Failed(failure);
+  if (state.completion case final completion?) return _Completed(completion);
+  return const _Nothing();
+}
+
 /// Starts the fetch as soon as the secret is submitted, then tests, restores
 /// or reveals; the entered secret is not retained once the call is made.
 Future<VaultKeyOutcome> startVaultKeyFetch(
@@ -130,14 +146,38 @@ Future<VaultKeyOutcome> startVaultKeyFetch(
     }
   }
 
-  final state = cubit.state;
-  if (state.failure is VaultPassphraseRequiredFailure && key != null) {
-    cubit.clearFailure();
-    return _NeedsPassphrase(key, settings, network);
+  return _conclude(cubit, key, settings, network);
+}
+
+/// The passkey counterpart of [startVaultKeyFetch]: no secret is entered, the
+/// assertion runs only when this function is called, and the same outcome,
+/// progress page, passphrase retry and completion routing carry on afterwards.
+Future<VaultKeyOutcome> startPasskeyFetch(BuildContext context) async {
+  final cubit = context.read<VaultFlowCubit>();
+  final flow = RecoverBullFlowScope.of(context).flow;
+  final BitcoinNetwork? network;
+  switch (_network(context)) {
+    case Err(:final failure):
+      return _Failed(failure);
+    case Ok(:final value):
+      network = value;
   }
-  if (state.failure case final failure?) return _Failed(failure);
-  if (state.completion case final completion?) return _Completed(completion);
-  return const _Nothing();
+
+  VaultKey? key;
+  BackupSettings? settings;
+  if (flow == RecoverBullFlow.viewVaultKey) {
+    final revealed = await cubit.revealWithPasskey();
+    if (revealed != null) return _Revealed(revealed);
+  } else {
+    final recovered = await cubit.verificationKeyWithPasskey();
+    if (recovered != null) {
+      key = recovered.key;
+      settings = recovered.settings;
+      await cubit.manual(key, network, capturedSettings: settings);
+    }
+  }
+
+  return _conclude(cubit, key, settings, network);
 }
 
 /// Shows progress while the vault key is fetched, then leads to the outcome.

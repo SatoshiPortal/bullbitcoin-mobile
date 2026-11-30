@@ -12,6 +12,7 @@ import '../../l10n/context_localizations.dart';
 import '../../presentation/recoverbull_failure_l10n.dart';
 import '../../presentation/vault_flow_cubit.dart';
 import '../widgets/recoverbull_widgets.dart';
+import 'fetch_vault_key_page.dart';
 import 'password_input_page.dart';
 
 /// The vault about to be decrypted, with access to the other Drive vaults.
@@ -32,6 +33,9 @@ class VaultSelectedPage extends StatelessWidget {
       body: BlocBuilder<VaultFlowCubit, VaultFlowState>(
         builder: (context, state) {
           final vault = state.vault;
+          // A version 2 vault is unlocked with its passkey unless the user
+          // already chose the manual vault-key path.
+          final passkeyUnlock = vault?.passkey != null && !vaultKeyOnly;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
@@ -74,37 +78,88 @@ class VaultSelectedPage extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
+                        if (vault.passkey != null) ...[
+                          const Gap(16),
+                          BullOptionsTag(
+                            text: context.loc.recoverbullPasskeyBackupTag,
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 const Spacer(),
-                if (provider == VaultProvider.googleDrive) ...[
-                  BullButton.secondary(
-                    label: context.loc.recoverbullSeeMoreVaults,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const DriveVaultsListPage(),
-                      ),
+                if (passkeyUnlock)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).size.height * 0.05,
                     ),
-                  ),
-                  const Gap(16),
-                ],
-                Padding(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).size.height * 0.05,
-                  ),
-                  child: BullButton.primary(
-                    label: context.loc.recoverbullDecryptVault,
-                    onPressed: (vault == null || state.busy)
-                        ? null
-                        : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  PasswordInputPage(vaultKeyOnly: vaultKeyOnly),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        BullButton.primary(
+                          label: context.loc.recoverbullUnlockWithPasskey,
+                          textStyle: context.bullType.subtitle.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          onPressed: state.busy
+                              ? null
+                              : () {
+                                  final outcome = startPasskeyFetch(context);
+                                  unawaited(
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            FetchVaultKeyPage(outcome: outcome),
+                                      ),
+                                    ),
+                                  );
+                                },
+                        ),
+                        const Gap(8),
+                        BullButton.secondary(
+                          label: context.loc.recoverbullEnterVaultKeyInstead,
+                          onPressed: () => unawaited(
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const PasswordInputPage(vaultKeyOnly: true),
+                              ),
                             ),
                           ),
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  if (provider == VaultProvider.googleDrive) ...[
+                    BullButton.secondary(
+                      label: context.loc.recoverbullSeeMoreVaults,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DriveVaultsListPage(),
+                        ),
+                      ),
+                    ),
+                    const Gap(16),
+                  ],
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).size.height * 0.05,
+                    ),
+                    child: BullButton.primary(
+                      label: context.loc.recoverbullDecryptVault,
+                      onPressed: (vault == null || state.busy)
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => PasswordInputPage(
+                                  vaultKeyOnly: vaultKeyOnly,
+                                ),
+                              ),
+                            ),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           );

@@ -34,6 +34,7 @@ final class VaultFlowState {
   final DateTime? keyServerDeadline;
   final TorConnectionState tor;
   final bool hasPendingProviderSave;
+  final bool hasPendingPasskeySave;
   final BackupSettings? settings;
   final EncryptedVault? vault;
   final List<DriveFileMetadata>? files;
@@ -51,6 +52,7 @@ final class VaultFlowState {
     this.keyServerDeadline,
     this.tor = const TorUninitialized(),
     this.hasPendingProviderSave = false,
+    this.hasPendingPasskeySave = false,
     this.settings,
     this.vault,
     this.files,
@@ -114,6 +116,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     int? keyServerFailures,
     TorConnectionState? tor,
     bool? hasPendingProviderSave,
+    bool? hasPendingPasskeySave,
     RecoverBullFailure? Function()? failure,
     DateTime? Function()? keyServerDeadline,
   }) => VaultFlowState(
@@ -126,6 +129,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     tor: tor ?? state.tor,
     hasPendingProviderSave:
         hasPendingProviderSave ?? state.hasPendingProviderSave,
+    hasPendingPasskeySave: hasPendingPasskeySave ?? state.hasPendingPasskeySave,
     settings: state.settings,
     vault: state.vault,
     files: state.files,
@@ -151,6 +155,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         keyServerDeadline: state.keyServerDeadline,
         tor: state.tor,
         hasPendingProviderSave: _session?.hasPendingProviderSave ?? false,
+        hasPendingPasskeySave: _session?.hasPendingPasskeySave ?? false,
         settings: settings ?? state.settings,
         vault: vault ?? state.vault,
         files: files,
@@ -357,7 +362,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   void abandonPendingProviderSave() {
     if (state.busy || _closing || isClosed) return;
     if (_session?.abandonPendingProviderSave() ?? false) {
-      emit(_copy(hasPendingProviderSave: false));
+      emit(_copy(hasPendingProviderSave: false, hasPendingPasskeySave: false));
     }
   }
 
@@ -421,6 +426,42 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     return _run(
       () =>
           _session?.reveal(vault: vault, password: password) ??
+          Future.value(Err<VaultKey, RecoverBullFailure>(unavailable)),
+    );
+  }
+
+  Future<void> verifyWithPasskey(BitcoinNetwork? network) async {
+    final vault = state.vault;
+    if (vault == null) return;
+    final value = await _run(
+      () =>
+          _session?.verifyWithPasskey(vault: vault, recoveryNetwork: network) ??
+          Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
+    );
+    if (value != null) _publish(completion: value);
+  }
+
+  Future<({VaultKey key, BackupSettings settings})?>
+  verificationKeyWithPasskey() async {
+    final vault = state.vault;
+    if (vault == null) return null;
+    return _run(
+      () =>
+          _session?.verificationKeyWithPasskey(vault: vault) ??
+          Future.value(
+            Err<({VaultKey key, BackupSettings settings}), RecoverBullFailure>(
+              unavailable,
+            ),
+          ),
+    );
+  }
+
+  Future<VaultKey?> revealWithPasskey() async {
+    final vault = state.vault;
+    if (vault == null) return null;
+    return _run(
+      () =>
+          _session?.revealWithPasskey(vault: vault) ??
           Future.value(Err<VaultKey, RecoverBullFailure>(unavailable)),
     );
   }

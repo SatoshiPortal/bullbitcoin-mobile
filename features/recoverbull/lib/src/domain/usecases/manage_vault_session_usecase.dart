@@ -5,6 +5,7 @@ import 'package:secrets/secrets.dart' show VaultKey;
 
 import '../entities/backup_settings.dart';
 import '../entities/encrypted_vault.dart';
+import '../entities/passkey_server_keys.dart';
 import '../entities/vault_completion.dart';
 import '../entities/vault_provider.dart';
 import '../recoverbull_failure.dart';
@@ -14,6 +15,7 @@ import 'complete_vault_usecase.dart';
 import 'create_and_store_vault_usecase.dart';
 import 'fetch_vault_key_usecase.dart';
 import 'open_key_server_usecase.dart';
+import 'passkey_ceremony_usecase.dart';
 
 /// Owns exactly one flow session. Retry probes it; new route closes only it.
 /// No listener, initialization or readiness event acquires a route implicitly.
@@ -23,6 +25,7 @@ final class ManageVaultSessionUsecase {
   final FetchVaultKeyUsecase _fetch;
   final CreateAndStoreVaultUsecase _create;
   final CompleteVaultUsecase _complete;
+  final PasskeyCeremonyUsecase? _passkeys;
   KeyServerRepository? _server;
   BackupSettings? _settings;
   Completer<void>? _active;
@@ -34,10 +37,13 @@ final class ManageVaultSessionUsecase {
     this._open,
     this._fetch,
     this._create,
-    this._complete,
-  );
+    this._complete, [
+    this._passkeys,
+  ]);
 
   bool get hasPendingProviderSave => _create.hasPendingProviderSave;
+
+  bool get hasPendingPasskeySave => _create.hasPendingPasskeySave;
 
   /// [restartTor] restarts a Tor bootstrap that failed or stalled, as Retry
   /// does when Tor is not ready; [viaSnowflake] restarts it through Snowflake.
@@ -186,6 +192,104 @@ final class ManageVaultSessionUsecase {
     if (_closed) return const Err(VaultCancelledFailure());
     return fetched.map((value) => value.key);
   });
+
+  /// The version 2 counterpart of [verify]: the passkey is asserted, and every
+  /// binding check passes, before any route to the key server is opened.
+  Future<Result<VaultCompletion, RecoverBullFailure>> verifyWithPasskey({
+    required EncryptedVault vault,
+    required BitcoinNetwork? recoveryNetwork,
+    String passphrase = '',
+    bool allowUnverified = false,
+  }) async => _afterAssertion(vault, (keys) {
+    return _run((server, settings) async {
+      final fetched = await _fetch.executeWithKeys(
+        settings: settings,
+        server: server,
+        vault: vault,
+        keys: keys,
+      );
+      if (_closed) return const Err(VaultCancelledFailure());
+      if (!await _current(settings)) {
+        return const Err(VaultContextChangedFailure());
+      }
+      switch (fetched) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          return _complete.execute(
+            vault: vault,
+            key: value.key,
+            recoveryNetwork: recoveryNetwork,
+            cancelled: () => _closed,
+            capturedSettings: settings,
+            passphrase: passphrase,
+            allowUnverified: allowUnverified,
+          );
+      }
+    });
+  });
+
+  /// The version 2 counterpart of [verificationKey]: it keeps the fetched key
+  /// only in the caller's operation scope, as the passphrase retry expects.
+  Future<Result<({VaultKey key, BackupSettings settings}), RecoverBullFailure>>
+  verificationKeyWithPasskey({required EncryptedVault vault}) =>
+      _afterAssertion(vault, (keys) {
+        return _run((server, settings) async {
+          final fetched = await _fetch.executeWithKeys(
+            settings: settings,
+            server: server,
+            vault: vault,
+            keys: keys,
+          );
+          if (_closed) return const Err(VaultCancelledFailure());
+          if (!await _current(settings)) {
+            return const Err(VaultContextChangedFailure());
+          }
+          return fetched.map((value) => (key: value.key, settings: settings));
+        });
+      });
+
+  /// The version 2 counterpart of [reveal]: every call asserts the passkey
+  /// again before this flow's route is opened.
+  Future<Result<VaultKey, RecoverBullFailure>> revealWithPasskey({
+    required EncryptedVault vault,
+  }) => _afterAssertion(vault, (keys) {
+    return _run((server, settings) async {
+      final fetched = await _fetch.executeWithKeys(
+        settings: settings,
+        server: server,
+        vault: vault,
+        keys: keys,
+      );
+      if (_closed) return const Err(VaultCancelledFailure());
+      if (!await _current(settings)) {
+        return const Err(VaultContextChangedFailure());
+      }
+      if (_closed) return const Err(VaultCancelledFailure());
+      return fetched.map((value) => value.key);
+    });
+  });
+
+  /// Runs [action] with freshly asserted keys. The assertion and its binding
+  /// checks happen before the metadata read or any key-server route, so a
+  /// cancelled or mismatched ceremony never touches the network.
+  Future<Result<T, RecoverBullFailure>> _afterAssertion<T>(
+    EncryptedVault vault,
+    Future<Result<T, RecoverBullFailure>> Function(PasskeyServerKeys keys)
+    action,
+  ) async {
+    if (_closed) return const Err(VaultCancelledFailure());
+    final passkeys = _passkeys;
+    if (passkeys == null) return const Err(VaultPasskeyUnavailableFailure());
+    final restored = await passkeys.restore(vault: vault);
+    if (_closed) return const Err(VaultCancelledFailure());
+    switch (restored) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        return action(value);
+    }
+  }
 
   Future<bool> _current(BackupSettings expected) async =>
       switch (await _metadata.settings()) {

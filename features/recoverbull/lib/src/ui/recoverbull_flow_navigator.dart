@@ -7,9 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/entities/recoverbull_flow.dart';
 import '../presentation/vault_flow_presentation.dart';
-import 'pages/connecting_page.dart';
+import 'pages/flow_entry_page.dart';
 import 'pages/server_confirmation_page.dart';
-import 'pages/settings_page.dart';
 
 /// What every page of one flow shares: the presentation and the shell callbacks.
 class RecoverBullFlowScope extends InheritedWidget {
@@ -131,11 +130,12 @@ class _RecoverBullFlowNavigatorState extends State<RecoverBullFlowNavigator> {
       onTestVault: widget.onTestVault,
       onFinished: widget.onFinished,
       onOpenTorSettings: widget.onOpenTorSettings,
-      page: switch (widget.flow) {
-        RecoverBullFlow.settings => const SettingsPage(),
-        _ when !granted => const ServerConfirmationPage(),
-        _ => const ConnectingPage(),
-      },
+      page: widget.flow != RecoverBullFlow.settings && !granted
+          ? const ServerConfirmationPage()
+          : recoverBullEntryPage(
+              flow: widget.flow,
+              state: presentation.cubit.state,
+            ),
     );
   }
 }

@@ -279,7 +279,11 @@ class _VaultProviderSelectionPageState
                       crossAxisAlignment: .stretch,
                       children: [
                         BullText(
-                          context.loc.recoverbullPendingProviderSave,
+                          widget.usePasskey || state.hasPendingPasskeySave
+                              ? context
+                                    .loc
+                                    .recoverbullPendingPasskeyProviderSave
+                              : context.loc.recoverbullPendingProviderSave,
                           style: context.bullType.body,
                           maxLines: 5,
                         ),

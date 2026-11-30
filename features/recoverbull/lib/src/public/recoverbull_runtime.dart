@@ -259,6 +259,7 @@ final class RecoverBullRuntime {
           passkeys,
         ),
         complete,
+        passkeys,
       );
     }
     return (session: session, complete: complete);

@@ -56,6 +56,10 @@ final class CreateAndStoreVaultUsecase {
 
   bool get hasPendingProviderSave => _pending != null;
 
+  /// Whether the save waiting for its provider holds a version 2 vault, so the
+  /// screen can explain the retry without mentioning a password.
+  bool get hasPendingPasskeySave => _pending?.vault.isPasskey ?? false;
+
   void close() {
     _closed = true;
     _pending = null;

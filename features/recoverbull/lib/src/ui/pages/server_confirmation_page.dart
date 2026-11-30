@@ -8,8 +8,9 @@ import '../../domain/usecases/manage_backup_settings_usecase.dart';
 import '../../l10n/context_localizations.dart';
 import '../../presentation/recoverbull_failure_l10n.dart';
 import '../../presentation/vault_flow_cubit.dart';
+import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
-import 'connecting_page.dart';
+import 'flow_entry_page.dart';
 import 'vault_key_instead.dart';
 
 final recoverBullWebsite = Uri.parse('https://recoverbull.com/');
@@ -31,8 +32,11 @@ class ServerConfirmationPage extends StatelessWidget {
     await cubit.settings(AcceptBackupServer(server));
     if (!context.mounted) return;
     if (cubit.state.settings?.permissionGranted != true) return;
+    final flow = RecoverBullFlowScope.of(context).flow;
     await Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const ConnectingPage()),
+      MaterialPageRoute<void>(
+        builder: (_) => recoverBullEntryPage(flow: flow, state: cubit.state),
+      ),
     );
   }
 
