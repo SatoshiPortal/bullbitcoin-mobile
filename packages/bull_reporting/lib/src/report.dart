@@ -47,6 +47,10 @@ class Report {
   /// SQLite write notify here.
   static bool consent = false;
 
+  /// Reads the previous choice before the preferences database is available.
+  static Future<bool> readStartupConsent() async =>
+      (await SharedPreferences.getInstance()).getBool(_consentKey) ?? false;
+
   /// Refreshes the in-memory gate once the primary preference store is ready.
   /// Unlike [updateConsent], this does not rewrite the startup mirror.
   static Future<void> refreshConsent(Future<bool> Function() read) async {

@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart' show ListTile;
+
 import 'dart:io';
 
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
@@ -44,42 +46,39 @@ void main() {
     );
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    final statistics = find.byType(BullSwitch);
-    expect(tester.widget<BullSwitch>(statistics).value, isFalse);
-    await tester.ensureVisible(statistics);
-    await tester.pumpAndSettle();
-    await _toggle(tester, statistics, true);
-    expect(tester.widget<BullSwitch>(statistics).value, isTrue);
-    // Statistics sits above the error-report question and its buttons.
-    expect(
-      tester.getTopLeft(statistics).dy <
-          tester.getTopLeft(find.text(_reportQuestion)).dy,
-      isTrue,
+    final reports = find.descendant(
+      of: find.ancestor(
+        of: find.text('Send error reports'),
+        matching: find.byType(ListTile),
+      ),
+      matching: find.byType(BullSwitch),
     );
-
-    await tester.tap(find.text('No'));
-    await tester.pumpAndSettle();
-    // Staged only on completion, never as a side effect of the answer.
-    expect(repository.pending?.reportingConsent, isNull);
-    await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
-    expect(repository.pending?.reportingConsent, isFalse);
-
-    // Back to the mission page: the answer did not touch the statistics
-    // choice. The finder must resolve, so this can never pass vacuously.
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(statistics, findsOneWidget);
-    expect(tester.widget<BullSwitch>(statistics).value, isTrue);
-    expect(repository.pending?.reportingConsent, isFalse);
-
-    // Leave the process-wide singleton off for any later test.
-    await _toggle(tester, statistics, false);
+    final statistics = find.descendant(
+      of: find.ancestor(
+        of: find.text('Share usage statistics'),
+        matching: find.byType(ListTile),
+      ),
+      matching: find.byType(BullSwitch),
+    );
     expect(tester.widget<BullSwitch>(statistics).value, isFalse);
-    await tester.pump(const Duration(seconds: 3));
+    expect(tester.widget<BullSwitch>(reports).value, isFalse);
+    await _toggle(tester, statistics, true);
+    expect(tester.widget<BullSwitch>(reports).value, isFalse);
+    await tester.ensureVisible(reports);
+    await tester.tap(reports);
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullSwitch>(statistics).value, isTrue);
+    await _toggle(tester, statistics, false);
+    expect(tester.widget<BullSwitch>(reports).value, isTrue);
+    expect(repository.pending, isNull);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Get started'));
+    await tester.pump();
+    expect(repository.pending?.reportingConsent, isTrue);
   });
 }
 
@@ -99,6 +98,3 @@ Future<void> _toggle(WidgetTester tester, Finder switchTile, bool on) async {
   }
   fail('The statistics switch never settled on $on');
 }
-
-const _reportQuestion =
-    'Do you accept to be part of our automated issue reporting program?';

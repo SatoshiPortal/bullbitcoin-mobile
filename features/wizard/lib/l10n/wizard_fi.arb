@@ -17,10 +17,6 @@
   "wizardMissionTitle": "Tue Bullin missiota",
   "wizardMissionBody1": "Auttaaksesi meitä parantamaan ohjelmistoamme ja varmistamaan korkeimman turvallisuuden, yksityisyyden ja käytettävyyden tason, sovelluksesi voi lähettää meille virheraportteja, joiden avulla voimme havaita ongelmia ja korjata ne nopeasti seuraavissa päivityksissä. Myös diagnostiikkalokeja saatetaan lähettää.",
   "wizardMissionBody2": "Nämä lokit on anonymisoitu, niitä ei ole liitetty IP-osoitteeseesi eivätkä ne koskaan jaa tietoja tapahtumistasi tai henkilöllisyydestäsi. Ne ovat puhtaasti teknisiä eivätkä aseta sinua mihinkään riskiin. Se on meille erittäin hyödyllistä eikä maksa sinulle mitään.",
-  "wizardMissionQuestion": "Hyväksytkö osallistumisen automaattiseen ongelmaraportointiohjelmaamme?",
-  "wizardMissionYes": "Kyllä",
-  "wizardMissionNo": "Ei",
-  "wizardMissionRequired": "Valitse Kyllä tai Ei ennen jatkamista.",
   "wizardJourneyTitle": "Etene matkallasi",
   "wizardJourneyBody": "Jos olet uusi BULL-lompakon käyttäjä, tässä on muutamia ominaisuuksia, joita voit hyödyntää parantaaksesi yksityisyyttäsi, turvallisuuttasi ja käyttökokemustasi.",
   "wizardJourneyTip1": "Lisää suojaus-PIN-koodi lompakon avaamiseksi",
@@ -46,5 +42,10 @@
   "blockedInSystemSettings": "Estetty järjestelmäasetuksissa",
   "notificationsTitle": "Ilmoitukset",
   "wizardBackgroundTasksDescription": "Tarkistaa maksut, kun sovellus on suljettu.",
-  "wizardNotificationsDescription": "Tiedät, kun maksu saapuu."
+  "wizardNotificationsDescription": "Tiedät, kun maksu saapuu.",
+  "wizardSendErrorReports": "Lähetä virheraportteja",
+  "wizardSendErrorReportsDescription": "Lähetä anonymisoituja virheraportteja ja diagnostiikkalokeja ongelmien korjaamisen tueksi.",
+  "wizardSavingPreferences": "Tallennetaan asetuksia…",
+  "wizardStartingWallet": "Käynnistetään lompakkoa…",
+  "wizardSaveFailed": "Asetuksia ei voitu tallentaa."
 }
