@@ -830,8 +830,8 @@ void main() {
       'an oversized multi-byte label fails closed',
       timeout: const Timeout(Duration(minutes: 3)),
       () async {
-        // 150 characters, 300 UTF-8 bytes: inside the character probe and
-        // outside the octet bound, so the exact byte limit still applies.
+        // 150 characters, 300 UTF-8 bytes: outside the octet bound, so the
+        // stored byte count decides.
         createV11(
           rows: [
             ['é' * 150, 'plain-placeholder-reference', 'address'],
@@ -898,6 +898,12 @@ void main() {
       LegacyLabelsSourceProblem.malformedTable,
     );
 
+    /// The last statement reading the `labels` table: the bounds guard that
+    /// runs before the sorted select.
+    String guardStatement(List<String> statements) => statements.lastWhere(
+      (statement) => statement.toUpperCase().contains('FROM LABELS'),
+    );
+
     test('an oversized label is refused before the sorted select runs', () {
       createV11(
         rows: [
@@ -956,6 +962,120 @@ void main() {
       expect(
         statements.where((statement) => statement.contains('ORDER BY')),
         isEmpty,
+      );
+    });
+
+    test(
+      'a NUL-truncated prefix with a large tail is refused before the sorted '
+      'select runs',
+      () {
+        // SQLite's `length()` stops at the embedded NUL and reports two
+        // characters for the whole value, so a guard that counted characters
+        // would run the sorted select over the entire tail. Only the stored
+        // octet count sees it, and reading that count copies nothing.
+        createV11(
+          rows: [
+            [
+              'ok\u0000${'y' * (LegacyLabelsRescue.maxLabelBytes * 1000)}',
+              'plain-placeholder-reference',
+              'address',
+            ],
+          ],
+        );
+        final statements = <String>[];
+        final reader = LegacyLabelsSourceReader(
+          statementObserver: statements.add,
+        );
+        Object? thrown;
+        try {
+          reader.read(legacy);
+        } on Object catch (error) {
+          thrown = error;
+        }
+        expect(
+          statements.where((statement) => statement.contains('ORDER BY')),
+          isEmpty,
+        );
+        // The refusal counted bytes on the stored value; converting it to a
+        // BLOB first would have copied the whole tail before comparing.
+        expect(guardStatement(statements), isNot(contains('CAST')));
+        expect(
+          thrown,
+          boundsFailure(
+            LegacyLabelsBound.label,
+            LegacyLabelsRescue.maxLabelBytes,
+          ),
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
+
+    test('a type tag longer than any supported tag is refused before the '
+        'sorted select runs', () {
+      // No supported annotation kind is named by a tag this long, so the table
+      // is not the one this reader understands. The guard must decide that
+      // from the tag's byte count alone, before the sorted select materializes
+      // a value that `_types` would never match.
+      createV11(
+        rows: [
+          [
+            'note',
+            'plain-placeholder-reference',
+            't' * (LegacyLabelsSourceReader.maxTypeBytes + 1),
+          ],
+        ],
+      );
+      final statements = <String>[];
+      final reader = LegacyLabelsSourceReader(
+        statementObserver: statements.add,
+      );
+      Object? thrown;
+      try {
+        reader.read(legacy);
+      } on Object catch (error) {
+        thrown = error;
+      }
+      expect(
+        statements.where((statement) => statement.contains('ORDER BY')),
+        isEmpty,
+      );
+      expect(thrown, malformedTable());
+    });
+
+    test('the type bound is the longest supported tag', () {
+      // Derived from the projection table, so it only moves when a longer tag
+      // becomes supported. `address` is that longest tag today; the test above
+      // pins one byte past it as refused.
+      expect(
+        LegacyLabelsSourceReader.maxTypeBytes,
+        utf8.encode('address').length,
+      );
+      createV11(
+        rows: [
+          ['note', 'plain-placeholder-reference', 'address'],
+        ],
+      );
+      final read = LegacyLabelsSourceReader().read(legacy);
+      expect(read.annotations.single.type, LabelType.address);
+    });
+
+    test('a valid multi-byte label at its widest is read unchanged', () {
+      // 50 UTF-16 code units of a three-byte character: the most bytes a
+      // representable label can occupy (150), still inside the 200-byte bound.
+      final label = '☕' * 50;
+      expect(utf8.encode(label), hasLength(150));
+      createV11(
+        rows: [
+          [label, 'plain-placeholder-reference', 'address'],
+        ],
+      );
+      final statements = <String>[];
+      final read = LegacyLabelsSourceReader(statementObserver: statements.add)
+          .read(legacy);
+      expect(read.annotations.single.label, label);
+      expect(
+        statements.where((statement) => statement.contains('ORDER BY')),
+        hasLength(1),
       );
     });
 
