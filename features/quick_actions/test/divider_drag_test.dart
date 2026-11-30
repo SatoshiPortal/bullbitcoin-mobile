@@ -42,7 +42,7 @@ Future<void> dropAcrossDivider(
   TestGesture gesture, {
   required bool home,
 }) async {
-  final target = find.byKey(ValueKey(home ? 'transfer' : 'pay'));
+  final target = find.byKey(ValueKey(home ? 'support' : 'pay'));
   // These tiles lie immediately above/below the fixed separator.
   await gesture.moveTo(tester.getRect(target).center);
   await tester.pump(const Duration(milliseconds: 350));
@@ -88,7 +88,7 @@ void main() {
       );
       expect(storage.writes, 0);
       await dropAcrossDivider(tester, gesture, home: false);
-      expect(homeValue(storage.value), '["settings","history"]');
+      expect(homeValue(storage.value), '["history","support"]');
       expect(
         ((jsonDecode(storage.value ?? '{}') as Map)['more'] as List).first,
         'transfer',
@@ -112,10 +112,10 @@ void main() {
     );
     final gesture = await holdLabel(tester, QuickAction.pay);
     await dropAcrossDivider(tester, gesture, home: true);
-    expect(homeValue(storage.value), '["settings","history","pay"]');
+    expect(homeValue(storage.value), '["history","transfer","pay"]');
     expect(
       ((jsonDecode(storage.value ?? '{}') as Map)['more'] as List).first,
-      'transfer',
+      'support',
     );
     expect(storage.writes, 1);
   });
@@ -142,9 +142,9 @@ void main() {
           find.byType(BullQuickAction),
         );
         expect(preview.take(4).map((w) => w.label), [
-          l10n.settings,
           l10n.history,
           l10n.transfer,
+          l10n.support,
           l10n.more,
         ]);
       } finally {
@@ -172,13 +172,13 @@ void main() {
       find.byType(BullQuickAction),
     );
     expect(preview.take(3).map((w) => w.label), [
-      l10n.settings,
       l10n.history,
+      l10n.support,
       l10n.more,
     ]);
     gate.complete();
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["settings","history"]');
+    expect(homeValue(storage.value), '["history","support"]');
   });
 
   testWidgets('reset Undo restores explicit Home and More ordering', (
@@ -307,14 +307,14 @@ void main() {
         locale: Locale(locale),
       );
       final l10n = localizations(tester);
-      await semanticMove(tester, QuickAction.transfer, l10n.moveDown);
-      expect(homeValue(storage.value), '["settings","history"]');
+      await semanticMove(tester, QuickAction.support, l10n.moveDown);
+      expect(homeValue(storage.value), '["history","transfer"]');
       expect(
         ((jsonDecode(storage.value ?? '{}') as Map)['more'] as List).first,
-        'transfer',
+        'support',
       );
-      await semanticMove(tester, QuickAction.transfer, l10n.moveUp);
-      expect(homeValue(storage.value), '["settings","history","transfer"]');
+      await semanticMove(tester, QuickAction.support, l10n.moveUp);
+      expect(homeValue(storage.value), '["history","transfer","support"]');
       expect(storage.writes, 2);
     });
   }

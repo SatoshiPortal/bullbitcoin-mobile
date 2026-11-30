@@ -148,8 +148,8 @@ void main() {
         exchangeVisible: Stream.value(true),
       ),
     );
-    final from = tester.getRect(find.byKey(const ValueKey('history')));
-    final to = tester.getRect(find.byKey(const ValueKey('settings')));
+    final from = tester.getRect(find.byKey(const ValueKey('transfer')));
+    final to = tester.getRect(find.byKey(const ValueKey('history')));
     final gesture = await tester.startGesture(from.center);
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 300));
@@ -164,7 +164,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["history","settings","transfer"]');
+    expect(homeValue(storage.value), '["transfer","history","support"]');
     expect(storage.writes, 1);
     expect(find.byType(QuickActionsCustomizationScreen), findsOneWidget);
   });
@@ -234,9 +234,9 @@ void main() {
     );
     final l10n = localizations(tester);
     await semanticMove(tester, QuickAction.pay, l10n.moveToHome);
-    expect(homeValue(storage.value), '["settings","history","pay"]');
+    expect(homeValue(storage.value), '["history","transfer","pay"]');
     final value = jsonDecode(storage.value ?? '{}') as Map;
-    expect((value['more'] as List).first, 'transfer');
+    expect((value['more'] as List).first, 'support');
     expect(storage.writes, 1);
   });
 

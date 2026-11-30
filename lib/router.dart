@@ -259,8 +259,6 @@ class AppRouter {
         SwapNavigation.open(context);
       case QuickAction.history:
         TransactionsNavigation.openHistory(context);
-      case QuickAction.settings:
-        SettingsNavigation.open(context);
       case QuickAction.support:
         Support.contactSupport(context);
       case QuickAction.priceHistory:

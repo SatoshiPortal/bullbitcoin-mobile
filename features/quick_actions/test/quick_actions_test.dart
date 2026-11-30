@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const all = QuickAction.values;
   const defaults = [
-    QuickAction.settings,
     QuickAction.history,
     QuickAction.transfer,
+    QuickAction.support,
     QuickAction.toggleAmounts,
   ];
 
@@ -19,7 +19,6 @@ void main() {
       QuickAction.pay,
       QuickAction.exchange,
       QuickAction.toggleAmounts,
-      QuickAction.support,
       QuickAction.priceHistory,
       QuickAction.map,
     ]);
@@ -45,14 +44,15 @@ void main() {
     expect(layout.more, isNot(contains(QuickAction.transfer)));
   });
 
-  test('the catalogue has nine actions and iOS shares the default row', () {
-    expect(all, hasLength(9));
+  test('the catalogue has eight actions and iOS shares the default row', () {
+    expect(all, hasLength(8));
     expect(all.map((action) => action.id), isNot(contains('buy')));
     expect(all.map((action) => action.id), isNot(contains('sell')));
+    expect(all.map((action) => action.id), isNot(contains('settings')));
     expect(QuickActionsLayout.defaults, [
-      QuickAction.settings,
       QuickAction.history,
       QuickAction.transfer,
+      QuickAction.support,
     ]);
     expect(QuickActionsLayout.iosDefaults, QuickActionsLayout.defaults);
     expect(QuickActionsLayout.moreOrder.toSet(), all.toSet());
@@ -62,14 +62,14 @@ void main() {
     final selection = QuickActionSelection([
       QuickAction.pay,
       QuickAction.transfer,
-      QuickAction.settings,
+      QuickAction.support,
     ]);
     final unavailable = QuickActionsLayout.resolve(
       available: defaults.toSet(),
 
       selection: selection,
     );
-    expect(unavailable.primary, [QuickAction.transfer, QuickAction.settings]);
+    expect(unavailable.primary, [QuickAction.transfer, QuickAction.support]);
     expect(unavailable.more, [QuickAction.toggleAmounts, QuickAction.history]);
     final restored = QuickActionsLayout.resolve(
       available: all.toSet(),
@@ -79,7 +79,7 @@ void main() {
     expect(restored.primary, [
       QuickAction.pay,
       QuickAction.transfer,
-      QuickAction.settings,
+      QuickAction.support,
     ]);
   });
 
@@ -89,7 +89,7 @@ void main() {
       final reordered = QuickActionSelection([
         QuickAction.transfer,
         QuickAction.exchange,
-        QuickAction.settings,
+        QuickAction.support,
         QuickAction.pay,
       ]);
       final hidden = QuickActionsLayout.resolve(
@@ -97,11 +97,11 @@ void main() {
 
         selection: reordered,
       );
-      expect(hidden.primary, [QuickAction.transfer, QuickAction.settings]);
+      expect(hidden.primary, [QuickAction.transfer, QuickAction.support]);
       expect(reordered.actions, [
         QuickAction.transfer,
         QuickAction.exchange,
-        QuickAction.settings,
+        QuickAction.support,
         QuickAction.pay,
       ]);
       final restored = QuickActionsLayout.resolve(
@@ -123,9 +123,9 @@ void main() {
     expect(layout.primary, isEmpty);
     expect(layout.more, [
       QuickAction.toggleAmounts,
+      QuickAction.support,
       QuickAction.transfer,
       QuickAction.history,
-      QuickAction.settings,
     ]);
   });
 
@@ -189,7 +189,7 @@ void main() {
   );
 
   test('retired buy and sell ids are ignored without rewriting', () async {
-    const raw = '{"home":["map","buy","transfer"],"more":["sell"]}';
+    const raw = '{"home":["map","buy","transfer"],"more":["sell","settings"]}';
     final storage = MemoryStorage()..value = raw;
     final cubit = createQuickActionsCubit(
       storage: storage,
@@ -203,27 +203,23 @@ void main() {
     expect(storage.value, raw);
   });
 
-  test(
-    'a stored settings-only selection keeps Settings alone on Home',
-    () async {
-      final storage = MemoryStorage()
-        ..value = '{"home":["settings"],"more":[]}';
-      final cubit = createQuickActionsCubit(
-        storage: storage,
-        warning: (_) {},
-        exchangeVisible: Stream.value(false),
-      );
-      addTearDown(cubit.close);
-      final selection = await cubit.load();
-      final layout = QuickActionsLayout.resolve(
-        available: cubit.state.available,
-        selection: selection,
-      );
-      expect(layout.primary, [QuickAction.settings]);
-      expect(layout.more, contains(QuickAction.history));
-      expect(storage.value, '{"home":["settings"],"more":[]}');
-    },
-  );
+  test('a stored support-only selection keeps Support alone on Home', () async {
+    final storage = MemoryStorage()..value = '{"home":["support"],"more":[]}';
+    final cubit = createQuickActionsCubit(
+      storage: storage,
+      warning: (_) {},
+      exchangeVisible: Stream.value(false),
+    );
+    addTearDown(cubit.close);
+    final selection = await cubit.load();
+    final layout = QuickActionsLayout.resolve(
+      available: cubit.state.available,
+      selection: selection,
+    );
+    expect(layout.primary, [QuickAction.support]);
+    expect(layout.more, contains(QuickAction.history));
+    expect(storage.value, '{"home":["support"],"more":[]}');
+  });
 
   test('invalid preference falls back without rewriting and warns', () async {
     final storage = MemoryStorage()..value = '{';
