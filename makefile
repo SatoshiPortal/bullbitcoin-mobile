@@ -1,4 +1,4 @@
-.PHONY: regtest-hosted-check workspace-graph workspace-graph-check rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
+.PHONY: regtest-hosted-check workspace-graph workspace-graph-check rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check secrets-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
 
 fvm-check:
 	@echo "🔍 Checking FVM"
@@ -93,6 +93,24 @@ secrets-api-docs:
 
 secrets-api-docs-check:
 	@fvm dart packages/secrets/tool/api_docs.dart --check
+
+# Host-JVM tests for the native legacy rescue. The reader, the attempt budget
+# and the grant are plain Java, so they run on any JDK 21 without an Android
+# device or SDK; only the plugin glue needs AGP.
+#
+# The JDK is looked up as it is on GitHub's ubuntu images (`JAVA_HOME_21_X64`,
+# whose default `JAVA_HOME` is another release), then under /usr/lib/jvm, then
+# from `JAVA_HOME`. Override with `make secrets-native-test JAVA21_HOME=... GRADLE=...`.
+JAVA21_HOME ?= $(or $(JAVA_HOME_21_X64),$(firstword $(wildcard /usr/lib/jvm/*21*) $(wildcard /usr/lib/jvm/*-21-*)),$(JAVA_HOME))
+GRADLE ?= gradle
+
+secrets-native-test:
+	@test -n "$(JAVA21_HOME)" || { echo "No JDK 21 found (JAVA_HOME_21_X64, /usr/lib/jvm/*21*, JAVA_HOME are all unset or missing); run with JAVA21_HOME=/path/to/jdk-21"; exit 1; }
+	@$(JAVA21_HOME)/bin/java -version 2>&1 | grep -q '"21\.' || { echo "$(JAVA21_HOME) is not a JDK 21; run with JAVA21_HOME=/path/to/jdk-21"; exit 1; }
+	@command -v $(GRADLE) >/dev/null || { echo "$(GRADLE) not found on PATH; install Gradle 9 or run with GRADLE=/path/to/gradle"; exit 1; }
+	@echo "🧪 secrets native host tests: legacy reader, PIN throttle, rescue grant"
+	@(cd packages/secrets/android/hosttest && JAVA_HOME=$(JAVA21_HOME) $(GRADLE) --no-daemon --console=plain test)
+
 
 sync-api-docs:
 	@fvm dart packages/sync/tool/api_docs.dart

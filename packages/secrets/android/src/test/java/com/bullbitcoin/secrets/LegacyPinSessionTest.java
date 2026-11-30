@@ -1,0 +1,189 @@
+package com.bullbitcoin.secrets;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import java.util.Map;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+/**
+ * The prepared sequence as the plugin runs it: read the historical PIN state,
+ * adopt its budget once, then compare.
+ *
+ * These tests are the reason the sequence lives in a host-testable class: they
+ * prove that a damaged counter or deadline stops the call before any guess is
+ * compared and before the rescue's own throttle is written.
+ */
+public class LegacyPinSessionTest {
+    private static final String PIN = LegacyKeystoreReader.PIN_KEY;
+    private static final long SECOND = 1000L;
+    private static final long NOW = 1_000_000L;
+
+    private LegacyStoreFixture fixture;
+    private LegacyThrottleFixture.MemoryStore store;
+    private LegacyThrottleFixture.Clock clock;
+    private LegacyRescueAuthorization authorization;
+
+    @Before
+    public void setup() throws Exception {
+        fixture = new LegacyStoreFixture();
+        store = new LegacyThrottleFixture.MemoryStore();
+        clock = new LegacyThrottleFixture.Clock(NOW);
+        authorization = new LegacyRescueAuthorization();
+    }
+
+    @After
+    public void cleanup() throws Exception {
+        fixture.delete();
+    }
+
+    private LegacyPinSession session() {
+        return new LegacyPinSession(fixture.reader(), store, clock);
+    }
+
+    private LegacyAuthorizeTicket ticket() {
+        return new LegacyAuthorizeTicket(authorization);
+    }
+
+    @Test
+    public void aSoundStoreSeedsOnceThenAcceptsTheCorrectPin() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "3",
+                "seed_00112233", "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+
+        LegacyPinSession.Prepared prepared = session().prepare();
+        assertTrue(prepared.pinRequired);
+        assertEquals(1, prepared.seedCount);
+        assertEquals(0, prepared.remainingMillis);
+        // The historical counter was adopted, once, and committed.
+        assertEquals(3, store.state.failedAttempts);
+        assertTrue(store.state.seeded);
+        assertEquals(1, store.saves);
+
+        LegacyPinGate.Outcome outcome = session().authorize("1234", ticket());
+        assertEquals(LegacyPinGate.Status.AUTHORIZED, outcome.status);
+        // The success reset is the only thing that clears the budget.
+        assertEquals(0, store.state.failedAttempts);
+        assertEquals(0, store.state.lockedUntilMillis);
+        assertTrue(authorization.accept(outcome.grant));
+    }
+
+    @Test
+    public void aWrongGuessIsChargedAgainstTheAdoptedBudget() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "2"));
+
+        // The third historical failure is still free.
+        LegacyPinGate.Outcome rejected = session().authorize("9999", ticket());
+        assertEquals(LegacyPinGate.Status.REJECTED, rejected.status);
+        assertEquals(null, rejected.grant);
+        assertEquals(3, store.state.failedAttempts);
+
+        // The fourth starts the thirty-second wait.
+        LegacyPinGate.Outcome firstLock = session().authorize("9999", ticket());
+        assertEquals(LegacyPinGate.Status.LOCKED, firstLock.status);
+        assertEquals(30 * SECOND, firstLock.remainingMillis);
+        assertEquals(null, firstLock.grant);
+        assertEquals(4, store.state.failedAttempts);
+
+        // A running wait is not probed: the correct PIN is locked out too,
+        // with no comparison and no extra charge.
+        int saves = store.saves;
+        LegacyPinGate.Outcome locked = session().authorize("1234", ticket());
+        assertEquals(LegacyPinGate.Status.LOCKED, locked.status);
+        assertEquals(null, locked.grant);
+        assertEquals(4, store.state.failedAttempts);
+        assertEquals(saves, store.saves);
+        assertFalse(authorization.accept(locked.grant));
+    }
+
+    @Test
+    public void aDamagedCounterCannotAuthorizeEvenWithTheCorrectPin() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "x"));
+        // The rescue had already counted seven failures before the damage.
+        store.state = new LegacyPinThrottle.State(7, NOW + 60 * SECOND, true);
+
+        assertUnreadable(() -> session().prepare());
+        assertUnreadable(() -> session().authorize("1234", ticket()));
+        assertThrottleUntouched(7, NOW + 60 * SECOND);
+
+        // A negative counter is damage too, not a fresh budget.
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "-4"));
+        assertUnreadable(() -> session().authorize("1234", ticket()));
+        assertThrottleUntouched(7, NOW + 60 * SECOND);
+    }
+
+    @Test
+    public void aDamagedDeadlineCannotAuthorizeOrClearTheWait() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "6",
+                LegacyKeystoreReader.LOCKED_UNTIL_KEY, "tomorrow"));
+        store.state = new LegacyPinThrottle.State(6, NOW + 90 * SECOND, true);
+
+        assertUnreadable(() -> session().authorize("1234", ticket()));
+        assertThrottleUntouched(6, NOW + 90 * SECOND);
+
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "6",
+                LegacyKeystoreReader.LOCKED_UNTIL_KEY, "-1"));
+        assertUnreadable(() -> session().authorize("1234", ticket()));
+        assertThrottleUntouched(6, NOW + 90 * SECOND);
+    }
+
+    @Test
+    public void aRequestSubmittedBeforeALockIssuesNoGrantAndNeverThrows() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234"));
+        LegacyPinSession session = session();
+        session.prepare();
+        // The request is submitted, then the lock lands before it completes.
+        LegacyAuthorizeTicket stale = ticket();
+        authorization.revoke();
+
+        LegacyPinGate.Outcome denied = session.authorize("1234", stale);
+
+        // Denied, not a throttle failure: the lock is a lifecycle decision.
+        assertEquals(LegacyPinGate.Status.REVOKED, denied.status);
+        assertEquals(null, denied.grant);
+        assertFalse(authorization.isGranted());
+
+        // The next request, submitted after the lock, authorizes normally.
+        LegacyPinGate.Outcome fresh = session.authorize("1234", ticket());
+        assertEquals(LegacyPinGate.Status.AUTHORIZED, fresh.status);
+        assertTrue(authorization.accept(fresh.grant));
+    }
+
+    @Test
+    public void aStoreWithoutAPinAuthorizesWithoutTouchingTheThrottle() throws Exception {
+        fixture.writeCbc(Map.of("seed_00112233", "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+
+        LegacyPinSession.Prepared prepared = session().prepare();
+        assertFalse(prepared.pinRequired);
+        assertEquals(1, prepared.seedCount);
+        assertEquals(0, store.saves);
+
+        LegacyPinGate.Outcome outcome = session().authorize("", ticket());
+        assertEquals(LegacyPinGate.Status.NOT_REQUIRED, outcome.status);
+        assertTrue(authorization.accept(outcome.grant));
+        assertEquals(0, store.saves);
+    }
+
+    private void assertThrottleUntouched(int attempts, long lockedUntil) {
+        assertEquals(attempts, store.state.failedAttempts);
+        assertEquals(lockedUntil, store.state.lockedUntilMillis);
+        // No seed, no failure charge and no reset: nothing was written.
+        assertEquals(0, store.saves);
+    }
+
+    private static void assertUnreadable(Checked action) throws Exception {
+        try {
+            action.run();
+            fail("a damaged historical counter or deadline must not be read as zero");
+        } catch (LegacyReadException e) {
+            assertEquals("unreadable", e.code);
+        }
+    }
+
+    private interface Checked {
+        void run() throws Exception;
+    }
+}

@@ -1,0 +1,233 @@
+package com.bullbitcoin.secrets;
+
+import com.google.crypto.tink.Aead;
+import com.google.crypto.tink.DeterministicAead;
+import com.google.crypto.tink.InsecureSecretKeyAccess;
+import com.google.crypto.tink.KeysetHandle;
+import com.google.crypto.tink.RegistryConfiguration;
+import com.google.crypto.tink.TinkProtoKeysetFormat;
+import com.google.crypto.tink.aead.AeadConfig;
+import com.google.crypto.tink.aead.AeadKeyTemplates;
+import com.google.crypto.tink.daead.DeterministicAeadConfig;
+import com.google.crypto.tink.daead.DeterministicAeadKeyTemplates;
+import com.google.crypto.tink.subtle.Hex;
+
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.GeneralSecurityException;
+import java.security.Key;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.spec.MGF1ParameterSpec;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.OAEPParameterSpec;
+import javax.crypto.spec.PSource;
+
+/**
+ * A real previous-install store on disk: genuine ciphertexts, synthetic values.
+ *
+ * The Android Keystore is replaced by an in-memory AES key (ESP master) and a
+ * throwaway RSA key pair (CBC and GCM wrapping), so the reader exercises the
+ * same decryption paths it does on a device without mocking the crypto.
+ */
+final class LegacyStoreFixture {
+    private static final OAEPParameterSpec OAEP =
+            new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA1, PSource.PSpecified.DEFAULT);
+
+    final Path dataDir;
+    final Path prefs;
+
+    Aead master;
+    KeyPair rsa;
+
+    final LegacyKeystoreReader.ExistingKeys keys = new LegacyKeystoreReader.ExistingKeys() {
+        @Override
+        public Aead espMaster() {
+            return master;
+        }
+
+        @Override
+        public Key unwrapCbc(byte[] wrapped) throws GeneralSecurityException {
+            Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+            cipher.init(Cipher.UNWRAP_MODE, rsa.getPrivate());
+            return cipher.unwrap(wrapped, "AES", Cipher.SECRET_KEY);
+        }
+
+        @Override
+        public Key unwrapGcm(byte[] wrapped) throws GeneralSecurityException {
+            Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPPadding");
+            cipher.init(Cipher.UNWRAP_MODE, rsa.getPrivate(), OAEP);
+            return cipher.unwrap(wrapped, "AES", Cipher.SECRET_KEY);
+        }
+    };
+
+    LegacyStoreFixture() throws Exception {
+        dataDir = Files.createTempDirectory("legacy-rescue-test");
+        prefs = dataDir.resolve("shared_prefs");
+        Files.createDirectory(prefs);
+        AeadConfig.register();
+        DeterministicAeadConfig.register();
+        master = newMaster();
+        rsa = newRsa();
+    }
+
+    LegacyKeystoreReader reader() {
+        return new LegacyKeystoreReader(prefs, keys);
+    }
+
+    Aead newMaster() throws Exception {
+        return KeysetHandle.generateNew(AeadKeyTemplates.AES256_GCM)
+                .getPrimitive(RegistryConfiguration.get(), Aead.class);
+    }
+
+    static KeyPair newRsa() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        return generator.generateKeyPair();
+    }
+
+    void writePriorDatabase() throws Exception {
+        Path documents = dataDir.resolve("app_flutter");
+        Files.createDirectory(documents);
+        Files.write(documents.resolve("bullbitcoin_sqlite.sqlite"), new byte[] {1});
+    }
+
+    void writeEsp(Map<String, String> values, boolean cleartext) throws Exception {
+        writeEsp(values, cleartext, Set.of());
+    }
+
+    /**
+     * A real ESP store whose value for [corrupt] cannot authenticate.
+     *
+     * The name is encrypted like every other one and the store is otherwise
+     * genuine, so a reader that decrypts this value fails and a reader that
+     * skips it succeeds.
+     */
+    void writeEspCorrupting(String corrupt, Map<String, String> values) throws Exception {
+        writeEsp(values, false, Set.of(corrupt));
+    }
+
+    private void writeEsp(Map<String, String> values, boolean cleartext, Set<String> corrupt)
+            throws Exception {
+        KeysetHandle namesHandle = KeysetHandle.generateNew(DeterministicAeadKeyTemplates.AES256_SIV);
+        KeysetHandle valuesHandle = KeysetHandle.generateNew(AeadKeyTemplates.AES256_GCM);
+        DeterministicAead names = namesHandle.getPrimitive(RegistryConfiguration.get(), DeterministicAead.class);
+        Aead aead = valuesHandle.getPrimitive(RegistryConfiguration.get(), Aead.class);
+        Map<String, String> raw = new LinkedHashMap<>();
+        raw.put(LegacyKeystoreReader.KEYSET, Hex.encode(cleartext
+                ? TinkProtoKeysetFormat.serializeKeyset(namesHandle, InsecureSecretKeyAccess.get())
+                : TinkProtoKeysetFormat.serializeEncryptedKeyset(namesHandle, master, new byte[0])));
+        raw.put(LegacyKeystoreReader.VALUESET, Hex.encode(cleartext
+                ? TinkProtoKeysetFormat.serializeKeyset(valuesHandle, InsecureSecretKeyAccess.get())
+                : TinkProtoKeysetFormat.serializeEncryptedKeyset(valuesHandle, master, new byte[0])));
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            String encryptedName = Base64.getEncoder().encodeToString(names.encryptDeterministically(
+                    (LegacyKeystoreReader.PREFIX + entry.getKey()).getBytes(StandardCharsets.UTF_8),
+                    LegacyPreferencesSnapshot.DATA.getBytes(StandardCharsets.UTF_8)));
+            byte[] text = entry.getValue().getBytes(StandardCharsets.UTF_8);
+            byte[] envelope = ByteBuffer.allocate(8 + text.length).putInt(0).putInt(text.length).put(text).array();
+            byte[] encrypted = aead.encrypt(envelope,
+                    encryptedName.getBytes(StandardCharsets.UTF_8));
+            if (corrupt.contains(entry.getKey())) {
+                encrypted[encrypted.length - 1] ^= 1;
+            }
+            raw.put(encryptedName, Base64.getEncoder().encodeToString(encrypted));
+        }
+        write(LegacyPreferencesSnapshot.DATA, raw);
+    }
+
+    void writeCbc(Map<String, String> values) throws Exception {
+        KeyGenerator generator = KeyGenerator.getInstance("AES");
+        generator.init(128);
+        Key aes = generator.generateKey();
+        Cipher wrapper = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+        wrapper.init(Cipher.WRAP_MODE, rsa.getPublic());
+        write(LegacyPreferencesSnapshot.KEYS,
+                Map.of(LegacyKeystoreReader.CBC_KEY, Base64.getEncoder().encodeToString(wrapper.wrap(aes))));
+        Map<String, String> raw = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            cipher.init(Cipher.ENCRYPT_MODE, aes);
+            byte[] encrypted = cipher.doFinal(entry.getValue().getBytes(StandardCharsets.UTF_8));
+            raw.put(LegacyKeystoreReader.PREFIX + entry.getKey(), Base64.getEncoder().encodeToString(
+                    ByteBuffer.allocate(16 + encrypted.length).put(cipher.getIV()).put(encrypted).array()));
+        }
+        write(LegacyPreferencesSnapshot.DATA, raw);
+    }
+
+    void writeGcm(Map<String, String> values) throws Exception {
+        KeyGenerator generator = KeyGenerator.getInstance("AES");
+        generator.init(128);
+        Key aes = generator.generateKey();
+        Cipher wrapper = Cipher.getInstance("RSA/ECB/OAEPPadding");
+        wrapper.init(Cipher.WRAP_MODE, rsa.getPublic(), OAEP);
+        write(LegacyPreferencesSnapshot.KEYS,
+                Map.of(LegacyKeystoreReader.GCM_KEY, Base64.getEncoder().encodeToString(wrapper.wrap(aes))));
+        write(LegacyPreferencesSnapshot.CONFIG, Map.of(
+                LegacyKeystoreReader.KEY_ALGORITHM, "RSA_ECB_OAEPwithSHA_256andMGF1Padding",
+                LegacyKeystoreReader.STORAGE_ALGORITHM, "AES_GCM_NoPadding"));
+        Map<String, String> raw = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, aes);
+            byte[] encrypted = cipher.doFinal(entry.getValue().getBytes(StandardCharsets.UTF_8));
+            raw.put(LegacyKeystoreReader.PREFIX + entry.getKey(), Base64.getEncoder().encodeToString(
+                    ByteBuffer.allocate(12 + encrypted.length).put(cipher.getIV()).put(encrypted).array()));
+        }
+        write(LegacyPreferencesSnapshot.DATA, raw);
+    }
+
+    Map<String, String> strings(String name) throws Exception {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> entry :
+                LegacyPreferencesSnapshot.parse(Files.readAllBytes(file(name))).entrySet()) {
+            result.put(entry.getKey(), (String) entry.getValue());
+        }
+        return result;
+    }
+
+    Path file(String name) {
+        return prefs.resolve(name + ".xml");
+    }
+
+    String readText(Path path) throws Exception {
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    void writeText(Path path, String text) throws Exception {
+        Files.write(path, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    byte[] read(Path path) throws Exception {
+        return Files.readAllBytes(path);
+    }
+
+    void write(String name, Map<String, String> entries) throws Exception {
+        StringBuilder xml = new StringBuilder(
+                "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><map>");
+        for (Map.Entry<String, String> entry : entries.entrySet()) {
+            xml.append("<string name=\"").append(escape(entry.getKey())).append("\">")
+                    .append(escape(entry.getValue())).append("</string>");
+        }
+        writeText(file(name), xml.append("</map>").toString());
+    }
+
+    void delete() throws Exception {
+        try (var paths = Files.walk(dataDir)) {
+            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
+        }
+    }
+
+    private static String escape(String value) {
+        return value.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "&quot;");
+    }
+}
