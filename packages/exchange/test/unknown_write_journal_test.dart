@@ -2,7 +2,9 @@ import 'package:clock/clock.dart';
 import 'package:drift/native.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/src/data/storage/exchange_database.dart';
+import 'package:exchange/src/data/storage/exchange_readiness.dart';
 import 'package:exchange/src/data/unknown_write_journal_store.dart';
+import 'package:legacy_storage/coordination.dart' show OwnerReadiness;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
@@ -152,7 +154,7 @@ void main() {
   });
 
   group('schema', () {
-    test('a fresh database has the journal table at schema 2', () async {
+    test('a fresh database has the journal table at schema 1', () async {
       final database = ExchangeDatabase(NativeDatabase.memory());
       addTearDown(database.close);
 
@@ -166,11 +168,15 @@ void main() {
           )
           .getSingleOrNull();
 
-      expect(version.read<int>('user_version'), 2);
+      expect(version.read<int>('user_version'), 1);
       expect(table, isNotNull);
     });
 
-    test('schema 1 upgrades to 2 and keeps its rows', () async {
+    test('an old three-table v1 store is admitted and fails at the first write', () async {
+      // The shape an earlier, unreleased revision created: no
+      // `unknown_writes`, same version number. Nothing upgrades or repairs
+      // it: drift only migrates when the stored version differs, so the
+      // missing table surfaces the first time the journal is used.
       final database = ExchangeDatabase(
         NativeDatabase.memory(
           setup: (raw) {
@@ -189,7 +195,15 @@ void main() {
               'PRIMARY KEY (id))',
             );
             raw.execute(
-              "INSERT INTO legacy_import_receipts (id) VALUES ('fresh-v1/exchange')",
+              "INSERT INTO exchange_api_credentials (environment) "
+              "VALUES ('mainnet'), ('testnet')",
+            );
+            raw.execute(
+              'INSERT INTO exchange_basic_auth (settings_id) VALUES (1)',
+            );
+            raw.execute(
+              "INSERT INTO legacy_import_receipts (id) "
+              "VALUES ('fresh-v1/exchange')",
             );
             raw.userVersion = 1;
           },
@@ -197,21 +211,32 @@ void main() {
       );
       addTearDown(database.close);
 
-      final journal = DriftUnknownWriteJournal(database);
-      final entry = _ok(await journal.record(_confirm));
-
-      expect(
-        _ok(await journal.open(ExchangeEnvironment.testnet)).single.id,
-        entry.id,
-      );
-      final receipts = await database
-          .customSelect('SELECT id FROM legacy_import_receipts')
-          .get();
-      expect(receipts.map((r) => r.read<String>('id')), ['fresh-v1/exchange']);
       final version = await database
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 2);
+      expect(version.read<int>('user_version'), 1);
+      final table = await database
+          .customSelect(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+            "AND name = 'unknown_writes'",
+          )
+          .getSingleOrNull();
+      expect(table, isNull);
+      expect(
+        _ok(await readExchangeReadiness(database)),
+        OwnerReadiness.initialized,
+      );
+
+      final recorded = await DriftUnknownWriteJournal(database)
+          .record(_confirm);
+      expect(
+        recorded,
+        isA<Err<UnknownWrite, UnknownWriteJournalFailure>>(),
+        reason: 'the missing table must not be repaired silently',
+      );
+      final failure =
+          (recorded as Err<UnknownWrite, UnknownWriteJournalFailure>).failure;
+      expect(failure.logMessage, contains('SqliteException'));
     });
   });
 }

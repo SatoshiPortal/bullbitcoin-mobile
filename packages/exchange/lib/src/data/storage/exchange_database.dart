@@ -28,9 +28,9 @@ class LegacyImportReceipts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Exchange writes that ended with an unknown outcome (schema 2). An entry is
-/// open while [settledAtMs] is null. [request] is a JSON object of text
-/// values: what was sent, without secrets.
+/// Exchange writes that ended with an unknown outcome. An entry is open while
+/// [settledAtMs] is null. [request] is a JSON object of text values: what was
+/// sent, without secrets.
 @DataClassName('UnknownWriteRow')
 class UnknownWrites extends Table {
   TextColumn get id => text()();
@@ -58,7 +58,7 @@ class UnknownWrites extends Table {
   ],
 )
 class ExchangeDatabase extends $ExchangeDatabase {
-  static const schema = 2;
+  static const schema = 1;
 
   ExchangeDatabase(super.executor);
 
@@ -74,15 +74,12 @@ class ExchangeDatabase extends $ExchangeDatabase {
         }
       }
     }),
-    onUpgrade: (migrator, from, to) async {
-      if (from < 1 || from >= to || to > schema) {
-        throw const _UnsupportedExchangeSchema();
-      }
-      await transaction(() async {
-        if (from < 2 && !await _hasTable('unknown_writes')) {
-          await migrator.createTable(unknownWrites);
-        }
-      });
+    onUpgrade: (_, _, _) async {
+      // The owner schema starts at 1 and no earlier version was ever
+      // published. drift also routes a downgrade here, so refusing every
+      // upgrade keeps an existing file from being relabelled with a version
+      // it does not satisfy.
+      throw const _UnsupportedExchangeSchema();
     },
   );
 

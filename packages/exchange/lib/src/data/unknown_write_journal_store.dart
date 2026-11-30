@@ -9,8 +9,8 @@ import '../domain/exchange_environment.dart';
 import '../domain/unknown_write_journal.dart';
 import 'storage/exchange_database.dart';
 
-/// [UnknownWriteJournal] in the exchange database (`unknown_writes`, schema
-/// 2). Plain SQL, so the store does not depend on generated row classes.
+/// [UnknownWriteJournal] in the exchange database (`unknown_writes`). Plain
+/// SQL, so the store does not depend on generated row classes.
 final class DriftUnknownWriteJournal implements UnknownWriteJournal {
   final ExchangeDatabase _database;
   final String Function() _newId;
