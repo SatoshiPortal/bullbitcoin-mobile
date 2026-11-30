@@ -138,6 +138,10 @@ class _LegacyRescueScreenState extends State<LegacyRescueScreen>
       case AppLifecycleState.resumed:
         _lockRequested = false;
         if (_veiled) setState(() => _veiled = false);
+        // A store without a PIN resumes the same backup view: its labels
+        // snapshot must be captured again before any proof counts, because the
+        // one preserved by the lock belongs to the hidden session.
+        unawaited(_cubit.recaptureLabels());
       case AppLifecycleState.detached:
         break;
     }
@@ -173,6 +177,73 @@ class _LegacyRescueScreenState extends State<LegacyRescueScreen>
 
   @override
   Widget build(BuildContext context) {
+    return _RescueAppShell(
+      onContactSupport: widget.onContactSupport,
+      extraLocalizations: widget.extraLocalizations,
+      child: Stack(
+        children: [
+          ExcludeSemantics(
+            excluding: _veiled,
+            child: IgnorePointer(
+              ignoring: _veiled,
+              child: BlocProvider.value(
+                value: _cubit,
+                child: BlocBuilder<LegacyRescueCubit, LegacyRescueState>(
+                  builder: (context, state) => switch (state.stage) {
+                    LegacyRescueStage.admitting => const _LoadingView(),
+                    LegacyRescueStage.pinGate => _PinGateView(
+                      // A new session resets the entered digits and the
+                      // visibility they were left in.
+                      key: ValueKey('pin-gate-${state.sessionEpoch}'),
+                      state: state,
+                      ensureProtection: enableScreenPrivacy,
+                      protectionGranted: () => screenPrivacyPermitted,
+                      protectionChanges: screenPrivacyChanges,
+                    ),
+                    LegacyRescueStage.backup => _BackupView(
+                      state: state,
+                      ensureProtection: enableScreenPrivacy,
+                      protectionGranted: () => screenPrivacyPermitted,
+                      protectionChanges: screenPrivacyChanges,
+                      releaseProtection: _releaseProtectionThen,
+                      secretsClosedEpoch: _secretsClosedEpoch,
+                      secretViewer: widget.secretViewer,
+                    ),
+                    LegacyRescueStage.terminal => _TerminalView(state: state),
+                  },
+                ),
+              ),
+            ),
+          ),
+          if (_veiled)
+            const Positioned.fill(
+              child: _RescueVeil(key: Key('legacyRescueVeil')),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The standalone rescue application shell: its own [MaterialApp], its own
+/// locale, the injected support action and a terminal [PopScope].
+///
+/// It is shared by the storage-backed rescue and the directory-independent
+/// terminal screen, so both keep the same safety copy, support action and
+/// Back behaviour without either of them relying on the app's router.
+class _RescueAppShell extends StatelessWidget {
+  const _RescueAppShell({
+    required this.onContactSupport,
+    required this.child,
+    this.extraLocalizations = const [],
+  });
+
+  final BullContactSupport onContactSupport;
+  final Widget child;
+  final List<LocalizationsDelegate<dynamic>> extraLocalizations;
+
+  @override
+  Widget build(BuildContext context) {
     final platform = PlatformDispatcher.instance.locale;
     final language = Language.fromLocaleTags(
       languageCode: platform.languageCode,
@@ -190,57 +261,59 @@ class _LegacyRescueScreenState extends State<LegacyRescueScreen>
       locale: locale,
       localizationsDelegates: [
         StartupLocalizations.delegate,
-        ...widget.extraLocalizations,
+        ...extraLocalizations,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: StartupLocalizations.supportedLocales,
       home: BullSupportScope(
-        onContactSupport: widget.onContactSupport,
+        onContactSupport: onContactSupport,
         child: Builder(
           builder: (context) => PopScope(
             key: const Key('legacyRescuePopScope'),
             // Terminal: Back and the OS back gesture never leave the rescue
             // for the normal app.
             canPop: false,
-            child: Stack(
-              children: [
-                ExcludeSemantics(
-                  excluding: _veiled,
-                  child: IgnorePointer(
-                    ignoring: _veiled,
-                    child: BlocProvider.value(
-                      value: _cubit,
-                      child: BlocBuilder<LegacyRescueCubit, LegacyRescueState>(
-                        builder: (context, state) => switch (state.stage) {
-                          LegacyRescueStage.admitting => const _LoadingView(),
-                          LegacyRescueStage.pinGate => _PinGateView(
-                            state: state,
-                          ),
-                          LegacyRescueStage.backup => _BackupView(
-                            state: state,
-                            ensureProtection: enableScreenPrivacy,
-                            protectionGranted: () => screenPrivacyPermitted,
-                            protectionChanges: screenPrivacyChanges,
-                            releaseProtection: _releaseProtectionThen,
-                            secretsClosedEpoch: _secretsClosedEpoch,
-                            secretViewer: widget.secretViewer,
-                          ),
-                          LegacyRescueStage.terminal => _TerminalView(
-                            state: state,
-                          ),
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                if (_veiled)
-                  const Positioned.fill(
-                    child: _RescueVeil(key: Key('legacyRescueVeil')),
-                  ),
-              ],
-            ),
+            child: child,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The rescue's terminal screen when a directory it needs cannot be resolved.
+///
+/// The rescue branch must never fall back to the generic init error screen:
+/// that screen's backup section tells the user to reinstall, which is the one
+/// action this cohort's data cannot survive. This screen keeps the same safety
+/// copy as a store-level terminal state, offers support, and retries the
+/// directory resolution, without reading anything it does not have.
+class LegacyRescueUnavailableScreen extends StatelessWidget {
+  const LegacyRescueUnavailableScreen({
+    super.key,
+    required this.onRetry,
+    required this.onContactSupport,
+    this.extraLocalizations = const [],
+  });
+
+  final VoidCallback onRetry;
+  final BullContactSupport onContactSupport;
+  final List<LocalizationsDelegate<dynamic>> extraLocalizations;
+
+  @override
+  Widget build(BuildContext context) {
+    return _RescueAppShell(
+      onContactSupport: onContactSupport,
+      extraLocalizations: extraLocalizations,
+      child: Builder(
+        builder: (context) {
+          final loc = context.loc;
+          return _TerminalPanel(
+            title: loc.rescueUnreadableTitle,
+            message: loc.rescueUnreadableMessage,
+            onRetry: onRetry,
+          );
+        },
       ),
     );
   }
@@ -268,9 +341,21 @@ class _LoadingView extends StatelessWidget {
 }
 
 class _PinGateView extends StatefulWidget {
-  const _PinGateView({required this.state});
+  const _PinGateView({
+    super.key,
+    required this.state,
+    required this.ensureProtection,
+    required this.protectionGranted,
+    required this.protectionChanges,
+  });
 
   final LegacyRescueState state;
+
+  /// Takes OS capture protection for the revealed digits, exactly as a seed
+  /// card does before it paints a phrase.
+  final Future<bool> Function() ensureProtection;
+  final bool Function() protectionGranted;
+  final Stream<bool> protectionChanges;
 
   @override
   State<_PinGateView> createState() => _PinGateViewState();
@@ -281,6 +366,11 @@ class _PinGateViewState extends State<_PinGateView> {
   /// they are submitted, and never reach the cubit's state or a log.
   String _pin = '';
   bool _obscurePin = true;
+
+  /// Whether the user asked to see the digits. The field then renders through
+  /// [BullScreenPrivacyGate] and stays hidden until protection is confirmed.
+  bool _revealRequested = false;
+  Future<bool>? _protection;
 
   @override
   void dispose() {
@@ -303,6 +393,38 @@ class _PinGateViewState extends State<_PinGateView> {
     if (pin.length < 4) return;
     setState(() => _pin = '');
     await context.read<LegacyRescueCubit>().submitPin(pin);
+  }
+
+  Future<void> _toggleObscure() async {
+    if (!_obscurePin) {
+      setState(() => _obscurePin = true);
+      return;
+    }
+    await _reveal();
+  }
+
+  /// Takes capture protection before the digits may be painted.
+  ///
+  /// The digits stay obscured until the platform confirmed the protection, and
+  /// the field is then rendered through [BullScreenPrivacyGate], which hides it
+  /// again if that protection is taken back later.
+  Future<void> _reveal() async {
+    final protection = widget.ensureProtection();
+    setState(() {
+      _revealRequested = true;
+      _protection = protection;
+    });
+    final granted = await _granted(protection);
+    if (!mounted) return;
+    setState(() => _obscurePin = !granted);
+  }
+
+  Future<bool> _granted(Future<bool> protection) async {
+    try {
+      return await protection;
+    } on Exception {
+      return false;
+    }
   }
 
   @override
@@ -337,14 +459,48 @@ class _PinGateViewState extends State<_PinGateView> {
                         textAlign: TextAlign.center,
                       ),
                       const Gap(30),
-                      BullPinDots(
-                        value: _pin,
-                        obscure: _obscurePin,
-                        showLabel: loc.rescuePinShow,
-                        hideLabel: loc.rescuePinHide,
-                        semanticLabel: loc.rescuePinSemantics,
-                        onToggleObscure: () =>
-                            setState(() => _obscurePin = !_obscurePin),
+                      Builder(
+                        builder: (context) {
+                          final dots = BullPinDots(
+                            value: _pin,
+                            obscure: _obscurePin,
+                            showLabel: loc.rescuePinShow,
+                            hideLabel: loc.rescuePinHide,
+                            semanticLabel: loc.rescuePinSemantics,
+                            onToggleObscure: () => unawaited(_toggleObscure()),
+                          );
+                          if (!_revealRequested) return dots;
+                          return BullScreenPrivacyGate(
+                            protection: _protection ?? Future.value(false),
+                            protectionGranted: widget.protectionGranted(),
+                            protectionChanges: widget.protectionChanges,
+                            unavailableMessage:
+                                loc.rescuePinProtectionUnavailable,
+                            retryLabel: loc.rescuePrivacyRetry,
+                            onRetry: () => unawaited(_reveal()),
+                            unavailableBuilder: (context) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                BullText(
+                                  loc.rescuePinProtectionUnavailable,
+                                  role: BullTextRole.caption,
+                                  textAlign: TextAlign.center,
+                                  color: colors.error,
+                                ),
+                                const Gap(8),
+                                Align(
+                                  alignment: Alignment.center,
+                                  child: BullButton.secondary(
+                                    size: BullButtonSize.small,
+                                    label: loc.rescuePrivacyRetry,
+                                    onPressed: () => unawaited(_reveal()),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            builder: (_) => dots,
+                          );
+                        },
                       ),
                       if (failure != null) ...[
                         const Gap(16),
@@ -1073,9 +1229,43 @@ class _TerminalView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     final loc = context.loc;
     final ambiguous = state.terminal == LegacyRescueTerminal.ambiguous;
+    return _TerminalPanel(
+      title: ambiguous ? loc.rescueAmbiguousTitle : loc.rescueUnreadableTitle,
+      message: ambiguous
+          ? loc.rescueAmbiguousMessage
+          : loc.rescueUnreadableMessage,
+      onRetry: () =>
+          unawaited(context.read<LegacyRescueCubit>().checkStorageAgain()),
+      rechecked: state.storageRechecked,
+    );
+  }
+}
+
+/// The terminal safety presentation: what could not be read, the do-not-
+/// uninstall warning, support and a retry.
+///
+/// It reads no state and depends on no store, so the same copy is used by a
+/// store-level terminal classification and by a rescue whose directories could
+/// not be resolved.
+class _TerminalPanel extends StatelessWidget {
+  const _TerminalPanel({
+    required this.title,
+    required this.message,
+    required this.onRetry,
+    this.rechecked = false,
+  });
+
+  final String title;
+  final String message;
+  final VoidCallback onRetry;
+  final bool rechecked;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final loc = context.loc;
     return BullScaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -1096,9 +1286,7 @@ class _TerminalView extends StatelessWidget {
               Semantics(
                 header: true,
                 child: BullText(
-                  ambiguous
-                      ? loc.rescueAmbiguousTitle
-                      : loc.rescueUnreadableTitle,
+                  title,
                   role: BullTextRole.subtitle,
                   fontWeight: FontWeight.bold,
                   textAlign: TextAlign.center,
@@ -1106,9 +1294,7 @@ class _TerminalView extends StatelessWidget {
               ),
               const Gap(8),
               BullText(
-                ambiguous
-                    ? loc.rescueAmbiguousMessage
-                    : loc.rescueUnreadableMessage,
+                message,
                 role: BullTextRole.body,
                 textAlign: TextAlign.center,
               ),
@@ -1129,11 +1315,9 @@ class _TerminalView extends StatelessWidget {
                 label: loc.rescueCheckStorageAgain,
                 iconData: BullIcons.sync,
                 iconFirst: true,
-                onPressed: () => unawaited(
-                  context.read<LegacyRescueCubit>().checkStorageAgain(),
-                ),
+                onPressed: onRetry,
               ),
-              if (state.storageRechecked) ...[
+              if (rechecked) ...[
                 const Gap(12),
                 Semantics(
                   liveRegion: true,

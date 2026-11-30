@@ -65,21 +65,24 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     if (isClosed || epoch != _sessionEpoch) return;
     switch (result) {
       case Err(:final failure):
-        _enterTerminal(_terminalFor(failure), rechecked: false);
+        await _enterTerminal(_terminalFor(failure), rechecked: false);
       case Ok(:final value):
         switch (value) {
           case final LegacyRescueReady ready:
             emit(_readyState(ready));
             if (!ready.pinRequired) await _loadLabels();
           case LegacyRescueBlocked(:final cause):
-            _enterTerminal(
+            await _enterTerminal(
               cause == LegacyRescueBlockedCause.storeMissing
                   ? LegacyRescueTerminal.unreadable
                   : LegacyRescueTerminal.ambiguous,
               rechecked: false,
             );
           case LegacyRescueNotApplicable():
-            _enterTerminal(LegacyRescueTerminal.ambiguous, rechecked: false);
+            await _enterTerminal(
+              LegacyRescueTerminal.ambiguous,
+              rechecked: false,
+            );
         }
     }
   }
@@ -137,7 +140,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
       final wasBackup = state.stage == LegacyRescueStage.backup;
       switch (result) {
         case Err(:final failure):
-          _enterTerminal(_terminalFor(failure), rechecked: true);
+          await _enterTerminal(_terminalFor(failure), rechecked: true);
         case Ok(:final value):
           switch (value) {
             case final LegacyRescueReady ready:
@@ -147,7 +150,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
               } else if (!_sameInventory(ready)) {
                 // A different expected inventory is not the one the session
                 // was authorized for. Fail closed rather than reinterpreting.
-                _enterTerminal(
+                await _enterTerminal(
                   LegacyRescueTerminal.ambiguous,
                   rechecked: false,
                 );
@@ -156,14 +159,17 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
                 await _recheckLabels();
               }
             case LegacyRescueBlocked(:final cause):
-              _enterTerminal(
+              await _enterTerminal(
                 cause == LegacyRescueBlockedCause.storeMissing
                     ? LegacyRescueTerminal.unreadable
                     : LegacyRescueTerminal.ambiguous,
                 rechecked: true,
               );
             case LegacyRescueNotApplicable():
-              _enterTerminal(LegacyRescueTerminal.ambiguous, rechecked: true);
+              await _enterTerminal(
+                LegacyRescueTerminal.ambiguous,
+                rechecked: true,
+              );
           }
       }
     } finally {
@@ -210,15 +216,10 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
         final storeTerminal = _storeFailureTerminal(failure);
         if (storeTerminal != null) {
           // A store-level failure is not one wallet's problem: the inventory
-          // itself is no longer trustworthy. End the session, revoke the native
-          // grant best effort, and bump the epoch so a read still in flight can
-          // neither paint nor reopen anything.
-          _sessionEpoch++;
-          _inspectionCall++;
-          _enterTerminal(storeTerminal, rechecked: false);
-          if (await _release.execute() case Err()) {
-            // Best effort: the terminal state already keeps the app away.
-          }
+          // itself is no longer trustworthy. The single terminal transition
+          // ends the session, revokes the native grant and bumps the epoch so a
+          // read still in flight can neither paint nor reopen anything.
+          await _enterTerminal(storeTerminal, rechecked: false);
           return Err(failure);
         }
         if (failure is LegacyRescueSecretUnreadableFailure) {
@@ -391,13 +392,31 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     _readWalletIds.clear();
     if (state.stage == LegacyRescueStage.pinGate ||
         state.stage == LegacyRescueStage.backup) {
-      emit(state.locked(_sessionEpoch));
+      // A store without a PIN resumes the same session on return: its labels
+      // snapshot is captured again there, before any proof can count.
+      emit(state.locked(_sessionEpoch, recaptureLabels: !state.pinRequired));
     } else {
       emit(state.copyWith(sessionEpoch: _sessionEpoch));
     }
     if (await _release.execute() case Err()) {
       // The local session is over either way; there is nothing to show.
     }
+  }
+
+  /// Captures the labels source again for a session that survived a lock.
+  ///
+  /// Only a store without a PIN reaches this path: its backup view is the same
+  /// session on return. The capture is required because the snapshot the lock
+  /// preserved belongs to the view that was hidden, and an old zero count or an
+  /// old verified revision must not unlock the next steps between the resume and
+  /// this answer.
+  Future<void> recaptureLabels() async {
+    if (isClosed ||
+        state.stage != LegacyRescueStage.backup ||
+        state.pinRequired) {
+      return;
+    }
+    await _loadLabels();
   }
 
   /// Revokes the adapter without emitting. Used while the screen is disposed.
@@ -477,9 +496,20 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     return true;
   }
 
-  void _enterTerminal(LegacyRescueTerminal kind, {required bool rechecked}) {
+  /// Ends the session in the terminal state.
+  ///
+  /// A terminal screen is the only destination, so the authorization that
+  /// preceded it must not outlive it: the native grant is revoked here, after
+  /// the epoch has already invalidated every in-flight operation. This is the
+  /// single terminal transition, shared by the first admission, a re-inspection
+  /// and a store-level read failure.
+  Future<void> _enterTerminal(
+    LegacyRescueTerminal kind, {
+    required bool rechecked,
+  }) async {
     _readWalletIds.clear();
     _labelsCall++;
+    _inspectionCall++;
     _labelsProofCall++;
     emit(
       state.copyWith(
@@ -498,8 +528,12 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
         labelsFailure: null,
         attested: false,
         storageRechecked: rechecked,
+        sessionEpoch: ++_sessionEpoch,
       ),
     );
+    if (await _release.execute() case Err()) {
+      // Best effort: the terminal state already keeps the app away.
+    }
   }
 
   /// The terminal stage a store-level read failure belongs to, or `null` when

@@ -314,7 +314,13 @@ final class LegacyRescueState {
   /// its opaque revision matches the next capture; a changed revision makes
   /// [labelsSaved] and [labelsVerified] false by derivation. Only the snapshot
   /// refresh is abandoned, because it belongs to the session that just ended.
-  LegacyRescueState locked(int epoch) {
+  ///
+  /// A store without a PIN resumes the same session on return, so its snapshot
+  /// is not evidence for the resumed view: [recaptureLabels] leaves the labels
+  /// gate unresolved until the adapter captured the source again. Keeping
+  /// [labelsLoading] with the preserved count also keeps an old zero count from
+  /// satisfying the gate before that capture answers.
+  LegacyRescueState locked(int epoch, {required bool recaptureLabels}) {
     final stage = pinRequired
         ? LegacyRescueStage.pinGate
         : LegacyRescueStage.backup;
@@ -331,7 +337,7 @@ final class LegacyRescueState {
             recovery: wallet.recovery,
           ),
       ],
-      labelsLoading: false,
+      labelsLoading: recaptureLabels,
       labelsSaving: false,
       labelsVerifying: false,
       attested: false,

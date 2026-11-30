@@ -48,6 +48,25 @@ final class LegacyRescueFeature {
   }
 
   Widget screen() => _screen;
+
+  /// Builds the rescue's terminal screen when a directory it needs cannot be
+  /// resolved.
+  ///
+  /// The branch must stay inside the rescue: the generic init error screen
+  /// advises a reinstall, which this cohort's data cannot survive. Nothing is
+  /// read here, because there is no resolved path to read from; the retry
+  /// asks the composition to resolve the directories again.
+  static LegacyRescueFeature unavailable({
+    required VoidCallback onRetry,
+    required BullContactSupport onContactSupport,
+    List<LocalizationsDelegate<dynamic>> extraLocalizations = const [],
+  }) => LegacyRescueFeature._(
+    LegacyRescueUnavailableScreen(
+      onRetry: onRetry,
+      onContactSupport: onContactSupport,
+      extraLocalizations: extraLocalizations,
+    ),
+  );
 }
 
 /// Paints one legacy seed only when it is this feature's own sealed handle.

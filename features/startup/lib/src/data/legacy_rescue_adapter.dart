@@ -33,6 +33,12 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   /// new rescue opens, so one plugin engine never holds two live grants.
   secrets.LegacyRescue? _retired;
 
+  /// The native close of a detached rescue. It starts as soon as [revoke] is
+  /// called, so the `lock` is sent while a suspended read may still be running,
+  /// and every later open waits for its confirmation before touching the
+  /// engine again.
+  Future<Result<void, LegacyRescueFailure>>? _closing;
+
   bool _authorized = false;
   bool? _pinRequired;
   int? _expectedSeedCount;
@@ -60,11 +66,19 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
 
   @override
   Future<Result<void, LegacyRescueFailure>> revoke() {
-    // The local session ends now, before the queued native close, so a wrapper
-    // already handed out stops being current and a read still in flight cannot
-    // write the cache or mark anything authorized when it settles.
+    // The local session ends now, before the native close, so a wrapper already
+    // handed out stops being current and a read still in flight cannot write
+    // the cache or mark anything authorized when it settles. The close is not
+    // queued behind that read: its `lock` must interrupt the read, so it starts
+    // here and the next open waits on [_closing].
     final detached = _detach();
-    return _queue.run(() => _close(detached));
+    if (detached == null) {
+      return _closing ??
+          Future.value(const Ok<void, LegacyRescueFailure>(null));
+    }
+    final closing = _close(detached);
+    _closing = closing;
+    return closing;
   }
 
   Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> _inspect() async {
@@ -250,7 +264,6 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   ) async {
     final rescue = _session;
     if (rescue == null) return const Err(LegacyRescuePinUnavailableFailure());
-    if (_authorized) return const Ok<void, LegacyRescueFailure>(null);
     final result = await rescue.authorize(pin);
     if (generation != _generation || !identical(rescue, _session)) {
       // A newer authorization or a local revoke won the race; this result is
@@ -331,6 +344,13 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
   /// Retries a native revocation that was not confirmed. A newer rescue is
   /// never opened while an older grant may still be live on this engine.
   Future<Result<void, secrets.LegacyRescueFailure>> _drainRetired() async {
+    final closing = _closing;
+    if (closing != null) {
+      // A close started by [revoke] must settle before the engine is reused.
+      // An unconfirmed one is handled by the retired retry below.
+      await closing;
+      if (identical(_closing, closing)) _closing = null;
+    }
     final retired = _retired;
     if (retired == null) {
       return const Ok<void, secrets.LegacyRescueFailure>(null);
@@ -393,7 +413,7 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
     }
   }
 
-  /// Ends the local session at call time, before the queued native close.
+  /// Ends the local session at call time, before the native close.
   secrets.LegacyRescue? _detach() {
     _generation++;
     _authorized = false;

@@ -223,6 +223,10 @@
   "@rescuePrivacyUnavailable": {
     "description": "Shown inside a sealed region when screen capture protection was refused"
   },
+  "rescuePinProtectionUnavailable": "Screen protection is unavailable, so the PIN stays hidden.",
+  "@rescuePinProtectionUnavailable": {
+    "description": "Shown on the historical PIN gate when screen capture protection was refused before revealing the digits"
+  },
   "rescuePrivacyRetry": "Try again",
   "@rescuePrivacyRetry": {
     "description": "Retries acquiring screen capture protection before a secret is drawn"
