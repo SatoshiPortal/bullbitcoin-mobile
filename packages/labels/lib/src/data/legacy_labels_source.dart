@@ -135,6 +135,7 @@ final class LegacyLabelsSourceReader {
         );
       }
       _requireBoundedProjection(database, referenceColumn);
+      _requireDecodableProjection(database, referenceColumn);
       final rows = _select(
         database,
         'SELECT label, type, $referenceColumn FROM labels '
@@ -259,6 +260,36 @@ final class LegacyLabelsSourceReader {
     throw const LegacyLabelsSourceRejected(
       LegacyLabelsSourceProblem.malformedTable,
     );
+  }
+
+  /// Refuses a stored value the locked SQLite text decoder would shorten before
+  /// Dart sees it.
+  ///
+  /// The locked `sqlite3` binds every TEXT column through `utf8.decode`
+  /// (`memory.dart`, `Utf8Utils.readString`), and Dart's `Utf8Decoder`
+  /// discards a leading byte-order mark (U+FEFF). A stored `"\uFEFFnote"`
+  /// therefore reaches [_project] as `"note"`: the missing code point is no
+  /// longer visible to the representability checks, so the export would claim
+  /// an exact copy of a value it already changed. The probe recognizes that
+  /// stored prefix inside SQLite and reads back only the constant `1`, never
+  /// the value itself. It runs in the caller's transaction after
+  /// [_requireBoundedProjection], so every row it scans is already text within
+  /// its byte bound.
+  ///
+  /// This is the only initial code point the locked decoder drops. A U+FEFF
+  /// after the first code point survives, and a malformed sequence still fails
+  /// the decode rather than passing through shortened.
+  void _requireDecodableProjection(Database database, String referenceColumn) {
+    final probe = _select(
+      database,
+      'SELECT 1 AS leading_bom FROM labels '
+      "WHERE hex(substr(label, 1, 1)) = 'EFBBBF' "
+      "OR hex(substr(type, 1, 1)) = 'EFBBBF' "
+      "OR hex(substr($referenceColumn, 1, 1)) = 'EFBBBF' "
+      'LIMIT 1',
+    );
+    if (probe.isEmpty) return;
+    throw const LegacyLabelsNotRepresentable();
   }
 
   static const _types = {
