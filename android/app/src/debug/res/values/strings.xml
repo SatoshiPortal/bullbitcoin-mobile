@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug-only Digital Asset Links for the passkey Regtest relying party.
+         The debug build may request credentials for this web origin only; no
+         certificate material is stored here. -->
+    <string name="asset_statements" translatable="false">[{\n  \"relation\": [\"delegate_permission/common.get_login_creds\"],\n  \"target\": {\n    \"namespace\": \"web\",\n    \"site\": \"https://passkey-demo.ethicnology.com\"\n  }\n}]</string>
+</resources>
