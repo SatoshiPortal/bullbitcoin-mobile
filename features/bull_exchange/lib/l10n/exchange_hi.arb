@@ -889,10 +889,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "विवरण देखें",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "हर घंटे",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "QR code दिखाएं",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "विवरण देखें",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "उद्गम",
   "@paySinpeOrigen": {
@@ -1220,10 +1212,6 @@
   "sellAdvancedSettings": "उन्नत सेटिंग्स",
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payViewDetails": "विवरण देखें",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "paySinpeReceipt": "SINPE Receipt",
   "@paySinpeReceipt": {

@@ -10,7 +10,6 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAsyncStatus,
         BullAsyncStatusState,
-        BullButton,
         BullCountdown,
         BullPaymentNetwork,
         BullPaymentStepRail,
@@ -78,7 +77,6 @@ class _BuyDonePageState extends State<BuyDonePage> {
     final unit = widget.unit;
     final now = widget.now;
     final onClose = widget.onClose;
-    final openOrder = widget.openOrder;
     final onAccelerate = widget.onAccelerate;
     final order = done.order;
     final payoutTime = order.scheduledPayoutTime;
@@ -211,11 +209,6 @@ class _BuyDonePageState extends State<BuyDonePage> {
             orderId: order.orderId,
             onTap: () => onAccelerate(order.orderId),
           ),
-        const Gap(16),
-        BullButton.secondary(
-          label: context.loc.buyViewDetails,
-          onPressed: () => openOrder(order.orderId),
-        ),
       ],
     );
   }

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:transactions/routes.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/ui/review_details.dart';
 import 'package:bull_exchange/src/payin/ui/spend_options_section.dart';
@@ -445,7 +444,7 @@ List<Page<void>> payPagesFor(
         ),
       },
     ],
-    PayDone(receipt: null, :final order, :final txid) => [
+    PayDone(receipt: null, :final order) => [
       page(
         _endKey,
         Builder(
@@ -465,18 +464,6 @@ List<Page<void>> payPagesFor(
                     )
                   : null,
             ),
-            actions: [
-              BullButton.secondary(
-                label: context.loc.payViewDetails,
-                onPressed: () => TransactionsNavigation.openDetails(
-                  context,
-                  txid != null && order.payjoinBip21 != null
-                      ? TransactionDetailsTarget.payjoinByTxId(txid)
-                      : TransactionDetailsTarget.order(order.orderId),
-                  returnToExchange: true,
-                ),
-              ),
-            ],
           ),
         ),
       ),

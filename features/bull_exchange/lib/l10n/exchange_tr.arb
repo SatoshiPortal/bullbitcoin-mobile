@@ -889,10 +889,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "View details",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "Her saat",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "Göster QR kodu",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "View details",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "Kökeni",
   "@paySinpeOrigen": {
@@ -1220,10 +1212,6 @@
   "sellAdvancedSettings": "Gelişmiş Ayarlar",
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payViewDetails": "View details",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "viewerTapToCopy": "Kopyalamak için dokunun",
   "invoiceViewerTitle": "Fatura",

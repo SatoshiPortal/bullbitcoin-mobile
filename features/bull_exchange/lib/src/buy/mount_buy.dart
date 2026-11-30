@@ -78,7 +78,6 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
         },
         child: AccelerateFlowShell(
           unit: buyBitcoinUnits(host.displayPreferences()),
-          openOrder: host.openOrder,
         ),
       );
     },

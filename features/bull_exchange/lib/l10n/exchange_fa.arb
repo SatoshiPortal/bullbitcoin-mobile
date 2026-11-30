@@ -889,10 +889,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "مشاهده جزئیات",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "هر ساعت",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -936,10 +932,6 @@
   "dcaSetupTitle": "خرید Recurring Buy",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
-  },
-  "sellViewDetailsButton": "مشاهده جزئیات",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "sellKycPendingTitle": "KYC ID Verification",
   "@sellKycPendingTitle": {
@@ -1220,10 +1212,6 @@
   "sellAdvancedSettings": "تنظیمات پیشرفته",
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payViewDetails": "مشاهده جزئیات",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "viewerTapToCopy": "برای کپی ضربه بزنید",
   "invoiceViewerTitle": "صورتحساب",

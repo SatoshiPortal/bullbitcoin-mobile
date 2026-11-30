@@ -585,7 +585,6 @@
     }
   },
   "buyPayoutWillBeSentIn": "Ваша виплата буде відправлена в ",
-  "buyViewDetails": "Докладніше",
   "buyAccelerateTransaction": "Прискорення транзакцій",
   "buyGetConfirmedFaster": "Отримайте підтвердження швидше",
   "buyConfirmExpressWithdrawal": "Підтвердити виведення експресу",
@@ -737,7 +736,6 @@
   "payCopyInvoice": "Статус на сервери",
   "payShowQrCode": "Показати QR-код",
   "payQrCode": "QR-код",
-  "payViewDetails": "Докладніше",
   "payOrderDetails": "Деталі замовлення",
   "paySinpeMonto": "Сума",
   "paySinpeNumeroOrden": "Номер замовлення",
@@ -758,7 +756,6 @@
   "paySinpeEnviado": "СИНП ЕНВАДО!",
   "sellSendPaymentNetworkFees": "Мережеві збори",
   "sellCompleteKYC": "Повний KYC",
-  "sellViewDetailsButton": "Докладніше",
   "copyDialogButton": "Партнерство",
   "closeDialogButton": "Закрити",
   "sellKycPendingDescription": "Ви повинні завершити перевірку ID першим",

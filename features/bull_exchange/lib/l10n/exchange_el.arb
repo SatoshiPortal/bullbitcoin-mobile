@@ -826,10 +826,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "Δείτε λεπτομέρειες",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "Κάθε ώρα",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "Show QR code",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "Δείτε λεπτομέρειες",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "Προέλευση προέλευσης",
   "@paySinpeOrigen": {
@@ -1220,10 +1212,6 @@
   "sellAdvancedSettings": "Προχωρημένες ρυθμίσεις",
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payViewDetails": "Δείτε λεπτομέρειες",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "viewerTapToCopy": "Πατήστε για αντιγραφή",
   "invoiceViewerTitle": "Τιμολόγιο",

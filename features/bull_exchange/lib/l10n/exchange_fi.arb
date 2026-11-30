@@ -574,7 +574,6 @@
     }
   },
   "buyPayoutWillBeSentIn": "Maksusi lähetetään ",
-  "buyViewDetails": "Näytä tiedot",
   "buyAccelerateTransaction": "Kiihdytä transaktiota",
   "buyGetConfirmedFaster": "Saat vahvistuksen nopeammin",
   "buyConfirmExpressWithdrawal": "Vahvista pikanosto",
@@ -745,7 +744,6 @@
   "payCopyInvoice": "Kopioi lasku",
   "payShowQrCode": "Näytä QR-koodi",
   "payQrCode": "QR-koodi",
-  "payViewDetails": "Näytä tiedot",
   "paySinpeEnviado": "SINPE LÄHETETTY!",
   "payOrderDetails": "Tilaustiedot",
   "paySinpeMonto": "Määrä",
@@ -760,7 +758,6 @@
   "closeDialogButton": "Sulje",
   "sellCompleteKYC": "Suorita KYC",
   "sellSendPaymentNetworkFees": "Verkkomaksut",
-  "sellViewDetailsButton": "Näytä tiedot",
   "sellKycPendingTitle": "KYC-vahvistus kesken",
   "sellKycPendingDescription": "Sinun on ensin suoritettava henkilöllisyyden varmistus",
   "viewerTapToCopy": "Kopioi napauttamalla",

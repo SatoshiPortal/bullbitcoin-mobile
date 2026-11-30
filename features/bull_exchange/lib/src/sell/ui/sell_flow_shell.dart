@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:transactions/routes.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/ui/review_details.dart';
 import 'package:bull_exchange/src/payin/ui/spend_options_section.dart';
@@ -21,7 +20,7 @@ import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullDetailsTableItem, BullSuccessScreen;
+    show BullDetailsTableItem, BullSuccessScreen;
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -474,7 +473,7 @@ List<Page<void>> sellPagesFor(
         ),
       },
     ],
-    SellDone(:final order, :final txid) => [
+    SellDone(:final order) => [
       page(
         _endKey,
         Builder(
@@ -493,18 +492,6 @@ List<Page<void>> sellPagesFor(
                   ? context.loc.sellBalanceWillBeCredited
                   : null,
             ),
-            actions: [
-              BullButton.secondary(
-                label: context.loc.sellViewDetailsButton,
-                onPressed: () => TransactionsNavigation.openDetails(
-                  context,
-                  txid != null && order.payjoinBip21 != null
-                      ? TransactionDetailsTarget.payjoinByTxId(txid)
-                      : TransactionDetailsTarget.order(order.orderId),
-                  returnToExchange: true,
-                ),
-              ),
-            ],
           ),
         ),
       ),
