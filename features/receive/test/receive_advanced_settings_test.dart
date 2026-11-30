@@ -2,6 +2,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:label_editor/label_editor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, ScriptType;
 import 'package:receive/receive.dart';
@@ -15,11 +16,16 @@ class _FakeBloc extends Fake implements ReceiveBloc {
   @override
   final ReceiveState state;
 
+  final events = <ReceiveEvent>[];
+
   @override
   Stream<ReceiveState> get stream => const Stream.empty();
 
   @override
   bool get isClosed => false;
+
+  @override
+  void add(ReceiveEvent event) => events.add(event);
 
   @override
   Future<Set<String>> fetchDistinctLabels() async => {};
@@ -54,6 +60,7 @@ void main() {
         localizationsDelegates: const [
           bullUiLocalizationsDelegate,
           ReceiveLocalizations.delegate,
+          LabelEditorLocalizations.delegate,
         ],
         supportedLocales: ReceiveLocalizations.supportedLocales,
         home: BlocProvider<ReceiveBloc>.value(
@@ -89,5 +96,26 @@ void main() {
 
     expect(opened, hasLength(1));
     semantics.dispose();
+  });
+
+  testWidgets('the recipient message does not accept line breaks', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    final field = find.byType(EditableText);
+    expect(field, findsOneWidget);
+    expect(
+      tester.widget<EditableText>(field).textInputAction,
+      TextInputAction.done,
+    );
+
+    await tester.enterText(field, 'rent\nmarch');
+    await tester.pump();
+
+    expect(tester.widget<EditableText>(field).controller.text, 'rentmarch');
+    expect(bloc.events.whereType<ReceiveNoteChanged>().map((e) => e.note), [
+      'rentmarch',
+    ]);
   });
 }
