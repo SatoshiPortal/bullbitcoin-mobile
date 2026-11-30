@@ -230,8 +230,8 @@ void main() {
     test('a payout to a recipient creates a payment order with its params', () {
       final ordering = sellOrderingFromRecipient as SellOrdering;
       expect(ordering.request.payout, isA<SellToRecipient>());
-      expect(ordering.request.journal.type, OrderType.fiatPayment);
-      expect(ordering.request.journal.recipientId, 'r-bank');
+      expect(ordering.request.sent.type, OrderType.fiatPayment);
+      expect(ordering.request.sent.recipientId, 'r-bank');
     });
 
     test('a recipient the filter refuses stays with the refusal', () {
@@ -325,30 +325,6 @@ void main() {
   });
 
   group('payin', () {
-    test('an order with an open payin entry starts in Verifying', () {
-      final review = sellReviewState as SellOrdering;
-      final entry = UnknownWrite(
-        id: 'j-1',
-        kind: UnknownWriteKind.payin,
-        environment: ExchangeEnvironment.mainnet,
-        orderId: 's-1',
-        request: const {'txid': 'tx-1'},
-        recordedAt: sellNow,
-      );
-      final open = SellOpen(
-        review.open.session,
-        SellContext(review.open.context.summary, [entry]),
-      );
-      final next = transitionSellFlow(
-        SellOrdering(open, review.request, review.order, review.spend),
-        SellConfirmPressed(sellNow),
-      );
-      expect(
-        (next.state as SellPaying).payin,
-        isA<PayinVerifying<PayinSpend>>(),
-      );
-    });
-
     test('a lapsed quote before the send refreshes; Confirm waits', () {
       final next = transitionSellFlow(
         sellReviewState,

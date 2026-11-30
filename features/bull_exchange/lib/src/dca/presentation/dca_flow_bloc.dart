@@ -30,21 +30,9 @@ DcaFlowCalls dcaFlowCallsOf(Exchange exchange, ExchangeSession session) {
         await exchange.getUserSummary(session.environment),
       );
       final wallets = readOfResult(await exchange.getDefaultWallets());
-      // A journal that can't be read leaves no entry to start from; the
-      // write gate then refuses the create itself (JournalUnreadable).
-      final entries = switch (await exchange.openUnknownWrites()) {
-        Ok(:final value) => value,
-        Err() => const <UnknownWrite>[],
-      };
       return switch ((summary, wallets)) {
         (ReadGot(value: final summary), ReadGot(value: final wallets)) =>
-          ReadGot(
-            DcaContext(
-              summary: summary,
-              defaultWallets: wallets,
-              openEntries: entries,
-            ),
-          ),
+          ReadGot(DcaContext(summary: summary, defaultWallets: wallets)),
         (ReadSessionRejected(:final why), _) ||
         (_, ReadSessionRejected(:final why)) => ReadSessionRejected(why),
         (ReadUnreachable(:final reason, :final isNetwork), _) ||

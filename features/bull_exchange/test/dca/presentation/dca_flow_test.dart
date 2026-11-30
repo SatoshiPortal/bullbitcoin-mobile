@@ -259,26 +259,6 @@ void main() {
     }
   });
 
-  test('an open dcaCreate entry starts in Verifying', () {
-    final entry = UnknownWrite(
-      id: 'u',
-      kind: UnknownWriteKind.dcaCreate,
-      environment: ExchangeEnvironment.mainnet,
-      request: const {'address': 'bc1qdefault'},
-      recordedAt: DateTime.utc(2026, 11, 24),
-    );
-    final review = DcaReview(
-      DcaOpen(buySession, dcaContextWith(openEntries: [entry])),
-      dcaPlan,
-    );
-    expect(
-      (transitionDcaFlow(review, const DcaConfirmPressed()).state
-              as DcaConfirming)
-          .confirm,
-      isA<ConfirmVerifying<DcaPlan, DcaPlan>>(),
-    );
-  });
-
   test('an unknown create re-reads the account, never creates again', () {
     final verifying = applyDca(dcaConfirmingState, const [
       DcaConfirmChanged(

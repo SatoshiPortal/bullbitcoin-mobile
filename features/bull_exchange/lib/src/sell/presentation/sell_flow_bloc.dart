@@ -41,12 +41,8 @@ SellFlowCalls sellFlowCallsOf(
       final summary = readOfResult(
         await exchange.getUserSummary(session.environment),
       );
-      final entries = switch (await exchange.openUnknownWrites()) {
-        Ok(:final value) => value,
-        Err() => const <UnknownWrite>[],
-      };
       return switch (summary) {
-        ReadGot(:final value) => ReadGot(SellContext(value, entries)),
+        ReadGot(:final value) => ReadGot(SellContext(value)),
         ReadMissing() => const ReadMissing(),
         ReadUnreachable(:final reason, :final isNetwork) => ReadUnreachable(
           reason,
@@ -88,13 +84,11 @@ SellFlowCalls sellFlowCallsOf(
           ),
         };
       },
-      journalUnknown: (request) =>
-          exchange.journalUnknownOrderCreate(session, request.journal),
     ),
     findCreated: (request, sentAt) async =>
-        switch (await orders.getOrders(type: request.journal.type)) {
+        switch (await orders.getOrders(type: request.sent.type)) {
           Ok(:final value) => switch (findCreatedOrder(
-            request.journal,
+            request.sent,
             sentAt,
             value,
           )) {

@@ -41,14 +41,8 @@ WithdrawFlowCalls withdrawFlowCallsOf(
       final summary = readOfResult(
         await exchange.getUserSummary(session.environment),
       );
-      // A journal that can't be read leaves no entry to start from; the
-      // write gate then refuses the confirm itself (JournalUnreadable).
-      final entries = switch (await exchange.openUnknownWrites()) {
-        Ok(:final value) => value,
-        Err() => const <UnknownWrite>[],
-      };
       return switch (summary) {
-        ReadGot(:final value) => ReadGot(WithdrawContext(value, entries)),
+        ReadGot(:final value) => ReadGot(WithdrawContext(value)),
         ReadMissing() => const ReadMissing(),
         ReadUnreachable(:final reason, :final isNetwork) => ReadUnreachable(
           reason,
@@ -77,13 +71,11 @@ WithdrawFlowCalls withdrawFlowCallsOf(
           securityAnswer: payout.interacAnswer?.answer,
         );
       },
-      journalUnknown: (request) =>
-          exchange.journalUnknownOrderCreate(session, request.journal),
     ),
     findCreated: (request, sentAt) async =>
         switch (await orders.getOrders(type: OrderType.withdraw)) {
           Ok(:final value) => switch (findCreatedOrder(
-            request.journal,
+            request.sent,
             sentAt,
             value,
           )) {

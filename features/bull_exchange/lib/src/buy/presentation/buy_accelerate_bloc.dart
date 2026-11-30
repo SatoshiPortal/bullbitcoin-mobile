@@ -60,10 +60,6 @@ AccelerateFlowCalls accelerateFlowCallsOf(
         case Err(:final failure):
           return readOfExchangeFailure<AccelerateQuote>(failure);
       }
-      final entries = switch (await exchange.openUnknownWrites()) {
-        Ok(:final value) => value,
-        Err() => const <UnknownWrite>[],
-      };
       return ReadGot(
         AccelerateQuote(
           order,
@@ -76,7 +72,6 @@ AccelerateFlowCalls accelerateFlowCallsOf(
                 .toInt(),
             fiatPerBitcoin: fiatPerBitcoin,
           ),
-          entries,
         ),
       );
     },

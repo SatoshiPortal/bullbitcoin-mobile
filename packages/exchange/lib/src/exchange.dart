@@ -20,8 +20,6 @@ import 'data/bbx_api_virtual_iban_repository.dart';
 import 'data/exchange_call_classifier.dart';
 import 'data/exchange_notification_service.dart';
 import 'data/exchange_kyc_configuration_repository.dart';
-import 'data/journaling_exchange_orders.dart';
-import 'data/journaling_exchange_recipients.dart';
 import 'data/pending_orders.dart';
 import 'domain/entities/announcement.dart';
 import 'domain/entities/btc_network.dart';
@@ -47,8 +45,6 @@ import 'domain/exchange_limit_orders.dart';
 import 'domain/exchange_orders.dart';
 import 'domain/exchange_virtual_ibans.dart';
 import 'domain/exchange_write_gate.dart';
-import 'domain/order_create_journal.dart';
-import 'domain/unknown_write_journal.dart';
 import 'setup/exchange_access_lifecycle.dart';
 import 'recipients/exchange_recipients.dart';
 import 'session/complete_exchange_authentication_usecase.dart';
@@ -58,7 +54,6 @@ import 'session/expire_exchange_session_usecase.dart';
 import 'session/get_exchange_account_usecase.dart';
 import 'session/get_exchange_announcements_usecase.dart';
 import 'session/get_exchange_web_settings_usecase.dart';
-import 'session/reconcile_unknown_writes_usecase.dart';
 import 'session/update_exchange_preferences.dart';
 import 'domain/exchange_preferences_patch.dart';
 import 'session/watch_exchange_activation_offer.dart';
@@ -130,8 +125,6 @@ typedef ExchangeWebAuthEndpoints = ({Uri mainnet, Uri testnet});
 
 enum _CompletionCheck { none, read, write }
 
-typedef _SessionPoint = ({ExchangeEnvironment environment, int epoch});
-
 /// Bull Bitcoin exchange capabilities.
 final class Exchange {
   final Future<Result<bool, ExchangeFailure>> Function() _hasPendingOrders;
@@ -170,9 +163,6 @@ final class Exchange {
   final ExchangeWebAuthEndpoints? _webAuthEndpoints;
   final ExchangeBasicAuthStore? _basicAuth;
   final ExchangeRecipients recipients;
-  final UnknownWriteJournal? _unknownWrites;
-  final Future<Result<_SessionPoint, ExchangeFailure>> Function()
-  _readSessionPoint;
 
   /// One financial write at a time per account, shared by every flow.
   final ExchangeWriteGate writeGate;
@@ -199,8 +189,6 @@ final class Exchange {
     this._sessionPreferences,
     this._webAuthEndpoints,
     this._basicAuth,
-    this._unknownWrites,
-    this._readSessionPoint,
     this.writeGate,
   );
 
@@ -208,12 +196,6 @@ final class Exchange {
   /// authoritative snapshot of the current session; its epoch must change when
   /// the environment or access changes, even if the same key is later reused.
   /// The credential is never published by an Exchange operation.
-  ///
-  /// TODO(exchange): the app opens the exchange without [unknownWrites]: the
-  /// journal is inactive until the storage cutover mounts the exchange
-  /// database at runtime (`DriftUnknownWriteJournal` over its
-  /// `ExchangeDatabase`). Without it nothing is journaled, reconciling is a
-  /// no-op and [writeGate] only tracks writes in flight.
   static Exchange open({
     required Uri mainnetEndpoint,
     required Uri testnetEndpoint,
@@ -225,7 +207,6 @@ final class Exchange {
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
-    UnknownWriteJournal? unknownWrites,
   }) => _open(
     mainnetEndpoint: mainnetEndpoint,
     testnetEndpoint: testnetEndpoint,
@@ -237,7 +218,6 @@ final class Exchange {
     sessionPreferences: sessionPreferences,
     webAuthEndpoints: webAuthEndpoints,
     basicAuth: basicAuth,
-    unknownWrites: unknownWrites,
     openClient: (endpoint, readKey) => Bbx.open(
       endpoint: endpoint.toString(),
       readActiveApiKey: readKey,
@@ -257,11 +237,7 @@ final class Exchange {
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
-    UnknownWriteJournal? unknownWrites,
   }) {
-    final recorder = unknownWrites == null
-        ? null
-        : UnknownWriteRecorder(unknownWrites);
     Future<Result<InventorySession, ExchangeFailure>> sessionSnapshot() async =>
         (await readSession()).map(
           (session) => (
@@ -592,7 +568,7 @@ final class Exchange {
           (repository) => repository.get(id),
         ),
         create: (draft) async {
-          final write = switch (await withClient<ExchangeWrite<LimitOrder>>(
+          return switch (await withClient<ExchangeWrite<LimitOrder>>(
             (client) async =>
                 Ok(await BbxApiLimitOrderRepository(client).create(draft)),
             completionCheck: _CompletionCheck.write,
@@ -600,19 +576,6 @@ final class Exchange {
             Ok(:final value) => value,
             Err(:final failure) => writeNotRun<LimitOrder>(failure),
           };
-          if (write is WriteOutcomeUnknown<LimitOrder> && recorder != null) {
-            if (await sessionSnapshot() case Ok(:final value)) {
-              await recorder.record(
-                UnknownWriteDraft(
-                  kind: UnknownWriteKind.limitOrderCreate,
-                  environment: value.environment,
-                  sessionEpoch: value.epoch,
-                  request: draft.journalRequest,
-                ),
-              );
-            }
-          }
-          return write;
         },
         cancel: (id) => limitOrder(
           ExchangeLimitOrderProblem.cancel,
@@ -682,32 +645,22 @@ final class Exchange {
         );
       }, completionCheck: _CompletionCheck.read),
       access,
-      _journalRecipients(
-        ExchangeRecipientsImpl(
-          read: <T>(environment, operation) => withClient<T>(
-            (client) => operation(client),
-            environment: environment,
-            completionCheck: _CompletionCheck.read,
-          ),
-          write: <T>(environment, operation) => withClient<T>(
-            (client) => operation(client),
-            environment: environment,
-            completionCheck: _CompletionCheck.write,
-          ),
+      ExchangeRecipientsImpl(
+        read: <T>(environment, operation) => withClient<T>(
+          (client) => operation(client),
+          environment: environment,
+          completionCheck: _CompletionCheck.read,
         ),
-        recorder,
-        () async => (await sessionSnapshot()).map(
-          (s) => (environment: s.environment, epoch: s.epoch),
+        write: <T>(environment, operation) => withClient<T>(
+          (client) => operation(client),
+          environment: environment,
+          completionCheck: _CompletionCheck.write,
         ),
       ),
       sessionPreferences,
       webAuthEndpoints,
       basicAuth,
-      unknownWrites,
-      () async => (await sessionSnapshot()).map(
-        (s) => (environment: s.environment, epoch: s.epoch),
-      ),
-      ExchangeWriteGate(journal: unknownWrites),
+      ExchangeWriteGate(),
     );
   }
 
@@ -1003,8 +956,6 @@ final class Exchange {
 
   /// Replaces the account's preference set: the wire call under
   /// [updatePreferences], which is what callers use.
-  /// With a journal, a save whose outcome is unknown is recorded (the fields
-  /// sent) before it is returned.
   @useResult
   Future<Result<void, ExchangeFailure>> saveUserPreference(
     ExchangeEnvironment environment, {
@@ -1013,178 +964,36 @@ final class Exchange {
     bool? dcaEnabled,
     String? autoBuyEnabled,
     bool? emailNotificationsEnabled,
-  }) async {
-    final result = await _saveUserPreference(
-      environment,
-      language: language,
-      currency: currency,
-      dcaEnabled: dcaEnabled,
-      autoBuyEnabled: autoBuyEnabled,
-      emailNotificationsEnabled: emailNotificationsEnabled,
-    );
-    final journal = _unknownWrites;
-    if (journal == null ||
-        result is! Err<void, ExchangeFailure> ||
-        result.failure is! ExchangePreferencesSaveOutcomeUnknownFailure) {
-      return result;
-    }
-    await UnknownWriteRecorder(journal).record(
-      UnknownWriteDraft(
-        kind: UnknownWriteKind.preferencesSave,
-        environment: environment,
-        sessionEpoch: await _epochOf(environment),
-        request: {
-          'language': ?language,
-          'currency': ?currency,
-          'dcaEnabled': ?dcaEnabled?.toString(),
-          'autoBuyEnabled': ?autoBuyEnabled,
-          'emailNotificationsEnabled': ?emailNotificationsEnabled?.toString(),
-        },
-      ),
-    );
-    return result;
-  }
-
-  /// Records an order create of [session] whose outcome is unknown
-  /// (`runOrderCreate`'s `journalUnknown`), so reconcile can match it against
-  /// the recent orders. Nothing happens without a journal.
-  Future<void> journalUnknownOrderCreate(
-    ExchangeSession session,
-    OrderCreateJournalRequest request,
-  ) async {
-    final journal = _unknownWrites;
-    if (journal == null) return;
-    await UnknownWriteRecorder(journal).record(
-      UnknownWriteDraft(
-        kind: UnknownWriteKind.orderCreate,
-        environment: session.environment,
-        sessionEpoch: session.epoch,
-        request: request.toRequest(),
-      ),
-    );
-  }
-
-  /// Records a sell or pay payin of [session] whose broadcast outcome is
-  /// unknown (`runPayinBroadcast`'s `journalUnknown`), before the flow moves
-  /// to verifying it. Until a re-read of [orderId] settles it, the entry
-  /// holds the write gate. Nothing happens without a journal.
-  Future<void> journalUnknownPayin(
-    ExchangeSession session, {
-    required String orderId,
-    required BtcNetwork network,
-    String? txid,
-  }) async {
-    final journal = _unknownWrites;
-    if (journal == null) return;
-    await UnknownWriteRecorder(journal).record(
-      UnknownWriteDraft(
-        kind: UnknownWriteKind.payin,
-        environment: session.environment,
-        sessionEpoch: session.epoch,
-        orderId: orderId,
-        request: {'orderId': orderId, 'network': network.name, 'txid': ?txid},
-      ),
-    );
-  }
-
-  Future<int?> _epochOf(ExchangeEnvironment environment) async =>
-      switch (await _readSessionPoint()) {
-        Ok(:final value) when value.environment == environment => value.epoch,
-        _ => null,
-      };
+  }) => _saveUserPreference(
+    environment,
+    language: language,
+    currency: currency,
+    dcaEnabled: dcaEnabled,
+    autoBuyEnabled: autoBuyEnabled,
+    emailNotificationsEnabled: emailNotificationsEnabled,
+  );
 
   /// Binds operations to the caller's selected backend, not to a credential.
   /// Every request checks that the active session still matches that backend.
-  ///
-  /// With a journal, a confirm, accelerate or DCA create whose outcome is
-  /// unknown is recorded before its result is returned.
   ExchangeOrders orders(ExchangeEnvironment environment) =>
-      switch (_unknownWrites) {
-        final journal? => JournalingExchangeOrders(
-          _orders(environment),
-          UnknownWriteRecorder(journal),
-          environment: environment,
-          readEpoch: () => _epochOf(environment),
-        ),
-        null => _orders(environment),
-      };
+      _orders(environment);
 
   @useResult
   Future<Result<DefaultWallets, ExchangeFailure>> getDefaultWallets() =>
       _defaultWallets.get();
 
-  /// The open journal entries of the current session's environment: writes
-  /// that may have reached the exchange and are not settled yet. Empty
-  /// without a journal.
-  @useResult
-  Future<Result<List<UnknownWrite>, Failure>> openUnknownWrites() async {
-    final journal = _unknownWrites;
-    if (journal == null) return const Ok([]);
-    return switch (await _readSessionPoint()) {
-      Ok(:final value) => await journal.open(value.environment),
-      Err(:final failure) => Err(failure),
-    };
-  }
-
-  /// Re-reads what each open journal entry of the current environment would
-  /// have changed and settles the entries the re-read decides. Never sends a
-  /// write again. Nothing to do without a journal.
-  @useResult
-  Future<Result<UnknownWriteReconciliation, Failure>>
-  reconcileUnknownWrites() async {
-    final journal = _unknownWrites;
-    if (journal == null) {
-      return const Ok(UnknownWriteReconciliation(settled: 0, open: 0));
-    }
-    switch (await _readSessionPoint()) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(:final value):
-        return ReconcileUnknownWritesUsecase(
-          journal: journal,
-          orders: _orders,
-          getUserSummary: (environment) => _getUserSummary(environment),
-          listRecentLimitOrders: limitOrders.listRecent,
-          getDefaultWallets: _defaultWallets.get,
-          recipients: recipients,
-        ).execute(value.environment);
-    }
-  }
-
   /// [WriteOutcomeUnknown] means the default wallet may be saved: re-read the
   /// default wallets before saving again.
-  /// With a journal, an unknown outcome is recorded before it is returned.
   @useResult
   Future<ExchangeWrite<DefaultWallet>> saveDefaultWallet({
     required BtcNetwork walletType,
     required String address,
     String? existingRecipientId,
-  }) async {
-    final write = await _defaultWallets.save(
-      walletType: walletType,
-      address: address,
-      existingRecipientId: existingRecipientId,
-    );
-    final journal = _unknownWrites;
-    if (journal == null || write is! WriteOutcomeUnknown<DefaultWallet>) {
-      return write;
-    }
-    if (await _readSessionPoint() case Ok(:final value)) {
-      await UnknownWriteRecorder(journal).record(
-        UnknownWriteDraft(
-          kind: UnknownWriteKind.defaultWalletSave,
-          environment: value.environment,
-          sessionEpoch: value.epoch,
-          request: {
-            'walletType': walletType.name,
-            'address': address,
-            'existingRecipientId': ?existingRecipientId,
-          },
-        ),
-      );
-    }
-    return write;
-  }
+  }) => _defaultWallets.save(
+    walletType: walletType,
+    address: address,
+    existingRecipientId: existingRecipientId,
+  );
 
   /// [WriteOutcomeUnknown] means the default flag may be unset: re-read the
   /// default wallets before unsetting again.
@@ -1217,7 +1026,7 @@ final class Exchange {
 
   /// Saves a default wallet of [session]'s account through [writeGate]
   /// ([FinancialWriteKind.defaultWalletSave]), so it never runs next to
-  /// another financial write of that account or over an unsettled one.
+  /// another financial write of that account.
   @useResult
   Future<GatedWrite<ExchangeWrite<DefaultWallet>>> saveSessionDefaultWallet(
     ExchangeSession session, {
@@ -1314,22 +1123,6 @@ final class Exchange {
   Future<void> close() => _notifications.close();
 }
 
-ExchangeRecipients _journalRecipients(
-  ExchangeRecipients recipients,
-  UnknownWriteRecorder? recorder,
-  Future<Result<_SessionPoint, ExchangeFailure>> Function() readSessionPoint,
-) => switch (recorder) {
-  null => recipients,
-  final recorder => JournalingExchangeRecipients(
-    recipients,
-    recorder,
-    readEpoch: (environment) async => switch (await readSessionPoint()) {
-      Ok(:final value) when value.environment == environment => value.epoch,
-      _ => null,
-    },
-  ),
-};
-
 /// Builds the public capability with scenario-controlled results.
 Exchange exchangeForTesting({
   Future<Result<bool, ExchangeFailure>> Function()? hasPendingOrders,
@@ -1381,12 +1174,6 @@ Exchange exchangeForTesting({
   ExchangeAccessLifecycle? access,
   Preferences? sessionPreferences,
   ExchangeBasicAuthStore? basicAuth,
-  UnknownWriteJournal? unknownWrites,
-  Future<
-    Result<({ExchangeEnvironment environment, int epoch}), ExchangeFailure>
-  >
-  Function()?
-  readSessionPoint,
   ExchangeWriteGate? writeGate,
 }) => Exchange._(
   hasPendingOrders ?? () => throw StateError('Unexpected inventory request'),
@@ -1471,34 +1258,25 @@ Exchange exchangeForTesting({
   getConfidentialSepaAvailability ??
       () => throw StateError('Unexpected Confidential SEPA availability check'),
   access,
-  _journalRecipients(
-    recipients ??
-        ExchangeRecipientsImpl(
-          read: <T>(_, _) => throw StateError('Unexpected fiat recipient read'),
-          write: <T>(_, _) =>
-              throw StateError('Unexpected fiat recipient write'),
-        ),
-    unknownWrites == null ? null : UnknownWriteRecorder(unknownWrites),
-    readSessionPoint ?? () => throw StateError('Unexpected session read'),
-  ),
+  recipients ??
+      ExchangeRecipientsImpl(
+        read: <T>(_, _) => throw StateError('Unexpected fiat recipient read'),
+        write: <T>(_, _) => throw StateError('Unexpected fiat recipient write'),
+      ),
   sessionPreferences,
   null,
   basicAuth,
-  unknownWrites,
-  readSessionPoint ?? () => throw StateError('Unexpected session read'),
-  writeGate ?? ExchangeWriteGate(journal: unknownWrites),
+  writeGate ?? ExchangeWriteGate(),
 );
 
 Exchange exchangeWithTransportForTesting({
   required ExchangeSessionReader readSession,
   required OpenInventoryClient openClient,
   ExchangeAccessLifecycle? access,
-  UnknownWriteJournal? unknownWrites,
 }) => Exchange._open(
   mainnetEndpoint: Uri.parse('https://mainnet.example.invalid'),
   testnetEndpoint: Uri.parse('https://testnet.example.invalid'),
   readSession: readSession,
   openClient: openClient,
   access: access,
-  unknownWrites: unknownWrites,
 );

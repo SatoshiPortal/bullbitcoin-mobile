@@ -34,20 +34,14 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
   return true;
 }
 
-/// What the flow loads before the amount: the account, the exchange default
-/// wallets, and the open journal entries (a create whose outcome is unknown
-/// starts in Verifying).
+/// What the flow loads before the amount: the account and the exchange
+/// default wallets.
 @immutable
 final class DcaContext {
   final UserSummary summary;
   final DefaultWallets defaultWallets;
-  final List<UnknownWrite> openEntries;
 
-  const DcaContext({
-    required this.summary,
-    required this.defaultWallets,
-    required this.openEntries,
-  });
+  const DcaContext({required this.summary, required this.defaultWallets});
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
@@ -81,27 +75,20 @@ final class DcaContext {
     return (wallet?.isNotEmpty ?? false) ? wallet!.address : null;
   }
 
-  DcaContext withWallets(DefaultWallets wallets) => DcaContext(
-    summary: summary,
-    defaultWallets: wallets,
-    openEntries: openEntries,
-  );
+  DcaContext withWallets(DefaultWallets wallets) =>
+      DcaContext(summary: summary, defaultWallets: wallets);
 
-  DcaContext withAccount(DcaContext loaded) => DcaContext(
-    summary: loaded.summary,
-    defaultWallets: defaultWallets,
-    openEntries: loaded.openEntries,
-  );
+  DcaContext withAccount(DcaContext loaded) =>
+      DcaContext(summary: loaded.summary, defaultWallets: defaultWallets);
 
   @override
   bool operator ==(Object other) =>
       other is DcaContext &&
       other.summary == summary &&
-      identical(other.defaultWallets, defaultWallets) &&
-      identical(other.openEntries, openEntries);
+      identical(other.defaultWallets, defaultWallets);
 
   @override
-  int get hashCode => Object.hash(summary, defaultWallets, openEntries.length);
+  int get hashCode => Object.hash(summary, defaultWallets);
 }
 
 @immutable
@@ -175,17 +162,12 @@ const dcaAmountPolicy = AmountPolicy(
   withDescription: false,
 );
 
-String? _noOrderId(DcaPlan plan) => null;
-
-const dcaConfirmPolicy = ServerConfirmPolicy<DcaPlan>(
+const dcaConfirmPolicy = ServerConfirmPolicy(
   writeKind: FinancialWriteKind.dcaCreate,
-  journalKind: UnknownWriteKind.dcaCreate,
-  resourceIdOf: _noOrderId,
 );
 
 /// The re-read after a create whose outcome is unknown: the account's DCA
-/// is active and pays out to [plan]'s address (the reconcile rule,
-/// `dcaSettlement`).
+/// is active and pays out to [plan]'s address.
 ConfirmCheck<DcaPlan> dcaConfirmCheck(
   DcaPlan plan,
   ExchangeRead<UserSummary> read,
@@ -776,14 +758,7 @@ DcaFlowNext _review(DcaReview state, DcaFlowEvent event) => switch (event) {
   DcaConfirmPressed() => _confirmNext(
     state.open,
     state.plan,
-    serverConfirmStart<DcaPlan, DcaPlan>(
-      state.plan,
-      openEntry: openEntryFor(
-        dcaConfirmPolicy,
-        state.plan,
-        state.open.context.openEntries,
-      ),
-    ),
+    serverConfirmStart<DcaPlan, DcaPlan>(state.plan),
   ),
   DcaBackPressed() => DcaFlowNext(
     DcaPayoutPick(state.open, state.plan.amount, state.plan.frequency),
@@ -852,11 +827,7 @@ DcaFlowNext _confirming(DcaConfirming state, DcaFlowEvent event) {
         DcaSessionChanged():
       return DcaFlowNext.stay(state);
   }
-  final next = transitionServerConfirm(
-    dcaConfirmPolicy,
-    state.confirm,
-    stepEvent,
-  );
+  final next = transitionServerConfirm(state.confirm, stepEvent);
   if (identical(next.state, state.confirm) && next.effects.isEmpty) {
     return DcaFlowNext.stay(state);
   }

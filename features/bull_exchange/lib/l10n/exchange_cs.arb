@@ -1418,8 +1418,6 @@
   "exchangeOrderAboveMaximum": "Maximální částka je {amount} {currency}",
   "exchangePayeeInactive": "Tento příjemce zatím není aktivován pro Confidential SEPA.",
   "exchangeWriteGateBusy": "Jiný požadavek na burzu stále probíhá. Počkejte na jeho dokončení a zkuste to znovu.",
-  "exchangeWriteGateUnsettled": "Předchozí požadavek na burzu se stále ověřuje. Zkuste to znovu, až bude vyřízen.",
-  "exchangeWriteGateJournalUnreadable": "Nepodařilo se ověřit vaše předchozí požadavky na burzu. Zkuste to znovu.",
   "exchangeStepUnverified": "Nepodařilo se ověřit, zda to burza přijala. Než začnete nový, zkontrolujte to znovu.",
   "exchangeStepTimedOut": "Trvá to déle, než se čekalo. Můžete to zkontrolovat znovu, nebo odejít a vrátit se později.",
   "exchangeAmountNoRate": "Cena bitcoinu teď není dostupná. Zkuste to znovu.",
