@@ -49,6 +49,10 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   BackupDestination? _selected;
   Set<String> _chosen = {};
 
+  /// The user asked to change the destination: the next turn on asks them to
+  /// choose again, even for the destination already in use.
+  bool _changeDestination = false;
+
   @override
   void initState() {
     super.initState();
@@ -156,7 +160,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       barrierDismissible: false,
       builder: (dialog) => BackupMetadataConfirmDialog(
         destination: state.destination,
-        account: state.confirmation.account,
+        account: state.confirmation.accountName ?? state.confirmation.account,
         wallets: names,
         onCancel: () => Navigator.of(dialog).pop(false),
         onConfirm: () => Navigator.of(dialog).pop(true),
@@ -214,10 +218,16 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       ),
       onTurnOn: chosen.isEmpty || destination == null
           ? null
-          : () => widget.settings.turnOn(
-              destination: destination,
-              groups: chosen,
-            ),
+          : () {
+              final reselect =
+                  _changeDestination || destination != status.destination;
+              _changeDestination = false;
+              widget.settings.turnOn(
+                destination: destination,
+                groups: chosen,
+                reselect: reselect,
+              );
+            },
     );
   }
 
@@ -234,6 +244,16 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     ];
     final needsAction = groups.any(
       (group) => group.failure != null || group.actionNeeded != null,
+    );
+    // Only what choosing the destination again fixes: an ambiguous or
+    // incompatible wallet, a full quota or a network error stay as they are.
+    final reconnectable = groups.any(
+      (group) => switch (group.actionNeeded) {
+        BackupActionReason.accountChanged ||
+        BackupActionReason.authorizationRequired ||
+        BackupActionReason.permissionRevoked => true,
+        _ => false,
+      },
     );
     final waiting = groups.where((group) => group.pendingChanges).length;
     final latest = groups
@@ -283,10 +303,11 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       onBack: widget.onClose,
       // Reconnecting is a new choice: the provider, the account and the wallets
       // are confirmed again before anything is sent.
-      onReconnect: needsAction
+      onReconnect: reconnectable
           ? () => widget.settings.turnOn(
               destination: destination,
               groups: {for (final group in groups) group.group.id},
+              reselect: true,
             )
           : null,
       onBackUpNow: widget.settings.backupNow,
@@ -294,7 +315,10 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         _chosen = {for (final group in groups) group.group.id};
         _step = _Step.wallets;
       }),
-      onDestination: () => setState(() => _step = _Step.intro),
+      onDestination: () => setState(() {
+        _changeDestination = true;
+        _step = _Step.intro;
+      }),
       onRestore: () {
         widget.restore.discover(destination);
         setState(() => _step = _Step.restore);
