@@ -482,9 +482,6 @@ class BoltzDatasource {
         await updateFees(swapType: swap_entity.SwapType.lightningToBitcoin);
       }
       final reverseFees = _reverseFeesAndLimits!;
-      // The master key read and every argument are resolved before the
-      // request leaves the device, so a failure here still proves Boltz holds
-      // nothing for this swap.
       final swapMasterKey = (await getSwapMasterKey(environment: environment))
           .toBoltz();
       final btcLnSwap = await attempt.send(
@@ -528,12 +525,15 @@ class BoltzDatasource {
       await _boltzStore.store(swapModel);
       subscribeToSwaps([swapModel.id]);
       return swapModel;
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is Error) rethrow;
-      throw attempt.classify(
-        e is BoltzError
-            ? BoltzApiException(kind: e.kind, message: e.message)
-            : e,
+      Error.throwWithStackTrace(
+        attempt.classify(
+          e is BoltzError
+              ? BoltzApiException(kind: e.kind, message: e.message)
+              : e,
+        ),
+        stackTrace,
       );
     }
   }
@@ -626,12 +626,15 @@ class BoltzDatasource {
       subscribeToSwaps([swapModel.id]);
 
       return swapModel;
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is Error) rethrow;
-      throw attempt.classify(
-        e is BoltzError
-            ? BoltzApiException(kind: e.kind, message: e.message)
-            : e,
+      Error.throwWithStackTrace(
+        attempt.classify(
+          e is BoltzError
+              ? BoltzApiException(kind: e.kind, message: e.message)
+              : e,
+        ),
+        stackTrace,
       );
     }
   }
@@ -772,12 +775,15 @@ class BoltzDatasource {
       subscribeToSwaps([swapModel.id]);
 
       return swapModel;
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is Error) rethrow;
-      throw attempt.classify(
-        e is BoltzError
-            ? BoltzApiException(kind: e.kind, message: e.message)
-            : e,
+      Error.throwWithStackTrace(
+        attempt.classify(
+          e is BoltzError
+              ? BoltzApiException(kind: e.kind, message: e.message)
+              : e,
+        ),
+        stackTrace,
       );
     }
   }
@@ -845,12 +851,15 @@ class BoltzDatasource {
       subscribeToSwaps([swapModel.id]);
 
       return swapModel;
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is Error) rethrow;
-      throw attempt.classify(
-        e is BoltzError
-            ? BoltzApiException(kind: e.kind, message: e.message)
-            : e,
+      Error.throwWithStackTrace(
+        attempt.classify(
+          e is BoltzError
+              ? BoltzApiException(kind: e.kind, message: e.message)
+              : e,
+        ),
+        stackTrace,
       );
     }
   }
@@ -1025,12 +1034,15 @@ class BoltzDatasource {
       await _boltzStore.store(swapModel);
       subscribeToSwaps([swapModel.id]);
       return swapModel;
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is Error) rethrow;
-      throw attempt.classify(
-        e is BoltzError
-            ? BoltzApiException(kind: e.kind, message: e.message)
-            : e,
+      Error.throwWithStackTrace(
+        attempt.classify(
+          e is BoltzError
+              ? BoltzApiException(kind: e.kind, message: e.message)
+              : e,
+        ),
+        stackTrace,
       );
     }
   }
@@ -1102,12 +1114,15 @@ class BoltzDatasource {
       subscribeToSwaps([swapModel.id]);
 
       return swapModel;
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is Error) rethrow;
-      throw attempt.classify(
-        e is BoltzError
-            ? BoltzApiException(kind: e.kind, message: e.message)
-            : e,
+      Error.throwWithStackTrace(
+        attempt.classify(
+          e is BoltzError
+              ? BoltzApiException(kind: e.kind, message: e.message)
+              : e,
+        ),
+        stackTrace,
       );
     }
   }

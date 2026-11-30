@@ -71,15 +71,18 @@ final class SwapsNetworkFailure extends SwapsFailure {
   const SwapsNetworkFailure([super.logMessage]);
 }
 
-/// The Boltz backend did not answer, answered with a server error, or
-/// answered 418 while no creation request had been sent. Nothing was created
-/// and no funds moved, so another provider may still take the payment.
+/// The Boltz creation request itself failed: it got no answer, or Boltz
+/// answered with a 5xx. The accepted fallback rule lets another provider take
+/// the payment even though Boltz may have served the request. Only a failure
+/// explicitly classified as a request outage during creation maps here; a raw
+/// transport or server error raised anywhere else stays a
+/// [SwapsNetworkFailure].
 final class SwapsBoltzUnavailableFailure extends SwapsFailure {
   const SwapsBoltzUnavailableFailure([super.logMessage]);
 }
 
-/// Boltz may hold a swap for this payment: the creation request got no
-/// definitive answer, or Boltz created the swap and the quote re-check or the
+/// Boltz may hold a swap for this payment: a non-outage creation failure left
+/// its outcome unknown, or Boltz created the swap and the quote re-check or
 /// local record that follows failed. A retry elsewhere could create a second
 /// swap for the same payment, so this never falls back to another provider.
 final class SwapsBoltzCreationUnconfirmedFailure extends SwapsFailure {
@@ -144,10 +147,16 @@ SwapsFailure classifySwapsFailure(Object error) {
   return SwapsUnexpectedFailure(message);
 }
 
-/// Maps an error raised while creating a swap. Boltz backend errors keep
-/// their transport/status meaning; anything else goes through
-/// [classifySwapsFailure].
+/// Maps an error raised while creating a swap. Only an explicitly classified
+/// [SwapCreationUnavailableException] earns [SwapsBoltzUnavailableFailure]; a
+/// raw transport or server error seen outside that wrapper is a
+/// [SwapsNetworkFailure], because it may have come from a preflight call that
+/// never sent the creation request. Refusals, invoice expiry and amount limits
+/// keep their own meaning; anything else goes through [classifySwapsFailure].
 SwapsFailure classifySwapCreationFailure(Object error) {
+  if (error is SwapCreationUnavailableException) {
+    return SwapsBoltzUnavailableFailure(error.message);
+  }
   if (error is SwapsAmountOutOfLimitsException) {
     return SwapsAmountOutOfLimitsFailure(
       minSat: error.minSat,
@@ -166,9 +175,11 @@ SwapsFailure classifySwapCreationFailure(Object error) {
     if (error.isInvoiceExpiryTooShort) {
       return const SwapsInvoiceExpiryTooShortFailure();
     }
-    return error.isUnreachable
-        ? SwapsBoltzUnavailableFailure(error.message)
-        : SwapsBoltzRejectedFailure(error.message);
+    if (isSwapCreationRefusal(error)) {
+      return SwapsBoltzRejectedFailure(error.message);
+    }
+    if (error.isUnreachable) return SwapsNetworkFailure(error.message);
+    return SwapsBoltzRejectedFailure(error.message);
   }
   return classifySwapsFailure(error);
 }

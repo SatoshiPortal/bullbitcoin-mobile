@@ -164,21 +164,29 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   /// Runs one engine creation call. The engine keeps the phase a failure came
-  /// from: a preflight cause keeps its original meaning, a refusal of the
-  /// creation request stands, and anything else proves nothing about the swap
-  /// Boltz may hold — including a failure the engine left unclassified, which
-  /// is never a [SwapsBoltzUnavailableFailure] the exchange fallback may act
-  /// on.
+  /// from: a preflight cause keeps its original meaning, a refusal stands, and
+  /// only an explicit creation-request outage may be read as Boltz being
+  /// unavailable. Anything else proves nothing about the swap Boltz may hold —
+  /// including a raw transport or server error the engine left unclassified,
+  /// which is never a [SwapsBoltzUnavailableFailure] the exchange fallback may
+  /// act on.
   Future<T> _acceptedCreation<T>(Future<T> Function() create) async {
     try {
       return await create();
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is Error) rethrow;
-      if (e is SwapCreationPreflightException) throw e.cause;
-      if (e is SwapCreationUnconfirmedException || isSwapCreationRefusal(e)) {
+      if (e is SwapCreationPreflightException) {
+        Error.throwWithStackTrace(e.cause, stackTrace);
+      }
+      if (e is SwapCreationUnavailableException ||
+          e is SwapCreationUnconfirmedException ||
+          isSwapCreationRefusal(e)) {
         rethrow;
       }
-      throw SwapCreationUnconfirmedException(_errorMessage(e));
+      Error.throwWithStackTrace(
+        SwapCreationUnconfirmedException(_errorMessage(e)),
+        stackTrace,
+      );
     }
   }
 

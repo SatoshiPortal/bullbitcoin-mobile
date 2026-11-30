@@ -212,9 +212,9 @@ class SwapInProgressException implements Exception {
   const SwapInProgressException();
 }
 
-/// The provider may hold a swap for this payment: the creation request left
-/// the device without a definitive answer, or the swap was created and the
-/// steps that follow it failed. Never treated as proof that nothing exists.
+/// The provider may hold a swap for this payment: a non-outage creation
+/// failure left its outcome unknown, or the swap was created and the steps
+/// that follow it failed. Never treated as proof that nothing exists.
 class SwapCreationUnconfirmedException implements Exception {
   final String message;
 
@@ -225,8 +225,9 @@ class SwapCreationUnconfirmedException implements Exception {
 }
 
 /// A creation failure that happened before the native creation request left
-/// the device. Nothing can exist yet, so [cause] keeps the meaning it had on
-/// its own — Boltz unavailability still earns the exchange fallback.
+/// the device. Nothing can exist yet, but the request itself was never tried,
+/// so this never earns the exchange fallback — only a failure of the request
+/// does.
 class SwapCreationPreflightException implements Exception {
   final Object cause;
 
@@ -234,6 +235,21 @@ class SwapCreationPreflightException implements Exception {
 
   @override
   String toString() => cause.toString();
+}
+
+/// The creation request itself failed: Boltz sent no answer, or answered with
+/// a 5xx. Boltz creates the swap while serving the request, so the request may
+/// still have been served; the accepted exchange-fallback rule treats this
+/// explicit request-outage classification as permission to use the exchange
+/// anyway. Nothing else is ever wrapped in it, so a preflight, refusal,
+/// redirect, malformed response or post-response failure cannot fall back.
+class SwapCreationUnavailableException implements Exception {
+  final String message;
+
+  const SwapCreationUnavailableException(this.message);
+
+  @override
+  String toString() => message;
 }
 
 /// Whether [error] is Boltz refusing a creation request it did receive: only
@@ -252,8 +268,22 @@ bool _isAnsweredRefusal(int? statusCode) =>
     statusCode < 500 &&
     statusCode != 418;
 
+/// Whether [error] is the creation request itself failing: Boltz never
+/// answered (a statusless transport/IO/WebSocket error) or answered with a
+/// 5xx. 418 is excluded even though the engine treats it as unreachable —
+/// Boltz answered it, and the swap it describes may exist. A 4xx refusal is
+/// excluded too: it proves Boltz declined the request.
+bool isSwapCreationOutage(Object error) =>
+    error is BoltzApiException &&
+    switch (error.statusCode) {
+      null =>
+        error.kind == 'HTTP' || error.kind == 'IO' || error.kind == 'WebSocket',
+      final code => code >= 500 && code < 600,
+    };
+
 /// The one boundary that decides what a creation failure proves: before
-/// [send] nothing was sent, a refusal *by* [send] shows Boltz declined, and
+/// [send] nothing was sent, a refusal *by* [send] shows Boltz declined, a
+/// request outage *by* [send] is the one failure the fallback may act on, and
 /// once [send] returned the swap exists whatever fails next.
 class SwapCreationAttempt {
   bool _requested = false;
@@ -271,16 +301,26 @@ class SwapCreationAttempt {
 
   /// The error to raise for [error]. Before the request it is wrapped as
   /// [SwapCreationPreflightException] so its original meaning can be restored;
-  /// a refusal of the request itself is raised unchanged; everything else is
-  /// an unconfirmed creation, because Boltz re-checks the quote and records
-  /// the swap inside the request it answered. Programmer errors are not
-  /// creation failures and the caller rethrows them instead.
+  /// a refusal of the request itself is raised unchanged; a request outage is
+  /// wrapped as [SwapCreationUnavailableException], the only failure the
+  /// exchange fallback accepts; everything else is an unconfirmed creation,
+  /// because Boltz re-checks the quote and records the swap inside the request
+  /// it answered. Programmer errors are not creation failures and the caller
+  /// rethrows them instead.
   Object classify(Object error) {
     if (!_requested) return SwapCreationPreflightException(error);
-    if (!_returned && isSwapCreationRefusal(error)) return error;
+    if (!_returned) {
+      if (isSwapCreationRefusal(error)) return error;
+      if (isSwapCreationOutage(error)) {
+        return SwapCreationUnavailableException(_messageOf(error));
+      }
+    }
     return SwapCreationUnconfirmedException(error.toString());
   }
 }
+
+String _messageOf(Object error) =>
+    error is BoltzApiException ? error.message : error.toString();
 
 /// A call to the Boltz backend failed. [kind] is boltz-client's error
 /// variant name; [statusCode] is set only when Boltz answered with a non-2xx
