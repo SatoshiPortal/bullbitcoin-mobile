@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:swaps/swaps.dart' show ChainSwap;
+import 'package:swap_feature/src/domain/entities/transfer_external_destination.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:swap_feature/src/presentation/internal_ark_transfer_cubit.dart';
 import 'package:swap_feature/src/ui/pages/swap_confirm_page.dart';
@@ -36,7 +37,15 @@ class SwapRouter {
     name: TransferRoute.swap.name,
     path: TransferRoute.swap.path,
     builder: (context, state) => BlocProvider(
-      create: (_) => createTransfer()..add(const TransferStarted()),
+      create: (_) => createTransfer()
+        ..add(
+          TransferStarted(
+            external: switch (state.extra) {
+              final TransferExternalDestination destination => destination,
+              _ => null,
+            },
+          ),
+        ),
       child: BlocListener<TransferBloc, TransferState>(
         listenWhen: (previous, current) =>
             previous.signedPsbt.isEmpty &&

@@ -33,7 +33,7 @@ void main() {
     final loaded =
         (result as Ok<QuickActionSelection?, QuickActionsFailure>).value;
     expect(loaded?.actions, QuickAction.values.reversed.toList());
-    expect(loaded?.actions, hasLength(9));
+    expect(loaded?.actions, hasLength(10));
     expect(await repository.reset(), isA<Ok<void, QuickActionsFailure>>());
     expect(storage.value, isNull);
   });

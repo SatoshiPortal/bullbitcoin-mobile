@@ -125,4 +125,57 @@ void main() {
 
     expect(find.text('Tor Settings'), findsOneWidget);
   });
+
+  testWidgets('a server handed over opens filled in, its SSL detected', (
+    tester,
+  ) async {
+    final electrumBloc = _MockElectrumSettingsBloc();
+    when(() => electrumBloc.state).thenReturn(const ElectrumSettingsState());
+    when(() => electrumBloc.stream)
+        .thenAnswer((_) => const Stream<ElectrumSettingsState>.empty());
+    final torCubit = _MockTorSettingsCubit();
+    when(() => torCubit.state).thenReturn(const TorSettingsState());
+    when(() => torCubit.stream)
+        .thenAnswer((_) => const Stream<TorSettingsState>.empty());
+    CustomServerInput? added;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: networkTestTheme(),
+        localizationsDelegates: networkTestLocalizationsDelegates,
+        supportedLocales: NetworkLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<ElectrumSettingsBloc>.value(value: electrumBloc),
+            BlocProvider<TorSettingsCubit>.value(value: torCubit),
+          ],
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async =>
+                    added = await AddCustomServerBottomSheet.show(
+                      context,
+                      initialUrl: 'tcp://electrum.example.com:50001',
+                    ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('tcp://electrum.example.com:50001'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+
+    await tester.showKeyboard(find.byType(TextFormField));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(added?.url, 'tcp://electrum.example.com:50001');
+    expect(added?.enableSsl, isFalse);
+  });
 }

@@ -17,6 +17,10 @@
   "@transfer": {},
   "map": "Map",
   "@map": {},
+  "scan": "Scan",
+  "@scan": {
+    "description": "Quick action that opens the scanner for any QR code or pasted text."
+  },
   "history": "History",
   "@history": {},
   "settings": "Settings",

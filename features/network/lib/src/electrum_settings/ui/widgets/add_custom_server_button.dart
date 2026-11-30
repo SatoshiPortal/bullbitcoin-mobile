@@ -6,17 +6,26 @@ import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Asks for a custom server, starting from [initialUrl], and adds it.
+Future<void> addCustomElectrumServer(
+  BuildContext context, {
+  String initialUrl = '',
+}) async {
+  final result = await AddCustomServerBottomSheet.show(
+    context,
+    initialUrl: initialUrl,
+  );
+  if (result != null && context.mounted) {
+    context.read<ElectrumSettingsBloc>().add(
+      ElectrumCustomServerAdded(url: result.url, enableSsl: result.enableSsl),
+    );
+  }
+}
+
 class AddCustomServerButton extends StatelessWidget {
   const AddCustomServerButton({super.key});
 
-  Future<void> _add(BuildContext context) async {
-    final result = await AddCustomServerBottomSheet.show(context);
-    if (result != null && context.mounted) {
-      context.read<ElectrumSettingsBloc>().add(
-        ElectrumCustomServerAdded(url: result.url, enableSsl: result.enableSsl),
-      );
-    }
-  }
+  Future<void> _add(BuildContext context) => addCustomElectrumServer(context);
 
   @override
   Widget build(BuildContext context) {

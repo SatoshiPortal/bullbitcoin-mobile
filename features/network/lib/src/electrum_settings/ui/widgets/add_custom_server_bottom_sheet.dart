@@ -33,9 +33,14 @@ bool isOnionCustomServerInput(String input) {
 }
 
 class AddCustomServerBottomSheet extends StatefulWidget {
-  const AddCustomServerBottomSheet({super.key});
+  final String initialUrl;
 
-  static Future<CustomServerInput?> show(BuildContext context) {
+  const AddCustomServerBottomSheet({super.key, this.initialUrl = ''});
+
+  static Future<CustomServerInput?> show(
+    BuildContext context, {
+    String initialUrl = '',
+  }) {
     final bloc = context.read<ElectrumSettingsBloc>();
 
     return BullBottomSheet.show<CustomServerInput>(
@@ -44,7 +49,7 @@ class AddCustomServerBottomSheet extends StatefulWidget {
         context: context,
         child: BlocProvider.value(
           value: bloc,
-          child: const AddCustomServerBottomSheet(),
+          child: AddCustomServerBottomSheet(initialUrl: initialUrl),
         ),
       ),
     );
@@ -67,6 +72,8 @@ class _AddCustomServerBottomSheetState
   @override
   void initState() {
     super.initState();
+    _controller.text = widget.initialUrl;
+    _applyUrl();
     _controller.addListener(_onUrlChanged);
   }
 
@@ -78,26 +85,26 @@ class _AddCustomServerBottomSheetState
     super.dispose();
   }
 
-  void _onUrlChanged() {
+  void _onUrlChanged() => setState(_applyUrl);
+
+  void _applyUrl() {
     final input = _controller.text.trim();
     final result = ElectrumUrlParser.tryParse(input);
     final isOnion = isOnionCustomServerInput(input);
     // Only override the toggle when the URL carries an unambiguous SSL signal
     // (explicit :s/:t suffix or .onion host). Plain clearnet host:port is just
     // the default — don't override a manual user choice.
-    setState(() {
-      _isOnion = isOnion;
-      if (isOnion) {
-        _enableSsl = false;
-        _sslAutoDetected = true;
-      } else if (result != null && result.sslExplicit) {
-        _enableSsl = result.enableSsl;
-        _sslAutoDetected = true;
-      } else if (_sslAutoDetected) {
-        _enableSsl = true;
-        _sslAutoDetected = false;
-      }
-    });
+    _isOnion = isOnion;
+    if (isOnion) {
+      _enableSsl = false;
+      _sslAutoDetected = true;
+    } else if (result != null && result.sslExplicit) {
+      _enableSsl = result.enableSsl;
+      _sslAutoDetected = true;
+    } else if (_sslAutoDetected) {
+      _enableSsl = true;
+      _sslAutoDetected = false;
+    }
   }
 
   void _submit() {

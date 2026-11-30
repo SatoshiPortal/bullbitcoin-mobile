@@ -32,6 +32,12 @@ class _Inventory implements WalletInventory {
   ) async => Ok(wallets.singleWhere((wallet) => wallet.id == id));
 
   @override
+  Future<Result<WalletRegistration?, SecretFailure>> findWalletByPublicKey(
+    String text, {
+    required BitcoinNetwork network,
+  }) async => const Ok(null);
+
+  @override
   Future<Result<WalletSelection, SecretFailure>> walletsForNetwork(
     Network network,
   ) async => Ok(

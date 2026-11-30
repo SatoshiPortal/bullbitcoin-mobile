@@ -8,6 +8,10 @@ import 'package:receive/receive.dart' show Receive;
 import 'package:secrets/custody.dart' show SeedReferences;
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:silent/silent.dart' show Silent;
+import 'package:scan_anything/scan_anything.dart' show ScanAnythingNavigation;
+import 'package:scan_anything/setup.dart'
+    show ScanActionHandlers, ScanAnythingFeature;
+import 'package:mempool/mempool.dart' show Mempool;
 import 'package:swaps/swaps.dart' show SwapStore, Swaps;
 import 'package:sync/sync.dart' show WalletCatalogPort, WalletKey;
 import 'package:sync/write.dart'
@@ -65,8 +69,13 @@ import 'package:coins/setup.dart';
 import 'package:network/network.dart';
 import 'package:fees_feature/fees_feature.dart' show FeesFeature;
 import 'package:swap_feature/swap_feature.dart'
-    show OrderSwapUnderReviewCard, SwapFeature, SwapNavigation;
+    show
+        OrderSwapUnderReviewCard,
+        SwapFeature,
+        SwapNavigation,
+        TransferExternalDestination;
 import 'package:wallet_import/setup.dart';
+import 'package:wallet_import/wallet_import.dart' show ImportNavigation;
 import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
@@ -265,6 +274,8 @@ class AppRouter {
         Support.contactSupport(context);
       case QuickAction.priceHistory:
         BitcoinPriceFeature.openHistory(context);
+      case QuickAction.scan:
+        ScanAnythingNavigation.open(context);
       case QuickAction.pay:
         context.pushNamed(PayRoute.pay.name);
       case QuickAction.exchange:
@@ -275,6 +286,36 @@ class AppRouter {
         }
     }
   }
+
+  static final _scanAnything = ScanAnythingFeature.mount(
+    inventory: () => locator<SecretsInventory>(),
+    environment: () => locator<ActiveEnvironmentReader>(),
+    silent: () => locator<Silent>(),
+    links: () => locator<Mempool>().links,
+    canSwapTo: (network) => locator<SwapFeature>().canTransferTo(network),
+    actions: ScanActionHandlers(
+      send: (context, request, {required silentPayment}) =>
+          SendNavigation.openRequest(
+            context,
+            request,
+            silentPayment: silentPayment,
+          ),
+      swapToAddress: (context, address, network) =>
+          SwapNavigation.openToExternal(
+            context,
+            TransferExternalDestination(address: address, network: network),
+          ),
+      reviewAndBroadcast: BroadcastSignedTxRoute.openSigned,
+      importWatchOnly: (context, input) =>
+          ImportNavigation.openWatchOnly(context, input: input),
+      importWatchOnlyExport: ImportNavigation.openWatchOnlyExport,
+      addElectrumServer: NetworkNavigation.addElectrumServer,
+      openWallet: (context, id) => context.pushNamed<void>(
+        WalletRoute.walletDetail.name,
+        pathParameters: {'walletId': id},
+      ),
+    ),
+  );
 
   static bool _activatingExchange = false;
 
@@ -572,6 +613,7 @@ class AppRouter {
       ?_exchangeFeature.limitOrderDetails,
       _sendRoutes.replaceByFee,
       locator<Bip85Feature>().route,
+      _scanAnything.route,
       ...locator<NetworkFeature>().routes.root,
       ...locator<FeesFeature>().routes,
       ...locator<SilentFeature>().routes,

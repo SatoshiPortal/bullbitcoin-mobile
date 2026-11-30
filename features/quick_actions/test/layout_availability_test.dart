@@ -29,6 +29,7 @@ void main() {
       QuickAction.toggleAmounts,
       QuickAction.support,
       QuickAction.priceHistory,
+      QuickAction.scan,
       QuickAction.transfer,
       QuickAction.history,
       QuickAction.settings,

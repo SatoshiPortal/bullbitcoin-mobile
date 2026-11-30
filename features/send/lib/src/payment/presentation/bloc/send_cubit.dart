@@ -601,6 +601,13 @@ class SendCubit extends Cubit<SendState>
     if (!isClosed) emit(state.copyWith(loadingBestWallet: false));
   }
 
+  /// Loads the sources, then applies a request handed over by the caller.
+  Future<void> loadWithPaymentRequest(String paymentRequest) async {
+    await loadWalletWithRatesAndFees();
+    if (isClosed) return;
+    await onScannedPaymentRequest(paymentRequest);
+  }
+
   /// Called when a payment request is detected directly from the scanner
   Future<void> onScannedPaymentRequest(
     String scannedRawPaymentRequest, {

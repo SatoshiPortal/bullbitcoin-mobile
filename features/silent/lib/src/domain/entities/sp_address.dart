@@ -21,6 +21,9 @@ final class SilentAddress {
 
   const SilentAddress._(this.value, this.kind);
 
+  /// The kind [input]'s prefix names, without checking the address itself.
+  static SilentAddressKind kindOf(String input) => _classify(input.trim());
+
   /// Classify by address prefix. The longer prefixes (`sprt1`, `tsp1`, `bcrt1`)
   /// are matched before the shorter `sp1` and `bc1` so the network is picked
   /// unambiguously. Only bech32 separates testnet from regtest; the legacy

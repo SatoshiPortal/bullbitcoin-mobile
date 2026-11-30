@@ -491,6 +491,19 @@ final class SecretsInventory implements WalletInventory {
 
   @override
   @useResult
+  Future<Result<WalletRegistration?, SecretFailure>> findWalletByPublicKey(
+    String text, {
+    required BitcoinNetwork network,
+  }) {
+    final keys = recipientKeys(text);
+    if (keys.isEmpty) return Future.value(const Ok(null));
+    return _inSession(
+      (_, view) => _wallets.findByPublicKey(view, network, keys),
+    );
+  }
+
+  @override
+  @useResult
   Future<Result<WalletSelection, SecretFailure>> walletsForNetwork(
     Network network,
   ) => _inSession((_, view) => _wallets.listForNetwork(view, network));

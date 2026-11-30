@@ -23,6 +23,9 @@ enum _NfcOperation { read, write }
 class NfcBottomSheet {
   static const _iosReadAttempts = 3;
 
+  /// Whether this platform can read NFC tags.
+  static bool get isSupported => Platform.isAndroid || Platform.isIOS;
+
   static Future<void> showReadNfc({
     required BuildContext context,
     required String title,

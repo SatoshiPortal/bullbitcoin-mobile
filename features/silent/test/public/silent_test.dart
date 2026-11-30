@@ -9,7 +9,9 @@ import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/is_sp_scanning_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_network_usecase.dart';
 import 'package:silent/src/domain/usecases/is_sp_set_up_now_usecase.dart';
+import 'package:silent/src/domain/ports/sp_recipient_address_validator_port.dart';
 import 'package:silent/src/domain/usecases/prepare_sp_payment_usecase.dart';
+import 'package:silent/src/domain/usecases/recognize_sp_address_usecase.dart';
 import 'package:silent/src/domain/usecases/sync_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/send_sp_payment_usecase.dart';
@@ -54,6 +56,8 @@ class MockPrepareSpPaymentUsecase extends Mock
 
 class MockSendSpPaymentUsecase extends Mock implements SendSpPaymentUsecase {}
 
+class _NoValidator extends Fake implements SpRecipientAddressValidatorPort {}
+
 SilentWallet _wallet() => SilentWallet(
   spAddress: 'sp1qexample',
   balance: SilentBalance(
@@ -87,6 +91,9 @@ void main() {
       syncSpWalletUsecase: MockSyncSpWalletUsecase(),
       validateSpRecipientUsecase: MockValidateSpRecipientUsecase(),
       validateSpAmountUsecase: MockValidateSpAmountUsecase(),
+      recognizeSpAddressUsecase: RecognizeSpAddressUsecase(
+        validator: _NoValidator(),
+      ),
       getSpNetworkUsecase: MockGetSpNetworkUsecase(),
       prepareSpPaymentUsecase: MockPrepareSpPaymentUsecase(),
       sendSpPaymentUsecase: MockSendSpPaymentUsecase(),

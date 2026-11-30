@@ -9,6 +9,9 @@ void main() {
       'hidden.onion:50001': ('hidden.onion:50001', false, true),
       'hidden.onion:50002:s': ('hidden.onion:50002', true, true),
       'hidden.ONION:50001': ('hidden.ONION:50001', true, false),
+      'ssl://example.net:50002': ('example.net:50002', true, true),
+      'TCP://example.net:50001/': ('example.net:50001', false, true),
+      'tcp://hidden.onion:50001': ('hidden.onion:50001', false, true),
     };
 
     for (final MapEntry(key: input, value: expected) in cases.entries) {
@@ -24,7 +27,9 @@ void main() {
   test('distinguishes empty input, a protocol prefix and malformed input', () {
     const cases = {
       ' ': ElectrumUrlValidationError.empty,
-      'ssl://example.net:50002': ElectrumUrlValidationError.hasProtocol,
+      'http://example.net:50002': ElectrumUrlValidationError.hasProtocol,
+      'ssl://example.net:50002:t': ElectrumUrlValidationError.invalidFormat,
+      'ssl://example.net': ElectrumUrlValidationError.invalidFormat,
       'example.net': ElectrumUrlValidationError.invalidFormat,
       'example.net:50002:S': ElectrumUrlValidationError.invalidFormat,
     };

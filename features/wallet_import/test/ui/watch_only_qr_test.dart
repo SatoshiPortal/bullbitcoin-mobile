@@ -42,4 +42,31 @@ void main() {
       expect((await pending as Ok).value, isNull);
     },
   );
+
+  testWidgets('an export read elsewhere offers its accounts by name', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: const [
+          ImportLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        home: const Scaffold(body: Text('Scanner')),
+      ),
+    );
+    final context = tester.element(find.text('Scanner'));
+    final export = WatchOnlyExport.tryParse(
+      jsonEncode({'bip84': 'bip84 descriptor', 'bip44': 'bip44 descriptor'}),
+    );
+    if (export == null) fail('expected a signer export');
+    final pending = readWatchOnlyExport(context, export);
+    await tester.pumpAndSettle();
+    expect(find.text('Segwit (BIP84)'), findsOneWidget);
+    expect(find.text('Legacy (BIP44)'), findsOneWidget);
+    Navigator.of(context).pop();
+    await tester.pumpAndSettle();
+    expect((await pending as Ok).value, isNull);
+  });
 }

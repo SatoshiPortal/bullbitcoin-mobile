@@ -28,6 +28,10 @@ import 'package:path/path.dart' as p;
 // Settings consumes Receive's disclaimer and typed Wallet Import navigation.
 // Wallet details read device associations through Signers' public storage API.
 // Wallet Import owns mnemonic input and scanning.
+// Scan Anything reads the camera through Scanning and asks each owner what a
+// text is: Address View for payments, Silent for SP addresses, Wallet Import
+// for watch-only keys and signer exports. The host supplies the screens its
+// actions open.
 const _allowedTargets = <String, String>{
   'address_view': 'label_editor scanning silent',
   'ark': 'address_view scanning',
@@ -39,6 +43,7 @@ const _allowedTargets = <String, String>{
   'onboarding': 'mnemonic_entry network recoverbull settings wallet_import',
   'overview': 'bitcoin_price quick_actions silent startup swap',
   'receive': 'address_view label_editor signers transactions',
+  'scan_anything': 'address_view scanning silent wallet_import',
   'scanning': 'signers',
   'send': 'address_view ark coins fees label_editor receive scanning signers silent transactions',
   'settings': 'access address_view all_seed_view ark backups bip85 bitcoin_price bull_exchange fees label_editor network receive recoverbull send signers silent swap transactions wallet_import',

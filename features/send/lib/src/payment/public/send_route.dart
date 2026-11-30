@@ -23,6 +23,16 @@ abstract final class SendNavigation {
   static Future<void> openSilent(BuildContext context) => context
       .pushNamed<void>(SendRoute.send.name, extra: const SendRouteArgs.sp());
 
+  /// Opens Send with [paymentRequest] applied as if it had been scanned.
+  static Future<void> openRequest(
+    BuildContext context,
+    String paymentRequest, {
+    bool silentPayment = false,
+  }) => context.pushNamed<void>(
+    SendRoute.send.name,
+    extra: SendRouteArgs.request(paymentRequest, isSpMode: silentPayment),
+  );
+
   static Future<void> openSelected(
     BuildContext context,
     WalletKey wallet,

@@ -30,9 +30,11 @@ import 'autoswap/domain/usecases/load_autoswap_settings_usecase.dart';
 import 'autoswap/domain/usecases/save_autoswap_settings_usecase.dart';
 import 'autoswap/presentation/autoswap_settings_cubit.dart';
 import 'autoswap/ui/screens/autoswap_settings_screen.dart';
+import 'domain/entities/transfer_external_destination.dart';
 import 'domain/swap_sync_port.dart';
 import 'domain/usecases/apply_completed_order_swap_labels_usecase.dart';
 import 'domain/usecases/check_swap_spend_admission_usecase.dart';
+import 'domain/usecases/select_external_transfer_source_usecase.dart';
 import 'domain/usecases/create_receive_order_swap_usecase.dart';
 import 'domain/usecases/get_swap_amount_quotes_usecase.dart';
 import 'domain/usecases/get_swap_exchange_rate_usecase.dart';
@@ -95,6 +97,10 @@ abstract interface class SwapFeature implements SwapActivity {
   });
   void start({required bool watchOrders, required bool watchAutoswap});
   Future<void> dispose();
+
+  /// Whether a wallet on the other chain can fund a transfer to an external
+  /// address on [destination].
+  Future<bool> canTransferTo(Network destination);
 
   /// Revokes the order and autoswap watchers now. Completes once each is
   /// confirmed stopped, an autoswap in progress included.
@@ -254,6 +260,7 @@ abstract interface class SwapFeature implements SwapActivity {
       ),
       RetryOngoingSwapsUsecase(swaps.watcher),
       CreateReceiveOrderSwapUsecase(orders, addresses),
+      CanFundExternalTransferUsecase(inventory),
       OrderSwapWatcher(
         ScheduleOrderSwapRefreshUsecase(scheduler),
         isAppUpdateRequired: () => orders.isAppUpdateRequired,
@@ -313,6 +320,7 @@ final class _SwapFeature implements SwapFeature {
   final RefreshOrderSwapsUsecase _refresh;
   final RetryOngoingSwapsUsecase _retry;
   final CreateReceiveOrderSwapUsecase _createReceiveOrder;
+  final CanFundExternalTransferUsecase _canFundExternal;
   final SwapWatchers _watchers;
 
   _SwapFeature(
@@ -322,6 +330,7 @@ final class _SwapFeature implements SwapFeature {
     this._refresh,
     this._retry,
     this._createReceiveOrder,
+    this._canFundExternal,
     OrderSwapWatcher ordersWatcher,
     AutoswapWatcher autoswapWatcher,
   ) : _watchers = SwapWatchers(ordersWatcher, autoswapWatcher);
@@ -350,6 +359,10 @@ final class _SwapFeature implements SwapFeature {
   Future<void> dispose() => _watchers.dispose();
 
   @override
+  Future<bool> canTransferTo(Network destination) =>
+      _canFundExternal.execute(destination);
+
+  @override
   Future<void> suspend() => _watchers.suspend();
 
   @override
@@ -372,6 +385,12 @@ abstract final class SwapNavigation {
 
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(TransferRoute.swap.name);
+
+  /// Opens a transfer from the other chain to an address outside the wallet.
+  static Future<void> openToExternal(
+    BuildContext context,
+    TransferExternalDestination destination,
+  ) => context.pushNamed<void>(TransferRoute.swap.name, extra: destination);
 
   static Future<void> openAutoswapSettings(BuildContext context) =>
       context.pushNamed<void>(_autoswapRoute);

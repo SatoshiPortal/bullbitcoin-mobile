@@ -108,6 +108,15 @@ final class _Inventory implements WalletInventory {
   }
 
   @override
+  Future<Result<WalletRegistration?, SecretFailure>> findWalletByPublicKey(
+    String text, {
+    required BitcoinNetwork network,
+  }) async {
+    reads++;
+    return const Ok(null);
+  }
+
+  @override
   Future<Result<WalletSelection, SecretFailure>> walletsForNetwork(
     Network network,
   ) async {

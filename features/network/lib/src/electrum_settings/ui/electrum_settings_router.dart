@@ -20,12 +20,17 @@ class ElectrumSettingsRouter {
   }) => GoRoute(
     name: ElectrumSettingsRoute.electrumSettings.name,
     path: ElectrumSettingsRoute.electrumSettings.path,
-    builder: (_, _) => BlocProvider(
+    builder: (_, state) => BlocProvider(
       create: (_) =>
           createBloc()..add(const ElectrumSettingsLoaded(isLiquid: false)),
       child: TorSettingsScope(
         createCubit: createTorCubit,
-        child: const ElectrumSettingsScreen(),
+        child: ElectrumSettingsScreen(
+          addServer: switch (state.extra) {
+            (addServer: final String server) => server,
+            _ => null,
+          },
+        ),
       ),
     ),
   );

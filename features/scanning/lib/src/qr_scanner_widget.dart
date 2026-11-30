@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:signers/signers.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -18,6 +20,9 @@ class QrScannerWidget extends StatefulWidget {
     this.resolution = ResolutionPreset.high,
     this.scanDelay = const Duration(milliseconds: 1000),
   });
+
+  /// Whether this platform has a camera the scanner can read from.
+  static bool get isSupported => Platform.isAndroid || Platform.isIOS;
 
   @override
   State<QrScannerWidget> createState() => _ScannerState();

@@ -18,6 +18,14 @@ final class SwapWallet {
   bool get isBitcoin => network is BitcoinNetwork;
   bool get isWatchOnly => registration.signer == WalletSigner.none;
   bool get signsLocally => registration.signer == WalletSigner.local;
+
+  /// Whether a transfer may spend from this wallet.
+  bool get canFundTransfer => fundsTransfers(registration);
+
+  /// A locally signing wallet, or the default Liquid wallet, funds transfers.
+  static bool fundsTransfers(WalletRegistration registration) =>
+      registration.signer == WalletSigner.local ||
+      (registration.network is LiquidNetwork && registration.isDefault);
   WalletKey get key => WalletKey(id: id, network: network);
 
   @override

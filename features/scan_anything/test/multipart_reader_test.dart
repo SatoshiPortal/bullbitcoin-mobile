@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:scan_anything/src/domain/multipart_reader.dart';
+
+// The two hex BBQR parts of a testnet transaction. Joining them needs the
+// native BBQR library, which these tests do not load.
+const _first =
+    'B\$HT020002000000000103E9EFA0AA0E5CEDA82C34D4D978C7FB656E6B01691CDCF229'
+    '07BA68EB2F75D1CB0000000000FFFFFFFFE87562D7C2C049BF1B958B23B3EDB9BA78B1'
+    '054804D67E1327A01FCA625EFB130100000000FFFFFFFF4E1CF02BEAC9D0AACF07F169'
+    'ECE4217C2FD16F1EA4BA82FA191D34F6AE10164E0000000000FFFFFFFF023075000000'
+    '0000001600145FC50EFF24AEADED1AAC2E200D28ED4DB8D452D5CE6F00000000000016'
+    '001486D035181B29441589AFFA2930191E07720D5D20024730440220656F1632FA78C9'
+    '03FD68A3E1E87ADCEC2D4A4E1C50E5B7FAA5B9D9442322A4930220623F6296330DE3AE'
+    'ADF48DC4EF9AA7FA931A9C7A578426CE35234A';
+const _second =
+    'B\$HT0201D748DB1AB00121025B7D252060AC1480BC3366F3BB11ED1ED84E9B7BF4E0C2'
+    'DDFA2C8B943EDB9B2902483045022100843D71A97E139C7024F210741184F8B922EC65'
+    '1A731B6FE88945B6FC48F2630002204DE373F9BEAE942EB79CC282E04FA01FE7A5FACD'
+    '89D0ECA75D6DF765EACEBF4C0121025B7D252060AC1480BC3366F3BB11ED1ED84E9B7B'
+    'F4E0C2DDFA2C8B943EDB9B29024730440220034B922FEEA5B43CA0252FB47CAAE8CEFF'
+    'CF7E2B5E228E30A55B38AE81941ED002206C56B9ADDAF31953D571A74CC1B151B20A45'
+    'AF7CEF6C67805AC88CBD6B1C028E0121025B7D252060AC1480BC3366F3BB11ED1ED84E'
+    '9B7BF4E0C2DDFA2C8B943EDB9B2900000000';
+
+void main() {
+  test('only BBQR parts are parts', () {
+    expect(MultipartReader.isPart(_first), isTrue);
+    expect(MultipartReader.isPart('tb1qexample'), isFalse);
+  });
+
+  test('counts the parts read so far', () async {
+    final reader = MultipartReader();
+
+    final progress = await reader.add(_second);
+
+    expect((progress as MultipartPartial).received, 1);
+    expect(progress.total, 2);
+  });
+
+  test('a part of another code starts the count over', () async {
+    final reader = MultipartReader();
+    await reader.add(_first);
+
+    final progress = await reader.add('B\$HT0300ABCD');
+
+    expect((progress as MultipartPartial).received, 1);
+    expect(progress.total, 3);
+  });
+}

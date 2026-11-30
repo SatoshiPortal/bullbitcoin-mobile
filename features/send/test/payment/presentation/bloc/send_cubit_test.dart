@@ -1759,6 +1759,22 @@ void main() {
       return cubit;
     }
 
+    test('a request handed over is applied once the sources load', () async {
+      final cubit = buildCubit(
+        wallet: wallet,
+        initialSelectedOutpoints: {outpoint},
+      );
+      addTearDown(cubit.close);
+      when(() => detectBitcoinStringUsecase.execute(data: 'lq1recipient'))
+          .thenAnswer((_) async => request);
+
+      await cubit.loadWithPaymentRequest('lq1recipient');
+
+      expect(cubit.state.step, SendStep.amount);
+      expect(cubit.state.sendType, SendType.liquid);
+      expect(cubit.state.maxAvailableBalanceSat, 75000);
+    });
+
     test(
       'opens selected Send at amount entry and preserves the fixed output',
       () async {

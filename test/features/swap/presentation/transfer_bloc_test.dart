@@ -19,6 +19,8 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:primitives/primitives.dart'
     show Network, BitcoinNetwork, LiquidNetwork, NetworkEnv;
 import 'package:swap_feature/testing.dart';
+import 'package:swap_feature/swap_feature.dart'
+    show TransferExternalDestination;
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 
@@ -2216,6 +2218,81 @@ void main() {
     expect(bloc.state.swap, isA<ChainSwap>());
   });
 
+  test(
+    'starts from the other chain towards a prefilled external address',
+    () async {
+      final settings = SettingsEntity(
+        environment: Environment.testnet,
+        bitcoinUnit: BitcoinUnit.sats,
+        currencyCode: 'USD',
+      );
+      when(() => getSettings.fetch()).thenAnswer((_) async => Ok(settings));
+      when(() => orders.getPendingOrders())
+          .thenAnswer((_) async => const Ok([]));
+      when(() => getWallets.execute(any()))
+          .thenAnswer((_) async => Ok([_destinationWallet(), _liquidWallet()]));
+      when(() => getNetworkFees.estimate(any()))
+          .thenAnswer((_) async => Ok(_feeOptions()));
+      when(() => getExchangeRate.execute(currencyCode: 'USD'))
+          .thenAnswer((_) async => const Ok(1.0));
+      when(
+        () => detectBitcoin.execute(
+          data: 'tb1qexternal',
+          environment: any(named: 'environment'),
+        ),
+      ).thenAnswer(
+        (_) async => const PaymentRequest.bitcoin(
+          address: 'tb1qexternal',
+          isTestnet: true,
+        ),
+      );
+
+      bloc.add(
+        const TransferEvent.started(
+          external: TransferExternalDestination(
+            address: 'tb1qexternal',
+            network: BitcoinNetwork.testnet,
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((state) => !state.isStarting);
+
+      expect(bloc.state.fromWallet?.isLiquid, isTrue);
+      expect(bloc.state.sendToExternal, isTrue);
+      expect(bloc.state.externalAddress, 'tb1qexternal');
+    },
+  );
+
+  test('an external address no wallet can fund is a start error', () async {
+    final settings = SettingsEntity(
+      environment: Environment.testnet,
+      bitcoinUnit: BitcoinUnit.sats,
+      currencyCode: 'USD',
+    );
+    when(() => getSettings.fetch()).thenAnswer((_) async => Ok(settings));
+    when(() => orders.getPendingOrders()).thenAnswer((_) async => const Ok([]));
+    when(
+      () => getWallets.execute(any()),
+    ).thenAnswer((_) async => Ok([_destinationWallet(), _liquidWatchOnly()]));
+    when(() => getNetworkFees.estimate(any()))
+        .thenAnswer((_) async => Ok(_feeOptions()));
+    when(() => getExchangeRate.execute(currencyCode: 'USD'))
+        .thenAnswer((_) async => const Ok(1.0));
+
+    bloc.add(
+      const TransferEvent.started(
+        external: TransferExternalDestination(
+          address: 'tb1qexternal',
+          network: BitcoinNetwork.testnet,
+        ),
+      ),
+    );
+    await bloc.stream.firstWhere((state) => !state.isStarting);
+
+    expect(bloc.state.startError, isA<SwapSourceWalletMissingFailure>());
+    expect(bloc.state.sendToExternal, isFalse);
+  });
+
   test('resumes a stored transfer in the configured BTC unit', () async {
     final settings = SettingsEntity(
       environment: Environment.testnet,
@@ -3690,6 +3767,12 @@ SwapWallet _liquidWallet({String id = 'wallet-1', bool isDefault = false}) =>
       BigInt.zero,
       false,
     );
+
+SwapWallet _liquidWatchOnly() => SwapWallet(
+  walletRegistrationForTesting(id: 'watch', network: LiquidNetwork.testnet),
+  BigInt.zero,
+  false,
+);
 
 SwapWallet _destinationWallet({
   String id = 'wallet-2',
