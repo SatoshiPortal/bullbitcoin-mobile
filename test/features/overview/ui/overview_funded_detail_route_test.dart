@@ -291,7 +291,6 @@ void main() {
         payment: () => throw StateError('Send flow must not start'),
         openCoins: (_, _) {},
         orderUnderReview: (_) => const SizedBox.shrink(),
-        pollSettlement: (_, {required isActive}) async {},
       ).payment;
       final router = GoRouter(
         navigatorKey: root,

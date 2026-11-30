@@ -947,7 +947,7 @@ void main() {
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
   });
 
-  testWidgets('mono Confirm starts one animated payment for repeated taps', (
+  testWidgets('mono Confirm starts one confirmation for repeated taps', (
     tester,
   ) async {
     final cubit = await pump(
@@ -962,13 +962,9 @@ void main() {
     confirm.onPressed();
     await tester.pump();
 
-    expect(find.byType(BullPaymentTransition), findsOneWidget);
-    expect(
-      tester
-          .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
-          .onSkip,
-      isNull,
-    );
+    // The Send page never plays the payment status: the details own both
+    // views, so no full-screen transition appears here.
+    expect(find.byType(BullPaymentTransition), findsNothing);
     verify(cubit.onConfirmTransactionClicked).called(1);
 
     pending.complete();
@@ -1219,7 +1215,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BullPaymentAnimation), findsNothing);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(opened, isEmpty);
+      // The session exists before the payjoin transaction does: its original
+      // transaction id targets the details, never a final id that may never
+      // come.
+      expect(opened, hasLength(1));
+      expect(opened.single, contains('/transaction/payjoin/tx/orig-tx'));
+      expect(opened.single, contains('view=details'));
       updates.add(
         base.copyWith(
           step: SendStep.success,
@@ -1231,12 +1232,10 @@ void main() {
       pending.complete();
       await tester.pumpAndSettle();
       expect(opened, hasLength(1));
-      expect(opened.single, contains('/transaction/payjoin/tx/final-tx'));
-      expect(opened.single, contains('view=details'));
     });
 
     testWidgets(
-      'Payjoin send plays the full-screen status, never an embedded animation',
+      'Payjoin send hands off to the status on its original id, never inside',
       (tester) async {
         final updates = StreamController<SendState>.broadcast();
         addTearDown(updates.close);
@@ -1257,21 +1256,12 @@ void main() {
         tester.widget<BullButton>(find.byType(BullButton)).onPressed();
         await tester.pump();
 
-        // The status fills the screen: no app bar, no letterboxed miniature.
-        expect(find.byType(BullPaymentTransition), findsOneWidget);
-        expect(
-          tester.getSize(find.byType(BullPaymentTransition)),
-          const Size(390, 844),
-        );
-        expect(find.byType(BullPaymentAnimation), findsOneWidget);
-        expect(
-          find.ancestor(
-            of: find.byType(BullPaymentAnimation),
-            matching: find.byType(BullPaymentTransition),
-          ),
-          findsOneWidget,
-        );
+        // The Send page renders neither the status nor an embedded animation:
+        // the details own both, behind their Status | Details bar.
+        expect(find.byType(BullPaymentTransition), findsNothing);
+        expect(find.byType(BullPaymentAnimation), findsNothing);
         expect(find.text('View Details'), findsNothing);
+        expect(find.text('View status'), findsNothing);
 
         updates.add(
           base.copyWith(
@@ -1282,8 +1272,9 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
-        expect(find.byType(BullPaymentTransition), findsOneWidget);
-        expect(opened, isEmpty);
+        expect(opened, hasLength(1));
+        expect(opened.single, contains('/transaction/payjoin/tx/orig-tx'));
+        expect(opened.single, isNot(contains('view=details')));
 
         updates.add(
           base.copyWith(
@@ -1296,12 +1287,10 @@ void main() {
         pending.complete();
         await tester.pumpAndSettle();
         expect(opened, hasLength(1));
-        expect(opened.single, contains('/transaction/payjoin/tx/final-tx'));
-        expect(opened.single, isNot(contains('view=details')));
       },
     );
 
-    testWidgets('an aborted Payjoin hands off on its broadcast original', (
+    testWidgets('a settling Payjoin never re-opens the details', (
       tester,
     ) async {
       final updates = StreamController<SendState>.broadcast();
@@ -1321,6 +1310,16 @@ void main() {
       when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
       tester.widget<BullButton>(find.byType(BullButton)).onPressed();
       await tester.pump();
+
+      updates.add(
+        base.copyWith(
+          step: SendStep.sending,
+          payjoinSender: sender(PayjoinStatus.requested),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(opened, hasLength(1));
 
       updates.add(
         base.copyWith(
@@ -1368,7 +1367,7 @@ void main() {
     when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
     tester.widget<BullButton>(find.byType(BullButton)).onPressed();
     await tester.pump();
-    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    expect(find.byType(BullPaymentTransition), findsNothing);
     updates.add(
       state(step: SendStep.confirm)
           .copyWith(sendType: SendType.bitcoin, txId: ''),
@@ -1443,8 +1442,16 @@ void main() {
     addTearDown(updates.close);
     final opened = <String>[];
     final router = GoRouter(
+      initialLocation: '/send',
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        // A route to pop back to, so Back actually leaves the Send page.
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('Home')),
+          routes: [
+            GoRoute(path: 'send', builder: (_, _) => const SendScreen()),
+          ],
+        ),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
