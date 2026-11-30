@@ -108,7 +108,7 @@ final class RecoverBullBackup {
   /// Seals [words] as a version 2 file under the same BIP85 [backupKey].
   ///
   /// The passkey only protects the server envelope that carries this key;
-  /// the file itself keeps the password-derived contract: the format library
+  /// the file itself keeps the BIP85-derived contract: the format library
   /// derives its encryption key from [backupKey] and [backupId], and the
   /// plaintext is assembled exactly as in [seal]. [rpId] and [credentialId]
   /// are validated and canonicalized by that library, so this layer adds no
