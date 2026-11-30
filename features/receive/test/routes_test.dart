@@ -55,14 +55,14 @@ void main() {
       'receiveLiquid': '/receive/liquid',
       'lightningAmount': '/receive/lightning/qr/amount',
       'lightningQr': '/receive/lightning/qr',
-      'payjoinInProgress': '/receive/bitcoin/payjoin',
+      'payjoinFallback': '/receive/bitcoin/payjoin',
       'lightningPaymentInProgress': '/receive/lightning/qr/in-progress',
       'lightningPaymentReceived': '/receive/lightning/qr/received',
     });
     expect(
       overlays,
       unorderedEquals([
-        'payjoinInProgress',
+        'payjoinFallback',
         'lightningPaymentInProgress',
         'lightningPaymentReceived',
       ]),
