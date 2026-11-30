@@ -145,7 +145,6 @@
   "sendSwapInitiated": "Swap đã được khởi tạo",
   "sendSwapWillTakeTime": "Sẽ mất một lúc để xác nhận",
   "sendSuccessfullySent": "Gửi thành công",
-  "sendViewDetails": "Xem chi tiết",
   "sendShowPsbt": "Hiện PSBT",
   "sendSignWithLedger": "Ký bằng Ledger",
   "sendSignWithBitBox": "Ký bằng BitBox",

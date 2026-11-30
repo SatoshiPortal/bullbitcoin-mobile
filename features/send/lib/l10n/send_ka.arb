@@ -166,7 +166,6 @@
   "sendSwapInitiated": "სვაპი ინიცირებულია",
   "sendSwapWillTakeTime": "დადასტურებას გარკვეული დრო დასჭირდება",
   "sendSuccessfullySent": "წარმატებით გაიგზავნა",
-  "sendViewDetails": "დეტალების ნახვა",
   "sendShowPsbt": "PSBT-ის ჩვენება",
   "sendSignWithLedger": "ხელმოწერა Ledger-ით",
   "sendSignWithBitBox": "ხელმოწერა BitBox-ით",

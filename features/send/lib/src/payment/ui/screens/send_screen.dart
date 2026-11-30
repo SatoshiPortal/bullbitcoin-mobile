@@ -52,8 +52,6 @@ import 'package:send/src/payment/ui/widgets/multi_recipient_transaction_review.d
 import 'package:send/src/payment/ui/widgets/recipient_fields.dart';
 import 'package:send/src/payment/ui/widgets/send_info_row.dart';
 import 'package:transactions/routes.dart';
-import 'package:transactions/transactions.dart'
-    show SettlementPoll, SettlementSyncPoller;
 import 'package:send/send.dart';
 import 'package:bitcoin_base/bitcoin_base.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,10 +90,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullInfoCard,
         BullLoader,
-        BullPaymentNetwork,
         BullPaymentPhase,
-        BullPaymentProgress,
-        BullPaymentTransition,
         BullPickerItem,
         BullSegmented,
         BullSnackBar,
@@ -146,11 +141,7 @@ Widget _sendStepBar(BuildContext context, int step) => BullStepBar(
 );
 
 class SendScreen extends StatefulWidget {
-  const SendScreen({super.key, this.poll});
-
-  /// Refreshes the wallet holding the settlement transaction; no polling when
-  /// absent.
-  final SettlementPoll? poll;
+  const SendScreen({super.key});
 
   @override
   State<SendScreen> createState() => _SendScreenState();
@@ -159,7 +150,6 @@ class SendScreen extends StatefulWidget {
 class _SendScreenState extends State<SendScreen> {
   bool multipleRecipients = false;
   late final _SendPaymentSession _payment;
-  bool _transitionVisible = false;
   bool _confirmInFlight = false;
   bool _expectsSwap = false;
   String? _previousTxId;
@@ -200,17 +190,11 @@ class _SendScreenState extends State<SendScreen> {
     if (cubit.isSpMode ||
         cubit.state.willAttemptPayjoin ||
         cubit.state.payjoinSender != null) {
-      // A Payjoin send shows no embedded progress: with animations on it plays
-      // the full-screen payment status until the transaction exists, then the
-      // details screen owns both views behind its Status | Details bar. With
-      // animations off it hands off to the details alone. Silent payments keep
-      // their own progress screen.
-      if (!cubit.isSpMode) {
-        setState(() {
-          _transitionVisible = _showAnimations;
-          _awaitingPayjoinDetails = true;
-        });
-      }
+      // A Payjoin send hands off to the transaction details as soon as its
+      // session exists, which is when the confirmation starts: the details
+      // screen owns the payment status behind its Status | Details bar.
+      // Silent payments keep their own progress screen.
+      if (!cubit.isSpMode) _awaitingPayjoinDetails = true;
       try {
         await cubit.onConfirmTransactionClicked();
       } finally {
@@ -218,48 +202,37 @@ class _SendScreenState extends State<SendScreen> {
       }
       return;
     }
-    setState(() {
-      _transitionVisible = _showAnimations;
-      _previousTxId = cubit.state.txId;
-      final previousOrder = cubit.state.lightningOrder;
-      final previousSwap = cubit.state.boltzSendSwap;
-      _baselineOrderId = previousOrder?.localId;
-      _baselineOrderPayinTxId = previousOrder?.localPayinTransactionId;
-      _baselineSwapId = previousSwap?.id;
-      _baselineSwapSendTxId = switch (previousSwap) {
-        LnSendSwap(:final sendTxid) || ChainSwap(:final sendTxid) => sendTxid,
-        _ => null,
-      };
-      _expectsSwap =
-          cubit.state.sendType == SendType.lightning ||
-          cubit.state.requireChainSwap ||
-          cubit.state.lightningOrder != null ||
-          cubit.state.boltzSendSwap != null;
-      _awaitingDetails = true;
-    });
+    _previousTxId = cubit.state.txId;
+    final previousOrder = cubit.state.lightningOrder;
+    final previousSwap = cubit.state.boltzSendSwap;
+    _baselineOrderId = previousOrder?.localId;
+    _baselineOrderPayinTxId = previousOrder?.localPayinTransactionId;
+    _baselineSwapId = previousSwap?.id;
+    _baselineSwapSendTxId = switch (previousSwap) {
+      LnSendSwap(:final sendTxid) || ChainSwap(:final sendTxid) => sendTxid,
+      _ => null,
+    };
+    _expectsSwap =
+        cubit.state.sendType == SendType.lightning ||
+        cubit.state.requireChainSwap ||
+        cubit.state.lightningOrder != null ||
+        cubit.state.boltzSendSwap != null;
+    _awaitingDetails = true;
     try {
       await cubit.onConfirmTransactionClicked();
     } finally {
       _confirmInFlight = false;
       if (mounted) {
         final state = cubit.state;
-        final uncertain = _isUncertain(state);
         _openDetailsWithoutTransition(state);
-        setState(() {
-          if (_awaitingDetails &&
-              (uncertain ||
-                  (state.failure != null && !_isPreBroadcastFailure(state)) ||
-                  (state.step == SendStep.confirm &&
-                      _terminalPhase(state) == null))) {
-            _awaitingDetails = false;
-          }
-          if (uncertain ||
-              (state.failure != null && !_isPreBroadcastFailure(state)) ||
-              (state.step == SendStep.confirm &&
-                  _terminalPhase(state) == null)) {
-            _transitionVisible = false;
-          }
-        });
+        final uncertain = _isUncertain(state);
+        if (_awaitingDetails &&
+            (uncertain ||
+                (state.failure != null && !_isPreBroadcastFailure(state)) ||
+                (state.step == SendStep.confirm &&
+                    _terminalPhase(state) == null))) {
+          _awaitingDetails = false;
+        }
       }
     }
   }
@@ -284,9 +257,6 @@ class _SendScreenState extends State<SendScreen> {
     if (target == null) return;
     _awaitingDetails = false;
     if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
-    if (_transitionVisible) {
-      setState(() => _transitionVisible = false);
-    }
     unawaited(
       TransactionsNavigation.openDetails(
         context,
@@ -302,33 +272,26 @@ class _SendScreenState extends State<SendScreen> {
     );
   }
 
-  /// A Payjoin send hands off to the transaction details as soon as the
-  /// broadcast transaction exists: the details screen plays the payment status
-  /// and owns both views behind its Status | Details bar, and its status label
-  /// carries the aborted (plain-broadcast fallback) outcome. The sender's
-  /// original transaction id exists before any broadcast, so only a broadcast
-  /// Payjoin transaction, or an aborted session whose original was broadcast
-  /// instead, has a transaction to show.
+  /// A Payjoin send hands off to the transaction details as soon as its
+  /// session exists, which is during the confirmation: the details screen plays
+  /// the payment status and owns both views behind its Status | Details bar, and
+  /// its status label carries the aborted (plain-broadcast fallback) outcome.
   ///
-  /// The target resolves the session from the transaction id: a sender's
+  /// The target resolves the session from the original transaction id, which
+  /// the sender knows before any broadcast and which cannot change; the payjoin
+  /// transaction id only exists once the negotiation resolved. A sender's
   /// payjoin id is its BIP21 URI, which must stay out of the route, and the
   /// by-payjoin entry also lets the details screen sync a transaction the
   /// wallet has not indexed yet.
   void _openPayjoinDetails(SendState state) {
     final payjoin = state.payjoinSender;
     if (payjoin == null) return;
-    final txId =
-        payjoin.txId ?? (payjoin.isAborted ? payjoin.originalTxId : null);
-    if (txId == null) return;
     if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
     _awaitingPayjoinDetails = false;
-    if (_transitionVisible) {
-      setState(() => _transitionVisible = false);
-    }
     unawaited(
       TransactionsNavigation.openDetails(
         context,
-        TransactionDetailsTarget.payjoinByTxId(txId),
+        TransactionDetailsTarget.payjoinByTxId(payjoin.originalTxId),
         returnHome: true,
         view: _showAnimations
             ? TransactionDetailsView.status
@@ -400,185 +363,6 @@ class _SendScreenState extends State<SendScreen> {
       state.payjoinSender == null &&
       state.hasBuildFailure;
 
-  BullPaymentProgress? _transitionProgress(
-    BuildContext context,
-    SendState state,
-    BullPaymentPhase? terminal,
-  ) {
-    final loc = context.loc;
-    final order = state.lightningOrder;
-    if (order != null) {
-      return orderPaymentProgress(
-        steps: [
-          loc.paymentStepSendingPayin,
-          loc.paymentStepPayinBroadcast,
-          loc.paymentStepPayoutInProgress,
-          loc.paymentStepCompleted,
-        ],
-        status: order.localStatus,
-        payinTxid: order.localPayinTransactionId,
-        underReview: order.order?.requiresManualReview ?? false,
-      );
-    }
-    final swap = state.boltzSendSwap;
-    if (swap != null) {
-      final submarine = swap is LnSendSwap;
-      return boltzPaymentProgress(
-        steps: [
-          loc.paymentStepSendingLockup,
-          loc.paymentStepLockupSent,
-          submarine ? loc.paymentStepInvoicePaid : loc.paymentStepClaimable,
-          submarine ? loc.paymentStepCompleted : loc.paymentStepClaimBroadcast,
-        ],
-        swap: swap,
-      );
-    }
-    if (_expectsSwap) return null;
-    return directPaymentProgress(
-      steps: [
-        loc.paymentStepSigning,
-        loc.paymentStepBroadcasted,
-        loc.paymentStepConfirmed,
-      ],
-      broadcast: _directBroadcast(state),
-      failed: terminal == BullPaymentPhase.failed,
-    );
-  }
-
-  String _transitionStatus(
-    BuildContext context,
-    SendState state,
-    BullPaymentPhase? terminal,
-    BullPaymentProgress? progress,
-  ) {
-    final loc = context.loc;
-    final orderStatus = state.lightningOrder?.localStatus;
-    final swap = orderStatus == null ? state.boltzSendSwap : null;
-    final refundBroadcast = switch (swap) {
-      ChainSwap(:final refundTxid) ||
-      LnSendSwap(:final refundTxid) => refundTxid != null,
-      _ => false,
-    };
-    if (terminal == BullPaymentPhase.success) {
-      return _expectsSwap ? loc.sendSuccessfullySent : loc.paymentStepConfirmed;
-    }
-    if (terminal == null && !_expectsSwap && state.boltzSendSwap == null) {
-      if (progress != null) return _currentStep(progress);
-    }
-    if (terminal == BullPaymentPhase.failed) {
-      if (_isPreBroadcastFailure(state)) {
-        return state.failure?.toTranslated(context) ??
-            loc.oopsSomethingWentWrong;
-      }
-      if (refundBroadcast ||
-          orderStatus == OrderSwapLocalStatus.refunded ||
-          swap?.status == SwapStatus.refunded) {
-        return loc.sendSwapRefundCompleted;
-      }
-      return orderStatus == OrderSwapLocalStatus.expired
-          ? loc.sendSwapExpiredTitle
-          : loc.sendSwapFailed;
-    }
-    return switch (swap?.status ?? orderStatus) {
-      SwapStatus.refundable ||
-      SwapStatus.failed ||
-      SwapStatus.expired ||
-      OrderSwapLocalStatus.failed ||
-      OrderSwapLocalStatus.expired => loc.sendSwapRefundInProgress,
-      _ when progress != null && (swap != null || orderStatus != null) =>
-        _currentStep(progress),
-      _ => _expectsSwap ? loc.sendPaymentProcessing : loc.sendSending,
-    };
-  }
-
-  String? _transitionStatusTag(
-    BuildContext context,
-    SendState state,
-    BullPaymentProgress? progress,
-  ) {
-    final loc = context.loc;
-    final current = progress == null ? null : _currentStep(progress);
-    final swap = state.boltzSendSwap;
-    if (swap != null && state.lightningOrder == null) {
-      return switch (swap.status) {
-        SwapStatus.refundable => loc.sendSwapRefundInProgress,
-        SwapStatus.refunded => loc.sendSwapRefundCompleted,
-        SwapStatus.expired => loc.sendSwapExpiredTitle,
-        SwapStatus.failed => loc.sendSwapFailed,
-        _ => current,
-      };
-    }
-    final order = state.lightningOrder;
-    if (order != null) {
-      return switch (order.localStatus) {
-        OrderSwapLocalStatus.refunded => loc.sendSwapRefundCompleted,
-        OrderSwapLocalStatus.expired => loc.sendSwapExpiredTitle,
-        OrderSwapLocalStatus.failed => loc.sendSwapFailed,
-        _ => current,
-      };
-    }
-    if (_expectsSwap || progress == null) return null;
-    if (_isPreBroadcastFailure(state)) return null;
-    if (_terminalPhase(state) == BullPaymentPhase.success) {
-      return progress.steps.last;
-    }
-    return current;
-  }
-
-  /// The step in progress, or the last one once every step is done.
-  static String _currentStep(BullPaymentProgress progress) =>
-      progress.steps[progress.completed < progress.steps.length
-          ? progress.completed
-          : progress.steps.length - 1];
-
-  /// Actions that stay reachable while the Payjoin status plays full screen:
-  /// retrying a paused proposal, and the countdown to the plain-transaction
-  /// fallback. The same controls the plain progress screen offers.
-  Widget? _payjoinStatusActions(BuildContext context, SendState state) {
-    final payjoin = state.payjoinSender;
-    if (payjoin == null) return null;
-    final paused = state.failure is SendPayjoinPausedFailure;
-    final expiresAt = payjoin.expiresAt;
-    final imminent =
-        expiresAt.difference(DateTime.now()) <= const Duration(hours: 1);
-    final countdown =
-        !paused && payjoin.canManuallyBroadcastOriginal && imminent;
-    if (!paused && !countdown) return null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (paused && payjoin.canRetryProposal)
-          BullButton.secondary(
-            onPressed: () => context.read<SendCubit>().retryPayjoinProposal(),
-            label: context.loc.retry,
-          ),
-        if (countdown) ...[
-          if (paused) const Gap(16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              BullText(
-                context.loc.sendPayjoinFallbackCountdown,
-                style: context.bullType.body,
-                color: context.appColors.secondary,
-              ),
-              const Gap(4),
-              BullCountdown(until: expiresAt),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  void _dismissTransition() {
-    if (!mounted) return;
-    setState(() {
-      _transitionVisible = false;
-      if (_showAnimations) _awaitingDetails = false;
-    });
-  }
-
   TransactionDetailsTarget? _detailsTarget(SendState state) {
     final order = state.lightningOrder;
     if (order != null) return TransactionDetailsTarget.orderSwap(order.localId);
@@ -607,120 +391,12 @@ class _SendScreenState extends State<SendScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SendCubit>().state;
-    final content = BlocListener<SendCubit, SendState>(
+    return BlocListener<SendCubit, SendState>(
       listener: (_, state) {
         _payment.update(state);
         _openDetailsWithoutTransition(state);
       },
       child: _content(context, state),
-    );
-    final terminal = _terminalPhase(state);
-    final payjoin = state.payjoinSender;
-    final payjoinProgress = payjoin == null
-        ? null
-        : payjoinPaymentProgress(
-            steps: [
-              context.loc.paymentStepRequested,
-              context.loc.paymentStepProposed,
-              context.loc.paymentStepBroadcasted,
-              context.loc.paymentStepConfirmed,
-            ],
-            status: payjoin.status,
-            paused: state.failure is SendPayjoinPausedFailure,
-          );
-    final progress =
-        payjoinProgress ?? _transitionProgress(context, state, terminal);
-    final showTransition =
-        _transitionVisible &&
-        (state.failure == null ||
-            _isPreBroadcastFailure(state) ||
-            state.failure is SendPayjoinPausedFailure) &&
-        state.lightningOrder?.localStatus !=
-            OrderSwapLocalStatus.broadcastUnknown;
-    final network = payjoin != null
-        ? BullPaymentNetwork.payjoin
-        : state.lightningOrder == null && state.boltzSendSwap != null
-        ? BullPaymentNetwork.boltz
-        : switch (state.lightningOrder?.outNetwork) {
-            OrderSwapNetwork.bitcoin => BullPaymentNetwork.bitcoin,
-            OrderSwapNetwork.lightning => BullPaymentNetwork.lightning,
-            OrderSwapNetwork.liquid => BullPaymentNetwork.liquid,
-            null => switch (state.sendType) {
-              SendType.bitcoin => BullPaymentNetwork.bitcoin,
-              SendType.lightning => BullPaymentNetwork.lightning,
-              SendType.liquid => BullPaymentNetwork.liquid,
-            },
-          };
-    // A Payjoin status has its own phase and wording: the proposal is being
-    // coordinated, or paused on a failure the user can retry.
-    final phase = payjoin == null
-        ? terminal ?? BullPaymentPhase.sending
-        : payjoinPaymentPhase(payjoin.status);
-    final status = payjoin == null
-        ? _transitionStatus(context, state, terminal, progress)
-        : state.failure?.toTranslated(context) ??
-              context.loc.sendCoordinatingPayjoinTransaction;
-    final statusTag = payjoinProgress == null
-        ? _transitionStatusTag(context, state, progress)
-        : _currentStep(payjoinProgress);
-    final bottom = payjoin == null
-        ? null
-        : _payjoinStatusActions(context, state);
-    final settlementWallet = state.selectedWallet;
-    final poll = widget.poll;
-    final settlementPending =
-        showTransition &&
-        poll != null &&
-        settlementWallet is SendWalletBitcoin &&
-        (state.txId?.isNotEmpty ?? false) &&
-        state.walletTransaction?.isConfirmed != true;
-    final transitionScreen = PopScope<Object?>(
-      canPop: !showTransition,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && showTransition) _dismissTransition();
-      },
-      child: Stack(
-        children: [
-          ExcludeSemantics(
-            excluding: showTransition,
-            child: ExcludeFocus(
-              excluding: showTransition,
-              child: IgnorePointer(ignoring: showTransition, child: content),
-            ),
-          ),
-          if (showTransition)
-            Positioned.fill(
-              child: BullPaymentTransition(
-                network: network,
-                phase: phase,
-                descriptor: state.lightningOrder != null
-                    ? context.loc.paymentExchangeDescriptor
-                    : null,
-                progress: progress,
-                status: status,
-                statusTag: statusTag,
-                bottom: bottom,
-                onBackdropTap: _dismissTransition,
-                onDone: () {
-                  // Success stays on screen until the user leaves it (back or
-                  // View details); only a failure dismisses on its own.
-                  final phase = _terminalPhase(context.read<SendCubit>().state);
-                  if (phase != null && phase != BullPaymentPhase.success) {
-                    _dismissTransition();
-                  }
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-    if (poll == null) return transitionScreen;
-    return SettlementSyncPoller(
-      walletId: settlementWallet?.id,
-      active: settlementPending,
-      isLiquid: settlementWallet?.isLiquid ?? false,
-      poll: poll,
-      child: transitionScreen,
     );
   }
 
@@ -3510,9 +3186,6 @@ class SendSucessScreen extends StatelessWidget {
       (SendCubit cubit) => !cubit.state.selectedWallet!.isLiquid,
     );
 
-    final walletTransaction = context.select(
-      (SendCubit cubit) => cubit.state.walletTransaction,
-    );
     final orderSwap = context.select(
       (SendCubit cubit) => cubit.state.lightningOrder,
     );
@@ -3540,9 +3213,6 @@ class SendSucessScreen extends StatelessWidget {
         orderSwap != null &&
         orderSwap.localStatus == OrderSwapLocalStatus.expired &&
         orderSwap.localPayinTransactionId == null;
-    // Decides whether the View Details button appears.
-    final hasDetails =
-        walletTransaction != null || orderSwap != null || boltzSwap != null;
     return Scaffold(
       appBar: AppBar(
         forceMaterialTransparency: true,
@@ -3700,40 +3370,6 @@ class SendSucessScreen extends StatelessWidget {
               SendPaymentUi.of(context).orderUnderReview(record),
             ],
             const Spacer(flex: 2),
-            if (hasDetails)
-              BullButton.secondary(
-                label: context.loc.sendViewDetails,
-                onPressed: () {
-                  if (orderSwap != null) {
-                    TransactionsNavigation.openDetails(
-                      context,
-                      TransactionDetailsTarget.orderSwap(orderSwap.localId),
-                      returnHome: true,
-                      view: TransactionDetailsView.details,
-                    );
-                  } else if (boltzSwap != null) {
-                    TransactionsNavigation.openDetails(
-                      context,
-                      TransactionDetailsTarget.swap(
-                        boltzSwap.id,
-                        walletId: boltzSwap.walletId,
-                      ),
-                      returnHome: true,
-                      view: TransactionDetailsView.details,
-                    );
-                  } else if (walletTransaction != null) {
-                    TransactionsNavigation.openDetails(
-                      context,
-                      TransactionDetailsTarget.wallet(
-                        walletTransaction.txId,
-                        walletId: walletTransaction.walletId,
-                      ),
-                      returnHome: true,
-                      view: TransactionDetailsView.details,
-                    );
-                  }
-                },
-              ),
             const Gap(32),
           ],
         ),

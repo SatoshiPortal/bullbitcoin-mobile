@@ -489,10 +489,6 @@
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "sendViewDetails": "مشاهده جزئیات",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
-  },
   "transactionNetworkLiquid": "مایع",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"

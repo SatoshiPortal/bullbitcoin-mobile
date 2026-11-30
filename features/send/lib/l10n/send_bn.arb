@@ -482,10 +482,6 @@
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "sendViewDetails": "বিস্তারিত দেখুন",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
-  },
   "transactionNetworkLiquid": "লিকুইড নেটওয়ার্ক",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
