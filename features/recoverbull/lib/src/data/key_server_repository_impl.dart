@@ -45,44 +45,56 @@ final class KeyServerRepositoryImpl implements KeyServerRepository {
     EncryptedVault vault,
     String password,
     VaultKey key,
-  ) => _guard(
-    () => _server.storeBackupKey(
-      backupId: hex.decode(vault.id),
-      password: utf8.encode(password),
-      salt: hex.decode(vault.salt),
-      backupKey: hex.decode(key.hex),
-    ),
-  );
+  ) {
+    final salt = vault.salt;
+    if (salt == null) return Future.value(const Err(VaultInvalidFailure()));
+    return _guard(
+      () => _server.storeBackupKey(
+        backupId: hex.decode(vault.id),
+        password: utf8.encode(password),
+        salt: hex.decode(salt),
+        backupKey: hex.decode(key.hex),
+      ),
+    );
+  }
 
   @override
   Future<Result<VaultKeyFetch, RecoverBullFailure>> fetch(
     EncryptedVault vault,
     String password,
-  ) => _guard(
-    () async => _fetchResult(
-      await _server.fetchBackupKeyWithStatus(
-        backupId: hex.decode(vault.id),
-        password: utf8.encode(password),
-        salt: hex.decode(vault.salt),
+  ) {
+    final salt = vault.salt;
+    if (salt == null) return Future.value(const Err(VaultInvalidFailure()));
+    return _guard(
+      () async => _fetchResult(
+        await _server.fetchBackupKeyWithStatus(
+          backupId: hex.decode(vault.id),
+          password: utf8.encode(password),
+          salt: hex.decode(salt),
+        ),
       ),
-    ),
-    targeted: true,
-  );
+      targeted: true,
+    );
+  }
 
   @override
   Future<Result<VaultKeyFetch, RecoverBullFailure>> trash(
     EncryptedVault vault,
     String password,
-  ) => _guard(
-    () async => _fetchResult(
-      await _server.trashBackupKeyWithStatus(
-        backupId: hex.decode(vault.id),
-        password: utf8.encode(password),
-        salt: hex.decode(vault.salt),
+  ) {
+    final salt = vault.salt;
+    if (salt == null) return Future.value(const Err(VaultInvalidFailure()));
+    return _guard(
+      () async => _fetchResult(
+        await _server.trashBackupKeyWithStatus(
+          backupId: hex.decode(vault.id),
+          password: utf8.encode(password),
+          salt: hex.decode(salt),
+        ),
       ),
-    ),
-    targeted: true,
-  );
+      targeted: true,
+    );
+  }
 
   @override
   Future<Result<AttemptSnapshot, RecoverBullFailure>> attempts(
