@@ -180,6 +180,11 @@ void main() {
             {'public/secret.dart', 'public/extensions.dart'}.contains(path)) {
           continue;
         }
+        // The rescue's test seam opens the production capability itself, so a
+        // fake transport runs the real admission and failure mapping.
+        if (mine == 'testing' && path == 'public/legacy_rescue.dart') {
+          continue;
+        }
         if (path != '$target/$target.dart') {
           offenders.add('${file.path} → $path');
         }
@@ -373,6 +378,18 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'DatabaseCipherUnavailable',
       'DatabaseNotReady',
       'DatabaseViewsUnsupported',
+      // terminal legacy rescue (FSS9): admission, authorization and handles
+      'LegacyRescue', 'LegacyRescueAdmission', 'LegacyRescueNotApplicable',
+      'LegacyRescueNotApplicableReason', 'LegacyRescueBlocked',
+      'LegacyRescueBlockedReason', 'LegacyRescueReady', 'LegacyRescueState',
+      'LegacyRescueFailure', 'LegacyStoreUnavailableFailure',
+      'LegacyStoreProblem', 'LegacySeedUnreadableFailure',
+      'LegacyPinRejectedFailure', 'LegacyPinLockedFailure',
+      'LegacyRescueThrottleUnavailableFailure',
+      'LegacyRescueNotAuthorizedFailure', 'LegacyRescueUnavailableFailure',
+      'LegacySeed', 'LegacySeedKind', 'LegacySeedView',
+      'LegacySeedEntry', 'UnreadableLegacySeed',
+      'LegacyRescueProbe', 'LegacyRescuePresence',
       // views
       'ViewId',
       'ViewSummary',

@@ -27,6 +27,36 @@ final class PaintedPassphrase extends _PaintedText {
       );
 }
 
+/// A raw seed painted as lowercase hex, without exposing it to the host.
+///
+/// Shaped like [PaintedPassphrase]: one paragraph in a box sized from the
+/// number of hex characters alone, so the layout reveals nothing about the
+/// bytes. The value itself never leaves this renderer.
+final class PaintedSeedHex extends _PaintedText {
+  @internal
+  PaintedSeedHex(List<int> bytes, {super.style, super.key})
+    : super(
+        [for (final cell in _hexOf(bytes).split('')) cell],
+        _Cell.character,
+        plain: _hexOf(bytes),
+        language: Language.english,
+      );
+}
+
+/// Lowercase hex, the one form the historical seed bytes were shown in.
+String _hexOf(List<int> bytes) {
+  final buffer = StringBuffer();
+  for (final byte in bytes) {
+    if (byte < 0 || byte > 0xff) throw ArgumentError.value(byte, 'byte');
+    buffer
+      ..write(_hexDigits[byte >> 4])
+      ..write(_hexDigits[byte & 0xf]);
+  }
+  return buffer.toString();
+}
+
+const _hexDigits = '0123456789abcdef';
+
 /// A complete mnemonic painted as a grid of words, without exposing its words to the host.
 final class PaintedMnemonic extends _PaintedText {
   @internal

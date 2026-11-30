@@ -376,6 +376,28 @@ Pre-v5 (0.x, "BULL") installs are not migrated either (decision of
 same one, and the app's rescue screen for that cohort was removed with it.
 Their way back is the same — a backup.
 
+The one path that reads those entries is the **terminal legacy rescue**
+(`LegacyRescue`, backed by this package's own Android plugin). It is not a
+storage generation and not a fallback for normal operations: it runs before
+startup commits to a flow, it neither writes, migrates nor deletes a stored
+value, it never touches the current-format store, and it hands back one
+`LegacySeedEntry` per prepared seed as sealed handles — an
+`UnreadableLegacySeed` for a value it cannot honour, so one damaged wallet
+never hides the others. Only seed values are decrypted; the historical PIN and
+every other stored preference are skipped by name, and a damaged counter or
+deadline makes the store unreadable rather than free. The historical PIN is
+compared inside the plugin and never reaches Dart; the attempt budget is the
+historical one, committed synchronously and persisted. Authorization is a
+per-`FlutterEngine` grant plus a disposable session inside this package; each
+authorize request carries the revocation generation it was submitted in, so a
+lock that lands mid-comparison denies the completion instead of minting after
+it, and a read presents the grant again after decryption, so no other engine,
+no background task and no lock that landed mid-read can replay it.
+`LegacyRescueProbe.inspect()` offers the same classification, inspection only,
+to a background engine. Everything else on that device — the generic failure
+above — stays exactly as described. See the package README, "Terminal legacy
+rescue".
+
 ## The package owns the keystore
 
 `FlutterSecureStorageDatasource` and the closed `OwnerKeychain` transport hold

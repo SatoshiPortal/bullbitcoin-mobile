@@ -9,8 +9,17 @@ library;
 
 export 'src/testing/testing.dart'
     show
+        FakeLegacyRescueTransport,
         FakeSecureStoragePlatform,
+        LegacyAuthorization,
+        LegacyAuthorizationStatus,
+        LegacyInspection,
+        LegacyPreparation,
+        LegacyRescueException,
+        LegacyRescueTransport,
+        LegacyStoreFormat,
         ExchangeKeychainProbe,
         LegacyExchangeKeychainFixture,
+        openLegacyRescueForTest,
         unlockedSessionAuthority;
 export 'src/testing/wallet_inventory_fixtures.dart';
