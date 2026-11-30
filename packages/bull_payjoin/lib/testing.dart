@@ -9,6 +9,7 @@ import 'src/data/payjoin_migration.dart';
 import 'src/data/payjoin_policy_store.dart';
 import 'src/engine/payjoin_logger.dart';
 import 'src/engine/payjoin_runtime.dart';
+import 'src/engine/pdk_payjoin_datasource.dart' show OhttpKeysFetcher;
 
 PayjoinDatabase openPayjoinDatabaseForTesting(String path) =>
     PayjoinDatabase.forTesting(
@@ -35,6 +36,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinForTesting({
   PayjoinRegtestProfile? regtestProfile,
   RegtestHostProfile? regtestHostProfile,
   Future<bool> Function()? isCurrent,
+  OhttpKeysFetcher? ohttpKeysFetcher,
 }) => openPayjoinWithStorage(
   openStorage: (regtest) async {
     final path = regtest
@@ -75,4 +77,5 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinForTesting({
   regtestProfile: regtestProfile,
   regtestHostProfile: regtestHostProfile,
   isCurrent: isCurrent,
+  ohttpKeysFetcher: ohttpKeysFetcher,
 );
