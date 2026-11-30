@@ -764,6 +764,57 @@ void main() {
     });
   });
 
+  group('payjoin outcome', () {
+    const explanation =
+        'Sent without Payjoin: the recipient did not complete the Payjoin, '
+        'so a standard transaction was broadcast instead.';
+
+    testWidgets('an aborted sender payjoin explains the fallback', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: senderSession(PayjoinStatus.aborted),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Aborted'), findsOneWidget);
+      expect(find.text(explanation), findsOneWidget);
+    });
+
+    testWidgets('a completed sender payjoin carries no fallback text', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: senderSession(PayjoinStatus.completed, txId: 'original'),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Completed'), findsOneWidget);
+      expect(find.text(explanation), findsNothing);
+    });
+
+    testWidgets('an aborted receiver payjoin carries no fallback text', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: receiverSession(PayjoinStatus.aborted),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Aborted'), findsOneWidget);
+      expect(find.text(explanation), findsNothing);
+    });
+  });
+
   group('settlement', () {
     const target = TransactionSettlementTarget(walletId: 'wallet', txId: 'tx');
 
