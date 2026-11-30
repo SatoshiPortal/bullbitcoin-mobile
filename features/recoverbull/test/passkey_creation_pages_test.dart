@@ -556,6 +556,17 @@ void main() {
       expect(fixture.port.registers, 1);
       expect(fixture.server.stores, 1);
       expect(find.text('Retry saving backup'), findsOneWidget);
+      expect(
+        find.text(
+          'Your passkey backup is ready, but saving did not complete. '
+          'Retry saving the same backup. No new passkey is created.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('password you already confirmed'),
+        findsNothing,
+      );
       expect(find.byType(VaultCreatedPage), findsNothing);
 
       fixture.files.succeed = true;
