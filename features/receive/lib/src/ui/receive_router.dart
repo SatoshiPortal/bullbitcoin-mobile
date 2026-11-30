@@ -1,10 +1,11 @@
+import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinStatus;
 import 'package:swaps/order_swaps.dart' show OrderSwapRecord;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/domain/receive_wallet.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';
 import 'package:receive/src/ui/screens/receive_amount_screen.dart';
-import 'package:receive/src/ui/screens/receive_payjoin_in_progress_screen.dart';
+import 'package:receive/src/ui/screens/receive_payjoin_fallback_screen.dart';
 import 'package:receive/src/ui/screens/receive_payment_in_progress_screen.dart';
 import 'package:receive/src/ui/screens/receive_payment_received_screen.dart';
 import 'package:receive/src/ui/screens/receive_qr_screen.dart';
@@ -20,13 +21,23 @@ enum ReceiveRoute {
   receiveLiquid('/receive/liquid'),
   lightningAmount('amount'),
   lightningQr('qr'),
-  payjoinInProgress('payjoin'),
+  payjoinFallback('payjoin'),
   lightningPaymentInProgress('in-progress'),
   lightningPaymentReceived('received');
 
   final String path;
 
   const ReceiveRoute(this.path);
+}
+
+/// A terminal payjoin keeps its explanation on the receive side until the
+/// original is broadcast: there is no transaction to show yet, and the details
+/// screen cannot yet explain why no payjoin happened. Every other session goes
+/// to the transaction details, whose Status | Details bar owns both views.
+bool _needsPayjoinFallbackNotice(ReceiveState state) {
+  final payjoin = state.payjoin;
+  return payjoin != null &&
+      (payjoin.isAborted || payjoin.status == PayjoinStatus.expired);
 }
 
 /// A Boltz Lightning receive animates its payment as a transition; with the
@@ -120,28 +131,34 @@ class _ReceiveNavigationListenersState
             final bloc = context.read<ReceiveBloc>();
             final type = state.type;
 
-            // For a Payjoin or Lightning receive, show the payment in progress screen
-            //  when the payjoin is requested or swap is claimable.
-            // Since the payment in progress route is outside of the ShellRoute,
-            // it uses the root navigator and so doesn't have the ReceiveBloc
-            //  in the context. We need to pass it as an extra parameter.
+            // A Payjoin receive hands off to the transaction details, whose
+            // fixed Status | Details bar owns both views; a terminal fallback
+            // keeps its explanation on the receive side. A Lightning receive
+            // shows the payment in progress screen when the swap is claimable:
+            // that route is outside the ShellRoute, so it uses the root
+            // navigator and does not have the ReceiveBloc in the context. We
+            // pass it as an extra parameter.
             if (type == ReceiveType.bitcoin &&
                 state.isPayjoinFlowOwningNavigation) {
-              // Settled payjoin: the in-progress screen hands off itself
-              // according to the preference once it is known.
-              if (state.payjoin case final payjoin?
-                  when payjoin.isCompleted &&
-                      state.showPaymentAnimations == false) {
+              final payjoin = state.payjoin;
+              if (payjoin == null) return;
+              if (_needsPayjoinFallbackNotice(state)) {
+                context.goNamed(ReceiveRoute.payjoinFallback.name, extra: bloc);
+              } else {
+                // Both views belong to the transaction details screen: its
+                // fixed Status | Details bar plays the real payment animation
+                // and shows the real transaction. Details alone (no bar) when
+                // animations are off or reduced motion applies.
+                final reduced =
+                    MediaQuery.disableAnimationsOf(context) ||
+                    MediaQuery.reduceMotionOf(context);
                 TransactionsNavigation.goToDetails(
                   context,
                   TransactionDetailsTarget.payjoin(payjoin.id),
                   returnHome: true,
-                  view: TransactionDetailsView.details,
-                );
-              } else {
-                context.goNamed(
-                  ReceiveRoute.payjoinInProgress.name,
-                  extra: bloc,
+                  view: state.showPaymentAnimations == false || reduced
+                      ? TransactionDetailsView.details
+                      : TransactionDetailsView.status,
                 );
               }
             } else if (type == ReceiveType.lightning) {
@@ -268,8 +285,8 @@ class ReceiveRouter {
         },
         routes: [
           GoRoute(
-            name: ReceiveRoute.payjoinInProgress.name,
-            path: ReceiveRoute.payjoinInProgress.path,
+            name: ReceiveRoute.payjoinFallback.name,
+            path: ReceiveRoute.payjoinFallback.path,
             parentNavigatorKey: rootNavigatorKey,
             redirect: (_, state) => state.extra is ReceiveBloc
                 ? null
@@ -280,7 +297,7 @@ class ReceiveRouter {
 
               return BlocProvider.value(
                 value: bloc,
-                child: ReceivePayjoinInProgressScreen(openHome: openHome),
+                child: ReceivePayjoinFallbackScreen(openHome: openHome),
               );
             },
           ),

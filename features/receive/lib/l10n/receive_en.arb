@@ -2,15 +2,12 @@
   "@@locale": "en",
   "receiveStepDetected": "Detected",
   "receiveStepConfirmed": "Confirmed",
-  "receiveStepOriginalReceived": "Original received",
-  "receiveStepProposalSent": "Proposal sent",
   "receiveStepBroadcast": "Broadcast",
   "receiveStepClaiming": "Claiming",
   "receiveStepReceived": "Received",
   "receiveStepComplete": "Complete",
   "receiveStepPending": "Pending",
   "receiveStepFailed": "Failed",
-  "receiveStepSkipped": "Skipped",
   "receiveStepPaymentDetected": "Payment detected",
   "receiveStepBoltzLockup": "Boltz lockup",
   "receiveStepClaimBroadcast": "Claim broadcast",
@@ -19,10 +16,7 @@
   "receiveStatusRefundable": "Refundable",
   "receiveStatusRefunded": "Refunded",
   "receiveStatusCooperative": "Cooperative claim",
-  "receiveStatusStarted": "Started",
   "receiveStatusPaid": "Paid",
-  "receiveStatusRequested": "Requested",
-  "receiveStatusProposed": "Proposed",
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -78,10 +72,6 @@
   "receivePaymentInProgress": "Payment in progress",
   "@receivePaymentInProgress": {
     "description": "Status message when a payment is being processed"
-  },
-  "receivePayjoinInProgress": "Payjoin in progress",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
   },
   "receivePaymentNormally": "Receive payment normally",
   "@receivePaymentNormally": {
@@ -143,10 +133,6 @@
   "receiveLiquidConfirmationMessage": "It will be confirmed in a few seconds",
   "@receiveLiquidConfirmationMessage": {
     "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "receiveWaitForPayjoin": "Wait for the sender to finish the payjoin transaction",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
   },
   "receivePayjoinFailQuestion": "No time to wait or did the payjoin fail on the sender's side?",
   "@receivePayjoinFailQuestion": {
@@ -289,10 +275,6 @@
   "receiveViewDetails": "View Details",
   "@receiveViewDetails": {
     "description": "Button to open transaction details from the receive payjoin screen."
-  },
-  "receivePayjoinFallbackCountdown": "Falling back to a normal payment in",
-  "@receivePayjoinFallbackCountdown": {
-    "description": "Label preceding a countdown until the payjoin falls back to a normal payment."
   },
   "receivePayjoinQrBadge": "Payjoin",
   "@receivePayjoinQrBadge": {

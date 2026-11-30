@@ -31,10 +31,6 @@
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "receiveWaitForPayjoin": "Aguarde o remetente para terminar a transação payjoin",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
   "receivePaymentReceived": "Pagamento recebido!",
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
@@ -139,10 +135,6 @@
   "receivePayjoinFailQuestion": "Não há tempo para esperar ou o payjoin falhou no lado do remetente?",
   "@receivePayjoinFailQuestion": {
     "description": "Question prompting user if they want to proceed without payjoin"
-  },
-  "receivePayjoinInProgress": "Payjoin em progresso",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
   },
   "receiveDetails": "Detalhes",
   "@receiveDetails": {

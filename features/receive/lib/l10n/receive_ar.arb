@@ -27,10 +27,6 @@
   "@okButton": {
     "description": "Button to dismiss coming soon message"
   },
-  "receiveWaitForPayjoin": "انتظر المرسل لإنهاء صفقة الدفع",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
   "swapTransferTitle": "مبادلة",
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
@@ -123,10 +119,6 @@
   "receiveTitle": "الاستلام",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
-  },
-  "receivePayjoinInProgress": "بيجوين قيد التنفيذ",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
   },
   "receiveLightning": "البرق",
   "@receiveLightning": {

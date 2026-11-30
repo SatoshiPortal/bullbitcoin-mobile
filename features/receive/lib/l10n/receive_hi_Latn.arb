@@ -52,10 +52,6 @@
   "@receivePaymentInProgress": {
     "description": "Status message when a payment is being processed"
   },
-  "receivePayjoinInProgress": "Payjoin chal raha hai",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
   "receivePaymentNormally": "Aam taur par payment prapt karo",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
@@ -95,10 +91,6 @@
   "receiveLiquidConfirmationMessage": "Kuch seconds mein confirm ho jayega",
   "@receiveLiquidConfirmationMessage": {
     "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "receiveWaitForPayjoin": "Bhejne wale ka payjoin transaction khatam hone ka intezaar karo",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
   },
   "receivePayjoinFailQuestion": "Intezaar karne ka samay nahi ya payjoin bhejne wale ki taraf se fail ho gaya?",
   "@receivePayjoinFailQuestion": {

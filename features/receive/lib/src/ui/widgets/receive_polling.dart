@@ -84,8 +84,9 @@ class _ReceivePollingState extends State<ReceivePolling> {
     final visible =
         path == bitcoin ||
         path == '$bitcoin/amount' ||
-        // The Payjoin screen awaits confirmation of the receiving wallet.
-        path == '$bitcoin/${ReceiveRoute.payjoinInProgress.path}' ||
+        // The Payjoin fallback screen still awaits confirmation of the
+        // receiving wallet before it can explain the outcome.
+        path == '$bitcoin/${ReceiveRoute.payjoinFallback.path}' ||
         path == liquid ||
         path == '$liquid/amount' ||
         path == lightning ||
