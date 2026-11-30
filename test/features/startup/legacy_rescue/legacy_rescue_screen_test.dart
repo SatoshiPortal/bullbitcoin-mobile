@@ -666,6 +666,61 @@ void main() {
     expect(find.text('Next steps'), findsNothing);
   });
 
+  testWidgets(
+    'a raw-bytes wallet stays viewable but never offers the uninstall steps',
+    (tester) async {
+      final rescue = FakeRescuePort(
+        onRead: (wallet) async => Ok(
+          FakeLegacyRescueSecret(
+            wallet.id,
+            recovery: wallet.id == 'w2'
+                ? LegacyRescueRecoveryKind.bytesOnly
+                : LegacyRescueRecoveryKind.mnemonic,
+          ),
+        ),
+      );
+      await _pump(
+        tester,
+        _screen(rescue: rescue, snapshot: FakeLabelsSnapshotPort(count: 3)),
+      );
+
+      await _openEveryWallet(tester, 2);
+
+      // Viewing, the other wallet and the labels section stay available.
+      expect(find.text('SEED WORDS'), findsNWidgets(2));
+      expect(find.text('Save labels file'), findsOneWidget);
+      expect(
+        find.text('This wallet needs another recovery path'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'This wallet was stored as raw seed bytes. This app can show the stored value but cannot turn it back into a recovery phrase. Do not uninstall or delete anything; contact support.',
+        ),
+        findsOneWidget,
+      );
+
+      // The confirmation and the final instructions stay closed.
+      final checkbox = tester.widget<BullCheckbox>(find.byType(BullCheckbox));
+      expect(checkbox.disabled, isTrue);
+      expect(checkbox.onChanged, isNull);
+      expect(
+        find.text(
+          'One wallet was stored as raw seed bytes. This app has no verified way to restore it from that backup, so the final steps stay locked. Do not uninstall or delete anything. Contact support.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Next steps'), findsNothing);
+      expect(
+        find.text(
+          'Uninstall this app, then install the latest version of Bull Bitcoin.',
+        ),
+        findsNothing,
+        reason: 'raw seed bytes must never lead to an uninstall instruction',
+      );
+    },
+  );
+
   testWidgets('backgrounding veils the screen and locks the session', (
     tester,
   ) async {

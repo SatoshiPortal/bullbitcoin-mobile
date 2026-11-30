@@ -175,6 +175,48 @@ void main() {
     );
 
     test(
+      'a raw-bytes wallet keeps every view but never unlocks the final steps',
+      () async {
+        final rescue = FakeRescuePort(
+          onRead: (wallet) async => Ok(
+            FakeLegacyRescueSecret(
+              wallet.id,
+              recovery: wallet.id == 'w2'
+                  ? LegacyRescueRecoveryKind.bytesOnly
+                  : LegacyRescueRecoveryKind.mnemonic,
+            ),
+          ),
+        );
+        final cubit = await started(
+          rescue: rescue,
+          labelsSnapshot: FakeLabelsSnapshotPort(count: 0),
+        );
+        addTearDown(cubit.close);
+
+        await openEveryWallet(cubit);
+
+        expect(cubit.state.anyBytesOnlyWallet, isTrue);
+        expect(
+          cubit.state.wallets
+              .singleWhere((wallet) => wallet.id == 'w2')
+              .isBytesOnly,
+          isTrue,
+        );
+        expect(cubit.state.labelsSatisfied, isTrue);
+        expect(cubit.state.allExpectedWalletsOpened, isTrue);
+        expect(
+          cubit.state.attestationAvailable,
+          isFalse,
+          reason: 'raw seed bytes have no verified restore path in this app',
+        );
+
+        cubit.setAttested(true);
+        expect(cubit.state.attested, isFalse);
+        expect(cubit.state.nextStepsUnlocked, isFalse);
+      },
+    );
+
+    test(
       'a successful retry makes the wallet readable again, still closed',
       () async {
         var readable = false;
@@ -322,6 +364,121 @@ void main() {
       );
     });
 
+    test('a verified readback of an earlier revision cannot unlock the '
+        'instructions after reauthorization', () async {
+      final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+      final cubit = buildLegacyRescueCubit(
+        rescue: FakeRescuePort(pinRequired: true),
+        labelsSnapshot: snapshot,
+      );
+      addTearDown(cubit.close);
+      await cubit.start();
+      await cubit.submitPin('1234');
+      await openEveryWallet(cubit);
+      cubit.setAttested(true);
+      await cubit.saveLabels();
+      await cubit.verifyLabels();
+      expect(cubit.state.labelsVerified, isTrue);
+      expect(cubit.state.nextStepsUnlocked, isTrue);
+
+      // The store changed while the app was locked: reauthorization captures
+      // different validated bytes under a new opaque revision.
+      snapshot.onCapture = Future.value(
+        const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 2)),
+      );
+      await cubit.lock();
+      await cubit.submitPin('1234');
+
+      expect(cubit.state.labelsRevision, 2);
+      expect(cubit.state.labelsSaved, isFalse);
+      expect(cubit.state.labelsVerified, isFalse);
+      expect(
+        cubit.state.labelsFailure,
+        isA<LegacyRescueLabelsOutdatedFailure>(),
+      );
+
+      await openEveryWallet(cubit);
+      cubit.setAttested(true);
+      expect(
+        cubit.state.nextStepsUnlocked,
+        isFalse,
+        reason: 'a proof for revision 1 must not unlock revision 2',
+      );
+    });
+
+    test('a verify result for the previous revision cannot approve the new '
+        'snapshot', () async {
+      final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+      final verify = FakeLabelsVerifyPort();
+      final cubit = buildLegacyRescueCubit(
+        rescue: FakeRescuePort(pinRequired: true),
+        labelsSnapshot: snapshot,
+        labelsVerify: verify,
+      );
+      addTearDown(cubit.close);
+      await cubit.start();
+      await cubit.submitPin('1234');
+      await openEveryWallet(cubit);
+      cubit.setAttested(true);
+      await cubit.saveLabels();
+
+      final pending = Completer<Result<void, LegacyRescueFailure>>();
+      verify.onVerify = pending.future;
+      final verifying = cubit.verifyLabels();
+      await cubit.lock();
+      snapshot.onCapture = Future.value(
+        const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 2)),
+      );
+      await cubit.submitPin('1234');
+
+      pending.complete(const Ok(null));
+      await verifying;
+
+      expect(cubit.state.labelsRevision, 2);
+      expect(cubit.state.labelsVerified, isFalse);
+      expect(
+        cubit.state.labelsFailure,
+        isA<LegacyRescueLabelsOutdatedFailure>(),
+      );
+
+      await openEveryWallet(cubit);
+      cubit.setAttested(true);
+      expect(cubit.state.nextStepsUnlocked, isFalse);
+    });
+
+    test('a save result for the previous revision is not recorded as proof for '
+        'the new one', () async {
+      final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+      final save = FakeLabelsSavePort();
+      final cubit = buildLegacyRescueCubit(
+        rescue: FakeRescuePort(pinRequired: true),
+        labelsSnapshot: snapshot,
+        labelsSave: save,
+      );
+      addTearDown(cubit.close);
+      await cubit.start();
+      await cubit.submitPin('1234');
+
+      final pending = Completer<Result<void, LegacyRescueFailure>>();
+      save.onSave = pending.future;
+      final saving = cubit.saveLabels();
+      await cubit.lock();
+      snapshot.onCapture = Future.value(
+        const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 2)),
+      );
+      await cubit.submitPin('1234');
+
+      pending.complete(const Ok(null));
+      await saving;
+
+      expect(cubit.state.labelsRevision, 2);
+      expect(cubit.state.labelsSaved, isFalse);
+      expect(
+        cubit.state.labelsFailure,
+        isA<LegacyRescueLabelsOutdatedFailure>(),
+      );
+    });
+
     test('a stale save cannot overwrite a newer result', () async {
       final first = Completer<Result<void, LegacyRescueFailure>>();
       final second = Completer<Result<void, LegacyRescueFailure>>();
@@ -350,6 +507,72 @@ void main() {
       expect(cubit.state.labelsSaved, isTrue);
       expect(cubit.state.labelsFailure, isNull);
     });
+
+    test(
+      'a reauthorization capture that is still pending withholds the earlier '
+      'proof and the next steps until it answers',
+      () async {
+        final snapshot = FakeLabelsSnapshotPort(count: 3, revision: 1);
+        final cubit = buildLegacyRescueCubit(
+          rescue: FakeRescuePort(pinRequired: true),
+          labelsSnapshot: snapshot,
+        );
+        addTearDown(cubit.close);
+        await cubit.start();
+        await cubit.submitPin('1234');
+        await openEveryWallet(cubit);
+        cubit.setAttested(true);
+        await cubit.saveLabels();
+        await cubit.verifyLabels();
+        expect(cubit.state.nextStepsUnlocked, isTrue);
+
+        // The capture of the next authorization is deliberately left pending:
+        // revision 1 is the last captured snapshot, but the adapter has not
+        // said yet whether it is still the current one.
+        final pending =
+            Completer<
+              Result<LegacyLabelsSnapshotStatus, LegacyRescueFailure>
+            >();
+        snapshot.onCapture = pending.future;
+        await cubit.lock();
+        expect(
+          cubit.state.labelsVerified,
+          isTrue,
+          reason: 'locking preserves the proof until a capture replaces it',
+        );
+
+        final submit = cubit.submitPin('1234');
+        await pumpEventQueue();
+        expect(cubit.state.stage, LegacyRescueStage.backup);
+        expect(cubit.state.labelsLoading, isTrue);
+
+        // The session is authorized again while the snapshot is unknown: the
+        // wallets can be reopened and the whole inventory attested, but a
+        // proof that may belong to revision A must not unlock revision B.
+        await openEveryWallet(cubit);
+        cubit.setAttested(true);
+        expect(cubit.state.attested, isTrue);
+        expect(cubit.state.attestationAvailable, isTrue);
+        expect(
+          cubit.state.nextStepsUnlocked,
+          isFalse,
+          reason: 'a proof is unusable while a capture is in flight',
+        );
+        expect(cubit.state.labelsSatisfied, isFalse);
+
+        // The capture returns the same revision: the prior proof is intact and
+        // becomes usable again without another save or readback.
+        pending.complete(
+          const Ok(LegacyLabelsSnapshotStatus(count: 3, revision: 1)),
+        );
+        await submit;
+
+        expect(cubit.state.labelsLoading, isFalse);
+        expect(cubit.state.labelsVerified, isTrue);
+        expect(cubit.state.attested, isTrue);
+        expect(cubit.state.nextStepsUnlocked, isTrue);
+      },
+    );
   });
 
   group('store failures during a read', () {

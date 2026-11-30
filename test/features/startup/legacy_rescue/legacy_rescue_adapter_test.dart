@@ -119,7 +119,7 @@ void main() {
     );
 
     test(
-      'a prepared store with no seed fails closed and releases the grant',
+      'a prepared store with no seed fails closed before opening a session',
       () async {
         final transport = FakeLegacyRescueTransport()..seeds = {};
         final adapter = adapterFor(transport);
@@ -127,9 +127,9 @@ void main() {
         final failure = _failure(await adapter.inspect());
 
         expect(failure, isA<LegacyRescueStoreAmbiguousFailure>());
-        // The zero-seed inventory is out of scope, so the native session is
-        // not kept open behind a screen that could never back anything up.
-        expect(transport.calls, ['inspect', 'prepare', 'lock']);
+        // The repository rejects the zero-seed preparation before creating a
+        // rescue session or native grant, so there is nothing left to release.
+        expect(transport.calls, ['inspect', 'prepare']);
       },
     );
 
@@ -369,6 +369,38 @@ void main() {
             );
           }
         }
+      },
+    );
+
+    test(
+      'the adapter exposes a safe recovery kind, never seed material',
+      () async {
+        final transport = FakeLegacyRescueTransport()..seeds = mixedSeeds();
+        final adapter = adapterFor(transport);
+        await authorized(adapter);
+
+        final ready = await admitted(adapter);
+
+        expect(
+          ready.wallets
+              .map((wallet) => wallet.recovery)
+              .whereType<LegacyRescueRecoveryKind>()
+              .toSet(),
+          {
+            LegacyRescueRecoveryKind.mnemonic,
+            LegacyRescueRecoveryKind.bytesOnly,
+          },
+        );
+
+        final handleKinds = <LegacyRescueRecoveryKind>{};
+        for (final wallet in ready.wallets) {
+          final result = await adapter.readSecret(wallet.ref);
+          if (result case Ok(:final value)) handleKinds.add(value.recovery);
+        }
+        expect(handleKinds, {
+          LegacyRescueRecoveryKind.mnemonic,
+          LegacyRescueRecoveryKind.bytesOnly,
+        });
       },
     );
 

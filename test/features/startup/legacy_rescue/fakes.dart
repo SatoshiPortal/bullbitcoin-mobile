@@ -13,7 +13,13 @@ typedef RescueReadHandler =
 final class FakeLegacyRescueSecret implements LegacyRescueSecret {
   final String walletId;
 
-  const FakeLegacyRescueSecret(this.walletId);
+  @override
+  final LegacyRescueRecoveryKind recovery;
+
+  const FakeLegacyRescueSecret(
+    this.walletId, {
+    this.recovery = LegacyRescueRecoveryKind.mnemonic,
+  });
 
   @override
   bool get isCurrent => true;
@@ -124,6 +130,7 @@ LegacyRescueReady legacyRescueReady({
   bool pinRequired = false,
   List<String> wallets = const ['w1', 'w2'],
   Set<String> unreadable = const {},
+  Set<String> bytesOnly = const {},
   Duration pinLockout = Duration.zero,
 }) {
   return LegacyRescueReady(
@@ -133,6 +140,9 @@ LegacyRescueReady legacyRescueReady({
         LegacyRescueWallet(
           ref: LegacyRescueWalletRef(id),
           isReadable: !unreadable.contains(id),
+          recovery: bytesOnly.contains(id)
+              ? LegacyRescueRecoveryKind.bytesOnly
+              : null,
         ),
     ],
     pinLockout: pinLockout,
