@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:backup_storage/backup_storage.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -415,6 +416,48 @@ void main() {
         },
       ),
     );
+  });
+
+  test('a platform failure is logged with its code and nothing else', () async {
+    final session = await select();
+    final messages = <String>[];
+    final subscription = log.logger.logger.onRecord.listen(
+      (record) => messages.add(
+        record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+      ),
+    );
+    addTearDown(subscription.cancel);
+
+    platform.nextError = 'quotaExceeded';
+    expect(
+      _failure(
+        await session.create(
+          name: 'bull-data-secret-name.bip138',
+          mimeType: mimeType,
+          bytes: bytes,
+        ),
+      ),
+      isA<BackupStorageQuotaExceededFailure>(),
+    );
+    platform.nextError = 'vendor-specific-code';
+    expect(
+      _failure(
+        await session.create(
+          name: 'bull-data-secret-name.bip138',
+          mimeType: mimeType,
+          bytes: bytes,
+        ),
+      ),
+      isA<BackupStorageUnexpectedFailure>(),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(messages, [
+      'backup_storage.folder.failed failure=BackupStorageFailure'
+          ' cause=platform code=quotaExceeded',
+      'backup_storage.folder.failed failure=BackupStorageFailure'
+          ' cause=platform code=other',
+    ]);
   });
 
   test('platform failures map to typed failures', () async {

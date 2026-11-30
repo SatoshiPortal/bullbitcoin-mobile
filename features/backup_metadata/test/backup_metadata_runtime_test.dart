@@ -11,6 +11,7 @@ import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -1093,6 +1094,28 @@ void main() {
       picking.complete();
       expect(await staging, isA<Ok>());
     });
+  });
+
+  test('a failed run logs fixed types and reasons, never user data', () async {
+    await enable();
+    storage.failAfterCreate = true;
+    final messages = <String>[];
+    final subscription = log.logger.logger.onRecord.listen(
+      (record) => messages.add(
+        record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+      ),
+    );
+    addTearDown(subscription.cancel);
+
+    final status = await run();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(status.actionNeeded, isNotNull);
+    expect(messages, [
+      'backup_metadata.group.failed failure=BackupMetadataUnexpectedFailure'
+          ' reason=unavailable destination=googleDrive'
+          ' storage=BackupStorageUnavailableFailure',
+    ]);
   });
 
   group('revocation reaches the point of effect', () {
