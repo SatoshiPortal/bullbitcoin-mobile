@@ -1,6 +1,36 @@
 # Fees
 
+`Fees` publishes typed Bitcoin and Liquid network-fee estimates. `Fees.open` receives the Sync wallet connection port for Electrum, the Mempool capability for endpoint selection and the host's preference callbacks. It owns no database or key material.
+
+## Source routing
+
+Electrum is the default Bitcoin fee source. `readSource` resolves anything other than a stored `mempool` preference to `FeeSource.electrum`; Settings → Wallet → Bitcoin fee source lets the user choose Mempool explicitly. `estimate(network, {source})` uses an explicit source override or the saved preference.
+
+Only the selected Bitcoin source is queried. An unavailable Electrum estimate is not retried against Mempool, and an unavailable Mempool estimate is not retried against Electrum. The connection port may retry another Electrum server within the Electrum source; the Mempool datasource requests `/api/v1/fees/precise` and falls back to `/api/v1/fees/recommended` on the same server.
+
+Network routing takes precedence over that preference:
+
+- Liquid returns four tiers at the network minimum-relay rate without querying either Bitcoin source.
+- Bitcoin regtest uses Electrum with confirmation targets 1, 3 and 6; other Bitcoin networks use 1, 6 and 24 when Electrum is selected.
+- Bitcoin signet returns `Err(FeeEstimateUnavailableFailure())`.
+
+## Values and conversions
+
+`FeeOptions` carries `fastest`, `economic`, `slow` and `minRelay`; `FeeSelection` names those three presets and `custom`. A `NetworkFee` is either an `AbsoluteFee` in satoshis or a `RelativeFee` in BDK's native sat/kWU unit, where 1 sat/vB equals 250 sat/kWU. Both remote sources emit relative fees.
+
+`NetworkFee.toAbsolute(vsize)` converts a rate for one transaction size, rounding half up. `FeeOptions.toAbsolute(vsize)` and `FeeOptions.toRelative(vsize)` convert a complete preset set and keep `minRelay` as a rate. `RelativeFeeDisplay` exposes sat/vB and sat/kvB values for display, not as a storage round trip.
+
+## Floors
+
+`NetworkFeeRelayPolicy` owns the shared minimum-relay and replacement-fee calculations used by commit gates and fee presentation. The static minimum is 0.1 sat/vB, or 25 sat/kWU; the incremental relay rate is 250 sat/kWU. Commit gates prefer a live `FeeOptions.minRelay` floor when one is available.
+
+Mempool floors every tier at `max(minimumFee, 0.1)` sat/vB, so its `minimumFee` response supplies a live floor. Electrum supplies no equivalent live admission floor, so its mapping uses the static minimum. Both mappers cap rates at 1000 sat/vB and preserve Fastest ≥ Economic ≥ Slow.
+
+## Failures
+
+Fallible operations return `Result` with the sealed `FeesFailure` family: `FeeEstimateUnavailableFailure`, `FeeSourceReadFailure` and `FeeSourceWriteFailure`.
+
 ## Dependencies
 
-- `sync` supplies the wallet connection port for Electrum estimates; `mempool` supplies the active fee endpoint.
-- `bull_payjoin` defines the receiver fee estimation port that Fees implements.
+- `sync` supplies `WalletConnectionPort` and Electrum chain operations; `mempool` resolves the active server base, while this package performs the fee HTTP requests through Dio.
+- `primitives` supplies shared values and results; `bull_payjoin` defines the receiver fee-estimation port implemented by `Fees.payjoin`.
