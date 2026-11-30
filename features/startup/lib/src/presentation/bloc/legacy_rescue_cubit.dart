@@ -1,0 +1,558 @@
+import 'package:meta/meta.dart';
+import 'package:primitives/primitives.dart';
+import 'package:startup/src/domain/app_startup_failure.dart';
+import 'package:startup/src/domain/legacy_rescue_ports.dart';
+import 'package:startup/src/domain/legacy_rescue_state.dart';
+import 'package:startup/src/domain/usecases/authorize_legacy_rescue_pin_usecase.dart';
+import 'package:startup/src/domain/usecases/inspect_legacy_rescue_usecase.dart';
+import 'package:startup/src/domain/usecases/read_legacy_labels_snapshot_usecase.dart';
+import 'package:startup/src/domain/usecases/read_legacy_rescue_secret_usecase.dart';
+import 'package:startup/src/domain/usecases/release_legacy_rescue_usecase.dart';
+import 'package:startup/src/domain/usecases/save_legacy_labels_usecase.dart';
+import 'package:startup/src/domain/usecases/verify_legacy_labels_usecase.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Thin orchestrator of the terminal legacy rescue.
+///
+/// It owns no gate logic: the gates are derived by [LegacyRescueState], and
+/// every external read goes through a use case. It does own the session
+/// boundary: the epoch that makes a stale read unable to open anything, the
+/// opened set that a viewer render completes, and the cleanup that ends an
+/// authorized session on background.
+final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
+  final InspectLegacyRescueUsecase _inspect;
+  final AuthorizeLegacyRescuePinUsecase _authorizePin;
+  final ReadLegacyRescueSecretUsecase _readSecret;
+  final ReleaseLegacyRescueUsecase _release;
+  final ReadLegacyLabelsSnapshotUsecase _readLabelsSnapshot;
+  final SaveLegacyLabelsUsecase _saveLabels;
+  final VerifyLegacyLabelsUsecase _verifyLabels;
+
+  int _sessionEpoch = 0;
+  int _inspectionCall = 0;
+
+  /// Guards the snapshot capture. A lock cancels it: the session ended and the
+  /// next authorization captures again.
+  int _labelsCall = 0;
+
+  /// Guards the save/verify proof operations. A lock must not cancel them —
+  /// labels are not protected by the historical PIN and the file picker
+  /// backgrounds the app — but a newer operation, a terminal state or closing
+  /// the cubit still wins.
+  int _labelsProofCall = 0;
+  final Set<String> _readWalletIds = {};
+  bool _inspecting = false;
+
+  LegacyRescueCubit({
+    required this._inspect,
+    required this._authorizePin,
+    required this._readSecret,
+    required this._release,
+    required this._readLabelsSnapshot,
+    required this._saveLabels,
+    required this._verifyLabels,
+  }) : super(const LegacyRescueState.admitting());
+
+  /// First read of the previous install's storage.
+  ///
+  /// The shell routes a not-applicable store away before mounting the screen;
+  /// if it still arrives here, it fails closed to the ambiguous terminal
+  /// state rather than offering a restore or an uninstall instruction.
+  Future<void> start() async {
+    if (isClosed || state.stage != LegacyRescueStage.admitting) return;
+    final epoch = _sessionEpoch;
+    final result = await _inspect.execute();
+    if (isClosed || epoch != _sessionEpoch) return;
+    switch (result) {
+      case Err(:final failure):
+        _enterTerminal(_terminalFor(failure), rechecked: false);
+      case Ok(:final value):
+        switch (value) {
+          case final LegacyRescueReady ready:
+            emit(_readyState(ready));
+            if (!ready.pinRequired) await _loadLabels();
+          case LegacyRescueBlocked(:final cause):
+            _enterTerminal(
+              cause == LegacyRescueBlockedCause.storeMissing
+                  ? LegacyRescueTerminal.unreadable
+                  : LegacyRescueTerminal.ambiguous,
+              rechecked: false,
+            );
+          case LegacyRescueNotApplicable():
+            _enterTerminal(LegacyRescueTerminal.ambiguous, rechecked: false);
+        }
+    }
+  }
+
+  /// Submits the historical PIN. The value is passed to the use case and is
+  /// never stored, emitted or logged.
+  Future<void> submitPin(String pin) async {
+    if (isClosed ||
+        state.stage != LegacyRescueStage.pinGate ||
+        state.pinChecking) {
+      return;
+    }
+    final epoch = _sessionEpoch;
+    emit(state.copyWith(pinChecking: true, pinFailure: null));
+    final result = await _authorizePin.execute(pin);
+    if (isClosed || epoch != _sessionEpoch) return;
+    switch (result) {
+      case Ok():
+        emit(
+          state.copyWith(
+            stage: LegacyRescueStage.backup,
+            pinChecking: false,
+            pinFailure: null,
+            wallets: [
+              for (final wallet in state.wallets)
+                LegacyRescueWalletState(
+                  wallet: wallet.wallet,
+                  number: wallet.number,
+                ),
+            ],
+          ),
+        );
+        await _loadLabels();
+      case Err(:final failure):
+        emit(state.copyWith(pinChecking: false, pinFailure: failure));
+    }
+  }
+
+  /// Physically re-inspects the store without opening anything.
+  ///
+  /// An unchanged inventory preserves the opened statuses, the attestation and
+  /// a verified labels file; a changed one fails closed. A retry that lands
+  /// after a newer attempt, or after the session ended, is ignored.
+  Future<void> checkStorageAgain() async {
+    if (isClosed || _inspecting) return;
+    _inspecting = true;
+    final epoch = _sessionEpoch;
+    final call = ++_inspectionCall;
+    try {
+      final result = await _inspect.execute();
+      if (isClosed || epoch != _sessionEpoch || call != _inspectionCall) {
+        return;
+      }
+      final wasBackup = state.stage == LegacyRescueStage.backup;
+      switch (result) {
+        case Err(:final failure):
+          _enterTerminal(_terminalFor(failure), rechecked: true);
+        case Ok(:final value):
+          switch (value) {
+            case final LegacyRescueReady ready:
+              if (!wasBackup) {
+                emit(_readyState(ready));
+                if (!ready.pinRequired) await _loadLabels();
+              } else if (!_sameInventory(ready)) {
+                // A different expected inventory is not the one the session
+                // was authorized for. Fail closed rather than reinterpreting.
+                _enterTerminal(
+                  LegacyRescueTerminal.ambiguous,
+                  rechecked: false,
+                );
+              } else {
+                emit(_withEntryReadability(ready));
+                await _recheckLabels();
+              }
+            case LegacyRescueBlocked(:final cause):
+              _enterTerminal(
+                cause == LegacyRescueBlockedCause.storeMissing
+                    ? LegacyRescueTerminal.unreadable
+                    : LegacyRescueTerminal.ambiguous,
+                rechecked: true,
+              );
+            case LegacyRescueNotApplicable():
+              _enterTerminal(LegacyRescueTerminal.ambiguous, rechecked: true);
+          }
+      }
+    } finally {
+      _inspecting = false;
+    }
+  }
+
+  /// Reads one wallet's secret after authorization.
+  ///
+  /// The handle is returned to the widget that asked for it and never enters
+  /// [LegacyRescueState]. A result from a session that ended while the read
+  /// was in flight is discarded.
+  @useResult
+  Future<Result<LegacyRescueSecret, LegacyRescueFailure>> readWalletSecret(
+    LegacyRescueWalletRef wallet,
+  ) async {
+    if (isClosed || state.stage != LegacyRescueStage.backup) {
+      return const Err(LegacyRescueUnexpectedFailure());
+    }
+    final epoch = _sessionEpoch;
+    final result = await _readSecret.execute(wallet);
+    if (isClosed || epoch != _sessionEpoch) {
+      return const Err(LegacyRescueUnexpectedFailure());
+    }
+    switch (result) {
+      case Ok(:final value):
+        _readWalletIds.add(wallet.id);
+        // A successful retry makes the wallet readable again, still closed: a
+        // recovered secret is not an opening until its viewer renders.
+        if (state.walletById(wallet.id)?.isUnreadable ?? false) {
+          emit(
+            state.withWalletStatus(wallet.id, LegacyRescueWalletStatus.sealed),
+          );
+        }
+        return Ok(value);
+      case Err(:final failure):
+        final storeTerminal = _storeFailureTerminal(failure);
+        if (storeTerminal != null) {
+          // A store-level failure is not one wallet's problem: the inventory
+          // itself is no longer trustworthy. End the session, revoke the native
+          // grant best effort, and bump the epoch so a read still in flight can
+          // neither paint nor reopen anything.
+          _sessionEpoch++;
+          _inspectionCall++;
+          _enterTerminal(storeTerminal, rechecked: false);
+          if (await _release.execute() case Err()) {
+            // Best effort: the terminal state already keeps the app away.
+          }
+          return Err(failure);
+        }
+        if (failure is LegacyRescueSecretUnreadableFailure) {
+          // Whatever this wallet was before, it can no longer be read now. A
+          // previously opened one closes too: the attestation covered a phrase
+          // that is no longer available.
+          final current = state.walletById(wallet.id);
+          if (current != null && !current.isUnreadable) {
+            emit(
+              state.withWalletStatus(
+                wallet.id,
+                LegacyRescueWalletStatus.unreadable,
+              ),
+            );
+          }
+        }
+        return Err(failure);
+    }
+  }
+
+  /// Completes the opening of one wallet after its sealed viewer rendered.
+  ///
+  /// A read alone never opens a wallet: only a viewer that actually mounted in
+  /// this authorized session counts towards the whole-inventory attestation.
+  void markWalletOpened(String walletId) {
+    if (isClosed || state.stage != LegacyRescueStage.backup) return;
+    if (!_readWalletIds.contains(walletId)) return;
+    final wallet = state.walletById(walletId);
+    if (wallet == null || wallet.isOpened || wallet.isUnreadable) return;
+    emit(state.withWalletStatus(walletId, LegacyRescueWalletStatus.opened));
+  }
+
+  void setAttested(bool value) {
+    if (isClosed) return;
+    if (value && !state.attestationAvailable) return;
+    if (state.attested == value) return;
+    emit(state.copyWith(attested: value));
+  }
+
+  /// Saves the labels file. Separate from verification by design.
+  Future<void> saveLabels() async {
+    final count = state.labelCount;
+    if (isClosed ||
+        state.stage != LegacyRescueStage.backup ||
+        count == null ||
+        count == 0 ||
+        state.labelsSaving ||
+        state.labelsVerifying) {
+      return;
+    }
+    final call = ++_labelsProofCall;
+    // The package invalidates its internal proof when the save starts, so the
+    // UI proof goes away with it: a cancelled or failed save can never leave an
+    // earlier success on screen.
+    emit(
+      state.copyWith(
+        labelsSaving: true,
+        labelsSaved: false,
+        labelsVerified: false,
+        labelsFailure: null,
+      ),
+    );
+    final result = await _saveLabels.execute();
+    if (isClosed || call != _labelsProofCall) return;
+    switch (result) {
+      case Ok():
+        emit(
+          state.copyWith(
+            labelsSaving: false,
+            labelsSaved: true,
+            labelsVerified: false,
+            labelsFailure: null,
+          ),
+        );
+      case Err(:final failure):
+        emit(
+          state.copyWith(
+            labelsSaving: false,
+            labelsSaved: false,
+            labelsVerified: false,
+            labelsFailure: failure,
+          ),
+        );
+    }
+  }
+
+  /// Reselects the saved labels file and proves a byte-identical readback.
+  Future<void> verifyLabels() async {
+    if (isClosed ||
+        state.stage != LegacyRescueStage.backup ||
+        !state.labelsSaved ||
+        state.labelsSaving ||
+        state.labelsVerifying) {
+      return;
+    }
+    final call = ++_labelsProofCall;
+    // A readback proves nothing until it succeeds: the previous proof is
+    // dropped at start, so a wrong or cancelled file cannot keep it alive.
+    emit(
+      state.copyWith(
+        labelsVerifying: true,
+        labelsVerified: false,
+        labelsFailure: null,
+      ),
+    );
+    final result = await _verifyLabels.execute();
+    if (isClosed || call != _labelsProofCall) return;
+    switch (result) {
+      case Ok():
+        emit(
+          state.copyWith(
+            labelsVerifying: false,
+            labelsVerified: true,
+            labelsFailure: null,
+          ),
+        );
+      case Err(:final failure):
+        emit(
+          state.copyWith(
+            labelsVerifying: false,
+            labelsVerified: false,
+            labelsFailure: failure,
+          ),
+        );
+    }
+  }
+
+  /// Ends the authorized session: nothing stays open, the attestation is
+  /// cleared and the adapter's grant is revoked.
+  Future<void> lock() async {
+    if (isClosed) return;
+    // Nothing secret exists yet while the first inspection is running; leave
+    // it alone so a backgrounded start still reaches its gate.
+    if (state.stage == LegacyRescueStage.admitting) return;
+    _sessionEpoch++;
+    // The snapshot belongs to the ended session and is captured again after
+    // reauthorization; a save/verify proof is session-independent, so its
+    // in-flight result is allowed to land and stays readable below.
+    _labelsCall++;
+    _inspectionCall++;
+    _readWalletIds.clear();
+    if (state.stage == LegacyRescueStage.pinGate ||
+        state.stage == LegacyRescueStage.backup) {
+      emit(state.locked(_sessionEpoch));
+    } else {
+      emit(state.copyWith(sessionEpoch: _sessionEpoch));
+    }
+    if (await _release.execute() case Err()) {
+      // The local session is over either way; there is nothing to show.
+    }
+  }
+
+  /// Revokes the adapter without emitting. Used while the screen is disposed.
+  Future<void> revoke() async {
+    if (isClosed) return;
+    if (await _release.execute() case Err()) {
+      // Best effort: the screen is going away.
+    }
+  }
+
+  LegacyRescueState _readyState(LegacyRescueReady admission) {
+    final lockoutSeconds = (admission.pinLockout.inMilliseconds / 1000).ceil();
+    return state.copyWith(
+      stage: admission.pinRequired
+          ? LegacyRescueStage.pinGate
+          : LegacyRescueStage.backup,
+      terminal: null,
+      pinRequired: admission.pinRequired,
+      pinFailure: admission.pinRequired && admission.pinLockout > Duration.zero
+          ? LegacyRescuePinLockedFailure(lockoutSeconds)
+          : null,
+      pinChecking: false,
+      wallets: [
+        for (var index = 0; index < admission.wallets.length; index++)
+          LegacyRescueWalletState(
+            wallet: admission.wallets[index].ref,
+            number: index + 1,
+            status: admission.wallets[index].isReadable
+                ? LegacyRescueWalletStatus.sealed
+                : LegacyRescueWalletStatus.unreadable,
+          ),
+      ],
+      attested: false,
+      storageRechecked: false,
+    );
+  }
+
+  /// Applies the readability of an unchanged inventory.
+  ///
+  /// An entry that can no longer be read closes its card and the attestation;
+  /// one that can be read again becomes closed, never opened, because its
+  /// viewer has not rendered in this session since.
+  LegacyRescueState _withEntryReadability(LegacyRescueReady admission) {
+    var next = state;
+    for (final entry in admission.wallets) {
+      final wallet = next.walletById(entry.ref.id);
+      if (wallet == null) continue;
+      if (!entry.isReadable && !wallet.isUnreadable) {
+        next = next.withWalletStatus(
+          entry.ref.id,
+          LegacyRescueWalletStatus.unreadable,
+        );
+      } else if (entry.isReadable && wallet.isUnreadable) {
+        next = next.withWalletStatus(
+          entry.ref.id,
+          LegacyRescueWalletStatus.sealed,
+        );
+      }
+    }
+    return next.copyWith(storageRechecked: true);
+  }
+
+  bool _sameInventory(LegacyRescueReady admission) {
+    if (state.pinRequired != admission.pinRequired) return false;
+    if (state.wallets.length != admission.wallets.length) return false;
+    for (var index = 0; index < state.wallets.length; index++) {
+      if (state.wallets[index].id != admission.wallets[index].ref.id) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void _enterTerminal(LegacyRescueTerminal kind, {required bool rechecked}) {
+    _readWalletIds.clear();
+    _labelsCall++;
+    _labelsProofCall++;
+    emit(
+      state.copyWith(
+        stage: LegacyRescueStage.terminal,
+        terminal: kind,
+        pinChecking: false,
+        pinFailure: null,
+        wallets: const [],
+        labelCount: null,
+        labelsRevision: null,
+        labelsSaved: false,
+        labelsVerified: false,
+        labelsLoading: false,
+        labelsSaving: false,
+        labelsVerifying: false,
+        labelsFailure: null,
+        attested: false,
+        storageRechecked: rechecked,
+      ),
+    );
+  }
+
+  /// The terminal stage a store-level read failure belongs to, or `null` when
+  /// the failure is bounded to one wallet.
+  LegacyRescueTerminal? _storeFailureTerminal(LegacyRescueFailure failure) {
+    return switch (failure) {
+      LegacyRescueStoreUnreadableFailure() => LegacyRescueTerminal.unreadable,
+      LegacyRescueStoreAmbiguousFailure() => LegacyRescueTerminal.ambiguous,
+      _ => null,
+    };
+  }
+
+  LegacyRescueTerminal _terminalFor(LegacyRescueFailure failure) {
+    return failure is LegacyRescueStoreAmbiguousFailure
+        ? LegacyRescueTerminal.ambiguous
+        : LegacyRescueTerminal.unreadable;
+  }
+
+  Future<void> _loadLabels() async {
+    final epoch = _sessionEpoch;
+    final call = ++_labelsCall;
+    emit(state.copyWith(labelsLoading: true, labelsFailure: null));
+    final result = await _readLabelsSnapshot.execute();
+    if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
+    switch (result) {
+      case Ok(:final value):
+        emit(
+          state.copyWith(
+            labelCount: value.count,
+            labelsRevision: value.revision,
+            labelsLoading: false,
+            labelsFailure: null,
+          ),
+        );
+      case Err(:final failure):
+        emit(
+          state.copyWith(
+            labelCount: null,
+            labelsRevision: null,
+            labelsLoading: false,
+            labelsSaved: false,
+            labelsVerified: false,
+            labelsFailure: failure,
+          ),
+        );
+    }
+  }
+
+  /// Re-reads the labels count after a physical re-inspection. An unchanged
+  /// count preserves a verified file; a changed one makes the earlier
+  /// readback outdated without touching the seed attestation.
+  Future<void> _recheckLabels() async {
+    final epoch = _sessionEpoch;
+    final call = ++_labelsCall;
+    final result = await _readLabelsSnapshot.execute();
+    if (isClosed || epoch != _sessionEpoch || call != _labelsCall) return;
+    switch (result) {
+      case Ok(:final value):
+        final previousCount = state.labelCount;
+        final previousRevision = state.labelsRevision;
+        if (previousCount == null && previousRevision == null) {
+          // Nothing was captured before (the last read failed), so there is no
+          // earlier proof to invalidate.
+          emit(
+            state.copyWith(
+              labelCount: value.count,
+              labelsRevision: value.revision,
+              labelsFailure: null,
+            ),
+          );
+        } else if (previousCount == value.count &&
+            previousRevision == value.revision) {
+          emit(state.copyWith(labelsFailure: null));
+        } else {
+          // A different count or a different opaque revision means the
+          // validated bytes changed, even when the count did not.
+          emit(
+            state.copyWith(
+              labelCount: value.count,
+              labelsRevision: value.revision,
+              labelsSaved: false,
+              labelsVerified: false,
+              labelsFailure: const LegacyRescueLabelsOutdatedFailure(),
+            ),
+          );
+        }
+      case Err(:final failure):
+        emit(
+          state.copyWith(
+            labelCount: null,
+            labelsRevision: null,
+            labelsSaved: false,
+            labelsVerified: false,
+            labelsFailure: failure,
+          ),
+        );
+    }
+  }
+}
