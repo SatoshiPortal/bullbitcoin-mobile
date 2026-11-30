@@ -1,0 +1,507 @@
+import 'package:primitives/primitives.dart';
+import 'package:secrets/secrets.dart' as secrets;
+import 'package:startup/src/data/legacy_rescue_serial_queue.dart';
+import 'package:startup/src/domain/app_startup_failure.dart';
+import 'package:startup/src/domain/legacy_rescue_ports.dart';
+
+/// Opens the terminal rescue over the engine that owns the previous install's
+/// storage. Production uses [secrets.LegacyRescue.open]; tests inject the
+/// package's transport seam.
+typedef LegacyRescueOpener =
+    Future<Result<secrets.LegacyRescueAdmission, secrets.LegacyRescueFailure>>
+    Function();
+
+/// The real [LegacyRescuePort]: one native rescue session, serialized.
+///
+/// It owns every lifecycle decision the native capability leaves to its caller:
+/// it opens once for the initial admission, reuses that same rescue for later
+/// physical inspections after authorization, and tracks authorization itself
+/// because the native class exposes no getter. A revoked session clears its
+/// local state synchronously, so a stale completion can never repopulate the
+/// cache or authorize the screen.
+///
+/// Only safe values leave this class. Wallet references are locally allocated
+/// ordinals, never fingerprints; failures are this feature's own family; the
+/// one secret handle is a sealed wrapper the feature's viewer alone renders.
+final class LegacyRescueAdapter implements LegacyRescuePort {
+  final LegacyRescueOpener _open;
+  final LegacyRescueSerialQueue _queue = LegacyRescueSerialQueue();
+
+  secrets.LegacyRescue? _session;
+
+  /// A rescue whose native `lock` was not confirmed. It is retried before any
+  /// new rescue opens, so one plugin engine never holds two live grants.
+  secrets.LegacyRescue? _retired;
+
+  bool _authorized = false;
+  bool? _pinRequired;
+  int? _expectedSeedCount;
+  Duration _pinLockout = Duration.zero;
+  List<LegacyRescueWalletRef> _refs = const [];
+  Map<int, secrets.LegacySeedEntry> _entries = const {};
+  List<String>? _actualFingerprints;
+  int _generation = 0;
+
+  LegacyRescueAdapter({LegacyRescueOpener? open})
+    : _open = open ?? secrets.LegacyRescue.open;
+
+  @override
+  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> inspect() =>
+      _queue.run(_inspect);
+
+  @override
+  Future<Result<void, LegacyRescueFailure>> authorize(String pin) =>
+      _queue.run(() => _authorize(pin));
+
+  @override
+  Future<Result<LegacyRescueSecret, LegacyRescueFailure>> readSecret(
+    LegacyRescueWalletRef wallet,
+  ) => _queue.run(() => _readSecret(wallet));
+
+  @override
+  Future<Result<void, LegacyRescueFailure>> revoke() {
+    // The local session ends now, before the queued native close, so a wrapper
+    // already handed out stops being current and a read still in flight cannot
+    // write the cache or mark anything authorized when it settles.
+    final detached = _detach();
+    return _queue.run(() => _close(detached));
+  }
+
+  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> _inspect() async {
+    final generation = _generation;
+    if (_session == null) {
+      // An expected inventory exists only after a previous admission, so this
+      // is a re-inspection after a revoked session and not a first launch.
+      final hadExpected = _pinRequired != null && _expectedSeedCount != null;
+      final opened = await _openOnce();
+      if (generation != _generation) {
+        if (opened case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
+          await _closeQuietly(rescue);
+        }
+        return const Err(LegacyRescueStoreAmbiguousFailure());
+      }
+      switch (opened) {
+        case Err(:final failure):
+          return Err(_admissionFailure(failure));
+        case Ok(:final value):
+          switch (value) {
+            case secrets.LegacyRescueReady(:final rescue):
+              if (rescue.state.seedCount == 0) {
+                // A prepared store with no seed has nothing this rescue can
+                // back up. It is not a ready screen with an empty list: the
+                // gate would treat it as a backup view the user can never
+                // leave, so it fails closed as an ambiguous store and the
+                // native grant is not kept.
+                await _closeQuietly(rescue);
+                return const Err(LegacyRescueStoreAmbiguousFailure());
+              }
+              if (hadExpected && !_matchesExpected(rescue.state)) {
+                // A different store is not the one this screen prepared.
+                await _closeQuietly(rescue);
+                return const Err(LegacyRescueStoreAmbiguousFailure());
+              }
+              _adopt(rescue);
+              if (!hadExpected) return Ok(_ready(actual: false));
+              if (_pinRequired == true) return Ok(_ready(actual: false));
+              final authorized = await _authorizeCurrent('', generation);
+              if (authorized case Err(:final failure)) return Err(failure);
+              final read = await _readInventory(generation);
+              if (read case Err(:final failure)) return Err(failure);
+              return Ok(_ready(actual: true));
+            case secrets.LegacyRescueBlocked(:final reason):
+              return Ok(
+                LegacyRescueBlocked(
+                  reason == secrets.LegacyRescueBlockedReason.storeMissing
+                      ? LegacyRescueBlockedCause.storeMissing
+                      : LegacyRescueBlockedCause.storeAmbiguous,
+                ),
+              );
+            case secrets.LegacyRescueNotApplicable(:final reason):
+              return Ok(
+                LegacyRescueNotApplicable(
+                  reason == secrets.LegacyRescueNotApplicableReason.freshInstall
+                      ? LegacyRescueNotApplicableReason.freshInstall
+                      : LegacyRescueNotApplicableReason.modernStore,
+                ),
+              );
+          }
+      }
+    }
+    if (!_authorized) return Ok(_ready(actual: false));
+    // Once authorized, a physical inspection reads the existing rescue. Opening
+    // a second one would mint another grant and make the opened cards' handles
+    // silently non-current.
+    final read = await _readInventory(generation);
+    if (read case Err(:final failure)) return Err(failure);
+    if (generation != _generation) {
+      return const Err(LegacyRescueStoreAmbiguousFailure());
+    }
+    return Ok(_ready(actual: true));
+  }
+
+  Future<Result<void, LegacyRescueFailure>> _authorize(String pin) async {
+    final generation = _generation;
+    if (_session == null) {
+      if (_pinRequired == null || _expectedSeedCount == null) {
+        // Nothing was ever prepared in this process: there is no expected
+        // inventory to authorize against.
+        return const Err(LegacyRescuePinUnavailableFailure());
+      }
+      final opened = await _openOnce();
+      if (generation != _generation) {
+        if (opened case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
+          await _closeQuietly(rescue);
+        }
+        return const Err(LegacyRescuePinUnavailableFailure());
+      }
+      switch (opened) {
+        case Err(:final failure):
+          return Err(_admissionFailure(failure));
+        case Ok(:final value):
+          if (value is! secrets.LegacyRescueReady ||
+              value.rescue.state.seedCount == 0 ||
+              !_matchesExpected(value.rescue.state)) {
+            if (value is secrets.LegacyRescueReady) {
+              await _closeQuietly(value.rescue);
+            }
+            // A changed store is never authorized, even with the right PIN.
+            return const Err(LegacyRescueStoreAmbiguousFailure());
+          }
+          _adopt(value.rescue);
+      }
+    }
+    return _authorizeCurrent(pin, generation);
+  }
+
+  Future<Result<LegacyRescueSecret, LegacyRescueFailure>> _readSecret(
+    LegacyRescueWalletRef wallet,
+  ) async {
+    final ordinal = _refs.indexOf(wallet);
+    if (ordinal < 0) return const Err(LegacyRescueStoreAmbiguousFailure());
+    final generation = _generation;
+    if (!_authorized) {
+      final reestablished = await _reestablish(generation);
+      if (reestablished case Err(:final failure)) return Err(failure);
+    }
+    if (generation != _generation) {
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
+    // One whole read per request: it also refreshes a wallet whose entry could
+    // not be read before, which is what its own retry action expects.
+    final read = await _readInventory(generation);
+    if (read case Err(:final failure)) return Err(failure);
+    if (generation != _generation) {
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
+    final entry = _entries[ordinal];
+    if (entry == null) return const Err(LegacyRescueStoreAmbiguousFailure());
+    return switch (entry) {
+      secrets.UnreadableLegacySeed() => const Err(
+        LegacyRescueSecretUnreadableFailure(),
+      ),
+      final secrets.LegacySeed seed => Ok(
+        LegacyRescuedSeedSecret._(
+          seed,
+          () => _authorized && generation == _generation,
+        ),
+      ),
+    };
+  }
+
+  /// Reopens and authorizes an unprotected session after a revoke.
+  ///
+  /// A PIN-protected session is never guessed open with an empty PIN; only a
+  /// store that reported no PIN is authorized without the user's input.
+  Future<Result<void, LegacyRescueFailure>> _reestablish(int generation) async {
+    final pinRequired = _pinRequired;
+    if (pinRequired == null || pinRequired) {
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
+    if (_session == null) {
+      final opened = await _openOnce();
+      if (generation != _generation) {
+        if (opened case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
+          await _closeQuietly(rescue);
+        }
+        return const Err(LegacyRescuePinUnavailableFailure());
+      }
+      switch (opened) {
+        case Err(:final failure):
+          return Err(_admissionFailure(failure));
+        case Ok(:final value):
+          if (value is! secrets.LegacyRescueReady ||
+              value.rescue.state.seedCount == 0 ||
+              !_matchesExpected(value.rescue.state) ||
+              value.rescue.state.pinRequired) {
+            if (value is secrets.LegacyRescueReady) {
+              await _closeQuietly(value.rescue);
+            }
+            return const Err(LegacyRescueStoreAmbiguousFailure());
+          }
+          _adopt(value.rescue);
+      }
+    }
+    return _authorizeCurrent('', generation);
+  }
+
+  Future<Result<void, LegacyRescueFailure>> _authorizeCurrent(
+    String pin,
+    int generation,
+  ) async {
+    final rescue = _session;
+    if (rescue == null) return const Err(LegacyRescuePinUnavailableFailure());
+    if (_authorized) return const Ok<void, LegacyRescueFailure>(null);
+    final result = await rescue.authorize(pin);
+    if (generation != _generation || !identical(rescue, _session)) {
+      // A newer authorization or a local revoke won the race; this result is
+      // dropped and never stored.
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
+    switch (result) {
+      case Ok():
+        _authorized = true;
+        _entries = const {};
+        _pinLockout = Duration.zero;
+        return const Ok<void, LegacyRescueFailure>(null);
+      case Err(:final failure):
+        final mapped = _authorizeFailure(failure);
+        if (mapped is LegacyRescuePinLockedFailure) {
+          _pinLockout = Duration(seconds: mapped.remainingSeconds);
+        }
+        return Err(mapped);
+    }
+  }
+
+  Future<Result<void, LegacyRescueFailure>> _readInventory(
+    int generation,
+  ) async {
+    final rescue = _session;
+    if (rescue == null || !_authorized) {
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
+    final result = await rescue.read();
+    if (generation != _generation ||
+        !_authorized ||
+        !identical(rescue, _session)) {
+      return const Err(LegacyRescuePinUnavailableFailure());
+    }
+    switch (result) {
+      case Err(:final failure):
+        final mapped = _readFailure(failure);
+        if (mapped is LegacyRescueStoreAmbiguousFailure) _invalidate();
+        return Err(mapped);
+      case Ok(:final value):
+        final expected = _expectedSeedCount;
+        if (expected == null || value.length != expected) {
+          // The store no longer holds the prepared number of seeds. Nothing is
+          // served as if it were complete.
+          _invalidate();
+          return const Err(LegacyRescueStoreAmbiguousFailure());
+        }
+        final fingerprints = [for (final entry in value) entry.fingerprint];
+        final previous = _actualFingerprints;
+        if (previous != null && !_sameOrder(previous, fingerprints)) {
+          // Same count, different identities or order: the prepared inventory
+          // is no longer the one this session saw. Fail closed, keep nothing.
+          _invalidate();
+          return const Err(LegacyRescueStoreAmbiguousFailure());
+        }
+        _actualFingerprints = fingerprints;
+        _entries = {
+          for (var index = 0; index < value.length; index++)
+            index: value[index],
+        };
+        return const Ok<void, LegacyRescueFailure>(null);
+    }
+  }
+
+  Future<Result<secrets.LegacyRescueAdmission, secrets.LegacyRescueFailure>>
+  _openOnce() async {
+    final drained = await _drainRetired();
+    if (drained case Err(:final failure)) return Err(failure);
+    try {
+      return await _open();
+    } on Exception {
+      // The opener crosses the native boundary; nothing it throws may crash
+      // the only screen this cohort can reach.
+      return const Err(secrets.LegacyRescueUnavailableFailure());
+    }
+  }
+
+  /// Retries a native revocation that was not confirmed. A newer rescue is
+  /// never opened while an older grant may still be live on this engine.
+  Future<Result<void, secrets.LegacyRescueFailure>> _drainRetired() async {
+    final retired = _retired;
+    if (retired == null) {
+      return const Ok<void, secrets.LegacyRescueFailure>(null);
+    }
+    try {
+      if (await retired.close() case Ok()) {
+        _retired = null;
+        return const Ok<void, secrets.LegacyRescueFailure>(null);
+      }
+    } on Exception {
+      // The local seal is already gone; a later attempt tries the native lock
+      // again. Until then the store is not safe to reopen.
+    }
+    // An unconfirmed old grant is a store this build cannot read safely.
+    return const Err(
+      secrets.LegacyStoreUnavailableFailure(secrets.LegacyStoreProblem.changed),
+    );
+  }
+
+  Future<Result<void, LegacyRescueFailure>> _close(
+    secrets.LegacyRescue? rescue,
+  ) async {
+    if (rescue == null) return const Ok<void, LegacyRescueFailure>(null);
+    try {
+      if (await rescue.close() case Ok()) {
+        return const Ok<void, LegacyRescueFailure>(null);
+      }
+    } on Exception {
+      // The local token is already revoked; only the native confirmation is
+      // missing.
+    }
+    _retired = rescue;
+    return const Err(LegacyRescueUnexpectedFailure());
+  }
+
+  Future<void> _closeQuietly(secrets.LegacyRescue rescue) async {
+    try {
+      if (await rescue.close() case Err()) _retire(rescue);
+    } on Exception {
+      _retire(rescue);
+    }
+  }
+
+  void _retire(secrets.LegacyRescue rescue) => _retired ??= rescue;
+
+  void _adopt(secrets.LegacyRescue rescue) {
+    _session = rescue;
+    _authorized = false;
+    _entries = const {};
+    _actualFingerprints = null;
+    _pinRequired = rescue.state.pinRequired;
+    _expectedSeedCount = rescue.state.seedCount;
+    _pinLockout = rescue.state.retryAfter;
+    final count = rescue.state.seedCount;
+    if (_refs.length != count) {
+      _refs = [
+        for (var index = 0; index < count; index++)
+          LegacyRescueWalletRef('wallet-${index + 1}'),
+      ];
+    }
+  }
+
+  /// Ends the local session at call time, before the queued native close.
+  secrets.LegacyRescue? _detach() {
+    _generation++;
+    _authorized = false;
+    _entries = const {};
+    _actualFingerprints = null;
+    final rescue = _session;
+    _session = null;
+    return rescue;
+  }
+
+  void _invalidate() {
+    _generation++;
+    _authorized = false;
+    _entries = const {};
+  }
+
+  bool _matchesExpected(secrets.LegacyRescueState state) {
+    final pinRequired = _pinRequired;
+    final expected = _expectedSeedCount;
+    return pinRequired != null &&
+        expected != null &&
+        state.pinRequired == pinRequired &&
+        state.seedCount == expected;
+  }
+
+  LegacyRescueReady _ready({required bool actual}) {
+    return LegacyRescueReady(
+      pinRequired: _pinRequired ?? false,
+      wallets: [
+        for (var index = 0; index < _refs.length; index++)
+          LegacyRescueWallet(
+            ref: _refs[index],
+            // Before authorization only the prepared count is known.
+            isReadable: !actual || _entries[index] is secrets.LegacySeed,
+          ),
+      ],
+      pinLockout: _pinLockout,
+    );
+  }
+
+  LegacyRescueFailure _admissionFailure(secrets.LegacyRescueFailure failure) {
+    return switch (failure) {
+      secrets.LegacyStoreUnavailableFailure(
+        problem: secrets.LegacyStoreProblem.locked ||
+            secrets.LegacyStoreProblem.unreadable,
+      ) =>
+        const LegacyRescueStoreUnreadableFailure(),
+      secrets.LegacyStoreUnavailableFailure() =>
+        const LegacyRescueStoreAmbiguousFailure(),
+      secrets.LegacySeedUnreadableFailure() ||
+      secrets.LegacyRescueUnavailableFailure() =>
+        const LegacyRescueStoreUnreadableFailure(),
+      _ => const LegacyRescueStoreUnreadableFailure(),
+    };
+  }
+
+  LegacyRescueFailure _readFailure(secrets.LegacyRescueFailure failure) {
+    return switch (failure) {
+      // The grant this adapter believed it held is gone. The inventory cannot
+      // be trusted, so the store is ambiguous rather than silently re-read.
+      secrets.LegacyRescueNotAuthorizedFailure() =>
+        const LegacyRescueStoreAmbiguousFailure(),
+      _ => _admissionFailure(failure),
+    };
+  }
+
+  LegacyRescueFailure _authorizeFailure(secrets.LegacyRescueFailure failure) {
+    return switch (failure) {
+      secrets.LegacyPinRejectedFailure() =>
+        const LegacyRescuePinRejectedFailure(),
+      secrets.LegacyPinLockedFailure(:final retryAfter) =>
+        LegacyRescuePinLockedFailure(_seconds(retryAfter)),
+      secrets.LegacyStoreUnavailableFailure(
+        problem: secrets.LegacyStoreProblem.locked ||
+            secrets.LegacyStoreProblem.unreadable,
+      ) =>
+        const LegacyRescuePinUnavailableFailure(),
+      secrets.LegacyStoreUnavailableFailure() =>
+        const LegacyRescueStoreAmbiguousFailure(),
+      _ => const LegacyRescuePinUnavailableFailure(),
+    };
+  }
+
+  static int _seconds(Duration duration) =>
+      duration <= Duration.zero ? 0 : (duration.inMilliseconds / 1000).ceil();
+
+  static bool _sameOrder(List<String> left, List<String> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index] != right[index]) return false;
+    }
+    return true;
+  }
+}
+
+/// The sealed handle of one readable legacy seed.
+///
+/// Only [LegacyRescueAdapter] constructs it, and its [seed] hands out no words,
+/// passphrase or bytes: the package keeps the material behind its sealed view.
+/// It stops being current as soon as the session that produced it ends, so a
+/// handle can never outlive its grant.
+final class LegacyRescuedSeedSecret implements LegacyRescueSecret {
+  final secrets.LegacySeed seed;
+
+  final bool Function() _stillCurrent;
+
+  const LegacyRescuedSeedSecret._(this.seed, this._stillCurrent);
+
+  @override
+  bool get isCurrent => _stillCurrent() && seed.isCurrent;
+}
