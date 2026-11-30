@@ -1,7 +1,7 @@
 import 'package:swaps/order_swaps.dart';
 import 'package:secrets/testing.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
+import 'package:swaps/swaps.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swap_feature/testing.dart';
 import 'package:flutter_test/flutter_test.dart';

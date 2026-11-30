@@ -24,6 +24,7 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 
 import 'package:satoshifier/payment_request.dart';
 import 'package:swaps/order_swaps.dart';
+import 'package:swaps/swaps.dart';
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
 import 'package:primitives/primitives.dart' as primitives;
@@ -36,8 +37,6 @@ import 'dart:typed_data';
 import 'package:spend/legacy_exceptions.dart';
 import 'package:fees/fees.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
-import 'package:swaps/swaps.dart' as swaps show Environment;
 import 'package:sync/sync.dart' show BitcoinSpendStatus;
 import 'package:address_view/address_view.dart';
 import 'package:send/send.dart';
@@ -3652,7 +3651,7 @@ ChainSwap _swap() => Swap.chain(
   keyIndex: 0,
   type: SwapType.bitcoinToLiquid,
   status: SwapStatus.pending,
-  environment: swaps.Environment.testnet,
+  network: BitcoinNetwork.testnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'wallet-1',
   paymentAddress: 'payin-address',

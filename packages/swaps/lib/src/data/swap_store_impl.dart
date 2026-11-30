@@ -32,39 +32,32 @@ class SwapStoreImpl implements SwapStore {
   Future<Result<Swap, SwapsFailure>> get(String swapId) => _read(() async {
     final model = await _storage.fetch(swapId);
     if (model == null) throw SwapsException('swap $swapId not stored');
-    return model.toEntity(environment: Environment.fromName(_environment.name));
+    return model.toEntity(environment: _environment);
   });
 
   @override
   Stream<Swap> watch(String swapId) => _storage
       .watchSwap(swapId)
-      .map(
-        (model) => model.toEntity(
-          environment: Environment.fromName(_environment.name),
-        ),
-      );
+      .map((model) => model.toEntity(environment: _environment));
 
   @override
-  Future<Result<List<Swap>, SwapsFailure>> all({String? walletId}) => _read(
-    () async {
-      final models = await _storage.fetchAll(
-        walletId: walletId,
-        isTestnet: _environment == NetworkEnv.regtest
-            ? null
-            : _environment == NetworkEnv.testnet,
-      );
-      return [
-        for (final model in models)
-          model.toEntity(environment: Environment.fromName(_environment.name)),
-      ];
-    },
-  );
+  Future<Result<List<Swap>, SwapsFailure>> all({String? walletId}) =>
+      _read(() async {
+        final models = await _storage.fetchAll(
+          walletId: walletId,
+          isTestnet: _environment == NetworkEnv.regtest
+              ? null
+              : _environment == NetworkEnv.testnet,
+        );
+        return [
+          for (final model in models) model.toEntity(environment: _environment),
+        ];
+      });
 
   @override
   Future<Result<Swap?, SwapsFailure>> byTxId(String txId) => _read(
     () async =>
-        (await _storage.fetchByTxId(txId))
-            ?.toEntity(environment: Environment.fromName(_environment.name)),
+        (await _storage.fetchByTxId(txId))?.toEntity(environment: _environment),
   );
 
   @override
@@ -77,10 +70,7 @@ class SwapStoreImpl implements SwapStore {
         );
         return [
           for (final model in models)
-            if (model.toEntity(
-                  environment: Environment.fromName(_environment.name),
-                )
-                case final swap
+            if (model.toEntity(environment: _environment) case final swap
                 when _involves(swap, walletId) && _needsWatching(swap))
               swap,
         ];

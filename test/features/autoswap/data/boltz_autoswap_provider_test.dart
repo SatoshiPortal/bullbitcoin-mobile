@@ -5,8 +5,7 @@ import 'package:primitives/primitives.dart'
 import 'package:primitives/primitives.dart' show BitcoinUnit, Err, Ok, Sats;
 import 'package:fees/fees.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
-import 'package:swaps/swaps.dart' as swaps show Environment;
+import 'package:swaps/swaps.dart';
 import 'package:swap_feature/testing.dart';
 import 'package:address_view/address_view.dart';
 import 'package:labels/labels.dart';
@@ -110,7 +109,7 @@ void main() {
           keyIndex: 0,
           type: SwapType.liquidToBitcoin,
           status: SwapStatus.pending,
-          environment: swaps.Environment.testnet,
+          network: LiquidNetwork.testnet,
           creationTime: DateTime.utc(2026),
           sendWalletId: 'liquid-wallet',
           paymentAddress: 'tlq1payin',
@@ -192,7 +191,7 @@ void main() {
           keyIndex: 0,
           type: SwapType.liquidToBitcoin,
           status: SwapStatus.pending,
-          environment: swaps.Environment.testnet,
+          network: LiquidNetwork.testnet,
           creationTime: DateTime.utc(2026),
           sendWalletId: 'liquid-wallet',
           paymentAddress: 'tlq1payin',

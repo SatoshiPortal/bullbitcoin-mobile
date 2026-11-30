@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart' show TestWidgetsFlutterBinding;
 import 'support/real_swap_backends.dart';
 
 import 'package:drift/native.dart';
-import 'package:primitives/primitives.dart' show NetworkEnv, Ok;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, NetworkEnv, Ok;
 import 'package:swaps/swaps.dart';
 import 'package:test/test.dart';
 
@@ -40,48 +40,43 @@ void main() {
     await canonical.store(row);
     await isolated.store(row);
     expect(
-      (await production.get(
-        row.id,
-      ) as Ok<Swap, SwapsFailure>).value.environment,
-      Environment.mainnet,
+      (await production.get(row.id) as Ok<Swap, SwapsFailure>).value.network,
+      BitcoinNetwork.mainnet,
     );
     expect(
-      (await regtest.get(row.id) as Ok<Swap, SwapsFailure>).value.environment,
-      Environment.regtest,
+      (await regtest.get(row.id) as Ok<Swap, SwapsFailure>).value.network,
+      BitcoinNetwork.regtest,
     );
-    expect(
-      (await regtest.watch(row.id).first).environment,
-      Environment.regtest,
-    );
+    expect((await regtest.watch(row.id).first).network, BitcoinNetwork.regtest);
     expect(
       (await regtest.all() as Ok<List<Swap>, SwapsFailure>)
           .value
           .single
-          .environment,
-      Environment.regtest,
+          .network,
+      BitcoinNetwork.regtest,
     );
     expect(
       (await regtest.ongoing() as Ok<List<Swap>, SwapsFailure>)
           .value
           .single
-          .environment,
-      Environment.regtest,
+          .network,
+      BitcoinNetwork.regtest,
     );
     expect(
       (await regtest.byTxId(
         'public-tx',
-      ) as Ok<Swap?, SwapsFailure>).value?.environment,
-      Environment.regtest,
+      ) as Ok<Swap?, SwapsFailure>).value?.network,
+      BitcoinNetwork.regtest,
     );
-    expect(row.toEntity().environment, Environment.mainnet);
+    expect(row.toEntity().network, BitcoinNetwork.mainnet);
     expect(
-      row.copyWith(isTestnet: true).toEntity().environment,
-      Environment.testnet,
+      row.copyWith(isTestnet: true).toEntity().network,
+      BitcoinNetwork.testnet,
     );
     expect(
       () => row
           .copyWith(isTestnet: true)
-          .toEntity(environment: Environment.mainnet),
+          .toEntity(environment: NetworkEnv.mainnet),
       throwsFormatException,
     );
     await isolated.trash(row.id);

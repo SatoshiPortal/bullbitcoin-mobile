@@ -7,8 +7,7 @@ import 'dart:typed_data';
 
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
-import 'package:swaps/swaps.dart' as swaps show Environment;
+import 'package:swaps/swaps.dart';
 import 'package:transactions/testing.dart';
 import 'package:primitives/primitives.dart' as bb;
 import 'package:flutter_test/flutter_test.dart';
@@ -821,7 +820,7 @@ Swap _chainSwap({
   keyIndex: 0,
   type: SwapType.bitcoinToLiquid,
   status: status,
-  environment: swaps.Environment.mainnet,
+  network: BitcoinNetwork.mainnet,
   creationTime: DateTime.utc(2026),
   completionTime: DateTime.utc(2026, 1, 1, 1),
   sendWalletId: 'bitcoin-wallet',
@@ -843,7 +842,7 @@ Swap _lnSendSwap({
   keyIndex: 1,
   type: SwapType.liquidToLightning,
   status: status,
-  environment: swaps.Environment.mainnet,
+  network: LiquidNetwork.mainnet,
   creationTime: DateTime.utc(2026),
   completionTime: DateTime.utc(2026, 1, 1, 1),
   sendWalletId: 'liquid-wallet',
@@ -860,7 +859,7 @@ Swap _lnReceiveSwap() => Swap.lnReceive(
   keyIndex: 2,
   type: SwapType.lightningToLiquid,
   status: SwapStatus.completed,
-  environment: swaps.Environment.mainnet,
+  network: LiquidNetwork.mainnet,
   creationTime: DateTime.utc(2026),
   completionTime: DateTime.utc(2026, 1, 1, 1),
   receiveWalletId: 'liquid-wallet',

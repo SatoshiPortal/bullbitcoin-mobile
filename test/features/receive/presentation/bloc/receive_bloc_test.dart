@@ -204,7 +204,7 @@ swaps.LnReceiveSwap _boltzReceiveSwap({
   swaps.SwapStatus status = swaps.SwapStatus.pending,
   swaps.SwapType type = swaps.SwapType.lightningToLiquid,
   String receiveWalletId = 'w1',
-  swaps.Environment environment = swaps.Environment.testnet,
+  Network network = LiquidNetwork.testnet,
   String invoice = 'lntb10u1boltz',
   String receiveAddress = 'tlq1-claim',
 }) => swaps.Swap.lnReceive(
@@ -212,7 +212,7 @@ swaps.LnReceiveSwap _boltzReceiveSwap({
   keyIndex: 0,
   type: type,
   status: status,
-  environment: environment,
+  network: network,
   creationTime: DateTime.utc(2026),
   receiveWalletId: receiveWalletId,
   invoice: invoice,
@@ -591,7 +591,9 @@ void main() {
                     ? swaps.SwapType.lightningToBitcoin
                     : swaps.SwapType.lightningToLiquid,
                 receiveWalletId: receiveWallet.id,
-                environment: swaps.Environment.regtest,
+                network: preset
+                    ? BitcoinNetwork.regtest
+                    : LiquidNetwork.regtest,
                 invoice: 'lnbcrt10u1public',
                 receiveAddress: preset ? 'bcrt1public' : 'el1public',
               ),
@@ -661,8 +663,8 @@ void main() {
           );
           verifyNoMoreInteractions(receiveWithPayjoin);
           expect(
-            bloc.state.lightningSwap?.environment,
-            swaps.Environment.regtest,
+            bloc.state.lightningSwap?.network,
+            preset ? BitcoinNetwork.regtest : LiquidNetwork.regtest,
           );
           expect(bloc.state.confirmedAmountSat, 1000);
           verify(

@@ -1,3 +1,5 @@
+import 'package:primitives/primitives.dart' show LiquidNetwork;
+
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
@@ -10,7 +12,7 @@ import 'package:receive/setup.dart' show ReceiveLocalizations;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/ui/widgets/receive_lightning_transition.dart';
 import 'package:swaps/swaps.dart'
-    show Environment, LnReceiveSwap, Swap, SwapStatus, SwapType;
+    show LnReceiveSwap, Swap, SwapStatus, SwapType;
 import 'package:transactions/routes.dart';
 
 class _FakeBloc extends Fake implements ReceiveBloc {
@@ -40,7 +42,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.lightningToLiquid,
       status: SwapStatus.claimable,
-      environment: Environment.testnet,
+      network: LiquidNetwork.testnet,
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'wallet',
       invoice: 'invoice',

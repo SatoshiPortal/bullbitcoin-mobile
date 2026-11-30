@@ -8,7 +8,7 @@ import 'package:spend/testing.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork, Sats;
 import 'package:fees/fees.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
+import 'package:swaps/swaps.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, Err, Ok, Result;
 import 'package:swap_feature/testing.dart';
 import 'package:address_view/address_view.dart';

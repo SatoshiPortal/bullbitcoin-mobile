@@ -1,3 +1,5 @@
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
+
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
@@ -74,7 +76,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.bitcoinToLiquid,
       status: SwapStatus.refundable,
-      environment: SwapEnvironment.testnet,
+      network: BitcoinNetwork.testnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'source',
       paymentAddress: 'address',

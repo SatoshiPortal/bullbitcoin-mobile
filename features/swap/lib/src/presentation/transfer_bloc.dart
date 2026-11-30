@@ -449,9 +449,13 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       status: isExpired
           ? SwapStatus.expired
           : transferSwapStatusForOrderSwap(record.localStatus),
-      environment: record.environment == OrderSwapEnvironment.testnet
-          ? SwapEnvironment.testnet
-          : SwapEnvironment.mainnet,
+      network: fromWallet.isLiquid
+          ? (record.environment == OrderSwapEnvironment.testnet
+                ? LiquidNetwork.testnet
+                : LiquidNetwork.mainnet)
+          : (record.environment == OrderSwapEnvironment.testnet
+                ? BitcoinNetwork.testnet
+                : BitcoinNetwork.mainnet),
       creationTime: record.createdAt,
       sendWalletId: fromWallet.id,
       paymentAddress: order.payinAddress,
@@ -1374,6 +1378,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     final created = (createResult as Ok<OrderSwapRecord, SwapFailure>).value;
     final order = created.order!;
     final exchangeFeeSat = order.payinAmountSat - order.payoutAmountSat;
+    // The environment was already narrowed to mainnet/testnet above, so the
+    // wallet's network is the swap's network.
     final displaySwap = Swap.chain(
       id: created.localId,
       keyIndex: 0,
@@ -1381,9 +1387,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           ? SwapType.liquidToBitcoin
           : SwapType.bitcoinToLiquid,
       status: SwapStatus.pending,
-      environment: fromWallet.network.env.requireSwapTestnet()
-          ? SwapEnvironment.testnet
-          : SwapEnvironment.mainnet,
+      network: fromWallet.network,
       creationTime: created.createdAt,
       sendWalletId: fromWallet.id,
       paymentAddress: order.payinAddress,

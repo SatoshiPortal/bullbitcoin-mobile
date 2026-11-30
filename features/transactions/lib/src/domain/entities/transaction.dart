@@ -32,8 +32,8 @@ sealed class Transaction with _$Transaction {
     final origin = swap;
     if (origin != null) {
       return origin.isBitcoin
-          ? primitives.BitcoinNetwork.fromName(origin.environment.name)
-          : primitives.LiquidNetwork.fromName(origin.environment.name);
+          ? primitives.BitcoinNetwork.fromName(origin.network.env.name)
+          : primitives.LiquidNetwork.fromName(origin.network.env.name);
     }
     final orderRecord = orderSwap;
     if (orderRecord != null) {

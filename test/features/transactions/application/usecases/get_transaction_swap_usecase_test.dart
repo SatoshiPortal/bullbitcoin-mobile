@@ -25,7 +25,7 @@ Swap _swap() => Swap.lnReceive(
   keyIndex: 0,
   type: SwapType.lightningToBitcoin,
   status: SwapStatus.pending,
-  environment: SwapEnvironment.mainnet,
+  network: BitcoinNetwork.mainnet,
   creationTime: DateTime.utc(2026),
   receiveWalletId: 'w1',
   invoice: 'lnbc1',

@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:receive/testing.dart';
@@ -24,7 +25,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.lightningToLiquid,
       status: SwapStatus.pending,
-      environment: SwapEnvironment.mainnet,
+      network: LiquidNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'liquid',
       receiveAddress: 'public-address',

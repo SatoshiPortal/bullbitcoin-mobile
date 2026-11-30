@@ -1,5 +1,6 @@
 import 'package:swaps/order_swaps.dart';
 import 'package:receive/testing.dart';
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,7 +42,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.lightningToLiquid,
         status: status,
-        environment: Environment.testnet,
+        network: LiquidNetwork.testnet,
         creationTime: DateTime.utc(2026),
         receiveWalletId: 'wallet-1',
         invoice: 'lntb-invoice',

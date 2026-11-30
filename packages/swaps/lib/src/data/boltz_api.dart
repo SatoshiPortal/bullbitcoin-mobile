@@ -1,4 +1,5 @@
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show LiquidNetwork, Network, NetworkEnv;
 import 'package:meta/meta.dart' show visibleForTesting;
 
 import 'dart:async';
@@ -2082,14 +2083,8 @@ class BoltzDatasource {
       swap_entity.SwapType.liquidToBitcoin => SwapType.chain,
     };
 
-    final boltzChain = switch (network) {
-      Network.bitcoinMainnet => Chain.bitcoin,
-      Network.bitcoinTestnet => Chain.bitcoinTestnet,
-      Network.liquidMainnet => Chain.liquid,
-      Network.liquidTestnet => Chain.liquidTestnet,
-      Network.bitcoinRegtest => Chain.bitcoinRegtest,
-      Network.liquidRegtest => Chain.liquidRegtest,
-    };
+    final boltzChain = BoltzNetwork.fromEnvironment(network.env)
+        .nativeChain(isLiquid: network is LiquidNetwork);
 
     final chainSwapDirection = swapDirection != null
         ? switch (swapDirection) {
@@ -2098,7 +2093,7 @@ class BoltzDatasource {
           }
         : null;
 
-    _requireEnvironment(network.environment);
+    _requireEnvironment(network.env);
     final explorerUrl = lockupExplorer(swapType: swapType, isClaim: isClaim);
     final outspends = await boltz.checkLockupOutspends(
       swapId: swapId,
@@ -2112,7 +2107,8 @@ class BoltzDatasource {
 
     swapsLog.fine(
       '[Boltz] outspend report swap=$swapId '
-      'kind=${isClaim ? 'claim' : 'refund'} network=${network.name} '
+      'kind=${isClaim ? 'claim' : 'refund'} '
+      'network=${network is LiquidNetwork ? 'liquid' : 'bitcoin'}-${network.env.name} '
       '${outspends.isEmpty ? '(empty — lockup tx not indexed yet)' : outspends.map((o) => 'vout=${o.vout} value=${o.valueSat ?? 'blinded'} spender=${o.spenderTxid ?? 'unspent'} time=${o.timestamp ?? '-'}').join(' | ')}',
     );
 

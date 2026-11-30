@@ -2,11 +2,11 @@ import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:transactions/transactions.dart'
     show WalletTransaction, WalletTransactionDirection, WalletTransactionStatus;
 import 'package:swaps/swaps.dart'
-    show Environment, LnReceiveSwap, Swap, SwapStatus, SwapType;
+    show LnReceiveSwap, Swap, SwapStatus, SwapType;
 
 void main() {
   test(
@@ -17,7 +17,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.lightningToLiquid,
         status: SwapStatus.completed,
-        environment: Environment.testnet,
+        network: LiquidNetwork.testnet,
         creationTime: DateTime.utc(2026),
         receiveWalletId: 'wallet',
         invoice: 'invoice',
@@ -78,7 +78,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.lightningToLiquid,
         status: SwapStatus.failed,
-        environment: Environment.testnet,
+        network: LiquidNetwork.testnet,
         creationTime: DateTime.utc(2026),
         receiveWalletId: 'wallet',
         invoice: 'invoice',

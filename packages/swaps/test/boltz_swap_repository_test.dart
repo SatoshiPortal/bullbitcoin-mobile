@@ -1,4 +1,4 @@
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart' show LiquidNetwork, NetworkEnv;
 import 'package:rust_bindings/boltz.dart' as frb;
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' show Err, Ok;
@@ -216,7 +216,7 @@ void main() {
       const ElectrumConnection(url: 'x', validateDomain: true, timeout: 5),
     );
     registerFallbackValue(SwapType.liquidToBitcoin);
-    registerFallbackValue(Network.liquidMainnet);
+    registerFallbackValue(LiquidNetwork.mainnet);
     registerFallbackValue(SwapDirection.liquidToBitcoin);
     Future<Swap> swapWrite() async => throw UnimplementedError();
     Future<void> voidWrite() async {}

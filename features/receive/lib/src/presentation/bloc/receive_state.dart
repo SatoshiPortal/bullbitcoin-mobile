@@ -600,9 +600,9 @@ abstract class ReceiveState with _$ReceiveState {
         OrderSwapLocalStatus.failed => SwapStatus.failed,
         _ => SwapStatus.pending,
       },
-      environment: record.environment == OrderSwapEnvironment.testnet
-          ? SwapEnvironment.testnet
-          : SwapEnvironment.mainnet,
+      network: record.environment == OrderSwapEnvironment.testnet
+          ? LiquidNetwork.testnet
+          : LiquidNetwork.mainnet,
       creationTime: record.createdAt,
       receiveWalletId: record.destinationWalletId!,
       invoice: order.lightningInvoice!,

@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
@@ -18,7 +19,7 @@ LnSendSwap lnSend() => Swap.lnSend(
   keyIndex: 0,
   type: SwapType.bitcoinToLightning,
   status: SwapStatus.paid,
-  environment: SwapEnvironment.testnet,
+  network: BitcoinNetwork.testnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'wallet',
   invoice: 'lnbc',
@@ -36,7 +37,7 @@ ChainSwap chain({
   keyIndex: 0,
   type: SwapType.bitcoinToLiquid,
   status: status,
-  environment: SwapEnvironment.testnet,
+  network: BitcoinNetwork.testnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'source',
   receiveWalletId: receiveWalletId,
@@ -104,7 +105,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.lightningToBitcoin,
       status: SwapStatus.completed,
-      environment: SwapEnvironment.testnet,
+      network: BitcoinNetwork.testnet,
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'wallet',
       invoice: 'lnbc',

@@ -10,8 +10,10 @@ import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/boltz_swaps.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/swap_resolver.dart';
-import 'package:primitives/primitives.dart' show Err, Ok, Result, NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show Err, Network, Ok, Result, NetworkEnv;
 import 'package:swaps/src/data/models/swap_model.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
 import 'package:swaps/src/domain/entities/restored_swap.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
@@ -164,9 +166,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   Stream<Swap> get swapUpdatesStream => _boltz.swapUpdatesStream.map(
-    (swapModel) => swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    ),
+    (swapModel) => swapModel.toEntity(environment: _environment),
   );
 
   /// RECEIVE LN TO BTC
@@ -189,9 +189,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         magicRouteHintAddress: claimAddress,
         description: description,
       );
-      return btcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnReceiveSwap;
+      return btcLnSwap.toEntity(environment: _environment) as LnReceiveSwap;
     });
   }
 
@@ -240,9 +238,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         description: description,
       );
 
-      return lbtcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnReceiveSwap;
+      return lbtcLnSwap.toEntity(environment: _environment) as LnReceiveSwap;
     });
   }
 
@@ -287,9 +283,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         electrum: electrum,
       );
 
-      return btcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnSendSwap;
+      return btcLnSwap.toEntity(environment: _environment) as LnSendSwap;
     });
   }
 
@@ -341,9 +335,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         electrum: electrum,
       );
 
-      return lbtcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnSendSwap;
+      return lbtcLnSwap.toEntity(environment: _environment) as LnSendSwap;
     });
   }
 
@@ -399,9 +391,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         externalRecipientAddress: externalRecipientAddress,
       );
 
-      return chainSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as ChainSwap;
+      return chainSwap.toEntity(environment: _environment) as ChainSwap;
     });
   }
 
@@ -426,9 +416,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         externalRecipientAddress: externalRecipientAddress,
       );
 
-      return chainSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as ChainSwap;
+      return chainSwap.toEntity(environment: _environment) as ChainSwap;
     });
   }
 
@@ -539,20 +527,14 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     if (swapModel == null) {
       throw "No swap found";
     }
-    return swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    return swapModel.toEntity(environment: _environment);
   }
 
   /// DB-backed: emits current state on listen + every change, so observers
   /// can't miss a terminal update like the old broadcast stream could.
   Stream<Swap> watchSwap({required String swapId}) => _boltz.storage
       .watchSwap(swapId)
-      .map(
-        (model) => model.toEntity(
-          environment: Environment.fromName(_environment.name),
-        ),
-      );
+      .map((model) => model.toEntity(environment: _environment));
 
   Future<Swap> reconcileLockupTxid(Swap swap) async {
     // Only a chain swap missing its lockup txid needs this. Submarine
@@ -591,9 +573,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       throw "No swap model found";
     }
 
-    final swap = swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = swapModel.toEntity(environment: _environment);
     // check the status before updating it
     // it is possible that the stream updates the status before this method
     // we don't want a status ahead of paid to be updated back to paid
@@ -644,9 +624,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) => _boltz.storage.mutate(swapId, () async {
     final model = await _boltz.storage.fetch(swapId);
     if (model == null) throw SwapsException('swap $swapId not found');
-    final swap = model.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = model.toEntity(environment: _environment);
     final (lockup, pending) = switch (swap) {
       LnSendSwap(:final sendTxid, :final pendingLockupTx) ||
       ChainSwap(
@@ -691,9 +669,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       _boltz.storage.mutate(swapId, () async {
         final model = await _boltz.storage.fetch(swapId);
         if (model == null) return;
-        final updated = switch (model.toEntity(
-          environment: Environment.fromName(_environment.name),
-        )) {
+        final updated = switch (model.toEntity(environment: _environment)) {
           final LnSendSwap swap => swap.copyWith(
             pendingLockupTx: null,
             pendingLockupTxid: null,
@@ -812,9 +788,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       throw "No swap model found";
     }
 
-    final swap = swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = swapModel.toEntity(environment: _environment);
     final updatedSwap = switch (swap) {
       LnSendSwap() => swap.copyWith(
         fees: swap.fees?.copyWith(lockupFee: lockupFees),
@@ -837,9 +811,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           throw "No swap model found";
         }
 
-        final swap = swapModel.toEntity(
-          environment: Environment.fromName(_environment.name),
-        );
+        final swap = swapModel.toEntity(environment: _environment);
         if (!(swap.status == SwapStatus.paid ||
             swap.status == SwapStatus.canCoop)) {
           throw "Can only update status of a paid or canCoop swap";
@@ -977,9 +949,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     if (swapModel == null) {
       throw 'No swap model found';
     }
-    final swap = swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = swapModel.toEntity(environment: _environment);
     final fees = (swap.fees ?? const SwapFees()).copyWith(
       claimFee: claimFee ?? swap.fees?.claimFee,
       refundFee: refundFee ?? swap.fees?.refundFee,
@@ -1089,11 +1059,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     );
 
     final allSwaps = allSwapModels
-        .map(
-          (swapModel) => swapModel.toEntity(
-            environment: Environment.fromName(_environment.name),
-          ),
-        )
+        .map((swapModel) => swapModel.toEntity(environment: _environment))
         .toList();
     // Still in flight, holding a lockup whose broadcast is being confirmed,
     // or holding funds that must be claimed or refunded.
@@ -1122,11 +1088,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           : _environment == NetworkEnv.testnet,
     );
     final allSwaps = allSwapModels
-        .map(
-          (swapModel) => swapModel.toEntity(
-            environment: Environment.fromName(_environment.name),
-          ),
-        )
+        .map((swapModel) => swapModel.toEntity(environment: _environment))
         .toList();
     return allSwaps;
   }
@@ -1456,9 +1418,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     subscribeToSwaps([id]);
     await reconcileSwaps([id]);
     swapsLog.fine('SWAP_RESTORE: rescued $id as ${stored.runtimeType}');
-    return stored.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    return stored.toEntity(environment: _environment);
   }
 
   void _logSkippedRestores(List<boltz.SkippedRestoreSwap> skipped) {
@@ -1499,9 +1459,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     if (swapModel == null) {
       return null; // No swap found for the given txId
     }
-    return swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    return swapModel.toEntity(environment: _environment);
   }
 
   Future<(SwapLimits, SwapFees)> getSwapLimitsAndFees(SwapType type) async {
@@ -1573,9 +1531,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) async {
     final allSwaps = await _boltz.storage.fetchAll(walletId: walletId);
     for (final swapModel in allSwaps) {
-      final swap = swapModel.toEntity(
-        environment: Environment.fromName(_environment.name),
-      );
+      final swap = swapModel.toEntity(environment: _environment);
       if (swap.type == SwapType.lightningToBitcoin ||
           swap.type == SwapType.lightningToLiquid) {
         continue;
@@ -2898,10 +2854,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         );
         return null;
       }
-      final network = Network.fromEnvironment(
-        environment: _environment,
-        isLiquid: isLiquid,
-      );
+      final network = swapNetwork(_environment, isLiquid: isLiquid);
       final direction = swap is ChainSwap
           ? (swap.type == SwapType.liquidToBitcoin
                 ? outspend.SwapDirection.liquidToBitcoin

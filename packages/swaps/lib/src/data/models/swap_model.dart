@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 
 part 'swap_model.freezed.dart';
@@ -92,7 +94,7 @@ sealed class SwapModel with _$SwapModel {
         keyIndex: final keyIndex,
         type: final type,
         status: final status,
-        environment: final environment,
+        network: final network,
         creationTime: final creationTime,
         receiveWalletId: final receiveWalletId,
         invoice: final invoice,
@@ -108,7 +110,7 @@ sealed class SwapModel with _$SwapModel {
           id: id,
           type: type.name,
           status: status.name,
-          isTestnet: environment == Environment.testnet,
+          isTestnet: network.env == NetworkEnv.testnet,
           keyIndex: keyIndex,
           creationTime: creationTime.millisecondsSinceEpoch,
           receiveWalletId: receiveWalletId,
@@ -128,7 +130,7 @@ sealed class SwapModel with _$SwapModel {
         keyIndex: final keyIndex,
         type: final type,
         status: final status,
-        environment: final environment,
+        network: final network,
         creationTime: final creationTime,
         sendWalletId: final sendWalletId,
         invoice: final invoice,
@@ -149,7 +151,7 @@ sealed class SwapModel with _$SwapModel {
           id: id,
           type: type.name,
           status: status.name,
-          isTestnet: environment == Environment.testnet,
+          isTestnet: network.env == NetworkEnv.testnet,
           keyIndex: keyIndex,
           creationTime: creationTime.millisecondsSinceEpoch,
           sendWalletId: sendWalletId,
@@ -175,7 +177,7 @@ sealed class SwapModel with _$SwapModel {
         keyIndex: final keyIndex,
         type: final type,
         status: final status,
-        environment: final environment,
+        network: final network,
         creationTime: final creationTime,
         sendWalletId: final sendWalletId,
         sendTxid: final sendTxid,
@@ -197,7 +199,7 @@ sealed class SwapModel with _$SwapModel {
           id: id,
           type: type.name,
           status: status.name,
-          isTestnet: environment == Environment.testnet,
+          isTestnet: network.env == NetworkEnv.testnet,
           keyIndex: keyIndex,
           creationTime: creationTime.millisecondsSinceEpoch,
           sendWalletId: sendWalletId,
@@ -223,14 +225,17 @@ sealed class SwapModel with _$SwapModel {
     };
   }
 
-  Swap toEntity({Environment? environment}) {
+  Swap toEntity({NetworkEnv? environment}) {
     final swapType = SwapType.values.byName(type);
     final swapStatus = SwapStatus.values.byName(status);
-    environment ??= isTestnet ? Environment.testnet : Environment.mainnet;
-    if (environment != Environment.regtest &&
-        isTestnet != (environment == Environment.testnet)) {
+    final effectiveEnvironment =
+        environment ?? (isTestnet ? NetworkEnv.testnet : NetworkEnv.mainnet);
+    if (environment != null &&
+        environment != NetworkEnv.regtest &&
+        isTestnet != (environment == NetworkEnv.testnet)) {
       throw const FormatException('Stored swap belongs to another network');
     }
+    final network = swapNetworkForType(swapType, effectiveEnvironment);
     final creationDateTime = DateTime.fromMillisecondsSinceEpoch(creationTime);
 
     return switch (this) {
@@ -254,7 +259,7 @@ sealed class SwapModel with _$SwapModel {
           keyIndex: keyIndex,
           type: swapType,
           status: swapStatus,
-          environment: environment,
+          network: network,
           creationTime: creationDateTime,
           receiveWalletId: receiveWalletId,
           invoice: invoice,
@@ -298,7 +303,7 @@ sealed class SwapModel with _$SwapModel {
           keyIndex: keyIndex,
           type: swapType,
           status: swapStatus,
-          environment: environment,
+          network: network,
           creationTime: creationDateTime,
           sendWalletId: sendWalletId,
           invoice: invoice,
@@ -350,7 +355,7 @@ sealed class SwapModel with _$SwapModel {
           keyIndex: keyIndex,
           type: swapType,
           status: swapStatus,
-          environment: environment,
+          network: network,
           creationTime: creationDateTime,
           sendWalletId: sendWalletId,
           sendTxid: sendTxid,
