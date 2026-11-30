@@ -42,12 +42,10 @@ export 'src/domain/exchange_funding.dart' show ExchangeFunding;
 export 'src/domain/exchange_virtual_ibans.dart' show ExchangeVirtualIbans;
 export 'src/domain/exchange_orders.dart' show ExchangeOrders;
 export 'src/domain/order_deadline_scheduler.dart';
-export 'src/domain/unknown_write_journal.dart';
-export 'src/domain/order_create_journal.dart';
+export 'src/domain/order_create_matching.dart'
+    show OrderCreateSent, findCreatedLimitOrder, findCreatedOrder;
 export 'src/domain/exchange_write_gate.dart';
 export 'src/domain/payin_broadcast.dart';
-export 'src/session/reconcile_unknown_writes_usecase.dart'
-    show UnknownWriteReconciliation, findCreatedLimitOrder, findCreatedOrder;
 
 export 'src/payout/order_payout_params.dart';
 export 'src/payout/payout_rail.dart';

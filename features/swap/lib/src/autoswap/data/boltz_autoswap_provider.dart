@@ -116,7 +116,7 @@ class BoltzAutoswapProvider implements AutoswapProviderPort {
         case Ok(:final value):
           (limits, providerFees) = value;
         case Err(:final failure):
-          return Err(_creationFailure(failure));
+          return Err(AutoswapProviderFailure(failure.runtimeType.toString()));
       }
       if (!limits.accepts(amountSat)) {
         return const Err(AutoswapAmountOutOfBoundsFailure());

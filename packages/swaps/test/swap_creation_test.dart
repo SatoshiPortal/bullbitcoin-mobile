@@ -61,7 +61,7 @@ void main() {
     test('classifies into the creation failures', () {
       expect(
         classifySwapCreationFailure(_status("418 I'm a teapot")),
-        isA<SwapsBoltzUnavailableFailure>(),
+        isA<SwapsNetworkFailure>(),
       );
       expect(
         classifySwapCreationFailure(_status('400 Bad Request')),

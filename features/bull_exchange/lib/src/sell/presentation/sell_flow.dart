@@ -36,18 +36,16 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
   return true;
 }
 
-/// The account and the open journal entries: an order with an open payin
-/// entry starts its payin in Verifying, never offering the send again.
+/// The account.
 @immutable
 final class SellContext {
   final UserSummary summary;
-  final List<UnknownWrite> openEntries;
 
   /// The order limits the exchange answered in this flow, per currency:
   /// the amount step checks them before the next order.
   final Map<FiatCurrency, AmountLimits> limits;
 
-  const SellContext(this.summary, this.openEntries, {this.limits = const {}});
+  const SellContext(this.summary, {this.limits = const {}});
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
@@ -58,13 +56,12 @@ final class SellContext {
   /// This context, knowing the order limit the exchange refused for.
   SellContext withExchangeLimit(ExchangeOrderLimit limit) => SellContext(
     summary,
-    openEntries,
     limits: amountContext.withExchangeLimit(limit).limits,
   );
 
   /// [loaded] (a reload), keeping the limits this flow learned.
   SellContext withAccount(SellContext loaded) =>
-      SellContext(loaded.summary, loaded.openEntries, limits: limits);
+      SellContext(loaded.summary, limits: limits);
 
   Market? get preferredMarket => switch (summary.currency) {
     final code? => switch (ExchangeCatalog.parse(code)) {
@@ -78,11 +75,10 @@ final class SellContext {
   bool operator ==(Object other) =>
       other is SellContext &&
       other.summary == summary &&
-      identical(other.openEntries, openEntries) &&
       _sameLimits(other.limits, limits);
 
   @override
-  int get hashCode => Object.hash(summary, openEntries.length);
+  int get hashCode => summary.hashCode;
 }
 
 @immutable
@@ -151,13 +147,13 @@ final class SellRequest {
     AmountUnit.bitcoin => BitcoinAmount(amount.sats / 100000000),
   };
 
-  OrderCreateJournalRequest get journal => switch (payout) {
-    SellToBalance() => OrderCreateJournalRequest(
+  OrderCreateSent get sent => switch (payout) {
+    SellToBalance() => OrderCreateSent(
       type: OrderType.sell,
       amount: orderAmount,
       currency: amount.market.currency,
     ),
-    SellToRecipient(:final recipient) => OrderCreateJournalRequest(
+    SellToRecipient(:final recipient) => OrderCreateSent(
       type: OrderType.fiatPayment,
       amount: orderAmount,
       currency: amount.market.currency,
@@ -1014,7 +1010,6 @@ SellFlowNext _order(
           source: request.source,
           now: at,
           options: options,
-          openEntry: openPayinEntryFor(quoted.id, open.context.openEntries),
         ),
         effects,
       ),

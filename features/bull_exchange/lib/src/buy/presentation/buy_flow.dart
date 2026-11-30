@@ -86,8 +86,7 @@ final class BuyAddressInvalid extends Failure {
 }
 
 /// What the flow loads before the amount: the account, the wallets it can
-/// pay out to, whether payjoin may be offered, and the open journal entries
-/// (a confirm whose outcome is still unknown starts in Verifying).
+/// pay out to, and whether payjoin may be offered.
 @immutable
 final class BuyContext {
   final UserSummary summary;
@@ -95,13 +94,11 @@ final class BuyContext {
 
   /// The app's payjoin policy allows buys.
   final bool payjoinAllowed;
-  final List<UnknownWrite> openEntries;
 
   const BuyContext({
     required this.summary,
     required this.wallets,
     required this.payjoinAllowed,
-    required this.openEntries,
     this.limits = const {},
   });
 
@@ -126,7 +123,6 @@ final class BuyContext {
     summary: summary,
     wallets: wallets,
     payjoinAllowed: payjoinAllowed,
-    openEntries: openEntries,
     limits: amountContext.withExchangeLimit(limit).limits,
   );
 
@@ -172,7 +168,6 @@ final class BuyContext {
     summary: loaded.summary,
     wallets: wallets,
     payjoinAllowed: payjoinAllowed,
-    openEntries: loaded.openEntries,
     limits: limits,
   );
 
@@ -182,16 +177,11 @@ final class BuyContext {
       other.summary == summary &&
       _listEquals(other.wallets, wallets) &&
       other.payjoinAllowed == payjoinAllowed &&
-      identical(other.openEntries, openEntries) &&
       _sameLimits(other.limits, limits);
 
   @override
-  int get hashCode => Object.hash(
-    summary,
-    Object.hashAll(wallets),
-    payjoinAllowed,
-    openEntries.length,
-  );
+  int get hashCode =>
+      Object.hash(summary, Object.hashAll(wallets), payjoinAllowed);
 }
 
 /// What every state after the account load holds.
@@ -249,8 +239,8 @@ final class BuyRequest {
     DestinationDefaultWallet() || DestinationAddress() => null,
   };
 
-  /// What the journal records when the create's outcome is unknown.
-  OrderCreateJournalRequest get journal => OrderCreateJournalRequest(
+  /// What the create sent, to find it after an unknown outcome.
+  OrderCreateSent get sent => OrderCreateSent(
     type: OrderType.buy,
     amount: orderAmount,
     currency: currency,
@@ -304,12 +294,8 @@ String _buyOrderId(BuyOrder order) => order.orderId;
 /// A buy order holds a price lock until it is confirmed.
 const buyOrderPolicy = OrderPolicy<BuyOrder>(idOf: _buyOrderId, locks: true);
 
-String _buyTargetId(BuyConfirmTarget target) => target.order.orderId;
-
-const buyConfirmPolicy = ServerConfirmPolicy<BuyConfirmTarget>(
+const buyConfirmPolicy = ServerConfirmPolicy(
   writeKind: FinancialWriteKind.orderConfirm,
-  journalKind: UnknownWriteKind.buyConfirm,
-  resourceIdOf: _buyTargetId,
 );
 
 /// A confirmed buy is done once its payout completed, failed once the order
@@ -1292,11 +1278,6 @@ BuyFlowNext _orderNext(
       quoted.order,
       serverConfirmStart<BuyConfirmTarget, BuyOrder>(
         BuyConfirmTarget(quoted.order),
-        openEntry: openEntryFor(
-          buyConfirmPolicy,
-          BuyConfirmTarget(quoted.order),
-          open.context.openEntries,
-        ),
       ),
       leading: effects,
     ),
@@ -1486,7 +1467,7 @@ BuyFlowNext _confirming(BuyConfirming state, BuyFlowEvent event) {
   }
   return _stepped(
     state,
-    transitionServerConfirm(buyConfirmPolicy, state.confirm, stepEvent),
+    transitionServerConfirm(state.confirm, stepEvent),
     state.confirm,
     (next) => _confirmNext(state.open, state.request, state.order, next),
   );

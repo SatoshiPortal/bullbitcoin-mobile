@@ -4,6 +4,7 @@ use super::{
     secrets::{KeyPair, SwapMasterKey},
     types::{BtcSwapScriptStr, Chain, ElectrumSettings, Network, PreImage, SwapType},
 };
+use crate::client::no_redirect_client;
 use crate::util::{
     bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https, get_electrum_configs,
     strip_protocol_prefix, HTTP_TIMEOUT,
@@ -163,7 +164,7 @@ impl BtcLnSwap {
         };
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = BoltzApiClientV2::new(boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = no_redirect_client(boltz_url.clone())?;
         let create_swap_req = boltz_client::swaps::boltz::CreateSubmarineRequest {
             from: "BTC".to_string(),
             to: "BTC".to_string(),
@@ -285,7 +286,7 @@ impl BtcLnSwap {
         };
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = BoltzApiClientV2::new(boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = no_redirect_client(boltz_url.clone())?;
         let requested_magic_routing_hint = out_address.is_some();
         let create_reverse_req = if out_address.is_some() {
             let address = out_address.unwrap();

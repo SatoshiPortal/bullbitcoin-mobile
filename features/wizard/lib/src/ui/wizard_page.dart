@@ -1,13 +1,12 @@
 /// Vertical space reserved at the bottom of the SafeArea for the
-/// floating chrome (dots + Next button OR Yes/No row). Step layouts
+/// floating chrome (dots and navigation button). Step layouts
 /// add this much bottom padding to their scrollable so the last item
 /// can settle right above the chrome at max-scroll instead of being
 /// hidden behind it.
 const double kWizardChromeHeight = 140;
 
 /// The 4 fixed pages of the install/upgrade wizard, in render order.
-/// Used by `WizardScreen` to gate chrome (header, dots, Next button,
-/// Yes/No row) and by each step widget to forward its position to
+/// Used by `WizardScreen` to gate chrome (header, dots, navigation button) and by each step widget to forward its position to
 /// `WizardStepLayout`'s eyebrow.
 enum WizardPage {
   welcome,

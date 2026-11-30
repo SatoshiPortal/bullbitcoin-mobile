@@ -19,7 +19,7 @@ final class PayinWalletWitness {
 }
 
 /// One flow's selection lifetime. Never serialize an attempt or use it to
-/// resume a journaled operation. Reconciliation does not require a witness.
+/// resume an operation across runs.
 final class PayinWalletAttempt {
   final PayinWalletWitness _witness;
   var _retired = false;

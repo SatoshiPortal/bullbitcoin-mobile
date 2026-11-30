@@ -408,12 +408,6 @@ PayinCalls payinCallsOf(
         log.warning('Could not retry the payjoin proposal');
       }
     },
-    journalUnknown: (orderId, network, txid) => exchange.journalUnknownPayin(
-      session,
-      orderId: orderId,
-      network: network,
-      txid: txid,
-    ),
   );
 }
 

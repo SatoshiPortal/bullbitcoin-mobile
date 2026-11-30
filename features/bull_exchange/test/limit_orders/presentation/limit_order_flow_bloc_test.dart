@@ -21,12 +21,7 @@ final class _Calls {
       loadContext: () async {
         log.add('load');
         return ReadGot(
-          LimitOrderContext(
-            userSummary(),
-            limitDefaultWallets(),
-            const [],
-            const [],
-          ),
+          LimitOrderContext(userSummary(), limitDefaultWallets(), const []),
         );
       },
       rate: (market) async {

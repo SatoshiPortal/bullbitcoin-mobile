@@ -10,6 +10,7 @@ import 'package:secrets/storage.dart';
 import 'package:secrets/testing.dart';
 import 'package:settings/src/wallet_details/domain/delete_wallet_usecase.dart';
 import 'package:settings/src/wallet_details/domain/wallet_details_failure.dart';
+import 'package:signers/signers.dart' show SignerDevice;
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:sync/sync.dart' show SyncStorageFailure;
@@ -48,8 +49,8 @@ final class _Proofs implements InventoryBackupVerification {
 ///
 /// Stage order, as asserted below: pending Exchange orders, inventory read,
 /// default refusal, ongoing swaps, native deletion, inventory removal, catalog
-/// confirmation, then orphan-seed cleanup. Any failure before the last stage
-/// leaves the seed alone.
+/// confirmation, then signer-device cleanup and orphan-seed cleanup. Any
+/// failure before the confirmation leaves the association and the seed alone.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -114,6 +115,16 @@ void main() {
     ),
   );
 
+  /// The device the signer-device owner records for [id], read through the
+  /// real store so an orphan row cannot hide behind a test double.
+  Future<SignerDevice?> deviceOf(String id) async =>
+      switch (await inventory.devices.read(id)) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw StateError(
+          'Signer device read failed: ${failure.runtimeType}',
+        ),
+      };
+
   Future<RegisteredWallet?> findWallet(String id) async =>
       switch (await inventory.inventory.findWallet(id)) {
         Ok(:final value) => value,
@@ -166,6 +177,7 @@ void main() {
       orders: orders,
       references: references,
       secrets: secrets,
+      signerDevices: inventory.devices,
     );
   });
 
@@ -176,6 +188,54 @@ void main() {
   });
 
   group('deletes a wallet', () {
+    test('and deletes only its signer device association', () async {
+      const other = "wpkh([A1B2C3D4/84h/0h/0h])";
+      await inventory.register(
+        walletRow(
+          id: walletId,
+          masterFingerprint: fingerprint,
+          secretFingerprint: fingerprint,
+          signer: 'local',
+        ),
+        device: SignerDevice.coldcardQ,
+      );
+      await inventory.register(
+        walletRow(id: other, masterFingerprint: 'A1B2C3D4'),
+        device: SignerDevice.ledgerNanoX,
+      );
+
+      final result = await usecase.execute(walletId);
+
+      expect(result, isA<Ok<void, WalletDetailsFailure>>());
+      expect(await deviceOf(walletId), isNull);
+      // The deleted wallet's row is the only one removed.
+      expect(await deviceOf(other), SignerDevice.ledgerNanoX);
+    });
+
+    test(
+      'and keeps the signer device until the deletion is confirmed',
+      () async {
+        await inventory.register(
+          walletRow(
+            id: walletId,
+            masterFingerprint: fingerprint,
+            secretFingerprint: fingerprint,
+            signer: 'local',
+          ),
+          device: SignerDevice.coldcardQ,
+        );
+        native.catalogDeletedOutcome = (_) => const Err(SyncStorageFailure());
+
+        final result = await usecase.execute(walletId);
+
+        // The registration is gone but the outcome is not proven: the
+        // association must outlive the unconfirmed deletion like the seed does.
+        expect(_failureOf(result), isA<WalletDetailsUnavailableFailure>());
+        expect(await findWallet(walletId), isNull);
+        expect(await deviceOf(walletId), SignerDevice.coldcardQ);
+      },
+    );
+
     test('and trashes the seed no remaining wallet references', () async {
       await registerLocal(walletId);
 

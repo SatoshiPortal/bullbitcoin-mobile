@@ -926,8 +926,6 @@
   "exchangeOrderAboveMaximum": "Höchstbetrag ist {amount} {currency}",
   "exchangePayeeInactive": "Dieser Empfänger ist noch nicht für Confidential SEPA aktiviert.",
   "exchangeWriteGateBusy": "Eine andere Börsenanfrage ist noch in Bearbeitung. Warten Sie, bis sie abgeschlossen ist, und versuchen Sie es dann erneut.",
-  "exchangeWriteGateUnsettled": "Eine frühere Börsenanfrage wird noch geprüft. Versuchen Sie es erneut, sobald sie geklärt ist.",
-  "exchangeWriteGateJournalUnreadable": "Wir konnten Ihre früheren Börsenanfragen nicht prüfen. Versuchen Sie es erneut.",
   "exchangeStepUnverified": "Wir konnten nicht prüfen, ob die Börse dies erhalten hat. Prüfen Sie erneut, bevor Sie einen neuen Vorgang starten.",
   "exchangeStepTimedOut": "Das dauert länger als erwartet. Sie können erneut prüfen oder die Seite verlassen und später zurückkehren.",
   "exchangeAmountNoRate": "Der Bitcoin-Preis ist gerade nicht verfügbar. Versuchen Sie es erneut.",

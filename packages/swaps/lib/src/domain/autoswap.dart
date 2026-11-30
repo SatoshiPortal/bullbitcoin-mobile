@@ -15,9 +15,10 @@ typedef _RunProvider = Future<Result<String, AutoswapFailure>> Function(
 ///
 /// The host supplies wallet and payment operations and serializes execution
 /// (the foreground watcher permits one run at a time).
-/// [AutoswapBoltzUnavailableFailure] and [AutoswapAmountOutOfBoundsFailure]
-/// from the Boltz callback must mean no swap was created. An exception does
-/// not establish that and never permits fallback.
+/// Only [AutoswapBoltzUnavailableFailure] from the Boltz callback permits
+/// fallback, and it must mean the creation request itself failed with no
+/// answer or a 5xx. An amount out of bounds, an unconfirmed creation or an
+/// exception never permits fallback.
 abstract interface class Autoswap {
   static Autoswap open({
     required Future<Result<AutoSwap, AutoswapFailure>> Function() readSettings,
@@ -73,11 +74,7 @@ final class _Autoswap implements Autoswap {
     final route = await _resolveRoute();
     if (!route.startsWithBoltz) return _runExchange(settings);
     final result = await _runBoltz(settings);
-    if (result
-        case Err(
-          failure: AutoswapBoltzUnavailableFailure() ||
-              AutoswapAmountOutOfBoundsFailure(),
-        )
+    if (result case Err(failure: AutoswapBoltzUnavailableFailure())
         when route == SwapRoute.boltzWithExchangeFallback) {
       swapsLog.fine(
         '[Autoswap] Boltz cannot take the transfer, using the exchange',

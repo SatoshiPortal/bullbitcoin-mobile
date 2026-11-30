@@ -904,8 +904,6 @@
   "exchangeOrderAboveMaximum": "Enimmäissumma on {amount} {currency}",
   "exchangePayeeInactive": "Tätä vastaanottajaa ei ole vielä aktivoitu Confidential SEPA -maksuille.",
   "exchangeWriteGateBusy": "Toinen pörssipyyntö on vielä käynnissä. Odota, että se valmistuu, ja yritä sitten uudelleen.",
-  "exchangeWriteGateUnsettled": "Aiempaa pörssipyyntöä tarkistetaan vielä. Yritä uudelleen, kun se on selvitetty.",
-  "exchangeWriteGateJournalUnreadable": "Emme voineet tarkistaa aiempia pörssipyyntöjäsi. Yritä uudelleen.",
   "exchangeStepUnverified": "Emme voineet tarkistaa, vastaanottiko pörssi tämän. Tarkista uudelleen ennen kuin aloitat uuden.",
   "exchangeStepTimedOut": "Tämä kestää odotettua kauemmin. Voit tarkistaa uudelleen tai poistua ja palata myöhemmin.",
   "exchangeAmountNoRate": "Bitcoinin hinta ei ole juuri nyt saatavilla. Yritä uudelleen.",

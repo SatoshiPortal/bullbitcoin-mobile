@@ -1418,8 +1418,6 @@
   "exchangeOrderAboveMaximum": "Maksimum tutar {amount} {currency}",
   "exchangePayeeInactive": "Bu alıcı henüz Gizli SEPA için etkinleştirilmedi.",
   "exchangeWriteGateBusy": "Başka bir borsa isteği hâlâ devam ediyor. Bitmesini bekleyip tekrar deneyin.",
-  "exchangeWriteGateUnsettled": "Önceki bir borsa isteği hâlâ kontrol ediliyor. Sonuçlandığında tekrar deneyin.",
-  "exchangeWriteGateJournalUnreadable": "Önceki borsa isteklerinizi kontrol edemedik. Tekrar deneyin.",
   "exchangeStepUnverified": "Borsanın bunu alıp almadığını kontrol edemedik. Yenisini başlatmadan önce tekrar kontrol edin.",
   "exchangeStepTimedOut": "Bu beklenenden uzun sürüyor. Tekrar kontrol edebilir veya çıkıp daha sonra dönebilirsiniz.",
   "exchangeAmountNoRate": "Bitcoin fiyatı şu anda kullanılamıyor. Tekrar deneyin.",

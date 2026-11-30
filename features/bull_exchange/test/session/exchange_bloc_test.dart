@@ -31,7 +31,6 @@ final class _Server {
   final accounts = <Completer<Result<UserSummary, ExchangeFailure>>>[];
   final accountSessions = <ExchangeSession>[];
   final stops = <Completer<Result<void, ExchangeFailure>>>[];
-  var reconciliations = 0;
 
   Future<Result<UserSummary, ExchangeFailure>> account(ExchangeSession s) {
     accountSessions.add(s);
@@ -60,7 +59,6 @@ void main() {
     currentAccess: () => current,
     accessChanges: access.stream,
     accountChanges: pushes.stream,
-    reconcileUnknownWrites: () async => server.reconciliations++,
   );
 
   Future<void> publish(ExchangeAccess value) async {
@@ -81,23 +79,19 @@ void main() {
     await pushes.close();
   });
 
-  test(
-    'a new session loads and reconciles once; the same one does not',
-    () async {
-      final bloc = build();
-      addTearDown(bloc.close);
-      await publish(const ExchangeAccessSignedIn(_a));
-      await publish(const ExchangeAccessSignedIn(_a));
+  test('a new session loads once; the same one does not', () async {
+    final bloc = build();
+    addTearDown(bloc.close);
+    await publish(const ExchangeAccessSignedIn(_a));
+    await publish(const ExchangeAccessSignedIn(_a));
 
-      expect(bloc.state, const ExchangeLoading(_a));
-      expect(server.accountSessions, [_a]);
-      expect(server.reconciliations, 1);
+    expect(bloc.state, const ExchangeLoading(_a));
+    expect(server.accountSessions, [_a]);
 
-      server.accounts.single.complete(const Ok(_account));
-      await pumpEventQueue();
-      expect(bloc.state, isA<ExchangeLoaded>());
-    },
-  );
+    server.accounts.single.complete(const Ok(_account));
+    await pumpEventQueue();
+    expect(bloc.state, isA<ExchangeLoaded>());
+  });
 
   test('a late answer of the previous account is never shown (B1)', () async {
     final bloc = build();
@@ -108,7 +102,6 @@ void main() {
     await pumpEventQueue();
 
     expect(bloc.state, const ExchangeLoading(_b));
-    expect(server.reconciliations, 2);
   });
 
   test('pushes during a refresh start no second request (B10)', () async {

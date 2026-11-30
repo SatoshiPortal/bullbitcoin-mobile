@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import '../domain/exchange_access.dart';
 import '../domain/exchange_call_result.dart';
 import '../domain/exchange_write_gate.dart';
-import '../domain/unknown_write_journal.dart';
 import 'step_next.dart';
 
 /// The commit step's output: [ServerConfirmed] from the server confirm,
@@ -41,41 +40,12 @@ final class PayinSeen<C> extends CommittedOrder<C> {
   int get hashCode => Object.hash(PayinSeen, order, txid);
 }
 
-/// Which write a server confirm is, and how its journal entry is found.
+/// Which write a server confirm is.
 @immutable
-final class ServerConfirmPolicy<T> {
+final class ServerConfirmPolicy {
   final FinancialWriteKind writeKind;
-  final UnknownWriteKind journalKind;
 
-  /// The order id the journal records for [T]; null for writes journaled
-  /// without one (DCA create, limit-order create, default wallet save).
-  final String? Function(T target) resourceIdOf;
-
-  const ServerConfirmPolicy({
-    required this.writeKind,
-    required this.journalKind,
-    required this.resourceIdOf,
-  });
-
-  /// Whether [entry] is this write of [target].
-  bool matches(UnknownWrite entry, T target) {
-    if (entry.kind != journalKind) return false;
-    final id = resourceIdOf(target);
-    return id == null || entry.orderId == id;
-  }
-}
-
-/// The open journal entry of [target]'s write, if any. A flow whose write
-/// has one starts the confirm in Verifying, never offering the write again.
-UnknownWrite? openEntryFor<T>(
-  ServerConfirmPolicy<T> policy,
-  T target,
-  List<UnknownWrite> openEntries,
-) {
-  for (final entry in openEntries) {
-    if (policy.matches(entry, target)) return entry;
-  }
-  return null;
+  const ServerConfirmPolicy({required this.writeKind});
 }
 
 /// A server confirm (composition §4.8): buy and withdraw confirm, DCA and
@@ -193,8 +163,7 @@ final class ConfirmVerifying<T, C> extends ServerConfirmState<T, C> {
   String toString() => 'ConfirmVerifying($target, $attempt)';
 }
 
-/// The re-read failed. Retry reads again; leaving keeps the journal entry,
-/// which the next sign-in reconciles.
+/// The re-read failed. Retry reads again; leaving stops the flow.
 final class ConfirmUnverified<T, C> extends ServerConfirmState<T, C> {
   final T target;
   final int attempt;
@@ -345,21 +314,15 @@ final class ConfirmVerify<T> extends ServerConfirmEffect<T> {
 typedef ServerConfirmNext<T, C> =
     StepNext<ServerConfirmState<T, C>, ServerConfirmEffect<T>>;
 
-/// The first state: [ConfirmVerifying] when [openEntry] (see [openEntryFor])
-/// says the write may already have reached the exchange, else
-/// [ConfirmConfirming].
-ServerConfirmNext<T, C> serverConfirmStart<T, C>(
-  T target, {
-  UnknownWrite? openEntry,
-}) => openEntry == null
-    ? StepNext(ConfirmConfirming<T, C>(target, 1), [ConfirmSend(target, 1)])
-    : StepNext(ConfirmVerifying<T, C>(target, 1), [ConfirmVerify(target, 1)]);
+/// The first state: [ConfirmConfirming], which sends the write.
+ServerConfirmNext<T, C> serverConfirmStart<T, C>(T target) =>
+    StepNext(ConfirmConfirming<T, C>(target, 1), [ConfirmSend(target, 1)]);
 
 /// Runs [ConfirmSend] through [gate] for [session]'s account.
 Future<ConfirmAnswered<T, C>> runServerConfirm<T, C>({
   required ExchangeWriteGate gate,
   required ExchangeSession session,
-  required ServerConfirmPolicy<T> policy,
+  required ServerConfirmPolicy policy,
   required ConfirmSend<T> effect,
   required Future<ExchangeWrite<C>> Function(T target) confirm,
 }) async => ConfirmAnswered(
@@ -373,14 +336,10 @@ ServerConfirmNext<T, C> _verifying<T, C>(T target, int attempt) => StepNext(
 );
 
 ServerConfirmNext<T, C> _answered<T, C>(
-  ServerConfirmPolicy<T> policy,
   T target,
   int attempt,
   GatedWrite<ExchangeWrite<C>> answer,
 ) => switch (answer) {
-  GateRefused(refusal: WriteGateUnsettled(:final entry))
-      when policy.matches(entry, target) =>
-    _verifying(target, attempt),
   GateRefused(:final refusal) => StepNext(
     ConfirmWriteRefused<T, C>(target, attempt, refusal),
   ),
@@ -417,7 +376,6 @@ ServerConfirmNext<T, C> _checked<T, C>(
 };
 
 ServerConfirmNext<T, C> transitionServerConfirm<T, C>(
-  ServerConfirmPolicy<T> policy,
   ServerConfirmState<T, C> state,
   ServerConfirmEvent<T, C> event,
 ) => switch ((state, event)) {
@@ -426,7 +384,7 @@ ServerConfirmNext<T, C> transitionServerConfirm<T, C>(
     ConfirmAnswered(attempt: final answered, :final answer),
   )
       when answered == attempt =>
-    _answered(policy, target, attempt, answer),
+    _answered(target, attempt, answer),
   (
     ConfirmConfirming(),
     ConfirmAnswered() ||

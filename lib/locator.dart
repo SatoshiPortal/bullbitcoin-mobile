@@ -3,7 +3,6 @@ import 'dart:io' show File;
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
-import 'package:sync/storage.dart' show SyncFreshness;
 import 'package:sync/write.dart'
     show ElectrumSync, ForegroundWalletSynchronization, WalletNativeRuntime;
 
@@ -554,14 +553,6 @@ class AppLocator {
     );
     final native = locator<WalletNativeRuntime>();
     final electrumSync = locator<ElectrumSync>();
-    locator.registerSingleton(
-      locator<SyncFreshness>().recordCompletions(
-        electrumSync.finished.map((event) => event.key),
-        inventory,
-      ),
-      instanceName: 'syncFreshness',
-      dispose: (subscription) => subscription.cancel(),
-    );
     OverviewSynchronization overviewSync() =>
         locator<OverviewSynchronization>();
     locator.registerSingleton(

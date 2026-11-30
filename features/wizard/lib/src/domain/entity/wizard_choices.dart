@@ -57,9 +57,8 @@ class WizardChoices {
   final Language language;
   final AppThemeMode themeMode;
   final String defaultCurrency;
-  // `null` means the user has not yet answered the error-reporting question.
-  // Page 3 of the wizard requires an explicit Yes/No before the wizard can
-  // be completed via Next/Skip/Get started.
+
+  /// Null when a pending payload contains no reporting preference.
   final bool? reportingConsent;
   final bool exchangeAccess;
 
@@ -71,7 +70,7 @@ class WizardChoices {
   final bool screenPrivacy;
 
   /// Tracks which fields the user explicitly picked via the wizard's UI
-  /// controls (theme/language/currency pickers, mission Yes/No buttons).
+  /// controls (theme/language/currency pickers, consent switches).
   /// Auto-detected values (e.g. `WizardScreen.initState` brightness +
   /// keyboard probes) update the corresponding field via [copyWithSilent]
   /// without joining this set, so they update the wizard's display

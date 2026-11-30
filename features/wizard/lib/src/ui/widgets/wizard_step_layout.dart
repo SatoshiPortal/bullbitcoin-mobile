@@ -24,8 +24,7 @@ class WizardStepLayout extends StatelessWidget {
     final hPad = Device.screen.width * 0.06;
     final vGapSm = Device.screen.height * 0.01;
     final vGapMd = Device.screen.height * 0.025;
-    // Bottom padding clears the floating chrome (dots + Next button OR
-    // Yes/No row) overlaid by `WizardScreen` so the last item is fully
+    // Bottom padding clears the floating chrome (dots and navigation button) overlaid by `WizardScreen` so the last item is fully
     // visible at max-scroll instead of being hidden behind the chrome.
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(hPad, 0, hPad, kWizardChromeHeight),

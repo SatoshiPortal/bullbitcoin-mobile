@@ -33,7 +33,7 @@ final paySummary = UserSummary(
   ),
 );
 
-final payContext = PayContext(paySummary, const []);
+final payContext = PayContext(paySummary);
 
 const payAppWallet = PayinFromAppWallet('w-1', BtcNetwork.bitcoin);
 

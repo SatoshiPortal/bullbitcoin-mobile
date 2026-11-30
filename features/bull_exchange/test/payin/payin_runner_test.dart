@@ -82,8 +82,6 @@ void main() {
           return payjoin.stream;
         },
         retryPayjoin: (sessionId) async => calls.add('retry $sessionId'),
-        journalUnknown: (orderId, network, txid) async =>
-            calls.add('journal $orderId $txid'),
       ),
       ExchangeWriteGate(),
       _session,
@@ -91,14 +89,14 @@ void main() {
     );
   });
 
-  test('build, send through the gate and journal an unknown send', () {
+  test('build and send through the gate', () {
     fakeAsync((async) {
       runner.run([
         PayinBuild<PayinSpend>(_order, _target, _spend, 1),
         PayinSend<PayinSpend>(_order, _target, 2, _built),
       ]);
       async.flushMicrotasks();
-      expect(calls, ['build w1', 'send tx1', 'journal o-1 tx1']);
+      expect(calls, ['build w1', 'send tx1']);
       expect(events, [
         isA<PayinBuildAnswered<PayinSpend>>().having(
           (e) => e.attempt,
@@ -170,7 +168,7 @@ void main() {
   });
 
   test(
-    'a handoff that already started remains journaled after revocation',
+    'a handoff that already started is not sent again after revocation',
     () async {
       final attempt = PayinWalletAttempt(
         const PayinWalletWitness(
@@ -202,7 +200,6 @@ void main() {
           entered.complete();
           return submitted.future;
         },
-        journalUnknown: (order, _, txid) async => calls.add('$order $txid'),
       );
       final first = send();
       await entered.future;
@@ -224,7 +221,6 @@ void main() {
           isA<PayinBroadcastNotSent>(),
         ),
       );
-      expect(calls, ['o-1 tx1']);
     },
   );
 }

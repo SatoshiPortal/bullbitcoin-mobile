@@ -40,6 +40,7 @@ GoRoute walletDetailsRoute({
     orders: orders,
     references: references,
     secrets: secrets,
+    signerDevices: devices,
   );
   final discovery = DiscoverWalletUsecase(discover);
   return GoRoute(

@@ -956,8 +956,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   }
 
   /// Creates a Boltz chain swap and signs the lockup that funds it. Returns
-  /// the failure when Boltz could not create the swap, so the caller can
-  /// decide on the exchange fallback; nothing is created or signed then.
+  /// the failure when the caller can decide on the exchange fallback; Boltz
+  /// may still have served that creation POST, but no lockup is signed here.
   /// Once the swap exists every later failure throws, never falls back.
   /// Bitcoin funding reads the Payjoin reservations; when they cannot be read
   /// (the runtime still serves the network the app launched on) funding would

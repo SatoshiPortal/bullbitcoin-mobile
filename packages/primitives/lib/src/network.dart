@@ -81,3 +81,44 @@ enum LiquidNetwork implements Network {
     return null;
   }
 }
+
+/// Chain-qualified persistence identity for a [Network].
+///
+/// These codes are a stable storage contract, independent of the Dart enum
+/// names and their order. Unlike [BitcoinNetwork.fromName] and
+/// [LiquidNetwork.fromName], a code identifies both the chain and the
+/// environment, so a persisted value never depends on the field that holds
+/// it. Mainnet codes are unambiguous across chains; Liquid has no signet and
+/// therefore no `liquidSignet` code.
+extension NetworkPersistenceCode on Network {
+  /// The stable storage code for this network.
+  ///
+  /// The switch has no default branch: a new [Network] implementation is a
+  /// compile error until it declares its code.
+  String get persistenceCode => switch (this) {
+    BitcoinNetwork.mainnet => 'bitcoinMainnet',
+    BitcoinNetwork.testnet => 'bitcoinTestnet',
+    BitcoinNetwork.signet => 'bitcoinSignet',
+    BitcoinNetwork.regtest => 'bitcoinRegtest',
+    LiquidNetwork.mainnet => 'liquidMainnet',
+    LiquidNetwork.testnet => 'liquidTestnet',
+    LiquidNetwork.regtest => 'liquidRegtest',
+  };
+}
+
+/// Resolves a chain-qualified persistence code to its [Network].
+///
+/// The lookup is exact and case-sensitive: only the seven codes produced by
+/// [NetworkPersistenceCode.persistenceCode] are accepted. A bare environment
+/// name, a differently-cased or padded value, `liquidSignet`, and any unknown
+/// code return `null`; this function never guesses a chain or an environment.
+Network? tryNetworkFromPersistenceCode(String code) => switch (code) {
+  'bitcoinMainnet' => BitcoinNetwork.mainnet,
+  'bitcoinTestnet' => BitcoinNetwork.testnet,
+  'bitcoinSignet' => BitcoinNetwork.signet,
+  'bitcoinRegtest' => BitcoinNetwork.regtest,
+  'liquidMainnet' => LiquidNetwork.mainnet,
+  'liquidTestnet' => LiquidNetwork.testnet,
+  'liquidRegtest' => LiquidNetwork.regtest,
+  _ => null,
+};

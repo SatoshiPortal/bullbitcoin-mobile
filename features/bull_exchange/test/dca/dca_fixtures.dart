@@ -18,12 +18,7 @@ const dcaWallets = DefaultWallets(
 DcaContext dcaContextWith({
   UserSummary? summary,
   DefaultWallets wallets = dcaWallets,
-  List<UnknownWrite> openEntries = const [],
-}) => DcaContext(
-  summary: summary ?? buySummaryWith(),
-  defaultWallets: wallets,
-  openEntries: openEntries,
-);
+}) => DcaContext(summary: summary ?? buySummaryWith(), defaultWallets: wallets);
 
 final dcaContext = dcaContextWith();
 

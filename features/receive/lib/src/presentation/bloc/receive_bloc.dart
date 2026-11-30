@@ -1727,8 +1727,8 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
   /// Creates the invoice through a Boltz reverse swap when the swap route
   /// starts with Boltz. Returns true when Boltz handled the request — the
   /// swap exists or its failure was surfaced — and false when the exchange
-  /// path should run instead: the route is exchange-only, or Boltz failed
-  /// before creating anything and the user opted into the exchange fallback.
+  /// path should run instead: the route is exchange-only, or the creation
+  /// POST had an eligible outage and the user opted into the exchange fallback.
   Future<bool> _receiveLightningViaBoltz({
     required ReceiveWallet wallet,
     required int amountSat,

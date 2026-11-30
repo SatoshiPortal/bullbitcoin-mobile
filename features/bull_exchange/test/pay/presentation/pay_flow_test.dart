@@ -171,7 +171,7 @@ void main() {
   test('the order carries the recipient and the Interac answer', () {
     final ordering = payOrderingState as PayOrdering;
     expect(ordering.request.payout.recipientId, 'r-bank');
-    expect(ordering.request.journal.type, OrderType.fiatPayment);
+    expect(ordering.request.sent.type, OrderType.fiatPayment);
     expect(ordering.request.amount.market, ExchangeCatalog.cad);
   });
 

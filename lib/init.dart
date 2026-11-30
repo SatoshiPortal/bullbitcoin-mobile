@@ -18,7 +18,6 @@ import 'package:secrets/migration.dart' show SecretsImport;
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:signers/storage.dart';
-import 'package:sync/storage.dart';
 import 'package:bb_mobile/wallet_inventory_setup.dart';
 import 'package:legacy_storage/legacy_storage.dart';
 import 'package:mempool/migration.dart';
@@ -202,10 +201,8 @@ class Bull {
       authority: sessionAuthority,
     );
     final signerKeys = secrets.databaseKeys(module: 'signers');
-    final syncKeys = secrets.databaseKeys(module: 'sync');
     final secretsFile = destination('secrets');
     final signersFile = destination('signers');
-    final syncFile = destination('sync');
     final exchangeFile = destination('exchange');
     final mempoolImport = MempoolImport(
       file: mempoolFile,
@@ -236,7 +233,6 @@ class Bull {
         regtestRecoverBull.participant,
         SecretsImport(file: secretsFile),
         signersWalletMetadataImport(file: signersFile, keys: signerKeys),
-        syncWalletMetadataImport(file: syncFile, keys: syncKeys),
         PreferencesImport(
           file: preferencesFile,
           defaultRecoverBullServerUrl: recoverBullDefaultServerUrl,
@@ -265,9 +261,7 @@ class Bull {
               authority: sessionAuthority,
               inventoryFile: secretsFile,
               signersFile: signersFile,
-              syncFile: syncFile,
               signerKeys: signerKeys,
-              syncKeys: syncKeys,
               recoverBull: recoverBull,
               regtestRecoverBull: regtestRecoverBull,
             );

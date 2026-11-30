@@ -54,12 +54,8 @@ void main() {
     tester,
   ) async {
     final storage = await _open(tester);
-    await _drag(
-      tester,
-      _tile(QuickAction.settings),
-      _tile(QuickAction.transfer),
-    );
-    expect(homeValue(storage.value), '["history","transfer","settings"]');
+    await _drag(tester, _tile(QuickAction.history), _tile(QuickAction.support));
+    expect(homeValue(storage.value), '["transfer","support","history"]');
     expect(storage.writes, 1);
   });
 
@@ -70,10 +66,10 @@ void main() {
     await _drag(
       tester,
       _tile(QuickAction.exchange),
-      _tile(QuickAction.settings),
+      _tile(QuickAction.history),
     );
-    expect(homeValue(storage.value), '["exchange","settings","history"]');
-    expect(_more(storage.value).first, 'transfer');
+    expect(homeValue(storage.value), '["exchange","history","transfer"]');
+    expect(_more(storage.value).first, 'support');
     expect(storage.writes, 1);
   });
 
@@ -100,7 +96,7 @@ void main() {
     expect(storage.writes, 0);
     expect(storage.value, isNull);
     await _drag(tester, _tile(QuickAction.history), moreTile);
-    expect(homeValue(storage.value), '["settings","transfer"]');
+    expect(homeValue(storage.value), '["transfer","support"]');
     expect(_more(storage.value).first, 'history');
     expect(storage.writes, 1);
   });
@@ -108,10 +104,10 @@ void main() {
   testWidgets('a drop on an empty Home slot appends to Home', (tester) async {
     final storage = await _open(tester);
     await _drag(tester, _tile(QuickAction.transfer), _tile(QuickAction.pay));
-    expect(homeValue(storage.value), '["settings","history"]');
+    expect(homeValue(storage.value), '["history","support"]');
     final slot = tester
-        .getRect(_tile(QuickAction.history))
-        .translate(tester.getSize(_tile(QuickAction.history)).width + 8, 0);
+        .getRect(_tile(QuickAction.support))
+        .translate(tester.getSize(_tile(QuickAction.support)).width + 8, 0);
     final gesture = await tester.startGesture(
       tester.getCenter(_tile(QuickAction.pay)),
     );
@@ -120,7 +116,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["settings","history","pay"]');
+    expect(homeValue(storage.value), '["history","support","pay"]');
     expect(storage.writes, 2);
   });
 }

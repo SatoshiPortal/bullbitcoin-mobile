@@ -915,8 +915,6 @@
   "exchangeOrderAboveMaximum": "Le montant maximum est de {amount} {currency}",
   "exchangePayeeInactive": "Ce destinataire n’est pas encore activé pour Confidential SEPA.",
   "exchangeWriteGateBusy": "Une autre requête à la plateforme est en cours. Attendez qu’elle se termine, puis réessayez.",
-  "exchangeWriteGateUnsettled": "Une requête précédente à la plateforme est encore en cours de vérification. Réessayez une fois qu’elle sera réglée.",
-  "exchangeWriteGateJournalUnreadable": "Impossible de vérifier vos requêtes précédentes à la plateforme. Réessayez.",
   "exchangeStepUnverified": "Impossible de vérifier si la plateforme a reçu cette requête. Vérifiez à nouveau avant d’en lancer une nouvelle.",
   "exchangeStepTimedOut": "Cela prend plus de temps que prévu. Vous pouvez vérifier à nouveau ou partir et revenir plus tard.",
   "exchangeAmountNoRate": "Le prix du bitcoin n’est pas disponible pour le moment. Réessayez.",

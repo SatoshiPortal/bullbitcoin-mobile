@@ -37,7 +37,7 @@ void main() {
     });
 
     test('another owner never leads to the wallet storage screen', () {
-      for (final owner in ['signers', 'sync', 'recoverbull', 'preferences']) {
+      for (final owner in ['signers', 'recoverbull', 'preferences']) {
         for (final cause in LegacyOwnerFailureCause.values) {
           expect(
             inventoryRecoveryFor(LegacyOwnerFailure(owner, cause)),

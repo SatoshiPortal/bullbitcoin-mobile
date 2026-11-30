@@ -11,6 +11,9 @@ extension SwapsFailureToSwapFailure on SwapsFailure {
     ),
     SwapsBoltzUnavailableFailure() ||
     SwapsNetworkFailure() => SwapNetworkFailure(logMessage),
+    SwapsBoltzCreationUnconfirmedFailure() => SwapCreationUnknownFailure(
+      logMessage,
+    ),
     SwapsBoltzRejectedFailure() => SwapProviderFailure(logMessage),
     SwapsBusyFailure() ||
     SwapsAuthorizationFailure() ||
