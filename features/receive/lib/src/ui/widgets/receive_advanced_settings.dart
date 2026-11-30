@@ -228,15 +228,14 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
                 ],
               ),
             const Gap(12),
-            if (state.advancedOptions.showPayjoin) ...[
-              const ReceivePayjoinToggleTile(topGap: 0),
-              BullSettingsEntryItem(
-                icon: BullIcons.settings,
-                contentPadding: EdgeInsets.zero,
-                title: context.loc.receivePayjoinSettings,
-                onTap: () => widget.openPayjoinSettings?.call(context),
+            if (state.advancedOptions.showPayjoin)
+              ReceivePayjoinToggleTile(
+                topGap: 0,
+                onLongPress: switch (widget.openPayjoinSettings) {
+                  final open? => () => open(context),
+                  null => null,
+                },
               ),
-            ],
             if (state.advancedOptions.showNewAddress) ...[
               BullSettingsEntryItem(
                 icon: BullIcons.sync,
