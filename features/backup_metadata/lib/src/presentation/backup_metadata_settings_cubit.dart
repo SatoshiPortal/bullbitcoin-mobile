@@ -106,18 +106,28 @@ final class BackupMetadataSettingsCubit
 
   /// Turning on from a new location, step two: binds the wallets to the
   /// authorization of [BackupMetadataSettingsAuthorized], with no second
-  /// pick. Success moves to [BackupMetadataSettingsConfirming].
+  /// pick. Callable again from [BackupMetadataSettingsConfirming] when the
+  /// user went back to change the wallets. Success moves to
+  /// [BackupMetadataSettingsConfirming].
   Future<void> chooseWallets(Set<String> groups) async {
-    final current = state;
-    if (current is! BackupMetadataSettingsAuthorized || isClosed) return;
-    emit(BackupMetadataSettingsLoading(current.status));
-    final staged = await _configure.stageGroups(current.confirmation, groups);
+    final (BackupRunStatus, BackupConfirmation)? authorized = switch (state) {
+      BackupMetadataSettingsAuthorized(:final status, :final confirmation) ||
+      BackupMetadataSettingsConfirming(
+        :final status,
+        :final confirmation,
+      ) => (status, confirmation),
+      _ => null,
+    };
+    if (authorized == null || isClosed) return;
+    final (status, confirmation) = authorized;
+    emit(BackupMetadataSettingsLoading(status));
+    final staged = await _configure.stageGroups(confirmation, groups);
     if (isClosed) return;
     switch (staged) {
       case Ok(:final value):
-        emit(BackupMetadataSettingsConfirming(current.status, value, groups));
+        emit(BackupMetadataSettingsConfirming(status, value, groups));
       case Err(:final failure):
-        emit(BackupMetadataSettingsFailed(failure, current.status));
+        emit(BackupMetadataSettingsFailed(failure, status));
     }
   }
 

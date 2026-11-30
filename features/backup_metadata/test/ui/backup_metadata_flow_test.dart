@@ -511,12 +511,16 @@ void main() {
       await pump(tester);
       await createToConfirm(tester);
       await tapBack(tester);
+      // The authorization stays for the wallets to bind again.
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      expect(repository.calls, isNot(contains('discard')));
+      await tapBack(tester);
 
       expect(repository.calls, isNot(contains('run')));
       expect(repository.calls, isNot(contains('include')));
       expect(repository.calls, contains('discard'));
       expect(repository.destination, isNull);
-      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
     });
 
     testWidgets('an interrupted turn-on starts again from the intro', (
@@ -533,18 +537,23 @@ void main() {
     testWidgets('a cancelled or failed choice changes nothing', (tester) async {
       repository.failConfigure = true;
       await pump(tester);
-      await createToConfirm(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
 
       expect(repository.calls, isNot(contains('run')));
       expect(repository.calls, isNot(contains('include')));
       expect(find.text(l10n.confirmTitle), findsNothing);
-      expect(find.text(l10n.notChangedNone), findsOneWidget);
+      expect(
+        find.text('${l10n.authFailed(l10n.googleDrive)} ${l10n.noLocationYet}'),
+        findsOneWidget,
+      );
       expect(repository.included, isEmpty);
       await accessible(tester);
 
       repository.failConfigure = false;
       await tapText(tester, l10n.tryAgain);
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       await tapBack(tester);
     });
 
@@ -587,9 +596,10 @@ void main() {
       // With no wallet selected there is nothing to confirm.
       await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(repository.calls, ['status']);
+      expect(repository.calls, isNot(contains('stageGroups')));
 
       await tapBack(tester);
+      expect(repository.calls, contains('discard'));
       await tapText(tester, l10n.continueAction);
       expect(walletSwitch().value, isTrue);
     });
@@ -784,16 +794,21 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.changeLocation);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
-
       repository.failConfigure = true;
       await tapText(tester, l10n.continueAction);
       expect(repository.reselects, [true]);
-      expect(find.text(l10n.notChangedKept(l10n.googleDrive)), findsOneWidget);
+      expect(
+        find.text(
+          '${l10n.authFailed(l10n.googleDrive)} '
+          '${l10n.backupsStillGoTo(l10n.googleDrive)}',
+        ),
+        findsOneWidget,
+      );
 
       repository.failConfigure = false;
       await tapText(tester, l10n.tryAgain);
       expect(repository.reselects, [true, true]);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       await tapBack(tester);
     });
 

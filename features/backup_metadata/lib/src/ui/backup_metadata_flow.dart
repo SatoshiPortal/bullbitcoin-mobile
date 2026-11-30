@@ -77,8 +77,15 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   bool _choosing = true;
   BackupDestination? _authorizing;
 
+  /// The location was authorized before the wallets were chosen: the wallets
+  /// are bound to that authorization instead of asking again.
+  bool _locationFirst = false;
+
   /// What the user is asked to confirm.
   BackupMetadataSettingsConfirming? _pending;
+
+  /// Why the last authorization did not complete.
+  BackupMetadataFailure? _authorizationFailure;
 
   /// The confirmed first backup is running.
   bool _running = false;
@@ -143,12 +150,18 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
           _changeLocation();
         }
       case _Step.wallets:
-        // Leaving the wallets drops the unconfirmed edits.
-        setState(() => _draft = null);
+        // Leaving the wallets drops the unconfirmed edits, and the location
+        // authorized for them.
+        if (_locationFirst) widget.settings.decline();
+        setState(() {
+          _draft = null;
+          _locationFirst = false;
+        });
         _pop();
       case _Step.confirm:
         _pop();
-        widget.settings.decline();
+        // The authorization stays for the wallets page to bind again.
+        if (!_locationFirst) widget.settings.decline();
       case _Step.restore:
         if (_previewOpen &&
             widget.restore.state is BackupMetadataRestorePreview) {
@@ -173,6 +186,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       listenWhen: (_, current) =>
           current is BackupMetadataSettingsReady ||
           current is BackupMetadataSettingsConfirming ||
+          current is BackupMetadataSettingsAuthorized ||
           current is BackupMetadataSettingsFailed,
       listener: _onSettings,
       builder: (context, state) {
@@ -202,9 +216,13 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             _Step.wallets => _wallets(context, status),
             _Step.authorizing => _authorizingPage(),
             _Step.notChanged => BackupMetadataNotChangedPage(
+              cancelled:
+                  _authorizationFailure is BackupMetadataCancelledFailure,
+              attempted: _authorizing ?? _choice ?? widget.destinations.first,
               kept: status.destination,
               keptName: status.accountName,
-              onTryAgain: () => _authorize(status),
+              onTryAgain: () =>
+                  _locationFirst ? _authorizeLocation() : _authorize(status),
               onBack: _back,
             ),
             _Step.confirm => _confirm(context, status),
@@ -221,11 +239,21 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     switch (state) {
       case BackupMetadataSettingsReady(:final status) when _stack.isEmpty:
         _reset(status.destination == null ? _Step.intro : _Step.management);
+      case BackupMetadataSettingsAuthorized() when _top == _Step.authorizing:
+        // The location is granted; the wallets come next.
+        _reselect = false;
+        _replaceTop(_Step.wallets);
       case BackupMetadataSettingsConfirming() when _top == _Step.authorizing:
         _reselect = false;
         _pending = state;
         _replaceTop(_Step.confirm);
-      case BackupMetadataSettingsFailed() when _top == _Step.authorizing:
+      case BackupMetadataSettingsConfirming()
+          when _top == _Step.wallets && _locationFirst:
+        _pending = state;
+        _push(_Step.confirm);
+      case BackupMetadataSettingsFailed(:final failure)
+          when _top == _Step.authorizing:
+        _authorizationFailure = failure;
         _replaceTop(_Step.notChanged);
       case BackupMetadataSettingsFailed(:final failure)
           when _top != null && _top != _Step.firstBackup:
@@ -240,6 +268,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   void _startCreate(BackupRunStatus status) {
     setState(() {
       _choice = null;
+      _locationFirst = false;
       _draft = BackupWalletDraft.from(status);
     });
     _push(_Step.location);
@@ -250,6 +279,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     if (status == null) return;
     setState(() {
       _choice = null;
+      _locationFirst = false;
       _reselect = true;
       _draft = BackupWalletDraft.from(status);
     });
@@ -275,14 +305,14 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
           ? null
           : restore
           ? _discover
-          : () => _push(_Step.wallets),
+          : _authorizeLocation,
     );
   }
 
   Widget _wallets(BuildContext context, BackupRunStatus status) {
     final l10n = BackupMetadataLocalizations.of(context);
     final draft = _draft ?? BackupWalletDraft.from(status);
-    final editing = status.destination != null && !_reselect;
+    final editing = status.destination != null && !_reselect && !_locationFirst;
     return BackupMetadataWalletsPage(
       keptLocation: editing ? status.destination : null,
       keptLocationName: status.accountName,
@@ -317,8 +347,30 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       ],
       unattributedLabelCount: status.unattributedCount,
       onBack: _back,
-      onContinue: draft.isEmpty ? null : () => _authorize(status),
+      onContinue: draft.isEmpty
+          ? null
+          : _locationFirst
+          ? () => widget.settings.chooseWallets(draft.selected)
+          : () => _authorize(status),
     );
+  }
+
+  /// Authorizes the chosen location (the picker or the sign-in) before any
+  /// wallet is chosen.
+  Future<void> _authorizeLocation() async {
+    final destination = _choice;
+    if (destination == null) return;
+    setState(() {
+      _locationFirst = true;
+      _choosing = true;
+      _authorizing = destination;
+    });
+    if (_top == _Step.notChanged) {
+      _replaceTop(_Step.authorizing);
+    } else {
+      _push(_Step.authorizing);
+    }
+    await widget.settings.authorize(destination);
   }
 
   Future<void> _authorize(BackupRunStatus status) async {
@@ -364,6 +416,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         final editing = status.destination != null;
         setState(() {
           _draft = null;
+          _locationFirst = false;
           _running = true;
         });
         _reset(editing ? _Step.management : _Step.firstBackup);

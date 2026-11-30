@@ -159,15 +159,6 @@
   "driveSigningText": "Finish signing in in the Google window.",
   "checkingAccessHeading": "Checking access…",
   "checkingAccessText": "Your location is kept. No file explorer opens.",
-  "notChangedKept": "Cancelled or failed. Nothing changed. Backups still go to {place}.",
-  "@notChangedKept": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
-  "notChangedNone": "Cancelled or failed. Nothing changed. No location is chosen yet.",
   "tryAgain": "Try again",
   "back": "Back",
   "walletsTitle": "Wallets to back up",
@@ -432,5 +423,23 @@
       }
     }
   },
-  "failureCancelled": "Cancelled. Nothing changed."
+  "failureCancelled": "Cancelled. Nothing changed.",
+  "cancelledNothing": "Cancelled. Nothing changed.",
+  "authFailed": "{provider} could not be set up. Nothing changed. Check your connection and try again.",
+  "@authFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "backupsStillGoTo": "Backups still go to {place}.",
+  "@backupsStillGoTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "noLocationYet": "No location is chosen yet."
 }

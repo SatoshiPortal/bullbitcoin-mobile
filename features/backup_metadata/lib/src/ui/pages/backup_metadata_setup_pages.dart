@@ -182,9 +182,14 @@ class BackupMetadataAuthorizingPage extends StatelessWidget {
   }
 }
 
-/// The choice of a location did not complete: it was cancelled or failed, and
-/// nothing changed.
+/// The choice of a location did not complete, and nothing changed: the user
+/// cancelled, or the authorization failed.
 class BackupMetadataNotChangedPage extends StatelessWidget {
+  final bool cancelled;
+
+  /// The destination that was being authorized.
+  final BackupDestination attempted;
+
   /// The location backups still go to, when one is already in use.
   final BackupDestination? kept;
   final String? keptName;
@@ -193,6 +198,8 @@ class BackupMetadataNotChangedPage extends StatelessWidget {
 
   const BackupMetadataNotChangedPage({
     super.key,
+    required this.cancelled,
+    required this.attempted,
     required this.kept,
     this.keptName,
     required this.onTryAgain,
@@ -203,22 +210,28 @@ class BackupMetadataNotChangedPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
     final location = kept;
-    final place = location == null
-        ? null
-        : backupPlaceLabel(l10n, location, keptName);
+    final still = location == null
+        ? l10n.noLocationYet
+        : l10n.backupsStillGoTo(backupPlaceLabel(l10n, location, keptName));
+    final head = cancelled
+        ? l10n.cancelledNothing
+        : l10n.authFailed(backupDestinationLabel(l10n, attempted));
     return BackupPage(
       title: l10n.whereToSave,
       onBack: onBack,
       children: [
         BullInfoBar(
-          message: place == null
-              ? l10n.notChangedNone
-              : l10n.notChangedKept(place),
+          tone: cancelled ? BullInfoTone.info : BullInfoTone.warning,
+          icon: cancelled ? null : BullIcons.warningAmber,
+          message: '$head $still',
         ),
       ],
       footer: BackupActions([
         BullButton.primary(label: l10n.tryAgain, onPressed: onTryAgain),
-        BullButton.secondary(label: l10n.back, onPressed: onBack),
+        BullButton.secondary(
+          label: cancelled ? l10n.back : l10n.chooseAnotherLocation,
+          onPressed: onBack,
+        ),
       ]),
     );
   }

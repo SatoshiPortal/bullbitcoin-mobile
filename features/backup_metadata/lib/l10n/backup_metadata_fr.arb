@@ -76,15 +76,6 @@
   "driveSigningText": "Terminez la connexion dans la fenêtre Google.",
   "checkingAccessHeading": "Vérification de l’accès…",
   "checkingAccessText": "Votre emplacement est conservé. Aucun explorateur ne s’ouvre.",
-  "notChangedKept": "Annulé ou échoué. Rien n’a changé. Les sauvegardes vont toujours dans {place}.",
-  "@notChangedKept": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
-  "notChangedNone": "Annulé ou échoué. Rien n’a changé. Aucun emplacement n’est choisi.",
   "tryAgain": "Réessayer",
   "back": "Retour",
   "walletsTitle": "Portefeuilles à sauvegarder",
@@ -349,5 +340,23 @@
       }
     }
   },
-  "failureCancelled": "Annulé. Rien n’a changé."
+  "failureCancelled": "Annulé. Rien n’a changé.",
+  "cancelledNothing": "Annulé. Rien n’a changé.",
+  "authFailed": "{provider} n’a pas pu être configuré. Rien n’a changé. Vérifiez votre connexion et réessayez.",
+  "@authFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "backupsStillGoTo": "Les sauvegardes vont toujours dans {place}.",
+  "@backupsStillGoTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "noLocationYet": "Aucun emplacement n’est choisi."
 }

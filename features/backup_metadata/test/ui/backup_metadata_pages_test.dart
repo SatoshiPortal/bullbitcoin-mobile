@@ -118,6 +118,8 @@ void main() {
       choosing: true,
     ),
     'not changed': () => const BackupMetadataNotChangedPage(
+      cancelled: false,
+      attempted: BackupDestination.googleDrive,
       kept: BackupDestination.folder,
       onTryAgain: _noop,
       onBack: _noop,
