@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:labels/backup.dart';
 import 'package:backup_storage/backup_storage.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -164,6 +165,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
             durable = await _prune(state, live, scope, session, listed);
           }
         } on _OperationFailure catch (error) {
+          if (write) _log(error, destination: destination, scope: 'group');
           failure = error.failure;
           reason = error.reason;
         }
@@ -206,6 +208,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         account: selection.account,
       );
     } on _OperationFailure catch (error) {
+      if (write) _log(error, destination: destination, scope: 'run');
       return BackupRunStatus(
         destination: destination,
         groups: [
@@ -856,17 +859,39 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         await _store.locked((state) => action(state, live), view: live.view),
       );
     } on _OperationFailure catch (error) {
+      _log(error, scope: 'operation');
       return Err(error.failure);
     } on BackupMetadataStoreNotReady {
       return const Err(BackupMetadataNotReadyFailure());
-    } on SqliteException {
+    } on SqliteException catch (error) {
+      _logCause(error);
       return const Err(BackupMetadataUnexpectedFailure());
-    } on FileSystemException {
+    } on FileSystemException catch (error) {
+      _logCause(error);
       return const Err(BackupMetadataUnexpectedFailure());
-    } on FormatException {
+    } on FormatException catch (error) {
+      _logCause(error);
       return const Err(BackupMetadataUnexpectedFailure());
     }
   }
+
+  /// Fixed label and types only: the failure's and the storage's type, the
+  /// reason and the destination's name. Never a file name, URI, account,
+  /// digest or label.
+  void _log(
+    _OperationFailure error, {
+    BackupDestination? destination,
+    required String scope,
+  }) => log.warning(
+    'backup_metadata.$scope.failed failure=${error.failure.runtimeType}'
+    ' reason=${error.reason.name}'
+    '${destination == null ? '' : ' destination=${destination.name}'}'
+    '${error.storage == null ? '' : ' storage=${error.storage}'}',
+  );
+
+  void _logCause(Object error) => log.warning(
+    'backup_metadata.operation.failed cause=${error.runtimeType}',
+  );
 
   T _value<T>(Result<T, BackupMetadataFailure> result) => switch (result) {
     Ok(:final value) => value,
@@ -881,31 +906,35 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   T _storageValue<T>(Result<T, BackupStorageFailure> result) =>
       switch (result) {
         Ok(:final value) => value,
-        Err(:final failure) => throw switch (failure) {
-          BackupStorageTooLargeFailure() => const _OperationFailure(
-            BackupMetadataTooLargeFailure(),
-            BackupActionReason.tooLarge,
+        Err(:final failure) => throw _storageFailure(
+          failure,
+        ).withStorage(failure.runtimeType.toString()),
+      };
+
+  _OperationFailure _storageFailure(BackupStorageFailure failure) =>
+      switch (failure) {
+        BackupStorageTooLargeFailure() => const _OperationFailure(
+          BackupMetadataTooLargeFailure(),
+          BackupActionReason.tooLarge,
+        ),
+        BackupStorageAuthorizationRequiredFailure() =>
+          const _OperationFailure.unexpected(
+            BackupActionReason.authorizationRequired,
           ),
-          BackupStorageAuthorizationRequiredFailure() =>
-            const _OperationFailure.unexpected(
-              BackupActionReason.authorizationRequired,
-            ),
-          BackupStorageCancelledFailure() => const _OperationFailure.unexpected(
-            BackupActionReason.cancelled,
+        BackupStorageCancelledFailure() => const _OperationFailure.unexpected(
+          BackupActionReason.cancelled,
+        ),
+        BackupStoragePermissionRevokedFailure() =>
+          const _OperationFailure.unexpected(
+            BackupActionReason.permissionRevoked,
           ),
-          BackupStoragePermissionRevokedFailure() =>
-            const _OperationFailure.unexpected(
-              BackupActionReason.permissionRevoked,
-            ),
-          BackupStorageQuotaExceededFailure() =>
-            const _OperationFailure.unexpected(
-              BackupActionReason.quotaExceeded,
-            ),
-          BackupStorageUnavailableFailure() =>
-            const _OperationFailure.unexpected(BackupActionReason.unavailable),
-          BackupStorageNotFoundFailure() || BackupStorageUnexpectedFailure() =>
-            const _OperationFailure.unexpected(),
-        },
+        BackupStorageQuotaExceededFailure() =>
+          const _OperationFailure.unexpected(BackupActionReason.quotaExceeded),
+        BackupStorageUnavailableFailure() => const _OperationFailure.unexpected(
+          BackupActionReason.unavailable,
+        ),
+        BackupStorageNotFoundFailure() || BackupStorageUnexpectedFailure() =>
+          const _OperationFailure.unexpected(),
       };
 }
 
@@ -913,9 +942,16 @@ final class _OperationFailure implements Exception {
   final BackupMetadataFailure failure;
   final BackupActionReason reason;
 
-  const _OperationFailure(this.failure, this.reason);
+  /// The type of the storage failure behind this one, for the support log.
+  final String? storage;
+
+  const _OperationFailure(this.failure, this.reason, [this.storage]);
 
   const _OperationFailure.unexpected([
     this.reason = BackupActionReason.unexpected,
-  ]) : failure = const BackupMetadataUnexpectedFailure();
+  ]) : failure = const BackupMetadataUnexpectedFailure(),
+       storage = null;
+
+  _OperationFailure withStorage(String type) =>
+      _OperationFailure(failure, reason, type);
 }

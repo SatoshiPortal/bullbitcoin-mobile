@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
@@ -217,12 +218,20 @@ final class FolderBackupStorage implements BackupStorage {
           );
       return Ok(result);
     } on _FolderFailure catch (error) {
+      _logFailure(error.failure.runtimeType);
       return Err(error.failure);
     } on TimeoutException {
+      _logFailure(BackupStorageUnavailableFailure, cause: 'timeout');
       return Err(const BackupStorageUnavailableFailure());
     } on MissingPluginException {
+      _logFailure(BackupStorageUnavailableFailure, cause: 'missing_plugin');
       return Err(const BackupStorageUnavailableFailure(retryable: false));
     } on PlatformException catch (error) {
+      _logFailure(
+        BackupStorageFailure,
+        cause: 'platform',
+        code: _knownCodes.contains(error.code) ? error.code : 'other',
+      );
       return Err(switch (error.code) {
         'authorizationRequired' =>
           const BackupStorageAuthorizationRequiredFailure(),
@@ -234,10 +243,35 @@ final class FolderBackupStorage implements BackupStorage {
         'unavailable' => const BackupStorageUnavailableFailure(),
         _ => const BackupStorageUnexpectedFailure(),
       });
-    } on Exception {
+    } on Exception catch (error) {
+      _logFailure(
+        BackupStorageUnexpectedFailure,
+        cause: error.runtimeType.toString(),
+      );
       return Err(const BackupStorageUnexpectedFailure());
     }
   }
+
+  /// Fixed codes the native plugin answers with; anything else is `other`.
+  static const _knownCodes = {
+    'authorizationRequired',
+    'cancelled',
+    'permissionRevoked',
+    'quotaExceeded',
+    'notFound',
+    'tooLarge',
+    'unavailable',
+    'unexpected',
+  };
+
+  /// Only types and the native error code: never a name, URI, account or
+  /// token.
+  static void _logFailure(Type failure, {String? cause, String? code}) =>
+      log.warning(
+        'backup_storage.folder.failed failure=$failure'
+        '${cause == null ? '' : ' cause=$cause'}'
+        '${code == null ? '' : ' code=$code'}',
+      );
 
   static String _newRevision() {
     final random = Random.secure();

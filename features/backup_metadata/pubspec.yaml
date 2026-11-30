@@ -16,6 +16,7 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
+  bull_logger:
   bull_ui:
   flutter_localizations:
     sdk: flutter

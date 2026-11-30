@@ -9,6 +9,7 @@ environment:
   flutter: "3.50.1"
 
 dependencies:
+  bull_logger:
   flutter:
     sdk: flutter
   primitives:
