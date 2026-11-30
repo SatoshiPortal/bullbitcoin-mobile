@@ -116,4 +116,55 @@ void main() {
       expect(const RelativeFee(125).value, isA<double>());
     });
   });
+
+  group('FeeOptions.toAbsolute', () {
+    test('converts every preset and preserves minRelay as a rate', () {
+      // vsize 1000 keeps each relative conversion exact: satPerKwu × 1000 / 250
+      // is satPerKwu × 4. 125 sat/kwu (0.5 sat/vByte) → 500 sats;
+      // 50 sat/kwu (0.2 sat/vByte) → 200 sats. The absolute preset must pass
+      // through untouched at 2000 sats.
+      const minRelay = RelativeFee(75);
+      const options = FeeOptions(
+        fastest: AbsoluteFee(2000),
+        economic: RelativeFee(125),
+        slow: RelativeFee(50),
+        minRelay: minRelay,
+      );
+
+      final absolute = options.toAbsolute(1000);
+
+      expect(absolute.fastest, const AbsoluteFee(2000));
+      expect(absolute.economic, const AbsoluteFee(500));
+      expect(absolute.slow, const AbsoluteFee(200));
+
+      // minRelay is a pure rate: never converted to absolute, same instance.
+      expect(absolute.minRelay, same(minRelay));
+      expect(absolute.minRelay, const RelativeFee(75));
+    });
+  });
+
+  group('FeeOptions.toRelative', () {
+    test('converts every preset and preserves minRelay as a rate', () {
+      // vsize 1000 gives an exact rate: sats × 250 / 1000 is sats / 4.
+      // 2000 sats → 500 sat/kwu (2 sat/vByte); 1500 sats → 375 sat/kwu
+      // (1.5 sat/vByte). The relative preset must pass through untouched.
+      const minRelay = RelativeFee(150);
+      const options = FeeOptions(
+        fastest: RelativeFee(625),
+        economic: AbsoluteFee(2000),
+        slow: AbsoluteFee(1500),
+        minRelay: minRelay,
+      );
+
+      final relative = options.toRelative(1000);
+
+      expect(relative.fastest, const RelativeFee(625));
+      expect(relative.economic, const RelativeFee(500));
+      expect(relative.slow, const RelativeFee(375));
+
+      // minRelay is a pure rate: kept as-is, same instance.
+      expect(relative.minRelay, same(minRelay));
+      expect(relative.minRelay, const RelativeFee(150));
+    });
+  });
 }
