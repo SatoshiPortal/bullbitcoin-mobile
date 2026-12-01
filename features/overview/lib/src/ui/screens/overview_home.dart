@@ -114,7 +114,7 @@ class _OverviewHomeState extends State<OverviewHome> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.empty case final empty?) return empty;
+    if (widget.empty case final empty?) return SafeArea(child: empty);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {},
