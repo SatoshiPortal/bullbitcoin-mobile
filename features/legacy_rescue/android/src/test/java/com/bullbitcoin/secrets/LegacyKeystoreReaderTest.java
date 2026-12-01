@@ -381,6 +381,35 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
+    public void residualEspKeysetsBesideCurrentGcmEvidenceAreNotAModernStore() throws Exception {
+        // A current GCM writer records no ESP keysets. Keysets beside current
+        // markers and the canonical key, with no value for GCM to authenticate,
+        // are an interrupted or rewritten ESP store: the GCM path authenticates
+        // zero entries there, so nothing proves a current store and ordinary
+        // startup must not claim one.
+        fixture.writeGcm(Map.of());
+        Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
+        raw.put(LegacyKeystoreReader.KEYSET, "unused-keyset");
+        raw.put(LegacyKeystoreReader.VALUESET, "unused-keyset");
+        fixture.write(LegacyPreferencesSnapshot.DATA, raw);
+        byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
+        byte[] keys = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
+        byte[] config = fixture.read(fixture.file(LegacyPreferencesSnapshot.CONFIG));
+
+        assertEquals(LegacyStoreFormat.UNKNOWN, reader().inspect().format);
+        fails("unsupported", () -> readSeeds());
+        // Nothing is repaired or rewritten to decide that.
+        assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
+        assertArrayEquals(keys, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
+        assertArrayEquals(config, fixture.read(fixture.file(LegacyPreferencesSnapshot.CONFIG)));
+
+        // The refusal is decided from the layout: no GCM key is unwrapped, so
+        // an unusable key cannot turn the same mixture into a modern store.
+        fixture.rsa = LegacyStoreFixture.newRsa();
+        assertEquals(LegacyStoreFormat.UNKNOWN, reader().inspect().format);
+    }
+
+    @Test
     public void rewrittenCbcMarkersAndNewGcmKeyDoNotAuthorizeStandard() throws Exception {
         fixture.writeCbc(Map.of(SEED, SEED_JSON));
         byte[] cbcData = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));

@@ -13,6 +13,68 @@ import 'package:legacy_rescue/src/domain/legacy_seed.dart';
 import 'package:legacy_rescue/src/public/legacy_rescue.dart';
 import 'package:legacy_rescue/src/testing/legacy_rescue_fixture.dart';
 
+Future<LegacyRescue> _openPrepared(LegacyRescueTransport transport) async {
+  return switch (await openLegacyRescueForTest(transport)) {
+    Ok(value: LegacyStoreReadable(:final rescue)) => rescue,
+    Ok() => fail('expected a readable legacy store'),
+    Err(:final failure) => fail('unexpected failure ${failure.runtimeType}'),
+  };
+}
+
+/// An engine holding the exact store stamp prepared by each opaque handle.
+final class _StoreSessionTransport implements LegacyRescueTransport {
+  String currentStamp;
+  LegacyRevealReply currentReply;
+  int nextPreparation = 0;
+  final Map<int, String> preparedStamps = {};
+
+  _StoreSessionTransport({
+    required String stamp,
+    required LegacyRevealReply reply,
+  }) : currentStamp = stamp,
+       currentReply = reply;
+
+  void replace({required String stamp, required LegacyRevealReply reply}) {
+    currentStamp = stamp;
+    currentReply = reply;
+  }
+
+  @override
+  Future<LegacyInspection> inspect() async => const LegacyInspection(
+    format: LegacyStoreFormat.esp,
+    sourcePresent: true,
+    priorStoreHint: true,
+  );
+
+  @override
+  Future<LegacyPreparation> prepare() async {
+    final handle = ++nextPreparation;
+    preparedStamps[handle] = currentStamp;
+    return LegacyPreparation(
+      format: LegacyStoreFormat.esp,
+      pinRequired: false,
+      seedCount: 1,
+      retryAfter: Duration.zero,
+      preparation: handle,
+    );
+  }
+
+  @override
+  Future<LegacyRevealReply> reveal(String pin, int preparation) async {
+    final stamp = preparedStamps[preparation];
+    if (stamp == null) throw const LegacyRescueException('denied');
+    if (stamp != currentStamp) throw const LegacyRescueException('changed');
+    return currentReply;
+  }
+
+  @override
+  Future<void> lock(int preparation) async {
+    if (preparedStamps.remove(preparation) == null) {
+      throw const LegacyRescueException('denied');
+    }
+  }
+}
+
 /// One reveal: the historical PIN is compared, and the phrases are the only
 /// thing that comes back. Nothing is readable without a submitted PIN.
 void main() {
@@ -47,6 +109,7 @@ void main() {
       pinRequired: true,
       seedCount: 1,
       retryAfter: Duration.zero,
+      preparation: 1,
     );
 
   Future<LegacyRescue> open(
@@ -150,6 +213,7 @@ void main() {
         pinRequired: true,
         seedCount: 1,
         retryAfter: Duration(seconds: 30),
+        preparation: 1,
       )
       ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
     final rescue = await open(fake);
@@ -179,6 +243,7 @@ void main() {
         pinRequired: false,
         seedCount: 1,
         retryAfter: Duration.zero,
+        preparation: 1,
       )
       ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
     final rescue = await open(fake);
@@ -221,6 +286,25 @@ void main() {
     expect(fake.calls.where((call) => call == 'lock'), hasLength(1));
     // Nothing reaches the native side after a close.
     expect(fake.pins, ['1234']);
+  });
+
+  test('concurrent closes share one native lock and outcome', () async {
+    final fake = transport()
+      ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+    final rescue = await open(fake);
+    final gate = Completer<void>();
+    fake.pendingLock = gate;
+
+    final first = rescue.close();
+    final second = rescue.close();
+    gate.complete();
+
+    final results = await Future.wait([first, second]);
+    expect(
+      results.every((result) => result.fold((_) => true, (_) => false)),
+      isTrue,
+    );
+    expect(fake.calls.where((call) => call == 'lock'), hasLength(1));
   });
 
   test(
@@ -344,6 +428,7 @@ void main() {
           pinRequired: fake.preparation.pinRequired,
           seedCount: 2,
           retryAfter: fake.preparation.retryAfter,
+          preparation: fake.preparation.preparation,
         );
       final rescue = await open(fake);
 
@@ -366,6 +451,7 @@ void main() {
         pinRequired: fake.preparation.pinRequired,
         seedCount: 2,
         retryAfter: fake.preparation.retryAfter,
+        preparation: fake.preparation.preparation,
       );
     final rescue = await open(fake);
 
@@ -424,6 +510,43 @@ void main() {
       isA<LegacyRescueNotAuthorizedFailure>(),
     );
     expect(fake.pins, ['1234']);
+  });
+
+  test('two openings stay bound to their own prepared store', () async {
+    final firstFingerprint = fingerprintOfWords(words);
+    final secondFingerprint = fingerprintOfWords(words, passphrase: 'other');
+    final channel = _StoreSessionTransport(
+      stamp: 'A',
+      reply: LegacyRevealReply(
+        status: LegacyRevealStatus.authorized,
+        seeds: {'seed_$firstFingerprint': mnemonicValue(words)},
+      ),
+    );
+
+    final first = await _openPrepared(channel);
+    channel.replace(
+      stamp: 'B',
+      reply: LegacyRevealReply(
+        status: LegacyRevealStatus.authorized,
+        seeds: {
+          'seed_$secondFingerprint': mnemonicValue(words, passphrase: 'other'),
+        },
+      ),
+    );
+    final second = await _openPrepared(channel);
+
+    expect(
+      failureOf(await first.reveal('')),
+      isA<LegacyStoreUnavailableFailure>().having(
+        (failure) => failure.problem,
+        'problem',
+        LegacyStoreProblem.changed,
+      ),
+    );
+
+    expect((await first.close()).fold((_) => true, (_) => false), isTrue);
+    expect(seedsOf(await second.reveal('')), hasLength(1));
+    expect((await second.close()).fold((_) => true, (_) => false), isTrue);
   });
 
   test('two opens do not share a session', () async {

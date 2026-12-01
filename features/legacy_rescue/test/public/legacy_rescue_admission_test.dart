@@ -126,6 +126,7 @@ void main() {
           pinRequired: true,
           seedCount: 3,
           retryAfter: const Duration(seconds: 30),
+          preparation: 1,
         );
 
       final admission = await admit(transport);
@@ -145,6 +146,7 @@ void main() {
         pinRequired: true,
         seedCount: 0,
         retryAfter: Duration.zero,
+        preparation: 1,
       );
 
     final result = await openLegacyRescueForTest(transport);

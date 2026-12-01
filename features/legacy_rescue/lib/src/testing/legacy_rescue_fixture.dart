@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
+import 'package:legacy_rescue/src/data/legacy_rescue_channel.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/public/legacy_rescue.dart';
@@ -27,7 +28,13 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
     pinRequired: true,
     seedCount: 1,
     retryAfter: Duration.zero,
+    preparation: 1,
   );
+
+  int _nextPreparation = 0;
+  final Set<int> _livePreparations = {};
+  final List<int> revealPreparations = [];
+  final List<int> lockedPreparations = [];
 
   /// The status [reveal] answers with. Swapping it between calls scripts a
   /// wrong PIN followed by a right one.
@@ -52,6 +59,7 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
       pinRequired: preparation.pinRequired,
       seedCount: value.length,
       retryAfter: preparation.retryAfter,
+      preparation: preparation.preparation,
     );
   }
 
@@ -68,6 +76,9 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   String? revealFailureCode;
   String? lockFailureCode;
 
+  /// Binary decoding failures occur below the transport's typed replies.
+  Error? prepareDecodingError;
+
   /// Every method called, in order.
   final List<String> calls = [];
 
@@ -77,6 +88,9 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// Awaited before [reveal] answers, so a test can hold one call open and
   /// start another.
   Completer<void>? pendingReveal;
+
+  /// Awaited before [lock] answers, so a test can hold concurrent closes open.
+  Completer<void>? pendingLock;
 
   /// Awaited before [inspect] answers, so a test can hold the classification
   /// open and act while it is suspended.
@@ -98,13 +112,28 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   Future<LegacyPreparation> prepare() async {
     calls.add('prepare');
     if (pendingPreparation case final pending?) await pending.future;
+    if (prepareDecodingError case final error?) {
+      await invokeLegacyRescueChannel(() async => throw error);
+    }
     if (prepareFailureCode case final code?) throw LegacyRescueException(code);
-    return preparation;
+    final handle = ++_nextPreparation;
+    _livePreparations.add(handle);
+    return LegacyPreparation(
+      format: preparation.format,
+      pinRequired: preparation.pinRequired,
+      seedCount: preparation.seedCount,
+      retryAfter: preparation.retryAfter,
+      preparation: handle,
+    );
   }
 
   @override
-  Future<LegacyRevealReply> reveal(String pin) async {
+  Future<LegacyRevealReply> reveal(String pin, int preparation) async {
     calls.add('reveal');
+    if (!_livePreparations.contains(preparation)) {
+      throw const LegacyRescueException('denied');
+    }
+    revealPreparations.add(preparation);
     pins.add(pin);
     if (pendingReveal case final pending?) await pending.future;
     if (revealFailureCode case final code?) throw LegacyRescueException(code);
@@ -122,9 +151,14 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   }
 
   @override
-  Future<void> lock() async {
+  Future<void> lock(int preparation) async {
     calls.add('lock');
+    if (pendingLock case final pending?) await pending.future;
     if (lockFailureCode case final code?) throw LegacyRescueException(code);
+    if (!_livePreparations.remove(preparation)) {
+      throw const LegacyRescueException('denied');
+    }
+    lockedPreparations.add(preparation);
   }
 }
 

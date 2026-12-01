@@ -137,6 +137,22 @@ void main() {
     );
   });
 
+  test('a decoding failure leaves the next queued operation usable', () async {
+    final fake = transport()
+      ..prepareDecodingError = RangeError('truncated channel reply');
+    final adapter = adapterFor(fake);
+    addTearDown(adapter.close);
+
+    expect(
+      failureOf(await adapter.open()),
+      isA<LegacyRescueStoreUnreadableFailure>(),
+    );
+
+    fake.prepareDecodingError = null;
+    expect(admissionOf(await adapter.open()), isA<LegacyRescueReady>());
+    expect(fake.calls, ['inspect', 'prepare', 'inspect', 'prepare']);
+  });
+
   test('an opener that throws becomes the bounded catch-all', () async {
     final adapter = LegacyRescueRepositoryImpl(
       open: ({cancellation}) async => throw Exception('bridge gone'),
@@ -169,6 +185,7 @@ void main() {
           pinRequired: true,
           seedCount: 2,
           retryAfter: Duration.zero,
+          preparation: 1,
         );
       final adapter = adapterFor(fake);
       addTearDown(adapter.close);
@@ -260,6 +277,7 @@ void main() {
           pinRequired: true,
           seedCount: 2,
           retryAfter: Duration.zero,
+          preparation: 1,
         );
       final adapter = adapterFor(fake);
       addTearDown(adapter.close);

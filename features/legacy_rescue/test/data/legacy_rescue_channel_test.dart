@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_channel.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
@@ -8,6 +9,8 @@ import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 /// This is the exact shape `SecretsPlugin` sends, so the parse exercised here
 /// is the one the device build uses. Nothing here needs Android.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   LegacyRescueException failureOf(void Function() body) {
     try {
       body();
@@ -84,9 +87,11 @@ void main() {
         'seedCount': 2,
         'pinRequired': false,
         'remainingMillis': 0,
+        'preparation': 7,
       });
 
       expect(preparation.pinRequired, isFalse);
+      expect(preparation.preparation, 7);
       expect(preparation.seedCount, 2);
       expect(preparation.retryAfter, Duration.zero);
     });
@@ -97,6 +102,7 @@ void main() {
         'seedCount': 1,
         'pinRequired': true,
         'remainingMillis': 60000,
+        'preparation': 8,
       });
 
       expect(preparation.retryAfter, const Duration(seconds: 60));
@@ -125,6 +131,23 @@ void main() {
       ]) {
         expect(
           failureOf(() => LegacyChannelReply.preparation(reply)).code,
+          'unreadable',
+        );
+      }
+    });
+
+    test('a missing, nonpositive or mistyped preparation is refused', () {
+      for (final preparation in <Object?>[null, 0, -1, '1']) {
+        expect(
+          failureOf(
+            () => LegacyChannelReply.preparation({
+              'format': 'esp',
+              'seedCount': 1,
+              'pinRequired': false,
+              'remainingMillis': 0,
+              'preparation': ?preparation,
+            }),
+          ).code,
           'unreadable',
         );
       }
@@ -198,6 +221,42 @@ void main() {
         );
       }
     });
+  });
+
+  test('real codec Errors become unreadable at the binary boundary', () async {
+    const channel = MethodChannel('test/legacy_rescue_codec');
+    const codec = StandardMethodCodec();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMessageHandler(channel.name, (message) async {
+      final call = codec.decodeMethodCall(message);
+      return switch (call.method) {
+        // Success envelope, string type, five declared bytes, only one left.
+        'truncated' => ByteData.sublistView(
+          Uint8List.fromList(<int>[0, 3, 5, 65]),
+        ),
+        // Decode succeeds, but MethodChannel's requested int cast cannot.
+        'wrongType' => codec.encodeSuccessEnvelope('not an integer'),
+        _ => throw StateError('unexpected test method'),
+      };
+    });
+    addTearDown(() => messenger.setMockMessageHandler(channel.name, null));
+
+    Future<void> expectUnreadable(Future<Object?> Function() invoke) async {
+      await expectLater(
+        invokeLegacyRescueChannel(invoke),
+        throwsA(
+          isA<LegacyRescueException>().having(
+            (failure) => failure.code,
+            'code',
+            'unreadable',
+          ),
+        ),
+      );
+    }
+
+    await expectUnreadable(() => channel.invokeMethod<Object?>('truncated'));
+    await expectUnreadable(() => channel.invokeMethod<int>('wrongType'));
   });
 
   test('a failure names only a fixed code, never the reply', () {
