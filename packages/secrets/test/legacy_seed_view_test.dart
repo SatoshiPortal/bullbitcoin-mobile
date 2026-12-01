@@ -71,7 +71,11 @@ void main() {
     home: Scaffold(body: Center(child: child)),
   );
 
-  Future<LegacySeed> rescueOne({
+  /// Opens one rescued seed, together with the rescue that owns its handle.
+  ///
+  /// The handle stays current while that rescue is open, which is what a test
+  /// needs to revoke it out from under a widget that already rendered it.
+  Future<(LegacySeed, LegacyRescue)> rescuedEntry({
     required String value,
     required String fingerprint,
   }) async {
@@ -90,8 +94,13 @@ void main() {
       Ok(:final value) => value,
       Err(:final failure) => fail('unexpected failure ${failure.runtimeType}'),
     };
-    return entries.single as LegacySeed;
+    return (entries.single as LegacySeed, rescue);
   }
+
+  Future<LegacySeed> rescueOne({
+    required String value,
+    required String fingerprint,
+  }) async => (await rescuedEntry(value: value, fingerprint: fingerprint)).$1;
 
   /// One rescued mnemonic whose stored passphrase is [passphrase].
   ///
@@ -125,6 +134,28 @@ void main() {
     );
     if (seed == null) fail('the rescue returned no seed');
     return seed;
+  }
+
+  /// One rescued mnemonic and the rescue that owns its handle.
+  ///
+  /// The caller can close that rescue while a view built from the handle is
+  /// still mounted, which is how an action outlives the material behind it.
+  Future<(LegacySeed, LegacyRescue)> rescuedMnemonicWithRescue(
+    WidgetTester tester, {
+    required String passphrase,
+  }) async {
+    final rescued = await tester.runAsync(
+      () => rescuedEntry(
+        value: jsonEncode({
+          'runtimeType': 'mnemonic',
+          'mnemonicWords': words,
+          'passphrase': passphrase,
+        }),
+        fingerprint: fingerprintOfWords(words, passphrase: passphrase),
+      ),
+    );
+    if (rescued == null) fail('the rescue returned no seed');
+    return rescued;
   }
 
   /// Records every clipboard write the platform received.
@@ -428,6 +459,45 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(copiedMessage), findsNothing);
+  });
+
+  testWidgets('a copy action built before the lock writes nothing after it', (
+    tester,
+  ) async {
+    mockClipboard(tester);
+    final (seed, rescue) = await rescuedMnemonicWithRescue(
+      tester,
+      passphrase: withSpace,
+    );
+    await tester.pumpWidget(shown(seed));
+    await tester.pumpAndSettle();
+
+    // The action the user's tap will reach, captured while the handle is
+    // still current.
+    final onPressed = tester
+        .widget<BullButton>(find.byType(BullButton))
+        .onPressed;
+
+    // The lock lands after the action was built and before it is delivered:
+    // no rebuild happens in between, so the widget still shows its button.
+    await tester.runAsync(rescue.close);
+    expect(find.byType(BullButton), findsOneWidget);
+
+    onPressed();
+    await tester.pump();
+
+    // The material is resolved again at delivery, so an expired handle
+    // neither writes nor confirms.
+    expect(
+      clipboardWrites,
+      isEmpty,
+      reason: 'an expired handle copies nothing',
+    );
+    expect(find.text(copiedMessage), findsNothing);
+
+    // A stale view still rebuilds into nothing, as before.
+    await tester.pumpWidget(shown(seed));
+    expect(find.byType(BullButton), findsNothing);
   });
 
   testWidgets('the words are painted and stay out of semantics', (
