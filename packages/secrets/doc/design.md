@@ -391,8 +391,11 @@ historical one, committed synchronously and persisted. Authorization is a
 per-`FlutterEngine` grant plus a disposable session inside this package; each
 authorize request carries the revocation generation it was submitted in, so a
 lock that lands mid-comparison denies the completion instead of minting after
-it, and a read presents the grant again after decryption, so no other engine,
-no background task and no lock that landed mid-read can replay it.
+it. Preparation carries the same ticket: a stale queued request reads no PIN,
+a lock during the read denies its result, and the generation check and
+persistent budget adoption are atomic, so it cannot seed the counter behind a
+lock. A read presents the grant again after decryption, so no other engine, no
+background task and no lock that landed mid-read can replay it.
 `LegacyRescueProbe.inspect()` offers the same classification, inspection only,
 to a background engine. Everything else on that device — the generic failure
 above — stays exactly as described. See the package README, "Terminal legacy
