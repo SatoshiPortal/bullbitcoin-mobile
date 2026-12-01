@@ -1112,7 +1112,7 @@ void main() {
 
     expect(status.actionNeeded, isNotNull);
     expect(messages, [
-      'backup_metadata.group.failed failure=BackupMetadataUnexpectedFailure'
+      'backup_metadata.run.failed failure=BackupMetadataUnexpectedFailure'
           ' reason=unavailable destination=googleDrive'
           ' storage=BackupStorageUnavailableFailure',
     ]);

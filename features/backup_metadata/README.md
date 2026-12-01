@@ -60,6 +60,10 @@ The app wires Google Drive (`appDataFolder`) everywhere and, on Android, a custo
 
 Grants are scoped per view: one view's folder never changes or releases another's, and a tree permission is released only when no view and no pending pick still names it. A pick is pending until the user confirms it: declining the confirmation, or any failure after the pick, drops it and the folder that worked keeps working. The picker runs outside the journal guard, and the live session is revalidated inside it before the pick is staged. Editing the wallet selection of a destination that is already on and granted reuses the grant without the picker; the picker opens only on first setup, an explicit destination change, or a reconnection, which is offered only when the account changed, the authorization is missing or the permission was revoked.
 
+A confirmation carries the identity of the pick it was made from, and confirming or declining acts on that pick only; a wallet-only confirmation reuses the grant, promotes nothing and clears any stale pending pick. The journal selection is written before the previous grant is released: promotion keeps the old grant until reconciliation, which runs after each selection, at the start of each run and before each staging, so an interruption at any point leaves the journal and a working grant in agreement. Reuse falls back to the picker only when the grant needs to be chosen again (authorization missing, permission revoked, account changed); a transient failure is shown and retried instead. The restore picker, like the setup one, runs outside the journal guard.
+
+Failed runs are logged once per failure episode, with fixed types and reasons only, and the recovery once.
+
 A change that lands while a foreground run is in progress triggers exactly one more run.
 
 iCloud and the iOS folder need a container identifier and a device qualification that the app does not have yet; they are not offered.

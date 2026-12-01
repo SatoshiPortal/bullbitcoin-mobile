@@ -11,7 +11,9 @@ final class MemoryBackupStorage implements BackupStorage {
 
   String _accountId = 'a';
   final Map<String, String> _scoped = {};
-  final Map<String, String> _pending = {};
+  final Map<String, ({String account, String pick})> _pending = {};
+  final Map<String, String?> _promoted = {};
+  int _picks = 0;
 
   /// Account the configured grant currently resolves to, for every scope that
   /// has not committed a choice of its own. Assigning it simulates a change
@@ -30,6 +32,8 @@ final class MemoryBackupStorage implements BackupStorage {
   int interactiveAuthorizations = 0;
   int commits = 0;
   int discards = 0;
+  int reconciles = 0;
+  int rollbacks = 0;
   final List<String> scopes = [];
   int discoveries = 0;
   bool failAfterCreate = false;
@@ -39,6 +43,11 @@ final class MemoryBackupStorage implements BackupStorage {
   Future<void> Function()? onRead;
   Future<void> Function()? onList;
   Future<void> Function()? onAuthorize;
+  Future<void> Function()? onCommit;
+  Future<void> Function()? onDiscover;
+
+  /// Fails every noninteractive authorization, as a storage that is down.
+  BackupStorageFailure? failAuthorize;
 
   @override
   final BackupDestination destination;
@@ -62,14 +71,18 @@ final class MemoryBackupStorage implements BackupStorage {
   }) async {
     scopes.add(scope);
     await onAuthorize?.call();
+    final failing = failAuthorize;
+    if (!interactive && failing != null) return Err(failing);
     if (interactive) {
       interactiveAuthorizations++;
-      _pending[scope] = discoveryAccountId;
+      final pick = 'pick${++_picks}';
+      _pending[scope] = (account: discoveryAccountId, pick: pick);
       return Ok(
         _Session(
           this,
           discoveryAccountId,
           accounts.putIfAbsent(discoveryAccountId, () => {}),
+          pick: pick,
         ),
       );
     }
@@ -77,23 +90,60 @@ final class MemoryBackupStorage implements BackupStorage {
     return Ok(_Session(this, account, accounts.putIfAbsent(account, () => {})));
   }
 
+  /// The pick still pending for [scope], if any.
+  String? pendingPick(String scope) => _pending[scope]?.pick;
+
+  /// The pick a test plants for [scope], as an interruption would leave it.
+  void leavePending(String scope, String account) =>
+      _pending[scope] = (account: account, pick: 'pick${++_picks}');
+
   @override
   Future<Result<void, BackupStorageFailure>> commitAuthorization({
     String scope = '',
+    required String pick,
   }) async {
-    final pending = _pending.remove(scope);
-    if (pending == null) return const Ok(null);
+    final pending = _pending[scope];
+    if (pending == null || pending.pick != pick) {
+      return const Err(BackupStoragePermissionRevokedFailure());
+    }
+    await onCommit?.call();
+    _pending.remove(scope);
     commits++;
-    _scoped[scope] = pending;
-    _accountId = pending;
+    // The old grant is kept until the caller's record is settled.
+    _promoted[scope] = _scoped[scope] ?? _accountId;
+    _scoped[scope] = pending.account;
+    _accountId = pending.account;
     return const Ok(null);
   }
 
   @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
+    String? pick,
   }) async {
-    if (_pending.remove(scope) != null) discards++;
+    final pending = _pending[scope];
+    if (pending == null || (pick != null && pending.pick != pick)) {
+      return const Ok(null);
+    }
+    _pending.remove(scope);
+    discards++;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
+    String scope = '',
+    String? selectedAccount,
+  }) async {
+    reconciles++;
+    if (_promoted.containsKey(scope)) {
+      final previous = _promoted.remove(scope);
+      if (previous != null && selectedAccount != _scoped[scope]) {
+        rollbacks++;
+        _scoped[scope] = previous;
+        _accountId = previous;
+      }
+    }
     return const Ok(null);
   }
 
@@ -101,6 +151,7 @@ final class MemoryBackupStorage implements BackupStorage {
   Future<Result<StorageReadSession, BackupStorageFailure>>
   authorizeForDiscovery() async {
     discoveries++;
+    await onDiscover?.call();
     return Ok(
       _Session(
         this,
@@ -118,8 +169,8 @@ final class _Session implements StorageSession {
   @override
   final StorageAccount account;
 
-  _Session(this.storage, String accountId, this.objects)
-    : account = StorageAccount(id: accountId);
+  _Session(this.storage, String accountId, this.objects, {String? pick})
+    : account = StorageAccount(id: accountId, pendingPick: pick);
 
   @override
   Future<Result<StoredObject, BackupStorageFailure>> create({

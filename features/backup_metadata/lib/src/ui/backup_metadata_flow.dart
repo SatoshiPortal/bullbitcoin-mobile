@@ -218,15 +218,20 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       ),
       onTurnOn: chosen.isEmpty || destination == null
           ? null
-          : () {
+          : () async {
               final reselect =
                   _changeDestination || destination != status.destination;
-              _changeDestination = false;
-              widget.settings.turnOn(
+              await widget.settings.turnOn(
                 destination: destination,
                 groups: chosen,
                 reselect: reselect,
               );
+              // The intent to choose again is spent only once a choice was
+              // made: after a cancelled or failed picker the next try asks
+              // again instead of silently reusing the old destination.
+              if (widget.settings.state is BackupMetadataSettingsConfirming) {
+                _changeDestination = false;
+              }
             },
     );
   }

@@ -25,19 +25,39 @@ abstract interface class BackupStorage {
     String scope = '',
   });
 
-  /// Makes the choice of the last interactive [authorize] for [scope] the
-  /// configured grant. The previous grant is released only when no scope and
-  /// no pending choice still uses it. A no-op without a pending choice.
+  /// Makes the pending choice identified by [pick] (the
+  /// [StorageAccount.pendingPick] of the interactive session) the configured
+  /// grant of [scope]. It fails when that choice is no longer the pending one:
+  /// a stale or replaced pick is never promoted.
+  ///
+  /// The previous grant keeps working until [reconcileAuthorization] learns
+  /// which one the caller's own record selects, so the caller records its
+  /// choice first and reconciles after.
   @useResult
   Future<Result<void, BackupStorageFailure>> commitAuthorization({
     String scope = '',
+    required String pick,
   });
 
-  /// Drops the pending choice of [scope] and releases it unless something
-  /// else still uses it. The configured grant is untouched.
+  /// Drops the pending choice of [scope]: only the one identified by [pick],
+  /// or any when [pick] is null. The configured grant is untouched, and the
+  /// choice is released unless something else still uses it.
   @useResult
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
+    String? pick,
+  });
+
+  /// Settles what an interruption may have left for [scope], given the
+  /// [selectedAccount] (a [StorageAccount.id]) the caller's record selects, or
+  /// null for none: a promotion whose choice the record does not select is
+  /// rolled back, one it selects releases the old grant, an abandoned pending
+  /// choice is dropped, and permissions no scope refers to are released. A
+  /// no-op for backends that keep no such state.
+  @useResult
+  Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
+    String scope = '',
+    String? selectedAccount,
   });
 
   /// Opens a temporary view of a destination to find restore files.
@@ -96,7 +116,11 @@ final class StorageAccount {
   final String id;
   final String? displayName;
 
-  const StorageAccount({required this.id, this.displayName});
+  /// Identifies the unconfirmed choice a session opened by an interactive
+  /// authorization stands for; null when the grant was already configured.
+  final String? pendingPick;
+
+  const StorageAccount({required this.id, this.displayName, this.pendingPick});
 }
 
 final class StoredObject {

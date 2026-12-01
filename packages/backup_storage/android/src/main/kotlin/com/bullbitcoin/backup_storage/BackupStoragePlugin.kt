@@ -67,6 +67,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "pick" -> respond(result) { pick(result) }
+            "persisted" -> io.execute { respond(result) { result.success(persistedTrees()) } }
             "inspect", "list", "create", "read", "delete", "release" ->
                 io.execute { respond(result) { result.success(operate(call)) } }
             else -> result.notImplemented()
@@ -168,6 +169,11 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
             else -> throw FolderError("unexpected")
         }
     }
+
+    /** The tree permissions this app keeps: the plugin owns every one of them. */
+    private fun persistedTrees(): List<String> = resolver.persistedUriPermissions
+        .filter { DocumentsContract.isTreeUri(it.uri) && it.isReadPermission && it.isWritePermission }
+        .map { it.uri.toString() }
 
     private fun hasGrant(tree: Uri) = resolver.persistedUriPermissions.any {
         it.uri == tree && it.isReadPermission && it.isWritePermission

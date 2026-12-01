@@ -42,9 +42,10 @@ abstract interface class BackupMetadataRepository {
   });
 
   /// Drops a staged destination the user declined, and the pending choice
-  /// that came with it.
+  /// that came with it: [pick] only, or any pending choice of the view when
+  /// there is none.
   @useResult
-  Future<Result<void, BackupMetadataFailure>> discardStaged();
+  Future<Result<void, BackupMetadataFailure>> discardStaged({String? pick});
 
   /// Turns the feature on for [groups] in one conditional write, only if the
   /// single-use identifier, the destination, the account, the generation, the

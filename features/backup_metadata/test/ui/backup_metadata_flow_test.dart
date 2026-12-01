@@ -124,7 +124,9 @@ final class _Repository implements BackupMetadataRepository {
   }
 
   @override
-  Future<Result<void, BackupMetadataFailure>> discardStaged() async {
+  Future<Result<void, BackupMetadataFailure>> discardStaged({
+    String? pick,
+  }) async {
     calls.add('discard');
     staged = null;
     return const Ok(null);
@@ -520,6 +522,28 @@ void main() {
       await tapText(tester, l10n.walletsTitle);
       await tapText(tester, l10n.turnOn);
       expect(repository.reselects, [false]);
+      await tapText(tester, l10n.cancel);
+    });
+
+    testWidgets('a cancelled picker keeps the intent to choose again', (
+      tester,
+    ) async {
+      repository
+        ..destination = BackupDestination.googleDrive
+        ..included = {'g'};
+      await pump(tester);
+      await tapText(tester, l10n.destination);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+
+      repository.failConfigure = true;
+      await tapText(tester, l10n.turnOn);
+      expect(repository.reselects, [true]);
+      await tester.pump(const Duration(seconds: 4));
+
+      repository.failConfigure = false;
+      await tapText(tester, l10n.turnOn);
+      expect(repository.reselects, [true, true]);
       await tapText(tester, l10n.cancel);
     });
 
