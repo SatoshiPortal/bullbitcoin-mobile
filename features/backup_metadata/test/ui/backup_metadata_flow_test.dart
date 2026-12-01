@@ -71,6 +71,7 @@ final class _Repository implements BackupMetadataRepository {
   /// Groups beyond [group], such as a watch-only wallet or a shared key.
   final List<BackupGroup> others = [];
   bool pending = false;
+  List<UnsupportedWallet> unsupported = const [];
   String? savedName;
 
   List<BackupGroup> get allGroups => [group, ...others];
@@ -108,7 +109,7 @@ final class _Repository implements BackupMetadataRepository {
                     (accountChanged ? BackupActionReason.accountChanged : null),
         ),
     ],
-    unsupported: const [],
+    unsupported: unsupported,
     unattributedCount: 0,
   );
 
@@ -1020,6 +1021,68 @@ void main() {
       await tapText(tester, l10n.continueAction);
       expect(find.text(l10n.accountTitle), findsNothing);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+    });
+  });
+
+  group('unsupported wallets', () {
+    Future<void> toWallets(WidgetTester tester) async {
+      repository.unsupported = const [
+        UnsupportedWallet(
+          walletId: 'silent-payments',
+          reason: UnsupportedReason.silentPayments,
+        ),
+        UnsupportedWallet(
+          walletId: '3f9c-raw-identifier',
+          reason: UnsupportedReason.other,
+        ),
+      ];
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await continueLocation(tester);
+    }
+
+    testWidgets('each says why once, under a readable name', (tester) async {
+      final handle = tester.ensureSemantics();
+      await toWallets(tester);
+
+      expect(find.text(l10n.silentPaymentsWallet), findsOneWidget);
+      expect(find.text(l10n.unsupportedWallet), findsOneWidget);
+      expect(find.text('silent-payments'), findsNothing);
+      expect(find.textContaining('raw-identifier'), findsNothing);
+      // The reason appears once per wallet, not as a subtitle and a warning.
+      expect(find.text(l10n.unsupported), findsNWidgets(2));
+      final label = tester
+          .getSemantics(
+            find.bySemanticsLabel(RegExp(l10n.silentPaymentsWallet)),
+          )
+          .label;
+      expect(
+        RegExp(RegExp.escape(l10n.unsupported)).allMatches(label),
+        hasLength(1),
+      );
+      await accessible(tester);
+      handle.dispose();
+    });
+
+    testWidgets('their switches are off and cannot be turned on', (
+      tester,
+    ) async {
+      await toWallets(tester);
+      final switches = tester
+          .widgetList<BullSwitch>(find.byType(BullSwitch))
+          .toList();
+      // Savings is on; the two unsupported wallets are off and inert.
+      expect(switches.map((s) => s.value), [true, false, false]);
+      expect(switches[1].onChanged, isNull);
+      expect(switches[2].onChanged, isNull);
+    });
+
+    testWidgets('they are never part of the confirmed wallets', (tester) async {
+      await toWallets(tester);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, l10n.turnOn);
+      expect(repository.included, {'g'});
     });
   });
 
