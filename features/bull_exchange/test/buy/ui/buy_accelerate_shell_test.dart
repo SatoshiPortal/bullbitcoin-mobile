@@ -27,7 +27,6 @@ Future<void> _pump(
           state,
           unit: BitcoinUnit.sats,
           onEvent: events.add,
-          openOrder: (_) {},
         ),
       ),
     ),

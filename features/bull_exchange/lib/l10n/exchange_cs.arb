@@ -873,10 +873,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "Zobrazit podrobnosti",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "Každou hodinu",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "Zobrazit QR kód",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "Zobrazit podrobnosti",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "Čeština",
   "@paySinpeOrigen": {
@@ -1216,10 +1208,6 @@
   "sellAdvancedSettings": "Pokročilé nastavení",
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payViewDetails": "Zobrazit podrobnosti",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "closeDialogButton": "Zavřít",
   "@closeDialogButton": {

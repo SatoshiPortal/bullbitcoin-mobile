@@ -435,20 +435,6 @@ abstract class ReceiveState with _$ReceiveState {
       !isWaitingForPayjoinSender &&
       (payjoin?.canManuallyBroadcastOriginalAt(clock.now()) ?? false);
 
-  /// True when the payjoin session resolved via the plain-broadcast fallback
-  /// specifically because the sender's amount fell below the configured
-  /// anti-probing minimum. Exact, not a heuristic: the repository declines
-  /// below-minimum requests before any negotiation is attempted, so no other
-  /// abort path is reachable for such an amount.
-  bool get isPayjoinBelowMinimum {
-    final amountSat = payjoin?.amountSat;
-    final minAmountSat = payjoinMinAmountSat;
-    return payjoin?.isAborted == true &&
-        amountSat != null &&
-        minAmountSat != null &&
-        amountSat < minAmountSat;
-  }
-
   /// True while it is not yet settled whether this address will carry a
   /// payjoin endpoint. [paymentRequest] waits on it so the QR never flips
   /// from an address-only URI to a `pj=` BIP21 mid-display.

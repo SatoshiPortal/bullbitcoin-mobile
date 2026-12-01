@@ -1052,12 +1052,8 @@
   "@paymentStatusRefunded": {
     "description": "Payment status: refunded"
   },
-  "transactionDetailViewStatus": "View status",
-  "@transactionDetailViewStatus": {
-    "description": "Button under a payment's details that opens its live status while the payment is in progress"
-  },
-  "transactionDetailViewDetails": "View details",
-  "@transactionDetailViewDetails": {
-    "description": "Button at the bottom of a payment's live status that opens its details"
+  "transactionPayjoinSentWithout": "Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.",
+  "@transactionPayjoinSentWithout": {
+    "description": "Explains an aborted Payjoin send: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead."
   }
 }

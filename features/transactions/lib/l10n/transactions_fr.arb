@@ -272,6 +272,5 @@
   "transactionListPending": "En attente",
   "viewerCopyLinkDisclosePayjoin": "Copier le lien (révèle le Payjoin)",
   "viewerViewInExplorerDisclosePayjoin": "Voir dans l’explorateur (révèle le Payjoin)",
-  "transactionDetailViewStatus": "Voir le statut",
-  "transactionDetailViewDetails": "Voir les détails"
+  "transactionPayjoinSentWithout": "Envoyé sans Payjoin : le destinataire n’a pas terminé le Payjoin, donc une transaction classique a été diffusée."
 }

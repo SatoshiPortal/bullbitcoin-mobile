@@ -170,9 +170,6 @@ void main() {
               poll: PollReceiveWalletUsecase((_, {required isActive}) async {}),
               openHome: (context) => context.go('/review-home'),
               openPayjoinSettings: (_) {},
-              successAnimation: const AssetImage(
-                'assets/animations/success_tick.gif',
-              ),
             ),
           ],
         );

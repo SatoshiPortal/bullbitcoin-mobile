@@ -2144,10 +2144,6 @@
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "receivePaymentInProgress": "Platba v průběhu",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "receiveBoltzSwapFee": "Boltz Swap poplatek",
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
@@ -3363,10 +3359,6 @@
   "swapDoNotUninstallWarning": "Neodinstalovávejte aplikaci, dokud se swap nedokončí!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "sendViewDetails": "Zobrazit podrobnosti",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendSubmarineSwap": "Submarine Swap",
   "@sendSubmarineSwap": {

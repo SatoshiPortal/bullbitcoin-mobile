@@ -128,7 +128,11 @@ BuyOrder buyOrder({
   isTestnet: true,
 ) as BuyOrder;
 
-Order sellOrder() => Order.sell(
+Order sellOrder({
+  OrderPayinStatus payin = OrderPayinStatus.inProgress,
+  OrderPayoutStatus payout = OrderPayoutStatus.inProgress,
+  OrderPaymentMethod method = OrderPaymentMethod.bitcoin,
+}) => Order.sell(
   orderId: 'sell',
   orderType: OrderType.sell,
   message: OrderMessage(code: '', message: ''),
@@ -137,10 +141,29 @@ Order sellOrder() => Order.sell(
   payinCurrency: 'BTC',
   payoutAmount: 100,
   payoutCurrency: 'CAD',
-  payinMethod: OrderPaymentMethod.bitcoin,
+  payinMethod: method,
   payoutMethod: OrderPaymentMethod.cadBalance,
   orderStatus: OrderStatus.inProgress,
-  payinStatus: OrderPayinStatus.inProgress,
+  payinStatus: payin,
+  payoutStatus: payout,
+  createdAt: DateTime.utc(2026),
+  isTestnet: true,
+);
+
+/// A pay order whose two legs are fiat: nothing to draw on a chain.
+Order fiatOnlyPayOrder() => Order.fiatPayment(
+  orderId: 'pay',
+  orderType: OrderType.fiatPayment,
+  message: OrderMessage(code: '', message: ''),
+  orderNumber: 3,
+  payinAmount: 100,
+  payinCurrency: 'CRC',
+  payoutAmount: 100,
+  payoutCurrency: 'CRC',
+  payinMethod: OrderPaymentMethod.sinpe,
+  payoutMethod: OrderPaymentMethod.sinpe,
+  orderStatus: OrderStatus.inProgress,
+  payinStatus: OrderPayinStatus.completed,
   payoutStatus: OrderPayoutStatus.inProgress,
   createdAt: DateTime.utc(2026),
   isTestnet: true,

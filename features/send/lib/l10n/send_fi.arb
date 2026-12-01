@@ -140,7 +140,6 @@
   "sendSwapInitiated": "Swap on aloitettu",
   "sendSwapWillTakeTime": "Vahvistuminen vie jonkin aikaa",
   "sendSuccessfullySent": "Lähetys onnistui",
-  "sendViewDetails": "Näytä tiedot",
   "sendShowPsbt": "Näytä PSBT",
   "sendSignWithLedger": "Allekirjoita Ledgerillä",
   "sendSignWithBitBox": "Allekirjoita BitBoxilla",

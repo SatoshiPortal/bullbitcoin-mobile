@@ -918,10 +918,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "Ver detalhes",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "Cada hora",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -984,10 +980,6 @@
   "sellShowQrCode": "Mostrar código QR",
   "@sellShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "Ver detalhes",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "payShowQrCode": "Mostrar código QR",
   "@payShowQrCode": {
@@ -1212,10 +1204,6 @@
   "sellSelectCoinsManually": "Selecione moedas manualmente",
   "@sellSelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payViewDetails": "Ver detalhes",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "sellLiquidNetwork": "Rede líquida",
   "@sellLiquidNetwork": {

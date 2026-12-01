@@ -599,10 +599,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "buyViewDetails": "Jaankari dekho",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "buyAccelerateTransaction": "Transaction Tez Karo",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1106,10 +1102,6 @@
   "@sellSendPaymentNetworkFees": {
     "description": "Field label for network fees"
   },
-  "sellViewDetailsButton": "Details dekho",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
-  },
   "sellKycPendingTitle": "KYC ID Verification Baaki Hai",
   "@sellKycPendingTitle": {
     "description": "Title shown when KYC verification is pending"
@@ -1185,10 +1177,6 @@
   "payQrCode": "QR Code",
   "@payQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payViewDetails": "Details dekhein",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "paySinpeReceipt": "SINPE Receipt",
   "@paySinpeReceipt": {

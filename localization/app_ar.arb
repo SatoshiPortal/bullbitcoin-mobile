@@ -1885,10 +1885,6 @@
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "receivePaymentInProgress": "المدفوعات الجارية",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "receiveBoltzSwapFee": "Boltz Swap Fee",
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
@@ -3033,10 +3029,6 @@
   "swapDoNotUninstallWarning": "لا تحذف التطبيق حتى تكتمل المبادلة!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "sendViewDetails": "التفاصيل",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendSubmarineSwap": "غواصة سواب",
   "@sendSubmarineSwap": {

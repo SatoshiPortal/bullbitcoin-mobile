@@ -889,10 +889,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "더 보기",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "매시간",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "QR 코드 보기",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "더 보기",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "주요 특징",
   "@paySinpeOrigen": {
@@ -1220,10 +1212,6 @@
   "sellAdvancedSettings": "고급 설정",
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payViewDetails": "더 보기",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "viewerTapToCopy": "복사하려면 탭하세요",
   "invoiceViewerTitle": "인보이스",

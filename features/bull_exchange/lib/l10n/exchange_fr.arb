@@ -599,7 +599,6 @@
     }
   },
   "buyPayoutWillBeSentIn": "Votre paiement sera envoyé dans ",
-  "buyViewDetails": "Voir les détails",
   "buyAccelerateTransaction": "Accélérer la transaction",
   "buyGetConfirmedFaster": "Faites-la confirmer plus rapidement",
   "buyConfirmExpressWithdrawal": "Confirmer le retrait express",
@@ -776,7 +775,6 @@
   "payCopyInvoice": "Copier la Facture",
   "payShowQrCode": "Afficher le code QR",
   "payQrCode": "Code QR",
-  "payViewDetails": "Voir les détails",
   "paySinpeEnviado": "SINPE ENVIADO !",
   "payOrderDetails": "Détails de la commande",
   "paySinpeMonto": "Montant",
@@ -791,7 +789,6 @@
   "closeDialogButton": "Fermer",
   "sellCompleteKYC": "Compléter le KYC",
   "sellSendPaymentNetworkFees": "Frais de réseau",
-  "sellViewDetailsButton": "Voir les détails",
   "sellKycPendingTitle": "Vérification KYC en attente",
   "sellKycPendingDescription": "Vous devez d'abord compléter la vérification d'identité",
   "viewerTapToCopy": "Appuyez pour copier",

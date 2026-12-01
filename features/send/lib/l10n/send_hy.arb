@@ -145,7 +145,6 @@
   "sendSwapInitiated": "Փոխանակումը սկսվել է",
   "sendSwapWillTakeTime": "Հաստատվելու համար որոշ ժամանակ կպահանջվի",
   "sendSuccessfullySent": "Հաջողությամբ ուղարկվեց",
-  "sendViewDetails": "Դիտել մանրամասները",
   "sendShowPsbt": "Ցուցադրել PSBT-ն",
   "sendSignWithLedger": "Ստորագրել Ledger-ով",
   "sendSignWithBitBox": "Ստորագրել BitBox-ով",

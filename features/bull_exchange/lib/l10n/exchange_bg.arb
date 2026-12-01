@@ -741,10 +741,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "buyViewDetails": "Виж подробности",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "buyPaymentMethod": "Начин на плащане",
   "@buyPaymentMethod": {
     "description": "Label for payment method dropdown"
@@ -1077,15 +1073,10 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "payViewDetails": "Виж подробности",
-  "@payViewDetails": {
-    "description": "Button to view order details"
-  },
   "viewerTapToCopy": "Натиснете за копиране",
   "invoiceViewerTitle": "Фактура",
   "paySinpeReceipt": "SINPE разписка",
   "sellSendPaymentNetworkFees": "Мрежови такси",
-  "sellViewDetailsButton": "Виж детайлите",
   "sellKycPendingTitle": "Изчаква се проверка на самоличността (KYC)",
   "sellKycPendingDescription": "Първо трябва да завършите проверка на самоличността",
   "sellErrorFeesUnavailable": "Мрежовите такси не можаха да бъдат заредени. Проверете връзката си и опитайте отново.",

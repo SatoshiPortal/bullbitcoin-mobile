@@ -272,6 +272,5 @@
   "paymentStatusExpired": "Expirado",
   "paymentStatusRefundInProgress": "Reembolso en curso",
   "paymentStatusRefunded": "Reembolsado",
-  "transactionDetailViewStatus": "Ver estado",
-  "transactionDetailViewDetails": "Ver detalles"
+  "transactionPayjoinSentWithout": "Enviado sin Payjoin: el destinatario no completó el Payjoin, así que se transmitió una transacción estándar."
 }

@@ -2149,10 +2149,6 @@
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "receivePaymentInProgress": "भुगतान प्रगति में है",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "receiveBoltzSwapFee": "Boltz Swap शुल्क",
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
@@ -3441,10 +3437,6 @@
   "swapDoNotUninstallWarning": "जब तक स्वैप पूरा नहीं हो जाता, ऐप अनइंस्टॉल न करें!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "sendViewDetails": "विवरण देखें",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendSubmarineSwap": "सबमरीन स्वैप",
   "@sendSubmarineSwap": {

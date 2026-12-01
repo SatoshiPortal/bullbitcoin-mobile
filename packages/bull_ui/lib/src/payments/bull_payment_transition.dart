@@ -8,8 +8,8 @@ import 'bull_payment_animation.dart';
 import 'bull_payment_progress.dart';
 import 'bull_payment_step_rail.dart';
 
-/// Hosts the presentation of one payment attempt. Skipping dismisses only
-/// the presentation; neither callback starts, cancels, or settles a payment.
+/// Hosts the presentation of one payment attempt. Dismissing it only hides the
+/// presentation; no callback starts, cancels, or settles a payment.
 class BullPaymentTransition extends StatefulWidget {
   final BullPaymentNetwork network;
   final BullPaymentPhase phase;
@@ -23,13 +23,8 @@ class BullPaymentTransition extends StatefulWidget {
   final String? descriptor;
   final String status;
 
-  /// Label of the skip button. The button shows only when both [skipLabel] and
-  /// [onSkip] are set and [bottom] is null.
-  final String? skipLabel;
-  final VoidCallback? onSkip;
-
-  /// Replaces the skip button, in its slot under the step rail, with an owner
-  /// supplied control (for example a view switch).
+  /// Owner supplied control shown under the step rail (for example the
+  /// Status | Details switch).
   final Widget? bottom;
   final VoidCallback? onBackdropTap;
   final VoidCallback? onBack;
@@ -44,8 +39,6 @@ class BullPaymentTransition extends StatefulWidget {
     this.statusTag,
     this.descriptor,
     required this.status,
-    this.skipLabel,
-    this.onSkip,
     this.bottom,
     this.onBackdropTap,
     this.onBack,
@@ -119,8 +112,6 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     final palette =
         Theme.of(context).extension<PaymentAnimationPalette>() ??
         PaymentAnimationPalette.standard;
-    final onSkip = widget.onSkip;
-    final skipLabel = widget.skipLabel;
     final successful = !showIntro && widget.phase == BullPaymentPhase.success;
     final headline = successful
         ? widget.progress?.steps.last ?? widget.status
@@ -224,17 +215,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                               palette: palette,
                               reduced: _reduced,
                             ),
-                          if (widget.bottom case final bottom?)
-                            bottom
-                          else if (onSkip != null && skipLabel != null)
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                foregroundColor: palette.foreground,
-                                minimumSize: const Size(48, 48),
-                              ),
-                              onPressed: onSkip,
-                              child: Text(skipLabel),
-                            ),
+                          ?widget.bottom,
                         ],
                       ),
                     ),

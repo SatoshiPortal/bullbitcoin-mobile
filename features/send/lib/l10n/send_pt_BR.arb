@@ -461,10 +461,6 @@
   "@sendAmount": {
     "description": "Label for the transaction amount"
   },
-  "sendViewDetails": "Ver detalhes",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
-  },
   "sendErrorConfirmationFailed": "Confirmação Falhada",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"

@@ -412,11 +412,6 @@ class AppRouter {
         : null,
     openCoins: CoinsNavigation.replace,
     orderUnderReview: (order) => OrderSwapUnderReviewCard(orderSwap: order),
-    pollSettlement: (id, {required isActive}) =>
-        locator<OverviewSynchronization>().coordinator.pollWallet(
-          id,
-          isActive: isActive,
-        ),
   );
 
   static final GoRouter router = GoRouter(

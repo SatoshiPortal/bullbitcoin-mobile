@@ -233,7 +233,6 @@
   "receiveUnableToVerifyAddress": "ঠিকনা যাচাই কৰিবলৈ অক্ষম: Wallet বা ঠিকনাৰ তথ্য অনুপস্থিত",
   "receivePaymentReceived": "পৰিশোধ গ্ৰহণ হৈছে!",
   "receiveDetails": "বিৱৰণ",
-  "receivePaymentInProgress": "পৰিশোধ চলি আছে",
   "receiveBitcoinTransactionWillTakeTime": "Bitcoin লেনদেন নিশ্চিত হ'বলৈ সময় লাগিব।",
   "receiveConfirmedInFewSeconds": "এয়া কেইছেকেণ্ডমানৰ ভিতৰত নিশ্চিত হ'ব",
   "receivePayjoinInProgress": "Payjoin চলি আছে",
@@ -1576,10 +1575,6 @@
   "sendSuccessfullySent": "সফলভাৱে পঠোৱা হৈছে",
   "@sendSuccessfullySent": {
     "description": "Title for successful send completion"
-  },
-  "sendViewDetails": "বিৱৰণ চাওক",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendShowPsbt": "PSBT দেখুৱাওক",
   "@sendShowPsbt": {

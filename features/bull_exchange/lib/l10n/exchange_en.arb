@@ -2515,10 +2515,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "buyViewDetails": "View details",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "buyAccelerateTransaction": "Accelerate Transaction",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -3176,10 +3172,6 @@
   "@payQrCode": {
     "description": "Title for QR code bottom sheet"
   },
-  "payViewDetails": "View details",
-  "@payViewDetails": {
-    "description": "Button to view order details"
-  },
   "paySinpeReceipt": "SINPE Receipt",
   "@paySinpeReceipt": {
     "description": "Title for SINPE receipt bottom sheet"
@@ -3267,10 +3259,6 @@
   "exchangePaymentSentRefreshingOrder": "Payment sent, refreshing your order…",
   "@exchangePaymentSentRefreshingOrder": {
     "description": "In-flight status shown after the sell payment transaction is broadcast, while waiting for the order to reflect it"
-  },
-  "sellViewDetailsButton": "View details",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "sellKycPendingTitle": "KYC ID Verification Pending",
   "@sellKycPendingTitle": {

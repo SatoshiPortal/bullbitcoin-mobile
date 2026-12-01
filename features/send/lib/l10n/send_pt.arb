@@ -177,7 +177,6 @@
   "sendErrorAmountBelowSwapLimitsBitcoin": "Considere financiar Pagamentos Instantâneos para fazer pagamentos menores.",
   "sendCoinControl": "Controle de moeda",
   "sendAdvancedOptions": "Opções avançadas",
-  "sendViewDetails": "Ver detalhes",
   "transactionNetworkLiquid": "Líquido",
   "coreWalletTransactionStatusConfirmed": "Confirmado",
   "sendErrorBuildFailed": "Não foi possível preparar este pagamento. Tente novamente.",

@@ -574,7 +574,6 @@
     }
   },
   "buyPayoutWillBeSentIn": "আপোনাৰ পেআউট পঠোৱা হ'ব ",
-  "buyViewDetails": "বিৱৰণ চাওক",
   "buyAccelerateTransaction": "লেনদেন ত্বৰান্বিত কৰক",
   "buyGetConfirmedFaster": "দ্ৰুতভাৱে নিশ্চিত কৰাওক",
   "buyConfirmExpressWithdrawal": "এক্সপ্ৰেছ উত্তোলন নিশ্চিত কৰক",
@@ -918,7 +917,6 @@
   "payCopyInvoice": "Invoice কপি কৰক",
   "payShowQrCode": "QR code দেখুৱাওক",
   "payQrCode": "QR Code",
-  "payViewDetails": "বিৱৰণ চাওক",
   "paySinpeEnviado": "SINPE ENVIADO!",
   "payOrderDetails": "অৰ্ডাৰ বিৱৰণ",
   "paySinpeMonto": "পৰিমাণ",
@@ -944,10 +942,6 @@
   "sellSendPaymentNetworkFees": "নেটৱৰ্ক মাচুল",
   "@sellSendPaymentNetworkFees": {
     "description": "Field label for network fees"
-  },
-  "sellViewDetailsButton": "বিৱৰণ চাওক",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "sellKycPendingTitle": "KYC পৰিচয় যাচাই অপেক্ষাৰত",
   "@sellKycPendingTitle": {

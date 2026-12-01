@@ -1710,10 +1710,6 @@
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "receivePaymentInProgress": "Πληρωμή σε πρόοδο",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "receiveBoltzSwapFee": "Boltz Swap Fee",
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
@@ -2624,10 +2620,6 @@
   "swapDoNotUninstallWarning": "Μην απεγκαταστήσετε την εφαρμογή μέχρι να ολοκληρωθεί η ανταλλαγή!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "sendViewDetails": "Λεπτομέρειες",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendSubmarineSwap": "Submarine Swap",
   "@sendSubmarineSwap": {

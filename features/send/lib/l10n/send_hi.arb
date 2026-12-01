@@ -486,10 +486,6 @@
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "sendViewDetails": "विवरण देखें",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
-  },
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
