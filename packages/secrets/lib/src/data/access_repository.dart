@@ -451,7 +451,9 @@ final class AccessRepository {
     final cooldown = _cooldownMilliseconds(state.failedAttempts);
     if (until - now <= cooldown) return state;
     return state.copyWith(
-      lockedUntil: Value(cooldown == 0 ? null : now + cooldown),
+      lockedUntil: Value(
+        cooldown == 0 ? null : (now + cooldown).clamp(-_maxEpoch, _maxEpoch),
+      ),
     );
   }
 
