@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:swaps/order_swaps.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,7 +8,7 @@ void main() {
       () => OrderSwapRecord(
         localId: 'local-1',
         purpose: OrderSwapPurpose.sendLightning,
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         inNetwork: OrderSwapNetwork.liquid,
         outNetwork: OrderSwapNetwork.lightning,
         isInAmountFixed: false,
@@ -28,7 +29,7 @@ void main() {
   }) => OrderSwapRecord(
     localId: 'local-1',
     purpose: OrderSwapPurpose.sendLightning,
-    environment: OrderSwapEnvironment.testnet,
+    network: LiquidNetwork.testnet,
     inNetwork: OrderSwapNetwork.liquid,
     outNetwork: outNetwork,
     isInAmountFixed: false,
@@ -50,6 +51,25 @@ void main() {
     );
   });
 
+  test('requires the canonical network chain to match the on-chain route', () {
+    expect(
+      () => OrderSwapRecord(
+        localId: 'local-1',
+        purpose: OrderSwapPurpose.sendLightning,
+        network: BitcoinNetwork.testnet,
+        inNetwork: OrderSwapNetwork.liquid,
+        outNetwork: OrderSwapNetwork.lightning,
+        isInAmountFixed: false,
+        requestedAmountSat: BigInt.from(1000),
+        destination: 'destination',
+        fallback: 'fallback',
+        createdAt: DateTime.utc(2026),
+        localStatus: OrderSwapLocalStatus.creating,
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('only known final local states are terminal', () {
     expect(OrderSwapLocalStatus.completed.isTerminal, isTrue);
     expect(OrderSwapLocalStatus.refunded.isTerminal, isTrue);
@@ -64,7 +84,7 @@ void main() {
       () => OrderSwapRecord(
         localId: 'local-1',
         purpose: OrderSwapPurpose.sendLightning,
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         inNetwork: OrderSwapNetwork.liquid,
         outNetwork: OrderSwapNetwork.lightning,
         isInAmountFixed: false,
@@ -83,7 +103,7 @@ void main() {
       () => OrderSwapRecord(
         localId: 'local-1',
         purpose: OrderSwapPurpose.sendLightning,
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         inNetwork: OrderSwapNetwork.liquid,
         outNetwork: OrderSwapNetwork.lightning,
         isInAmountFixed: false,
@@ -195,7 +215,7 @@ void main() {
     final funded = OrderSwapRecord(
       localId: 'local-1',
       purpose: OrderSwapPurpose.sendLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       inNetwork: OrderSwapNetwork.liquid,
       outNetwork: OrderSwapNetwork.lightning,
       isInAmountFixed: false,
@@ -220,7 +240,7 @@ void main() {
       final unfunded = OrderSwapRecord(
         localId: 'local-1',
         purpose: OrderSwapPurpose.sendLightning,
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         inNetwork: OrderSwapNetwork.liquid,
         outNetwork: OrderSwapNetwork.lightning,
         isInAmountFixed: false,
@@ -247,7 +267,7 @@ void main() {
         final record = OrderSwapRecord(
           localId: 'local-1',
           purpose: OrderSwapPurpose.sendLightning,
-          environment: OrderSwapEnvironment.testnet,
+          network: LiquidNetwork.testnet,
           inNetwork: OrderSwapNetwork.liquid,
           outNetwork: OrderSwapNetwork.lightning,
           isInAmountFixed: false,
@@ -272,7 +292,7 @@ void main() {
     final record = OrderSwapRecord(
       localId: 'local-1',
       purpose: OrderSwapPurpose.receiveLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       inNetwork: OrderSwapNetwork.lightning,
       outNetwork: OrderSwapNetwork.liquid,
       isInAmountFixed: true,
@@ -314,7 +334,7 @@ void main() {
 OrderSwapRecord _quotedRecord() => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.sendLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.liquid,
   outNetwork: OrderSwapNetwork.lightning,
   isInAmountFixed: false,

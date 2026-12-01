@@ -30,39 +30,6 @@ bool preimageMatchesInvoice({
   }
 }
 
-/// Mirrors the app's wallet network enum so engine call sites read the same.
-enum Network {
-  bitcoinMainnet,
-  bitcoinTestnet,
-  liquidMainnet,
-  liquidTestnet,
-  bitcoinRegtest,
-  liquidRegtest;
-
-  factory Network.fromEnvironment({
-    required NetworkEnv environment,
-    required bool isLiquid,
-  }) => switch ((environment, isLiquid)) {
-    (NetworkEnv.mainnet, false) => bitcoinMainnet,
-    (NetworkEnv.mainnet, true) => liquidMainnet,
-    (NetworkEnv.testnet, false) => bitcoinTestnet,
-    (NetworkEnv.testnet, true) => liquidTestnet,
-    (NetworkEnv.regtest, false) => bitcoinRegtest,
-    (NetworkEnv.regtest, true) => liquidRegtest,
-    (NetworkEnv.signet, _) => throw ArgumentError('Unsupported swap network'),
-  };
-  NetworkEnv get environment => switch (this) {
-    bitcoinMainnet || liquidMainnet => NetworkEnv.mainnet,
-    bitcoinTestnet || liquidTestnet => NetworkEnv.testnet,
-    bitcoinRegtest || liquidRegtest => NetworkEnv.regtest,
-  };
-  bool get isLiquid =>
-      this == liquidMainnet || this == liquidTestnet || this == liquidRegtest;
-  bool get isBitcoin => !isLiquid;
-  bool get isTestnet => environment == NetworkEnv.testnet;
-  bool get isMainnet => environment == NetworkEnv.mainnet;
-}
-
 /// One resolved electrum server for a single attempt. Produced by the
 /// electrum runner the app injects into the repository.
 class ElectrumConnection {
@@ -185,6 +152,11 @@ abstract class LockupChain {
     required NetworkEnv environment,
     void Function()? requireAdmission,
   });
+}
+
+/// A provider id alone cannot select one row when both chains contain it.
+final class SwapAmbiguousIdentityException implements Exception {
+  const SwapAmbiguousIdentityException();
 }
 
 class SwapsException implements Exception {

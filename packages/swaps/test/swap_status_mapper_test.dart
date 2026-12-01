@@ -1,7 +1,9 @@
+import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/swap_status_mapper.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -13,6 +15,10 @@ void main() {
         id: 'sub-1',
         type: SwapType.liquidToLightning.name,
         status: status,
+        network: swapNetworkForType(
+          SwapType.liquidToLightning,
+          NetworkEnv.mainnet,
+        ).persistenceCode,
         keyIndex: 0,
         creationTime: DateTime(2026, 9).millisecondsSinceEpoch,
         sendWalletId: 'w-liquid',

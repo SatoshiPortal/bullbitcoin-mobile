@@ -1,4 +1,10 @@
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show
+        BitcoinNetwork,
+        LiquidNetwork,
+        Network,
+        NetworkEnv,
+        NetworkPersistenceCode;
 import 'package:rust_bindings/boltz.dart' as frb;
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' show Err, Ok;
@@ -12,6 +18,7 @@ import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/entities/swap_route.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
 import 'package:swaps/src/data/models/swap_tx_outspend_model.dart';
@@ -104,6 +111,7 @@ void main() {
     id: 'D5gdAL9UI29W',
     type: type.name,
     status: status,
+    network: swapNetworkForType(type, NetworkEnv.mainnet).persistenceCode,
     keyIndex: 0,
     creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
     sendWalletId: 'w-liquid',
@@ -170,25 +178,25 @@ void main() {
     boltz = _MockBoltzDatasource();
     lockupChain = _FakeLockupChain();
     storage = _MockSwapStorage();
-    when(() => storage.isRegtestStore).thenReturn(false);
     when(() => boltz.environment).thenReturn(NetworkEnv.mainnet);
     walletTxs.clear();
     refreshedHistoryUnavailable = false;
     when(() => boltz.storage).thenReturn(storage);
-    when(() => storage.fetch(any())).thenAnswer((_) async => chainModel());
+    when(() => storage.fetchUnique(any(), any()))
+        .thenAnswer((_) async => chainModel());
     stores.clear();
     when(() => storage.store(any())).thenAnswer((inv) async {
       stores.add(inv.positionalArguments.first as SwapModel);
     });
-    // The per-swap write lock is a pass-through here: run the closure.
-    when(() => storage.mutate<Swap>(any(), any())).thenAnswer(
-      (inv) => (inv.positionalArguments[1] as Future<Swap> Function())(),
+    // The by-id write lock is a pass-through here: run the closure.
+    when(() => storage.mutateAny<Swap>(any(), any(), any())).thenAnswer(
+      (inv) => (inv.positionalArguments[2] as Future<Swap> Function())(),
     );
-    when(() => storage.mutate<void>(any(), any())).thenAnswer(
-      (inv) => (inv.positionalArguments[1] as Future<void> Function())(),
+    when(() => storage.mutateAny<void>(any(), any(), any())).thenAnswer(
+      (inv) => (inv.positionalArguments[2] as Future<void> Function())(),
     );
-    when(() => storage.mutate<SwapModel>(any(), any())).thenAnswer(
-      (inv) => (inv.positionalArguments[1] as Future<SwapModel> Function())(),
+    when(() => storage.mutateAny<SwapModel>(any(), any(), any())).thenAnswer(
+      (inv) => (inv.positionalArguments[2] as Future<SwapModel> Function())(),
     );
     when(
       () => boltz.getChainRefundTxSize(
@@ -201,23 +209,30 @@ void main() {
     ).thenAnswer((_) async => 200);
     when(() => boltz.unsubscribeToSwaps(any())).thenAnswer((_) {});
     when(() => boltz.subscribeToSwaps(any())).thenAnswer((_) {});
-    when(() => storage.fetchByTxId(any())).thenAnswer((_) async => null);
+    when(
+      () => storage.fetchByTxId(
+        networks: any(named: 'networks'),
+        txId: any(named: 'txId'),
+      ),
+    ).thenAnswer((_) async => null);
     when(
       () => storage.fetchAll(
         walletId: any(named: 'walletId'),
-        isTestnet: any(named: 'isTestnet'),
+        networks: any(named: 'networks'),
       ),
     ).thenAnswer((_) async => []);
   });
 
   setUpAll(() {
     registerFallbackValue(NetworkEnv.mainnet);
+    registerFallbackValue(BitcoinNetwork.mainnet);
+    registerFallbackValue(<Network>{});
     registerFallbackValue(chainModel());
     registerFallbackValue(
       const ElectrumConnection(url: 'x', validateDomain: true, timeout: 5),
     );
     registerFallbackValue(SwapType.liquidToBitcoin);
-    registerFallbackValue(Network.liquidMainnet);
+    registerFallbackValue(LiquidNetwork.mainnet);
     registerFallbackValue(SwapDirection.liquidToBitcoin);
     Future<Swap> swapWrite() async => throw UnimplementedError();
     Future<void> voidWrite() async {}
@@ -239,6 +254,10 @@ void main() {
       id: 'send-1',
       type: SwapType.liquidToLightning.name,
       status: 'paid',
+      network: swapNetworkForType(
+        SwapType.liquidToLightning,
+        NetworkEnv.mainnet,
+      ).persistenceCode,
       keyIndex: 0,
       creationTime: DateTime.now().millisecondsSinceEpoch,
       sendWalletId: 'w-liquid',
@@ -252,6 +271,10 @@ void main() {
       id: 'receive-1',
       type: SwapType.lightningToBitcoin.name,
       status: 'paid',
+      network: swapNetworkForType(
+        SwapType.lightningToBitcoin,
+        NetworkEnv.mainnet,
+      ).persistenceCode,
       keyIndex: 0,
       creationTime: DateTime.now().millisecondsSinceEpoch,
       receiveWalletId: 'w-btc',
@@ -261,7 +284,7 @@ void main() {
     );
 
     Future<void> resolve(SwapModel model) async {
-      when(() => storage.fetch(any()))
+      when(() => storage.fetchUnique(any(), any()))
           .thenAnswer((_) async => stores.isEmpty ? model : stores.last);
       await repo().resolve(model.toEntity());
     }
@@ -308,6 +331,10 @@ void main() {
           id: 'receive-2',
           type: SwapType.lightningToBitcoin.name,
           status: 'completed',
+          network: swapNetworkForType(
+            SwapType.lightningToBitcoin,
+            NetworkEnv.mainnet,
+          ).persistenceCode,
           keyIndex: 1,
           creationTime: DateTime.now().millisecondsSinceEpoch,
           receiveWalletId: 'w-btc',
@@ -318,7 +345,7 @@ void main() {
         when(
           () => storage.fetchAll(
             walletId: any(named: 'walletId'),
-            isTestnet: any(named: 'isTestnet'),
+            networks: any(named: 'networks'),
           ),
         ).thenAnswer((_) async => [directReceive(), other]);
 
@@ -338,7 +365,8 @@ void main() {
       when(() => boltz.getLbtcLnSwapPreimage(swapId: any(named: 'swapId')))
           .thenAnswer((_) async => preimage.replaceFirst('2a', '2b'));
       final send = paidSend();
-      when(() => storage.fetch(any())).thenAnswer((_) async => send);
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => send);
 
       await expectLater(
         repo().coopSign(send.toEntity()),
@@ -434,7 +462,8 @@ void main() {
     ChainSwapModel stored() => stores.last as ChainSwapModel;
 
     Future<void> resolve(SwapModel model) async {
-      when(() => storage.fetch(any())).thenAnswer((_) async => model);
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => model);
       await repo().resolvePendingLockup(model.toEntity());
     }
 
@@ -532,7 +561,8 @@ void main() {
     });
 
     test('a swap that records a lockup refuses another', () async {
-      when(() => storage.fetch(any())).thenAnswer((_) async => chainModel());
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => chainModel());
 
       final result = await repo().recordPendingLockup(
         swapId: 'D5gdAL9UI29W',
@@ -544,7 +574,8 @@ void main() {
     });
 
     test('a lockup being confirmed refuses a different one', () async {
-      when(() => storage.fetch(any())).thenAnswer((_) async => pending());
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => pending());
 
       final result = await repo().recordPendingLockup(
         swapId: 'D5gdAL9UI29W',
@@ -911,7 +942,7 @@ void main() {
     test(
       'an unavailable destination never persists or broadcasts a refund',
       () async {
-        when(() => storage.fetch(any()))
+        when(() => storage.fetchUnique(any(), any()))
             .thenAnswer((_) async => chainModel(refundAddress: null));
         const failure = SwapsUnexpectedFailure('Receive address unavailable');
         final requested = <String>[];
@@ -1073,7 +1104,7 @@ void main() {
     });
 
     test('is idempotent on a recorded refund txid', () async {
-      when(() => storage.fetch(any()))
+      when(() => storage.fetchUnique(any(), any()))
           .thenAnswer((_) async => chainModel(refundTxid: 'already-done'));
 
       final txid = await repo().refund(chainSwap(refundTxid: 'already-done'));
@@ -1090,7 +1121,7 @@ void main() {
     });
 
     test('a stale copy of the swap never refunds a recorded refund', () async {
-      when(() => storage.fetch(any()))
+      when(() => storage.fetchUnique(any(), any()))
           .thenAnswer((_) async => chainModel(refundTxid: 'already-done'));
 
       final txid = await repo().refund(chainSwap());
@@ -1110,7 +1141,7 @@ void main() {
   group('resolveScriptPath (zero Boltz)', () {
     test('a claim that keeps failing a day later falls back to the '
         'script-path refund', () async {
-      when(() => storage.fetch(any())).thenAnswer(
+      when(() => storage.fetchUnique(any(), any())).thenAnswer(
         (_) async =>
             stores.isEmpty ? chainModel(status: 'claimable') : stores.last,
       );
@@ -1293,7 +1324,7 @@ void main() {
         when(
           () => storage.fetchAll(
             walletId: any(named: 'walletId'),
-            isTestnet: any(named: 'isTestnet'),
+            networks: any(named: 'networks'),
           ),
         ).thenAnswer(
           (_) async => [
@@ -1314,14 +1345,14 @@ void main() {
         when(
           () => storage.fetchAll(
             walletId: any(named: 'walletId'),
-            isTestnet: any(named: 'isTestnet'),
+            networks: any(named: 'networks'),
           ),
         ).thenAnswer(
           (_) async => [
             chainModel(status: 'completed', receiveTxid: 'bogus-claim'),
           ],
         );
-        when(() => storage.fetch(any())).thenAnswer(
+        when(() => storage.fetchUnique(any(), any())).thenAnswer(
           (_) async => chainModel(status: 'completed', receiveTxid: 'bogus'),
         );
         walletTxs['some-other-tx'] = const SwapWalletTx(
@@ -1345,7 +1376,7 @@ void main() {
         when(
           () => storage.fetchAll(
             walletId: any(named: 'walletId'),
-            isTestnet: any(named: 'isTestnet'),
+            networks: any(named: 'networks'),
           ),
         ).thenAnswer(
           (_) async => [
@@ -1368,10 +1399,10 @@ void main() {
       when(
         () => storage.fetchAll(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          networks: any(named: 'networks'),
         ),
       ).thenAnswer((_) async => [chainModel(status: 'completed')]);
-      when(() => storage.fetch(any()))
+      when(() => storage.fetchUnique(any(), any()))
           .thenAnswer((_) async => chainModel(status: 'completed'));
 
       await repo().verifyCompletions();
@@ -1388,6 +1419,10 @@ void main() {
         id: 'reverse-1',
         type: SwapType.lightningToBitcoin.name,
         status: 'completed',
+        network: swapNetworkForType(
+          SwapType.lightningToBitcoin,
+          NetworkEnv.mainnet,
+        ).persistenceCode,
         keyIndex: 1,
         creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
         receiveWalletId: 'w-btc',
@@ -1398,10 +1433,11 @@ void main() {
       when(
         () => storage.fetchAll(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          networks: any(named: 'networks'),
         ),
       ).thenAnswer((_) async => [reverse]);
-      when(() => storage.fetch(any())).thenAnswer((_) async => reverse);
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => reverse);
       walletTxs['unrelated'] = const SwapWalletTx(
         txId: 'unrelated',
         isIncoming: true,
@@ -1421,6 +1457,10 @@ void main() {
         id: 'mrh-1',
         type: SwapType.lightningToLiquid.name,
         status: 'completed',
+        network: swapNetworkForType(
+          SwapType.lightningToLiquid,
+          NetworkEnv.mainnet,
+        ).persistenceCode,
         keyIndex: 2,
         creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
         receiveWalletId: 'w-liquid',
@@ -1431,7 +1471,7 @@ void main() {
       when(
         () => storage.fetchAll(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          networks: any(named: 'networks'),
         ),
       ).thenAnswer((_) async => [direct]);
 
@@ -1479,7 +1519,7 @@ void main() {
       when(
         () => storage.fetchAll(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          networks: any(named: 'networks'),
         ),
       ).thenAnswer(
         (_) async => [
@@ -1487,6 +1527,10 @@ void main() {
             id: 'other-swap',
             type: SwapType.liquidToBitcoin.name,
             status: 'completed',
+            network: swapNetworkForType(
+              SwapType.liquidToBitcoin,
+              NetworkEnv.mainnet,
+            ).persistenceCode,
             keyIndex: 9,
             creationTime: DateTime(2026, 5).millisecondsSinceEpoch,
             sendWalletId: 'w-liquid',
@@ -1727,6 +1771,10 @@ void main() {
           id: 'stored-$keyIndex',
           type: SwapType.bitcoinToLiquid.name,
           status: 'refundable',
+          network: swapNetworkForType(
+            SwapType.bitcoinToLiquid,
+            NetworkEnv.mainnet,
+          ).persistenceCode,
           keyIndex: keyIndex,
           creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
           sendWalletId: 'w-btc',
@@ -1750,7 +1798,7 @@ void main() {
       when(
         () => storage.fetchAll(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          networks: any(named: 'networks'),
         ),
       ).thenAnswer(
         (_) async => [storedChain(keyIndex: localTop, recovered: rescued)],
@@ -1890,7 +1938,7 @@ void main() {
         final result = await repo().reconcileLockupTxid(swap);
 
         expect(identical(result, swap), isTrue);
-        verifyNever(() => storage.fetchChainSwap(any()));
+        verifyNever(() => boltz.fetchChainSwap(any(), any()));
       },
     );
 
@@ -1898,7 +1946,7 @@ void main() {
       'fails safe (returns the swap) when the secure blob is gone',
       () async {
         final swap = chainSwap(sendTxid: null);
-        when(() => storage.fetchChainSwap(any())).thenThrow(
+        when(() => boltz.fetchChainSwap(any(), any())).thenThrow(
           SwapsException('no secure-storage blob for swap ${swap.id}'),
         );
 
@@ -1920,6 +1968,10 @@ void main() {
           id: id,
           type: type ?? SwapType.bitcoinToLightning.name,
           status: status,
+          network: swapNetworkForType(
+            SwapType.values.byName(type ?? SwapType.bitcoinToLightning.name),
+            NetworkEnv.mainnet,
+          ).persistenceCode,
           keyIndex: 0,
           creationTime: 1,
           sendWalletId: 'w-btc',
@@ -1929,7 +1981,12 @@ void main() {
         );
 
     test('finds only the pending swap of the same direction', () async {
-      when(() => storage.fetchAll(walletId: 'w-btc')).thenAnswer(
+      when(
+        () => storage.fetchAll(
+          walletId: 'w-btc',
+          networks: any(named: 'networks'),
+        ),
+      ).thenAnswer(
         (_) async => [
           lnSend('paidSwap0001', status: 'paid'),
           lnSend('liquidSwap01', type: SwapType.liquidToLightning.name),
@@ -1948,11 +2005,15 @@ void main() {
 
     test('reuses the pending swap for the same invoice', () async {
       final pending = lnSend('pendingSwap1');
-      when(() => storage.fetchAll(walletId: 'w-btc'))
-          .thenAnswer((_) async => [pending]);
+      when(
+        () => storage.fetchAll(
+          walletId: 'w-btc',
+          networks: any(named: 'networks'),
+        ),
+      ).thenAnswer((_) async => [pending]);
       when(() => boltz.reconcileSwaps(['pendingSwap1']))
           .thenAnswer((_) async {});
-      when(() => storage.fetch('pendingSwap1'))
+      when(() => storage.fetchUnique(any(), 'pendingSwap1'))
           .thenAnswer((_) async => pending);
 
       final created = await repo(wallets: btcWallets)
@@ -1974,11 +2035,15 @@ void main() {
     });
 
     test('refuses while the invoice\'s swap turns out funded', () async {
-      when(() => storage.fetchAll(walletId: 'w-btc'))
-          .thenAnswer((_) async => [lnSend('pendingSwap1')]);
+      when(
+        () => storage.fetchAll(
+          walletId: 'w-btc',
+          networks: any(named: 'networks'),
+        ),
+      ).thenAnswer((_) async => [lnSend('pendingSwap1')]);
       when(() => boltz.reconcileSwaps(['pendingSwap1']))
           .thenAnswer((_) async {});
-      when(() => storage.fetch('pendingSwap1'))
+      when(() => storage.fetchUnique(any(), 'pendingSwap1'))
           .thenAnswer((_) async => lnSend('pendingSwap1', status: 'paid'));
 
       final created = await repo(wallets: btcWallets)
@@ -1992,8 +2057,12 @@ void main() {
     });
 
     test('refuses an invoice outside the submarine limits', () async {
-      when(() => storage.fetchAll(walletId: 'w-btc'))
-          .thenAnswer((_) async => []);
+      when(
+        () => storage.fetchAll(
+          walletId: 'w-btc',
+          networks: any(named: 'networks'),
+        ),
+      ).thenAnswer((_) async => []);
       when(() => boltz.decodeInvoice('lnbc1invoice'))
           .thenAnswer((_) async => (2000000, false, null, null));
       when(() => boltz.getBtcSubmarineSwapLimits())
@@ -2023,7 +2092,12 @@ void main() {
       ).createLiquidToLightningSwap(walletId: 'w-btc', invoice: 'lnbc1invoice');
 
       expect(created, isA<Err<LnSendSwap, SwapsFailure>>());
-      verifyNever(() => storage.fetchAll(walletId: any(named: 'walletId')));
+      verifyNever(
+        () => storage.fetchAll(
+          walletId: any(named: 'walletId'),
+          networks: any(named: 'networks'),
+        ),
+      );
     });
   });
 

@@ -1,10 +1,12 @@
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, NetworkEnv, NetworkPersistenceCode;
 
 import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:swaps/swaps.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:test/test.dart';
 
 import 'support/real_swap_backends.dart';
@@ -93,7 +95,10 @@ void main() {
           id: id,
           type: SwapType.bitcoinToLightning.name,
           status: SwapStatus.pending.name,
-          isTestnet: true,
+          network: swapNetworkForType(
+            SwapType.bitcoinToLightning,
+            NetworkEnv.testnet,
+          ).persistenceCode,
           keyIndex: 0,
           creationTime: DateTime.now().millisecondsSinceEpoch,
           sendWalletId: 'test-wallet',
@@ -110,7 +115,8 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 150));
 
       // The backend never answers, but local recovery needs only the chain.
-      final recorded = await storage.fetch(id) as LnSendSwapModel;
+      final recorded =
+          await storage.fetch(BitcoinNetwork.testnet, id) as LnSendSwapModel;
       expect(
         recorded.sendTxid,
         'a' * 64,

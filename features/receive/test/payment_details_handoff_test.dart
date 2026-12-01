@@ -12,7 +12,7 @@ import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/ui/receive_router.dart';
 import 'package:swaps/swaps.dart'
-    show Environment, LnReceiveSwap, Swap, SwapStatus, SwapType;
+    show LnReceiveSwap, Swap, SwapStatus, SwapType;
 import 'package:transactions/routes.dart';
 import 'package:transactions/setup.dart' show TransactionsLocalizations;
 import 'package:transactions/transactions.dart'
@@ -171,7 +171,7 @@ void main() {
           keyIndex: 0,
           type: SwapType.lightningToLiquid,
           status: status,
-          environment: Environment.testnet,
+          network: BitcoinNetwork.testnet,
           creationTime: DateTime.utc(2026),
           receiveWalletId: 'w1',
           invoice: 'invoice',

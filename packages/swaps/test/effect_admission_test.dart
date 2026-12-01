@@ -1,4 +1,5 @@
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, Network, NetworkEnv, NetworkPersistenceCode;
 
 import 'dart:async';
 
@@ -18,11 +19,35 @@ class _LiquidSwap extends Mock implements native.LbtcLnSwap {}
 
 class _ChainSwap extends Mock implements native.ChainSwap {}
 
+String _identityBlob(String blob) => blob;
+
 void main() {
+  setUpAll(() {
+    registerFallbackValue(BitcoinNetwork.testnet);
+    registerFallbackValue(<Network>{});
+    registerFallbackValue(_identityBlob);
+  });
+
   const counterpartyElectrum = ElectrumConnection(
     url: 'tcp://127.0.0.1:1',
     validateDomain: false,
     timeout: 1,
+  );
+  // Chain actions resolve the row's network before reading the native swap
+  // object. This is the row that resolution reads; the native object itself
+  // stays the mock below, so the admission recheck is still proven to happen
+  // after the store read.
+  final chainRow = SwapModel.chain(
+    id: 's',
+    type: SwapType.bitcoinToLiquid.name,
+    status: SwapStatus.pending.name,
+    network: BitcoinNetwork.testnet.persistenceCode,
+    keyIndex: 0,
+    creationTime: 0,
+    sendWalletId: 'send-wallet',
+    receiveWalletId: 'receive-wallet',
+    paymentAddress: 'address',
+    paymentAmount: 100000,
   );
   final actions = <String, (String, Future<Object?> Function(BoltzDatasource))>{
     'Bitcoin claim': (
@@ -126,22 +151,34 @@ void main() {
         final btc = _BtcSwap();
         final liquid = _LiquidSwap();
         final chain = _ChainSwap();
-        when(() => storage.fetchBtcLnSwap('s')).thenAnswer((_) async {
+        if (entry.value.$1 == 'chain') {
+          when(() => storage.fetchUnique(any(), 's'))
+              .thenAnswer((_) async => chainRow);
+        }
+        when(
+          () =>
+              storage.fetchBtcLnSwap(any(), 's', onLoad: any(named: 'onLoad')),
+        ).thenAnswer((_) async {
           entered.complete();
           await release.future;
           return btc;
         });
-        when(() => storage.fetchLbtcLnSwap('s')).thenAnswer((_) async {
+        when(
+          () =>
+              storage.fetchLbtcLnSwap(any(), 's', onLoad: any(named: 'onLoad')),
+        ).thenAnswer((_) async {
           entered.complete();
           await release.future;
           return liquid;
         });
-        when(() => storage.fetchChainSwap('s')).thenAnswer((_) async {
+        when(
+          () =>
+              storage.fetchChainSwap(any(), 's', onLoad: any(named: 'onLoad')),
+        ).thenAnswer((_) async {
           entered.complete();
           await release.future;
           return chain;
         });
-        when(() => storage.isRegtestStore).thenReturn(false);
         final api = BoltzDatasource(
           environment: NetworkEnv.testnet,
           url: 'http://127.0.0.1:1',

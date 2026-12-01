@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart' show TestWidgetsFlutterBinding;
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show Err, NetworkEnv, Ok, Result;
+import 'package:primitives/primitives.dart'
+    show Err, Network, NetworkEnv, Ok, Result;
 import 'package:swaps/src/data/boltz_api.dart';
 import 'package:swaps/src/data/boltz_swap_repository.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
@@ -118,6 +119,7 @@ BoltzApiException _answered(int status) => BoltzApiException(
 /// the creation request itself, so the exchange fallback stays out of reach.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => registerFallbackValue(<Network>{}));
 
   const masterKey = DerivedSwapMasterKey(
     walletFingerprint: 'f00dbabe',
@@ -140,7 +142,7 @@ void main() {
     when(
       () => rows.fetchAll(
         walletId: any(named: 'walletId'),
-        isTestnet: any(named: 'isTestnet'),
+        networks: any(named: 'networks'),
       ),
     ).thenAnswer((_) async => const <SwapModel>[]);
     storage = SwapStorage(

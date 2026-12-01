@@ -94,9 +94,7 @@ class CreateSendCrossChainSwapUsecase {
         destinationAddress: destinationAddress,
         fallbackAddress: fallback.address,
         purpose: OrderSwapPurpose.sendCrossChain,
-        environment: !wallet.network.isMainnet
-            ? OrderSwapEnvironment.testnet
-            : OrderSwapEnvironment.mainnet,
+        network: wallet.network,
         sourceWalletId: walletId,
         quotedCounterpartAmountSat: quotedCounterpartAmountSat,
         note: note,

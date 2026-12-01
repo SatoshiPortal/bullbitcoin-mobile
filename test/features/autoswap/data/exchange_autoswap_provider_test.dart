@@ -5,11 +5,10 @@ import 'package:primitives/primitives.dart'
 import 'package:swaps/order_swaps.dart';
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
-import 'package:primitives/primitives.dart' show LiquidNetwork, Sats;
+import 'package:primitives/primitives.dart' show Sats;
 import 'package:fees/fees.dart';
-import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
-import 'package:primitives/primitives.dart' show BitcoinUnit, Err, Ok, Result;
+import 'package:swaps/swaps.dart';
+import 'package:primitives/primitives.dart' show Err, Ok, Result;
 import 'package:swap_feature/testing.dart';
 import 'package:address_view/address_view.dart';
 import 'package:labels/labels.dart';
@@ -20,18 +19,20 @@ class _MockSpend extends Mock implements Spend {}
 
 class _MockWalletRepository extends Mock implements LoadSwapWalletsUsecase {}
 
-class _MockPreferences extends Mock implements Preferences {}
-
 class _MockGetReceiveAddress extends Mock implements AddressView {}
 
 class _MockOrderSwaps extends Mock implements OrderSwaps {}
 
 class _MockLabels extends Mock implements Labels {}
 
-SwapWallet _wallet({required bool liquid}) => SwapWallet(
+SwapWallet _wallet({
+  required bool liquid,
+  LiquidNetwork liquidNetwork = LiquidNetwork.testnet,
+  BitcoinNetwork bitcoinNetwork = BitcoinNetwork.testnet,
+}) => SwapWallet(
   walletRegistrationForTesting(
     id: liquid ? 'liquid-wallet' : 'bitcoin-wallet',
-    network: liquid ? LiquidNetwork.testnet : BitcoinNetwork.testnet,
+    network: liquid ? liquidNetwork : bitcoinNetwork,
     isDefault: true,
     signer: WalletSigner.local,
   ),
@@ -67,7 +68,7 @@ OrderSwapRecord _record({
   return OrderSwapRecord(
     localId: 'local-id',
     purpose: OrderSwapPurpose.autoswap,
-    environment: OrderSwapEnvironment.testnet,
+    network: LiquidNetwork.testnet,
     inNetwork: OrderSwapNetwork.liquid,
     outNetwork: OrderSwapNetwork.bitcoin,
     isInAmountFixed: true,
@@ -87,7 +88,6 @@ OrderSwapRecord _record({
 
 void main() {
   late _MockWalletRepository walletRepository;
-  late _MockPreferences settingsRepository;
   late _MockSpend spend;
   late _MockGetReceiveAddress getReceiveAddress;
   late _MockOrderSwaps swapFacade;
@@ -127,7 +127,7 @@ void main() {
 
     registerFallbackValue(const RelativeFee(25));
     registerFallbackValue(BigInt.zero);
-    registerFallbackValue(OrderSwapEnvironment.testnet);
+    registerFallbackValue(LiquidNetwork.testnet);
     registerFallbackValue(OrderSwapNetwork.liquid);
     registerFallbackValue(
       NewLabel.tx(transactionId: '', origin: '', label: ''),
@@ -136,7 +136,6 @@ void main() {
 
   setUp(() {
     walletRepository = _MockWalletRepository();
-    settingsRepository = _MockPreferences();
     spend = _MockSpend();
     getReceiveAddress = _MockGetReceiveAddress();
     swapFacade = _MockOrderSwaps();
@@ -144,7 +143,6 @@ void main() {
     delays = [];
     provider = ExchangeAutoswapProvider(
       walletRepository,
-      settingsRepository,
       spend,
       getReceiveAddress,
       swapFacade,
@@ -152,15 +150,6 @@ void main() {
       delay: (duration) async => delays.add(duration),
     );
 
-    when(() => settingsRepository.fetch()).thenAnswer(
-      (_) async => Ok(
-        const SettingsEntity(
-          environment: Environment.testnet,
-          bitcoinUnit: BitcoinUnit.sats,
-          currencyCode: 'USD',
-        ),
-      ),
-    );
     when(() => walletRepository.execute(NetworkEnv.testnet)).thenAnswer(
       (_) async => Ok([_wallet(liquid: true), _wallet(liquid: false)]),
     );
@@ -184,6 +173,36 @@ void main() {
     });
   });
 
+  test(
+    'refuses same-id wallets from another network before order I/O',
+    () async {
+      when(() => walletRepository.execute(NetworkEnv.testnet)).thenAnswer(
+        (_) async => Ok([
+          _wallet(liquid: true, liquidNetwork: LiquidNetwork.regtest),
+          _wallet(liquid: false, bitcoinNetwork: BitcoinNetwork.regtest),
+        ]),
+      );
+
+      final result = await provider.execute(
+        settings,
+        network: LiquidNetwork.testnet,
+      );
+
+      expect((result as Err).failure, isA<AutoswapNoWalletFailure>());
+      verifyNever(() => swapFacade.getPendingOrders());
+      verifyNever(
+        () => swapFacade.getQuote(
+          network: any(named: 'network'),
+          amountSat: any(named: 'amountSat'),
+          isInAmountFixed: any(named: 'isInAmountFixed'),
+          inNetwork: any(named: 'inNetwork'),
+          outNetwork: any(named: 'outNetwork'),
+        ),
+      );
+      verifyNever(() => spend.broadcastLiquid(any()));
+    },
+  );
+
   test('stops before signing when Liquid build 1 returns Err', () async {
     var builds = 0;
     when(
@@ -198,7 +217,10 @@ void main() {
           ? const Err(SpendNoSpendableInputsFailure())
           : Ok(preparedPset),
     );
-    final result = await provider.execute(settings);
+    final result = await provider.execute(
+      settings,
+      network: LiquidNetwork.testnet,
+    );
     expect(result, isA<Err<String, AutoswapFailure>>());
     expect(builds, 1);
     verifyNever(() => spend.signLiquid(prepared: any(named: 'prepared')));
@@ -218,7 +240,10 @@ void main() {
           feeRate: any(named: 'feeRate'),
         ),
       ).thenAnswer((_) async => const Err(SpendBuildRefusedFailure()));
-      final result = await provider.execute(settings);
+      final result = await provider.execute(
+        settings,
+        network: LiquidNetwork.testnet,
+      );
       expect(
         (result as Err<String, AutoswapFailure>).failure,
         isA<AutoswapExecutionFailure>(),
@@ -256,7 +281,7 @@ void main() {
     ).thenAnswer((_) async => Ok(preparedPset));
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         amountSat: BigInt.from(2499500),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.liquid,
@@ -285,7 +310,7 @@ void main() {
         destinationAddress: any(named: 'destinationAddress'),
         fallbackAddress: any(named: 'fallbackAddress'),
         purpose: OrderSwapPurpose.autoswap,
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         sourceWalletId: 'liquid-wallet',
         destinationWalletId: 'bitcoin-wallet',
         note: LabelSystem.autoSwap.label,
@@ -323,7 +348,10 @@ void main() {
       ),
     );
 
-    final result = await provider.execute(settings);
+    final result = await provider.execute(
+      settings,
+      network: LiquidNetwork.testnet,
+    );
     expect(result, isA<Ok<String, AutoswapFailure>>());
     expect((result as Ok<String, AutoswapFailure>).value, 'local-id');
     verifyInOrder([
@@ -375,12 +403,12 @@ void main() {
     );
 
     expect(
-      await provider.execute(settings),
+      await provider.execute(settings, network: LiquidNetwork.testnet),
       isA<Ok<String, AutoswapFailure>>(),
     );
     verifyNever(
       () => swapFacade.getQuote(
-        environment: any(named: 'environment'),
+        network: any(named: 'network'),
         amountSat: any(named: 'amountSat'),
         isInAmountFixed: any(named: 'isInAmountFixed'),
         inNetwork: any(named: 'inNetwork'),
@@ -397,7 +425,7 @@ void main() {
     final paid = OrderSwapRecord(
       localId: uncertain.localId,
       purpose: uncertain.purpose,
-      environment: uncertain.environment,
+      network: uncertain.network,
       inNetwork: uncertain.inNetwork,
       outNetwork: uncertain.outNetwork,
       isInAmountFixed: uncertain.isInAmountFixed,
@@ -419,7 +447,10 @@ void main() {
     when(() => swapFacade.refreshOrder('local-id'))
         .thenAnswer((_) async => Ok(paid));
 
-    final result = await provider.execute(settings);
+    final result = await provider.execute(
+      settings,
+      network: LiquidNetwork.testnet,
+    );
 
     expect(result, isA<Ok<String, AutoswapFailure>>());
     verify(() => swapFacade.refreshOrder('local-id')).called(1);
@@ -473,7 +504,10 @@ void main() {
       ),
     );
 
-    final result = await provider.execute(settings);
+    final result = await provider.execute(
+      settings,
+      network: LiquidNetwork.testnet,
+    );
 
     expect(result, isA<Ok<String, AutoswapFailure>>());
     expect((result as Ok<String, AutoswapFailure>).value, 'local-id');
@@ -501,7 +535,10 @@ void main() {
     when(() => swapFacade.refreshOrder('local-id'))
         .thenAnswer((_) async => Ok(observed));
 
-    final result = await provider.execute(settings);
+    final result = await provider.execute(
+      settings,
+      network: LiquidNetwork.testnet,
+    );
 
     expect(result, isA<Ok<String, AutoswapFailure>>());
     verify(() => swapFacade.refreshOrder('local-id')).called(1);
@@ -533,7 +570,10 @@ void main() {
       resume,
     ).thenAnswer((_) async => const Err(SpendBroadcastOutcomeUnknownFailure()));
 
-    final result = await provider.execute(settings);
+    final result = await provider.execute(
+      settings,
+      network: LiquidNetwork.testnet,
+    );
 
     expect(
       (result as Err<String, AutoswapFailure>).failure,
@@ -567,7 +607,10 @@ void main() {
         ),
       );
 
-      final result = await provider.execute(settings);
+      final result = await provider.execute(
+        settings,
+        network: LiquidNetwork.testnet,
+      );
 
       expect(result, isA<Err<String, AutoswapFailure>>());
       expect(
@@ -597,7 +640,7 @@ void main() {
       ).thenAnswer((_) async => Ok(preparedPset));
       when(
         () => swapFacade.getQuote(
-          environment: OrderSwapEnvironment.testnet,
+          network: LiquidNetwork.testnet,
           amountSat: any(named: 'amountSat'),
           isInAmountFixed: true,
           inNetwork: OrderSwapNetwork.liquid,
@@ -627,7 +670,7 @@ void main() {
           destinationAddress: any(named: 'destinationAddress'),
           fallbackAddress: any(named: 'fallbackAddress'),
           purpose: OrderSwapPurpose.autoswap,
-          environment: OrderSwapEnvironment.testnet,
+          network: LiquidNetwork.testnet,
           sourceWalletId: 'liquid-wallet',
           destinationWalletId: 'bitcoin-wallet',
           note: LabelSystem.autoSwap.label,
@@ -642,7 +685,10 @@ void main() {
         const Err(SwapProviderFailure('second attempt')),
       ]);
 
-      final result = await provider.execute(settings);
+      final result = await provider.execute(
+        settings,
+        network: LiquidNetwork.testnet,
+      );
 
       // Waited exactly as long as the server asked, then tried again.
       expect(delays, [const Duration(seconds: 5)]);
@@ -659,7 +705,7 @@ void main() {
           destinationAddress: any(named: 'destinationAddress'),
           fallbackAddress: any(named: 'fallbackAddress'),
           purpose: OrderSwapPurpose.autoswap,
-          environment: OrderSwapEnvironment.testnet,
+          network: LiquidNetwork.testnet,
           sourceWalletId: 'liquid-wallet',
           destinationWalletId: 'bitcoin-wallet',
           note: LabelSystem.autoSwap.label,
@@ -674,7 +720,7 @@ void main() {
         const Err(SwapProviderFailure('second attempt')),
       ]);
 
-      await provider.execute(settings);
+      await provider.execute(settings, network: LiquidNetwork.testnet);
 
       expect(delays, [const Duration(seconds: 5)]);
     });
@@ -687,7 +733,10 @@ void main() {
         const Err(SwapRateLimitedFailure(retryAfter: Duration(minutes: 10))),
       ]);
 
-      final result = await provider.execute(settings);
+      final result = await provider.execute(
+        settings,
+        network: LiquidNetwork.testnet,
+      );
 
       expect(delays, isEmpty);
       expect(
@@ -703,7 +752,7 @@ void main() {
           destinationAddress: any(named: 'destinationAddress'),
           fallbackAddress: any(named: 'fallbackAddress'),
           purpose: OrderSwapPurpose.autoswap,
-          environment: OrderSwapEnvironment.testnet,
+          network: LiquidNetwork.testnet,
           sourceWalletId: 'liquid-wallet',
           destinationWalletId: 'bitcoin-wallet',
           note: LabelSystem.autoSwap.label,
@@ -715,7 +764,7 @@ void main() {
     test('other failures are not retried', () async {
       stubUpToCreate([const Err(SwapProviderFailure('nope'))]);
 
-      await provider.execute(settings);
+      await provider.execute(settings, network: LiquidNetwork.testnet);
 
       expect(delays, isEmpty);
       verify(
@@ -727,7 +776,7 @@ void main() {
           destinationAddress: any(named: 'destinationAddress'),
           fallbackAddress: any(named: 'fallbackAddress'),
           purpose: OrderSwapPurpose.autoswap,
-          environment: OrderSwapEnvironment.testnet,
+          network: LiquidNetwork.testnet,
           sourceWalletId: 'liquid-wallet',
           destinationWalletId: 'bitcoin-wallet',
           note: LabelSystem.autoSwap.label,

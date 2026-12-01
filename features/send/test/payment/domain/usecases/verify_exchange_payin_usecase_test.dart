@@ -67,7 +67,7 @@ OrderSwapRecord _record() {
   return OrderSwapRecord(
     localId: 'local-1',
     purpose: OrderSwapPurpose.sendLightning,
-    environment: OrderSwapEnvironment.testnet,
+    network: LiquidNetwork.testnet,
     inNetwork: OrderSwapNetwork.liquid,
     outNetwork: OrderSwapNetwork.lightning,
     isInAmountFixed: false,

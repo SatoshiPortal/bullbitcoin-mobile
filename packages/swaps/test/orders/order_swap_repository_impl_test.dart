@@ -19,6 +19,9 @@ import 'package:mocktail/mocktail.dart';
 class _MockExchangeDatasource extends Mock
     implements ExchangePublicApiDatasource {}
 
+class _MockOrderSwapLocalDatasource extends Mock
+    implements OrderSwapLocalDatasource {}
+
 void main() {
   late OrderSwapsDatabase database;
   late _MockExchangeDatasource remote;
@@ -166,7 +169,7 @@ void main() {
     );
 
     final result = await repository.getQuote(
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       amountSat: BigInt.from(50000),
       isInAmountFixed: false,
       inNetwork: OrderSwapNetwork.liquid,
@@ -195,7 +198,7 @@ void main() {
       ).thenThrow(const ExchangeRpcException(apiCode: 'ERR_ORD_PO404'));
 
       final result = await repository.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: BitcoinNetwork.testnet,
         amountSat: BigInt.from(50000),
         isInAmountFixed: false,
         inNetwork: OrderSwapNetwork.bitcoin,
@@ -223,7 +226,7 @@ void main() {
     ).thenAnswer((_) async => _quoteModel());
 
     final result = await repository.getQuote(
-      environment: OrderSwapEnvironment.mainnet,
+      network: BitcoinNetwork.mainnet,
       amountSat: BigInt.from(1000),
       isInAmountFixed: false,
       inNetwork: OrderSwapNetwork.bitcoin,
@@ -241,6 +244,158 @@ void main() {
     );
   });
 
+  for (final network in <Network>[
+    BitcoinNetwork.regtest,
+    LiquidNetwork.regtest,
+  ]) {
+    test('refuses $network quotes without a provider request', () async {
+      final result = await repository.getQuote(
+        network: network,
+        amountSat: BigInt.from(1000),
+        isInAmountFixed: false,
+        inNetwork: network is LiquidNetwork
+            ? OrderSwapNetwork.liquid
+            : OrderSwapNetwork.bitcoin,
+        outNetwork: OrderSwapNetwork.lightning,
+      );
+
+      expect(
+        result,
+        isA<Err<OrderSwapQuote, SwapFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SwapUnsupportedNetworkFailure>(),
+        ),
+      );
+      verifyZeroInteractions(remote);
+      verifyZeroInteractions(mainnetRemote);
+    });
+  }
+
+  test(
+    'refuses a regtest order before persisting or calling a provider',
+    () async {
+      final result = await repository.createOrder(
+        amountSat: BigInt.from(1000),
+        isInAmountFixed: false,
+        inNetwork: OrderSwapNetwork.bitcoin,
+        outNetwork: OrderSwapNetwork.lightning,
+        destinationAddress: 'invoice',
+        fallbackAddress: 'fallback',
+        purpose: OrderSwapPurpose.sendLightning,
+        network: BitcoinNetwork.regtest,
+        sourceWalletId: 'wallet-1',
+      );
+
+      expect(
+        result,
+        isA<Err<OrderSwapRecord, SwapFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SwapUnsupportedNetworkFailure>(),
+        ),
+      );
+      verifyZeroInteractions(remote);
+      verifyZeroInteractions(mainnetRemote);
+      expect(await database.select(database.orderSwaps).get(), isEmpty);
+    },
+  );
+
+  test('refuses to refresh a network with no Exchange backend', () async {
+    await _insertRecord(
+      database,
+      localId: 'regtest-order',
+      network: BitcoinNetwork.regtest,
+    );
+
+    final result = await repository.refreshOrder('regtest-order');
+
+    expect(
+      result,
+      isA<Err<OrderSwapRecord, SwapFailure>>().having(
+        (result) => result.failure,
+        'failure',
+        isA<SwapUnsupportedNetworkFailure>(),
+      ),
+    );
+    verifyZeroInteractions(remote);
+    verifyZeroInteractions(mainnetRemote);
+  });
+
+  test('persists the chain-qualified network code', () async {
+    await _insertRecord(
+      database,
+      localId: 'local-1',
+      sourceWalletId: 'wallet-1',
+    );
+
+    final row = await database.select(database.orderSwaps).getSingle();
+    expect(row.network, BitcoinNetwork.testnet.persistenceCode);
+    final record = (await repository.getOrder(
+      'local-1',
+    ) as Ok<OrderSwapRecord, SwapFailure>).value;
+    expect(record.network, BitcoinNetwork.testnet);
+  });
+
+  test('round-trips every canonical persisted network', () async {
+    for (final (localId, network) in <(String, Network)>[
+      ('bitcoin-mainnet', BitcoinNetwork.mainnet),
+      ('bitcoin-testnet', BitcoinNetwork.testnet),
+      ('bitcoin-regtest', BitcoinNetwork.regtest),
+      ('liquid-mainnet', LiquidNetwork.mainnet),
+      ('liquid-testnet', LiquidNetwork.testnet),
+      ('liquid-regtest', LiquidNetwork.regtest),
+    ]) {
+      final onChain = network is LiquidNetwork
+          ? OrderSwapNetwork.liquid
+          : OrderSwapNetwork.bitcoin;
+      await _insertRecord(
+        database,
+        localId: localId,
+        network: network,
+        inNetwork: onChain,
+        outNetwork: OrderSwapNetwork.lightning,
+      );
+
+      final row = (await database.select(database.orderSwaps).get())
+          .singleWhere((row) => row.localId == localId);
+      expect(row.network, network.persistenceCode, reason: localId);
+      final record = (await repository.getOrder(
+        localId,
+      ) as Ok<OrderSwapRecord, SwapFailure>).value;
+      expect(record.network, network, reason: localId);
+    }
+  });
+
+  test(
+    'matches an active request only on its chain-qualified network',
+    () async {
+      await _insertRecord(
+        database,
+        localId: 'local-1',
+        sourceWalletId: 'wallet-1',
+      );
+      final local = OrderSwapLocalDatasource(database);
+
+      Future<OrderSwapRow?> match(Network network) =>
+          local.getMatchingActiveRequest(
+            purpose: OrderSwapPurpose.sendLightning.name,
+            network: network,
+            inNetwork: OrderSwapNetwork.bitcoin.name,
+            outNetwork: OrderSwapNetwork.lightning.name,
+            isInAmountFixed: false,
+            requestedAmountSat: 1000,
+            destination: 'invoice-local-1',
+            sourceWalletId: 'wallet-1',
+            activeStatuses: [OrderSwapLocalStatus.creating.name],
+          );
+
+      expect(await match(BitcoinNetwork.testnet), isNotNull);
+      expect(await match(BitcoinNetwork.mainnet), isNull);
+      expect(await match(BitcoinNetwork.regtest), isNull);
+    },
+  );
+
   test('publishes the app update signal after HTTP 418', () async {
     when(
       () => remote.getBestSwapOption(
@@ -256,7 +411,7 @@ void main() {
     );
 
     final result = await repository.getQuote(
-      environment: OrderSwapEnvironment.testnet,
+      network: BitcoinNetwork.testnet,
       amountSat: BigInt.from(1000),
       isInAmountFixed: false,
       inNetwork: OrderSwapNetwork.bitcoin,
@@ -289,7 +444,7 @@ void main() {
       destinationAddress: 'tb1destination',
       fallbackAddress: 'tlq1fallback',
       purpose: OrderSwapPurpose.transfer,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
     );
 
     expect(result, isA<Err<OrderSwapRecord, SwapFailure>>());
@@ -319,7 +474,7 @@ void main() {
       destinationAddress: 'invoice',
       fallbackAddress: 'fallback',
       purpose: OrderSwapPurpose.sendLightning,
-      environment: OrderSwapEnvironment.mainnet,
+      network: LiquidNetwork.mainnet,
       sourceWalletId: 'wallet-1',
     );
     final refreshed = await repository.refreshOrder('local-1');
@@ -351,7 +506,7 @@ void main() {
       destinationAddress: 'tb1destination',
       fallbackAddress: 'tlq1fallback',
       purpose: OrderSwapPurpose.transfer,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       sourceWalletId: 'liquid-wallet',
       destinationWalletId: 'bitcoin-wallet',
     );
@@ -380,7 +535,7 @@ void main() {
       destinationAddress: 'tlq1destination',
       fallbackAddress: null,
       purpose: OrderSwapPurpose.receiveLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       destinationWalletId: 'liquid-wallet',
     );
 
@@ -436,7 +591,7 @@ void main() {
       destinationAddress: 'invoice',
       fallbackAddress: 'fallback',
       purpose: OrderSwapPurpose.sendLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       quotedCounterpartAmountSat: BigInt.from(1000),
     );
 
@@ -466,7 +621,7 @@ void main() {
       destinationAddress: 'invoice',
       fallbackAddress: 'fallback',
       purpose: OrderSwapPurpose.sendLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       quotedCounterpartAmountSat: BigInt.from(100000),
     );
 
@@ -687,7 +842,7 @@ void main() {
       destinationAddress: 'invoice',
       fallbackAddress: 'fallback',
       purpose: OrderSwapPurpose.transfer,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
     );
 
     expect(result, isA<Err<OrderSwapRecord, SwapFailure>>());
@@ -727,7 +882,7 @@ void main() {
       destinationAddress: 'tlq1destination',
       fallbackAddress: null,
       purpose: OrderSwapPurpose.receiveLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       destinationWalletId: 'wallet-1',
     );
 
@@ -1257,7 +1412,7 @@ void main() {
         destinationAddress: 'invoice',
         fallbackAddress: 'fallback',
         purpose: OrderSwapPurpose.sendLightning,
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         sourceWalletId: 'wallet-1',
         quotedCounterpartAmountSat: BigInt.from(1010),
       );
@@ -1300,7 +1455,7 @@ void main() {
       destinationAddress: 'invoice',
       fallbackAddress: 'fallback',
       purpose: OrderSwapPurpose.sendLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       sourceWalletId: 'wallet-1',
       quotedCounterpartAmountSat: BigInt.from(1010),
     );
@@ -1437,7 +1592,7 @@ void main() {
       destinationAddress: 'invoice',
       fallbackAddress: 'fallback',
       purpose: OrderSwapPurpose.transfer,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
     );
 
     expect(result, isA<Err<OrderSwapRecord, SwapFailure>>());
@@ -1595,6 +1750,51 @@ void main() {
 
     await expectation;
   });
+
+  test('answers an unavailable storage read on a command with a typed '
+      'failure', () async {
+    final unavailable = _MockOrderSwapLocalDatasource();
+    when(() => unavailable.getByLocalIdAnyNetwork('local-1'))
+        .thenThrow(StateError('order storage unavailable'));
+    final unavailableRepository = OrderSwapRepositoryImpl(
+      remote,
+      mainnetRemote,
+      unavailable,
+      now: () => now,
+    );
+    final commands = <Future<Result<OrderSwapRecord, SwapFailure>> Function()>[
+      () => unavailableRepository.savePreparedPayin(
+        localId: 'local-1',
+        signedTransaction: 'signed',
+        isPsbt: false,
+      ),
+      () => unavailableRepository.replacePreparedPayin(
+        localId: 'local-1',
+        signedTransaction: 'signed',
+        isPsbt: false,
+      ),
+      () => unavailableRepository.markBroadcastUnknown('local-1'),
+      () => unavailableRepository.markPayinBroadcast(
+        localId: 'local-1',
+        transactionId: 'txid-1',
+      ),
+      () => unavailableRepository.markLabelsApplied(
+        localId: 'local-1',
+        appliedAt: now,
+      ),
+    ];
+
+    for (final command in commands) {
+      expect(
+        await command(),
+        isA<Err<OrderSwapRecord, SwapFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SwapStorageFailure>(),
+        ),
+      );
+    }
+  });
 }
 
 Future<Result<OrderSwapRecord, SwapFailure>> _create(
@@ -1607,7 +1807,7 @@ Future<Result<OrderSwapRecord, SwapFailure>> _create(
   destinationAddress: 'invoice',
   fallbackAddress: 'fallback',
   purpose: OrderSwapPurpose.sendLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   sourceWalletId: 'wallet-1',
   note: 'note',
 );
@@ -1617,15 +1817,18 @@ Future<void> _insertRecord(
   required String localId,
   String? sourceWalletId,
   String? destinationWalletId,
+  Network network = BitcoinNetwork.testnet,
+  OrderSwapNetwork inNetwork = OrderSwapNetwork.bitcoin,
+  OrderSwapNetwork outNetwork = OrderSwapNetwork.lightning,
 }) => database
     .into(database.orderSwaps)
     .insert(
       OrderSwapsCompanion.insert(
         localId: localId,
         purpose: OrderSwapPurpose.sendLightning.name,
-        environment: OrderSwapEnvironment.testnet.name,
-        inNetwork: OrderSwapNetwork.bitcoin.name,
-        outNetwork: OrderSwapNetwork.lightning.name,
+        network: network.persistenceCode,
+        inNetwork: inNetwork.name,
+        outNetwork: outNetwork.name,
         isInAmountFixed: false,
         requestedAmountSat: 1000,
         sourceWalletId: Value(sourceWalletId),

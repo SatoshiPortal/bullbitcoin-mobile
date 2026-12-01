@@ -38,7 +38,7 @@ OrderSwapRecord orderSwap({
 }) => OrderSwapRecord(
   localId: 'order-swap',
   purpose: OrderSwapPurpose.transfer,
-  environment: OrderSwapEnvironment.testnet,
+  network: BitcoinNetwork.testnet,
   inNetwork: input,
   outNetwork: out,
   isInAmountFixed: true,

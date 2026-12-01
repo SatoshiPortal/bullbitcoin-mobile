@@ -300,7 +300,7 @@ class SendCubit extends Cubit<SendState>
 
   StreamSubscription<Result<OrderSwapRecord, SendFailure>>?
   _orderSwapSubscription;
-  StreamSubscription<Swap>? _boltzSwapSubscription;
+  StreamSubscription<Result<Swap, SwapsFailure>>? _boltzSwapSubscription;
   StreamSubscription<Result<SendSource?, SendFailure>>?
   _selectedWalletSyncingSubscription;
   StreamSubscription<String>? _revisionsSubscription;
@@ -2855,9 +2855,20 @@ class SendCubit extends Cubit<SendState>
 
   void _watchBoltzSwap(String swapId) {
     _boltzSwapSubscription?.cancel();
-    _boltzSwapSubscription = _watchSwapUsecase
-        .execute(swapId)
-        .listen(_onBoltzSwapUpdated);
+    _boltzSwapSubscription = _watchSwapUsecase.execute(swapId).listen((result) {
+      if (isClosed) return;
+      switch (result) {
+        case Ok(:final value):
+          _onBoltzSwapUpdated(value);
+        case Err(:final failure):
+          // No send state models a stopped swap watch: the send keeps its last
+          // known swap and stops updating. Type only, so the shareable log
+          // carries no swap detail.
+          log.warning(
+            '[SendCubit] swap watch stopped (${failure.runtimeType})',
+          );
+      }
+    });
   }
 
   Future<void> _stopWatchingBoltzSwap() async {
@@ -4311,10 +4322,7 @@ class SendCubit extends Cubit<SendState>
               (null, final saved?, false)
                   when order != null &&
                       lightningOrder?.sourceWalletId == wallet.id &&
-                      lightningOrder?.environment ==
-                          (wallet.network.isMainnet
-                              ? OrderSwapEnvironment.mainnet
-                              : OrderSwapEnvironment.testnet) =>
+                      lightningOrder?.network == wallet.network =>
                 await _spend.resumeLiquidPayin(
                   signedPset: saved,
                   walletId: wallet.id,
@@ -4341,10 +4349,7 @@ class SendCubit extends Cubit<SendState>
               (null, final saved?, final isPsbt?)
                   when order != null &&
                       lightningOrder?.sourceWalletId == wallet.id &&
-                      lightningOrder?.environment ==
-                          (wallet.network.isMainnet
-                              ? OrderSwapEnvironment.mainnet
-                              : OrderSwapEnvironment.testnet) =>
+                      lightningOrder?.network == wallet.network =>
                 await _spend.resumeBitcoinPayin(
                   signedPsbt: saved,
                   walletId: wallet.id,

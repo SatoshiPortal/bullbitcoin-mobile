@@ -37,12 +37,9 @@ void main() {
       ),
     );
     final database = BoltzSwapsDatabase(NativeDatabase.memory());
-    final regtest = BoltzSwapsDatabase(NativeDatabase.memory());
     addTearDown(database.close);
-    addTearDown(regtest.close);
     final opened = await Swaps.open(
       database: database,
-      regtestDatabase: regtest,
       preferences: prefs,
       secrets: Secrets(
         authority: unlockedSessionAuthority(),
@@ -67,22 +64,47 @@ void main() {
 
     const mainnet = AutoSwap(enabled: false, balanceThresholdSats: 110000);
     const testnet = AutoSwap(enabled: false, balanceThresholdSats: 210000);
-    expect(await swaps.saveAutoSwap(mainnet), isA<Ok>());
+    expect(
+      await swaps.saveAutoSwap(mainnet, network: LiquidNetwork.mainnet),
+      isA<Ok>(),
+    );
+    // The environment moves on between the writes. Neither call resolves it,
+    // so no save can land on another network's row.
     environment = settings.Environment.testnet;
-    expect(await swaps.saveAutoSwap(testnet), isA<Ok>());
-    expect((await swaps.readAutoSwap() as Ok).value, testnet);
+    expect(
+      await swaps.saveAutoSwap(testnet, network: LiquidNetwork.testnet),
+      isA<Ok>(),
+    );
+    expect(
+      (await swaps.readAutoSwap(network: LiquidNetwork.testnet) as Ok).value,
+      testnet,
+    );
 
+    // Regtest keeps settings of its own: disabled defaults until configured,
+    // never another network's consent or recipient.
     environment = settings.Environment.regtest;
     expect(
-      await swaps.saveAutoSwap(const AutoSwap(enabled: false)),
-      isA<Err>().having(
-        (result) => result.failure,
-        'failure',
-        isA<SwapsUnsupportedNetworkFailure>(),
-      ),
+      (await swaps.readAutoSwap(network: LiquidNetwork.regtest) as Ok).value,
+      const AutoSwap(enabled: false),
     );
-    environment = settings.Environment.mainnet;
-    expect((await swaps.readAutoSwap() as Ok).value, mainnet);
+    const regtest = AutoSwap(enabled: false, balanceThresholdSats: 310000);
+    expect(
+      await swaps.saveAutoSwap(regtest, network: LiquidNetwork.regtest),
+      isA<Ok>(),
+    );
+    expect(
+      (await swaps.readAutoSwap(network: LiquidNetwork.regtest) as Ok).value,
+      regtest,
+    );
+    // Every network still holds exactly what was written to it.
+    expect(
+      (await swaps.readAutoSwap(network: LiquidNetwork.mainnet) as Ok).value,
+      mainnet,
+    );
+    expect(
+      (await swaps.readAutoSwap(network: LiquidNetwork.testnet) as Ok).value,
+      testnet,
+    );
     final closing = swaps.close();
     expect(swaps.close(), same(closing));
     await closing;

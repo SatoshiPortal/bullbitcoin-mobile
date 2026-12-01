@@ -3,7 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:preferences/preferences.dart' show PreferencesMissingFailure;
 import 'package:primitives/primitives.dart';
-import 'package:swaps/swaps.dart' show Environment, Swap, SwapStatus, SwapType;
+import 'package:swaps/swaps.dart' show Swap, SwapStatus, SwapType;
 import 'package:sync/sync.dart' show WalletKey;
 
 import '../support/overview_home_harness.dart';
@@ -16,7 +16,7 @@ Swap pendingSwap(String id) => Swap.lnSend(
   keyIndex: 0,
   type: SwapType.liquidToLightning,
   status: SwapStatus.pending,
-  environment: Environment.regtest,
+  network: LiquidNetwork.regtest,
   creationTime: DateTime.utc(2026, 1, 1),
   sendWalletId: 'liquid',
   invoice: 'lnbc1example',

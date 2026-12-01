@@ -1,7 +1,6 @@
 import 'package:address_view/address_view.dart';
 import 'package:swap_feature/src/domain/entities/swap_wallet.dart';
 import 'package:fees/fees.dart';
-import 'package:preferences/preferences.dart';
 import 'package:swaps/swaps.dart';
 import 'package:primitives/primitives.dart';
 import 'package:spend/spend.dart';
@@ -17,7 +16,6 @@ class BoltzAutoswapProvider implements AutoswapProviderPort {
   final RecordPendingSwapLockupUsecase _recordPendingLockup;
   final DropPendingSwapLockupUsecase _dropPendingLockup;
   final LoadSwapWalletsUsecase _walletRepository;
-  final Preferences _settingsRepository;
   final Spend _spend;
   final AddressView _getReceiveAddress;
   final Labels _labelsFacade;
@@ -29,24 +27,19 @@ class BoltzAutoswapProvider implements AutoswapProviderPort {
     this._recordPendingLockup,
     this._dropPendingLockup,
     this._walletRepository,
-    this._settingsRepository,
     this._spend,
     this._getReceiveAddress,
     this._labelsFacade,
   );
 
   @override
-  Future<Result<String, AutoswapFailure>> execute(AutoSwap settings) async {
+  Future<Result<String, AutoswapFailure>> execute(
+    AutoSwap settings, {
+    required LiquidNetwork network,
+  }) async {
     try {
-      final environment = ((await _settingsRepository.fetch()).fold(
-        (value) => value,
-        (failure) => throw Exception('Preferences read failed'),
-      )).environment;
-      if (environment.networkEnv == NetworkEnv.regtest) {
-        return const Err(AutoswapUnsupportedWalletFailure());
-      }
       final List<SwapWallet> wallets;
-      switch (await _walletRepository.execute(environment.networkEnv)) {
+      switch (await _walletRepository.execute(network.env)) {
         case Ok(:final value):
           wallets = value;
         case Err(:final failure):
@@ -55,10 +48,15 @@ class BoltzAutoswapProvider implements AutoswapProviderPort {
           );
       }
       final liquidWallet = wallets
-          .where((wallet) => wallet.isDefault && wallet.isLiquid)
+          .where((wallet) => wallet.isDefault && wallet.network == network)
           .firstOrNull;
       final recipientWallet = wallets
-          .where((wallet) => wallet.id == settings.recipientWalletId)
+          .where(
+            (wallet) =>
+                wallet.id == settings.recipientWalletId &&
+                wallet.isBitcoin &&
+                wallet.network.env == network.env,
+          )
           .firstOrNull;
       if (liquidWallet == null ||
           recipientWallet == null ||

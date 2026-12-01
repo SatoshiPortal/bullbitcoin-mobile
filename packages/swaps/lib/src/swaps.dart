@@ -34,12 +34,22 @@ import 'switchable_swap_engine.dart';
 import 'util.dart' show SwapWalletInfo, SwapWalletTx, SwapsException;
 
 /// Automatic swap settings in the canonical swap store.
+///
+/// Every read and write names its network: the settings form must not resolve
+/// the environment on each call, or a switch between populating it and saving
+/// it would apply one network's form — recipient wallet included — to another
+/// network's row.
 abstract interface class AutoSwapSettings {
   @useResult
-  Future<Result<AutoSwap, SwapsFailure>> readAutoSwap();
+  Future<Result<AutoSwap, SwapsFailure>> readAutoSwap({
+    required LiquidNetwork network,
+  });
 
   @useResult
-  Future<Result<void, SwapsFailure>> saveAutoSwap(AutoSwap settings);
+  Future<Result<void, SwapsFailure>> saveAutoSwap(
+    AutoSwap settings, {
+    required LiquidNetwork network,
+  });
 }
 
 /// The foreground Boltz engine. Its read, resolution and creation handles
@@ -72,7 +82,6 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
   @useResult
   static Future<Result<Swaps, SwapsFailure>> open({
     required BoltzSwapsDatabase database,
-    required BoltzSwapsDatabase regtestDatabase,
     required Secrets secrets,
     required Preferences preferences,
     required ElectrumServersPort electrum,
@@ -92,9 +101,6 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
     final storage = SwapStorage(
       rows: DriftSwapRowStore(database),
       secrets: secrets.swapKeychain,
-    );
-    final regtest = storage.regtestView(
-      rows: DriftSwapRowStore(regtestDatabase),
     );
     final keySource = SwapKeySource(secrets, defaultBitcoinFingerprint);
     final electrumRunner = SwapElectrumRunner(electrum);
@@ -124,13 +130,12 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
       } else {
         url = profile.api.toString();
       }
-      final rows = environment == NetworkEnv.regtest ? regtest : storage;
       return (
-        store: SwapStoreImpl(storage: rows, environment: environment),
+        store: SwapStoreImpl(storage: storage, environment: environment),
         boltz: BoltzSwapRepository.connect(
           url: url,
           credentials: credentials,
-          storage: rows,
+          storage: storage,
           environment: environment,
           webSocketUrl: profile?.webSocket.toString(),
           bitcoinExplorerUrl: profile?.bitcoinExplorer.toString(),
@@ -184,7 +189,7 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
             swapEngineSwitcher: switcher,
             swapStore: engine,
           ),
-          AutoSwapSettingsRepositoryImpl(database, preferences),
+          AutoSwapSettingsRepositoryImpl(database),
           StoredSwapRouting(SwapRouteSettingRepositoryImpl(), preferences),
           engine,
           switcher,
@@ -243,9 +248,11 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
 
   @override
   @useResult
-  Future<Result<AutoSwap, SwapsFailure>> readAutoSwap() async {
+  Future<Result<AutoSwap, SwapsFailure>> readAutoSwap({
+    required LiquidNetwork network,
+  }) async {
     try {
-      return Ok(await _autoSwap.getAutoSwapParams());
+      return Ok(await _autoSwap.getAutoSwapParams(network));
     } on SwapsFailure catch (failure) {
       return Err(failure);
     } on Exception catch (error) {
@@ -255,12 +262,15 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
 
   @override
   @useResult
-  Future<Result<void, SwapsFailure>> saveAutoSwap(AutoSwap settings) async {
+  Future<Result<void, SwapsFailure>> saveAutoSwap(
+    AutoSwap settings, {
+    required LiquidNetwork network,
+  }) async {
     if (settings.violation != null) {
       return const Err(SwapsInvalidAutoSwapSettingsFailure());
     }
     try {
-      await _autoSwap.updateAutoSwapParams(settings);
+      await _autoSwap.updateAutoSwapParams(network, settings);
       return const Ok(null);
     } on SwapsFailure catch (failure) {
       return Err(failure);

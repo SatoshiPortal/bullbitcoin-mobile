@@ -46,7 +46,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.bitcoinToLiquid,
         status: SwapStatus.pending,
-        environment: SwapEnvironment.mainnet,
+        network: BitcoinNetwork.mainnet,
         creationTime: DateTime.utc(2026, 7, 29, 12),
         sendWalletId: 'wallet-1',
         paymentAddress: 'bc1qswap-lockup-address',

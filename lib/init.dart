@@ -135,25 +135,19 @@ class Bull {
     File destination(String owner) =>
         File(p.join(support.path, 'databases', '$owner.sqlite'));
     File standalone(String name) => File(p.join(bullDirectory.path, name));
-    BoltzCutover boltzStore({required bool regtest}) {
-      final owner = regtest ? 'swaps_regtest' : 'swaps';
-      return BoltzCutover(
-        file: destination(owner),
-        standalone: standalone(
-          regtest ? 'boltz_swaps_regtest.sqlite' : 'boltz_swaps.sqlite',
-        ),
-        regtest: regtest,
-        warning: log.warning,
-        executor: Secrets.databaseOpener<LegacyImportFailure>(
-          file: destination(owner),
-          module: owner,
-          name: 'main',
-          schema: BoltzCutover.schema,
-          deferred: const LegacyImportDeferred(),
-          unavailable: const LegacyImportUnavailable(),
-        ),
-      );
-    }
+    final boltz = BoltzCutover(
+      file: destination('swaps'),
+      standalone: standalone('boltz_swaps.sqlite'),
+      warning: log.warning,
+      executor: Secrets.databaseOpener<LegacyImportFailure>(
+        file: destination('swaps'),
+        module: 'swaps',
+        name: 'main',
+        schema: BoltzCutover.schema,
+        deferred: const LegacyImportDeferred(),
+        unavailable: const LegacyImportUnavailable(),
+      ),
+    );
 
     PayjoinCutover payjoinStore({required bool regtest}) {
       final owner = regtest ? 'payjoin_regtest' : 'payjoin';
@@ -175,8 +169,6 @@ class Bull {
       );
     }
 
-    final boltz = boltzStore(regtest: false);
-    final regtestBoltz = boltzStore(regtest: true);
     final payjoin = payjoinStore(regtest: false);
     final regtestPayjoin = payjoinStore(regtest: true);
     final recoverBull = RecoverBullCutover(
@@ -226,7 +218,7 @@ class Bull {
         AnnouncementsStore.participant(announcementsFile, warning: log.warning),
         OrderSwapsStore.participant(orderSwapsFile),
         boltz.participant,
-        regtestBoltz.participant,
+        // The participant list contains one Boltz store for every network.
         payjoin.participant,
         regtestPayjoin.participant,
         recoverBull.participant,
@@ -304,15 +296,7 @@ class Bull {
           dispose: (_) => value.handle.close(),
         );
       }
-      final openedRegtestBoltz = await regtestBoltz.open(admission);
-      if (openedRegtestBoltz case Err(:final failure)) return Err(failure);
-      if (openedRegtestBoltz case Ok(:final value)) {
-        locator.registerSingleton(
-          value.database,
-          instanceName: 'regtest',
-          dispose: (_) => value.handle.close(),
-        );
-      }
+      // One Boltz owner serves every network; rows and blobs carry their own identity.
       final announcements = await AnnouncementsStore.open(
         announcementsFile,
         admission,

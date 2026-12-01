@@ -123,6 +123,9 @@ final class SwapsUnexpectedFailure extends SwapsFailure {
 /// `logMessage`; the boundary logs it, the UI never sees it.
 SwapsFailure classifySwapsFailure(Object error) {
   if (error is SwapsFailure) return error;
+  if (error is SwapAmbiguousIdentityException) {
+    return const SwapsStorageFailure('swap id exists on both chains');
+  }
   final message = error.toString();
   final lower = message.toLowerCase();
   if (lower.contains('no default bitcoin wallet seed')) {

@@ -1,8 +1,14 @@
 import 'package:drift/drift.dart';
 
 @DataClassName('AutoSwapRow')
+@TableIndex(name: 'auto_swap_network', unique: true, columns: {#network})
 class AutoSwap extends Table {
   IntColumn get id => integer().autoIncrement()();
+
+  /// Liquid-network-qualified settings key (`NetworkPersistenceCode`). An
+  /// autoswap moves L-BTC to BTC, so its identity is the Liquid network.
+  TextColumn get network => text()();
+
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
   IntColumn get balanceThresholdSats => integer()();
   IntColumn get triggerBalanceSats => integer()();

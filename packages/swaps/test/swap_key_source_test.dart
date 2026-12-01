@@ -92,9 +92,7 @@ void main() {
           webSocketUrl: environment == NetworkEnv.regtest
               ? 'ws://fixture.example:9004'
               : null,
-          storage: environment == NetworkEnv.regtest
-              ? canonical.regtestView(rows: _Rows())
-              : canonical,
+          storage: canonical,
           electrum: electrum,
           lockupChain: lockup,
           newAddressFor: (_) async => throw StateError('No address operation'),

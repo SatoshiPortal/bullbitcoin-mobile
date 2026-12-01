@@ -33,7 +33,9 @@ Future<void> _mount(WidgetTester tester, {Network? destination}) async {
         ? SwapType.lightningToBitcoin
         : SwapType.lightningToLiquid,
     status: SwapStatus.pending,
-    environment: SwapEnvironment.mainnet,
+    network: destination is BitcoinNetwork
+        ? BitcoinNetwork.mainnet
+        : LiquidNetwork.mainnet,
     creationTime: DateTime.utc(2026),
     receiveWalletId: 'destination',
     invoice: _invoice,

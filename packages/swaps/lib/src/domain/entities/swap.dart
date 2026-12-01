@@ -1,29 +1,9 @@
 import 'package:bolt11_decoder/bolt11_decoder.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:primitives/primitives.dart'
-    show ConversionConstants, StringFormatting, calculatePercentage;
+    show ConversionConstants, Network, StringFormatting, calculatePercentage;
 
 part 'swap.freezed.dart';
-
-/// The network environment a swap lives on. Mirrors the app's settings
-/// environment; mapped at the app boundary.
-enum Environment {
-  mainnet,
-  testnet,
-  regtest;
-
-  factory Environment.fromName(String name) {
-    return Environment.values.firstWhere(
-      (environment) => environment.name == name,
-    );
-  }
-
-  bool get isMainnet => this == Environment.mainnet;
-  bool get isTestnet => this == Environment.testnet;
-}
-
-/// Clash-free alias for app code that also imports another `Environment`.
-typedef SwapEnvironment = Environment;
 
 enum SwapType {
   lightningToBitcoin,
@@ -176,7 +156,7 @@ sealed class Swap with _$Swap {
     required int keyIndex,
     required SwapType type,
     required SwapStatus status,
-    required Environment environment,
+    required Network network,
     required DateTime creationTime,
     required String receiveWalletId,
     required String invoice,
@@ -211,7 +191,7 @@ sealed class Swap with _$Swap {
     required int keyIndex,
     required SwapType type,
     required SwapStatus status,
-    required Environment environment,
+    required Network network,
     required DateTime creationTime,
     required String sendWalletId,
     required String invoice,
@@ -238,7 +218,7 @@ sealed class Swap with _$Swap {
     required int keyIndex,
     required SwapType type,
     required SwapStatus status,
-    required Environment environment,
+    required Network network,
     required DateTime creationTime,
     required String sendWalletId,
     required String paymentAddress,

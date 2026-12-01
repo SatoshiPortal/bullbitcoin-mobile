@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:test/test.dart';
 
 import 'support/real_swap_backends.dart';
@@ -55,7 +56,10 @@ void main() {
           id: 'R40000000002',
           type: SwapType.bitcoinToLightning.name,
           status: SwapStatus.pending.name,
-          isTestnet: true,
+          network: swapNetworkForType(
+            SwapType.bitcoinToLightning,
+            NetworkEnv.testnet,
+          ).persistenceCode,
           keyIndex: 0,
           creationTime: DateTime.now().millisecondsSinceEpoch,
           sendWalletId: 'test-wallet',
@@ -110,7 +114,14 @@ void main() {
           await watcher.drained;
           expect(drained, isTrue);
           final retained =
-              (await storage.fetch(model.id))?.toEntity() as LnSendSwap?;
+              (await storage.fetch(
+                    swapNetworkForType(
+                      SwapType.bitcoinToLightning,
+                      NetworkEnv.testnet,
+                    ),
+                    model.id,
+                  ))?.toEntity()
+                  as LnSendSwap?;
           expect(
             retained?.sendTxid,
             'a' * 64,

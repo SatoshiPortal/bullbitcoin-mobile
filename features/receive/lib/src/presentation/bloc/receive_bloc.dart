@@ -209,7 +209,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
   int _receiveGeneration = 0;
   StreamSubscription<Result<OrderSwapRecord, ReceiveFailure>>?
   _orderSwapSubscription;
-  StreamSubscription<Swap>? _lightningSwapSubscription;
+  StreamSubscription<Result<Swap, SwapsFailure>>? _lightningSwapSubscription;
   late final StreamSubscription<bool> _payjoinSettingChangeSubscription;
   late final StreamSubscription<int> _payjoinMinAmountChangeSubscription;
 
@@ -1920,10 +1920,20 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
   void _watchLightningSwap(String swapId) {
     _lightningSwapSubscription?.cancel();
     _lightningSwapSubscription = _watchSwapUsecase.execute(swapId).listen((
-      swap,
+      result,
     ) {
       if (isClosed) return;
-      add(ReceiveLightningSwapUpdated(swap));
+      switch (result) {
+        case Ok(:final value):
+          add(ReceiveLightningSwapUpdated(value));
+        case Err(:final failure):
+          // Nothing here models a stopped swap watch yet: the row and its
+          // status stay as they are and entering the screen re-subscribes.
+          // Type only, so the shareable log carries no swap detail.
+          log.warning(
+            '[ReceiveBloc] swap watch stopped (${failure.runtimeType})',
+          );
+      }
     });
   }
 

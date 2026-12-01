@@ -10,8 +10,10 @@ import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/boltz_swaps.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/swap_resolver.dart';
-import 'package:primitives/primitives.dart' show Err, Ok, Result, NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show Err, Network, NetworkPersistenceCode, Ok, Result, NetworkEnv;
 import 'package:swaps/src/data/models/swap_model.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
 import 'package:swaps/src/domain/entities/restored_swap.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
@@ -102,12 +104,35 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required this._swapMasterKeySource,
     required this._lockupChain,
   }) {
-    if (_boltz.environment != _environment ||
-        (_environment == NetworkEnv.regtest) != _boltz.storage.isRegtestStore) {
+    if (_boltz.environment != _environment) {
       throw ArgumentError('Swap engine and storage network differ');
     }
     _boltz.effectAdmission = _requireEffectAdmission;
   }
+
+  /// The chain-qualified network of one side of this environment. The swap id
+  /// alone is never a storage identity: the same provider id can exist on
+  /// Bitcoin and Liquid.
+  Network _network({required bool isLiquid}) =>
+      swapNetwork(_environment, isLiquid: isLiquid);
+
+  Set<Network> get _networks => {
+    _network(isLiquid: false),
+    _network(isLiquid: true),
+  };
+
+  /// Looks a swap up across the two networks of this environment. Generic
+  /// by-id entry points must name their environment; the returned model
+  /// carries the network that actually held the row.
+  Future<SwapModel?> _fetchModel(String swapId) =>
+      _boltz.storage.fetchUnique(_networks, swapId);
+
+  /// Serializes a by-id write across both candidate networks of this
+  /// environment. The id alone never names a chain, and taking the lock from a
+  /// row read outside the critical section would let a row created in that
+  /// window be written under the other chain's lock.
+  Future<T> _mutate<T>(String swapId, Future<T> Function() write) =>
+      _boltz.storage.mutateAny(_networks, swapId, write);
 
   /// The Boltz provider on the backend at [url], over the shared [storage].
   factory BoltzSwapRepository.connect({
@@ -190,11 +215,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     }
   }
 
-  Stream<Swap> get swapUpdatesStream => _boltz.swapUpdatesStream.map(
-    (swapModel) => swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    ),
-  );
+  Stream<Swap> get swapUpdatesStream =>
+      _boltz.swapUpdatesStream.map((swapModel) => swapModel.toEntity());
 
   /// RECEIVE LN TO BTC
 
@@ -218,9 +240,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           description: description,
         ),
       );
-      return btcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnReceiveSwap;
+      return btcLnSwap.toEntity() as LnReceiveSwap;
     });
   }
 
@@ -271,9 +291,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         ),
       );
 
-      return lbtcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnReceiveSwap;
+      return lbtcLnSwap.toEntity() as LnReceiveSwap;
     });
   }
 
@@ -320,9 +338,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         ),
       );
 
-      return btcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnSendSwap;
+      return btcLnSwap.toEntity() as LnSendSwap;
     });
   }
 
@@ -376,9 +392,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         ),
       );
 
-      return lbtcLnSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as LnSendSwap;
+      return lbtcLnSwap.toEntity() as LnSendSwap;
     });
   }
 
@@ -436,9 +450,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         ),
       );
 
-      return chainSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as ChainSwap;
+      return chainSwap.toEntity() as ChainSwap;
     });
   }
 
@@ -465,9 +477,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         ),
       );
 
-      return chainSwap.toEntity(
-        environment: Environment.fromName(_environment.name),
-      ) as ChainSwap;
+      return chainSwap.toEntity() as ChainSwap;
     });
   }
 
@@ -574,24 +584,18 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   // STORAGE
 
   Future<Swap> getSwap({required String swapId}) async {
-    final swapModel = await _boltz.storage.fetch(swapId);
+    final swapModel = await _fetchModel(swapId);
     if (swapModel == null) {
       throw "No swap found";
     }
-    return swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    return swapModel.toEntity();
   }
 
   /// DB-backed: emits current state on listen + every change, so observers
   /// can't miss a terminal update like the old broadcast stream could.
   Stream<Swap> watchSwap({required String swapId}) => _boltz.storage
-      .watchSwap(swapId)
-      .map(
-        (model) => model.toEntity(
-          environment: Environment.fromName(_environment.name),
-        ),
-      );
+      .watchAny(_networks, swapId)
+      .map((model) => model.toEntity());
 
   Future<Swap> reconcileLockupTxid(Swap swap) async {
     // Only a chain swap missing its lockup txid needs this. Submarine
@@ -602,7 +606,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       // Derived from our own swap secrets (Boltz-free); returns null when no
       // lockup is on chain yet (e.g. a swap created but never funded), which
       // self-gates this to genuinely-broadcast-but-unrecorded swaps.
-      final swapObject = await _boltz.storage.fetchChainSwap(swap.id);
+      final swapObject = await _boltz.fetchChainSwap(swap.network, swap.id);
       final lockupTxid = await _boltz.chainSwapUserLockupTxid(swapObject);
       if (lockupTxid == null) return swap;
       swapsLog.fine(
@@ -624,15 +628,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required String swapId,
     required String txid,
     int? absoluteFees,
-  }) => _boltz.storage.mutate(swapId, () async {
-    final swapModel = await _boltz.storage.fetch(swapId);
+  }) => _mutate(swapId, () async {
+    final swapModel = await _fetchModel(swapId);
     if (swapModel == null) {
       throw "No swap model found";
     }
 
-    final swap = swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = swapModel.toEntity();
     // check the status before updating it
     // it is possible that the stream updates the status before this method
     // we don't want a status ahead of paid to be updated back to paid
@@ -680,12 +682,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   Future<Swap> _recordPendingLockup({
     required String swapId,
     required String signedTx,
-  }) => _boltz.storage.mutate(swapId, () async {
-    final model = await _boltz.storage.fetch(swapId);
+  }) => _mutate(swapId, () async {
+    final model = await _fetchModel(swapId);
     if (model == null) throw SwapsException('swap $swapId not found');
-    final swap = model.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = model.toEntity();
     final (lockup, pending) = switch (swap) {
       LnSendSwap(:final sendTxid, :final pendingLockupTx) ||
       ChainSwap(
@@ -726,25 +726,22 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     return updated;
   });
 
-  Future<void> _dropPendingLockup(String swapId) =>
-      _boltz.storage.mutate(swapId, () async {
-        final model = await _boltz.storage.fetch(swapId);
-        if (model == null) return;
-        final updated = switch (model.toEntity(
-          environment: Environment.fromName(_environment.name),
-        )) {
-          final LnSendSwap swap => swap.copyWith(
-            pendingLockupTx: null,
-            pendingLockupTxid: null,
-          ),
-          final ChainSwap swap => swap.copyWith(
-            pendingLockupTx: null,
-            pendingLockupTxid: null,
-          ),
-          final LnReceiveSwap swap => swap,
-        };
-        await _boltz.storage.store(SwapModel.fromEntity(updated));
-      });
+  Future<void> _dropPendingLockup(String swapId) => _mutate(swapId, () async {
+    final model = await _fetchModel(swapId);
+    if (model == null) return;
+    final updated = switch (model.toEntity()) {
+      final LnSendSwap swap => swap.copyWith(
+        pendingLockupTx: null,
+        pendingLockupTxid: null,
+      ),
+      final ChainSwap swap => swap.copyWith(
+        pendingLockupTx: null,
+        pendingLockupTxid: null,
+      ),
+      final LnReceiveSwap swap => swap,
+    };
+    await _boltz.storage.store(SwapModel.fromEntity(updated));
+  });
 
   /// Settles a lockup whose broadcast outcome is unknown, from the user's own
   /// servers: a known txid is recorded; otherwise the identical signed
@@ -845,15 +842,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   Future<Swap> updateSendSwapLockupFees({
     required String swapId,
     required int lockupFees,
-  }) => _boltz.storage.mutate(swapId, () async {
-    final swapModel = await _boltz.storage.fetch(swapId);
+  }) => _mutate(swapId, () async {
+    final swapModel = await _fetchModel(swapId);
     if (swapModel == null) {
       throw "No swap model found";
     }
 
-    final swap = swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = swapModel.toEntity();
     final updatedSwap = switch (swap) {
       LnSendSwap() => swap.copyWith(
         fees: swap.fees?.copyWith(lockupFee: lockupFees),
@@ -870,15 +865,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
   /// PRIVATE
   Future<void> _updateCompletedSendSwap({required String swapId}) =>
-      _boltz.storage.mutate(swapId, () async {
-        final swapModel = await _boltz.storage.fetch(swapId);
+      _mutate(swapId, () async {
+        final swapModel = await _fetchModel(swapId);
         if (swapModel == null) {
           throw "No swap model found";
         }
 
-        final swap = swapModel.toEntity(
-          environment: Environment.fromName(_environment.name),
-        );
+        final swap = swapModel.toEntity();
         if (!(swap.status == SwapStatus.paid ||
             swap.status == SwapStatus.canCoop)) {
           throw "Can only update status of a paid or canCoop swap";
@@ -1011,14 +1004,12 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     // claim/refund tx (un-wedging a mis-settled swap) needs an explicit flag.
     bool clearReceiveTxid = false,
     bool clearRefundTxid = false,
-  }) => _boltz.storage.mutate(swapId, () async {
-    final swapModel = await _boltz.storage.fetch(swapId);
+  }) => _mutate(swapId, () async {
+    final swapModel = await _fetchModel(swapId);
     if (swapModel == null) {
       throw 'No swap model found';
     }
-    final swap = swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    final swap = swapModel.toEntity();
     final fees = (swap.fees ?? const SwapFees()).copyWith(
       claimFee: claimFee ?? swap.fees?.claimFee,
       refundFee: refundFee ?? swap.fees?.refundFee,
@@ -1121,18 +1112,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   Future<List<Swap>> getOngoingSwaps({String? walletId}) async {
-    final allSwapModels = await _boltz.storage.fetchAll(
-      isTestnet: _environment == NetworkEnv.regtest
-          ? null
-          : _environment == NetworkEnv.testnet,
-    );
+    final allSwapModels = await _boltz.storage.fetchAll(networks: _networks);
 
     final allSwaps = allSwapModels
-        .map(
-          (swapModel) => swapModel.toEntity(
-            environment: Environment.fromName(_environment.name),
-          ),
-        )
+        .map((swapModel) => swapModel.toEntity())
         .toList();
     // Still in flight, holding a lockup whose broadcast is being confirmed,
     // or holding funds that must be claimed or refunded.
@@ -1156,16 +1139,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   Future<List<Swap>> getAllSwaps({String? walletId}) async {
     final allSwapModels = await _boltz.storage.fetchAll(
       walletId: walletId,
-      isTestnet: _environment == NetworkEnv.regtest
-          ? null
-          : _environment == NetworkEnv.testnet,
+      networks: _networks,
     );
     final allSwaps = allSwapModels
-        .map(
-          (swapModel) => swapModel.toEntity(
-            environment: Environment.fromName(_environment.name),
-          ),
-        )
+        .map((swapModel) => swapModel.toEntity())
         .toList();
     return allSwaps;
   }
@@ -1343,7 +1320,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          await _boltz.storage.storeLbtcLnSwap(obj);
+          await _boltz.storage.storeLbtcLnSwap(_network(isLiquid: true), obj);
           model = SwapModel.lnReceive(
             id: obj.id,
             type: SwapType.lightningToLiquid.name,
@@ -1353,7 +1330,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               obj.outAmount.toInt(),
             ),
             status: status,
-            isTestnet: _environment == NetworkEnv.testnet,
+            network: swapNetworkForType(
+              SwapType.lightningToLiquid,
+              _environment,
+            ).persistenceCode,
             keyIndex: obj.keyIndex.toInt(),
             creationTime: creationTime,
             receiveWalletId: receiveWalletId!,
@@ -1369,7 +1349,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          await _boltz.storage.storeBtcLnSwap(obj);
+          await _boltz.storage.storeBtcLnSwap(_network(isLiquid: false), obj);
           model = SwapModel.lnReceive(
             id: obj.id,
             type: SwapType.lightningToBitcoin.name,
@@ -1379,7 +1359,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               obj.outAmount.toInt(),
             ),
             status: status,
-            isTestnet: _environment == NetworkEnv.testnet,
+            network: swapNetworkForType(
+              SwapType.lightningToBitcoin,
+              _environment,
+            ).persistenceCode,
             keyIndex: obj.keyIndex.toInt(),
             creationTime: creationTime,
             receiveWalletId: receiveWalletId!,
@@ -1397,7 +1380,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          await _boltz.storage.storeLbtcLnSwap(obj);
+          await _boltz.storage.storeLbtcLnSwap(_network(isLiquid: true), obj);
           model = SwapModel.lnSend(
             id: obj.id,
             type: SwapType.liquidToLightning.name,
@@ -1407,7 +1390,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               obj.outAmount.toInt(),
             ),
             status: status,
-            isTestnet: _environment == NetworkEnv.testnet,
+            network: swapNetworkForType(
+              SwapType.liquidToLightning,
+              _environment,
+            ).persistenceCode,
             keyIndex: obj.keyIndex.toInt(),
             creationTime: creationTime,
             sendWalletId: sendWalletId,
@@ -1425,7 +1411,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          await _boltz.storage.storeBtcLnSwap(obj);
+          await _boltz.storage.storeBtcLnSwap(_network(isLiquid: false), obj);
           model = SwapModel.lnSend(
             id: obj.id,
             type: SwapType.bitcoinToLightning.name,
@@ -1435,7 +1421,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               obj.outAmount.toInt(),
             ),
             status: status,
-            isTestnet: _environment == NetworkEnv.testnet,
+            network: swapNetworkForType(
+              SwapType.bitcoinToLightning,
+              _environment,
+            ).persistenceCode,
             keyIndex: obj.keyIndex.toInt(),
             creationTime: creationTime,
             sendWalletId: sendWalletId,
@@ -1455,7 +1444,15 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           (s) => s.id == id,
           orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
         );
-        await _boltz.storage.storeChainSwap(obj);
+        await _boltz.storage.storeChainSwap(
+          swapNetworkForType(
+            restored.fromAsset == 'BTC'
+                ? SwapType.bitcoinToLiquid
+                : SwapType.liquidToBitcoin,
+            _environment,
+          ),
+          obj,
+        );
         final lockupTxid = await _boltz.chainSwapUserLockupTxid(obj);
         model = SwapModel.chain(
           id: obj.id,
@@ -1470,7 +1467,12 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             obj.outAmount.toInt(),
           ),
           status: status,
-          isTestnet: _environment == NetworkEnv.testnet,
+          network: swapNetworkForType(
+            restored.fromAsset == 'BTC'
+                ? SwapType.bitcoinToLiquid
+                : SwapType.liquidToBitcoin,
+            _environment,
+          ).persistenceCode,
           keyIndex: obj.refundIndex.toInt(),
           creationTime: creationTime,
           sendWalletId: sendWalletId,
@@ -1484,8 +1486,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     // Same per-swap lock as every other writer, so this store can't land in
     // the middle of a concurrent fetch-merge-store of the same swap. An
     // existing row keeps what it recorded; the rescue only fills the rest.
-    final stored = await _boltz.storage.mutate(model.id, () async {
-      final existing = await _boltz.storage.fetch(model.id);
+    final stored = await _mutate(model.id, () async {
+      final existing = await _fetchModel(model.id);
       final merged = existing == null
           ? model
           : mergeRescuedSwap(existing, model);
@@ -1495,9 +1497,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     subscribeToSwaps([id]);
     await reconcileSwaps([id]);
     swapsLog.fine('SWAP_RESTORE: rescued $id as ${stored.runtimeType}');
-    return stored.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    return stored.toEntity();
   }
 
   void _logSkippedRestores(List<boltz.SkippedRestoreSwap> skipped) {
@@ -1534,13 +1534,14 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   Future<Swap?> byTxId(String txId) async {
-    final swapModel = await _boltz.storage.fetchByTxId(txId);
+    final swapModel = await _boltz.storage.fetchByTxId(
+      networks: _networks,
+      txId: txId,
+    );
     if (swapModel == null) {
       return null; // No swap found for the given txId
     }
-    return swapModel.toEntity(
-      environment: Environment.fromName(_environment.name),
-    );
+    return swapModel.toEntity();
   }
 
   Future<(SwapLimits, SwapFees)> getSwapLimitsAndFees(SwapType type) async {
@@ -1610,11 +1611,12 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required String walletId,
     required SwapType type,
   }) async {
-    final allSwaps = await _boltz.storage.fetchAll(walletId: walletId);
+    final allSwaps = await _boltz.storage.fetchAll(
+      walletId: walletId,
+      networks: _networks,
+    );
     for (final swapModel in allSwaps) {
-      final swap = swapModel.toEntity(
-        environment: Environment.fromName(_environment.name),
-      );
+      final swap = swapModel.toEntity();
       if (swap.type == SwapType.lightningToBitcoin ||
           swap.type == SwapType.lightningToLiquid) {
         continue;
@@ -1692,9 +1694,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required bool? isCounterWalletExternal,
     required String? claimAddress,
   }) async {
+    final migrateNetwork = swapNetworkForType(swapType, _environment);
     switch (swapType) {
       case SwapType.lightningToBitcoin:
-        final swapObject = await _boltz.storage.fetchBtcLnSwap(swapId);
+        final swapObject = await _boltz.fetchBtcLnSwap(swapId);
         await _boltz.fromBtcLnSwapObjectMigration(
           swapObject,
           primaryWalletId,
@@ -1703,7 +1706,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           claimAddress,
         );
       case SwapType.bitcoinToLightning:
-        final swapObject = await _boltz.storage.fetchBtcLnSwap(swapId);
+        final swapObject = await _boltz.fetchBtcLnSwap(swapId);
         await _boltz.fromBtcLnSwapObjectMigration(
           swapObject,
           null,
@@ -1712,7 +1715,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           null,
         );
       case SwapType.lightningToLiquid:
-        final swapObject = await _boltz.storage.fetchLbtcLnSwap(swapId);
+        final swapObject = await _boltz.fetchLbtcLnSwap(swapId);
         await _boltz.fromLbtcLnSwapObjectMigration(
           swapObject,
           primaryWalletId,
@@ -1721,7 +1724,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           claimAddress,
         );
       case SwapType.liquidToLightning:
-        final swapObject = await _boltz.storage.fetchLbtcLnSwap(swapId);
+        final swapObject = await _boltz.fetchLbtcLnSwap(swapId);
         await _boltz.fromLbtcLnSwapObjectMigration(
           swapObject,
           null,
@@ -1730,7 +1733,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           null,
         );
       case SwapType.liquidToBitcoin:
-        final swapObject = await _boltz.storage.fetchChainSwap(swapId);
+        final swapObject = await _boltz.fetchChainSwap(migrateNetwork, swapId);
         if (counterWalletId == null || isCounterWalletExternal == null) {
           throw Exception(
             'Counter wallet ID and isCounterWalletExternal must be provided for chain swaps',
@@ -1750,7 +1753,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             'Counter wallet ID and isCounterWalletExternal must be provided for chain swaps',
           );
         }
-        final swapObject = await _boltz.storage.fetchChainSwap(swapId);
+        final swapObject = await _boltz.fetchChainSwap(migrateNetwork, swapId);
         await _boltz.fromChainSwapObjectMigration(
           swapObject,
           primaryWalletId,
@@ -2937,10 +2940,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         );
         return null;
       }
-      final network = Network.fromEnvironment(
-        environment: _environment,
-        isLiquid: isLiquid,
-      );
+      final network = swapNetwork(_environment, isLiquid: isLiquid);
       final direction = swap is ChainSwap
           ? (swap.type == SwapType.liquidToBitcoin
                 ? outspend.SwapDirection.liquidToBitcoin

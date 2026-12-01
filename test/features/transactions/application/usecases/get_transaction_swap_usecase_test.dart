@@ -25,7 +25,7 @@ Swap _swap() => Swap.lnReceive(
   keyIndex: 0,
   type: SwapType.lightningToBitcoin,
   status: SwapStatus.pending,
-  environment: SwapEnvironment.mainnet,
+  network: BitcoinNetwork.mainnet,
   creationTime: DateTime.utc(2026),
   receiveWalletId: 'w1',
   invoice: 'lnbc1',
@@ -78,35 +78,28 @@ void main() {
     test('wraps each event in Ok', () async {
       final swap = _swap();
       when(() => watchSwap.execute('swap-1'))
-          .thenAnswer((_) => Stream.value(swap));
+          .thenAnswer((_) => Stream.value(Ok<Swap, SwapsFailure>(swap)));
 
       final emitted = await usecase.execute('swap-1').toList();
 
       expect(_valueOf(emitted.single), swap);
     });
 
-    test('turns a stream error into a failure value, not a throw', () async {
+    test('maps an engine watch failure to a transaction failure', () async {
       when(() => watchSwap.execute('swap-1')).thenAnswer(
-        (_) => Stream.error(StateError('boltz websocket closed: 1006')),
+        (_) => Stream.value(
+          const Err<Swap, SwapsFailure>(
+            SwapsStorageFailure('swap id exists on both chains'),
+          ),
+        ),
       );
 
       final emitted = await usecase.execute('swap-1').toList();
 
       final failure = _failureOf(emitted.single);
       expect(failure, isA<TransactionSwapUnavailableFailure>());
-      expect(failure.logMessage, isNot(contains('websocket')));
-    });
-
-    test('turns a throw on subscribe into a failure value', () async {
-      when(() => watchSwap.execute('swap-1'))
-          .thenThrow(SwapsException('no such swap'));
-
-      final emitted = await usecase.execute('swap-1').toList();
-
-      expect(
-        _failureOf(emitted.single),
-        isA<TransactionSwapUnavailableFailure>(),
-      );
+      // The engine's reason stays in the engine: it is diagnosis, not copy.
+      expect(failure.logMessage, isNot(contains('both chains')));
     });
   });
 }
