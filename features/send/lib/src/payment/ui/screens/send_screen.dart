@@ -182,6 +182,9 @@ class _SendScreenState extends State<SendScreen> {
     final cubit = context.read<SendCubit>();
     if (_confirmInFlight) return;
     _confirmInFlight = true;
+    // Each confirmation is a fresh attempt: a payjoin handoff left pending by
+    // an earlier one must not decide where this one hands off.
+    _awaitingPayjoinDetails = false;
     if (!_animationsLoaded) await _animationsRead;
     if (!mounted) {
       _confirmInFlight = false;
