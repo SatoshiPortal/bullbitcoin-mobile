@@ -1023,6 +1023,75 @@ void main() {
     });
   });
 
+  group('the approved copy', () {
+    const both = [BackupDestination.googleDrive, BackupDestination.folder];
+
+    Future<void> toFolderConfirm(WidgetTester tester) async {
+      repository
+        ..account = 'f3a1c0de'
+        ..accountName = 'Documents';
+      await pump(tester, destinations: both);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.customLocation);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, l10n.continueAction);
+    }
+
+    testWidgets('the folder note says Continue opens the explorer now', (
+      tester,
+    ) async {
+      await pump(tester, destinations: both);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.customLocation);
+      expect(find.text(l10n.folderExplorerNow), findsOneWidget);
+    });
+
+    testWidgets('the confirmation names the folder, not its identifier', (
+      tester,
+    ) async {
+      await toFolderConfirm(tester);
+      expect(
+        find.text(l10n.confirmHeadline('Savings', 'Documents')),
+        findsOneWidget,
+      );
+      expect(find.text('Documents'), findsOneWidget, reason: 'Location row');
+      expect(find.text(l10n.customLocation), findsNothing);
+      expect(find.textContaining('f3a1c0de'), findsNothing);
+      await accessible(tester);
+    });
+
+    testWidgets('the confirmation shows the Drive account beside Drive', (
+      tester,
+    ) async {
+      repository.accountName = 'you@example.com';
+      await pump(tester);
+      await createToConfirm(tester);
+      expect(
+        find.text(l10n.confirmHeadline('Savings', l10n.googleDrive)),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.googleDrive), findsOneWidget);
+      expect(find.text('you@example.com'), findsOneWidget);
+    });
+
+    testWidgets('wallet rows name the network after the kind', (tester) async {
+      repository.others.add(_group('c', 'Cold storage', watchOnly: true));
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await continueLocation(tester);
+      expect(
+        find.text('${l10n.recoveryPhraseKind} · ${l10n.networkBitcoinRegtest}'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('${l10n.watchOnlyKind} · ${l10n.networkBitcoinRegtest}'),
+        findsOneWidget,
+      );
+      expect(l10n.networkBitcoin, 'Bitcoin');
+    });
+  });
+
   group('a wallet edit that finds the access lost', () {
     testWidgets('reports it and lets the user choose the location again', (
       tester,

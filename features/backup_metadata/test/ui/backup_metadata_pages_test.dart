@@ -156,6 +156,15 @@ void main() {
       onBack: _noop,
       onConfirm: _noop,
     ),
+    'confirm folder': () => const BackupMetadataConfirmPage(
+      destination: BackupDestination.folder,
+      accountName: 'Documents',
+      account: 'f3a1c0de',
+      wallets: ['Default Bitcoin wallet', 'Savings'],
+      editing: true,
+      onBack: _noop,
+      onConfirm: _noop,
+    ),
     'first backup running': () => const BackupMetadataFirstBackupPage(
       state: BackupMetadataFirstBackupState.running,
       destination: BackupDestination.folder,
@@ -227,6 +236,7 @@ void main() {
   for (final MapEntry(key: name, value: build) in pages.entries) {
     for (final (locale, scale) in [
       (const Locale('en'), 1.0),
+      (const Locale('en'), 1.3),
       (const Locale('fr'), 1.0),
       (const Locale('fr'), 1.3),
     ]) {
