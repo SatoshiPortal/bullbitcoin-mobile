@@ -37,6 +37,7 @@ import 'package:overview/overview.dart' show OverviewHomeController;
 import 'package:overview/routes.dart' show WalletRoute;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart' show Assets;
 import 'package:go_router/go_router.dart' show GoRouterHelper;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:material_ui/material_ui.dart' show BoxFit, Image;
 import 'package:fees/fees.dart';
 import 'package:sync/write.dart'
@@ -66,6 +67,19 @@ import 'package:bull_tor/tor.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+@visibleForTesting
+List<LegacyImportParticipant> unifiedNetworkStorageParticipants({
+  required File orderSwapsFile,
+  required BoltzCutover boltz,
+  required PayjoinCutover payjoin,
+  required RecoverBullCutover recoverBull,
+}) => [
+  OrderSwapsStore.participant(orderSwapsFile),
+  boltz.participant,
+  payjoin.participant,
+  recoverBull.participant,
+];
 
 class Bull {
   static Future<Result<void, Failure>> init({
@@ -200,10 +214,12 @@ class Bull {
       ],
       participants: [
         AnnouncementsStore.participant(announcementsFile, warning: log.warning),
-        OrderSwapsStore.participant(orderSwapsFile),
-        boltz.participant,
-        payjoin.participant,
-        recoverBull.participant,
+        ...unifiedNetworkStorageParticipants(
+          orderSwapsFile: orderSwapsFile,
+          boltz: boltz,
+          payjoin: payjoin,
+          recoverBull: recoverBull,
+        ),
         SecretsImport(file: secretsFile),
         signersWalletMetadataImport(file: signersFile, keys: signerKeys),
         PreferencesImport(

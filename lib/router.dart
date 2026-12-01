@@ -13,7 +13,6 @@ import 'package:sync/sync.dart' show WalletCatalogPort, WalletKey;
 import 'package:sync/write.dart'
     show ElectrumSync, ForegroundWalletSynchronization, WalletNativeRuntime;
 import 'package:transactions/transactions.dart' show Transactions;
-import 'package:primitives/primitives.dart' show Err, NetworkEnv, Result;
 import 'package:secrets/storage.dart';
 import 'package:secrets/secrets.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
@@ -511,11 +510,7 @@ class AppRouter {
               secrets: () => locator<Secrets>(),
               inventory: () => locator<SecretsInventory>(),
               environment: () => locator<ActiveEnvironmentReader>(),
-              records: (network) => locator<RecoverBullWalletBackups>(
-                instanceName: network.env == NetworkEnv.regtest
-                    ? 'regtest'
-                    : null,
-              ),
+              records: (_) => locator<RecoverBullWalletBackups>(),
               vaultStatus: (context) =>
                   locator<RecoverBullFacade>().status(context),
               encryptedIcon: Image.asset(

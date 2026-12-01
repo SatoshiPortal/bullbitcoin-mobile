@@ -166,15 +166,11 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> toggleTestnetMode(bool active) =>
       selectNetwork(active ? Environment.testnet : Environment.mainnet);
 
-  /// Returns true when the switch changes a runtime family captured at
-  /// launch, so the app must restart before it is used again.
-  Future<bool> selectNetwork(Environment environment) async {
-    final settings = state.storedSettings;
-    final previous = settings?.environment;
+  Future<void> selectNetwork(Environment environment) async {
     final result = await _setEnvironmentUsecase.execute(environment);
     if (result case Err(:final failure)) {
       emit(state.copyWith(failure: failure));
-      return false;
+      return;
     }
 
     emit(
@@ -184,8 +180,6 @@ class SettingsCubit extends Cubit<SettingsState> {
         ),
       ),
     );
-    return previous != null &&
-        environment.requiresRestartWhenSwitchedFrom(previous);
   }
 
   Future<Result<void, SettingsFailure>> setBitcoinUnit(BitcoinUnit unit) async {

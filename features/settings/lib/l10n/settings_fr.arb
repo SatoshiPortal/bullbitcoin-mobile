@@ -205,7 +205,6 @@
   "settingsSearchSwapsKeywords": "swaps|boltz|plateforme d’échange de secours|fournisseur de swaps|lightning|liquid",
   "settingsSearchSwapRestoreKeywords": "restaurer un swap|récupérer un swap|sauver un swap|remboursement|swap bloqué|boltz",
   "networkRestartDialogTitle": "Redémarrage requis",
-  "networkRestartDialogMessage": "L’activation ou la désactivation de regtest prend effet après le redémarrage de l’application. L’application va maintenant se fermer. Rouvrez-la pour continuer.",
   "networkRestartDialogAction": "Fermer l’application",
   "errorReportingConsentTitle": "Envoyer des rapports d’erreur",
   "errorReportingConsentDescription": "Envoyez des rapports d’erreur et des journaux de diagnostic anonymisés pour aider à corriger les problèmes."

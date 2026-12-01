@@ -1,5 +1,4 @@
 import 'package:settings/src/l10n.dart';
-import 'package:settings/src/ui/widgets/settings_restart_dialog.dart';
 import 'package:preferences/preferences.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart' show BullPickerChip, BullPickerItem;
@@ -35,26 +34,8 @@ class TestnetModeSwitch extends StatelessWidget {
             label: context.loc.electrumRegtest,
           ),
       ],
-      onChanged: (environment) async {
-        final cubit = context.read<SettingsCubit>();
-        final restartRequired = await cubit.selectNetwork(environment);
-        if (restartRequired && context.mounted) {
-          await showNetworkRestartDialog(context);
-        }
-      },
+      onChanged: (environment) =>
+          context.read<SettingsCubit>().selectNetwork(environment),
     );
   }
-}
-
-/// Blocks the app after a switch that changes a runtime captured at launch:
-/// nothing may run on the old network, so the only action closes the process.
-Future<void> showNetworkRestartDialog(
-  BuildContext context, {
-  VoidCallback? onClose,
-}) {
-  return showSettingsRestartDialog(
-    context,
-    message: context.loc.networkRestartDialogMessage,
-    onClose: onClose,
-  );
 }
