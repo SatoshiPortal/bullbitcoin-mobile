@@ -47,6 +47,9 @@ class BackupMetadataRestoreChoice {
 /// The backups discovery could open with a wallet of this phone.
 class BackupMetadataRestoreListPage extends StatelessWidget {
   final BackupDestination destination;
+
+  /// The name of the folder the backups were found in, when it has one.
+  final String? locationName;
   final List<BackupMetadataRestoreChoice> choices;
   final VoidCallback onBack;
   final VoidCallback? onContinue;
@@ -54,6 +57,7 @@ class BackupMetadataRestoreListPage extends StatelessWidget {
   const BackupMetadataRestoreListPage({
     super.key,
     required this.destination,
+    this.locationName,
     required this.choices,
     required this.onBack,
     required this.onContinue,
@@ -67,7 +71,7 @@ class BackupMetadataRestoreListPage extends StatelessWidget {
       onBack: onBack,
       children: [
         BackupSectionTitle(
-          l10n.inPlace(backupDestinationLabel(l10n, destination)),
+          l10n.inPlace(backupPlaceLabel(l10n, destination, locationName)),
         ),
         for (final choice in choices)
           BackupPickerRow(

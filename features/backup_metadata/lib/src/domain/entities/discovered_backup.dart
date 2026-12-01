@@ -8,6 +8,10 @@ final class DiscoveredBackup {
   final BackupGroup group;
   final BackupDestination destination;
   final DateTime? storedAt;
+
+  /// What the storage calls the location the backup was found in: the name of
+  /// the folder the user picked. Null when it has none.
+  final String? locationName;
   final BackupContent content;
 
   /// The session the discovery ran in; preview and apply refuse a backup
@@ -18,6 +22,7 @@ final class DiscoveredBackup {
     required this.group,
     required this.destination,
     required this.storedAt,
+    this.locationName,
     required this.content,
     required this.scope,
   });

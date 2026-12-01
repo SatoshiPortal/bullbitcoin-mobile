@@ -587,6 +587,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
                   group: group,
                   destination: destination,
                   storedAt: object.createdAt ?? object.modifiedAt,
+                  locationName: session.account.displayName,
                   content: localizeContent(group, sanitizeContent(backup)),
                   scope: live,
                 ),

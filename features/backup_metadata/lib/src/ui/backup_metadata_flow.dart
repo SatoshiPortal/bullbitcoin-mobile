@@ -713,6 +713,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         Widget list(List<DiscoveredBackup> backups) =>
             BackupMetadataRestoreListPage(
               destination: source,
+              locationName: backups.firstOrNull?.locationName,
               choices: [
                 for (final backup in backups)
                   BackupMetadataRestoreChoice(
