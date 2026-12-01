@@ -604,13 +604,15 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     final groups = inventory.groups
         .where((group) => !group.isWatchOnly && !group.ambiguous)
         .toList();
-    final parents = groups
+    final eligibleParents = groups
         .map((group) => group.secretReference)
         .nonNulls
         .toSet();
+    final parents = eligibleParents.take(maxAttempts).toSet();
     final files = <Uint8List>[];
     final downloaded = <StoredObject>[];
-    var incomplete = listing.truncated;
+    var incomplete =
+        listing.truncated || eligibleParents.length > parents.length;
     var reads = 0;
     var remaining = maxTotalBytes;
     for (final object in objects) {

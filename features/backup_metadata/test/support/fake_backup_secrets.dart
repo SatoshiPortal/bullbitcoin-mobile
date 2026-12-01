@@ -39,6 +39,8 @@ final class FakeBackupSecrets implements BackupSecretsPort {
     derivationsUpdated: 0,
   );
 
+  String? authenticatingParent;
+
   FakeBackupSecrets({String view = 'scope', this.registry = const []})
     : live = FakeSession(view);
 
@@ -82,7 +84,10 @@ final class FakeBackupSecrets implements BackupSecretsPort {
   ) async => Ok((
     entries: [
       for (final bytes in envelopes)
-        if (parents.length == 1)
+        if (authenticatingParent case final parent?
+            when parents.contains(parent))
+          (parent: parent, plaintext: bytes)
+        else if (parents.length == 1)
           (parent: parents.single, plaintext: bytes)
         else
           null,

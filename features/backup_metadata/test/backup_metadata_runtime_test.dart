@@ -372,6 +372,22 @@ void main() {
     expect(downloads, 0);
   });
 
+  test('discovery tries eligible parents up to the attempt limit', () async {
+    await enable();
+    await run();
+    inventory.extraParents = 256;
+    secrets.authenticatingParent = '01234567';
+
+    final result = await repository().discover(storage.destination);
+    final backups = result.fold(
+      (value) => value,
+      (failure) => throw StateError('$failure'),
+    );
+
+    expect(backups.single.group.id, 'group');
+    expect(backups.single.discoveryIncomplete, isTrue);
+  });
+
   test('discovery marks matches incomplete at the download limit', () async {
     final bytes = envelopeFor(0);
     for (var i = 0; i < 33; i++) {
@@ -2315,6 +2331,7 @@ Future<void> _tryLockInIsolate(String path) => Isolate.run(
 );
 
 final class _Inventory implements BackupInventoryPort {
+  int extraParents = 0;
   String descriptor = 'first descriptor';
   int calls = 0;
   bool ambiguous = false;
@@ -2336,6 +2353,17 @@ final class _Inventory implements BackupInventoryPort {
             seedBackupVerified: true,
             ambiguous: ambiguous,
           ),
+          for (var i = 0; i < extraParents; i++)
+            BackupGroup(
+              id: 'extra-$i',
+              secretReference: i.toRadixString(16).padLeft(8, '0'),
+              displayName: 'Extra',
+              network: BitcoinNetwork.regtest,
+              bitcoinWalletIds: ['wallet-$i'],
+              liquidWalletIds: [],
+              bitcoinPublicDescriptors: ['descriptor-$i'],
+              seedBackupVerified: true,
+            ),
         ],
         unsupported: [],
       ),
