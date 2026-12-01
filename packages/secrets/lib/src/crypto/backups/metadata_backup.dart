@@ -50,9 +50,10 @@ final class MetadataBackupCrypto {
     }
   }
 
-  Uint8List seal(String root, Uint8List plaintext) {
+  /// Seals under [path], the reservation the caller recorded and serialized.
+  /// The nonce is fresh for every file; the path is authenticated as AAD.
+  Uint8List seal(String root, Uint8List plaintext, String path) {
     final random = Random.secure();
-    final path = "1608'/1'/${random.nextInt(1 << 31)}'";
     final nonce = Uint8List.fromList(
       List.generate(12, (_) => random.nextInt(256)),
     );

@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:silent/metadata.dart';
+
 import 'package:primitives/primitives.dart';
 import 'package:secrets/metadata_backup.dart';
 import 'package:secrets/secrets.dart'
@@ -17,7 +19,36 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
 
   final Secrets _secrets;
 
-  const MetadataBackupSecrets(this._inventory, this._secrets);
+  final SilentMetadata? _silent;
+
+  const MetadataBackupSecrets(this._inventory, this._secrets, {this._silent});
+
+  @override
+  Future<Result<BackupSilentAccount?, BackupMetadataFailure>> silentAccount(
+    BackupSessionRef session,
+    BackupGroup group,
+  ) async {
+    final silent = _silent;
+    if (silent == null) return const Ok(null);
+    final parent = Fingerprint.tryParse(group.secretReference ?? '');
+    if (_handle(session) == null || parent == null || !session.isCurrent) {
+      return const Err(BackupMetadataScopeChangedFailure());
+    }
+    return switch (await silent.capture(
+      network: group.network,
+      parent: parent,
+      current: () => session.isCurrent,
+    )) {
+      Ok(value: final account?) => Ok(
+        BackupSilentAccount(
+          address: account.address,
+          scanFloor: account.scanFloor,
+        ),
+      ),
+      Ok() => const Ok(null),
+      Err() => const Err(BackupMetadataNotReadyFailure()),
+    };
+  }
 
   @override
   Future<Result<BackupSessionRef, BackupMetadataFailure>> session() async =>
@@ -27,10 +58,38 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
       };
 
   @override
+  Future<Result<BackupDerivation, BackupMetadataFailure>> reserveMetadataPath(
+    BackupSessionRef session,
+    BackupGroup group,
+  ) async {
+    final handle = _handle(session);
+    final fingerprint = Fingerprint.tryParse(group.secretReference ?? '');
+    if (handle == null || fingerprint == null || !session.isCurrent) {
+      return const Err(BackupMetadataScopeChangedFailure());
+    }
+    return switch (await _inventory.reserveBackupDerivation(
+      session: handle,
+      parent: fingerprint,
+      metadata: true,
+    )) {
+      Ok(:final value) => Ok(
+        BackupDerivation(
+          path: value.path,
+          application: value.application,
+          status: value.status,
+          alias: value.alias,
+        ),
+      ),
+      Err() => const Err(BackupMetadataUnexpectedFailure()),
+    };
+  }
+
+  @override
   Future<Result<Uint8List, BackupMetadataFailure>> seal(
     BackupSessionRef session,
     BackupGroup group,
     Uint8List plaintext,
+    BackupDerivation reservation,
   ) async {
     final handle = _handle(session);
     final fingerprint = Fingerprint.tryParse(group.secretReference ?? '');
@@ -41,6 +100,13 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
       session: handle,
       secrets: _secrets,
       fingerprint: fingerprint,
+      reservation: RecordedDerivation(
+        path: reservation.path,
+        parentFingerprint: fingerprint.hex,
+        application: reservation.application,
+        status: reservation.status,
+        alias: reservation.alias,
+      ),
       plaintext: plaintext,
     )) {
       Ok(:final value) => Ok(value),
@@ -136,6 +202,25 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
       );
       if (match case Err(:final failure)
           when failure is! WalletRegistrationNotFoundFailure) {
+        return const Err(BackupMetadataIncompatibleFailure());
+      }
+    }
+    if (content.silentAccount case final account?) {
+      final parent = Fingerprint.tryParse(group.secretReference ?? '');
+      final silent = _silent;
+      if (parent == null ||
+          silent == null ||
+          !session.isCurrent ||
+          candidates.isEmpty) {
+        return const Err(BackupMetadataIncompatibleFailure());
+      }
+      final recovered = await silent.restore(
+        network: group.network,
+        parent: parent,
+        current: () => session.isCurrent,
+        account: (address: account.address, scanFloor: account.scanFloor),
+      );
+      if (recovered case Err()) {
         return const Err(BackupMetadataIncompatibleFailure());
       }
     }

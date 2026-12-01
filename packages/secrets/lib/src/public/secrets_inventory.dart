@@ -15,6 +15,7 @@ import 'package:secrets/src/data/data.dart'
         inventoryCredentialRequiredFailure,
         inventoryLockedFailure,
         secretNotInViewFailure,
+        incompatibleBip85ArchiveFailure,
         viewNotOpenFailure,
         viewInUseFailure,
         invalidBip85HexLengthFailure,
@@ -578,6 +579,64 @@ final class SecretsInventory implements WalletInventory {
     ),
   );
 
+  /// Reserves a backup key path for a member of the current view.
+  @useResult
+  Future<Result<RecordedDerivation, SecretFailure>> reserveBackupDerivation({
+    required BackupSession session,
+    required Fingerprint parent,
+    required bool metadata,
+  }) => _inBackupSession(
+    session,
+    (view) => _derivations.reserveBackup(
+      view: view,
+      parent: parent,
+      metadata: metadata,
+    ),
+    isWrite: true,
+  );
+
+  /// Creates a vault only after committing a reservation for its live member.
+  @useResult
+  Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
+  createRecoverbullBackup({
+    required Secret secret,
+    Map<String, dynamic> metadata = const {},
+  }) {
+    final snapshot = Map<String, dynamic>.unmodifiable(metadata);
+    return _inSession((session, view) async {
+      if (!secretBelongsToSession(secret, _authority)) {
+        return const Err(inventorySessionChangedFailure);
+      }
+      final members = await _access.backupSeedMembers(view);
+      if (members case Err(:final failure)) return Err(failure);
+      if (!(members as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        secret.id,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      final reserved = await _derivations.reserveBackup(
+        view: view,
+        parent: secret.id,
+        metadata: false,
+      );
+      if (reserved case Err(:final failure)) return Err(failure);
+      if (session != _session) return const Err(inventorySessionChangedFailure);
+      final sealed = await secret.backupRecoverbull(
+        path: (reserved as Ok<RecordedDerivation, SecretFailure>).value.path,
+        metadata: snapshot,
+      );
+      if (sealed case Err(:final failure)) return Err(failure);
+      final current = await _access.backupSeedMembers(view);
+      if (current case Err(:final failure)) return Err(failure);
+      if (!(current as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        secret.id,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      return sealed;
+    });
+  }
+
   @useResult
   Future<Result<void, SecretFailure>> renameDerivation(
     RecordedDerivation derivation,
@@ -788,12 +847,19 @@ extension MetadataBackupRestore on SecretsInventory {
     (generation, view) async => Ok(BackupSession._(view, this, generation)),
   );
 
-  /// Encrypts once for a seed held by this exact live view.
+  /// Encrypts once for a seed held by this exact live view, under the
+  /// [reservation] the caller serialized in [plaintext].
+  ///
+  /// The reservation must be a `backup_data` child this inventory recorded for
+  /// [fingerprint] in this view: an envelope is never sealed under a path the
+  /// caller made up, so the file's own path is always one its registry names.
+  /// Nothing is read from the keystore when the reservation is refused.
   @useResult
   Future<Result<Uint8List, SecretFailure>> sealMetadataBackup({
     required BackupSession session,
     required Secrets secrets,
     required Fingerprint fingerprint,
+    required RecordedDerivation reservation,
     required Uint8List plaintext,
   }) {
     // Reserve the longest canonical path, the JSON framing, nonce and tag.
@@ -812,9 +878,22 @@ extension MetadataBackupRestore on SecretsInventory {
         return const Err(secretNotInViewFailure);
       }
       if (!session.isCurrent) return const Err(inventorySessionChangedFailure);
+      if (reservation.application != 'backup_data') {
+        return const Err(incompatibleBip85ArchiveFailure);
+      }
+      final recorded = await _derivations.backupReservation(
+        view: view,
+        parent: fingerprint,
+        path: reservation.path,
+      );
+      if (recorded case Err(:final failure)) return Err(failure);
+      if (!session.isCurrent) return const Err(inventorySessionChangedFailure);
+      final path =
+          (recorded as Ok<RecordedDerivation, SecretFailure>).value.path;
       final sealed = await secrets.sealMetadataBackupInternal(
         fingerprint,
         snapshot,
+        path,
       );
       if (sealed case Err(:final failure)) return Err(failure);
       final current = await _access.backupSeedMembers(view);

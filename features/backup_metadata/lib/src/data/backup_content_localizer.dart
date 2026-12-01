@@ -63,6 +63,7 @@ BackupContent localizeContent(BackupGroup group, BackupContent content) {
     ),
     wallets: wallets,
     derivations: content.derivations,
+    silentAccount: content.silentAccount,
     excluded: content.excluded,
   );
 }

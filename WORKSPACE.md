@@ -49,6 +49,7 @@ flowchart TD
   pkg_address_view --> pkg_scanning
   pkg_address_view --> pkg_silent
   pkg_all_seed_view --> pkg_access
+  pkg_backup_metadata --> pkg_silent
   pkg_backups --> pkg_access
   pkg_backups --> pkg_bull_recoverbull
   pkg_backups --> pkg_label_editor

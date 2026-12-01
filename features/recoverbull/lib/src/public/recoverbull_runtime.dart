@@ -6,6 +6,7 @@ import '../data/datasources/google_drive_datasource.dart';
 import 'package:file_system/file_system.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show Secrets;
+import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../data/attempt_monitoring_repository_impl.dart';
 import '../data/backup_metadata_repository_impl.dart';
@@ -95,6 +96,7 @@ final class RecoverBullRuntime {
 
   static Future<RecoverBullRuntime> open({
     required Secrets secrets,
+    required SecretsInventory inventory,
     required RecoverBullWalletPort wallets,
     required RecoverBullEnvironmentPort environment,
     required RecoverBullPermissionPort permission,
@@ -104,6 +106,7 @@ final class RecoverBullRuntime {
   }) => openWithStorage(
     storage: RecoverBullStorage.borrowing(backups),
     secrets: secrets,
+    inventory: inventory,
     wallets: wallets,
     environment: environment,
     routes: routes,
@@ -114,13 +117,14 @@ final class RecoverBullRuntime {
   static Future<RecoverBullRuntime> openWithStorage({
     required RecoverBullStorage storage,
     required Secrets secrets,
+    required SecretsInventory inventory,
     required RecoverBullWalletPort wallets,
     required RecoverBullEnvironmentPort environment,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
     required RecoverBullPermissionPort permission,
   }) async {
-    final vaults = SecretsVaultRepository(secrets);
+    final vaults = SecretsVaultRepository(secrets, inventory);
     final drive = GoogleDriveRepositoryImpl(
       datasource: GoogleDriveAppDatasource(),
     );

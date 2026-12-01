@@ -18,7 +18,6 @@ final class MetadataBackupInventory implements BackupInventoryPort {
   /// per view.
   final BackupMetadataStore _store;
   final BackupSecretsPort _secrets;
-  final Future<bool> Function() _hasSilentPaymentsWallet;
   final String _defaultBitcoinWalletLabel;
   final String _unnamedWalletLabel;
   final Future<bool> Function(Fingerprint, BitcoinNetwork) _backupVerified;
@@ -27,7 +26,6 @@ final class MetadataBackupInventory implements BackupInventoryPort {
     required this._wallets,
     required this._store,
     required this._secrets,
-    required this._hasSilentPaymentsWallet,
     required this._defaultBitcoinWalletLabel,
     required this._unnamedWalletLabel,
     required this._backupVerified,
@@ -91,14 +89,6 @@ final class MetadataBackupInventory implements BackupInventoryPort {
         } else {
           (groups[(reference, network.env)] ??= []).add(wallet);
         }
-      }
-      if (await _hasSilentPaymentsWallet()) {
-        unsupported.add(
-          const UnsupportedWallet(
-            walletId: 'silent-payments',
-            reason: UnsupportedReason.silentPayments,
-          ),
-        );
       }
       final inventory = <BackupGroup>[];
       for (final entry in groups.entries) {

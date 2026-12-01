@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'package:silent/metadata.dart';
+
 import 'dart:io';
 
 import 'package:backup_storage/backup_storage.dart';
@@ -129,7 +132,7 @@ final class BackupMetadataFeature {
     List<BackupStorage>? storages,
     String? defaultBitcoinWalletLabel,
     String? unnamedWalletLabel,
-    required Future<bool> Function() hasSilentPaymentsWallet,
+    required SilentMetadata silent,
     required Future<bool> Function(Fingerprint, BitcoinNetwork) backupVerified,
   }) {
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
@@ -143,12 +146,15 @@ final class BackupMetadataFeature {
             FolderBackupStorage(BackupFolderGrantStore(store)),
         ];
     final english = lookupBackupMetadataLocalizations(const Locale('en'));
-    final secretsPort = MetadataBackupSecrets(inventory, secrets);
+    final secretsPort = MetadataBackupSecrets(
+      inventory,
+      secrets,
+      silent: silent,
+    );
     final inventoryPort = data.MetadataBackupInventory(
       wallets: () => inventory.metadataBackupWallets(secrets),
       store: store,
       secrets: secretsPort,
-      hasSilentPaymentsWallet: hasSilentPaymentsWallet,
       // Group names are stored by the journal's owner, outside any widget
       // tree: until they carry a key instead of a string, the English catalog.
       defaultBitcoinWalletLabel:

@@ -172,6 +172,10 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           final content = sanitizeContent(
             BackupContent(
               labels: captured,
+              silentAccount: _value(
+                await _secrets.silentAccount(live, group),
+                'silent.capture',
+              ),
               wallets: group.wallets,
               derivations: _value(
                 await _secrets.derivations(live, group),
@@ -180,17 +184,47 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
             ),
           );
           excluded = content.excluded;
-          final prepared = _value(
+          var prepared = _value(
             _codec.prepare(group, content),
             'codec.prepare',
           );
-          digest = prepared.digest;
           if (write && state.intent(scope) == null) {
             _admit(live);
             final latest = state.verified(scope).firstOrNull;
-            if (latest == null ||
-                latest.digest != digest ||
-                !await _canSkipWrite(scope, session, listed, latest)) {
+            // Unchanged content that is still reachable uploads nothing and
+            // reserves nothing: only a new generation needs a new path.
+            final skippable =
+                latest != null &&
+                latest.digest == prepared.digest &&
+                await _canSkipWrite(scope, session, listed, latest);
+            if (!skippable) {
+              // The reservation this generation is sealed under. The journal
+              // holds it once one was made, so a retry seals the same
+              // plaintext under the same path instead of reserving another
+              // child; the registry names it in the serialized envelope.
+              final recorded = state.metadataPath(scope);
+              final BackupDerivation reservation;
+              if (recorded != null && recorded.digest == prepared.digest) {
+                reservation = _reservation(recorded.path);
+              } else {
+                reservation = _value(
+                  await _secrets.reserveMetadataPath(live, group),
+                  'secrets.reserve',
+                );
+                prepared = _value(
+                  _codec.prepare(
+                    group,
+                    _namingReservation(content, reservation),
+                  ),
+                  'codec.prepare',
+                );
+                _admit(live);
+                state.setMetadataPath(
+                  scope,
+                  path: reservation.path,
+                  digest: prepared.digest,
+                );
+              }
               await _create(
                 state,
                 live,
@@ -199,11 +233,13 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
                 listed,
                 group,
                 prepared,
+                reservation,
               );
             }
             _admit(live);
             durable = await _prune(state, live, scope, session, listed);
           }
+          digest = prepared.digest;
         } on _OperationFailure catch (error) {
           if (write) seen.add(_signature(error, destination));
           failure = error.failure;
@@ -357,9 +393,10 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     Map<String, StoredObject> listed,
     BackupGroup group,
     PreparedBackup prepared,
+    BackupDerivation reservation,
   ) async {
     final bytes = _value(
-      await _secrets.seal(live, group, prepared.plaintext),
+      await _secrets.seal(live, group, prepared.plaintext, reservation),
       'secrets.seal',
     );
     if (bytes.length > backupMetadataMaxBytes) {
@@ -393,6 +430,31 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     state.recordCreated(scope, object.id);
     await _verifyCreated(state, live, scope, session, listed, object, intent);
   }
+
+  /// The record naming a recorded reservation, when only its journaled path
+  /// is left. Secrets validates it against its own registry and seals under
+  /// the recorded path, never under this description.
+  static BackupDerivation _reservation(String path) => BackupDerivation(
+    path: path,
+    application: 'backup_data',
+    status: 'active',
+    alias: null,
+  );
+
+  /// [content] with [reservation] named in its registry, unless the recorded
+  /// registry already holds that path, whose own status and alias then stand.
+  static BackupContent _namingReservation(
+    BackupContent content,
+    BackupDerivation reservation,
+  ) => content.derivations.any((record) => record.path == reservation.path)
+      ? content
+      : BackupContent(
+          labels: content.labels,
+          wallets: content.wallets,
+          derivations: [...content.derivations, reservation],
+          silentAccount: content.silentAccount,
+          excluded: content.excluded,
+        );
 
   /// Confirms an object this run has just created. A mismatch keeps the
   /// intent: the write's response may still be in flight, and a later run

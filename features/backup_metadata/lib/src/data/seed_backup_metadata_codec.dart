@@ -12,6 +12,7 @@ import '../domain/entities/backup_inventory.dart';
 import '../domain/repositories/backup_metadata_codec.dart';
 
 const _maxRecords = 50000;
+const _maxLabelBytes = 1024 * 1024;
 const _maxWallets = 64;
 const _maxDerivations = 20000;
 const _maxText = 4096;
@@ -45,16 +46,38 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       return const Err(BackupMetadataIncompatibleFailure());
     }
     try {
-      final bytes = _json(_document(group, content));
+      final document = _document(group, content);
+      final bytes = _json(document);
       final size = _bucket(bytes.length);
       if (size > _maxBucket) return const Err(BackupMetadataTooLargeFailure());
       final framed = Uint8List(size);
       ByteData.sublistView(framed).setUint32(0, bytes.length);
       framed.setRange(4, 4 + bytes.length, bytes);
-      if (_read(group, _object(jsonDecode(utf8.decode(bytes)))) == null) {
+      if (_read(group, document) == null) {
         return const Err(BackupMetadataIncompatibleFailure());
       }
-      return Ok((digest: sha256.convert(bytes).toString(), plaintext: framed));
+      // A metadata upload creates its own reservation. Including those active
+      // paths in change detection would make two networks sharing a seed
+      // trigger uploads for each other. The encrypted bytes retain every path.
+      final vendor = document.containsKey('proprietary')
+          ? _object(_object(document['proprietary'])['bull'])
+          : _object(document['bull']);
+      final derivations = _list(vendor['derivations']);
+      final changes = derivations.where((entry) {
+        final row = _object(entry);
+        return row['application'] != 'backup_data' ||
+            row['status'] != 'active' ||
+            row['alias'] != null;
+      }).toList();
+      var digestBytes = bytes;
+      if (changes.length != derivations.length) {
+        vendor['derivations'] = changes;
+        digestBytes = _json(document);
+      }
+      return Ok((
+        digest: sha256.convert(digestBytes).toString(),
+        plaintext: framed,
+      ));
     } on _Rejected {
       return const Err(BackupMetadataIncompatibleFailure());
     } on FormatException {
@@ -90,6 +113,8 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       return const Err(BackupMetadataIncompatibleFailure());
     } on FormatException {
       return const Err(BackupMetadataIncompatibleFailure());
+    } on ArgumentError {
+      return const Err(BackupMetadataIncompatibleFailure());
     }
   }
 
@@ -101,6 +126,96 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   // ---------------------------------------------------------------- write
 
   Map<String, Object?> _document(BackupGroup group, BackupContent content) {
+    final silent = content.silentAccount;
+    if (silent != null &&
+        !_silentNetworkMatches(group.network, silent.address)) {
+      throw const _Rejected();
+    }
+    for (final record in content.labels.records) {
+      if (record.chain == BackupLabelChain.liquid &&
+          record.walletId != null &&
+          (!group.liquidWalletIds.contains(record.walletId) ||
+              content.wallets.any(
+                (wallet) => wallet.walletId == record.walletId,
+              ))) {
+        throw const _Rejected();
+      }
+    }
+    final legacy = _legacyDocument(group, content);
+    if (content.wallets.isEmpty) {
+      if (content.silentAccount != null) throw const _Rejected();
+      if (content.labels.records.any(
+        (record) => record.chain == BackupLabelChain.bitcoin,
+      )) {
+        throw const _Rejected();
+      }
+      return legacy;
+    }
+    final oldVendor = _object(legacy['bull']);
+    final wallets = _list(oldVendor['wallets']).map(_object);
+    final accountLabels = <String, List<Map<String, Object?>>>{};
+    final accounts = <Map<String, Object?>>[];
+    for (final wallet in wallets) {
+      final id = _requiredText(wallet['id']);
+      final labels = <Map<String, Object?>>[];
+      accountLabels[id] = labels;
+      accounts.add({
+        'type': 'multi_bip380',
+        'descriptor': [wallet['external'], wallet['internal']],
+        'name': ?_text(wallet['label']),
+        'labels': labels,
+        'proprietary': {
+          'bull': {
+            'id': id,
+            'script': wallet['script'],
+            'birthday': wallet['birthday'],
+          },
+        },
+      });
+    }
+    final unattributed = <Map<String, Object?>>[];
+    final records = [
+      for (final record in content.labels.records)
+        if (record.chain == BackupLabelChain.bitcoin)
+          (record: record, sortKey: jsonEncode(_record(record))),
+    ]..sort((a, b) => a.sortKey.compareTo(b.sortKey));
+    for (final entry in records) {
+      final record = entry.record;
+      final labels = record.walletId == null
+          ? unattributed
+          : accountLabels[record.walletId];
+      if (labels == null) throw const _Rejected();
+      labels.add(_bip329(record));
+    }
+    return {
+      'version': 'BIP139-1',
+      'network': _network(group.network),
+      'accounts': accounts,
+      'proprietary': {
+        'bull': {
+          'v': content.silentAccount == null ? 3 : 4,
+          'kind': 'seed',
+          'liquid': oldVendor['liquid'],
+          'derivations': oldVendor['derivations'],
+          if (content.silentAccount case final account?)
+            'silent': _silent(account),
+          if (unattributed.isNotEmpty) 'unattributed': unattributed,
+        },
+      },
+    };
+  }
+
+  static String _network(BitcoinNetwork network) => switch (network) {
+    BitcoinNetwork.mainnet => 'bitcoin',
+    BitcoinNetwork.testnet => 'testnet3',
+    BitcoinNetwork.signet => 'signet',
+    BitcoinNetwork.regtest => 'regtest',
+  };
+
+  Map<String, Object?> _legacyDocument(
+    BackupGroup group,
+    BackupContent content,
+  ) {
     final wallets = [...content.wallets]
       ..sort((a, b) => a.externalDescriptor.compareTo(b.externalDescriptor));
     if (wallets.length > _maxWallets ||
@@ -162,7 +277,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     final labels = bitcoin
         .map((record) => '${jsonEncode(_bip329(record))}\n')
         .join();
-    if (utf8.encode(labels).length > 1024 * 1024 ||
+    if (utf8.encode(labels).length > _maxLabelBytes ||
         _json(vendor).length > 512 * 1024) {
       throw const _Rejected();
     }
@@ -177,6 +292,36 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     'spendable': ?record.spendable,
   };
 
+  static Map<String, Object?> _silent(BackupSilentAccount account) {
+    if (!RegExp(r'^(sp1|tsp1)[023456789acdefghjklmnpqrstuvwxyz]{20,200}$')
+            .hasMatch(account.address) ||
+        account.scanFloor < 0 ||
+        account.scanFloor > 0xffffffff) {
+      throw const _Rejected();
+    }
+    return {'address': account.address, 'scan_floor': account.scanFloor};
+  }
+
+  static BackupSilentAccount? _readSilent(Object? value) {
+    if (value == null) return null;
+    final data = _only(
+      _object(value),
+      const {'address', 'scan_floor'},
+      required: const {'address', 'scan_floor'},
+    );
+    final height = data['scan_floor'];
+    if (height is! int) throw const _Rejected();
+    final result = BackupSilentAccount(
+      address: _requiredText(data['address']),
+      scanFloor: height,
+    );
+    _silent(result);
+    return result;
+  }
+
+  static bool _silentNetworkMatches(BitcoinNetwork network, String address) =>
+      address.startsWith(network == BitcoinNetwork.mainnet ? 'sp1' : 'tsp1');
+
   static Map<String, Object?> _record(BackupLabelRecord record) => {
     'type': record.type.name,
     'ref': record.ref,
@@ -190,20 +335,155 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       Uint8List.fromList(utf8.encode(jsonEncode(value)));
 
   BackupContent? _read(BackupGroup group, Map<String, Object?> payload) {
+    if (payload.containsKey('version')) return _readBip139(group, payload);
+    if (_object(payload['bull']).containsKey('silent')) throw const _Rejected();
+    return _readLegacy(group, payload);
+  }
+
+  BackupContent? _readBip139(BackupGroup group, Map<String, Object?> payload) {
+    _only(
+      payload,
+      const {'version', 'network', 'accounts', 'proprietary'},
+      required: const {'version', 'network', 'accounts', 'proprietary'},
+    );
+    if (payload['version'] != 'BIP139-1') throw const _Rejected();
+    if (payload['network'] != _network(group.network)) return null;
+    final proprietary = _only(
+      _object(payload['proprietary']),
+      const {'bull'},
+      required: const {'bull'},
+    );
+    final vendor = _only(
+      _object(proprietary['bull']),
+      const {'v', 'kind', 'liquid', 'derivations', 'unattributed', 'silent'},
+      required: const {'v', 'kind', 'liquid', 'derivations'},
+    );
+    if (vendor['v'] != 3 && vendor['v'] != 4) throw const _Rejected();
+    if ((vendor['v'] == 4) != vendor.containsKey('silent') ||
+        (vendor['v'] == 4 && vendor['silent'] == null)) {
+      throw const _Rejected();
+    }
+    if (vendor['kind'] != 'seed' || group.isWatchOnly) return null;
+    final accounts = _list(payload['accounts']);
+    if (accounts.isEmpty || accounts.length > _maxWallets) {
+      throw const _Rejected();
+    }
+    final wallets = <Object?>[];
+    final records = <BackupLabelRecord>[];
+    var labelBytes = 0;
+    void addRecord(Object? entry, String? owner) {
+      final data = _only(
+        _object(entry),
+        const {'type', 'ref', 'label', 'origin', 'spendable'},
+        required: const {'type', 'ref'},
+      );
+      labelBytes += _json(data).length + 1;
+      if (records.length >= _maxRecords || labelBytes > _maxLabelBytes) {
+        throw const _Rejected();
+      }
+      final spendable = data['spendable'];
+      if (spendable != null && spendable is! bool) throw const _Rejected();
+      records.add(
+        BackupLabelRecord(
+          chain: BackupLabelChain.bitcoin,
+          type: _type(data['type']),
+          ref: _requiredText(data['ref']),
+          label: _text(data['label']),
+          origin: _text(data['origin']),
+          spendable: spendable as bool?,
+          walletId: owner,
+        ),
+      );
+    }
+
+    for (final entry in accounts) {
+      final account = _only(
+        _object(entry),
+        const {'type', 'descriptor', 'name', 'labels', 'proprietary'},
+        required: const {'type', 'descriptor', 'labels', 'proprietary'},
+      );
+      final descriptors = _list(account['descriptor']);
+      if (account['type'] != 'multi_bip380' || descriptors.length != 2) {
+        throw const _Rejected();
+      }
+      final accountProprietary = _only(
+        _object(account['proprietary']),
+        const {'bull'},
+        required: const {'bull'},
+      );
+      final bull = _only(
+        _object(accountProprietary['bull']),
+        const {'id', 'script', 'birthday'},
+        required: const {'id', 'script', 'birthday'},
+      );
+      final id = _requiredText(bull['id']);
+      wallets.add({
+        'id': id,
+        'network': group.network.env.name,
+        'script': bull['script'],
+        'external': descriptors[0],
+        'internal': descriptors[1],
+        'label': account['name'],
+        'birthday': bull['birthday'],
+        'watch': false,
+      });
+      for (final label in _list(account['labels'])) {
+        addRecord(label, id);
+      }
+    }
+    for (final label in _list(vendor['unattributed'] ?? const [])) {
+      addRecord(label, null);
+    }
+    final liquid = _list(vendor['liquid']);
+    for (final entry in liquid) {
+      final id = _text(_object(entry)['wallet']);
+      if (id != null &&
+          (!group.liquidWalletIds.contains(id) ||
+              wallets.any((wallet) => _object(wallet)['id'] == id))) {
+        throw const _Rejected();
+      }
+    }
+    return _readLegacy(group, {
+      'bip329': '',
+      'bull': {
+        'v': 2,
+        'kind': 'seed',
+        'wallets': wallets,
+        'attribution': <Object?>[],
+        'liquid': liquid,
+        'derivations': vendor['derivations'],
+        if (vendor.containsKey('silent')) 'silent': vendor['silent'],
+      },
+    }, records);
+  }
+
+  BackupContent? _readLegacy(
+    BackupGroup group,
+    Map<String, Object?> payload, [
+    List<BackupLabelRecord> bitcoinRecords = const [],
+  ]) {
     _only(
       payload,
       const {'bip329', 'bull'},
       required: const {'bip329', 'bull'},
     );
     final labels = payload['bip329'];
-    if (labels is! String || utf8.encode(labels).length > 1024 * 1024) {
+    if (labels is! String || utf8.encode(labels).length > _maxLabelBytes) {
       throw const _Rejected();
     }
     final vendor = _object(payload['bull']);
     if (_json(vendor).length > 512 * 1024) throw const _Rejected();
     final document = _only(
       vendor,
-      const {'v', 'kind', 'liquid', 'attribution', 'wallets', 'derivations'},
+      const {
+        'v',
+        'kind',
+        'liquid',
+        'attribution',
+        'wallets',
+        'derivations',
+        'silent',
+      },
       required: const {
         'v',
         'kind',
@@ -216,7 +496,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     if (document['v'] != 2) throw const _Rejected();
     if (document['kind'] != 'seed' || group.isWatchOnly) return null;
     final walletsJson = _list(document['wallets']);
-    if (walletsJson.isEmpty || walletsJson.length > _maxWallets) {
+    if (walletsJson.length > _maxWallets) {
       throw const _Rejected();
     }
     final wallets = <BackupWallet>[];
@@ -301,7 +581,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
         data['wallet'],
       );
     }
-    final records = <BackupLabelRecord>[];
+    final records = <BackupLabelRecord>[...bitcoinRecords];
     // No BIP329 item means no Bitcoin label.
     final lines = labels.split('\n');
     for (final line in lines) {
@@ -360,6 +640,11 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
           ),
         ),
     ];
+    final silent = _readSilent(document['silent']);
+    if (silent != null &&
+        !_silentNetworkMatches(group.network, silent.address)) {
+      throw const _Rejected();
+    }
     return BackupContent(
       labels: LabelsSnapshot(
         records: records,
@@ -368,6 +653,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       ),
       wallets: wallets,
       derivations: derivations,
+      silentAccount: silent,
     );
   }
 

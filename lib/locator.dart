@@ -152,10 +152,7 @@ class AppLocator {
         Ok(:final value) => value.pragma,
         Err() => null,
       },
-      hasSilentPaymentsWallet: () async =>
-          (await readSilentDefaultFromInventory(locator<SecretsInventory>())(
-            BitcoinNetwork.mainnet,
-          )).fold((value) => value != null, (_) => false),
+      silent: locator<SilentFeature>().metadata,
       backupVerified: (fingerprint, _) async =>
           switch (await locator<RecoverBullWalletBackups>().projection(
             fingerprint,

@@ -127,13 +127,14 @@ final class Secrets {
   Future<Result<Uint8List, SecretFailure>> sealMetadataBackupInternal(
     Fingerprint id,
     Uint8List plaintext,
+    String path,
   ) => _read((scope) async {
     if (!await _authority.mayUse(scope.token, id)) {
       return const Err(secretNotInViewFailure);
     }
     return _repository.useId(
       id,
-      (material) => _sealMetadataOffIsolate(material, plaintext),
+      (material) => _sealMetadataOffIsolate(material, plaintext, path),
       scope: scope,
     );
   });
@@ -426,10 +427,12 @@ final class Secrets {
 Future<Uint8List> _sealMetadataOffIsolate(
   SecretMaterial material,
   Uint8List plaintext,
+  String path,
 ) => Isolate.run(
   () => const MetadataBackupCrypto().seal(
     Deriver.bip85.root(material),
     plaintext,
+    path,
   ),
 );
 

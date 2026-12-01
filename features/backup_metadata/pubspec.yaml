@@ -32,6 +32,7 @@ dependencies:
   backup_storage:
   labels:
   secrets:
+  silent:
   sqlite3: ^3.5.2
 
 dev_dependencies:

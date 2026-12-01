@@ -115,6 +115,8 @@ final class BackupMetadataStore {
         state.execute('PRAGMA synchronous = FULL');
         await _initializeWhenFree(state);
         _ensureColumns(state);
+        // A journal prepared before the reservation table existed gains it here.
+        _createMetadataPaths(state);
         _ensureView(state, view);
         return await action(BackupMetadataState._(state, view));
       } finally {
@@ -371,11 +373,24 @@ final class BackupMetadataStore {
       );
     ''');
     _createFolderGrant(state);
+    _createMetadataPaths(state);
   }
 
   void _createFolderGrant(Database state) => state.execute('''
     CREATE TABLE IF NOT EXISTS folder_grant (
       id INTEGER PRIMARY KEY CHECK (id = 0), state TEXT NOT NULL
+    )
+  ''');
+
+  /// The path each scope's current content generation is sealed under, with
+  /// the digest of the plaintext that names it. Persisted so a retried upload
+  /// reuses the reservation instead of reserving another child.
+  void _createMetadataPaths(Database state) => state.execute('''
+    CREATE TABLE IF NOT EXISTS metadata_paths (
+      destination TEXT NOT NULL, account TEXT NOT NULL, group_id TEXT NOT NULL,
+      lineage TEXT NOT NULL, generation INTEGER NOT NULL,
+      path TEXT NOT NULL, digest TEXT NOT NULL,
+      PRIMARY KEY (destination, account, group_id, lineage, generation)
     )
   ''');
 }
@@ -530,8 +545,49 @@ final class BackupMetadataState {
           group,
         ]);
       }
+      if (changed) {
+        // The scope the journal leaves behind keeps no reservation: another
+        // destination or account starts a generation of its own.
+        _db.execute(
+          'DELETE FROM metadata_paths WHERE destination IS ? AND account IS ?'
+          ' AND lineage = ? AND generation = ?',
+          [
+            previous.destination?.name,
+            previous.account,
+            previous.lineage,
+            previous.generation,
+          ],
+        );
+      }
     });
   }
+
+  /// The reservation this scope's current content generation is sealed under,
+  /// with the digest of the plaintext that names it. Null until a generation
+  /// reserved one.
+  ({String path, String digest})? metadataPath(BackupScope scope) {
+    final rows = _db.select(
+      'SELECT path, digest FROM metadata_paths WHERE $_scope',
+      _parameters(scope),
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    return (path: row['path'] as String, digest: row['digest'] as String);
+  }
+
+  /// Records the reservation of [digest] in a single write, before the
+  /// envelope that uses it is sealed: a retry finds the same path and the
+  /// plaintext it was reserved for.
+  void setMetadataPath(
+    BackupScope scope, {
+    required String path,
+    required String digest,
+  }) => _db.execute(
+    'INSERT INTO metadata_paths VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ' ON CONFLICT (destination, account, group_id, lineage, generation)'
+    ' DO UPDATE SET path = excluded.path, digest = excluded.digest',
+    [..._parameters(scope), path, digest],
+  );
 
   BackupIntent? intent(BackupScope scope) {
     final rows = _db.select(
@@ -580,6 +636,9 @@ final class BackupMetadataState {
         intent.envelopeDigest,
       ],
     );
+    // Before acknowledgement, a retry owns the same reservation. A later
+    // replacement of a verified file always reserves its own index.
+    _db.execute('DELETE FROM metadata_paths WHERE $_scope', _parameters(scope));
     discardIntent(scope);
   });
 
