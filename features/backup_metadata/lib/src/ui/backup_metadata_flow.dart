@@ -8,7 +8,6 @@ import '../../generated/l10n/backup_metadata_localizations.dart';
 import '../domain/backup_metadata_failure.dart';
 import '../domain/entities/backup_status.dart';
 import '../domain/entities/discovered_backup.dart';
-import '../domain/entities/restore_report.dart';
 import '../presentation/backup_metadata_failure_l10n.dart';
 import '../presentation/backup_metadata_restore_cubit.dart';
 import '../presentation/backup_metadata_settings_cubit.dart';
@@ -775,18 +774,17 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
                     },
                   )
                 : list(_found),
-          BackupMetadataRestoreReported(:final report, :final choices) =>
-            _result(report, choices, () => _finishRestore(status)),
+          final BackupMetadataRestoreReported reported => _result(
+            reported,
+            () => _finishRestore(status),
+          ),
         };
       },
     );
   }
 
-  Widget _result(
-    RestoreReport report,
-    MergeChoices choices,
-    VoidCallback done,
-  ) {
+  Widget _result(BackupMetadataRestoreReported reported, VoidCallback done) {
+    final report = reported.report;
     final freezes = report.labels?.freezes.values ?? const <FreezeOutcome>[];
     int count(bool Function(FreezeOutcome) test) => freezes.where(test).length;
     final secrets = report.secrets;
@@ -804,9 +802,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       labelsRejected:
           report.labels?.labelsRejected.values.fold<int>(0, (a, b) => a + b) ??
           0,
-      labelsKept: choices.resolutions.values
-          .where((resolution) => resolution == ConflictResolution.keepLocal)
-          .length,
+      labelsKept: reported.labelsKept,
       walletsRestored:
           (secrets?.walletLabelsApplied ?? 0) +
           (secrets?.walletBirthdaysApplied ?? 0),
