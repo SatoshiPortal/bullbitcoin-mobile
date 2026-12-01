@@ -836,19 +836,195 @@ void main() {
       expect(find.text(explanation), findsNothing);
     });
 
-    testWidgets('an aborted receiver payjoin carries no fallback text', (
+    testWidgets('an aborted receiver payjoin explains the payment landed', (
       tester,
     ) async {
       await pump(
         tester,
         transaction: Transaction(
           walletTransaction: walletTx('original'),
-          payjoin: receiverSession(PayjoinStatus.aborted),
+          payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 50000),
         ),
         query: '?walletId=wallet&view=details',
       );
       expect(find.text('Aborted'), findsOneWidget);
+      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(
+        find.text(
+          'A Payjoin could not be completed this time, so the payment was '
+          'received as a regular transaction.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text(explanation), findsNothing);
+    });
+
+    testWidgets('a declined receiver payment explains the receive minimum', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(
+            walletTransaction: walletTx('original'),
+            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 5000),
+          ),
+          payjoinReceiveMinimumSat: 10000,
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Amount Below Payjoin Minimum'), findsOneWidget);
+      expect(
+        find.text(
+          'This payment was smaller than your Payjoin minimum, so it was '
+          'received as a regular transaction. You can change this threshold '
+          'in Bitcoin settings.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Received Without Payjoin'), findsNothing);
+    });
+
+    testWidgets('a receiver at the minimum is not called below it', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(
+            walletTransaction: walletTx('original'),
+            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 10000),
+          ),
+          payjoinReceiveMinimumSat: 10000,
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
+    });
+
+    testWidgets('a receiver with no known minimum never claims it was below '
+        'it', (tester) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 5000),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
+    });
+
+    testWidgets('an expired receiver payjoin explains the closed window', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          // This wallet transaction is not the payjoin's original, so the
+          // session's own status is the one on display.
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.expired,
+            expiresAt: DateTime.utc(2026, 1, 2),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Expired'), findsOneWidget);
+      expect(find.text('Payjoin timed out'), findsOneWidget);
+      expect(
+        find.text(
+          'The payjoin window closed. The payment is being received as a '
+          'regular transaction instead.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an expired receiver payjoin with no payment says so', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.expired,
+            hasOriginal: false,
+            expiresAt: DateTime.utc(2026, 1, 2),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Payjoin timed out'), findsOneWidget);
+      expect(
+        find.text('The payjoin window closed and no payment arrived.'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('is being received as a regular transaction'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a receiver payjoin under an imminent fallback counts down', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.requested,
+            expiresAt: now.add(const Duration(minutes: 30)),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Falling back to a normal payment in'), findsOneWidget);
+    });
+
+    testWidgets('a receiver payjoin far from its fallback has no countdown', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.requested,
+            expiresAt: now.add(const Duration(hours: 3)),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Falling back to a normal payment in'), findsNothing);
+    });
+
+    testWidgets('a completed receiver payjoin carries no outcome text', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('pj'),
+          payjoin: receiverSession(
+            PayjoinStatus.completed,
+            txId: 'pj',
+            amountSat: 5000,
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Completed'), findsOneWidget);
+      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
+      expect(find.text('Received Without Payjoin'), findsNothing);
+      expect(find.text('Payjoin timed out'), findsNothing);
     });
 
     testWidgets('a paused sender explains its proposal and retries it', (

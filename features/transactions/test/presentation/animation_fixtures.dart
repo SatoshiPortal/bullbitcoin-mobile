@@ -96,19 +96,26 @@ PayjoinReceiverSession receiverSession(
   PayjoinStatus status, {
   String? txId,
   String original = 'original',
+  bool hasOriginal = true,
+  bool hasProposal = true,
+  int amountSat = 50000,
+  DateTime? createdAt,
+  DateTime? expiresAt,
+  DateTime? fallbackAvailableAt,
 }) => PayjoinReceiverSession(
   status: status,
   id: '0123456789abcdef',
   network: BitcoinNetwork.testnet,
   walletId: 'wallet',
   payjoinUri: 'bitcoin:tb1q?pj=https://payjo.in',
-  hasOriginalTransaction: true,
-  hasProposal: true,
+  hasOriginalTransaction: hasOriginal,
+  hasProposal: hasProposal,
   originalTransactionId: original,
   transactionId: txId,
-  amount: Sats.fromInt(50000),
-  createdAt: DateTime.utc(2026),
-  expiresAt: DateTime.utc(2100),
+  amount: Sats.fromInt(amountSat),
+  createdAt: createdAt ?? DateTime.utc(2026),
+  expiresAt: expiresAt ?? DateTime.utc(2100),
+  fallbackAvailableAt: fallbackAvailableAt,
 );
 
 BuyOrder buyOrder({

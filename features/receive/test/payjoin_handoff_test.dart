@@ -209,9 +209,10 @@ void main() {
     await settle(tester);
     expect(opened?.path, '/transaction/payjoin/session');
     // The details screen carries the outcome and the recovery action; no
-    // intermediate page and no "View Details" detour remain.
+    // intermediate page and no "View Details" detour remain. What the
+    // details say about the expired window is covered by
+    // transaction_details_screen_test, where that screen is actually mounted.
     expect(find.text('View Details', skipOffstage: false), findsNothing);
-    expect(find.text('Payjoin timed out', skipOffstage: false), findsNothing);
   });
 
   testWidgets('an aborted payjoin opens the transaction details', (
@@ -221,10 +222,8 @@ void main() {
     bloc.emit(payjoin(PayjoinStatus.aborted));
     await settle(tester);
     expect(opened?.path, '/transaction/payjoin/session');
+    // The receive page hands the payment off and explains nothing itself; the
+    // details own the fallback explanation (see transaction_details_screen_test).
     expect(find.text('View Details', skipOffstage: false), findsNothing);
-    expect(
-      find.text('Received Without Payjoin', skipOffstage: false),
-      findsNothing,
-    );
   });
 }
