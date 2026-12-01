@@ -240,10 +240,22 @@ class _SendScreenState extends State<SendScreen> {
     }
   }
 
+  /// Whether this attempt may have gone out without a receipt naming it. A
+  /// receipt settles that question: a record left mid-write by a failure that
+  /// followed the broadcast must not read as an unknown outcome.
   bool _isUncertain(SendState state) =>
-      state.hasBroadcastFailure ||
-      state.lightningOrder?.localStatus ==
-          OrderSwapLocalStatus.broadcastUnknown;
+      _receipt(state) == null &&
+      (state.hasBroadcastFailure ||
+          state.lightningOrder?.localStatus ==
+              OrderSwapLocalStatus.broadcastUnknown);
+
+  /// The transaction id this attempt's broadcast receipt gave, never one the
+  /// state carried before it.
+  String? _receipt(SendState state) {
+    final txId = state.txId;
+    if (txId == null || txId.isEmpty || txId == _previousTxId) return null;
+    return txId;
+  }
 
   /// With payment animations off, opens the details once, as soon as this
   /// attempt has broadcast evidence and the Send route is still current. An
@@ -268,7 +280,7 @@ class _SendScreenState extends State<SendScreen> {
         view: _showAnimations
             ? TransactionDetailsView.status
             : TransactionDetailsView.details,
-        provenBroadcastIsLiquid: _expectsSwap
+        provenBroadcastIsLiquid: _receipt(state) == null
             ? null
             : state.selectedWallet?.isLiquid,
       ),
@@ -305,12 +317,16 @@ class _SendScreenState extends State<SendScreen> {
 
   /// True only when the broadcast belongs to the current confirmation.
   bool _hasBroadcastEvidence(SendState state) {
+    final receipt = _receipt(state);
     final order = state.lightningOrder;
     if (order != null) {
       final payin = order.localPayinTransactionId;
-      return payin != null &&
-          (order.localId != _baselineOrderId ||
-              payin != _baselineOrderPayinTxId);
+      // A receipt the order never recorded still proves the broadcast: the
+      // write that should have stored it failed.
+      return receipt != null ||
+          (payin != null &&
+              (order.localId != _baselineOrderId ||
+                  payin != _baselineOrderPayinTxId));
     }
     final swap = state.boltzSendSwap;
     if (swap != null) {
@@ -318,15 +334,13 @@ class _SendScreenState extends State<SendScreen> {
         LnSendSwap(:final sendTxid) || ChainSwap(:final sendTxid) => sendTxid,
         _ => null,
       };
-      return sendTxId != null &&
-          (swap.id != _baselineSwapId || sendTxId != _baselineSwapSendTxId);
+      return receipt != null ||
+          (sendTxId != null &&
+              (swap.id != _baselineSwapId ||
+                  sendTxId != _baselineSwapSendTxId));
     }
     if (_expectsSwap) return false;
-    final txId = state.txId;
-    return txId != null &&
-        txId.isNotEmpty &&
-        txId != _previousTxId &&
-        state.payjoinSender == null;
+    return receipt != null && state.payjoinSender == null;
   }
 
   BullPaymentPhase? _terminalPhase(SendState state) {
@@ -367,21 +381,34 @@ class _SendScreenState extends State<SendScreen> {
       state.hasBuildFailure;
 
   TransactionDetailsTarget? _detailsTarget(SendState state) {
+    final receipt = _receipt(state);
     final order = state.lightningOrder;
-    if (order != null) return TransactionDetailsTarget.orderSwap(order.localId);
+    if (order != null) {
+      // The order carries the payin only once its write succeeded; a receipt
+      // it never learned is still the wallet transaction that went out.
+      if (receipt == null || order.localPayinTransactionId == receipt) {
+        return TransactionDetailsTarget.orderSwap(order.localId);
+      }
+      return _walletTarget(state, receipt);
+    }
     final swap = state.boltzSendSwap;
     if (swap != null) {
-      return TransactionDetailsTarget.swap(swap.id, walletId: swap.walletId);
+      final sendTxId = switch (swap) {
+        LnSendSwap(:final sendTxid) || ChainSwap(:final sendTxid) => sendTxid,
+        _ => null,
+      };
+      if (receipt == null || sendTxId == receipt) {
+        return TransactionDetailsTarget.swap(swap.id, walletId: swap.walletId);
+      }
+      return _walletTarget(state, receipt);
     }
     if (_expectsSwap) return null;
-    final txId = state.txId;
+    return receipt == null ? null : _walletTarget(state, receipt);
+  }
+
+  TransactionDetailsTarget? _walletTarget(SendState state, String txId) {
     final walletId = state.selectedWallet?.id;
-    if (txId == null ||
-        txId.isEmpty ||
-        txId == _previousTxId ||
-        walletId == null) {
-      return null;
-    }
+    if (walletId == null) return null;
     return TransactionDetailsTarget.wallet(txId, walletId: walletId);
   }
 
