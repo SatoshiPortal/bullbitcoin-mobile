@@ -106,62 +106,61 @@ void main() {
     );
   }
 
-  test(
-    'queued pull upgrades Liquid but running Bitcoin retains auto',
-    () async {
-      final bitcoin = WalletKey(
-        id: 'private-btc',
-        network: BitcoinNetwork.mainnet,
-      );
-      final liquid = WalletKey(
-        id: 'private-liquid',
-        network: LiquidNetwork.mainnet,
-      );
-      final gate = Completer<void>();
-      final calls = <(WalletKey, bool, SyncReason)>[];
-      final coordinator = SyncCoordinator<WalletKey, SyncFailure>(
-        walletKey: (key) => key,
-        classifyFailure: (failure) =>
-            (empty: failure is SyncNotFoundFailure, code: failure.logCode),
-        getWallets: ({onlyBitcoin, onlyLiquid}) async =>
-            Ok(WalletRead([onlyBitcoin == true ? bitcoin : liquid])),
-        syncWallet:
-            (
-              key, {
-              discover = false,
-              allowInitialScan = true,
-              reason = SyncReason.auto,
-            }) async {
-              calls.add((key, discover, reason));
-              if (key == bitcoin) {
-                await gate.future;
-              }
-            },
-      );
-      addTearDown(coordinator.dispose);
-      final auto = coordinator.sync(only: {SyncKind.bitcoin, SyncKind.liquid});
-      await pumpEventQueue();
-      final pull = coordinator.sync(
-        only: {SyncKind.bitcoin, SyncKind.liquid},
-        trigger: SyncTrigger.user,
-      );
-      await pumpEventQueue();
-      gate.complete();
-      await Future.wait([auto, pull]);
-      expect(calls, [
-        (bitcoin, true, SyncReason.auto),
-        (liquid, false, SyncReason.pull),
-      ]);
-      final rows = (await log.readLogs())
-          .where((row) => row.contains('Sync pass finished'))
-          .toList();
-      expect(rows, hasLength(2));
-      expect(rows[0], contains('kind=bitcoin reason=auto'));
-      expect(rows[1], contains('kind=liquid reason=pull'));
-      expect(rows, everyElement(contains('category=none')));
-      expect(rows.join(), isNot(contains(bitcoin.id)));
-      expect(rows.join(), isNot(contains(liquid.id)));
-      expect(reporter.errors, isEmpty);
-    },
-  );
+  test('joined pull keeps the paired routine reasons', () async {
+    final bitcoin = WalletKey(
+      id: 'private-btc',
+      network: BitcoinNetwork.mainnet,
+    );
+    final liquid = WalletKey(
+      id: 'private-liquid',
+      network: LiquidNetwork.mainnet,
+    );
+    final gate = Completer<void>();
+    final calls = <(WalletKey, bool, SyncReason)>[];
+    final coordinator = SyncCoordinator<WalletKey, SyncFailure>(
+      walletKey: (key) => key,
+      classifyFailure: (failure) =>
+          (empty: failure is SyncNotFoundFailure, code: failure.logCode),
+      getWallets: ({onlyBitcoin, onlyLiquid}) async =>
+          Ok(WalletRead([onlyBitcoin == true ? bitcoin : liquid])),
+      syncWallet:
+          (
+            key, {
+            discover = false,
+            allowInitialScan = true,
+            reason = SyncReason.auto,
+          }) async {
+            calls.add((key, discover, reason));
+            if (key == bitcoin) {
+              await gate.future;
+            }
+          },
+    );
+    addTearDown(coordinator.dispose);
+    final auto = coordinator.sync(only: {SyncKind.bitcoin, SyncKind.liquid});
+    await pumpEventQueue();
+    final pull = coordinator.sync(
+      only: {SyncKind.bitcoin, SyncKind.liquid},
+      trigger: SyncTrigger.user,
+    );
+    await pumpEventQueue();
+    gate.complete();
+    await Future.wait([auto, pull]);
+    expect(calls, [
+      (bitcoin, true, SyncReason.auto),
+      // Bitcoin and Liquid run together now, so the pull joins both
+      // running passes instead of upgrading a queued Liquid pass.
+      (liquid, false, SyncReason.auto),
+    ]);
+    final rows = (await log.readLogs())
+        .where((row) => row.contains('Sync pass finished'))
+        .toList();
+    expect(rows, hasLength(2));
+    expect(rows[0], contains('kind=bitcoin reason=auto'));
+    expect(rows[1], contains('kind=liquid reason=auto'));
+    expect(rows, everyElement(contains('category=none')));
+    expect(rows.join(), isNot(contains(bitcoin.id)));
+    expect(rows.join(), isNot(contains(liquid.id)));
+    expect(reporter.errors, isEmpty);
+  });
 }

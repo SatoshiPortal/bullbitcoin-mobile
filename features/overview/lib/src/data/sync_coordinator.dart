@@ -36,9 +36,17 @@ final class WalletRead<W extends Object, F extends Failure> {
 /// Schedules per-kind sync work (bitcoin and liquid) so that:
 ///  - the same kind is **never** run concurrently — duplicate requests are
 ///    dropped while one is queued or running;
-///  - different kinds are **queued** and executed sequentially in FIFO order
-///    (matching the [SyncKind] enum declaration), avoiding concurrent writes
-///    to the shared drift database, avoiding "database is locked" errors;
+///  - the wallets of a pass run through a bounded pool: at most
+///    `maxConcurrentWallets` wallets (default [defaultMaxConcurrentWallets])
+///    run at once, because each native
+///    wallet store has its own writer lock, so several can make progress
+///    without contending on a shared database writer. A routine Bitcoin pass
+///    and the routine Liquid pass queued directly behind it share that pool
+///    and run together. Swaps and Silent Payments stay ordered after every
+///    wallet pass before them (FIFO, matching the [SyncKind] enum
+///    declaration), and a wallet-scoped pass still runs alone;
+///  - the pool is foreground-only: background tasks run in their own isolate,
+///    one job at a time, and are not counted against it;
 ///  - sync requests issued while the app is not foreground-`resumed` (i.e.
 ///    `inactive`/`hidden`/`paused`/`detached`) are dropped — there is no point
 ///    burning bandwidth/CPU for a UI no-one is interacting with;
@@ -67,8 +75,17 @@ class SyncCoordinator<W extends Object, F extends Failure> {
     this._refreshRevisions,
     this._readNetwork,
     this._readWallet,
+    this._maxConcurrentWallets = defaultMaxConcurrentWallets,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
+    if (_maxConcurrentWallets < 1) {
+      throw ArgumentError.value(
+        _maxConcurrentWallets,
+        'maxConcurrentWallets',
+        'must be at least 1',
+      );
+    }
+    _walletSlots = _WalletSlots(_maxConcurrentWallets);
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     // Gate syncs to the foreground-resumed state only. Default to allowed for
     // the brief startup window before the first lifecycle event arrives
@@ -79,6 +96,15 @@ class SyncCoordinator<W extends Object, F extends Failure> {
       onStateChange: _onLifecycleChange,
     );
   }
+
+  /// Number of wallets a foreground pass syncs at once by default.
+  ///
+  /// Each native wallet store holds its own writer lock, so concurrent wallets
+  /// do not share a database writer. Raise it through the constructor (or
+  /// [OverviewSynchronization.open]) when the native stores can sustain more.
+  /// Background tasks run in their own isolate, one job at a time, and are not
+  /// counted against this limit.
+  static const int defaultMaxConcurrentWallets = 4;
 
   /// Minimum time between successful syncs of the same kind. A second
   /// `sync()` call within this window is a no-op for that kind unless the
@@ -96,6 +122,8 @@ class SyncCoordinator<W extends Object, F extends Failure> {
   static const Duration _automaticDiscoveryInterval = Duration(minutes: 10);
 
   final DateTime Function() _now;
+  final int _maxConcurrentWallets;
+  late final _WalletSlots _walletSlots;
   final Map<network.NetworkEnv, DateTime> _automaticDiscoveryAttemptAt = {};
 
   final Set<(network.NetworkEnv, SyncKind)> _unsupportedLogged = {};
@@ -138,7 +166,7 @@ class SyncCoordinator<W extends Object, F extends Failure> {
   final Queue<_SyncPass> _queue = Queue<_SyncPass>();
   final Map<SyncKind, _SyncPass> _enqueued = {};
   final Map<String, _SyncPass> _manualPasses = {};
-  _SyncPass? _running;
+  final Set<_SyncPass> _running = <_SyncPass>{};
   bool _draining = false;
   final _activity = StreamController<bool>.broadcast(sync: true);
 
@@ -293,14 +321,11 @@ class SyncCoordinator<W extends Object, F extends Failure> {
       bool covers(_SyncPass pass) =>
           pass.walletId == walletId ||
           (pass.walletId == null && pass.kind == kind);
-      final running = _running;
-      final covered = running != null && covers(running)
-          ? running
-          : _queue
-                .where(
-                  (pass) => covers(pass) && (pass.isActive?.call() ?? true),
-                )
-                .firstOrNull;
+      final covered =
+          _running.where(covers).firstOrNull ??
+          _queue
+              .where((pass) => covers(pass) && (pass.isActive?.call() ?? true))
+              .firstOrNull;
       if (covered != null) {
         final waiter = Completer<Object?>();
         covered.waiters.add(waiter);
@@ -399,11 +424,15 @@ class SyncCoordinator<W extends Object, F extends Failure> {
       if (trigger == SyncTrigger.user) queued.trigger = trigger;
       return (queued, null);
     }
-    final running = _running;
-    if (running != null &&
-        running.kind == kind &&
-        running.walletId == null &&
-        (!discover || running.discover)) {
+    final running = _running
+        .where(
+          (pass) =>
+              pass.kind == kind &&
+              pass.walletId == null &&
+              (!discover || pass.discover),
+        )
+        .firstOrNull;
+    if (running != null) {
       return (running, null);
     }
     if (trigger == SyncTrigger.automatic) {
@@ -439,33 +468,68 @@ class SyncCoordinator<W extends Object, F extends Failure> {
     _activity.add(true);
     try {
       while (_queue.isNotEmpty) {
-        final pass = _queue.removeFirst();
-        final kind = pass.kind;
-        if (pass.walletId == null) _enqueued.remove(kind);
-        _running = pass;
-        pass.clock.start();
+        final passes = _takePasses();
+        for (final pass in passes) {
+          if (pass.walletId == null) _enqueued.remove(pass.kind);
+          _running.add(pass);
+        }
         try {
-          // A wallet read failure fails the round without being thrown: it is
-          // settled as the error and, like a throw, never stamps
-          // _lastSuccessAt.
-          final failure = await _runTask(pass);
-          if (failure != null) {
-            _settle(pass, failure);
-            continue;
+          // Every pass settles only once its own wallets have all finished.
+          // A paired Bitcoin/Liquid batch settles in its original order.
+          final errors = await Future.wait(passes.map(_executePass));
+          for (var index = 0; index < passes.length; index++) {
+            _settlePass(passes[index], errors[index]);
           }
-          if (pass.walletId == null) _lastSuccessAt[kind] = _now();
-          _settle(pass, null);
-        } catch (e) {
-          // The pass owns the summary, independently of its waiter count.
-          _settle(pass, e);
         } finally {
-          _running = null;
+          for (final pass in passes) {
+            _running.remove(pass);
+          }
         }
       }
     } finally {
       _draining = false;
       if (!_activity.isClosed) _activity.add(false);
     }
+  }
+
+  /// Pops the next pass, pairing a routine Bitcoin pass with the routine
+  /// Liquid pass queued directly behind it so both share the wallet pool.
+  /// Every other pass keeps the strict FIFO order.
+  List<_SyncPass> _takePasses() {
+    final first = _queue.removeFirst();
+    if (!_isRoutineWalletPass(first) || first.kind != SyncKind.bitcoin) {
+      return [first];
+    }
+    final next = _queue.isEmpty ? null : _queue.first;
+    if (next == null ||
+        !_isRoutineWalletPass(next) ||
+        next.kind != SyncKind.liquid) {
+      return [first];
+    }
+    _queue.removeFirst();
+    return [first, next];
+  }
+
+  static bool _isRoutineWalletPass(_SyncPass pass) =>
+      pass.walletId == null &&
+      (pass.kind == SyncKind.bitcoin || pass.kind == SyncKind.liquid);
+
+  /// Runs one pass and keeps any thrown error instead of letting it abort the
+  /// passes it runs alongside.
+  Future<Object?> _executePass(_SyncPass pass) async {
+    pass.clock.start();
+    try {
+      return await _runTask(pass);
+    } catch (error) {
+      return error;
+    }
+  }
+
+  void _settlePass(_SyncPass pass, Object? error) {
+    if (error == null && pass.walletId == null) {
+      _lastSuccessAt[pass.kind] = _now();
+    }
+    _settle(pass, error);
   }
 
   void _settle(_SyncPass pass, Object? error) {
@@ -519,9 +583,13 @@ class SyncCoordinator<W extends Object, F extends Failure> {
     pass.waiters.clear();
   }
 
-  /// Syncs every wallet the read returns, then returns the failure that must
-  /// fail the pass: the read's own failure, or the one it reports for a
-  /// selection it could only read in part.
+  /// Syncs every wallet the read returns through the wallet pool, then returns
+  /// the failure that must fail the pass: the read's own failure, or the one it
+  /// reports for a selection it could only read in part.
+  ///
+  /// One wallet failing never stops or strands the others: every wallet that
+  /// started runs to completion before the first thrown error is rethrown, so
+  /// the pass fails only after all its work is done.
   ///
   /// Deliberately not degraded to an empty list: `_drainOnce` stamps
   /// `_lastSuccessAt` for any pass that completes normally, so a swallowed
@@ -534,13 +602,34 @@ class SyncCoordinator<W extends Object, F extends Failure> {
   }) async {
     switch (await read) {
       case Ok(:final value):
-        pass.wallets = value.wallets.length;
-        for (final wallet in value.wallets) {
-          await _syncWallet(
-            wallet,
-            discover: pass.discover,
-            reason: pass.reason,
-          );
+        final wallets = value.wallets;
+        pass.wallets = wallets.length;
+        final failures = List<(Object, StackTrace)?>.filled(
+          wallets.length,
+          null,
+        );
+        await Future.wait([
+          for (var index = 0; index < wallets.length; index++)
+            () async {
+              await _walletSlots.acquire();
+              try {
+                await _syncWallet(
+                  wallets[index],
+                  discover: pass.discover,
+                  reason: pass.reason,
+                );
+              } catch (error, stackTrace) {
+                failures[index] = (error, stackTrace);
+              } finally {
+                _walletSlots.release();
+              }
+            }(),
+        ]);
+        for (final failure in failures) {
+          if (failure != null) {
+            final (error, stackTrace) = failure;
+            Error.throwWithStackTrace(error, stackTrace);
+          }
         }
         return value.incomplete;
       case Err(:final failure):
@@ -695,4 +784,33 @@ final class _SyncPass {
       : trigger == SyncTrigger.user
       ? SyncReason.pull
       : SyncReason.auto;
+}
+
+/// Counting semaphore bounding how many wallets a foreground pass syncs at
+/// once. Wallets wait in FIFO order, so a limit of one reproduces a serial
+/// pass in read order. Released slots transfer directly to the next waiter.
+final class _WalletSlots {
+  final int capacity;
+  final Queue<Completer<void>> _waiters = Queue<Completer<void>>();
+  int _inUse = 0;
+
+  _WalletSlots(this.capacity);
+
+  Future<void> acquire() {
+    if (_inUse < capacity) {
+      _inUse++;
+      return Future<void>.value();
+    }
+    final waiter = Completer<void>();
+    _waiters.add(waiter);
+    return waiter.future;
+  }
+
+  void release() {
+    if (_waiters.isNotEmpty) {
+      _waiters.removeFirst().complete();
+      return;
+    }
+    if (_inUse > 0) _inUse--;
+  }
 }
