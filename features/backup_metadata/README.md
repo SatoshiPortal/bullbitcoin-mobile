@@ -8,7 +8,7 @@ Dependencies: `backup_storage` for account-bound byte sessions (Drive, Folder an
 
 ## What a file contains
 
-Each file carries the Bitcoin and Liquid metadata of one seed on one environment. Watch-only accounts are excluded. The plaintext contains BIP329 Bitcoin labels and freezes, Liquid labels, wallet attribution, public account descriptors and properties, and BIP85 registry entries (path, application, status and alias). The [file format](FORMAT.md) specifies the framing and encryption.
+Each file carries the Bitcoin and Liquid metadata of one seed on one environment. Watch-only accounts are excluded. For Bitcoin accounts the decrypted document follows BIP139. Each account carries its public descriptor pair and its own BIP329 records, including multiple notes on one transaction. Liquid records and the BIP85 registry live under `proprietary.bull`. An eligible Silent Payments account contributes its public receive address and a conservative scan starting height. Restoring it requires the same seed and network. An external BIP139 reader first needs the decrypted, unpadded JSON. Bull can also read the earlier plaintext format. The [file format](FORMAT.md) specifies the framing and encryption.
 
 Secrets reads the effective seed internally to derive the file key. The plaintext schema accepts only the public account and metadata fields listed above. Free text typed by the user (labels, wallet names, aliases, references) is a separate matter: it is filtered on a best-effort basis (see Secret-shaped text), so a phrase hidden in a note is caught only in the forms listed there. The decoder accepts nothing it did not write: version, item types, sizes, descriptors and scope are validated again on every read.
 
