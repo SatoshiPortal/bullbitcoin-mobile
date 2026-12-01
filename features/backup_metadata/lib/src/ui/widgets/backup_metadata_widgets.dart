@@ -206,7 +206,7 @@ class BackupPickerRow extends StatelessWidget {
 /// cannot be backed up shows disabled with its [note].
 class BackupSwitchRow extends StatelessWidget {
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final String? note;
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -215,7 +215,7 @@ class BackupSwitchRow extends StatelessWidget {
   const BackupSwitchRow({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.value,
     required this.onChanged,
     required this.semanticLabel,
@@ -227,7 +227,7 @@ class BackupSwitchRow extends StatelessWidget {
     final change = onChanged;
     void toggle() => change?.call(!value);
     return Semantics(
-      label: [semanticLabel, subtitle, ?note].join(', '),
+      label: [semanticLabel, ?subtitle, ?note].join(', '),
       toggled: value,
       enabled: change != null,
       onTap: change == null ? null : toggle,

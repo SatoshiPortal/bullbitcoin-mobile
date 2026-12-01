@@ -298,7 +298,9 @@ class BackupMetadataAccountPage extends StatelessWidget {
 
 class BackupMetadataWalletRow {
   final String name;
-  final String kind;
+
+  /// What the wallet is, under its name; null when the reason says it all.
+  final String? kind;
   final bool selected;
 
   /// Why the wallet cannot be backed up; null when it can.
@@ -307,7 +309,7 @@ class BackupMetadataWalletRow {
 
   const BackupMetadataWalletRow({
     required this.name,
-    required this.kind,
+    this.kind,
     required this.selected,
     this.unavailableReason,
     this.onChanged,

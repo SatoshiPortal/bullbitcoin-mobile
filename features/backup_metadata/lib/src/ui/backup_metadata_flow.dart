@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' show StatefulBuilder, showDialog;
 import '../../generated/l10n/backup_metadata_localizations.dart';
 import '../domain/backup_metadata_failure.dart';
 import '../domain/entities/backup_status.dart';
+import '../domain/entities/backup_inventory.dart';
 import '../domain/entities/discovered_backup.dart';
 import '../presentation/backup_metadata_failure_l10n.dart';
 import '../presentation/backup_metadata_restore_cubit.dart';
@@ -387,10 +388,15 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             onChanged: (on) =>
                 setState(() => _draft = draft.set(entry.group.id, on: on)),
           ),
+        // The reason is said once, under a name the user can read: never the
+        // raw identifier of the wallet.
         for (final wallet in status.unsupported)
           BackupMetadataWalletRow(
-            name: wallet.walletId,
-            kind: l10n.unsupported,
+            name: switch (wallet.reason) {
+              UnsupportedReason.silentPayments => l10n.silentPaymentsWallet,
+              UnsupportedReason.noBitcoinAccount ||
+              UnsupportedReason.other => l10n.unsupportedWallet,
+            },
             selected: false,
             unavailableReason: l10n.unsupported,
           ),

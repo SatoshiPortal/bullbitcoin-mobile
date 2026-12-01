@@ -449,5 +449,7 @@
   "networkBitcoin": "Bitcoin",
   "networkBitcoinTestnet": "Bitcoin testnet",
   "networkBitcoinSignet": "Bitcoin signet",
-  "networkBitcoinRegtest": "Bitcoin regtest"
+  "networkBitcoinRegtest": "Bitcoin regtest",
+  "silentPaymentsWallet": "Silent Payments wallet",
+  "unsupportedWallet": "Unsupported wallet"
 }
