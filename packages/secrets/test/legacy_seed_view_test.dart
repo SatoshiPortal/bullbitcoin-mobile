@@ -1,25 +1,24 @@
+import 'dart:async';
 import 'dart:convert' show jsonEncode;
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:bip32_keys/bip32_keys.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language, Mnemonic;
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:convert/convert.dart' show hex;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:secrets/src/widgets/painted_text.dart'
-    show
-        PaintedMnemonic,
-        PaintedPassphrase,
-        PaintedSeedHex,
-        PaintedWord,
-        debugPaintedTextOf;
+    show PaintedMnemonic, PaintedPassphrase, PaintedSeedHex, debugPaintedTextOf;
 
-/// The sealed display for a rescued seed: words reach pixels, never a caller.
+/// The sealed display for a rescued seed: words reach pixels, the passphrase
+/// only reaches the clipboard on request.
 void main() {
   const words = [
     'abandon',
@@ -36,6 +35,25 @@ void main() {
     'about',
   ];
 
+  const copyLabel = 'Copy passphrase';
+  const copiedMessage = 'Copied to clipboard';
+
+  /// Astra's two colliding values: a literal middle dot beside a space.
+  const dotThenSpace = 'a\u00b7 b';
+  const spaceThenDot = 'a \u00b7b';
+
+  /// A passphrase made only of ordinary spaces.
+  const allSpaces = '   ';
+
+  /// A literal backslash, a literal dot and a space, plus the whitespace that
+  /// is not an ordinary space.
+  const escapes = 'a\\b\u00b7 c\t\u00a0\n';
+
+  /// Five characters each, one with a space and one without: the equal-length
+  /// pair whose semantics must not differ.
+  const withSpace = 'ab cd';
+  const noSpace = 'abcde';
+
   String fingerprintOfWords(List<String> words, {String passphrase = ''}) {
     final seed = Mnemonic.fromWords(
       words: words,
@@ -48,9 +66,9 @@ void main() {
   String fingerprintOfBytes(List<int> bytes) =>
       hex.encode(Bip32Keys.fromSeed(Uint8List.fromList(bytes)).fingerprint);
 
-  Widget host(Widget child) => Directionality(
-    textDirection: TextDirection.ltr,
-    child: Center(child: child),
+  Widget host(Widget child) => MaterialApp(
+    theme: AppTheme.themeData(AppThemeType.light),
+    home: Scaffold(body: Center(child: child)),
   );
 
   Future<LegacySeed> rescueOne({
@@ -97,258 +115,345 @@ void main() {
     return seed;
   }
 
-  /// What the sealed renderer was handed, read through the package's own
-  /// private renderer and never through a getter a host could use.
-  String paintedPassphraseOf(WidgetTester tester) {
-    final text = debugPaintedTextOf(
-      tester.element(find.byType(PaintedPassphrase)),
+  /// A rescued mnemonic with no stored passphrase at all.
+  Future<LegacySeed> rescuedWithoutPassphrase(WidgetTester tester) async {
+    final seed = await tester.runAsync(
+      () => rescueOne(
+        value: jsonEncode({'runtimeType': 'mnemonic', 'mnemonicWords': words}),
+        fingerprint: fingerprintOfWords(words),
+      ),
     );
-    if (text == null) fail('the passphrase was not painted');
-    return text;
+    if (seed == null) fail('the rescue returned no seed');
+    return seed;
   }
 
-  /// The visible mark one ordinary space is painted as.
-  const spaceMark = '\u00b7';
+  /// Records every clipboard write the platform received.
+  late List<String> clipboardWrites;
 
-  /// Non-transparent pixels painted inside [key], through the real renderer.
-  Future<int> inkPixelsOf(WidgetTester tester, Key key) async {
-    final boundary = tester.renderObject<RenderRepaintBoundary>(
-      find.byKey(key),
+  void mockClipboard(WidgetTester tester) {
+    clipboardWrites = [];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboardWrites.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
     );
-    final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 1));
-    if (image == null) fail('the sealed view was not painted');
-    final data = await tester.runAsync(
-      () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
     );
-    if (data == null) {
-      image.dispose();
-      fail('the sealed view produced no pixels');
-    }
-    final bytes = data.buffer.asUint8List();
-    var ink = 0;
-    for (var index = 3; index < bytes.length; index += 4) {
-      if (bytes[index] != 0) ink++;
-    }
-    image.dispose();
-    return ink;
   }
 
-  testWidgets('a passphrase of spaces paints visible ink', (tester) async {
-    const passphrase = '   ';
-    const key = ValueKey('sealed-view');
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
+  /// Every string the semantics tree announces, in tree order.
+  List<String> semanticsStrings(WidgetTester tester) {
+    final owner = tester.binding.renderViews.first.owner?.semanticsOwner;
+    if (owner == null) fail('semantics is not enabled');
+    final root = owner.rootSemanticsNode;
+    if (root == null) fail('there is no semantics root');
+    final strings = <String>[];
+    void collect(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      strings.addAll([
+        data.label,
+        data.value,
+        data.hint,
+        data.tooltip,
+        data.increasedValue,
+        data.decreasedValue,
+      ]);
+      node.visitChildren((child) {
+        collect(child);
+        return true;
+      });
+    }
 
-    Future<int> paintedInk(bool showPassphrase) async {
-      await tester.pumpWidget(
-        host(
-          RepaintBoundary(
-            key: key,
-            child: LegacySeedView(seed: seed, showPassphrase: showPassphrase),
-          ),
-        ),
+    collect(root);
+    return strings;
+  }
+
+  /// Lets a shown toast finish its entrance animation, then expire and leave.
+  ///
+  /// The toast owns a three-second dismissal timer and a short slide; a test
+  /// that ends with it pending fails on the leftover timer.
+  Future<void> settleToast(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Widget shown(LegacySeed seed) => host(
+    LegacySeedView(
+      seed: seed,
+      showPassphrase: true,
+      passphraseLabel: 'Passphrase',
+      passphraseCopyLabel: copyLabel,
+      passphraseCopiedMessage: copiedMessage,
+    ),
+  );
+
+  testWidgets('a shown passphrase is offered for copying, never painted', (
+    tester,
+  ) async {
+    for (final passphrase in [dotThenSpace, spaceThenDot, allSpaces, escapes]) {
+      final seed = await rescuedMnemonic(tester, passphrase: passphrase);
+      await tester.pumpWidget(shown(seed));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PaintedPassphrase), findsNothing, reason: passphrase);
+      expect(find.byType(PaintedMnemonic), findsOneWidget);
+      // No sentence about a mark to read, because there is no mark.
+      expect(
+        find.textContaining('marks', findRichText: true),
+        findsNothing,
+        reason: passphrase,
       );
+      expect(
+        find.textContaining(passphrase, findRichText: true),
+        findsNothing,
+        reason: 'the value reaches no readable widget: $passphrase',
+      );
+      expect(find.byType(BullButton), findsOneWidget, reason: passphrase);
+      expect(find.text(copyLabel), findsOneWidget);
+    }
+  });
+
+  testWidgets('the copy action is named, reachable and at least 48 dp', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      final seed = await rescuedMnemonic(tester, passphrase: withSpace);
+      await tester.pumpWidget(shown(seed));
+      await tester.pumpAndSettle();
+
+      final node = tester
+          .getSemantics(find.bySemanticsLabel(copyLabel))
+          .getSemanticsData();
+      expect(node.label, copyLabel);
+      expect(node.hasAction(SemanticsAction.tap), isTrue);
+      expect(node.flagsCollection.isButton, isTrue);
+
+      final size = tester.getSize(find.byType(BullButton));
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(size.width, greaterThanOrEqualTo(48));
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('copying writes the exact stored string, spaces and all', (
+    tester,
+  ) async {
+    mockClipboard(tester);
+
+    for (final passphrase in [
+      dotThenSpace,
+      spaceThenDot,
+      allSpaces,
+      escapes,
+      withSpace,
+    ]) {
+      final seed = await rescuedMnemonic(tester, passphrase: passphrase);
+      await tester.pumpWidget(shown(seed));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(BullButton));
       await tester.pump();
-      return inkPixelsOf(tester, key);
+
+      expect(
+        clipboardWrites.last,
+        passphrase,
+        reason: 'the stored string must reach the clipboard unchanged',
+      );
+      await settleToast(tester);
     }
 
-    // The only difference between the two frames is the painted passphrase,
-    // with no label and no copy, so extra ink is the three marks themselves.
-    final wordsOnly = await paintedInk(false);
-    final withPassphrase = await paintedInk(true);
-
-    expect(
-      withPassphrase,
-      greaterThan(wordsOnly),
-      reason:
-          'three spaces used to paint nothing, so they could not be counted',
-    );
-    expect(
-      find.descendant(
-        of: find.byType(ExcludeSemantics),
-        matching: find.byType(Text),
-      ),
-      findsNothing,
-    );
-    expect(
-      find.descendant(
-        of: find.byType(ExcludeSemantics),
-        matching: find.byType(RichText),
-      ),
-      findsNothing,
-    );
+    expect(clipboardWrites, [
+      dotThenSpace,
+      spaceThenDot,
+      allSpaces,
+      escapes,
+      withSpace,
+    ], reason: 'five presses, five verbatim writes');
   });
 
-  testWidgets('every ordinary space in the passphrase is painted as a dot', (
+  testWidgets('the confirmation is generic and keeps the value sealed', (
     tester,
   ) async {
-    const passphrase = ' prototype-passphrase-not-a-secret  ';
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
-
-    await tester.pumpWidget(
-      host(LegacySeedView(seed: seed, showPassphrase: true)),
-    );
-
-    // One leading and two trailing U+0020, each of them countable.
-    expect(
-      paintedPassphraseOf(tester),
-      '${spaceMark}prototype-passphrase-not-a-secret$spaceMark$spaceMark',
-    );
-    expect(find.byType(PaintedPassphrase), findsOneWidget);
-    // Nothing readable carries the value, marked or not.
-    expect(
-      find.textContaining('prototype-passphrase', findRichText: true),
-      findsNothing,
-    );
-  });
-
-  testWidgets('a passphrase made only of spaces is painted one dot each', (
-    tester,
-  ) async {
-    const passphrase = '   ';
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
-
-    await tester.pumpWidget(
-      host(LegacySeedView(seed: seed, showPassphrase: true)),
-    );
-
-    expect(paintedPassphraseOf(tester), '$spaceMark$spaceMark$spaceMark');
-  });
-
-  testWidgets('a passphrase without a space is painted unchanged', (
-    tester,
-  ) async {
-    const passphrase = 'correcthorse';
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
-
-    await tester.pumpWidget(
-      host(LegacySeedView(seed: seed, showPassphrase: true)),
-    );
-
-    expect(paintedPassphraseOf(tester), passphrase);
-    expect(
-      find.textContaining('correcthorse', findRichText: true),
-      findsNothing,
-    );
-  });
-
-  testWidgets('only U+0020 is marked; tab, no-break space and newline stay', (
-    tester,
-  ) async {
-    const passphrase = ' \t\u00a0\n ';
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
-
-    await tester.pumpWidget(
-      host(LegacySeedView(seed: seed, showPassphrase: true)),
-    );
-
-    expect(paintedPassphraseOf(tester), '$spaceMark\t\u00a0\n$spaceMark');
-  });
-
-  testWidgets('the host copy explains the mark outside the seal', (
-    tester,
-  ) async {
-    const passphrase = 'one two  three';
-    const hint = 'Each $spaceMark marks one space to type.';
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
-
-    await tester.pumpWidget(
-      host(
-        LegacySeedView(
-          seed: seed,
-          showPassphrase: true,
-          passphraseSpaceHint: hint,
-        ),
-      ),
-    );
-
-    expect(
-      paintedPassphraseOf(tester),
-      'one${spaceMark}two$spaceMark${spaceMark}three',
-    );
-    // The copy is visible and the only sealed block still excludes semantics.
-    expect(find.text(hint), findsOneWidget);
-    expect(find.byType(ExcludeSemantics), findsOneWidget);
-    expect(find.textContaining('one two', findRichText: true), findsNothing);
-
+    mockClipboard(tester);
     final semantics = tester.ensureSemantics();
-    expect(find.bySemanticsLabel(hint), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('three')), findsNothing);
-    semantics.dispose();
+    try {
+      final seed = await rescuedMnemonic(tester, passphrase: withSpace);
+      await tester.pumpWidget(shown(seed));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(BullButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(copiedMessage), findsOneWidget);
+      expect(find.textContaining(withSpace, findRichText: true), findsNothing);
+      expect(find.byType(PaintedPassphrase), findsNothing);
+
+      final announced = semanticsStrings(tester).join('\n');
+      expect(announced, contains(copyLabel));
+      expect(announced, contains(copiedMessage));
+      for (final part in [withSpace, withSpace.replaceAll(' ', '\u00b7')]) {
+        expect(announced, isNot(contains(part)), reason: 'sealed: $part');
+      }
+
+      final button = tester
+          .getSemantics(find.bySemanticsLabel(copyLabel))
+          .getSemanticsData();
+      expect(button.value, isEmpty);
+      expect(button.hint, isEmpty);
+      expect(button.tooltip, isNot(contains(withSpace)));
+
+      await settleToast(tester);
+    } finally {
+      semantics.dispose();
+    }
   });
 
-  testWidgets('the hint stays away when the passphrase holds no space', (
+  testWidgets('a hidden, absent or empty passphrase offers no action', (
     tester,
   ) async {
-    const passphrase = 'correcthorse';
-    const hint = 'Each $spaceMark marks one space to type.';
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
-
+    final hidden = await rescuedMnemonic(tester, passphrase: withSpace);
     await tester.pumpWidget(
       host(
         LegacySeedView(
-          seed: seed,
-          showPassphrase: true,
-          passphraseSpaceHint: hint,
+          seed: hidden,
+          passphraseLabel: 'Passphrase',
+          passphraseCopyLabel: copyLabel,
+          passphraseCopiedMessage: copiedMessage,
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    expect(find.byType(BullButton), findsNothing);
+    expect(find.textContaining(withSpace, findRichText: true), findsNothing);
 
-    expect(paintedPassphraseOf(tester), passphrase);
-    expect(find.text(hint), findsNothing);
+    final empty = await rescuedMnemonic(tester, passphrase: '');
+    await tester.pumpWidget(shown(empty));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullButton), findsNothing);
+
+    final absent = await rescuedWithoutPassphrase(tester);
+    await tester.pumpWidget(shown(absent));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullButton), findsNothing);
+    expect(find.text('Passphrase'), findsNothing);
   });
 
-  testWidgets('without host copy the marks are still painted', (tester) async {
-    const passphrase = 'one two';
-    final seed = await rescuedMnemonic(tester, passphrase: passphrase);
+  testWidgets('equal-length passphrases announce the same tree', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      Future<List<String>> announce(String passphrase) async {
+        final seed = await rescuedMnemonic(tester, passphrase: passphrase);
+        await tester.pumpWidget(shown(seed));
+        await tester.pumpAndSettle();
+        return semanticsStrings(tester);
+      }
 
-    await tester.pumpWidget(
-      host(
-        LegacySeedView(
-          seed: seed,
-          showPassphrase: true,
-          passphraseSpaceHint: '',
-        ),
+      expect(withSpace.length, noSpace.length);
+      final spaceTree = await announce(withSpace);
+      final noSpaceTree = await announce(noSpace);
+      expect(spaceTree, noSpaceTree);
+
+      final dotTree = await announce(dotThenSpace);
+      final spaceDotTree = await announce(spaceThenDot);
+      expect(dotTree, spaceDotTree);
+      expect(dotTree, spaceTree);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('a shown passphrase needs the host copy to be supplied', (
+    tester,
+  ) async {
+    final seed = await rescuedMnemonic(tester, passphrase: withSpace);
+
+    expect(
+      () => LegacySeedView(seed: seed, showPassphrase: true),
+      throwsAssertionError,
+    );
+    expect(
+      () => LegacySeedView(
+        seed: seed,
+        showPassphrase: true,
+        passphraseCopyLabel: copyLabel,
+      ),
+      throwsAssertionError,
+    );
+  });
+
+  testWidgets('a copy that lands after unmount shows no confirmation', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        await gate.future;
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
       ),
     );
 
-    // Countable spaces do not depend on the copy being supplied.
-    expect(paintedPassphraseOf(tester), 'one${spaceMark}two');
-    expect(find.byType(ExcludeSemantics), findsOneWidget);
+    final seed = await rescuedMnemonic(tester, passphrase: withSpace);
+    await tester.pumpWidget(shown(seed));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BullButton));
+    await tester.pump();
+
+    // The view is gone before the platform answers.
+    await tester.pumpWidget(host(const SizedBox.shrink()));
+    gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(copiedMessage), findsNothing);
   });
 
   testWidgets('the words are painted and stay out of semantics', (
     tester,
   ) async {
-    final seed = await tester.runAsync(
-      () => rescueOne(
-        value: jsonEncode({
-          'runtimeType': 'mnemonic',
-          'mnemonicWords': words,
-          'passphrase': 'correct horse',
-        }),
-        fingerprint: fingerprintOfWords(words, passphrase: 'correct horse'),
-      ),
-    );
+    final seed = await rescuedMnemonic(tester, passphrase: withSpace);
 
-    await tester.pumpWidget(
-      host(
-        LegacySeedView(
-          seed: seed!,
-          showPassphrase: true,
-          passphraseLabel: 'Passphrase',
-        ),
-      ),
-    );
+    await tester.pumpWidget(shown(seed));
 
     expect(find.byType(PaintedMnemonic), findsOneWidget);
-    expect(find.byType(PaintedPassphrase), findsOneWidget);
-    expect(find.byType(PaintedWord), findsNothing);
-    // The passphrase label is copy, not a secret; the words themselves are not
-    // in the tree, so no semantics finder can read them.
-    expect(find.byType(ExcludeSemantics), findsOneWidget);
+    // The words sit inside the seal, and nothing readable carries the value.
+    expect(
+      find.descendant(
+        of: find
+            .ancestor(
+              of: find.byType(PaintedMnemonic),
+              matching: find.byType(ExcludeSemantics),
+            )
+            .first,
+        matching: find.textContaining(withSpace, findRichText: true),
+      ),
+      findsNothing,
+    );
     final semantics = tester.ensureSemantics();
     expect(find.bySemanticsLabel(RegExp('abandon')), findsNothing);
-    expect(find.bySemanticsLabel(RegExp('correct horse')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(withSpace)), findsNothing);
     semantics.dispose();
   });
 
@@ -372,6 +477,7 @@ void main() {
     // replaced by a "contact support" placeholder.
     expect(find.byType(PaintedSeedHex), findsOneWidget);
     expect(find.byType(PaintedMnemonic), findsNothing);
+    expect(find.byType(BullButton), findsNothing);
     expect(find.text('Raw seed (hex)'), findsOneWidget);
     // What is on screen is the lowercase hex of the stored bytes: the test
     // reads the painted text through the package's own private renderer, not

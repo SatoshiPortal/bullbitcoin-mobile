@@ -83,7 +83,8 @@ Widget legacyRescueSecretViewer(
   return LegacySeedView(
     seed: secret.seed,
     passphraseLabel: context.loc.rescuePassphrase,
-    passphraseSpaceHint: context.loc.rescuePassphraseSpaceHint,
+    passphraseCopyLabel: context.loc.rescuePassphraseCopy,
+    passphraseCopiedMessage: context.loc.rescuePassphraseCopied,
     showPassphrase: true,
     bytesLabel: context.loc.rescueRecoverySeedHex,
   );

@@ -412,8 +412,12 @@
   "@rescueWalletBytesOnlyMessage": {
     "description": "Explains that a raw-bytes wallet is viewable but has no proven restore path"
   },
-  "rescuePassphraseSpaceHint": "Each · marks one space to type.",
-  "@rescuePassphraseSpaceHint": {
-    "description": "Explains the middle dot painted for each ordinary space of a recovered passphrase; shown only when the passphrase contains one"
+  "rescuePassphraseCopy": "Copy passphrase",
+  "@rescuePassphraseCopy": {
+    "description": "Label of the action that copies a recovered passphrase to the clipboard, shown whenever the passphrase is displayed and not empty"
+  },
+  "rescuePassphraseCopied": "Copied to clipboard",
+  "@rescuePassphraseCopied": {
+    "description": "Confirmation shown after a recovered passphrase is copied to the clipboard; it never contains any part of the value"
   }
 }

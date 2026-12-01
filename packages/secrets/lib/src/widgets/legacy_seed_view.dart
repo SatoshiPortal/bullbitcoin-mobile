@@ -1,30 +1,28 @@
+import 'dart:async';
+
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullButtonSize, BullSnackBar;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:secrets/src/domain/domain.dart';
 import 'package:secrets/src/widgets/painted_text.dart';
 
-/// The mark painted for one ordinary space of a legacy passphrase.
-///
-/// U+00B7 MIDDLE DOT, which the app's type family covers, so the mark paints
-/// without a fallback font. The sealed renderer gives a space no ink of its
-/// own, so without a mark a leading, trailing or repeated space would be
-/// invisible and the user could not count the spaces to type back.
-const _passphraseSpaceMark = '\u00b7';
-
-/// [passphrase] with every ordinary U+0020 replaced by [_passphraseSpaceMark].
-///
-/// Only U+0020 changes: a tab, a no-break space and a newline stay exactly as
-/// stored. The replacement is one rune for one, so the painted length still
-/// reveals nothing beyond the character count the renderer already sizes from.
-String _withVisibleSpaces(String passphrase) =>
-    passphrase.replaceAll(' ', _passphraseSpaceMark);
-
 /// Shows one readable legacy seed without handing its material to the caller.
 ///
-/// The same seal as `MnemonicView`: words, passphrase and raw hex are painted,
-/// the semantics tree is excluded, and the host can place this widget but
-/// cannot read its text. The handle it renders is bound to the rescue that
-/// produced it, so a view rebuilt after that rescue closed renders nothing.
+/// The same seal as `MnemonicView`: the words and the raw hex are painted, the
+/// semantics tree is excluded, and the host can place this widget but cannot
+/// read its text. The handle it renders is bound to the rescue that produced
+/// it, so a view rebuilt after that rescue closed renders nothing.
+///
+/// A passphrase is not painted. It is offered as one copy action that puts the
+/// stored string on the clipboard unchanged, so a leading, trailing or repeated
+/// space cannot be misread and the widget never implies which characters the
+/// secret holds. The action appears whenever the passphrase is shown and not
+/// empty, which is already visible state, and its presence, its label and its
+/// semantics do not depend on the characters. See the clipboard tradeoff in
+/// this package's README.
 ///
 /// A seed the previous install stored as raw bytes has no phrase. It is shown
 /// as its lowercase hex, under [bytesLabel] when the host provides one, so the
@@ -33,22 +31,28 @@ String _withVisibleSpaces(String passphrase) =>
 final class LegacySeedView extends StatelessWidget {
   final LegacySeed seed;
 
-  /// Text style for the words, the passphrase and the raw hex.
+  /// Text style for the words and the raw hex.
   final TextStyle? style;
 
   /// Shown above the passphrase when there is one.
   final String? passphraseLabel;
   final TextStyle? passphraseLabelStyle;
 
-  /// Whether to paint the passphrase.
+  /// Whether to offer the passphrase's copy action.
   final bool showPassphrase;
 
-  /// Safe copy explaining the mark painted for each ordinary space.
+  /// Localized label of the copy action offered for a shown passphrase.
   ///
-  /// Every U+0020 of a painted passphrase is drawn as `·`, so the hint is
-  /// shown under a passphrase that contains one and stays absent otherwise.
-  /// It is ordinary copy, not secret material, so it sits outside the seal.
-  final String? passphraseSpaceHint;
+  /// Required whenever [showPassphrase] is true: the action is named by this
+  /// string, and an unnamed control would leave a reader unable to use it. The
+  /// package owns no localized copy, so the host supplies it.
+  final String? passphraseCopyLabel;
+
+  /// Localized confirmation shown after the passphrase reaches the clipboard.
+  ///
+  /// It must not contain any part of the value. Required with
+  /// [passphraseCopyLabel].
+  final String? passphraseCopiedMessage;
 
   /// Shown above the raw seed's hex when it was stored as bytes.
   final String? bytesLabel;
@@ -60,9 +64,14 @@ final class LegacySeedView extends StatelessWidget {
     this.passphraseLabel,
     this.passphraseLabelStyle,
     this.showPassphrase = false,
-    this.passphraseSpaceHint,
+    this.passphraseCopyLabel,
+    this.passphraseCopiedMessage,
     this.bytesLabel,
-  });
+  }) : assert(
+         !showPassphrase ||
+             (passphraseCopyLabel != null && passphraseCopiedMessage != null),
+         'A shown passphrase needs the localized copy label and confirmation',
+       );
 
   @override
   Widget build(BuildContext context) {
@@ -84,20 +93,26 @@ final class LegacySeedView extends StatelessWidget {
         ),
       ),
       LegacyMnemonicMaterial(:final words, :final passphrase) => _mnemonic(
+        context,
         words,
         passphrase,
       ),
     };
   }
 
-  /// The words, then the passphrase and its copy when the host asks for them.
+  /// The words, then the passphrase's copy action when the host asks for it.
   ///
-  /// The secret stays inside one `ExcludeSemantics`, so the words and the
-  /// passphrase never reach the semantics tree. [passphraseSpaceHint] carries
-  /// no part of the value, so it is placed outside that seal and a reader can
-  /// hear what the mark means.
-  Widget _mnemonic(List<String> words, String? passphrase) {
-    final hint = _spaceHint(passphrase);
+  /// The secret stays inside one `ExcludeSemantics`, so neither the words nor
+  /// the passphrase reach the semantics tree. [passphraseCopyLabel] and
+  /// [passphraseCopiedMessage] carry no part of the value, so the action sits
+  /// outside that seal and a reader can find and use it.
+  Widget _mnemonic(
+    BuildContext context,
+    List<String> words,
+    String? passphrase,
+  ) {
+    final copyLabel = passphraseCopyLabel;
+    final copiedMessage = passphraseCopiedMessage;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -109,35 +124,46 @@ final class LegacySeedView extends StatelessWidget {
             children: [
               PaintedMnemonic(words, language: Language.english, style: style),
               if (showPassphrase)
-                if (passphrase case final pass? when pass.isNotEmpty) ...[
+                if (passphrase case final pass? when pass.isNotEmpty)
                   if (passphraseLabel case final label?)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(label, style: passphraseLabelStyle ?? style),
                     ),
-                  PaintedPassphrase(_withVisibleSpaces(pass), style: style),
-                ],
             ],
           ),
         ),
-        if (hint != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(hint, style: passphraseLabelStyle ?? style),
-          ),
+        if (showPassphrase)
+          if (passphrase case final pass? when pass.isNotEmpty)
+            if (copyLabel case final label?)
+              if (copiedMessage case final message?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: BullButton.secondary(
+                    label: label,
+                    iconData: Icons.copy_sharp,
+                    size: BullButtonSize.small,
+                    onPressed: () =>
+                        unawaited(_copyPassphrase(context, pass, message)),
+                  ),
+                ),
       ],
     );
   }
 
-  /// The host's copy, only while a mark is actually painted.
+  /// Puts the stored passphrase on the clipboard unchanged and confirms it.
   ///
-  /// Kept to a passphrase that is shown and holds an ordinary space: copy
-  /// about a mark the user cannot see would describe nothing.
-  String? _spaceHint(String? passphrase) {
-    final hint = passphraseSpaceHint;
-    if (hint == null || hint.isEmpty) return null;
-    if (!showPassphrase || passphrase == null) return null;
-    if (!passphrase.contains(' ')) return null;
-    return hint;
+  /// The value goes from the sealed handle straight to the platform clipboard:
+  /// it is never returned, logged, painted or placed in this widget's tree.
+  /// The confirmation is the host's constant sentence, because naming the
+  /// value — or revealing whether it copied a space — would undo the seal.
+  Future<void> _copyPassphrase(
+    BuildContext context,
+    String passphrase,
+    String copiedMessage,
+  ) async {
+    await Clipboard.setData(ClipboardData(text: passphrase));
+    if (!context.mounted) return;
+    BullSnackBar.show(context, message: copiedMessage);
   }
 }

@@ -249,6 +249,7 @@ flowchart TD
   pkg_satoshifier --> pkg_sync
   pkg_screen_awake --> pkg_bull_logger
   pkg_secrets --> pkg_bull_logger
+  pkg_secrets --> pkg_bull_ui
   pkg_secrets --> pkg_legacy_storage
   pkg_secrets --> pkg_primitives
   pkg_secrets --> pkg_rust_bindings

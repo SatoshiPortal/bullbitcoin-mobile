@@ -127,5 +127,7 @@
   "rescueUnexpectedMessage": "Une erreur est survenue. Réessayez ou contactez le support.",
   "rescueLabelsSaveCancelled": "Aucun fichier n’a été sélectionné. Le fichier d’étiquettes n’a pas été enregistré. Réessayez.",
   "rescueLabelsSnapshotUnavailable": "Vos étiquettes de transaction n’ont pas pu être lues. Réessayez ou contactez le support.",
-  "rescueRecoverySeedHex": "Graine de récupération (hex)"
+  "rescueRecoverySeedHex": "Graine de récupération (hex)",
+  "rescuePassphraseCopy": "Copier la passphrase",
+  "rescuePassphraseCopied": "Copié dans le presse-papiers"
 }
