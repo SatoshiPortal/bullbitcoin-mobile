@@ -652,21 +652,149 @@ void main() {
     final fake = transport();
     final gate = Completer<void>();
     fake.pendingInspection = gate;
-    var cancelled = false;
+    final cancellation = LegacyRescueCancellation();
 
-    final opening = LegacyRescue.openWith(fake, isCancelled: () => cancelled);
+    final opening = LegacyRescue.openWith(fake, cancellation: cancellation);
     await Future<void>.delayed(Duration.zero);
     expect(fake.calls, ['inspect']);
 
     // The screen is revoked while the native classification is suspended.
-    cancelled = true;
+    final cancelling = cancellation.cancel();
     gate.complete();
 
     expect(failureOf(await opening), isA<LegacyRescueUnavailableFailure>());
     // Preparation initializes the PIN state of a session nobody owns; a
     // cancelled open must not reach it.
     expect(fake.calls, ['inspect']);
-    // The cancelled attempt released the engine for the next one.
+    // The opening released the engine as it settled: the next open may have it.
+    expect((await cancelling).fold((_) => true, (_) => false), isTrue);
     await open(fake);
+  });
+
+  group('a cancellation that reaches a submitted preparation', () {
+    test('locks that engine before the preparation answers', () async {
+      final fake = transport();
+      final gate = Completer<void>();
+      fake.pendingPreparation = gate;
+      final cancellation = LegacyRescueCancellation();
+
+      final opening = LegacyRescue.openWith(fake, cancellation: cancellation);
+      await Future<void>.delayed(Duration.zero);
+      expect(fake.calls, ['inspect', 'prepare']);
+
+      final cancelling = cancellation.cancel();
+      await Future<void>.delayed(Duration.zero);
+      // The ticket this preparation took is revoked on the same engine, while
+      // the read is still suspended.
+      expect(fake.calls, ['inspect', 'prepare', 'lock']);
+
+      // The engine stays owned: a second open cannot prepare over a
+      // preparation whose ticket the cancelled opening still owns.
+      expect(
+        failureOf(await openLegacyRescueForTest(fake)),
+        isA<LegacyRescueInUseFailure>(),
+      );
+
+      gate.complete();
+
+      // A success that settles after the lock is never adopted.
+      expect(failureOf(await opening), isA<LegacyRescueUnavailableFailure>());
+      expect((await cancelling).fold((_) => true, (_) => false), isTrue);
+
+      // The engine is free again, and the fresh admission really prepares it.
+      final rescue = await open(fake);
+      expect(rescue.state.seedCount, 2);
+      expect(fake.calls, ['inspect', 'prepare', 'lock', 'inspect', 'prepare']);
+    });
+
+    test(
+      'a refused lock keeps the engine owned until it is confirmed',
+      () async {
+        final fake = transport()
+          ..lockFailure = const LegacyRescueException('unavailable')
+          ..pendingPreparation = Completer<void>();
+        final cancellation = LegacyRescueCancellation();
+
+        final opening = LegacyRescue.openWith(fake, cancellation: cancellation);
+        await Future<void>.delayed(Duration.zero);
+        expect(fake.calls, ['inspect', 'prepare']);
+
+        expect(
+          failureOf(await cancellation.cancel()),
+          isA<LegacyRescueUnavailableFailure>(),
+        );
+        expect(fake.calls.where((call) => call == 'lock'), hasLength(1));
+
+        // The ticket is not confirmed gone, so no second owner enters.
+        expect(
+          failureOf(await openLegacyRescueForTest(fake)),
+          isA<LegacyRescueInUseFailure>(),
+        );
+
+        fake.pendingPreparation?.complete();
+        await Future<void>.delayed(Duration.zero);
+
+        fake.lockFailure = null;
+        expect(
+          (await cancellation.cancel()).fold((_) => true, (_) => false),
+          isTrue,
+        );
+        expect(fake.calls.where((call) => call == 'lock'), hasLength(2));
+        expect(failureOf(await opening), isA<LegacyRescueUnavailableFailure>());
+
+        await open(fake);
+      },
+    );
+
+    test('a late cancel never revokes the admission that follows it', () async {
+      final fake = transport();
+      final gate = Completer<void>();
+      fake.pendingPreparation = gate;
+      final cancellation = LegacyRescueCancellation();
+
+      final opening = LegacyRescue.openWith(fake, cancellation: cancellation);
+      await Future<void>.delayed(Duration.zero);
+      final cancelling = cancellation.cancel();
+      gate.complete();
+      expect(failureOf(await opening), isA<LegacyRescueUnavailableFailure>());
+      expect((await cancelling).fold((_) => true, (_) => false), isTrue);
+
+      // The next attempt owns the engine and its grant.
+      final rescue = await open(fake);
+      final _ = await rescue.authorize('1234');
+      final before = fake.calls.length;
+
+      // The ended token has nothing left to revoke: it must not lock the grant
+      // the new rescue holds.
+      expect(
+        (await cancellation.cancel()).fold((_) => true, (_) => false),
+        isTrue,
+      );
+      expect(fake.calls.sublist(before), isEmpty);
+      expect(rescue.state.seedCount, 2);
+    });
+
+    test('a cancel with no opening locks nothing', () async {
+      final fake = transport();
+
+      final cancellation = LegacyRescueCancellation();
+      expect(
+        (await cancellation.cancel()).fold((_) => true, (_) => false),
+        isTrue,
+      );
+      expect(fake.calls, isEmpty);
+
+      // A token handed to an open the engine refused owns nothing either.
+      final blocked = LegacyRescueCancellation();
+      final first = await open(fake);
+      expect(
+        failureOf(await openLegacyRescueForTest(fake, cancellation: blocked)),
+        isA<LegacyRescueInUseFailure>(),
+      );
+      final before = fake.calls.length;
+      expect((await blocked.cancel()).fold((_) => true, (_) => false), isTrue);
+      expect(fake.calls.sublist(before), isEmpty);
+      expect((await first.close()).fold((_) => true, (_) => false), isTrue);
+    });
   });
 }

@@ -88,6 +88,10 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// Awaited before [readSeeds] answers.
   Completer<void>? pendingRead;
 
+  /// Awaited before [prepare] answers, after the call was recorded, so a test
+  /// can hold a submitted preparation open and act while it is suspended.
+  Completer<void>? pendingPreparation;
+
   @override
   Future<LegacyInspection> inspect() async {
     calls.add('inspect');
@@ -99,6 +103,7 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   @override
   Future<LegacyPreparation> prepare() async {
     calls.add('prepare');
+    if (pendingPreparation case final pending?) await pending.future;
     if (prepareFailure case final failure?) throw failure;
     return preparation;
   }
@@ -134,5 +139,5 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
 Future<Result<LegacyRescueAdmission, LegacyRescueFailure>>
 openLegacyRescueForTest(
   LegacyRescueTransport transport, {
-  bool Function()? isCancelled,
-}) => LegacyRescue.openWith(transport, isCancelled: isCancelled);
+  LegacyRescueCancellation? cancellation,
+}) => LegacyRescue.openWith(transport, cancellation: cancellation);

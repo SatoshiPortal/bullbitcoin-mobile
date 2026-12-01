@@ -8,13 +8,14 @@ import 'package:startup/src/domain/legacy_rescue_ports.dart';
 /// storage. Production uses [secrets.LegacyRescue.open]; tests inject the
 /// package's transport seam.
 ///
-/// [isCancelled] is the session's own liveness: the opener re-checks it after
-/// the awaited inspection and before it prepares the store, so a session this
-/// adapter revoked while the classification was suspended initializes no PIN
-/// state for a screen nobody owns.
+/// [cancellation] is the session's own hold on the attempt: the opener stops
+/// before it prepares the store when this token is cancelled during the
+/// classification, and locks a preparation it already submitted on the
+/// opening's own engine. A session this adapter revoked therefore leaves no
+/// reading of the historical PIN state running in the background.
 typedef LegacyRescueOpener =
     Future<Result<secrets.LegacyRescueAdmission, secrets.LegacyRescueFailure>>
-    Function({bool Function()? isCancelled});
+    Function({secrets.LegacyRescueCancellation? cancellation});
 
 /// What the adapter keeps of one read entry: nothing that can decrypt it.
 ///
@@ -41,9 +42,18 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
 
   secrets.LegacyRescue? _session;
 
+  /// The opening this adapter started and no rescue has answered yet. It holds
+  /// the engine's reservation, so a revoke must end it there: its token locks a
+  /// preparation that was already submitted.
+  secrets.LegacyRescueCancellation? _opening;
+
   /// A rescue whose native `lock` was not confirmed. It is retried before any
   /// new rescue opens, so one plugin engine never holds two live grants.
   secrets.LegacyRescue? _retired;
+
+  /// An opening whose native `lock` was not confirmed. Also retried before any
+  /// new rescue opens: its preparation may still be able to run on that engine.
+  secrets.LegacyRescueCancellation? _retiredOpening;
 
   /// The native close of a detached rescue. It starts as soon as [revoke] is
   /// called, so the `lock` is sent while a suspended read may still be running,
@@ -102,7 +112,16 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
     // the cache or mark anything authorized when it settles. The close is not
     // queued behind that read: its `lock` must interrupt the read, so it starts
     // here and the next open waits on [_closing].
+    final opening = _opening;
     final detached = _detach();
+    if (opening != null) {
+      // No rescue exists yet: the opening itself owns the engine's
+      // reservation. Cancelling it locks a preparation that was already
+      // submitted, on the same engine, while nothing else can open over it.
+      final closing = _cancelOpening(opening);
+      _closing = closing;
+      return closing;
+    }
     if (detached == null) {
       return _closing ??
           Future.value(const Ok<void, LegacyRescueFailure>(null));
@@ -436,12 +455,19 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
         ),
       );
     }
+    // The token is registered synchronously, before the open's first native
+    // call, so a revoke that lands at any point of the attempt reaches the
+    // opening that holds the engine — including while its preparation runs.
+    final cancellation = secrets.LegacyRescueCancellation();
+    _opening = cancellation;
     try {
-      return await _open(isCancelled: () => generation != _generation);
+      return await _open(cancellation: cancellation);
     } on Exception {
       // The opener crosses the native boundary; nothing it throws may crash
       // the only screen this cohort can reach.
       return const Err(secrets.LegacyRescueUnavailableFailure());
+    } finally {
+      if (identical(_opening, cancellation)) _opening = null;
     }
   }
 
@@ -454,6 +480,28 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
       // An unconfirmed one is handled by the retired retry below.
       await closing;
       if (identical(_closing, closing)) _closing = null;
+    }
+    final opening = _retiredOpening;
+    if (opening != null) {
+      // A cancelled opening whose lock was unconfirmed may still have a
+      // preparation able to run: it is asked again before anything reopens.
+      try {
+        if (await opening.cancel() case Ok()) {
+          _retiredOpening = null;
+        } else {
+          return const Err(
+            secrets.LegacyStoreUnavailableFailure(
+              secrets.LegacyStoreProblem.changed,
+            ),
+          );
+        }
+      } on Exception {
+        return const Err(
+          secrets.LegacyStoreUnavailableFailure(
+            secrets.LegacyStoreProblem.changed,
+          ),
+        );
+      }
     }
     final retired = _retired;
     if (retired == null) {
@@ -472,6 +520,23 @@ final class LegacyRescueAdapter implements LegacyRescuePort {
     return const Err(
       secrets.LegacyStoreUnavailableFailure(secrets.LegacyStoreProblem.changed),
     );
+  }
+
+  /// Cancels an in-flight opening and keeps it for a retry when the engine did
+  /// not confirm the lock.
+  Future<Result<void, LegacyRescueFailure>> _cancelOpening(
+    secrets.LegacyRescueCancellation opening,
+  ) async {
+    try {
+      if (await opening.cancel() case Ok()) {
+        return const Ok<void, LegacyRescueFailure>(null);
+      }
+    } on Exception {
+      // The local session is already over; only the native confirmation is
+      // missing.
+    }
+    _retiredOpening = opening;
+    return const Err(LegacyRescueUnexpectedFailure());
   }
 
   Future<Result<void, LegacyRescueFailure>> _close(

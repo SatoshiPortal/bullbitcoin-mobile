@@ -58,10 +58,10 @@ void main() {
     LegacyRescueTransport transport, {
     void Function(secrets.LegacyRescue rescue)? onOpen,
   }) => LegacyRescueAdapter(
-    open: ({bool Function()? isCancelled}) async {
+    open: ({secrets.LegacyRescueCancellation? cancellation}) async {
       final result = await openLegacyRescueForTest(
         transport,
-        isCancelled: isCancelled,
+        cancellation: cancellation,
       );
       if (result case Ok(value: secrets.LegacyRescueReady(:final rescue))) {
         onOpen?.call(rescue);
@@ -72,7 +72,8 @@ void main() {
 
   LegacyRescueAdapter failingOpener(secrets.LegacyRescueFailure failure) =>
       LegacyRescueAdapter(
-        open: ({bool Function()? isCancelled}) async => Err(failure),
+        open: ({secrets.LegacyRescueCancellation? cancellation}) async =>
+            Err(failure),
       );
 
   Future<LegacyRescueReady> admitted(LegacyRescueAdapter adapter) async =>
@@ -239,15 +240,19 @@ void main() {
     test(
       'an opener that throws becomes the bounded unreadable state',
       () async {
-        final adapter = LegacyRescueAdapter(
-          open: ({bool Function()? isCancelled}) async =>
-              throw Exception('plugin went away'),
-        );
-
-        expect(
-          _failure(await adapter.inspect()),
-          isA<LegacyRescueStoreUnreadableFailure>(),
-        );
+        // The opener crosses the native boundary; whether it throws before or
+        // after its first suspension, nothing may escape the adapter.
+        final openers = <LegacyRescueOpener>[
+          ({cancellation}) async => throw Exception('plugin went away'),
+          ({cancellation}) => throw Exception('plugin went away'),
+        ];
+        for (final opener in openers) {
+          final adapter = LegacyRescueAdapter(open: opener);
+          expect(
+            _failure(await adapter.inspect()),
+            isA<LegacyRescueStoreUnreadableFailure>(),
+          );
+        }
       },
     );
   });
@@ -680,10 +685,11 @@ void main() {
       expect(transport.calls, ['inspect']);
 
       // The screen ends while the native classification is still suspended.
-      _value(await adapter.revoke());
+      final revoking = adapter.revoke();
+      await pumpEventQueue();
       expect(transport.calls, [
         'inspect',
-      ], reason: 'an inspection in flight has no session to close yet');
+      ], reason: 'an inspection in flight has no preparation to lock yet');
 
       gate.complete();
 
@@ -692,16 +698,182 @@ void main() {
         isA<LegacyRescueStoreAmbiguousFailure>(),
         reason: 'the store is not the one this session was inspecting',
       );
+      _value(await revoking);
       expect(
         transport.calls,
         ['inspect'],
         reason:
-            'the predicate was true before preparation, so the store was '
+            'the opening was stopped before preparation, so the store was '
             'neither prepared nor granted',
       );
       expect(transport.grants, isEmpty);
       expect(transport.pins, isEmpty);
     });
+  });
+
+  group('revocation while the preparation is suspended', () {
+    test('a revoke locks the preparation its opening already submitted', () async {
+      final transport = FakeLegacyRescueTransport()
+        ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+      final gate = Completer<void>();
+      transport.pendingPreparation = gate;
+      final adapter = adapterFor(transport);
+
+      final inspecting = adapter.inspect();
+      await pumpEventQueue();
+      expect(transport.calls, [
+        'inspect',
+        'prepare',
+      ], reason: 'the preparation was submitted before the lock landed');
+
+      // The screen goes away while the native read of the historical PIN
+      // state is still running.
+      final revoking = adapter.revoke();
+      await pumpEventQueue();
+
+      expect(
+        transport.calls.last,
+        'lock',
+        reason:
+            'the opening owns the engine even though no rescue exists yet: '
+            'its preparation is locked on the same engine, not only Dart-side',
+      );
+      expect(transport.calls.where((call) => call == 'lock'), hasLength(1));
+
+      gate.complete();
+
+      expect(
+        _failure(await inspecting),
+        isA<LegacyRescueStoreAmbiguousFailure>(),
+      );
+      _value(await revoking);
+      // The stale success is never adopted: no grant and no PIN.
+      expect(transport.grants, isEmpty);
+      expect(transport.pins, isEmpty);
+
+      // Coming back to the foreground admits the store exactly once more.
+      final reopened = await admitted(adapter);
+      expect(reopened.wallets.single.isReadable, isTrue);
+      expect(transport.calls, [
+        'inspect',
+        'prepare',
+        'lock',
+        'inspect',
+        'prepare',
+      ]);
+    });
+
+    test(
+      'no fresh admission opens the engine until that lock is confirmed',
+      () async {
+        final inner = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final transport = _HeldLockTransport(inner);
+        final adapter = adapterFor(transport);
+        final preparing = Completer<void>();
+        inner.pendingPreparation = preparing;
+        final inspecting = adapter.inspect();
+        await pumpEventQueue();
+        expect(inner.calls, ['inspect', 'prepare']);
+
+        final revoking = adapter.revoke();
+        await pumpEventQueue();
+        expect(transport.lockCalls, 1, reason: 'the lock starts at revoke');
+
+        // The resumed screen asks for a fresh admission while the cancelled
+        // preparation and its lock are both outstanding.
+        final resumed = adapter.inspect();
+        await pumpEventQueue();
+        expect(
+          inner.calls.where((call) => call == 'inspect'),
+          hasLength(1),
+          reason: 'the engine is not reopened before the old lock confirms',
+        );
+
+        // The cancelled preparation answers successfully after the lock was
+        // sent. That success belongs to nobody.
+        preparing.complete();
+        await pumpEventQueue();
+        expect(
+          _failure(await inspecting),
+          isA<LegacyRescueStoreAmbiguousFailure>(),
+        );
+        await pumpEventQueue();
+        expect(
+          inner.calls.where((call) => call == 'prepare'),
+          hasLength(1),
+          reason: 'a success that settles after the lock is never adopted',
+        );
+        expect(
+          inner.calls.where((call) => call == 'inspect'),
+          hasLength(1),
+          reason: 'and it starts no admission of its own',
+        );
+
+        transport.releaseLock();
+
+        final reopened = _ready(_value(await resumed));
+        _value(await revoking);
+
+        expect(reopened.wallets.single.isReadable, isTrue);
+        expect(
+          inner.calls.where((call) => call == 'inspect'),
+          hasLength(2),
+          reason: 'the fresh admission inspects exactly once',
+        );
+        expect(
+          inner.calls.where((call) => call == 'prepare'),
+          hasLength(2),
+          reason: 'and prepares exactly once',
+        );
+      },
+    );
+
+    test(
+      'a lock the engine refused is retried before the store reopens',
+      () async {
+        final inner = FakeLegacyRescueTransport()
+          ..seeds = {'seed_${fingerprintOfWords(words)}': mnemonicValue(words)};
+        final transport = _LockFailingTransport(inner);
+        final adapter = adapterFor(transport);
+        final preparing = Completer<void>();
+        inner.pendingPreparation = preparing;
+        final inspecting = adapter.inspect();
+        await pumpEventQueue();
+        expect(inner.calls, ['inspect', 'prepare']);
+
+        expect(
+          _failure(await adapter.revoke()),
+          isA<LegacyRescueUnexpectedFailure>(),
+        );
+
+        preparing.complete();
+        expect(
+          _failure(await inspecting),
+          isA<LegacyRescueStoreAmbiguousFailure>(),
+        );
+
+        // The old engine is not read again while its lock is unconfirmed.
+        expect(
+          _failure(await adapter.inspect()),
+          isA<LegacyRescueStoreAmbiguousFailure>(),
+          reason: 'a ticket that may still be live is not prepared over',
+        );
+        expect(inner.calls.where((call) => call == 'inspect'), hasLength(1));
+
+        transport.failLock = false;
+        final reopened = await admitted(adapter);
+
+        expect(reopened.wallets.single.isReadable, isTrue);
+        expect(inner.calls, [
+          'inspect',
+          'prepare',
+          'lock',
+          'inspect',
+          'prepare',
+        ], reason: 'the refused lock is retried before the store reopens');
+      },
+    );
   });
 
   group('work submitted before a revoke', () {

@@ -118,8 +118,8 @@ void main() {
         }),
       };
     final adapter = LegacyRescueAdapter(
-      open: ({isCancelled}) =>
-          openLegacyRescueForTest(transport, isCancelled: isCancelled),
+      open: ({cancellation}) =>
+          openLegacyRescueForTest(transport, cancellation: cancellation),
     );
     await tester.pumpWidget(_screen(adapter));
     await _settle(tester);

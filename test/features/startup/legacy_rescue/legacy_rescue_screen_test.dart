@@ -994,8 +994,8 @@ void main() {
       await tester.pumpWidget(
         _screen(
           rescue: LegacyRescueAdapter(
-            open: ({bool Function()? isCancelled}) =>
-                openLegacyRescueForTest(transport, isCancelled: isCancelled),
+            open: ({cancellation}) =>
+                openLegacyRescueForTest(transport, cancellation: cancellation),
           ),
         ),
       );
@@ -1043,6 +1043,76 @@ void main() {
     },
   );
 
+  testWidgets('a lock during the first preparation revokes it on the engine', (
+    tester,
+  ) async {
+    // The real adapter over the scripted transport: the opening holds the
+    // engine before any rescue exists, so the screen's own lock has to reach
+    // it there.
+    final transport = FakeLegacyRescueTransport();
+    final gate = Completer<void>();
+    transport.pendingPreparation = gate;
+
+    await tester.pumpWidget(
+      _screen(
+        rescue: LegacyRescueAdapter(
+          open: ({cancellation}) =>
+              openLegacyRescueForTest(transport, cancellation: cancellation),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(transport.calls, ['inspect', 'prepare']);
+    expect(find.text('Enter your PIN'), findsNothing);
+
+    // The app becomes inactive while the native read of the historical PIN
+    // state is still running.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+
+    expect(
+      transport.calls,
+      ['inspect', 'prepare', 'lock'],
+      reason:
+          'the preparation already submitted is revoked on its own engine, '
+          'so no queued or running read keeps the PIN budget in background',
+    );
+
+    gate.complete();
+    await tester.pump();
+    expect(
+      find.text('Enter your PIN'),
+      findsNothing,
+      reason: 'the stale preparation never admits the screen',
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+
+    expect(transport.calls, [
+      'inspect',
+      'prepare',
+      'lock',
+      'inspect',
+      'prepare',
+    ], reason: 'the resume admits the store exactly once after the lock');
+    expect(find.text('Enter your PIN'), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await _settle(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+
+    expect(transport.calls.where((call) => call == 'prepare'), hasLength(2));
+    expect(
+      transport.calls.where((call) => call == 'lock'),
+      hasLength(2),
+      reason:
+          'one lock for the cancelled preparation, one for the admitted '
+          'session the later background pass ends',
+    );
+  });
+
   testWidgets(
     'a screen mounted while the app is away waits for the foreground',
     (tester) async {
@@ -1055,8 +1125,8 @@ void main() {
       await tester.pumpWidget(
         _screen(
           rescue: LegacyRescueAdapter(
-            open: ({bool Function()? isCancelled}) =>
-                openLegacyRescueForTest(transport, isCancelled: isCancelled),
+            open: ({cancellation}) =>
+                openLegacyRescueForTest(transport, cancellation: cancellation),
           ),
         ),
       );

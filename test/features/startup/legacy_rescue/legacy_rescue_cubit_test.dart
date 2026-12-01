@@ -14,8 +14,8 @@ import 'fakes.dart';
 /// inspection that is already suspended in the native classification.
 LegacyRescueAdapter adapterOver(FakeLegacyRescueTransport transport) {
   return LegacyRescueAdapter(
-    open: ({bool Function()? isCancelled}) =>
-        openLegacyRescueForTest(transport, isCancelled: isCancelled),
+    open: ({cancellation}) =>
+        openLegacyRescueForTest(transport, cancellation: cancellation),
   );
 }
 
