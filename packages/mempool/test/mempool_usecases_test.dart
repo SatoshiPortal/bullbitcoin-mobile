@@ -4,7 +4,6 @@ import 'package:mempool/src/domain/entities/mempool_server.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/ports/mempool_server_validator_port.dart';
 import 'package:mempool/src/domain/repositories/mempool_server_repository.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
 import 'package:primitives/primitives.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -15,7 +14,7 @@ class _MockValidator extends Mock implements MempoolServerValidatorPort {}
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(MempoolServerNetwork.bitcoinMainnet);
+    registerFallbackValue(BitcoinNetwork.mainnet);
     registerFallbackValue(
       MempoolServer.existing(
         url: 'mempool.example.com',
@@ -49,7 +48,6 @@ void main() {
       url: 'mempool.example.com',
       network: BitcoinNetwork.mainnet,
     ).fold((server) => server, (_) => throw StateError('Invalid test server'));
-    const network = MempoolServerNetwork.bitcoinMainnet;
 
     setUp(() {
       repo = _MockServerRepository();
@@ -74,7 +72,7 @@ void main() {
         ),
       ).thenAnswer((_) async => const Err(MempoolValidationTimeoutFailure()));
 
-      final result = await usecase.execute(custom, network: network);
+      final result = await usecase.execute(custom);
 
       expect(result, isA<Err>());
       expect((result as Err).failure, isA<MempoolValidationTimeoutFailure>());
@@ -93,7 +91,7 @@ void main() {
         () => repo.save(any()),
       ).thenAnswer((_) async => const Err(MempoolSaveFailure('raw db error')));
 
-      final result = await usecase.execute(custom, network: network);
+      final result = await usecase.execute(custom);
 
       expect(result, isA<Err>());
       expect((result as Err).failure, isA<MempoolSaveFailure>());
@@ -112,7 +110,7 @@ void main() {
           ),
         );
 
-        final result = await usecase.execute(custom, network: network);
+        final result = await usecase.execute(custom);
 
         expect(result, isA<Err>());
         expect(
@@ -148,7 +146,7 @@ void main() {
       when(() => repo.fetchCustomServer(any()))
           .thenAnswer((_) async => const Ok(null));
 
-      final result = await usecase.execute(MempoolServerNetwork.bitcoinMainnet);
+      final result = await usecase.execute(BitcoinNetwork.mainnet);
 
       expect(result, isA<Err>());
       expect((result as Err).failure, isA<MempoolLoadFailure>());
@@ -163,7 +161,7 @@ void main() {
         ),
       );
 
-      final result = await usecase.execute(MempoolServerNetwork.bitcoinMainnet);
+      final result = await usecase.execute(BitcoinNetwork.mainnet);
 
       expect(result, isA<Err>());
       expect((result as Err).failure, isA<MempoolLoadFailure>());

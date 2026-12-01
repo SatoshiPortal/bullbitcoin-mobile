@@ -12,12 +12,12 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const defaults = [
-  'main.example',
-  'test.example',
-  'liquid.example',
-  'liquid-test.example',
-];
+const defaults = <Network, String>{
+  BitcoinNetwork.mainnet: 'main.example',
+  BitcoinNetwork.testnet: 'test.example',
+  LiquidNetwork.mainnet: 'liquid.example',
+  LiquidNetwork.testnet: 'liquid-test.example',
+};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -155,8 +155,7 @@ void main() {
     } else {
       expect(servers.single.data, {
         'url': 'EXACT.example/path',
-        'is_testnet': 1,
-        'is_liquid': 0,
+        'network': 'bitcoinTestnet',
         'is_custom': 1,
         'enable_ssl': 0,
       });
@@ -351,12 +350,191 @@ void main() {
     },
   );
 
+  test('imports every legacy network combination as its stored code', () async {
+    final db = sqlite3.open('${directory.path}/legacy.sqlite');
+    db.execute(
+      'CREATE TABLE mempool_servers (url TEXT NOT NULL,is_testnet INTEGER NOT NULL,is_liquid INTEGER NOT NULL,is_custom INTEGER NOT NULL,enable_ssl INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(url,is_testnet,is_liquid))',
+    );
+    db.execute(
+      'CREATE TABLE mempool_settings (network TEXT PRIMARY KEY NOT NULL,use_for_fee_estimation INTEGER NOT NULL DEFAULT 1)',
+    );
+    for (final (url, isTestnet, isLiquid) in [
+      ('btc-main.example', 0, 0),
+      ('btc-test.example', 1, 0),
+      ('liq-main.example', 0, 1),
+      ('liq-test.example', 1, 1),
+    ]) {
+      db.execute('INSERT INTO mempool_servers VALUES (?, ?, ?, 0, 1)', [
+        url,
+        isTestnet,
+        isLiquid,
+      ]);
+    }
+    db.userVersion = 16;
+    db.close();
+
+    final lease = await gate.acquire(
+      exclusive: true,
+      timeout: Duration.zero,
+    ) as ExclusiveAdmission;
+    final owner = await prepare(lease);
+    expect(
+      await owner.importLegacy(
+        LegacySource(File('${directory.path}/legacy.sqlite'), 16),
+      ),
+      isA<Ok>(),
+    );
+    expect(await owner.close(), isA<Ok>());
+    await lease.close();
+
+    final shared = await gate.acquire(
+      exclusive: false,
+      timeout: Duration.zero,
+    ) as RuntimeAdmission;
+    final opened = await MempoolStore.open(
+      File('${directory.path}/mempool.sqlite'),
+      shared,
+      existing: true,
+      testingKeys: keys,
+    );
+    final store = (opened as Ok<MempoolStore, DatabaseOpenFailure>).value;
+    final rows = await store.database
+        .customSelect('SELECT url, network FROM mempool_servers')
+        .get();
+    expect(
+      {
+        for (final row in rows)
+          row.read<String>('url'): row.read<String>('network'),
+      },
+      {
+        'btc-main.example': 'bitcoinMainnet',
+        'btc-test.example': 'bitcoinTestnet',
+        'liq-main.example': 'liquidMainnet',
+        'liq-test.example': 'liquidTestnet',
+      },
+      reason: '(is_testnet, is_liquid) must decode as (testnet, liquid) codes',
+    );
+    await shared.close();
+  });
+
+  const legacyServersSchema =
+      'CREATE TABLE mempool_servers (url TEXT NOT NULL,is_testnet INTEGER NOT NULL,is_liquid INTEGER NOT NULL,is_custom INTEGER NOT NULL,enable_ssl INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(url,is_testnet,is_liquid))';
+  const legacyUnkeyedServersSchema =
+      'CREATE TABLE mempool_servers (url TEXT NOT NULL,is_testnet INTEGER NOT NULL,is_liquid INTEGER NOT NULL,is_custom INTEGER NOT NULL,enable_ssl INTEGER NOT NULL DEFAULT 1)';
+  const legacySettingsSchema =
+      'CREATE TABLE mempool_settings (network TEXT PRIMARY KEY NOT NULL,use_for_fee_estimation INTEGER NOT NULL DEFAULT 1)';
+
+  void writeLegacyServers(
+    List<(String, int, int)> rows, {
+    bool primaryKey = true,
+  }) {
+    final db = sqlite3.open('${directory.path}/legacy.sqlite');
+    db.execute(primaryKey ? legacyServersSchema : legacyUnkeyedServersSchema);
+    db.execute(legacySettingsSchema);
+    for (final (url, isTestnet, isLiquid) in rows) {
+      db.execute('INSERT INTO mempool_servers VALUES (?, ?, ?, 0, 1)', [
+        url,
+        isTestnet,
+        isLiquid,
+      ]);
+    }
+    db.userVersion = 16;
+    db.close();
+  }
+
+  Future<void> expectImportRejected() async {
+    final lease = await gate.acquire(
+      exclusive: true,
+      timeout: Duration.zero,
+    ) as ExclusiveAdmission;
+    final owner = await prepare(lease);
+    expect(
+      await owner.importLegacy(
+        LegacySource(File('${directory.path}/legacy.sqlite'), 16),
+      ),
+      isA<Err>(),
+    );
+    expect(await owner.close(), isA<Ok>());
+    await lease.close();
+  }
+
+  Future<(List<List<Object?>>, List<List<Object?>>)> readImportedRows() async {
+    final shared = await gate.acquire(
+      exclusive: false,
+      timeout: Duration.zero,
+    ) as RuntimeAdmission;
+    final opened = await MempoolStore.open(
+      File('${directory.path}/mempool.sqlite'),
+      shared,
+      existing: true,
+      testingKeys: keys,
+    );
+    final store = (opened as Ok<MempoolStore, DatabaseOpenFailure>).value;
+    final servers = await store.database
+        .customSelect('SELECT url, network FROM mempool_servers')
+        .get();
+    final settings = await store.database
+        .customSelect('SELECT network FROM mempool_settings')
+        .get();
+    await shared.close();
+    return (
+      [for (final row in servers) row.data.values.toList()],
+      [for (final row in settings) row.data.values.toList()],
+    );
+  }
+
+  test('refuses an out-of-schema legacy flag without writing', () async {
+    writeLegacyServers([('bad.example', 2, 0)]);
+    await expectImportRejected();
+
+    final (servers, settings) = await readImportedRows();
+    expect(servers, isEmpty);
+    expect(settings, isEmpty);
+  });
+
+  test('refuses a duplicated legacy (url, network) without writing', () async {
+    writeLegacyServers([
+      ('dup.example', 0, 0),
+      ('dup.example', 0, 0),
+    ], primaryKey: false);
+    await expectImportRejected();
+
+    final (servers, settings) = await readImportedRows();
+    expect(servers, isEmpty);
+    expect(settings, isEmpty);
+  });
+
+  test('imports the same URL under two distinct networks', () async {
+    writeLegacyServers([('shared.example', 0, 0), ('shared.example', 0, 1)]);
+
+    final lease = await gate.acquire(
+      exclusive: true,
+      timeout: Duration.zero,
+    ) as ExclusiveAdmission;
+    final owner = await prepare(lease);
+    expect(
+      await owner.importLegacy(
+        LegacySource(File('${directory.path}/legacy.sqlite'), 16),
+      ),
+      isA<Ok>(),
+    );
+    expect(await owner.close(), isA<Ok>());
+    await lease.close();
+
+    final (servers, _) = await readImportedRows();
+    expect(servers.map((row) => (row[0], row[1])).toSet(), {
+      ('shared.example', 'bitcoinMainnet'),
+      ('shared.example', 'liquidMainnet'),
+    });
+  });
+
   for (final step in [
     'fresh-schema',
     'fresh-seeds',
     'fresh-receipt',
     'fresh-commit',
-    'import-rows',
+    'import-settings-rows',
+    'import-servers-rows',
     'import-verify',
     'import-commit',
   ]) {

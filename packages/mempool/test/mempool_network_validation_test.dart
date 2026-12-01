@@ -8,7 +8,6 @@ import 'dart:io';
 
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/ports/mempool_tor_session_port.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
 import 'package:mempool/src/data/http_mempool_server_validator.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_tor/tor.dart';
@@ -26,11 +25,14 @@ void main() {
   late HttpServer server;
   // mempool.bullbitcoin.com answers 404 here while serving the block by hash.
   var servesBlockHeight = true;
+  final requests = <String>[];
 
   setUp(() async {
+    requests.clear();
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       final path = request.uri.path;
+      requests.add(path);
       request.response.statusCode = 200;
       if (path == '/api/v1/blocks/tip/height') {
         request.response.write('880000');
@@ -52,7 +54,7 @@ void main() {
     await server.close(force: true);
   });
 
-  Future<Result<void, MempoolFailure>> validate(MempoolServerNetwork network) =>
+  Future<Result<void, MempoolFailure>> validate(Network network) =>
       HttpMempoolServerValidator(
         torSessionPort: _NoTorSessionPort(),
         torHttpClientFactory: const TorHttpClientFactory(),
@@ -68,14 +70,14 @@ void main() {
       servesBlockHeight = false;
 
       expect(
-        await validate(MempoolServerNetwork.bitcoinMainnet),
+        await validate(BitcoinNetwork.mainnet),
         isA<Ok<void, MempoolFailure>>(),
       );
     },
   );
 
   test('rejects a Bitcoin mainnet server configured as testnet', () async {
-    final result = await validate(MempoolServerNetwork.bitcoinTestnet);
+    final result = await validate(BitcoinNetwork.testnet);
 
     expect(
       (result as Err).failure,
@@ -91,7 +93,7 @@ void main() {
 
     final result = await validator.validateServer(
       url: '${server.address.address}:${server.port}',
-      network: MempoolServerNetwork.liquidMainnet,
+      network: LiquidNetwork.mainnet,
       enableSsl: false,
     );
 
@@ -106,6 +108,26 @@ void main() {
     );
   });
 
+  test('refuses an unsupported network before any request', () async {
+    for (final network in <Network>[
+      BitcoinNetwork.signet,
+      BitcoinNetwork.regtest,
+      LiquidNetwork.regtest,
+    ]) {
+      final result = await validate(network);
+
+      expect(
+        (result as Err).failure,
+        isA<MempoolUnsupportedNetworkFailure>().having(
+          (failure) => failure.network,
+          'network',
+          network,
+        ),
+      );
+    }
+    expect(requests, isEmpty);
+  });
+
   test(
     'rejects a Bitcoin mainnet server configured as Liquid testnet',
     () async {
@@ -116,7 +138,7 @@ void main() {
 
       final result = await validator.validateServer(
         url: '${server.address.address}:${server.port}',
-        network: MempoolServerNetwork.liquidTestnet,
+        network: LiquidNetwork.testnet,
         enableSsl: false,
       );
 

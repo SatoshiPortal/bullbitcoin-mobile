@@ -39,7 +39,12 @@ void main() {
       final file = File('${directory.path}/mempool.sqlite');
       final participant = MempoolImport(
         file: file,
-        defaultServers: ['a', 'b', 'c', 'd'],
+        defaultServers: {
+          BitcoinNetwork.mainnet: 'a',
+          BitcoinNetwork.testnet: 'b',
+          LiquidNetwork.mainnet: 'c',
+          LiquidNetwork.testnet: 'd',
+        },
         testingKeys: keys,
       );
       final sourceStore = LegacySourceStore(
@@ -86,8 +91,7 @@ void main() {
               .data,
           {
             'url': 'custom.example',
-            'is_testnet': 1,
-            'is_liquid': 0,
+            'network': 'bitcoinTestnet',
             'is_custom': 1,
             'enable_ssl': 0,
           },

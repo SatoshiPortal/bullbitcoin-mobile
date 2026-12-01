@@ -23,7 +23,6 @@ import 'domain/repositories/mempool_server_repository.dart';
 import 'domain/usecases/get_active_mempool_server_usecase.dart';
 import 'domain/usecases/load_mempool_server_data_usecase.dart';
 import 'domain/usecases/set_custom_mempool_server_usecase.dart';
-import 'domain/value_objects/mempool_server_network.dart';
 
 part 'mempool_links.dart';
 part 'mempool_servers.dart';
