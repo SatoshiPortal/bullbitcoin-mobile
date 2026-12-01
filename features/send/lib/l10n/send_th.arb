@@ -485,10 +485,6 @@
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "sendViewDetails": "รายละเอียด",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
-  },
   "transactionNetworkLiquid": "ของเหลว",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"

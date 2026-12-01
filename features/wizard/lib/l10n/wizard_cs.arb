@@ -28,10 +28,6 @@
   "wizardMissionTitle": "Podpořte misi Bull",
   "wizardMissionBody1": "Abyste nám pomohli vylepšit náš software a zajistit nejvyšší úroveň zabezpečení, soukromí a použitelnosti, vaše aplikace nám může odesílat hlášení o chybách, které nám umožní rychle zjišťovat a opravovat problémy v dalších aktualizacích. Mohou se také odesílat diagnostické protokoly.",
   "wizardMissionBody2": "Tyto protokoly jsou anonymizovány, nejsou spojeny s vaší IP adresou a nikdy nesdílejí informace o vašich transakcích ani identitě. Jsou čistě technické a nevystavují vás žádnému riziku. Pro nás je to velmi užitečné a vás to nic nestojí.",
-  "wizardMissionQuestion": "Souhlasíte s účastí v našem automatickém programu hlášení problémů?",
-  "wizardMissionYes": "Ano",
-  "wizardMissionNo": "Ne",
-  "wizardMissionRequired": "Před pokračováním zvolte Ano nebo Ne.",
   "wizardJourneyTitle": "Pokračujte ve své cestě",
   "wizardJourneyBody": "Pokud jste novým uživatelem peněženky BULL, zde je několik funkcí, které můžete využít ke zlepšení svého soukromí, zabezpečení a uživatelského zážitku.",
   "wizardJourneyTip1": "Přidejte bezpečnostní PIN pro odemčení peněženky",
@@ -57,5 +53,8 @@
   "blockedInSystemSettings": "Zablokováno v nastavení systému",
   "notificationsTitle": "Oznámení",
   "wizardBackgroundTasksDescription": "Kontroluje platby při zavřené aplikaci.",
-  "wizardNotificationsDescription": "Dozvíte se, když dorazí platba."
+  "wizardNotificationsDescription": "Dozvíte se, když dorazí platba.",
+  "wizardSavingPreferences": "Ukládání nastavení…",
+  "wizardStartingWallet": "Spouštění peněženky…",
+  "wizardSaveFailed": "Nastavení se nepodařilo uložit."
 }

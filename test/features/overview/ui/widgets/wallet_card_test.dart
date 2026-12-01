@@ -129,4 +129,27 @@ void main() {
     final chevron = tester.getRect(find.byIcon(Icons.chevron_right));
     expect(chevron.center.dy, moreOrLessEquals(card.center.dy, epsilon: 0.5));
   });
+
+  testWidgets('outlines the card in the cardBorder role', (tester) async {
+    await _pumpCard(
+      tester,
+      title: 'Secure Bitcoin',
+      description: 'Bitcoin network',
+      balanceSat: 0,
+    );
+
+    final shape =
+        tester
+                .widget<Material>(
+                  find
+                      .descendant(
+                        of: find.byType(WalletCard),
+                        matching: find.byType(Material),
+                      )
+                      .first,
+                )
+                .shape
+            as RoundedRectangleBorder;
+    expect(shape.side.color, AppColors.light.cardBorder);
+  });
 }

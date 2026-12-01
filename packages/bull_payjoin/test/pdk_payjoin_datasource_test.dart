@@ -150,28 +150,46 @@ void main() {
   });
 
   group('fetchDirectoryKeys', () {
-    test('receiver creation preserves inactive discovery refusal', () async {
-      final datasource = PdkPayjoinDatasource(
-        codec: const TestPayjoinCodec(),
-        log: PayjoinLogger.silent,
-        dio: Dio(),
-        isCurrent: () async => false,
-      );
-      try {
-        await expectLater(
-          datasource.createReceiver(
+    test(
+      'receiver creation uses the prepared directory without discovery',
+      () async {
+        var fetches = 0;
+        final datasource = PdkPayjoinDatasource(
+          codec: const TestPayjoinCodec(),
+          log: PayjoinLogger.silent,
+          dio: Dio(),
+          ohttpKeysFetcher:
+              ({
+                required ohttpRelayUrl,
+                required directoryUrl,
+                required timeout,
+              }) async {
+                fetches++;
+                return _fakeOhttpKeys();
+              },
+        );
+        try {
+          final model = await datasource.createReceiver(
             walletId: 'wallet',
-            address: 'unused',
+            address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
             isTestnet: true,
             maxFeeRateSatPerVb: BigInt.one,
             expireAfterSec: 60,
-          ),
-          throwsA(isA<PayjoinRuntimeInactiveException>()),
-        );
-      } finally {
-        await datasource.dispose();
-      }
-    });
+            directory: (
+              keys: _fakeOhttpKeys(),
+              directory: 'https://payjoin.lab.vinteum.org',
+            ),
+          );
+          expect(fetches, 0, reason: 'creation makes no network request');
+          expect(
+            payjoinDirectoryOf(model.pjUri)?.host,
+            'payjoin.lab.vinteum.org',
+          );
+        } finally {
+          await datasource.dispose();
+        }
+      },
+    );
 
     test(
       'inactive discovery is terminal without a second server attempt',
@@ -426,17 +444,6 @@ void main() {
           log: PayjoinLogger.silent,
           dio: dio,
           servers: servers,
-          ohttpKeysFetcher:
-              ({
-                required ohttpRelayUrl,
-                required directoryUrl,
-                required timeout,
-              }) async {
-                if (directoryUrl != directory.toString()) {
-                  throw StateError('unavailable');
-                }
-                return _fakeOhttpKeys();
-              },
         );
 
         PayjoinReceiverModel? receiver;
@@ -447,6 +454,10 @@ void main() {
               isTestnet: true,
               maxFeeRateSatPerVb: BigInt.from(10),
               expireAfterSec: 600,
+              directory: (
+                keys: _fakeOhttpKeys(),
+                directory: directory.toString(),
+              ),
             )
             .then((model) => receiver = model);
         async.flushMicrotasks();

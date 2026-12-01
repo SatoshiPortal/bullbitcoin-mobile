@@ -20,9 +20,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     required ExchangeAccess Function() currentAccess,
     required Stream<ExchangeAccess> accessChanges,
     required Stream<NotificationMessage> accountChanges,
-    Future<void> Function()? reconcileUnknownWrites,
-  }) : _reconcileUnknownWrites = reconcileUnknownWrites ?? _nothing,
-       super(const ExchangeSignedOut()) {
+  }) : super(const ExchangeSignedOut()) {
     on<ExchangeEvent>(_onEvent, transformer: sequential());
     add(ExchangeAccessChanged(currentAccess()));
     _access = accessChanges.listen((access) {
@@ -41,11 +39,8 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   _getAnnouncements;
   final Future<Result<void, ExchangeFailure>> Function(ExchangeSession)
   _stopDca;
-  final Future<void> Function() _reconcileUnknownWrites;
   StreamSubscription<ExchangeAccess>? _access;
   StreamSubscription<NotificationMessage>? _notifications;
-
-  static Future<void> _nothing() async {}
 
   void _onEvent(ExchangeEvent event, Emitter<ExchangeState> emit) {
     final previous = state;
@@ -58,11 +53,6 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   void _runEffects(ExchangeState previous, ExchangeState next) {
     switch (next) {
       case ExchangeLoading(:final session):
-        if (previous.session != session) {
-          // Settles writes whose outcome was unknown by re-reading them;
-          // never sends them again.
-          unawaited(_reconcileUnknownWrites());
-        }
         unawaited(_loadSummary(session));
       case ExchangeLoaded(
         :final session,

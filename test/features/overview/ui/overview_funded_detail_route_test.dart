@@ -276,7 +276,6 @@ void main() {
         poll: PollReceiveWalletUsecase((_, {required isActive}) async {}),
         openHome: (_) {},
         openPayjoinSettings: (_) {},
-        successAnimation: const AssetImage('unused'),
       );
       final electrum = _Electrum();
       when(() => electrum.transactions).thenReturn(_ElectrumTransactions());
@@ -292,7 +291,6 @@ void main() {
         payment: () => throw StateError('Send flow must not start'),
         openCoins: (_, _) {},
         orderUnderReview: (_) => const SizedBox.shrink(),
-        pollSettlement: (_, {required isActive}) async {},
       ).payment;
       final router = GoRouter(
         navigatorKey: root,

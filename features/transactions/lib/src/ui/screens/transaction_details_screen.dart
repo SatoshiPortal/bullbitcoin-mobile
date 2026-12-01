@@ -5,6 +5,7 @@ import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 
 import 'package:bull_ui/bull_ui.dart' show BullThemeX;
+import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinSenderSession;
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/domain/transaction_failure.dart';
 import 'package:transactions/payment_status.dart' show directPaymentProgress;
@@ -17,6 +18,7 @@ import 'package:transactions/src/presentation/blocs/transaction_details/transact
 import 'package:transactions/src/domain/transaction_label_policy.dart';
 import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
 import 'package:transactions/src/ui/widgets/broadcast_payjoin_original_tx_button.dart';
+import 'package:transactions/src/ui/widgets/payjoin_sender_recovery.dart';
 import 'package:transactions/src/ui/widgets/order_swap_status_description.dart';
 import 'package:transactions/src/ui/widgets/retry_swap_button.dart';
 import 'package:transactions/src/ui/widgets/swap_progress_indicator.dart';
@@ -39,6 +41,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullPaymentPhase,
         BullPaymentTransition,
         BullPaymentViews,
+        BullPaymentViewSwitch,
         BullShimmerLine,
         BullSnackBar,
         BullTransactionDetailsPage,
@@ -46,12 +49,14 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:go_router/go_router.dart';
 
 /// The transaction, as a payment status ([BullPaymentTransition]) or as its
-/// details, switched in place of the old "Transaction details" skip button.
+/// details, switched by a fixed Status | Details bar at the bottom.
 ///
 /// A transaction with no payment animation shows its details alone. The
 /// details open first when the `view=details` query asks for it, when payment
 /// animations are turned off, or while an action only the details offer (retry
-/// or refund a swap, broadcast a Payjoin original) is pending.
+/// or refund a swap, broadcast a Payjoin original) is pending. A transaction
+/// with an animation keeps both views available once settled, the animation
+/// then showing its final state.
 class TransactionDetailsScreen extends StatefulWidget {
   final TransactionUiActions actions;
   final SettlementPoll pollSettlement;
@@ -75,8 +80,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
   /// animations off never builds a scene.
   bool _statusBuilt = false;
 
-  /// The screen opened on the status, so leaving it closes the screen.
-  bool _openedOnStatus = false;
   int _broadcastSyncAttempts = 0;
   static const _maxBroadcastSyncAttempts = 3;
 
@@ -146,10 +149,13 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       }
     }
 
-    // A flow that `go`es here leaves this screen alone on the stack, so back
-    // had nothing to pop and closed the app. Veto the pop in that case and let
-    // closeScreen navigate; when there is a route below, back still pops.
-    final canPopBack = context.canPop();
+    // Back always leaves the way closeScreen does when the flow asked for a
+    // destination: popping would reveal the send or swap screen the payment
+    // just finished on, which this screen replaced. Otherwise a flow that
+    // `go`es here leaves this screen alone on the stack, so back had nothing
+    // to pop and closed the app; veto the pop in that case too and let
+    // closeScreen navigate. A route below still pops.
+    final canPopBack = !returnHome && !returnToExchange && context.canPop();
 
     final detailsState = context.watch<TransactionDetailsCubit>().state;
     final statusState = context.watch<TransactionStatusCubit>().state;
@@ -213,35 +219,52 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
         waiting ||
         detailsState.transaction != null ||
         detailsState.hasLoadError;
-    // The status is transient: it is offered only while the payment is still
-    // in progress, and never for a finished one.
-    final inProgress =
-        animation != null && animation.phase == BullPaymentPhase.sending;
-    final statusAvailable = inProgress && animationsEnabled == true;
+    // Every transaction carrying a payment animation offers both views, in
+    // progress or already settled; the animation then shows its final state.
+    // Reduced motion keeps the details alone, as the receive flows do.
+    final reduced =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.reduceMotionOf(context);
+    final switchable =
+        animation != null && animationsEnabled == true && !reduced;
     if (_view == null && loaded && animationsEnabled != null) {
       _view =
           TransactionDetailsView.fromQuery(query) ==
                   TransactionDetailsView.status &&
-              statusAvailable &&
+              switchable &&
               !transactionHasPendingRecovery(detailsState.transaction)
           ? TransactionDetailsView.status
           : TransactionDetailsView.details;
-      _openedOnStatus = _view == TransactionDetailsView.status;
     }
-    // A status already on screen stays there when the payment finishes.
-    final view =
-        animation != null &&
-            animationsEnabled == true &&
-            _view == TransactionDetailsView.status
-        ? TransactionDetailsView.status
+    final view = switchable
+        ? (_view ?? TransactionDetailsView.details)
         : TransactionDetailsView.details;
     if (view == TransactionDetailsView.status) _statusBuilt = true;
-    final statusOverDetails =
-        view == TransactionDetailsView.status && !_openedOnStatus;
-    final leaveStatus = _openedOnStatus
-        ? closeScreen
-        : () => _show(TransactionDetailsView.details);
+    final switcher = !switchable
+        ? null
+        : BullPaymentViewSwitch(
+            showingStatus: view == TransactionDetailsView.status,
+            statusLabel: context.loc.paymentStatusViewStatus,
+            detailsLabel: context.loc.paymentStatusViewDetails,
+            semanticsLabel: context.loc.paymentStatusViewsLabel,
+            onStatus: () => _show(TransactionDetailsView.status),
+            onDetails: () => _show(TransactionDetailsView.details),
+          );
     final target = statusState.settlementTarget;
+    final payjoin = detailsState.payjoin;
+    // The recovery of a Payjoin this wallet sends: the paused reason and its
+    // retry, and the imminent fallback countdown. The Send page owned them
+    // before the handoff; without them a paused proposal could never be
+    // retried from the only screen left. Kept in both views: the details open
+    // first while an action is pending, the status bottom still states it.
+    final payjoinRecovery =
+        payjoin is PayjoinSenderSession && payjoinSenderRecoveryVisible(payjoin)
+        ? PayjoinSenderRecovery(payjoin: payjoin)
+        : null;
+    final payjoinRecoveryBottom =
+        payjoin is PayjoinSenderSession && payjoinSenderRecoveryVisible(payjoin)
+        ? PayjoinSenderRecovery(payjoin: payjoin, showReason: false)
+        : null;
 
     return BlocListener<TransactionDetailsCubit, TransactionDetailsState>(
       listenWhen: (previous, current) =>
@@ -252,24 +275,19 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       // The single route-level back handler for both views.
       child: SettlementSyncPoller(
         walletId: waiting ? broadcast.walletId : target?.walletId,
-        active: waiting
-            ? !expired
-            : view == TransactionDetailsView.status &&
-                  statusState.settlementPending,
+        // Settlement is observed while either view is shown: the details
+        // display it too, and a user may stay there until it confirms.
+        active: waiting ? !expired : statusState.settlementPending,
         isLiquid: waiting ? broadcast.isLiquid : (target?.isLiquid ?? false),
         poll: waiting ? _syncBroadcast : widget.pollSettlement,
         child: PopScope(
-          canPop: canPopBack && !statusOverDetails,
+          canPop: canPopBack,
           onPopInvokedWithResult: (didPop, _) {
-            if (didPop) return;
-            if (statusOverDetails) {
-              _show(TransactionDetailsView.details);
-            } else {
-              closeScreen();
-            }
+            if (!didPop) closeScreen();
           },
           child: BullPaymentViews(
             showingStatus: view == TransactionDetailsView.status,
+            switcher: switcher,
             views: IndexedStack(
               sizing: StackFit.expand,
               index: view == TransactionDetailsView.status ? 0 : 1,
@@ -286,13 +304,8 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           progress: animation.progress,
                           status: animation.status,
                           statusTag: animation.status,
-                          bottom: waiting ? retry : null,
-                          skipLabel: context.loc.transactionDetailViewDetails,
-                          onSkip: () {
-                            _openedOnStatus = false;
-                            _show(TransactionDetailsView.details);
-                          },
-                          onBack: leaveStatus,
+                          bottom: waiting ? retry : payjoinRecoveryBottom,
+                          onBack: closeScreen,
                           onDone: () {},
                         ),
                 ),
@@ -329,9 +342,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           context,
                           closeScreen: closeScreen,
                           canPopBack: canPopBack,
-                          onShowStatus: statusAvailable
-                              ? () => _show(TransactionDetailsView.status)
-                              : null,
+                          payjoinRecovery: payjoinRecovery,
                         ),
                 ),
               ],
@@ -346,7 +357,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     BuildContext context, {
     required VoidCallback closeScreen,
     required bool canPopBack,
-    required VoidCallback? onShowStatus,
+    Widget? payjoinRecovery,
   }) {
     final actions = widget.actions;
     final isLoading = context.select(
@@ -422,6 +433,9 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       ],
       amount: const TransactionDetailsAmount(),
       beforeDetails: [
+        // Placed before the details rows so the paused reason and its retry
+        // are the first thing read, not a row buried under amounts.
+        if (payjoinRecovery != null) ...[payjoinRecovery, const Gap(16)],
         if (isOngoingSwap == true && swap != null) ...[
           SwapStatusDescription(swap: swap),
           if (swap.requiresAction) ...[
@@ -492,13 +506,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                   },
           ),
         const Gap(16),
-        if (onShowStatus != null) ...[
-          BullButton.secondary(
-            label: context.loc.transactionDetailViewStatus,
-            onPressed: onShowStatus,
-          ),
-          const Gap(16),
-        ],
         if (isOutgoing == true &&
             walletTransaction != null &&
             !walletTransaction.isConfirmed &&

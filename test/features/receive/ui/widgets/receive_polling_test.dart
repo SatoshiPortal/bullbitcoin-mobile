@@ -146,12 +146,16 @@ void main() {
     );
   }
 
+  // Every receive page that keeps the wallet synced. The lightning progress,
+  // received and payjoin fallback pages are gone: those payments hand off to
+  // the transaction details instead.
   for (final path in const [
+    '/receive/bitcoin',
+    '/receive/bitcoin/amount',
+    '/receive/liquid',
+    '/receive/liquid/amount',
     '/receive/lightning',
     '/receive/lightning/qr',
-    '/receive/lightning/qr/in-progress',
-    '/receive/lightning/qr/received',
-    '/receive/bitcoin/payjoin',
   ]) {
     testWidgets('syncs while $path is shown', (tester) async {
       final requests = <String>[];

@@ -11,6 +11,57 @@ import 'package:mocktail/mocktail.dart';
 class _Labels extends Mock implements Labels {}
 
 void main() {
+  testWidgets(
+    'a short suggestion is a named 48 dp target that fills the field',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: TextButton(
+                onPressed: () => LabelEditor.label(
+                  context,
+                  title: 'Transaction note',
+                  suggestionsFuture: Future.value({'A', 'Rent'}),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates: const [
+            LabelEditorLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: LabelEditorLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final suggestion = find.bySemanticsLabel('A');
+      expect(suggestion, findsOneWidget);
+      final size = tester.getSize(suggestion);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+      await tester.tap(suggestion);
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'A',
+      );
+      semantics.dispose();
+    },
+  );
+
   testWidgets('the shared annotation field keeps its name while editing', (
     tester,
   ) async {

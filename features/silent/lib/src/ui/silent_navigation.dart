@@ -1,10 +1,22 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:silent/src/ui/sp_router.dart';
 
 abstract final class SilentNavigation {
   static Future<void> openWallet(BuildContext context) async {
     await context.pushNamed<void>(SpRoute.spWalletDetail.name);
+  }
+
+  /// The Status | Details page of one Silent Payments payment: the page a send
+  /// hands off to as soon as its broadcast names the transaction. It replaces
+  /// the send flow, whose own status and success screens must not stay behind
+  /// the back gesture.
+  static void openTransactionDetails(BuildContext context, SpPayment payment) {
+    context.pushReplacementNamed(
+      SpRoute.spTransactionDetails.name,
+      extra: payment,
+    );
   }
 
   static Future<void> openSettings(

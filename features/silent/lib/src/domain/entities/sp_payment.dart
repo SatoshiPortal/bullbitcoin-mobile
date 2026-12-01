@@ -59,3 +59,23 @@ class SpPayment {
     hasSpOutput: hasSpOutput ?? this.hasSpOutput,
   );
 }
+
+/// The record of a payment this client has just broadcast.
+///
+/// bwk reports a transaction in its history only once its wallet sees it, which
+/// can lag the broadcast itself. The send flow hands off with what the confirmed
+/// draft proves: the node accepted [txid], and nothing is confirmed yet — hence
+/// [SpPaymentStatus.unconfirmed], no height and no timestamp.
+SpPayment spBroadcastPayment({
+  required String txid,
+  required Sats amountSat,
+  required BitcoinNetwork network,
+  Sats? feeSat,
+}) => SpPayment(
+  network: network,
+  txid: txid,
+  direction: SpPaymentDirection.send,
+  status: SpPaymentStatus.unconfirmed,
+  amountSat: amountSat,
+  feeSat: feeSat,
+);

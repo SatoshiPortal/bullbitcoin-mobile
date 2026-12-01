@@ -23,11 +23,16 @@ part 'wizard_state.dart';
 /// `markComplete()` again (idempotent), and clears pending.
 class WizardBloc extends Bloc<WizardEvent, WizardState> {
   WizardBloc({
+    bool initialReportingConsent = false,
     required this._savePending,
     required this._markComplete,
     required this._readBackgroundTasks,
     required this._notificationPermission,
-  }) : super(const WizardState()) {
+  }) : super(
+         WizardState(
+           choices: WizardChoices(reportingConsent: initialReportingConsent),
+         ),
+       ) {
     on<_WizardStarted>(_onStarted);
     on<_WizardBackgroundTasksPicked>(
       (event, emit) => emit(
@@ -50,20 +55,25 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
           choices: state.choices.copyWith(
             network: event.network,
             clearNetwork: event.network == null,
+            screenPrivacy: !_manualPrivacy && event.network != null
+                ? false
+                : null,
+            clearScreenPrivacy: !_manualPrivacy && event.network == null,
           ),
         ),
       ),
     );
-    on<_WizardScreenPrivacyPicked>(
-      (event, emit) => emit(
+    on<_WizardScreenPrivacyPicked>((event, emit) {
+      _manualPrivacy = event.enabled != null;
+      emit(
         state.copyWith(
           choices: state.choices.copyWith(
             screenPrivacy: event.enabled,
             clearScreenPrivacy: event.enabled == null,
           ),
         ),
-      ),
-    );
+      );
+    });
     on<_WizardConsentPicked>(_onConsentPicked);
     on<_WizardThemeDetected>(_onThemeDetected);
     on<_WizardExchangeConfirmed>(
@@ -73,6 +83,8 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
     );
     on<_WizardCompleted>(_onCompleted);
   }
+
+  bool _manualPrivacy = false;
 
   final SavePendingWizardChoicesUsecase _savePending;
   final MarkWizardCompleteUsecase _markComplete;
@@ -170,8 +182,17 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
     _WizardCompleted event,
     Emitter<WizardState> emit,
   ) async {
-    await _savePending.execute(state.choices);
-    await _markComplete.execute();
-    emit(state.copyWith(finished: true));
+    if (state.completion == WizardCompletion.saving ||
+        state.completion == WizardCompletion.starting) {
+      return;
+    }
+    emit(state.copyWith(completion: WizardCompletion.saving));
+    try {
+      await _savePending.execute(state.choices);
+      await _markComplete.execute();
+      emit(state.copyWith(completion: WizardCompletion.starting));
+    } on Exception {
+      emit(state.copyWith(completion: WizardCompletion.saveFailed));
+    }
   }
 }

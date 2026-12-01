@@ -58,7 +58,6 @@ final class ReceiveFeature {
     required SetReceivePayjoinEnabled setPayjoinEnabled,
     required void Function(BuildContext) openHome,
     required void Function(BuildContext) openPayjoinSettings,
-    required ImageProvider successAnimation,
     required Widget Function(OrderSwapRecord) orderSwapUnderReview,
   }) {
     locator.registerFactory<PollReceiveWalletUsecase>(
@@ -169,7 +168,6 @@ final class ReceiveFeature {
         poll: locator<PollReceiveWalletUsecase>(),
         openHome: openHome,
         openPayjoinSettings: openPayjoinSettings,
-        successAnimation: successAnimation,
         orderSwapUnderReview: orderSwapUnderReview,
       ),
     );

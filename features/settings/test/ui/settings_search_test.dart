@@ -102,7 +102,6 @@ void main() {
         isSuperuser: true,
         isDevModeEnabled: true,
         accountReady: true,
-        backgroundTasksAvailable: true,
       );
       final expectedIds = {
         'dev mode': SettingsItemId.devMode,
@@ -212,13 +211,10 @@ void main() {
         isDevModeEnabled: true,
       ).inSection(SettingsItemSection.app).map((item) => item.id).toList();
 
-      // Tests run in debug mode, so the debug-only Ark notification item is listed.
-      expect(ids.sublist(ids.length - 5), [
-        SettingsItemId.errorReporting,
+      expect(ids.sublist(ids.length - 3), [
+        SettingsItemId.permissions,
         SettingsItemId.devMode,
         SettingsItemId.testnetMode,
-        SettingsItemId.arkDebugNotification,
-        SettingsItemId.testnetCredentials,
       ]);
       expect(
         _englishItems(
@@ -234,7 +230,6 @@ void main() {
         isSuperuser: true,
         isDevModeEnabled: true,
         accountReady: true,
-        backgroundTasksAvailable: true,
       );
       final expectedIds = {
         'trading': SettingsItemId.exchange,
@@ -292,6 +287,18 @@ void main() {
       expect(searchSettings(items, 'dev mode'), isEmpty);
       expect(searchSettings(items, 'seed viewer'), isEmpty);
       expect(searchSettings(items, 'testnet user credentials'), isEmpty);
+    });
+
+    test('lists testnet credentials under Exchange', () {
+      final credentials = _englishItems(isDevModeEnabled: true)
+          .byId(SettingsItemId.testnetCredentials);
+
+      expect(credentials.section, SettingsItemSection.exchange);
+      expect(credentials.path, [
+        'Settings',
+        'Exchange',
+        'Testnet exchange credentials',
+      ]);
     });
 
     test('testnet credentials is not marked as a superuser item', () {
@@ -360,18 +367,25 @@ void main() {
       );
     });
 
-    test('permissions are found by their keywords where tasks run', () {
+    test('permissions are found by their keywords', () {
       expect(
-        searchSettings(
-          _englishItems(backgroundTasksAvailable: true),
-          'notifications',
-        ).map((item) => item.id),
+        searchSettings(_englishItems(), 'notifications').map((item) => item.id),
         contains(SettingsItemId.permissions),
       );
-      expect(
-        _englishItems().map((item) => item.id),
-        isNot(contains(SettingsItemId.permissions)),
+    });
+
+    test('lists error reporting under Permissions', () {
+      final errorReporting = _englishItems().byId(
+        SettingsItemId.errorReporting,
       );
+
+      expect(errorReporting.section, SettingsItemSection.permissions);
+      expect(errorReporting.path, [
+        'Settings',
+        'App',
+        'Permissions',
+        'Send error reports',
+      ]);
     });
 
     test('still reports no match for a query nothing contains', () {
@@ -386,7 +400,6 @@ void main() {
           isSuperuser: true,
           isDevModeEnabled: true,
           accountReady: true,
-          backgroundTasksAvailable: true,
           environment: environment,
         );
         final unique = items.map((item) => item.id).toSet();
@@ -403,7 +416,6 @@ List<SettingsItem> _englishItems({
   bool isSuperuser = false,
   bool isDevModeEnabled = false,
   bool accountReady = false,
-  bool backgroundTasksAvailable = false,
   NetworkEnv environment = NetworkEnv.mainnet,
 }) {
   final localization = SettingsLocalizationsEn();
@@ -413,7 +425,6 @@ List<SettingsItem> _englishItems({
     isSuperuser: isSuperuser,
     isDevModeEnabled: isDevModeEnabled,
     accountReady: accountReady,
-    backgroundTasksAvailable: backgroundTasksAvailable,
   );
 }
 

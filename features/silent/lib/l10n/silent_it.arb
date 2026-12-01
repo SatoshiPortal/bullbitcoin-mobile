@@ -24,6 +24,6 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "Copiato negli appunti",
-  "receiveViewDetails": "Vedi dettagli",
+  "receiveViewAddress": "Vedi dettagli",
   "transactionListPending": "In attesa"
 }

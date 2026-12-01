@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:btc_map/src/domain/entities/geo_point.dart';
 import 'package:btc_map/src/domain/entities/merchant.dart';
 import 'package:btc_map/src/ui/bull_map_view.dart';
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/foundation.dart' show Factory;
 import 'package:flutter/gestures.dart' show OneSequenceGestureRecognizer;
@@ -342,6 +343,131 @@ void main() {
         ?.call();
     await waitForPins(tester);
     expect(platform.layers, 3);
+  });
+
+  group('the style follows the theme and the app locale', () {
+    Future<void> show(
+      WidgetTester tester, {
+      Brightness brightness = Brightness.light,
+      Locale locale = const Locale('en'),
+      List<Merchant> merchants = const [],
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          brightness: brightness,
+          extensions: testBullExtensions,
+        ),
+        locale: locale,
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: const <Locale>[
+          Locale('en'),
+          Locale('fr', 'FR'),
+          Locale('zh', 'CN'),
+          Locale('th'),
+        ],
+        home: Scaffold(
+          body: BullMapView(
+            merchants: merchants,
+            controller: controller,
+            onMerchantTap: (_) {},
+            onViewportChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    String styleUrl(WidgetTester tester) =>
+        tester.widget<MapLibreMap>(find.byType(MapLibreMap)).styleString;
+
+    testWidgets('light English by default', (tester) async {
+      await show(tester);
+      expect(
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/en.json',
+      );
+    });
+
+    testWidgets('a dark theme loads the dark style', (tester) async {
+      await show(tester, brightness: Brightness.dark);
+      expect(
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/dark/en.json',
+      );
+    });
+
+    testWidgets('French loads the French style', (tester) async {
+      await show(tester, locale: const Locale('fr', 'FR'));
+      expect(
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/fr.json',
+      );
+    });
+
+    testWidgets('the app\'s Chinese locale loads simplified labels', (
+      tester,
+    ) async {
+      await show(tester, locale: const Locale('zh', 'CN'));
+      expect(
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/zh-Hans.json',
+      );
+    });
+
+    testWidgets('a locale Protomaps does not label reads English', (
+      tester,
+    ) async {
+      await show(tester, locale: const Locale('th'));
+      expect(
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/en.json',
+      );
+    });
+
+    testWidgets('a theme and language change rebuilds the merchant layers', (
+      tester,
+    ) async {
+      // A fresh list, not `const []`: MapMarkerIndex retains one prepared index
+      // per list instance, and a const empty list is the same instance in every
+      // test in this file.
+      final merchants = <Merchant>[];
+      await show(tester, merchants: merchants);
+      platform.created?.call(0);
+      await tester.pump();
+      tester
+          .widget<MapLibreMap>(find.byType(MapLibreMap))
+          .onStyleLoadedCallback
+          ?.call();
+      await waitForPins(tester);
+      expect(
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/light/en.json',
+      );
+      expect(platform.layers, 3);
+
+      await show(
+        tester,
+        merchants: merchants,
+        brightness: Brightness.dark,
+        locale: const Locale('fr', 'FR'),
+      );
+      // Let the theme animation settle before the new style reports itself
+      // loaded, as the API swaps the style as soon as the brightness flips.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        styleUrl(tester),
+        'https://maps.bullbitcoin.com/styles/dark/fr.json',
+      );
+      // The swapped style starts empty, so the layers and the pins come back
+      // with it.
+      platform.updated = Completer<void>();
+      tester
+          .widget<MapLibreMap>(find.byType(MapLibreMap))
+          .onStyleLoadedCallback
+          ?.call();
+      await waitForPins(tester);
+      expect(platform.sources, hasLength(2));
+      expect(platform.layers, 6);
+    });
   });
 
   testWidgets('centers once when the location arrives after the native map', (

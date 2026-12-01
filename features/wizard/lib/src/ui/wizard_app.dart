@@ -35,8 +35,7 @@ import 'package:settings/settings.dart' show SettingsLocalizations;
 ///
 /// Back-gesture handling lives inside [WizardScreen] — it steps the
 /// PageView back one page on each pop and blocks the actual app pop
-/// while on page 1 (so consent collection can't be skipped before
-/// migrations / Sentry init run).
+/// while on page 1.
 class WizardApp extends StatelessWidget {
   const WizardApp({
     super.key,
@@ -45,6 +44,7 @@ class WizardApp extends StatelessWidget {
     required this.exchangeAllowed,
     required this.branding,
     this.allowDeveloperNetwork = false,
+    this.initialReportingConsent = false,
   });
 
   final ValueChanged<WizardChoices> onDone;
@@ -53,10 +53,13 @@ class WizardApp extends StatelessWidget {
   final WizardBranding branding;
   final bool allowDeveloperNetwork;
 
+  final bool initialReportingConsent;
+
   WizardBloc _createBloc() {
     final datasource = WizardLocalDatasourceImpl();
     final repository = WizardRepositoryImpl(datasource);
     return WizardBloc(
+      initialReportingConsent: initialReportingConsent,
       savePending: SavePendingWizardChoicesUsecase(repository: repository),
       markComplete: MarkWizardCompleteUsecase(repository: repository),
       readBackgroundTasks: ReadBackgroundTasksUsecase(
@@ -107,7 +110,9 @@ class _WizardAppView extends StatelessWidget {
     Device.init(context);
     final systemBrightness = MediaQuery.platformBrightnessOf(context);
     return BlocConsumer<WizardBloc, WizardState>(
-      listenWhen: (a, b) => !a.finished && b.finished,
+      listenWhen: (a, b) =>
+          a.completion != b.completion &&
+          b.completion == WizardCompletion.starting,
       listener: (context, state) => onDone(state.choices),
       buildWhen: (a, b) =>
           a.choices.themeMode != b.choices.themeMode ||

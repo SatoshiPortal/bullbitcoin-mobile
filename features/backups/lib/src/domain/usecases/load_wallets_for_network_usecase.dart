@@ -1,3 +1,4 @@
+import 'package:bull_logger/bull_logger.dart';
 import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
@@ -22,11 +23,13 @@ class LoadWalletsForNetworkUsecase {
   Future<Result<List<BackupWallet>, TestWalletBackupFailure>> execute() async {
     final environment = await _environment.readActiveEnvironment();
     if (environment is! Ok<Environment, PreferencesFailure>) {
+      log.warning('Backup test: environment unavailable');
       return const Err(TestWalletBackupWalletsUnavailableFailure());
     }
     final network = backupNetwork(environment.value);
     final selection = await _inventory.walletsForNetwork(network);
     if (selection is! Ok<WalletSelection, SecretFailure>) {
+      log.warning('Backup test: wallet inventory unavailable');
       return const Err(TestWalletBackupWalletsUnavailableFailure());
     }
     final wallets = <BackupWallet>[];
@@ -37,7 +40,11 @@ class LoadWalletsForNetworkUsecase {
         switch (await _records(network).projection(fingerprint)) {
           case Ok(:final value):
             physicalAt = backupDate(value.latestPhysicalBackup);
-          case Err():
+          case Err(:final failure):
+            log.warning(
+              'Backup test: backup record unavailable '
+              '(${failure.runtimeType})',
+            );
             return const Err(TestWalletBackupWalletsUnavailableFailure());
         }
       }
@@ -52,7 +59,10 @@ class LoadWalletsForNetworkUsecase {
         ),
       );
     }
-    if (wallets.isEmpty) return const Err(TestWalletBackupNoWalletsFailure());
+    if (wallets.isEmpty) {
+      log.warning('Backup test: no wallets on this network');
+      return const Err(TestWalletBackupNoWalletsFailure());
+    }
     return Ok(wallets);
   }
 }

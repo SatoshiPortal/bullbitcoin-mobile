@@ -30,7 +30,17 @@ void main() {
     }
     expect(
       classifySwapCreationFailure(_response('500 Internal Server Error', body)),
-      isA<SwapsBoltzUnavailableFailure>(),
+      isA<SwapsNetworkFailure>(),
     );
+  });
+
+  test('an unconfirmed creation is never reported as Boltz unavailable', () {
+    final failure = classifySwapCreationFailure(
+      const SwapCreationUnconfirmedException('no answer to the creation call'),
+    );
+
+    expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
+    expect(failure, isNot(isA<SwapsBoltzUnavailableFailure>()));
+    expect(failure.logMessage, 'no answer to the creation call');
   });
 }

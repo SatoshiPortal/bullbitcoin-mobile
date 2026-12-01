@@ -11,7 +11,6 @@ import '../buy_fixtures.dart';
 final _quote = AccelerateQuote(
   buyOrder(status: OrderStatus.inProgress),
   const AccelerateFee(satPerVbyte: 2.5, sats: 350, fiatPerBitcoin: 50000),
-  const [],
 );
 
 final class _Calls {

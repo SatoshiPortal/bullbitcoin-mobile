@@ -68,9 +68,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "receiveViewDetails": "View Details",
-  "@receiveViewDetails": {
-    "description": "Button to open transaction details from the receive payjoin screen."
+  "receiveViewAddress": "View address",
+  "@receiveViewAddress": {
+    "description": "Shows the full receive address in the address viewer."
   },
   "silentFailureRequiresSuperuser": "Silent Payments requires superuser mode.",
   "@silentFailureRequiresSuperuser": {

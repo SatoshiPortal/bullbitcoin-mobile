@@ -557,10 +557,6 @@
   "@receiveDetails": {
     "description": "Label for viewing transaction details"
   },
-  "receivePaymentInProgress": "Payment chal rahi hai",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "receiveBitcoinTransactionWillTakeTime": "Bitcoin transaction confirm hone mein thoda waqt lagega.",
   "@receiveBitcoinTransactionWillTakeTime": {
     "description": "Information message about Bitcoin transaction confirmation time"
@@ -2315,10 +2311,6 @@
   "sendSuccessfullySent": "Kamyabi Se Bheja Gaya",
   "@sendSuccessfullySent": {
     "description": "Title for successful send completion"
-  },
-  "sendViewDetails": "Jaankari Dekho",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendShowPsbt": "PSBT Dikhaao",
   "@sendShowPsbt": {

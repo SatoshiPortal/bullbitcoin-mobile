@@ -34,6 +34,8 @@ export 'package:silent/src/domain/entities/sp_address_kind.dart'
 export 'package:silent/src/domain/entities/sp_balance.dart' show SilentBalance;
 // The variants come with the sealed base on purpose: without them a consumer
 // can neither switch exhaustively nor build one.
+export 'package:silent/src/domain/entities/sp_payment.dart'
+    show SpPayment, SpPaymentDirection, SpPaymentStatus, spBroadcastPayment;
 export 'package:silent/src/domain/entities/sp_recipient.dart'
     show SilentRecipient, SilentRecipientSp, SilentRecipientStandard;
 export 'package:silent/src/domain/entities/sp_tx_draft.dart' show SilentTxDraft;

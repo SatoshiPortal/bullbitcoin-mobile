@@ -166,11 +166,10 @@ void main() {
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
 
-  testWidgets('skipping a pending payment reveals status without details', (
+  testWidgets('a pending payment offers its status and details bar', (
     tester,
   ) async {
     final r = PaymentRig();
-    final viewed = <String>[];
     r.client.submitted = Ok(
       ArkOperation(
         id: 'payment-1',
@@ -186,7 +185,6 @@ void main() {
           cubit: r.cubit,
           initialDestination: destination,
           onReconcile: () {},
-          onViewDetails: viewed.add,
         ),
       ),
     );
@@ -195,13 +193,51 @@ void main() {
     action(tester, 'Confirm').onPressed();
     await frame(tester);
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    await tester.tap(find.text('View status'));
+    // The transition is the status view; the bar opens the facts beside it,
+    // and never a second button detour.
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.text('View status'), findsNothing);
+    expect(find.text('View details'), findsNothing);
+    await tester.tapAt(const Offset(100, 100));
     await frame(tester);
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text('Payment sent'), findsNothing);
     expect(find.widgetWithText(BullButton, 'View details'), findsNothing);
-    expect(viewed, isEmpty);
+    expect(find.widgetWithText(BullButton, 'Operation details'), findsNothing);
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
+  });
+
+  testWidgets('the bar opens the payment facts beside its status', (
+    tester,
+  ) async {
+    final r = PaymentRig();
+    r.client.submitted = Ok(
+      ArkOperation(
+        id: 'payment-1',
+        kind: ArkOperationKind.payment,
+        status: ArkOperationStatus.pending,
+        chainSource: Uri.parse('http://localhost:3000'),
+        configGeneration: 1,
+      ),
+    );
+    await tester.pumpWidget(app(page(r)));
+    await r.ready();
+    await frame(tester);
+    action(tester, 'Confirm').onPressed();
+    await frame(tester);
+    await tester.tap(find.text('Details'));
+    await frame(tester);
+    final facts = details(tester);
+    expect(facts['From'], 'Ark');
+    expect(facts['To'], destination);
+    expect(facts['Amount'], '900 sats');
+    expect(facts['Network fees'], '100 sats');
+    expect(facts['Status'], 'Pending');
+    // The details' back returns to the status, without closing the flow.
+    cancelAction(tester)();
+    await frame(tester);
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
   });
 
   testWidgets('an unclear payment closes to home and Ark checks it', (

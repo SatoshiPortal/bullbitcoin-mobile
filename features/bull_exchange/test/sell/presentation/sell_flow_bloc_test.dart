@@ -34,7 +34,6 @@ final class _Calls {
     txSeen: (txid) async => null,
     watchPayjoin: (sessionId) => const Stream.empty(),
     retryPayjoin: (sessionId) async {},
-    journalUnknown: (orderId, network, txid) async {},
   );
 
   SellFlowCalls of(ExchangeSession session) => (

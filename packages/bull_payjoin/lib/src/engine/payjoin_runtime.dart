@@ -15,6 +15,7 @@ import 'package:bull_payjoin/src/domain/payjoin_requests.dart';
 import 'package:bull_payjoin/src/domain/payjoin_session.dart';
 import 'package:bull_payjoin/src/engine/payjoin_ownership.dart';
 import 'package:bull_payjoin/src/engine/payjoin.dart' as engine;
+import 'package:bull_payjoin/src/engine/payjoin_constants.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
 import 'package:bull_payjoin/src/engine/payjoin_fee_cap.dart';
@@ -89,6 +90,11 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
   PayjoinRegtestProfile? regtestProfile,
   RegtestHostProfile? regtestHostProfile,
   Future<bool> Function()? isCurrent,
+
+  /// Test-only: replaces the OHTTP key discovery transport, so a test can hold
+  /// discovery open and observe what startReceiver does while it waits. The
+  /// app never passes it.
+  OhttpKeysFetcher? ohttpKeysFetcher,
 }) async {
   // Scoped to this runtime rather than held in a library global: two runtimes
   // in one isolate (a retried open, a test) would otherwise overwrite each
@@ -173,7 +179,8 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
       isCurrent: current,
       networkOverride: regtest ? BitcoinNetwork.regtest : null,
       servers: regtestProfile?.servers,
-      ohttpKeysFetcher: transport?.fetchOhttpKeys ?? fetchOhttpKeys,
+      ohttpKeysFetcher:
+          ohttpKeysFetcher ?? transport?.fetchOhttpKeys ?? fetchOhttpKeys,
       dio: dio,
       log: payjoinLog,
       codec: codec,
@@ -331,6 +338,15 @@ abstract interface class _PayjoinRuntimeContract {
 const _suspendedMessage = 'Payjoin is suspended';
 
 final class _PayjoinRoles implements _PayjoinRuntimeContract {
+  /// How long starting a receiver may spend preparing the two network inputs a
+  /// session needs: the live fee estimate and the directory's OHTTP keys.
+  ///
+  /// They are launched together (see [startReceiver]) because each is a round
+  /// trip the user waits on before the QR settles. The estimate yields the
+  /// floor on timeout and key discovery keeps its own 30 s budget, so this is
+  /// the single deadline both are launched against.
+  static const _receiverPreparationBudget = Duration(seconds: 30);
+
   final PayjoinRepositoryImpl _engine;
   final PayjoinPolicyStore _policy;
   final PayjoinWalletPort _wallet;
@@ -504,11 +520,67 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
     } on ArgumentError {
       return const Err(PayjoinInvalidInputFailure('Invalid receiver expiry'));
     }
-    final maxFeeRate = BigInt.from(
-      await receiverMaxFeeRateSatPerVb(_fees, request.network),
-    );
     // Publishing the receiver session is the first effect: revoked before it,
-    // nothing is created.
+    // nothing leaves the device. Discovery below is only a read, but it must
+    // not happen either for a call that can no longer be completed.
+    if (!payjoinAdmitted()) {
+      return const Err(PayjoinUnavailableFailure(_suspendedMessage));
+    }
+    // The live fee estimate and the directory's OHTTP keys are independent
+    // network round trips, and both are needed before a session can be built.
+    // Starting them together makes the wait the longer of the two instead of
+    // their sum. Neither is reused across receivers: every session gets a
+    // fresh estimate and a freshly shuffled directory and relay.
+    final launched = Stopwatch()..start();
+    // The estimate already falls back to the floor when the fee source fails;
+    // a timeout joins that fallback, so a stalled fee source costs at most a
+    // declined payjoin, never the receive.
+    final maxFeeRateSatPerVb =
+        receiverMaxFeeRateSatPerVb(_fees, request.network).timeout(
+          _remainingPreparationBudget(launched),
+          onTimeout: () => PayjoinConstants.minMaxFeeRateSatPerVb,
+        );
+    // Key discovery decides the outcome first, and a failure below returns
+    // without awaiting the fee: this abandoned future must never report an
+    // unhandled error of its own.
+    maxFeeRateSatPerVb.ignore();
+    final ReceiverDirectory? directory;
+    try {
+      directory = await _engine.discoverReceiverDirectory(
+        isTrade: request.isTrade,
+      );
+    } on PayjoinRuntimeInactiveException {
+      return const Err(
+        PayjoinUnavailableFailure('Payjoin runtime family changed'),
+      );
+    } catch (error, trace) {
+      _log.warning(
+        code: PayjoinLogCode.sessionStartFailed,
+        role: PayjoinLogRole.receiver,
+        error: error,
+        trace: trace,
+      );
+      return const Err(PayjoinProtocolRejectedFailure('Receiver start failed'));
+    }
+    if (directory == null) {
+      // No directory answered within its own budget: the same outcome as a
+      // discovery that threw, and never worth waiting for the fee.
+      _log.warning(
+        code: PayjoinLogCode.sessionStartFailed,
+        role: PayjoinLogRole.receiver,
+        error: const PayjoinEngineException('No payjoin directory reachable'),
+      );
+      return const Err(PayjoinProtocolRejectedFailure('Receiver start failed'));
+    }
+    final maxFeeRate = BigInt.from(await maxFeeRateSatPerVb);
+    // Both preparations are done. The runtime can have been revoked, or the
+    // call suspended, while they were in flight; the effect has not happened
+    // yet, so it is checked once more.
+    if (_isCurrent case final current? when !await current()) {
+      return const Err(
+        PayjoinUnavailableFailure('Payjoin runtime family changed'),
+      );
+    }
     if (!payjoinAdmitted()) {
       return const Err(PayjoinUnavailableFailure(_suspendedMessage));
     }
@@ -519,6 +591,7 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
         isTestnet: !request.network.isMainnet,
         maxFeeRateSatPerVb: maxFeeRate,
         expireAfterSec: lifetime.inSeconds,
+        directory: directory,
         amountSat: request.amount?.value.toInt(),
         isTrade: request.isTrade,
       );
@@ -783,6 +856,15 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
     } catch (_) {
       return const Err(PayjoinRelayUnavailableFailure('Relay unavailable'));
     }
+  }
+
+  /// What is left of [_receiverPreparationBudget] since [launched].
+  ///
+  /// A preparation that took longer than the budget to reach its own timeout
+  /// gets zero, which times it out immediately rather than granting it more.
+  Duration _remainingPreparationBudget(Stopwatch launched) {
+    final remaining = _receiverPreparationBudget - launched.elapsed;
+    return remaining.isNegative ? Duration.zero : remaining;
   }
 
   Duration _lifetime(PayjoinPolicy policy, DateTime? requestedExpiry) {

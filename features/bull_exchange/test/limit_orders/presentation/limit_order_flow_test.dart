@@ -12,12 +12,11 @@ final _summary = userSummary(
   ],
 );
 
-LimitOrderContext _context({
-  UserSummary? summary,
-  List<UnknownWrite> entries = const [],
-}) => LimitOrderContext(summary ?? _summary, limitDefaultWallets(), const [
-  LimitAppWallet('w-liquid', BtcNetwork.liquid, label: 'Instant'),
-], entries);
+LimitOrderContext _context({UserSummary? summary}) => LimitOrderContext(
+  summary ?? _summary,
+  limitDefaultWallets(),
+  const [LimitAppWallet('w-liquid', BtcNetwork.liquid, label: 'Instant')],
+);
 
 final _ctx = _context();
 final _rate = limitOrderRate();
@@ -555,31 +554,6 @@ void main() {
           next.state,
         ),
         isTrue,
-      );
-    });
-
-    test('an open journal entry of a create starts in Verifying', () {
-      final live = _live as LimitReview;
-      final entry = UnknownWrite(
-        id: 'e-1',
-        kind: UnknownWriteKind.limitOrderCreate,
-        environment: ExchangeEnvironment.mainnet,
-        sessionEpoch: 1,
-        request: live.request.draft.journalRequest,
-        recordedAt: DateTime.utc(2026, 11, 24),
-      );
-      final next = transitionLimitFlow(
-        LimitReview(
-          LimitOpen(live.open.session, _context(entries: [entry])),
-          live.request,
-          live.attempt,
-          live.check,
-        ),
-        const LimitConfirmPressed(),
-      );
-      expect(
-        (next.state as LimitCreating).confirm,
-        isA<ConfirmVerifying<LimitOrderRequest, LimitOrder>>(),
       );
     });
   });

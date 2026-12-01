@@ -1,11 +1,7 @@
 import 'package:all_seed_view/all_seed_view.dart';
 import 'package:access/access.dart';
-import 'package:background_tasks/background_tasks.dart'
-    show backgroundSyncAvailable;
 import 'package:primitives/primitives.dart';
 import 'package:bull_ark/ark_ui.dart';
-import 'package:settings/src/ui/widgets/ark_debug_notification.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/settings_links.dart';
 import 'package:backups/backups.dart';
@@ -74,12 +70,11 @@ enum SettingsItemId {
   paymentAnimations,
   devMode,
   testnetCredentials,
-  arkDebugNotification,
   errorReporting,
   permissions,
 }
 
-enum SettingsItemSection { root, backup, wallet, app }
+enum SettingsItemSection { root, backup, wallet, exchange, app, permissions }
 
 const walletSettingsItemOrder = [
   SettingsItemId.payjoin,
@@ -212,7 +207,6 @@ List<SettingsItem> settingsItemsOf(
     isDevModeEnabled: isDevModeEnabled,
     isSpWalletSetup: isSpWalletSetup,
     accountReady: accountReady,
-    backgroundTasksAvailable: backgroundSyncAvailable,
     environment: context.select(
       (SettingsCubit cubit) => cubit.state.storedSettings?.activeNetwork,
     ),
@@ -225,7 +219,6 @@ List<SettingsItem> buildSettingsItems({
   bool isDevModeEnabled = false,
   bool isSpWalletSetup = false,
   bool accountReady = false,
-  bool backgroundTasksAvailable = false,
   required NetworkEnv? environment,
 }) {
   final english = SettingsLocalizationsEn();
@@ -235,14 +228,23 @@ List<SettingsItem> buildSettingsItems({
   final rootSection = localization.settingsScreenTitle;
   final backupSection = localization.settingsBackupTitle;
   final walletSection = localization.settingsWalletTitle;
+  final exchangeSection = localization.settingsExchangeTitle;
   final appSection = localization.settingsAppTitle;
+  final permissionsSection = localization.permissionsTitle;
 
   List<String> path(SettingsItemSection section, String title) =>
       switch (section) {
         SettingsItemSection.root => [rootSection, title],
         SettingsItemSection.backup => [rootSection, backupSection, title],
         SettingsItemSection.wallet => [rootSection, walletSection, title],
+        SettingsItemSection.exchange => [rootSection, exchangeSection, title],
         SettingsItemSection.app => [rootSection, appSection, title],
+        SettingsItemSection.permissions => [
+          rootSection,
+          appSection,
+          permissionsSection,
+          title,
+        ],
       };
 
   return [
@@ -782,35 +784,36 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.errorReporting,
-      section: SettingsItemSection.app,
-      title: localization.settingsErrorReportingTitle,
+      section: SettingsItemSection.permissions,
+      title: localization.errorReportingConsentTitle,
       path: path(
-        SettingsItemSection.app,
-        localization.settingsErrorReportingTitle,
+        SettingsItemSection.permissions,
+        localization.errorReportingConsentTitle,
       ),
-      icon: Icons.bug_report,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      icon: Icons.bug_report_outlined,
+      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
       keywords: _keywords(
         localization.settingsSearchErrorReportingKeywords,
         english.settingsSearchErrorReportingKeywords,
-        [english.settingsErrorReportingTitle],
+        [
+          english.settingsErrorReportingTitle,
+          english.errorReportingConsentTitle,
+        ],
       ),
-      isInlineControl: true,
     ),
-    if (backgroundTasksAvailable)
-      SettingsItem(
-        id: SettingsItemId.permissions,
-        section: SettingsItemSection.app,
-        title: localization.permissionsTitle,
-        path: path(SettingsItemSection.app, localization.permissionsTitle),
-        icon: Icons.verified_user_outlined,
-        open: (context) => context.pushNamed(SettingsRoute.permissions.name),
-        keywords: _keywords(
-          localization.settingsSearchPermissionsKeywords,
-          english.settingsSearchPermissionsKeywords,
-          [english.permissionsTitle],
-        ),
+    SettingsItem(
+      id: SettingsItemId.permissions,
+      section: SettingsItemSection.app,
+      title: localization.permissionsTitle,
+      path: path(SettingsItemSection.app, localization.permissionsTitle),
+      icon: Icons.verified_user_outlined,
+      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      keywords: _keywords(
+        localization.settingsSearchPermissionsKeywords,
+        english.settingsSearchPermissionsKeywords,
+        [english.permissionsTitle],
       ),
+    ),
     if (isSuperuser)
       SettingsItem(
         id: SettingsItemId.devMode,
@@ -846,24 +849,13 @@ List<SettingsItem> buildSettingsItems({
         isSuperuser: true,
         isInlineControl: true,
       ),
-    if (kDebugMode && isDevModeEnabled)
-      SettingsItem(
-        id: SettingsItemId.arkDebugNotification,
-        section: SettingsItemSection.app,
-        title: localization.localeName.startsWith('fr')
-            ? 'Tester la notification d’échéance Ark'
-            : 'Test Ark expiry notification',
-        path: path(SettingsItemSection.app, 'Ark notification'),
-        icon: Icons.notifications_active_outlined,
-        open: showArkDebugNotification,
-      ),
     if (isDevModeEnabled)
       SettingsItem(
         id: SettingsItemId.testnetCredentials,
-        section: SettingsItemSection.app,
+        section: SettingsItemSection.exchange,
         title: localization.exchangeTestnetBasicAuthTitle,
         path: path(
-          SettingsItemSection.app,
+          SettingsItemSection.exchange,
           localization.exchangeTestnetBasicAuthTitle,
         ),
         icon: Icons.lock_outline,

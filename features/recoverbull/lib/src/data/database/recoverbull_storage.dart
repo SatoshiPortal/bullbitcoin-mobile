@@ -1,40 +1,30 @@
 import 'package:drift/native.dart' show NativeDatabase;
-import 'package:legacy_storage/coordination.dart';
-import 'package:primitives/primitives.dart';
 
 import '../../domain/recoverbull_failure.dart';
 import '../recoverbull_storage_failure.dart';
-import 'recoverbull_cutover.dart';
 import 'recoverbull_database.dart';
+import 'recoverbull_wallet_backups.dart';
 
-/// Owns a single connection and preserves unavailable or future databases.
+/// Provides one connection and preserves unavailable or future databases.
 final class RecoverBullStorage {
-  final Future<RecoverBullDatabase> Function(RecoverBullStorage) _openDurable;
+  final Future<RecoverBullDatabase> Function() _openDurable;
+  final bool _durableBorrowed;
   Future<RecoverBullDatabase>? _opening;
   RecoverBullDatabase? _database;
-  LifecycleHandle? _handle;
+  bool _owned = false;
   bool _disposed = false;
   bool _temporary = false;
   RecoverBullFailure? _unavailableFailure;
 
-  RecoverBullStorage({
-    required RecoverBullCutover cutover,
-    required RuntimeAdmission admission,
-  }) : _openDurable = ((owner) async {
-         final opened = await cutover.open(admission);
-         if (opened case Ok(:final value)) {
-           if (owner._disposed) {
-             await value.handle.close();
-             throw const LifecycleException('recoverbull_disposed');
-           }
-           owner._handle = value.handle;
-           return value.database;
-         }
-         throw const LifecycleException('recoverbull_open');
-       });
+  /// Reuses the connection the wallet inventory already holds on the same
+  /// file. The inventory owns its lifetime: this storage never closes it.
+  RecoverBullStorage.borrowing(RecoverBullWalletBackups backups)
+    : _openDurable = (() async => backups.connection),
+      _durableBorrowed = true;
 
   RecoverBullStorage.forTesting(Future<RecoverBullDatabase> Function() open)
-    : _openDurable = ((_) => open());
+    : _openDurable = open,
+      _durableBorrowed = false;
 
   bool get isTemporary => _temporary;
   RecoverBullFailure? get unavailableFailure => _unavailableFailure;
@@ -50,7 +40,7 @@ final class RecoverBullStorage {
 
   Future<RecoverBullDatabase> _open() async {
     try {
-      return await _accept(await _openDurable(this));
+      return await _accept(await _openDurable(), owned: !_durableBorrowed);
     } on Exception catch (error) {
       _unavailableFailure = recoverBullStorageFailure(error);
       rethrow;
@@ -73,20 +63,19 @@ final class RecoverBullStorage {
       rethrow;
     }
     _temporary = true;
-    return _accept(database);
+    return _accept(database, owned: true);
   }
 
-  Future<RecoverBullDatabase> _accept(RecoverBullDatabase database) async {
+  Future<RecoverBullDatabase> _accept(
+    RecoverBullDatabase database, {
+    required bool owned,
+  }) async {
     if (_disposed) {
-      if (_handle case final handle?) {
-        await handle.close();
-        _handle = null;
-      } else {
-        await database.close();
-      }
+      if (owned) await database.close();
       throw StateError('RecoverBull storage is disposed');
     }
     _database = database;
+    _owned = owned;
     return database;
   }
 
@@ -95,12 +84,7 @@ final class RecoverBullStorage {
     _disposed = true;
     final database = _database;
     _database = null;
-    if (_handle case final handle?) {
-      await handle.close();
-      _handle = null;
-    } else if (database != null) {
-      await database.close();
-    }
-    // An in-flight open observes _disposed and closes its own connection.
+    if (database != null && _owned) await database.close();
+    // An in-flight open observes _disposed and closes only what it owns.
   }
 }

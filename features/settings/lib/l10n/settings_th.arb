@@ -311,5 +311,7 @@
   "notificationsTitle": "การแจ้งเตือน",
   "openSystemSettings": "เปิดการตั้งค่าระบบ",
   "permissionsTitle": "สิทธิ์",
-  "settingsSearchPermissionsKeywords": "การแจ้งเตือน|งานเบื้องหลัง|แบตเตอรี่|การเตือน"
+  "settingsSearchPermissionsKeywords": "การแจ้งเตือน|งานเบื้องหลัง|แบตเตอรี่|การเตือน",
+  "errorReportingConsentTitle": "ส่งรายงานข้อผิดพลาด",
+  "errorReportingConsentDescription": "ส่งรายงานข้อผิดพลาดและบันทึกการวินิจฉัยที่ไม่ระบุตัวตนเพื่อช่วยแก้ไขปัญหา"
 }

@@ -77,18 +77,26 @@ void main() {
     verifyNever(() => exchange.execute(any()));
   });
 
-  test('falls back to the exchange when Boltz cannot take the transfer '
+  test('falls back to the exchange when the Boltz creation request failed '
       'and the fallback is on', () async {
     when(host.getRoute)
         .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
-    for (final failure in const <AutoswapFailure>[
-      AutoswapBoltzUnavailableFailure(),
-      AutoswapAmountOutOfBoundsFailure(),
-    ]) {
-      when(() => boltz.execute(any())).thenAnswer((_) async => Err(failure));
+    when(() => boltz.execute(any()))
+        .thenAnswer((_) async => const Err(AutoswapBoltzUnavailableFailure()));
 
-      expect(okValue(await usecase.execute()), 'exchange-order');
-    }
+    expect(okValue(await usecase.execute()), 'exchange-order');
+  });
+
+  test('never falls back on an amount Boltz refused', () async {
+    when(host.getRoute)
+        .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+    when(() => boltz.execute(any()))
+        .thenAnswer((_) async => const Err(AutoswapAmountOutOfBoundsFailure()));
+
+    final result = await usecase.execute();
+
+    expect((result as Err).failure, isA<AutoswapAmountOutOfBoundsFailure>());
+    verifyNever(() => exchange.execute(any()));
   });
 
   test('never falls back once Boltz has created a swap', () async {

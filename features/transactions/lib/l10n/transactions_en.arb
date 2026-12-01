@@ -1052,12 +1052,48 @@
   "@paymentStatusRefunded": {
     "description": "Payment status: refunded"
   },
-  "transactionDetailViewStatus": "View status",
-  "@transactionDetailViewStatus": {
-    "description": "Button under a payment's details that opens its live status while the payment is in progress"
+  "transactionPayjoinSentWithout": "Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.",
+  "@transactionPayjoinSentWithout": {
+    "description": "Explains an aborted Payjoin send: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead."
   },
-  "transactionDetailViewDetails": "View details",
-  "@transactionDetailViewDetails": {
-    "description": "Button at the bottom of a payment's live status that opens its details"
+  "transactionPayjoinPaused": "This Payjoin payment is paused because the wallet cannot safely continue. Its inputs remain reserved. Refresh the wallet or use Scan for missing transactions, then retry this proposal while it is still valid. If it has expired, check the payment in Transactions before taking further action.",
+  "@transactionPayjoinPaused": {
+    "description": "A retained Payjoin proposal of a send cannot proceed; inputs stay reserved and only a retry of the same proposal can continue."
+  },
+  "transactionPayjoinFallbackCountdown": "Falling back to a normal payment in",
+  "@transactionPayjoinFallbackCountdown": {
+    "description": "Countdown label before a Payjoin send falls back to broadcasting the original transaction, shown when the session expires within an hour."
+  },
+  "transactionPayjoinRetryFailed": "Could not retry the Payjoin proposal. Its inputs remain reserved; try again while the proposal is still valid.",
+  "@transactionPayjoinRetryFailed": {
+    "description": "A retry of a paused Payjoin proposal failed; the proposal and its reserved inputs are unchanged."
+  },
+  "receivePayjoinBelowMinimum": "Amount Below Payjoin Minimum",
+  "@receivePayjoinBelowMinimum": {
+    "description": "Title in the transaction details when an incoming payment was below the Payjoin minimum and received as a regular transaction."
+  },
+  "receivePayjoinBelowMinimumSubtext": "This payment was smaller than your Payjoin minimum, so it was received as a regular transaction. You can change this threshold in Bitcoin settings.",
+  "@receivePayjoinBelowMinimumSubtext": {
+    "description": "Subtext for a below-minimum Payjoin decline in the transaction details."
+  },
+  "receivePayjoinExpired": "Payjoin timed out",
+  "@receivePayjoinExpired": {
+    "description": "Title in the transaction details when a Payjoin receive session expired without completing."
+  },
+  "receivePayjoinExpiredSubtext": "The payjoin window closed. The payment is being received as a regular transaction instead.",
+  "@receivePayjoinExpiredSubtext": {
+    "description": "Subtext explaining the expired Payjoin fallback in the transaction details."
+  },
+  "receivePayjoinFallbackCompleted": "Received Without Payjoin",
+  "@receivePayjoinFallbackCompleted": {
+    "description": "Title in the transaction details when a Payjoin could not be completed and the payment was received as a regular transaction."
+  },
+  "receivePayjoinExpiredNoPayment": "The payjoin window closed and no payment arrived.",
+  "@receivePayjoinExpiredNoPayment": {
+    "description": "Subtext in the transaction details when a Payjoin receive session expired with no payment to broadcast."
+  },
+  "receivePayjoinFallbackCompletedSubtext": "A Payjoin could not be completed this time, so the payment was received as a regular transaction.",
+  "@receivePayjoinFallbackCompletedSubtext": {
+    "description": "Subtext for a generic Payjoin fallback completion in the transaction details."
   }
 }

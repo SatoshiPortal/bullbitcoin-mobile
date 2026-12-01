@@ -64,22 +64,6 @@
   "@wizardMissionBody2": {
     "description": "Second explanatory paragraph on the wizard error-reporting page"
   },
-  "wizardMissionQuestion": "Kya aap hamare automated issue reporting program ka hissa banne ke liye sehmat hain?",
-  "@wizardMissionQuestion": {
-    "description": "Yes/No question on the wizard error-reporting page"
-  },
-  "wizardMissionYes": "Haan",
-  "@wizardMissionYes": {
-    "description": "Affirmative response button on the wizard error-reporting page"
-  },
-  "wizardMissionNo": "Nahin",
-  "@wizardMissionNo": {
-    "description": "Negative response button on the wizard error-reporting page"
-  },
-  "wizardMissionRequired": "Kripya jaari rakhne se pehle Haan ya Nahi chunein.",
-  "@wizardMissionRequired": {
-    "description": "Snackbar shown when the user tries to leave the wizard without answering the error-reporting question"
-  },
   "wizardJourneyTitle": "Apni journey mein aage badhein",
   "@wizardJourneyTitle": {
     "description": "Title of the wizard's final tips page"
@@ -125,5 +109,8 @@
   "blockedInSystemSettings": "System settings mein blocked",
   "notificationsTitle": "Notifications",
   "wizardBackgroundTasksDescription": "App band hone par payment check karta hai.",
-  "wizardNotificationsDescription": "Payment aane par jaanein."
+  "wizardNotificationsDescription": "Payment aane par jaanein.",
+  "wizardSavingPreferences": "Aapki preferences save ho rahi hain…",
+  "wizardStartingWallet": "Aapka wallet shuru ho raha hai…",
+  "wizardSaveFailed": "Aapki preferences save nahi ho paayin."
 }

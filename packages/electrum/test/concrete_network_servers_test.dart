@@ -78,6 +78,50 @@ void main() {
     },
   );
 
+  test('retires only managed Blockstream mainnet endpoints', () async {
+    const bitcoin = 'ssl://bitcoin-mainnet.blockstream.info:50002';
+    const liquid = 'elements-mainnet.blockstream.info:50002';
+    const testnet = 'ssl://bitcoin-testnet.blockstream.info:50002';
+    for (final (url, network, custom) in [
+      (bitcoin, ElectrumServerNetwork.bitcoinMainnet, false),
+      ('blockstream.info:995', ElectrumServerNetwork.liquidMainnet, false),
+      (liquid, ElectrumServerNetwork.liquidMainnet, true),
+      (testnet, ElectrumServerNetwork.bitcoinTestnet, false),
+    ]) {
+      await datasource.store(
+        ElectrumServerModel(url: url, network: network, isCustom: custom),
+      );
+    }
+    expect(
+      (await datasource.fetchAllServers()).map((row) => row.url),
+      unorderedEquals([liquid, testnet]),
+    );
+    final provisioner = ElectrumDefaultsProvisioner(database);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      expect(
+        await provisioner.prepareForegroundStorage(NetworkEnv.mainnet),
+        isA<Ok>(),
+      );
+      expect(
+        (await database.select(database.electrumServers).get()).map(
+          (row) => row.url,
+        ),
+        unorderedEquals([liquid, testnet]),
+      );
+    }
+    expect(
+      await datasource.deleteServer(
+        liquid,
+        network: ElectrumServerNetwork.liquidMainnet,
+      ),
+      isTrue,
+    );
+    expect(
+      (await database.select(database.electrumServers).get()).single.url,
+      testnet,
+    );
+  });
+
   test('Liquid regtest uses only its own persisted endpoint', () async {
     await datasource.store(
       ElectrumServerModel(

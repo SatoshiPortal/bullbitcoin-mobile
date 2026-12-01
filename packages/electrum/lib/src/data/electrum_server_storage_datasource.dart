@@ -69,6 +69,7 @@ class ElectrumServerStorageDatasource {
     required ElectrumServerNetwork network,
   }) async {
     final row = await _sqlite.serverRows
+        .filter((f) => _sqlite.retiredMainnetDefault(f).not())
         .filter(
           (f) => f.url.equals(url) & f.network.equals(network.storageName),
         )
@@ -80,7 +81,9 @@ class ElectrumServerStorageDatasource {
     ElectrumServerNetwork? network,
     bool? isCustom,
   }) async {
-    var query = _sqlite.serverRows.filter((f) => const Constant(true));
+    var query = _sqlite.serverRows.filter(
+      (f) => _sqlite.retiredMainnetDefault(f).not(),
+    );
     if (network != null) {
       query = query.filter((f) => f.network.equals(network.storageName));
     }
@@ -137,14 +140,12 @@ class ElectrumServerStorageDatasource {
       ElectrumServerNetwork.bitcoinMainnet => [
         (ElectrumDefaultEndpoints.fulcrumElectrumUrl, 0),
         (ElectrumDefaultEndpoints.bbElectrumUrl, 1),
-        (ElectrumDefaultEndpoints.publicElectrumUrl, 2),
       ],
       ElectrumServerNetwork.bitcoinTestnet => [
         (ElectrumDefaultEndpoints.publicElectrumTestUrl, 0),
       ],
       ElectrumServerNetwork.liquidMainnet => [
         (ElectrumDefaultEndpoints.bbLiquidElectrumUrlPath, 0),
-        (ElectrumDefaultEndpoints.publicLiquidElectrumUrlPath, 1),
       ],
       ElectrumServerNetwork.liquidTestnet => [
         (ElectrumDefaultEndpoints.publicliquidElectrumTestUrlPath, 0),

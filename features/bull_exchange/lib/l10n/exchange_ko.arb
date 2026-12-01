@@ -889,10 +889,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "더 보기",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "매시간",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "QR 코드 보기",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "더 보기",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "주요 특징",
   "@paySinpeOrigen": {
@@ -1221,10 +1213,6 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "payViewDetails": "더 보기",
-  "@payViewDetails": {
-    "description": "Button to view order details"
-  },
   "viewerTapToCopy": "복사하려면 탭하세요",
   "invoiceViewerTitle": "인보이스",
   "paySinpeReceipt": "SINPE 영수증",
@@ -1418,8 +1406,6 @@
   "exchangeOrderAboveMaximum": "최대 금액은 {amount} {currency}입니다",
   "exchangePayeeInactive": "이 수취인은 아직 기밀 SEPA가 활성화되지 않았습니다.",
   "exchangeWriteGateBusy": "다른 거래소 요청이 아직 진행 중입니다. 완료될 때까지 기다린 후 다시 시도하세요.",
-  "exchangeWriteGateUnsettled": "이전 거래소 요청을 아직 확인하는 중입니다. 처리가 끝나면 다시 시도하세요.",
-  "exchangeWriteGateJournalUnreadable": "이전 거래소 요청을 확인할 수 없습니다. 다시 시도하세요.",
   "exchangeStepUnverified": "거래소가 이 요청을 받았는지 확인할 수 없습니다. 새로 시작하기 전에 다시 확인하세요.",
   "exchangeStepTimedOut": "예상보다 오래 걸리고 있습니다. 다시 확인하거나 나중에 다시 와서 확인할 수 있습니다.",
   "exchangeAmountNoRate": "지금은 bitcoin 가격을 확인할 수 없습니다. 다시 시도하세요.",

@@ -158,5 +158,7 @@
   "notificationsTitle": "Уведомления",
   "openSystemSettings": "Открыть настройки системы",
   "permissionsTitle": "Разрешения",
-  "settingsSearchPermissionsKeywords": "уведомления|фоновые задачи|батарея|оповещения"
+  "settingsSearchPermissionsKeywords": "уведомления|фоновые задачи|батарея|оповещения",
+  "errorReportingConsentTitle": "Отправлять отчёты об ошибках",
+  "errorReportingConsentDescription": "Отправляйте обезличенные отчёты об ошибках и диагностические журналы, чтобы помочь исправить неполадки."
 }

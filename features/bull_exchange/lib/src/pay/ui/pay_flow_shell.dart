@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:transactions/routes.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/ui/review_details.dart';
 import 'package:bull_exchange/src/payin/ui/spend_options_section.dart';
@@ -11,6 +10,7 @@ import 'package:bull_exchange/src/pay/presentation/pay_flow_bloc.dart';
 import 'package:bull_exchange/src/pay/ui/screens/pay_amount_page.dart';
 import 'package:bull_exchange/src/pay/ui/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
+import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
 import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
@@ -34,9 +34,12 @@ import 'package:material_ui/material_ui.dart';
 /// The pay flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
 class PayFlowShell extends StatefulWidget {
-  const PayFlowShell({super.key, required this.ui});
+  const PayFlowShell({super.key, required this.ui, required this.openOrder});
 
   final ExchangePayinUi ui;
+
+  /// Opens an order's transaction details, where the payment continues.
+  final void Function(BuildContext context, String orderId) openOrder;
 
   @override
   State<PayFlowShell> createState() => _PayFlowShellState();
@@ -97,6 +100,7 @@ class _PayFlowShellState extends State<PayFlowShell> {
         final pages = payPagesFor(
           state,
           ui: widget.ui,
+          openOrder: widget.openOrder,
           onEvent: bloc.add,
           now: clock.now,
           states: bloc.stream,
@@ -133,6 +137,7 @@ const _endKey = ValueKey('pay-end');
 List<Page<void>> payPagesFor(
   PayFlowState state, {
   required ExchangePayinUi ui,
+  required void Function(BuildContext context, String orderId) openOrder,
   required void Function(PayFlowEvent event) onEvent,
   required DateTime Function() now,
   Stream<PayFlowState> states = const Stream.empty(),
@@ -445,38 +450,32 @@ List<Page<void>> payPagesFor(
         ),
       },
     ],
-    PayDone(receipt: null, :final order, :final txid) => [
+    PayDone(receipt: null, :final order) => [
       page(
         _endKey,
         Builder(
-          builder: (context) => BullSuccessScreen(
-            title: context.loc.payTitle,
-            headline: context.loc.exchangePayinReceived,
-            onClose: () => onEvent(const PayDonePressed()),
-            message: payinDoneMessage(
-              context,
-              order,
-              balanceNote: order is FiatPaymentOrder
-                  ? (order.isPayinCompleted
-                        ? context.loc.payPaymentPayinConfirmedDescriptionDetails
-                        : context.loc.payPaymentInProgressDescriptionDetails)(
-                      order.payoutAmountToDisplay,
-                      order.recipientToDisplay ?? context.loc.payNotAvailable,
-                    )
-                  : null,
-            ),
-            actions: [
-              BullButton.secondary(
-                label: context.loc.payViewDetails,
-                onPressed: () => TransactionsNavigation.openDetails(
-                  context,
-                  txid != null && order.payjoinBip21 != null
-                      ? TransactionDetailsTarget.payjoinByTxId(txid)
-                      : TransactionDetailsTarget.order(order.orderId),
-                  returnToExchange: true,
-                ),
+          builder: (context) => ExchangeDoneHandoff(
+            orderId: order.orderId,
+            openOrder: openOrder,
+            child: BullSuccessScreen(
+              title: context.loc.payTitle,
+              headline: context.loc.exchangePayinReceived,
+              onClose: () => onEvent(const PayDonePressed()),
+              message: payinDoneMessage(
+                context,
+                order,
+                balanceNote: order is FiatPaymentOrder
+                    ? (order.isPayinCompleted
+                          ? context
+                                .loc
+                                .payPaymentPayinConfirmedDescriptionDetails
+                          : context.loc.payPaymentInProgressDescriptionDetails)(
+                        order.payoutAmountToDisplay,
+                        order.recipientToDisplay ?? context.loc.payNotAvailable,
+                      )
+                    : null,
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -485,7 +484,11 @@ List<Page<void>> payPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => _ReceiptPage(done: done, onEvent: onEvent),
+          builder: (context) => ExchangeDoneHandoff(
+            orderId: done.order.orderId,
+            openOrder: openOrder,
+            child: _ReceiptPage(done: done, onEvent: onEvent),
+          ),
         ),
       ),
     ],

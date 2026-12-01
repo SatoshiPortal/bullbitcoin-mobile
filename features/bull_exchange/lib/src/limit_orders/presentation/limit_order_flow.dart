@@ -60,22 +60,14 @@ final class LimitAppWallet {
 }
 
 /// What the flow loads first: the account (balances, currency, KYC groups),
-/// the exchange default wallets, the app's own wallets of the environment
-/// and the open journal entries, so a create whose outcome is still unknown
-/// starts in Verifying instead of offering the write again.
+/// the exchange default wallets and the app's own wallets of the environment.
 @immutable
 final class LimitOrderContext {
   final UserSummary summary;
   final DefaultWallets defaultWallets;
   final List<LimitAppWallet> appWallets;
-  final List<UnknownWrite> openEntries;
 
-  const LimitOrderContext(
-    this.summary,
-    this.defaultWallets,
-    this.appWallets,
-    this.openEntries,
-  );
+  const LimitOrderContext(this.summary, this.defaultWallets, this.appWallets);
 
   /// The markets with a positive balance, in catalog order of the balances;
   /// a balance in a currency this build has no market for is not offered.
@@ -137,8 +129,7 @@ final class LimitOrderContext {
       other is LimitOrderContext &&
       other.summary == summary &&
       identical(other.defaultWallets, defaultWallets) &&
-      identical(other.appWallets, appWallets) &&
-      identical(other.openEntries, openEntries);
+      identical(other.appWallets, appWallets);
 
   @override
   int get hashCode => Object.hash(summary, appWallets.length);
@@ -282,14 +273,8 @@ AmountPolicy limitAmountPolicy(PricedTarget target, Destination destination) =>
       limits: limitAmountLimits(destination.rail, target.rate.userPrice),
     );
 
-String? _noResourceId(LimitOrderRequest _) => null;
-
-/// A limit-order create is journaled without an order id: an open entry of
-/// its kind starts the confirm in Verifying.
-const limitOrderCreatePolicy = ServerConfirmPolicy<LimitOrderRequest>(
+const limitOrderCreatePolicy = ServerConfirmPolicy(
   writeKind: FinancialWriteKind.limitOrderCreate,
-  journalKind: UnknownWriteKind.limitOrderCreate,
-  resourceIdOf: _noResourceId,
 );
 
 /// What the re-read after an unknown create shows: the created order when
@@ -299,7 +284,7 @@ ConfirmCheck<LimitOrder> limitOrderCreateCheck(
   ExchangeRead<List<LimitOrder>> recent,
 ) => switch (recent) {
   ReadGot(:final value) => switch (findCreatedLimitOrder(
-    request.draft.journalRequest,
+    request.draft,
     value,
   )) {
     final order? => ConfirmSeenApplied(order),
@@ -1327,14 +1312,7 @@ LimitFlowNext _review(LimitReview state, LimitFlowEvent event) {
           state.open,
           state.request,
           rate,
-          serverConfirmStart<LimitOrderRequest, LimitOrder>(
-            state.request,
-            openEntry: openEntryFor(
-              limitOrderCreatePolicy,
-              state.request,
-              state.open.context.openEntries,
-            ),
-          ),
+          serverConfirmStart<LimitOrderRequest, LimitOrder>(state.request),
         ),
         ReviewChecking() ||
         ReviewTargetAbove() ||
@@ -1412,7 +1390,7 @@ LimitFlowNext _creating(LimitCreating state, LimitFlowEvent event) {
   }
   return _stepped(
     state,
-    transitionServerConfirm(limitOrderCreatePolicy, state.confirm, stepEvent),
+    transitionServerConfirm(state.confirm, stepEvent),
     state.confirm,
     (next) => _creatingNext(state.open, state.request, state.rate, next),
   );

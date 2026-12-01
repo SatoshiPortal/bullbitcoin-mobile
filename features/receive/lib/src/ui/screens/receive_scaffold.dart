@@ -7,20 +7,23 @@ import 'package:receive/src/ui/receive_localizations.dart';
 import 'package:receive/src/domain/receive_wallet.dart';
 import 'package:receive/src/ui/widgets/receive_network_selection.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, BullTopBar, BullPaymentNetwork;
+import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress, BullTopBar;
 import 'package:go_router/go_router.dart';
-import 'package:receive/src/ui/widgets/receive_onchain_transition.dart';
 import 'package:transactions/routes.dart';
 
-/// A detected on-chain payment opens the details directly when the transition
-/// is skipped, and only once the preference is known.
-bool _opensDetails(ReceiveState state, bool reduced) =>
-    state.showPaymentAnimations != null &&
-    (reduced || state.showPaymentAnimations == false) &&
-    state.isPaymentReceived &&
+/// A detected on-chain payment hands off to the transaction details as soon as
+/// the wallet transaction exists: the details screen's fixed Status | Details
+/// bar owns both views, the payment status and the real transaction. Reduced
+/// motion and the payment animations preference open the details alone.
+bool _detectedOnchainPayment(ReceiveState state) =>
+    state.tx != null &&
     (state.type == ReceiveType.bitcoin || state.type == ReceiveType.liquid) &&
     !state.isPayjoinFlowOwningNavigation;
+
+TransactionDetailsView _detailsView(ReceiveState state, bool reduced) =>
+    state.showPaymentAnimations == false || reduced
+    ? TransactionDetailsView.details
+    : TransactionDetailsView.status;
 
 class ReceiveScaffold extends StatelessWidget {
   const ReceiveScaffold({
@@ -88,112 +91,64 @@ class ReceiveScaffold extends StatelessWidget {
               selectedWallet.isLiquid == entryWallet.isLiquid
         ? selectedWallet
         : entryWallet;
-    final transaction = context.select((ReceiveBloc bloc) => bloc.state.tx);
-    // Reduced motion and the payment animations preference both skip the
-    // transition: the details open as soon as the payment is detected (see
-    // the listener below).
+    // Reduced motion and the payment animations preference open the details
+    // alone; the details screen never builds a scene for a user who keeps
+    // animations off.
     final reduced =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.reduceMotionOf(context);
-    final showTransition = context.select(
-      (ReceiveBloc bloc) =>
-          !reduced &&
-          bloc.state.showPaymentAnimations == true &&
-          bloc.state.tx != null &&
-          (bloc.state.type == ReceiveType.bitcoin ||
-              bloc.state.type == ReceiveType.liquid) &&
-          !bloc.state.isPayjoinFlowOwningNavigation,
-    );
-    final confirmed = context.select(
-      (ReceiveBloc bloc) => bloc.state.settlementConfirmed,
-    );
     return BlocListener<ReceiveBloc, ReceiveState>(
-      // Unknown preference: wait for it before navigating.
       listenWhen: (previous, current) =>
-          !_opensDetails(previous, reduced) && _opensDetails(current, reduced),
+          !_detectedOnchainPayment(previous) &&
+          _detectedOnchainPayment(current),
       listener: (context, state) {
-        final walletId = state.wallet?.id;
-        if (walletId == null) return;
+        final transaction = state.tx;
+        if (transaction == null) return;
         TransactionsNavigation.goToDetails(
           context,
-          TransactionDetailsTarget.wallet(state.txId, walletId: walletId),
-          view: state.showPaymentAnimations == false
-              ? TransactionDetailsView.details
-              : TransactionDetailsView.status,
+          TransactionDetailsTarget.wallet(
+            transaction.txId,
+            walletId: transaction.walletId,
+          ),
+          view: _detailsView(state, reduced),
         );
       },
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ExcludeSemantics(
-            excluding: showTransition,
-            child: IgnorePointer(
-              ignoring: showTransition,
-              child: GestureDetector(
-                onTap: () {
-                  FocusScope.of(context).unfocus();
-                },
-                behavior: .translucent,
-                child: Scaffold(
-                  resizeToAvoidBottomInset: true,
-                  appBar: AppBar(
-                    forceMaterialTransparency: true,
-                    automaticallyImplyLeading: false,
-                    flexibleSpace: BullTopBar(
-                      title: context.loc.receiveTitle,
-                      onBack: onBack,
-                    ),
-                    bottom: PreferredSize(
-                      preferredSize: const Size.fromHeight(3.0),
-                      child: BullFadingLinearProgress(
-                        trigger: context.select(
-                          (ReceiveBloc bloc) => bloc.state.creatingSwap,
-                        ),
-                        backgroundColor: context.appColors.onPrimary,
-                        foregroundColor: context.appColors.primary,
-                      ),
-                    ),
-                  ),
-                  body: Column(
-                    crossAxisAlignment: .stretch,
-                    children: [
-                      ReceiveNetworkSelection(
-                        wallet: selectionWallet,
-                        network: selectedWallet?.network,
-                      ),
-                      Expanded(child: child),
-                    ],
-                  ),
+      child: GestureDetector(
+        onTap: () {
+          FocusScope.of(context).unfocus();
+        },
+        behavior: .translucent,
+        child: Scaffold(
+          resizeToAvoidBottomInset: true,
+          appBar: AppBar(
+            forceMaterialTransparency: true,
+            automaticallyImplyLeading: false,
+            flexibleSpace: BullTopBar(
+              title: context.loc.receiveTitle,
+              onBack: onBack,
+            ),
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(3.0),
+              child: BullFadingLinearProgress(
+                trigger: context.select(
+                  (ReceiveBloc bloc) => bloc.state.creatingSwap,
                 ),
+                backgroundColor: context.appColors.onPrimary,
+                foregroundColor: context.appColors.primary,
               ),
             ),
           ),
-          if (showTransition && transaction != null)
-            ReceiveOnchainTransition(
-              key: ValueKey(transaction.txId),
-              network: transaction.isBitcoin
-                  ? BullPaymentNetwork.bitcoin
-                  : BullPaymentNetwork.liquid,
-              confirmed: confirmed,
-              steps: [
-                context.loc.receiveStepPaymentDetected,
-                context.loc.receiveStepConfirmed,
-              ],
-              viewDetails: context.loc.receiveViewDetails,
-              networkLabel: transaction.isBitcoin
-                  ? context.loc.transactionNetworkBitcoin
-                  : context.loc.transactionNetworkLiquid,
-              onBack: onBack,
-              onViewDetails: () => TransactionsNavigation.goToDetails(
-                context,
-                TransactionDetailsTarget.wallet(
-                  transaction.txId,
-                  walletId: transaction.walletId,
-                ),
-                view: TransactionDetailsView.details,
+          body: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              ReceiveNetworkSelection(
+                wallet: selectionWallet,
+                network: selectedWallet?.network,
               ),
-            ),
-        ],
+              Expanded(child: child),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -2768,7 +2768,7 @@ class SendCubit extends Cubit<SendState>
   /// starts with Boltz. Returns true when Boltz handled the send — the swap
   /// exists and its lockup is being built, or its failure was surfaced — and
   /// false when the exchange path should run instead: the route is
-  /// exchange-only, or Boltz failed before creating anything and the user
+  /// exchange-only, or the creation POST had an eligible outage and the user
   /// opted into the exchange fallback.
   Future<bool> _sendLightningViaBoltz({
     required SendSource wallet,

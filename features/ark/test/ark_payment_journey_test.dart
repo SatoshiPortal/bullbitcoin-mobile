@@ -154,7 +154,6 @@ void main() {
     ]) {
       final rig = PaymentRig();
       var homes = 0;
-      final details = <String>[];
       rig.cubit.emit(
         ArkPaymentSubmitted(
           ArkOperation(
@@ -173,7 +172,6 @@ void main() {
             cubit: rig.cubit,
             onReconcile: () {},
             onHome: () => homes++,
-            onViewDetails: details.add,
           ),
         ),
       );
@@ -194,10 +192,13 @@ void main() {
         status == ArkOperationStatus.pending ? findsOneWidget : findsNothing,
       );
       expect(find.widgetWithText(BullButton, 'Refresh'), findsNothing);
-      tester
-          .widget<BullButton>(find.widgetWithText(BullButton, 'View details'))
-          .onPressed();
-      expect(details, ['payment-movement']);
+      // The payment is terminal here: no status or details detour, only the
+      // close that returns home.
+      expect(
+        find.widgetWithText(BullButton, 'Operation details'),
+        findsNothing,
+      );
+      expect(find.widgetWithText(BullButton, 'View details'), findsNothing);
       await tester.tap(find.byTooltip('Close').first);
       expect(homes, 1);
       expect(rig.client.calls, isEmpty);

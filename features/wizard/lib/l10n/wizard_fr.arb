@@ -17,10 +17,6 @@
   "wizardMissionTitle": "Aidez la mission Bull",
   "wizardMissionBody1": "Pour nous aider à améliorer notre logiciel et garantir le meilleur niveau de sécurité, de confidentialité et d'utilisabilité, votre application peut nous envoyer des rapports d'erreur qui nous permettent de détecter et corriger les problèmes rapidement dans nos prochaines mises à jour. L’application peut aussi envoyer des journaux de diagnostic.",
   "wizardMissionBody2": "Ces journaux sont anonymisés, ne sont pas liés à votre adresse IP, et ne partagent jamais d'informations sur vos transactions ou votre identité. Ils sont purement techniques et ne vous exposent à aucun risque. Cela nous aide énormément, et ne vous coûte rien.",
-  "wizardMissionQuestion": "Acceptez-vous de participer à notre programme de signalement automatique des problèmes ?",
-  "wizardMissionYes": "Oui",
-  "wizardMissionNo": "Non",
-  "wizardMissionRequired": "Veuillez choisir d’envoyer ou non les rapports d’erreurs avant de continuer.",
   "wizardJourneyTitle": "Progressez dans votre parcours",
   "wizardJourneyBody": "Si vous découvrez le portefeuille BULL, voici quelques fonctionnalités dont vous pouvez profiter pour améliorer votre confidentialité, votre sécurité et votre expérience utilisateur.",
   "wizardJourneyTip1": "Ajoutez un PIN de sécurité pour déverrouiller votre portefeuille",
@@ -46,5 +42,8 @@
   "blockedInSystemSettings": "Bloqué dans les réglages du système",
   "notificationsTitle": "Notifications",
   "wizardBackgroundTasksDescription": "Vérifie les paiements app fermée.",
-  "wizardNotificationsDescription": "Sachez quand un paiement arrive."
+  "wizardNotificationsDescription": "Sachez quand un paiement arrive.",
+  "wizardSavingPreferences": "Enregistrement de vos préférences…",
+  "wizardStartingWallet": "Démarrage du portefeuille…",
+  "wizardSaveFailed": "Impossible d’enregistrer vos préférences."
 }

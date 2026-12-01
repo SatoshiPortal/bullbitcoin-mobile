@@ -6,6 +6,8 @@ import 'package:bull_payjoin/src/domain/payjoin_requests.dart';
 import 'package:bull_payjoin/src/domain/payjoin_session.dart'
     show PayjoinInputReservation;
 import 'package:bull_payjoin/src/engine/payjoin.dart';
+import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart'
+    show ReceiverDirectory;
 import 'package:primitives/primitives.dart';
 
 abstract class PayjoinRepository {
@@ -23,15 +25,27 @@ abstract class PayjoinRepository {
   /// The inputs of [getUtxosFrozenByOngoingPayjoins], each with its session.
   Future<List<PayjoinInputReservation>> getInputReservations();
 
+  /// Discovers a directory and the OHTTP keys it publishes for a receiver that
+  /// [isTrade] describes, refusing before the network when the policy does not
+  /// permit that receiver.
+  ///
+  /// Kept apart from [createPayjoinReceiver] so the caller can run discovery
+  /// alongside its own fee estimate: creation then takes the prepared
+  /// [ReceiverDirectory] and makes no network request of its own.
+  Future<ReceiverDirectory?> discoverReceiverDirectory({required bool isTrade});
+
   /// [amountSat] pins the amount inside the generated BIP21 URI, for callers
   /// that know it upfront and cannot revise the URI later. Left null, the URI
   /// carries no amount and the caller composes one.
+  ///
+  /// [directory] is the result of [discoverReceiverDirectory].
   Future<PayjoinReceiver> createPayjoinReceiver({
     required String walletId,
     required bool isTestnet,
     required String address,
     required BigInt maxFeeRateSatPerVb,
     required int expireAfterSec,
+    required ReceiverDirectory directory,
     int? amountSat,
     bool isTrade = false,
   });

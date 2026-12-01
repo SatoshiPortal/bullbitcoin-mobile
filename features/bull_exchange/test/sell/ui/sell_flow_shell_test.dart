@@ -39,6 +39,7 @@ Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
   SellFlowState state, {
   List<SellFlowEvent>? events,
+  List<String>? opened,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -49,6 +50,7 @@ Future<ExchangeLocalizations> _pump(
         pages: sellPagesFor(
           state,
           ui: _ui,
+          openOrder: (_, id) => opened?.add(id),
           onEvent: (event) => events?.add(event),
           now: () => sellNow,
         ),
@@ -262,9 +264,22 @@ void main() {
     expect(events.single, isA<SellDonePressed>());
   });
 
+  testWidgets('done hands the payment to its transaction details', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    final labels = await _pump(tester, sellDoneState, opened: opened);
+    expect(opened, ['s-1']);
+    // The success content stays in place under the details.
+    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+  });
+
   testWidgets('done says the payment was received', (tester) async {
     final labels = await _pump(tester, sellDoneState);
     expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+    // The received page is terminal: no status or details detour.
+    expect(find.text('View details'), findsNothing);
+    expect(find.text('View status'), findsNothing);
     expect(
       find.text(
         labels.sellYouSold(

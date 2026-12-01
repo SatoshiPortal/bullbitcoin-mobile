@@ -24,7 +24,7 @@ final withdrawSummary = UserSummary(
   ),
 );
 
-final withdrawContext = WithdrawContext(withdrawSummary, const []);
+final withdrawContext = WithdrawContext(withdrawSummary);
 
 WithdrawOrder withdrawOrder({
   OrderStatus status = OrderStatus.awaitingConfirmation,

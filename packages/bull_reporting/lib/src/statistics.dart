@@ -24,6 +24,7 @@ final class Statistics {
   StatisticsRuntime? _runtime;
   bool _foreground = false;
   bool? _failedChoice;
+  Future<bool>? _lastConsentWrite;
 
   Statistics._() {
     _consent.changes.listen(_applyConsent);
@@ -36,7 +37,19 @@ final class Statistics {
   Future<bool> initialize() => _consent.initialize();
 
   /// A false result means the choice could not be persisted.
-  Future<bool> setEnabled(bool enabled) async {
+  Future<bool> setEnabled(bool enabled) =>
+      _lastConsentWrite = _persistConsent(enabled);
+
+  /// Wait for the switch's file write before leaving setup. A choice whose
+  /// write already failed can be retried when the user submits again.
+  Future<bool> finishConsentWrite() {
+    final failed = _failedChoice;
+    if (failed != null) return setEnabled(failed);
+    return _lastConsentWrite ?? Future.value(true);
+  }
+
+  Future<bool> _persistConsent(bool enabled) async {
+    _failedChoice = null;
     final saved = await _consent.setEnabled(enabled);
     _failedChoice = saved ? null : enabled;
     return saved;

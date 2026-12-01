@@ -62,6 +62,12 @@ class _MockWatchTransactionOrderSwapUsecase extends Mock
 
 class _MockRetrySwapUsecase extends Mock implements RetrySwapUsecase {}
 
+class _MockRetryPayjoinProposalUsecase extends Mock
+    implements RetryPayjoinProposalUsecase {}
+
+class _MockGetPayjoinReceiveMinimumUsecase extends Mock
+    implements GetPayjoinReceiveMinimumUsecase {}
+
 WalletRegistration _testWallet({String origin = 'w1'}) =>
     walletRegistrationForTesting(
       id: origin,
@@ -95,6 +101,9 @@ PayjoinSenderSession _sender({
   required PayjoinStatus status,
   String? txId,
   String? proposalPsbt,
+  PayjoinSpendBlockedFailure? spendFailure,
+  DateTime? createdAt,
+  DateTime? expiresAt,
 }) => PayjoinSenderSession(
   status: status,
   uri: 'bitcoin:tb1qsender?pj=https://payjo.in',
@@ -102,10 +111,11 @@ PayjoinSenderSession _sender({
   walletId: 'w1',
   originalTransactionId: 'sender-orig-txid',
   amount: Sats.fromInt(50000),
-  createdAt: DateTime(2026),
-  expiresAt: DateTime(2026).add(const Duration(minutes: 1)),
+  createdAt: createdAt ?? DateTime(2026),
+  expiresAt: expiresAt ?? DateTime(2026).add(const Duration(minutes: 1)),
   transactionId: txId,
   hasProposal: proposalPsbt != null,
+  spendFailure: spendFailure,
 );
 
 PayjoinReceiverSession _receiver({
@@ -139,6 +149,8 @@ void main() {
   late _MockWatchTransactionOrderSwapUsecase watchTransactionOrderSwap;
   late _MockGetTransactionOrderUsecase getOrder;
   late _MockRetrySwapUsecase retrySwap;
+  late _MockRetryPayjoinProposalUsecase retryPayjoinProposal;
+  late _MockGetPayjoinReceiveMinimumUsecase getPayjoinReceiveMinimum;
 
   TransactionDetailsCubit buildCubit({
     GetTransactionSwapUsecase? getTransactionSwapUsecase,
@@ -163,6 +175,8 @@ void main() {
     getTransactionNoteSuggestionsUsecase:
         _MockGetTransactionNoteSuggestionsUsecase(),
     broadcastOriginalTransactionUsecase: broadcastOriginalTransaction,
+    retryPayjoinProposalUsecase: retryPayjoinProposal,
+    getPayjoinReceiveMinimumUsecase: getPayjoinReceiveMinimum,
     retrySwapUsecase: retrySwap,
   );
 
@@ -183,6 +197,8 @@ void main() {
     watchTransactionOrderSwap = _MockWatchTransactionOrderSwapUsecase();
     getOrder = _MockGetTransactionOrderUsecase();
     retrySwap = _MockRetrySwapUsecase();
+    retryPayjoinProposal = _MockRetryPayjoinProposalUsecase();
+    getPayjoinReceiveMinimum = _MockGetPayjoinReceiveMinimumUsecase();
 
     when(() => broadcastOriginalTransaction.canExecute(any())).thenAnswer((
       invocation,
@@ -208,6 +224,10 @@ void main() {
     );
     when(() => watchPayjoin.execute(ids: any(named: 'ids')))
         .thenAnswer((_) => const Stream.empty());
+    // Left unstubbed, mocktail would return null and the cubit's
+    // `await ...execute()` would throw inside the fire-and-forget read.
+    when(() => getPayjoinReceiveMinimum.execute())
+        .thenAnswer((_) async => null);
     // _loadDetailsByPayjoinId always arms a watcher for both payjoin.txId
     // (when set) and payjoin.originalTxId (always set on our fixtures) —
     // an unstubbed call here throws synchronously (mocktail returns null,
@@ -1065,6 +1085,84 @@ void main() {
     });
   });
 
+  group('TransactionDetailsCubit.retryPayjoinProposal', () {
+    PayjoinSenderSession paused() => _sender(
+      status: PayjoinStatus.proposed,
+      proposalPsbt: 'cHNidP9wcm9wb3NhbA==',
+      spendFailure: const PayjoinSpendBlockedFailure(),
+      createdAt: DateTime.now().subtract(const Duration(minutes: 1)),
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+
+    test(
+      'retries the same retained proposal and adopts the resumed session',
+      () async {
+        final session = paused();
+        when(() => getPayjoinById.execute(session.uri)).thenAnswer(
+          (_) async => Ok<PayjoinSession, TransactionFailure>(session),
+        );
+        final resumed = _sender(status: PayjoinStatus.proposed);
+        when(() => retryPayjoinProposal.execute(session)).thenAnswer(
+          (_) async => Ok<PayjoinSession, TransactionFailure>(resumed),
+        );
+
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        await cubit.initByPayjoinId(session.uri);
+
+        expect(cubit.state.payjoin, session);
+        expect(cubit.state.isRetryingPayjoinProposal, isFalse);
+
+        expect(cubit.retryPayjoinProposal(), isTrue);
+        expect(cubit.state.isRetryingPayjoinProposal, isTrue);
+
+        await pumpEventQueue();
+
+        verify(() => retryPayjoinProposal.execute(session)).called(1);
+        expect(cubit.state.payjoin, resumed);
+        expect(cubit.state.isRetryingPayjoinProposal, isFalse);
+      },
+    );
+
+    test('renders a failed retry beside the action and re-arms it', () async {
+      final session = paused();
+      when(() => getPayjoinById.execute(session.uri)).thenAnswer(
+        (_) async => Ok<PayjoinSession, TransactionFailure>(session),
+      );
+      when(() => retryPayjoinProposal.execute(session)).thenAnswer(
+        (_) async => const Err(TransactionPayjoinProposalRetryFailure()),
+      );
+
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.initByPayjoinId(session.uri);
+
+      expect(cubit.retryPayjoinProposal(), isTrue);
+      await pumpEventQueue();
+
+      expect(
+        cubit.state.payjoinProposalRetryFailure,
+        isA<TransactionPayjoinProposalRetryFailure>(),
+      );
+      expect(cubit.state.isRetryingPayjoinProposal, isFalse);
+      expect(cubit.state.payjoin, session);
+    });
+
+    test('refuses a session that cannot retry its proposal', () async {
+      final session = _sender(status: PayjoinStatus.proposed);
+      when(() => getPayjoinById.execute(session.uri)).thenAnswer(
+        (_) async => Ok<PayjoinSession, TransactionFailure>(session),
+      );
+
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.initByPayjoinId(session.uri);
+
+      expect(cubit.retryPayjoinProposal(), isFalse);
+      verifyNever(() => retryPayjoinProposal.execute(any()));
+    });
+  });
+
   group('TransactionDetailsCubit.retrySwap guard', () {
     test('does nothing and never calls the usecase when there is no swap in '
         'state', () async {
@@ -1579,6 +1677,91 @@ void main() {
       expect(cubit.state.transaction?.walletTransaction, isNull);
       verify(() => getWallet.execute('w1', sync: true)).called(1);
     });
+  });
+
+  group('TransactionDetailsCubit receive minimum', () {
+    test(
+      'reads the receive minimum for a receiver payjoin and emits it',
+      () async {
+        final payjoin = _receiver(status: PayjoinStatus.requested);
+        when(() => getPayjoinById.execute(payjoin.id)).thenAnswer(
+          (_) async => Ok<PayjoinSession, TransactionFailure>(payjoin),
+        );
+        when(() => getPayjoinReceiveMinimum.execute())
+            .thenAnswer((_) async => 25000);
+
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        await cubit.initByPayjoinId(payjoin.id);
+        await pumpEventQueue();
+
+        expect(cubit.state.payjoinReceiveMinimumSat, 25000);
+        verify(() => getPayjoinReceiveMinimum.execute()).called(1);
+      },
+    );
+
+    test('stays generic when the minimum cannot be read', () async {
+      final payjoin = _receiver(status: PayjoinStatus.requested);
+      when(() => getPayjoinById.execute(payjoin.id)).thenAnswer(
+        (_) async => Ok<PayjoinSession, TransactionFailure>(payjoin),
+      );
+      when(() => getPayjoinReceiveMinimum.execute())
+          .thenAnswer((_) async => null);
+
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.initByPayjoinId(payjoin.id);
+      await pumpEventQueue();
+
+      expect(cubit.state.payjoinReceiveMinimumSat, isNull);
+      expect(cubit.state.transaction?.payjoin, payjoin);
+    });
+
+    test('never reads it for a sender payjoin', () async {
+      final payjoin = _sender(status: PayjoinStatus.requested);
+      when(() => getPayjoinById.execute(payjoin.uri)).thenAnswer(
+        (_) async => Ok<PayjoinSession, TransactionFailure>(payjoin),
+      );
+
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.initByPayjoinId(payjoin.uri);
+      await pumpEventQueue();
+
+      verifyNever(() => getPayjoinReceiveMinimum.execute());
+      expect(cubit.state.payjoinReceiveMinimumSat, isNull);
+    });
+
+    test(
+      'reads it once while the screen converges to the wallet transaction',
+      () async {
+        final payjoin = _receiver(status: PayjoinStatus.requested);
+        when(() => getPayjoinById.execute(payjoin.id)).thenAnswer(
+          (_) async => Ok<PayjoinSession, TransactionFailure>(payjoin),
+        );
+        when(() => getPayjoinReceiveMinimum.execute())
+            .thenAnswer((_) async => 10000);
+
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        await cubit.initByPayjoinId(payjoin.id);
+        await pumpEventQueue();
+
+        when(() => getTransactionsByTxId.execute('tx')).thenAnswer(
+          (_) async => Ok<List<Transaction>, TransactionFailure>([
+            Transaction(
+              walletTransaction: _walletTx(txId: 'tx'),
+              payjoin: payjoin,
+            ),
+          ]),
+        );
+        await cubit.initByWalletTxId('tx', walletId: 'w1');
+        await pumpEventQueue();
+
+        expect(cubit.state.payjoinReceiveMinimumSat, 10000);
+        verify(() => getPayjoinReceiveMinimum.execute()).called(1);
+      },
+    );
   });
 
   group('TransactionDetailsCubit payjoin reactivity on the by-tx-id path', () {

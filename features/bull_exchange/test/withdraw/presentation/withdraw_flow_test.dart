@@ -31,8 +31,7 @@ final _summary = UserSummary(
   ),
 );
 
-WithdrawContext _context([List<UnknownWrite> entries = const []]) =>
-    WithdrawContext(_summary, entries);
+WithdrawContext _context() => WithdrawContext(_summary);
 
 final _ctx = _context();
 
@@ -326,7 +325,6 @@ void main() {
           currency: 'EUR',
           balances: const [UserBalance(amount: 100, currencyCode: 'EUR')],
         ),
-        const [],
       );
       final recipient = _apply(withdrawFlowStart(_session).state, [
         WithdrawContextLoaded(1, ReadGot(eur)),
@@ -444,18 +442,16 @@ void main() {
       );
     });
 
-    test('the journaled create names the withdrawal, amount and recipient', () {
+    test('the sent create names the withdrawal, amount and recipient', () {
       final send =
           ((_ordering as WithdrawOrdering).order
                   as OrderCreating<WithdrawRequest, WithdrawOrder>)
               .request;
-      expect(send.journal.toRequest(), {
-        'orderType': 'withdraw',
-        'amount': '10.0',
-        'amountKind': 'fiat',
-        'currency': 'CAD',
-        'recipientId': 'r-bank',
-      });
+      expect(send.sent.type, OrderType.withdraw);
+      expect(send.sent.amount, isA<FiatAmount>());
+      expect((send.sent.amount as FiatAmount).amount, 10);
+      expect(send.sent.currency?.code, 'CAD');
+      expect(send.sent.recipientId, 'r-bank');
     });
   });
 
@@ -535,36 +531,6 @@ void main() {
           ),
         ).state,
         isA<WithdrawDone>(),
-      );
-    });
-
-    test('an open journal entry for the order starts in Verifying', () {
-      final entry = UnknownWrite(
-        id: 'j-1',
-        kind: UnknownWriteKind.withdrawConfirm,
-        environment: ExchangeEnvironment.mainnet,
-        orderId: 'w-1',
-        request: const {},
-        recordedAt: DateTime.utc(2026, 11, 24),
-      );
-      final review = _review as WithdrawReview;
-      final withEntry = WithdrawReview(
-        WithdrawOpen(_session, _context([entry])),
-        review.amount,
-        review.recipient,
-        review.order,
-      );
-      final next = transitionWithdrawFlow(
-        withEntry,
-        const WithdrawConfirmPressed(),
-      );
-      expect(
-        (next.state as WithdrawConfirming).confirm,
-        isA<ConfirmVerifying<WithdrawConfirmTarget, WithdrawOrder>>(),
-      );
-      expect(
-        (next.effects.single as WithdrawConfirmEffect).effect,
-        isA<ConfirmVerify<WithdrawConfirmTarget>>(),
       );
     });
   });

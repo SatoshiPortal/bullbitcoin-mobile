@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:background_tasks/background_tasks.dart';
+import 'package:bull_reporting/bull_reporting.dart' show Report;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter/widgets.dart';
@@ -75,12 +76,14 @@ final class WizardFeature {
     required WizardBranding branding,
     bool allowDeveloperNetwork = false,
   }) async {
+    final bool initialReportingConsent;
     try {
       if (await IsWizardCompleteUsecase(repository: _repository).execute()) {
         return const Ok(null);
       }
+      initialReportingConsent = await Report.readStartupConsent();
     } on Exception {
-      log.warning('Wizard could not read its completion marker');
+      log.warning('Wizard could not read its startup preferences');
       return const Err(WizardStorageFailure());
     }
     final completer = Completer<void>();
@@ -90,6 +93,7 @@ final class WizardFeature {
         exchangeAllowed: exchangeAllowed,
         branding: branding,
         allowDeveloperNetwork: allowDeveloperNetwork,
+        initialReportingConsent: initialReportingConsent,
         onDone: (_) => completer.complete(),
       ),
     );

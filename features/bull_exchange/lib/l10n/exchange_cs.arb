@@ -873,10 +873,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "Zobrazit podrobnosti",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "Každou hodinu",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "Zobrazit QR kód",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "Zobrazit podrobnosti",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "Čeština",
   "@paySinpeOrigen": {
@@ -1217,10 +1209,6 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "payViewDetails": "Zobrazit podrobnosti",
-  "@payViewDetails": {
-    "description": "Button to view order details"
-  },
   "closeDialogButton": "Zavřít",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
@@ -1418,8 +1406,6 @@
   "exchangeOrderAboveMaximum": "Maximální částka je {amount} {currency}",
   "exchangePayeeInactive": "Tento příjemce zatím není aktivován pro Confidential SEPA.",
   "exchangeWriteGateBusy": "Jiný požadavek na burzu stále probíhá. Počkejte na jeho dokončení a zkuste to znovu.",
-  "exchangeWriteGateUnsettled": "Předchozí požadavek na burzu se stále ověřuje. Zkuste to znovu, až bude vyřízen.",
-  "exchangeWriteGateJournalUnreadable": "Nepodařilo se ověřit vaše předchozí požadavky na burzu. Zkuste to znovu.",
   "exchangeStepUnverified": "Nepodařilo se ověřit, zda to burza přijala. Než začnete nový, zkontrolujte to znovu.",
   "exchangeStepTimedOut": "Trvá to déle, než se čekalo. Můžete to zkontrolovat znovu, nebo odejít a vrátit se později.",
   "exchangeAmountNoRate": "Cena bitcoinu teď není dostupná. Zkuste to znovu.",

@@ -9,8 +9,6 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:signers/storage.dart';
-import 'package:sync/storage.dart';
-import 'package:sync/sync.dart' show SyncFailure;
 
 /// Mounts the authorized catalog and the wallet properties of other owners.
 /// The caller owns [admission] and closes it if composition fails.
@@ -21,9 +19,7 @@ Future<Result<SecretsInventory, Failure>> openWalletInventory(
   required SessionAuthority authority,
   required File inventoryFile,
   required File signersFile,
-  required File syncFile,
   required DatabaseKeys signerKeys,
-  required DatabaseKeys syncKeys,
   required RecoverBullCutover recoverBull,
   required RecoverBullCutover regtestRecoverBull,
 }) async {
@@ -83,14 +79,6 @@ Future<Result<SecretsInventory, Failure>> openWalletInventory(
   final signerDevices =
       (signers as Ok<SignerDevices, SignerDeviceFailure>).value;
   services.registerSingleton(signerDevices);
-  final freshness = await SyncFreshness.open(
-    file: syncFile,
-    admission: admission,
-    keys: syncKeys,
-  );
-  if (freshness case Err(:final failure)) return Err(failure);
-  final syncFreshness = (freshness as Ok<SyncFreshness, SyncFailure>).value;
-  services.registerSingleton(syncFreshness);
   services.registerLazySingleton(
     () => RecoverBullWalletProperties(
       backups: mainBackups,

@@ -25,14 +25,9 @@ import 'package:primitives/primitives.dart'
 /// The accelerate flow's one screen: its page is a function of the flow
 /// state and Back is an event the machine answers.
 class AccelerateFlowShell extends StatefulWidget {
-  const AccelerateFlowShell({
-    super.key,
-    required this.unit,
-    required this.openOrder,
-  });
+  const AccelerateFlowShell({super.key, required this.unit});
 
   final Stream<BitcoinUnit> unit;
-  final void Function(BuildContext context, String orderId) openOrder;
 
   @override
   State<AccelerateFlowShell> createState() => _AccelerateFlowShellState();
@@ -80,7 +75,6 @@ class _AccelerateFlowShellState extends State<AccelerateFlowShell> {
             state,
             unit: _unit,
             onEvent: bloc.add,
-            openOrder: (orderId) => widget.openOrder(context, orderId),
           ),
         );
       },
@@ -94,7 +88,6 @@ Widget accelerateViewFor(
   AccelerateFlowState state, {
   required BitcoinUnit unit,
   required void Function(AccelerateFlowEvent event) onEvent,
-  required void Function(String orderId) openOrder,
 }) {
   final title = context.loc.buyConfirmExpressWithdrawal;
   void onBack() => onEvent(const AccelerateBackPressed());
@@ -170,17 +163,11 @@ Widget accelerateViewFor(
         onEvent: onEvent,
       ),
     },
-    AccelerateDone(:final order) => BullSuccessScreen(
+    AccelerateDone() => BullSuccessScreen(
       title: context.loc.buyConfirmTitle,
       headline: context.loc.buyBitcoinSent,
       message: Text(context.loc.buyThatWasFast),
       onClose: () => onEvent(const AccelerateDonePressed()),
-      actions: [
-        BullButton.secondary(
-          label: context.loc.buyViewDetails,
-          onPressed: () => openOrder(order.orderId),
-        ),
-      ],
     ),
     AccelerateSessionEnded() => FlowStatusPage(
       title: title,

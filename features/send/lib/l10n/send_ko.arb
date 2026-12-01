@@ -485,10 +485,6 @@
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "sendViewDetails": "더 보기",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
-  },
   "transactionNetworkLiquid": "제품정보",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"

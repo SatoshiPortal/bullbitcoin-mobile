@@ -599,10 +599,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "buyViewDetails": "Jaankari dekho",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "buyAccelerateTransaction": "Transaction Tez Karo",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1106,10 +1102,6 @@
   "@sellSendPaymentNetworkFees": {
     "description": "Field label for network fees"
   },
-  "sellViewDetailsButton": "Details dekho",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
-  },
   "sellKycPendingTitle": "KYC ID Verification Baaki Hai",
   "@sellKycPendingTitle": {
     "description": "Title shown when KYC verification is pending"
@@ -1185,10 +1177,6 @@
   "payQrCode": "QR Code",
   "@payQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payViewDetails": "Details dekhein",
-  "@payViewDetails": {
-    "description": "Button to view order details"
   },
   "paySinpeReceipt": "SINPE Receipt",
   "@paySinpeReceipt": {
@@ -1421,8 +1409,6 @@
   "exchangeOrderAboveMaximum": "Maximum amount {amount} {currency} hai",
   "exchangePayeeInactive": "Yeh recipient abhi Confidential SEPA ke liye activate nahi hua hai.",
   "exchangeWriteGateBusy": "Exchange ki ek aur request abhi chal rahi hai. Uske poora hone ka intezaar karein, phir dobara try karein.",
-  "exchangeWriteGateUnsettled": "Exchange ki ek pichhli request abhi check ho rahi hai. Uske settle hone ke baad dobara try karein.",
-  "exchangeWriteGateJournalUnreadable": "Hum exchange ki aapki pichhli requests check nahi kar sake. Dobara try karein.",
   "exchangeStepUnverified": "Hum check nahi kar sake ki exchange ko yeh mila ya nahi. Naya shuru karne se pehle dobara check karein.",
   "exchangeStepTimedOut": "Ismein ummeed se zyada samay lag raha hai. Aap dobara check kar sakte hain ya abhi chhodkar baad mein laut sakte hain.",
   "exchangeAmountNoRate": "Bitcoin ki price abhi available nahi hai. Dobara try karein.",

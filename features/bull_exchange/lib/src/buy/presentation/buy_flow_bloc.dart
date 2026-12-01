@@ -127,12 +127,6 @@ BuyFlowCalls buyFlowCallsOf(
         Ok(:final value) => value.buyEnabled,
         Err() => false,
       };
-      // A journal that can't be read leaves no entry to start from; the
-      // write gate then refuses the confirm itself (JournalUnreadable).
-      final entries = switch (await exchange.openUnknownWrites()) {
-        Ok(:final value) => value,
-        Err() => const <UnknownWrite>[],
-      };
       if (listed == null) {
         return const ReadUnreachable('payout wallets', isNetwork: false);
       }
@@ -142,7 +136,6 @@ BuyFlowCalls buyFlowCallsOf(
             summary: value,
             wallets: listed,
             payjoinAllowed: payjoinAllowed,
-            openEntries: entries,
           ),
         ),
         ReadMissing() => const ReadMissing(),
@@ -199,8 +192,6 @@ BuyFlowCalls buyFlowCallsOf(
             payjoinBip21: receiver?.bip21,
           );
         },
-        journalUnknown: (request) =>
-            exchange.journalUnknownOrderCreate(session, request.journal),
       );
       final attached = receiver;
       if (attached == null) return answer;
@@ -228,7 +219,7 @@ BuyFlowCalls buyFlowCallsOf(
     findCreated: (request, sentAt) async {
       switch (await orders.getOrders(type: OrderType.buy)) {
         case Ok(:final value):
-          final found = findCreatedOrder(request.journal, sentAt, value);
+          final found = findCreatedOrder(request.sent, sentAt, value);
           if (found is! BuyOrder) return const ReadMissing();
           if (bip21ByRequest[request] case final bip21?) {
             bip21ByOrder[found.orderId] = bip21;

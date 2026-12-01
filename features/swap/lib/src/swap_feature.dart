@@ -21,7 +21,7 @@ import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:sync/sync.dart' show SyncFailure, WalletKey;
 import 'package:sync/write.dart';
-import 'package:transactions/transactions.dart';
+import 'package:transactions/transactions.dart' show Transactions;
 
 import 'autoswap/autoswap_watcher.dart';
 import 'autoswap/data/boltz_autoswap_provider.dart';
@@ -118,7 +118,6 @@ abstract interface class SwapFeature implements SwapActivity {
     required Receive receive,
     required Labels labels,
     required Transactions transactions,
-    required SettlementPoll pollSettlement,
     required SwapSyncPort Function() scheduler,
     required ArkTransferFacade? Function() ark,
   }) {
@@ -210,7 +209,6 @@ abstract interface class SwapFeature implements SwapActivity {
           loadArk,
           ReviewInternalArkTransferUsecase(loadArk, receive),
         ),
-        pollSettlement: pollSettlement,
       ),
       swapSettingsRoute(swaps, swaps, swaps.boltz),
     ];

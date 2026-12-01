@@ -16,6 +16,8 @@ extension TransactionFailureL10n on TransactionFailure {
       context.loc.transactionPayjoinOriginalUnavailable,
     TransactionPayjoinBroadcastFailure() =>
       context.loc.transactionPayjoinBroadcastFailed,
+    TransactionPayjoinProposalRetryFailure() =>
+      context.loc.transactionPayjoinRetryFailed,
     TransactionLabelLimitFailure() => context.loc.transactionLabelLimitReached,
     TransactionSwapRetryFailure() =>
       context.loc.transactionDetailSwapRetryFailed,

@@ -27,17 +27,9 @@
   "@okButton": {
     "description": "Button to dismiss coming soon message"
   },
-  "receiveWaitForPayjoin": "انتظر المرسل لإنهاء صفقة الدفع",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
   "swapTransferTitle": "مبادلة",
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
-  },
-  "receivePaymentReceived": "تم استلام الدفع!",
-  "@receivePaymentReceived": {
-    "description": "Success message after receiving payment"
   },
   "appStartupErrorMessage": "فشل تشغيل التطبيق. حاول إيقاف التطبيق بالكامل وإعادة تشغيله. إذا استمر الخطأ، تواصل مع الدعم وشارك السجلات.",
   "@appStartupErrorMessage": {
@@ -60,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLiquidConfirmationMessage": "سيتأكد خلال ثواني",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
   "receiveLightningInvoice": "فاتورة البرق",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -76,10 +64,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "receivePaymentNormally": "السداد عادة",
-  "@receivePaymentNormally": {
-    "description": "Option to receive payment without payjoin if it fails"
-  },
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -88,10 +72,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "receiveBitcoinConfirmationMessage": "ستستغرق صفقة (بيتكوين) بعض الوقت لتأكيدها.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
   "receiveTotalFee": "المجموع",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
@@ -99,10 +79,6 @@
   "closeDialogButton": "اقترب",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "receivePaymentInProgress": "المدفوعات الجارية",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
   },
   "receiveLiquid": "سائل",
   "@receiveLiquid": {
@@ -124,17 +100,9 @@
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
   },
-  "receivePayjoinInProgress": "بيجوين قيد التنفيذ",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
   "receiveLightning": "البرق",
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receivePayjoinFailQuestion": "لا وقت للانتظار أو لم يفشل الراتب في جانب المرسل؟?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
@@ -147,10 +115,6 @@
   "amountLabel": "المبلغ",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveDetails": "التفاصيل",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "receiveFeeExplanation": "وسيخصم هذا الرسم من المبلغ المرسل",
   "@receiveFeeExplanation": {

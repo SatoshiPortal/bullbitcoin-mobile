@@ -7,7 +7,6 @@ import 'package:bull_exchange/src/exchange_answers.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:primitives/primitives.dart';
 
 /// The exchange calls of AutoBuy, bound to one session.
 typedef AutoBuyCalls = ({
@@ -27,15 +26,8 @@ AutoBuyCalls autoBuyCallsOf(Exchange exchange, ExchangeSession session) {
       // One after the other: a record `.wait` would wrap a programmer error
       // of either read in a ParallelWaitError instead of rethrowing it.
       final read = await summary();
-      final entries = await exchange.openUnknownWrites();
-      // A journal that can't be read leaves no entry to start from; the
-      // write gate then refuses the write itself (JournalUnreadable).
-      final open = switch (entries) {
-        Ok(:final value) => value,
-        Err() => const <UnknownWrite>[],
-      };
       return switch (read) {
-        ReadGot(:final value) => ReadGot(AutoBuyContext(value, open)),
+        ReadGot(:final value) => ReadGot(AutoBuyContext(value)),
         ReadMissing() => const ReadMissing(),
         ReadUnreachable(:final reason, :final isNetwork) => ReadUnreachable(
           reason,

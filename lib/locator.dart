@@ -3,7 +3,6 @@ import 'dart:io' show File;
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
-import 'package:sync/storage.dart' show SyncFreshness;
 import 'package:sync/write.dart'
     show ElectrumSync, ForegroundWalletSynchronization, WalletNativeRuntime;
 
@@ -71,8 +70,6 @@ import 'package:bb_mobile/core_locator.dart';
 import 'package:bb_mobile/native_runtime_setup.dart';
 import 'package:settings/setup.dart' show SettingsRecoverBullBindings;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/migration.dart';
-import 'package:legacy_storage/coordination.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:settings/settings.dart';
 import 'package:transactions/routes.dart';
@@ -191,7 +188,6 @@ class AppLocator {
       locator<DefaultWalletProvisioning>(),
     );
     locator.registerSingleton<RecoverBullWalletPort>(wallets);
-    final family = settings.path == databasePath ? null : 'regtest';
     final feature = await RecoverBullFeature.mount(
       server: settings.server,
       secrets: locator<Secrets>(),
@@ -200,14 +196,13 @@ class AppLocator {
       permission: locator<RecoverBullPermissionPort>(),
       routes: locator<RecoverBullRoutePort>(),
       clients: locator<TorHttpClientFactory>(),
-      admission: locator<RuntimeAdmission>(),
+      regtest: settings.path != databasePath,
       inventory: locator<SecretsInventory>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       normalBackups: locator<RecoverBullWalletBackups>(),
       regtestBackups: locator<RecoverBullWalletBackups>(
         instanceName: 'regtest',
       ),
-      cutover: locator<RecoverBullCutover>(instanceName: family),
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,
@@ -554,14 +549,6 @@ class AppLocator {
     );
     final native = locator<WalletNativeRuntime>();
     final electrumSync = locator<ElectrumSync>();
-    locator.registerSingleton(
-      locator<SyncFreshness>().recordCompletions(
-        electrumSync.finished.map((event) => event.key),
-        inventory,
-      ),
-      instanceName: 'syncFreshness',
-      dispose: (subscription) => subscription.cancel(),
-    );
     OverviewSynchronization overviewSync() =>
         locator<OverviewSynchronization>();
     locator.registerSingleton(
@@ -643,7 +630,6 @@ class AppLocator {
         openHome: (context) => context.goNamed(WalletRoute.walletHome.name),
         openPayjoinSettings: (context) =>
             context.pushNamed(SettingsRoute.payjoinSettings.name),
-        successAnimation: AssetImage(Assets.animations.successTick.path),
         orderSwapUnderReview: (order) =>
             OrderSwapUnderReviewCard(orderSwap: order),
       ),
@@ -692,8 +678,6 @@ class AppLocator {
         receive: locator<Receive>(),
         labels: locator<Labels>(),
         transactions: locator<Transactions>(),
-        pollSettlement: (id, {required isActive}) =>
-            overviewSync().coordinator.pollWallet(id, isActive: isActive),
         scheduler: () => locator<SwapSyncPort>(),
         ark: () => locator.isRegistered<ArkTransferFacade>()
             ? locator<ArkTransferFacade>()

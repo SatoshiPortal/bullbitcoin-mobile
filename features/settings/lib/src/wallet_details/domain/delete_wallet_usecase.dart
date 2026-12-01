@@ -4,6 +4,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/custody.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
+import 'package:signers/storage.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:sync/sync.dart' show WalletKey;
@@ -12,8 +13,9 @@ import 'package:sync/write.dart' show WalletNativeLifecycle;
 import 'wallet_details_failure.dart';
 
 /// Deletes one non-default wallet, fail-closed: every check that cannot
-/// prove the deletion safe refuses it, and the seed is trashed only once no
-/// remaining wallet, in any view or owner, references it.
+/// prove the deletion safe refuses it, the seed is trashed only once no
+/// remaining wallet, in any view or owner, references it, and the
+/// signer-device association is removed only after the deletion is confirmed.
 class DeleteWalletUsecase {
   final SecretsInventory _inventory;
   final WalletNativeLifecycle _native;
@@ -21,6 +23,7 @@ class DeleteWalletUsecase {
   final OrderSwaps _orders;
   final SeedReferences _references;
   final Secrets _secrets;
+  final SignerDevices _signerDevices;
 
   const DeleteWalletUsecase({
     required this._inventory,
@@ -29,6 +32,7 @@ class DeleteWalletUsecase {
     required this._orders,
     required this._references,
     required this._secrets,
+    required this._signerDevices,
   });
 
   @useResult
@@ -93,6 +97,16 @@ class DeleteWalletUsecase {
       );
     }
     log.fine('Wallet deleted outcome=ok');
+
+    // The association decorates a wallet that no longer exists. An orphan row
+    // is recoverable; failing the deletion the user asked for is not, so this
+    // best-effort cleanup never turns a confirmed deletion into an error.
+    switch (await _signerDevices.remove(walletId)) {
+      case Ok():
+        log.fine('Signer device deleted source=wallet_cleanup');
+      case Err():
+        log.warning('Signer device cleanup failed reason=unavailable');
+    }
 
     // Bitcoin and Liquid default wallets share a seed, so it goes only with
     // the last locally signing wallet derived from it (#2324). A watch-only

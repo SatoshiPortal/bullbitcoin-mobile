@@ -1,11 +1,20 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_payjoin/src/data/local_payjoin_datasource.dart';
+import 'package:bull_payjoin/src/data/payjoin_database.dart';
 import 'package:bull_payjoin/src/data/payjoin_model.dart';
+import 'package:bull_payjoin/src/data/payjoin_policy_store.dart';
+import 'package:bull_payjoin/src/engine/payjoin_runtime.dart';
+import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:bull_payjoin/testing.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:payjoin/payjoin.dart' show OhttpKeys;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
@@ -155,15 +164,47 @@ final class _SigningWallet extends _WalletPort {
 
 final class _GatedFees extends _FeesPort {
   final gate = Completer<void>();
+  bool started = false;
 
   @override
   Future<FeeRate> fastestFeeRate({required BitcoinNetwork network}) async {
+    started = true;
     await gate.future;
     return FeeRate(10);
   }
 }
 
+// Public OHTTP key configuration from payjoin-test-utils.
+const _ohttpKeyConfig =
+    'AQAWBFJz2qj2TN+Ajx6UA5gJ9kf8Icposr0x5zCpxX3zaISy54JuL6GtK58jiBV2WqZ7H1bMcsZpg0BpiYaHgO5Zmx8ABAABAAM=';
+
+OhttpKeys _ohttpKeys() =>
+    OhttpKeys.decode(bytes: base64Decode(_ohttpKeyConfig));
+
+/// Holds key discovery open and records the directories it was asked for, so a
+/// test can see when discovery started and decide when and how it answers.
+final class _GatedDiscovery {
+  final List<String> directories = [];
+  final gate = Completer<OhttpKeys>();
+
+  bool get started => directories.isNotEmpty;
+
+  OhttpKeysFetcher get fetcher =>
+      ({required ohttpRelayUrl, required directoryUrl, required timeout}) {
+        directories.add(directoryUrl);
+        return gate.future;
+      };
+}
+
+/// A discovery that reaches no directory, as an offline device's would.
+OhttpKeysFetcher _unreachableDiscovery() =>
+    ({required ohttpRelayUrl, required directoryUrl, required timeout}) async {
+      throw const SocketException('no directory');
+    };
+
 void main() {
+  // These tests read a created session's row through a second connection.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late Directory directory;
   late RegtestTlsFixture fixture;
   setUpAll(() async {
@@ -181,20 +222,23 @@ void main() {
     PayjoinLogPort? log,
     bool offline = false,
     PayjoinWalletPort? wallet,
+    PayjoinFeesPort? fees,
     PayjoinRegtestProfile? profile,
     RegtestHostProfile? host,
     PayjoinLegacyDataPort? legacy,
     Future<bool> Function()? isCurrent,
+    OhttpKeysFetcher? ohttpKeysFetcher,
   }) {
     return openPayjoinForTesting(
       regtestProfile: profile,
       regtestHostProfile: host,
       isCurrent: isCurrent,
+      ohttpKeysFetcher: ohttpKeysFetcher,
       codec: const TestPayjoinCodec(),
       databasePath: '${directory.path}/payjoin.sqlite',
       wallet: wallet ?? _WalletPort(),
       blockchain: _BlockchainPort(),
-      fees: _FeesPort(),
+      fees: fees ?? _FeesPort(),
       transactions: _TransactionPort(offline: offline),
       labels: _LabelsPort(),
       legacyData: legacy ?? const _LegacyData(),
@@ -666,9 +710,11 @@ void main() {
       PayjoinWalletPort? wallet,
       Future<bool> Function()? isCurrent,
       PayjoinFeesPort? fees,
+      OhttpKeysFetcher? ohttpKeysFetcher,
     }) async {
       final lifecycle = switch (await openPayjoinForTesting(
         isCurrent: isCurrent,
+        ohttpKeysFetcher: ohttpKeysFetcher,
         codec: const TestPayjoinCodec(),
         databasePath: '${directory.path}/payjoin.sqlite',
         wallet: wallet ?? _WalletPort(),
@@ -750,7 +796,20 @@ void main() {
       'a lock while the receiver waits for fees creates no session',
       () async {
         final fees = _GatedFees();
-        final runtime = await wrapped(fees: fees);
+        final discovery = _GatedDiscovery();
+        final runtime = await wrapped(
+          fees: fees,
+          ohttpKeysFetcher: discovery.fetcher,
+        );
+        // The receiver has to be permitted, or key discovery would refuse it
+        // before the lock is even observable.
+        expect(
+          await runtime.payjoin.policy.setActionEnabled(
+            PayjoinAction.receive,
+            enabled: true,
+          ),
+          isA<Ok>(),
+        );
 
         final starting = runtime.payjoin.receiver.start(
           StartPayjoinReceiver(
@@ -761,6 +820,7 @@ void main() {
         );
         await pumpEventQueue();
         final suspending = runtime.suspend();
+        discovery.gate.complete(_ohttpKeys());
         fees.gate.complete();
 
         final result = await starting;
@@ -775,5 +835,302 @@ void main() {
         await suspending;
       },
     );
+  });
+
+  group('receiver preparation', () {
+    /// Pumps the event loop until [ready] holds, failing after a bounded number
+    /// of turns so a preparation that never gets there fails instead of hanging.
+    Future<void> until(
+      bool Function() ready,
+      String what, {
+      int attempts = 200,
+    }) async {
+      for (var attempt = 0; attempt < attempts; attempt++) {
+        if (ready()) return;
+        await pumpEventQueue();
+      }
+      fail(what);
+    }
+
+    /// Opens a regtest runtime with receiving enabled. The fixture profile's
+    /// directories are local, so a poll armed by a created session cannot leave
+    /// the machine, and key discovery is replaced by [ohttpKeysFetcher] so a
+    /// test decides when it answers.
+    Future<PayjoinLifecycle> openReceiving({
+      PayjoinFeesPort? fees,
+      Future<bool> Function()? isCurrent,
+      required OhttpKeysFetcher ohttpKeysFetcher,
+      PayjoinLogPort? log,
+    }) async {
+      final lifecycle = switch (await open(
+        profile: fixture.profile,
+        fees: fees,
+        isCurrent: isCurrent,
+        ohttpKeysFetcher: ohttpKeysFetcher,
+        log: log,
+      )) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      addTearDown(lifecycle.dispose);
+      final enabled = await lifecycle.payjoin.policy.setActionEnabled(
+        PayjoinAction.receive,
+        enabled: true,
+      );
+      expect(enabled, isA<Ok>());
+      return lifecycle;
+    }
+
+    StartPayjoinReceiver receiverRequest() => StartPayjoinReceiver(
+      walletId: 'wallet-1',
+      network: BitcoinNetwork.regtest,
+      // BIP 173 test vector: a valid bech32 P2WPKH address the PDK accepts.
+      address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
+    );
+
+    String regtestDatabasePath() => '${directory.path}/payjoin-regtest.sqlite';
+
+    /// The cap the created session was stored with, read back from its row.
+    Future<BigInt?> storedMaxFeeRate(String id) async {
+      final database = openPayjoinDatabaseForTesting(regtestDatabasePath());
+      try {
+        final model = await LocalPayjoinDatasource(db: database)
+            .fetchReceiver(id);
+        return model?.maxFeeRateSatPerVb;
+      } finally {
+        await database.close();
+      }
+    }
+
+    Future<List<PayjoinReceiverModel>> storedReceivers() async {
+      final database = openPayjoinDatabaseForTesting(regtestDatabasePath());
+      try {
+        return await LocalPayjoinDatasource(db: database).fetchReceivers();
+      } finally {
+        await database.close();
+      }
+    }
+
+    test('the fee estimate and key discovery are both in flight before either '
+        'answers, and the receiver keeps the fee-derived cap', () async {
+      final fees = _GatedFees();
+      final discovery = _GatedDiscovery();
+      final lifecycle = await openReceiving(
+        fees: fees,
+        ohttpKeysFetcher: discovery.fetcher,
+      );
+
+      final starting = lifecycle.payjoin.receiver.start(receiverRequest());
+      await until(() => fees.started, 'the fee estimate never went out');
+      await until(
+        () => discovery.started,
+        'key discovery did not start while the fee estimate was pending',
+      );
+
+      discovery.gate.complete(_ohttpKeys());
+      fees.gate.complete();
+
+      final result = await starting;
+      final session = switch (result) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      expect(session, isA<PayjoinReceiverSession>());
+      expect(await storedMaxFeeRate(session.id), BigInt.from(30));
+    });
+
+    test('a fee estimate answered first still caps the receiver', () async {
+      final fees = _GatedFees();
+      final discovery = _GatedDiscovery();
+      final lifecycle = await openReceiving(
+        fees: fees,
+        ohttpKeysFetcher: discovery.fetcher,
+      );
+
+      final starting = lifecycle.payjoin.receiver.start(receiverRequest());
+      await until(() => discovery.started, 'key discovery never started');
+
+      fees.gate.complete();
+      discovery.gate.complete(_ohttpKeys());
+
+      final result = await starting;
+      final session = switch (result) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      expect(await storedMaxFeeRate(session.id), BigInt.from(30));
+    });
+
+    test(
+      'no reachable directory fails the receiver without waiting for the fee',
+      () async {
+        final log = _LogPort();
+        final fees = _GatedFees();
+        final lifecycle = await openReceiving(
+          fees: fees,
+          log: log,
+          ohttpKeysFetcher: _unreachableDiscovery(),
+        );
+
+        final result = await lifecycle.payjoin.receiver.start(
+          receiverRequest(),
+        );
+
+        expect(
+          (result as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
+          isA<PayjoinProtocolRejectedFailure>(),
+        );
+        expect(fees.started, isTrue, reason: 'the fee estimate did go out');
+        expect(
+          fees.gate.isCompleted,
+          isFalse,
+          reason: 'the failure did not wait for the fee estimate',
+        );
+        final failed = log.events.singleWhere(
+          (event) => event.code == PayjoinLogCode.sessionStartFailed,
+        );
+        expect(failed.role, PayjoinLogRole.receiver);
+        expect(failed.error, isNotNull);
+        expect(await storedReceivers(), isEmpty);
+
+        // Release the abandoned fee estimate so its deadline timer is dropped.
+        fees.gate.complete();
+      },
+      timeout: const Timeout(Duration(seconds: 15)),
+    );
+
+    test('a fee estimate that never answers gives up at the floor', () async {
+      // The preparation budget is a wall-clock deadline, so the test runs the
+      // runtime on fake time: in-memory storage keeps every await in this
+      // isolate, and therefore in the fake zone.
+      final database = PayjoinDatabase.forTesting(NativeDatabase.memory());
+      final policy = PayjoinPolicyStore(database);
+      await policy.ensureDefaults();
+      await policy.setActionEnabled(PayjoinAction.receive, enabled: true);
+
+      final fees = _GatedFees();
+      final opened = await openPayjoinWithStorage(
+        openStorage: (_) async => Ok((database: database, close: () async {})),
+        wallet: _WalletPort(),
+        blockchain: _BlockchainPort(),
+        fees: fees,
+        transactions: _TransactionPort(),
+        labels: _LabelsPort(),
+        log: _LogPort(),
+        codec: const TestPayjoinCodec(),
+        regtestProfile: fixture.profile,
+        ohttpKeysFetcher: ({
+          required ohttpRelayUrl,
+          required directoryUrl,
+          required timeout,
+        }) async => _ohttpKeys(),
+      );
+      final lifecycle = switch (opened) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+
+      BigInt? storedMaxFeeRate;
+      fakeAsync((async) {
+        Result<PayjoinReceiverSession, PayjoinFailure>? outcome;
+        lifecycle.payjoin.receiver.start(receiverRequest()).then((result) {
+          outcome = result;
+        });
+        async.elapse(Duration.zero);
+
+        expect(fees.started, isTrue);
+        expect(outcome, isNull, reason: 'the fee estimate is still in flight');
+
+        async.elapse(const Duration(seconds: 31));
+
+        expect(outcome, isA<Ok<PayjoinReceiverSession, PayjoinFailure>>());
+        final session =
+            (outcome as Ok<PayjoinReceiverSession, PayjoinFailure>).value;
+        LocalPayjoinDatasource(db: database)
+            .fetchReceiver(session.id)
+            .then((model) => storedMaxFeeRate = model?.maxFeeRateSatPerVb);
+        async.elapse(Duration.zero);
+
+        // The runtime and its storage were opened in this fake zone, so their
+        // close futures only settle on fake time: teardown runs here.
+        unawaited(lifecycle.dispose());
+        unawaited(database.close());
+        async.flushMicrotasks();
+      });
+
+      expect(
+        storedMaxFeeRate,
+        BigInt.from(PayjoinConstants.minMaxFeeRateSatPerVb),
+      );
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    test('a suspension during preparation creates no session', () async {
+      final fees = _GatedFees();
+      final discovery = _GatedDiscovery();
+      final lifecycle = switch (await open(
+        profile: fixture.profile,
+        fees: fees,
+        ohttpKeysFetcher: discovery.fetcher,
+      )) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      final runtime = RecoverablePayjoin(() async => Ok(lifecycle));
+      addTearDown(runtime.dispose);
+      expect(
+        await lifecycle.payjoin.policy.setActionEnabled(
+          PayjoinAction.receive,
+          enabled: true,
+        ),
+        isA<Ok>(),
+      );
+
+      final starting = runtime.payjoin.receiver.start(receiverRequest());
+      await until(() => discovery.started, 'key discovery never started');
+      final suspending = runtime.suspend();
+      discovery.gate.complete(_ohttpKeys());
+      fees.gate.complete();
+
+      final result = await starting;
+      expect(
+        (result as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
+        isA<PayjoinUnavailableFailure>().having(
+          (failure) => failure.logMessage,
+          'revocation',
+          contains('suspended'),
+        ),
+      );
+      await suspending;
+      expect(await storedReceivers(), isEmpty);
+    });
+
+    test('a stale runtime during preparation creates no session', () async {
+      var current = true;
+      final fees = _GatedFees();
+      final discovery = _GatedDiscovery();
+      final lifecycle = await openReceiving(
+        fees: fees,
+        isCurrent: () async => current,
+        ohttpKeysFetcher: discovery.fetcher,
+      );
+
+      final starting = lifecycle.payjoin.receiver.start(receiverRequest());
+      await until(() => discovery.started, 'key discovery never started');
+
+      current = false;
+      discovery.gate.complete(_ohttpKeys());
+      fees.gate.complete();
+
+      final result = await starting;
+      expect(
+        (result as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
+        isA<PayjoinUnavailableFailure>().having(
+          (failure) => failure.logMessage,
+          'revocation',
+          contains('family changed'),
+        ),
+      );
+      expect(await storedReceivers(), isEmpty);
+    });
   });
 }
