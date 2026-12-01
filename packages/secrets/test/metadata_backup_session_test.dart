@@ -1,0 +1,176 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart';
+import 'package:secrets/secrets.dart';
+import 'package:secrets/src/crypto/derivers/derivers.dart';
+import 'package:secrets/testing.dart';
+
+import 'support/open_inventory.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'view members open a batch; passphrases and sessions stay distinct',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'metadata-backup-',
+      );
+      final opened = await openFreshInventory(directory);
+      final inventory = opened.inventory;
+      final secrets = Secrets(
+        scratchDirectory: () async => directory.path,
+        authority: opened.authority,
+      );
+      try {
+        const words = [
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'abandon',
+          'about',
+        ];
+        final first = valueOf(
+          await secrets.import(words: words, language: Language.english),
+        );
+        final other = valueOf(
+          await secrets.import(
+            words: words,
+            language: Language.english,
+            passphrase: 'test-only',
+          ),
+        );
+        final session = valueOf(await inventory.backupSession());
+        final plaintext = Uint8List.fromList(utf8.encode('hello'));
+
+        expect(
+          await inventory.sealMetadataBackup(
+            session: session,
+            secrets: secrets,
+            fingerprint: first.id,
+            plaintext: plaintext,
+          ),
+          isA<Err>(),
+          reason: 'stored secrets outside this view are not eligible',
+        );
+        valueOf(
+          await inventory.registerWallet(localWallet('first', first.id.hex)),
+        );
+        valueOf(
+          await inventory.registerWallet(localWallet('other', other.id.hex)),
+        );
+        final encrypted = valueOf(
+          await inventory.sealMetadataBackup(
+            session: session,
+            secrets: secrets,
+            fingerprint: first.id,
+            plaintext: plaintext,
+          ),
+        );
+        final wrong = valueOf(
+          await inventory.openMetadataBackups(
+            session: session,
+            secrets: secrets,
+            envelopes: [encrypted],
+            candidates: {other.id},
+          ),
+        );
+        expect(wrong, [null]);
+        final result = valueOf(
+          await inventory.openMetadataBackups(
+            session: session,
+            secrets: secrets,
+            envelopes: [
+              Uint8List.fromList([1, 2]),
+              encrypted,
+            ],
+          ),
+        );
+        expect(result[0], isNull);
+        expect(result[1]?.fingerprint, first.id);
+        expect(result[1]?.plaintext, plaintext);
+
+        final rawSeed = Uint8List.fromList(List<int>.filled(64, 7));
+        final rawFingerprint = Deriver.fingerprint.fingerprint(rawSeed);
+        final storage = FakeSecureStoragePlatform(
+          entries: {
+            'seed_${rawFingerprint.hex}': jsonEncode({
+              'bytes': rawSeed,
+              'runtimeType': 'bytes',
+            }),
+          },
+        ).install();
+        valueOf(
+          await inventory.registerWallet(
+            localWallet('raw', rawFingerprint.hex),
+          ),
+        );
+        final readsBeforeInvalid = storage.reads;
+        final invalid = valueOf(
+          await inventory.openMetadataBackups(
+            session: session,
+            secrets: secrets,
+            envelopes: [
+              Uint8List.fromList([1, 2]),
+            ],
+          ),
+        );
+        expect(invalid, [null]);
+        expect(storage.reads, readsBeforeInvalid);
+        final rawEnvelope = valueOf(
+          await inventory.sealMetadataBackup(
+            session: session,
+            secrets: secrets,
+            fingerprint: rawFingerprint,
+            plaintext: plaintext,
+          ),
+        );
+        final rawOpened = valueOf(
+          await inventory.openMetadataBackups(
+            session: session,
+            secrets: secrets,
+            envelopes: [rawEnvelope],
+            candidates: {rawFingerprint},
+          ),
+        );
+        expect(rawOpened.single?.fingerprint, rawFingerprint);
+        expect(rawOpened.single?.plaintext, plaintext);
+
+        await inventory.lock();
+        valueOf(await inventory.resumeUnprotected());
+        expect(
+          await inventory.openMetadataBackups(
+            session: session,
+            secrets: secrets,
+            envelopes: [encrypted],
+          ),
+          isA<Err>(),
+        );
+        expect(
+          await inventory.sealMetadataBackup(
+            session: session,
+            secrets: secrets,
+            fingerprint: first.id,
+            plaintext: plaintext,
+          ),
+          isA<Err>(),
+        );
+      } finally {
+        await inventory.close();
+        await opened.admission.close();
+        await directory.delete(recursive: true);
+      }
+    },
+  );
+}
