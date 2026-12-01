@@ -5,6 +5,7 @@ import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 
 import 'package:bull_ui/bull_ui.dart' show BullThemeX;
+import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinSenderSession;
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/domain/transaction_failure.dart';
 import 'package:transactions/payment_status.dart' show directPaymentProgress;
@@ -17,6 +18,7 @@ import 'package:transactions/src/presentation/blocs/transaction_details/transact
 import 'package:transactions/src/domain/transaction_label_policy.dart';
 import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
 import 'package:transactions/src/ui/widgets/broadcast_payjoin_original_tx_button.dart';
+import 'package:transactions/src/ui/widgets/payjoin_sender_recovery.dart';
 import 'package:transactions/src/ui/widgets/order_swap_status_description.dart';
 import 'package:transactions/src/ui/widgets/retry_swap_button.dart';
 import 'package:transactions/src/ui/widgets/swap_progress_indicator.dart';
@@ -249,6 +251,20 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
             onDetails: () => _show(TransactionDetailsView.details),
           );
     final target = statusState.settlementTarget;
+    final payjoin = detailsState.payjoin;
+    // The recovery of a Payjoin this wallet sends: the paused reason and its
+    // retry, and the imminent fallback countdown. The Send page owned them
+    // before the handoff; without them a paused proposal could never be
+    // retried from the only screen left. Kept in both views: the details open
+    // first while an action is pending, the status bottom still states it.
+    final payjoinRecovery =
+        payjoin is PayjoinSenderSession && payjoinSenderRecoveryVisible(payjoin)
+        ? PayjoinSenderRecovery(payjoin: payjoin)
+        : null;
+    final payjoinRecoveryBottom =
+        payjoin is PayjoinSenderSession && payjoinSenderRecoveryVisible(payjoin)
+        ? PayjoinSenderRecovery(payjoin: payjoin, showReason: false)
+        : null;
 
     return BlocListener<TransactionDetailsCubit, TransactionDetailsState>(
       listenWhen: (previous, current) =>
@@ -288,7 +304,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           progress: animation.progress,
                           status: animation.status,
                           statusTag: animation.status,
-                          bottom: waiting ? retry : null,
+                          bottom: waiting ? retry : payjoinRecoveryBottom,
                           onBack: closeScreen,
                           onDone: () {},
                         ),
@@ -326,6 +342,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           context,
                           closeScreen: closeScreen,
                           canPopBack: canPopBack,
+                          payjoinRecovery: payjoinRecovery,
                         ),
                 ),
               ],
@@ -340,6 +357,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     BuildContext context, {
     required VoidCallback closeScreen,
     required bool canPopBack,
+    Widget? payjoinRecovery,
   }) {
     final actions = widget.actions;
     final isLoading = context.select(
@@ -415,6 +433,9 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       ],
       amount: const TransactionDetailsAmount(),
       beforeDetails: [
+        // Placed before the details rows so the paused reason and its retry
+        // are the first thing read, not a row buried under amounts.
+        if (payjoinRecovery != null) ...[payjoinRecovery, const Gap(16)],
         if (isOngoingSwap == true && swap != null) ...[
           SwapStatusDescription(swap: swap),
           if (swap.requiresAction) ...[

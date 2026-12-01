@@ -272,5 +272,8 @@
   "transactionListPending": "En attente",
   "viewerCopyLinkDisclosePayjoin": "Copier le lien (révèle le Payjoin)",
   "viewerViewInExplorerDisclosePayjoin": "Voir dans l’explorateur (révèle le Payjoin)",
-  "transactionPayjoinSentWithout": "Envoyé sans Payjoin : le destinataire n’a pas terminé le Payjoin, donc une transaction classique a été diffusée."
+  "transactionPayjoinSentWithout": "Envoyé sans Payjoin : le destinataire n’a pas terminé le Payjoin, donc une transaction classique a été diffusée.",
+  "transactionPayjoinPaused": "Ce paiement Payjoin est en pause car le portefeuille ne peut pas continuer en toute sécurité. Ses entrées restent réservées. Actualisez le portefeuille ou utilisez Rechercher les transactions manquantes, puis réessayez cette proposition tant qu’elle est valide. Si elle a expiré, vérifiez le paiement dans Transactions avant toute autre action.",
+  "transactionPayjoinFallbackCountdown": "Passage à un paiement classique dans",
+  "transactionPayjoinRetryFailed": "Impossible de relancer la proposition Payjoin. Ses entrées restent réservées ; réessayez tant que la proposition est encore valide."
 }

@@ -38,6 +38,7 @@ export 'src/domain/usecases/get_wallet_transaction_usecase.dart';
 export 'src/domain/usecases/label_exchange_orders_usecase.dart';
 export 'src/domain/usecases/read_transaction_payment_animations_usecase.dart';
 export 'src/domain/usecases/refresh_transaction_labels_usecase.dart';
+export 'src/domain/usecases/retry_payjoin_proposal_usecase.dart';
 export 'src/domain/usecases/save_transaction_note_usecase.dart';
 export 'src/domain/usecases/save_transactions_csv_usecase.dart';
 export 'src/domain/usecases/watch_payjoin_usecase.dart';
@@ -60,6 +61,7 @@ export 'src/presentation/transaction_payment_animation.dart';
 export 'src/presentation/transaction_failure_l10n.dart';
 export 'src/ui/screens/transaction_details_screen.dart';
 export 'src/ui/widgets/broadcast_payjoin_original_tx_button.dart';
+export 'src/ui/widgets/payjoin_sender_recovery.dart';
 export 'src/ui/widgets/transaction_details_table.dart';
 export 'src/ui/widgets/txs_filter_item.dart';
 

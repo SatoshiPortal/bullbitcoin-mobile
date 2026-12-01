@@ -1055,5 +1055,17 @@
   "transactionPayjoinSentWithout": "Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.",
   "@transactionPayjoinSentWithout": {
     "description": "Explains an aborted Payjoin send: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead."
+  },
+  "transactionPayjoinPaused": "This Payjoin payment is paused because the wallet cannot safely continue. Its inputs remain reserved. Refresh the wallet or use Scan for missing transactions, then retry this proposal while it is still valid. If it has expired, check the payment in Transactions before taking further action.",
+  "@transactionPayjoinPaused": {
+    "description": "A retained Payjoin proposal of a send cannot proceed; inputs stay reserved and only a retry of the same proposal can continue."
+  },
+  "transactionPayjoinFallbackCountdown": "Falling back to a normal payment in",
+  "@transactionPayjoinFallbackCountdown": {
+    "description": "Countdown label before a Payjoin send falls back to broadcasting the original transaction, shown when the session expires within an hour."
+  },
+  "transactionPayjoinRetryFailed": "Could not retry the Payjoin proposal. Its inputs remain reserved; try again while the proposal is still valid.",
+  "@transactionPayjoinRetryFailed": {
+    "description": "A retry of a paused Payjoin proposal failed; the proposal and its reserved inputs are unchanged."
   }
 }

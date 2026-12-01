@@ -24,6 +24,7 @@ import 'package:transactions/src/domain/usecases/get_transactions_by_tx_id_useca
 import 'package:transactions/src/domain/usecases/get_transactions_usecase.dart';
 import 'package:transactions/src/domain/usecases/refresh_transaction_labels_usecase.dart';
 import 'package:transactions/src/domain/usecases/broadcast_original_transaction_usecase.dart';
+import 'package:transactions/src/domain/usecases/retry_payjoin_proposal_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_payjoin_usecase.dart';
@@ -111,6 +112,9 @@ class TransactionsLocator {
     );
     locator.registerFactory<BroadcastOriginalTransactionUsecase>(
       () => BroadcastOriginalTransactionUsecase(locator<PayjoinSender>()),
+    );
+    locator.registerFactory<RetryPayjoinProposalUsecase>(
+      () => RetryPayjoinProposalUsecase(locator<PayjoinSender>()),
     );
     locator.registerFactory<LabelExchangeOrdersUsecase>(
       () => LabelExchangeOrdersUsecase(
@@ -260,6 +264,7 @@ class TransactionsLocator {
             locator<GetTransactionNoteSuggestionsUsecase>(),
         broadcastOriginalTransactionUsecase:
             locator<BroadcastOriginalTransactionUsecase>(),
+        retryPayjoinProposalUsecase: locator<RetryPayjoinProposalUsecase>(),
         retrySwapUsecase: locator<RetrySwapUsecase>(),
       ),
     );

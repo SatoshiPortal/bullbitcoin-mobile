@@ -62,6 +62,9 @@ class _MockWatchTransactionOrderSwapUsecase extends Mock
 
 class _MockRetrySwapUsecase extends Mock implements RetrySwapUsecase {}
 
+class _MockRetryPayjoinProposalUsecase extends Mock
+    implements RetryPayjoinProposalUsecase {}
+
 WalletRegistration _testWallet({String origin = 'w1'}) =>
     walletRegistrationForTesting(
       id: origin,
@@ -139,6 +142,7 @@ void main() {
   late _MockWatchTransactionOrderSwapUsecase watchTransactionOrderSwap;
   late _MockGetTransactionOrderUsecase getOrder;
   late _MockRetrySwapUsecase retrySwap;
+  late _MockRetryPayjoinProposalUsecase retryPayjoinProposal;
 
   TransactionDetailsCubit buildCubit({
     GetTransactionSwapUsecase? getTransactionSwapUsecase,
@@ -163,6 +167,7 @@ void main() {
     getTransactionNoteSuggestionsUsecase:
         _MockGetTransactionNoteSuggestionsUsecase(),
     broadcastOriginalTransactionUsecase: broadcastOriginalTransaction,
+    retryPayjoinProposalUsecase: retryPayjoinProposal,
     retrySwapUsecase: retrySwap,
   );
 
@@ -183,6 +188,7 @@ void main() {
     watchTransactionOrderSwap = _MockWatchTransactionOrderSwapUsecase();
     getOrder = _MockGetTransactionOrderUsecase();
     retrySwap = _MockRetrySwapUsecase();
+    retryPayjoinProposal = _MockRetryPayjoinProposalUsecase();
 
     when(() => broadcastOriginalTransaction.canExecute(any())).thenAnswer((
       invocation,

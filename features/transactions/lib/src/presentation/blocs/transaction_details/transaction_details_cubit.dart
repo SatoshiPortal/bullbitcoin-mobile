@@ -6,6 +6,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
 import 'package:transactions/src/domain/usecases/get_wallet_transaction_usecase.dart';
+import 'package:transactions/src/domain/usecases/retry_payjoin_proposal_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_wallet_transaction_by_tx_id_usecase.dart';
 import 'package:labels/labels.dart' show Label;
 import 'package:swaps/order_swaps.dart';
@@ -51,6 +52,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required this._deleteTransactionNoteUsecase,
     required this._getTransactionNoteSuggestionsUsecase,
     required this._broadcastOriginalTransactionUsecase,
+    required this._retryPayjoinProposalUsecase,
     required this._retrySwapUsecase,
   }) : super(const TransactionDetailsState());
 
@@ -73,6 +75,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   _getTransactionNoteSuggestionsUsecase;
   final BroadcastOriginalTransactionUsecase
   _broadcastOriginalTransactionUsecase;
+  final RetryPayjoinProposalUsecase _retryPayjoinProposalUsecase;
   final RetrySwapUsecase _retrySwapUsecase;
 
   /// The load that populated this cubit, so [refresh] can re-run it whichever
@@ -1130,6 +1133,47 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     final payjoin = state.payjoin;
     if (payjoin == null) return Future.value(const Ok(false));
     return _broadcastOriginalTransactionUsecase.canExecute(payjoin);
+  }
+
+  /// Retries the retained proposal of a paused Payjoin send. The Send page
+  /// owns this action only while it is on screen; after the handoff the
+  /// details are the only screen left, and without this a paused proposal
+  /// could never be retried again.
+  bool retryPayjoinProposal() {
+    if (state.isRetryingPayjoinProposal) return false;
+    final payjoin = state.payjoin;
+    if (payjoin is! PayjoinSenderSession || !payjoin.canRetryProposal) {
+      return false;
+    }
+    emit(state.copyWith(isRetryingPayjoinProposal: true, failure: null));
+    unawaited(_retryPayjoinProposal(payjoin));
+    return true;
+  }
+
+  Future<void> _retryPayjoinProposal(PayjoinSenderSession payjoin) async {
+    final result = await _retryPayjoinProposalUsecase.execute(payjoin);
+    if (isClosed) return;
+    switch (result) {
+      case Ok(:final value):
+        // The watcher also observes the session; adopt the retried one so the
+        // paused reason and the retry action go away at once. Only for the
+        // same session: a newer one observed meanwhile must win.
+        final current = state.transaction;
+        emit(
+          state.copyWith(
+            transaction: current != null && current.payjoin?.id == value.id
+                ? current.copyWith(payjoin: value)
+                : current,
+            isRetryingPayjoinProposal: false,
+          ),
+        );
+      case Err(:final failure):
+        // The failure is rendered beside the retry, and the action is re-armed
+        // in the same emit: no branch may leave its button disabled forever.
+        emit(
+          state.copyWith(failure: failure, isRetryingPayjoinProposal: false),
+        );
+    }
   }
 
   Future<void> _resolveBroadcastTransaction(PayjoinSession payjoin) async {
