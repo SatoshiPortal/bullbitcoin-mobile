@@ -128,10 +128,6 @@
   "@wizardNotificationsDescription": {
     "description": "Short line under the notifications switch of the wizard."
   },
-  "wizardSendErrorReports": "Send error reports",
-  "@wizardSendErrorReports": {},
-  "wizardSendErrorReportsDescription": "Send anonymized error reports and diagnostic logs to help fix issues.",
-  "@wizardSendErrorReportsDescription": {},
   "wizardSavingPreferences": "Saving your preferences…",
   "@wizardSavingPreferences": {},
   "wizardStartingWallet": "Starting your wallet…",

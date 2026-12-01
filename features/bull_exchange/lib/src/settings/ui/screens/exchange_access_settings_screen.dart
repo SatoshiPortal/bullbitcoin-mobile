@@ -29,6 +29,7 @@ class ExchangeAccessSettingsScreen extends StatelessWidget {
     required this.onDisabled,
     required this.activationAllowed,
     required this.description,
+    this.footer,
     super.key,
   });
   final VoidCallback onBack;
@@ -37,6 +38,9 @@ class ExchangeAccessSettingsScreen extends StatelessWidget {
   final VoidCallback onDisabled;
   final bool activationAllowed;
   final String description;
+
+  /// Host-provided entries listed below the access controls.
+  final Widget? footer;
 
   Future<bool> _confirmLogout(BuildContext context) async =>
       await BullBottomSheet.show<bool>(
@@ -217,6 +221,10 @@ class ExchangeAccessSettingsScreen extends StatelessWidget {
                                     ? onOpenAccount
                                     : onAuthenticate,
                               ),
+                            ],
+                            if (footer case final footer?) ...[
+                              const Gap(24),
+                              footer,
                             ],
                           ],
                         );

@@ -311,5 +311,7 @@
   "notificationsTitle": "Bildirimler",
   "openSystemSettings": "Sistem ayarlarını aç",
   "permissionsTitle": "İzinler",
-  "settingsSearchPermissionsKeywords": "bildirimler|arka plan görevleri|pil|uyarılar"
+  "settingsSearchPermissionsKeywords": "bildirimler|arka plan görevleri|pil|uyarılar",
+  "errorReportingConsentTitle": "Hata raporlarını gönder",
+  "errorReportingConsentDescription": "Sorunların giderilmesine yardımcı olmak için anonimleştirilmiş hata raporları ve tanılama günlükleri gönderin."
 }

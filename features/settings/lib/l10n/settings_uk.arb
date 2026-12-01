@@ -158,5 +158,7 @@
   "notificationsTitle": "Сповіщення",
   "openSystemSettings": "Відкрити налаштування системи",
   "permissionsTitle": "Дозволи",
-  "settingsSearchPermissionsKeywords": "сповіщення|фонові завдання|батарея|оповіщення"
+  "settingsSearchPermissionsKeywords": "сповіщення|фонові завдання|батарея|оповіщення",
+  "errorReportingConsentTitle": "Надсилати звіти про помилки",
+  "errorReportingConsentDescription": "Надсилайте знеособлені звіти про помилки та діагностичні журнали, щоб допомогти усунути неполадки."
 }

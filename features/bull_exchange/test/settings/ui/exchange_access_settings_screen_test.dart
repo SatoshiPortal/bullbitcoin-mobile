@@ -45,6 +45,41 @@ Widget _screen(ExchangeAccessSettingsBloc bloc) => MaterialApp(
 );
 
 void main() {
+  testWidgets('lists the host footer below the access controls', (
+    tester,
+  ) async {
+    final watch = _Watch();
+    final set = _Set();
+    when(() => watch.current).thenReturn(const ExchangeAccessDisabled());
+    when(watch.execute).thenAnswer((_) => const Stream.empty());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        locale: const Locale('en'),
+        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        supportedLocales: ExchangeLocalizations.supportedLocales,
+        home: BlocProvider<ExchangeAccessSettingsBloc>(
+          create: (_) => ExchangeAccessSettingsBloc(watch, set),
+          child: ExchangeAccessSettingsScreen(
+            description: 'Access description',
+            activationAllowed: true,
+            onBack: () {},
+            onAuthenticate: () async {},
+            onOpenAccount: () {},
+            onDisabled: () {},
+            footer: const Text('Host footer'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Host footer')).dy,
+      greaterThan(tester.getTopLeft(find.text('Access description')).dy),
+    );
+  });
+
   testWidgets('switch has a merged accessible label', (tester) async {
     final semantics = tester.ensureSemantics();
     final watch = _Watch();

@@ -3,9 +3,9 @@ import 'package:wizard/src/wizard_localizations_context.dart';
 import 'package:wizard/src/ui/wizard_page.dart';
 import 'package:wizard/src/ui/widgets/wizard_step_layout.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullText, BullTypographyX, BullSettingsEntryItem, BullSwitch;
-import 'package:settings/settings.dart' show StatisticsConsentSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullText, BullTypographyX;
+import 'package:settings/settings.dart'
+    show ErrorReportingConsentTile, StatisticsConsentSwitch;
 
 class MissionStep extends StatelessWidget {
   const MissionStep({
@@ -37,17 +37,9 @@ class MissionStep extends StatelessWidget {
           SizedBox(height: vGapLg),
           const StatisticsConsentSwitch(),
           Divider(height: 1, color: context.appColors.border),
-          MergeSemantics(
-            child: BullSettingsEntryItem(
-              icon: Icons.bug_report_outlined,
-              contentPadding: EdgeInsets.zero,
-              title: loc.wizardSendErrorReports,
-              subtitle: loc.wizardSendErrorReportsDescription,
-              trailing: BullSwitch(
-                value: reporting,
-                onChanged: onReportingChanged,
-              ),
-            ),
+          ErrorReportingConsentTile(
+            value: reporting,
+            onChanged: onReportingChanged,
           ),
         ],
       ),

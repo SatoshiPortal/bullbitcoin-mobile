@@ -131,5 +131,7 @@
   "notificationsTitle": "Arifa",
   "openSystemSettings": "Fungua mipangilio ya mfumo",
   "permissionsTitle": "Ruhusa",
-  "settingsSearchPermissionsKeywords": "arifa|kazi za chinichini|betri|tahadhari"
+  "settingsSearchPermissionsKeywords": "arifa|kazi za chinichini|betri|tahadhari",
+  "errorReportingConsentTitle": "Tuma ripoti za hitilafu",
+  "errorReportingConsentDescription": "Tuma ripoti za hitilafu na kumbukumbu za uchunguzi zisizokutambulisha ili kusaidia kurekebisha matatizo."
 }

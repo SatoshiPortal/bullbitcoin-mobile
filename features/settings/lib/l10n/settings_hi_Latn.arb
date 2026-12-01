@@ -342,5 +342,7 @@
   "notificationsTitle": "Notifications",
   "openSystemSettings": "System settings kholein",
   "permissionsTitle": "Anumatiyan",
-  "settingsSearchPermissionsKeywords": "notifications|background kaam|battery|alerts"
+  "settingsSearchPermissionsKeywords": "notifications|background kaam|battery|alerts",
+  "errorReportingConsentTitle": "Error reports bhejein",
+  "errorReportingConsentDescription": "Samasyaon ko theek karne mein madad ke liye pehchaan hataakar error reports aur diagnostic logs bhejein."
 }

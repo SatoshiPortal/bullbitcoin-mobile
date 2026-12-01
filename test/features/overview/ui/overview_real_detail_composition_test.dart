@@ -65,6 +65,7 @@ void main() {
     'bitcoin-local',
     'liquid-watch',
     'bitcoin-pending',
+    'bitcoin-syncing',
     'bitcoin-failed',
   ]) {
     testWidgets('real detail route resolves $scenario', (tester) async {
@@ -136,7 +137,8 @@ void main() {
           documentsDirectory: () async => '${temp.path}/native',
           freezes: MemoryFreezeStore(),
           connections: connections,
-          beforeBalanceHydration: scenario == 'bitcoin-pending'
+          beforeBalanceHydration:
+              scenario == 'bitcoin-pending' || scenario == 'bitcoin-syncing'
               ? () => hydration.future
               : scenario == 'bitcoin-failed'
               ? () async {
@@ -184,7 +186,8 @@ void main() {
           if (catalogue.snapshot.rows.any(
             (row) =>
                 row.entry.key == key &&
-                (scenario == 'bitcoin-pending' ||
+                ((scenario == 'bitcoin-pending' ||
+                        scenario == 'bitcoin-syncing') ||
                     (scenario == 'bitcoin-failed' &&
                         hydrationAttempted.isCompleted) ||
                     row.balanceSat != null),
@@ -197,6 +200,24 @@ void main() {
       });
       if (fixture == null) fail('Fixture setup failed');
       final key = fixture.key;
+      if (scenario == 'bitcoin-syncing') {
+        // A long first Electrum sync holds the writer lease: the receipt is
+        // not readable yet, and Home reports the wallet as syncing.
+        await tester.runAsync(() async {
+          fixture.home.source.publish(
+            snapshot(OverviewCatalogueStatus.ready, [
+              homeWallet(
+                key.id,
+                network: key.network,
+                label: 'Savings',
+                balanceSat: null,
+              ),
+            ]),
+          );
+          fixture.home.started.add((key: key, runId: 1));
+          await flushEvents();
+        });
+      }
       final history = _History();
       when(() => history.state)
           .thenReturn(const TransactionsState(transactions: []));
@@ -269,6 +290,14 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
+      if (scenario == 'bitcoin-syncing') {
+        final context = tester.element(find.byType(OverviewWalletButtons));
+        expect(find.text(context.loc.walletLoadFailed), findsNothing);
+        expect(find.byType(BullShimmerBox), findsOneWidget);
+        expect(find.byType(BullPullableBody), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+        return;
+      }
       if (scenario == 'bitcoin-pending' || scenario == 'bitcoin-failed') {
         final context = tester.element(find.byType(OverviewWalletButtons));
         expect(find.text(context.loc.walletLoadFailed), findsOneWidget);

@@ -699,5 +699,9 @@
   "statisticsConsentWriteFailed": "Could not save this choice. The previous choice may return after restart. Please retry.",
   "@statisticsConsentWriteFailed": {},
   "statisticsConsentRetry": "Retry",
-  "@statisticsConsentRetry": {}
+  "@statisticsConsentRetry": {},
+  "errorReportingConsentTitle": "Send error reports",
+  "@errorReportingConsentTitle": {},
+  "errorReportingConsentDescription": "Send anonymized error reports and diagnostic logs to help fix issues.",
+  "@errorReportingConsentDescription": {}
 }

@@ -311,5 +311,7 @@
   "notificationsTitle": "Oznámení",
   "openSystemSettings": "Otevřít nastavení systému",
   "permissionsTitle": "Oprávnění",
-  "settingsSearchPermissionsKeywords": "oznámení|úlohy na pozadí|baterie|upozornění"
+  "settingsSearchPermissionsKeywords": "oznámení|úlohy na pozadí|baterie|upozornění",
+  "errorReportingConsentTitle": "Odesílat hlášení o chybách",
+  "errorReportingConsentDescription": "Odesíláním anonymizovaných hlášení o chybách a diagnostických protokolů pomůžete s opravou problémů."
 }

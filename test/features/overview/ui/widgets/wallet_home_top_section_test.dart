@@ -71,7 +71,6 @@ Future<void> _pump(
                     totalSat: total,
                     isLoading: false,
                     hideAmounts: hide,
-                    unavailableLabel: 'Balance unavailable',
                     onCurrencyChanged: (_, _) {},
                     showChart: chart,
                     chart: const Text('Price history'),
@@ -98,8 +97,12 @@ Future<void> _pump(
 void main() {
   testWidgets('unknown balance differs from a proven zero', (tester) async {
     await _pump(tester, total: null);
-    expect(find.text('Balance unavailable'), findsNWidgets(2));
+    // An unknown total is a balance still being produced, never a failure
+    // message in the header: failures belong to the home warnings banner.
+    expect(find.text('Balance unavailable'), findsNothing);
+    expect(find.byType(BullShimmerBox), findsOneWidget);
     expect(find.byType(BullAmount), findsNothing);
+    expect(find.byType(HomeFiatBalance), findsNothing);
     await _pump(tester, total: 0);
     expect(find.text('0 sats'), findsOneWidget);
     expect(find.text('Balance unavailable'), findsNothing);

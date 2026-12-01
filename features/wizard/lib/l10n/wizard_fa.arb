@@ -54,8 +54,6 @@
   "notificationsTitle": "اعلان‌ها",
   "wizardBackgroundTasksDescription": "بررسی پرداخت‌ها وقتی برنامه بسته است.",
   "wizardNotificationsDescription": "از رسیدن پرداخت باخبر شوید.",
-  "wizardSendErrorReports": "ارسال گزارش‌های خطا",
-  "wizardSendErrorReportsDescription": "برای کمک به رفع مشکلات، گزارش‌های خطا و گزارش‌های تشخیصی ناشناس ارسال کنید.",
   "wizardSavingPreferences": "در حال ذخیره تنظیمات شما…",
   "wizardStartingWallet": "در حال راه‌اندازی کیف پول شما…",
   "wizardSaveFailed": "ذخیره تنظیمات شما ممکن نشد."

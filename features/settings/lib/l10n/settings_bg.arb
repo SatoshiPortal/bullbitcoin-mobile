@@ -296,5 +296,7 @@
   "notificationsTitle": "Известия",
   "openSystemSettings": "Отвори системните настройки",
   "permissionsTitle": "Разрешения",
-  "settingsSearchPermissionsKeywords": "известия|фонови задачи|батерия|сигнали"
+  "settingsSearchPermissionsKeywords": "известия|фонови задачи|батерия|сигнали",
+  "errorReportingConsentTitle": "Изпращане на отчети за грешки",
+  "errorReportingConsentDescription": "Изпращайте анонимизирани отчети за грешки и диагностични журнали, за да помогнете за отстраняването на проблеми."
 }
