@@ -225,6 +225,19 @@ void main() {
       passphraseLabel: 'Passphrase',
       passphraseCopyLabel: copyLabel,
       passphraseCopiedMessage: copiedMessage,
+      canCopyPassphrase: () => true,
+    ),
+  );
+
+  /// The same view, with the host's permission read live on every tap.
+  Widget shownWhile(LegacySeed seed, bool Function() permitted) => host(
+    LegacySeedView(
+      seed: seed,
+      showPassphrase: true,
+      passphraseLabel: 'Passphrase',
+      passphraseCopyLabel: copyLabel,
+      passphraseCopiedMessage: copiedMessage,
+      canCopyPassphrase: permitted,
     ),
   );
 
@@ -425,6 +438,15 @@ void main() {
       ),
       throwsAssertionError,
     );
+    expect(
+      () => LegacySeedView(
+        seed: seed,
+        showPassphrase: true,
+        passphraseCopyLabel: copyLabel,
+        passphraseCopiedMessage: copiedMessage,
+      ),
+      throwsAssertionError,
+    );
   });
 
   testWidgets('a copy that lands after unmount shows no confirmation', (
@@ -498,6 +520,45 @@ void main() {
     // A stale view still rebuilds into nothing, as before.
     await tester.pumpWidget(shown(seed));
     expect(find.byType(BullButton), findsNothing);
+  });
+
+  testWidgets('a copy action outliving the permission writes nothing', (
+    tester,
+  ) async {
+    mockClipboard(tester);
+    var permitted = true;
+    final seed = await rescuedMnemonic(tester, passphrase: withSpace);
+    await tester.pumpWidget(shownWhile(seed, () => permitted));
+    await tester.pumpAndSettle();
+
+    // The action the user's tap will reach, captured while the permission is
+    // still granted and no rebuild will ever refresh it.
+    final onPressed = tester
+        .widget<BullButton>(find.byType(BullButton))
+        .onPressed;
+
+    // The host loses screen-capture protection after this action was built:
+    // the handle is still current, so only the permission can stop the write.
+    permitted = false;
+    onPressed();
+    await tester.pump();
+
+    expect(
+      clipboardWrites,
+      isEmpty,
+      reason: 'a revoked permission copies nothing',
+    );
+    expect(find.text(copiedMessage), findsNothing);
+
+    // The same live action copies once the permission is confirmed again.
+    permitted = true;
+    onPressed();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(clipboardWrites, [withSpace]);
+    expect(find.text(copiedMessage), findsOneWidget);
+    await settleToast(tester);
   });
 
   testWidgets('the words are painted and stay out of semantics', (

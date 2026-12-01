@@ -74,10 +74,13 @@ final class LegacyRescueFeature {
 /// A handle of any other type renders nothing, so the screen cannot be talked
 /// into showing foreign material and no cast is unchecked. The seed's words,
 /// passphrase and raw hex are painted by the package's sealed widget and never
-/// reach the host's state, its semantics tree or a log line.
+/// reach the host's state, its semantics tree or a log line. The card's live
+/// capture-protection permission is handed on unchanged, so the passphrase copy
+/// action rechecks it when it is delivered.
 Widget legacyRescueSecretViewer(
   BuildContext context,
   LegacyRescueSecret secret,
+  bool Function() canCopyPassphrase,
 ) {
   if (secret is! LegacyRescuedSeedSecret) return const SizedBox.shrink();
   return LegacySeedView(
@@ -85,6 +88,7 @@ Widget legacyRescueSecretViewer(
     passphraseLabel: context.loc.rescuePassphrase,
     passphraseCopyLabel: context.loc.rescuePassphraseCopy,
     passphraseCopiedMessage: context.loc.rescuePassphraseCopied,
+    canCopyPassphrase: canCopyPassphrase,
     showPassphrase: true,
     bytesLabel: context.loc.rescueRecoverySeedHex,
   );

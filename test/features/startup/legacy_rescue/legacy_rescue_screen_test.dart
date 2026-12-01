@@ -25,7 +25,7 @@ Widget _screen({
     labelsSnapshot: snapshot ?? FakeLabelsSnapshotPort(count: 0),
     labelsSave: save ?? FakeLabelsSavePort(),
     labelsVerify: verify ?? FakeLabelsVerifyPort(),
-    secretViewer: viewer ?? (_, _) => const Text('SEED WORDS'),
+    secretViewer: viewer ?? (_, _, _) => const Text('SEED WORDS'),
     onContactSupport: (_, {String? message}) {},
   );
 }
@@ -693,7 +693,7 @@ void main() {
       tester,
       _screen(
         rescue: rescue,
-        viewer: (_, secret) =>
+        viewer: (_, secret, _) =>
             Text('SEED ${(secret as FakeLegacyRescueSecret).walletId}'),
       ),
     );
@@ -929,7 +929,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the sealed viewer is painted but never announced', (
+  testWidgets('the host leaves the viewer\'s semantics untouched', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -937,8 +937,13 @@ void main() {
     await _pump(tester, _screen());
     await _openWallet(tester);
 
+    // The host used to wrap the whole viewer in an exclusion, which also hid
+    // the passphrase's copy action — the only way to obtain it. Sealing is now
+    // the viewer's own job: the production viewer keeps its words and label
+    // out and exposes only that control (see the copy action test), while the
+    // screen passes whatever the viewer built straight through.
     expect(find.text('SEED WORDS'), findsOneWidget);
-    expect(find.bySemanticsLabel('SEED WORDS'), findsNothing);
+    expect(find.bySemanticsLabel('SEED WORDS'), findsOneWidget);
     handle.dispose();
   });
 

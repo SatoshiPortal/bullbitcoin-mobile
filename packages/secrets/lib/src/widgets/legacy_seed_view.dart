@@ -11,18 +11,22 @@ import 'package:secrets/src/widgets/painted_text.dart';
 
 /// Shows one readable legacy seed without handing its material to the caller.
 ///
-/// The same seal as `MnemonicView`: the words and the raw hex are painted, the
-/// semantics tree is excluded, and the host can place this widget but cannot
-/// read its text. The handle it renders is bound to the rescue that produced
-/// it, so a view rebuilt after that rescue closed renders nothing.
+/// The same seal as `MnemonicView`: the words, the raw hex and the passphrase
+/// label are painted and kept out of the semantics tree, and the host can place
+/// this widget but cannot read its text. Only the generic copy control is
+/// exposed to a reader, because it is the only way to obtain the passphrase in
+/// this view; its localized name carries no part of the value. The handle it
+/// renders is bound to the rescue that produced it, so a view rebuilt after
+/// that rescue closed renders nothing.
 ///
 /// A passphrase is not painted. It is offered as one copy action that puts the
 /// stored string on the clipboard unchanged, so a leading, trailing or repeated
 /// space cannot be misread and the widget never implies which characters the
 /// secret holds. The action appears whenever the passphrase is shown and not
 /// empty, which is already visible state, and its presence, its label and its
-/// semantics do not depend on the characters. A tap resolves the handle again
-/// before it writes, so an action that outlives the rescue copies nothing. See
+/// semantics do not depend on the characters. A tap asks the host whether it
+/// still permits a copy, then resolves the handle again before it writes, so an
+/// action that outlives either the permission or the rescue copies nothing. See
 /// the clipboard tradeoff in this package's README.
 ///
 /// A seed the previous install stored as raw bytes has no phrase. It is shown
@@ -58,6 +62,16 @@ final class LegacySeedView extends StatelessWidget {
   /// Shown above the raw seed's hex when it was stored as bytes.
   final String? bytesLabel;
 
+  /// Whether the host still permits the shown passphrase to be copied.
+  ///
+  /// Read when a tap is delivered, never captured at build: the host's
+  /// screen-capture permission can be revoked between the build that produced
+  /// the action and the tap, with no rebuild in between. A `false` answer
+  /// writes nothing and confirms nothing. Required whenever [showPassphrase]
+  /// is true, because a passphrase may only leave the seal on a permission
+  /// confirmed for the moment of delivery.
+  final bool Function()? canCopyPassphrase;
+
   const LegacySeedView({
     super.key,
     required this.seed,
@@ -67,11 +81,15 @@ final class LegacySeedView extends StatelessWidget {
     this.showPassphrase = false,
     this.passphraseCopyLabel,
     this.passphraseCopiedMessage,
+    this.canCopyPassphrase,
     this.bytesLabel,
   }) : assert(
          !showPassphrase ||
-             (passphraseCopyLabel != null && passphraseCopiedMessage != null),
-         'A shown passphrase needs the localized copy label and confirmation',
+             (passphraseCopyLabel != null &&
+                 passphraseCopiedMessage != null &&
+                 canCopyPassphrase != null),
+         'A shown passphrase needs the localized copy label, confirmation and '
+         'permission predicate',
        );
 
   @override
@@ -104,7 +122,7 @@ final class LegacySeedView extends StatelessWidget {
   /// The words, then the passphrase's copy action when the host asks for it.
   ///
   /// The secret stays inside one `ExcludeSemantics`, so neither the words nor
-  /// the passphrase reach the semantics tree. [passphraseCopyLabel] and
+  /// the passphrase label reach the semantics tree. [passphraseCopyLabel] and
   /// [passphraseCopiedMessage] carry no part of the value, so the action sits
   /// outside that seal and a reader can find and use it. The action is built
   /// from the handle, not from the value: it resolves the value when a tap
@@ -158,12 +176,14 @@ final class LegacySeedView extends StatelessWidget {
   ///
   /// The value goes from the sealed handle straight to the platform clipboard:
   /// it is never returned, logged, painted or placed in this widget's tree.
-  /// The handle is resolved here, at delivery, because the action outlives the
-  /// build that produced it: a tap can arrive after a lock revoked the rescue
-  /// with no rebuild in between. An expired handle, or one whose material no
-  /// longer holds a shown non-empty passphrase, copies and confirms nothing.
-  /// Nothing is awaited between that resolution and the clipboard write, so the
-  /// value never waits in a live local across an asynchronous gap.
+  /// The host's permission is read first, then the handle is resolved here, at
+  /// delivery, because the action outlives the build that produced it: a tap
+  /// can arrive after a lock revoked the rescue or the host lost capture
+  /// protection, with no rebuild in between. A refused permission, an expired
+  /// handle, or one whose material no longer holds a shown non-empty passphrase
+  /// copies and confirms nothing. Nothing is awaited between that check and the
+  /// clipboard write, so neither the permission nor the value waits in a live
+  /// local across an asynchronous gap.
   ///
   /// The confirmation is the host's constant sentence, because naming the
   /// value — or revealing whether it copied a space — would undo the seal.
@@ -171,6 +191,7 @@ final class LegacySeedView extends StatelessWidget {
     BuildContext context,
     String copiedMessage,
   ) async {
+    if (canCopyPassphrase?.call() != true) return;
     final material = seed.sealedMaterial;
     final passphrase = material is LegacyMnemonicMaterial
         ? material.passphrase

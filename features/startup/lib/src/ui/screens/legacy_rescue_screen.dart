@@ -27,12 +27,21 @@ import 'package:startup/src/presentation/legacy_rescue_failure_l10n.dart';
 /// Builds the sealed representation of one legacy wallet's stored secret.
 ///
 /// The composition supplies this from the member that owns the sealed widget.
-/// It receives the opaque [LegacyRescueSecret] and the current [BuildContext]
-/// so the sealed widget can use the same localized passphrase label. The host
-/// excludes whatever it returns from the semantics tree.
+/// It receives the opaque [LegacyRescueSecret], the current [BuildContext] so
+/// the sealed widget can use the same localized passphrase label, and the
+/// card's `canCopyPassphrase` predicate so the copy action rechecks capture
+/// protection when it is delivered rather than when it was built.
+///
+/// The viewer seals its own secret: the owning widget keeps the words, raw hex
+/// and passphrase label out of the semantics tree on its own. The host must not
+/// exclude whatever this returns from the semantics tree wholesale, because
+/// that would also hide the passphrase's copy action, which is the only way to
+/// obtain the passphrase in this view. Only that generic control is exposed to
+/// a reader, under the host's localized name.
 typedef LegacyRescueSecretViewer = Widget Function(
   BuildContext context,
   LegacyRescueSecret secret,
+  bool Function() canCopyPassphrase,
 );
 
 /// Runs an explicit labels file action after capture protection was handed
@@ -1168,6 +1177,7 @@ class _WalletSecretCardState extends State<_WalletSecretCard> {
                     return _SealedSecretViewer(
                       secret: secret,
                       viewer: widget.secretViewer,
+                      canCopyPassphrase: widget.protectionGranted,
                       onRendered: _onRendered,
                       onDismissed: _onDismissed,
                     );
@@ -1213,12 +1223,18 @@ class _SealedSecretViewer extends StatefulWidget {
   const _SealedSecretViewer({
     required this.secret,
     required this.viewer,
+    required this.canCopyPassphrase,
     required this.onRendered,
     required this.onDismissed,
   });
 
   final LegacyRescueSecret secret;
   final LegacyRescueSecretViewer viewer;
+
+  /// The card's live capture-protection permission, handed to the viewer
+  /// unchanged: the passphrase copy rechecks it when a tap is delivered, so a
+  /// revocation that lands without a rebuild still copies nothing.
+  final bool Function() canCopyPassphrase;
   final void Function(LegacyRescueSecret secret) onRendered;
 
   /// Reports that this viewer left the tree for any reason: hidden, revoked or
@@ -1246,8 +1262,9 @@ class _SealedSecretViewerState extends State<_SealedSecretViewer> {
 
   @override
   Widget build(BuildContext context) {
-    // The host excludes the sealed region even if a viewer forgets to.
-    return ExcludeSemantics(child: widget.viewer(context, widget.secret));
+    // The sealed viewer keeps the secret itself out of the semantics tree, and
+    // its copy action reachable. Wrapping it here would hide that action too.
+    return widget.viewer(context, widget.secret, widget.canCopyPassphrase);
   }
 }
 
