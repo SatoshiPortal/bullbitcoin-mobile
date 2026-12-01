@@ -1043,6 +1043,62 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a screen mounted while the app is away waits for the foreground',
+    (tester) async {
+      // The bootstrap awaits directories and logging before mounting the
+      // rescue: the app can already have lost the foreground by then, so this
+      // observer never receives that notification.
+      final transport = FakeLegacyRescueTransport();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+
+      await tester.pumpWidget(
+        _screen(
+          rescue: LegacyRescueAdapter(
+            open: ({bool Function()? isCancelled}) =>
+                openLegacyRescueForTest(transport, isCancelled: isCancelled),
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      expect(
+        transport.calls,
+        isEmpty,
+        reason: 'no inspection or preparation starts before the foreground',
+      );
+      expect(
+        find.byKey(const Key('legacyRescueVeil')),
+        findsOneWidget,
+        reason: 'a mount that missed the notification is covered anyway',
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+
+      expect(transport.calls, [
+        'inspect',
+        'prepare',
+      ], reason: 'the foreground admits exactly once, immediately');
+      expect(
+        find.byKey(const Key('legacyRescueVeil')),
+        findsNothing,
+        reason: 'the resumed mount unveils itself',
+      );
+      expect(find.text('Enter your PIN'), findsOneWidget);
+
+      // A later background pass keeps the admitted store: no second admission.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await _settle(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+
+      expect(transport.calls.where((call) => call == 'inspect'), hasLength(1));
+      expect(transport.calls.where((call) => call == 'prepare'), hasLength(1));
+      expect(find.text('Enter your PIN'), findsOneWidget);
+    },
+  );
+
   testWidgets('a revealed PIN entry is reset and hidden after backgrounding', (
     tester,
   ) async {

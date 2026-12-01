@@ -1476,6 +1476,64 @@ void main() {
       expect(transport.calls.where((call) => call == 'prepare'), hasLength(1));
     });
 
+    test(
+      'a resume overtaken by a second lock never admits while away',
+      () async {
+        final transport = FakeLegacyRescueTransport();
+        final gate = Completer<void>();
+        transport.pendingInspection = gate;
+        final cubit = cubitOver(adapterOver(transport));
+        addTearDown(cubit.close);
+
+        final starting = cubit.start();
+        await pumpEventQueue();
+        expect(transport.calls, ['inspect']);
+
+        // inactive → resumed → inactive, with this same first classification
+        // suspended throughout: the resume is requested while the attempt is in
+        // flight, so the second lock must discard it instead of leaving it for
+        // the attempt's answer to consume.
+        await cubit.lock();
+        await cubit.resume();
+        await cubit.lock();
+        await pumpEventQueue();
+        expect(
+          transport.calls,
+          ['inspect'],
+          reason: 'a lock only revokes; no admission starts in the background',
+        );
+
+        // The first inspection answers while the app is still away.
+        gate.complete();
+        await starting;
+        await pumpEventQueue();
+
+        expect(
+          transport.calls.where((call) => call == 'inspect'),
+          hasLength(1),
+          reason: 'the stale resume never starts a second classification',
+        );
+        expect(
+          transport.calls.where((call) => call == 'prepare'),
+          isEmpty,
+          reason: 'the store is not prepared while the app is away',
+        );
+        expect(cubit.state.stage, LegacyRescueStage.admitting);
+
+        // The next foreground resume admits exactly once.
+        await cubit.resume();
+        expect(
+          transport.calls.where((call) => call == 'inspect'),
+          hasLength(2),
+        );
+        expect(
+          transport.calls.where((call) => call == 'prepare'),
+          hasLength(1),
+        );
+        expect(cubit.state.stage, LegacyRescueStage.pinGate);
+      },
+    );
+
     test('a lock during the resumed admission cancels that one too', () async {
       final transport = FakeLegacyRescueTransport();
       final first = Completer<void>();
