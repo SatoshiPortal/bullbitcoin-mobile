@@ -599,9 +599,10 @@ void main() {
         fingerprint: fingerprintOfBytes(bytes),
       ),
     );
+    if (seed == null) fail('the rescue returned no seed');
 
     await tester.pumpWidget(
-      host(LegacySeedView(seed: seed!, bytesLabel: 'Raw seed (hex)')),
+      host(LegacySeedView(seed: seed, bytesLabel: 'Raw seed (hex)')),
     );
 
     // The value is the wallet's recovery path, so it is painted and not

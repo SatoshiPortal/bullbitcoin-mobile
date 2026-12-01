@@ -57,6 +57,13 @@ Future<void> openEveryWallet(LegacyRescueCubit cubit) async {
   }
 }
 
+/// The rescue card for [id], failing the test when the state holds none.
+LegacyRescueWalletState walletOf(LegacyRescueCubit cubit, String id) {
+  final wallet = cubit.state.walletById(id);
+  if (wallet == null) fail('wallet $id is missing from the rescue state');
+  return wallet;
+}
+
 void main() {
   group('historical PIN', () {
     test(
@@ -100,7 +107,10 @@ void main() {
 
       final failure = cubit.state.pinFailure;
       expect(failure, isA<LegacyRescuePinLockedFailure>());
-      expect((failure! as LegacyRescuePinLockedFailure).remainingSeconds, 42);
+      if (failure is! LegacyRescuePinLockedFailure) {
+        fail('the PIN failure was not the locked one');
+      }
+      expect(failure.remainingSeconds, 42);
       expect(cubit.state.stage, LegacyRescueStage.pinGate);
     });
   });
@@ -224,8 +234,8 @@ void main() {
         );
         cubit.markWalletOpened('w2');
 
-        expect(cubit.state.walletById('w1')!.isUnreadable, isTrue);
-        expect(cubit.state.walletById('w2')!.isOpened, isTrue);
+        expect(walletOf(cubit, 'w1').isUnreadable, isTrue);
+        expect(walletOf(cubit, 'w2').isOpened, isTrue);
         expect(cubit.state.attestationAvailable, isFalse);
         expect(cubit.state.anyWalletUnreadable, isTrue);
 
@@ -292,14 +302,14 @@ void main() {
         final _ = await cubit.readWalletSecret(
           const LegacyRescueWalletRef('w1'),
         );
-        expect(cubit.state.walletById('w1')!.isUnreadable, isTrue);
+        expect(walletOf(cubit, 'w1').isUnreadable, isTrue);
 
         readable = true;
         final _ = await cubit.readWalletSecret(
           const LegacyRescueWalletRef('w1'),
         );
 
-        final wallet = cubit.state.walletById('w1')!;
+        final wallet = walletOf(cubit, 'w1');
         expect(wallet.isUnreadable, isFalse);
         expect(wallet.isOpened, isFalse);
       },
@@ -702,13 +712,13 @@ void main() {
       addTearDown(cubit.close);
 
       // One card is already opened when the store itself becomes ambiguous.
-      final first = cubit.state.walletById('w1')!.wallet;
+      final first = walletOf(cubit, 'w1').wallet;
       final opened = await cubit.readWalletSecret(first);
       expect(opened, isA<Ok<LegacyRescueSecret, LegacyRescueFailure>>());
       cubit.markWalletOpened('w1');
-      expect(cubit.state.walletById('w1')!.isOpened, isTrue);
+      expect(walletOf(cubit, 'w1').isOpened, isTrue);
 
-      final second = cubit.state.walletById('w2')!.wallet;
+      final second = walletOf(cubit, 'w2').wallet;
       final result = await cubit.readWalletSecret(second);
 
       expect(result, isA<Err<LegacyRescueSecret, LegacyRescueFailure>>());
@@ -744,7 +754,7 @@ void main() {
 
         // Re-reading an opened wallet can still hit the store itself.
         storeFails = true;
-        final reopened = cubit.state.walletById('w2')!.wallet;
+        final reopened = walletOf(cubit, 'w2').wallet;
         final result = await cubit.readWalletSecret(reopened);
 
         expect(result, isA<Err<LegacyRescueSecret, LegacyRescueFailure>>());
@@ -777,13 +787,13 @@ void main() {
       );
       addTearDown(cubit.close);
 
-      final first = cubit.state.walletById('w1')!.wallet;
+      final first = walletOf(cubit, 'w1').wallet;
       final result = await cubit.readWalletSecret(first);
 
       expect(result, isA<Err<LegacyRescueSecret, LegacyRescueFailure>>());
       expect(cubit.state.stage, LegacyRescueStage.backup);
-      expect(cubit.state.walletById('w1')!.isUnreadable, isTrue);
-      expect(cubit.state.walletById('w2')!.isUnreadable, isFalse);
+      expect(walletOf(cubit, 'w1').isUnreadable, isTrue);
+      expect(walletOf(cubit, 'w2').isUnreadable, isFalse);
       expect(rescue.revokeCalls, 0);
     });
   });
@@ -803,16 +813,16 @@ void main() {
         addTearDown(cubit.close);
 
         expect(cubit.state.stage, LegacyRescueStage.backup);
-        expect(cubit.state.walletById('w1')!.isUnreadable, isTrue);
-        expect(cubit.state.walletById('w2')!.isUnreadable, isFalse);
+        expect(walletOf(cubit, 'w1').isUnreadable, isTrue);
+        expect(walletOf(cubit, 'w2').isUnreadable, isFalse);
         expect(rescue.readCalls, 0, reason: 'an unreadable entry is not read');
 
         // Only the readable wallet can be opened; the unreadable one keeps its
         // card and its support action.
-        final readable = cubit.state.walletById('w2')!;
+        final readable = walletOf(cubit, 'w2');
         final _ = await cubit.readWalletSecret(readable.wallet);
         cubit.markWalletOpened('w2');
-        expect(cubit.state.walletById('w2')!.isOpened, isTrue);
+        expect(walletOf(cubit, 'w2').isOpened, isTrue);
         expect(cubit.state.allExpectedWalletsOpened, isFalse);
         cubit.setAttested(true);
         expect(cubit.state.attested, isFalse);
@@ -838,7 +848,7 @@ void main() {
             Ok(legacyRescueReady(unreadable: const {'w1'}));
         await cubit.checkStorageAgain();
 
-        expect(cubit.state.walletById('w1')!.isUnreadable, isTrue);
+        expect(walletOf(cubit, 'w1').isUnreadable, isTrue);
         expect(cubit.state.attested, isTrue);
         expect(cubit.state.attestationAvailable, isFalse);
         expect(cubit.state.nextStepsUnlocked, isFalse);
@@ -858,7 +868,7 @@ void main() {
         rescue.onInspect = () async => Ok(legacyRescueReady());
         await cubit.checkStorageAgain();
 
-        final wallet = cubit.state.walletById('w1')!;
+        final wallet = walletOf(cubit, 'w1');
         expect(wallet.isUnreadable, isFalse);
         expect(wallet.isOpened, isFalse);
       },
@@ -1417,7 +1427,7 @@ void main() {
           const Err(LegacyRescueSecretUnreadableFailure());
       final _ = await cubit.readWalletSecret(const LegacyRescueWalletRef('w1'));
 
-      expect(cubit.state.walletById('w1')!.isUnreadable, isTrue);
+      expect(walletOf(cubit, 'w1').isUnreadable, isTrue);
       expect(cubit.state.attestationAvailable, isFalse);
       expect(
         cubit.state.nextStepsUnlocked,
