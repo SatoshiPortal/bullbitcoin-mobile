@@ -76,62 +76,80 @@ final class FolderBackupStorage implements BackupStorage {
   Future<Result<StorageSession, BackupStorageFailure>> _pickForScope(
     String scope,
   ) async {
-    final Map<Object?, Object?> pick;
-    switch (await _pick()) {
-      case Ok(:final value):
-        pick = value;
-      case Err(:final failure):
-        return Err(failure);
+    final picked = await _pick();
+    if (picked is Err<Map<Object?, Object?>, BackupStorageFailure>) {
+      return Err(picked.failure);
     }
+    final pick = picked.fold(
+      (value) => value,
+      (_) => const <Object?, Object?>{},
+    );
     final token = pick['token'] as String;
     _hold(token);
-    var held = true;
+    // Held while the pick is recorded, and released however that ends.
+    final recorded = await _run(
+      op: 'record',
+      _ioDeadline,
+      (expired) => _recordPick(scope, pick, token, expired),
+    ).whenComplete(() => _unhold(token));
+    if (recorded is Err) await _releaseWhenFree(token);
+    return recorded;
+  }
+
+  /// Records the pick as the scope's pending grant, inside the folder lock.
+  Future<StorageSession> _recordPick(
+    String scope,
+    Map<Object?, Object?> pick,
+    String token,
+    bool Function() expired,
+  ) async {
+    final state = await _readState();
+    final entry = state.entry(scope);
+    final configured = entry.configured;
+    final previousPending = entry.pending;
+    final accountId = pick['id'] as String;
+    // The pick ran outside the lock: a release that completed since (the same
+    // folder disconnected from another scope) would have revoked it.
+    final info = await _invokeMap('inspect', token);
+    if (info['id'] != accountId) throw _revoked;
+    final grant = _FolderGrant(
+      token,
+      accountId,
+      _newRevision(),
+      configured?.accountId == accountId
+          ? Map.of(configured?.receipts ?? const {})
+          : {},
+    );
+    entry.pending = grant;
+    await _writePending(state, entry, previousPending, token, expired);
+    if (previousPending != null && previousPending.token != token) {
+      await _releaseIfUnreferenced(state, previousPending.token);
+    }
+    return _FolderSession(
+      this,
+      scope,
+      _Slot.pending,
+      grant,
+      pick['name'] as String?,
+    );
+  }
+
+  /// Writes the state with the new pending grant; a write that fails or
+  /// expires puts the previous pending grant back and releases the new tree.
+  Future<void> _writePending(
+    _FolderState state,
+    _ScopeGrants entry,
+    _FolderGrant? previousPending,
+    String token,
+    bool Function() expired,
+  ) async {
     try {
-      final recorded = await _run(op: 'record', _ioDeadline, (expired) async {
-        final state = await _readState();
-        final entry = state.entry(scope);
-        final configured = entry.configured;
-        final previousPending = entry.pending;
-        final accountId = pick['id'] as String;
-        // The pick ran outside the lock: a release that completed since
-        // (the same folder disconnected from another scope) would have
-        // revoked it.
-        final info = await _invokeMap('inspect', token);
-        if (info['id'] != accountId) throw _revoked;
-        final grant = _FolderGrant(
-          token,
-          accountId,
-          _newRevision(),
-          configured?.accountId == accountId
-              ? Map.of(configured?.receipts ?? const {})
-              : {},
-        );
-        entry.pending = grant;
-        try {
-          if (expired()) throw TimeoutException('Folder selection expired');
-          await _store.write(state.encode());
-        } on Exception {
-          entry.pending = previousPending;
-          await _releaseIfUnreferenced(state, token, except: token);
-          rethrow;
-        }
-        if (previousPending != null && previousPending.token != token) {
-          await _releaseIfUnreferenced(state, previousPending.token);
-        }
-        return _FolderSession(
-          this,
-          scope,
-          _Slot.pending,
-          grant,
-          pick['name'] as String?,
-        );
-      });
-      _unhold(token);
-      held = false;
-      if (recorded case Err()) await _releaseWhenFree(token);
-      return recorded;
-    } finally {
-      if (held) _unhold(token);
+      if (expired()) throw TimeoutException('Folder selection expired');
+      await _store.write(state.encode());
+    } on Exception {
+      entry.pending = previousPending;
+      await _releaseIfUnreferenced(state, token, except: token);
+      rethrow;
     }
   }
 
@@ -225,13 +243,14 @@ final class FolderBackupStorage implements BackupStorage {
   @override
   Future<Result<StorageReadSession, BackupStorageFailure>>
   authorizeForDiscovery() async {
-    final Map<Object?, Object?> pick;
-    switch (await _pick()) {
-      case Ok(:final value):
-        pick = value;
-      case Err(:final failure):
-        return Err(failure);
+    final picked = await _pick();
+    if (picked is Err<Map<Object?, Object?>, BackupStorageFailure>) {
+      return Err(picked.failure);
     }
+    final pick = picked.fold(
+      (value) => value,
+      (_) => const <Object?, Object?>{},
+    );
     final token = pick['token'] as String;
     // Held until the view is closed: other views of the same tree, and a
     // scope configuring it meanwhile, keep it alive.
@@ -248,7 +267,7 @@ final class FolderBackupStorage implements BackupStorage {
       if (expired()) throw TimeoutException('Folder selection expired');
       return _FolderDiscoverySession(this, grant, pick['name'] as String?);
     });
-    if (opened case Err()) {
+    if (opened is Err) {
       _unhold(token);
       await _releaseWhenFree(token);
     }
