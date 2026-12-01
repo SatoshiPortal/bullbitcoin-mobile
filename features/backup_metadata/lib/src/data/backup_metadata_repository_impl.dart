@@ -1008,7 +1008,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         (state, live) async => state.clearPicking(_engine),
         opened: live,
       );
-    } on Object {
+    } on Exception {
       // Left to expire.
     }
   }
