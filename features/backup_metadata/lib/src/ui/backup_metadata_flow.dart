@@ -171,7 +171,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       case _Step.account:
         if (widget.settings.isBusy) return;
         await _discardStaged();
-        if (!mounted) return;
+        if (!mounted || widget.settings.hasStaged) return;
         setState(() => _locationFirst = false);
         _pop();
       case _Step.wallets:
@@ -179,7 +179,9 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         // Leaving the wallets drops the unconfirmed edits, and the location
         // authorized for them.
         if (_locationFirst) await _discardStaged();
-        if (!mounted) return;
+        // A discard that failed leaves the choice staged: the user stays here,
+        // with the failure shown, and Back tries the discard again.
+        if (!mounted || widget.settings.hasStaged) return;
         setState(() {
           _draft = null;
           _locationFirst = false;
@@ -188,7 +190,10 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       case _Step.confirm:
         if (widget.settings.isBusy) return;
         // The authorization stays for the wallets page to bind again.
-        if (!_locationFirst) await _discardStaged();
+        if (!_locationFirst) {
+          await _discardStaged();
+          if (widget.settings.hasStaged) return;
+        }
         if (!mounted) return;
         _pop();
       case _Step.restore:
@@ -202,7 +207,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         if (widget.settings.isBusy) return;
         // A choice that was staged before the failure is dropped with it.
         if (widget.settings.hasStaged) await _discardStaged();
-        if (!mounted) return;
+        if (!mounted || widget.settings.hasStaged) return;
         _pop();
       case _:
         if (widget.settings.isBusy &&
@@ -480,7 +485,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       onUseAnother: () async {
         if (!_canAct) return;
         await _discardStaged();
-        if (mounted) await _authorizeLocation();
+        if (mounted && !widget.settings.hasStaged) await _authorizeLocation();
       },
     );
   }
