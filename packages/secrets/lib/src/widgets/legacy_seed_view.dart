@@ -21,8 +21,9 @@ import 'package:secrets/src/widgets/painted_text.dart';
 /// space cannot be misread and the widget never implies which characters the
 /// secret holds. The action appears whenever the passphrase is shown and not
 /// empty, which is already visible state, and its presence, its label and its
-/// semantics do not depend on the characters. See the clipboard tradeoff in
-/// this package's README.
+/// semantics do not depend on the characters. A tap resolves the handle again
+/// before it writes, so an action that outlives the rescue copies nothing. See
+/// the clipboard tradeoff in this package's README.
 ///
 /// A seed the previous install stored as raw bytes has no phrase. It is shown
 /// as its lowercase hex, under [bytesLabel] when the host provides one, so the
@@ -105,7 +106,9 @@ final class LegacySeedView extends StatelessWidget {
   /// The secret stays inside one `ExcludeSemantics`, so neither the words nor
   /// the passphrase reach the semantics tree. [passphraseCopyLabel] and
   /// [passphraseCopiedMessage] carry no part of the value, so the action sits
-  /// outside that seal and a reader can find and use it.
+  /// outside that seal and a reader can find and use it. The action is built
+  /// from the handle, not from the value: it resolves the value when a tap
+  /// reaches it.
   Widget _mnemonic(
     BuildContext context,
     List<String> words,
@@ -144,24 +147,35 @@ final class LegacySeedView extends StatelessWidget {
                     iconData: Icons.copy_sharp,
                     size: BullButtonSize.small,
                     onPressed: () =>
-                        unawaited(_copyPassphrase(context, pass, message)),
+                        unawaited(_copyPassphrase(context, message)),
                   ),
                 ),
       ],
     );
   }
 
-  /// Puts the stored passphrase on the clipboard unchanged and confirms it.
+  /// Puts the shown passphrase on the clipboard unchanged and confirms it.
   ///
   /// The value goes from the sealed handle straight to the platform clipboard:
   /// it is never returned, logged, painted or placed in this widget's tree.
+  /// The handle is resolved here, at delivery, because the action outlives the
+  /// build that produced it: a tap can arrive after a lock revoked the rescue
+  /// with no rebuild in between. An expired handle, or one whose material no
+  /// longer holds a shown non-empty passphrase, copies and confirms nothing.
+  /// Nothing is awaited between that resolution and the clipboard write, so the
+  /// value never waits in a live local across an asynchronous gap.
+  ///
   /// The confirmation is the host's constant sentence, because naming the
   /// value — or revealing whether it copied a space — would undo the seal.
   Future<void> _copyPassphrase(
     BuildContext context,
-    String passphrase,
     String copiedMessage,
   ) async {
+    final material = seed.sealedMaterial;
+    final passphrase = material is LegacyMnemonicMaterial
+        ? material.passphrase
+        : null;
+    if (passphrase == null || passphrase.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: passphrase));
     if (!context.mounted) return;
     BullSnackBar.show(context, message: copiedMessage);
