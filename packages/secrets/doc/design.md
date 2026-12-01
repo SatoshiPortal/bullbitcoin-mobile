@@ -398,6 +398,8 @@ to a background engine. Everything else on that device — the generic failure
 above — stays exactly as described. See the package README, "Terminal legacy
 rescue".
 
+`LegacySeedView` paints a rescued mnemonic and a rescued raw seed's lowercase hex, and keeps both out of the semantics tree. It does not paint the passphrase. A painted value cannot show a leading, trailing or repeated space without an invented mark, and that mark blurs a real space with a character the secret really holds: the ambiguity moves rather than disappears. The view offers one copy action instead, present whenever the passphrase is shown and not empty, whose presence, label and semantics never depend on the characters. The value goes from the sealed handle straight to the platform clipboard, unchanged. The package accepts the exposure this creates: clipboard contents are readable by other apps, keyboards and clipboard managers, and Android can preview a copy and retain it in clipboard history. No auto-clear is attempted — a package cannot reliably clear a system clipboard other software may already have read, and a partial guard would suggest a protection it does not provide.
+
 ## The package owns the keystore
 
 `FlutterSecureStorageDatasource` and the closed `OwnerKeychain` transport hold
