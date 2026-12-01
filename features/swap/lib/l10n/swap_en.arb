@@ -26,13 +26,13 @@
   "@swapSettingsTitle": {
     "description": "Title of the swap settings page and its row in wallet settings"
   },
-  "swapSettingsExchangeFallbackLabel": "Fall back to the Bull Bitcoin exchange",
+  "swapSettingsExchangeFallbackLabel": "Fallback swap provider",
   "@swapSettingsExchangeFallbackLabel": {
-    "description": "Switch label: use an exchange order when Boltz cannot take the swap"
+    "description": "Switch label: use a trusted provider when Boltz cannot take the swap"
   },
-  "swapSettingsExchangeFallbackDescription": "Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a Bull Bitcoin exchange order is created instead. The exchange holds the funds until the order completes.",
+  "swapSettingsExchangeFallbackDescription": "Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a trusted provider handles the swap instead and holds the funds until it completes.",
   "@swapSettingsExchangeFallbackDescription": {
-    "description": "Explains the exchange fallback switch on the swap settings page"
+    "description": "Explains the fallback provider switch on the swap settings page"
   },
   "swapSettingsRouteOverrideTitle": "Swap provider",
   "@swapSettingsRouteOverrideTitle": {
@@ -40,15 +40,15 @@
   },
   "swapSettingsRouteOverrideAuto": "Auto",
   "@swapSettingsRouteOverrideAuto": {
-    "description": "Swap provider option: Boltz first, exchange per the fallback setting"
+    "description": "Swap provider option: Boltz first, trusted provider per the fallback setting"
   },
   "swapSettingsRouteOverrideBoltzOnly": "Boltz only",
   "@swapSettingsRouteOverrideBoltzOnly": {
     "description": "Swap provider option: always Boltz"
   },
-  "swapSettingsRouteOverrideExchangeOnly": "Exchange only",
+  "swapSettingsRouteOverrideExchangeOnly": "Trusted only",
   "@swapSettingsRouteOverrideExchangeOnly": {
-    "description": "Swap provider option: always the Bull Bitcoin exchange"
+    "description": "Swap provider option: always the trusted provider"
   },
   "swapServerTitle": "Swap server",
   "@swapServerTitle": {
