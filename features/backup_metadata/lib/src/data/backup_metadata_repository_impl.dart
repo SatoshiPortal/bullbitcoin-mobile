@@ -963,11 +963,23 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     final live = opened.value;
     // Recorded in the journal before the picker opens: another engine on this
     // journal then leaves the pick alone while it is not yet staged.
-    final marked = await _locked(
-      (state, live) async =>
-          state.markPicking(destination, _engine, _now().add(_pickingWindow)),
-      opened: live,
-    );
+    // The mark is taken conditionally, under the journal guard: another
+    // engine's current mark is never overwritten, since that would let a
+    // status read reconcile its unstaged pick away.
+    final marked = await _locked((state, live) async {
+      final mark = state.selection;
+      final until = mark.pickingUntil;
+      if (mark.pickingBy != null &&
+          mark.pickingBy != _engine &&
+          until != null &&
+          until.isAfter(_now())) {
+        throw const _OperationFailure(
+          BackupMetadataPickInProgressFailure(),
+          BackupActionReason.unavailable,
+        );
+      }
+      state.markPicking(destination, _engine, _now().add(_pickingWindow));
+    }, opened: live);
     if (marked case Err(:final failure)) return Err(failure);
     final StorageSession session;
     try {
@@ -986,6 +998,21 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       final result = await _locked((state, live) async {
         // The chooser may have taken time: the session may have ended.
         _admit(live);
+        // Our mark kept every other engine from reconciling the pick away. If
+        // it expired meanwhile (a suspension, a clock jump) or was replaced,
+        // the pick may be gone: fail so the user picks again, never hand back
+        // a confirmation that cannot succeed.
+        final mark = state.selection;
+        final until = mark.pickingUntil;
+        if (pick != null &&
+            (mark.pickingBy != _engine ||
+                until == null ||
+                !until.isAfter(_now()))) {
+          throw const _OperationFailure(
+            BackupMetadataScopeChangedFailure(),
+            BackupActionReason.unexpected,
+          );
+        }
         await _settle(state, destination, live.view);
         return action(state, live, session);
       }, opened: live);

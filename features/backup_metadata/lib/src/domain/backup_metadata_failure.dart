@@ -45,6 +45,12 @@ final class BackupMetadataAccessLostFailure extends BackupMetadataFailure {
   const BackupMetadataAccessLostFailure();
 }
 
+/// Another BULL engine on this journal is letting the user choose a location
+/// right now. Nothing changed; trying again in a moment works.
+final class BackupMetadataPickInProgressFailure extends BackupMetadataFailure {
+  const BackupMetadataPickInProgressFailure();
+}
+
 /// The user dismissed the system screen that chooses or authorizes the
 /// location. Nothing changed.
 final class BackupMetadataCancelledFailure extends BackupMetadataFailure {
