@@ -65,6 +65,9 @@ class _MockRetrySwapUsecase extends Mock implements RetrySwapUsecase {}
 class _MockRetryPayjoinProposalUsecase extends Mock
     implements RetryPayjoinProposalUsecase {}
 
+class _MockGetPayjoinReceiveMinimumUsecase extends Mock
+    implements GetPayjoinReceiveMinimumUsecase {}
+
 WalletRegistration _testWallet({String origin = 'w1'}) =>
     walletRegistrationForTesting(
       id: origin,
@@ -147,6 +150,7 @@ void main() {
   late _MockGetTransactionOrderUsecase getOrder;
   late _MockRetrySwapUsecase retrySwap;
   late _MockRetryPayjoinProposalUsecase retryPayjoinProposal;
+  late _MockGetPayjoinReceiveMinimumUsecase getPayjoinReceiveMinimum;
 
   TransactionDetailsCubit buildCubit({
     GetTransactionSwapUsecase? getTransactionSwapUsecase,
@@ -172,6 +176,7 @@ void main() {
         _MockGetTransactionNoteSuggestionsUsecase(),
     broadcastOriginalTransactionUsecase: broadcastOriginalTransaction,
     retryPayjoinProposalUsecase: retryPayjoinProposal,
+    getPayjoinReceiveMinimumUsecase: getPayjoinReceiveMinimum,
     retrySwapUsecase: retrySwap,
   );
 
@@ -193,6 +198,7 @@ void main() {
     getOrder = _MockGetTransactionOrderUsecase();
     retrySwap = _MockRetrySwapUsecase();
     retryPayjoinProposal = _MockRetryPayjoinProposalUsecase();
+    getPayjoinReceiveMinimum = _MockGetPayjoinReceiveMinimumUsecase();
 
     when(() => broadcastOriginalTransaction.canExecute(any())).thenAnswer((
       invocation,
@@ -218,6 +224,10 @@ void main() {
     );
     when(() => watchPayjoin.execute(ids: any(named: 'ids')))
         .thenAnswer((_) => const Stream.empty());
+    // Left unstubbed, mocktail would return null and the cubit's
+    // `await ...execute()` would throw inside the fire-and-forget read.
+    when(() => getPayjoinReceiveMinimum.execute())
+        .thenAnswer((_) async => null);
     // _loadDetailsByPayjoinId always arms a watcher for both payjoin.txId
     // (when set) and payjoin.originalTxId (always set on our fixtures) —
     // an unstubbed call here throws synchronously (mocktail returns null,

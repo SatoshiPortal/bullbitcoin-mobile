@@ -275,5 +275,12 @@
   "transactionPayjoinSentWithout": "Envoyé sans Payjoin : le destinataire n’a pas terminé le Payjoin, donc une transaction classique a été diffusée.",
   "transactionPayjoinPaused": "Ce paiement Payjoin est en pause car le portefeuille ne peut pas continuer en toute sécurité. Ses entrées restent réservées. Actualisez le portefeuille ou utilisez Rechercher les transactions manquantes, puis réessayez cette proposition tant qu’elle est valide. Si elle a expiré, vérifiez le paiement dans Transactions avant toute autre action.",
   "transactionPayjoinFallbackCountdown": "Passage à un paiement classique dans",
-  "transactionPayjoinRetryFailed": "Impossible de relancer la proposition Payjoin. Ses entrées restent réservées ; réessayez tant que la proposition est encore valide."
+  "transactionPayjoinRetryFailed": "Impossible de relancer la proposition Payjoin. Ses entrées restent réservées ; réessayez tant que la proposition est encore valide.",
+  "receivePayjoinBelowMinimum": "Montant inférieur au minimum Payjoin",
+  "receivePayjoinBelowMinimumSubtext": "Le montant de ce paiement était inférieur à votre minimum Payjoin. Il a donc été reçu sous forme de transaction classique. Vous pouvez modifier ce seuil dans les paramètres Bitcoin.",
+  "receivePayjoinExpired": "Délai Payjoin dépassé",
+  "receivePayjoinExpiredSubtext": "Le délai Payjoin est écoulé. Le paiement est en cours de réception sous forme de transaction classique.",
+  "receivePayjoinFallbackCompleted": "Reçu sans Payjoin",
+  "receivePayjoinExpiredNoPayment": "Le délai Payjoin est écoulé et aucun paiement n’est arrivé.",
+  "receivePayjoinFallbackCompletedSubtext": "Le Payjoin n’a pas pu aboutir. Le paiement a donc été reçu sous forme de transaction classique."
 }

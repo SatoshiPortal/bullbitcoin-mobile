@@ -1067,5 +1067,33 @@
   "transactionPayjoinRetryFailed": "Could not retry the Payjoin proposal. Its inputs remain reserved; try again while the proposal is still valid.",
   "@transactionPayjoinRetryFailed": {
     "description": "A retry of a paused Payjoin proposal failed; the proposal and its reserved inputs are unchanged."
+  },
+  "receivePayjoinBelowMinimum": "Amount Below Payjoin Minimum",
+  "@receivePayjoinBelowMinimum": {
+    "description": "Title in the transaction details when an incoming payment was below the Payjoin minimum and received as a regular transaction."
+  },
+  "receivePayjoinBelowMinimumSubtext": "This payment was smaller than your Payjoin minimum, so it was received as a regular transaction. You can change this threshold in Bitcoin settings.",
+  "@receivePayjoinBelowMinimumSubtext": {
+    "description": "Subtext for a below-minimum Payjoin decline in the transaction details."
+  },
+  "receivePayjoinExpired": "Payjoin timed out",
+  "@receivePayjoinExpired": {
+    "description": "Title in the transaction details when a Payjoin receive session expired without completing."
+  },
+  "receivePayjoinExpiredSubtext": "The payjoin window closed. The payment is being received as a regular transaction instead.",
+  "@receivePayjoinExpiredSubtext": {
+    "description": "Subtext explaining the expired Payjoin fallback in the transaction details."
+  },
+  "receivePayjoinFallbackCompleted": "Received Without Payjoin",
+  "@receivePayjoinFallbackCompleted": {
+    "description": "Title in the transaction details when a Payjoin could not be completed and the payment was received as a regular transaction."
+  },
+  "receivePayjoinExpiredNoPayment": "The payjoin window closed and no payment arrived.",
+  "@receivePayjoinExpiredNoPayment": {
+    "description": "Subtext in the transaction details when a Payjoin receive session expired with no payment to broadcast."
+  },
+  "receivePayjoinFallbackCompletedSubtext": "A Payjoin could not be completed this time, so the payment was received as a regular transaction.",
+  "@receivePayjoinFallbackCompletedSubtext": {
+    "description": "Subtext for a generic Payjoin fallback completion in the transaction details."
   }
 }

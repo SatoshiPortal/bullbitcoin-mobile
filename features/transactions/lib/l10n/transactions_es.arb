@@ -275,5 +275,12 @@
   "transactionPayjoinSentWithout": "Enviado sin Payjoin: el destinatario no completó el Payjoin, así que se transmitió una transacción estándar.",
   "transactionPayjoinPaused": "Este pago Payjoin está en pausa porque la cartera no puede continuar de forma segura. Sus entradas siguen reservadas. Actualiza la cartera o busca las transacciones faltantes y vuelve a intentar esta propuesta mientras siga siendo válida. Si ha caducado, revisa el pago en Transacciones antes de hacer nada más.",
   "transactionPayjoinFallbackCountdown": "Se enviará como pago normal en",
-  "transactionPayjoinRetryFailed": "No se pudo reintentar la propuesta Payjoin. Sus entradas siguen reservadas; vuelve a intentarlo mientras la propuesta siga siendo válida."
+  "transactionPayjoinRetryFailed": "No se pudo reintentar la propuesta Payjoin. Sus entradas siguen reservadas; vuelve a intentarlo mientras la propuesta siga siendo válida.",
+  "receivePayjoinBelowMinimum": "Monto inferior al mínimo de Payjoin",
+  "receivePayjoinBelowMinimumSubtext": "Este pago era inferior a tu mínimo de Payjoin, así que se recibió como una transacción normal. Puedes cambiar este umbral en la configuración de Bitcoin.",
+  "receivePayjoinExpired": "El payjoin ha caducado",
+  "receivePayjoinExpiredSubtext": "La ventana del payjoin se ha cerrado. El pago se está recibiendo como una transacción normal.",
+  "receivePayjoinFallbackCompleted": "Recibido sin Payjoin",
+  "receivePayjoinExpiredNoPayment": "La ventana del payjoin se cerró y no llegó ningún pago.",
+  "receivePayjoinFallbackCompletedSubtext": "Esta vez no se pudo completar un Payjoin, así que el pago se recibió como una transacción normal."
 }

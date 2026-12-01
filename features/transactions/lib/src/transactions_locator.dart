@@ -27,6 +27,7 @@ import 'package:transactions/src/domain/usecases/broadcast_original_transaction_
 import 'package:transactions/src/domain/usecases/retry_payjoin_proposal_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
+import 'package:transactions/src/domain/usecases/get_payjoin_receive_minimum_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_payjoin_usecase.dart';
 import 'package:transactions/src/domain/usecases/label_exchange_orders_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_swaps_usecase.dart';
@@ -112,6 +113,9 @@ class TransactionsLocator {
     );
     locator.registerFactory<BroadcastOriginalTransactionUsecase>(
       () => BroadcastOriginalTransactionUsecase(locator<PayjoinSender>()),
+    );
+    locator.registerFactory<GetPayjoinReceiveMinimumUsecase>(
+      () => GetPayjoinReceiveMinimumUsecase(locator<PayjoinPolicyAccess>()),
     );
     locator.registerFactory<RetryPayjoinProposalUsecase>(
       () => RetryPayjoinProposalUsecase(locator<PayjoinSender>()),
@@ -264,6 +268,8 @@ class TransactionsLocator {
             locator<GetTransactionNoteSuggestionsUsecase>(),
         broadcastOriginalTransactionUsecase:
             locator<BroadcastOriginalTransactionUsecase>(),
+        getPayjoinReceiveMinimumUsecase:
+            locator<GetPayjoinReceiveMinimumUsecase>(),
         retryPayjoinProposalUsecase: locator<RetryPayjoinProposalUsecase>(),
         retrySwapUsecase: locator<RetrySwapUsecase>(),
       ),

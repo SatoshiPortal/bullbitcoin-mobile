@@ -11,6 +11,10 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
     // resolved by the cubit. Used as the received amount because the canonical
     // tx shown can be the lockup (send) leg, whose amount is what was sent.
     int? swapClaimedAmountSat,
+    // The stored receive-side Payjoin minimum, for the details to explain a
+    // below-minimum decline. Null until read, or when the read failed: the
+    // explanation then stays generic instead of guessing the threshold.
+    int? payjoinReceiveMinimumSat,
     @Default(false) bool isBroadcastingPayjoinOriginalTx,
     @Default(false) bool isRetryingPayjoinProposal,
     @Default(false) bool retryingSwap,
