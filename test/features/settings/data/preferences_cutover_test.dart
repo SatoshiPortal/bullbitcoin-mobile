@@ -193,12 +193,19 @@ void main() {
   test(
     'RecoverBull reads owned history even after legacy projection changes',
     () async {
-      final before = await preferences.recoverBull.read();
+      final server = Uri.parse(recoverBullDefaultServerUrl);
+      final before = await preferences.recoverBull.read(
+        server: server,
+        inheritsHistoricalConsent: true,
+      );
       expect(before, isA<Ok>());
       await legacy.customStatement(
         "UPDATE recoverbull SET url='https://changed-legacy.invalid',is_permission_granted=1",
       );
-      final after = await preferences.recoverBull.read();
+      final after = await preferences.recoverBull.read(
+        server: server,
+        inheritsHistoricalConsent: true,
+      );
       expect(
         after.fold((value) => value, (_) => null),
         before.fold((value) => value, (_) => null),
@@ -207,53 +214,69 @@ void main() {
   );
 
   test(
-    'RecoverBull runtime saves permissions separately from each other',
+    'RecoverBull consent is keyed by the server URL, not the network',
     () async {
+      final defaultServer = Uri.parse(recoverBullDefaultServerUrl);
+      final regtestServer = Uri.parse('http://regtest.example.onion');
       expect(
-        await preferences.recoverBull.setPermission(true),
+        await preferences.recoverBull.setPermission(
+          true,
+          server: defaultServer,
+          environment: Environment.testnet,
+        ),
         isA<Ok<void, PreferencesFailure>>(),
       );
       expect(
         (await preferences.recoverBull.read(
-          regtest: true,
+          server: regtestServer,
+          inheritsHistoricalConsent: false,
         ) as Ok<bool?, PreferencesFailure>).value,
         isFalse,
       );
+      // A network that is not active cannot record consent.
       expect(
-        await preferences.recoverBull.setPermission(true, regtest: true),
+        await preferences.recoverBull.setPermission(
+          true,
+          server: regtestServer,
+          environment: Environment.regtest,
+        ),
         isA<Err<void, PreferencesFailure>>().having(
           (result) => result.failure,
-          'inactive regtest family',
+          'inactive regtest environment',
           isA<PreferencesContextChangedFailure>(),
         ),
       );
       expect(await preferences.setEnvironment(Environment.regtest), isA<Ok>());
       expect(
-        await preferences.recoverBull.setPermission(true, regtest: true),
-        isA<Ok<void, PreferencesFailure>>(),
-      );
-      expect(
-        await preferences.recoverBull.setPermission(false),
-        isA<Err<void, PreferencesFailure>>().having(
-          (result) => result.failure,
-          'inactive normal family',
-          isA<PreferencesContextChangedFailure>(),
+        await preferences.recoverBull.setPermission(
+          true,
+          server: regtestServer,
+          environment: Environment.regtest,
         ),
+        isA<Ok<void, PreferencesFailure>>(),
       );
       expect(await preferences.setEnvironment(Environment.testnet), isA<Ok>());
       expect(
-        await preferences.recoverBull.setPermission(false),
+        await preferences.recoverBull.setPermission(
+          false,
+          server: defaultServer,
+          environment: Environment.testnet,
+        ),
         isA<Ok<void, PreferencesFailure>>(),
       );
+      // The regtest server's decision is untouched by the default server's.
       expect(
         (await preferences.recoverBull.read(
-          regtest: true,
+          server: regtestServer,
+          inheritsHistoricalConsent: false,
         ) as Ok<bool?, PreferencesFailure>).value,
         isTrue,
       );
       expect(
-        (await preferences.recoverBull.read() as Ok<bool?, PreferencesFailure>)
-            .value,
+        (await preferences.recoverBull.read(
+          server: defaultServer,
+          inheritsHistoricalConsent: true,
+        ) as Ok<bool?, PreferencesFailure>).value,
         isFalse,
       );
     },

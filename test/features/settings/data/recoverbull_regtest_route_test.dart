@@ -1,17 +1,16 @@
-import 'package:preferences/testing.dart';
-
 import 'dart:async';
 
 import 'package:preferences/preferences.dart';
-import 'package:settings/testing.dart';
+import 'package:preferences/testing.dart';
 import 'package:settings/setup.dart';
+import 'package:settings/testing.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinUnit, NetworkEnv, RegtestHostProfile, RegtestHostedDefines;
+    show BitcoinNetwork, BitcoinUnit, RegtestHostedDefines;
 
 import '../../../support/preferences_database.dart';
 
@@ -24,8 +23,6 @@ class _External extends Mock implements ExternalTor {}
 class _Sessions extends Mock implements TorSessions {}
 
 class _Tor extends Mock implements Tor {}
-
-class _UnreadPreferencesDao extends Mock implements PreferencesDao {}
 
 SettingsEntity _selected(
   Environment environment, {
@@ -41,29 +38,31 @@ SettingsEntity _selected(
   torProxyPort: 9151,
 );
 
-RegtestRecoverBullProfile _profile() => RegtestRecoverBullProfile(
-  RegtestHostProfile.forNetwork(NetworkEnv.regtest, host: 'stack.example') ??
-      (throw StateError('Missing test profile')),
-);
-
 const _onion =
     'http://jvoev3472o6kq5cja7h622jogk6duperesp35st66y5coirxjbs6pwid.onion';
+const _fixtureOnion = 'http://regtest.recoverbull.onion:3000';
+const _defaultUrl =
+    'http://5m7enm5y77tdgmaf3d5xuwa5c7fjma7v5ljtwxu4q5jtq6b5utspmpyd.onion';
 
-RegtestRecoverBullProfile _hostedProfile() => RegtestRecoverBullProfile(
-  RegtestHostProfile.forNetwork(
-        NetworkEnv.regtest,
-        host: '',
-        hosted: const RegtestHostedDefines(
-          electrumBitcoin: 'ssl://electrum.example:443',
-          electrumLiquid: 'ssl://electrum.example:8443',
-          esploraBitcoin: 'https://esplora.example',
-          esploraLiquid: 'https://liquid.example',
-          boltzApi: 'https://boltz.example/v2',
-          boltzWebSocket: 'wss://boltz.example/v2/ws',
-          recoverBull: _onion,
-        ),
-      ) ??
-      (throw StateError('Missing hosted test profile')),
+const _hosted = RegtestHostedDefines(
+  electrumBitcoin: 'ssl://electrum.example:443',
+  electrumLiquid: 'ssl://electrum.example:8443',
+  esploraBitcoin: 'https://esplora.example',
+  esploraLiquid: 'https://liquid.example',
+  boltzApi: 'https://boltz.example/v2',
+  boltzWebSocket: 'wss://boltz.example/v2/ws',
+  recoverBull: _onion,
+);
+
+/// The same hosted stack with the HTTPS key server the build profile accepts.
+const _hostedHttps = RegtestHostedDefines(
+  electrumBitcoin: 'ssl://electrum.example:443',
+  electrumLiquid: 'ssl://electrum.example:8443',
+  esploraBitcoin: 'https://esplora.example',
+  esploraLiquid: 'https://liquid.example',
+  boltzApi: 'https://boltz.example/v2',
+  boltzWebSocket: 'wss://boltz.example/v2/ws',
+  recoverBull: 'https://keyserver.example',
 );
 
 TorReady _ready(TorProxyEndpoint endpoint) => TorReady(
@@ -93,9 +92,11 @@ void main() {
     external = _External();
     tor = _Tor();
     database = await createPreferencesDatabase();
-    await database.customStatement('INSERT INTO recoverbull VALUES (1, 0)');
-    selected = _selected(Environment.regtest);
+    selected = _selected(Environment.mainnet);
     when(settings.fetch).thenAnswer((_) async => Ok(selected));
+    when(() => settings.environmentChangeStream).thenAnswer(
+      (_) => const Stream<Result<Environment, PreferencesFailure>>.empty(),
+    );
     when(() => tor.external).thenReturn(external);
     when(() => tor.embedded).thenReturn(embedded);
     when(() => embedded.ensureReady())
@@ -113,180 +114,105 @@ void main() {
     await database.close();
   });
   RecoverBullSettingsAdapter adapter({
-    bool regtest = true,
-    RegtestRecoverBullProfile? profile,
+    String? regtestHost,
+    RegtestHostedDefines? regtestHosted,
   }) {
     final value = RecoverBullSettingsAdapter(
       settings,
       PreferencesTesting.fromDao(PreferencesDao(database)).recoverBull,
       embedded,
       tor,
-      regtestProfile: regtest ? profile ?? _profile() : null,
+      regtestHost: regtestHost,
+      regtestHosted: regtestHosted,
     );
     adapters.add(value);
     return value;
   }
 
-  for (final production in [Environment.mainnet, Environment.testnet]) {
-    for (final startsOnRegtest in [false, true]) {
-      final initial = startsOnRegtest ? Environment.regtest : production;
-      final target = startsOnRegtest ? production : Environment.regtest;
-      test(
-        '$initial to $target refuses the captured runtime before route or database access',
-        () async {
-          selected = _selected(initial);
-          final services = GetIt.asNewInstance();
-          final unreadDao = _UnreadPreferencesDao();
-          services.registerSingleton<Preferences>(settings);
-          services.registerSingleton<RecoverBullPreferences>(
-            PreferencesTesting.fromDao(unreadDao).recoverBull,
-          );
-          services.registerSingleton<Tor>(tor);
-          addTearDown(services.reset);
-          final capturedPath = await SettingsRecoverBullBindings.setup(
-            services,
-            databasePath: '/tmp/scope/recoverbull.sqlite',
-            regtestHost: 'stack.example',
-          );
-          expect(
-            capturedPath.path,
-            startsOnRegtest
-                ? '/tmp/scope/recoverbull-regtest.sqlite'
-                : '/tmp/scope/recoverbull.sqlite',
-          );
-          expect(
-            await services<RecoverBullEnvironmentPort>().currentNetwork(),
-            isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
-              (result) => result.value.name,
-              'captured network',
-              initial.name,
-            ),
-          );
-          selected = _selected(target);
-          expect(
-            await services<RecoverBullEnvironmentPort>().currentNetwork(),
-            isA<Err<BitcoinNetwork, RecoverBullFailure>>().having(
-              (result) => result.failure,
-              'failure',
-              isA<VaultContextChangedFailure>(),
-            ),
-          );
-          expect(
-            await services<RecoverBullPermissionPort>().readPermission(),
-            isA<Err<({bool granted, int revision}), RecoverBullFailure>>()
-                .having(
-                  (result) => result.failure,
-                  'failure',
-                  isA<VaultContextChangedFailure>(),
-                ),
-          );
-          expect(
-            await services<RecoverBullPermissionPort>().savePermission(true),
-            isA<Err<void, RecoverBullFailure>>().having(
-              (result) => result.failure,
-              'failure',
-              isA<VaultContextChangedFailure>(),
-            ),
-          );
-          expect(
-            await services<RecoverBullRoutePort>().open(),
-            isA<Err<RecoverBullRoute, RecoverBullFailure>>().having(
-              (result) => result.failure,
-              'failure',
-              isA<VaultContextChangedFailure>(),
-            ),
-          );
-          verifyZeroInteractions(unreadDao);
-          verifyZeroInteractions(external);
-          verifyZeroInteractions(embedded);
-        },
-      );
-    }
+  for (final environment in [Environment.mainnet, Environment.testnet]) {
+    test(
+      '$environment resolves its network and the shared default server',
+      () async {
+        selected = _selected(environment);
+        final value = adapter();
+        expect(
+          await value.currentNetwork(),
+          isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
+            (r) => r.value.name,
+            'network',
+            environment.name,
+          ),
+        );
+        expect(value.configuredServer.toString(), _defaultUrl);
+        expect(
+          await value.readPermission(),
+          isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+            (r) => r.value.server.toString(),
+            'server',
+            _defaultUrl,
+          ),
+        );
+      },
+    );
   }
 
-  for (final production in [Environment.mainnet, Environment.testnet]) {
-    for (final stage in [
-      'external',
-      'bootstrap',
-      'session',
-      'session settings failure',
-    ]) {
-      test(
-        'late production $production refuses regtest after $stage await',
-        () async {
-          selected = _selected(production, useProxy: stage == 'external');
-          final pendingReady = Completer<TorConnectionState>();
-          final pendingSession = Completer<TorSession>();
-          final sessions = _Sessions();
-          var sessionCloses = 0;
-          final endpoint = TorProxyEndpoint(host: '127.0.0.1', port: 12345);
-          final session = TorSession(endpoint, TorTransport.direct, () async {
-            sessionCloses += 1;
-          });
-          final embeddedReady = TorReady(
-            TorRoute(
-              source: TorSource.embedded,
-              endpoint: endpoint,
-              evidence: TorReadinessEvidence.embeddedBootstrap,
-              transport: TorTransport.direct,
-            ),
-          );
-          when(() => embedded.sessions).thenReturn(sessions);
-          when(sessions.open).thenAnswer((_) async => session);
-          if (stage == 'external') {
-            when(() => external.verify(any()))
-                .thenAnswer((_) => pendingReady.future);
-          } else if (stage == 'bootstrap') {
-            when(embedded.ensureReady).thenAnswer((_) => pendingReady.future);
-          } else {
-            when(embedded.ensureReady).thenAnswer((_) async => embeddedReady);
-            when(sessions.open).thenAnswer((_) => pendingSession.future);
-          }
-          final result = adapter(regtest: false).open();
-          await pumpEventQueue();
-          selected = _selected(Environment.regtest);
-          if (stage.startsWith('session')) {
-            if (stage == 'session settings failure') {
-              when(settings.fetch).thenThrow(Exception('Settings unavailable'));
-            }
-            pendingSession.complete(session);
-          } else {
-            pendingReady.complete(
-              stage == 'external' ? _ready(endpoint) : embeddedReady,
-            );
-          }
-          expect(
-            await result,
-            isA<Err<RecoverBullRoute, RecoverBullFailure>>().having(
-              (result) => result.failure,
-              'failure',
-              isA<VaultContextChangedFailure>(),
-            ),
-          );
-          if (stage.startsWith('session')) {
-            verify(sessions.open).called(1);
-            expect(sessionCloses, 1);
-          } else {
-            verifyNever(sessions.open);
-            expect(sessionCloses, 0);
-          }
-        },
-      );
-    }
-  }
+  test(
+    'one adapter follows mainnet to regtest to testnet without relaunch',
+    () async {
+      selected = _selected(Environment.mainnet);
+      final value = adapter(regtestHost: 'stack.example');
+      Future<BitcoinNetwork> network() async =>
+          (await value.currentNetwork()
+                  as Ok<BitcoinNetwork, RecoverBullFailure>)
+              .value;
+      expect(await network(), BitcoinNetwork.mainnet);
 
-  test('regtest preserves the selected concrete network', () async {
+      selected = _selected(Environment.regtest);
+      expect(await network(), BitcoinNetwork.regtest);
+      final regtestConsent =
+          await value.readPermission()
+              as Ok<RecoverBullEndpointConsent, RecoverBullFailure>;
+      expect(regtestConsent.value.server.toString(), _fixtureOnion);
+
+      selected = _selected(Environment.testnet);
+      expect(await network(), BitcoinNetwork.testnet);
+      final testnetConsent =
+          await value.readPermission()
+              as Ok<RecoverBullEndpointConsent, RecoverBullFailure>;
+      expect(testnetConsent.value.server.toString(), _defaultUrl);
+    },
+  );
+
+  test('regtest requires superuser and developer mode', () async {
+    selected = _selected(Environment.regtest, enabled: false);
+    final value = adapter(regtestHost: 'stack.example');
     expect(
-      await adapter().currentNetwork(),
+      await value.currentNetwork(),
+      isA<Err<BitcoinNetwork, RecoverBullFailure>>().having(
+        (r) => r.failure,
+        'failure',
+        isA<VaultContextChangedFailure>(),
+      ),
+    );
+    expect(
+      await value.open(),
+      isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
+    );
+    verifyZeroInteractions(external);
+    verifyZeroInteractions(embedded);
+  });
+
+  test('local regtest uses only the fixture SOCKS route', () async {
+    selected = _selected(Environment.regtest);
+    final value = adapter(regtestHost: 'stack.example');
+    expect(
+      await value.currentNetwork(),
       isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
         (r) => r.value,
         'network',
         BitcoinNetwork.regtest,
       ),
     );
-  });
-  test('regtest uses only the captured fixture SOCKS route', () async {
-    final value = adapter();
     final result = await value.open();
     expect(result, isA<Ok<RecoverBullRoute, RecoverBullFailure>>());
     final endpoint =
@@ -297,16 +223,20 @@ void main() {
     expect(value.snowflakeAvailable, isFalse);
     verifyZeroInteractions(embedded);
   });
-  group('hosted stack', () {
+
+  group('hosted regtest stack', () {
     test('reaches its onion service over the embedded Tor route', () async {
       selected = _selected(Environment.regtest, useProxy: false);
       when(() => embedded.mode).thenReturn(TorTransportMode.automatic);
       const states = Stream<TorConnectionState>.empty();
       when(() => embedded.states).thenAnswer((_) => states);
-      final value = adapter(profile: _hostedProfile());
-      expect(value.configuredServer.toString(), _onion);
+      final value = adapter(regtestHosted: _hosted);
+      final consent =
+          await value.readPermission()
+              as Ok<RecoverBullEndpointConsent, RecoverBullFailure>;
+      expect(consent.value.server.toString(), _onion);
       expect(value.snowflakeAvailable, isTrue);
-      expect(value.watch(), same(states));
+      expect(value.watch().isBroadcast, isFalse);
       // The embedded engine reports stopped here: the route fails on it,
       // without ever trying an external proxy.
       expect(
@@ -317,14 +247,39 @@ void main() {
       verifyNever(() => external.verify(any()));
     });
 
-    test('keeps the regtest permission and network', () async {
+    test(
+      'resolves the hosted HTTPS key server the build profile accepts',
+      () async {
+        selected = _selected(Environment.regtest, useProxy: false);
+        final value = adapter(regtestHosted: _hostedHttps);
+        expect(
+          await value.readPermission(),
+          isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
+              .having(
+                (r) => r.value.server.toString(),
+                'server',
+                'https://keyserver.example',
+              )
+              .having(
+                (r) => r.value.network,
+                'network',
+                BitcoinNetwork.regtest,
+              ),
+        );
+      },
+    );
+
+    test('keeps the regtest permission keyed by its onion', () async {
+      selected = _selected(Environment.regtest);
       await database.customStatement(
-        "INSERT INTO recoverbull_permission_overrides (family, is_permission_granted) VALUES ('regtest', 1)",
+        'INSERT INTO recoverbull_permission_overrides '
+        '(server_url, is_permission_granted) VALUES (?, 1)',
+        [_onion],
       );
-      final value = adapter(profile: _hostedProfile());
+      final value = adapter(regtestHosted: _hosted);
       expect(
         await value.readPermission(),
-        isA<Ok<({bool granted, int revision}), RecoverBullFailure>>().having(
+        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
           (r) => r.value.granted,
           'consent',
           true,
@@ -340,29 +295,179 @@ void main() {
       );
     });
   });
+
+  test('consent is keyed by the effective server URL', () async {
+    selected = _selected(Environment.regtest);
+    await database.customStatement(
+      'INSERT INTO recoverbull_permission_overrides '
+      '(server_url, is_permission_granted) VALUES (?, 1)',
+      [_fixtureOnion],
+    );
+    final value = adapter(regtestHost: 'stack.example');
+    expect(
+      await value.readPermission(),
+      isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+        (r) => r.value.granted,
+        'consent',
+        true,
+      ),
+    );
+    // A different network resolving another server never reuses that consent.
+    selected = _selected(Environment.mainnet);
+    expect(
+      await value.readPermission(),
+      isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+        (r) => r.value.granted,
+        'consent',
+        isFalse,
+      ),
+    );
+  });
+
   test(
-    'regtest uses the fixture URL and its isolated live permission',
+    'default regtest resolves its documented server without inherited consent',
     () async {
-      await database.customStatement(
-        "INSERT INTO recoverbull_permission_overrides (family, is_permission_granted) VALUES ('regtest', 1)",
-      );
+      // A mainnet decision on the shared default server never follows the
+      // developer onto the hosted regtest stack's own server.
+      selected = _selected(Environment.mainnet);
       final value = adapter();
       expect(
-        value.configuredServer.toString(),
-        'http://regtest.recoverbull.onion:3000',
+        await value.savePermission(Uri.parse(_defaultUrl), true),
+        isA<Ok<void, RecoverBullFailure>>(),
       );
       expect(
         await value.readPermission(),
-        isA<Ok<({bool granted, int revision}), RecoverBullFailure>>().having(
+        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
           (r) => r.value.granted,
-          'consent',
-          true,
+          'mainnet consent',
+          isTrue,
+        ),
+      );
+
+      // With no fixture seam the build's one default profile applies, and it
+      // starts without a decision of its own.
+      selected = _selected(Environment.regtest, useProxy: false);
+      expect(
+        await value.readPermission(),
+        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
+            .having(
+              (r) => r.value.server.toString(),
+              'default hosted server',
+              _onion,
+            )
+            .having((r) => r.value.granted, 'no inherited consent', isFalse),
+      );
+      expect(
+        await value.open(),
+        isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
+      );
+      verify(() => embedded.ensureReady()).called(1);
+      verifyNever(() => external.verify(any()));
+    },
+  );
+
+  test(
+    'a delayed consent for the server we left never reaches the new one',
+    () async {
+      selected = _selected(Environment.mainnet);
+      final value = adapter(regtestHost: 'stack.example');
+      final mainnet = await value.readPermission();
+      expect(
+        mainnet,
+        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+          (r) => r.value.server.toString(),
+          'mainnet server',
+          _defaultUrl,
+        ),
+      );
+      final left =
+          (mainnet as Ok<RecoverBullEndpointConsent, RecoverBullFailure>)
+              .value
+              .server;
+
+      // The same adapter resolves regtest's own server; no consent is
+      // inherited from the network it left.
+      selected = _selected(Environment.regtest);
+      final regtest = await value.readPermission();
+      expect(
+        regtest,
+        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
+            .having(
+              (r) => r.value.server.toString(),
+              'regtest server',
+              _fixtureOnion,
+            )
+            .having((r) => r.value.granted, 'regtest consent', isFalse),
+      );
+      final now =
+          (regtest as Ok<RecoverBullEndpointConsent, RecoverBullFailure>)
+              .value
+              .server;
+
+      expect(
+        await value.savePermission(left, true),
+        isA<Err<void, RecoverBullFailure>>().having(
+          (r) => r.failure,
+          'stale callback',
+          isA<VaultContextChangedFailure>(),
+        ),
+      );
+      expect(
+        await database
+            .customSelect(
+              'SELECT server_url FROM recoverbull_permission_overrides',
+            )
+            .get(),
+        isEmpty,
+        reason: 'the stale server never gained consent',
+      );
+
+      // The owner row must agree with the active network before it records.
+      await database.customStatement(
+        "UPDATE settings SET environment = 'regtest', is_superuser = 1, "
+        'is_dev_mode_enabled = 1 WHERE id = 1',
+      );
+      expect(
+        await value.savePermission(now, true),
+        isA<Ok<void, RecoverBullFailure>>(),
+      );
+      expect(
+        await value.readPermission(),
+        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+          (r) => r.value.granted,
+          'regtest consent',
+          isTrue,
+        ),
+      );
+      // Back on mainnet the frozen default server still has no decision.
+      selected = _selected(Environment.mainnet);
+      expect(
+        await value.readPermission(),
+        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+          (r) => r.value.granted,
+          'mainnet consent',
+          isFalse,
         ),
       );
     },
   );
-  test('route observation publishes the verified external state', () async {
+
+  test('saving consent for a stale server refuses', () async {
+    selected = _selected(Environment.mainnet);
     final value = adapter();
+    expect(
+      await value.savePermission(Uri.parse('http://other.onion'), true),
+      isA<Err<void, RecoverBullFailure>>().having(
+        (r) => r.failure,
+        'failure',
+        isA<VaultContextChangedFailure>(),
+      ),
+    );
+  });
+
+  test('route observation publishes the verified external state', () async {
+    selected = _selected(Environment.regtest);
+    final value = adapter(regtestHost: 'stack.example');
     final states = <TorConnectionState>[];
     final subscription = value.watch().listen(states.add);
     await pumpEventQueue();
@@ -372,15 +477,232 @@ void main() {
     await subscription.cancel();
     verifyZeroInteractions(embedded);
   });
+
+  group('watch follows the resolved endpoint', () {
+    TorReady embeddedReady() => TorReady(
+      TorRoute(
+        source: TorSource.embedded,
+        endpoint: TorProxyEndpoint(host: '127.0.0.1', port: 9050),
+        evidence: TorReadinessEvidence.embeddedBootstrap,
+      ),
+    );
+
+    StreamController<TorConnectionState> engineStates() {
+      final controller = StreamController<TorConnectionState>.broadcast();
+      addTearDown(controller.close);
+      return controller;
+    }
+
+    StreamController<Result<Environment, PreferencesFailure>>
+    environmentChanges() {
+      final controller =
+          StreamController<Result<Environment, PreferencesFailure>>.broadcast();
+      addTearDown(controller.close);
+      return controller;
+    }
+
+    test(
+      'production to local regtest leaves the engine readiness behind',
+      () async {
+        selected = _selected(Environment.mainnet);
+        final engine = engineStates();
+        when(() => embedded.states).thenAnswer((_) => engine.stream);
+        final environment = environmentChanges();
+        when(() => settings.environmentChangeStream)
+            .thenAnswer((_) => environment.stream);
+
+        final value = adapter(regtestHost: 'stack.example');
+        final states = <TorConnectionState>[];
+        final subscription = value.watch().listen(states.add);
+        addTearDown(subscription.cancel);
+        await pumpEventQueue();
+
+        final engineReady = embeddedReady();
+        engine.add(engineReady);
+        await pumpEventQueue();
+        expect(states, [same(engineReady)], reason: 'production watches Tor');
+
+        selected = _selected(Environment.regtest);
+        environment.add(const Ok(Environment.regtest));
+        await pumpEventQueue();
+
+        // The local endpoint has its own transport, which is not ready yet:
+        // the engine's readiness never describes it.
+        expect(
+          states.last,
+          isA<TorUninitialized>(),
+          reason: 'the local endpoint starts from its own state',
+        );
+        states.clear();
+        engine.add(embeddedReady());
+        await pumpEventQueue();
+        expect(states, isEmpty, reason: 'the engine is no longer watched');
+        verifyNever(() => embedded.ensureReady());
+        verifyNever(() => embedded.sessions);
+        verifyNever(() => external.verify(any()));
+      },
+    );
+
+    test('local regtest to a refused endpoint drops its readiness', () async {
+      selected = _selected(Environment.regtest);
+      final engine = engineStates();
+      when(() => embedded.states).thenAnswer((_) => engine.stream);
+      final environment = environmentChanges();
+      when(() => settings.environmentChangeStream)
+          .thenAnswer((_) => environment.stream);
+
+      final value = adapter(regtestHost: 'stack.example');
+      final states = <TorConnectionState>[];
+      final subscription = value.watch().listen(states.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+      expect(states.single, isA<TorUninitialized>());
+
+      // Only the flow's own acquisition announces readiness.
+      expect(
+        await value.open(),
+        isA<Ok<RecoverBullRoute, RecoverBullFailure>>(),
+      );
+      await pumpEventQueue();
+      expect(states.whereType<TorReady>(), hasLength(1));
+
+      // Regtest without developer mode no longer resolves an endpoint: the
+      // verified local route is no longer the one the user is on.
+      selected = _selected(Environment.regtest, enabled: false);
+      environment.add(const Ok(Environment.regtest));
+      await pumpEventQueue();
+
+      expect(
+        states.last,
+        isA<TorUninitialized>(),
+        reason: 'a refused endpoint never keeps the previous readiness',
+      );
+      expect(states.whereType<TorReady>(), hasLength(1));
+      verify(() => external.verify(any())).called(1);
+      verifyNever(() => embedded.ensureReady());
+      verifyNever(() => embedded.sessions);
+    });
+
+    test('local regtest to production watches the engine again', () async {
+      selected = _selected(Environment.regtest);
+      final engine = engineStates();
+      when(() => embedded.states).thenAnswer((_) => engine.stream);
+      final environment = environmentChanges();
+      when(() => settings.environmentChangeStream)
+          .thenAnswer((_) => environment.stream);
+
+      final value = adapter(regtestHost: 'stack.example');
+      final states = <TorConnectionState>[];
+      final subscription = value.watch().listen(states.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+      expect(states.single, isA<TorUninitialized>());
+      expect(
+        await value.open(),
+        isA<Ok<RecoverBullRoute, RecoverBullFailure>>(),
+      );
+      await pumpEventQueue();
+      expect(states.whereType<TorReady>(), hasLength(1), reason: 'local ready');
+      states.clear();
+
+      selected = _selected(Environment.testnet);
+      environment.add(const Ok(Environment.testnet));
+      await pumpEventQueue();
+
+      // The local route's readiness never describes the shared engine.
+      expect(states.whereType<TorReady>(), isEmpty);
+      final engineReady = embeddedReady();
+      engine.add(engineReady);
+      await pumpEventQueue();
+      expect(states, [
+        same(engineReady),
+      ], reason: 'production watches Tor again');
+      verify(() => external.verify(any())).called(1);
+      verifyNever(() => embedded.ensureReady());
+      verifyNever(() => embedded.sessions);
+    });
+  });
+
+  for (final production in [Environment.mainnet, Environment.testnet]) {
+    for (final stage in [
+      'external',
+      'bootstrap',
+      'session',
+      'session settings failure',
+    ]) {
+      test('late $production refuses regtest after $stage await', () async {
+        selected = _selected(production, useProxy: stage == 'external');
+        final pendingReady = Completer<TorConnectionState>();
+        final pendingSession = Completer<TorSession>();
+        final sessions = _Sessions();
+        var sessionCloses = 0;
+        final endpoint = TorProxyEndpoint(host: '127.0.0.1', port: 12345);
+        final session = TorSession(endpoint, TorTransport.direct, () async {
+          sessionCloses += 1;
+        });
+        final embeddedReady = TorReady(
+          TorRoute(
+            source: TorSource.embedded,
+            endpoint: endpoint,
+            evidence: TorReadinessEvidence.embeddedBootstrap,
+            transport: TorTransport.direct,
+          ),
+        );
+        when(() => embedded.sessions).thenReturn(sessions);
+        when(sessions.open).thenAnswer((_) async => session);
+        if (stage == 'external') {
+          when(() => external.verify(any()))
+              .thenAnswer((_) => pendingReady.future);
+        } else if (stage == 'bootstrap') {
+          when(embedded.ensureReady).thenAnswer((_) => pendingReady.future);
+        } else {
+          when(embedded.ensureReady).thenAnswer((_) async => embeddedReady);
+          when(sessions.open).thenAnswer((_) => pendingSession.future);
+        }
+        final result = adapter(regtestHost: 'stack.example').open();
+        await pumpEventQueue();
+        selected = _selected(Environment.regtest);
+        if (stage.startsWith('session')) {
+          if (stage == 'session settings failure') {
+            when(settings.fetch).thenThrow(Exception('Settings unavailable'));
+          }
+          pendingSession.complete(session);
+        } else {
+          pendingReady.complete(
+            stage == 'external' ? _ready(endpoint) : embeddedReady,
+          );
+        }
+        expect(
+          await result,
+          isA<Err<RecoverBullRoute, RecoverBullFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<VaultContextChangedFailure>(),
+          ),
+        );
+        if (stage.startsWith('session')) {
+          verify(sessions.open).called(1);
+          expect(sessionCloses, 1);
+        } else {
+          verifyNever(sessions.open);
+          expect(sessionCloses, 0);
+        }
+      });
+    }
+  }
+
   test(
     'an authorization change during verification refuses the route',
     () async {
+      selected = _selected(Environment.regtest);
       final pending = Completer<TorConnectionState>();
       when(() => external.verify(any())).thenAnswer((_) => pending.future);
-      final result = adapter().open();
+      final result = adapter(regtestHost: 'stack.example').open();
       await pumpEventQueue();
-      selected = _selected(Environment.mainnet);
-      pending.complete(_ready(_profile().endpoint!));
+      selected = _selected(Environment.regtest, enabled: false);
+      pending.complete(
+        _ready(TorProxyEndpoint(host: 'stack.example', port: 59051)),
+      );
       expect(
         await result,
         isA<Err<RecoverBullRoute, RecoverBullFailure>>().having(
@@ -392,88 +714,72 @@ void main() {
       verifyZeroInteractions(embedded);
     },
   );
-  test(
-    'disabled developer access refuses before any route verification',
-    () async {
-      selected = _selected(Environment.regtest, enabled: false);
-      expect(
-        await adapter().open(),
-        isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
-      );
-      verifyZeroInteractions(external);
-      verifyZeroInteractions(embedded);
-    },
-  );
-  test('production runtime refuses a later regtest selection', () async {
+
+  test('production uses the configured external route', () async {
+    selected = _selected(Environment.mainnet);
+    final value = adapter();
     expect(
-      await adapter(regtest: false).open(),
-      isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
+      await PreferencesTesting.fromDao(PreferencesDao(database)).recoverBull
+          .setPermission(
+            true,
+            server: Uri.parse(_defaultUrl),
+            environment: Environment.mainnet,
+          ),
+      isA<Ok<void, PreferencesFailure>>(),
     );
-    verifyZeroInteractions(external);
+    expect(
+      await value.readPermission(),
+      isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+        (r) => r.value.granted,
+        'permission',
+        true,
+      ),
+    );
+    expect(await value.open(), isA<Ok<RecoverBullRoute, RecoverBullFailure>>());
+    final endpoint =
+        verify(() => external.verify(captureAny())).captured.single
+            as TorProxyEndpoint;
+    expect(endpoint.host, '127.0.0.1');
+    expect(endpoint.port, 9151);
     verifyZeroInteractions(embedded);
   });
-  for (final environment in [Environment.mainnet, Environment.testnet]) {
-    test(
-      '$environment preserves the external route and uses default server',
-      () async {
-        selected = _selected(environment);
-        final value = adapter(regtest: false);
-        await database.customStatement(
-          'UPDATE recoverbull SET is_permission_granted = 1 WHERE id = 1',
-        );
-        expect(
-          await value.currentNetwork(),
-          isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
-            (r) => r.value.name,
-            'network',
-            environment.name,
-          ),
-        );
-        expect(
-          await value.readPermission(),
-          isA<Ok<({bool granted, int revision}), RecoverBullFailure>>().having(
-            (r) => r.value.granted,
-            'permission',
-            true,
-          ),
-        );
-        expect(
-          await value.open(),
-          isA<Ok<RecoverBullRoute, RecoverBullFailure>>(),
-        );
-        final endpoint =
-            verify(() => external.verify(captureAny())).captured.single
-                as TorProxyEndpoint;
-        expect(endpoint.host, '127.0.0.1');
-        expect(endpoint.port, 9151);
-        verifyZeroInteractions(embedded);
-      },
-    );
-  }
+
   for (final environment in Environment.values) {
-    test(
-      '$environment composition selects its isolated storage path',
-      () async {
-        selected = _selected(environment);
-        final services = GetIt.asNewInstance();
-        services.registerSingleton<Preferences>(settings);
-        services.registerSingleton<RecoverBullPreferences>(
-          PreferencesTesting.fromDao(PreferencesDao(database)).recoverBull,
-        );
-        services.registerSingleton<Tor>(tor);
-        final path = await SettingsRecoverBullBindings.setup(
-          services,
-          databasePath: '/tmp/scope/recoverbull.sqlite',
-          regtestHost: 'stack.example',
-        );
-        expect(
-          path.path,
-          environment == Environment.regtest
-              ? '/tmp/scope/recoverbull-regtest.sqlite'
-              : '/tmp/scope/recoverbull.sqlite',
-        );
-        await services.reset();
-      },
-    );
+    test('$environment composition registers the one adapter', () async {
+      selected = _selected(environment);
+      final services = GetIt.asNewInstance();
+      services.registerSingleton<Preferences>(settings);
+      services.registerSingleton<RecoverBullPreferences>(
+        PreferencesTesting.fromDao(PreferencesDao(database)).recoverBull,
+      );
+      services.registerSingleton<Tor>(tor);
+      await SettingsRecoverBullBindings.setup(
+        services,
+        regtestHost: 'stack.example',
+      );
+      expect(
+        identical(
+          services<RecoverBullRoutePort>(),
+          services<RecoverBullEnvironmentPort>(),
+        ),
+        isTrue,
+      );
+      expect(
+        identical(
+          services<RecoverBullRoutePort>(),
+          services<RecoverBullPermissionPort>(),
+        ),
+        isTrue,
+      );
+      expect(
+        await services<RecoverBullEnvironmentPort>().currentNetwork(),
+        isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
+          (r) => r.value.name,
+          'network',
+          environment.name,
+        ),
+      );
+      await services.reset();
+    });
   }
 }

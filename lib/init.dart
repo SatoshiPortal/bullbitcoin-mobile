@@ -148,7 +148,6 @@ class Bull {
         unavailable: const LegacyImportUnavailable(),
       ),
     );
-
     final payjoin = PayjoinCutover(
       file: destination('payjoin'),
       standalone: standalone(payjoinDatabaseFilename),
@@ -165,12 +164,6 @@ class Bull {
     final recoverBull = RecoverBullCutover(
       file: destination('recoverbull'),
       standalone: standalone('recoverbull.sqlite'),
-      regtest: false,
-    );
-    final regtestRecoverBull = RecoverBullCutover(
-      file: destination('recoverbull_regtest'),
-      standalone: standalone('recoverbull-regtest.sqlite'),
-      regtest: true,
     );
     final preferencesFile = File(
       p.join(support.path, 'databases', 'preferences.sqlite'),
@@ -209,11 +202,8 @@ class Bull {
         AnnouncementsStore.participant(announcementsFile, warning: log.warning),
         OrderSwapsStore.participant(orderSwapsFile),
         boltz.participant,
-        // The participant list contains one Boltz store for every network.
         payjoin.participant,
-        // The participant list contains one Payjoin store for every network.
         recoverBull.participant,
-        regtestRecoverBull.participant,
         SecretsImport(file: secretsFile),
         signersWalletMetadataImport(file: signersFile, keys: signerKeys),
         PreferencesImport(
@@ -246,7 +236,6 @@ class Bull {
               signersFile: signersFile,
               signerKeys: signerKeys,
               recoverBull: recoverBull,
-              regtestRecoverBull: regtestRecoverBull,
             );
           },
           release: (admission) async {
@@ -278,7 +267,6 @@ class Bull {
           initialNetwork ??
           (pendingNetwork as Ok<Environment?, WizardFailure>).value;
       locator.registerSingleton(payjoin);
-      // One Payjoin owner serves every Bitcoin network.
       final openedBoltz = await boltz.open(admission);
       if (openedBoltz case Err(:final failure)) return Err(failure);
       if (openedBoltz case Ok(:final value)) {
@@ -388,10 +376,7 @@ class Bull {
             value.screenCaptureProtectionEnabled;
       }
       await locator<QuickActionsFeature>().preload();
-      await AppLocator.setupRecoverBull(
-        locator,
-        databasePath: recoverBull.standalone.path,
-      );
+      await AppLocator.setupRecoverBull(locator);
       AppLocator.setupDataBackup(
         locator,
         journalPath: p.join(

@@ -45,14 +45,9 @@ void main() {
         services.registerSingleton<Tor>(tor);
         addTearDown(services.reset);
 
-        final captured = await SettingsRecoverBullBindings.setup(
+        await SettingsRecoverBullBindings.setup(
           services,
-          databasePath: '/tmp/banner-runtime/recoverbull.sqlite',
           regtestHost: 'stack.example',
-        );
-        expect(
-          captured.path.endsWith('recoverbull-regtest.sqlite'),
-          startsOnRegtest,
         );
         expect(
           await services<RecoverBullEnvironmentPort>().currentNetwork(),

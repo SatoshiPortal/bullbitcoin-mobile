@@ -47,7 +47,6 @@ void main() {
         secrets: secrets,
         wallets: owners,
         environment: owners,
-        server: Uri.parse('http://fixture.onion'),
         permission: owners,
         routes: routes,
         clients: const TorHttpClientFactory(),
@@ -118,13 +117,19 @@ final class _Owners
   @override
   Future<Result<BitcoinNetwork, RecoverBullFailure>> currentNetwork() async =>
       const Ok(BitcoinNetwork.testnet);
+
   @override
-  Future<Result<({bool granted, int revision}), RecoverBullFailure>>
+  Stream<void> get networkChanges => const Stream.empty();
+
+  @override
+  Future<Result<RecoverBullEndpointConsent, RecoverBullFailure>>
   readPermission() async => const Err(RecoverBullUnexpectedFailure());
 
   @override
-  Future<Result<void, RecoverBullFailure>> savePermission(bool granted) async =>
-      const Err(RecoverBullUnexpectedFailure());
+  Future<Result<void, RecoverBullFailure>> savePermission(
+    Uri server,
+    bool granted,
+  ) async => const Err(RecoverBullUnexpectedFailure());
 }
 
 final class _Picker extends FilePickerPlatform {}

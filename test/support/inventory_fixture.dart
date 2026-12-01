@@ -140,7 +140,7 @@ final class InventoryFixture {
 
   /// Composes the wallet owners the way production does: the storage cutover
   /// admits the owners, then `openWalletInventory` opens and registers the
-  /// inventory, Signers, both RecoverBull backups and the wallet projections
+  /// inventory, Signers, the shared RecoverBull backups and wallet projections
   /// in [services]. [services] owns the opened stores and closes them on
   /// reset; call [close] after the reset to release the admission.
   static Future<InventoryFixture> compose(
@@ -168,25 +168,13 @@ final class InventoryFixture {
       file: owner('recoverbull'),
       standalone: File('${directory.path}/test-recoverbull-standalone.sqlite'),
     );
-    final regtestRecoverBull = recoverBullCutoverForTesting(
-      file: owner('recoverbull-regtest'),
-      standalone: File(
-        '${directory.path}/test-recoverbull-regtest-standalone.sqlite',
-      ),
-      regtest: true,
-    );
+    // The one RecoverBull participant covers every network.
     final prepared = await StorageCutover(
       directory: Directory('${directory.path}/wallet-owner-coordination'),
       legacy: legacy,
-      expectedOwners: const {
-        'secrets',
-        'signers',
-        'recoverbull',
-        'recoverbull_regtest',
-      },
+      expectedOwners: const {'secrets', 'signers', 'recoverbull'},
       participants: [
         recoverBull.participant,
-        regtestRecoverBull.participant,
         SecretsImport(file: owner('secrets')),
         signersWalletMetadataImport(file: owner('signers'), keys: signerKeys),
       ],
@@ -208,7 +196,6 @@ final class InventoryFixture {
       signersFile: owner('signers'),
       signerKeys: signerKeys,
       recoverBull: recoverBull,
-      regtestRecoverBull: regtestRecoverBull,
     );
     final inventory = switch (opened) {
       Ok(:final value) => value,
@@ -297,7 +284,7 @@ final class VerifiedBackups implements InventoryBackupVerification {
   @override
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   }) async => const Ok(BackupProof.verified);
 }
 

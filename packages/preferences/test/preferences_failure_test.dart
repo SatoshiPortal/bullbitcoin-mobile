@@ -135,10 +135,17 @@ void main() {
   });
 
   test('RecoverBull permission reads return a Preferences failure', () async {
-    when(() => dao.readRecoverBullPermission(regtest: false))
-        .thenThrow(Exception('permission read failed'));
+    when(
+      () => dao.readRecoverBullPermission(
+        serverUrl: 'http://server.onion',
+        inheritsHistoricalConsent: true,
+      ),
+    ).thenThrow(Exception('permission read failed'));
     expect(
-      await preferences.recoverBull.read(),
+      await preferences.recoverBull.read(
+        server: Uri.parse('http://server.onion'),
+        inheritsHistoricalConsent: true,
+      ),
       isA<Err<bool?, PreferencesFailure>>().having(
         (result) => result.failure,
         'failure',

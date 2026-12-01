@@ -16,8 +16,7 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   late Directory directory;
-  late RecoverBullCutover mainnet;
-  late RecoverBullCutover regtest;
+  late RecoverBullCutover owner;
   late LegacySource legacy;
   late StorageCutover cutover;
 
@@ -25,14 +24,9 @@ void main() {
     directory = await Directory.systemTemp.createTemp('rb-retirement-');
     File file(String name) => File('${directory.path}/$name.sqlite');
     FakeSecureStoragePlatform().install();
-    mainnet = recoverBullCutoverForTesting(
+    owner = recoverBullCutoverForTesting(
       file: file('recoverbull'),
       standalone: file('standalone'),
-    );
-    regtest = recoverBullCutoverForTesting(
-      file: file('recoverbull_regtest'),
-      standalone: file('standalone_regtest'),
-      regtest: true,
     );
     final store = LegacySourceStore(
       source: LegacySource(file('legacy'), SqliteDatabase.currentSchemaVersion),
@@ -41,8 +35,7 @@ void main() {
     legacy = store.source;
     final participants = [
       SecretsImport(file: file('secrets')),
-      mainnet.participant,
-      regtest.participant,
+      owner.participant,
     ];
     cutover = StorageCutover(
       directory: Directory('${directory.path}/coordination'),
@@ -57,8 +50,8 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  /// Acquires the secondary receipt of one network, as the runtime does.
-  Future<void> acquire(RecoverBullCutover owner) async {
+  /// Acquires the secondary receipt, as the runtime does.
+  Future<void> acquire() async {
     final admitted = await cutover.prepare();
     final admission =
         (admitted as Ok<RuntimeAdmission, LegacyImportFailure>).value;
@@ -75,16 +68,13 @@ void main() {
     }
   }
 
-  Future<Result<void, LegacyImportFailure>> verify({
-    RecoverBullCutover? second,
-  }) async {
+  Future<Result<void, LegacyImportFailure>> verify() async {
     final admission = await NativeFileGate(
       File('${directory.path}/coordination/lifecycle.lock'),
     ).acquire(exclusive: true, timeout: Duration.zero) as ExclusiveAdmission;
     try {
       return await RecoverBullRetirement(
-        mainnet: mainnet,
-        regtest: second ?? regtest,
+        owner: owner,
       ).verifyRetirable(admission, origin: OwnerOrigin.fresh, source: legacy);
     } finally {
       await admission.close();
@@ -97,46 +87,20 @@ void main() {
     expect(await verify(), isA<Err>());
   });
 
-  test('only the mainnet receipt refuses', () async {
-    await acquire(mainnet);
-    expect(await verify(), isA<Err>());
-  });
-
-  test('only the regtest receipt refuses', () async {
-    await acquire(regtest);
-    expect(await verify(), isA<Err>());
-  });
-
-  test('both receipts allow retirement', () async {
-    await acquire(mainnet);
-    await acquire(regtest);
+  test('the one secondary receipt allows retirement', () async {
+    await acquire();
     expect(await verify(), isA<Ok>());
   });
-  test('two mainnet arguments never prove two networks', () async {
-    await acquire(mainnet);
-    expect(
-      await verify(second: mainnet),
-      isA<Err<void, LegacyImportFailure>>().having(
-        (v) => v.failure,
-        'failure',
-        isA<LegacyImportVerificationFailed>(),
-      ),
-    );
-  });
 
-  test('two network labels cannot use one destination', () async {
-    await acquire(mainnet);
-    final alias = recoverBullCutoverForTesting(
-      file: mainnet.file,
-      standalone: mainnet.standalone,
-      regtest: true,
-    );
+  test('a missing owner file refuses even with its receipt', () async {
+    await acquire();
+    await owner.file.delete();
     expect(
-      await verify(second: alias),
+      await verify(),
       isA<Err<void, LegacyImportFailure>>().having(
         (v) => v.failure,
         'failure',
-        isA<LegacyImportVerificationFailed>(),
+        isA<LegacyImportUnavailable>(),
       ),
     );
   });

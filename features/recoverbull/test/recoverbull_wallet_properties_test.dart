@@ -12,11 +12,9 @@ import 'package:secrets/storage.dart';
 import 'package:secrets/testing.dart';
 
 void main() {
-  // Mainnet and regtest deliberately use separate files.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  late RecoverBullWalletBackups mainBackups;
-  late RecoverBullWalletBackups regtestBackups;
+  late RecoverBullWalletBackups backups;
   late RecoverBullWalletProperties properties;
 
   setUp(() async {
@@ -25,14 +23,9 @@ void main() {
     File file(String name) => File('${directory.path}/$name.sqlite');
 
     FakeSecureStoragePlatform().install();
-    final main = recoverBullCutoverForTesting(
+    final owner = recoverBullCutoverForTesting(
       file: file('recoverbull'),
       standalone: file('standalone'),
-    );
-    final regtest = recoverBullCutoverForTesting(
-      file: file('recoverbull_regtest'),
-      standalone: file('standalone_regtest'),
-      regtest: true,
     );
     final legacy = LegacySourceStore(
       source: LegacySource(file('legacy'), SqliteDatabase.currentSchemaVersion),
@@ -40,8 +33,7 @@ void main() {
     );
     final participants = [
       SecretsImport(file: file('secrets')),
-      main.participant,
-      regtest.participant,
+      owner.participant,
     ];
     final admission = _ok(
       await StorageCutover(
@@ -52,24 +44,14 @@ void main() {
       ).prepare(),
     );
     addTearDown(admission.close);
-    mainBackups = _ok(
+    backups = _ok(
       await RecoverBullWalletBackups.open(
-        cutover: main,
+        cutover: owner,
         admission: admission,
         legacy: legacy.source,
       ),
     );
-    regtestBackups = _ok(
-      await RecoverBullWalletBackups.open(
-        cutover: regtest,
-        admission: admission,
-        legacy: legacy.source,
-      ),
-    );
-    properties = RecoverBullWalletProperties(
-      backups: mainBackups,
-      regtestBackups: regtestBackups,
-    );
+    properties = RecoverBullWalletProperties(backups: backups);
   });
 
   test('a recreated wallet starts without any tested backup', () async {
@@ -80,7 +62,7 @@ void main() {
       signerDevice: null,
     );
     _ok(
-      await writeWalletBackupForTesting(regtestBackups, (
+      await writeWalletBackupForTesting(backups, (
         walletId: draft.id,
         secretFingerprint: draft.secretFingerprint?.hex,
         encryptedVaultTested: true,
@@ -92,13 +74,11 @@ void main() {
 
     _ok(await properties.prepareWallet(draft));
 
-    final prepared = _ok(await regtestBackups.read(draft.id));
+    final prepared = _ok(await backups.read(draft.id));
     expect(prepared?.encryptedVaultTested, isFalse);
     expect(prepared?.physicalBackupTested, isFalse);
     expect(prepared?.latestEncryptedBackup, isNull);
     expect(prepared?.latestPhysicalBackup, isNull);
-    // The reset stays in the network's own store.
-    expect(_ok(await mainBackups.read(draft.id)), isNull);
   });
 
   test('direct backup preparation can erase matching evidence', () async {
@@ -111,14 +91,14 @@ void main() {
       latestEncryptedBackup: null,
       latestPhysicalBackup: 13,
     );
-    _ok(await writeWalletBackupForTesting(mainBackups, usage));
+    _ok(await writeWalletBackupForTesting(backups, usage));
     expect(
-      _ok(await mainBackups.projection(Fingerprint(fingerprint)))
+      _ok(await backups.projection(Fingerprint(fingerprint)))
           .physicalBackupTested,
       isTrue,
     );
     _ok(
-      await mainBackups.prepare((
+      await backups.prepare((
         walletId: usage.walletId,
         secretFingerprint: usage.secretFingerprint,
         encryptedVaultTested: false,
@@ -128,7 +108,7 @@ void main() {
       ), preserveVerified: false),
     );
     expect(
-      _ok(await mainBackups.projection(Fingerprint(fingerprint)))
+      _ok(await backups.projection(Fingerprint(fingerprint)))
           .physicalBackupTested,
       isFalse,
     );

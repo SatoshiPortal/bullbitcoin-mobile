@@ -92,6 +92,7 @@ final class _Sessions implements KeyServerSessionRepository {
   @override
   Future<Result<KeyServerRepository, RecoverBullFailure>> open(
     Uri server, {
+    BitcoinNetwork? network,
     bool restartEmbedded = false,
     bool viaSnowflake = false,
   }) async {

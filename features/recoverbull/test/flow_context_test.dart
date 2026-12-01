@@ -102,4 +102,7 @@ final class _Environment implements RecoverBullEnvironmentPort {
       fail
       ? const Err(VaultStorageFailure())
       : const Ok(BitcoinNetwork.testnet);
+
+  @override
+  Stream<void> get networkChanges => const Stream.empty();
 }

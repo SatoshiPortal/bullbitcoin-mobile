@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bull_recoverbull/testing.dart';
 
@@ -10,6 +12,7 @@ import 'package:bull_recoverbull/src/domain/entities/backup_monitoring.dart';
 import 'package:bull_recoverbull/src/domain/entities/backup_settings.dart';
 import 'package:bull_recoverbull/src/domain/entities/encrypted_vault.dart';
 import 'package:bull_recoverbull/src/domain/recoverbull_failure.dart';
+import 'package:bull_recoverbull/src/domain/recoverbull_permission_port.dart';
 import 'package:convert/convert.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -303,6 +306,121 @@ void main() {
       isA<Err<OwnBackupOperation, RecoverBullFailure>>(),
     );
   });
+
+  test(
+    'a network switch re-emits monitoring state without a journal write',
+    () async {
+      var server = Uri.parse('http://a.onion');
+      final configured = BackupMetadataRepositoryImpl.configured(
+        database,
+        permission: _ServerPermission(() => server),
+      );
+      final changes = StreamController<void>.broadcast(sync: true);
+      addTearDown(changes.close);
+      final live = AttemptMonitoringRepositoryImpl(
+        database,
+        durable: true,
+        readLiveSettings: configured.settings,
+        endpointChanges: changes.stream,
+      );
+      final serverA = ok(await configured.settings());
+      ok(await live.register(serverA, vault));
+      await database
+          .into(database.recoverbullAlerts)
+          .insert(
+            RecoverbullAlertsCompanion.insert(
+              server: serverA.server.toString(),
+              digest: Uint8List.fromList(
+                sha256.convert(hex.decode(vault.id)).bytes,
+              ),
+              window: 0,
+              kind: BackupAlertKind.lockout.name,
+            ),
+          );
+      Future<int> revision() async =>
+          (await database
+                  .customSelect(
+                    'SELECT monitoring_revision FROM recoverbull_state',
+                  )
+                  .getSingle())
+              .read<int>('monitoring_revision');
+      final journal = await revision();
+
+      final states = <BackupMonitoring>[];
+      final subscription = live.watchStatus().listen(
+        (event) => states.add(ok(event)),
+      );
+      addTearDown(subscription.cancel);
+      Future<void> until(String reason, bool Function() done) async {
+        final timer = Stopwatch()..start();
+        while (!done() && timer.elapsed < const Duration(seconds: 10)) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        expect(done(), isTrue, reason: reason);
+      }
+
+      await until('the first state is published', () => states.isNotEmpty);
+      expect(states.last.alerts, hasLength(1));
+
+      // The active network now resolves another server; the owner journal did
+      // not change, yet the watch must re-read and publish the new state.
+      final before = states.length;
+      server = Uri.parse('http://b.onion');
+      changes.add(null);
+      await until(
+        'the switched server is published',
+        () => states.length > before && states.last.alerts.isEmpty,
+      );
+      expect(
+        states.last.unknown,
+        isTrue,
+        reason: 'the new server has no monitored vault',
+      );
+      expect(await revision(), journal);
+    },
+  );
+
+  test('a failing source publishes one typed failure then ends', () async {
+    final published = <Result<BackupMonitoring, RecoverBullFailure>>[];
+    Object? streamError;
+    var done = false;
+    final subscription = repository.watchStatus().listen(
+      published.add,
+      onError: (Object error, StackTrace stackTrace) => streamError = error,
+      onDone: () => done = true,
+    );
+    addTearDown(subscription.cancel);
+    Future<void> until(bool Function() met) async {
+      final timer = Stopwatch()..start();
+      while (!met() && timer.elapsed < const Duration(seconds: 10)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    await until(() => published.isNotEmpty);
+    expect(published, isNotEmpty);
+
+    // The journal is gone: the watched query now throws a SQL Exception, which
+    // must stay a recoverable typed failure rather than a stream error.
+    await database.customStatement('DROP TABLE recoverbull_state');
+    await database
+        .into(database.recoverbullAlerts)
+        .insert(
+          RecoverbullAlertsCompanion.insert(
+            server: settings.server.toString(),
+            digest: Uint8List.fromList(
+              sha256.convert(hex.decode(vault.id)).bytes,
+            ),
+            window: 0,
+            kind: BackupAlertKind.lockout.name,
+          ),
+        );
+    await until(() => done || streamError != null);
+
+    expect(streamError, isNull, reason: 'a recoverable Exception is an Err');
+    expect(published.last, isA<Err<BackupMonitoring, RecoverBullFailure>>());
+    expect(done, isTrue, reason: 'the stream ends after the typed failure');
+  });
 }
 
 AttemptObservation observation(int requests, DateTime window) =>
@@ -316,3 +434,23 @@ T ok<T>(Result<T, RecoverBullFailure> result) => switch (result) {
   Ok(:final value) => value,
   Err(:final failure) => throw StateError(failure.runtimeType.toString()),
 };
+
+final class _ServerPermission implements RecoverBullPermissionPort {
+  final Uri Function() _server;
+  const _ServerPermission(this._server);
+
+  @override
+  Future<Result<RecoverBullEndpointConsent, RecoverBullFailure>>
+  readPermission() async => Ok((
+    server: _server(),
+    network: BitcoinNetwork.mainnet,
+    granted: true,
+    revision: 0,
+  ));
+
+  @override
+  Future<Result<void, RecoverBullFailure>> savePermission(
+    Uri server,
+    bool granted,
+  ) async => const Ok(null);
+}

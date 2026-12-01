@@ -9,12 +9,15 @@ class RecoverbullPermissions extends Table {
   String get tableName => 'recoverbull';
 }
 
-/// A newer permission from the standalone v1 file, isolated by file family.
+/// Consent recorded for one effective key-server URL.
+///
+/// One row per server, shared by every network that resolves to it, so the
+/// remaining legacy fallback can never leak a custom server's consent.
 class RecoverbullPermissionOverrides extends Table {
-  TextColumn get family => text()();
+  TextColumn get serverUrl => text()();
   BoolColumn get isPermissionGranted => boolean()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
-  Set<Column> get primaryKey => {family};
+  Set<Column> get primaryKey => {serverUrl};
 }
