@@ -22,9 +22,14 @@ import 'package:transactions/src/presentation/order_swap_status_l10n.dart';
 import 'package:transactions/src/ui/widgets/labels_table_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:clock/clock.dart';
+
+import '../../domain/payjoin_receiver_outcome.dart';
+
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
+        BullCountdown,
         BullDetailsTable,
         BullDetailsTableItem,
         BullTransactionViewer,
@@ -132,6 +137,22 @@ class TransactionDetailsTable extends StatelessWidget {
         transaction?.orderSwapDestinationAddress ??
         transaction?.toAddress;
     final payjoin = transaction?.payjoin;
+    final payjoinDisplayStatus = transaction?.displayPayjoinStatus;
+    // The stored receive minimum, read by the cubit when a receiver payjoin is
+    // on screen: without it the details cannot tell a below-minimum decline
+    // from any other abort.
+    final payjoinReceiveMinimumSat = context.select(
+      (TransactionDetailsCubit cubit) => cubit.state.payjoinReceiveMinimumSat,
+    );
+    final receiverOutcome =
+        payjoin is PayjoinReceiverSession && payjoinDisplayStatus != null
+        ? payjoinReceiverOutcome(
+            payjoin,
+            displayStatus: payjoinDisplayStatus,
+            minimumAmountSat: payjoinReceiveMinimumSat,
+            now: clock.now(),
+          )
+        : null;
     final order = transaction?.order;
     final txFee = transaction?.payjoinSenderFeeSat ?? walletTransaction?.feeSat;
     final swapSendNetworkFee = context.select(
@@ -1278,19 +1299,17 @@ class TransactionDetailsTable extends StatelessWidget {
               PayjoinStatus.proposed =>
                 context.loc.transactionDetailLabelPayjoinInProgress,
             },
-            // A sender's aborted Payjoin landed as a plain transaction: the
-            // status alone does not say so, and the flow no longer shows its
-            // own explanation, so the details carry it.
-            expandableChild:
-                payjoin is PayjoinSenderSession &&
-                    transaction.displayPayjoinStatus == PayjoinStatus.aborted
-                ? BullText(
-                    context.loc.transactionPayjoinSentWithout,
-                    style: context.bullType.label
-                        .copyWith(fontWeight: FontWeight.w400)
-                        .copyWith(color: context.bull.secondary),
-                  )
-                : null,
+            // A sender's aborted Payjoin landed as a plain transaction; a
+            // receiver's terminal outcome and its fallback deadline belong
+            // here too, since the flow no longer shows its own explanation.
+            expandableChild: _payjoinOutcome(
+              context,
+              payjoin: payjoin,
+              displayStatus: payjoinDisplayStatus!,
+              receiverOutcome: payjoin is PayjoinReceiverSession
+                  ? receiverOutcome
+                  : null,
+            ),
             initiallyExpanded: true,
           ),
           BullDetailsTableItem(
@@ -1322,6 +1341,83 @@ class TransactionDetailsTable extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What the Payjoin status row says beyond the status name: a sender's
+/// fallback, a receiver's terminal outcome, or the imminent fallback countdown.
+///
+/// The receive page owned the receiver's explanations while it stayed on
+/// screen. It now hands its payment to the details, so without this a bare
+/// "Aborted" or "Expired" would never say what happened to the payment or
+/// whether it landed.
+Widget? _payjoinOutcome(
+  BuildContext context, {
+  required PayjoinSession payjoin,
+  required PayjoinStatus displayStatus,
+  required PayjoinReceiverOutcome? receiverOutcome,
+}) {
+  final bodyStyle = context.bullType.label
+      .copyWith(fontWeight: FontWeight.w400)
+      .copyWith(color: context.bull.secondary);
+  if (payjoin is PayjoinSenderSession) {
+    if (displayStatus != PayjoinStatus.aborted) return null;
+    // A sender's aborted Payjoin landed as a plain transaction: the status
+    // alone does not say so.
+    return BullText(
+      context.loc.transactionPayjoinSentWithout,
+      style: bodyStyle,
+    );
+  }
+  final receiver = payjoin as PayjoinReceiverSession;
+  final now = clock.now();
+  final copy = switch (receiverOutcome) {
+    PayjoinReceiverOutcome.belowMinimum => (
+      title: context.loc.receivePayjoinBelowMinimum,
+      subtext: context.loc.receivePayjoinBelowMinimumSubtext,
+    ),
+    PayjoinReceiverOutcome.receivedWithoutPayjoin => (
+      title: context.loc.receivePayjoinFallbackCompleted,
+      subtext: context.loc.receivePayjoinFallbackCompletedSubtext,
+    ),
+    PayjoinReceiverOutcome.expired => (
+      title: context.loc.receivePayjoinExpired,
+      subtext: context.loc.receivePayjoinExpiredSubtext,
+    ),
+    PayjoinReceiverOutcome.expiredWithoutPayment => (
+      title: context.loc.receivePayjoinExpired,
+      subtext: context.loc.receivePayjoinExpiredNoPayment,
+    ),
+    null || PayjoinReceiverOutcome.none => null,
+  };
+  final countdown = payjoinReceiverCountdownVisible(receiver, now: now);
+  if (copy == null && !countdown) return null;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (copy != null) ...[
+        BullText(
+          copy.title,
+          style: context.bullType.label.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        BullText(copy.subtext, style: bodyStyle, maxLines: 5),
+      ],
+      if (countdown) ...[
+        if (copy != null) const Gap(8),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BullText(
+              context.loc.transactionPayjoinFallbackCountdown,
+              style: bodyStyle,
+            ),
+            const Gap(4),
+            BullCountdown(until: receiver.expiresAt),
+          ],
+        ),
+      ],
+    ],
+  );
 }
 
 Widget _feeRow(BuildContext context, String label, int amt) {

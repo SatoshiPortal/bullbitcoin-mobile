@@ -4448,34 +4448,6 @@
   "@sendPayjoinFallbackCountdown": {
     "description": "Sending-screen countdown label before the payjoin fallback to a normal payment."
   },
-  "receivePayjoinExpired": "Payjoin timed out",
-  "@receivePayjoinExpired": {
-    "description": "Title on the receive payjoin screen when the session expired without completing."
-  },
-  "receivePayjoinExpiredSubtext": "The payjoin window closed. The payment is being received as a regular transaction instead.",
-  "@receivePayjoinExpiredSubtext": {
-    "description": "Subtext explaining the expired payjoin fallback on the receive screen."
-  },
-  "receivePayjoinBelowMinimum": "Amount Below Payjoin Minimum",
-  "@receivePayjoinBelowMinimum": {
-    "description": "Title when an incoming payment was below the payjoin minimum and received as a regular transaction."
-  },
-  "receivePayjoinBelowMinimumSubtext": "This payment was smaller than your Payjoin minimum, so it was received as a regular transaction. You can change this threshold in Bitcoin settings.",
-  "@receivePayjoinBelowMinimumSubtext": {
-    "description": "Subtext for a below-minimum payjoin decline on the receive screen."
-  },
-  "receivePayjoinFallbackCompleted": "Received Without Payjoin",
-  "@receivePayjoinFallbackCompleted": {
-    "description": "Title when a payjoin could not be completed and the payment was received as a regular transaction."
-  },
-  "receivePayjoinFallbackCompletedSubtext": "A Payjoin could not be completed this time, so the payment was received as a regular transaction.",
-  "@receivePayjoinFallbackCompletedSubtext": {
-    "description": "Subtext for a generic payjoin fallback completion on the receive screen."
-  },
-  "receivePayjoinFallbackCountdown": "Falling back to a normal payment in",
-  "@receivePayjoinFallbackCountdown": {
-    "description": "Label preceding a countdown until the payjoin falls back to a normal payment."
-  },
   "receivePayjoinQrBadge": "Payjoin",
   "@receivePayjoinQrBadge": {
     "description": "Short badge shown on the receive QR code corner when the address advertises a payjoin endpoint, signalling the sender may propose a payjoin."

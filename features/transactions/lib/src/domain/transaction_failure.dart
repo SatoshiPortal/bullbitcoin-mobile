@@ -51,6 +51,11 @@ final class TransactionPayjoinBroadcastFailure extends TransactionFailure {
   const TransactionPayjoinBroadcastFailure([super.logMessage]);
 }
 
+/// Retrying a retained Payjoin proposal failed; the proposal stays as it was.
+final class TransactionPayjoinProposalRetryFailure extends TransactionFailure {
+  const TransactionPayjoinProposalRetryFailure([super.logMessage]);
+}
+
 /// More labels than the exchange accepts on one transaction.
 final class TransactionLabelLimitFailure extends TransactionFailure {
   const TransactionLabelLimitFailure([super.logMessage]);

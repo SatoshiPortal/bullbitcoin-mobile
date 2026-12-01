@@ -9,7 +9,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart'
+    show PaymentAnimationPreferencesReader, PreferencesFailure;
 import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
+import 'package:swaps/order_swaps.dart'
+    show OrderSwapLocalStatus, OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/setup.dart' show TransactionUiActions;
@@ -22,6 +27,7 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   _FakeDetailsCubit(super.initialState);
 
   int refreshes = 0;
+  int payjoinRetries = 0;
 
   @override
   Future<Result<bool, TransactionFailure>>
@@ -30,8 +36,17 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   @override
   Future<void> refresh() async => refreshes++;
 
+  /// Intercepted by name so this test compiles against the previous head, where
+  /// the details cubit does not own the retry yet: the pointer to the new
+  /// action must not leak into the Red run.
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #retryPayjoinProposal) {
+      payjoinRetries++;
+      return true;
+    }
+    return super.noSuchMethod(invocation);
+  }
 }
 
 class _FakeStatusCubit extends Cubit<TransactionStatusState>
@@ -49,6 +64,15 @@ class _FakeStatusCubit extends Cubit<TransactionStatusState>
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _MockWatchSettlement extends Mock
+    implements WatchSettlementTransactionUsecase {}
+
+class _AnimationsOn implements PaymentAnimationPreferencesReader {
+  @override
+  Future<Result<bool, PreferencesFailure>> readShowPaymentAnimations() async =>
+      const Ok(true);
 }
 
 class _MockActions {
@@ -105,6 +129,7 @@ void main() {
     bool reducedMotion = false,
     Locale? locale,
     bool routeBelow = false,
+    TransactionStatusCubit? statusOverride,
   }) async {
     details = _FakeDetailsCubit(
       detailsState ??
@@ -149,7 +174,9 @@ void main() {
           builder: (context, state) => MultiBlocProvider(
             providers: [
               BlocProvider<TransactionDetailsCubit>.value(value: details),
-              BlocProvider<TransactionStatusCubit>.value(value: status),
+              BlocProvider<TransactionStatusCubit>.value(
+                value: statusOverride ?? status,
+              ),
             ],
             child: TransactionDetailsScreen(
               actions: _MockActions.actions,
@@ -826,19 +853,235 @@ void main() {
       expect(find.text(explanation), findsNothing);
     });
 
-    testWidgets('an aborted receiver payjoin carries no fallback text', (
+    testWidgets('an aborted receiver payjoin explains the payment landed', (
       tester,
     ) async {
       await pump(
         tester,
         transaction: Transaction(
           walletTransaction: walletTx('original'),
-          payjoin: receiverSession(PayjoinStatus.aborted),
+          payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 50000),
         ),
         query: '?walletId=wallet&view=details',
       );
       expect(find.text('Aborted'), findsOneWidget);
+      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(
+        find.text(
+          'A Payjoin could not be completed this time, so the payment was '
+          'received as a regular transaction.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text(explanation), findsNothing);
+    });
+
+    testWidgets('a declined receiver payment explains the receive minimum', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(
+            walletTransaction: walletTx('original'),
+            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 5000),
+          ),
+          payjoinReceiveMinimumSat: 10000,
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Amount Below Payjoin Minimum'), findsOneWidget);
+      expect(
+        find.text(
+          'This payment was smaller than your Payjoin minimum, so it was '
+          'received as a regular transaction. You can change this threshold '
+          'in Bitcoin settings.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Received Without Payjoin'), findsNothing);
+    });
+
+    testWidgets('a receiver at the minimum is not called below it', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(
+            walletTransaction: walletTx('original'),
+            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 10000),
+          ),
+          payjoinReceiveMinimumSat: 10000,
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
+    });
+
+    testWidgets('a receiver with no known minimum never claims it was below '
+        'it', (tester) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 5000),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
+    });
+
+    testWidgets('an expired receiver payjoin explains the closed window', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          // This wallet transaction is not the payjoin's original, so the
+          // session's own status is the one on display.
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.expired,
+            expiresAt: DateTime.utc(2026, 1, 2),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Expired'), findsOneWidget);
+      expect(find.text('Payjoin timed out'), findsOneWidget);
+      expect(
+        find.text(
+          'The payjoin window closed. The payment is being received as a '
+          'regular transaction instead.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an expired receiver payjoin with no payment says so', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.expired,
+            hasOriginal: false,
+            expiresAt: DateTime.utc(2026, 1, 2),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Payjoin timed out'), findsOneWidget);
+      expect(
+        find.text('The payjoin window closed and no payment arrived.'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('is being received as a regular transaction'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a receiver payjoin under an imminent fallback counts down', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.requested,
+            expiresAt: now.add(const Duration(minutes: 30)),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Falling back to a normal payment in'), findsOneWidget);
+    });
+
+    testWidgets('a receiver payjoin far from its fallback has no countdown', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('wallet-tx'),
+          payjoin: receiverSession(
+            PayjoinStatus.requested,
+            expiresAt: now.add(const Duration(hours: 3)),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Falling back to a normal payment in'), findsNothing);
+    });
+
+    testWidgets('a completed receiver payjoin carries no outcome text', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('pj'),
+          payjoin: receiverSession(
+            PayjoinStatus.completed,
+            txId: 'pj',
+            amountSat: 5000,
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      expect(find.text('Completed'), findsOneWidget);
+      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
+      expect(find.text('Received Without Payjoin'), findsNothing);
+      expect(find.text('Payjoin timed out'), findsNothing);
+    });
+
+    testWidgets('a paused sender explains its proposal and retries it', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: senderSession(
+            PayjoinStatus.proposed,
+            spendFailure: const PayjoinSpendBlockedFailure(),
+            createdAt: now.subtract(const Duration(minutes: 1)),
+            expiresAt: now.add(const Duration(minutes: 30)),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      final page = find.byType(BullTransactionDetailsPage);
+      expect(
+        find.descendant(
+          of: page,
+          matching: find.textContaining('paused because the wallet'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: page,
+          matching: find.text('Falling back to a normal payment in'),
+        ),
+        findsOneWidget,
+      );
+      final retry = find.descendant(of: page, matching: find.text('Retry'));
+      expect(retry, findsOneWidget);
+
+      await tester.tap(retry);
+      await tester.pump();
+      expect(details.payjoinRetries, 1);
     });
   });
 
@@ -937,6 +1180,135 @@ void main() {
       );
       expect(find.byType(BullPaymentViewSwitch), findsNothing);
       expect(polls, ['wallet']);
+    });
+  });
+
+  group('post-claim refresh', () {
+    testWidgets(
+      'the wallet poll starts once the order swap carries its payout',
+      (tester) async {
+        registerFallbackValue(
+          const TransactionSettlementTarget(walletId: 'wallet', txId: 'tx'),
+        );
+        final observed = StreamController<WalletTransaction>.broadcast();
+        addTearDown(observed.close);
+        final watch = _MockWatchSettlement();
+        when(() => watch.execute(any())).thenAnswer((_) => observed.stream);
+        final live = TransactionStatusCubit(
+          readAnimations: ReadTransactionPaymentAnimationsUsecase(
+            _AnimationsOn(),
+          ),
+          watchSettlement: watch,
+        );
+        addTearDown(live.close);
+        // The screen the Lightning flow hands off to: no receive bloc above it,
+        // only the transaction its own watches resolve.
+        await pump(
+          tester,
+          statusOverride: live,
+          transaction: Transaction(
+            orderSwap: orderSwap(
+              input: OrderSwapNetwork.lightning,
+              out: OrderSwapNetwork.bitcoin,
+              destinationWalletId: 'wallet',
+            ),
+          ),
+        );
+        await live.loadPreference();
+        await tester.pump();
+        await tester.pump();
+
+        // The exchange has not reported the payout yet: nothing settles it.
+        expect(live.state.settlementTarget, isNull);
+        expect(polls, isEmpty);
+
+        // The app-level order swap watch reports the completed payout; the
+        // details alone know the wallet to poll, no receive flow involved.
+        details.emit(
+          TransactionDetailsState(
+            transaction: Transaction(
+              orderSwap: orderSwap(
+                status: OrderSwapLocalStatus.completed,
+                input: OrderSwapNetwork.lightning,
+                out: OrderSwapNetwork.bitcoin,
+                destinationWalletId: 'wallet',
+                payoutTxId: 'tx',
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          live.state.settlementTarget,
+          const TransactionSettlementTarget(walletId: 'wallet', txId: 'tx'),
+        );
+        expect(polls, ['wallet']);
+      },
+    );
+  });
+
+  group('late settlement', () {
+    testWidgets('a late confirmation settles the open view and stops polling', (
+      tester,
+    ) async {
+      registerFallbackValue(
+        const TransactionSettlementTarget(walletId: 'wallet', txId: 'tx'),
+      );
+      final observed = StreamController<WalletTransaction>.broadcast();
+      addTearDown(observed.close);
+      final watch = _MockWatchSettlement();
+      when(() => watch.execute(any())).thenAnswer((_) => observed.stream);
+      final live = TransactionStatusCubit(
+        readAnimations: ReadTransactionPaymentAnimationsUsecase(
+          _AnimationsOn(),
+        ),
+        watchSettlement: watch,
+      );
+      addTearDown(live.close);
+      await pump(
+        tester,
+        statusOverride: live,
+        transaction: Transaction(
+          payjoin: receiverSession(PayjoinStatus.completed, txId: 'tx'),
+        ),
+      );
+      await live.loadPreference();
+      // The preference decides the opening view; the next frame builds it.
+      await tester.pump();
+      await tester.pump();
+
+      final transition = find.byType(BullPaymentTransition);
+      BullPaymentTransition animation() => tester.widget(transition);
+      Future<void> observe(WalletTransaction transaction) async {
+        observed.add(transaction);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      // Received, waiting for the confirmation of the payjoin transaction.
+      expect(animation().phase, BullPaymentPhase.sending);
+      expect(animation().progress?.completed, 2);
+      expect(polls, ['wallet']);
+
+      // A confirmed transaction this screen is not showing settles nothing.
+      await observe(walletTx('unrelated', confirmed: true));
+      expect(animation().phase, BullPaymentPhase.sending);
+      expect(animation().progress?.completed, 2);
+
+      await observe(walletTx('tx', confirmed: true));
+      expect(animation().phase, BullPaymentPhase.success);
+      expect(animation().progress?.completed, 3);
+      expect(animation().progress?.steps.last, 'Confirmed');
+
+      // The settlement is known, so the wallet is no longer polled: the next
+      // due pass never happens.
+      final passes = polls.length;
+      await tester.pump(
+        SettlementSyncPoller.bitcoinDelay + const Duration(seconds: 1),
+      );
+      expect(polls.length, passes);
     });
   });
 }

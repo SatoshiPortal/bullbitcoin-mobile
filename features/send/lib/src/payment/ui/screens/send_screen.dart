@@ -3,6 +3,7 @@ import 'package:primitives/primitives.dart'
     as chains
     show BitcoinNetwork, LiquidNetwork;
 import 'package:silent/localizations.dart';
+import 'package:silent/silent.dart' show SilentNavigation, spBroadcastPayment;
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:signers/signers.dart';
 import 'package:send/src/payment/public/send_psbt_handoff.dart';
@@ -158,6 +159,7 @@ class _SendScreenState extends State<SendScreen> {
   late final Future<void> _animationsRead;
   bool _awaitingDetails = false;
   bool _awaitingPayjoinDetails = false;
+  bool _awaitingSpDetails = false;
   String? _baselineOrderId;
   String? _baselineOrderPayinTxId;
   String? _baselineSwapId;
@@ -182,26 +184,41 @@ class _SendScreenState extends State<SendScreen> {
     final cubit = context.read<SendCubit>();
     if (_confirmInFlight) return;
     _confirmInFlight = true;
-    // Each confirmation is a fresh attempt: a payjoin handoff left pending by
-    // an earlier one must not decide where this one hands off.
+    // Each confirmation is a fresh attempt: a payjoin or Silent Payments
+    // handoff left pending by an earlier one must not decide where this one
+    // hands off.
     _awaitingPayjoinDetails = false;
+    _awaitingSpDetails = false;
     if (!_animationsLoaded) await _animationsRead;
     if (!mounted) {
       _confirmInFlight = false;
       return;
     }
-    if (cubit.isSpMode ||
+    final sp = cubit.isSpMode;
+    if (sp ||
         cubit.state.willAttemptPayjoin ||
         cubit.state.payjoinSender != null) {
       // A Payjoin send hands off to the transaction details as soon as its
       // session exists, which is when the confirmation starts: the details
       // screen owns the payment status behind its Status | Details bar.
-      // Silent payments keep their own progress screen.
-      if (!cubit.isSpMode) _awaitingPayjoinDetails = true;
+      if (sp) {
+        // A Silent Payments send has no session to hand off before the
+        // broadcast: its txid is the first durable identity. From that moment
+        // the payment details own the status, so this flow never shows its own
+        // status or success screen.
+        _previousTxId = cubit.state.txId;
+        _awaitingSpDetails = true;
+      } else {
+        _awaitingPayjoinDetails = true;
+      }
       try {
         await cubit.onConfirmTransactionClicked();
       } finally {
         _confirmInFlight = false;
+        // The broadcast names the transaction in its last emission, so the
+        // handoff runs once the confirmation has finished: the payment details
+        // replace this flow instead of leaving its success screen behind.
+        if (sp && mounted) _openSpDetails(cubit.state);
       }
       return;
     }
@@ -311,6 +328,39 @@ class _SendScreenState extends State<SendScreen> {
         view: _showAnimations
             ? TransactionDetailsView.status
             : TransactionDetailsView.details,
+      ),
+    );
+  }
+
+  /// A Silent Payments send hands off to its payment details as soon as the
+  /// broadcast names the transaction. There is no session to show before it, so
+  /// the txid is the first durable identity: the details page owns the payment
+  /// status from there, and this flow never shows its own status or success
+  /// screen.
+  ///
+  /// bwk reports the transaction in its own history only once its wallet sees
+  /// it, so the handoff carries what the confirmed draft proved: the amount and
+  /// fee the user reviewed, with the payment still unconfirmed.
+  void _openSpDetails(SendState state) {
+    if (!_awaitingSpDetails) return;
+    final receipt = _receipt(state);
+    final amount = state.confirmedAmountSat;
+    final network = state.selectedWallet?.network;
+    if (receipt == null ||
+        amount == null ||
+        network is! chains.BitcoinNetwork) {
+      return;
+    }
+    _awaitingSpDetails = false;
+    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+    final fee = state.absoluteFees;
+    SilentNavigation.openTransactionDetails(
+      context,
+      spBroadcastPayment(
+        txid: receipt,
+        amountSat: Sats.fromInt(amount),
+        network: network,
+        feeSat: fee == null ? null : Sats.fromInt(fee),
       ),
     );
   }
