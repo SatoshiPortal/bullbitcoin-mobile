@@ -462,17 +462,6 @@ final class _Device extends StatelessWidget {
   }
 }
 
-/// The phone app alone, for screenshots.
-Widget mirageApp(Store store, ThemeData theme) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  theme: theme,
-  localizationsDelegates: bullUiLocalizationsDelegates,
-  supportedLocales: BullUiLocalizations.supportedLocales,
-  home: const _Root(),
-  builder: (context, child) =>
-      StoreScope(store: store, child: child ?? const SizedBox.shrink()),
-);
-
 final class _Root extends StatelessWidget {
   const _Root();
 

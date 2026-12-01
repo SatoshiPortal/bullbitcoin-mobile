@@ -11,26 +11,6 @@ fvm flutter run -d chrome -t lib/mirage/main.dart
 
 The left panel switches between three fixtures: no PIN and no view yet, one view protected by PIN `1111`, and two PINs in use (`1111` opens All wallets and Cold storage, `2222` opens Everyday). It also toggles dark mode.
 
-## Screenshots
-
-`test/shots/` holds the reviewed screens, rendered by Flutter at 390×844 dp. They are regenerated on demand and skipped in the regular suite, because their pixels depend on the host's text rasterization:
-
-```sh
-cd packages/bull_ui_catalogue
-MIRAGE_SDK="$(fvm flutter --version --machine | python3 -c 'import json,sys;print(json.load(sys.stdin)["flutterRoot"])')" \
-  fvm flutter test --update-goldens test/mirage_shots_test.dart
-```
-
-`MIRAGE_SDK` is the root of the pinned Flutter SDK, which provides the Material icon font.
-
-| Flow | Screens |
-|---|---|
-| A. Several views behind one PIN | `a1`–`a10` |
-| B. A view with a different PIN | `b1`–`b5` |
-| C. Two PINs in use, real PIN | `c1`–`c5` |
-| D. Two PINs in use, the other PIN looks like a one-view install | `d1`–`d3` |
-| E. Dark mode | `e1` |
-
 ## Product decisions
 
 1. Entry: Settings › Wallet › Mirage, developer mode only, behind `BULL_MULTI_VIEW`.
