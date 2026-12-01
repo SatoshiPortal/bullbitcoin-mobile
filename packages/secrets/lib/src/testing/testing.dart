@@ -7,22 +7,10 @@ library;
 
 export 'fake_secure_storage_platform.dart' show FakeSecureStoragePlatform;
 
-export 'legacy_rescue_fixture.dart'
-    show FakeLegacyRescueTransport, openLegacyRescueForTest;
-
-/// The transport the fake implements. Scripting a response means naming these
-/// types; they stay out of `package:secrets/secrets.dart`.
-export 'package:secrets/src/data/data.dart'
-    show
-        LegacyInspection,
-        LegacyPreparation,
-        LegacyRescueException,
-        LegacyRescueTransport,
-        LegacyRevealReply,
-        LegacyRevealStatus,
-        LegacyStoreFormat;
-
 export 'exchange_keychain_probe.dart' show ExchangeKeychainProbe;
 export 'legacy_exchange_keychain_fixture.dart'
     show LegacyExchangeKeychainFixture;
+
+export 'package:secrets/src/widgets/widgets.dart' show paintedTextOf;
+
 export 'unlocked_session_authority.dart' show unlockedSessionAuthority;

@@ -1,17 +1,15 @@
-import 'package:primitives/primitives.dart' show Err, Ok, Result;
+import 'package:primitives/primitives.dart' show Err;
 
 import 'dart:async';
 import 'dart:io';
 
 import 'package:bb_mobile/app.dart';
+import 'package:legacy_rescue/legacy_rescue.dart' show LegacyRescueFeature;
 import 'package:startup/startup.dart'
     show
         AppInitErrorScreen,
         InventoryRecoveryRequired,
-        InventoryUnreadableScreen,
-        LegacyRescueFeature;
-import 'package:secrets/secrets.dart'
-    show LegacyRescueFailure, LegacyRescuePresence, LegacyRescueProbe;
+        InventoryUnreadableScreen;
 import 'package:settings/settings.dart';
 import 'package:bb_mobile/init.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -29,10 +27,10 @@ import 'package:wizard/wizard.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// The read-only classification of the previous install's storage. Production
-/// passes [LegacyRescueProbe.inspect]; the focused test scripts it, exactly as
-/// the background admission does.
-typedef LegacyRescueInspect =
-    Future<Result<LegacyRescuePresence, LegacyRescueFailure>> Function();
+/// asks [LegacyRescueFeature], which owns the probe and the fail-closed
+/// decision; the focused test scripts the answer, exactly as the background
+/// admission does.
+typedef LegacyRescueAdmission = Future<Widget?> Function();
 
 Future<void> startApp() => startAppWith(
   admit: admitLegacyRescue,
@@ -104,41 +102,22 @@ Future<void> startAppWith({
 /// Admits the terminal legacy rescue in place of the ordinary startup.
 ///
 /// Returns `true` when the rescue screen has been shown and startup must stop.
-/// Only a read-only [LegacyRescueProbe.inspect] answering
-/// [LegacyRescuePresence.normal] lets the ordinary startup continue; a
-/// `legacyCandidate`, a `blocked` store and every failure fail closed into the
-/// rescue, because an unreadable previous install must never be silently
-/// replaced by a fresh one. A non-Android platform does not probe at all: the
-/// native inspection is unavailable there, which is not evidence about the
-/// user's seeds.
+/// The decision itself — the platform check, the read-only inspection and the
+/// fail-closed reading of it — belongs to [LegacyRescueFeature], which owns the
+/// policy; this shell only composes what the rescue needs before the ordinary
+/// startup exists: its best-effort support log and the app mount.
 ///
 /// Nothing else is opened before the decision: the wizard, the app databases
 /// and the reporter are all behind it.
 @visibleForTesting
 Future<bool> admitLegacyRescue({
-  LegacyRescueInspect? inspect,
-  bool? isAndroid,
+  LegacyRescueAdmission? admit,
   Future<Directory> Function()? documentsDirectory,
   Future<void> Function(Directory documents)? initializeSupportLogging,
-  Widget Function()? mountRescue,
   void Function(Widget app)? launch,
 }) async {
-  if (!(isAndroid ?? Platform.isAndroid)) return false;
-
-  LegacyRescuePresence? presence;
-  try {
-    final inspection = await (inspect ?? LegacyRescueProbe.inspect)();
-    presence = switch (inspection) {
-      Ok(:final value) => value,
-      Err() => null,
-    };
-  } on Exception {
-    // A transport that throws is no more evidence of a normal store than one
-    // that returns a failure. Never continue into the ordinary startup.
-  }
-  if (presence == LegacyRescuePresence.normal) return false;
-
-  final app = launch ?? runApp;
+  final rescue = await (admit ?? _admitLegacyRescue)();
+  if (rescue == null) return false;
 
   // The rescue itself needs no path: the native reader resolves the previous
   // install's storage, so a directory that cannot be resolved never withholds
@@ -158,7 +137,7 @@ Future<bool> admitLegacyRescue({
     debugPrint('Legacy rescue documents unavailable');
   }
 
-  app((mountRescue ?? _mountLegacyRescueScreen)());
+  (launch ?? runApp)(rescue);
   return true;
 }
 
@@ -168,12 +147,12 @@ Future<bool> admitLegacyRescue({
 Future<void> _initializeLegacyRescueLogs(Directory documents) =>
     initializeLogging(directory: documents);
 
-/// Builds the rescue screen. It needs no application directory: the native
-/// reader resolves the previous install's storage itself.
-Widget _mountLegacyRescueScreen() => LegacyRescueFeature.mount(
+/// Asks the feature whether this device must be rescued, with the app's own
+/// support action and the localization delegates the pre-router mount needs.
+Future<Widget?> _admitLegacyRescue() => LegacyRescueFeature.admit(
   onContactSupport: Support.contactSupport,
   extraLocalizations: const [SettingsLocalizations.delegate],
-).screen();
+);
 
 /// The ordinary startup: the pre-init wizard, then `Bull.init`.
 ///

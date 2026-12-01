@@ -1,0 +1,39 @@
+name: legacy_rescue
+description: Terminal read-only rescue of a previous install's FSS9 recovery phrases.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: "3.14.0"
+  flutter: "3.50.1"
+dependencies:
+  bip39_mnemonic: ^4.1.0
+  bull_ui:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.11.0
+  meta: ^1.17.0
+  preferences:
+  primitives:
+  screen_privacy:
+  secrets:
+dev_dependencies:
+  analyzer: ^13.0.0
+  bip32_keys: ^3.1.1
+  convert: ^3.1.2
+  flutter_test:
+    sdk: flutter
+flutter:
+  generate: true
+  # The native FSS9 storage (a read-only reader, the historical PIN throttle
+  # and the reveal of the previous install's recovery phrases) is one
+  # Android-only plugin. Its Java package, channel and plugin class keep the
+  # identifiers the device build has always used.
+  plugin:
+    platforms:
+      android:
+        package: com.bullbitcoin.secrets
+        pluginClass: SecretsPlugin

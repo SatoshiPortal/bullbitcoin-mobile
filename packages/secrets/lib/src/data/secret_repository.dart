@@ -133,18 +133,49 @@ class SecretRepository {
     required List<String> words,
     required Language language,
     String? passphrase,
-  }) => boundary(
-    () => Isolate.run(
-      () => Deriver.fingerprint.fingerprint(
-        Deriver.fingerprint.seed(
-          words,
-          passphrase: passphrase ?? '',
+  }) =>
+      _fingerprintOf(words: words, language: language, passphrase: passphrase);
+
+  /// Whether [words] and [passphrase] derive [expected], without touching the keystore.
+  ///
+  /// Storage-free, so it needs no `Secrets` instance: a caller comparing a value it already holds — an import candidate, a phrase read from a previous install — can ask without opening a store or a session. Derivation, comparison and the wipe of the seed happen inside one isolate; only the boolean crosses back.
+  static Future<Result<bool, SecretFailure>> matchesFingerprint({
+    required List<String> words,
+    required Language language,
+    String? passphrase,
+    required Fingerprint expected,
+  }) async => (await _fingerprintOf(
+    words: words,
+    language: language,
+    passphrase: passphrase,
+  )).map((fingerprint) => fingerprint == expected);
+
+  /// The fingerprint of [words], derived and wiped in a separate isolate.
+  static Future<Result<Fingerprint, SecretFailure>> _fingerprintOf({
+    required List<String> words,
+    required Language language,
+    String? passphrase,
+  }) {
+    // Copied now: the derivation runs in another isolate, after the caller may have reused its list.
+    final candidate = List<String>.of(words);
+    final pass = passphrase ?? '';
+    return boundary(
+      () => Isolate.run(() {
+        final deriver = Deriver.fingerprint;
+        final seed = deriver.seed(
+          candidate,
+          passphrase: pass,
           language: language,
-        ),
-      ),
-    ),
-    orElse: InvalidMnemonicFailure.new,
-  );
+        );
+        try {
+          return deriver.fingerprint(seed);
+        } finally {
+          seed.fillRange(0, seed.length, 0);
+        }
+      }),
+      orElse: InvalidMnemonicFailure.new,
+    );
+  }
 
   /// Public Bark identity only; no keystore access or retained child material.
   Future<Result<Fingerprint, SecretFailure>> previewArkFingerprint({

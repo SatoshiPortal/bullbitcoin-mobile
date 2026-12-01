@@ -18,7 +18,7 @@ Explicit mnemonic import learns the parent identity, takes the same admission, r
 
 Generated from `lib/secrets.dart`; update with `make secrets-api-docs`.
 
-Each asynchronous `Future<Result<T, SecretFailure>>` is shown as `T`. Other returns are unchanged. `name:` denotes a required named argument; brackets denote optional arguments and show explicit defaults. Constructors, static members, Object methods and internal members are omitted. Synchronous capability groups are expanded; data and widget values remain leaves.
+Each asynchronous `Future<Result<T, SecretFailure>>` is shown as `T`. Other returns are unchanged. `name:` denotes a required named argument; brackets denote optional arguments and show explicit defaults. Constructors, static members other than the entry points marked `static`, Object methods and internal members are omitted. Synchronous capability groups are expanded; data and widget values remain leaves.
 
 ```text
 Secrets
@@ -44,14 +44,16 @@ Secrets
 |   |-- arkFingerprint(words:) -> Fingerprint
 |   |-- bitcoinDescriptors(words:, language:, [passphrase:], network:, scriptTypes:) -> Map<ScriptType, ({String external, String internal})>
 |   `-- matchesBitcoinDescriptors(words:, language:, [passphrase:], network:, scriptType:, expected:) -> bool
+|-- static matchesFingerprint(words:, language:, [passphrase:], expected:) -> bool
 |-- recoverbull
 |   |-- restore(vault:, key:, [passphrase:], [allowUnverified: false]) -> RestoredVault
 |   `-- fingerprint(vault:, key:, [passphrase:]) -> Fingerprint
-`-- databaseKeys(module:)
-    |-- open(name:, file:, [existingSchemaVersion:]) -> Future<Result<QueryExecutor, DatabaseOpenFailure>>
-    |-- getOrCreate(name:) -> DatabaseKey
-    |-- get(name:) -> DatabaseKey
-    `-- reset(name:) -> void
+|-- databaseKeys(module:)
+|   |-- open(name:, file:, [existingSchemaVersion:]) -> Future<Result<QueryExecutor, DatabaseOpenFailure>>
+|   |-- getOrCreate(name:) -> DatabaseKey
+|   |-- get(name:) -> DatabaseKey
+|   `-- reset(name:) -> void
+`-- static databaseOpener(module:, name:, file:, schema:, deferred:, unavailable:) -> Future<Result<QueryExecutor, F>> Function() Function(bool)
 ```
 
 ```text
@@ -220,19 +222,9 @@ RecoverBull creation, restoration and backup inspection use the package. Decrypt
 
 The explicit legacy PIN key allowance is `securityKey`. The remaining fixed keys are `failedUnlockAttemptsKey`, `unlockLockedUntilKey`, `exchange_api_key`, `exchange_api_key_testnet`, `sp_backend_config` and `sp_auto_scan_enabled`. The handles access these entries in place with Android `resetOnError: false` and `migrateOnAlgorithmChange: false`, and iOS `first_unlock_this_device`. Moving SP configuration to another store would require a separate migration. Exchange owns its diagnostics without duplicate keychain reporting.
 
-## Terminal legacy rescue
+## Reading a previous install's phrases
 
-`LegacyRescue.open()` in `package:secrets/secrets.dart` classifies the previous install's secure storage before startup commits to a normal flow. It returns a `LegacyRescueAdmission`: `LegacyRescueNotApplicable` when there is no store and no trace of an older install, or when the store is already in the current format; `LegacyRescueBlocked` when older files survive without a readable store, or when the cipher layout mixes the historical ones in a way this build cannot own; and `LegacyRescueReady` with a `LegacyRescue` for a store filed under the historical EncryptedSharedPreferences layout that version 6.5.2 wrote, which is the only layout this build reads. The older CBC layout is still classified — a value wrapped under `CBC_KEY` beside current markers is evidence of a previous install, not of a fresh one — and `prepare` refuses it as `unsupported`, so the screen shows the support-only state and never a reinstall. An unreadable inspection is a retryable failure, never a classification, and an unknown or failed read is never reported as "no seed". A witness of the retired SQLite database family counts as older data even when the main file is absent — its WAL, SHM or rollback journal, a retirement marker or a quarantined copy — so an orphaned journal is never taken for a fresh install.
-
-The reader is Android-only native code in this package's plugin. It is strictly read-only: it never writes, migrates or deletes a stored value, and the current-format store is never touched. Inspection opens no historical value; preparing decrypts only the PIN entry, the attempt counter and the deadline, and a reveal decrypts only the whitelisted `seed_<fingerprint>` values, so the historical PIN and every other stored preference are recognised by name and their ciphertext is never opened. Classifying a current-format store authenticates every value under its wrapped key; the temporary plaintext is discarded without being converted to text or retained, and a value that fails authentication keeps the store from being reported as current. A historical counter or deadline that is present but malformed, negative or out of range fails the read as unreadable instead of reading as zero, so damage cannot hand out free guesses. The historical PIN is compared inside the plugin and never reaches Dart. Counted attempts use the historical policy — three free, then 30 seconds per additional failure, capped at a day — kept in the rescue's own preferences so the retired store is never written, committed synchronously and persisted across instances; a correct PIN is only recorded after the comparison accepted it, a locked budget refuses without comparing the guess, and a store with no PIN reveals without one. A store that prepared with seeds and is replaced by one holding none before the comparison fails as `inconsistent` before any budget is adopted, any guess compared or any seed read. The rescue's own counter saturates instead of wrapping, and a damaged persisted record refuses to compare.
-
-There is no grant, no ticket and no session to mint: `reveal(pin)` is the whole read. The plugin compares the submitted PIN, enforces the persistent budget, re-reads the store files it authenticated during `prepare` and refuses a store that changed as `changed`, then reads the seeds from that same snapshot. Every call needs the PIN again, and a caller cannot replay an earlier answer. Inside this package each reveal carries a generation: a close, or a newer reveal that lands first, drops the answer of the one it superseded instead of handing it to a screen that no longer asked. `close()` revokes the handles this rescue produced on the first call, whether or not the native side answers, and `lock` is retried by a later call while the engine still holds a preparation; the handles stop rendering the moment the rescue closes. `LegacyRescue` is a capability, not an inventory session: it never unlocks, signs or writes a secret, and it never migrates an encrypted value. `open(cancellation:)` takes a caller-owned `LegacyRescueCancellation`, and `cancel()` ends that attempt: cancelling before the store is prepared stops the open there, so no attempt budget is adopted for a screen nobody owns, and a preparation that settles after the cancel is closed on the engine instead of being returned. A cancelled token belongs to one attempt only, so a later open owns its own session and a late cancel cannot revoke it.
-
-`reveal` hands back one `LegacySeed` per seed `prepare` reported, for the whitelisted entries only — never PIN, attempt or general keychain values. Only a BIP39 mnemonic is served: the words, plus whether restoring that wallet also needs a passphrase. The stored value is parsed here, and the fingerprint is re-derived from the words and the stored passphrase before the handle exists, because a passphrase changes the derivation and serving one wallet's words as another's hands out the wrong keys. The passphrase is dropped after that check; `hasPassphrase` is the only trace of it, so a card can say the words alone are not enough without ever holding the value. A value stored as raw bytes, a different record shape, or one that does not derive the fingerprint it is filed under refuses the whole reveal: a list that silently omitted a damaged wallet would present a partial backup as complete. The entry count and identities must match the prepared store, and a mismatch is a retryable failure, never a partial list. Anything that is not a BIP39 mnemonic — raw bytes, an entry the native read could not open — is therefore the terminal support-only state. All operations return `Result<…, LegacyRescueFailure>`, a nested sealed branch of `SecretFailure`: the package keeps one failure family, so a caller's existing `SecretFailure` handling still covers the rescue, while a rescue screen can switch over the branch exhaustively.
-
-`LegacySeedView` paints the rescued phrase and nothing else: no hex, no passphrase, no copy action. The words stay out of the semantics tree like the other sealed widgets, and the host can place the widget but cannot read its text. A handle stops rendering once its rescue closes, so a screen rebuilt after the lock shows no residue of the value.
-
-`LegacyRescueProbe.inspect()` answers the same storage question without opening anything. It calls the native inspection only — never `prepare`, `reveal` or `lock` — and returns `LegacyRescuePresence.normal` for a fresh install or a current-format store, `legacyCandidate` for a store only the foreground rescue may read, and `blocked` for surviving data or a cipher layout this build cannot own. It reads or compares no PIN, decrypts no seed and starts no attempt budget, so it is safe in a WorkManager engine while the foreground owns the store. A failed inspection is a retryable `LegacyRescueFailure`, never `normal`, and the foreground `LegacyRescue` remains the only source of an actual startup session.
+Reading the previous install's FSS9 recovery phrases is not this package's job: that capability and its Android plugin live in `features/legacy_rescue`, which composes the rescue over the generic comparison this package keeps — `Secrets.matchesFingerprint` answers, without a store or a session, whether words and a passphrase derive a given fingerprint.
 
 ## Encrypted wallet inventory
 

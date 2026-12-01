@@ -9,6 +9,16 @@ const MARKER = '<!-- bull-custody-review -->';
 
 const inSecrets = (path) => path.startsWith('packages/secrets/');
 const isDart = (path) => path.endsWith('.dart');
+const isJava = (path) => path.endsWith('.java');
+// The extracted legacy rescue owns a read-only Android plugin. Only this production tree is governed
+// here, and only by the two narrow rules below; Java elsewhere keeps its own review.
+const legacyRescueJava = 'features/legacy_rescue/android/src/main/java/';
+const inLegacyRescueNative = (path) => isJava(path) && path.startsWith(legacyRescueJava);
+// The rescue's own preference file is the one production Java file allowed to write: its attempt
+// budget must persist in a namespace of its own, never in the historical or current seed store.
+const legacyRescueThrottlePreferences = `${legacyRescueJava}com/bullbitcoin/secrets/AndroidThrottlePreferences.java`;
+const legacyRescuePlugin = `${legacyRescueJava}com/bullbitcoin/secrets/SecretsPlugin.java`;
+
 // The bindings packages must never reach package:secrets (`bindings-secrets` below, enforced on resolved
 // libraries by packages/secrets/tool/key_material_gate.dart). That keeps the
 // suppression flutter_rust_bridge writes into every file it generates, for its own runtime's internal
@@ -56,6 +66,28 @@ const RULES = [
     applies: (path) => isPubspec(path) && path !== 'packages/secrets/pubspec.yaml',
     matches: (text) => /^\s*flutter_secure_storage(_[a-z_]+)?\s*:/.test(text),
     why: 'adds a dependency on the keystore plugin outside packages/secrets',
+  },
+  {
+    id: 'rescue-native-write',
+    applies: (path) => inLegacyRescueNative(path) && path !== legacyRescueThrottlePreferences,
+    // A preferences editor and its terminal calls, plus the typed writes and removals addressed to a
+    // preferences handle by name. A plain buffer, map or collection is not one: `ByteBuffer.putLong`
+    // and `Map.putIfAbsent` stay unflagged, and `LegacyThrottlePreferences.commit(int, long, boolean)`
+    // is not the editor's no-argument `commit()`.
+    matches: (text) =>
+      /\.(?:edit|commit|apply|clear)\s*\(\s*\)/.test(text) ||
+      /\b(?:editor|preferences|prefs|sharedPreferences)\s*\.\s*(?:remove|put(?:Int|Long|Boolean|Float|String|StringSet))\s*\(/i.test(text),
+    why: 'writes through the rescue\'s read-only native store; the rescue may only persist its own attempt budget, in AndroidThrottlePreferences',
+  },
+  {
+    id: 'rescue-seed-store-handle',
+    applies: (path) => path === legacyRescuePlugin,
+    // The plugin that reads the historical store must open only the throttle file: a foreign argument
+    // would point the rescue's attempt budget at a seed or PIN store.
+    matches: (text) =>
+      /getSharedPreferences\s*\(/.test(text) &&
+      !/getSharedPreferences\s*\(\s*THROTTLE_PREFERENCES\b/.test(text),
+    why: 'opens a preference store other than the rescue\'s throttle namespace from the plugin that reads the historical seeds',
   },
 ];
 

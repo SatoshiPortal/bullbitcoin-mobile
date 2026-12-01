@@ -74,6 +74,45 @@ test('a keystore dependency in another pubspec is flagged', () => {
   assert.deepEqual(rules(reviewFiles([file('packages/secrets/pubspec.yaml', ['+  flutter_secure_storage: ^10.3.4'])])), []);
 });
 
+const rescueJava = 'features/legacy_rescue/android/src/main/java/com/bullbitcoin/secrets/';
+const throttlePreferences = `${rescueJava}AndroidThrottlePreferences.java`;
+const secretsPlugin = `${rescueJava}SecretsPlugin.java`;
+
+test('a write in the rescue production Java tree is flagged by reviewFiles and reviewTree', () => {
+  const line = '        preferences.edit().putString(SEED, value).commit();';
+  for (const path of [`${rescueJava}LegacyKeystoreReader.java`, `${rescueJava}LegacyRevealFlow.java`]) {
+    const reviewed = reviewFiles([file(path, [`+${line}`])]);
+    assert.deepEqual(rules(reviewed), ['rescue-native-write']);
+    assert.equal(reviewed.findings[0].line, 10);
+    const tree = reviewTree([{ path, text: `${line}\n` }]);
+    assert.deepEqual(tree.map((f) => [f.rule, f.line]), [['rescue-native-write', 1]]);
+  }
+});
+
+test('the rescue\'s own throttle preferences may persist its attempt budget', () => {
+  assert.deepEqual(rules(reviewFiles([file(throttlePreferences, [
+    '+        return preferences.edit()',
+    '+                .putInt(FAILED_ATTEMPTS, failedAttempts)',
+    '+                .putLong(LOCKED_UNTIL, lockedUntil)',
+    '+                .putBoolean(SEEDED, seeded)',
+    '+                .commit();',
+  ])])), []);
+  assert.deepEqual(rules(reviewFiles([file(throttlePreferences, ['+        preferences.edit().clear().apply();'])])), []);
+});
+
+test('the plugin may open only the throttle preference store', () => {
+  assert.deepEqual(rules(reviewFiles([file(secretsPlugin, ['+                context.getSharedPreferences(THROTTLE_PREFERENCES, Context.MODE_PRIVATE)));'])])), []);
+  assert.deepEqual(rules(reviewFiles([file(secretsPlugin, ['+                context.getSharedPreferences("FlutterSecureStorage", Context.MODE_PRIVATE)));'])])), ['rescue-seed-store-handle']);
+  assert.deepEqual(rules(reviewFiles([file(secretsPlugin, ['+                context.getSharedPreferences(LEGACY_PREFERENCES, Context.MODE_PRIVATE));'])])), ['rescue-seed-store-handle']);
+});
+
+test('Java outside the rescue production tree, and the rescue\'s own tests, keep their own review', () => {
+  const write = '+        preferences.edit().putString(SEED, value).commit();';
+  assert.deepEqual(rules(reviewFiles([file('android/app/src/main/java/com/example/MainActivity.java', [write])])), []);
+  assert.deepEqual(rules(reviewFiles([file('features/legacy_rescue/android/src/test/java/com/bullbitcoin/secrets/LegacyStoreFixture.java', [write])])), []);
+  assert.deepEqual(rules(reviewFiles([file(`${rescueJava}LegacyKeystoreReader.java`, ['+        entries.putIfAbsent(name, value);'])])), []);
+});
+
 test('removed and context lines are not findings, and line numbers follow the new file', () => {
   const result = reviewFiles([file('lib/a.dart', ["-import 'package:flutter_secure_storage/flutter_secure_storage.dart';", " import 'package:flutter_secure_storage/x.dart';", "+import 'package:flutter_secure_storage/y.dart';"])]);
   assert.equal(result.findings.length, 1);

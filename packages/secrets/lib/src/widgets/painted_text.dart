@@ -28,8 +28,12 @@ final class PaintedPassphrase extends _PaintedText {
 }
 
 /// A complete mnemonic painted as a grid of words, without exposing its words to the host.
+///
+/// Public since the words can come from a member that is not this package: it
+/// takes them as an argument, keeps them out of the widget tree and hands back
+/// nothing, so painting never widens who may read a phrase. The sealed
+/// `MnemonicView` remains the way a stored secret reaches a screen.
 final class PaintedMnemonic extends _PaintedText {
-  @internal
   PaintedMnemonic(
     List<String> words, {
     required super.language,
@@ -330,3 +334,14 @@ String? debugPaintedTextOf(Element element) {
   final render = element.renderObject;
   return render is _RenderPaintedText ? render._plain : null;
 }
+
+/// The text a painted element renders, for the tests of a member that composes
+/// [PaintedMnemonic] with its own words.
+///
+/// Test support only: `@visibleForTesting` and published through
+/// `package:secrets/testing.dart`, never through `package:secrets/secrets.dart`.
+/// It sits beside [debugPaintedTextOf] because that accessor is `@internal` to
+/// this package; this one stays callable from the tests of a member that
+/// composes a painted widget with its own words.
+@visibleForTesting
+String? paintedTextOf(Element element) => debugPaintedTextOf(element);

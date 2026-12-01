@@ -6,7 +6,7 @@
 /// `secret.widgets` — the constructors are `@internal`.
 library;
 
-export 'legacy_seed_view.dart' show LegacySeedView;
 export 'mnemonic_challenge.dart' show MnemonicChallenge, MnemonicTile;
 export 'mnemonic_view.dart' show MnemonicView;
+export 'painted_text.dart' show PaintedMnemonic, paintedTextOf;
 export 'secret_widgets.dart' show SecretWidgets;

@@ -321,9 +321,9 @@ jobs:
 
       # Plain-Java host tests for the native legacy rescue (reader, PIN budget,
       # grant); they need a JDK 21 and Gradle, both preinstalled on the runner.
-      - name: Native secrets legacy rescue tests (host JVM)
+      - name: Native legacy rescue tests (host JVM)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make secrets-native-test
+        run: make legacy-rescue-native-test
 
       - name: Unit test shard script regressions
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

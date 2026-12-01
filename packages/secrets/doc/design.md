@@ -155,7 +155,7 @@ lib/src/
     backups/backups.dart  one backup per format  recoverbull — a static namespace
   data/data.dart          where it is kept       the keystore, the two repositories, the one try/catch (boundary.dart)
   domain/domain.dart      what it speaks in      value types, failures
-  widgets/widgets.dart    what the user sees     MnemonicView, MnemonicChallenge, SecretWidgets (`secret.widgets`); PaintedWord, PaintedPassphrase and PaintedMnemonic stay unexported
+  widgets/widgets.dart    what the user sees     MnemonicView, MnemonicChallenge, SecretWidgets (`secret.widgets`), PaintedMnemonic; PaintedWord and PaintedPassphrase stay unexported
   testing/testing.dart    the test seam          the in-memory keystore, behind lib/testing.dart — test code only
 ```
 
@@ -376,47 +376,12 @@ Pre-v5 (0.x, "BULL") installs are not migrated either (decision of
 same one, and the app's rescue screen for that cohort was removed with it.
 Their way back is the same — a backup.
 
-The one path that reads those entries is the **terminal legacy rescue**
-(`LegacyRescue`, backed by this package's own Android plugin). It is not a
-storage generation and not a fallback for normal operations: it runs before
-startup commits to a flow, it neither writes, migrates nor deletes a stored
-value, and it never touches the current-format store. It reads the historical
-EncryptedSharedPreferences layout 6.5.2 wrote and nothing else; the older CBC
-layout is still classified — a `CBC_KEY` beside current markers is evidence of a
-previous install — and refused as `unsupported`, which is the support-only state
-rather than a reinstall. Only seed values are decrypted; the historical PIN and
-every other stored preference are skipped by name, and a damaged counter or
-deadline makes the store unreadable rather than free. The historical PIN is
-compared inside the plugin and never reaches Dart; the attempt budget is the
-historical one, kept in the rescue's own preferences, committed synchronously and
-persisted. There is no grant, no ticket and no session: `prepare` reports the
-store's shape and adopts the budget once, and `reveal(pin)` compares the guess,
-enforces the budget, refuses a store that changed since `prepare` and reads the
-seeds from the snapshot the comparison was made on. Every reveal needs the PIN
-again. Each call carries a generation inside this package, so a close or a newer
-reveal drops the answer of the one it superseded. `open(cancellation:)` takes a
-caller-owned `LegacyRescueCancellation`; cancelling before the store is prepared
-stops the open there, and a preparation that settles afterwards is closed on the
-engine instead of being returned. A cancelled token belongs to one attempt, so it
-can never revoke the admission that follows it.
-
-What comes back is a `LegacySeed` per prepared seed: BIP39 words plus
-`hasPassphrase`. The stored value is parsed in this package and the fingerprint
-re-derived from the words and stored passphrase before a handle exists; the
-passphrase is then dropped, and the flag is its only trace. A value that is not a
-BIP39 mnemonic, or that does not derive the fingerprint it is filed under,
-refuses the whole reveal instead of dropping one wallet from a list the user
-would read as complete, so raw bytes and unreadable entries are the support-only
-state too. A count or identity mismatch is a retryable failure.
-`LegacyRescueProbe.inspect()` offers the same classification, inspection only,
-to a background engine. Everything else on that device — the generic failure
-above — stays exactly as described. See the package README, "Terminal legacy
-rescue".
-
-`LegacySeedView` paints the rescued phrase and nothing else. It has no copy
-action, no hex and no passphrase, so the semantics seal is the whole widget: the
-words are excluded from a reader as well as from the host's own code, and the
-handle stops rendering once its rescue closes.
+Reading those entries is not this package's job: the terminal rescue and its
+Android plugin live in `features/legacy_rescue`. What stays here is the generic
+comparison it needs — `Secrets.matchesFingerprint` derives and wipes a
+candidate seed inside one isolate and answers whether it reproduces an expected
+fingerprint, with no store, no session and no material returned. Everything else
+on that device — the generic failure above — stays exactly as described.
 
 ## The package owns the keystore
 

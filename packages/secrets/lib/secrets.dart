@@ -10,8 +10,6 @@
 library;
 
 export 'src/domain/database_open_failure.dart';
-export 'src/domain/legacy_rescue_state.dart';
-export 'src/domain/legacy_seed.dart' show LegacySeed;
 export 'src/domain/wallet_registration.dart'
     show WalletRegistration, WalletSelection, WalletSigner;
 export 'src/public/keychains.dart' show SilentPaymentKeychain, SwapKeychain;
@@ -30,14 +28,13 @@ export 'src/public/secrets.dart'
     show DatabaseKeys, Recoverbull, RestoredVault, SecretPreview, Secrets;
 export 'src/public/seed_reference_port.dart'
     show SeedReferencePort, SeedReferencesUnavailable;
-export 'src/public/legacy_rescue.dart';
 export 'src/public/parent_custody_admission.dart';
 export 'src/public/types.dart';
 export 'src/public/wallet_inventory.dart' show WalletInventory;
 export 'src/public/widgets.dart'
     show
-        LegacySeedView,
         MnemonicChallenge,
         MnemonicTile,
         MnemonicView,
+        PaintedMnemonic,
         SecretWidgets;

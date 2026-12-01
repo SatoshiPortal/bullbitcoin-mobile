@@ -25,6 +25,7 @@ Future<void> main(List<String> arguments) async {
   final trees = await generateApiTrees(
     libraryPath: '${package.path}/lib/secrets.dart',
     sdkPath: dartSdkPath(package.path),
+    statics: const {'Secrets'},
   );
   final current = updateApiReadme(
     File('${package.path}/README.md'),

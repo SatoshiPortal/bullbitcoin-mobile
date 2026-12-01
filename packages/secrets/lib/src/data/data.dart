@@ -23,8 +23,5 @@ export 'encrypted_database.dart' show openEncryptedDatabase;
 export 'exceptions.dart';
 export 'fss_datasource.dart' show FlutterSecureStorageDatasource;
 export 'inventory_store.dart' show inventoryModule;
-export 'legacy_rescue_channel.dart' show MethodChannelLegacyRescueTransport;
-export 'legacy_rescue_repository.dart' show LegacyRescueRepository;
-export 'legacy_rescue_transport.dart';
 export 'models/key_model.dart' show KeyKind;
 export 'secret_repository.dart' show SecretRepository;

@@ -1,6 +1,5 @@
+import 'package:legacy_rescue/probe.dart' show LegacyRescueProbe;
 import 'package:secrets/migration.dart' show SecretsImport;
-import 'package:secrets/secrets.dart'
-    show LegacyRescueFailure, LegacyRescuePresence, LegacyRescueProbe;
 
 import 'dart:io';
 
@@ -34,33 +33,23 @@ Future<BackgroundTaskRunner> bootstrapBackgroundRunner(
   return bootstrapAdmittedBackgroundRunner(task, clock: clock);
 }
 
-/// The background-safe legacy-store classification. Production passes
-/// [LegacyRescueProbe.inspect]; tests script it without a MethodChannel.
-typedef LegacyRescueInspect =
-    Future<Result<LegacyRescuePresence, LegacyRescueFailure>> Function();
-
 /// Runs storage admission after the platform rollout decision.
+///
+/// [mustDefer] is the seam the focused test scripts; production asks
+/// [LegacyRescueProbe.backgroundMustDefer], which owns the platform check and
+/// the fail-closed reading of the previous install's store.
 @visibleForTesting
 Future<BackgroundTaskRunner> bootstrapAdmittedBackgroundRunner(
   BackgroundTask task, {
   required Stopwatch clock,
-  LegacyRescueInspect? inspect,
-  bool? isAndroid,
+  Future<bool> Function()? mustDefer,
 }) async {
-  // The native inspection exists only on Android. Every other platform keeps
-  // the admitted path exactly as it was: an unsupported platform is not
-  // evidence about the user's seeds.
-  if (isAndroid ?? Platform.isAndroid) {
-    final inspection = await (inspect ?? LegacyRescueProbe.inspect)();
-    final normal = switch (inspection) {
-      Ok(value: LegacyRescuePresence.normal) => true,
-      Ok() || Err() => false,
-    };
-    // A normal store is the only classification that lets this headless engine
-    // open platform paths, databases or secrets. A candidate, a blocked store
-    // and a failed inspection all defer to the foreground rescue, and retry
-    // instead of acknowledging work that is not ours to complete.
-    if (!normal) return _deferredBackgroundRunner(task);
+  // A normal store is the only classification that lets this headless engine
+  // open platform paths, databases or secrets. A candidate, a blocked store
+  // and a failed inspection all defer to the foreground rescue, and retry
+  // instead of acknowledging work that is not ours to complete.
+  if (await (mustDefer ?? LegacyRescueProbe.backgroundMustDefer)()) {
+    return _deferredBackgroundRunner(task);
   }
   final documents = await getApplicationDocumentsDirectory();
   final logger = await LoggerBackgroundTaskLogger.open(documents);
