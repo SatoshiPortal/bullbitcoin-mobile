@@ -71,8 +71,8 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                 context.getDataDir().toPath().resolve("shared_prefs"),
                 new AndroidExistingKeys(context.getPackageName()));
         LegacyPinThrottle.Store throttle = new LegacyPreferencesThrottleStore(
-                new AndroidThrottlePreferences(context.getSharedPreferences(
-                        THROTTLE_PREFERENCES, Context.MODE_PRIVATE)));
+                new AndroidThrottlePreferences(
+                        context.getSharedPreferences(THROTTLE_PREFERENCES, Context.MODE_PRIVATE)));
         // One registry and one flow per attachment: a handle issued here is
         // meaningless in another engine, and a detach revokes every one.
         sessions = new LegacyRevealSessions();

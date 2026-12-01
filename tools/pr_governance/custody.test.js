@@ -89,6 +89,23 @@ test('a write in the rescue production Java tree is flagged by reviewFiles and r
   }
 });
 
+test('an in-memory collection clear is not a native write, a preferences handle clear is', () => {
+  const reader = `${rescueJava}LegacyKeystoreReader.java`;
+  // The reveal registry purges its own HashMap of handles; it never reaches the keystore.
+  assert.deepEqual(reviewFiles([file(reader, ['+            sessions.clear();'])]), { findings: [], uninspected: [] });
+  assert.deepEqual(reviewTree([{ path: reader, text: '            sessions.clear();\n' }]), []);
+  assert.deepEqual(rules(reviewFiles([file(reader, ['+        map.clear();'])])), []);
+  // A handle named after a persistent store still purges stored data.
+  for (const line of ['+        preferences.clear();', '+        sharedPreferences.clear();', '+        editor.clear();', '+        prefs.clear();']) {
+    const result = reviewFiles([file(reader, [line])]);
+    assert.deepEqual(rules(result), ['rescue-native-write']);
+    assert.equal(result.findings[0].line, 10);
+  }
+  // The editor's argument-less terminal calls stay flagged on any receiver.
+  assert.deepEqual(rules(reviewFiles([file(reader, ['+        store.edit().clear().commit();'])])), ['rescue-native-write']);
+  assert.deepEqual(rules(reviewFiles([file(reader, ['+        edit().apply();'])])), ['rescue-native-write']);
+});
+
 test('the rescue\'s own throttle preferences may persist its attempt budget', () => {
   assert.deepEqual(rules(reviewFiles([file(throttlePreferences, [
     '+        return preferences.edit()',

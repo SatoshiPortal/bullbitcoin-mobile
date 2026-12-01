@@ -70,12 +70,14 @@ const RULES = [
   {
     id: 'rescue-native-write',
     applies: (path) => inLegacyRescueNative(path) && path !== legacyRescueThrottlePreferences,
-    // A preferences editor and its terminal calls, plus the typed writes and removals addressed to a
-    // preferences handle by name. A plain buffer, map or collection is not one: `ByteBuffer.putLong`
-    // and `Map.putIfAbsent` stay unflagged, and `LegacyThrottlePreferences.commit(int, long, boolean)`
-    // is not the editor's no-argument `commit()`.
+    // A preferences editor and its terminal calls, plus the writes, removals and purge addressed to a
+    // preferences handle by name. A plain buffer, map or collection is not one: `ByteBuffer.putLong`,
+    // `Map.putIfAbsent` and the reveal registry's `sessions.clear()` stay unflagged, while
+    // `preferences.clear()` still names a persistent store. `LegacyThrottlePreferences.commit(int,
+    // long, boolean)` is not the editor's no-argument `commit()`.
     matches: (text) =>
-      /\.(?:edit|commit|apply|clear)\s*\(\s*\)/.test(text) ||
+      /\.(?:edit|commit|apply)\s*\(\s*\)/.test(text) ||
+      /\b(?:editor|preferences|prefs|sharedPreferences)\s*\.\s*clear\s*\(\s*\)/i.test(text) ||
       /\b(?:editor|preferences|prefs|sharedPreferences)\s*\.\s*(?:remove|put(?:Int|Long|Boolean|Float|String|StringSet))\s*\(/i.test(text),
     why: 'writes through the rescue\'s read-only native store; the rescue may only persist its own attempt budget, in AndroidThrottlePreferences',
   },
