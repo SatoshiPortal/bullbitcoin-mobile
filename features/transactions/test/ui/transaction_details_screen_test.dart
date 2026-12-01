@@ -22,6 +22,7 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   _FakeDetailsCubit(super.initialState);
 
   int refreshes = 0;
+  int payjoinRetries = 0;
 
   @override
   Future<Result<bool, TransactionFailure>>
@@ -30,8 +31,17 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   @override
   Future<void> refresh() async => refreshes++;
 
+  /// Intercepted by name so this test compiles against the previous head, where
+  /// the details cubit does not own the retry yet: the pointer to the new
+  /// action must not leak into the Red run.
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #retryPayjoinProposal) {
+      payjoinRetries++;
+      return true;
+    }
+    return super.noSuchMethod(invocation);
+  }
 }
 
 class _FakeStatusCubit extends Cubit<TransactionStatusState>
@@ -839,6 +849,46 @@ void main() {
       );
       expect(find.text('Aborted'), findsOneWidget);
       expect(find.text(explanation), findsNothing);
+    });
+
+    testWidgets('a paused sender explains its proposal and retries it', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: senderSession(
+            PayjoinStatus.proposed,
+            spendFailure: const PayjoinSpendBlockedFailure(),
+            createdAt: now.subtract(const Duration(minutes: 1)),
+            expiresAt: now.add(const Duration(minutes: 30)),
+          ),
+        ),
+        query: '?walletId=wallet&view=details',
+      );
+      final page = find.byType(BullTransactionDetailsPage);
+      expect(
+        find.descendant(
+          of: page,
+          matching: find.textContaining('paused because the wallet'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: page,
+          matching: find.text('Falling back to a normal payment in'),
+        ),
+        findsOneWidget,
+      );
+      final retry = find.descendant(of: page, matching: find.text('Retry'));
+      expect(retry, findsOneWidget);
+
+      await tester.tap(retry);
+      await tester.pump();
+      expect(details.payjoinRetries, 1);
     });
   });
 

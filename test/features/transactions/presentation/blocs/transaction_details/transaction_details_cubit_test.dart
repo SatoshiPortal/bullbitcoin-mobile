@@ -98,6 +98,9 @@ PayjoinSenderSession _sender({
   required PayjoinStatus status,
   String? txId,
   String? proposalPsbt,
+  PayjoinSpendBlockedFailure? spendFailure,
+  DateTime? createdAt,
+  DateTime? expiresAt,
 }) => PayjoinSenderSession(
   status: status,
   uri: 'bitcoin:tb1qsender?pj=https://payjo.in',
@@ -105,10 +108,11 @@ PayjoinSenderSession _sender({
   walletId: 'w1',
   originalTransactionId: 'sender-orig-txid',
   amount: Sats.fromInt(50000),
-  createdAt: DateTime(2026),
-  expiresAt: DateTime(2026).add(const Duration(minutes: 1)),
+  createdAt: createdAt ?? DateTime(2026),
+  expiresAt: expiresAt ?? DateTime(2026).add(const Duration(minutes: 1)),
   transactionId: txId,
   hasProposal: proposalPsbt != null,
+  spendFailure: spendFailure,
 );
 
 PayjoinReceiverSession _receiver({
@@ -1068,6 +1072,84 @@ void main() {
       await pumpEventQueue();
 
       verify(() => broadcastOriginalTransaction.execute(payjoin)).called(1);
+    });
+  });
+
+  group('TransactionDetailsCubit.retryPayjoinProposal', () {
+    PayjoinSenderSession paused() => _sender(
+      status: PayjoinStatus.proposed,
+      proposalPsbt: 'cHNidP9wcm9wb3NhbA==',
+      spendFailure: const PayjoinSpendBlockedFailure(),
+      createdAt: DateTime.now().subtract(const Duration(minutes: 1)),
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+
+    test(
+      'retries the same retained proposal and adopts the resumed session',
+      () async {
+        final session = paused();
+        when(() => getPayjoinById.execute(session.uri)).thenAnswer(
+          (_) async => Ok<PayjoinSession, TransactionFailure>(session),
+        );
+        final resumed = _sender(status: PayjoinStatus.proposed);
+        when(() => retryPayjoinProposal.execute(session)).thenAnswer(
+          (_) async => Ok<PayjoinSession, TransactionFailure>(resumed),
+        );
+
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        await cubit.initByPayjoinId(session.uri);
+
+        expect(cubit.state.payjoin, session);
+        expect(cubit.state.isRetryingPayjoinProposal, isFalse);
+
+        expect(cubit.retryPayjoinProposal(), isTrue);
+        expect(cubit.state.isRetryingPayjoinProposal, isTrue);
+
+        await pumpEventQueue();
+
+        verify(() => retryPayjoinProposal.execute(session)).called(1);
+        expect(cubit.state.payjoin, resumed);
+        expect(cubit.state.isRetryingPayjoinProposal, isFalse);
+      },
+    );
+
+    test('renders a failed retry beside the action and re-arms it', () async {
+      final session = paused();
+      when(() => getPayjoinById.execute(session.uri)).thenAnswer(
+        (_) async => Ok<PayjoinSession, TransactionFailure>(session),
+      );
+      when(() => retryPayjoinProposal.execute(session)).thenAnswer(
+        (_) async => const Err(TransactionPayjoinProposalRetryFailure()),
+      );
+
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.initByPayjoinId(session.uri);
+
+      expect(cubit.retryPayjoinProposal(), isTrue);
+      await pumpEventQueue();
+
+      expect(
+        cubit.state.payjoinProposalRetryFailure,
+        isA<TransactionPayjoinProposalRetryFailure>(),
+      );
+      expect(cubit.state.isRetryingPayjoinProposal, isFalse);
+      expect(cubit.state.payjoin, session);
+    });
+
+    test('refuses a session that cannot retry its proposal', () async {
+      final session = _sender(status: PayjoinStatus.proposed);
+      when(() => getPayjoinById.execute(session.uri)).thenAnswer(
+        (_) async => Ok<PayjoinSession, TransactionFailure>(session),
+      );
+
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.initByPayjoinId(session.uri);
+
+      expect(cubit.retryPayjoinProposal(), isFalse);
+      verifyNever(() => retryPayjoinProposal.execute(any()));
     });
   });
 

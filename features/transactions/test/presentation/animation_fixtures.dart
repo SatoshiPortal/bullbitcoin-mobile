@@ -76,6 +76,9 @@ PayjoinSenderSession senderSession(
   PayjoinStatus status, {
   String? txId,
   String original = 'original',
+  PayjoinSpendBlockedFailure? spendFailure,
+  DateTime? createdAt,
+  DateTime? expiresAt,
 }) => PayjoinSenderSession(
   status: status,
   uri: 'bitcoin:tb1q?pj=https://payjo.in',
@@ -84,8 +87,9 @@ PayjoinSenderSession senderSession(
   originalTransactionId: original,
   transactionId: txId,
   amount: Sats.fromInt(50000),
-  createdAt: DateTime.utc(2026),
-  expiresAt: DateTime.utc(2100),
+  createdAt: createdAt ?? DateTime.utc(2026),
+  expiresAt: expiresAt ?? DateTime.utc(2100),
+  spendFailure: spendFailure,
 );
 
 PayjoinReceiverSession receiverSession(
