@@ -2,6 +2,7 @@ import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/feedback/bull_shimmer.dart';
 import 'package:bull_ui/src/feedback/bull_snack_bar.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -192,8 +193,14 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+        // Every row is as tall as its 48 dp actions, so rows with and without
+        // a copy action or amount toggle line up evenly; the dividers between
+        // rows supply the vertical spacing.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: BullSpacing.xxl),
+          // Flex only, never a LayoutBuilder, here or in a custom
+          // displayWidget: tables sit inside IntrinsicHeight
+          // (BullScrollableColumn), which must measure every row.
           child: Row(
             children: [
               // Label
@@ -214,9 +221,9 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Flexible(child: display),
-                    // The actions carry their own 48 dp padding, so no extra
-                    // gap is added next to them: the layout stays as wide as
-                    // the two touch targets require.
+                    // The actions carry their own 48 dp padding, so no
+                    // extra gap is added next to them: the layout stays
+                    // as wide as the two touch targets require.
                     if (copyValue != null && copyValue.isNotEmpty)
                       _DetailsTableAction(
                         label: copyLabel,

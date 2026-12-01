@@ -54,46 +54,51 @@ class TransactionDetailsTable extends StatelessWidget {
           LiquidNetwork() => context.loc.globalDefaultLiquidWalletLabel,
         };
 
+  /// Without a public explorer [network] is null and the viewer offers only
+  /// its copy action.
   Widget _transactionViewer(
     BuildContext context,
     String txId, {
-    required primitives.Network network,
+    required primitives.Network? network,
     required String? unblindedUrl,
     required String? payjoinFragment,
   }) {
     return BullTransactionViewer(
       txId,
-      style: TextStyle(color: context.bull.primary),
+      style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+      color: context.bull.onSurface,
       title: context.loc.transactionViewerTitle,
       copiedMessage: context.loc.copiedToClipboard,
       copyLabel: context.loc.viewerTapToCopy,
       explorerActions: [
-        (
-          copyLabel: context.loc.viewerCopyLink,
-          openLabel: context.loc.viewerViewInExplorer,
-          resolveUrl: () async {
-            final links = context.read<MempoolLinks>();
-            final link = await switch ((network, unblindedUrl)) {
-              (final LiquidNetwork liquid, final String path) =>
-                links.unblindedTransaction(path, network: liquid),
-              _ => links.transaction(txId, network: network),
-            };
-            return link.fold((uri) => uri.toString(), (_) => null);
-          },
-        ),
-        if (network is BitcoinNetwork && payjoinFragment != null)
+        if (network case final explorer?) ...[
           (
-            copyLabel: context.loc.viewerCopyLinkDisclosePayjoin,
-            openLabel: context.loc.viewerViewInExplorerDisclosePayjoin,
+            copyLabel: context.loc.viewerCopyLink,
+            openLabel: context.loc.viewerViewInExplorer,
             resolveUrl: () async {
-              final link = await context.read<MempoolLinks>().transaction(
-                txId,
-                network: network,
-                fragment: payjoinFragment,
-              );
+              final links = context.read<MempoolLinks>();
+              final link = await switch ((explorer, unblindedUrl)) {
+                (final LiquidNetwork liquid, final String path) =>
+                  links.unblindedTransaction(path, network: liquid),
+                _ => links.transaction(txId, network: explorer),
+              };
               return link.fold((uri) => uri.toString(), (_) => null);
             },
           ),
+          if (explorer is BitcoinNetwork && payjoinFragment != null)
+            (
+              copyLabel: context.loc.viewerCopyLinkDisclosePayjoin,
+              openLabel: context.loc.viewerViewInExplorerDisclosePayjoin,
+              resolveUrl: () async {
+                final link = await context.read<MempoolLinks>().transaction(
+                  txId,
+                  network: explorer,
+                  fragment: payjoinFragment,
+                );
+                return link.fold((uri) => uri.toString(), (_) => null);
+              },
+            ),
+        ],
       ],
       openUrl: (url) async {
         await launchUrl(url, mode: LaunchMode.externalApplication);
@@ -189,18 +194,15 @@ class TransactionDetailsTable extends StatelessWidget {
         if (txId != null)
           BullDetailsTableItem(
             label: context.loc.transactionDetailLabelTransactionId,
-            displayValue: StringFormatting.truncateMiddle(txId),
             copyValue: txId,
             onCopied: showCopied,
-            displayWidget: explorerNetwork != null
-                ? _transactionViewer(
-                    context,
-                    txId,
-                    network: explorerNetwork,
-                    unblindedUrl: walletTransaction?.unblindedUrl,
-                    payjoinFragment: transaction?.payjoinOwnershipFragment,
-                  )
-                : null,
+            displayWidget: _transactionViewer(
+              context,
+              txId,
+              network: explorerNetwork,
+              unblindedUrl: walletTransaction?.unblindedUrl,
+              payjoinFragment: transaction?.payjoinOwnershipFragment,
+            ),
           ),
 
         if (labels.isNotEmpty && txId != null)
@@ -239,7 +241,10 @@ class TransactionDetailsTable extends StatelessWidget {
             onCopied: showCopied,
             displayWidget: actions.addressViewer(
               toAddress,
-              TextStyle(color: context.bull.onSurface),
+              style: context.bullType.body.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+              color: context.bull.onSurface,
             ),
           ),
         if (addressLabels.isNotEmpty && toAddress != null)

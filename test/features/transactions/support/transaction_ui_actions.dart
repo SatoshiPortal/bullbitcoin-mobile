@@ -10,5 +10,6 @@ final transactionUiActions = TransactionUiActions(
   showReceipt: (_, _) {},
   accelerateWalletTransaction: (_, _) {},
   orderSwapUnderReview: (_) => const SizedBox.shrink(),
-  addressViewer: (address, style) => Text(address, style: style),
+  addressViewer: (address, {required style, required color}) =>
+      Text(address, style: style.copyWith(color: color)),
 );

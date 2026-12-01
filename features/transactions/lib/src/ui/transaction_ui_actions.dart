@@ -13,7 +13,14 @@ final class TransactionUiActions {
   final void Function(BuildContext, FiatPaymentOrder) showReceipt;
   final void Function(BuildContext, WalletTransaction)
   accelerateWalletTransaction;
-  final Widget Function(String address, TextStyle style) addressViewer;
+
+  /// Shows [address] in [style] and [color].
+  final Widget Function(
+    String address, {
+    required TextStyle style,
+    required Color color,
+  })
+  addressViewer;
   final Widget Function(OrderSwapRecord orderSwap) orderSwapUnderReview;
 
   const TransactionUiActions({
