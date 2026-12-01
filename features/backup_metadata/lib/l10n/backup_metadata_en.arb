@@ -147,7 +147,6 @@
   "restoreFromTitle": "Restore from",
   "driveDescription": "Saved in your Google account.",
   "folderDescription": "A folder you choose: phone, SD card, USB drive or another app.",
-  "folderExplorerLater": "After you choose the wallets, the system file explorer opens so you can pick the folder.",
   "folderExplorerNow": "Continue opens the system file explorer so you can pick the folder.",
   "howToDecide": "How to decide?",
   "howToDecideBody": "Google Drive: the easiest. The file is encrypted, and Google keeps it in your account.\n\nCustom location: you keep the file yourself. Pick a place that will outlive this phone, like an SD card, a USB drive or a synced folder.",
@@ -196,7 +195,6 @@
   },
   "factLocation": "Location",
   "factAccount": "Account",
-  "factFolder": "Folder",
   "factWallets": "Wallets",
   "factLastVerified": "Last verified copy",
   "factNone": "None yet",
@@ -447,5 +445,9 @@
   "accountTitle": "Use this Google account?",
   "accountSavedHere": "Backups are saved in this account.",
   "accountUse": "Use this account",
-  "accountUseAnother": "Use another account"
+  "accountUseAnother": "Use another account",
+  "networkBitcoin": "Bitcoin",
+  "networkBitcoinTestnet": "Bitcoin testnet",
+  "networkBitcoinSignet": "Bitcoin signet",
+  "networkBitcoinRegtest": "Bitcoin regtest"
 }

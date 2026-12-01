@@ -643,7 +643,10 @@ void main() {
       await tapText(tester, l10n.googleDrive);
       await continueLocation(tester);
 
-      expect(find.text(l10n.watchOnlyKind), findsOneWidget);
+      expect(
+        find.text('${l10n.watchOnlyKind} · ${l10n.networkBitcoinRegtest}'),
+        findsOneWidget,
+      );
       expect(find.text(l10n.sharedKeyReason), findsOneWidget);
       final switches = tester
           .widgetList<BullSwitch>(find.byType(BullSwitch))

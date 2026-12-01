@@ -2,6 +2,7 @@ import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:labels/backup.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:material_ui/material_ui.dart' show StatefulBuilder, showDialog;
 
 import '../../generated/l10n/backup_metadata_localizations.dart';
@@ -355,6 +356,16 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     );
   }
 
+  String _networkName(
+    BackupMetadataLocalizations l10n,
+    BitcoinNetwork network,
+  ) => switch (network) {
+    BitcoinNetwork.mainnet => l10n.networkBitcoin,
+    BitcoinNetwork.testnet => l10n.networkBitcoinTestnet,
+    BitcoinNetwork.signet => l10n.networkBitcoinSignet,
+    BitcoinNetwork.regtest => l10n.networkBitcoinRegtest,
+  };
+
   Widget _wallets(BuildContext context, BackupRunStatus status) {
     final l10n = BackupMetadataLocalizations.of(context);
     final draft = _draft ?? BackupWalletDraft.from(status);
@@ -366,9 +377,9 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         for (final entry in status.groups)
           BackupMetadataWalletRow(
             name: entry.group.displayName,
-            kind: entry.group.isWatchOnly
-                ? l10n.watchOnlyKind
-                : l10n.recoveryPhraseKind,
+            kind:
+                '${entry.group.isWatchOnly ? l10n.watchOnlyKind : l10n.recoveryPhraseKind}'
+                ' · ${_networkName(l10n, entry.group.network)}',
             selected: draft.contains(entry.group.id),
             unavailableReason: entry.group.ambiguous
                 ? l10n.sharedKeyReason
@@ -476,7 +487,8 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     ];
     return BackupMetadataConfirmPage(
       destination: pending.destination,
-      account: pending.confirmation.accountName ?? pending.confirmation.account,
+      accountName: pending.confirmation.accountName,
+      account: pending.confirmation.account,
       wallets: names,
       editing: status.destination != null,
       onBack: _back,

@@ -149,6 +149,7 @@ void main() {
     ),
     'confirm': () => const BackupMetadataConfirmPage(
       destination: BackupDestination.googleDrive,
+      accountName: 'you@example.com',
       account: 'you@example.com',
       wallets: ['Default Bitcoin wallet', 'Savings'],
       editing: false,

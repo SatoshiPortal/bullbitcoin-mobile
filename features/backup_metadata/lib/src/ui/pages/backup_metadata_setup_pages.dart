@@ -112,11 +112,7 @@ class BackupMetadataLocationPage extends StatelessWidget {
           const Gap(BullSpacing.sm),
         ],
         if (selected == BackupDestination.folder) ...[
-          BullInfoBar(
-            message: restore
-                ? l10n.folderExplorerNow
-                : l10n.folderExplorerLater,
-          ),
+          BullInfoBar(message: l10n.folderExplorerNow),
           const Gap(BullSpacing.sm),
         ],
         Align(
@@ -399,8 +395,11 @@ class BackupMetadataWalletsPage extends StatelessWidget {
 class BackupMetadataConfirmPage extends StatelessWidget {
   final BackupDestination destination;
 
-  /// The account or folder as the storage names it; null when it has no name.
-  final String? account;
+  /// The folder's or account's name as the storage gave it, when it has one.
+  final String? accountName;
+
+  /// The account as the storage identifies it: a Google account is its email.
+  final String account;
   final List<String> wallets;
 
   /// A backup is already on: the button saves changes instead of turning on.
@@ -411,6 +410,7 @@ class BackupMetadataConfirmPage extends StatelessWidget {
   const BackupMetadataConfirmPage({
     super.key,
     required this.destination,
+    required this.accountName,
     required this.account,
     required this.wallets,
     required this.editing,
@@ -421,7 +421,8 @@ class BackupMetadataConfirmPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
-    final place = backupDestinationLabel(l10n, destination);
+    // A folder is told by its name; a provider by its label and its account.
+    final place = backupPlaceLabel(l10n, destination, accountName);
     final names = wallets.join(', ');
     return BackupPage(
       title: l10n.confirmTitle,
@@ -438,13 +439,8 @@ class BackupMetadataConfirmPage extends StatelessWidget {
         BackupFactsCard(
           facts: [
             BackupFact(l10n.factLocation, place),
-            if (account case final name?)
-              BackupFact(
-                destination == BackupDestination.folder
-                    ? l10n.factFolder
-                    : l10n.factAccount,
-                name,
-              ),
+            if (destination != BackupDestination.folder)
+              BackupFact(l10n.factAccount, accountName ?? account),
             BackupFact(l10n.factWallets, names),
           ],
         ),

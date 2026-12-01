@@ -64,7 +64,6 @@
   "restoreFromTitle": "Restaurer depuis",
   "driveDescription": "Enregistré dans votre compte Google.",
   "folderDescription": "Un dossier de votre choix : téléphone, carte SD, clé USB ou autre app.",
-  "folderExplorerLater": "Après le choix des portefeuilles, l’explorateur de fichiers du système s’ouvre pour choisir le dossier.",
   "folderExplorerNow": "Continuer ouvre l’explorateur de fichiers du système pour choisir le dossier.",
   "howToDecide": "Comment choisir ?",
   "howToDecideBody": "Google Drive : le plus simple. Le fichier est chiffré et Google le garde dans votre compte.\n\nEmplacement personnalisé : vous gardez le fichier. Choisissez un endroit qui survivra à ce téléphone : carte SD, clé USB ou dossier synchronisé.",
@@ -113,7 +112,6 @@
   },
   "factLocation": "Emplacement",
   "factAccount": "Compte",
-  "factFolder": "Dossier",
   "factWallets": "Portefeuilles",
   "factLastVerified": "Dernière copie vérifiée",
   "factNone": "Aucune pour le moment",
@@ -364,5 +362,9 @@
   "accountTitle": "Utiliser ce compte Google ?",
   "accountSavedHere": "Les sauvegardes seront enregistrées dans ce compte.",
   "accountUse": "Utiliser ce compte",
-  "accountUseAnother": "Utiliser un autre compte"
+  "accountUseAnother": "Utiliser un autre compte",
+  "networkBitcoin": "Bitcoin",
+  "networkBitcoinTestnet": "Bitcoin testnet",
+  "networkBitcoinSignet": "Bitcoin signet",
+  "networkBitcoinRegtest": "Bitcoin regtest"
 }
