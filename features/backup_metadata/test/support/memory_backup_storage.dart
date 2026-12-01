@@ -28,6 +28,10 @@ final class MemoryBackupStorage implements BackupStorage {
   /// authorization. An interactive authorization keeps it pending until
   /// [commitAuthorization]; a discovery view reads it and changes nothing.
   String discoveryAccountId = 'a';
+
+  /// Runs once an interactive pick is recorded as pending, before the
+  /// authorization returns: the moment another engine could read the store.
+  Future<void> Function()? onPicked;
   int created = 0;
   int interactiveAuthorizations = 0;
   int commits = 0;
@@ -86,6 +90,7 @@ final class MemoryBackupStorage implements BackupStorage {
       interactiveAuthorizations++;
       final pick = 'pick${++_picks}';
       _pending[scope] = (account: discoveryAccountId, pick: pick);
+      await onPicked?.call();
       return Ok(
         _Session(
           this,

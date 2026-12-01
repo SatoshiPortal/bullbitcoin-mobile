@@ -1369,6 +1369,119 @@ void main() {
     },
   );
 
+  group('two engines on the same journal', () {
+    BackupMetadataRepositoryImpl engine({DateTime Function()? now}) =>
+        BackupMetadataRepositoryImpl(
+          store: BackupMetadataStore(path: path, key: testJournalKey),
+          inventory: inventory,
+          labels: labels,
+          secrets: secrets,
+          codec: const _Codec(),
+          storages: [storage],
+          now: now,
+        );
+
+    BackupConfirmation confirmed(
+      Result<BackupConfirmation, BackupMetadataFailure> result,
+    ) => result.fold(
+      (value) => value,
+      (failure) => throw StateError('$failure'),
+    );
+
+    test(
+      'a pick being staged by one is never reconciled away by the other',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final picked = Completer<void>();
+        final resume = Completer<void>();
+        storage.onPicked = () async {
+          picked.complete();
+          await resume.future;
+        };
+        final first = engine();
+        final second = engine();
+
+        final staging = first.stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        await picked.future;
+        expect(storage.hasPending('scope'), isTrue);
+
+        // The other engine reads the status while the pick is not yet in the
+        // journal: it must leave the pick alone.
+        expect(await second.status(), isA<Ok>());
+        expect(await second.run(), isA<Ok>());
+        expect(storage.hasPending('scope'), isTrue);
+        expect(storage.dropped, 0);
+
+        resume.complete();
+        final confirmation = confirmed(await staging);
+        expect(await second.status(), isA<Ok>());
+        expect(storage.hasPending('scope'), isTrue, reason: 'staged by now');
+        expect(await first.include({'group'}, confirmation), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+        expect(storage.commits, 2);
+      },
+    );
+
+    test(
+      'the protection is bounded: an old mark no longer holds a pick',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final picked = Completer<void>();
+        final resume = Completer<void>();
+        storage.onPicked = () async {
+          picked.complete();
+          await resume.future;
+        };
+        final staging = engine().stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        await picked.future;
+
+        // An engine that died after marking never clears it: an hour later the
+        // pick is reconciled away like any abandoned one.
+        final later = engine(
+          now: () => DateTime.now().add(const Duration(hours: 1)),
+        );
+        expect(await later.status(), isA<Ok>());
+        expect(storage.hasPending('scope'), isFalse);
+
+        resume.complete();
+        await staging;
+      },
+    );
+
+    test('the engine that picks is not held back by its own mark', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final picker = engine();
+      final confirmation = confirmed(
+        await picker.stage(storage.destination, {'group'}, reselect: true),
+      );
+      expect(confirmation.pick, storage.pendingPick('scope'));
+      // Its own settle ran as usual, so the staged pick can be confirmed.
+      expect(await picker.status(), isA<Ok>());
+      expect(storage.pendingPick('scope'), confirmation.pick);
+      expect(await picker.include({'group'}, confirmation), isA<Ok>());
+      expect(storage.accountOf('scope'), 'b');
+    });
+
+    test('the mark is cleared once the choice is staged or fails', () async {
+      await enable();
+      final other = engine();
+      storage.failInteractive = const BackupStorageCancelledFailure();
+      await engine().stage(storage.destination, const {}, reselect: true);
+      storage.failInteractive = null;
+      storage.leavePending('scope', 'c');
+      // A cleared mark lets the other engine reconcile the abandoned pick.
+      expect(await other.status(), isA<Ok>());
+      expect(storage.hasPending('scope'), isFalse);
+    });
+  });
+
   group('authorizing a location before choosing its wallets', () {
     Future<BackupConfirmation> authorize({bool reselect = true}) async =>
         (await repository().stage(
