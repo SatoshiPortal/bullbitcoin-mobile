@@ -49,6 +49,13 @@ final class ICloudBackupStorage implements BackupStorage {
     required String pick,
   }) async => const Ok(null);
 
+  /// Signing in applies at once: there is no pending choice.
+  @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(true);
+
   /// Signing in applies at once: there is no pending choice to drop.
   @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({

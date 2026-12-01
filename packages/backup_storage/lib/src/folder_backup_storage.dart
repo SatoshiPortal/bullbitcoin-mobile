@@ -179,6 +179,15 @@ final class FolderBackupStorage implements BackupStorage {
   });
 
   @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) => _run(op: 'pending', _ioDeadline, (expired) async {
+    final state = await _readState();
+    return state.scopes[scope]?.pending?.revision == pick;
+  });
+
+  @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
     required String pick,

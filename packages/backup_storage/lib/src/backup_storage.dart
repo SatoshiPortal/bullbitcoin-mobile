@@ -48,6 +48,16 @@ abstract interface class BackupStorage {
     required String pick,
   });
 
+  /// Whether the pending choice of [scope] identified by [pick] still exists:
+  /// it was not dropped by a reconcile or replaced by a newer choice since it
+  /// was made. A choice that is gone can never be confirmed. Backends that keep
+  /// no pending choice answer true.
+  @useResult
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  });
+
   /// Settles what an interruption may have left for [scope], given the
   /// [selectedAccount] (a [StorageAccount.id]) the caller's own record selects,
   /// or null for none: a promotion whose choice the record does not select is

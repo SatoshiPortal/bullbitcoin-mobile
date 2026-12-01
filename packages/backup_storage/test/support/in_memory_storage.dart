@@ -20,6 +20,12 @@ final class InMemoryStorage implements BackupStorage {
   }) async => const Ok(null);
 
   @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(true);
+
+  @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
     required String pick,

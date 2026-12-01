@@ -1013,6 +1013,25 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
             BackupActionReason.unexpected,
           );
         }
+        // The pick itself must still be pending: a reconcile that ran while
+        // the picker was open (this engine's mark could not stop one with a
+        // skewed clock) would have dropped it, and a confirmation of a pick
+        // that is gone can never succeed.
+        if (pick != null) {
+          final stillPending = _storageValue(
+            await _storages[destination]?.isAuthorizationPending(
+                  scope: live.view,
+                  pick: pick,
+                ) ??
+                const Ok(false),
+          );
+          if (!stillPending) {
+            throw const _OperationFailure(
+              BackupMetadataScopeChangedFailure(),
+              BackupActionReason.unexpected,
+            );
+          }
+        }
         await _settle(state, destination, live.view);
         return action(state, live, session);
       }, opened: live);

@@ -139,6 +139,12 @@ final class MemoryBackupStorage implements BackupStorage {
   }
 
   @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) async => Ok(_pending[scope]?.pick == pick);
+
+  @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
     required String pick,
