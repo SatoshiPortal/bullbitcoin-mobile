@@ -25,6 +25,14 @@ final class FakeBackupSecrets implements BackupSecretsPort {
   FakeSession live;
   List<BackupDerivation> registry;
 
+  /// Reservations made, so a test can prove a retry did not make another.
+  int reservations = 0;
+
+  /// The path each seal was asked to use, in order.
+  final List<String> sealedUnder = [];
+
+  bool failReserve = false;
+
   final List<BackupContent> restored = [];
   bool failRestore = false;
 
@@ -38,6 +46,12 @@ final class FakeBackupSecrets implements BackupSecretsPort {
     derivationsAdded: 0,
     derivationsUpdated: 0,
   );
+
+  @override
+  Future<Result<BackupSilentAccount?, BackupMetadataFailure>> silentAccount(
+    BackupSessionRef session,
+    BackupGroup group,
+  ) async => const Ok(null);
 
   String? authenticatingParent;
 
@@ -57,6 +71,25 @@ final class FakeBackupSecrets implements BackupSecretsPort {
   Future<Result<BackupSessionRef, BackupMetadataFailure>> session() async =>
       live.current ? Ok(live) : const Err(BackupMetadataNotReadyFailure());
 
+  @override
+  Future<Result<BackupDerivation, BackupMetadataFailure>> reserveMetadataPath(
+    BackupSessionRef session,
+    BackupGroup group,
+  ) async {
+    if (!session.isCurrent || failReserve) {
+      return const Err(BackupMetadataUnexpectedFailure());
+    }
+    reservations++;
+    final reservation = BackupDerivation(
+      path: "1608'/1'/$reservations'",
+      application: 'backup_data',
+      status: 'active',
+      alias: null,
+    );
+    registry = [...registry, reservation];
+    return Ok(reservation);
+  }
+
   void Function()? onSeal;
 
   @override
@@ -64,9 +97,11 @@ final class FakeBackupSecrets implements BackupSecretsPort {
     BackupSessionRef session,
     BackupGroup group,
     Uint8List plaintext,
+    BackupDerivation reservation,
   ) async {
     onSeal?.call();
     onSeal = null;
+    sealedUnder.add(reservation.path);
     return Ok(plaintext);
   }
 

@@ -237,9 +237,11 @@ void main() {
 
       final seedReport = await b.restore(seedBackup);
 
-      // The seed account: label and birthday attached, registry merged.
+      // The seed account: label and birthday attached, registry merged. The
+      // four hex children and the `backup_data` path the file was sealed under,
+      // so the restored registry names the file's own derivation.
       expect(seedReport.secrets?.walletsMatched, 1);
-      expect(seedReport.secrets?.derivationsAdded, 4);
+      expect(seedReport.secrets?.derivationsAdded, 5);
       expect(seedReport.secrets?.derivationsRefused, isFalse);
       final seedWallet = valueOf(
         await b.phone.inventory.readWallet(
@@ -253,7 +255,9 @@ void main() {
       // The registry keeps its gap and its states, and allocation stays above.
       final registry = valueOf(await b.phone.inventory.listDerivations());
       expect(
-        registry.map((child) => (child.index, child.status, child.alias)),
+        registry
+            .where((child) => child.application != 'backup_data')
+            .map((child) => (child.index, child.status, child.alias)),
         [
           (0, 'active', 'child 0'),
           (1, 'active', 'child 1'),
@@ -261,6 +265,13 @@ void main() {
           (9, 'active', 'after the gap'),
         ],
       );
+      final reservation = registry.singleWhere(
+        (child) => child.application == 'backup_data',
+      );
+      final envelope = jsonDecode(utf8.decode(storage.objects.values.single));
+      expect(reservation.path, (envelope as Map<String, dynamic>)['path']);
+      expect(reservation.status, 'active');
+      expect(reservation.alias, isNull);
       final next = valueOf(
         await b.phone.inventory.reserveHexDerivation(
           parent: Fingerprint(registry.first.parentFingerprint),
@@ -307,7 +318,7 @@ void main() {
 
       b.labels.failApply = true;
       final first = await b.restore(seedBackup, expectPartial: true);
-      expect(first.secrets?.derivationsAdded, 4);
+      expect(first.secrets?.derivationsAdded, 5);
       expect(first.labels, isNull);
       expect(b.labels.entries, isEmpty);
 
@@ -315,7 +326,7 @@ void main() {
       final second = await b.restore(seedBackup);
       expect(second.secrets?.derivationsAdded, 0, reason: 'no duplicate rows');
       expect(second.labels?.labelsApplied, 2);
-      expect(valueOf(await b.phone.inventory.listDerivations()), hasLength(4));
+      expect(valueOf(await b.phone.inventory.listDerivations()), hasLength(5));
     },
   );
 
@@ -656,7 +667,7 @@ void main() {
             seedBackup.content,
           ),
         );
-        expect(committed.derivationsAdded, 4);
+        expect(committed.derivationsAdded, 5);
         expect(await fixture.frozen(), isEmpty);
         expect(await fixture.labels(), isEmpty);
 
@@ -697,7 +708,7 @@ void main() {
         // once.
         expect(
           valueOf(await second.phone.inventory.listDerivations()),
-          hasLength(4),
+          hasLength(5),
         );
         expect(await fixture.frozen(), [
           (walletId: seedWalletId, txId: txid, vout: 1),

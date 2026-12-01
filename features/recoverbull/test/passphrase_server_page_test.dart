@@ -38,6 +38,8 @@ import 'package:screen_privacy/screen_privacy.dart';
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
+import 'support/inventory.dart';
+
 void main() {
   for (final changeServer in [false, true]) {
     testWidgets(
@@ -68,8 +70,9 @@ void main() {
         late Fingerprint expected;
         await tester.runAsync(() async {
           FakeSecureStoragePlatform().install();
+          final fixture = await VaultInventoryFixture.open();
           final secrets = custody.Secrets(
-            authority: unlockedSessionAuthority(),
+            authority: fixture.authority,
             scratchDirectory: () async => '.',
           );
           final imported = await secrets.import(
@@ -80,12 +83,13 @@ void main() {
           final secret =
               (imported as Ok<custody.Secret, custody.SecretFailure>).value;
           expected = secret.id;
+          await fixture.add(expected);
           final context = VaultContext(
             fingerprint: expected,
             network: BitcoinNetwork.testnet,
             hasPassphrase: true,
           );
-          final vaults = SecretsVaultRepository(secrets);
+          final vaults = SecretsVaultRepository(secrets, fixture.inventory);
           final backup = (await vaults.create(
             context,
           ) as Ok<VaultBackup, RecoverBullFailure>).value;

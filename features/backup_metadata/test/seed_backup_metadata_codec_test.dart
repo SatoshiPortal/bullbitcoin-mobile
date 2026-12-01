@@ -138,6 +138,233 @@ Uint8List _frame(Map<String, dynamic> document) {
 }
 
 void main() {
+  test(
+    'automatic file reservations do not invalidate other groups of the seed',
+    () {
+      final group = _group();
+      PreparedBackup prepare(List<BackupDerivation> records) => (_codec.prepare(
+        group,
+        _content(derivations: records),
+      ) as Ok<PreparedBackup, BackupMetadataFailure>).value;
+      const automatic = BackupDerivation(
+        path: "1608'/1'/123'",
+        application: 'backup_data',
+        status: 'active',
+      );
+      const money = BackupDerivation(
+        path: "1608'/0'/123'",
+        application: 'backup_money',
+        status: 'active',
+      );
+      final original = prepare(_children);
+      final reserved = prepare([..._children, automatic]);
+      expect(reserved.digest, original.digest);
+      expect(
+        _decode(group, reserved.plaintext)?.derivations.map((d) => d.path),
+        contains(automatic.path),
+      );
+      expect(prepare([..._children, money]).digest, isNot(original.digest));
+    },
+  );
+
+  test('silent public account remains in proprietary data', () {
+    const address =
+        'tsp1qqdpels3srq45dlezqvk20t3dlueftry6p5thc7msjm0s6jm3g84jzq5rxzzunfck6d45va2jcqxk429agt3e4klf3vzmcgp3zqthryhhqgnz4k3n';
+    final source = _content();
+    final bytes = _prepare(
+      _group(),
+      BackupContent(
+        labels: source.labels,
+        wallets: source.wallets,
+        derivations: source.derivations,
+        silentAccount: const BackupSilentAccount(
+          address: address,
+          scanFloor: 100,
+        ),
+      ),
+    );
+    final document = _document(bytes);
+    final bull = (document['proprietary'] as Map)['bull'] as Map;
+    expect(bull['v'], 4);
+    expect(bull['silent'], {'address': address, 'scan_floor': 100});
+    expect(_decode(_group(), bytes)?.silentAccount?.address, address);
+    expect(_decode(_group(), bytes)?.silentAccount?.scanFloor, 100);
+    (bull['silent'] as Map)['scan_key'] = 'not allowed';
+    expect(_codec.decode(_group(), _frame(document)), isA<Err>());
+  });
+
+  test('mainnet uses the BIP139 bitcoin network name', () {
+    const external =
+        'wpkh(xpub661MyMwAqRbcEYS8w7XLSVeEsBXy79zSzH1J8vCdxAZningWLdN3zgtU6RpmZnd4aqWHHnM5UyKSsvyBgU61Xo1DJ8wYJfuTHfCzDdfJhT4/0/*)';
+    const internal =
+        'wpkh(xpub661MyMwAqRbcEYS8w7XLSVeEsBXy79zSzH1J8vCdxAZningWLdN3zgtU6RpmZnd4aqWHHnM5UyKSsvyBgU61Xo1DJ8wYJfuTHfCzDdfJhT4/1/*)';
+    const wallet = BackupWallet(
+      walletId: 'wallet',
+      network: BitcoinNetwork.mainnet,
+      scriptType: ScriptType.bip84,
+      externalDescriptor: external,
+      internalDescriptor: internal,
+      watchOnly: false,
+    );
+    final group = _group(wallets: [wallet], network: BitcoinNetwork.mainnet);
+    final content = BackupContent(
+      labels: LabelsSnapshot(
+        records: [],
+        unattributedCount: 0,
+        skippedCount: 0,
+      ),
+      wallets: [wallet],
+      derivations: [],
+    );
+    final bytes = _prepare(group, content);
+    expect(_document(bytes)['network'], 'bitcoin');
+    expect(_decode(group, bytes)?.wallets.single.externalDescriptor, external);
+  });
+
+  test('BIP139 preserves duplicate labels and their account attribution', () {
+    final wallets = [
+      _wallet(),
+      _wallet(id: 'second', external: _internal, internal: _external),
+    ];
+    final group = _group(wallets: wallets);
+    final records = [
+      for (final id in ['wallet', 'second'])
+        BackupLabelRecord(
+          chain: BackupLabelChain.bitcoin,
+          type: BackupLabelType.tx,
+          ref: 'aa' * 32,
+          label: id,
+          walletId: id,
+        ),
+      BackupLabelRecord(
+        chain: BackupLabelChain.liquid,
+        type: BackupLabelType.tx,
+        ref: 'aa' * 32,
+        label: 'liquid',
+        walletId: 'liquid',
+      ),
+    ];
+    final content = BackupContent(
+      labels: LabelsSnapshot(
+        records: records,
+        unattributedCount: 0,
+        skippedCount: 0,
+      ),
+      wallets: wallets,
+      derivations: _children,
+    );
+    final bytes = _prepare(group, content);
+    final doc = _document(bytes);
+    expect(doc['version'], 'BIP139-1');
+    expect(doc['network'], 'testnet3');
+    expect(
+      (doc['accounts'] as List).map((a) => (a as Map)['labels']),
+      everyElement(hasLength(1)),
+    );
+    final restored = _decode(group, bytes)!.labels.records;
+    expect(
+      restored.map((r) => (r.chain, r.label, r.walletId)),
+      containsAll([
+        (BackupLabelChain.bitcoin, 'wallet', 'wallet'),
+        (BackupLabelChain.bitcoin, 'second', 'second'),
+        (BackupLabelChain.liquid, 'liquid', 'liquid'),
+      ]),
+    );
+  });
+
+  test('reads an existing v1 Bull plaintext', () {
+    final doc = _document(_prepare(_group(), _content(derivations: _children)));
+    final vendor = Map<String, dynamic>.from(
+      (doc['proprietary'] as Map)['bull'] as Map,
+    );
+    vendor.remove('unattributed');
+    vendor['v'] = 2;
+    vendor['wallets'] = [
+      {
+        'id': 'wallet',
+        'network': 'testnet',
+        'script': 'bip84',
+        'external': _external,
+        'internal': _internal,
+        'label': 'Savings',
+        'birthday': '2026-11-21T00:00:00.000Z',
+        'watch': false,
+      },
+    ];
+    vendor['attribution'] = [
+      {'type': 'output', 'ref': '${'bb' * 32}:1', 'wallet': 'wallet'},
+    ];
+    final legacy = {
+      'bip329':
+          '{"type":"tx","ref":"${'aa' * 32}","label":"rent"}\n'
+          '{"type":"output","ref":"${'bb' * 32}:1","spendable":false}\n',
+      'bull': vendor,
+    };
+    final result = _decode(_group(), _frame(legacy));
+    expect(result?.labels.records, hasLength(3));
+    expect(result?.derivations, hasLength(2));
+  });
+
+  test('rejects Liquid attribution outside the local Liquid wallets', () {
+    final group = _group();
+    final doc = _document(_prepare(group, _content()));
+    final bull = (doc['proprietary'] as Map)['bull'] as Map;
+    final liquid = (bull['liquid'] as List).single as Map;
+    liquid['wallet'] = 'wallet';
+    expect(_codec.decode(group, _frame(doc)), isA<Err>());
+    liquid['wallet'] = 'other-liquid';
+    expect(_codec.decode(group, _frame(doc)), isA<Err>());
+  });
+
+  test('unattributed Bitcoin labels stay outside every account', () {
+    final doc = _document(_prepare(_group(), _content()));
+    final account = (doc['accounts'] as List).single as Map;
+    final labels = account['labels'] as List;
+    expect(labels, hasLength(1));
+    expect((labels.single as Map)['type'], 'output');
+    final bull = (doc['proprietary'] as Map)['bull'] as Map;
+    expect((bull['unattributed'] as List).single['label'], 'rent');
+    final restored = _decode(_group(), _frame(doc));
+    expect(
+      restored?.labels.records.singleWhere((r) => r.label == 'rent').walletId,
+      isNull,
+    );
+  });
+
+  test('a group without Bitcoin accounts keeps the Bull plaintext', () {
+    final group = BackupGroup(
+      id: 'group',
+      displayName: 'Group',
+      network: BitcoinNetwork.testnet,
+      bitcoinWalletIds: ['legacy'],
+      liquidWalletIds: ['liquid'],
+      bitcoinPublicDescriptors: ['legacy'],
+      seedBackupVerified: true,
+      secretReference: '01234567',
+    );
+    final content = BackupContent(
+      labels: LabelsSnapshot(
+        records: [
+          BackupLabelRecord(
+            chain: BackupLabelChain.liquid,
+            type: BackupLabelType.tx,
+            ref: 'aa' * 32,
+            label: 'liquid',
+            walletId: 'liquid',
+          ),
+        ],
+        unattributedCount: 0,
+        skippedCount: 0,
+      ),
+      wallets: [],
+      derivations: _children,
+    );
+    final bytes = _prepare(group, content);
+    expect(_document(bytes).keys, unorderedEquals(['bip329', 'bull']));
+    expect(_decode(group, bytes)?.labels.records.single.walletId, 'liquid');
+    expect(_decode(group, bytes)?.derivations, hasLength(2));
+  });
+
   test('a group round-trips labels, freezes, accounts and the registry', () {
     final group = _group();
     final bytes = _prepare(group, _content(derivations: _children));
@@ -261,37 +488,28 @@ void main() {
       final group = _group();
       final bytes = _prepare(group, _content(derivations: _children));
       final root = _document(bytes);
-      expect(root.keys, unorderedEquals(['bip329', 'bull']));
+      expect(
+        root.keys,
+        unorderedEquals(['version', 'network', 'accounts', 'proprietary']),
+      );
       final text = jsonEncode(root);
       expect(text, isNot(contains('prv')));
       expect(text, isNot(contains('mnemonic')));
       expect(text, isNot(contains('ct(')));
       expect(text, contains(_key));
 
-      final document = root['bull'] as Map;
+      final document = (root['proprietary'] as Map)['bull'] as Map;
       expect(
         document.keys,
-        unorderedEquals([
-          'v',
-          'kind',
-          'liquid',
-          'attribution',
-          'wallets',
-          'derivations',
-        ]),
+        unorderedEquals(['v', 'kind', 'liquid', 'unattributed', 'derivations']),
       );
+      final account = (root['accounts'] as List).single as Map;
+      expect(account['type'], 'multi_bip380');
+      expect(account['descriptor'], [_external, _internal]);
+      expect((account['labels'] as List), hasLength(1));
       expect(
-        (document['wallets'] as List).single.keys,
-        unorderedEquals([
-          'id',
-          'network',
-          'script',
-          'external',
-          'internal',
-          'label',
-          'birthday',
-          'watch',
-        ]),
+        ((account['proprietary'] as Map)['bull'] as Map).keys,
+        unorderedEquals(['id', 'script', 'birthday']),
       );
       expect(
         (document['derivations'] as List).first.keys,
@@ -351,10 +569,10 @@ void main() {
   group('the reader is closed', () {
     Map<String, dynamic> base() =>
         _document(_prepare(_group(), _content(derivations: _children)));
-    for (final field in ['wallets', 'attribution', 'liquid', 'derivations']) {
+    for (final field in ['liquid', 'derivations']) {
       test('rejects an unknown field in $field', () {
         final doc = base();
-        final vendor = doc['bull'] as Map;
+        final vendor = (doc['proprietary'] as Map)['bull'] as Map;
         final record = (vendor[field] as List).first as Map;
         record['extra'] = 1;
         expect(_codec.decode(_group(), _frame(doc)), isA<Err>());
@@ -366,10 +584,14 @@ void main() {
       () {
         for (final edit in <void Function(Map<String, dynamic>)>[
           (doc) => doc['extra'] = 1,
-          (doc) => (doc['bull'] as Map).remove('wallets'),
-          (doc) => (doc['bull'] as Map)['v'] = 3,
-          (doc) => (doc['bull'] as Map)['derivations'] = 'invalid',
-          (doc) => doc['bip329'] = '{"extra":1}\n',
+          (doc) =>
+              ((doc['proprietary'] as Map)['bull'] as Map).remove('liquid'),
+          (doc) => ((doc['proprietary'] as Map)['bull'] as Map)['v'] = 4,
+          (doc) => ((doc['proprietary'] as Map)['bull'] as Map)['derivations'] =
+              'invalid',
+          (doc) => ((doc['accounts'] as List).first as Map)['labels'] = [
+            {'extra': 1},
+          ],
         ]) {
           final doc = base();
           edit(doc);

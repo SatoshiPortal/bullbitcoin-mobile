@@ -62,7 +62,6 @@ void main() {
             : Ok<List<MetadataBackupWallet>, SecretFailure>(wallets),
         store: store,
         secrets: secretsPort,
-        hasSilentPaymentsWallet: () async => true,
         defaultBitcoinWalletLabel: 'Default Bitcoin',
         unnamedWalletLabel: 'Unnamed wallet',
         backupVerified: (reference, network) async =>
@@ -85,7 +84,6 @@ void main() {
         value.unsupported.map((wallet) => (wallet.walletId, wallet.reason)),
         unorderedEquals([
           ('unsupported', UnsupportedReason.other),
-          ('silent-payments', UnsupportedReason.silentPayments),
           ('liquid-only', UnsupportedReason.noBitcoinAccount),
         ]),
       );
@@ -121,7 +119,6 @@ void main() {
           key: testJournalKey,
         ),
         secrets: secretsPort,
-        hasSilentPaymentsWallet: () async => true,
         defaultBitcoinWalletLabel: 'Default Bitcoin',
         unnamedWalletLabel: 'Unnamed wallet',
         backupVerified: (reference, network) async => true,

@@ -80,10 +80,59 @@ void main() {
     await run();
     expect(storage.created, 1);
 
+    expect(secrets.reservations, 1);
     storage.objects.clear();
 
+    // Replacing a verified object requires a fresh reservation.
     expect((await run()).lastDurableBackup, isNotNull);
     expect(storage.created, 2);
+    expect(secrets.reservations, 2);
+    expect(secrets.sealedUnder.toSet(), hasLength(2));
+  });
+
+  test(
+    'a new generation reserves one path and seals exactly under it',
+    () async {
+      await enable();
+      await run();
+      expect(secrets.reservations, 1);
+      final first = secrets.sealedUnder.single;
+
+      labels.revision = 1;
+      await run();
+
+      expect(storage.created, 2);
+      expect(secrets.reservations, 2);
+      expect(secrets.sealedUnder, [first, "1608'/1'/2'"]);
+      // The child exists in the inventory before the file is sealed, so the
+      // registry the codec serializes can name it.
+      expect(
+        secrets.registry.map((record) => record.path),
+        containsAll([first, "1608'/1'/2'"]),
+      );
+    },
+  );
+
+  test('a failed upload retries under the same path and then skips', () async {
+    await enable();
+    storage.failCreate = true;
+
+    final failed = await run();
+    expect(failed.failure, isNotNull);
+    expect(storage.created, 0);
+    expect(secrets.reservations, 1);
+
+    storage.failCreate = false;
+    await run();
+    expect(storage.created, 1);
+    expect(secrets.reservations, 1, reason: 'the retry reuses the reservation');
+    expect(secrets.sealedUnder.toSet(), hasLength(1));
+
+    // The content did not change while the failure was retried, so the next
+    // run uploads nothing more.
+    await run();
+    expect(storage.created, 1);
+    expect(secrets.reservations, 1);
   });
 
   test(

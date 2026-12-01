@@ -113,17 +113,31 @@ void main() {
     expect(crypto.open(_root, truncated as MetadataEnvelope), isNull);
   });
 
-  test('fresh seals carry valid paths and independent nonces', () {
-    final first = crypto.parse(crypto.seal(_root, bytes('same')));
-    final second = crypto.parse(crypto.seal(_root, bytes('same')));
+  test('fresh seals use the requested path and an independent nonce', () {
+    final first = crypto.parse(
+      crypto.seal(_root, bytes('same'), "1608'/1'/7'"),
+    );
+    final second = crypto.parse(
+      crypto.seal(_root, bytes('same'), "1608'/1'/7'"),
+    );
     expect(first, isNotNull);
     expect(second, isNotNull);
     final a = first as MetadataEnvelope;
     final b = second as MetadataEnvelope;
-    expect(a.path, matches(RegExp(r"^1608'/1'/[0-9]+'$")));
-    expect(b.path, matches(RegExp(r"^1608'/1'/[0-9]+'$")));
+    expect(a.path, "1608'/1'/7'");
+    expect(b.path, "1608'/1'/7'");
     expect(a.sealed.sublist(0, 12), isNot(b.sealed.sublist(0, 12)));
     expect(crypto.open(_root, a), bytes('same'));
     expect(crypto.open(_root, b), bytes('same'));
+  });
+
+  test('seals refuse a path outside the metadata branch', () {
+    for (final path in ["1608'/0'/7'", "1608'/1'/07'", "m/1608'/1'/7'"]) {
+      expect(
+        () => crypto.seal(_root, bytes('same'), path),
+        throwsFormatException,
+        reason: path,
+      );
+    }
   });
 }

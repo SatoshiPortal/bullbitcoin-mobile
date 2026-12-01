@@ -57,6 +57,7 @@ Future<void> main({bool isInitialized = false}) async {
         final runtime = await openRecoverBullRuntimeForTesting(
           databasePath: '${directory.path}/recoverbull.sqlite',
           secrets: secrets,
+          inventory: locator<SecretsInventory>(),
           wallets: locator<RecoverBullWalletPort>(),
           environment: locator<RecoverBullEnvironmentPort>(),
           permission: permission,

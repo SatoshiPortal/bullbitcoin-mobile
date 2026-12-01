@@ -43,6 +43,9 @@ final class MemoryBackupStorage implements BackupStorage {
   int discoveries = 0;
   bool failAfterCreate = false;
 
+  /// Fails every create before the object exists, as a network drop does.
+  bool failCreate = false;
+
   /// Fails every interactive authorization, as a dismissed picker does.
   BackupStorageFailure? failInteractive;
 
@@ -222,6 +225,9 @@ final class _Session implements StorageSession {
     required String mimeType,
     required Uint8List bytes,
   }) async {
+    if (storage.failCreate) {
+      return const Err(BackupStorageUnavailableFailure());
+    }
     final object = StoredObject(
       id: '${++storage.created}',
       name: name,

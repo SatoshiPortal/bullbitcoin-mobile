@@ -137,7 +137,6 @@ final class Engine {
         wallets: () => phone.inventory.metadataBackupWallets(phone.secrets),
         store: store,
         secrets: secretsPort,
-        hasSilentPaymentsWallet: () async => false,
         defaultBitcoinWalletLabel: 'Default',
         unnamedWalletLabel: 'Unnamed',
         backupVerified: (_, _) async => true,
