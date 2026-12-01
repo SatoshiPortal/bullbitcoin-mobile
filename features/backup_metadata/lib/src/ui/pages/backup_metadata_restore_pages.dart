@@ -221,26 +221,37 @@ class BackupMetadataRestorePreviewPage extends StatelessWidget {
         ),
         const Gap(BullSpacing.md),
         BackupSectionTitle(l10n.changesSection),
-        if (labelsToAdd > 0)
-          BackupPickerRow(
-            icon: BullIcons.sell,
-            title: l10n.labelsToAdd(labelsToAdd),
-          ),
-        if (coinsToFreeze > 0)
-          BackupPickerRow(
-            icon: BullIcons.acUnit,
-            title: l10n.coinsToFreeze(coinsToFreeze),
-          ),
-        if (alreadySame > 0)
-          BackupPickerRow(
-            icon: BullIcons.checkCircle,
-            title: l10n.alreadySame(alreadySame),
-          ),
-        if (differences.isNotEmpty)
-          BackupPickerRow(
-            icon: BullIcons.callMerge,
-            title: l10n.differentCount(differences.length),
-          ),
+        // A preview with no label to add, freeze or choose says so, instead of
+        // an empty section. Restore stays available: it also brings back the
+        // wallet names and derived accounts, which the preview does not count.
+        if (labelsToAdd == 0 && coinsToFreeze == 0 && differences.isEmpty)
+          BullInfoBar(
+            message: alreadySame > 0
+                ? l10n.restoreNothingToChange
+                : l10n.restoreEmptyBackup,
+          )
+        else ...[
+          if (labelsToAdd > 0)
+            BackupPickerRow(
+              icon: BullIcons.sell,
+              title: l10n.labelsToAdd(labelsToAdd),
+            ),
+          if (coinsToFreeze > 0)
+            BackupPickerRow(
+              icon: BullIcons.acUnit,
+              title: l10n.coinsToFreeze(coinsToFreeze),
+            ),
+          if (alreadySame > 0)
+            BackupPickerRow(
+              icon: BullIcons.checkCircle,
+              title: l10n.alreadySame(alreadySame),
+            ),
+          if (differences.isNotEmpty)
+            BackupPickerRow(
+              icon: BullIcons.callMerge,
+              title: l10n.differentCount(differences.length),
+            ),
+        ],
         if (filteredFields > 0) ...[
           const Gap(BullSpacing.md),
           BullInfoBar(

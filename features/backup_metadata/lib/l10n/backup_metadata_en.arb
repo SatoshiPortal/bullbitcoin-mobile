@@ -451,5 +451,7 @@
   "networkBitcoinSignet": "Bitcoin signet",
   "networkBitcoinRegtest": "Bitcoin regtest",
   "silentPaymentsWallet": "Silent Payments wallet",
-  "unsupportedWallet": "Unsupported wallet"
+  "unsupportedWallet": "Unsupported wallet",
+  "restoreNothingToChange": "No label changes: this phone already has every label of this backup. Restore still brings back the wallet names and derived accounts it holds.",
+  "restoreEmptyBackup": "This backup has no labels to restore. Restore still brings back the wallet names and derived accounts it holds."
 }

@@ -368,5 +368,7 @@
   "networkBitcoinSignet": "Bitcoin signet",
   "networkBitcoinRegtest": "Bitcoin regtest",
   "silentPaymentsWallet": "Portefeuille Silent Payments",
-  "unsupportedWallet": "Portefeuille non pris en charge"
+  "unsupportedWallet": "Portefeuille non pris en charge",
+  "restoreNothingToChange": "Aucun changement d’étiquette : ce téléphone a déjà toutes les étiquettes de cette sauvegarde. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
+  "restoreEmptyBackup": "Cette sauvegarde ne contient aucune étiquette à restaurer. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient."
 }
