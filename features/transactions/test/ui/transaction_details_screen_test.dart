@@ -13,6 +13,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart'
     show PaymentAnimationPreferencesReader, PreferencesFailure;
 import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
+import 'package:swaps/order_swaps.dart'
+    show OrderSwapLocalStatus, OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/setup.dart' show TransactionUiActions;
@@ -1179,6 +1181,72 @@ void main() {
       expect(find.byType(BullPaymentViewSwitch), findsNothing);
       expect(polls, ['wallet']);
     });
+  });
+
+  group('post-claim refresh', () {
+    testWidgets(
+      'the wallet poll starts once the order swap carries its payout',
+      (tester) async {
+        registerFallbackValue(
+          const TransactionSettlementTarget(walletId: 'wallet', txId: 'tx'),
+        );
+        final observed = StreamController<WalletTransaction>.broadcast();
+        addTearDown(observed.close);
+        final watch = _MockWatchSettlement();
+        when(() => watch.execute(any())).thenAnswer((_) => observed.stream);
+        final live = TransactionStatusCubit(
+          readAnimations: ReadTransactionPaymentAnimationsUsecase(
+            _AnimationsOn(),
+          ),
+          watchSettlement: watch,
+        );
+        addTearDown(live.close);
+        // The screen the Lightning flow hands off to: no receive bloc above it,
+        // only the transaction its own watches resolve.
+        await pump(
+          tester,
+          statusOverride: live,
+          transaction: Transaction(
+            orderSwap: orderSwap(
+              input: OrderSwapNetwork.lightning,
+              out: OrderSwapNetwork.bitcoin,
+              destinationWalletId: 'wallet',
+            ),
+          ),
+        );
+        await live.loadPreference();
+        await tester.pump();
+        await tester.pump();
+
+        // The exchange has not reported the payout yet: nothing settles it.
+        expect(live.state.settlementTarget, isNull);
+        expect(polls, isEmpty);
+
+        // The app-level order swap watch reports the completed payout; the
+        // details alone know the wallet to poll, no receive flow involved.
+        details.emit(
+          TransactionDetailsState(
+            transaction: Transaction(
+              orderSwap: orderSwap(
+                status: OrderSwapLocalStatus.completed,
+                input: OrderSwapNetwork.lightning,
+                out: OrderSwapNetwork.bitcoin,
+                destinationWalletId: 'wallet',
+                payoutTxId: 'tx',
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          live.state.settlementTarget,
+          const TransactionSettlementTarget(walletId: 'wallet', txId: 'tx'),
+        );
+        expect(polls, ['wallet']);
+      },
+    );
   });
 
   group('late settlement', () {
