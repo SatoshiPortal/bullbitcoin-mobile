@@ -2,7 +2,6 @@ import 'package:mempool/src/domain/entities/mempool_server_selection.dart';
 import 'package:mempool/src/domain/entities/mempool_server.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/repositories/mempool_server_repository.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
 import 'package:primitives/primitives.dart';
 import 'package:meta/meta.dart';
 
@@ -13,7 +12,7 @@ class LoadMempoolServerDataUsecase {
 
   @useResult
   Future<Result<MempoolServerSelection, MempoolFailure>> execute(
-    MempoolServerNetwork network,
+    Network network,
   ) async {
     final (defaultResult, customResult) = await (
       _serverRepository.fetchDefaultServer(network),

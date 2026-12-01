@@ -15,7 +15,7 @@ void main() {
       final datasource = File('packages/mempool/lib/src/data/mempool_dao.dart')
           .readAsStringSync();
 
-      expect(table, contains('primaryKey => {url, isTestnet, isLiquid}'));
+      expect(table, contains('primaryKey => {url, network}'));
       expect(datasource, contains('transaction'));
       final storeMethod = datasource.split('Future<MempoolServerModel?>').first;
       expect(storeMethod, contains('.delete()'));

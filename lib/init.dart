@@ -21,7 +21,8 @@ import 'package:signers/storage.dart';
 import 'package:bb_mobile/wallet_inventory_setup.dart';
 import 'package:legacy_storage/legacy_storage.dart';
 import 'package:mempool/migration.dart';
-import 'package:primitives/primitives.dart' show Failure;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, Failure, LiquidNetwork;
 import 'package:bull_quick_actions/setup.dart';
 import 'package:background_tasks/wallet_jobs.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotificationStore;
@@ -196,12 +197,13 @@ class Bull {
     final exchangeFile = destination('exchange');
     final mempoolImport = MempoolImport(
       file: mempoolFile,
-      defaultServers: [
-        MempoolLegacyDefaults.bbMempoolUrlPath,
-        MempoolLegacyDefaults.testnetMempoolUrlPath,
-        MempoolLegacyDefaults.bbLiquidMempoolUrlPath,
-        MempoolLegacyDefaults.bbLiquidMempoolTestnetUrlPath,
-      ],
+      defaultServers: {
+        BitcoinNetwork.mainnet: MempoolLegacyDefaults.bbMempoolUrlPath,
+        BitcoinNetwork.testnet: MempoolLegacyDefaults.testnetMempoolUrlPath,
+        LiquidNetwork.mainnet: MempoolLegacyDefaults.bbLiquidMempoolUrlPath,
+        LiquidNetwork.testnet:
+            MempoolLegacyDefaults.bbLiquidMempoolTestnetUrlPath,
+      },
       retainRuntimeStore: true,
     );
     final cutover = StorageCutover(

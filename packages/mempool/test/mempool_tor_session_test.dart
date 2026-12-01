@@ -1,6 +1,5 @@
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/ports/mempool_tor_session_port.dart';
-import 'package:mempool/src/domain/value_objects/mempool_server_network.dart';
 import 'package:mempool/src/data/mempool_tor_session_adapter.dart';
 import 'package:mempool/src/data/http_mempool_server_validator.dart';
 import 'package:primitives/primitives.dart';
@@ -79,7 +78,7 @@ void main() {
 
       await validator.validateServer(
         url: 'hidden.onion',
-        network: MempoolServerNetwork.bitcoinMainnet,
+        network: BitcoinNetwork.mainnet,
       );
 
       expect(sessions.opened, ['https://hidden.onion']);
@@ -95,7 +94,7 @@ void main() {
 
       final result = await validator.validateServer(
         url: 'hidden.onion',
-        network: MempoolServerNetwork.bitcoinMainnet,
+        network: BitcoinNetwork.mainnet,
       );
 
       expect(result, isA<Err<void, MempoolFailure>>());
@@ -115,7 +114,7 @@ void main() {
 
       await validator.validateServer(
         url: '127.0.0.1:1',
-        network: MempoolServerNetwork.bitcoinMainnet,
+        network: BitcoinNetwork.mainnet,
         enableSsl: false,
       );
 
