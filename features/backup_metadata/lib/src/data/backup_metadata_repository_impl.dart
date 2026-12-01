@@ -12,6 +12,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../domain/backup_metadata_failure.dart';
 import '../domain/entities/backup_confirmation.dart';
 import '../domain/entities/backup_content.dart';
+import '../domain/entities/backup_inventory.dart';
 import '../domain/entities/backup_status.dart';
 import '../domain/entities/backup_summary.dart';
 import '../domain/entities/discovered_backup.dart';
@@ -239,6 +240,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
               BackupGroupStatus(
                 group: group,
                 included: true,
+                // The storage cannot be read, but the journal still knows the
+                // last copy that was verified: a failure never erases it.
+                lastDurableBackup: _journaled(state, selection, group),
                 pendingChanges: true,
                 failure: error.failure,
                 actionNeeded: error.reason,
@@ -256,6 +260,28 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       if (write) _settleFailures(live.view, seen);
     }
   });
+
+  /// When the journal last recorded a verified copy of [group], without
+  /// touching the storage.
+  DateTime? _journaled(
+    BackupMetadataState state,
+    BackupSelection selection,
+    BackupGroup group,
+  ) {
+    final destination = selection.destination;
+    final account = selection.account;
+    if (destination == null || account == null) return null;
+    return state
+        .verified((
+          destination: destination,
+          account: account,
+          group: group.id,
+          lineage: selection.lineage,
+          generation: selection.generation,
+        ))
+        .firstOrNull
+        ?.verifiedAt;
+  }
 
   Future<void> _reconcile(
     BackupMetadataState state,
