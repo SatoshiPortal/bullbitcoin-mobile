@@ -250,6 +250,56 @@ class BackupMetadataNotChangedPage extends StatelessWidget {
   }
 }
 
+/// After a Google sign-in and before any wallet is chosen: the account the
+/// backups would be saved in, for the user to accept or replace.
+class BackupMetadataAccountPage extends StatelessWidget {
+  final BackupDestination destination;
+
+  /// The account as the storage names it.
+  final String account;
+  final VoidCallback onBack;
+  final VoidCallback onUse;
+  final VoidCallback onUseAnother;
+
+  const BackupMetadataAccountPage({
+    super.key,
+    required this.destination,
+    required this.account,
+    required this.onBack,
+    required this.onUse,
+    required this.onUseAnother,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = BackupMetadataLocalizations.of(context);
+    return BackupPage(
+      title: backupDestinationLabel(l10n, destination),
+      onBack: onBack,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.accountTitle, style: context.bullType.title),
+        ),
+        const Gap(BullSpacing.md),
+        BackupFactsCard(facts: [BackupFact(l10n.factAccount, account)]),
+        const Gap(BullSpacing.md),
+        Text(
+          l10n.accountSavedHere,
+          style: context.bullType.body.copyWith(color: context.bull.textMuted),
+        ),
+      ],
+      footer: BackupActions([
+        BullButton.primary(label: l10n.accountUse, onPressed: onUse),
+        BullButton.secondary(
+          label: l10n.accountUseAnother,
+          onPressed: onUseAnother,
+        ),
+      ]),
+    );
+  }
+}
+
 class BackupMetadataWalletRow {
   final String name;
   final String kind;

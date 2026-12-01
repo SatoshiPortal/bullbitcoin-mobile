@@ -439,6 +439,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Continue on the location page; a Google account is then confirmed.
+  Future<void> continueLocation(WidgetTester tester) async {
+    await tapText(tester, l10n.continueAction);
+    if (find.text(l10n.accountUse).evaluate().isNotEmpty) {
+      await tapText(tester, l10n.accountUse);
+    }
+  }
+
   Future<void> tapBack(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -452,7 +460,7 @@ void main() {
   Future<void> createToConfirm(WidgetTester tester) async {
     await tapText(tester, l10n.createBackup);
     await tapText(tester, l10n.googleDrive);
-    await tapText(tester, l10n.continueAction);
+    await continueLocation(tester);
     await tapText(tester, l10n.continueAction);
   }
 
@@ -556,7 +564,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.createBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
 
       expect(repository.calls, isNot(contains('run')));
       expect(repository.calls, isNot(contains('include')));
@@ -570,6 +578,7 @@ void main() {
 
       repository.failConfigure = false;
       await tapText(tester, l10n.tryAgain);
+      await tapText(tester, l10n.accountUse);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       await tapBack(tester);
     });
@@ -602,7 +611,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.createBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       BullSwitch walletSwitch() =>
           tester.widget<BullSwitch>(find.byType(BullSwitch).first);
       expect(walletSwitch().value, isTrue);
@@ -617,7 +626,7 @@ void main() {
 
       await tapBack(tester);
       expect(repository.calls, contains('discard'));
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(walletSwitch().value, isTrue);
     });
 
@@ -632,7 +641,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.createBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
 
       expect(find.text(l10n.watchOnlyKind), findsOneWidget);
       expect(find.text(l10n.sharedKeyReason), findsOneWidget);
@@ -664,7 +673,7 @@ void main() {
         await pump(tester);
         await tapText(tester, l10n.createBackup);
         await tapText(tester, l10n.googleDrive);
-        await tapText(tester, l10n.continueAction);
+        await continueLocation(tester);
 
         // The picker or sign-in came before any wallet choice.
         expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
@@ -722,7 +731,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.createBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
 
       expect(
         find.text('${l10n.cancelledNothing} ${l10n.noLocationYet}'),
@@ -733,6 +742,7 @@ void main() {
 
       repository.cancelStage = false;
       await tapText(tester, l10n.tryAgain);
+      await tapText(tester, l10n.accountUse);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
     });
 
@@ -744,7 +754,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.changeLocation);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(
         find.text(
           '${l10n.cancelledNothing} '
@@ -763,7 +773,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.createBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       await tapText(tester, l10n.continueAction);
       expect(find.text(l10n.confirmTitle), findsNothing);
       expect(find.text(l10n.failureScopeChanged), findsOneWidget);
@@ -822,7 +832,7 @@ void main() {
     Future<void> toWallets(WidgetTester tester) async {
       await tapText(tester, l10n.createBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
     }
 
@@ -850,7 +860,7 @@ void main() {
 
       // Continue now authorizes again instead of hanging on a busy cubit.
       repository.discardGate = null;
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       expect(repository.calls.where((call) => call == 'stage'), hasLength(2));
     });
@@ -873,7 +883,7 @@ void main() {
 
       gate.complete();
       await tester.pumpAndSettle();
-      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      expect(find.text(l10n.accountTitle), findsOneWidget);
     });
 
     testWidgets(
@@ -954,7 +964,7 @@ void main() {
 
       // Only the user's explicit choice of a location authorizes.
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(repository.reselects, [false, true]);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
     });
@@ -1114,7 +1124,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.changeLocation);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       await tapText(tester, l10n.continueAction);
       expect(repository.reselects, [true]);
       await tapBack(tester);
@@ -1140,6 +1150,7 @@ void main() {
 
       repository.failConfigure = false;
       await tapText(tester, l10n.tryAgain);
+      await tapText(tester, l10n.accountUse);
       expect(repository.reselects, [true, true]);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       await tapBack(tester);
@@ -1206,7 +1217,7 @@ void main() {
       await accessible(tester);
 
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(repository.calls, contains('discover:googleDrive'));
       expect(repository.calls, isNot(contains('configure')));
       expect(repository.calls, isNot(contains('include')));
@@ -1221,7 +1232,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.restore);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       await tapBack(tester);
       await tapBack(tester);
       expect(repository.destination, BackupDestination.googleDrive);
@@ -1237,7 +1248,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.restoreBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(find.text(l10n.restoreNoneTitle), findsOneWidget);
       expect(find.text(l10n.restoreNone(l10n.googleDrive)), findsOneWidget);
       await accessible(tester);
@@ -1252,7 +1263,7 @@ void main() {
         await pump(tester);
         await tapText(tester, l10n.restoreBackup);
         await tapText(tester, l10n.googleDrive);
-        await tapText(tester, l10n.continueAction);
+        await continueLocation(tester);
         expect(find.text(l10n.restoreCheckFailedTitle), findsOneWidget);
         expect(find.text(l10n.restoreCheckFailed), findsOneWidget);
         await accessible(tester);
@@ -1268,7 +1279,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.restoreBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       await tapText(tester, 'Joint account');
       await tapText(tester, l10n.continueAction);
       expect(find.text(l10n.restoreCantTitle), findsOneWidget);
@@ -1281,7 +1292,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.restoreBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       expect(find.text(l10n.backupsFound), findsOneWidget);
       // Nothing is selected, so there is no preview to open.
       await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
@@ -1390,7 +1401,7 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.restoreBackup);
       await tapText(tester, l10n.googleDrive);
-      await tapText(tester, l10n.continueAction);
+      await continueLocation(tester);
       await tapText(tester, 'Savings');
       await tapText(tester, l10n.continueAction);
       expect(find.text(l10n.restoreFilteredFields(2)), findsOneWidget);
@@ -1511,6 +1522,7 @@ void main() {
     await tapText(tester, french.createBackup);
     await tapText(tester, french.googleDrive);
     await tapText(tester, french.continueAction);
+    await tapText(tester, french.accountUse);
     await tapText(tester, french.continueAction);
     expect(find.text(french.turnOn), findsOneWidget);
     await accessible(tester);

@@ -84,7 +84,7 @@ final class _DriveSession implements StorageSession {
   final StorageAccount account;
 
   _DriveSession(this._drive, String email)
-    : account = StorageAccount(id: email);
+    : account = StorageAccount(id: email, displayName: email);
 
   Future<Result<T, BackupStorageFailure>> _run<T>(
     Future<Result<T, GoogleDriveFailure>> Function() operation,

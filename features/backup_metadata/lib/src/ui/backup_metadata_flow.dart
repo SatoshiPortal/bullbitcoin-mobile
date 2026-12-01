@@ -24,6 +24,7 @@ enum _Step {
   location,
   wallets,
   authorizing,
+  account,
   notChanged,
   confirm,
   firstBackup,
@@ -80,6 +81,9 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   /// The location was authorized before the wallets were chosen: the wallets
   /// are bound to that authorization instead of asking again.
   bool _locationFirst = false;
+
+  /// The location authorized before the wallets: shown for the account step.
+  BackupMetadataSettingsAuthorized? _authorized;
 
   /// What the user is asked to confirm.
   BackupMetadataSettingsConfirming? _pending;
@@ -163,6 +167,12 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         return;
       case _Step.firstBackup:
         if (!_running && !widget.settings.isBusy) _changeLocation();
+      case _Step.account:
+        if (widget.settings.isBusy) return;
+        await _discardStaged();
+        if (!mounted) return;
+        setState(() => _locationFirst = false);
+        _pop();
       case _Step.wallets:
         if (widget.settings.isBusy) return;
         // Leaving the wallets drops the unconfirmed edits, and the location
@@ -237,6 +247,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             _Step.restoreLocation => _location(restore: true),
             _Step.wallets => _wallets(context, status),
             _Step.authorizing => _authorizingPage(),
+            _Step.account => _accountPage(),
             _Step.notChanged => BackupMetadataNotChangedPage(
               cancelled:
                   _authorizationFailure is BackupMetadataCancelledFailure,
@@ -270,9 +281,15 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       case BackupMetadataSettingsReady(:final status) when _stack.isEmpty:
         _reset(status.destination == null ? _Step.intro : _Step.management);
       case BackupMetadataSettingsAuthorized() when _top == _Step.authorizing:
-        // The location is granted; the wallets come next.
+        // The location is granted; a Google account is confirmed before the
+        // wallets come next.
         _reselect = false;
-        _replaceTop(_Step.wallets);
+        _authorized = state;
+        _replaceTop(
+          state.destination == BackupDestination.googleDrive
+              ? _Step.account
+              : _Step.wallets,
+        );
       case BackupMetadataSettingsConfirming() when _top == _Step.authorizing:
         _reselect = false;
         _pending = state;
@@ -397,7 +414,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       _choosing = true;
       _authorizing = destination;
     });
-    if (_top == _Step.notChanged) {
+    if (_top == _Step.notChanged || _top == _Step.account) {
       _replaceTop(_Step.authorizing);
     } else {
       _push(_Step.authorizing);
@@ -423,6 +440,26 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       destination: destination,
       groups: draft.selected,
       reselect: reselect,
+    );
+  }
+
+  Widget _accountPage() {
+    final authorized = _authorized;
+    if (authorized == null) return const _Waiting(onBack: null);
+    final confirmation = authorized.confirmation;
+    return BackupMetadataAccountPage(
+      destination: authorized.destination,
+      account: confirmation.accountName ?? confirmation.account,
+      onBack: _back,
+      onUse: () {
+        if (_canAct) _replaceTop(_Step.wallets);
+      },
+      // Choosing another account drops this authorization first.
+      onUseAnother: () async {
+        if (!_canAct) return;
+        await _discardStaged();
+        if (mounted) await _authorizeLocation();
+      },
     );
   }
 

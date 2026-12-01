@@ -443,5 +443,9 @@
   },
   "noLocationYet": "No location is chosen yet.",
   "failureAccessLost": "BULL can no longer reach this location. Choose it again.",
-  "chooseLocationAgain": "Choose location again"
+  "chooseLocationAgain": "Choose location again",
+  "accountTitle": "Use this Google account?",
+  "accountSavedHere": "Backups are saved in this account.",
+  "accountUse": "Use this account",
+  "accountUseAnother": "Use another account"
 }

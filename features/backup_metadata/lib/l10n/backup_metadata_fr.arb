@@ -360,5 +360,9 @@
   },
   "noLocationYet": "Aucun emplacement n’est choisi.",
   "failureAccessLost": "BULL n’a plus accès à cet emplacement. Choisissez-le à nouveau.",
-  "chooseLocationAgain": "Choisir à nouveau l’emplacement"
+  "chooseLocationAgain": "Choisir à nouveau l’emplacement",
+  "accountTitle": "Utiliser ce compte Google ?",
+  "accountSavedHere": "Les sauvegardes seront enregistrées dans ce compte.",
+  "accountUse": "Utiliser ce compte",
+  "accountUseAnother": "Utiliser un autre compte"
 }
