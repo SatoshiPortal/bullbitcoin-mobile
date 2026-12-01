@@ -163,6 +163,7 @@ final class _Repository implements BackupMetadataRepository {
 
   Set<String>? stagedGroups;
   bool failStageGroups = false;
+  BackupMetadataFailure? stageGroupsFailure;
 
   @override
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stageGroups(
@@ -171,6 +172,8 @@ final class _Repository implements BackupMetadataRepository {
   ) async {
     calls.add('stageGroups');
     await stageGroupsGate?.future;
+    final failure = stageGroupsFailure;
+    if (failure != null) return Err(failure);
     if (failStageGroups) return const Err(BackupMetadataScopeChangedFailure());
     stagedGroups = groups;
     return Ok(
@@ -1157,6 +1160,60 @@ void main() {
         findsOneWidget,
       );
       expect(l10n.networkBitcoin, 'Bitcoin');
+    });
+  });
+
+  group('a binding that fails without a discard', () {
+    Future<void> toWallets(WidgetTester tester) async {
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await continueLocation(tester);
+    }
+
+    testWidgets('Continue retries the binding instead of returning silently', (
+      tester,
+    ) async {
+      await toWallets(tester);
+      repository.stageGroupsFailure = const BackupMetadataNotReadyFailure();
+      await tester.tap(find.text(l10n.continueAction));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(l10n.failureNotReady), findsOneWidget);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      expect(repository.calls, isNot(contains('discard')));
+
+      repository.stageGroupsFailure = null;
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(
+        repository.calls.where((call) => call == 'stageGroups'),
+        hasLength(2),
+      );
+      await tapText(tester, l10n.turnOn);
+      expect(repository.included, {'g'});
+    });
+
+    testWidgets('Back after the failure drops the staged choice', (
+      tester,
+    ) async {
+      await toWallets(tester);
+      repository.stageGroupsFailure = const BackupMetadataNotReadyFailure();
+      await tester.tap(find.text(l10n.continueAction));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+
+      final gate = repository.discardGate = Completer<void>();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      gate.complete();
+      repository.discardGate = null;
+      await tester.pumpAndSettle();
+      expect(repository.calls, contains('discard'));
+      expect(repository.staged, isNull);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
     });
   });
 

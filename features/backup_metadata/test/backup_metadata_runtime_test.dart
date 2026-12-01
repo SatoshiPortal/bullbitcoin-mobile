@@ -1593,6 +1593,47 @@ void main() {
       );
     });
 
+    test(
+      'a keystore that locks before the binding leaves the pick to the discard',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final authorized = await authorize();
+        secrets.lock();
+
+        final bound = await repository().stageGroups(authorized, {'group'});
+        expect(
+          bound.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataNotReadyFailure>(),
+        );
+        // The failure came before any discard: the pick is still pending.
+        expect(storage.pendingPick('scope'), authorized.pick);
+
+        // Once the keystore opens again, the token-checked discard drops it.
+        secrets.reopen();
+        expect(await repository().discardStaged(authorized), isA<Ok>());
+        expect(storage.pendingPick('scope'), isNull);
+        expect(storage.accountOf('scope'), 'a');
+      },
+    );
+
+    test(
+      'discarding after the repository already dropped it is harmless',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final authorized = await authorize();
+        secrets.reopen();
+        expect(
+          await repository().stageGroups(authorized, {'group'}),
+          isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+        );
+        expect(storage.pendingPick('scope'), isNull);
+        expect(await repository().discardStaged(authorized), isA<Ok>());
+        expect(storage.accountOf('scope'), 'a');
+      },
+    );
+
     test('a wallet-only edit stays non-interactive', () async {
       await enable();
       final before = storage.interactiveAuthorizations;
