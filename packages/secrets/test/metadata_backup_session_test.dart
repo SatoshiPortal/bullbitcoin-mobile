@@ -128,6 +128,16 @@ void main() {
         );
         expect(invalid, [null]);
         expect(storage.reads, readsBeforeInvalid);
+        expect(
+          await inventory.sealMetadataBackup(
+            session: session,
+            secrets: secrets,
+            fingerprint: rawFingerprint,
+            plaintext: Uint8List(3145656),
+          ),
+          isA<Err>(),
+        );
+        expect(storage.reads, readsBeforeInvalid);
         final rawEnvelope = valueOf(
           await inventory.sealMetadataBackup(
             session: session,
@@ -136,6 +146,7 @@ void main() {
             plaintext: plaintext,
           ),
         );
+        final readsBeforeOpen = storage.reads;
         final rawOpened = valueOf(
           await inventory.openMetadataBackups(
             session: session,
@@ -146,6 +157,7 @@ void main() {
         );
         expect(rawOpened.single?.fingerprint, rawFingerprint);
         expect(rawOpened.single?.plaintext, plaintext);
+        expect(storage.reads - readsBeforeOpen, 1);
 
         await inventory.lock();
         valueOf(await inventory.resumeUnprotected());
