@@ -24,6 +24,7 @@ final class _Repository implements BackupMetadataRepository {
   /// A failure that answers before anything was dropped, as a locked keystore
   /// or a failing journal does.
   BackupMetadataFailure? stageGroupsFailure;
+  BackupMetadataFailure? discardFailure;
 
   BackupConfirmation confirmation(Set<String> groups) => BackupConfirmation(
     destination: BackupDestination.googleDrive,
@@ -84,6 +85,8 @@ final class _Repository implements BackupMetadataRepository {
   ) async {
     calls.add('discard');
     await discardGate?.future;
+    final failure = discardFailure;
+    if (failure != null) return Err(failure);
     return const Ok(null);
   }
 
@@ -251,6 +254,25 @@ void main() {
       expect(cubit.hasStaged, isFalse);
     },
   );
+
+  test('a discard that fails keeps the handle until it succeeds', () async {
+    await cubit.authorize(BackupDestination.googleDrive);
+    repository.discardFailure = const BackupMetadataNotReadyFailure();
+
+    await cubit.decline();
+    expect(cubit.state, isA<BackupMetadataSettingsFailed>());
+    expect(cubit.hasStaged, isTrue);
+
+    await cubit.decline();
+    expect(cubit.hasStaged, isTrue);
+    expect(repository.calls.where((c) => c == 'discard'), hasLength(2));
+
+    repository.discardFailure = null;
+    await cubit.decline();
+    expect(cubit.hasStaged, isFalse);
+    expect(cubit.state, isA<BackupMetadataSettingsReady>());
+    expect(repository.calls.where((c) => c == 'discard'), hasLength(3));
+  });
 
   test('a refused confirmation is cleaned up instead of lingering', () async {
     await cubit.authorize(BackupDestination.googleDrive);

@@ -165,6 +165,9 @@ final class _Repository implements BackupMetadataRepository {
   bool failStageGroups = false;
   BackupMetadataFailure? stageGroupsFailure;
 
+  /// A discard that fails, as with a keystore that is still locked.
+  BackupMetadataFailure? discardFailure;
+
   @override
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stageGroups(
     BackupConfirmation authorized,
@@ -196,6 +199,8 @@ final class _Repository implements BackupMetadataRepository {
   ) async {
     calls.add('discard');
     await discardGate?.future;
+    final failure = discardFailure;
+    if (failure != null) return Err(failure);
     staged = null;
     return const Ok(null);
   }
@@ -1160,6 +1165,103 @@ void main() {
         findsOneWidget,
       );
       expect(l10n.networkBitcoin, 'Bitcoin');
+    });
+  });
+
+  group('Back with a staged choice that cannot be discarded', () {
+    Future<void> toWallets(WidgetTester tester) async {
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await continueLocation(tester);
+    }
+
+    testWidgets('the wallets page stays until the keystore unlocks', (
+      tester,
+    ) async {
+      await toWallets(tester);
+      repository.discardFailure = const BackupMetadataNotReadyFailure();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump();
+      // Still here, with the failure shown: nothing was left staged silently.
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      expect(find.text(l10n.failureNotReady), findsOneWidget);
+      expect(repository.staged, isNotNull);
+      await tester.pump(const Duration(seconds: 4));
+
+      // Locked again: still on the page, and Back tries the discard again.
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      expect(repository.calls.where((call) => call == 'discard'), hasLength(2));
+
+      // Unlocked: the discard succeeds and only then does the page close.
+      repository.discardFailure = null;
+      await tapBack(tester);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(repository.staged, isNull);
+    });
+
+    testWidgets('Back leaves once the discard works again', (tester) async {
+      await toWallets(tester);
+      repository.discardFailure = const BackupMetadataNotReadyFailure();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+
+      repository.discardFailure = null;
+      await tapBack(tester);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(repository.staged, isNull);
+    });
+
+    testWidgets('the account page cannot be left with the grant staged', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.accountTitle), findsOneWidget);
+      repository.discardFailure = const BackupMetadataNotReadyFailure();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text(l10n.accountTitle), findsOneWidget);
+      // Choosing another account does not sign in over a staged grant either.
+      await tester.tap(find.text(l10n.accountUseAnother));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(repository.calls.where((call) => call == 'stage'), hasLength(1));
+
+      repository.discardFailure = null;
+      await tapBack(tester);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+    });
+
+    testWidgets('a wallet-only confirmation stays while its discard fails', (
+      tester,
+    ) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.changeWallets);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      repository.discardFailure = const BackupMetadataNotReadyFailure();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+
+      repository.discardFailure = null;
+      await tapBack(tester);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
     });
   });
 
