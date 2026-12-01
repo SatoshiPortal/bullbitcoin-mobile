@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/ui/screens/buy_done_page.dart';
@@ -27,7 +25,6 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     required BuyDone done,
-    required Future<bool> Function() animations,
     required List<String> opened,
   }) => tester.pumpWidget(
     MaterialApp(
@@ -44,73 +41,24 @@ void main() {
         onClose: () {},
         openOrder: opened.add,
         onAccelerate: (_) {},
-        showPaymentAnimations: animations,
       ),
     ),
   );
 
-  testWidgets('preference off: hands off once to the details, no rail', (
+  testWidgets('hands off once to the order details, without a rail', (
     tester,
   ) async {
     final opened = <String>[];
-    await pump(
-      tester,
-      done: _done(1),
-      animations: () async => false,
-      opened: opened,
-    );
+    await pump(tester, done: _done(1), opened: opened);
     await tester.pump();
     expect(opened, [buyOrder().orderId]);
     expect(find.byType(BullPaymentStepRail), findsNothing);
 
     // Repeated payout-watch updates never navigate again.
     for (var polls = 2; polls < 5; polls++) {
-      await pump(
-        tester,
-        done: _done(polls),
-        animations: () async => false,
-        opened: opened,
-      );
+      await pump(tester, done: _done(polls), opened: opened);
       await tester.pump();
     }
     expect(opened, hasLength(1));
-  });
-
-  testWidgets('preference on: shows the rail and does not hand off', (
-    tester,
-  ) async {
-    final opened = <String>[];
-    await pump(
-      tester,
-      done: _done(1),
-      animations: () async => true,
-      opened: opened,
-    );
-    await tester.pump();
-    expect(find.byType(BullPaymentStepRail), findsOneWidget);
-    expect(opened, isEmpty);
-    // No details shortcut: the success page is terminal.
-    expect(find.text('View details'), findsNothing);
-  });
-
-  testWidgets('waits for the preference before choosing a path', (
-    tester,
-  ) async {
-    final opened = <String>[];
-    final gate = Completer<bool>();
-    await pump(
-      tester,
-      done: _done(1),
-      animations: () => gate.future,
-      opened: opened,
-    );
-    await tester.pump();
-    expect(find.byType(BullPaymentStepRail), findsNothing);
-    expect(opened, isEmpty);
-
-    gate.complete(false);
-    await tester.pump();
-    expect(opened, hasLength(1));
-    expect(find.byType(BullPaymentStepRail), findsNothing);
   });
 }
