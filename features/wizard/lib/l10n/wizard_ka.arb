@@ -42,8 +42,6 @@
   "notificationsTitle": "შეტყობინებები",
   "wizardBackgroundTasksDescription": "ამოწმებს გადახდებს, როცა აპი დახურულია.",
   "wizardNotificationsDescription": "გაიგეთ, როცა გადახდა შემოვა.",
-  "wizardSendErrorReports": "შეცდომის ანგარიშების გაგზავნა",
-  "wizardSendErrorReportsDescription": "პრობლემების გამოსწორებაში დასახმარებლად გაგზავნეთ ანონიმიზებული შეცდომის ანგარიშები და დიაგნოსტიკის ჟურნალები.",
   "wizardSavingPreferences": "მიმდინარეობს პარამეტრების შენახვა…",
   "wizardStartingWallet": "მიმდინარეობს საფულის გაშვება…",
   "wizardSaveFailed": "პარამეტრები ვერ შეინახა."

@@ -48,6 +48,29 @@ Finder _switchOf(String title) => find.descendant(
 );
 
 void main() {
+  testWidgets('lists the consents without background tasks where none run', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: SettingsLocalizations.localizationsDelegates,
+        supportedLocales: SettingsLocalizations.supportedLocales,
+        home: PermissionsScreen(
+          backgroundTasksAvailable: false,
+          consents: [ErrorReportingConsentTile(value: true, onChanged: (_) {})],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<BullSwitch>(_switchOf('Send error reports')).value,
+      true,
+    );
+    expect(find.text('Background Tasks'), findsNothing);
+  });
+
   testWidgets('notifications follow background tasks and a refusal', (
     tester,
   ) async {

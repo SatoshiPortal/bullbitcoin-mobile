@@ -55,8 +55,6 @@
   "notificationsTitle": "বিজ্ঞপ্তি",
   "wizardBackgroundTasksDescription": "অ্যাপ বন্ধ থাকলেও পেমেন্ট দেখে।",
   "wizardNotificationsDescription": "পেমেন্ট এলে জানুন।",
-  "wizardSendErrorReports": "ত্রুটির প্রতিবেদন পাঠান",
-  "wizardSendErrorReportsDescription": "সমস্যা সমাধানে সাহায্য করতে পরিচয়বিহীন ত্রুটির প্রতিবেদন ও ডায়াগনস্টিক লগ পাঠান।",
   "wizardSavingPreferences": "আপনার পছন্দগুলি সংরক্ষণ করা হচ্ছে…",
   "wizardStartingWallet": "আপনার ওয়ালেট চালু হচ্ছে…",
   "wizardSaveFailed": "আপনার পছন্দগুলি সংরক্ষণ করা যায়নি।"

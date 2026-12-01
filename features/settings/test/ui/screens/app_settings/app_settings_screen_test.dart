@@ -141,31 +141,19 @@ void main() {
     expect(find.text(failureMessage), findsNothing);
   });
 
-  // The test host has no Permissions row (background tasks are mobile only),
-  // so the statistics row falls back to the end of the list, exactly once.
-  testWidgets('without Permissions, the statistics row is listed last once', (
+  // The privacy consents moved to Permissions, which is listed on every
+  // platform, including the test host without background tasks.
+  testWidgets('lists Permissions instead of the privacy consents', (
     tester,
   ) async {
     when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
     await pumpScreen(tester);
     await tester.pump();
 
-    expect(find.text('Permissions'), findsNothing);
-    final statistics = find.ancestor(
-      of: find.text('Share usage statistics'),
-      matching: find.byType(ListTile),
-    );
-    expect(statistics, findsOneWidget);
-
-    final statisticsTile = statistics.evaluate().single;
-    final statisticsTop = tester.getTopLeft(statistics).dy;
-    for (final tile in find.byType(ListTile).evaluate()) {
-      if (tile == statisticsTile) continue;
-      expect(
-        tester.getTopLeft(find.byElementPredicate((e) => e == tile)).dy,
-        lessThan(statisticsTop),
-      );
-    }
+    expect(find.text('Permissions'), findsOneWidget);
+    expect(find.text('Share usage statistics'), findsNothing);
+    expect(find.text('Send error reports'), findsNothing);
+    expect(find.text('Error Reporting'), findsNothing);
   });
 
   // The fiat currency is picked in place, like the language; there is no

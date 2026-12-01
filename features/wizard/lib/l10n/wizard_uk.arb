@@ -42,8 +42,6 @@
   "notificationsTitle": "Сповіщення",
   "wizardBackgroundTasksDescription": "Перевіряє платежі, коли застосунок закрито.",
   "wizardNotificationsDescription": "Дізнавайтеся про надходження платежів.",
-  "wizardSendErrorReports": "Надсилати звіти про помилки",
-  "wizardSendErrorReportsDescription": "Надсилайте знеособлені звіти про помилки та діагностичні журнали, щоб допомогти усунути неполадки.",
   "wizardSavingPreferences": "Збереження налаштувань…",
   "wizardStartingWallet": "Запуск гаманця…",
   "wizardSaveFailed": "Не вдалося зберегти налаштування."

@@ -1,4 +1,4 @@
-import 'package:bull_ui/bull_ui.dart' show BullSizes, Gap;
+import 'package:bull_ui/bull_ui.dart' show BullShimmerLine, BullSizes, Gap;
 import 'package:material_ui/material_ui.dart';
 
 import 'wallet_card.dart';
@@ -55,7 +55,14 @@ class WalletCardList extends StatelessWidget {
             else
               ListTile(
                 title: Text(row.title),
-                subtitle: Text(unavailableLabel),
+                // A wallet being synced has no readable balance yet; that is
+                // not a failure.
+                subtitle: row.isSyncing
+                    ? const Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: BullShimmerLine(width: 120),
+                      )
+                    : Text(unavailableLabel),
                 onTap: row.onTap,
               ),
           ],

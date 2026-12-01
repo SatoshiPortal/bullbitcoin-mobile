@@ -158,5 +158,7 @@
   "notificationsTitle": "Notificações",
   "openSystemSettings": "Abrir definições do sistema",
   "permissionsTitle": "Permissões",
-  "settingsSearchPermissionsKeywords": "notificações|tarefas em segundo plano|bateria|alertas"
+  "settingsSearchPermissionsKeywords": "notificações|tarefas em segundo plano|bateria|alertas",
+  "errorReportingConsentTitle": "Enviar relatórios de erros",
+  "errorReportingConsentDescription": "Envie relatórios de erros e registos de diagnóstico anonimizados para ajudar a corrigir problemas."
 }

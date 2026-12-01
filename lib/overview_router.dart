@@ -79,7 +79,6 @@ abstract final class OverviewRouter {
                   totalSat: totalSat,
                   isLoading: isLoading,
                   hideAmounts: hideAmounts,
-                  unavailableLabel: context.loc.walletLoadFailed,
                   onCurrencyChanged: Settings.changeDisplayCurrency,
                   showChart: BitcoinPriceFeature.watchChartVisible(context),
                   chart: const PriceChartWidget(),
@@ -231,6 +230,7 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     defaultBitcoinLabel: context.loc.globalDefaultBitcoinWalletLabel,
     defaultLiquidLabel: context.loc.globalDefaultLiquidWalletLabel,
     unavailableMessage: context.loc.walletLoadFailed,
+    home: locator<OverviewHomeController>(),
     settings: IconButton(
       tooltip: context.loc.settingsWalletSettingsTitle,
       onPressed: () => SettingsNavigation.openWalletDetails(

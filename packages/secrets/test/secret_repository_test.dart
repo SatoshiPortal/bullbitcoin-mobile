@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:bull_logger/bull_logger.dart';
 
@@ -241,6 +242,31 @@ void main() {
       expect(secret.seedBytes, hasLength(64));
       expect(secret.id, Fingerprint(plainFingerprint));
     });
+
+    test(
+      'a closure holding an unsendable object still reads the secret',
+      () async {
+        // The read runs in an isolate. Its closure must not carry the caller's
+        // body along: a reveal hosted by a widget captures objects that cannot
+        // cross isolates, and the spawn then threw instead of reading.
+        final storage = FakeSecureStoragePlatform(
+          entries: {'seed_$plainFingerprint': entry(words)},
+        );
+        final repo = repoWith(storage);
+        final info = ok(await repo.describe(Fingerprint(plainFingerprint)));
+        final port = ReceivePort();
+        addTearDown(port.close);
+
+        final id = ok(
+          await repo.use(info, (m) {
+            port.sendPort;
+            return m.id;
+          }),
+        );
+
+        expect(id, Fingerprint(plainFingerprint));
+      },
+    );
 
     test(
       'a closure that throws is a derivation failure, not a read failure',
