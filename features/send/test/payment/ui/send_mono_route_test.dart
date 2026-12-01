@@ -1290,6 +1290,52 @@ void main() {
       },
     );
 
+    testWidgets(
+      'a payjoin attempt without a session does not swallow the next handoff',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.bitcoin);
+        final cubit = await pump(
+          tester,
+          base.copyWith(payjoinSender: sender(PayjoinStatus.started)),
+          updates: updates.stream,
+          router: router,
+          animations: false,
+        );
+        var pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+        // The negotiation ended before a session existed.
+        updates.add(
+          base.copyWith(failure: const SendTransactionConfirmationFailure()),
+        );
+        await tester.pumpAndSettle();
+        pending.complete();
+        await tester.pumpAndSettle();
+        expect(opened, isEmpty);
+
+        // The retry is a plain send: it still hands off to its details.
+        pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+        updates.add(base.copyWith(txId: 'broadcast-tx'));
+        await tester.pumpAndSettle();
+        expect(opened, hasLength(1));
+        expect(opened.single, contains('/transaction/broadcast-tx'));
+        pending.complete();
+        await tester.pumpAndSettle();
+      },
+    );
+
     testWidgets('a settling Payjoin never re-opens the details', (
       tester,
     ) async {
