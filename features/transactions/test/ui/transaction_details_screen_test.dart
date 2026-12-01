@@ -9,6 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart'
+    show PaymentAnimationPreferencesReader, PreferencesFailure;
 import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
@@ -59,6 +62,15 @@ class _FakeStatusCubit extends Cubit<TransactionStatusState>
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _MockWatchSettlement extends Mock
+    implements WatchSettlementTransactionUsecase {}
+
+class _AnimationsOn implements PaymentAnimationPreferencesReader {
+  @override
+  Future<Result<bool, PreferencesFailure>> readShowPaymentAnimations() async =>
+      const Ok(true);
 }
 
 class _MockActions {
@@ -115,6 +127,7 @@ void main() {
     bool reducedMotion = false,
     Locale? locale,
     bool routeBelow = false,
+    TransactionStatusCubit? statusOverride,
   }) async {
     details = _FakeDetailsCubit(
       detailsState ??
@@ -159,7 +172,9 @@ void main() {
           builder: (context, state) => MultiBlocProvider(
             providers: [
               BlocProvider<TransactionDetailsCubit>.value(value: details),
-              BlocProvider<TransactionStatusCubit>.value(value: status),
+              BlocProvider<TransactionStatusCubit>.value(
+                value: statusOverride ?? status,
+              ),
             ],
             child: TransactionDetailsScreen(
               actions: _MockActions.actions,
@@ -1163,6 +1178,69 @@ void main() {
       );
       expect(find.byType(BullPaymentViewSwitch), findsNothing);
       expect(polls, ['wallet']);
+    });
+  });
+
+  group('late settlement', () {
+    testWidgets('a late confirmation settles the open view and stops polling', (
+      tester,
+    ) async {
+      registerFallbackValue(
+        const TransactionSettlementTarget(walletId: 'wallet', txId: 'tx'),
+      );
+      final observed = StreamController<WalletTransaction>.broadcast();
+      addTearDown(observed.close);
+      final watch = _MockWatchSettlement();
+      when(() => watch.execute(any())).thenAnswer((_) => observed.stream);
+      final live = TransactionStatusCubit(
+        readAnimations: ReadTransactionPaymentAnimationsUsecase(
+          _AnimationsOn(),
+        ),
+        watchSettlement: watch,
+      );
+      addTearDown(live.close);
+      await pump(
+        tester,
+        statusOverride: live,
+        transaction: Transaction(
+          payjoin: receiverSession(PayjoinStatus.completed, txId: 'tx'),
+        ),
+      );
+      await live.loadPreference();
+      // The preference decides the opening view; the next frame builds it.
+      await tester.pump();
+      await tester.pump();
+
+      final transition = find.byType(BullPaymentTransition);
+      BullPaymentTransition animation() => tester.widget(transition);
+      Future<void> observe(WalletTransaction transaction) async {
+        observed.add(transaction);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      // Received, waiting for the confirmation of the payjoin transaction.
+      expect(animation().phase, BullPaymentPhase.sending);
+      expect(animation().progress?.completed, 2);
+      expect(polls, ['wallet']);
+
+      // A confirmed transaction this screen is not showing settles nothing.
+      await observe(walletTx('unrelated', confirmed: true));
+      expect(animation().phase, BullPaymentPhase.sending);
+      expect(animation().progress?.completed, 2);
+
+      await observe(walletTx('tx', confirmed: true));
+      expect(animation().phase, BullPaymentPhase.success);
+      expect(animation().progress?.completed, 3);
+      expect(animation().progress?.steps.last, 'Confirmed');
+
+      // The settlement is known, so the wallet is no longer polled: the next
+      // due pass never happens.
+      final passes = polls.length;
+      await tester.pump(
+        SettlementSyncPoller.bitcoinDelay + const Duration(seconds: 1),
+      );
+      expect(polls.length, passes);
     });
   });
 }
