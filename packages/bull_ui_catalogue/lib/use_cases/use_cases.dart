@@ -845,6 +845,7 @@ m.Widget bullLabelChipUseCase(m.BuildContext context) {
       onRemove: context.knobs.boolean(label: 'removable', initialValue: true)
           ? () {}
           : null,
+      removeTooltip: 'Remove',
     ),
   );
 }
