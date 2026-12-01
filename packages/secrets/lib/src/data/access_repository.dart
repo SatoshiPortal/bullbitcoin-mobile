@@ -95,7 +95,11 @@ final class AccessRepository {
     () => _database.transaction(() async {
       // Take the write lock before reading. Two SQLite connections must never
       // evaluate a guess against the same attempt count.
-      final state = await _stateForUpdate();
+      final stored = await _stateForUpdate();
+      final state = _boundedLock(stored);
+      if (!identical(state, stored)) {
+        await _database.update(_database.accessState).replace(state);
+      }
       final blocked = _attempt(state, accepted: false);
       if (blocked.remaining > Duration.zero) {
         return (attempt: blocked, opened: const <ViewSummary>[]);
@@ -425,13 +429,29 @@ final class AccessRepository {
     }
     // A new process or a write from another connection has no trusted elapsed
     // time for this state. Apply its full delay from the first observation.
-    final monotonic =
-        _cooldownMilliseconds(snapshot.attempts) -
-        _cooldown.elapsedMilliseconds;
+    final cooldown = _cooldownMilliseconds(snapshot.attempts);
+    final monotonic = cooldown - _cooldown.elapsedMilliseconds;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final wall = (snapshot.until ?? now) - now;
+    // A deadline written while the clock ran ahead never outlasts the delay
+    // its attempt count earns.
+    final wall = math.min((snapshot.until ?? now) - now, cooldown);
     return Duration(
       milliseconds: math.max(wall, monotonic).clamp(0, _maxEpoch),
+    );
+  }
+
+  /// [state] with a deadline no later than the cooldown its attempts earn from
+  /// now. A deadline set while the device clock ran ahead would otherwise lock
+  /// the PIN until that date once the clock is restored. Callers persist the
+  /// result under the write lock, so the bounded deadline then elapses.
+  AccessStateRow _boundedLock(AccessStateRow state) {
+    final until = state.lockedUntil;
+    if (until == null) return state;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final cooldown = _cooldownMilliseconds(state.failedAttempts);
+    if (until - now <= cooldown) return state;
+    return state.copyWith(
+      lockedUntil: Value(cooldown == 0 ? null : now + cooldown),
     );
   }
 
