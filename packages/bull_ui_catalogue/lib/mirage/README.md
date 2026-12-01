@@ -22,8 +22,10 @@ The left panel switches between three fixtures: no PIN and no view yet, one view
 7. Mirage lists the views the entered PIN opens, or every view without a PIN. A single opened view is always listed and manageable, so a session opened by one PIN looks like a one-view installation.
 8. A wallet created or imported later goes to the view in use.
 9. A PIN already used by another view is accepted silently and the views share it from then on; nothing is refused or revealed.
-10. Any accepted PIN resets the failed-attempt counter, and the unlock screen shows no count.
-11. Testing PINs from inside a session (set a view's PIN, lock, unlock) can reveal whether another view uses that PIN. This is a documented limit, not a guarantee Mirage makes.
+10. The failed-attempt counter keeps its current rule: it resets only when the entered PIN matches every credential. A PIN that opens only some views never refills the guessing budget, otherwise its holder could interleave guesses at another PIN without cooldown. With the build gate open, the unlock screen shows no count.
+11. Once any PIN exists, every PIN proposed in a session (new view with a PIN, "Use a different PIN", PIN change) spends one attempt of the same budget and is refused during a cooldown, whether or not it matches. Otherwise setting a view's PIN, locking and unlocking would test PINs for free.
+12. In Mirage-enabled builds a PIN cannot be removed, so protection stays all or none.
+13. With more than one view, background notifications are off while the app is locked.
 
 ## Acceptance criteria
 
@@ -40,10 +42,11 @@ The left panel switches between three fixtures: no PIN and no view yet, one view
 
 - Create a view with its wallets and its PIN (the source's, an existing one or a new one) in one transaction; today `ViewAdministration.create` makes an unprotected view and `setCredential` protects only the view in use.
 - Set the first PIN on every view in one transaction, with the tested-backup check over every seed it protects.
-- Make a reused PIN join the existing credential row, so a later rotation cannot split the views silently.
-- Reset the failed-attempt counter on any accepted PIN (`access_repository.dart`), and drop the count from the unlock screen.
+- Make a reused PIN join the existing credential row, so a later rotation cannot split the views silently, and retire `dissociateView`, which clones a verifier.
+- Charge every proposed PIN to the shared attempt budget under the write lock (decision 11), and refuse PIN removal in Mirage-enabled builds (decision 12).
+- Keep the counter rule (decision 10) and drop the count from the unlock screen when the build gate is open.
 - Pass the selected wallets through `features/views` (`secrets_views_port.dart` sends only the name).
-- Stop background notifications of views the session did not open.
+- Suppress background notifications while locked when more than one view exists (decision 13), including Ark's background path, before the activation.
 
 Before a release, beyond developer mode: split by view, or disable, the Exchange account, BIP-329 label export, swaps, Payjoin, RecoverBull and Silent Payments, which are installation-wide today.
 
