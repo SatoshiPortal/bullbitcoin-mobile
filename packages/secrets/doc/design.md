@@ -394,8 +394,15 @@ lock that lands mid-comparison denies the completion instead of minting after
 it. Preparation carries the same ticket: a stale queued request reads no PIN,
 a lock during the read denies its result, and the generation check and
 persistent budget adoption are atomic, so it cannot seed the counter behind a
-lock. A read presents the grant again after decryption, so no other engine, no
-background task and no lock that landed mid-read can replay it.
+lock. The engine is owned from the moment an open reserves it, not only once a
+rescue exists: a caller that cancels the in-flight attempt (`open(cancellation:)`
+with a `LegacyRescueCancellation`) locks a preparation the opening already
+submitted, on that same engine, and the reservation is kept until the
+preparation settles and the lock is confirmed. A stale attempt therefore
+neither reads the historical PIN state in the background nor revokes the
+admission that follows it. A read presents the grant again after decryption, so
+no other engine, no background task and no lock that landed mid-read can replay
+it.
 `LegacyRescueProbe.inspect()` offers the same classification, inspection only,
 to a background engine. Everything else on that device — the generic failure
 above — stays exactly as described. See the package README, "Terminal legacy
