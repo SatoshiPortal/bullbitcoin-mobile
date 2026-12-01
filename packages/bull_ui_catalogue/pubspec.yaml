@@ -35,3 +35,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Golos Text
+      fonts:
+        - asset: assets/fonts/GolosText.ttf
+        - asset: assets/fonts/GolosText.ttf
+          weight: 500
+        - asset: assets/fonts/GolosText.ttf
+          weight: 700
