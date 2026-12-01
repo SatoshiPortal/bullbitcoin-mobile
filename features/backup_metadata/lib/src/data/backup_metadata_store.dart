@@ -52,6 +52,14 @@ typedef BackupSelection = ({
   /// The identity of the destination's own pending choice (a folder pick)
   /// that the staged intent refers to; null when the grant was reused.
   String? pendingPick,
+
+  /// A user choice of a location that an engine is making right now, recorded
+  /// before the picker opens and cleared when it ends. Another engine on this
+  /// journal leaves the pick it records alone while the mark is current;
+  /// [pickingUntil] bounds it, so an engine that died never blocks for good.
+  BackupDestination? pickingDestination,
+  String? pickingBy,
+  DateTime? pickingUntil,
 });
 
 String randomHex(int bytes) {
@@ -247,13 +255,18 @@ final class BackupMetadataStore {
       for (final row in state.select('PRAGMA table_info(selection)'))
         row['name'] as String,
     };
-    for (final column in const [
-      'pending_pick',
-      'account_name',
-      'pending_account_name',
-    ]) {
-      if (!columns.contains(column)) {
-        state.execute('ALTER TABLE selection ADD COLUMN $column TEXT');
+    for (final column in const {
+      'pending_pick': 'TEXT',
+      'account_name': 'TEXT',
+      'pending_account_name': 'TEXT',
+      'picking_destination': 'TEXT',
+      'picking_by': 'TEXT',
+      'picking_until': 'INTEGER',
+    }.entries) {
+      if (!columns.contains(column.key)) {
+        state.execute(
+          'ALTER TABLE selection ADD COLUMN ${column.key} ${column.value}',
+        );
       }
     }
   }
@@ -330,6 +343,7 @@ final class BackupMetadataStore {
       CREATE TABLE selection (
         view TEXT PRIMARY KEY, destination TEXT, account TEXT,
         account_name TEXT, pending_account_name TEXT,
+        picking_destination TEXT, picking_by TEXT, picking_until INTEGER,
         generation INTEGER NOT NULL, lineage TEXT NOT NULL,
         pending_destination TEXT, pending_account TEXT,
         pending_token TEXT, pending_groups TEXT, pending_pick TEXT
@@ -404,6 +418,14 @@ final class BackupMetadataState {
       pendingAccountName: row['pending_account_name'] as String?,
       pendingToken: row['pending_token'] as String?,
       pendingPick: row['pending_pick'] as String?,
+      pickingDestination: _destinationOrNull(
+        row['picking_destination'] as String?,
+      ),
+      pickingBy: row['picking_by'] as String?,
+      pickingUntil: switch (row['picking_until']) {
+        final int millis => DateTime.fromMillisecondsSinceEpoch(millis),
+        _ => null,
+      },
       pendingGroups: {
         for (final id in ((row['pending_groups'] as String?) ?? '').split(','))
           if (id.isNotEmpty) id,
@@ -444,6 +466,25 @@ final class BackupMetadataState {
     );
     return token;
   }
+
+  static BackupDestination? _destinationOrNull(String? name) =>
+      name == null ? null : BackupDestination.values.byName(name);
+
+  /// Marks that [by] is about to let the user choose a location for
+  /// [destination], until [until]. It is written before the picker opens, so
+  /// no other engine can reconcile the pick away in the gap before the
+  /// journal learns of it.
+  void markPicking(BackupDestination destination, String by, DateTime until) =>
+      _db.execute(
+        'UPDATE selection SET picking_destination = ?, picking_by = ?, picking_until = ? WHERE view = ?',
+        [destination.name, by, until.millisecondsSinceEpoch, _view],
+      );
+
+  /// Clears the mark of [by]; another engine's newer mark stays.
+  void clearPicking(String by) => _db.execute(
+    'UPDATE selection SET picking_destination = NULL, picking_by = NULL, picking_until = NULL WHERE view = ? AND picking_by = ?',
+    [_view, by],
+  );
 
   /// Sets the groups of the staged intent, only while [token] is still its
   /// identifier: the choice of wallets is bound to the authorization it

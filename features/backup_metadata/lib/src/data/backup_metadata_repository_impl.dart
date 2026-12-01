@@ -45,6 +45,15 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   /// must not mistake them for abandoned ones.
   final Set<String> _inFlight = {};
 
+  /// Names this engine in the journal's picking mark, so it can tell its own
+  /// mark from another engine's.
+  final String _engine = randomHex(8);
+  final DateTime Function() _now;
+
+  /// How long another engine's mark protects its pick: the picker's own
+  /// deadline and the staging after it, with margin.
+  static const _pickingWindow = Duration(minutes: 5);
+
   BackupMetadataRepositoryImpl({
     required this._store,
     required this._inventory,
@@ -52,9 +61,11 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required this._secrets,
     required this._codec,
     required Iterable<BackupStorage> storages,
+    DateTime Function()? now,
   }) : _storages = {
          for (final storage in storages) storage.destination: storage,
-       };
+       },
+       _now = now ?? DateTime.now;
 
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run() =>
@@ -950,6 +961,14 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       return const Err(BackupMetadataNotReadyFailure());
     }
     final live = opened.value;
+    // Recorded in the journal before the picker opens: another engine on this
+    // journal then leaves the pick alone while it is not yet staged.
+    final marked = await _locked(
+      (state, live) async =>
+          state.markPicking(destination, _engine, _now().add(_pickingWindow)),
+      opened: live,
+    );
+    if (marked case Err(:final failure)) return Err(failure);
     final StorageSession session;
     try {
       session = await _authorize(
@@ -958,6 +977,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         interactive: true,
       );
     } on _OperationFailure catch (error) {
+      await _clearPicking(live);
       return Err(error.failure);
     }
     final pick = session.account.pendingPick;
@@ -976,6 +996,20 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     } finally {
       if (pick != null) _inFlight.remove(pick);
       session.dispose();
+      await _clearPicking(live);
+    }
+  }
+
+  /// Best effort: the mark expires by itself, so a failure here only delays
+  /// another engine's reconcile.
+  Future<void> _clearPicking(BackupSessionRef live) async {
+    try {
+      await _locked(
+        (state, live) async => state.clearPicking(_engine),
+        opened: live,
+      );
+    } on Object {
+      // Left to expire.
     }
   }
 
@@ -1003,6 +1037,16 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     final storage = _storages[destination];
     if (storage == null) return;
     final selection = state.selection;
+    // Another engine is letting the user choose this location: the pick it
+    // records is not in the journal yet, so nothing is reconciled until its
+    // mark is cleared or expires.
+    final until = selection.pickingUntil;
+    if (selection.pickingDestination == destination &&
+        selection.pickingBy != _engine &&
+        until != null &&
+        until.isAfter(_now())) {
+      return;
+    }
     final staged = selection.pendingDestination == destination
         ? selection.pendingPick
         : null;
