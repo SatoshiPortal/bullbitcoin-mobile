@@ -166,7 +166,7 @@ void main() {
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
 
-  testWidgets('a pending payment offers no status or details shortcut', (
+  testWidgets('a pending payment offers its status and details bar', (
     tester,
   ) async {
     final r = PaymentRig();
@@ -193,8 +193,10 @@ void main() {
     action(tester, 'Confirm').onPressed();
     await frame(tester);
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    // The transition is the payment status; it offers no detour button. A
-    // backdrop tap only hides the presentation.
+    // The transition is the status view; the bar opens the facts beside it,
+    // and never a second button detour.
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.text('Details'), findsOneWidget);
     expect(find.text('View status'), findsNothing);
     expect(find.text('View details'), findsNothing);
     await tester.tapAt(const Offset(100, 100));

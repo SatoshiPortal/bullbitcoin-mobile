@@ -387,5 +387,8 @@
   "receiveInvoiceLabel": "Facture",
   "exitViewStatus": "Statut",
   "exitViewDetails": "Détails",
-  "exitViewsLabel": "Vues de la sortie"
+  "exitViewsLabel": "Vues de la sortie",
+  "paymentViewStatus": "Statut",
+  "paymentViewDetails": "Détails",
+  "paymentViewsLabel": "Vues du paiement"
 }

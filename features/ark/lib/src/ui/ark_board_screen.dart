@@ -15,6 +15,7 @@ import 'ark_amount.dart';
 import 'ark_review.dart';
 import 'ark_board_amount_screen.dart';
 import 'ark_payment_progress_policy.dart';
+import 'ark_payment_views.dart';
 
 class ArkBoardScreen extends StatefulWidget {
   final ArkBoardCubit cubit;
@@ -61,6 +62,8 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
   ArkBoardPreparation? _confirmed;
   String? _transitionId;
   bool _showTransition = false;
+  // The details view of the Board's Status | Details bar.
+  bool _showDetails = false;
 
   bool _left = false;
 
@@ -160,6 +163,7 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
       unawaited(_subscription.cancel());
       _showTransition = false;
       _transitionId = null;
+      _showDetails = false;
       _listen();
     }
   }
@@ -241,6 +245,7 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
                       setState(() {
                         _transitionId = reviewed.preparation.operationId;
                         _showTransition = _animations == true;
+                        _showDetails = false;
                       });
                     }
                     unawaited(submission);
@@ -320,6 +325,32 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
     );
   }
 
+  /// The Status | Details frame of a started Board, with the facts its review
+  /// showed as the details. Its status view is given by the caller.
+  Widget _views(Widget status, ArkOperation? operation) {
+    if (_animations != true) return status;
+    final confirmed = _confirmed;
+    return ArkPaymentViews(
+      title: context.loc.boardToArk,
+      showingStatus: !_showDetails,
+      onShowingStatus: (status) {
+        if (mounted) setState(() => _showDetails = !status);
+      },
+      detailsBack: () {
+        if (mounted) setState(() => _showDetails = false);
+      },
+      details: [
+        if (confirmed != null)
+          ...boardFacts(context, confirmed, widget.displayData),
+        ArkReviewFact(
+          label: context.loc.movementStatus,
+          value: operation?.status.toTranslated(context) ?? context.loc.loading,
+        ),
+      ],
+      status: status,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final owner = widget.cubit;
@@ -365,14 +396,17 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
           l10n.operationCompleted,
         ],
       );
-      return BullPaymentTransition(
-        network: BullPaymentNetwork.ark,
-        phase: phase,
-        statusTag: operation?.status.toTranslated(context),
-        progress: progress,
-        status: operation?.status.toTranslated(context) ?? l10n.loading,
-        onBackdropTap: dismiss,
-        onDone: dismiss,
+      return _views(
+        BullPaymentTransition(
+          network: BullPaymentNetwork.ark,
+          phase: phase,
+          statusTag: operation?.status.toTranslated(context),
+          progress: progress,
+          status: operation?.status.toTranslated(context) ?? l10n.loading,
+          onBackdropTap: dismiss,
+          onDone: dismiss,
+        ),
+        operation,
       );
     }
     switch ((state, _settled)) {
@@ -411,7 +445,7 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
             _ => const SizedBox.shrink(),
           };
         }
-        return _success(operation);
+        return _views(_success(operation), operation);
     }
   }
 }
@@ -482,6 +516,52 @@ class _ArkBoardFrame extends StatelessWidget {
   }
 }
 
+/// The facts of a Board, as its review and its details both show them.
+List<Widget> boardFacts(
+  BuildContext context,
+  ArkBoardPreparation p,
+  ArkDisplayData? displayData,
+) {
+  final l10n = arkLocalizationsOf(context);
+  final fiat = arkFiatText(context, p.fundingAmount, displayData?.price);
+  return [
+    ArkReviewFact(
+      label: l10n.fromLabel,
+      // The name is shown only for the wallet this spends from.
+      value: switch (displayData) {
+        ArkDisplayData(:final walletId, walletName: ArkDefaultSourceWallet())
+            when walletId == p.sourceWalletId =>
+          l10n.defaultBitcoinWalletLabel,
+        ArkDisplayData(
+          :final walletId,
+          walletName: ArkNamedSourceWallet(:final name),
+        )
+            when walletId == p.sourceWalletId && name.trim().isNotEmpty =>
+          name,
+        _ => l10n.boardSourceWallet,
+      },
+    ),
+    ArkReviewFact(label: l10n.toLabel, value: l10n.title),
+    ArkReviewFact(
+      label: l10n.amountLabel,
+      value: formatArkSats(context, p.fundingAmount),
+      detail: fiat == null ? null : '~$fiat',
+    ),
+    ArkReviewFact(
+      label: l10n.networkFees,
+      value: formatArkSats(context, p.minerFee),
+    ),
+    ArkReviewFact(
+      label: l10n.boardArkFee,
+      value: formatArkSats(context, p.arkFee),
+    ),
+    ArkReviewFact(
+      label: l10n.boardArkReceives,
+      value: formatArkSats(context, p.net),
+    ),
+  ];
+}
+
 /// The durable funding review, as the app's send confirmation: its header,
 /// then the facts between thin lines, each fee on its own row.
 class _ArkBoardReview extends StatelessWidget {
@@ -500,7 +580,6 @@ class _ArkBoardReview extends StatelessWidget {
     final l10n = arkLocalizationsOf(context);
     final p = preparation;
     String sats(Sats amount) => formatArkSats(context, amount);
-    final fiat = arkFiatText(context, p.fundingAmount, displayData?.price);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         BullSpacing.md,
@@ -517,40 +596,7 @@ class _ArkBoardReview extends StatelessWidget {
             icon: confirmIcon,
           ),
           const Gap(BullSpacing.xl),
-          ArkReviewFacts(
-            children: [
-              ArkReviewFact(
-                label: l10n.fromLabel,
-                // The name is shown only for the wallet this review spends
-                // from.
-                value: switch (displayData) {
-                  ArkDisplayData(
-                    :final walletId,
-                    walletName: ArkDefaultSourceWallet(),
-                  )
-                      when walletId == p.sourceWalletId =>
-                    l10n.defaultBitcoinWalletLabel,
-                  ArkDisplayData(
-                    :final walletId,
-                    walletName: ArkNamedSourceWallet(:final name),
-                  )
-                      when walletId == p.sourceWalletId &&
-                          name.trim().isNotEmpty =>
-                    name,
-                  _ => l10n.boardSourceWallet,
-                },
-              ),
-              ArkReviewFact(label: l10n.toLabel, value: l10n.title),
-              ArkReviewFact(
-                label: l10n.amountLabel,
-                value: sats(p.fundingAmount),
-                detail: fiat == null ? null : '~$fiat',
-              ),
-              ArkReviewFact(label: l10n.networkFees, value: sats(p.minerFee)),
-              ArkReviewFact(label: l10n.boardArkFee, value: sats(p.arkFee)),
-              ArkReviewFact(label: l10n.boardArkReceives, value: sats(p.net)),
-            ],
-          ),
+          ArkReviewFacts(children: boardFacts(context, p, displayData)),
         ],
       ),
     );

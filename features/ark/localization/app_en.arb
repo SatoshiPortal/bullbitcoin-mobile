@@ -1386,5 +1386,17 @@
   "exitViewsLabel": "Exit views",
   "@exitViewsLabel": {
     "description": "Accessible name of the Status and Details switch on an emergency exit"
+  },
+  "paymentViewStatus": "Status",
+  "@paymentViewStatus": {
+    "description": "Switch to the status of an Ark payment or Board"
+  },
+  "paymentViewDetails": "Details",
+  "@paymentViewDetails": {
+    "description": "Switch to the details of an Ark payment or Board"
+  },
+  "paymentViewsLabel": "Payment views",
+  "@paymentViewsLabel": {
+    "description": "Accessible name of the Status and Details switch on an Ark payment or Board"
   }
 }

@@ -12,6 +12,7 @@ import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_operation_status_l10n.dart';
 import 'ark_amount.dart';
 import 'ark_payment_progress_policy.dart';
+import 'ark_payment_views.dart';
 import 'ark_review.dart';
 
 /// The caller replaces the owner for a full config or request replacement.
@@ -62,6 +63,8 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
   ArkQuote? _confirmed;
   bool _showTransition = false;
   String? _transitionId;
+  // The details view of the payment's Status | Details bar.
+  bool _showDetails = false;
   late StreamSubscription<ArkPaymentState> _subscription;
 
   bool _owns(ArkPaymentCubit owner, ArkAccountId account) =>
@@ -84,7 +87,10 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     _subscription = owner.stream.listen((next) {
       if (_owns(owner, account)) {
         setState(() {
-          if (next is ArkPaymentEditing) _showTransition = false;
+          if (next is ArkPaymentEditing) {
+            _showTransition = false;
+            _showDetails = false;
+          }
         });
         _leaveIfUnsettled(next);
       }
@@ -225,6 +231,7 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
       _confirmed = null;
       _showTransition = false;
       _transitionId = null;
+      _showDetails = false;
       ++_phase;
       _listen();
     } else if (oldWidget.onScan != widget.onScan) {
@@ -324,6 +331,7 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
         setState(() {
           _showTransition = _animations == true;
           _transitionId = operationId;
+          _showDetails = false;
         });
       }
       unawaited(submission);
@@ -434,6 +442,59 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     ),
   );
 
+  /// The Status | Details frame of a sent payment, with the facts its review
+  /// showed as the details. Its status view is given by the caller.
+  Widget _views(Widget status, ArkOperation? operation) {
+    if (_animations != true) return status;
+    return ArkPaymentViews(
+      title: context.loc.send,
+      showingStatus: !_showDetails,
+      onShowingStatus: (status) {
+        if (mounted) setState(() => _showDetails = !status);
+      },
+      detailsBack: () {
+        if (mounted) setState(() => _showDetails = false);
+      },
+      details: _details(operation),
+      status: status,
+    );
+  }
+
+  List<Widget> _details(ArkOperation? operation) {
+    final l10n = context.loc;
+    final quote = _confirmed;
+    final amount = quote?.net;
+    final fiat = amount == null
+        ? null
+        : arkFiatText(context, amount, widget.displayData?.price);
+    return [
+      ArkReviewFact(label: l10n.fromLabel, value: l10n.title),
+      switch (quote?.destination) {
+        final address? => ArkReviewAddress(
+          label: l10n.toLabel,
+          address: address,
+          copiedMessage: l10n.copied,
+        ),
+        null => ArkReviewFact(label: l10n.toLabel, value: l10n.unknown),
+      },
+      if (amount != null)
+        ArkReviewFact(
+          label: l10n.amountLabel,
+          value: formatArkSats(context, amount),
+          detail: fiat == null ? null : '~$fiat',
+        ),
+      if (quote != null)
+        ArkReviewFact(
+          label: l10n.networkFees,
+          value: formatArkSats(context, quote.fee),
+        ),
+      ArkReviewFact(
+        label: l10n.movementStatus,
+        value: operation?.status.toTranslated(context) ?? l10n.loading,
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.loc;
@@ -466,14 +527,17 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
         operation?.status,
         steps: [l10n.operationPending, l10n.operationCompleted],
       );
-      return BullPaymentTransition(
-        network: BullPaymentNetwork.ark,
-        phase: transitionPhase,
-        statusTag: operation?.status.toTranslated(context),
-        progress: progress,
-        status: operation?.status.toTranslated(context) ?? l10n.loading,
-        onBackdropTap: dismiss,
-        onDone: dismiss,
+      return _views(
+        BullPaymentTransition(
+          network: BullPaymentNetwork.ark,
+          phase: transitionPhase,
+          statusTag: operation?.status.toTranslated(context),
+          progress: progress,
+          status: operation?.status.toTranslated(context) ?? l10n.loading,
+          onBackdropTap: dismiss,
+          onDone: dismiss,
+        ),
+        operation,
       );
     }
     final editing = state is ArkPaymentEditing || state is ArkPaymentQuoting;
@@ -486,7 +550,7 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     if (state case ArkPaymentSubmitted(:final operation)
         when operation.kind == ArkOperationKind.payment &&
             _started(operation.status)) {
-      return _success(account, operation);
+      return _views(_success(account, operation), operation);
     }
     final localBack =
         (state is ArkPaymentEditing && _amountStep) || review != null;
