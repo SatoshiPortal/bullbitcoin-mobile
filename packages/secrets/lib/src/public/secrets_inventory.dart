@@ -8,7 +8,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:legacy_storage/coordination.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
-import 'package:secrets/src/crypto/backups/metadata_backup.dart';
+import 'package:secrets/src/crypto/crypto.dart';
 import 'package:secrets/src/data/data.dart'
     show
         inventorySessionChangedFailure,
@@ -18,6 +18,7 @@ import 'package:secrets/src/data/data.dart'
         viewNotOpenFailure,
         viewInUseFailure,
         invalidBip85HexLengthFailure,
+        metadataBackupTooLargeFailure,
         unreadableBip85RecordFailure;
 
 import '../data/access_repository.dart';
@@ -785,8 +786,14 @@ extension MetadataBackupRestore on SecretsInventory {
     required Fingerprint fingerprint,
     required Uint8List plaintext,
   }) {
-    final snapshot = Uint8List.fromList(plaintext);
+    // Reserve the longest canonical path, the JSON framing, nonce and tag.
+    // Every accepted plaintext can therefore produce an envelope under 4 MiB.
+    const maxPlaintextBytes = ((4 * 1024 * 1024 - 59) ~/ 4) * 3 - 28;
+    final snapshot = plaintext.length <= maxPlaintextBytes
+        ? Uint8List.fromList(plaintext)
+        : null;
     return _inBackupSession(session, (view) async {
+      if (snapshot == null) return const Err(metadataBackupTooLargeFailure);
       final members = await _access.backupSeedMembers(view);
       if (members case Err(:final failure)) return Err(failure);
       if (!(members as Ok<List<Fingerprint>, SecretFailure>).value.contains(
@@ -795,10 +802,10 @@ extension MetadataBackupRestore on SecretsInventory {
         return const Err(secretNotInViewFailure);
       }
       if (!session.isCurrent) return const Err(inventorySessionChangedFailure);
-      final fetched = await secrets.fetch(fingerprint);
-      if (fetched case Err(:final failure)) return Err(failure);
-      final secret = (fetched as Ok<Secret, SecretFailure>).value;
-      final sealed = await secret.sealMetadataBackup(snapshot);
+      final sealed = await secrets.sealMetadataBackupInternal(
+        fingerprint,
+        snapshot,
+      );
       if (sealed case Err(:final failure)) return Err(failure);
       final current = await _access.backupSeedMembers(view);
       if (current case Err(:final failure)) return Err(failure);
@@ -856,10 +863,7 @@ extension MetadataBackupRestore on SecretsInventory {
         )) {
           continue;
         }
-        final fetched = await secrets.fetch(fingerprint);
-        if (fetched case Err(:final failure)) return Err(failure);
-        final secret = (fetched as Ok<Secret, SecretFailure>).value;
-        final opened = await secret.openMetadataBackups([
+        final opened = await secrets.openMetadataBackupsInternal(fingerprint, [
           for (var i = 0; i < parsed.length; i++)
             results[i] == null ? parsed[i] : null,
         ]);

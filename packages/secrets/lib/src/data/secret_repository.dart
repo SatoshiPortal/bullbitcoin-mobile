@@ -68,11 +68,19 @@ class SecretRepository {
     FutureOr<T> Function(SecretMaterial material) body, {
     SessionScope? scope,
     FutureOr<void> Function(T value)? discard,
+  }) => useId(info.id, body, scope: scope, discard: discard);
+
+  /// Runs directly by identity when a capability already has view membership.
+  @internal
+  Future<Result<T, SecretFailure>> useId<T>(
+    Fingerprint id,
+    FutureOr<T> Function(SecretMaterial material) body, {
+    SessionScope? scope,
+    FutureOr<void> Function(T value)? discard,
   }) async {
     if (scope != null && !scope.isCurrent) {
       return const Err(inventorySessionChangedFailure);
     }
-    final id = info.id;
     final loaded = await _read(
       id,
       (model) => _materializeOffIsolate(id, model),

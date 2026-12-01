@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:bip39_mnemonic/bip39_mnemonic.dart'
     show Language, MnemonicLength;
@@ -10,7 +8,6 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/src/data/data.dart';
 import 'package:secrets/src/domain/domain.dart';
 import 'package:secrets/src/crypto/crypto.dart';
-import 'package:secrets/src/crypto/backups/metadata_backup.dart';
 import 'package:unorm_dart/unorm_dart.dart' show nfkd;
 
 /// An entry found in the keystore, either usable or individually unreadable.
@@ -85,22 +82,6 @@ final class Secret extends SecretEntry {
 
   @override
   Fingerprint get id => info.id;
-
-  @internal
-  Future<Result<Uint8List, SecretFailure>> sealMetadataBackup(
-    Uint8List plaintext,
-  ) => _repository.use(
-    info,
-    (material) => _sealMetadataOffIsolate(material, plaintext),
-  );
-
-  @internal
-  Future<Result<List<Uint8List?>, SecretFailure>> openMetadataBackups(
-    List<MetadataEnvelope?> envelopes,
-  ) => _repository.use(
-    info,
-    (material) => _openMetadataOffIsolate(material, envelopes),
-  );
 
   // ------------------------------------------------------------ derivation
 
@@ -415,25 +396,3 @@ final class Secret extends SecretEntry {
   @override
   String toString() => 'Secret(${info.id.hex})';
 }
-
-Future<Uint8List> _sealMetadataOffIsolate(
-  SecretMaterial material,
-  Uint8List plaintext,
-) => Isolate.run(
-  () => const MetadataBackupCrypto().seal(
-    Deriver.bip85.root(material),
-    plaintext,
-  ),
-);
-
-Future<List<Uint8List?>> _openMetadataOffIsolate(
-  SecretMaterial material,
-  List<MetadataEnvelope?> envelopes,
-) => Isolate.run(() {
-  final root = Deriver.bip85.root(material);
-  const crypto = MetadataBackupCrypto();
-  return [
-    for (final envelope in envelopes)
-      envelope == null ? null : crypto.open(root, envelope),
-  ];
-});

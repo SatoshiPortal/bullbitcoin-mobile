@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:bip85_entropy/bip85_entropy.dart';
+import 'package:meta/meta.dart';
 import 'package:pointycastle/export.dart';
 
 /// Package-private metadata envelope cryptography. Call on a worker isolate.
@@ -12,6 +13,7 @@ final class MetadataBackupCrypto {
   static final _application = CustomApplication.fromNumber(1608);
   static final _pathPattern = RegExp(r"^1608'/1'/(0|[1-9][0-9]{0,9})'$");
 
+  @internal
   const MetadataBackupCrypto();
 
   /// Parses and canonically validates before any seed is read.
@@ -147,5 +149,6 @@ final class MetadataEnvelope {
   final String path;
   final Uint8List sealed;
 
+  @internal
   const MetadataEnvelope(this.path, this.sealed);
 }
