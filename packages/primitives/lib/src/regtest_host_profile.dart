@@ -59,7 +59,8 @@ final class LocalRegtestHost extends RegtestHostProfile {
 /// A hosted stack: every regtest service on its own explicit origin.
 ///
 /// It offers no Payjoin: OHTTP relaying between its mailrooms is not
-/// available, so the Payjoin runtime reports itself unavailable there.
+/// available, so a regtest Payjoin operation is refused there as unavailable
+/// while every other network keeps its own transport.
 final class HostedRegtestStack extends RegtestHostProfile {
   final RegtestHostedEndpoints endpoints;
 

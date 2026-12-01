@@ -9,6 +9,7 @@ import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:payjoin/payjoin.dart' as pdk;
+import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
 import 'support/test_codec.dart';
@@ -38,7 +39,7 @@ void main() {
     final model = PayjoinModel.receiver(
       id: '0123456789abcdef',
       address: address,
-      isTestnet: true,
+      network: BitcoinNetwork.testnet,
       receiver: persister.toJson(),
       walletId: 'w1',
       pjUri: initialized.pjUri().asString(),

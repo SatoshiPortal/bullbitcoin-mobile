@@ -212,16 +212,20 @@ void main() {
   group('WatchPayjoinUsecase', () {
     test('emits a Result per event instead of throwing', () async {
       final session = _session();
-      when(() => sessions.watch(sessionIds: any(named: 'sessionIds')))
-          .thenAnswer(
-            (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.fromIterable([
-              Ok(session),
-              const Err(PayjoinStorageFailure('db closed mid-watch')),
-            ]),
-          );
+      when(
+        () => sessions.watch(
+          sessionIds: any(named: 'sessionIds'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer(
+        (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.fromIterable([
+          Ok(session),
+          const Err(PayjoinStorageFailure('db closed mid-watch')),
+        ]),
+      );
 
       final emitted = await WatchPayjoinUsecase(sessions)
-          .execute(ids: ['pj-1'])
+          .execute(ids: ['pj-1'], network: BitcoinNetwork.mainnet)
           .toList();
 
       expect(emitted.first, isA<bb.Ok<PayjoinSession, TransactionFailure>>());
@@ -233,12 +237,16 @@ void main() {
     test('turns a raw stream error into a failure value, not a zone error', () {
       // The cubit listens without an onError, so an error event escaping this
       // use case would become an unhandled zone error.
-      when(() => sessions.watch(sessionIds: any(named: 'sessionIds')))
-          .thenAnswer(
-            (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.error(
-              StateError('session store closed'),
-            ),
-          );
+      when(
+        () => sessions.watch(
+          sessionIds: any(named: 'sessionIds'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer(
+        (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.error(
+          StateError('session store closed'),
+        ),
+      );
 
       expect(
         WatchPayjoinUsecase(sessions).execute(),

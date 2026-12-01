@@ -411,7 +411,12 @@ void main() {
       ),
     ).thenAnswer((_) async => const Ok(null));
     // WatchPayjoinUsecase.execute returns package session updates.
-    when(() => watchPayjoin.execute(ids: any(named: 'ids'))).thenAnswer(
+    when(
+      () => watchPayjoin.execute(
+        ids: any(named: 'ids'),
+        network: any(named: 'network'),
+      ),
+    ).thenAnswer(
       (_) => const Stream<Result<PayjoinSession, ReceiveFailure>>.empty(),
     );
     when(
@@ -1481,8 +1486,12 @@ void main() {
         final updates =
             StreamController<Result<PayjoinSession, ReceiveFailure>>();
         addTearDown(updates.close);
-        when(() => watchPayjoin.execute(ids: any(named: 'ids')))
-            .thenAnswer((_) => updates.stream);
+        when(
+          () => watchPayjoin.execute(
+            ids: any(named: 'ids'),
+            network: any(named: 'network'),
+          ),
+        ).thenAnswer((_) => updates.stream);
 
         final bloc = buildBloc();
         addTearDown(bloc.close);
@@ -1630,7 +1639,12 @@ void main() {
 
         expect(bloc.state.payjoinGloballyEnabled, isFalse);
         expect(bloc.state.payjoin, isNull);
-        verifyNever(() => watchPayjoin.execute(ids: any(named: 'ids')));
+        verifyNever(
+          () => watchPayjoin.execute(
+            ids: any(named: 'ids'),
+            network: any(named: 'network'),
+          ),
+        );
       },
     );
 
@@ -1723,7 +1737,12 @@ void main() {
       creations.single.complete(Ok(_receiver()));
       await pumpEventQueue();
 
-      verify(() => watchPayjoin.execute(ids: any(named: 'ids'))).called(1);
+      verify(
+        () => watchPayjoin.execute(
+          ids: any(named: 'ids'),
+          network: any(named: 'network'),
+        ),
+      ).called(1);
     });
 
     test('does not create duplicate sessions when watcher emits before persistence', () async {
@@ -3248,8 +3267,10 @@ void main() {
         address: any(named: 'address'),
       ),
     ).thenAnswer((_) async => Ok(bSession));
-    when(() => watchPayjoin.execute(ids: ['pj-b']))
-        .thenAnswer((_) => bUpdates.stream);
+    when(
+      () =>
+          watchPayjoin.execute(ids: ['pj-b'], network: BitcoinNetwork.mainnet),
+    ).thenAnswer((_) => bUpdates.stream);
     final bloc = buildBloc(withPresetWallet: false);
     addTearDown(() async {
       await bloc.close();
@@ -3358,8 +3379,12 @@ void main() {
       addTearDown(() {
         if (!cancel.isCompleted) cancel.complete();
       });
-      when(() => watchPayjoin.execute(ids: any(named: 'ids')))
-          .thenAnswer((_) => _ControlledCancelPayjoinStream(cancel.future));
+      when(
+        () => watchPayjoin.execute(
+          ids: any(named: 'ids'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer((_) => _ControlledCancelPayjoinStream(cancel.future));
 
       final bloc = buildBloc();
       addTearDown(bloc.close);

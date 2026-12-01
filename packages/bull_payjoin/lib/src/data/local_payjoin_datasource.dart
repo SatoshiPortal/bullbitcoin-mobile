@@ -3,6 +3,13 @@ import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:drift/drift.dart';
 import 'package:primitives/primitives.dart';
 
+/// The owner's local Payjoin store.
+///
+/// Every session is identified by its network and its id together: one
+/// database holds mainnet, testnet and regtest sessions, and the same id may
+/// exist once per network. A row's own network is the scope of every read,
+/// write, delete and poll, so nothing here resolves a session from the active
+/// screen or from an implicit global network.
 class LocalPayjoinDatasource {
   final PayjoinDatabase _db;
 
@@ -34,8 +41,11 @@ class LocalPayjoinDatasource {
   /// stalling on the pre-POST state. A no-op when no row matches (tests that
   /// never persisted).
   Future<void> updateSenderSessionState(PayjoinSenderModel sender) async {
-    await (_db.update(_db.payjoinSenders)
-          ..where((row) => row.uri.equals(sender.id)))
+    await (_db.update(_db.payjoinSenders)..where(
+          (row) =>
+              row.network.equals(sender.network.persistenceCode) &
+              row.uri.equals(sender.id),
+        ))
         .write(PayjoinSendersCompanion(sender: Value(sender.sender)));
   }
 
@@ -45,7 +55,7 @@ class LocalPayjoinDatasource {
       _writeTransition(() {
         return (_db.update(_db.payjoinSenders)..where(
               (row) =>
-                  row.uri.equals(sender.id) &
+                  _senderScope(row, sender) &
                   row.sender.equals(PayjoinSenderAdmission.pendingState) &
                   row.originalTxId.equals(sender.originalTxId) &
                   row.createdAt.equals(sender.createdAt) &
@@ -68,14 +78,13 @@ class LocalPayjoinDatasource {
       _writeTransition(() {
         return (_db.update(_db.payjoinSenders)..where(
               (row) =>
-                  row.uri.equals(sender.id) &
+                  _senderScope(row, sender) &
                   row.isExpired.equals(true) &
                   row.isCompleted.equals(false) &
                   row.isAborted.equals(false),
             ))
             .write(
               PayjoinSendersCompanion(
-                isTestnet: Value(sender.isTestnet),
                 sender: Value(sender.sender),
                 walletId: Value(sender.walletId),
                 originalPsbt: Value(sender.originalPsbt),
@@ -93,9 +102,12 @@ class LocalPayjoinDatasource {
             );
       });
 
-  Future<PayjoinReceiverModel?> fetchReceiver(String id) async {
+  Future<PayjoinReceiverModel?> fetchReceiver({
+    required BitcoinNetwork network,
+    required String id,
+  }) async {
     final receiver = await _db.managers.payjoinReceivers
-        .filter((f) => f.id(id))
+        .filter((f) => f.network(network.persistenceCode) & f.id(id))
         .getSingleOrNull();
 
     if (receiver == null) return null;
@@ -103,9 +115,12 @@ class LocalPayjoinDatasource {
     return PayjoinModel.fromReceiverTable(receiver) as PayjoinReceiverModel;
   }
 
-  Future<PayjoinSenderModel?> fetchSender(String uri) async {
+  Future<PayjoinSenderModel?> fetchSender({
+    required BitcoinNetwork network,
+    required String uri,
+  }) async {
     final sender = await _db.managers.payjoinSenders
-        .filter((f) => f.uri(uri))
+        .filter((f) => f.network(network.persistenceCode) & f.uri(uri))
         .getSingleOrNull();
 
     if (sender == null) return null;
@@ -113,9 +128,44 @@ class LocalPayjoinDatasource {
     return PayjoinModel.fromSenderTable(sender) as PayjoinSenderModel;
   }
 
-  Future<bool> deleteIdleReceiver(String id) => _writeTransition(() {
+  /// Every receiver row carrying [id], across networks. An id is only unique
+  /// within its network, so a caller that holds no network must prove the id
+  /// is unambiguous before acting on the row.
+  Future<List<PayjoinReceiverModel>> fetchReceiversAnyNetwork(String id) async {
+    final receivers = await _db.managers.payjoinReceivers
+        .filter((f) => f.id(id))
+        .get();
+
+    return receivers
+        .map(
+          (receiver) =>
+              PayjoinModel.fromReceiverTable(receiver) as PayjoinReceiverModel,
+        )
+        .toList();
+  }
+
+  /// Every sender row carrying [uri], across networks. See
+  /// [fetchReceiversAnyNetwork].
+  Future<List<PayjoinSenderModel>> fetchSendersAnyNetwork(String uri) async {
+    final senders = await _db.managers.payjoinSenders
+        .filter((f) => f.uri(uri))
+        .get();
+
+    return senders
+        .map(
+          (sender) =>
+              PayjoinModel.fromSenderTable(sender) as PayjoinSenderModel,
+        )
+        .toList();
+  }
+
+  Future<bool> deleteIdleReceiver({
+    required BitcoinNetwork network,
+    required String id,
+  }) => _writeTransition(() {
     return (_db.delete(_db.payjoinReceivers)..where(
           (row) =>
+              row.network.equals(network.persistenceCode) &
               row.id.equals(id) &
               row.originalTxBytes.isNull() &
               row.proposalPsbt.isNull() &
@@ -129,7 +179,7 @@ class LocalPayjoinDatasource {
       _writeTransition(() {
         return (_db.update(_db.payjoinReceivers)..where(
               (row) =>
-                  row.id.equals(receiver.id) &
+                  _receiverScope(row, receiver) &
                   row.proposalPsbt.isNull() &
                   row.isCompleted.equals(false) &
                   row.isAborted.equals(false),
@@ -148,7 +198,7 @@ class LocalPayjoinDatasource {
       _writeTransition(() {
         return (_db.update(_db.payjoinReceivers)..where(
               (row) =>
-                  row.id.equals(receiver.id) &
+                  _receiverScope(row, receiver) &
                   row.isCompleted.equals(false) &
                   row.isAborted.equals(false),
             ))
@@ -165,7 +215,7 @@ class LocalPayjoinDatasource {
       _writeTransition(() {
         return (_db.update(_db.payjoinSenders)..where(
               (row) =>
-                  row.uri.equals(sender.id) &
+                  _senderScope(row, sender) &
                   row.isCompleted.equals(false) &
                   row.isAborted.equals(false),
             ))
@@ -181,23 +231,25 @@ class LocalPayjoinDatasource {
   /// Records, or withdraws, that a payment of this sender may be on the
   /// network without a recorded outcome. Kept in the row so it survives a
   /// restart; a terminal row no longer needs it.
-  Future<bool> setSenderNetworkEvidence(String id, {required bool present}) =>
-      _writeTransition(() {
-        return (_db.update(_db.payjoinSenders)..where(
-              (row) =>
-                  row.uri.equals(id) &
-                  row.isCompleted.equals(false) &
-                  row.isAborted.equals(false),
-            ))
-            .write(PayjoinSendersCompanion(hasNetworkEvidence: Value(present)));
-      });
+  Future<bool> setSenderNetworkEvidence(
+    PayjoinSenderModel sender, {
+    required bool present,
+  }) => _writeTransition(() {
+    return (_db.update(_db.payjoinSenders)..where(
+          (row) =>
+              _senderScope(row, sender) &
+              row.isCompleted.equals(false) &
+              row.isAborted.equals(false),
+        ))
+        .write(PayjoinSendersCompanion(hasNetworkEvidence: Value(present)));
+  });
 
   Future<bool> markCompleted(PayjoinModel payjoin) {
     if (payjoin is PayjoinReceiverModel) {
       return _writeTransition(() {
         return (_db.update(_db.payjoinReceivers)..where(
               (row) =>
-                  row.id.equals(payjoin.id) & row.isCompleted.equals(false),
+                  _receiverScope(row, payjoin) & row.isCompleted.equals(false),
             ))
             .write(
               PayjoinReceiversCompanion(
@@ -214,7 +266,9 @@ class LocalPayjoinDatasource {
 
     return _writeTransition(() {
       return (_db.update(_db.payjoinSenders)..where(
-            (row) => row.uri.equals(payjoin.id) & row.isCompleted.equals(false),
+            (row) =>
+                _senderScope(row, payjoin as PayjoinSenderModel) &
+                row.isCompleted.equals(false),
           ))
           .write(
             PayjoinSendersCompanion(
@@ -234,7 +288,7 @@ class LocalPayjoinDatasource {
       return _writeTransition(() {
         return (_db.update(_db.payjoinReceivers)..where(
               (row) =>
-                  row.id.equals(payjoin.id) &
+                  _receiverScope(row, payjoin) &
                   row.isCompleted.equals(false) &
                   row.isAborted.equals(false),
             ))
@@ -251,7 +305,7 @@ class LocalPayjoinDatasource {
     return _writeTransition(() {
       return (_db.update(_db.payjoinSenders)..where(
             (row) =>
-                row.uri.equals(payjoin.id) &
+                _senderScope(row, payjoin as PayjoinSenderModel) &
                 row.isCompleted.equals(false) &
                 row.isAborted.equals(false),
           ))
@@ -270,7 +324,7 @@ class LocalPayjoinDatasource {
       return _writeTransition(() {
         return (_db.update(_db.payjoinReceivers)..where(
               (row) =>
-                  row.id.equals(payjoin.id) &
+                  _receiverScope(row, payjoin) &
                   row.isCompleted.equals(false) &
                   row.isAborted.equals(false) &
                   row.isExpired.equals(false),
@@ -285,18 +339,18 @@ class LocalPayjoinDatasource {
     }
 
     return _writeTransition(() {
-      final pending =
-          payjoin is PayjoinSenderModel && payjoin.isAwaitingAdmission;
+      final sender = payjoin as PayjoinSenderModel;
+      final pending = sender.isAwaitingAdmission;
       return (_db.update(_db.payjoinSenders)..where(
             (row) =>
-                row.uri.equals(payjoin.id) &
+                _senderScope(row, sender) &
                 row.isCompleted.equals(false) &
                 row.isAborted.equals(false) &
                 row.isExpired.equals(false) &
                 (pending
                     ? row.sender.equals(PayjoinSenderAdmission.pendingState) &
-                          row.originalTxId.equals(payjoin.originalTxId) &
-                          row.createdAt.equals(payjoin.createdAt)
+                          row.originalTxId.equals(sender.originalTxId) &
+                          row.createdAt.equals(sender.createdAt)
                     : const Constant(true)),
           ))
           .write(
@@ -314,8 +368,6 @@ class LocalPayjoinDatasource {
     bool includeExpiredReservations = false,
     BitcoinNetwork? network,
   }) async {
-    final isTestnet = network == null ? null : !network.isMainnet;
-
     final receiverFilter = _db.managers.payjoinReceivers.filter((row) {
       Expression<bool> expr = const Constant(true); // identity
 
@@ -335,8 +387,8 @@ class LocalPayjoinDatasource {
         expr = expr & row.walletId.equals(walletId);
       }
 
-      if (isTestnet != null) {
-        expr = expr & row.isTestnet.equals(isTestnet);
+      if (network != null) {
+        expr = expr & row.network.equals(network.persistenceCode);
       }
 
       return expr;
@@ -359,8 +411,8 @@ class LocalPayjoinDatasource {
         expr = expr & row.walletId.equals(walletId);
       }
 
-      if (isTestnet != null) {
-        expr = expr & row.isTestnet.equals(isTestnet);
+      if (network != null) {
+        expr = expr & row.network.equals(network.persistenceCode);
       }
 
       return expr;
@@ -387,6 +439,10 @@ class LocalPayjoinDatasource {
   /// the very "aborted" outcome the status exists to communicate. The
   /// transactions LIST already joins on both ids
   /// (GetTransactionsUsecase); this keeps the details path consistent.
+  ///
+  /// The transaction id is not network-unique: the same transaction could in
+  /// principle be recorded by sessions on several networks, so the rows are
+  /// returned with their own network.
   Future<List<PayjoinModel>> fetchByTxId(String txId) async {
     final (receivers, senders) = await (
       _db.managers.payjoinReceivers
@@ -428,6 +484,20 @@ class LocalPayjoinDatasource {
         )
         .toList();
   }
+
+  Expression<bool> _receiverScope(
+    $PayjoinReceiversTable row,
+    PayjoinReceiverModel receiver,
+  ) =>
+      row.network.equals(receiver.network.persistenceCode) &
+      row.id.equals(receiver.id);
+
+  Expression<bool> _senderScope(
+    $PayjoinSendersTable row,
+    PayjoinSenderModel sender,
+  ) =>
+      row.network.equals(sender.network.persistenceCode) &
+      row.uri.equals(sender.id);
 
   Future<bool> _writeTransition(Future<int> Function() write) async {
     try {

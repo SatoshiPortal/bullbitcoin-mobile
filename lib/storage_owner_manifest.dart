@@ -4,6 +4,5 @@ import 'package:legacy_storage/coordination.dart';
 const storageOwnerManifest = {
   ...splitV1Owners,
   'order_swaps',
-  'payjoin_regtest',
   'recoverbull_regtest',
 };

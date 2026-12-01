@@ -6,6 +6,7 @@ import 'package:bull_payjoin/src/domain/payjoin_policy.dart';
 import 'package:bull_payjoin/src/domain/payjoin_ports.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:primitives/primitives.dart';
 
 const _legacyImportName = 'root-payjoin-v1';
 
@@ -34,7 +35,7 @@ Future<void> importLegacyPayjoinData(
           .insert(
             PayjoinSendersCompanion.insert(
               uri: sender.uri,
-              isTestnet: sender.isTestnet,
+              network: _networkOfLegacyFlag(sender.isTestnet),
               sender: sender.protocolState,
               walletId: sender.walletId,
               originalPsbt: sender.originalPsbt,
@@ -65,7 +66,7 @@ Future<void> importLegacyPayjoinData(
             PayjoinReceiversCompanion.insert(
               id: receiver.id,
               address: receiver.address,
-              isTestnet: receiver.isTestnet,
+              network: _networkOfLegacyFlag(receiver.isTestnet),
               receiver: receiver.protocolState,
               walletId: receiver.walletId,
               pjUri: receiver.payjoinUri,
@@ -192,6 +193,21 @@ PayjoinLegacySnapshot _quarantineSnapshot(
   );
 }
 
+/// The published standalone and root sources only ever carried a mainnet or
+/// testnet flag; the unified store persists the network code instead.
+String _networkOfLegacyFlag(bool isTestnet) =>
+    (isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet)
+        .persistenceCode;
+
+/// Rebuilds the historical boolean identity for the published digest. The
+/// legacy import never creates a third network, so anything else is a
+/// corrupt destination, not a value to collapse.
+bool _legacyTestnetFlag(String network) {
+  if (network == BitcoinNetwork.mainnet.persistenceCode) return false;
+  if (network == BitcoinNetwork.testnet.persistenceCode) return true;
+  throw StateError('Unexpected network in a legacy Payjoin import');
+}
+
 // Keep the published order of checks, including when an ID is seen.
 bool isValidLegacyPayjoinSession(
   String id,
@@ -216,7 +232,7 @@ Future<PayjoinLegacySnapshot> _readSnapshot(
         .map(
           (row) => PayjoinLegacySender(
             uri: row.uri,
-            isTestnet: row.isTestnet,
+            isTestnet: _legacyTestnetFlag(row.network),
             protocolState: row.sender,
             walletId: row.walletId,
             originalPsbt: row.originalPsbt,
@@ -236,7 +252,7 @@ Future<PayjoinLegacySnapshot> _readSnapshot(
           (row) => PayjoinLegacyReceiver(
             id: row.id,
             address: row.address,
-            isTestnet: row.isTestnet,
+            isTestnet: _legacyTestnetFlag(row.network),
             protocolState: row.receiver,
             walletId: row.walletId,
             payjoinUri: row.pjUri,

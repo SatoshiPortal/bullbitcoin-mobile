@@ -3,29 +3,24 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Payjoin setup uses the production and regtest cutovers from the composition root', () {
-    final init = File('lib/init.dart').readAsStringSync();
+  // One owner store serves every network: a build selects its transports, not
+  // its database. A second cutover, a launch-time capture of the running
+  // network, or a regtest namespace would bring back the split this guards.
+  // The composition root's own store wiring is asserted where that wiring
+  // lives; this guards the module that consumes it.
+  test('Payjoin setup mounts one cutover for every network', () {
     final setup = File('features/transactions/lib/src/data/payjoin_setup.dart')
         .readAsStringSync();
 
     expect(
-      init,
-      allOf(
-        contains('final payjoin = payjoinStore(regtest: false);'),
-        contains('final regtestPayjoin = payjoinStore(regtest: true);'),
-        contains('locator.registerSingleton(payjoin);'),
-        contains(
-          "locator.registerSingleton(regtestPayjoin, instanceName: 'regtest');",
-        ),
-      ),
-    );
-    expect(
       setup,
       allOf(
-        contains('productionCutover: locator<PayjoinCutover>()'),
-        contains(
-          "regtestCutover: locator<PayjoinCutover>(instanceName: 'regtest')",
-        ),
+        contains('cutover: locator<PayjoinCutover>(),'),
+        isNot(contains('productionCutover')),
+        isNot(contains('regtestCutover')),
+        isNot(contains('isCurrent')),
+        isNot(contains('captureProfile')),
+        isNot(contains('regtest: true')),
       ),
     );
   });

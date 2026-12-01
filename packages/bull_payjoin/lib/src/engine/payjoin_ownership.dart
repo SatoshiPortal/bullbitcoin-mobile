@@ -4,22 +4,15 @@ import 'package:bull_payjoin/src/domain/payjoin_ports.dart';
 import 'package:bull_payjoin/src/domain/payjoin_session.dart';
 import 'package:primitives/primitives.dart';
 
-/// The network a session's addresses belong to; sessions only record whether they are on test.
-BitcoinNetwork sessionNetwork({required bool isTestnet}) =>
-    isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet;
-
-/// Sum of the outputs of [transaction] paying [address]; zero when [address] does not decode.
+/// Sum of the outputs of [transaction] paying [address] on [network]; zero
+/// when [address] does not decode for that network.
 int amountReceived(
   PayjoinTransaction transaction, {
   required PayjoinCodecPort codec,
   required String address,
-  required bool isTestnet,
-  BitcoinNetwork? networkOverride,
+  required BitcoinNetwork network,
 }) {
-  final script = codec.addressScript(
-    address,
-    networkOverride ?? sessionNetwork(isTestnet: isTestnet),
-  );
+  final script = codec.addressScript(address, network);
   if (script == null) return 0;
   var total = 0;
   for (final output in transaction.outputs) {
@@ -86,8 +79,7 @@ PayjoinOwnership? derivePayjoinOwnership({
 Uint8List? paymentScriptFromBip21(
   String bip21, {
   required PayjoinCodecPort codec,
-  required bool isTestnet,
-  BitcoinNetwork? networkOverride,
+  required BitcoinNetwork network,
 }) {
   final String address;
   try {
@@ -96,10 +88,7 @@ Uint8List? paymentScriptFromBip21(
     return null;
   }
   if (address.isEmpty) return null;
-  return codec.addressScript(
-    address,
-    networkOverride ?? sessionNetwork(isTestnet: isTestnet),
-  );
+  return codec.addressScript(address, network);
 }
 
 bool _sameScript(Uint8List left, Uint8List right) {

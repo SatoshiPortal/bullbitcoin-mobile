@@ -140,7 +140,7 @@ void main() {
         paymentScriptFromBip21(
           'bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=0.0005',
           codec: const TestPayjoinCodec(),
-          isTestnet: false,
+          network: BitcoinNetwork.mainnet,
         ) ??
         fail('the payment address must decode');
 
@@ -243,7 +243,7 @@ void main() {
           transaction,
           codec: codec,
           address: address,
-          isTestnet: false,
+          network: BitcoinNetwork.mainnet,
         ),
         1500,
       );
@@ -255,7 +255,7 @@ void main() {
           transaction,
           codec: codec,
           address: address,
-          isTestnet: true,
+          network: BitcoinNetwork.testnet,
         ),
         0,
       );

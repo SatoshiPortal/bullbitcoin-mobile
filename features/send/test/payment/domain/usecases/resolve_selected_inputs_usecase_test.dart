@@ -15,10 +15,12 @@ void main() {
   late ResolveSelectedInputsUsecase usecase;
 
   setUp(() {
+    registerFallbackValue(BitcoinNetwork.testnet);
     payjoinSessions = _MockPayjoinSessions();
     usecase = ResolveSelectedInputsUsecase(payjoinSessions);
-    when(() => payjoinSessions.reservedOutpoints())
-        .thenAnswer((_) async => const Ok(<Outpoint>{}));
+    when(
+      () => payjoinSessions.reservedOutpoints(network: any(named: 'network')),
+    ).thenAnswer((_) async => const Ok(<Outpoint>{}));
   });
 
   test('resolves exactly the requested spendable coins', () async {
@@ -29,6 +31,7 @@ void main() {
     final result = await usecase.execute(
       outpoints: const {(txId: 'shared', vout: 0), (txId: 'shared', vout: 1)},
       availableUtxos: [first, second, other],
+      network: BitcoinNetwork.testnet,
     );
 
     expect(result, isA<Ok<List<WalletUtxo>, SendFailure>>());
@@ -45,6 +48,7 @@ void main() {
         (txId: 'missing', vout: 1),
       },
       availableUtxos: [walletUtxoFixture(txId: 'selected')],
+      network: BitcoinNetwork.testnet,
     );
 
     expect(result, isA<Err<List<WalletUtxo>, SendFailure>>());
@@ -58,25 +62,76 @@ void main() {
     final result = await usecase.execute(
       outpoints: const {(txId: 'selected', vout: 0)},
       availableUtxos: [walletUtxoFixture(txId: 'selected', isFrozen: true)],
+      network: BitcoinNetwork.testnet,
     );
 
     expect(result, isA<Err<List<WalletUtxo>, SendFailure>>());
   });
 
   test('fails when a requested coin is Payjoin-reserved', () async {
-    when(() => payjoinSessions.reservedOutpoints()).thenAnswer(
+    when(
+      () => payjoinSessions.reservedOutpoints(network: BitcoinNetwork.testnet),
+    ).thenAnswer(
       (_) async => const Ok(<Outpoint>{(txId: 'selected', vout: 0)}),
     );
 
     final result = await usecase.execute(
       outpoints: const {(txId: 'selected', vout: 0)},
       availableUtxos: [walletUtxoFixture(txId: 'selected')],
+      network: BitcoinNetwork.testnet,
     );
 
     expect(result, isA<Err<List<WalletUtxo>, SendFailure>>());
     expect(
       (result as Err<List<WalletUtxo>, SendFailure>).failure,
       isA<SendSelectedCoinsUnavailableFailure>(),
+    );
+  });
+
+  test('only asks Payjoin for the wallet\'s own network', () async {
+    // The same outpoint is held by a testnet session: a mainnet selection
+    // must not read that reservation, and must spend the coin.
+    when(
+      () => payjoinSessions.reservedOutpoints(network: BitcoinNetwork.testnet),
+    ).thenAnswer(
+      (_) async => const Ok(<Outpoint>{(txId: 'selected', vout: 0)}),
+    );
+
+    final result = await usecase.execute(
+      outpoints: const {(txId: 'selected', vout: 0)},
+      availableUtxos: [walletUtxoFixture(txId: 'selected')],
+      network: BitcoinNetwork.mainnet,
+    );
+
+    expect(result, isA<Ok<List<WalletUtxo>, SendFailure>>());
+    verify(
+      () => payjoinSessions.reservedOutpoints(network: BitcoinNetwork.mainnet),
+    ).called(1);
+    verifyNever(
+      () => payjoinSessions.reservedOutpoints(network: BitcoinNetwork.testnet),
+    );
+  });
+
+  test('never asks Payjoin for a Liquid selection', () async {
+    final result = await usecase.execute(
+      outpoints: const {(txId: 'liquid', vout: 0)},
+      availableUtxos: [
+        WalletUtxo.liquid(
+          walletId: 'wallet-1',
+          txId: 'liquid',
+          vout: 0,
+          scriptPubkey: 'script',
+          amountSat: BigInt.from(100000),
+          standardAddress: 'ex1qaddr',
+          confidentialAddress: 'lq1qqaddr',
+        ),
+      ],
+      network: LiquidNetwork.testnet,
+    );
+
+    expect(result, isA<Ok<List<WalletUtxo>, SendFailure>>());
+    verifyNever(
+      () => payjoinSessions.reservedOutpoints(network: any(named: 'network')),
     );
   });
 }

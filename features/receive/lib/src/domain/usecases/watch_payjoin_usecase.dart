@@ -19,8 +19,12 @@ class WatchPayjoinUsecase {
   @useResult
   Stream<Result<PayjoinSession, ReceiveFailure>> execute({
     List<String>? ids,
+    BitcoinNetwork? network,
   }) async* {
-    await for (final result in _sessions.watch(sessionIds: ids?.toSet())) {
+    await for (final result in _sessions.watch(
+      sessionIds: ids?.toSet(),
+      network: network,
+    )) {
       switch (result) {
         case Ok(:final value):
           yield Ok(value);

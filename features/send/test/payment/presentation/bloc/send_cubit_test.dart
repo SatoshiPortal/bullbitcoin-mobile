@@ -835,11 +835,17 @@ void main() {
 
     // Benign default stubs for everything the payjoin branch (or its
     // aftermath) touches.
-    when(() => watchPayjoinUsecase.execute(ids: any(named: 'ids'))).thenAnswer(
+    when(
+      () => watchPayjoinUsecase.execute(
+        ids: any(named: 'ids'),
+        network: any(named: 'network'),
+      ),
+    ).thenAnswer(
       (_) => payjoinEvents.stream.map(Ok<PayjoinSession, SendFailure>.new),
     );
-    when(() => payjoinSessions.reservedOutpoints())
-        .thenAnswer((_) async => const Ok(<Outpoint>{}));
+    when(
+      () => payjoinSessions.reservedOutpoints(network: any(named: 'network')),
+    ).thenAnswer((_) async => const Ok(<Outpoint>{}));
     when(() => loadSources.read(any(), sync: any(named: 'sync')))
         .thenAnswer((_) async => Ok(_bitcoinLocalWallet()));
     when(() => labelsFacade.store(any())).thenAnswer(
@@ -2917,7 +2923,10 @@ void main() {
           signedBitcoinPsbt: 'signed',
         ),
       );
-      when(() => payjoinSessions.reservedOutpoints()).thenAnswer(
+      when(
+        () =>
+            payjoinSessions.reservedOutpoints(network: BitcoinNetwork.mainnet),
+      ).thenAnswer(
         (_) async => const Ok(<Outpoint>{(txId: 'selected', vout: 0)}),
       );
 

@@ -149,28 +149,19 @@ class Bull {
       ),
     );
 
-    PayjoinCutover payjoinStore({required bool regtest}) {
-      final owner = regtest ? 'payjoin_regtest' : 'payjoin';
-      return PayjoinCutover(
-        file: destination(owner),
-        standalone: standalone(
-          regtest ? 'payjoin-regtest.sqlite' : payjoinDatabaseFilename,
-        ),
-        regtest: regtest,
-        warning: log.warning,
-        executor: Secrets.databaseOpener<LegacyImportFailure>(
-          file: destination(owner),
-          module: owner,
-          name: 'main',
-          schema: PayjoinCutover.schema,
-          deferred: const LegacyImportDeferred(),
-          unavailable: const LegacyImportUnavailable(),
-        ),
-      );
-    }
-
-    final payjoin = payjoinStore(regtest: false);
-    final regtestPayjoin = payjoinStore(regtest: true);
+    final payjoin = PayjoinCutover(
+      file: destination('payjoin'),
+      standalone: standalone(payjoinDatabaseFilename),
+      warning: log.warning,
+      executor: Secrets.databaseOpener<LegacyImportFailure>(
+        file: destination('payjoin'),
+        module: 'payjoin',
+        name: 'main',
+        schema: PayjoinCutover.schema,
+        deferred: const LegacyImportDeferred(),
+        unavailable: const LegacyImportUnavailable(),
+      ),
+    );
     final recoverBull = RecoverBullCutover(
       file: destination('recoverbull'),
       standalone: standalone('recoverbull.sqlite'),
@@ -220,7 +211,7 @@ class Bull {
         boltz.participant,
         // The participant list contains one Boltz store for every network.
         payjoin.participant,
-        regtestPayjoin.participant,
+        // The participant list contains one Payjoin store for every network.
         recoverBull.participant,
         regtestRecoverBull.participant,
         SecretsImport(file: secretsFile),
@@ -287,7 +278,7 @@ class Bull {
           initialNetwork ??
           (pendingNetwork as Ok<Environment?, WizardFailure>).value;
       locator.registerSingleton(payjoin);
-      locator.registerSingleton(regtestPayjoin, instanceName: 'regtest');
+      // One Payjoin owner serves every Bitcoin network.
       final openedBoltz = await boltz.open(admission);
       if (openedBoltz case Err(:final failure)) return Err(failure);
       if (openedBoltz case Ok(:final value)) {

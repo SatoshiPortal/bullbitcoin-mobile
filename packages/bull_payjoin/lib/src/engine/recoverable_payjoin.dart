@@ -33,7 +33,6 @@ typedef PayjoinLifecycleOpener =
 ///   background where a startup or foreground callback drives it.
 final class RecoverablePayjoin implements PayjoinLifecycle {
   final PayjoinLifecycleOpener _open;
-  final Future<bool> Function()? _isCurrent;
   late final Payjoin _publicPayjoin = Payjoin(
     sender: _RecoverablePayjoinSender(this),
     receiver: _RecoverablePayjoinReceiver(this),
@@ -59,7 +58,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
   int _generation = 0;
   final _sensitive = <Future<void>>{};
 
-  RecoverablePayjoin(this._open, {this._isCurrent});
+  RecoverablePayjoin(this._open);
 
   @override
   Payjoin get payjoin => _publicPayjoin;
@@ -88,12 +87,6 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
     // the app's periodic recovery point (startup and every foreground return).
     await _ensureOpened();
     if (!_live(generation)) return Err(_revoked);
-    final current = _isCurrent;
-    if (current != null && !await current()) {
-      return const Err(
-        PayjoinUnavailableFailure('Payjoin runtime family changed'),
-      );
-    }
     // A lock during either await revokes this resume before it replays.
     if (!_live(generation)) return Err(_revoked);
     final lifecycle = _lifecycle;
@@ -128,14 +121,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
     if (!_live(generation)) return Payjoin.unavailable(_revoked);
     final lifecycle = _lifecycle;
     if (lifecycle == null) return _delegate;
-    final current = _isCurrent;
-    final stale = current != null && !await current();
-    if (!_live(generation)) return Payjoin.unavailable(_revoked);
-    return stale
-        ? Payjoin.unavailable(
-            const PayjoinUnavailableFailure('Payjoin runtime family changed'),
-          )
-        : lifecycle.payjoin;
+    return lifecycle.payjoin;
   }
 
   /// A call that signs or publishes. It is registered before its first await,
@@ -352,15 +338,18 @@ final class _RecoverablePayjoinSessions implements PayjoinSessions {
   @override
   Stream<Result<PayjoinSession, PayjoinFailure>> watch({
     Set<String>? sessionIds,
+    BitcoinNetwork? network,
   }) async* {
     final payjoin = await _owner._admit();
-    yield* payjoin.sessions.watch(sessionIds: sessionIds);
+    yield* payjoin.sessions.watch(sessionIds: sessionIds, network: network);
   }
 
   @override
-  Future<Result<Set<Outpoint>, PayjoinFailure>> reservedOutpoints() async {
+  Future<Result<Set<Outpoint>, PayjoinFailure>> reservedOutpoints({
+    required BitcoinNetwork network,
+  }) async {
     final payjoin = await _owner._admit();
-    return payjoin.sessions.reservedOutpoints();
+    return payjoin.sessions.reservedOutpoints(network: network);
   }
 
   @override

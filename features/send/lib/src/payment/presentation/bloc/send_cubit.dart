@@ -2980,6 +2980,7 @@ class SendCubit extends Cubit<SendState>
           : await _resolveSelectedInputsUsecase.execute(
               outpoints: requiredOutpoints,
               availableUtxos: utxos,
+              network: wallet.network,
             );
       if (isStale()) return;
       final selectedUtxos = switch (selectionResolution) {
@@ -4096,7 +4097,7 @@ class SendCubit extends Cubit<SendState>
               signingTransaction: false,
             ),
           );
-          _watchPayjoin(payjoinSender.id);
+          _watchPayjoin(payjoinSender);
           // The directory did not take the original and the stored row cannot
           // pick up a proposal: settle now rather than at the session
           // deadline. A refusal leaves the armed session as is.
@@ -4501,6 +4502,7 @@ class SendCubit extends Cubit<SendState>
         Ok(:final value) => (await _resolveSelectedInputsUsecase.execute(
           outpoints: requiredOutpoints,
           availableUtxos: value,
+          network: wallet.network,
         )).map((_) {}),
         Err(:final failure) => Err(failure),
       };
@@ -4931,7 +4933,7 @@ class SendCubit extends Cubit<SendState>
   /// - expired: terminal with nothing broadcast — the original-transaction
   ///   fallback itself also failed — return to confirm with a
   ///   broadcast-failure exception so the user can retry.
-  void _watchPayjoin(String payjoinId) {
+  void _watchPayjoin(PayjoinSenderSession payjoin) {
     _payjoinSubscription?.cancel();
     // Captured up front: the completion event fires arbitrarily later on a
     // background poll, so read these off state now rather than closing over
@@ -4939,7 +4941,7 @@ class SendCubit extends Cubit<SendState>
     final walletId = state.selectedWallet?.id;
     final userLabel = state.label;
     _payjoinSubscription = _watchPayjoinUsecase
-        .execute(ids: [payjoinId])
+        .execute(ids: [payjoin.id], network: payjoin.network)
         // A failed update is logged at the boundary and skipped here: losing one
         // poll must not tear down the subscription, and there is nothing to show
         // the user while the payjoin is still in flight.

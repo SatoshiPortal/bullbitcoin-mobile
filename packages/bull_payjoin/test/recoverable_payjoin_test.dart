@@ -42,65 +42,9 @@ void main() {
       return const Ok<void, PayjoinFailure>(null);
     });
     when(() => lifecycle.dispose()).thenAnswer((_) async {});
-    when(() => sessions.reservedOutpoints())
+    when(() => sessions.reservedOutpoints(network: BitcoinNetwork.testnet))
         .thenAnswer((_) async => const Ok(<Outpoint>{}));
   });
-
-  for (final capturedRegtest in [false, true]) {
-    test(
-      'stale runtime family refuses roles and recovery regtest=$capturedRegtest',
-      () async {
-        var activeRegtest = capturedRegtest;
-        final runtime = RecoverablePayjoin(
-          () async => Ok(lifecycle),
-          isCurrent: () async => activeRegtest == capturedRegtest,
-        );
-        addTearDown(runtime.dispose);
-        expect(await runtime.payjoin.sessions.reservedOutpoints(), isA<Ok>());
-        verify(() => sessions.reservedOutpoints()).called(1);
-        activeRegtest = !capturedRegtest;
-        final result = await runtime.payjoin.sessions.reservedOutpoints();
-        expect(result, isA<Err>());
-        expect(
-          (result as Err<Set<Outpoint>, PayjoinFailure>).failure,
-          isA<PayjoinUnavailableFailure>(),
-        );
-        expect(await runtime.resume(), isA<Err<void, PayjoinFailure>>());
-        final senderResult = await runtime.payjoin.sender.start(
-          StartPayjoinSender(
-            walletId: 'wallet',
-            network: capturedRegtest
-                ? BitcoinNetwork.regtest
-                : BitcoinNetwork.mainnet,
-            bip21Uri: 'bitcoin:fixture',
-            unsignedOriginalPsbt: 'unused',
-            amount: Sats.fromInt(10000),
-            feeRate: FeeRate(1),
-          ),
-        );
-        expect(
-          (senderResult as Err<PayjoinSenderSession, PayjoinFailure>).failure,
-          isA<PayjoinUnavailableFailure>(),
-        );
-        expect(
-          await runtime.payjoin.diagnostics.relayHealth(),
-          isA<Err<PayjoinRelayHealth, PayjoinFailure>>(),
-        );
-        expect(
-          await runtime.payjoin.policy.setActionEnabled(
-            PayjoinAction.send,
-            enabled: false,
-          ),
-          isA<Err<PayjoinPolicy, PayjoinFailure>>(),
-        );
-        verifyZeroInteractions(lifecycle.payjoin.sender);
-        verifyZeroInteractions(lifecycle.payjoin.diagnostics);
-        verifyZeroInteractions(lifecycle.payjoin.policy);
-        verifyNever(() => lifecycle.resume());
-        verifyNoMoreInteractions(sessions);
-      },
-    );
-  }
 
   test('a role call issued before startup finished waits for the open', () async {
     final opening = Completer<Result<PayjoinLifecycle, PayjoinFailure>>();
@@ -111,7 +55,9 @@ void main() {
     });
     unawaited(runtime.resume());
 
-    final reserved = runtime.payjoin.sessions.reservedOutpoints();
+    final reserved = runtime.payjoin.sessions.reservedOutpoints(
+      network: BitcoinNetwork.testnet,
+    );
     opening.complete(Ok(lifecycle));
 
     // Answering with the fail-closed Err here would strand every Bitcoin send:
@@ -134,7 +80,9 @@ void main() {
     // Never an invented empty set: those outpoints may be reserved by a
     // session this build cannot read.
     expect(
-      await runtime.payjoin.sessions.reservedOutpoints(),
+      await runtime.payjoin.sessions.reservedOutpoints(
+        network: BitcoinNetwork.testnet,
+      ),
       isA<Err<Set<Outpoint>, PayjoinFailure>>(),
     );
   });
@@ -157,7 +105,10 @@ void main() {
     final injectedSessions = runtime.payjoin.sessions;
 
     expect(await runtime.resume(), isA<Err<void, PayjoinFailure>>());
-    expect(await injectedSessions.reservedOutpoints(), isA<Err>());
+    expect(
+      await injectedSessions.reservedOutpoints(network: BitcoinNetwork.testnet),
+      isA<Err>(),
+    );
     expect(attempts, 1, reason: 'a role call must not hammer a failed open');
 
     unawaited(runtime.resume());
@@ -165,7 +116,10 @@ void main() {
 
     // The reference features were injected with at startup recovers in place.
     expect(runtime.payjoin.sessions, same(injectedSessions));
-    expect(await injectedSessions.reservedOutpoints(), isA<Ok>());
+    expect(
+      await injectedSessions.reservedOutpoints(network: BitcoinNetwork.testnet),
+      isA<Ok>(),
+    );
     expect(attempts, 2);
   });
 
@@ -201,7 +155,12 @@ void main() {
         return Ok(lifecycle);
       });
       addTearDown(runtime.dispose);
-      expect(await runtime.payjoin.sessions.reservedOutpoints(), isA<Ok>());
+      expect(
+        await runtime.payjoin.sessions.reservedOutpoints(
+          network: BitcoinNetwork.testnet,
+        ),
+        isA<Ok>(),
+      );
 
       final stopGate = Completer<void>();
       when(() => lifecycle.dispose()).thenAnswer((_) => stopGate.future);
@@ -209,7 +168,9 @@ void main() {
       final suspending = runtime.suspend().whenComplete(() => confirmed = true);
 
       expect(
-        await runtime.payjoin.sessions.reservedOutpoints(),
+        await runtime.payjoin.sessions.reservedOutpoints(
+          network: BitcoinNetwork.testnet,
+        ),
         isA<Err>(),
         reason: 'revoked before the stop is confirmed',
       );
@@ -232,7 +193,12 @@ void main() {
       resumed.complete();
       expect(await runtime.resume(), isA<Ok>());
       expect(opens, 2);
-      expect(await runtime.payjoin.sessions.reservedOutpoints(), isA<Ok>());
+      expect(
+        await runtime.payjoin.sessions.reservedOutpoints(
+          network: BitcoinNetwork.testnet,
+        ),
+        isA<Ok>(),
+      );
     },
   );
 
@@ -242,7 +208,9 @@ void main() {
       final opening = Completer<Result<PayjoinLifecycle, PayjoinFailure>>();
       final runtime = RecoverablePayjoin(() => opening.future);
       addTearDown(runtime.dispose);
-      final call = runtime.payjoin.sessions.reservedOutpoints();
+      final call = runtime.payjoin.sessions.reservedOutpoints(
+        network: BitcoinNetwork.testnet,
+      );
       final suspending = runtime.suspend();
       opening.complete(Ok(lifecycle));
       await suspending;
@@ -273,51 +241,54 @@ void main() {
       when(() => engine.dispose()).thenAnswer((_) async {});
     });
 
-    test(
-      'a resume held on the family check does not resume after a lock',
-      () async {
-        final family = Completer<bool>();
-        var opens = 0;
-        final runtime = RecoverablePayjoin(() async {
-          opens++;
-          return Ok(engine);
-        }, isCurrent: () => family.future);
-        addTearDown(runtime.dispose);
-
-        final resuming = runtime.resume();
-        await Future<void>.delayed(Duration.zero);
-        final suspending = runtime.suspend();
-        family.complete(true);
-
-        expect(await resuming, isA<Err>());
-        await suspending;
-        verifyNever(() => engine.resume());
-        expect(opens, 1);
-      },
-    );
-
-    test('a role call held on the family check never reaches the engine after a lock', () async {
-      final family = Completer<bool>();
-      final runtime = RecoverablePayjoin(
-        () async => Ok(engine),
-        isCurrent: () => family.future,
-      );
+    test('a resume held on the open does not resume after a lock', () async {
+      final opening = Completer<Result<PayjoinLifecycle, PayjoinFailure>>();
+      var opens = 0;
+      final runtime = RecoverablePayjoin(() {
+        opens++;
+        return opening.future;
+      });
       addTearDown(runtime.dispose);
 
-      final call = runtime.payjoin.sessions.reservedOutpoints();
+      final resuming = runtime.resume();
       await Future<void>.delayed(Duration.zero);
       final suspending = runtime.suspend();
-      family.complete(true);
+      opening.complete(Ok(engine));
 
-      expect(await call, isA<Err>());
+      expect(await resuming, isA<Err>());
       await suspending;
-      verifyNever(() => sessions.reservedOutpoints());
-      expect(
-        await runtime.payjoin.sessions.reservedOutpoints(),
-        isA<Err>(),
-        reason: 'no delegate of the revoked generation is reinstalled',
-      );
+      verifyNever(() => engine.resume());
+      expect(opens, 1);
     });
+
+    test(
+      'a role call held on the open never reaches the engine after a lock',
+      () async {
+        final opening = Completer<Result<PayjoinLifecycle, PayjoinFailure>>();
+        final runtime = RecoverablePayjoin(() => opening.future);
+        addTearDown(runtime.dispose);
+
+        final call = runtime.payjoin.sessions.reservedOutpoints(
+          network: BitcoinNetwork.testnet,
+        );
+        await Future<void>.delayed(Duration.zero);
+        final suspending = runtime.suspend();
+        opening.complete(Ok(engine));
+
+        expect(await call, isA<Err>());
+        await suspending;
+        verifyNever(
+          () => sessions.reservedOutpoints(network: BitcoinNetwork.testnet),
+        );
+        expect(
+          await runtime.payjoin.sessions.reservedOutpoints(
+            network: BitcoinNetwork.testnet,
+          ),
+          isA<Err>(),
+          reason: 'no delegate of the revoked generation is reinstalled',
+        );
+      },
+    );
 
     test(
       'a broadcast already admitted returns its real result and holds the stop',
@@ -328,7 +299,12 @@ void main() {
           return Ok(engine);
         });
         addTearDown(runtime.dispose);
-        expect(await runtime.payjoin.sessions.reservedOutpoints(), isA<Ok>());
+        expect(
+          await runtime.payjoin.sessions.reservedOutpoints(
+            network: BitcoinNetwork.testnet,
+          ),
+          isA<Ok>(),
+        );
         final inEngine = Completer<Result<PayjoinSession, PayjoinFailure>>();
         when(() => sender.broadcastOriginal('s'))
             .thenAnswer((_) => inEngine.future);
@@ -366,17 +342,14 @@ void main() {
     );
 
     test('a broadcast not yet admitted is blocked by the lock', () async {
-      final family = Completer<bool>();
-      final runtime = RecoverablePayjoin(
-        () async => Ok(engine),
-        isCurrent: () => family.future,
-      );
+      final opening = Completer<Result<PayjoinLifecycle, PayjoinFailure>>();
+      final runtime = RecoverablePayjoin(() => opening.future);
       addTearDown(runtime.dispose);
 
       final broadcast = runtime.payjoin.sender.broadcastOriginal('s');
       await Future<void>.delayed(Duration.zero);
       final suspending = runtime.suspend();
-      family.complete(true);
+      opening.complete(Ok(engine));
 
       expect(await broadcast, isA<Err>());
       await suspending;
@@ -388,7 +361,12 @@ void main() {
       () async {
         final runtime = RecoverablePayjoin(() async => Ok(engine));
         addTearDown(runtime.dispose);
-        expect(await runtime.payjoin.sessions.reservedOutpoints(), isA<Ok>());
+        expect(
+          await runtime.payjoin.sessions.reservedOutpoints(
+            network: BitcoinNetwork.testnet,
+          ),
+          isA<Ok>(),
+        );
         final suspending = runtime.suspend();
         final late = runtime.payjoin.sender.broadcastOriginal('s');
         expect(await late, isA<Err>());
