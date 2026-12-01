@@ -441,5 +441,7 @@
       }
     }
   },
-  "noLocationYet": "No location is chosen yet."
+  "noLocationYet": "No location is chosen yet.",
+  "failureAccessLost": "BULL can no longer reach this location. Choose it again.",
+  "chooseLocationAgain": "Choose location again"
 }

@@ -602,13 +602,14 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required bool reselect,
   }) async {
     if (!reselect) {
-      // The destination is already granted: a wallet edit reuses it without
-      // asking the user to choose again.
-      final reused = await _locked((state, live) async {
+      // A wallet edit reuses the granted destination and never opens a picker:
+      // a grant that was lost or an account that changed is reported, and the
+      // user chooses the location again explicitly.
+      return _locked((state, live) async {
         await _settle(state, destination, live.view);
         final selection = state.selection;
         if (selection.destination != destination || selection.account == null) {
-          return null;
+          throw _accessLost;
         }
         final StorageSession session;
         try {
@@ -618,13 +619,13 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
             interactive: false,
           );
         } on _OperationFailure catch (error) {
-          // Only a grant that choosing again repairs falls back to the
-          // picker; a transient failure is the user's to retry.
-          if (_choosingAgainFixes(error.reason)) return null;
+          // Only a grant that choosing again repairs is a lost access; a
+          // transient failure is the user's to retry.
+          if (_choosingAgainFixes(error.reason)) throw _accessLost;
           rethrow;
         }
         try {
-          if (session.account.id != selection.account) return null;
+          if (session.account.id != selection.account) throw _accessLost;
           _admit(live);
           // A wallet-only confirmation promotes nothing. Its staged intent
           // refers to no pick, so reconciling drops whatever an earlier
@@ -642,14 +643,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           session.dispose();
         }
       });
-      switch (reused) {
-        case Err(:final failure):
-          return Err(failure);
-        case Ok(value: final confirmation?):
-          return Ok(confirmation);
-        case Ok():
-          break;
-      }
     }
     return _afterPick(
       destination,
@@ -657,6 +650,11 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           _stage(state, live, destination, session, groups),
     );
   }
+
+  static const _accessLost = _OperationFailure(
+    BackupMetadataAccessLostFailure(),
+    BackupActionReason.permissionRevoked,
+  );
 
   /// The failures a new choice of the destination repairs.
   bool _choosingAgainFixes(BackupActionReason reason) =>

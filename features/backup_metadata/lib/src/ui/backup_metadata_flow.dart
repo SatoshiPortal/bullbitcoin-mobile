@@ -240,11 +240,19 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             _Step.notChanged => BackupMetadataNotChangedPage(
               cancelled:
                   _authorizationFailure is BackupMetadataCancelledFailure,
+              accessLost:
+                  _authorizationFailure is BackupMetadataAccessLostFailure,
               attempted: _authorizing ?? _choice ?? widget.destinations.first,
               kept: status.destination,
               keptName: status.accountName,
+              // A lost access is repaired by an explicit new choice of the
+              // location, never by a picker the user did not ask for.
               onTryAgain: () =>
-                  _locationFirst ? _authorizeLocation() : _authorize(status),
+                  _authorizationFailure is BackupMetadataAccessLostFailure
+                  ? _changeLocation()
+                  : _locationFirst
+                  ? _authorizeLocation()
+                  : _authorize(status),
               onBack: _back,
             ),
             _Step.confirm => _confirm(context, status),

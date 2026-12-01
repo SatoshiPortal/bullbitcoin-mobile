@@ -13,6 +13,7 @@ extension BackupMetadataFailureL10n on BackupMetadataFailure {
       BackupMetadataScopeChangedFailure() => l10n.failureScopeChanged,
       BackupMetadataIncompatibleFailure() => l10n.failureIncompatible,
       BackupMetadataAccountChangedFailure() => l10n.failureAccountChanged,
+      BackupMetadataAccessLostFailure() => l10n.failureAccessLost,
       BackupMetadataCancelledFailure() => l10n.failureCancelled,
       BackupMetadataUnexpectedFailure() => l10n.failureUnexpected,
     };

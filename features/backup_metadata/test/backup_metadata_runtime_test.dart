@@ -1228,33 +1228,36 @@ void main() {
         },
       );
 
-      test(
-        'a transient failure never opens the picker for a wallet edit',
-        () async {
-          await enable();
-          expect(storage.interactiveAuthorizations, 1);
+      test('a wallet edit never opens the picker, whatever failed', () async {
+        await enable();
+        expect(storage.interactiveAuthorizations, 1);
 
-          storage.failAuthorize = const BackupStorageUnavailableFailure();
-          final transient = await repository().stage(storage.destination, {
+        storage.failAuthorize = const BackupStorageUnavailableFailure();
+        final transient = await repository().stage(storage.destination, {
+          'group',
+        }, reselect: false);
+        expect(
+          transient,
+          isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+        );
+        expect(storage.interactiveAuthorizations, 1);
+
+        for (final failure in [
+          const BackupStorageAuthorizationRequiredFailure(),
+          const BackupStoragePermissionRevokedFailure(),
+        ]) {
+          storage.failAuthorize = failure;
+          final before = storage.interactiveAuthorizations;
+          final lost = await repository().stage(storage.destination, {
             'group',
           }, reselect: false);
           expect(
-            transient,
-            isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+            lost.fold((_) => null, (failure) => failure),
+            isA<BackupMetadataAccessLostFailure>(),
           );
-          expect(storage.interactiveAuthorizations, 1);
-
-          for (final failure in [
-            const BackupStorageAuthorizationRequiredFailure(),
-            const BackupStoragePermissionRevokedFailure(),
-          ]) {
-            storage.failAuthorize = failure;
-            final before = storage.interactiveAuthorizations;
-            expect(await stage(reselect: false), isA<BackupConfirmation>());
-            expect(storage.interactiveAuthorizations, before + 1);
-          }
-        },
-      );
+          expect(storage.interactiveAuthorizations, before);
+        }
+      });
 
       test('a confirmation stays valid however long it is open', () async {
         await enable();
@@ -1688,14 +1691,21 @@ void main() {
       expect(storage.commits, 1);
     });
 
-    test('the picker opens on first setup and for a changed account', () async {
-      expect(await stage(reselect: false), isA<Ok>());
+    test('the picker opens only when the user chooses again', () async {
+      expect(await stage(reselect: true), isA<Ok>());
       expect(storage.interactiveAuthorizations, 1);
 
       await enable();
       expect(storage.interactiveAuthorizations, 2);
+      // A changed account is reported to a wallet edit, never picked for it.
       storage.accountId = 'b';
-      expect(await stage(reselect: false), isA<Ok>());
+      final lost = await stage(reselect: false);
+      expect(
+        lost.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataAccessLostFailure>(),
+      );
+      expect(storage.interactiveAuthorizations, 2);
+      expect(await stage(reselect: true), isA<Ok>());
       expect(storage.interactiveAuthorizations, 3);
     });
 

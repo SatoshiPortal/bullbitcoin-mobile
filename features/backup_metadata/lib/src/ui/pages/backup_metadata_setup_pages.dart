@@ -187,6 +187,9 @@ class BackupMetadataAuthorizingPage extends StatelessWidget {
 class BackupMetadataNotChangedPage extends StatelessWidget {
   final bool cancelled;
 
+  /// The location in use can no longer be reached: the user chooses it again.
+  final bool accessLost;
+
   /// The destination that was being authorized.
   final BackupDestination attempted;
 
@@ -199,6 +202,7 @@ class BackupMetadataNotChangedPage extends StatelessWidget {
   const BackupMetadataNotChangedPage({
     super.key,
     required this.cancelled,
+    this.accessLost = false,
     required this.attempted,
     required this.kept,
     this.keptName,
@@ -213,7 +217,11 @@ class BackupMetadataNotChangedPage extends StatelessWidget {
     final still = location == null
         ? l10n.noLocationYet
         : l10n.backupsStillGoTo(backupPlaceLabel(l10n, location, keptName));
-    final head = cancelled
+    final head = accessLost
+        ? l10n.barAccessRemoved(
+            backupPlaceLabel(l10n, location ?? attempted, keptName),
+          )
+        : cancelled
         ? l10n.cancelledNothing
         : l10n.authFailed(backupDestinationLabel(l10n, attempted));
     return BackupPage(
@@ -223,13 +231,18 @@ class BackupMetadataNotChangedPage extends StatelessWidget {
         BullInfoBar(
           tone: cancelled ? BullInfoTone.info : BullInfoTone.warning,
           icon: cancelled ? null : BullIcons.warningAmber,
-          message: '$head $still',
+          message: accessLost ? head : '$head $still',
         ),
       ],
       footer: BackupActions([
-        BullButton.primary(label: l10n.tryAgain, onPressed: onTryAgain),
+        BullButton.primary(
+          label: accessLost ? l10n.chooseLocationAgain : l10n.tryAgain,
+          onPressed: onTryAgain,
+        ),
         BullButton.secondary(
-          label: cancelled ? l10n.back : l10n.chooseAnotherLocation,
+          label: cancelled || accessLost
+              ? l10n.back
+              : l10n.chooseAnotherLocation,
           onPressed: onBack,
         ),
       ]),

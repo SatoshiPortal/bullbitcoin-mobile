@@ -38,6 +38,13 @@ final class BackupMetadataAccountChangedFailure extends BackupMetadataFailure {
   const BackupMetadataAccountChangedFailure();
 }
 
+/// The location that a wallet edit reuses can no longer be reached as it was
+/// confirmed: its grant was revoked or its account changed. The user must
+/// choose the location again; nothing opened a picker.
+final class BackupMetadataAccessLostFailure extends BackupMetadataFailure {
+  const BackupMetadataAccessLostFailure();
+}
+
 /// The user dismissed the system screen that chooses or authorizes the
 /// location. Nothing changed.
 final class BackupMetadataCancelledFailure extends BackupMetadataFailure {
