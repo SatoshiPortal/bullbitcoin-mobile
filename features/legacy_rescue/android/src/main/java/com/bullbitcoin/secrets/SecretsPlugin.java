@@ -30,12 +30,13 @@ import io.flutter.plugin.common.MethodChannel;
 /**
  * The private, read-only channel the terminal legacy rescue uses.
  *
- * It exposes exactly three calls: `inspect` classifies the previous install's
- * storage, `prepare` reports whether a PIN is required and how many seeds
- * exist, and `reveal` compares the historical PIN and returns the whitelisted
- * seed values. `lock` revokes the engine's pending operations. No call selects or activates
- * a writable store, and no stored value crosses the channel except whitelisted
- * seeds after the historical PIN was accepted.
+ * It exposes exactly four calls on `com.bullbitcoin.secrets/legacy_reader`:
+ * `inspect` classifies the previous install's storage, `prepare` reports
+ * whether a PIN is required and how many seeds exist and returns an opaque
+ * preparation handle, `reveal` takes that handle and the submitted PIN and
+ * returns the whitelisted seed values, and `lock` ends one preparation. No call
+ * selects or activates a writable store, and no stored value crosses the
+ * channel except whitelisted seeds after the historical PIN was accepted.
  *
  * The historical PIN never leaves the device, is never logged and is not
  * retained after the comparison returns.
@@ -48,19 +49,20 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
     private static final ExecutorService READER = Executors.newSingleThreadExecutor();
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    /**
-     * Guards [revocations] and the answers a request may still deliver.
-     *
-     * Per engine, never static: a lock or a detach on this instance revokes
-     * only this instance's requests, so nothing obtained in one engine can be
-     * replayed in another.
-     */
-    private final Object lifecycle = new Object();
-    private int revocations;
 
+    /**
+     * This attachment's state, touched on the platform thread only.
+     *
+     * The reader never reads these fields: every task captures what it needs
+     * when it is submitted, so a detach that clears them cannot race the work.
+     * A lock, a reveal and a detach meet inside {@link LegacyRevealSessions},
+     * which is synchronized, rather than in a plugin monitor held across
+     * keystore work.
+     */
     private MethodChannel channel;
     private LegacyKeystoreReader reader;
-    private LegacyPinThrottle.Store throttle;
+    private LegacyRevealFlow flow;
+    private LegacyRevealSessions sessions;
 
     @Override
     public void onAttachedToEngine(FlutterPluginBinding binding) {
@@ -68,26 +70,36 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         reader = new LegacyKeystoreReader(
                 context.getDataDir().toPath().resolve("shared_prefs"),
                 new AndroidExistingKeys(context.getPackageName()));
-        throttle = new LegacyPreferencesThrottleStore(new AndroidThrottlePreferences(
-                context.getSharedPreferences(THROTTLE_PREFERENCES, Context.MODE_PRIVATE)));
+        LegacyPinThrottle.Store throttle = new LegacyPreferencesThrottleStore(
+                new AndroidThrottlePreferences(context.getSharedPreferences(
+                        THROTTLE_PREFERENCES, Context.MODE_PRIVATE)));
+        // One registry and one flow per attachment: a handle issued here is
+        // meaningless in another engine, and a detach revokes every one.
+        sessions = new LegacyRevealSessions();
+        flow = new LegacyRevealFlow(reader::readPinState, throttle, System::currentTimeMillis, sessions);
         channel = new MethodChannel(binding.getBinaryMessenger(), CHANNEL);
         channel.setMethodCallHandler(this);
     }
 
     @Override
     public void onDetachedFromEngine(FlutterPluginBinding binding) {
-        revoke();
-        channel.setMethodCallHandler(null);
+        LegacyRevealSessions current = sessions;
+        // Revoked before anything else: no handle this engine issued can be
+        // used afterwards, and no queued answer may be delivered.
+        if (current != null) current.revokeAll();
+        if (channel != null) channel.setMethodCallHandler(null);
         channel = null;
         reader = null;
-        throttle = null;
+        flow = null;
+        sessions = null;
     }
 
     @Override
     public void onMethodCall(MethodCall call, MethodChannel.Result result) {
         final LegacyKeystoreReader current = reader;
-        final LegacyPinThrottle.Store store = throttle;
-        if (current == null || store == null) {
+        final LegacyRevealFlow currentFlow = flow;
+        final LegacyRevealSessions engine = sessions;
+        if (current == null || currentFlow == null || engine == null) {
             result.error("unavailable", "Legacy store unavailable", null);
             return;
         }
@@ -98,73 +110,97 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                     result.error("invalid", "Invalid arguments", null);
                     return;
                 }
-                READER.execute(() -> deliver(result, () -> inspect(current)));
+                READER.execute(() -> deliver(result, () -> new Answer(inspect(current))));
                 return;
             case "prepare":
                 if (arguments != null) {
                     result.error("invalid", "Invalid arguments", null);
                     return;
                 }
-                // The generation is taken here, on the caller's thread: a lock
-                // or a detach that lands while the task waits in the reader's
-                // queue must stop it before it reads the historical PIN or
-                // adopts its budget.
-                final int prepareGeneration = generation();
-                READER.execute(() -> deliver(result,
-                        () -> prepare(current, store, prepareGeneration),
-                        () -> isCurrent(prepareGeneration)));
+                // The captured registry is the one this attachment revoked on
+                // detach; a task still queued when that happens registers
+                // nothing.
+                READER.execute(() -> deliver(result, () -> prepare(currentFlow, engine)));
                 return;
-            case "reveal":
-                if (!(arguments instanceof String) || ((String) arguments).length() > 128) {
-                    result.error("invalid", "Invalid arguments", null);
+            case "reveal": {
+                final LegacyChannelArguments.Reveal request;
+                try {
+                    request = LegacyChannelArguments.reveal(arguments);
+                } catch (LegacyReadException e) {
+                    // A malformed request never becomes a reveal: no fallback
+                    // to a preparation-less read.
+                    result.error("denied", "Legacy store unavailable", null);
                     return;
                 }
-                final String candidate = (String) arguments;
-                final int revealGeneration = generation();
-                // The last check runs on the main thread, immediately before
-                // result.success: a lock or a detach that landed while the
-                // answer was queued still withholds it.
                 READER.execute(() -> deliver(result,
-                        () -> reveal(current, store, candidate, revealGeneration),
-                        () -> isCurrent(revealGeneration)));
+                        () -> reveal(currentFlow, current, engine, request)));
                 return;
-            case "lock":
-                if (arguments != null) {
-                    result.error("invalid", "Invalid arguments", null);
+            }
+            case "lock": {
+                final long preparation;
+                try {
+                    preparation = LegacyChannelArguments.preparation(arguments);
+                } catch (LegacyReadException e) {
+                    result.error("denied", "Legacy store unavailable", null);
                     return;
                 }
-                revoke();
-                READER.execute(() -> deliver(result, () -> null));
+                try {
+                    // Synchronous on the platform thread, so the session is
+                    // gone before the reply is queued behind the reader's work.
+                    engine.close(preparation);
+                } catch (LegacyReadException e) {
+                    // Unknown or already-closed: a stale handle must never
+                    // widen into another session's revocation.
+                    result.error("denied", "Legacy store unavailable", null);
+                    return;
+                }
+                // The reply is unbound on purpose: `close` has already removed
+                // the session, and the lock's own success must not be turned
+                // into a denial by that removal. It carries no value, so there
+                // is nothing for the delivery gate to withhold.
+                READER.execute(() -> deliver(result, () -> new Answer(null)));
                 return;
+            }
             default:
                 result.notImplemented();
         }
     }
 
-    private interface Work {
-        Object run() throws LegacyReadException, LegacyThrottleException;
+    /** An answer, and the session it may still be delivered under. */
+    private static final class Answer {
+        final Object value;
+        /** The registry that issued [preparation], or null for an unbound answer. */
+        final LegacyRevealSessions engine;
+        final long preparation;
+
+        Answer(Object value) {
+            this(value, null, 0);
+        }
+
+        Answer(Object value, LegacyRevealSessions engine, long preparation) {
+            this.value = value;
+            this.engine = engine;
+            this.preparation = preparation;
+        }
     }
 
-    /** Whether the completed work may still be handed to Dart, asked on main. */
-    private interface Live {
-        boolean get();
+    private interface Work {
+        Answer run() throws LegacyReadException, LegacyThrottleException;
     }
 
     private void deliver(MethodChannel.Result result, Work work) {
-        deliver(result, work, () -> true);
-    }
-
-    private void deliver(MethodChannel.Result result, Work work, Live live) {
         try {
-            Object value = work.run();
+            Answer answer = work.run();
             main.post(() -> {
                 // A lock, a detach or a replacement can run on this thread while
-                // the reader's answer is queued; this is the final word.
-                if (!live.get()) {
+                // the reader's answer is queued; this is the final word. The
+                // registry captured with the answer is asked, never the current
+                // field, so a re-attached engine cannot adopt an old handle.
+                if (answer.engine != null && !answer.engine.deliverable(answer.preparation)) {
                     result.error("denied", "Legacy store unavailable", null);
                     return;
                 }
-                result.success(value);
+                result.success(answer.value);
             });
         } catch (LegacyThrottleException e) {
             main.post(() -> result.error("throttle", "Legacy store unavailable", null));
@@ -184,32 +220,25 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         return result;
     }
 
-    private Map<String, Object> prepare(LegacyKeystoreReader current,
-            LegacyPinThrottle.Store store, int generation)
+    private Answer prepare(LegacyRevealFlow flow, LegacyRevealSessions engine)
             throws LegacyReadException, LegacyThrottleException {
-        if (!isCurrent(generation)) {
-            // The request outlived its admission: it must not even read the
-            // historical PIN or adopt its budget.
-            throw new LegacyReadException("denied");
-        }
-        LegacyRevealFlow.Prepared prepared = flow(current, store).prepare();
+        LegacyRevealFlow.Prepared prepared = flow.prepare();
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("format", prepared.format.wireName());
         result.put("seedCount", prepared.seedCount);
         result.put("pinRequired", prepared.pinRequired);
         result.put("remainingMillis", prepared.remainingMillis);
-        return result;
+        // The handle is the only thing that binds the reveal that follows to
+        // this store; it carries no value of its own and is never logged.
+        result.put(LegacyChannelArguments.PREPARATION, prepared.handle);
+        return new Answer(result, engine, prepared.handle);
     }
 
-    private Map<String, Object> reveal(LegacyKeystoreReader current,
-            LegacyPinThrottle.Store store, String candidate, int generation)
+    private Answer reveal(LegacyRevealFlow flow, LegacyKeystoreReader current,
+            LegacyRevealSessions engine, LegacyChannelArguments.Reveal request)
             throws LegacyReadException, LegacyThrottleException {
-        if (!isCurrent(generation)) {
-            // The request outlived its admission: it must not compare a guess.
-            throw new LegacyReadException("denied");
-        }
         LegacyRevealFlow.Revealed revealed =
-                flow(current, store).reveal(candidate, current::readSeeds);
+                flow.reveal(request.preparation, request.pin, current::readSeeds);
         Map<String, Object> result = new LinkedHashMap<>();
         switch (revealed.status) {
             case AUTHORIZED:
@@ -221,41 +250,17 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                 // dropped or turned into a store-wide refusal that would hide
                 // its readable siblings.
                 result.put("unreadable", new ArrayList<>(revealed.inventory.unreadable));
-                return result;
+                return new Answer(result, engine, request.preparation);
             case LOCKED:
                 result.put("status", "locked");
                 result.put("remainingMillis", revealed.remainingMillis);
-                return result;
+                return new Answer(result, engine, request.preparation);
             case REJECTED:
                 result.put("status", "rejected");
-                return result;
+                return new Answer(result, engine, request.preparation);
             case FAILED:
             default:
                 throw new LegacyThrottleException("throttle");
-        }
-    }
-
-    private LegacyRevealFlow flow(LegacyKeystoreReader current,
-            LegacyPinThrottle.Store store) {
-        return new LegacyRevealFlow(current, store, System::currentTimeMillis);
-    }
-
-    private int generation() {
-        synchronized (lifecycle) {
-            return revocations;
-        }
-    }
-
-    private boolean isCurrent(int generation) {
-        synchronized (lifecycle) {
-            return generation == revocations;
-        }
-    }
-
-    /** Ends every request this engine submitted; it can deliver nothing after. */
-    private void revoke() {
-        synchronized (lifecycle) {
-            revocations++;
         }
     }
 

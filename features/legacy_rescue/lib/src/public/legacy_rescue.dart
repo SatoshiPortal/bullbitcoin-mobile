@@ -172,6 +172,10 @@ final class LegacyRescue {
   /// local revocation, which never waits on the native side; this is the native one.
   bool _revoked = false;
 
+  /// The one native close shared by concurrent callers. Cleared on failure so
+  /// a later caller can retry the same still-prepared handle.
+  Future<Result<void, LegacyRescueFailure>>? _closing;
+
   LegacyRescue._(this._reader, this._state);
 
   /// Inspects the previous install's storage and admits the rescue only when
@@ -276,8 +280,15 @@ final class LegacyRescue {
       _generation++;
       _scope.revoke();
     }
-    final result = await _reader.lock();
-    if (result case Ok()) _revoked = true;
+    if (_closing case final closing?) return closing;
+    final closing = _reader.lock();
+    _closing = closing;
+    final result = await closing;
+    if (result case Ok()) {
+      _revoked = true;
+    } else if (identical(_closing, closing)) {
+      _closing = null;
+    }
     return result;
   }
 }
@@ -315,9 +326,9 @@ final class LegacyRescueCancellation {
 
 /// One in-flight admission over one engine.
 ///
-/// It never reserves the engine: a preparation holds only the historical
-/// attempt budget, so a cancelled opening has no session to revoke unless it
-/// already handed a rescue back.
+/// It never reserves the whole engine: each preparation has its own opaque
+/// handle, closed if the opening completes after cancellation instead of being
+/// handed back. Other openings cannot share or revoke that preparation.
 final class _LegacyRescueOpening {
   final LegacyRescueReader _reader;
 

@@ -31,6 +31,7 @@ final class LegacyChannelReply {
       retryAfter: Duration(
         milliseconds: _milliseconds(record['remainingMillis']),
       ),
+      preparation: _preparation(record['preparation']),
     );
   }
 
@@ -97,6 +98,11 @@ final class LegacyChannelReply {
     throw const LegacyRescueException('unreadable');
   }
 
+  static int _preparation(Object? value) {
+    if (value is int && value > 0) return value;
+    throw const LegacyRescueException('unreadable');
+  }
+
   /// A wait is only ever a non-negative duration; an absent one is zero.
   static int _milliseconds(Object? value) {
     if (value == null) return 0;
@@ -128,12 +134,14 @@ final class MethodChannelLegacyRescueTransport
       LegacyChannelReply.preparation(await _invoke('prepare'));
 
   @override
-  Future<LegacyRevealReply> reveal(String pin) async =>
-      LegacyChannelReply.reveal(await _invoke('reveal', pin));
+  Future<LegacyRevealReply> reveal(String pin, int preparation) async =>
+      LegacyChannelReply.reveal(
+        await _invoke('reveal', {'pin': pin, 'preparation': preparation}),
+      );
 
   @override
-  Future<void> lock() async {
-    await _invoke('lock');
+  Future<void> lock(int preparation) async {
+    await _invoke('lock', preparation);
   }
 
   Future<Object?> _invoke(String method, [Object? arguments]) async {
@@ -143,27 +151,45 @@ final class MethodChannelLegacyRescueTransport
     if (!Platform.isAndroid) {
       throw const LegacyRescueException('unavailable');
     }
-    try {
-      return await _channel.invokeMethod<Object?>(method, arguments);
-    } on MissingPluginException {
-      throw const LegacyRescueException('unavailable');
-    } on PlatformException catch (error) {
-      throw LegacyRescueException(_code(error.code));
-    } on Exception {
-      throw const LegacyRescueException('unreadable');
-    }
+    return invokeLegacyRescueChannel(
+      () => _channel.invokeMethod<Object?>(method, arguments),
+    );
   }
-
-  /// Only the native plugin's own codes travel; anything else is unreadable.
-  static String _code(String code) => switch (code) {
-    'denied' ||
-    'throttle' ||
-    'changed' ||
-    'inconsistent' ||
-    'locked' ||
-    'unsupported' ||
-    'unreadable' ||
-    'unavailable' => code,
-    _ => 'unreadable',
-  };
 }
+
+/// Runs exactly the external invocation and translates its reply failures.
+/// Parsing and seed validation happen outside this boundary: a programming
+/// error there must remain an Error rather than impersonating damaged storage.
+@internal
+Future<Object?> invokeLegacyRescueChannel(
+  Future<Object?> Function() invoke,
+) async {
+  try {
+    return await invoke();
+  } on MissingPluginException {
+    throw const LegacyRescueException('unavailable');
+  } on PlatformException catch (error) {
+    throw LegacyRescueException(_code(error.code));
+  } on RangeError {
+    // StandardMessageCodec reports truncated foreign bytes with an Error, not
+    // an Exception. The catch stops here, before field or seed parsing.
+    throw const LegacyRescueException('unreadable');
+  } on TypeError {
+    throw const LegacyRescueException('unreadable');
+  } on Exception {
+    throw const LegacyRescueException('unreadable');
+  }
+}
+
+/// Only the native plugin's own codes travel; anything else is unreadable.
+String _code(String code) => switch (code) {
+  'denied' ||
+  'throttle' ||
+  'changed' ||
+  'inconsistent' ||
+  'locked' ||
+  'unsupported' ||
+  'unreadable' ||
+  'unavailable' => code,
+  _ => 'unreadable',
+};

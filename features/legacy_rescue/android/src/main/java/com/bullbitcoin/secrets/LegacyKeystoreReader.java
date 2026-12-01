@@ -296,6 +296,14 @@ final class LegacyKeystoreReader {
         if (currentMarkers
                 && snapshot.hasFile(LegacyPreferencesSnapshot.DATA)
                 && snapshot.get(LegacyPreferencesSnapshot.KEYS).containsKey(GCM_KEY)) {
+            if (keyset && raw == 0) {
+                // An ESP keyset beside current markers, with no current value
+                // to authenticate, is an interrupted or rewritten ESP store:
+                // the GCM pass would skip the keysets and authenticate nothing,
+                // so no evidence supports a modern store. It stays ambiguous
+                // instead of admitting ordinary startup.
+                return LegacyStoreFormat.UNKNOWN;
+            }
             // Only inspect(), after authenticating every entry, may publish this format.
             // Markers and a wrapped key without the data file are not a current
             // store: no value was ever written under them, so they can never be

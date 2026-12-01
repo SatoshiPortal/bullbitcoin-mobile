@@ -20,6 +20,7 @@ final class LegacyRescueReader {
   static const _seedPrefix = 'seed_';
 
   final LegacyRescueTransport _transport;
+  int? _preparation;
 
   @internal
   LegacyRescueReader(this._transport);
@@ -29,14 +30,17 @@ final class LegacyRescueReader {
 
   Future<Result<LegacyPreparation, LegacyRescueFailure>> prepare() async {
     final result = await _guard(_transport.prepare);
-    return switch (result) {
+    if (result case Ok(:final value)) {
       // A historical store with no seed has nothing to rescue, and an empty
       // inventory must never look like a completed preparation.
-      Ok(:final value) when value.seedCount <= 0 => const Err(
-        LegacyStoreUnavailableFailure(LegacyStoreProblem.inconsistent),
-      ),
-      _ => result,
-    };
+      if (value.seedCount <= 0) {
+        return const Err(
+          LegacyStoreUnavailableFailure(LegacyStoreProblem.inconsistent),
+        );
+      }
+      _preparation = value.preparation;
+    }
+    return result;
   }
 
   /// Compares [pin] with the historical one and returns the phrases when it is
@@ -58,7 +62,11 @@ final class LegacyRescueReader {
         LegacyStoreUnavailableFailure(LegacyStoreProblem.inconsistent),
       );
     }
-    final result = await _guard(() => _transport.reveal(pin));
+    final preparation = _preparation;
+    if (preparation == null) {
+      return const Err(LegacyRescueNotAuthorizedFailure());
+    }
+    final result = await _guard(() => _transport.reveal(pin, preparation));
     return switch (result) {
       Err(:final failure) => Err(failure),
       Ok(:final value) => switch (value.status) {
@@ -75,7 +83,15 @@ final class LegacyRescueReader {
     };
   }
 
-  Future<Result<void, LegacyRescueFailure>> lock() => _guard(_transport.lock);
+  Future<Result<void, LegacyRescueFailure>> lock() async {
+    final preparation = _preparation;
+    if (preparation == null) {
+      return const Err(LegacyRescueNotAuthorizedFailure());
+    }
+    final result = await _guard(() => _transport.lock(preparation));
+    if (result case Ok()) _preparation = null;
+    return result;
+  }
 
   Future<Result<T, LegacyRescueFailure>> _guard<T>(
     Future<T> Function() body,

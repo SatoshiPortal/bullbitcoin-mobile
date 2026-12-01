@@ -31,11 +31,15 @@ final class LegacyPreparation {
   final int seedCount;
   final Duration retryAfter;
 
+  /// Opaque per-engine identity of this preparation, not a grant or a secret.
+  final int preparation;
+
   const LegacyPreparation({
     required this.format,
     required this.pinRequired,
     required this.seedCount,
     required this.retryAfter,
+    required this.preparation,
   });
 }
 
@@ -75,11 +79,11 @@ abstract interface class LegacyRescueTransport {
 
   /// Compares [pin] with the historical one and returns the seeds when it is
   /// accepted. A store with no historical PIN answers to an empty [pin].
-  Future<LegacyRevealReply> reveal(String pin);
+  Future<LegacyRevealReply> reveal(String pin, int preparation);
 
-  /// Revokes the engine's pending read and the session it prepared.
-  /// Idempotent.
-  Future<void> lock();
+  /// Revokes only the session identified by [preparation]. A stale handle is
+  /// denied and cannot revoke another session on the same engine.
+  Future<void> lock(int preparation);
 }
 
 /// A failure raised below the repository, as one of the native fixed codes.
