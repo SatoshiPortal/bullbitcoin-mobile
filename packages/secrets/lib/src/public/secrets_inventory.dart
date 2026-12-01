@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bip39_mnemonic/bip39_mnemonic.dart';
 import 'package:bull_logger/bull_logger.dart';
@@ -7,11 +8,13 @@ import 'package:drift/drift.dart' show Value;
 import 'package:legacy_storage/coordination.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/src/crypto/backups/metadata_backup.dart';
 import 'package:secrets/src/data/data.dart'
     show
         inventorySessionChangedFailure,
         inventoryCredentialRequiredFailure,
         inventoryLockedFailure,
+        secretNotInViewFailure,
         viewNotOpenFailure,
         viewInUseFailure,
         invalidBip85HexLengthFailure,
@@ -751,9 +754,20 @@ final class BackupSession {
       _inventory._unlocked && _inventory._session == _generation;
 }
 
-/// Metadata backup operations that cannot reach a seed or a descriptor
-/// outside the projection above. Every operation takes the [BackupSession] it
-/// belongs to and refuses to run once that session is no longer current.
+/// Authenticated metadata bytes and the seed that authenticated them.
+final class OpenedMetadataBackup {
+  final Uint8List plaintext;
+  final Fingerprint fingerprint;
+
+  const OpenedMetadataBackup({
+    required this.plaintext,
+    required this.fingerprint,
+  });
+}
+
+/// Metadata backup operations bound to a live view. Encryption reads a
+/// view-member seed inside Secrets; neither seeds nor derived keys leave it.
+/// Every operation refuses a [BackupSession] that is no longer current.
 extension MetadataBackupRestore on SecretsInventory {
   /// The live session. Backup state is partitioned by its [BackupSession.view]
   /// and every effect re-checks [BackupSession.isCurrent] immediately before
@@ -762,6 +776,116 @@ extension MetadataBackupRestore on SecretsInventory {
   Future<Result<BackupSession, SecretFailure>> backupSession() => _inSession(
     (generation, view) async => Ok(BackupSession._(view, this, generation)),
   );
+
+  /// Encrypts once for a seed held by this exact live view.
+  @useResult
+  Future<Result<Uint8List, SecretFailure>> sealMetadataBackup({
+    required BackupSession session,
+    required Secrets secrets,
+    required Fingerprint fingerprint,
+    required Uint8List plaintext,
+  }) {
+    final snapshot = Uint8List.fromList(plaintext);
+    return _inBackupSession(session, (view) async {
+      final members = await _access.backupSeedMembers(view);
+      if (members case Err(:final failure)) return Err(failure);
+      if (!(members as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        fingerprint,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      if (!session.isCurrent) return const Err(inventorySessionChangedFailure);
+      final fetched = await secrets.fetch(fingerprint);
+      if (fetched case Err(:final failure)) return Err(failure);
+      final secret = (fetched as Ok<Secret, SecretFailure>).value;
+      final sealed = await secret.sealMetadataBackup(snapshot);
+      if (sealed case Err(:final failure)) return Err(failure);
+      final current = await _access.backupSeedMembers(view);
+      if (current case Err(:final failure)) return Err(failure);
+      if (!(current as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        fingerprint,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      return sealed;
+    });
+  }
+
+  /// Opens a batch, reading each eligible seed at most once. Invalid or
+  /// unauthenticated files have a null entry. All envelopes are parsed before
+  /// the first keystore read; omitted [candidates] means all view members.
+  @useResult
+  Future<Result<List<OpenedMetadataBackup?>, SecretFailure>>
+  openMetadataBackups({
+    required BackupSession session,
+    required Secrets secrets,
+    required List<Uint8List> envelopes,
+    Set<Fingerprint>? candidates,
+  }) {
+    const crypto = MetadataBackupCrypto();
+    final parsed = [
+      for (final bytes in envelopes)
+        bytes.length <= 4 * 1024 * 1024
+            ? crypto.parse(Uint8List.fromList(bytes))
+            : null,
+    ];
+    final selected = candidates?.toSet();
+    return _inBackupSession(session, (view) async {
+      final results = List<OpenedMetadataBackup?>.filled(parsed.length, null);
+      if (parsed.every((envelope) => envelope == null)) return Ok(results);
+      final members = await _access.backupSeedMembers(view);
+      if (members case Err(:final failure)) return Err(failure);
+      final fingerprints = (members as Ok<List<Fingerprint>, SecretFailure>)
+          .value
+          .where((id) => selected == null || selected.contains(id))
+          .toSet();
+      for (final fingerprint in fingerprints) {
+        if (List.generate(
+          parsed.length,
+          (i) => parsed[i] == null || results[i] != null,
+        ).every((done) => done)) {
+          break;
+        }
+        if (!session.isCurrent) {
+          return const Err(inventorySessionChangedFailure);
+        }
+        final current = await _access.backupSeedMembers(view);
+        if (current case Err(:final failure)) return Err(failure);
+        if (!(current as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+          fingerprint,
+        )) {
+          continue;
+        }
+        final fetched = await secrets.fetch(fingerprint);
+        if (fetched case Err(:final failure)) return Err(failure);
+        final secret = (fetched as Ok<Secret, SecretFailure>).value;
+        final opened = await secret.openMetadataBackups([
+          for (var i = 0; i < parsed.length; i++)
+            results[i] == null ? parsed[i] : null,
+        ]);
+        if (opened case Err(:final failure)) return Err(failure);
+        final values = (opened as Ok<List<Uint8List?>, SecretFailure>).value;
+        for (var i = 0; i < values.length; i++) {
+          final value = values[i];
+          if (value != null) {
+            results[i] = OpenedMetadataBackup(
+              plaintext: value,
+              fingerprint: fingerprint,
+            );
+          }
+        }
+      }
+      final current = await _access.backupSeedMembers(view);
+      if (current case Err(:final failure)) return Err(failure);
+      final eligible = (current as Ok<List<Fingerprint>, SecretFailure>).value;
+      for (final result in results) {
+        if (result != null && !eligible.contains(result.fingerprint)) {
+          return const Err(secretNotInViewFailure);
+        }
+      }
+      return Ok(List.unmodifiable(results));
+    });
+  }
 
   /// The Bitcoin wallets of [network] visible in this session's view, each with
   /// a verdict of exclusivity decided by Secrets from the real memberships and
@@ -838,7 +962,7 @@ extension MetadataBackupRestore on SecretsInventory {
     Future<Result<T, SecretFailure>> Function(String view) run, {
     bool isWrite = false,
   }) async {
-    if (!session.isCurrent) {
+    if (!identical(session._inventory, this) || !session.isCurrent) {
       return const Err(inventorySessionChangedFailure);
     }
     // A write whose transaction committed before the lock reports what
