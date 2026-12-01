@@ -1021,16 +1021,18 @@ void main() {
   );
 
   group('payment animations off: handoff gating', () {
-    OrderSwapRecord order({String? payin}) {
+    OrderSwapRecord order({String? payin, OrderSwapLocalStatus? status}) {
       final record = _OrderRecord();
       when(() => record.localId).thenReturn('order-1');
       when(() => record.localPayinTransactionId).thenReturn(payin);
       when(() => record.localStatus).thenReturn(
-        payin == null
-            ? OrderSwapLocalStatus.readyToBroadcast
-            : OrderSwapLocalStatus.payinBroadcast,
+        status ??
+            (payin == null
+                ? OrderSwapLocalStatus.readyToBroadcast
+                : OrderSwapLocalStatus.payinBroadcast),
       );
       when(() => record.hasFundsMoved).thenReturn(payin != null);
+      when(() => record.inNetwork).thenReturn(OrderSwapNetwork.liquid);
       when(() => record.outNetwork).thenReturn(OrderSwapNetwork.bitcoin);
       when(() => record.order).thenReturn(null);
       return record;
@@ -1138,6 +1140,49 @@ void main() {
       expect(opened, hasLength(1));
       expect(opened.single, contains('view=details'));
     });
+
+    testWidgets(
+      'a payin whose write failed after the receipt opens the wallet transaction',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.bitcoin, lightningOrder: order());
+        final cubit = await pump(
+          tester,
+          base,
+          updates: updates.stream,
+          router: router,
+          animations: false,
+        );
+        final pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+        // The receipt is in, but the order record never learned the payin:
+        // it still reads as a broadcast of unknown outcome.
+        updates.add(
+          base.copyWith(
+            step: SendStep.success,
+            txId: 'payin-tx',
+            lightningOrder: order(
+              status: OrderSwapLocalStatus.broadcastUnknown,
+            ),
+            failure: const SendTransactionConfirmationFailure(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(opened, hasLength(1));
+        expect(opened.single, contains('/transaction/payin-tx'));
+        expect(opened.single, contains('walletId=mono'));
+        pending.complete();
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets('leaving the route while confirming never navigates later', (
       tester,
