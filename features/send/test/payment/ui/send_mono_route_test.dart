@@ -22,6 +22,8 @@ import 'package:sync/sync.dart' show WalletKey;
 import 'package:fees/fees.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
+import 'package:silent/silent.dart'
+    show SpPayment, SpPaymentDirection, SpPaymentStatus;
 import 'package:signers/signers.dart' show SignerDevice;
 import 'package:send/src/payment/domain/send_amount_conversion.dart';
 import 'package:primitives/primitives.dart' show Sats;
@@ -1576,15 +1578,25 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('Silent Payments never opens the artificial sp wallet target', (
+  testWidgets('Silent Payments hand off to their payment details', (
     tester,
   ) async {
     final updates = StreamController<SendState>.broadcast();
     addTearDown(updates.close);
     final opened = <String>[];
+    final payments = <SpPayment>[];
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: 'spTransactionDetails',
+          path: '/sp-transaction-details',
+          builder: (_, state) {
+            opened.add(state.uri.toString());
+            payments.add(state.extra as SpPayment);
+            return const Scaffold(body: Text('Payment details'));
+          },
+        ),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
@@ -1617,10 +1629,22 @@ void main() {
     await tester.pump();
     updates.add(base.copyWith(txId: 'silent-tx', step: SendStep.success));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(opened, isEmpty);
+    // The txid is durable identity: the details take over from it, never the
+    // send flow's own success screen, and never the artificial sp wallet.
     pending.complete();
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(opened, hasLength(1));
+    expect(opened.single, contains('/sp-transaction-details'));
+    final payment = payments.single;
+    expect(payment.txid, 'silent-tx');
+    expect(payment.direction, SpPaymentDirection.send);
+    expect(payment.status, SpPaymentStatus.unconfirmed);
+    expect(payment.network, BitcoinNetwork.mainnet);
+    expect(payment.amountSat, Sats.fromInt(10000));
+    expect(payment.feeSat, Sats.fromInt(200));
+    expect(find.text('Payment details'), findsOneWidget);
+    expect(find.byType(SendSucessScreen), findsNothing);
   });
 
   testWidgets('Bitcoin broadcast and confirmation navigate only once', (

@@ -31,6 +31,7 @@ ChainSwap chain({
   SwapStatus status = SwapStatus.completed,
   String? receiveWalletId,
   String? receiveTxid,
+  String? sendTxid = 'lockup',
 }) => Swap.chain(
   id: 'chain',
   keyIndex: 0,
@@ -42,7 +43,7 @@ ChainSwap chain({
   receiveWalletId: receiveWalletId,
   paymentAddress: 'address',
   paymentAmount: 1000,
-  sendTxid: 'lockup',
+  sendTxid: sendTxid,
   receiveTxid: receiveTxid,
 ) as ChainSwap;
 
@@ -164,6 +165,21 @@ void main() {
         settlement: walletTx('claim', confirmed: true, walletId: 'receiver'),
       )!;
       expect(done.phase, BullPaymentPhase.success);
+    });
+
+    test('a chain swap with no funding broadcast stays on the lockup send', () {
+      // The confirmation now hands off as soon as the swap id exists, before
+      // any funding txid: the status must say the lockup is still being sent,
+      // never that it was broadcast.
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(swap: chain(status: SwapStatus.pending, sendTxid: null)),
+        ),
+        labels,
+      )!;
+      expect(animation.phase, BullPaymentPhase.sending);
+      expect(animation.progress.completed, 0);
+      expect(animation.status, 'Sending lockup');
     });
 
     test('a refundable swap holds its refund and stays recoverable', () {

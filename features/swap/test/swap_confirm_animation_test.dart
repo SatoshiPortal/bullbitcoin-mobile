@@ -151,16 +151,22 @@ void main() {
     rig.emit(rig.state().copyWith(isConfirming: true));
     await tester.pump();
     expect(find.byType(BullPaymentTransition), findsNothing);
-    expect(rig.opened, isEmpty);
+    // The details own the status from the confirmation on; this page never
+    // plays it.
+    expect(rig.opened, hasLength(1));
+    expect(rig.opened.single, isNot(contains('view=details')));
   });
 
-  testWidgets('a pre-broadcast failure stays on the confirmation', (
+  testWidgets('a pre-broadcast failure no longer strands the confirmation', (
     tester,
   ) async {
     final rig = await pumpConfirm(tester, animations: true);
     await tester.pumpAndSettle();
     confirmButton(tester).onPressed();
     await tester.pump();
+    // The handoff already happened: the details, not this page, report the
+    // swap that never funded.
+    expect(rig.opened, hasLength(1));
     rig.emit(rig.state().copyWith(isConfirming: true));
     await tester.pump();
     rig.emit(
@@ -173,34 +179,27 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(rig.opened, isEmpty);
     expect(find.byType(BullPaymentTransition), findsNothing);
-    expect(
-      find.text(swapCopy('en').sendErrorSelectedCoinsUnavailable),
-      findsOneWidget,
-    );
-    expect(find.text('View status'), findsNothing);
-    expect(find.text('View details'), findsNothing);
+    expect(rig.opened, hasLength(1));
   });
 
-  testWidgets('the funding broadcast hands off to the status view', (
-    tester,
-  ) async {
+  testWidgets('confirmation hands off to the status view before the funding '
+      'broadcast', (tester) async {
     final rig = await pumpConfirm(tester, animations: true);
     await tester.pumpAndSettle();
     confirmButton(tester).onPressed();
     await tester.pump();
-    expect(rig.opened, isEmpty);
-    rig.emit(rig.state().copyWith(isConfirming: false, txId: 'funding'));
-    await tester.pumpAndSettle();
-    // The details own both views behind their Status | Details bar; the
-    // confirmation page never waits for a tap and never plays the status.
+    // The swap id is the durable identity: the details start the status now,
+    // with no funding txid, and never wait for a tap.
     expect(rig.opened, hasLength(1));
     expect(rig.opened.single, contains('/transaction/swap/swap'));
     expect(rig.opened.single, isNot(contains('view=details')));
+    rig.emit(rig.state().copyWith(isConfirming: false, txId: 'funding'));
+    await tester.pumpAndSettle();
+    expect(rig.opened, hasLength(1));
   });
 
-  testWidgets('animations off: the funding broadcast opens the details view', (
+  testWidgets('animations off: the confirmation opens the details view', (
     tester,
   ) async {
     final rig = await pumpConfirm(tester, animations: false);
@@ -209,7 +208,7 @@ void main() {
     await tester.pump();
     rig.emit(rig.state().copyWith(isConfirming: true));
     await tester.pump();
-    expect(rig.opened, isEmpty);
+    expect(rig.opened, hasLength(1));
     rig.emit(rig.state().copyWith(isConfirming: false, txId: 'funding'));
     await tester.pumpAndSettle();
     expect(find.byType(BullPaymentTransition), findsNothing);
@@ -271,7 +270,10 @@ void main() {
     button().onPressed();
     await tester.pump();
     verify(() => rig.bloc.add(const TransferEvent.confirmed())).called(1);
-    expect(rig.opened, isEmpty);
+    // The preference is known now, so the confirmation hands off on the
+    // details view.
+    expect(rig.opened, hasLength(1));
+    expect(rig.opened.single, contains('view=details'));
     expect(find.byType(BullPaymentTransition), findsNothing);
   });
 }
