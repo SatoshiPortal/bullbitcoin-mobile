@@ -80,6 +80,7 @@ workspace:
   - packages/bitbox_transport
   - packages/satoshifier
   - packages/bbx_api
+  - packages/recoverbull
 
 dependencies:
   send:
