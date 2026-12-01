@@ -244,6 +244,7 @@ final class _Repository implements BackupMetadataRepository {
 final class _Labels implements BackupLabelsPort {
   bool failApply = false;
   List<LabelConflict> conflicts = const [];
+  int unchanged = 0;
   MergeChoices? applied;
   void Function()? onApply;
   int previews = 0;
@@ -272,7 +273,7 @@ final class _Labels implements BackupLabelsPort {
         groupId: group.id,
         baseDigest: 'base',
         additions: const [],
-        unchanged: 0,
+        unchanged: unchanged,
         conflicts: conflicts,
         freezes: const [],
       ),
@@ -1634,6 +1635,50 @@ void main() {
         incomingLabel: 'Rent November',
       ),
     ];
+
+    testWidgets(
+      'a preview with nothing to change says so, and still restores',
+      (tester) async {
+        labels.unchanged = 4;
+        await toPreview(tester);
+
+        expect(find.text(l10n.restoreNothingToChange), findsOneWidget);
+        expect(find.text(l10n.restoreEmptyBackup), findsNothing);
+        expect(find.text(l10n.labelsToAdd(0)), findsNothing);
+        await accessible(tester);
+        // Restore stays available: wallet names and derived accounts come back.
+        final restore = tester.widget<BullButton>(
+          find.widgetWithText(BullButton, l10n.restore),
+        );
+        expect(restore.onPressed, isNotNull);
+        await tapText(tester, l10n.restore);
+        expect(find.text(l10n.restoredTitle), findsOneWidget);
+      },
+    );
+
+    testWidgets('a backup without labels says it has none', (tester) async {
+      await toPreview(tester);
+      expect(find.text(l10n.restoreEmptyBackup), findsOneWidget);
+      expect(find.text(l10n.restoreNothingToChange), findsNothing);
+    });
+
+    testWidgets('the note is not shown when a difference needs a choice', (
+      tester,
+    ) async {
+      labels.conflicts = const [
+        LabelConflict(
+          chain: BackupLabelChain.bitcoin,
+          type: BackupLabelType.addr,
+          ref: 'Transaction 1',
+          localLabel: 'Coffee',
+          incomingLabel: 'Coffee shop',
+        ),
+      ];
+      await toPreview(tester);
+      expect(find.text(l10n.restoreNothingToChange), findsNothing);
+      expect(find.text(l10n.restoreEmptyBackup), findsNothing);
+      expect(find.text(l10n.differentCount(1)), findsOneWidget);
+    });
 
     testWidgets('the result counts every difference left as on this phone', (
       tester,

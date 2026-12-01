@@ -218,6 +218,16 @@ void main() {
       onBack: _noop,
       onContinue: _noop,
     ),
+    'restore preview empty': () => const BackupMetadataRestorePreviewPage(
+      wallet: 'Savings',
+      stored: 'Nov 27, 2026, 9:02 AM',
+      differences: [],
+      labelsToAdd: 0,
+      coinsToFreeze: 0,
+      alreadySame: 4,
+      onBack: _noop,
+      onRestore: _noop,
+    ),
     'restore result': () => const BackupMetadataRestoreResultPage(
       labelsRestored: 3,
       coinsFrozen: 0,
