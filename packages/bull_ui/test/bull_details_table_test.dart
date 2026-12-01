@@ -50,6 +50,102 @@ void main() {
       );
     });
 
+    testWidgets('gives text rows the height of rows with a 48 dp action', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapWithTheme(
+          const Column(
+            children: [
+              BullDetailsTableItem(label: 'Status', displayValue: 'Confirmed'),
+              BullDetailsTableItem(
+                label: 'Address',
+                displayValue: 'bcrt1q',
+                copyValue: 'bcrt1q',
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final rows = find.byType(BullDetailsTableItem);
+      expect(tester.getSize(rows.first).height, 48);
+      expect(tester.getSize(rows.last).height, 48);
+    });
+
+    testWidgets('keeps a value beside a short label flush right', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapWithTheme(
+          const Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 400,
+              child: BullDetailsTableItem(label: 'Fee', displayValue: '26'),
+            ),
+          ),
+        ),
+      );
+
+      final row = tester.getRect(find.byType(BullDetailsTableItem));
+      expect(tester.getRect(find.text('26')).right, row.right);
+    });
+
+    testWidgets('lays out wrapping rows inside a BullScrollableColumn', (
+      tester,
+    ) async {
+      // BullScrollableColumn measures its children with IntrinsicHeight, so
+      // every row must report its real height, including wrapped values.
+      await tester.pumpWidget(
+        wrapWithTheme(
+          const SizedBox(
+            width: 400,
+            child: BullScrollableColumn(
+              children: [
+                BullDetailsTable(
+                  items: [
+                    BullDetailsTableItem(label: 'BIC', displayValue: 'ABCDEF'),
+                    BullDetailsTableItem(
+                      label: 'Bank address',
+                      displayValue:
+                          '12 Long Street, Building B, Floor 3, Some City',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final rows = find.byType(BullDetailsTableItem);
+      expect(tester.getSize(rows.first).height, 48);
+      expect(tester.getSize(rows.last).height, greaterThan(48));
+    });
+
+    testWidgets('splits the row two fifths label, three fifths value', (
+      tester,
+    ) async {
+      // A long value fills its share, so its width is the value column.
+      const value = 'A value far longer than its column, so it wraps';
+      await tester.pumpWidget(
+        wrapWithTheme(
+          const Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 400,
+              child: BullDetailsTableItem(label: 'Fee', displayValue: value),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.text('Fee')).width, 160);
+      expect(tester.getSize(find.text(value)).width, 240);
+    });
+
     testWidgets('calls onCopied instead of the default toast', (tester) async {
       var copied = 0;
       await tester.pumpWidget(
