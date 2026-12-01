@@ -45,26 +45,29 @@ class _SwapConfirmPageState extends State<SwapConfirmPage> {
     }
     _confirmArmed = true;
     final swap = state.swap;
-    if (!state.isSameChainTransfer && swap != null) {
-      // The details take over as soon as the funding transaction is
-      // broadcast: the Status | Details bar owns both views, and this screen
-      // never plays the payment status itself. With animations off, or reduced
-      // motion, the details open on the details view alone.
+    final orderId = state.orderSwap?.localId;
+    // A cross-chain transfer owns a durable identity — the swap id or the order
+    // swap's — before its funding is even signed. The details can describe a
+    // transfer that has not broadcast yet (their status stays on "Sending
+    // lockup"), so the confirmation hands off at once instead of waiting for a
+    // funding txid: that wait left the transfer without its Status | Details
+    // bar until a broadcast this screen does not own had succeeded.
+    if (!state.isSameChainTransfer && (swap != null || orderId != null)) {
+      _attemptSwapId = swap?.id;
+      _attemptOrderId = orderId;
       _awaitingDetails = true;
-      setState(() {
-        _attemptSwapId = swap.id;
-        _attemptOrderId = state.orderSwap?.localId;
-      });
     }
     context.read<TransferBloc>().add(const TransferEvent.confirmed());
+    if (_awaitingDetails) _handOff(state);
   }
 
-  /// Opens the swap's transaction details once the funding broadcast gives the
-  /// transfer a durable target. With animations on the details open on the
-  /// payment status, the bar owning both views; with them off, or reduced
-  /// motion, they open on the details alone.
+  /// Opens the swap's transaction details as soon as the durable operation
+  /// identity is known. With animations on the details open on the payment
+  /// status, the bar owning both views; with them off, or reduced motion, they
+  /// open on the details alone. No broadcast is required: an operation id is
+  /// not proof of broadcast, and the status says so.
   void _handOff(TransferState state) {
-    if (!_awaitingDetails || state.txId.isEmpty) return;
+    if (!_awaitingDetails) return;
     final swap = state.swap;
     final orderId = state.orderSwap?.localId ?? _attemptOrderId;
     final TransactionDetailsTarget? target = orderId != null
