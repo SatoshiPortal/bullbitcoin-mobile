@@ -7,6 +7,7 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
+import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
 import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
 import 'package:bull_exchange/src/payout/ui/payout_requirement_view.dart';
@@ -32,9 +33,12 @@ import 'package:primitives/primitives.dart' show FormatAmount;
 /// The sell flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
 class SellFlowShell extends StatefulWidget {
-  const SellFlowShell({super.key, required this.ui});
+  const SellFlowShell({super.key, required this.ui, required this.openOrder});
 
   final ExchangePayinUi ui;
+
+  /// Opens an order's transaction details, where the payment continues.
+  final void Function(BuildContext context, String orderId) openOrder;
 
   @override
   State<SellFlowShell> createState() => _SellFlowShellState();
@@ -96,6 +100,7 @@ class _SellFlowShellState extends State<SellFlowShell> {
         final pages = sellPagesFor(
           state,
           ui: widget.ui,
+          openOrder: widget.openOrder,
           onEvent: bloc.add,
           now: clock.now,
           states: bloc.stream,
@@ -133,6 +138,7 @@ const _endKey = ValueKey('sell-end');
 List<Page<void>> sellPagesFor(
   SellFlowState state, {
   required ExchangePayinUi ui,
+  required void Function(BuildContext context, String orderId) openOrder,
   required void Function(SellFlowEvent event) onEvent,
   required DateTime Function() now,
   Stream<SellFlowState> states = const Stream.empty(),
@@ -477,20 +483,24 @@ List<Page<void>> sellPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => BullSuccessScreen(
-            title: context.loc.sellTitle,
-            headline: context.loc.exchangePayinReceived,
-            onClose: () => onEvent(const SellDonePressed()),
-            amountLine: context.loc.sellYouSold(
-              FormatAmount.btc(order.payinAmount),
-              FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
-            ),
-            message: payinDoneMessage(
-              context,
-              order,
-              balanceNote: order.isBalancePayout
-                  ? context.loc.sellBalanceWillBeCredited
-                  : null,
+          builder: (context) => ExchangeDoneHandoff(
+            orderId: order.orderId,
+            openOrder: openOrder,
+            child: BullSuccessScreen(
+              title: context.loc.sellTitle,
+              headline: context.loc.exchangePayinReceived,
+              onClose: () => onEvent(const SellDonePressed()),
+              amountLine: context.loc.sellYouSold(
+                FormatAmount.btc(order.payinAmount),
+                FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
+              ),
+              message: payinDoneMessage(
+                context,
+                order,
+                balanceNote: order.isBalancePayout
+                    ? context.loc.sellBalanceWillBeCredited
+                    : null,
+              ),
             ),
           ),
         ),

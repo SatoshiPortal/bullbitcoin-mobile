@@ -57,6 +57,7 @@ Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
   PayFlowState state, {
   List<PayFlowEvent>? events,
+  List<String>? opened,
 }) async {
   await tester.pumpWidget(
     RepositoryProvider.value(
@@ -73,6 +74,7 @@ Future<ExchangeLocalizations> _pump(
           pages: payPagesFor(
             state,
             ui: _ui,
+            openOrder: (_, id) => opened?.add(id),
             onEvent: (event) => events?.add(event),
             now: () => payNow,
           ),

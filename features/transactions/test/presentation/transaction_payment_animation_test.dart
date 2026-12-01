@@ -394,10 +394,10 @@ void main() {
       expect(transactionPaymentAnimation(state(null), labels), isNull);
     });
 
-    test('for an order without a payout to show', () {
+    test('for a fiat-only order, which has no chain to draw', () {
       expect(
         transactionPaymentAnimation(
-          state(Transaction(order: sellOrder())),
+          state(Transaction(order: fiatOnlyPayOrder())),
           labels,
         ),
         isNull,

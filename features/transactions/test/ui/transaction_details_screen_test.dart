@@ -565,7 +565,7 @@ void main() {
     testWidgets('a transaction without an animation shows details alone', (
       tester,
     ) async {
-      await pump(tester, transaction: Transaction(order: sellOrder()));
+      await pump(tester, transaction: Transaction(order: fiatOnlyPayOrder()));
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
       expect(find.byType(BullToolButton), findsNothing);
     });

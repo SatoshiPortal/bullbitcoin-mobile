@@ -39,6 +39,7 @@ Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
   SellFlowState state, {
   List<SellFlowEvent>? events,
+  List<String>? opened,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -49,6 +50,7 @@ Future<ExchangeLocalizations> _pump(
         pages: sellPagesFor(
           state,
           ui: _ui,
+          openOrder: (_, id) => opened?.add(id),
           onEvent: (event) => events?.add(event),
           now: () => sellNow,
         ),
