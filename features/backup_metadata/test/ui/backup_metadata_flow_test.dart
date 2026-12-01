@@ -1434,6 +1434,72 @@ void main() {
       },
     );
 
+    const conflicts = [
+      LabelConflict(
+        chain: BackupLabelChain.bitcoin,
+        type: BackupLabelType.addr,
+        ref: 'Transaction 1',
+        localLabel: 'Coffee',
+        incomingLabel: 'Coffee shop',
+      ),
+      LabelConflict(
+        chain: BackupLabelChain.bitcoin,
+        type: BackupLabelType.addr,
+        ref: 'Transaction 2',
+        localLabel: 'Rent',
+        incomingLabel: 'Rent November',
+      ),
+    ];
+
+    testWidgets('the result counts every difference left as on this phone', (
+      tester,
+    ) async {
+      labels.conflicts = conflicts;
+      await toPreview(tester);
+      // Only the first difference is tapped; the second keeps its default.
+      await tapText(tester, l10n.keepLocal('Coffee'));
+      await tapText(tester, l10n.restore);
+
+      expect(find.text(l10n.differencesKept(2)), findsOneWidget);
+    });
+
+    testWidgets(
+      'a difference resolved with the backup is not counted as kept',
+      (tester) async {
+        labels.conflicts = conflicts;
+        await toPreview(tester);
+        await tapText(tester, l10n.useBackup('Coffee shop'));
+        await tapText(tester, l10n.restore);
+
+        expect(find.text(l10n.differencesKept(1)), findsOneWidget);
+        expect(find.text(l10n.differencesKept(2)), findsNothing);
+      },
+    );
+
+    testWidgets('no kept count when every difference takes the backup', (
+      tester,
+    ) async {
+      labels.conflicts = conflicts;
+      await toPreview(tester);
+      await tapText(tester, l10n.useBackup('Coffee shop'));
+      await tapText(tester, l10n.useBackup('Rent November'));
+      await tapText(tester, l10n.restore);
+
+      expect(find.textContaining('kept as on this phone'), findsNothing);
+    });
+
+    testWidgets('a labels step that failed reports nothing as kept', (
+      tester,
+    ) async {
+      labels.conflicts = conflicts;
+      labels.failApply = true;
+      await toPreview(tester);
+      await tapText(tester, l10n.restore);
+
+      expect(find.text(l10n.restoredPartialTitle), findsOneWidget);
+      expect(find.textContaining('kept as on this phone'), findsNothing);
+    });
+
     testWidgets('the preview reports fields filtered while reading', (
       tester,
     ) async {
