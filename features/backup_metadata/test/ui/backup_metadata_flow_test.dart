@@ -939,6 +939,87 @@ void main() {
     });
   });
 
+  group('the Google account step', () {
+    Future<void> toAccount(WidgetTester tester) async {
+      repository.accountName = 'you@example.com';
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+    }
+
+    testWidgets('shows the account after sign-in and before the wallets', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await toAccount(tester);
+
+      expect(find.text(l10n.accountTitle), findsOneWidget);
+      expect(find.text('you@example.com'), findsOneWidget);
+      expect(find.text(l10n.chooseWhatToBackUp), findsNothing);
+      // Staged but not confirmed: nothing is on.
+      expect(repository.included, isEmpty);
+      expect(repository.destination, isNull);
+      expect(
+        tester
+            .getSemantics(find.text(l10n.accountTitle))
+            .getSemanticsData()
+            .flagsCollection
+            .isHeader,
+        isTrue,
+      );
+      await accessible(tester);
+
+      await tapText(tester, l10n.accountUse);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text('you@example.com'), findsWidgets);
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('another account waits for the discard, then signs in again', (
+      tester,
+    ) async {
+      await toAccount(tester);
+      final gate = repository.discardGate = Completer<void>();
+
+      await tester.tap(find.text(l10n.accountUseAnother));
+      await tester.pump();
+      expect(find.text(l10n.accountTitle), findsOneWidget);
+      expect(repository.calls.where((c) => c == 'stage'), hasLength(1));
+
+      gate.complete();
+      repository.discardGate = null;
+      await tester.pumpAndSettle();
+      expect(
+        repository.calls,
+        containsAllInOrder(['stage', 'discard', 'stage']),
+      );
+      expect(find.text(l10n.accountTitle), findsOneWidget);
+      expect(find.byTooltip('Back'), findsOneWidget);
+    });
+
+    testWidgets('Back drops the authorization and returns to the location', (
+      tester,
+    ) async {
+      await toAccount(tester);
+      await tapBack(tester);
+      expect(repository.calls, contains('discard'));
+      expect(repository.staged, isNull);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+    });
+
+    testWidgets('a folder has no account step', (tester) async {
+      await pump(tester, destinations: const [BackupDestination.folder]);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.customLocation);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.accountTitle), findsNothing);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+    });
+  });
+
   group('a wallet edit that finds the access lost', () {
     testWidgets('reports it and lets the user choose the location again', (
       tester,

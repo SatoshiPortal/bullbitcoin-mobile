@@ -45,6 +45,15 @@ void main() {
     storageContract(() => storage);
   });
 
+  test(
+    'the session names its account by the email it signed in with',
+    () async {
+      final account = (await authorize()).account;
+      expect(account.id, 'first@example.invalid');
+      expect(account.displayName, 'first@example.invalid');
+    },
+  );
+
   test('pages exhaust internally, metadata includes size and MD5', () async {
     final queries = <Map<String, String>>[];
     client.respond = (request) {

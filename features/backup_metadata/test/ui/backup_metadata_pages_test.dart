@@ -124,6 +124,13 @@ void main() {
       onTryAgain: _noop,
       onBack: _noop,
     ),
+    'google account': () => const BackupMetadataAccountPage(
+      destination: BackupDestination.googleDrive,
+      account: 'you@example.com',
+      onBack: _noop,
+      onUse: _noop,
+      onUseAnother: _noop,
+    ),
     'access lost': () => const BackupMetadataNotChangedPage(
       cancelled: false,
       accessLost: true,
