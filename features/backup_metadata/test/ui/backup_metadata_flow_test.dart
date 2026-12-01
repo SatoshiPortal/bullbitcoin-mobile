@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Tristate;
 import 'dart:typed_data';
@@ -45,6 +46,11 @@ final class _Repository implements BackupMetadataRepository {
   int excluded = 0;
   bool failConfigure = false;
   bool cancelStage = false;
+
+  /// Holds the matching call until the test completes it.
+  Completer<void>? stageGate;
+  Completer<void>? stageGroupsGate;
+  Completer<void>? discardGate;
   bool accountChanged = false;
   String? accountName;
   BackupActionReason? actionReason;
@@ -133,6 +139,7 @@ final class _Repository implements BackupMetadataRepository {
   }) async {
     calls.add('stage');
     reselects.add(reselect);
+    await stageGate?.future;
     if (cancelStage) return const Err(BackupMetadataCancelledFailure());
     if (failConfigure) return const Err(BackupMetadataUnexpectedFailure());
     staged = destination;
@@ -158,6 +165,7 @@ final class _Repository implements BackupMetadataRepository {
     Set<String> groups,
   ) async {
     calls.add('stageGroups');
+    await stageGroupsGate?.future;
     if (failStageGroups) return const Err(BackupMetadataScopeChangedFailure());
     stagedGroups = groups;
     return Ok(
@@ -179,6 +187,7 @@ final class _Repository implements BackupMetadataRepository {
     BackupConfirmation confirmation,
   ) async {
     calls.add('discard');
+    await discardGate?.future;
     staged = null;
     return const Ok(null);
   }
@@ -802,6 +811,117 @@ void main() {
       await pump(tester);
       expect(find.text(l10n.googleDrive), findsOneWidget);
       expect(find.text('you@example.com'), findsOneWidget);
+    });
+  });
+
+  group('a step that is still pending', () {
+    Future<void> toWallets(WidgetTester tester) async {
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+    }
+
+    testWidgets('Back waits for the discard, then Continue is not stuck', (
+      tester,
+    ) async {
+      await pump(tester);
+      await toWallets(tester);
+      final gate = repository.discardGate = Completer<void>();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      // The discard is pending: the page stays and takes no other action.
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      expect(find.text(l10n.whereToSave), findsNothing);
+      await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
+      await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
+      await tester.pump();
+      expect(repository.calls.where((call) => call == 'discard'), hasLength(1));
+      expect(repository.calls.where((call) => call == 'stage'), hasLength(1));
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+
+      // Continue now authorizes again instead of hanging on a busy cubit.
+      repository.discardGate = null;
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      expect(repository.calls.where((call) => call == 'stage'), hasLength(2));
+    });
+
+    testWidgets('Continue during an authorization cannot start another', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tapText(tester, l10n.createBackup);
+      await tapText(tester, l10n.googleDrive);
+      final gate = repository.stageGate = Completer<void>();
+
+      await tester.tap(find.text(l10n.continueAction));
+      await tester.pump();
+      // The system screen is open: the page cannot be dismissed or repeated.
+      expect(find.text(l10n.explorerOpenText), findsNothing);
+      expect(find.text(l10n.driveSigningHeading), findsOneWidget);
+      expect(find.byTooltip('Back'), findsNothing);
+      expect(repository.calls.where((call) => call == 'stage'), hasLength(1));
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+    });
+
+    testWidgets(
+      'Back while the wallets are being bound waits, then cleans up',
+      (tester) async {
+        await pump(tester);
+        await toWallets(tester);
+        final gate = repository.stageGroupsGate = Completer<void>();
+
+        await tester.tap(find.text(l10n.continueAction));
+        await tester.pump();
+        await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
+        await tester.pump();
+        // Back is ignored while the binding is pending: the page does not pop
+        // away from a staged choice.
+        expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+        expect(repository.calls, isNot(contains('discard')));
+
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.confirmTitle), findsOneWidget);
+        await tapBack(tester);
+        await tapBack(tester);
+        expect(repository.calls, contains('discard'));
+        expect(repository.staged, isNull, reason: 'nothing stays staged');
+        expect(find.text(l10n.whereToSave), findsOneWidget);
+      },
+    );
+
+    testWidgets('Back from a wallet-only confirmation waits for the discard', (
+      tester,
+    ) async {
+      on();
+      await pump(tester);
+      await tapText(tester, l10n.changeWallets);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      final gate = repository.discardGate = Completer<void>();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
+      await tester.pump();
+      expect(repository.calls.where((call) => call == 'discard'), hasLength(1));
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      repository.discardGate = null;
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.confirmTitle), findsOneWidget);
     });
   });
 
