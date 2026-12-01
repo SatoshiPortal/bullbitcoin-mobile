@@ -124,9 +124,9 @@ final class _Repository implements BackupMetadataRepository {
   }
 
   @override
-  Future<Result<void, BackupMetadataFailure>> discardStaged({
-    String? pick,
-  }) async {
+  Future<Result<void, BackupMetadataFailure>> discardStaged(
+    BackupConfirmation confirmation,
+  ) async {
     calls.add('discard');
     staged = null;
     return const Ok(null);

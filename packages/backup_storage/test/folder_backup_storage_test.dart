@@ -80,13 +80,7 @@ void main() {
       final restarted = FolderBackupStorage(store);
       final background = ok(await restarted.authorize(interactive: false));
       expect(background.account.id, first.account.id);
-      expect(platform.calls, [
-        'pick',
-        'inspect',
-        'persisted',
-        'inspect',
-        'inspect',
-      ]);
+      expect(platform.calls, ['pick', 'inspect', 'inspect', 'inspect']);
     },
   );
 
@@ -317,10 +311,12 @@ void main() {
       StorageSession? selected, {
       String scope = '',
       FolderBackupStorage? on,
+      Set<String> keep = const {},
     }) async => ok(
       await (on ?? storage).reconcileAuthorization(
         scope: scope,
         selectedAccount: selected?.account.id,
+        keepPicks: keep,
       ),
     );
 
@@ -339,7 +335,11 @@ void main() {
       expect(platform.grants, {'first', 'second'});
       expect(ok(await first.list(mimeType: mimeType)).single.id, object.id);
 
-      ok(await storage.discardAuthorization(pick: picked.account.pendingPick));
+      ok(
+        await storage.discardAuthorization(
+          pick: picked.account.pendingPick ?? '',
+        ),
+      );
       expect(platform.grants, {'first'});
       expect(await configured(), 'first');
       expect(ok(await first.list(mimeType: mimeType)).single.id, object.id);
@@ -408,14 +408,19 @@ void main() {
       await select();
       final stale = await pick('second');
       final fresh = await pick('third');
-      ok(await storage.discardAuthorization(pick: stale.account.pendingPick));
+      ok(
+        await storage.discardAuthorization(
+          pick: stale.account.pendingPick ?? '',
+        ),
+      );
       expect(platform.grants, {'first', 'third'}, reason: 'third is pending');
       ok(await commit(fresh));
+      await settle(fresh);
 
-      // Without a pick, any pending choice is dropped.
+      // A discard that names another pick changes nothing.
       final other = await pick('fourth');
-      ok(await storage.discardAuthorization());
-      expect(_failure(await commit(other)), isA<BackupStorageFailure>());
+      ok(await storage.discardAuthorization(pick: 'not-a-pick'));
+      ok(await commit(other));
     });
 
     test(
@@ -426,7 +431,7 @@ void main() {
         ok(await commit(first));
         final second = await pick('third');
         expect(_failure(await commit(second)), isA<BackupStorageFailure>());
-        await settle(first);
+        await settle(first, keep: {second.account.pendingPick ?? ''});
         ok(await commit(second));
       },
     );
@@ -474,7 +479,7 @@ void main() {
         _failure(await commit(await select())),
         isA<BackupStorageFailure>(),
       );
-      ok(await storage.discardAuthorization());
+      ok(await storage.discardAuthorization(pick: 'none'));
       await settle(null);
       expect(await store.read(), isNot(contains('pending')));
       expect(platform.grants, {'first'});
@@ -482,25 +487,38 @@ void main() {
     });
 
     group('after an interruption', () {
-      var clock = DateTime.utc(2026, 11, 30);
       late FolderBackupStorage restarted;
 
-      setUp(() {
-        clock = DateTime.utc(2026, 11, 30);
-        storage = FolderBackupStorage(store, now: () => clock);
-        restarted = FolderBackupStorage(store, now: () => clock);
-      });
+      setUp(() => restarted = FolderBackupStorage(store));
 
-      test('an abandoned pending pick is dropped once it is stale', () async {
+      Future<void> reconcile({
+        StorageSession? selected,
+        Set<String> keep = const {},
+      }) async => ok(
+        await restarted.reconcileAuthorization(
+          selectedAccount: selected?.account.id,
+          keepPicks: keep,
+        ),
+      );
+
+      test(
+        'a pending pick nothing refers to is dropped and released',
+        () async {
+          await select();
+          await pick('second');
+          await reconcile();
+          expect(platform.grants, {'first'});
+          expect(await configured(), 'first');
+        },
+      );
+
+      test('a pending pick a staged record refers to is kept', () async {
         await select();
-        await pick('second');
-        await settle(null, on: restarted);
-        expect(platform.grants, {'first', 'second'}, reason: 'still fresh');
-
-        clock = clock.add(const Duration(minutes: 16));
-        await settle(null, on: restarted);
-        expect(platform.grants, {'first'});
-        expect(await configured(), 'first');
+        final picked = await pick('second');
+        await reconcile(keep: {picked.account.pendingPick ?? ''});
+        expect(platform.grants, {'first', 'second'});
+        ok(await commit(picked));
+        expect(await configured(), 'second');
       });
 
       test('a restart after the promotion settles on the record', () async {
@@ -508,7 +526,7 @@ void main() {
         final picked = await pick('second');
         ok(await commit(picked));
 
-        await settle(first, on: restarted);
+        await reconcile(selected: first);
         expect(await configured(), 'first');
         expect(platform.grants, {'first'});
       });
@@ -518,35 +536,26 @@ void main() {
         final picked = await pick('second');
         ok(await commit(picked));
 
-        await settle(picked, on: restarted);
+        await reconcile(selected: picked);
         expect(await configured(), 'second');
         expect(platform.grants, {'second'});
       });
 
       test(
-        'a permission persisted before it was recorded is released',
+        'a permission this storage never recorded is never released',
         () async {
           await select();
-          platform.grants.add('orphan');
+          platform.grants.add('another-owner');
 
-          await settle(null, on: restarted);
-          expect(platform.grants, {'first'});
+          await reconcile();
+          expect(platform.grants, {'first', 'another-owner'});
+          expect(
+            platform.calls.where((call) => call == 'persisted'),
+            isEmpty,
+            reason: 'the app’s permissions are never enumerated',
+          );
         },
       );
-
-      test('no permission is swept while a pick is in flight', () async {
-        await select();
-        final gate = Completer<void>();
-        platform.pickGate = gate;
-        final picking = storage.authorize(interactive: true);
-        await Future<void>.delayed(Duration.zero);
-        platform.grants.add('orphan');
-
-        await settle(null);
-        expect(platform.grants, contains('orphan'));
-        gate.complete();
-        ok(await picking);
-      });
     });
 
     test(
@@ -607,15 +616,23 @@ void main() {
         isA<BackupStorageUnavailableFailure>(),
       );
     }
+    // Other operations succeeding is not a recovery of the failing write.
     ok(await session.list(mimeType: mimeType));
-    platform.nextError = 'unavailable';
-    _failure(await session.list(mimeType: mimeType));
+    ok(await storage.reconcileAuthorization());
+    expect(messages, hasLength(1));
+
+    ok(
+      await session.create(
+        name: 'bull-data-b.bip138',
+        mimeType: mimeType,
+        bytes: bytes,
+      ),
+    );
     await Future<void>.delayed(Duration.zero);
 
     expect(messages, [
-      'backup_storage.folder.failed failure=BackupStorageFailure cause=platform code=unavailable',
-      'backup_storage.folder.recovered',
-      'backup_storage.folder.failed failure=BackupStorageFailure cause=platform code=unavailable',
+      'backup_storage.folder.failed op=create failure=BackupStorageFailure cause=platform code=unavailable',
+      'backup_storage.folder.recovered op=create',
     ]);
   });
 
@@ -697,9 +714,9 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(messages, [
-      'backup_storage.folder.failed failure=BackupStorageFailure'
+      'backup_storage.folder.failed op=create failure=BackupStorageFailure'
           ' cause=platform code=quotaExceeded',
-      'backup_storage.folder.failed failure=BackupStorageFailure'
+      'backup_storage.folder.failed op=create failure=BackupStorageFailure'
           ' cause=platform code=other',
     ]);
   });

@@ -22,13 +22,14 @@ final class InMemoryStorage implements BackupStorage {
   @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
-    String? pick,
+    required String pick,
   }) async => const Ok(null);
 
   @override
   Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
     String scope = '',
     String? selectedAccount,
+    Set<String> keepPicks = const {},
   }) async => const Ok(null);
 
   @override

@@ -34,6 +34,7 @@ final class MemoryBackupStorage implements BackupStorage {
   int discards = 0;
   int reconciles = 0;
   int rollbacks = 0;
+  int dropped = 0;
   final List<String> scopes = [];
   int discoveries = 0;
   bool failAfterCreate = false;
@@ -119,10 +120,10 @@ final class MemoryBackupStorage implements BackupStorage {
   @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
-    String? pick,
+    required String pick,
   }) async {
     final pending = _pending[scope];
-    if (pending == null || (pick != null && pending.pick != pick)) {
+    if (pending == null || pending.pick != pick) {
       return const Ok(null);
     }
     _pending.remove(scope);
@@ -134,8 +135,14 @@ final class MemoryBackupStorage implements BackupStorage {
   Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
     String scope = '',
     String? selectedAccount,
+    Set<String> keepPicks = const {},
   }) async {
     reconciles++;
+    final pending = _pending[scope];
+    if (pending != null && !keepPicks.contains(pending.pick)) {
+      _pending.remove(scope);
+      dropped++;
+    }
     if (_promoted.containsKey(scope)) {
       final previous = _promoted.remove(scope);
       if (previous != null && selectedAccount != _scoped[scope]) {

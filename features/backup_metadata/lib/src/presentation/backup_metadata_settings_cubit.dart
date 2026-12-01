@@ -130,7 +130,7 @@ final class BackupMetadataSettingsCubit
     final current = state;
     if (current is! BackupMetadataSettingsConfirming || isClosed) return;
     emit(BackupMetadataSettingsLoading(current.status));
-    final off = await _configure.discardStaged(pick: current.confirmation.pick);
+    final off = await _configure.discardStaged(current.confirmation);
     if (isClosed) return;
     if (off case Err(:final failure)) {
       emit(BackupMetadataSettingsFailed(failure, current.status));

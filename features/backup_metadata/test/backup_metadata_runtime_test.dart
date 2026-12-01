@@ -970,7 +970,7 @@ void main() {
 
     test('a declined intent cannot be confirmed afterwards', () async {
       final confirmation = await stage();
-      expect(await repository().discardStaged(), isA<Ok>());
+      expect(await repository().discardStaged(confirmation), isA<Ok>());
       expect(
         await repository().include({'group'}, confirmation),
         isA<Err<void, BackupMetadataFailure>>(),
@@ -979,8 +979,8 @@ void main() {
     });
 
     test('declining drops the staged destination', () async {
-      await stage();
-      expect(await repository().discardStaged(), isA<Ok>());
+      final confirmation = await stage();
+      expect(await repository().discardStaged(confirmation), isA<Ok>());
       final status = (await repository().status()).fold(
         (value) => value,
         (_) => throw StateError('status'),
@@ -1278,11 +1278,15 @@ void main() {
       storage.discoveryAccountId = 'b';
       final staged = await stage(reselect: true);
       expect(staged, isA<Ok>());
+      final confirmation = staged.fold(
+        (value) => value,
+        (failure) => throw StateError('$failure'),
+      );
       expect(storage.accountOf('scope'), 'a', reason: 'still unconfirmed');
       expect((await run()).failure, isNull);
       expect(storage.created, 1, reason: 'the first folder keeps backing up');
 
-      expect(await repository().discardStaged(), isA<Ok>());
+      expect(await repository().discardStaged(confirmation), isA<Ok>());
       expect(storage.discards, 1);
       expect(storage.hasPending('scope'), isFalse);
       expect(storage.accountOf('scope'), 'a');

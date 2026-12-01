@@ -53,7 +53,7 @@ final class ICloudBackupStorage implements BackupStorage {
   @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
-    String? pick,
+    required String pick,
   }) async => const Ok(null);
 
   /// Signing in keeps no state to settle.
@@ -61,6 +61,7 @@ final class ICloudBackupStorage implements BackupStorage {
   Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
     String scope = '',
     String? selectedAccount,
+    Set<String> keepPicks = const {},
   }) async => const Ok(null);
 
   @override

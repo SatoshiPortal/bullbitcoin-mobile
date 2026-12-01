@@ -28,8 +28,9 @@ final class ConfigureBackupUsecase {
     bool reselect = false,
   }) => _repository.stage(destination, groups, reselect: reselect);
 
-  Future<Result<void, BackupMetadataFailure>> discardStaged({String? pick}) =>
-      _repository.discardStaged(pick: pick);
+  Future<Result<void, BackupMetadataFailure>> discardStaged(
+    BackupConfirmation confirmation,
+  ) => _repository.discardStaged(confirmation);
 
   /// Turns on for [groups] only if [confirmation] still holds.
   Future<Result<void, BackupMetadataFailure>> include(

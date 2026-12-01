@@ -40,6 +40,10 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   /// when it first appears, not on every run that repeats it.
   final Map<String, Set<String>> _failing = {};
 
+  /// Picks the user just made that no staged intent refers to yet: reconciling
+  /// must not mistake them for abandoned ones.
+  final Set<String> _inFlight = {};
+
   BackupMetadataRepositoryImpl({
     required this._store,
     required this._inventory,
@@ -63,6 +67,8 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required bool write,
   }) => _locked((state, live) async {
     final seen = <String>{};
+    // Whatever an interruption left, settled against what the journal says.
+    await _settleAll(state, live.view);
     final inventory = _value(await _inventory.read(), 'inventory.read');
     var selection = state.selection;
     final destination = selection.destination;
@@ -84,11 +90,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
 
     StorageSession? authorized;
     try {
-      // An interrupted promotion or an abandoned pick is settled before the
-      // grant is opened: the journal says which grant the user selected.
-      if (write) {
-        await _settleGrant(destination, live.view, selection.account);
-      }
       final session = await _authorize(
         destination,
         view: live.view,
@@ -598,11 +599,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       // The destination is already granted: a wallet edit reuses it without
       // asking the user to choose again.
       final reused = await _locked((state, live) async {
-        await _settleGrant(
-          destination,
-          live.view,
-          _selected(state, destination),
-        );
+        await _settle(state, destination, live.view);
         final selection = state.selection;
         if (selection.destination != destination || selection.account == null) {
           return null;
@@ -623,10 +620,18 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         try {
           if (session.account.id != selection.account) return null;
           _admit(live);
-          // A wallet-only confirmation promotes nothing and clears whatever
-          // pick an earlier interruption left pending.
-          await _discardPick(destination, live.view);
-          return _stage(state, live, destination, session, groups);
+          // A wallet-only confirmation promotes nothing. Its staged intent
+          // refers to no pick, so reconciling drops whatever an earlier
+          // interruption left pending, and nothing else.
+          final confirmation = _stage(
+            state,
+            live,
+            destination,
+            session,
+            groups,
+          );
+          await _settle(state, destination, live.view);
+          return confirmation;
         } finally {
           session.dispose();
         }
@@ -659,7 +664,12 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     StorageSession session,
     Set<String> groups,
   ) {
-    final token = state.stage(destination, session.account.id, groups);
+    final token = state.stage(
+      destination,
+      session.account.id,
+      groups,
+      pick: session.account.pendingPick,
+    );
     return BackupConfirmation(
       destination: destination,
       account: session.account.id,
@@ -673,14 +683,24 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   }
 
   @override
-  Future<Result<void, BackupMetadataFailure>> discardStaged({String? pick}) =>
-      _locked((state, live) async {
-        _admit(live);
-        final staged = state.selection.pendingDestination;
-        state.clearStaged();
-        // The declined pick never replaces the folder that works.
-        if (staged != null) await _discardPick(staged, live.view, pick: pick);
-      });
+  Future<Result<void, BackupMetadataFailure>> discardStaged(
+    BackupConfirmation confirmation,
+  ) => _locked((state, live) async {
+    _admit(live);
+    // Only the intent this confirmation staged: declining one that was
+    // replaced, or shown in another view, leaves the newer intent alone.
+    if (confirmation.session.view != live.view ||
+        state.selection.pendingToken != confirmation.token) {
+      return;
+    }
+    state.clearStaged();
+    // The declined pick never replaces the folder that works. A confirmation
+    // that reused the grant has no pick, and nothing is dropped.
+    final pick = confirmation.pick;
+    if (pick != null) {
+      await _discardPick(confirmation.destination, live.view, pick: pick);
+    }
+  });
 
   @override
   Future<Result<void, BackupMetadataFailure>> include(
@@ -698,12 +718,11 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         selection.pendingToken != confirmation.token ||
         selection.generation != confirmation.generation;
     if (stale) {
-      // This confirmation is dead: its own pick goes with it.
-      await _discardPick(
-        confirmation.destination,
-        live.view,
-        pick: confirmation.pick,
-      );
+      // This confirmation is dead: its own pick, if it made one, goes with it.
+      final pick = confirmation.pick;
+      if (pick != null) {
+        await _discardPick(confirmation.destination, live.view, pick: pick);
+      }
     }
     if (stale ||
         selection.pendingGroups.length != groups.length ||
@@ -739,10 +758,12 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     try {
       _admit(live);
     } on _OperationFailure {
-      await _discardPick(destination, live.view, pick: pick);
+      if (pick != null) {
+        await _discardPick(destination, live.view, pick: pick);
+      }
       rethrow;
     }
-    await _settleGrant(destination, live.view, _selected(state, destination));
+    await _settle(state, destination, live.view);
     if (pick != null) {
       final storage = _storages[destination];
       if (storage == null) throw const _OperationFailure.unexpected();
@@ -759,7 +780,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       );
     } finally {
       // Whichever way the journal write ended, the grant follows it.
-      await _settleGrant(destination, live.view, _selected(state, destination));
+      await _settle(state, destination, live.view);
     }
   }
 
@@ -860,55 +881,65 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     } on _OperationFailure catch (error) {
       return Err(error.failure);
     }
+    final pick = session.account.pendingPick;
+    if (pick != null) _inFlight.add(pick);
     try {
       final result = await _locked((state, live) async {
         // The chooser may have taken time: the session may have ended.
         _admit(live);
-        await _settleGrant(
-          destination,
-          live.view,
-          _selected(state, destination),
-        );
+        await _settle(state, destination, live.view);
         return action(state, live, session);
       }, opened: live);
-      if (result is Err) {
-        await _discardPick(
-          destination,
-          live.view,
-          pick: session.account.pendingPick,
-        );
+      if (result is Err && pick != null) {
+        await _discardPick(destination, live.view, pick: pick);
       }
       return result;
     } finally {
+      if (pick != null) _inFlight.remove(pick);
       session.dispose();
     }
   }
 
-  /// Best effort: the pick is dropped when it was not confirmed, and a failure
-  /// only leaves a pending choice the next pick or reconciliation replaces.
-  /// Without a [pick], whatever is pending for the view is dropped.
+  /// Best effort: drops the pick the user did not confirm. It names the pick:
+  /// another one, made since, is never dropped by mistake.
   Future<void> _discardPick(
     BackupDestination destination,
     String view, {
-    String? pick,
+    required String pick,
   }) async {
     final storage = _storages[destination];
     if (storage == null) return;
     await storage.discardAuthorization(scope: view, pick: pick).then((_) {});
   }
 
-  /// Best effort: settles what an interruption left, given the account the
-  /// journal selects.
-  Future<void> _settleGrant(
+  /// Best effort: settles what an interruption left for [destination] against
+  /// what the journal says: the account it selects, and the picks its staged
+  /// intent (or a pick in flight) still refers to. Anything else pending can
+  /// no longer be confirmed.
+  Future<void> _settle(
+    BackupMetadataState state,
     BackupDestination destination,
     String view,
-    String? selectedAccount,
   ) async {
     final storage = _storages[destination];
     if (storage == null) return;
+    final selection = state.selection;
+    final staged = selection.pendingDestination == destination
+        ? selection.pendingPick
+        : null;
     await storage
-        .reconcileAuthorization(scope: view, selectedAccount: selectedAccount)
+        .reconcileAuthorization(
+          scope: view,
+          selectedAccount: _selected(state, destination),
+          keepPicks: {?staged, ..._inFlight},
+        )
         .then((_) {});
+  }
+
+  Future<void> _settleAll(BackupMetadataState state, String view) async {
+    for (final destination in _storages.keys) {
+      await _settle(state, destination, view);
+    }
   }
 
   Future<void> _delete(

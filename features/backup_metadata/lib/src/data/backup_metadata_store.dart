@@ -43,6 +43,10 @@ typedef BackupSelection = ({
   /// was shown with.
   String? pendingToken,
   Set<String> pendingGroups,
+
+  /// The identity of the destination's own pending choice (a folder pick)
+  /// that the staged intent refers to; null when the grant was reused.
+  String? pendingPick,
 });
 
 String randomHex(int bytes) {
@@ -97,6 +101,7 @@ final class BackupMetadataStore {
       try {
         state.execute('PRAGMA synchronous = FULL');
         await _initializeWhenFree(state);
+        _ensureColumns(state);
         _ensureView(state, view);
         return await action(BackupMetadataState._(state, view));
       } finally {
@@ -230,6 +235,18 @@ final class BackupMetadataStore {
     }
   }
 
+  /// A journal prepared before a column existed gains it here, under the
+  /// journal guard.
+  void _ensureColumns(Database state) {
+    final columns = {
+      for (final row in state.select('PRAGMA table_info(selection)'))
+        row['name'] as String,
+    };
+    if (!columns.contains('pending_pick')) {
+      state.execute('ALTER TABLE selection ADD COLUMN pending_pick TEXT');
+    }
+  }
+
   void _ensureView(Database state, String view) {
     state.execute(
       '''INSERT INTO selection (view, generation, lineage) VALUES (?, 0, ?)
@@ -303,7 +320,7 @@ final class BackupMetadataStore {
         view TEXT PRIMARY KEY, destination TEXT, account TEXT,
         generation INTEGER NOT NULL, lineage TEXT NOT NULL,
         pending_destination TEXT, pending_account TEXT,
-        pending_token TEXT, pending_groups TEXT
+        pending_token TEXT, pending_groups TEXT, pending_pick TEXT
       );
       CREATE TABLE included_groups (
         view TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (view, id)
@@ -372,6 +389,7 @@ final class BackupMetadataState {
           : BackupDestination.values.byName(pending),
       pendingAccount: row['pending_account'] as String?,
       pendingToken: row['pending_token'] as String?,
+      pendingPick: row['pending_pick'] as String?,
       pendingGroups: {
         for (final id in ((row['pending_groups'] as String?) ?? '').split(','))
           if (id.isNotEmpty) id,
@@ -393,16 +411,18 @@ final class BackupMetadataState {
   String stage(
     BackupDestination destination,
     String account,
-    Set<String> groups,
-  ) {
+    Set<String> groups, {
+    String? pick,
+  }) {
     final token = randomHex(16);
     _db.execute(
-      'UPDATE selection SET pending_destination = ?, pending_account = ?, pending_token = ?, pending_groups = ? WHERE view = ?',
+      'UPDATE selection SET pending_destination = ?, pending_account = ?, pending_token = ?, pending_groups = ?, pending_pick = ? WHERE view = ?',
       [
         destination.name,
         account,
         token,
         (groups.toList()..sort()).join(','),
+        pick,
         _view,
       ],
     );
@@ -410,7 +430,7 @@ final class BackupMetadataState {
   }
 
   void clearStaged() => _db.execute(
-    'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL WHERE view = ?',
+    'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
     [_view],
   );
 
@@ -424,7 +444,7 @@ final class BackupMetadataState {
         previous.destination != destination || previous.account != account;
     _atomic(() {
       _db.execute(
-        'UPDATE selection SET destination = ?, account = ?, generation = ?, pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL WHERE view = ?',
+        'UPDATE selection SET destination = ?, account = ?, generation = ?, pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
         [
           destination?.name,
           account,

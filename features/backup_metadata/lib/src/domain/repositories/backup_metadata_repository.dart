@@ -41,11 +41,13 @@ abstract interface class BackupMetadataRepository {
     required bool reselect,
   });
 
-  /// Drops a staged destination the user declined, and the pending choice
-  /// that came with it: [pick] only, or any pending choice of the view when
-  /// there is none.
+  /// Drops the staged destination of [confirmation] that the user declined,
+  /// and the pending choice that came with it. A confirmation that no longer
+  /// matches the staged intent (replaced, or from another view) drops nothing.
   @useResult
-  Future<Result<void, BackupMetadataFailure>> discardStaged({String? pick});
+  Future<Result<void, BackupMetadataFailure>> discardStaged(
+    BackupConfirmation confirmation,
+  );
 
   /// Turns the feature on for [groups] in one conditional write, only if the
   /// single-use identifier, the destination, the account, the generation, the

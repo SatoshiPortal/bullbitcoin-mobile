@@ -58,7 +58,7 @@ final class GoogleDriveBackupStorage implements BackupStorage {
   @override
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
-    String? pick,
+    required String pick,
   }) async => const Ok(null);
 
   /// Signing in keeps no state to settle.
@@ -66,6 +66,7 @@ final class GoogleDriveBackupStorage implements BackupStorage {
   Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
     String scope = '',
     String? selectedAccount,
+    Set<String> keepPicks = const {},
   }) async => const Ok(null);
 
   /// Signs in to read another account's app folder. The sign-in owner is

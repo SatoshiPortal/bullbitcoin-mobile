@@ -39,25 +39,28 @@ abstract interface class BackupStorage {
     required String pick,
   });
 
-  /// Drops the pending choice of [scope]: only the one identified by [pick],
-  /// or any when [pick] is null. The configured grant is untouched, and the
+  /// Drops the pending choice of [scope] identified by [pick], and only it:
+  /// a newer choice is spared. The configured grant is untouched, and the
   /// choice is released unless something else still uses it.
   @useResult
   Future<Result<void, BackupStorageFailure>> discardAuthorization({
     String scope = '',
-    String? pick,
+    required String pick,
   });
 
   /// Settles what an interruption may have left for [scope], given the
-  /// [selectedAccount] (a [StorageAccount.id]) the caller's record selects, or
-  /// null for none: a promotion whose choice the record does not select is
-  /// rolled back, one it selects releases the old grant, an abandoned pending
-  /// choice is dropped, and permissions no scope refers to are released. A
-  /// no-op for backends that keep no such state.
+  /// [selectedAccount] (a [StorageAccount.id]) the caller's own record selects,
+  /// or null for none: a promotion whose choice the record does not select is
+  /// rolled back, and one it selects releases the old grant. A pending choice
+  /// that is not among [keepPicks] (the ones the caller's staged records still
+  /// refer to) can no longer be confirmed and is dropped. Only trees this
+  /// storage recorded are ever released. A no-op for backends that keep no
+  /// such state.
   @useResult
   Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
     String scope = '',
     String? selectedAccount,
+    Set<String> keepPicks = const {},
   });
 
   /// Opens a temporary view of a destination to find restore files.
