@@ -1571,6 +1571,21 @@ void main() {
     });
   });
 
+  test('a discovered backup carries the name of its location', () async {
+    await enable();
+    await run();
+    storage.displayName = 'Documents';
+    final found = (await repository().discover(storage.destination))
+        .fold((value) => value, (failure) => throw StateError('$failure'));
+    expect(found, isNotEmpty);
+    expect(found.first.locationName, 'Documents');
+
+    storage.displayName = null;
+    final unnamed = (await repository().discover(storage.destination))
+        .fold((value) => value, (failure) => throw StateError('$failure'));
+    expect(unnamed.first.locationName, isNull);
+  });
+
   group('the name of the folder or account is kept with the selection', () {
     Future<BackupSummary> summary() async => (await repository().summary())
         .fold((value) => value, (_) => throw StateError('summary'));

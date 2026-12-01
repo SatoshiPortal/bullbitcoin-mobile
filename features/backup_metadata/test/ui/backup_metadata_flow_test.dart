@@ -357,25 +357,29 @@ void main() {
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
 
-  DiscoveredBackup backup({BackupContent? content, BackupGroup? group}) =>
-      DiscoveredBackup(
-        group: group ?? repository.group,
-        destination: BackupDestination.googleDrive,
-        storedAt: DateTime.utc(2026, 11, 1),
-        content:
-            content ??
-            BackupContent(
-              excluded: excludedInFile,
-              labels: LabelsSnapshot(
-                records: const [],
-                unattributedCount: 0,
-                skippedCount: 0,
-              ),
-              wallets: const [],
-              derivations: const [],
-            ),
-        scope: secrets.live,
-      );
+  DiscoveredBackup backup({
+    BackupContent? content,
+    BackupGroup? group,
+    String? locationName,
+  }) => DiscoveredBackup(
+    group: group ?? repository.group,
+    destination: BackupDestination.googleDrive,
+    locationName: locationName,
+    storedAt: DateTime.utc(2026, 11, 1),
+    content:
+        content ??
+        BackupContent(
+          excluded: excludedInFile,
+          labels: LabelsSnapshot(
+            records: const [],
+            unattributedCount: 0,
+            skippedCount: 0,
+          ),
+          wallets: const [],
+          derivations: const [],
+        ),
+    scope: secrets.live,
+  );
 
   Future<void> pump(
     WidgetTester tester, {
@@ -1519,6 +1523,51 @@ void main() {
       await tapText(tester, l10n.continueAction);
       expect(find.text(l10n.restorePreviewTitle), findsOneWidget);
     }
+
+    testWidgets('the header names the picked folder', (tester) async {
+      repository.found = [
+        DiscoveredBackup(
+          group: repository.group,
+          destination: BackupDestination.folder,
+          storedAt: DateTime.utc(2026, 11, 1),
+          locationName: 'Documents',
+          content: BackupContent(
+            labels: LabelsSnapshot(
+              records: const [],
+              unattributedCount: 0,
+              skippedCount: 0,
+            ),
+            wallets: const [],
+            derivations: const [],
+          ),
+          scope: secrets.live,
+        ),
+      ];
+      await pump(
+        tester,
+        destinations: const [
+          BackupDestination.googleDrive,
+          BackupDestination.folder,
+        ],
+      );
+      await tapText(tester, l10n.restoreBackup);
+      await tapText(tester, l10n.customLocation);
+      await tapText(tester, l10n.continueAction);
+
+      expect(find.text(l10n.inPlace('Documents')), findsOneWidget);
+      expect(find.text(l10n.inPlace(l10n.customLocation)), findsNothing);
+    });
+
+    testWidgets('a folder without a name falls back to the provider', (
+      tester,
+    ) async {
+      repository.found = [backup()];
+      await pump(tester);
+      await tapText(tester, l10n.restoreBackup);
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(find.text(l10n.inPlace(l10n.googleDrive)), findsOneWidget);
+    });
 
     testWidgets('Back from the preview returns to the found backups', (
       tester,

@@ -180,6 +180,7 @@ final class MemoryBackupStorage implements BackupStorage {
         this,
         discoveryAccountId,
         accounts.putIfAbsent(discoveryAccountId, () => {}),
+        name: displayName,
       ),
     );
   }
