@@ -3,11 +3,11 @@ import 'package:meta/meta.dart';
 /// What the native rescue found on disk.
 ///
 /// [empty] is the only value that means "no store": the current cipher, the
-/// two historical ones, and the two ambiguous classifications are all evidence
-/// of something that must not be read as a fresh install.
+/// historical ones, and the two ambiguous classifications are all evidence of
+/// something that must not be read as a fresh install.
 enum LegacyStoreFormat { empty, gcm, esp, cbc, mixed, unknown }
 
-enum LegacyAuthorizationStatus { authorized, rejected, locked }
+enum LegacyRevealStatus { authorized, rejected, locked }
 
 /// The result of a read-only inspection.
 final class LegacyInspection {
@@ -39,32 +39,24 @@ final class LegacyPreparation {
   });
 }
 
-/// The outcome of a PIN comparison. A grant exists only when authorized.
-final class LegacyAuthorization {
-  final LegacyAuthorizationStatus status;
-  final String? grant;
-  final Duration retryAfter;
-
-  const LegacyAuthorization({
-    required this.status,
-    required this.retryAfter,
-    this.grant,
-  });
-}
-
-/// The seed entries one authorized read could serve, and the seed names it
-/// could not open.
+/// The outcome of one reveal.
 ///
-/// A damaged value is reported per entry, so a readable wallet beside it is
-/// still rescued: [seeds] are the entries whose stored value was returned,
-/// [unreadable] are the `seed_<fingerprint>` names the native side found but
-/// could not authenticate or decode. Both together are the inventory the
+/// [seeds] are present only when the historical PIN was accepted (or was not
+/// required): the stored `seed_<fingerprint>` values, and the seed names the
+/// native read found but could not open. Both together are the inventory the
 /// store holds, which is what a count check must compare against.
-final class LegacySeedInventory {
+final class LegacyRevealReply {
+  final LegacyRevealStatus status;
+  final Duration retryAfter;
   final Map<String, String> seeds;
   final List<String> unreadable;
 
-  const LegacySeedInventory({required this.seeds, required this.unreadable});
+  const LegacyRevealReply({
+    required this.status,
+    this.retryAfter = Duration.zero,
+    this.seeds = const {},
+    this.unreadable = const [],
+  });
 
   /// Every `seed_` entry the read found, readable or not.
   int get length => seeds.length + unreadable.length;
@@ -81,13 +73,12 @@ abstract interface class LegacyRescueTransport {
 
   Future<LegacyPreparation> prepare();
 
-  Future<LegacyAuthorization> authorize(String pin);
+  /// Compares [pin] with the historical one and returns the seeds when it is
+  /// accepted. A store with no historical PIN answers to an empty [pin].
+  Future<LegacyRevealReply> reveal(String pin);
 
-  /// The whitelisted seed entries: served ones keyed by `seed_<fingerprint>`,
-  /// and the seed names whose own value could not be opened.
-  Future<LegacySeedInventory> readSeeds(String grant);
-
-  /// Revokes the native grant. Idempotent.
+  /// Revokes the engine's pending read and the session it prepared.
+  /// Idempotent.
   Future<void> lock();
 }
 

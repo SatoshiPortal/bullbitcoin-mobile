@@ -378,7 +378,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'DatabaseCipherUnavailable',
       'DatabaseNotReady',
       'DatabaseViewsUnsupported',
-      // terminal legacy rescue (FSS9): admission, authorization and handles
+      // terminal legacy rescue (FSS9): admission, one reveal and handles
       'LegacyRescue', 'LegacyRescueAdmission', 'LegacyRescueNotApplicable',
       'LegacyRescueNotApplicableReason', 'LegacyRescueBlocked',
       'LegacyRescueBlockedReason', 'LegacyRescueReady', 'LegacyRescueState',
@@ -387,9 +387,8 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'LegacyPinRejectedFailure', 'LegacyPinLockedFailure',
       'LegacyRescueThrottleUnavailableFailure',
       'LegacyRescueNotAuthorizedFailure', 'LegacyRescueUnavailableFailure',
-      'LegacyRescueInUseFailure', 'LegacyRescueCancellation',
-      'LegacySeed', 'LegacySeedKind', 'LegacySeedView',
-      'LegacySeedEntry', 'UnreadableLegacySeed',
+      'LegacyRescueCancellation',
+      'LegacySeed', 'LegacySeedView',
       'LegacyRescueProbe', 'LegacyRescuePresence',
       // views
       'ViewId',
@@ -591,8 +590,8 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
     );
   });
   test('a legacy seed handle has no material accessor', () {
-    // The handle names one wallet; its words and bytes reach a screen only
-    // through LegacySeedView. A getter here would hand them to any host code.
+    // The handle names one wallet; its words reach a screen only through
+    // LegacySeedView. A getter here would hand them to any host code.
     final unit = parseString(content: read('lib/src/domain/legacy_seed.dart'))
         .unit;
     final seed = unit.declarations.whereType<ClassDeclaration>().singleWhere(
@@ -622,9 +621,10 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
 
     expect(
       exposed,
-      unorderedEquals(['kind', 'isCurrent']),
+      unorderedEquals(['fingerprint', 'hasPassphrase', 'isCurrent']),
       reason:
-          'LegacySeed exposes identity and currency only, never its material',
+          'LegacySeed exposes identity and the requirement flag only, never '
+          'its words or a passphrase',
     );
   });
 }

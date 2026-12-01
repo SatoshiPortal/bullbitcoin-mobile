@@ -12,11 +12,10 @@ import 'package:secrets/src/domain/domain.dart';
 /// [LegacyRescueFailure]s here and nowhere else.
 ///
 /// The stored seed values are parsed and checked here too, before a handle
-/// exists: a value that is not a legacy seed record, or that does not derive
-/// the fingerprint it is filed under, is reported as one unreadable entry. A
-/// store-wide mismatch (another count, a duplicated fingerprint, a name that is
-/// not a seed) still fails the whole read, so a partial inventory can never
-/// look complete.
+/// exists. Only a BIP39 mnemonic is served: a value stored as raw bytes, a
+/// different record shape, or one that does not derive the fingerprint it is
+/// filed under refuses the whole reveal, so a list the screen shows is never
+/// missing a wallet the previous install held.
 final class LegacyRescueRepository {
   static const _seedPrefix = 'seed_';
 
@@ -40,52 +39,35 @@ final class LegacyRescueRepository {
     };
   }
 
-  @useResult
-  Future<Result<LegacyAuthorization, LegacyRescueFailure>> authorize(
-    String pin,
-  ) async {
-    // The caller decides whether an impossible guess should spend a counted
-    // attempt; a store with no PIN authorizes on an empty submission.
-    final result = await _guard(() => _transport.authorize(pin));
-    return switch (result) {
-      Err(:final failure) => Err(failure),
-      Ok(:final value) => switch (value.status) {
-        LegacyAuthorizationStatus.authorized => Ok(value),
-        LegacyAuthorizationStatus.rejected => const Err(
-          LegacyPinRejectedFailure(),
-        ),
-        LegacyAuthorizationStatus.locked => Err(
-          LegacyPinLockedFailure(value.retryAfter),
-        ),
-      },
-    };
-  }
-
-  /// The previous install's seed inventory, one entry per prepared seed.
+  /// Compares [pin] with the historical one and returns the phrases when it is
+  /// accepted.
   ///
   /// [expectedCount] is the count `prepare` reported, readable and unreadable
-  /// entries together. A store that now holds a different number of seeds — or
-  /// two names that resolve to the same fingerprint — is not the store the host
-  /// prepared, so nothing is returned. A seed-named entry the native read could
-  /// not open keeps its fingerprint as [UnreadableLegacySeed], so the wallets
-  /// beside it are still served.
+  /// entries together: a store that now holds a different number of seeds is
+  /// not the store the screen prepared, so nothing is returned.
   @useResult
-  Future<Result<List<LegacySeedEntry>, LegacyRescueFailure>> readSeeds(
-    String grant,
-    SessionScope scope,
-    int expectedCount,
-  ) async {
+  Future<Result<List<LegacySeed>, LegacyRescueFailure>> reveal(
+    String pin, {
+    required int expectedCount,
+    required LegacySeedScope scope,
+  }) async {
     if (expectedCount <= 0) {
-      // No prepared inventory to read: an empty one is ambiguous, never a
-      // successful read, so the native side is not even asked.
+      // No prepared inventory to reveal: an empty one is ambiguous, never a
+      // successful reveal, so the native side is not even asked.
       return const Err(
         LegacyStoreUnavailableFailure(LegacyStoreProblem.inconsistent),
       );
     }
-    final result = await _guard(() => _transport.readSeeds(grant));
+    final result = await _guard(() => _transport.reveal(pin));
     return switch (result) {
       Err(:final failure) => Err(failure),
-      Ok(:final value) => _seeds(value, scope, expectedCount),
+      Ok(:final value) => switch (value.status) {
+        LegacyRevealStatus.authorized => _seeds(value, scope, expectedCount),
+        LegacyRevealStatus.rejected => const Err(LegacyPinRejectedFailure()),
+        LegacyRevealStatus.locked => Err(
+          LegacyPinLockedFailure(value.retryAfter),
+        ),
+      },
     };
   }
 
@@ -124,16 +106,21 @@ final class LegacyRescueRepository {
     _ => const LegacyStoreUnavailableFailure(LegacyStoreProblem.unreadable),
   };
 
-  static Result<List<LegacySeedEntry>, LegacyRescueFailure> _seeds(
-    LegacySeedInventory inventory,
-    SessionScope scope,
+  static Result<List<LegacySeed>, LegacyRescueFailure> _seeds(
+    LegacyRevealReply reply,
+    LegacySeedScope scope,
     int expectedCount,
   ) {
-    if (inventory.length != expectedCount) {
+    if (reply.length != expectedCount) {
       // The store is not the one that was prepared: retry, do not guess.
       return const Err(
         LegacyStoreUnavailableFailure(LegacyStoreProblem.changed),
       );
+    }
+    if (reply.unreadable.isNotEmpty) {
+      // A seed the native read could not open is still a wallet the user held:
+      // showing the others would present a partial backup as whole.
+      return const Err(LegacySeedUnreadableFailure());
     }
     final fingerprints = <String>{};
     // The native side returns seed entries only. A name that is not one, or a
@@ -150,30 +137,24 @@ final class LegacyRescueRepository {
       return fingerprint;
     }
 
-    final seeds = <LegacySeedEntry>[];
-    for (final entry in inventory.seeds.entries) {
+    final seeds = <LegacySeed>[];
+    for (final entry in reply.seeds.entries) {
       final fingerprint = claim(entry.key);
       if (fingerprint == null) return const Err(LegacySeedUnreadableFailure());
-      seeds.add(
-        _seed(fingerprint, entry.value, scope) ??
-            UnreadableLegacySeed(fingerprint.hex),
-      );
-    }
-    for (final name in inventory.unreadable) {
-      final fingerprint = claim(name);
-      if (fingerprint == null) return const Err(LegacySeedUnreadableFailure());
-      seeds.add(UnreadableLegacySeed(fingerprint.hex));
+      final seed = _seed(fingerprint, entry.value, scope);
+      if (seed == null) return const Err(LegacySeedUnreadableFailure());
+      seeds.add(seed);
     }
     seeds.sort((a, b) => a.fingerprint.compareTo(b.fingerprint));
     return Ok(List.unmodifiable(seeds));
   }
 
-  /// A seed that could be handed back exactly as it was stored, or null when
-  /// its value is not something this rescue can serve.
+  /// A phrase that could be served, or null when its stored value is not one
+  /// this rescue may show.
   static LegacySeed? _seed(
     Fingerprint fingerprint,
     String value,
-    SessionScope scope,
+    LegacySeedScope scope,
   ) {
     final Object? decoded;
     try {
@@ -183,62 +164,49 @@ final class LegacyRescueRepository {
     }
     if (decoded is! Map<String, dynamic>) return null;
 
-    final material = switch (decoded['runtimeType']) {
-      'mnemonic' => _mnemonic(decoded),
-      'bytes' => _bytes(decoded),
-      _ => null,
-    };
-    if (material == null) return null;
-    if (!_derives(fingerprint, material)) return null;
+    final words = _words(decoded);
+    if (words == null) return null;
+    final passphrase = decoded['passphrase'];
+    if (passphrase != null && passphrase is! String) return null;
+    if (!_derives(fingerprint, words, passphrase as String?)) return null;
 
     return LegacySeed.legacy(
       fingerprint.hex,
-      material is LegacyMnemonicMaterial
-          ? LegacySeedKind.mnemonic
-          : LegacySeedKind.bytes,
-      material,
+      passphrase != null && passphrase.isNotEmpty,
+      words,
       scope,
     );
   }
 
-  static LegacySeedMaterial? _mnemonic(Map<String, dynamic> json) {
+  /// The BIP39 words of one stored record, or null for any other shape.
+  static List<String>? _words(Map<String, dynamic> json) {
+    if (json['runtimeType'] != 'mnemonic') return null;
     final words = json['mnemonicWords'];
-    final passphrase = json['passphrase'];
     if (words is! List || words.isEmpty) return null;
-    if (passphrase != null && passphrase is! String) return null;
     final list = <String>[];
     for (final word in words) {
       if (word is! String || word.isEmpty) return null;
       list.add(word);
     }
-    return LegacyMnemonicMaterial(list, passphrase as String?);
+    return list;
   }
 
-  static LegacySeedMaterial? _bytes(Map<String, dynamic> json) {
-    final bytes = json['bytes'];
-    if (bytes is! List || bytes.isEmpty) return null;
-    final list = <int>[];
-    for (final byte in bytes) {
-      if (byte is! int || byte < 0 || byte > 255) return null;
-      list.add(byte);
-    }
-    return LegacyBytesMaterial(list);
-  }
-
-  /// Whether [material] derives the fingerprint the previous install filed it
-  /// under. Serving it otherwise would hand one wallet's keys as another's.
-  static bool _derives(Fingerprint expected, LegacySeedMaterial material) {
+  /// Whether the words, with the passphrase the previous install stored, derive
+  /// the fingerprint they are filed under. Serving them otherwise would hand
+  /// one wallet's keys as another's.
+  static bool _derives(
+    Fingerprint expected,
+    List<String> words,
+    String? passphrase,
+  ) {
     final deriver = FingerprintDeriver();
     Uint8List seed;
     try {
-      seed = switch (material) {
-        LegacyMnemonicMaterial(:final words, :final passphrase) => deriver.seed(
-          words,
-          passphrase: passphrase ?? '',
-          language: Language.english,
-        ),
-        LegacyBytesMaterial(:final bytes) => Uint8List.fromList(bytes),
-      };
+      seed = deriver.seed(
+        words,
+        passphrase: passphrase ?? '',
+        language: Language.english,
+      );
     } on Exception {
       return false;
     } on ArgumentError {

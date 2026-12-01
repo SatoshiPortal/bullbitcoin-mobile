@@ -71,9 +71,9 @@ final class LegacyPreferencesSnapshot {
     /**
      * A digest of the exact store bytes this snapshot read.
      *
-     * It binds what an authorization was granted against to what a later read
-     * opens: a store replaced between the two has a different stamp even when
-     * it holds the same number of seeds. It is derived from the ciphertext
+     * It binds the store authenticated during preparation to what a later
+     * reveal opens: a store replaced between the two has a different stamp even
+     * when it holds the same number of seeds. It is derived from the ciphertext
      * files and never from a decrypted value, and it never leaves this package.
      * A missing file is part of the digest too, so deleting one is a change.
      */

@@ -1,172 +1,85 @@
 import 'package:primitives/primitives.dart';
 import 'package:startup/testing.dart';
 
-typedef RescueInspectHandler =
+typedef RescueOpenHandler =
     Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> Function();
-typedef RescueAuthorizeHandler =
-    Future<Result<void, LegacyRescueFailure>> Function(String pin);
-typedef RescueReadHandler =
-    Future<Result<LegacyRescueSecret, LegacyRescueFailure>> Function(
-      LegacyRescueWalletRef wallet,
+typedef RescueRevealHandler =
+    Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> Function(
+      String pin,
     );
 
-final class FakeLegacyRescueSecret implements LegacyRescueSecret {
-  final String walletId;
+/// One revealed phrase of a scripted rescue. It carries no words: the sealed
+/// viewer of the package is what paints them, and this fake only stands in for
+/// its handle.
+final class FakeLegacyRescuePhrase implements LegacyRescuePhrase {
+  @override
+  final bool hasPassphrase;
 
   @override
-  final LegacyRescueRecoveryKind recovery;
+  bool isCurrent;
 
-  const FakeLegacyRescueSecret(
-    this.walletId, {
-    this.recovery = LegacyRescueRecoveryKind.mnemonic,
-  });
-
-  @override
-  bool get isCurrent => true;
+  FakeLegacyRescuePhrase({this.hasPassphrase = false, this.isCurrent = true});
 }
 
 final class FakeRescuePort implements LegacyRescuePort {
   FakeRescuePort({
-    RescueInspectHandler? onInspect,
-    RescueAuthorizeHandler? onAuthorize,
-    RescueReadHandler? onRead,
-    bool pinRequired = false,
-  }) : onInspect =
-           onInspect ??
-           (() async => Ok(legacyRescueReady(pinRequired: pinRequired))),
-       onAuthorize = onAuthorize ?? ((_) async => const Ok(null)),
-       onRead =
-           onRead ?? ((wallet) async => Ok(FakeLegacyRescueSecret(wallet.id)));
+    RescueOpenHandler? onOpen,
+    RescueRevealHandler? onReveal,
+    Future<Result<void, LegacyRescueFailure>> Function()? onClose,
+  }) : onOpen = onOpen ?? (() async => Ok(legacyRescueReady())),
+       onReveal =
+           onReveal ??
+           ((_) async => Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()])),
+       onClose = onClose ?? (() async => const Ok(null));
 
-  RescueInspectHandler onInspect;
-  RescueAuthorizeHandler onAuthorize;
-  RescueReadHandler onRead;
+  RescueOpenHandler onOpen;
+  RescueRevealHandler onReveal;
+  Future<Result<void, LegacyRescueFailure>> Function() onClose;
 
-  int inspectCalls = 0;
-  int authorizeCalls = 0;
-  int readCalls = 0;
-  int revokeCalls = 0;
-  String? lastPin;
-  Future<Result<void, LegacyRescueFailure>> Function()? onRevoke;
+  int openCalls = 0;
+  int revealCalls = 0;
+  int closeCalls = 0;
+
+  /// Every PIN submitted, in order. Test input only.
+  final List<String> pins = [];
 
   @override
-  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> inspect() {
-    inspectCalls++;
-    return onInspect();
+  Future<Result<LegacyRescueAdmission, LegacyRescueFailure>> open() {
+    openCalls++;
+    return onOpen();
   }
 
   @override
-  Future<Result<void, LegacyRescueFailure>> authorize(String pin) {
-    authorizeCalls++;
-    lastPin = pin;
-    return onAuthorize(pin);
-  }
-
-  @override
-  Future<Result<LegacyRescueSecret, LegacyRescueFailure>> readSecret(
-    LegacyRescueWalletRef wallet,
+  Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> reveal(
+    String pin,
   ) {
-    readCalls++;
-    return onRead(wallet);
+    revealCalls++;
+    pins.add(pin);
+    return onReveal(pin);
   }
 
   @override
-  Future<Result<void, LegacyRescueFailure>> revoke() {
-    revokeCalls++;
-    return onRevoke?.call() ?? Future.value(const Ok(null));
-  }
-}
-
-final class FakeLabelsSnapshotPort implements LegacyLabelsSnapshotPort {
-  FakeLabelsSnapshotPort({
-    Future<Result<LegacyLabelsSnapshotStatus, LegacyRescueFailure>>? capture,
-    int count = 3,
-    int revision = 1,
-  }) : onCapture =
-           capture ??
-           Future.value(
-             Ok(LegacyLabelsSnapshotStatus(count: count, revision: revision)),
-           );
-
-  Future<Result<LegacyLabelsSnapshotStatus, LegacyRescueFailure>> onCapture;
-  int calls = 0;
-
-  @override
-  Future<Result<LegacyLabelsSnapshotStatus, LegacyRescueFailure>> capture() {
-    calls++;
-    return onCapture;
-  }
-}
-
-final class FakeLabelsSavePort implements LegacyLabelsSavePort {
-  FakeLabelsSavePort({Future<Result<void, LegacyRescueFailure>>? save})
-    : onSave = save ?? Future.value(const Ok(null));
-
-  Future<Result<void, LegacyRescueFailure>> onSave;
-  int calls = 0;
-
-  @override
-  Future<Result<void, LegacyRescueFailure>> save() {
-    calls++;
-    return onSave;
-  }
-}
-
-final class FakeLabelsVerifyPort implements LegacyLabelsVerifyPort {
-  FakeLabelsVerifyPort({Future<Result<void, LegacyRescueFailure>>? verify})
-    : onVerify = verify ?? Future.value(const Ok(null));
-
-  Future<Result<void, LegacyRescueFailure>> onVerify;
-  int calls = 0;
-
-  @override
-  Future<Result<void, LegacyRescueFailure>> verify() {
-    calls++;
-    return onVerify;
+  Future<Result<void, LegacyRescueFailure>> close() {
+    closeCalls++;
+    return onClose();
   }
 }
 
 LegacyRescueReady legacyRescueReady({
   bool pinRequired = false,
-  List<String> wallets = const ['w1', 'w2'],
-  Set<String> unreadable = const {},
-  Set<String> bytesOnly = const {},
+  int seedCount = 2,
   Duration pinLockout = Duration.zero,
-}) {
-  return LegacyRescueReady(
-    pinRequired: pinRequired,
-    wallets: [
-      for (final id in wallets)
-        LegacyRescueWallet(
-          ref: LegacyRescueWalletRef(id),
-          isReadable: !unreadable.contains(id),
-          recovery: bytesOnly.contains(id)
-              ? LegacyRescueRecoveryKind.bytesOnly
-              : null,
-        ),
-    ],
-    pinLockout: pinLockout,
-  );
-}
+}) => LegacyRescueReady(
+  pinRequired: pinRequired,
+  seedCount: seedCount,
+  pinLockout: pinLockout,
+);
 
-LegacyRescueCubit buildLegacyRescueCubit({
-  FakeRescuePort? rescue,
-  FakeLabelsSnapshotPort? labelsSnapshot,
-  FakeLabelsSavePort? labelsSave,
-  FakeLabelsVerifyPort? labelsVerify,
-}) {
+LegacyRescueCubit buildLegacyRescueCubit({LegacyRescuePort? rescue}) {
   final port = rescue ?? FakeRescuePort();
   return LegacyRescueCubit(
-    inspect: InspectLegacyRescueUsecase(port),
-    authorizePin: AuthorizeLegacyRescuePinUsecase(port),
-    readSecret: ReadLegacyRescueSecretUsecase(port),
+    open: OpenLegacyRescueUsecase(port),
+    reveal: RevealLegacyRescueUsecase(port),
     release: ReleaseLegacyRescueUsecase(port),
-    readLabelsSnapshot: ReadLegacyLabelsSnapshotUsecase(
-      labelsSnapshot ?? FakeLabelsSnapshotPort(),
-    ),
-    saveLabels: SaveLegacyLabelsUsecase(labelsSave ?? FakeLabelsSavePort()),
-    verifyLabels: VerifyLegacyLabelsUsecase(
-      labelsVerify ?? FakeLabelsVerifyPort(),
-    ),
   );
 }

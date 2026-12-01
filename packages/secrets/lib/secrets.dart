@@ -11,8 +11,7 @@ library;
 
 export 'src/domain/database_open_failure.dart';
 export 'src/domain/legacy_rescue_state.dart';
-export 'src/domain/legacy_seed.dart'
-    show LegacySeed, LegacySeedEntry, LegacySeedKind, UnreadableLegacySeed;
+export 'src/domain/legacy_seed.dart' show LegacySeed;
 export 'src/domain/wallet_registration.dart'
     show WalletRegistration, WalletSelection, WalletSigner;
 export 'src/public/keychains.dart' show SilentPaymentKeychain, SwapKeychain;

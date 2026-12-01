@@ -235,9 +235,11 @@ final class LegacyStoreUnavailableFailure extends LegacyRescueFailure {
     : super('legacy store unavailable');
 }
 
-/// A stored seed entry could not be honoured: its value is not a legacy seed
-/// record, or it does not derive the fingerprint it is filed under. Nothing
-/// was skipped and nothing was served.
+/// A stored seed entry could not be honoured: its value is not a BIP39
+/// mnemonic, or it does not derive the fingerprint it is filed under.
+///
+/// The whole reveal is refused rather than dropping that wallet: a list that
+/// silently omitted a seed would look like a complete backup.
 final class LegacySeedUnreadableFailure extends LegacyRescueFailure {
   const LegacySeedUnreadableFailure() : super('legacy seed unreadable');
 }
@@ -266,17 +268,6 @@ final class LegacyRescueThrottleUnavailableFailure extends LegacyRescueFailure {
 final class LegacyRescueNotAuthorizedFailure extends LegacyRescueFailure {
   const LegacyRescueNotAuthorizedFailure()
     : super('legacy rescue not authorized');
-}
-
-/// The engine that owns the previous install's storage already has a live
-/// rescue session.
-///
-/// One engine holds one grant. A second open would prepare over the first
-/// session's grant, and its close would revoke that grant, so it is refused
-/// before anything native runs. Close the live session first; nothing here
-/// inspected, prepared or replaced it.
-final class LegacyRescueInUseFailure extends LegacyRescueFailure {
-  const LegacyRescueInUseFailure() : super('legacy rescue in use');
 }
 
 /// The native rescue is not present in this build or platform, or its engine

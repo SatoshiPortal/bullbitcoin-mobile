@@ -380,35 +380,43 @@ The one path that reads those entries is the **terminal legacy rescue**
 (`LegacyRescue`, backed by this package's own Android plugin). It is not a
 storage generation and not a fallback for normal operations: it runs before
 startup commits to a flow, it neither writes, migrates nor deletes a stored
-value, it never touches the current-format store, and it hands back one
-`LegacySeedEntry` per prepared seed as sealed handles — an
-`UnreadableLegacySeed` for a value it cannot honour, so one damaged wallet
-never hides the others. Only seed values are decrypted; the historical PIN and
+value, and it never touches the current-format store. It reads the historical
+EncryptedSharedPreferences layout 6.5.2 wrote and nothing else; the older CBC
+layout is still classified — a `CBC_KEY` beside current markers is evidence of a
+previous install — and refused as `unsupported`, which is the support-only state
+rather than a reinstall. Only seed values are decrypted; the historical PIN and
 every other stored preference are skipped by name, and a damaged counter or
 deadline makes the store unreadable rather than free. The historical PIN is
 compared inside the plugin and never reaches Dart; the attempt budget is the
-historical one, committed synchronously and persisted. Authorization is a
-per-`FlutterEngine` grant plus a disposable session inside this package; each
-authorize request carries the revocation generation it was submitted in, so a
-lock that lands mid-comparison denies the completion instead of minting after
-it. Preparation carries the same ticket: a stale queued request reads no PIN,
-a lock during the read denies its result, and the generation check and
-persistent budget adoption are atomic, so it cannot seed the counter behind a
-lock. The engine is owned from the moment an open reserves it, not only once a
-rescue exists: a caller that cancels the in-flight attempt (`open(cancellation:)`
-with a `LegacyRescueCancellation`) locks a preparation the opening already
-submitted, on that same engine, and the reservation is kept until the
-preparation settles and the lock is confirmed. A stale attempt therefore
-neither reads the historical PIN state in the background nor revokes the
-admission that follows it. A read presents the grant again after decryption, so
-no other engine, no background task and no lock that landed mid-read can replay
-it.
+historical one, kept in the rescue's own preferences, committed synchronously and
+persisted. There is no grant, no ticket and no session: `prepare` reports the
+store's shape and adopts the budget once, and `reveal(pin)` compares the guess,
+enforces the budget, refuses a store that changed since `prepare` and reads the
+seeds from the snapshot the comparison was made on. Every reveal needs the PIN
+again. Each call carries a generation inside this package, so a close or a newer
+reveal drops the answer of the one it superseded. `open(cancellation:)` takes a
+caller-owned `LegacyRescueCancellation`; cancelling before the store is prepared
+stops the open there, and a preparation that settles afterwards is closed on the
+engine instead of being returned. A cancelled token belongs to one attempt, so it
+can never revoke the admission that follows it.
+
+What comes back is a `LegacySeed` per prepared seed: BIP39 words plus
+`hasPassphrase`. The stored value is parsed in this package and the fingerprint
+re-derived from the words and stored passphrase before a handle exists; the
+passphrase is then dropped, and the flag is its only trace. A value that is not a
+BIP39 mnemonic, or that does not derive the fingerprint it is filed under,
+refuses the whole reveal instead of dropping one wallet from a list the user
+would read as complete, so raw bytes and unreadable entries are the support-only
+state too. A count or identity mismatch is a retryable failure.
 `LegacyRescueProbe.inspect()` offers the same classification, inspection only,
 to a background engine. Everything else on that device — the generic failure
 above — stays exactly as described. See the package README, "Terminal legacy
 rescue".
 
-`LegacySeedView` paints a rescued mnemonic and a rescued raw seed's lowercase hex, and keeps both the value and the passphrase label out of the semantics tree. It does not paint the passphrase. A painted value cannot show a leading, trailing or repeated space without an invented mark, and that mark blurs a real space with a character the secret really holds: the ambiguity moves rather than disappears. The view offers one copy action instead, present whenever the passphrase is shown and not empty, whose presence, label and semantics never depend on the characters. That control is the only element left reachable in the semantics tree, because it is the only way to obtain the passphrase here; a host that wrapped the whole view in a second exclusion would hide it from a screen reader. The value goes from the sealed handle straight to the platform clipboard, unchanged, but only after the host's `canCopyPassphrase` predicate confirms at delivery that the screen may still show it: the predicate is read when the tap arrives, so a permission revoked after the build, or a rescue closed since, writes nothing. The package accepts the exposure this creates: clipboard contents are readable by other apps, keyboards and clipboard managers, and Android can preview a copy and retain it in clipboard history. No auto-clear is attempted — a package cannot reliably clear a system clipboard other software may already have read, and a partial guard would suggest a protection it does not provide.
+`LegacySeedView` paints the rescued phrase and nothing else. It has no copy
+action, no hex and no passphrase, so the semantics seal is the whole widget: the
+words are excluded from a reader as well as from the host's own code, and the
+handle stops rendering once its rescue closes.
 
 ## The package owns the keystore
 

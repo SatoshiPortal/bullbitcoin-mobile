@@ -36,8 +36,9 @@ import javax.crypto.spec.PSource;
  * A real previous-install store on disk: genuine ciphertexts, synthetic values.
  *
  * The Android Keystore is replaced by an in-memory AES key (ESP master) and a
- * throwaway RSA key pair (CBC and GCM wrapping), so the reader exercises the
- * same decryption paths it does on a device without mocking the crypto.
+ * throwaway RSA key pair (GCM wrapping), so the reader exercises the same
+ * decryption paths it does on a device without mocking the crypto. A CBC
+ * fixture is written only to prove the layout is classified and refused.
  */
 final class LegacyStoreFixture {
     private static final OAEPParameterSpec OAEP =
@@ -53,13 +54,6 @@ final class LegacyStoreFixture {
         @Override
         public Aead espMaster() {
             return master;
-        }
-
-        @Override
-        public Key unwrapCbc(byte[] wrapped) throws GeneralSecurityException {
-            Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
-            cipher.init(Cipher.UNWRAP_MODE, rsa.getPrivate());
-            return cipher.unwrap(wrapped, "AES", Cipher.SECRET_KEY);
         }
 
         @Override

@@ -119,74 +119,46 @@ Future<bool> admitLegacyRescue({
   LegacyRescueInspect? inspect,
   bool? isAndroid,
   Future<Directory> Function()? documentsDirectory,
-  Future<Directory> Function()? supportDirectory,
   Future<void> Function(Directory documents)? initializeSupportLogging,
-  Widget Function(Directory documents, Directory support)? mountRescue,
-  Widget Function(VoidCallback onRetry)? mountRescueUnavailable,
+  Widget Function()? mountRescue,
   void Function(Widget app)? launch,
 }) async {
   if (!(isAndroid ?? Platform.isAndroid)) return false;
 
-  final inspection = await (inspect ?? LegacyRescueProbe.inspect)();
-  final LegacyRescuePresence? presence = switch (inspection) {
-    Ok(:final value) => value,
-    Err() => null,
-  };
+  LegacyRescuePresence? presence;
+  try {
+    final inspection = await (inspect ?? LegacyRescueProbe.inspect)();
+    presence = switch (inspection) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+  } on Exception {
+    // A transport that throws is no more evidence of a normal store than one
+    // that returns a failure. Never continue into the ordinary startup.
+  }
   if (presence == LegacyRescuePresence.normal) return false;
 
   final app = launch ?? runApp;
-  final resolveDocuments =
-      documentsDirectory ?? getApplicationDocumentsDirectory;
-  final resolveSupport = supportDirectory ?? getApplicationSupportDirectory;
 
-  // Resolves the paths the rescue needs and shows it, or keeps the rescue's
-  // own terminal screen when a resolver cannot answer.
-  //
-  // The retry re-runs this whole step, so a directory that becomes available
-  // mounts the real rescue and a directory that stays unavailable mounts the
-  // terminal screen again. It never falls through to the generic init error
-  // screen: that screen's backup advice tells this user to reinstall. Only one
-  // step runs at a time, so two quick taps cannot resolve and open the same
-  // native store twice.
-  var mounting = false;
-  Future<void> mount() async {
-    if (mounting) return;
-    mounting = true;
+  // The rescue itself needs no path: the native reader resolves the previous
+  // install's storage, so a directory that cannot be resolved never withholds
+  // the only screen this cohort can reach. Only the support log needs one, and
+  // it is best effort.
+  try {
+    final documents =
+        await (documentsDirectory ?? getApplicationDocumentsDirectory)();
     try {
-      Directory documents;
-      Directory support;
-      try {
-        documents = await resolveDocuments();
-        support = await resolveSupport();
-      } on Exception {
-        // A resolver that cannot answer leaves no directory to open, and no
-        // directory to write the rescue's diagnostic log to either.
-        app(
-          (mountRescueUnavailable ?? _mountLegacyRescueUnavailable)(
-            () => unawaited(mount()),
-          ),
-        );
-        return;
-      }
-
-      // Best effort: a support log that cannot be opened is a diagnostic loss,
-      // not a reason to withhold the only screen this cohort can reach.
-      try {
-        await (initializeSupportLogging ?? _initializeLegacyRescueLogs)(
-          documents,
-        );
-      } on Exception {
-        debugPrint('Legacy rescue logging unavailable');
-      }
-
-      app((mountRescue ?? _mountLegacyRescueScreen)(documents, support));
-    } finally {
-      mounting = false;
+      await (initializeSupportLogging ?? _initializeLegacyRescueLogs)(
+        documents,
+      );
+    } on Exception {
+      debugPrint('Legacy rescue logging unavailable');
     }
+  } on Exception {
+    debugPrint('Legacy rescue documents unavailable');
   }
 
-  // Only the rescue needs paths, and only now: they exist to show it.
-  await mount();
+  app((mountRescue ?? _mountLegacyRescueScreen)());
   return true;
 }
 
@@ -196,22 +168,12 @@ Future<bool> admitLegacyRescue({
 Future<void> _initializeLegacyRescueLogs(Directory documents) =>
     initializeLogging(directory: documents);
 
-/// Builds the rescue screen over this device's application directories.
-Widget _mountLegacyRescueScreen(Directory documents, Directory support) =>
-    LegacyRescueFeature.mount(
-      documents: documents,
-      support: support,
-      onContactSupport: Support.contactSupport,
-      extraLocalizations: const [SettingsLocalizations.delegate],
-    ).screen();
-
-/// Builds the rescue's terminal screen when its directories cannot be resolved.
-Widget _mountLegacyRescueUnavailable(VoidCallback onRetry) =>
-    LegacyRescueFeature.unavailable(
-      onRetry: onRetry,
-      onContactSupport: Support.contactSupport,
-      extraLocalizations: const [SettingsLocalizations.delegate],
-    ).screen();
+/// Builds the rescue screen. It needs no application directory: the native
+/// reader resolves the previous install's storage itself.
+Widget _mountLegacyRescueScreen() => LegacyRescueFeature.mount(
+  onContactSupport: Support.contactSupport,
+  extraLocalizations: const [SettingsLocalizations.delegate],
+).screen();
 
 /// The ordinary startup: the pre-init wizard, then `Bull.init`.
 ///

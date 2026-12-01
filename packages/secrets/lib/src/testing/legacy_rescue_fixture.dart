@@ -15,30 +15,29 @@ import 'package:secrets/src/public/legacy_rescue.dart';
 final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// Returned by [inspect]; replace to script another classification.
   LegacyInspection inspection = const LegacyInspection(
-    format: LegacyStoreFormat.cbc,
+    format: LegacyStoreFormat.esp,
     sourcePresent: true,
     priorStoreHint: true,
   );
 
   /// Returned by [prepare].
   LegacyPreparation preparation = const LegacyPreparation(
-    format: LegacyStoreFormat.cbc,
+    format: LegacyStoreFormat.esp,
     pinRequired: true,
     seedCount: 1,
     retryAfter: Duration.zero,
   );
 
-  /// Returned by [authorize]. Swapping it between calls scripts a wrong PIN
-  /// followed by a right one.
-  LegacyAuthorization authorization = const LegacyAuthorization(
-    status: LegacyAuthorizationStatus.authorized,
-    grant: 'grant-00000000000000000000000000000000',
-    retryAfter: Duration.zero,
-  );
+  /// The status [reveal] answers with. Swapping it between calls scripts a
+  /// wrong PIN followed by a right one.
+  LegacyRevealStatus revealStatus = LegacyRevealStatus.authorized;
+
+  /// The wait a refused reveal reports.
+  Duration revealRetryAfter = Duration.zero;
 
   Map<String, String> _seeds = const {};
 
-  /// Returned by [readSeeds], keyed by its stored `seed_<fingerprint>` name.
+  /// Returned by [reveal], keyed by its stored `seed_<fingerprint>` name.
   ///
   /// Assigning keeps [preparation]'s count in step with the store, as a device
   /// does: a test that wants the store to have changed since preparation
@@ -61,12 +60,13 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// sets [preparation] to the matching `seedCount`.
   List<String> unreadableSeeds = const [];
 
-  /// Thrown by the next call to the named method, when set.
-  LegacyRescueException? inspectFailure;
-  LegacyRescueException? prepareFailure;
-  LegacyRescueException? authorizeFailure;
-  LegacyRescueException? readFailure;
-  LegacyRescueException? lockFailure;
+  /// The native code the named method raises, when set. Tests outside this
+  /// package script a failure by code: the exception type is internal, the
+  /// fixed codes are the seam.
+  String? inspectFailureCode;
+  String? prepareFailureCode;
+  String? revealFailureCode;
+  String? lockFailureCode;
 
   /// Every method called, in order.
   final List<String> calls = [];
@@ -74,19 +74,13 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// Every PIN submitted, in order. Test input only.
   final List<String> pins = [];
 
-  /// Every grant presented, in order.
-  final List<String> grants = [];
-
-  /// Awaited before [authorize] answers, so a test can hold one call open and
+  /// Awaited before [reveal] answers, so a test can hold one call open and
   /// start another.
-  Completer<void>? pendingAuthorization;
+  Completer<void>? pendingReveal;
 
   /// Awaited before [inspect] answers, so a test can hold the classification
   /// open and act while it is suspended.
   Completer<void>? pendingInspection;
-
-  /// Awaited before [readSeeds] answers.
-  Completer<void>? pendingRead;
 
   /// Awaited before [prepare] answers, after the call was recorded, so a test
   /// can hold a submitted preparation open and act while it is suspended.
@@ -96,7 +90,7 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   Future<LegacyInspection> inspect() async {
     calls.add('inspect');
     if (pendingInspection case final pending?) await pending.future;
-    if (inspectFailure case final failure?) throw failure;
+    if (inspectFailureCode case final code?) throw LegacyRescueException(code);
     return inspection;
   }
 
@@ -104,32 +98,33 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   Future<LegacyPreparation> prepare() async {
     calls.add('prepare');
     if (pendingPreparation case final pending?) await pending.future;
-    if (prepareFailure case final failure?) throw failure;
+    if (prepareFailureCode case final code?) throw LegacyRescueException(code);
     return preparation;
   }
 
   @override
-  Future<LegacyAuthorization> authorize(String pin) async {
-    calls.add('authorize');
+  Future<LegacyRevealReply> reveal(String pin) async {
+    calls.add('reveal');
     pins.add(pin);
-    if (pendingAuthorization case final pending?) await pending.future;
-    if (authorizeFailure case final failure?) throw failure;
-    return authorization;
-  }
-
-  @override
-  Future<LegacySeedInventory> readSeeds(String grant) async {
-    calls.add('readSeeds');
-    grants.add(grant);
-    if (pendingRead case final pending?) await pending.future;
-    if (readFailure case final failure?) throw failure;
-    return LegacySeedInventory(seeds: seeds, unreadable: unreadableSeeds);
+    if (pendingReveal case final pending?) await pending.future;
+    if (revealFailureCode case final code?) throw LegacyRescueException(code);
+    if (revealStatus != LegacyRevealStatus.authorized) {
+      return LegacyRevealReply(
+        status: revealStatus,
+        retryAfter: revealRetryAfter,
+      );
+    }
+    return LegacyRevealReply(
+      status: revealStatus,
+      seeds: seeds,
+      unreadable: unreadableSeeds,
+    );
   }
 
   @override
   Future<void> lock() async {
     calls.add('lock');
-    if (lockFailure case final failure?) throw failure;
+    if (lockFailureCode case final code?) throw LegacyRescueException(code);
   }
 }
 

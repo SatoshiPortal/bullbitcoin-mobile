@@ -14,13 +14,12 @@ export 'legacy_rescue_fixture.dart'
 /// types; they stay out of `package:secrets/secrets.dart`.
 export 'package:secrets/src/data/data.dart'
     show
-        LegacyAuthorization,
-        LegacyAuthorizationStatus,
         LegacyInspection,
         LegacyPreparation,
         LegacyRescueException,
         LegacyRescueTransport,
-        LegacySeedInventory,
+        LegacyRevealReply,
+        LegacyRevealStatus,
         LegacyStoreFormat;
 
 export 'exchange_keychain_probe.dart' show ExchangeKeychainProbe;

@@ -1,95 +1,69 @@
 import 'package:meta/meta.dart';
 
-import 'package:secrets/src/domain/session_authority.dart';
-
-/// What a legacy seed was, as stored by the previous install.
+/// Whether one reveal's handles may still be painted.
 ///
-/// The older build stored either BIP39 words with an optional passphrase or
-/// raw seed bytes under `seed_<fingerprint>`. The rescue preserves the kind:
-/// words are restored as words, and bytes are shown as their hex rather than
-/// turned into a phrase.
-enum LegacySeedKind { mnemonic, bytes }
+/// The rescue revokes its scope when it closes, so a handle it handed out stops
+/// rendering without the widget needing to know which rescue produced it.
+@internal
+final class LegacySeedScope {
+  bool _live = true;
 
-/// One entry of the previous install's seed inventory.
-///
-/// The inventory is reported per wallet: a single entry the rescue cannot
-/// honour does not hide the others, so its fingerprint is always known and a
-/// readable seed beside it is still served.
-sealed class LegacySeedEntry {
-  /// The eight-hex-digit fingerprint the previous install filed this seed
-  /// under. Display-only identity, as everywhere in this package.
-  final String fingerprint;
+  @internal
+  LegacySeedScope();
 
-  const LegacySeedEntry(this.fingerprint);
+  bool get isCurrent => _live;
+
+  @internal
+  void revoke() => _live = false;
 }
 
-/// A seed the previous install stored, held by the package and never read out
-/// through the capability.
+/// One recovery phrase of the previous install, held by this package.
 ///
-/// The handle carries the material for this package's sealed view only. There
-/// is no getter: as with `Secret`, the words reach a screen through the sealed
-/// widget and never through the host's own code. A handle belongs to the
-/// rescue that produced it and stops rendering once that rescue closes — the
-/// scope it captured is no longer current.
-final class LegacySeed extends LegacySeedEntry {
-  final LegacySeedKind kind;
+/// Only a BIP39 mnemonic is carried: the words and whether the wallet also
+/// needs a passphrase. The passphrase itself is not kept — a wallet that has
+/// one is reported so the card can say the words alone are not enough, and its
+/// value never enters this type.
+///
+/// There is no getter for the words. As with `Secret`, the phrase reaches a
+/// screen through the sealed view and never through the host's own code. A
+/// handle belongs to the rescue that produced it and stops rendering once that
+/// rescue closes.
+final class LegacySeed {
+  /// The eight-hex-digit fingerprint the previous install filed this seed
+  /// under. Identity only: it is never displayed, and it is not a hint about
+  /// the words.
+  final String fingerprint;
 
-  final LegacySeedMaterial _material;
-  final SessionScope _scope;
+  /// Whether restoring this wallet also needs a passphrase.
+  ///
+  /// The words alone are not enough in that case; the flag says so without
+  /// carrying the passphrase or any part of it.
+  final bool hasPassphrase;
+
+  final List<String> _words;
+  final LegacySeedScope _scope;
 
   @internal
   const LegacySeed.legacy(
-    super.fingerprint,
-    this.kind,
-    this._material,
+    this.fingerprint,
+    this.hasPassphrase,
+    this._words,
     this._scope,
   );
 
-  /// Whether the rescue that produced this handle is still authorized.
+  /// Whether the rescue that produced this handle is still open.
   bool get isCurrent => _scope.isCurrent;
 }
 
-/// The stored value of [seed], for this package's sealed view only.
+/// The words of [seed], for this package's sealed view only.
 ///
 /// There is deliberately no getter on [LegacySeed] itself: a member is part of
 /// the class wherever the class is exported, so a host holding a handle would
 /// hold the words. This extension is exported only through the package's
 /// internal domain barrel, and it answers `null` for a handle whose rescue
-/// closed, so the one read of the material is also the liveness check.
+/// closed, so the one read of the words is also the liveness check.
 @internal
 extension LegacySeedSeal on LegacySeed {
   @internal
-  LegacySeedMaterial? get sealedMaterial => isCurrent ? _material : null;
-}
-
-/// A seed-named entry the rescue could not honour.
-///
-/// Its stored value is not a legacy seed record, or it does not derive the
-/// fingerprint it is filed under. The value is never kept, never shown and
-/// never returned; only the fingerprint says which wallet needs another path.
-final class UnreadableLegacySeed extends LegacySeedEntry {
-  const UnreadableLegacySeed(super.fingerprint);
-}
-
-/// The stored value of one legacy seed, kept inside the package.
-@internal
-sealed class LegacySeedMaterial {
-  const LegacySeedMaterial();
-}
-
-@internal
-final class LegacyMnemonicMaterial extends LegacySeedMaterial {
-  final List<String> words;
-  final String? passphrase;
-
-  @internal
-  const LegacyMnemonicMaterial(this.words, this.passphrase);
-}
-
-@internal
-final class LegacyBytesMaterial extends LegacySeedMaterial {
-  final List<int> bytes;
-
-  @internal
-  const LegacyBytesMaterial(this.bytes);
+  List<String>? get sealedWords => isCurrent ? _words : null;
 }

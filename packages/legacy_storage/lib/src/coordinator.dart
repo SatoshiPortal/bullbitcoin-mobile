@@ -511,7 +511,13 @@ final class StorageCutover {
   }
 
   void _validate(_CutoverMarker marker) {
-    marker.validateStructure();
+    if (!marker.initialFresh &&
+        (!marker.sourceEstablished ||
+            marker.origins.values.any(
+              (origin) => origin == OwnerOrigin.fresh,
+            ))) {
+      throw const LifecycleException('provenance');
+    }
     if (marker.sourceSchemaVersion != legacy.source.schemaVersion ||
         marker.origins.length != expectedOwners.length ||
         !expectedOwners.containsAll(marker.origins.keys) ||
@@ -742,103 +748,6 @@ final class StorageCutover {
   }
 }
 
-/// A published `split-v1` marker as it stands, decoded without recovery,
-/// renaming, publication, migration or any other write.
-///
-/// Only an `importing` marker is returned. A retirement has already admitted
-/// every owner, so it can no longer prove a legacy source authoritative, and a
-/// temporary, foreign, future or malformed marker proves nothing at all.
-final class CutoverMarkerSnapshot {
-  /// The schema the cutover targets, not the version the source file currently
-  /// reports: a partially migrated source stays in between.
-  final int sourceSchemaVersion;
-
-  /// No legacy database existed before this cutover.
-  final bool initialFresh;
-
-  /// The legacy source was opened and migrated to [sourceSchemaVersion].
-  final bool sourceEstablished;
-
-  final Map<String, OwnerOrigin> origins;
-  final Set<String> admittedOwners;
-
-  CutoverMarkerSnapshot._({
-    required this.sourceSchemaVersion,
-    required this.initialFresh,
-    required this.sourceEstablished,
-    required Map<String, OwnerOrigin> origins,
-    required Set<String> admittedOwners,
-  }) : origins = Map.unmodifiable(origins),
-       admittedOwners = Set.unmodifiable(admittedOwners);
-}
-
-/// Reads the published marker of [directory] and nothing else.
-///
-/// The caller must already hold [admission], an exclusive [NativeFileGate]
-/// lease on `lifecycle.lock` in the same directory, and keep it held for as
-/// long as it relies on the result. This function never creates, renames,
-/// recovers or publishes a marker, and never opens the legacy source: a
-/// `.tmp` file, an incomplete first publication of another format and a
-/// retirement are failures, not state it repairs.
-@useResult
-Future<Result<CutoverMarkerSnapshot, CutoverMarkerFailure>>
-inspectCutoverMarker(
-  Directory directory, {
-  required ExclusiveAdmission admission,
-}) async {
-  if (!admission.isOpen) {
-    throw ArgumentError.value(
-      admission,
-      'admission',
-      'The exclusive lease is already closed',
-    );
-  }
-  final marker = File('${directory.path}/split-v1.json');
-  final temporary = File('${marker.path}.tmp');
-  try {
-    if (!await directory.exists()) return const Err(CutoverMarkerMissing());
-    // A temporary marker is the next publication, not a published one, and a
-    // torn first publication is only recoverable by the foreground cutover.
-    if (await temporary.exists()) return const Err(CutoverMarkerUnreadable());
-    // A quarantined marker is one the coordinator could not read and moved
-    // aside; whatever sits at the published path afterwards is not proven to
-    // be the same coordination state.
-    await for (final entry in directory.list(followLinks: false)) {
-      if (entry.uri.pathSegments.last.startsWith('split-v1.json.unreadable-')) {
-        return const Err(CutoverMarkerUnreadable());
-      }
-    }
-    if (!await marker.exists()) return const Err(CutoverMarkerMissing());
-    final _CutoverMarker decoded;
-    try {
-      decoded = _CutoverMarker.decode(utf8.decode(await marker.readAsBytes()));
-    } on _IncompatibleMarker {
-      return const Err(CutoverMarkerUnsupported());
-    } on FormatException {
-      return const Err(CutoverMarkerUnreadable());
-    }
-    if (decoded.state != RetirementState.importing) {
-      return const Err(CutoverMarkerNotImporting());
-    }
-    try {
-      decoded.validateStructure();
-    } on LifecycleException {
-      return const Err(CutoverMarkerUnreadable());
-    }
-    return Ok(
-      CutoverMarkerSnapshot._(
-        sourceSchemaVersion: decoded.sourceSchemaVersion,
-        initialFresh: decoded.initialFresh,
-        sourceEstablished: decoded.sourceEstablished,
-        origins: decoded.origins,
-        admittedOwners: decoded.admittedOwners,
-      ),
-    );
-  } on FileSystemException {
-    return const Err(CutoverMarkerUnreadable());
-  }
-}
-
 final class _CutoverMarker {
   final int sourceSchemaVersion;
   final bool initialFresh;
@@ -882,20 +791,6 @@ final class _CutoverMarker {
 
   _CutoverMarker withAdmittedOwner(String owner) =>
       _copy(admittedOwners: {...admittedOwners, owner});
-
-  /// The provenance and admission order a decoded marker must carry, checked
-  /// without the manifest this store is configured with. Shared by the full
-  /// validation and by the read-only rescue inspection.
-  void validateStructure() {
-    if (!initialFresh &&
-        (!sourceEstablished ||
-            origins.values.any((origin) => origin == OwnerOrigin.fresh))) {
-      throw const LifecycleException('provenance');
-    }
-    if (!sourceEstablished && admittedOwners.isNotEmpty) {
-      throw const LifecycleException('manifest');
-    }
-  }
 
   /// Importing markers keep the format of the shipped coordinator so a
   /// downgrade still reads them. Only a retirement bumps the version, and the

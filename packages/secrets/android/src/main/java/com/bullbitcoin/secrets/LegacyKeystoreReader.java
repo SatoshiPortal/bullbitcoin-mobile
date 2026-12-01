@@ -27,11 +27,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.IvParameterSpec;
 
 /**
  * Reads the previous install's flutter_secure_storage files, and nothing else.
@@ -40,6 +37,11 @@ import javax.crypto.spec.IvParameterSpec;
  * file, and every returned value belongs to a fixed whitelist. Inspection
  * authenticates what it reports; a store that cannot be authenticated is a
  * failure, never an empty store.
+ *
+ * Only the electrical secrets package (ESP) layout is decrypted. A store under
+ * the older CBC layout is still classified as such, so a caller can say the
+ * device holds seeds this build cannot read; it is never opened, decrypted or
+ * repaired here.
  */
 final class LegacyKeystoreReader {
     static final String PREFIX = "VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIHNlY3VyZSBzdG9yYWdlCg_";
@@ -61,7 +63,6 @@ final class LegacyKeystoreReader {
 
     interface ExistingKeys {
         Aead espMaster() throws GeneralSecurityException;
-        Key unwrapCbc(byte[] wrapped) throws GeneralSecurityException;
         Key unwrapGcm(byte[] wrapped) throws GeneralSecurityException;
     }
 
@@ -96,17 +97,21 @@ final class LegacyKeystoreReader {
     LegacyPinState readPinState() throws LegacyReadException {
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
         LegacyStoreFormat format = resolveFormat(snapshot);
-        if (format != LegacyStoreFormat.ESP && format != LegacyStoreFormat.CBC) {
+        if (format == LegacyStoreFormat.CBC) {
             snapshot.verifyUnchanged();
-            // Nothing decryptable, so nothing a grant could be bound to.
+            // Classified, never opened: this build does not decrypt the old
+            // layout. Saying so is a support state, not an empty store.
+            throw new LegacyReadException("unsupported");
+        }
+        if (format != LegacyStoreFormat.ESP) {
+            snapshot.verifyUnchanged();
+            // Nothing decryptable, so nothing to report and nothing to bind a
+            // read to.
             return new LegacyPinState(format, 0, null, 0, 0, null);
         }
         Selection selection;
         try {
-            selection = format == LegacyStoreFormat.ESP
-                    ? selectEsp(snapshot.get(LegacyPreferencesSnapshot.DATA), PIN_STATE_KEYS)
-                    : selectCbc(snapshot.get(LegacyPreferencesSnapshot.KEYS),
-                            snapshot.get(LegacyPreferencesSnapshot.DATA), PIN_STATE_KEYS);
+            selection = selectEsp(snapshot.get(LegacyPreferencesSnapshot.DATA), PIN_STATE_KEYS);
             snapshot.verifyUnchanged();
         } catch (LegacyReadException e) {
             throw e;
@@ -120,12 +125,12 @@ final class LegacyKeystoreReader {
 
     /**
      * The whitelisted seed entries, keyed by their logical name, opened only
-     * against the exact store the authorization was granted on.
+     * against the exact store the PIN was compared on.
      *
      * [authorizedStamp] is the stamp of the store the PIN was authenticated
      * against. This re-reads the files and compares before decrypting: a store
-     * replaced after authorization is refused even when it holds the same
-     * number of seeds, because it is not the inventory the user authorized.
+     * replaced after the comparison is refused even when it holds the same
+     * number of seeds.
      *
      * Only seed values are decrypted: a historical PIN, an attempt counter or
      * any other stored preference is recognised by its name and skipped
@@ -146,14 +151,13 @@ final class LegacyKeystoreReader {
             throw new LegacyReadException("changed");
         }
         LegacyStoreFormat format = resolveFormat(snapshot);
-        if (format != LegacyStoreFormat.ESP && format != LegacyStoreFormat.CBC) {
+        if (format != LegacyStoreFormat.ESP) {
+            // The old CBC layout and every ambiguous classification are a
+            // support state; this build decodes no seed from them.
             throw new LegacyReadException("unsupported");
         }
         try {
-            SeedInventory inventory = format == LegacyStoreFormat.ESP
-                    ? readEsp(snapshot.get(LegacyPreferencesSnapshot.DATA))
-                    : readCbc(snapshot.get(LegacyPreferencesSnapshot.KEYS),
-                            snapshot.get(LegacyPreferencesSnapshot.DATA));
+            SeedInventory inventory = readEsp(snapshot.get(LegacyPreferencesSnapshot.DATA));
             snapshot.verifyUnchanged();
             if (inventory.isEmpty()) {
                 // A historical store with no seed is ambiguous, never an empty success.
@@ -192,12 +196,12 @@ final class LegacyKeystoreReader {
     private static final String PRIOR_DATABASE = "bullbitcoin_sqlite.sqlite";
 
     /**
-     * The members the labels owner treats as one SQLite family.
+     * The members of the historical application's SQLite family.
      *
      * A surviving sidecar, retirement marker or quarantined copy is evidence
-     * of a previous install even when the main database is gone, exactly as
-     * it is for the labels rescue. The admission runs before that rescue, so
-     * this probe must not call such a device a fresh install.
+     * of a previous install even when the main database is gone. The admission
+     * runs before any import could own that data, so this probe must not call
+     * such a device a fresh install.
      */
     private static final String[] PRIOR_DATABASE_FAMILY = {
             PRIOR_DATABASE,
@@ -371,34 +375,6 @@ final class LegacyKeystoreReader {
         return selection;
     }
 
-    private Selection selectCbc(Map<String, Object> keysMap, Map<String, Object> data,
-            Set<String> wanted) throws Exception {
-        Key aes = keys.unwrapCbc(base64(stringValue(keysMap, CBC_KEY)));
-        Selection selection = new Selection();
-        Set<String> seen = new HashSet<>();
-        for (Map.Entry<String, Object> entry : data.entrySet()) {
-            String rawName = entry.getKey();
-            if (rawName.equals(KEYSET) || rawName.equals(VALUESET)
-                    || rawName.equals(KEY_ALGORITHM) || rawName.equals(STORAGE_ALGORITHM)) continue;
-            String name = logicalName(rawName);
-            if (!seen.add(name)) throw new LegacyReadException("unreadable");
-            countSeed(name, selection);
-            if (!wanted.contains(name)) continue;
-            byte[] ciphertext = base64(stringValue(data, rawName));
-            if (ciphertext.length < 32 || ciphertext.length % 16 != 0) throw new LegacyReadException("unreadable");
-            // PKCS5Padding is the JCA spelling of PKCS7 padding for AES's 16-byte blocks.
-            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-            cipher.init(Cipher.DECRYPT_MODE, aes, new IvParameterSpec(ciphertext, 0, 16));
-            byte[] clear = cipher.doFinal(ciphertext, 16, ciphertext.length - 16);
-            try {
-                selection.values.put(name, utf8(clear));
-            } finally {
-                Arrays.fill(clear, (byte) 0);
-            }
-        }
-        return selection;
-    }
-
     private static void countSeed(String name, Selection selection) throws LegacyReadException {
         if (!LegacySeedWhitelist.isSeedKey(name)) return;
         if (!LegacySeedWhitelist.isWellFormedSeedKey(name)) throw new LegacyReadException("unreadable");
@@ -485,66 +461,6 @@ final class LegacyKeystoreReader {
             }
         } catch (LegacyReadException | GeneralSecurityException | IllegalArgumentException e) {
             return null;
-        }
-    }
-
-    private SeedInventory readCbc(Map<String, Object> keysMap, Map<String, Object> data)
-            throws Exception {
-        // An unusable wrapped key is the store's, not one entry's.
-        Key aes = keys.unwrapCbc(base64(stringValue(keysMap, CBC_KEY)));
-        SeedInventory inventory = new SeedInventory();
-        for (Map.Entry<String, Object> entry : data.entrySet()) {
-            String rawName = entry.getKey();
-            if (rawName.equals(KEYSET) || rawName.equals(VALUESET)
-                    || rawName.equals(KEY_ALGORITHM) || rawName.equals(STORAGE_ALGORITHM)) continue;
-            String name = logicalName(rawName);
-            // Same rule as ESP: the PIN state stays a global refusal, while a
-            // non-textual seed value below is one unreadable wallet.
-            requireTextValue(name, entry.getValue());
-            // A non-seed ciphertext is never decoded: its shape must not be able
-            // to abort a rescue of the seeds beside it.
-            if (!seedValueWanted(name)) continue;
-            String value = cbcValue(aes, data, rawName);
-            if (value == null) {
-                inventory.unreadable.add(name);
-                continue;
-            }
-            put(inventory.seeds, name, value);
-        }
-        return inventory;
-    }
-
-    /**
-     * One CBC seed value, or null when this entry alone cannot be opened.
-     *
-     * A malformed ciphertext, a wrong padding or text that is not UTF-8 is this
-     * value's failure, so its wallet is unreadable and the others still read.
-     * An unusable key is store-wide and is thrown instead.
-     */
-    private static String cbcValue(Key aes, Map<String, Object> data, String rawName)
-            throws LegacyReadException {
-        byte[] ciphertext;
-        try {
-            ciphertext = base64(stringValue(data, rawName));
-        } catch (LegacyReadException | IllegalArgumentException e) {
-            return null;
-        }
-        if (ciphertext.length < 32 || ciphertext.length % 16 != 0) return null;
-        try {
-            // PKCS5Padding is the JCA spelling of PKCS7 padding for AES's 16-byte blocks.
-            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-            cipher.init(Cipher.DECRYPT_MODE, aes, new IvParameterSpec(ciphertext, 0, 16));
-            byte[] clear = cipher.doFinal(ciphertext, 16, ciphertext.length - 16);
-            try {
-                String text = utf8(clear);
-                return "__NULL__".equals(text) ? null : text;
-            } finally {
-                Arrays.fill(clear, (byte) 0);
-            }
-        } catch (BadPaddingException | IllegalBlockSizeException | LegacyReadException e) {
-            return null;
-        } catch (GeneralSecurityException e) {
-            throw new LegacyReadException("unreadable");
         }
     }
 

@@ -111,7 +111,7 @@ void main() {
     );
   }
 
-  for (final format in [LegacyStoreFormat.esp, LegacyStoreFormat.cbc]) {
+  for (final format in [LegacyStoreFormat.esp]) {
     test('$format is admitted with its PIN state and seed count', () async {
       final transport = FakeLegacyRescueTransport()
         ..inspection = LegacyInspection(
@@ -139,7 +139,7 @@ void main() {
   test('a legacy store with no seed is inconsistent, never ready', () async {
     final transport = FakeLegacyRescueTransport()
       ..preparation = const LegacyPreparation(
-        format: LegacyStoreFormat.cbc,
+        format: LegacyStoreFormat.esp,
         pinRequired: true,
         seedCount: 0,
         retryAfter: Duration.zero,
@@ -160,9 +160,34 @@ void main() {
     expect(transport.calls, ['inspect', 'prepare']);
   });
 
+  test('a historical CBC store is classified, then refused as support-only', () async {
+    // This build classifies the old layout but decodes no seed from it: the
+    // screen must be able to say so, and the refusal is a support state rather
+    // than a fresh install or an empty store.
+    final transport = FakeLegacyRescueTransport()
+      ..inspection = const LegacyInspection(
+        format: LegacyStoreFormat.cbc,
+        sourcePresent: true,
+        priorStoreHint: true,
+      )
+      ..prepareFailureCode = 'unsupported';
+
+    final result = await openLegacyRescueForTest(transport);
+
+    expect(
+      failureOf(result),
+      isA<LegacyStoreUnavailableFailure>().having(
+        (f) => f.problem,
+        'problem',
+        LegacyStoreProblem.unsupported,
+      ),
+    );
+    expect(transport.calls, ['inspect', 'prepare']);
+  });
+
   test('a failed inspection is retryable and never a classification', () async {
     final transport = FakeLegacyRescueTransport()
-      ..inspectFailure = const LegacyRescueException('changed');
+      ..inspectFailureCode = 'changed';
 
     final first = await openLegacyRescueForTest(transport);
     expect(
@@ -176,7 +201,7 @@ void main() {
 
     // The retry starts from scratch and can classify.
     transport
-      ..inspectFailure = null
+      ..inspectFailureCode = null
       ..inspection = const LegacyInspection(
         format: LegacyStoreFormat.empty,
         sourcePresent: false,
@@ -195,7 +220,7 @@ void main() {
     };
     for (final entry in expected.entries) {
       final transport = FakeLegacyRescueTransport()
-        ..inspectFailure = LegacyRescueException(entry.key);
+        ..inspectFailureCode = entry.key;
 
       final result = await openLegacyRescueForTest(transport);
 
@@ -216,7 +241,7 @@ void main() {
 
   test('a missing native plugin is unavailable, not empty', () async {
     final transport = FakeLegacyRescueTransport()
-      ..inspectFailure = const LegacyRescueException('unavailable');
+      ..inspectFailureCode = 'unavailable';
 
     final result = await openLegacyRescueForTest(transport);
 
@@ -227,9 +252,7 @@ void main() {
     'an unrecognized native code becomes a fixed cause, never its text',
     () async {
       final transport = FakeLegacyRescueTransport()
-        ..inspectFailure = const LegacyRescueException(
-          'IllegalStateException: /data/user/0/secret',
-        );
+        ..inspectFailureCode = 'IllegalStateException: /data/user/0/secret';
 
       final result = await openLegacyRescueForTest(transport);
 
@@ -249,7 +272,7 @@ void main() {
 
   test('a failed preparation is a failure, not an admission', () async {
     final transport = FakeLegacyRescueTransport()
-      ..prepareFailure = const LegacyRescueException('inconsistent');
+      ..prepareFailureCode = 'inconsistent';
 
     final result = await openLegacyRescueForTest(transport);
 

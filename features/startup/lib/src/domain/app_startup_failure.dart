@@ -90,15 +90,15 @@ sealed class LegacyRescueFailure extends AppStartupFailure {
   const LegacyRescueFailure([super.logMessage]);
 }
 
-/// The saved legacy store could not be read at all. Terminal: support and a
-/// physical re-inspection only, never a first-install or restore offer.
+/// The saved legacy store could not be read at all. Terminal: the two safety
+/// sentences and support, never a first-install or restore offer.
 final class LegacyRescueStoreUnreadableFailure extends LegacyRescueFailure {
   const LegacyRescueStoreUnreadableFailure() : super('legacy store unreadable');
 }
 
-/// The store was read but is not in a state this build can interpret safely:
-/// a mixed format, a contradictory marker, an unsupported schema, or an
-/// expected inventory that changed under the session. Terminal, like
+/// The store was read but is not in a state this build can interpret safely: a
+/// cipher layout it does not read, a mixed format, a changed snapshot or a
+/// recovery phrase that is not one this rescue may serve. Terminal, like
 /// [LegacyRescueStoreUnreadableFailure].
 final class LegacyRescueStoreAmbiguousFailure extends LegacyRescueFailure {
   const LegacyRescueStoreAmbiguousFailure() : super('legacy store ambiguous');
@@ -124,68 +124,10 @@ final class LegacyRescuePinLockedFailure extends LegacyRescueFailure {
 }
 
 /// The PIN check itself could not run: a detached engine, a locked keychain or
-/// a native reader that refused. Not evidence about the PIN or the data.
+/// an attempt budget that could not be read or committed. Not evidence about
+/// the PIN or the data.
 final class LegacyRescuePinUnavailableFailure extends LegacyRescueFailure {
   const LegacyRescuePinUnavailableFailure() : super('rescue pin unavailable');
-}
-
-/// One sealed secret could not be read after the store was admitted and the
-/// session authorized. Bounded to that wallet.
-final class LegacyRescueSecretUnreadableFailure extends LegacyRescueFailure {
-  const LegacyRescueSecretUnreadableFailure()
-    : super('rescue secret unreadable');
-}
-
-/// The user dismissed the save picker, so no file was written.
-final class LegacyRescueLabelsSaveCancelledFailure extends LegacyRescueFailure {
-  const LegacyRescueLabelsSaveCancelledFailure()
-    : super('rescue labels save cancelled');
-}
-
-/// The annotations-only export could not be built or written.
-final class LegacyRescueLabelsUnavailableFailure extends LegacyRescueFailure {
-  const LegacyRescueLabelsUnavailableFailure()
-    : super('rescue labels unavailable');
-}
-
-/// The authoritative legacy labels snapshot could not be read. The seed rescue
-/// stays usable: this failure is bounded to the labels section.
-final class LegacyRescueLabelsSnapshotUnavailableFailure
-    extends LegacyRescueFailure {
-  const LegacyRescueLabelsSnapshotUnavailableFailure()
-    : super('rescue labels snapshot unavailable');
-}
-
-/// The user dismissed the readback picker.
-final class LegacyRescueLabelsVerifyCancelledFailure
-    extends LegacyRescueFailure {
-  const LegacyRescueLabelsVerifyCancelledFailure()
-    : super('rescue labels verify cancelled');
-}
-
-/// The reselected file is not the exported labels file.
-final class LegacyRescueLabelsWrongFileFailure extends LegacyRescueFailure {
-  const LegacyRescueLabelsWrongFileFailure()
-    : super('rescue labels wrong file');
-}
-
-/// The reselected file exists but could not be read.
-final class LegacyRescueLabelsFileUnreadableFailure
-    extends LegacyRescueFailure {
-  const LegacyRescueLabelsFileUnreadableFailure()
-    : super('rescue labels file unreadable');
-}
-
-/// The reselected file is truncated or otherwise incomplete.
-final class LegacyRescueLabelsPartialFileFailure extends LegacyRescueFailure {
-  const LegacyRescueLabelsPartialFileFailure()
-    : super('rescue labels partial file');
-}
-
-/// The labels changed on the device after a verified export, so the earlier
-/// readback no longer covers what is stored.
-final class LegacyRescueLabelsOutdatedFailure extends LegacyRescueFailure {
-  const LegacyRescueLabelsOutdatedFailure() : super('rescue labels outdated');
 }
 
 /// An adapter threw. The screen shows its generic localized message and the

@@ -88,15 +88,14 @@ void main() {
   });
 
   test('a failed inspection is a failure, never "normal"', () async {
-    final fake = transport()
-      ..inspectFailure = const LegacyRescueException('unavailable');
+    final fake = transport()..inspectFailureCode = 'unavailable';
     expect(
       failureOf(await LegacyRescueProbe.inspectWith(fake)),
       isA<LegacyRescueUnavailableFailure>(),
     );
 
     // The probe is retryable: the next inspection answers.
-    fake.inspectFailure = null;
+    fake.inspectFailureCode = null;
     inspection(fake, format: LegacyStoreFormat.cbc);
     expect(
       presenceOf(await LegacyRescueProbe.inspectWith(fake)),
@@ -104,41 +103,38 @@ void main() {
     );
   });
 
-  test('nothing but inspect is called: no PIN, no budget, no grant', () async {
+  test('nothing but inspect is called: no PIN and no budget', () async {
     final fake = transport();
     inspection(fake, format: LegacyStoreFormat.esp);
 
     await LegacyRescueProbe.inspectWith(fake);
     await LegacyRescueProbe.inspectWith(fake);
 
-    // This is what makes the probe safe in a WorkManager engine: prepare
-    // decrypts the PIN state, authorize compares it and starts the attempt
-    // budget, readSeeds needs a grant, and lock revokes one. None is reached.
+    // This is what makes the probe safe in a WorkManager engine: preparing
+    // adopts the attempt budget, revealing compares the PIN and starts one.
+    // Neither is reached, and no PIN is ever submitted.
     expect(fake.calls, ['inspect', 'inspect']);
     expect(fake.pins, isEmpty);
-    expect(fake.grants, isEmpty);
+    expect(fake.seeds, isEmpty);
   });
 
-  test('a probe never authorizes the rescue it classified', () async {
+  test('a probe never reveals the rescue it classified', () async {
     final fake = transport();
-    inspection(fake, format: LegacyStoreFormat.cbc);
+    inspection(fake, format: LegacyStoreFormat.esp);
+    fake.seeds = {'seed_73c5da0a': '{"runtimeType":"mnemonic"}'};
 
     final presence = presenceOf(await LegacyRescueProbe.inspectWith(fake));
     expect(presence, LegacyRescuePresence.legacyCandidate);
 
-    // The foreground still has to open and authorize on its own.
+    // The foreground still has to open and submit the PIN on its own.
     final admission = await openLegacyRescueForTest(fake);
-    final rescue = switch (admission) {
-      Ok(:final value) => (value as LegacyRescueReady).rescue,
+    expect(switch (admission) {
+      Ok(:final value) => value,
       Err(:final failure) => fail('unexpected failure ${failure.runtimeType}'),
-    };
+    }, isA<LegacyRescueReady>());
     expect(fake.calls, ['inspect', 'inspect', 'prepare']);
-    expect(
-      (await rescue.read()).fold(
-        (value) => fail('a read must not be authorized'),
-        (failure) => failure,
-      ),
-      isA<LegacyRescueNotAuthorizedFailure>(),
-    );
+
+    // Opening prepared the store; it did not compare a PIN or read a value.
+    expect(fake.pins, isEmpty);
   });
 }

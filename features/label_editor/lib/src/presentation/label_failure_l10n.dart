@@ -28,25 +28,7 @@ extension LabelFailureL10n on LabelFailure {
     LabelBackupRevokedFailure() ||
     LabelBackupStalePlanFailure() ||
     LabelUnexpectedFailure() ||
-    LabelsStorageNotReadyFailure() ||
-    // The legacy rescue and its verified export are presented by their own
-    // flow, never by this editor. Generic is the only safe message here.
-    LegacyLabelsBusyFailure() ||
-    LegacyLabelsUnprovenFailure() ||
-    LegacyLabelsNotRepresentableFailure() ||
-    LegacyLabelsBoundsFailure() ||
-    LegacyLabelsVerificationFailure() ||
-    LegacyLabelsUnexpectedFailure() ||
-    LegacyLabelsExportSaveFailure() ||
-    LegacyLabelsExportSaveCancelled() ||
-    LegacyLabelsExportPickFailure() ||
-    LegacyLabelsExportPickCancelled() ||
-    LegacyLabelsExportReadFailure() ||
-    LegacyLabelsExportMissingFailure() ||
-    LegacyLabelsExportTooLargeFailure() ||
-    LegacyLabelsExportMismatchFailure() ||
-    LegacyLabelsExportOutdatedFailure() ||
-    LegacyLabelsExportBusyFailure() => context.labelLoc.oopsSomethingWentWrong,
+    LabelsStorageNotReadyFailure() => context.labelLoc.oopsSomethingWentWrong,
   };
 
   bool _isInvisible(String character) =>

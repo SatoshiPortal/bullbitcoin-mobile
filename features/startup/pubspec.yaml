@@ -14,7 +14,6 @@ dependencies:
   bull_recoverbull:
   bull_tor:
   bull_ui:
-  file_system:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -23,7 +22,6 @@ dependencies:
   flutter_svg: ^2.4.0
   freezed_annotation: ^3.1.0
   intl: any
-  labels:
   legacy_storage:
   material_ui: ^1.11.0
   meta: ^1.17.0

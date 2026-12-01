@@ -94,9 +94,9 @@ secrets-api-docs:
 secrets-api-docs-check:
 	@fvm dart packages/secrets/tool/api_docs.dart --check
 
-# Host-JVM tests for the native legacy rescue. The reader, the attempt budget
-# and the grant are plain Java, so they run on any JDK 21 without an Android
-# device or SDK; only the plugin glue needs AGP.
+# Host-JVM tests for the native legacy rescue. The reader, the reveal flow and
+# the attempt budget are plain Java, so they run on any JDK 21 without an
+# Android device or SDK; only the plugin glue needs AGP.
 #
 # The JDK is looked up as it is on GitHub's ubuntu images (`JAVA_HOME_21_X64`,
 # whose default `JAVA_HOME` is another release), then under /usr/lib/jvm, then
@@ -108,7 +108,7 @@ secrets-native-test:
 	@test -n "$(JAVA21_HOME)" || { echo "No JDK 21 found (JAVA_HOME_21_X64, /usr/lib/jvm/*21*, JAVA_HOME are all unset or missing); run with JAVA21_HOME=/path/to/jdk-21"; exit 1; }
 	@$(JAVA21_HOME)/bin/java -version 2>&1 | grep -q '"21\.' || { echo "$(JAVA21_HOME) is not a JDK 21; run with JAVA21_HOME=/path/to/jdk-21"; exit 1; }
 	@command -v $(GRADLE) >/dev/null || { echo "$(GRADLE) not found on PATH; install Gradle 9 or run with GRADLE=/path/to/gradle"; exit 1; }
-	@echo "🧪 secrets native host tests: legacy reader, PIN throttle, rescue grant"
+	@echo "🧪 secrets native host tests: legacy reader, PIN throttle, mnemonic reveal"
 	@(cd packages/secrets/android/hosttest && JAVA_HOME=$(JAVA21_HOME) $(GRADLE) --no-daemon --console=plain test)
 
 

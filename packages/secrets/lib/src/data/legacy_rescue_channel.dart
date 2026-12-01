@@ -34,40 +34,33 @@ final class LegacyChannelReply {
     );
   }
 
-  static LegacyAuthorization authorization(Object? reply) {
+  static LegacyRevealReply reveal(Object? reply) {
     final record = _record(reply);
     final status = switch (record['status']) {
-      'authorized' => LegacyAuthorizationStatus.authorized,
-      'rejected' => LegacyAuthorizationStatus.rejected,
-      'locked' => LegacyAuthorizationStatus.locked,
+      'authorized' => LegacyRevealStatus.authorized,
+      'rejected' => LegacyRevealStatus.rejected,
+      'locked' => LegacyRevealStatus.locked,
       _ => throw const LegacyRescueException('unreadable'),
     };
-    final grant = record['grant'];
-    if (grant != null && grant is! String) {
-      throw const LegacyRescueException('unreadable');
+    if (status != LegacyRevealStatus.authorized) {
+      // Nothing but the wait crosses a refused reveal.
+      return LegacyRevealReply(
+        status: status,
+        retryAfter: Duration(
+          milliseconds: _milliseconds(record['remainingMillis']),
+        ),
+      );
     }
-    return LegacyAuthorization(
-      status: status,
-      grant: grant as String?,
-      // Only a locked reply carries a wait; the others are complete without it.
-      retryAfter: Duration(
-        milliseconds: _milliseconds(record['remainingMillis']),
-      ),
-    );
-  }
-
-  static LegacySeedInventory seeds(Object? reply) {
-    final record = _record(reply);
     final seeds = record['seeds'];
     if (seeds is! Map) throw const LegacyRescueException('unreadable');
-    final result = <String, String>{};
+    final values = <String, String>{};
     for (final entry in seeds.entries) {
       final name = entry.key;
       final value = entry.value;
       if (name is! String || value is! String) {
         throw const LegacyRescueException('unreadable');
       }
-      result[name] = value;
+      values[name] = value;
     }
     final unreadable = record['unreadable'];
     if (unreadable is! List) throw const LegacyRescueException('unreadable');
@@ -76,7 +69,7 @@ final class LegacyChannelReply {
       if (name is! String) throw const LegacyRescueException('unreadable');
       names.add(name);
     }
-    return LegacySeedInventory(seeds: result, unreadable: names);
+    return LegacyRevealReply(status: status, seeds: values, unreadable: names);
   }
 
   static Map<Object?, Object?> _record(Object? reply) {
@@ -135,12 +128,8 @@ final class MethodChannelLegacyRescueTransport
       LegacyChannelReply.preparation(await _invoke('prepare'));
 
   @override
-  Future<LegacyAuthorization> authorize(String pin) async =>
-      LegacyChannelReply.authorization(await _invoke('authorize', pin));
-
-  @override
-  Future<LegacySeedInventory> readSeeds(String grant) async =>
-      LegacyChannelReply.seeds(await _invoke('readLegacy', grant));
+  Future<LegacyRevealReply> reveal(String pin) async =>
+      LegacyChannelReply.reveal(await _invoke('reveal', pin));
 
   @override
   Future<void> lock() async {

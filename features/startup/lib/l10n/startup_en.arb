@@ -162,11 +162,11 @@
   "@rescuePinUnavailable": {
     "description": "Shown when the PIN check itself fails for a reason other than a wrong PIN"
   },
-  "rescueTitle": "Back up your wallets",
+  "rescueTitle": "Back up your recovery phrases",
   "@rescueTitle": {
     "description": "Title of the legacy backup screen"
   },
-  "rescueIntro": "Your original wallet data stays in place. This screen does not migrate, rewrite or delete it. Write down every recovery phrase and passphrase before you reinstall the app.",
+  "rescueIntro": "These are the recovery phrases saved by the version you are upgrading from. Write them down exactly as shown.",
   "@rescueIntro": {
     "description": "Read-only notice at the top of the legacy backup screen"
   },
@@ -174,17 +174,9 @@
   "@rescueDoNotUninstallYetTitle": {
     "description": "Warning title on the readable legacy backup screen"
   },
-  "rescueDoNotUninstallYetMessage": "These recovery phrases have not been moved to the new version. Write them all down before uninstalling.",
+  "rescueDoNotUninstallYetMessage": "Write down every recovery phrase before you uninstall the app.",
   "@rescueDoNotUninstallYetMessage": {
     "description": "Warning body on the readable legacy backup screen"
-  },
-  "rescueCheckStorageAgain": "Check storage again",
-  "@rescueCheckStorageAgain": {
-    "description": "Retries a physical read-only inspection of the legacy storage"
-  },
-  "rescueStorageRechecked": "Storage checked again. The same read-only inventory is shown.",
-  "@rescueStorageRechecked": {
-    "description": "Confirmation after a successful re-inspection with an unchanged inventory"
   },
   "rescueWalletNumber": "Wallet {number}",
   "@rescueWalletNumber": {
@@ -194,30 +186,6 @@
         "type": "int"
       }
     }
-  },
-  "rescueRecoveryPhrase": "Recovery phrase",
-  "@rescueRecoveryPhrase": {
-    "description": "Label above the sealed recovery phrase of one wallet"
-  },
-  "rescuePassphrase": "Passphrase",
-  "@rescuePassphrase": {
-    "description": "Label above the sealed passphrase of one wallet"
-  },
-  "rescueLoadedFromOldStore": "Loaded from the old store",
-  "@rescueLoadedFromOldStore": {
-    "description": "States that a wallet's secret was read from the old store, not typed by the user"
-  },
-  "rescueShowSecret": "Show recovery phrase and passphrase",
-  "@rescueShowSecret": {
-    "description": "Opens the sealed secret region of one wallet"
-  },
-  "rescueHideSecret": "Hide recovery phrase and passphrase",
-  "@rescueHideSecret": {
-    "description": "Closes the sealed secret region of one wallet"
-  },
-  "rescueSecretUnreadable": "This recovery phrase could not be read. Do not uninstall or delete anything.",
-  "@rescueSecretUnreadable": {
-    "description": "Inline error inside a sealed region whose read failed"
   },
   "rescuePrivacyUnavailable": "Screen protection is unavailable, so the recovery phrase stays hidden.",
   "@rescuePrivacyUnavailable": {
@@ -231,139 +199,6 @@
   "@rescuePrivacyRetry": {
     "description": "Retries acquiring screen capture protection before a secret is drawn"
   },
-  "rescueAttestation": "I wrote down the recovery phrase and passphrase for every wallet listed above.",
-  "@rescueAttestation": {
-    "description": "The single whole-inventory attestation checkbox"
-  },
-  "rescueOpenAllHint": "Open the recovery phrase and passphrase for every wallet before you confirm.",
-  "@rescueOpenAllHint": {
-    "description": "Explains why the attestation is disabled until every wallet was opened"
-  },
-  "rescueUnreadableWalletHint": "One wallet could not be read. Confirmation stays unavailable until the storage can be read.",
-  "@rescueUnreadableWalletHint": {
-    "description": "Explains why the attestation is disabled when a wallet is unreadable"
-  },
-  "rescueWalletUnreadableTitle": "This wallet could not be read",
-  "@rescueWalletUnreadableTitle": {
-    "description": "Bounded error title inside a wallet card"
-  },
-  "rescueWalletUnreadableMessage": "Its recovery phrase and passphrase are not shown here. Do not uninstall or delete anything.",
-  "@rescueWalletUnreadableMessage": {
-    "description": "Bounded error body inside a wallet card"
-  },
-  "rescueWalletSupport": "Contact support about this wallet",
-  "@rescueWalletSupport": {
-    "description": "Support entry point inside an unreadable wallet card"
-  },
-  "rescueWalletRetry": "Check this wallet again",
-  "@rescueWalletRetry": {
-    "description": "Retries reading one wallet"
-  },
-  "rescueLabelsTitle": "Transaction labels",
-  "@rescueLabelsTitle": {
-    "description": "Title of the independent labels section"
-  },
-  "rescueNoLabelsMessage": "No transaction labels were found. There is nothing to export.",
-  "@rescueNoLabelsMessage": {
-    "description": "Shown when the authoritative legacy store holds zero labels"
-  },
-  "rescueNoLabelsContinue": "You do not need a labels file to continue.",
-  "@rescueNoLabelsContinue": {
-    "description": "Explains that the labels gate is already satisfied with zero labels"
-  },
-  "rescueLabelsCount": "{count, plural, =1{1 transaction label found.} other{{count} transaction labels found.}}",
-  "@rescueLabelsCount": {
-    "description": "Count of annotations to export; never any label text",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rescueLabelsAnnotationsOnly": "Only label annotations are exported. Wallet names, key origins and spendable flags are left out.",
-  "@rescueLabelsAnnotationsOnly": {
-    "description": "Explains the annotations-only BIP329 export"
-  },
-  "rescueSaveLabels": "Save labels file",
-  "@rescueSaveLabels": {
-    "description": "Writes the validated annotations-only export to a user-chosen file"
-  },
-  "rescueLabelsSaved": "Labels file saved. Keep it somewhere you can find after reinstalling.",
-  "@rescueLabelsSaved": {
-    "description": "Shown after the picker accepted a save destination"
-  },
-  "rescueVerifySavedLabels": "Verify saved labels",
-  "@rescueVerifySavedLabels": {
-    "description": "Reselects the external file and reads it back"
-  },
-  "rescueVerifySavedLabelsHint": "Select the same file you saved. Bull reads it back to confirm every label is in it.",
-  "@rescueVerifySavedLabelsHint": {
-    "description": "Explains the readback verification"
-  },
-  "rescueLabelsVerified": "Labels verified. Every label was read back from the file.",
-  "@rescueLabelsVerified": {
-    "description": "Shown only after a byte-identical readback"
-  },
-  "rescueLabelsWrongFile": "That file does not match the labels export. Select the same file you saved and try again.",
-  "@rescueLabelsWrongFile": {
-    "description": "Readback selected a different file"
-  },
-  "rescueLabelsCancelled": "No file was selected. Select the labels file you saved and try again.",
-  "@rescueLabelsCancelled": {
-    "description": "Readback picker was dismissed"
-  },
-  "rescueLabelsUnreadable": "The file could not be opened. Select the same file again.",
-  "@rescueLabelsUnreadable": {
-    "description": "Readback could not open the selected file"
-  },
-  "rescueLabelsPartial": "That file is incomplete. Select the same file again so every label can be read back.",
-  "@rescueLabelsPartial": {
-    "description": "Readback found a truncated or incomplete export"
-  },
-  "rescueLabelsUnavailable": "The labels file could not be saved. Try again.",
-  "@rescueLabelsUnavailable": {
-    "description": "Save failed before or at the picker"
-  },
-  "rescueLabelsOutdated": "Your labels changed on this device. Save the labels file again.",
-  "@rescueLabelsOutdated": {
-    "description": "The labels count changed, so a previous verification no longer covers the export"
-  },
-  "rescueNextStepsTitle": "Next steps",
-  "@rescueNextStepsTitle": {
-    "description": "Final instructions, released only once every gate is met"
-  },
-  "rescueNextStepUninstall": "Uninstall this app, then install the latest Bull Bitcoin.",
-  "@rescueNextStepUninstall": {
-    "description": "First final instruction"
-  },
-  "rescueNextStepRecover": "Recover each wallet with the recovery phrase and passphrase you wrote down.",
-  "@rescueNextStepRecover": {
-    "description": "Second final instruction"
-  },
-  "rescueNextStepImportLabels": "Open Settings > Backup > Labels and import the labels file you saved.",
-  "@rescueNextStepImportLabels": {
-    "description": "Third final instruction when labels were exported and verified"
-  },
-  "rescueNextStepNoLabels": "There are no labels to import.",
-  "@rescueNextStepNoLabels": {
-    "description": "Third final instruction when the legacy store holds zero labels"
-  },
-  "rescueUnreadableTitle": "We can’t read your old wallets",
-  "@rescueUnreadableTitle": {
-    "description": "Terminal title when the legacy storage cannot be read"
-  },
-  "rescueUnreadableMessage": "This version could not open the saved recovery phrases.",
-  "@rescueUnreadableMessage": {
-    "description": "Terminal body when the legacy storage cannot be read"
-  },
-  "rescueAmbiguousTitle": "Your old wallets need a closer look",
-  "@rescueAmbiguousTitle": {
-    "description": "Terminal title when the legacy storage is inconsistent or unsupported"
-  },
-  "rescueAmbiguousMessage": "The saved wallet data is in a state this version cannot interpret safely.",
-  "@rescueAmbiguousMessage": {
-    "description": "Terminal body when the legacy storage is inconsistent or unsupported"
-  },
   "rescueDoNotUninstallWarningTitle": "Do not uninstall this app",
   "@rescueDoNotUninstallWarningTitle": {
     "description": "Warning title on the terminal unreadable or ambiguous screen"
@@ -371,14 +206,6 @@
   "rescueDoNotUninstallWarningMessage": "Contact support. Do not uninstall the app, erase its data or reset your phone.",
   "@rescueDoNotUninstallWarningMessage": {
     "description": "Warning body on the terminal unreadable or ambiguous screen"
-  },
-  "rescueStorageStillUnreadable": "Storage checked again. It is still not readable.",
-  "@rescueStorageStillUnreadable": {
-    "description": "Confirmation after a re-inspection that did not improve the terminal state"
-  },
-  "rescueNothingChangesNotice": "Nothing on this screen changes or deletes your wallet data.",
-  "@rescueNothingChangesNotice": {
-    "description": "Reassurance line on the terminal unreadable or ambiguous screen"
   },
   "rescueContactSupport": "Contact support",
   "@rescueContactSupport": {
@@ -388,36 +215,16 @@
   "@rescueUnexpectedMessage": {
     "description": "Generic message for an unexpected failure; never a developer detail"
   },
-  "rescueLabelsSaveCancelled": "No file was selected. The labels file was not saved. Try again.",
-  "@rescueLabelsSaveCancelled": {
-    "description": "Save picker was dismissed, so no labels file exists"
+  "rescueShowPhrase": "Show recovery phrase",
+  "@rescueShowPhrase": {
+    "description": "Shows one wallet recovery phrase on the legacy backup screen"
   },
-  "rescueLabelsSnapshotUnavailable": "Your transaction labels could not be read. Try again, or contact support.",
-  "@rescueLabelsSnapshotUnavailable": {
-    "description": "The authoritative legacy labels snapshot could not be read"
+  "rescueHidePhrase": "Hide recovery phrase",
+  "@rescueHidePhrase": {
+    "description": "Hides one wallet recovery phrase on the legacy backup screen"
   },
-  "rescueRecoverySeedHex": "Recovery seed (hex)",
-  "@rescueRecoverySeedHex": {
-    "description": "Label above the raw hex of a seed the old store saved as bytes instead of words"
-  },
-  "rescueBytesOnlyWalletHint": "One wallet was stored as raw seed bytes. This app has no verified way to restore it from that backup, so the final steps stay locked. Do not uninstall or delete anything. Contact support.",
-  "@rescueBytesOnlyWalletHint": {
-    "description": "Explains why the attestation is disabled when a wallet holds raw seed bytes"
-  },
-  "rescueWalletBytesOnlyTitle": "This wallet needs another recovery path",
-  "@rescueWalletBytesOnlyTitle": {
-    "description": "Warning title inside a wallet card whose stored entry is raw seed bytes"
-  },
-  "rescueWalletBytesOnlyMessage": "This wallet was stored as raw seed bytes. This app can show the stored value but cannot turn it back into a recovery phrase. Do not uninstall or delete anything; contact support.",
-  "@rescueWalletBytesOnlyMessage": {
-    "description": "Explains that a raw-bytes wallet is viewable but has no proven restore path"
-  },
-  "rescuePassphraseCopy": "Copy passphrase",
-  "@rescuePassphraseCopy": {
-    "description": "Label of the action that copies a recovered passphrase to the clipboard, shown whenever the passphrase is displayed and not empty"
-  },
-  "rescuePassphraseCopied": "Copied to clipboard",
-  "@rescuePassphraseCopied": {
-    "description": "Confirmation shown after a recovered passphrase is copied to the clipboard; it never contains any part of the value"
+  "rescuePassphraseWarning": "A passphrase is also required to restore this wallet. The words alone are not enough.",
+  "@rescuePassphraseWarning": {
+    "description": "Caveat shown when a revealed recovery phrase also needs a passphrase; never displays the passphrase value"
   }
 }

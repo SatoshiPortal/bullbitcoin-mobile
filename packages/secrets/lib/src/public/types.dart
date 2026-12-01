@@ -29,7 +29,6 @@ export 'package:secrets/src/domain/domain.dart'
         LegacyPinLockedFailure,
         LegacyPinRejectedFailure,
         LegacyRescueFailure,
-        LegacyRescueInUseFailure,
         LegacyRescueNotAuthorizedFailure,
         LegacyRescueThrottleUnavailableFailure,
         LegacyRescueUnavailableFailure,
