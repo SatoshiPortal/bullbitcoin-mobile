@@ -100,9 +100,7 @@ void main() {
 
         expect(router.namedLocation('swapSettings'), '/swap-settings');
         expect(find.text('Swaps'), findsOneWidget);
-        final toggle = find.bySemanticsLabel(
-          'Fall back to the Bull Bitcoin exchange',
-        );
+        final toggle = find.bySemanticsLabel('Fallback swap provider');
         expect(toggle, findsOneWidget);
         expect(
           tester.getSemantics(toggle).flagsCollection.isToggled,
