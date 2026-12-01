@@ -94,13 +94,13 @@ public class LegacyRescueAuthorizationTest {
 
         // Submitted before the lock, completing after it: no grant, and the
         // pre-lock grant is not resurrected either.
-        LegacyAuthorizeTicket stale = new LegacyAuthorizeTicket(authorization);
+        LegacyRescueTicket stale = new LegacyRescueTicket(authorization);
         authorization.revoke();
         assertNull(stale.mint(STAMP));
         assertFalse(authorization.isGranted());
 
         // A request submitted after the lock mints normally.
-        LegacyAuthorizeTicket fresh = new LegacyAuthorizeTicket(authorization);
+        LegacyRescueTicket fresh = new LegacyRescueTicket(authorization);
         String granted = fresh.mint(STAMP);
         assertNotNull(granted);
         assertTrue(authorization.accept(granted));
@@ -112,14 +112,14 @@ public class LegacyRescueAuthorizationTest {
     @Test
     public void everyRevocationAdvancesTheTicketGeneration() {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
-        LegacyAuthorizeTicket first = new LegacyAuthorizeTicket(authorization);
+        LegacyRescueTicket first = new LegacyRescueTicket(authorization);
         authorization.revoke();
-        LegacyAuthorizeTicket second = new LegacyAuthorizeTicket(authorization);
+        LegacyRescueTicket second = new LegacyRescueTicket(authorization);
         authorization.revoke();
 
         assertNull(first.mint(STAMP));
         assertNull(second.mint(STAMP));
         assertFalse(authorization.isGranted());
-        assertNotNull(new LegacyAuthorizeTicket(authorization).mint(STAMP));
+        assertNotNull(new LegacyRescueTicket(authorization).mint(STAMP));
     }
 }

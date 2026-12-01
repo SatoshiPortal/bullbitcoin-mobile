@@ -10,7 +10,7 @@ import java.security.MessageDigest;
  * The throttle is consulted before the comparison, so a locked gate never
  * compares a guess — that is what keeps a cooldown from being probed. The
  * stored PIN is passed in and never retained by this class. The grant comes
- * from the request's {@link LegacyAuthorizeTicket}, never from this object:
+ * from the request's {@link LegacyRescueTicket}, never from this object:
  * a comparison that outlived a lock reports [Status.REVOKED] instead of
  * minting one.
  */
@@ -92,7 +92,7 @@ final class LegacyPinGate {
      * [storeStamp] names the exact store the PIN was authenticated against, so
      * a later read can prove it opens the same bytes before decrypting.
      */
-    Outcome authorize(String storedPin, String candidate, LegacyAuthorizeTicket ticket,
+    Outcome authorize(String storedPin, String candidate, LegacyRescueTicket ticket,
             String storeStamp) {
         if (storedPin == null) {
             // Nothing to compare and no lockout to inherit: a missing PIN is

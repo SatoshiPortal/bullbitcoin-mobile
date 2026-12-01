@@ -28,8 +28,8 @@ public class LegacyPinGateTest {
         return new LegacyPinGate(new LegacyPinThrottle(store, clock));
     }
 
-    private static LegacyAuthorizeTicket ticket(LegacyRescueAuthorization authorization) {
-        return new LegacyAuthorizeTicket(authorization);
+    private static LegacyRescueTicket ticket(LegacyRescueAuthorization authorization) {
+        return new LegacyRescueTicket(authorization);
     }
 
     @Test
@@ -211,7 +211,7 @@ public class LegacyPinGateTest {
         gate.seed(3, 0);
         // The request was submitted before the lock, and the lock lands while
         // the comparison is still running.
-        LegacyAuthorizeTicket ticket = ticket(authorization);
+        LegacyRescueTicket ticket = ticket(authorization);
         AtomicReference<LegacyPinGate.Outcome> outcome = new AtomicReference<>();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         Thread worker = new Thread(() -> {
@@ -241,7 +241,7 @@ public class LegacyPinGateTest {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyPinGate gate = gate();
         gate.seed(3, 0);
-        LegacyAuthorizeTicket stale = ticket(authorization);
+        LegacyRescueTicket stale = ticket(authorization);
         authorization.revoke();
         assertNull(stale.mint(STAMP));
 
@@ -256,7 +256,7 @@ public class LegacyPinGateTest {
     public void aMissingPinWithARevokedTicketIssuesNoGrant() throws Exception {
         LegacyRescueAuthorization authorization = new LegacyRescueAuthorization();
         LegacyPinGate gate = gate();
-        LegacyAuthorizeTicket ticket = ticket(authorization);
+        LegacyRescueTicket ticket = ticket(authorization);
         authorization.revoke();
 
         LegacyPinGate.Outcome outcome = gate.authorize(null, "", ticket, STAMP);

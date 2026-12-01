@@ -95,7 +95,12 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                     result.error("invalid", "Invalid arguments", null);
                     return;
                 }
-                READER.execute(() -> deliver(result, () -> prepare(current, store)));
+                // Taken here, on the caller's thread: a lock or a detach that
+                // lands while the task waits in the reader's queue must deny it
+                // before it reads the historical PIN or adopts its budget.
+                final LegacyRescueTicket prepareTicket = new LegacyRescueTicket(authorization);
+                READER.execute(() -> deliver(result, () -> prepare(current, store, prepareTicket),
+                        prepareTicket::live));
                 return;
             case "authorize":
                 if (!(arguments instanceof String) || ((String) arguments).length() > 128) {
@@ -105,9 +110,9 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                 final String candidate = (String) arguments;
                 // Taken here, on the caller's thread: a lock that lands before
                 // this task runs must invalidate it.
-                final LegacyAuthorizeTicket ticket = new LegacyAuthorizeTicket(authorization);
+                final LegacyRescueTicket authorizeTicket = new LegacyRescueTicket(authorization);
                 READER.execute(() ->
-                        deliver(result, () -> authorize(current, store, candidate, ticket)));
+                        deliver(result, () -> authorize(current, store, candidate, authorizeTicket)));
                 return;
             case "readLegacy":
                 if (!(arguments instanceof String)) {
@@ -181,9 +186,11 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         return result;
     }
 
-    private Map<String, Object> prepare(LegacyKeystoreReader current, LegacyPinThrottle.Store store)
-            throws LegacyReadException, LegacyThrottleException {
-        LegacyPinSession.Prepared prepared = session(current, store).prepare();
+    private Map<String, Object> prepare(LegacyKeystoreReader current, LegacyPinThrottle.Store store,
+            LegacyRescueTicket ticket)
+            throws LegacyReadException, LegacyThrottleException,
+            LegacyRescueDeniedException {
+        LegacyPinSession.Prepared prepared = session(current, store).prepare(ticket);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("format", prepared.format.wireName());
         result.put("seedCount", prepared.seedCount);
@@ -193,7 +200,7 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
     }
 
     private Map<String, Object> authorize(LegacyKeystoreReader current,
-            LegacyPinThrottle.Store store, String candidate, LegacyAuthorizeTicket ticket)
+            LegacyPinThrottle.Store store, String candidate, LegacyRescueTicket ticket)
             throws LegacyReadException, LegacyThrottleException,
             LegacyRescueDeniedException {
         LegacyPinGate.Outcome outcome = session(current, store).authorize(candidate, ticket);

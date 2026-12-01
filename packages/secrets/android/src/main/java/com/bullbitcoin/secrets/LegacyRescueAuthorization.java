@@ -13,8 +13,10 @@ import java.util.Arrays;
  * engine obtained, and a forged or replayed value is rejected here.
  *
  * Every revocation increments a generation. A request captures that generation
- * when it is submitted and mints only while it still matches, so a comparison
- * that finishes after a lock can never leave a live grant behind it.
+ * when it is submitted and mints, or writes its persistent budget, only while
+ * it still matches, so a comparison that finishes after a lock can never leave
+ * a live grant behind it and a preparation cannot adopt a budget the engine has
+ * already given up on.
  *
  * A grant also carries the stamp of the store its PIN state was authenticated
  * against. A read presenting the grant learns that stamp and must find the same
@@ -25,8 +27,19 @@ import java.util.Arrays;
 final class LegacyRescueAuthorization {
     private static final int GRANT_BYTES = 16;
 
+    /**
+     * What one request runs while it is still admitted: a single bounded
+     * persistent change, after the slow part it depended on has completed.
+     */
+    interface Admitted {
+        void run() throws LegacyThrottleException;
+    }
+
     private final SecureRandom random = new SecureRandom();
-    /** Guards [grant], [stamp] and [revocations] together, so mint and revoke cannot interleave. */
+    /**
+     * Guards [grant], [stamp], [revocations] and an admitted change together,
+     * so mint, admit and revoke cannot interleave.
+     */
     private int revocations;
     private String grant;
     private String stamp;
@@ -34,6 +47,11 @@ final class LegacyRescueAuthorization {
     /** The revocation generation a request submitted now belongs to. */
     synchronized int generation() {
         return revocations;
+    }
+
+    /** Whether nothing was revoked since [generation] was captured. */
+    synchronized boolean isCurrent(int generation) {
+        return generation == revocations;
     }
 
     synchronized boolean isGranted() {
@@ -76,6 +94,22 @@ final class LegacyRescueAuthorization {
         revocations++;
         grant = null;
         stamp = null;
+    }
+
+    /**
+     * Runs [change] only while [generation] is current, holding the lock
+     * {@link #revoke()} takes.
+     *
+     * A revocation therefore lands entirely before the change (it does not run)
+     * or entirely after it (the change stands and is accounted for), never
+     * between the check that permits a persistent write and the write itself.
+     * Returns whether the change ran.
+     */
+    synchronized boolean runIfCurrent(int generation, Admitted change)
+            throws LegacyThrottleException {
+        if (generation != revocations) return false;
+        change.run();
+        return true;
     }
 
     private boolean matchesLocked(String candidate) {

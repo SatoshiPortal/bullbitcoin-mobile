@@ -9,9 +9,12 @@ final class LegacyThrottleFixture {
         LegacyPinThrottle.State state = new LegacyPinThrottle.State(0, 0, false);
         int saves;
         boolean failSaves;
+        /** Runs inside [load], so a test can land a lock between the read and the adoption. */
+        Runnable onLoad;
 
         @Override
         public LegacyPinThrottle.State load() {
+            if (onLoad != null) onLoad.run();
             return state;
         }
 

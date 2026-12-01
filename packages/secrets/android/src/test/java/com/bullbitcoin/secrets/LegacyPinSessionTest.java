@@ -6,6 +6,14 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -16,12 +24,18 @@ import org.junit.Test;
  *
  * These tests are the reason the sequence lives in a host-testable class: they
  * prove that a damaged counter or deadline stops the call before any guess is
- * compared and before the rescue's own throttle is written.
+ * compared and before the rescue's own throttle is written, and that a request
+ * which outlived a lock never reads the historical PIN or adopts a budget the
+ * engine has already revoked.
  */
 public class LegacyPinSessionTest {
     private static final String PIN = LegacyKeystoreReader.PIN_KEY;
+    private static final String SEED = "seed_00112233";
+    private static final String SEED_BYTES = "{\"runtimeType\":\"bytes\",\"bytes\":[1]}";
     private static final long SECOND = 1000L;
     private static final long NOW = 1_000_000L;
+    private static final long WAIT = 5L;
+    private static final long HELD = 300L;
 
     private LegacyStoreFixture fixture;
     private LegacyThrottleFixture.MemoryStore store;
@@ -45,16 +59,16 @@ public class LegacyPinSessionTest {
         return new LegacyPinSession(fixture.reader(), store, clock);
     }
 
-    private LegacyAuthorizeTicket ticket() {
-        return new LegacyAuthorizeTicket(authorization);
+    private LegacyRescueTicket ticket() {
+        return new LegacyRescueTicket(authorization);
     }
 
     @Test
     public void aSoundStoreSeedsOnceThenAcceptsTheCorrectPin() throws Exception {
         fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "3",
-                "seed_00112233", "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+                SEED, SEED_BYTES));
 
-        LegacyPinSession.Prepared prepared = session().prepare();
+        LegacyPinSession.Prepared prepared = session().prepare(ticket());
         assertTrue(prepared.pinRequired);
         assertEquals(1, prepared.seedCount);
         assertEquals(0, prepared.remainingMillis);
@@ -80,7 +94,7 @@ public class LegacyPinSessionTest {
         fixture.writeCbc(Map.of(PIN, "1234"));
 
         try {
-            session().prepare();
+            session().prepare(ticket());
             fail("a legacy store with no seed must never prepare a rescue");
         } catch (LegacyReadException e) {
             assertEquals("inconsistent", e.code);
@@ -91,9 +105,8 @@ public class LegacyPinSessionTest {
 
     @Test
     public void aStoreReplacedByAZeroSeedCbcStoreCannotAuthorize() throws Exception {
-        fixture.writeCbc(Map.of(PIN, "1234", "seed_00112233",
-                "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
-        assertEquals(1, session().prepare().seedCount);
+        fixture.writeCbc(Map.of(PIN, "1234", SEED, SEED_BYTES));
+        assertEquals(1, session().prepare(ticket()).seedCount);
         int saves = store.saves;
         assertEquals(1, saves);
 
@@ -110,9 +123,8 @@ public class LegacyPinSessionTest {
 
     @Test
     public void aStoreReplacedByAZeroSeedEspStoreCannotAuthorize() throws Exception {
-        fixture.writeCbc(Map.of(PIN, "1234", "seed_00112233",
-                "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
-        assertEquals(1, session().prepare().seedCount);
+        fixture.writeCbc(Map.of(PIN, "1234", SEED, SEED_BYTES));
+        assertEquals(1, session().prepare(ticket()).seedCount);
         int saves = store.saves;
 
         // Same replacement, under the other historical cipher: the count check
@@ -137,7 +149,7 @@ public class LegacyPinSessionTest {
     @Test
     public void aWrongGuessIsChargedAgainstTheAdoptedBudget() throws Exception {
         fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "2",
-                "seed_00112233", "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+                SEED, SEED_BYTES));
 
         // The third historical failure is still free.
         LegacyPinGate.Outcome rejected = session().authorize("9999", ticket());
@@ -169,7 +181,7 @@ public class LegacyPinSessionTest {
         // The rescue had already counted seven failures before the damage.
         store.state = new LegacyPinThrottle.State(7, NOW + 60 * SECOND, true);
 
-        assertUnreadable(() -> session().prepare());
+        assertUnreadable(() -> session().prepare(ticket()));
         assertUnreadable(() -> session().authorize("1234", ticket()));
         assertThrottleUntouched(7, NOW + 60 * SECOND);
 
@@ -196,12 +208,11 @@ public class LegacyPinSessionTest {
 
     @Test
     public void aRequestSubmittedBeforeALockIssuesNoGrantAndNeverThrows() throws Exception {
-        fixture.writeCbc(Map.of(PIN, "1234", "seed_00112233",
-                "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+        fixture.writeCbc(Map.of(PIN, "1234", SEED, SEED_BYTES));
         LegacyPinSession session = session();
-        session.prepare();
+        session.prepare(ticket());
         // The request is submitted, then the lock lands before it completes.
-        LegacyAuthorizeTicket stale = ticket();
+        LegacyRescueTicket stale = ticket();
         authorization.revoke();
 
         LegacyPinGate.Outcome denied = session.authorize("1234", stale);
@@ -219,9 +230,9 @@ public class LegacyPinSessionTest {
 
     @Test
     public void aStoreWithoutAPinAuthorizesWithoutTouchingTheThrottle() throws Exception {
-        fixture.writeCbc(Map.of("seed_00112233", "{\"runtimeType\":\"bytes\",\"bytes\":[1]}"));
+        fixture.writeCbc(Map.of(SEED, SEED_BYTES));
 
-        LegacyPinSession.Prepared prepared = session().prepare();
+        LegacyPinSession.Prepared prepared = session().prepare(ticket());
         assertFalse(prepared.pinRequired);
         assertEquals(1, prepared.seedCount);
         assertEquals(0, store.saves);
@@ -230,6 +241,215 @@ public class LegacyPinSessionTest {
         assertEquals(LegacyPinGate.Status.NOT_REQUIRED, outcome.status);
         assertTrue(authorization.accept(outcome.grant));
         assertEquals(0, store.saves);
+    }
+
+    @Test
+    public void aQueuedPreparationThatOutlivedALockReadsNothingAndWritesNothing() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "3",
+                SEED, SEED_BYTES));
+        ForbiddenReads reads = new ForbiddenReads();
+        LegacyPinSession session = new LegacyPinSession(reads, store, clock);
+        // The request is submitted — its ticket is taken here — and the app
+        // then goes inactive before the reader's queue takes the task.
+        LegacyRescueTicket stale = ticket();
+        authorization.revoke();
+
+        assertDenied(() -> session.prepare(stale));
+
+        // The task never looked at the historical PIN, never adopted a budget
+        // and never wrote one: the work of a revoked request is not done at all.
+        assertEquals(0, reads.reads.get());
+        assertEquals(0, store.saves);
+        assertFalse(store.state.seeded);
+    }
+
+    @Test
+    public void aPreparationSuspendedInItsReadAdoptsNothingAfterALock() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "3",
+                SEED, SEED_BYTES));
+        SuspendedReads reads = new SuspendedReads();
+        LegacyPinSession session = new LegacyPinSession(reads, store, clock);
+        LegacyRescueTicket ticket = ticket();
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<LegacyPinSession.Prepared> preparing = pool.submit(() -> session.prepare(ticket));
+            assertTrue(reads.entered.await(WAIT, TimeUnit.SECONDS));
+
+            // The app goes inactive while the PIN state is being read.
+            authorization.revoke();
+            reads.release.countDown();
+
+            // The stale preparation is denied rather than delivered, with no
+            // historical counter adopted behind the lock.
+            assertDenied(preparing);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertEquals(1, reads.reads.get());
+        assertEquals(0, store.saves);
+        assertFalse(store.state.seeded);
+        assertFalse(authorization.isGranted());
+
+        // Only the lock refused that attempt: a fresh one prepares normally.
+        LegacyPinSession.Prepared fresh = session.prepare(ticket());
+        assertTrue(fresh.pinRequired);
+        assertEquals(3, store.state.failedAttempts);
+        assertEquals(1, store.saves);
+    }
+
+    @Test
+    public void aLockThatLandsBetweenTheReadAndTheSeedLeavesTheBudgetUnwritten() throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "3",
+                SEED, SEED_BYTES));
+        // Preparing the gate loads the persisted budget after the historical
+        // state was read and immediately before the counter is adopted: a lock
+        // landing in that window must stop the preparation, never be written
+        // past by the adoption it revoked.
+        store.onLoad = authorization::revoke;
+
+        assertDenied(() -> session().prepare(ticket()));
+
+        assertEquals(0, store.saves);
+        assertFalse(store.state.seeded);
+        assertEquals(0, store.state.failedAttempts);
+    }
+
+    @Test
+    public void aLockSubmittedDuringTheSeedWaitsForItAndOneConsistentWriteStands()
+            throws Exception {
+        fixture.writeCbc(Map.of(PIN, "1234", LegacyKeystoreReader.ATTEMPTS_KEY, "3",
+                SEED, SEED_BYTES));
+        GatedStore gated = new GatedStore();
+        LegacyPinSession session = new LegacyPinSession(fixture.reader(), gated, clock);
+        LegacyRescueTicket ticket = ticket();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<LegacyPinSession.Prepared> preparing = pool.submit(() -> session.prepare(ticket));
+            assertTrue(gated.committing.await(WAIT, TimeUnit.SECONDS));
+
+            // The lock cannot land in the middle of the adoption: it waits for
+            // the write it would otherwise interleave with.
+            Future<?> locking = pool.submit(authorization::revoke);
+            assertFalse("a lock must not complete while the budget is being adopted",
+                    finished(locking, HELD));
+            gated.release.countDown();
+
+            LegacyPinSession.Prepared prepared = preparing.get(WAIT, TimeUnit.SECONDS);
+            locking.get(WAIT, TimeUnit.SECONDS);
+
+            // Seed first, lock after: the adoption is one complete, consistent
+            // write and the grant is gone once the lock has returned.
+            assertTrue(prepared.pinRequired);
+            assertEquals(1, gated.saves);
+            assertEquals(3, gated.state.failedAttempts);
+            assertTrue(gated.state.seeded);
+            assertFalse(authorization.isGranted());
+
+            // And a prepared budget is adopted once, not again after the lock.
+            LegacyPinSession.Prepared again = session.prepare(ticket());
+            assertEquals(1, again.seedCount);
+            assertEquals(1, gated.saves);
+        } finally {
+            gated.release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    /**
+     * A PIN read a stale request must never reach: it fails the test by name
+     * instead of quietly returning inventory the rescue should not have seen.
+     */
+    private final class ForbiddenReads implements LegacyPinSession.PinStateSource {
+        final AtomicInteger reads = new AtomicInteger();
+
+        @Override
+        public LegacyPinState readPinState() {
+            reads.incrementAndGet();
+            throw new AssertionError("a revoked preparation must not read the historical PIN");
+        }
+    }
+
+    /**
+     * The slow PIN read, behind a gate: nothing is read until the test releases
+     * it, exactly as a task waiting in the reader's queue reads nothing.
+     */
+    private final class SuspendedReads implements LegacyPinSession.PinStateSource {
+        final CountDownLatch entered = new CountDownLatch(1);
+        final CountDownLatch release = new CountDownLatch(1);
+        final AtomicInteger reads = new AtomicInteger();
+
+        @Override
+        public LegacyPinState readPinState() throws LegacyReadException {
+            reads.incrementAndGet();
+            entered.countDown();
+            try {
+                if (!release.await(WAIT, TimeUnit.SECONDS)) {
+                    throw new LegacyReadException("unreadable");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new LegacyReadException("unreadable");
+            }
+            return fixture.reader().readPinState();
+        }
+    }
+
+    /** A durable budget whose first commit the test can hold open. */
+    private static final class GatedStore implements LegacyPinThrottle.Store {
+        final CountDownLatch committing = new CountDownLatch(1);
+        final CountDownLatch release = new CountDownLatch(1);
+        LegacyPinThrottle.State state = new LegacyPinThrottle.State(0, 0, false);
+        int saves;
+
+        @Override
+        public LegacyPinThrottle.State load() {
+            return state;
+        }
+
+        @Override
+        public void save(LegacyPinThrottle.State next) throws LegacyThrottleException {
+            committing.countDown();
+            try {
+                if (!release.await(WAIT, TimeUnit.SECONDS)) {
+                    throw new LegacyThrottleException("throttle");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new LegacyThrottleException("throttle");
+            }
+            saves++;
+            state = next;
+        }
+    }
+
+    private static boolean finished(Future<?> future, long millis) throws Exception {
+        try {
+            future.get(millis, TimeUnit.MILLISECONDS);
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    private static void assertDenied(Checked action) throws Exception {
+        try {
+            action.run();
+            fail("a request that outlived its admission must not prepare a rescue");
+        } catch (LegacyRescueDeniedException expected) {
+            // Denied, not a read or throttle failure: a lock is a lifecycle
+            // decision, not a store the rescue could not open.
+        }
+    }
+
+    private static void assertDenied(Future<?> preparing) throws Exception {
+        try {
+            preparing.get(WAIT, TimeUnit.SECONDS);
+            fail("a preparation suspended through a lock must not deliver its result");
+        } catch (ExecutionException e) {
+            if (!(e.getCause() instanceof LegacyRescueDeniedException)) {
+                throw e;
+            }
+        }
     }
 
     private void assertThrottleUntouched(int attempts, long lockedUntil) {
