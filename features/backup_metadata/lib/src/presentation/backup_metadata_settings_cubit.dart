@@ -74,12 +74,32 @@ final class BackupMetadataSettingsCubit
   final RunBackupUsecase _run;
   BackupRunStatus? _lastStatus;
 
+  /// The staged intent that is neither confirmed nor discarded yet. It is
+  /// kept apart from the state, so a failed status read or a later failure can
+  /// never lose what cleaning up needs.
+  BackupConfirmation? _handle;
+
+  /// The operation running now, for [decline] to wait for.
+  Future<void>? _inFlight;
+
   BackupMetadataSettingsCubit(this._status, this._configure, this._run)
     : super(const BackupMetadataSettingsInitial());
 
-  Future<void> refresh() => _perform(_status.execute);
+  /// Whether an operation is running: a new one is refused until it ends.
+  bool get isBusy => state is BackupMetadataSettingsLoading;
 
-  Future<void> backupNow() => _perform(_run.execute);
+  Future<void> refresh() => _track(_perform(_status.execute));
+
+  Future<void> backupNow() => _track(_perform(_run.execute));
+
+  Future<void> _track(Future<void> work) {
+    late final Future<void> tracked;
+    tracked = work.whenComplete(() {
+      if (identical(_inFlight, tracked)) _inFlight = null;
+    });
+    _inFlight = tracked;
+    return tracked;
+  }
 
   /// Turning on, step one: stores the destination and the account the user
   /// authorized, with no wallet selected, so nothing can be sent. A failure
@@ -90,43 +110,45 @@ final class BackupMetadataSettingsCubit
     required BackupDestination destination,
     required Set<String> groups,
     bool reselect = false,
-  }) => _stage(
-    destination,
-    groups,
-    reselect,
-    (status, confirmation) =>
-        BackupMetadataSettingsConfirming(status, confirmation, groups),
+  }) => _track(
+    _stage(
+      destination,
+      groups,
+      reselect,
+      (status, confirmation) =>
+          BackupMetadataSettingsConfirming(status, confirmation, groups),
+    ),
   );
 
   /// Turning on from a new location, step one: lets the user pick the folder
   /// or sign in before any wallet is chosen. Nothing is selected. Success
   /// moves to [BackupMetadataSettingsAuthorized]; [chooseWallets] follows.
-  Future<void> authorize(BackupDestination destination) =>
-      _stage(destination, const {}, true, BackupMetadataSettingsAuthorized.new);
+  Future<void> authorize(BackupDestination destination) => _track(
+    _stage(destination, const {}, true, BackupMetadataSettingsAuthorized.new),
+  );
 
   /// Turning on from a new location, step two: binds the wallets to the
-  /// authorization of [BackupMetadataSettingsAuthorized], with no second
-  /// pick. Callable again from [BackupMetadataSettingsConfirming] when the
-  /// user went back to change the wallets. Success moves to
-  /// [BackupMetadataSettingsConfirming].
-  Future<void> chooseWallets(Set<String> groups) async {
-    final (BackupRunStatus, BackupConfirmation)? authorized = switch (state) {
-      BackupMetadataSettingsAuthorized(:final status, :final confirmation) ||
-      BackupMetadataSettingsConfirming(
-        :final status,
-        :final confirmation,
-      ) => (status, confirmation),
-      _ => null,
-    };
-    if (authorized == null || isClosed) return;
-    final (status, confirmation) = authorized;
+  /// authorization of [authorize], with no second pick. Callable again from
+  /// [BackupMetadataSettingsConfirming] when the user went back to change the
+  /// wallets. Success moves to [BackupMetadataSettingsConfirming].
+  Future<void> chooseWallets(Set<String> groups) =>
+      _track(_chooseWallets(groups));
+
+  Future<void> _chooseWallets(Set<String> groups) async {
+    final handle = _handle;
+    final status = _lastStatus;
+    if (handle == null || status == null || isClosed || isBusy) return;
     emit(BackupMetadataSettingsLoading(status));
-    final staged = await _configure.stageGroups(confirmation, groups);
+    final staged = await _configure.stageGroups(handle, groups);
     if (isClosed) return;
     switch (staged) {
       case Ok(:final value):
+        _handle = value;
         emit(BackupMetadataSettingsConfirming(status, value, groups));
       case Err(:final failure):
+        // A binding that failed was refused for a stale intent, which dropped
+        // its own pick: there is nothing left to clean up.
+        _handle = null;
         emit(BackupMetadataSettingsFailed(failure, status));
     }
   }
@@ -138,7 +160,7 @@ final class BackupMetadataSettingsCubit
     BackupMetadataSettingsState Function(BackupRunStatus, BackupConfirmation)
     staged,
   ) async {
-    if (isClosed || state is BackupMetadataSettingsLoading) return;
+    if (isClosed || isBusy) return;
     emit(BackupMetadataSettingsLoading(_lastStatus));
     final staging = await _configure.stage(
       destination,
@@ -154,6 +176,7 @@ final class BackupMetadataSettingsCubit
       }(),
     };
     if (confirmation == null) return;
+    _handle = confirmation;
     final status = await _status.execute();
     if (isClosed) return;
     switch (status) {
@@ -161,13 +184,19 @@ final class BackupMetadataSettingsCubit
         _lastStatus = value;
         emit(staged(value, confirmation));
       case Err(:final failure):
+        // The choice was staged but cannot be shown: drop it instead of
+        // leaving a pick that nothing refers to.
+        await _discard();
+        if (isClosed) return;
         emit(BackupMetadataSettingsFailed(failure, _lastStatus));
     }
   }
 
   /// Turning on, step two: the user confirmed. Selects the wallets on the
   /// confirmed account, then backs up. A failed selection sends nothing.
-  Future<void> confirm() async {
+  Future<void> confirm() => _track(_confirm());
+
+  Future<void> _confirm() async {
     final current = state;
     if (current is! BackupMetadataSettingsConfirming || isClosed) return;
     emit(BackupMetadataSettingsLoading(current.status));
@@ -177,57 +206,73 @@ final class BackupMetadataSettingsCubit
     );
     if (isClosed) return;
     if (included case Err(:final failure)) {
+      await _discard();
+      if (isClosed) return;
       emit(BackupMetadataSettingsFailed(failure, current.status));
       return;
     }
+    _handle = null;
     emit(BackupMetadataSettingsReady(current.status));
     await backupNow();
   }
 
-  /// The user declined the confirmation: turns the feature off again, nothing
-  /// was sent and nothing of this installation is deleted.
-  Future<void> decline() async {
-    final current = state;
-    final (BackupRunStatus, BackupConfirmation)? staged = switch (current) {
-      BackupMetadataSettingsConfirming(:final status, :final confirmation) ||
-      BackupMetadataSettingsAuthorized(
-        :final status,
-        :final confirmation,
-      ) => (status, confirmation),
-      _ => null,
-    };
-    if (staged == null || isClosed) return;
-    emit(BackupMetadataSettingsLoading(staged.$1));
-    final off = await _configure.discardStaged(staged.$2);
+  /// Drops the staged intent, if any. A discard that fails keeps the handle,
+  /// so a later [decline] can try again.
+  Future<BackupMetadataFailure?> _discard() async {
+    final handle = _handle;
+    if (handle == null) return null;
+    final off = await _configure.discardStaged(handle);
+    if (off case Err(:final failure)) return failure;
+    _handle = null;
+    return null;
+  }
+
+  /// The user declined the confirmation, or left the pages that held it:
+  /// turns the feature off again, nothing was sent and nothing of this
+  /// installation is deleted. It waits for the operation in flight, so a
+  /// choice that is still being staged is dropped too.
+  Future<void> decline() {
+    final pending = _inFlight;
+    return _track(_decline(pending));
+  }
+
+  Future<void> _decline(Future<void>? pending) async {
+    if (pending != null) await pending;
+    if (_handle == null || isClosed) return;
+    final status = _lastStatus;
+    emit(BackupMetadataSettingsLoading(status));
+    final failure = await _discard();
     if (isClosed) return;
-    if (off case Err(:final failure)) {
-      emit(BackupMetadataSettingsFailed(failure, staged.$1));
+    if (failure != null) {
+      emit(BackupMetadataSettingsFailed(failure, status));
       return;
     }
-    emit(BackupMetadataSettingsReady(staged.$1));
-    await refresh();
+    if (status != null) emit(BackupMetadataSettingsReady(status));
+    await _perform(_status.execute);
   }
 
   Future<void> configure({
     required BackupDestination? destination,
     required Set<String> groups,
     bool deleteOwnedFiles = false,
-  }) => _perform(() async {
-    final configured = await _configure.execute(
-      destination: destination,
-      groups: groups,
-      deleteOwnedFiles: deleteOwnedFiles,
-    );
-    return switch (configured) {
-      Ok() => _status.execute(),
-      Err(:final failure) => Err(failure),
-    };
-  });
+  }) => _track(
+    _perform(() async {
+      final configured = await _configure.execute(
+        destination: destination,
+        groups: groups,
+        deleteOwnedFiles: deleteOwnedFiles,
+      );
+      return switch (configured) {
+        Ok() => _status.execute(),
+        Err(:final failure) => Err(failure),
+      };
+    }),
+  );
 
   Future<void> _perform(
     Future<Result<BackupRunStatus, BackupMetadataFailure>> Function() action,
   ) async {
-    if (isClosed || state is BackupMetadataSettingsLoading) return;
+    if (isClosed || isBusy) return;
     emit(BackupMetadataSettingsLoading(_lastStatus));
     final result = await action();
     if (isClosed) return;

@@ -137,7 +137,24 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     setState(() => _stack.removeLast());
   }
 
-  void _back() {
+  /// Leaving or declining waits for the cubit: the page stays until the staged
+  /// intent is dropped, and nothing else can start meanwhile.
+  bool _leaving = false;
+
+  /// Whether a step that changes what is staged may start now.
+  bool get _canAct => !_leaving && !widget.settings.isBusy;
+
+  Future<void> _discardStaged() async {
+    setState(() => _leaving = true);
+    try {
+      await widget.settings.decline();
+    } finally {
+      if (mounted) setState(() => _leaving = false);
+    }
+  }
+
+  Future<void> _back() async {
+    if (_leaving) return;
     switch (_top) {
       case null:
         widget.onClose();
@@ -145,23 +162,24 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         // Busy: the choice is made in the system screen.
         return;
       case _Step.firstBackup:
-        if (!_running &&
-            widget.settings.state is! BackupMetadataSettingsLoading) {
-          _changeLocation();
-        }
+        if (!_running && !widget.settings.isBusy) _changeLocation();
       case _Step.wallets:
+        if (widget.settings.isBusy) return;
         // Leaving the wallets drops the unconfirmed edits, and the location
         // authorized for them.
-        if (_locationFirst) widget.settings.decline();
+        if (_locationFirst) await _discardStaged();
+        if (!mounted) return;
         setState(() {
           _draft = null;
           _locationFirst = false;
         });
         _pop();
       case _Step.confirm:
-        _pop();
+        if (widget.settings.isBusy) return;
         // The authorization stays for the wallets page to bind again.
-        if (!_locationFirst) widget.settings.decline();
+        if (!_locationFirst) await _discardStaged();
+        if (!mounted) return;
+        _pop();
       case _Step.restore:
         if (_previewOpen &&
             widget.restore.state is BackupMetadataRestorePreview) {
@@ -170,6 +188,10 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
           _pop();
         }
       case _:
+        if (widget.settings.isBusy &&
+            (_top == _Step.notChanged || _top == _Step.location)) {
+          return;
+        }
         _pop();
     }
   }
@@ -350,7 +372,9 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       onContinue: draft.isEmpty
           ? null
           : _locationFirst
-          ? () => widget.settings.chooseWallets(draft.selected)
+          ? () {
+              if (_canAct) widget.settings.chooseWallets(draft.selected);
+            }
           : () => _authorize(status),
     );
   }
@@ -359,7 +383,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   /// wallet is chosen.
   Future<void> _authorizeLocation() async {
     final destination = _choice;
-    if (destination == null) return;
+    if (destination == null || !_canAct) return;
     setState(() {
       _locationFirst = true;
       _choosing = true;
@@ -376,7 +400,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   Future<void> _authorize(BackupRunStatus status) async {
     final draft = _draft;
     final destination = _choice ?? status.destination;
-    if (draft == null || destination == null) return;
+    if (draft == null || destination == null || !_canAct) return;
     final reselect = _reselect || destination != status.destination;
     setState(() {
       _choosing = reselect;
@@ -413,6 +437,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       editing: status.destination != null,
       onBack: _back,
       onConfirm: () async {
+        if (!_canAct) return;
         final editing = status.destination != null;
         setState(() {
           _draft = null;
