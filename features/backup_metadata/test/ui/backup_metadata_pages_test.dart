@@ -336,6 +336,18 @@ void main() {
       }
     });
 
+    testWidgets('an unavailable storage shows the last verified copy', (
+      tester,
+    ) async {
+      await pump(tester, management(BackupMetadataManagementState.unavailable));
+      expect(find.text('10:41 PM'), findsWidgets);
+      expect(find.text('None yet'), findsNothing);
+      expect(
+        find.textContaining('Last verified copy 10:41 PM'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a lost access names the folder action, not a retry', (
       tester,
     ) async {

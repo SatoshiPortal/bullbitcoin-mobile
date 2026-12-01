@@ -1528,6 +1528,49 @@ void main() {
     });
   });
 
+  group('an unreachable storage keeps the last verified copy', () {
+    Future<BackupRunStatus> status() async => (await repository().status())
+        .fold((value) => value, (failure) => throw StateError('$failure'));
+
+    test(
+      'an unavailable storage keeps the time of the verified copy',
+      () async {
+        await enable();
+        final verified = (await run()).lastDurableBackup;
+        expect(verified, isNotNull);
+
+        storage.failAuthorize = const BackupStorageUnavailableFailure();
+        final group = (await status()).groups.single;
+        expect(group.failure, isNotNull);
+        expect(group.actionNeeded, BackupActionReason.unavailable);
+        expect(group.lastDurableBackup, verified);
+        expect(group.pendingChanges, isTrue);
+      },
+    );
+
+    test('a revoked access keeps it too', () async {
+      await enable();
+      final verified = (await run()).lastDurableBackup;
+      storage.failAuthorize = const BackupStoragePermissionRevokedFailure();
+      expect((await status()).groups.single.lastDurableBackup, verified);
+    });
+
+    test('a changed account keeps the time of the confirmed one', () async {
+      await enable();
+      final verified = (await run()).lastDurableBackup;
+      storage.accountId = 'b';
+      final group = (await status()).groups.single;
+      expect(group.actionNeeded, BackupActionReason.accountChanged);
+      expect(group.lastDurableBackup, verified);
+    });
+
+    test('nothing verified yet stays empty', () async {
+      await enable();
+      storage.failAuthorize = const BackupStorageUnavailableFailure();
+      expect((await status()).groups.single.lastDurableBackup, isNull);
+    });
+  });
+
   group('the name of the folder or account is kept with the selection', () {
     Future<BackupSummary> summary() async => (await repository().summary())
         .fold((value) => value, (_) => throw StateError('summary'));
