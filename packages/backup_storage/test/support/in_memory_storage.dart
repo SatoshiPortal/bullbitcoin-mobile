@@ -96,6 +96,23 @@ final class _Session implements StorageSession {
   );
 
   @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _run(
+    () => Ok((
+      objects: [
+        for (final entry in _objects.values.take(maxObjects))
+          if (entry.mime == mimeType &&
+              (namePrefix == null || entry.object.name.startsWith(namePrefix)))
+            entry.object,
+      ],
+      truncated: _objects.length > maxObjects,
+    )),
+  );
+
+  @override
   Future<Result<Uint8List, BackupStorageFailure>> read(
     StoredObject object, {
     required int maxBytes,

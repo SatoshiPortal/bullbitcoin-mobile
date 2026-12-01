@@ -441,6 +441,7 @@ abstract base class _FolderView implements StorageReadSession {
   @override
   final StorageAccount account;
   bool _disposed = false;
+  final _boundedReadLimits = <String, int>{};
 
   _FolderView(
     this._storage,
@@ -457,11 +458,46 @@ abstract base class _FolderView implements StorageReadSession {
   void dispose() => _disposed = true;
 
   @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _run('list', (grant, expired, _) async {
+    RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
+    final page = await _invokeMap('listBounded', grant.token, {
+      'accountId': grant.accountId,
+      'maxObjects': maxObjects,
+    });
+    final entries = page['objects'] as List<Object?>;
+    if (entries.length > maxObjects) throw const FormatException();
+    final objects = <StoredObject>[];
+    for (final entry in entries.cast<Map<Object?, Object?>>()) {
+      if (expired()) throw TimeoutException('Folder listing expired');
+      final name = entry['name'] as String;
+      if (name.endsWith('.bullmeta') &&
+          (namePrefix == null || name.startsWith(namePrefix))) {
+        objects.add(_object(entry, Durability.pending));
+      }
+    }
+    _boundedReadLimits
+      ..clear()
+      ..addEntries(objects.map((object) => MapEntry(object.id, maxObjects)));
+    return (objects: objects, truncated: page['truncated'] as bool);
+  });
+
+  @override
   Future<Result<Uint8List, BackupStorageFailure>> read(
     StoredObject object, {
     required int maxBytes,
-  }) =>
-      _run('read', (grant, _, _) => _read(grant, _nativeId(object), maxBytes));
+  }) => _run(
+    'read',
+    (grant, _, _) => _read(
+      grant,
+      _nativeId(object),
+      maxBytes,
+      maxObjects: _boundedReadLimits[object.id],
+    ),
+  );
 
   Future<Result<T, BackupStorageFailure>> _run<T>(
     String op,
@@ -473,7 +509,12 @@ abstract base class _FolderView implements StorageReadSession {
     operation,
   );
 
-  Future<Uint8List> _read(_FolderGrant grant, String id, int maxBytes) async {
+  Future<Uint8List> _read(
+    _FolderGrant grant,
+    String id,
+    int maxBytes, {
+    int? maxObjects,
+  }) async {
     if (maxBytes < 0) {
       throw const _FolderFailure(BackupStorageTooLargeFailure());
     }
@@ -484,6 +525,7 @@ abstract base class _FolderView implements StorageReadSession {
         'accountId': grant.accountId,
         'id': id,
         'maxBytes': maxBytes,
+        'maxObjects': ?maxObjects,
       },
     );
     if (bytes == null) throw const FormatException();
@@ -517,7 +559,7 @@ abstract base class _FolderView implements StorageReadSession {
 }
 
 final class _FolderSession extends _FolderView implements StorageSession {
-  static const _extension = '.bip138';
+  static const _extension = '.bullmeta';
 
   final String _scope;
   final _Slot _slot;
@@ -660,7 +702,7 @@ final class _FolderSession extends _FolderView implements StorageSession {
 /// written to the grant store, so the configured destination and its receipts
 /// stay exactly as they were.
 final class _FolderDiscoverySession extends _FolderView {
-  static const _extension = '.bip138';
+  static const _extension = '.bullmeta';
 
   bool _closed = false;
 

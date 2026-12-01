@@ -83,6 +83,9 @@ abstract interface class BackupStorage {
   authorizeForDiscovery();
 }
 
+/// The bounded view of a destination. Other entries may exist when truncated.
+typedef StorageListing = ({List<StoredObject> objects, bool truncated});
+
 /// Reads one destination. A discovery view is temporary; a [StorageSession]
 /// also writes through the same base capability.
 abstract interface class StorageReadSession {
@@ -92,6 +95,15 @@ abstract interface class StorageReadSession {
   @useResult
   Future<Result<List<StoredObject>, BackupStorageFailure>> list({
     required String mimeType,
+    String? namePrefix,
+  });
+
+  /// Inspects at most [maxObjects] entries before filtering. This operation
+  /// never reads file contents to verify a durability receipt.
+  @useResult
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
     String? namePrefix,
   });
 

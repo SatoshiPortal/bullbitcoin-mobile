@@ -128,6 +128,43 @@ final class _DriveSession implements StorageSession {
   );
 
   @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _run(() async {
+    RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
+    final objects = <StoredObject>[];
+    final seenTokens = <String>{};
+    var remaining = maxObjects;
+    String? token;
+    do {
+      final page = await _drive.listPage(
+        pageToken: token,
+        mimeType: mimeType,
+        pageSize: remaining.clamp(1, 1000),
+      );
+      switch (page) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          for (final file in value.files.take(remaining)) {
+            if (namePrefix == null || file.name.startsWith(namePrefix)) {
+              objects.add(_object(file));
+            }
+          }
+          if (value.files.length > remaining) {
+            return Ok((objects: objects, truncated: true));
+          }
+          // Charge empty pages too, to bound calls even for a broken provider.
+          remaining -= value.files.isEmpty ? 1 : value.files.length;
+          token = value.nextPageToken;
+      }
+    } while (token != null && remaining > 0 && seenTokens.add(token));
+    return Ok((objects: objects, truncated: token != null));
+  });
+
+  @override
   Future<Result<Uint8List, BackupStorageFailure>> read(
     StoredObject object, {
     required int maxBytes,

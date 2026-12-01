@@ -32,7 +32,7 @@ final class ICloudBackupStorage implements BackupStorage {
     'com.bullbitcoin.backup_storage/icloud',
   );
   static const _timeout = Duration(seconds: 20);
-  static const _extension = '.bip138';
+  static const _extension = '.bullmeta';
 
   final String containerId;
   final ICloudConnectionStore _connections;
@@ -224,6 +224,28 @@ abstract base class _ICloudView implements StorageReadSession {
       for (final object in values.map(ICloudBackupStorage._object))
         if (namePrefix == null || object.name.startsWith(namePrefix)) object,
     ];
+  });
+
+  @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _operate((remaining) async {
+    RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
+    final page = await _invoke<Map<Object?, Object?>>('list', remaining, {
+      'prefix': ?namePrefix,
+      'maxObjects': maxObjects,
+    });
+    final values = page['objects'] as List<Object?>;
+    if (values.length > maxObjects) throw const FormatException();
+    return (
+      objects: [
+        for (final object in values.map(ICloudBackupStorage._object))
+          if (namePrefix == null || object.name.startsWith(namePrefix)) object,
+      ],
+      truncated: page['truncated'] as bool,
+    );
   });
 
   @override

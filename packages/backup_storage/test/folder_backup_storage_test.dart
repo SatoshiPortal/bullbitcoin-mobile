@@ -11,7 +11,7 @@ import 'support/storage_contract.dart' show ok, storageContract;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
-  const mimeType = 'application/vnd.bull.backup+bip138';
+  const mimeType = 'application/vnd.bull.metadata+json';
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
@@ -60,7 +60,7 @@ void main() {
 
   Future<StoredObject> create(StorageSession session) async => ok(
     await session.create(
-      name: 'bull-data-one.bip138',
+      name: 'bull-data-one.bullmeta',
       mimeType: mimeType,
       bytes: bytes,
     ),
@@ -85,6 +85,24 @@ void main() {
   );
 
   test(
+    'bounded listing counts unrelated entries and never reads receipts',
+    () async {
+      final session = await select();
+      final object = await create(session);
+      platform.files['unrelated.json'] = bytes;
+      platform.files['later.bullmeta'] = bytes;
+      platform.calls.clear();
+      final page = ok(
+        await session.listBounded(mimeType: mimeType, maxObjects: 2),
+      );
+      expect(page.truncated, isTrue);
+      expect(page.objects.single.id, object.id);
+      expect(page.objects.single.durability, Durability.pending);
+      expect(platform.calls, ['listBounded']);
+    },
+  );
+
+  test(
     'round trip verifies bytes, applies literal prefix and filters extension',
     () async {
       final session = await select();
@@ -98,7 +116,7 @@ void main() {
         isA<BackupStorageTooLargeFailure>(),
       );
       platform.files['bull-data-unrelated.json'] = bytes;
-      platform.files['foreign.bip138'] = bytes;
+      platform.files['foreign.bullmeta'] = bytes;
       final listed = ok(
         await session.list(mimeType: 'ignored', namePrefix: 'bull-data-'),
       );
@@ -134,7 +152,7 @@ void main() {
       expect(before.single.durability, Durability.durable);
 
       platform.files[object.name] = Uint8List.fromList([1, 2, 3, 4]);
-      platform.files['foreign.bip138'] = bytes;
+      platform.files['foreign.bullmeta'] = bytes;
       final after = ok(await background.list(mimeType: mimeType));
       expect(after.map((item) => item.durability), [
         Durability.pending,
@@ -164,7 +182,7 @@ void main() {
     expect(
       _failure(
         await session.create(
-          name: 'bull-data-one.bip138',
+          name: 'bull-data-one.bullmeta',
           mimeType: mimeType,
           bytes: bytes,
         ),
@@ -218,14 +236,14 @@ void main() {
       final stored = await store.read();
 
       platform.selection = 'second';
-      platform.files['other.bip138'] = bytes;
+      platform.files['other.bullmeta'] = bytes;
       final view = ok(await storage.authorizeForDiscovery());
       expect(view.account.id, isNot(configured.account.id));
 
       expect(await store.read(), stored);
       expect(platform.grants, {'first', 'second'});
       final listed = ok(await view.list(mimeType: mimeType));
-      expect(listed.map((item) => item.name), ['other.bip138']);
+      expect(listed.map((item) => item.name), ['other.bullmeta']);
       expect(listed.single.durability, Durability.pending);
 
       await view.close();
@@ -658,7 +676,7 @@ void main() {
       expect(
         _failure(
           await session.create(
-            name: 'bull-data-a.bip138',
+            name: 'bull-data-a.bullmeta',
             mimeType: mimeType,
             bytes: bytes,
           ),
@@ -673,7 +691,7 @@ void main() {
 
     ok(
       await session.create(
-        name: 'bull-data-b.bip138',
+        name: 'bull-data-b.bullmeta',
         mimeType: mimeType,
         bytes: bytes,
       ),
@@ -743,7 +761,7 @@ void main() {
     expect(
       _failure(
         await session.create(
-          name: 'bull-data-secret-name.bip138',
+          name: 'bull-data-secret-name.bullmeta',
           mimeType: mimeType,
           bytes: bytes,
         ),
@@ -754,7 +772,7 @@ void main() {
     expect(
       _failure(
         await session.create(
-          name: 'bull-data-secret-name.bip138',
+          name: 'bull-data-secret-name.bullmeta',
           mimeType: mimeType,
           bytes: bytes,
         ),
@@ -777,7 +795,7 @@ void main() {
     expect(
       _failure(
         await session.create(
-          name: 'bull-data-one.bip138',
+          name: 'bull-data-one.bullmeta',
           mimeType: mimeType,
           bytes: bytes,
         ),
@@ -869,6 +887,15 @@ final class _FolderPlatform {
         return [
           for (final name in files.keys) {'id': name, 'name': name},
         ];
+      case 'listBounded':
+        final limit = args['maxObjects'] as int;
+        return {
+          'objects': [
+            for (final name in files.keys.take(limit))
+              {'id': name, 'name': name},
+          ],
+          'truncated': files.length > limit,
+        };
       case 'create':
         final name = args['name'] as String;
         files[name] = corruptWrites

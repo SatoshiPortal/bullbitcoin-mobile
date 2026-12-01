@@ -78,6 +78,27 @@ void main() {
     expect(queries.last['pageToken'], 'two');
   });
 
+  test('discovery caps Drive pages before applying the name prefix', () async {
+    final queries = <Map<String, String>>[];
+    client.respond = (request) {
+      queries.add(request.url.queryParameters);
+      return _json({
+        'files': [_metadata('unrelated')],
+        'nextPageToken': 'more-${queries.length}',
+      });
+    };
+    final page = ok(
+      await (await authorize()).listBounded(
+        mimeType: 'application/json',
+        namePrefix: 'none',
+        maxObjects: 2,
+      ),
+    );
+    expect(page.objects, isEmpty);
+    expect(page.truncated, isTrue);
+    expect(queries.map((item) => item['pageSize']), ['2', '1']);
+  });
+
   test('repeated page token is a modeled failure', () async {
     client.respond = (_) => _json({'files': [], 'nextPageToken': 'repeat'});
     final result = await (await authorize()).list(mimeType: 'application/json');
@@ -390,7 +411,7 @@ void main() {
     expect(
       ok(
         await view.list(
-          mimeType: 'application/vnd.bull.backup+bip138',
+          mimeType: 'application/vnd.bull.metadata+json',
           namePrefix: 'bull-data-',
         ),
       ),

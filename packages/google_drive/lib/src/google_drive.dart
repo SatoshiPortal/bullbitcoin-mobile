@@ -88,7 +88,8 @@ class GoogleDrive {
   Future<Result<GoogleDriveMetadataPage, GoogleDriveFailure>> listPage({
     String? pageToken,
     String? mimeType,
-  }) => _run(() => _listPageFromApi(pageToken, mimeType));
+    int pageSize = _metadataPageSize,
+  }) => _run(() => _listPageFromApi(pageToken, mimeType, pageSize));
 
   @useResult
   Future<Result<List<int>, GoogleDriveFailure>> readFile({
@@ -410,8 +411,10 @@ class GoogleDrive {
 
   Future<GoogleDriveMetadataPage> _listPageFromApi(
     String? pageToken,
-    String? mimeType,
-  ) async {
+    String? mimeType, [
+    int pageSize = _metadataPageSize,
+  ]) async {
+    RangeError.checkValueInInterval(pageSize, 1, _metadataPageSize, 'pageSize');
     final filter = mimeType == null
         ? 'trashed=false'
         : "mimeType='${_escapeQueryValue(mimeType)}' and trashed=false";
@@ -422,7 +425,7 @@ class GoogleDrive {
       $fields: _metadataFields,
       orderBy: 'createdTime desc',
       pageToken: pageToken,
-      pageSize: _metadataPageSize,
+      pageSize: pageSize,
     );
     _checkAccount(connection.account, connection.epoch);
     return GoogleDriveMetadataPage(
