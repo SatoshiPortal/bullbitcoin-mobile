@@ -208,6 +208,38 @@ void main() {
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
 
+  testWidgets('the bar opens the payment facts beside its status', (
+    tester,
+  ) async {
+    final r = PaymentRig();
+    r.client.submitted = Ok(
+      ArkOperation(
+        id: 'payment-1',
+        kind: ArkOperationKind.payment,
+        status: ArkOperationStatus.pending,
+        chainSource: Uri.parse('http://localhost:3000'),
+        configGeneration: 1,
+      ),
+    );
+    await tester.pumpWidget(app(page(r)));
+    await r.ready();
+    await frame(tester);
+    action(tester, 'Confirm').onPressed();
+    await frame(tester);
+    await tester.tap(find.text('Details'));
+    await frame(tester);
+    final facts = details(tester);
+    expect(facts['From'], 'Ark');
+    expect(facts['To'], destination);
+    expect(facts['Amount'], '900 sats');
+    expect(facts['Network fees'], '100 sats');
+    expect(facts['Status'], 'Pending');
+    // The details' back returns to the status, without closing the flow.
+    cancelAction(tester)();
+    await frame(tester);
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
+  });
+
   testWidgets('an unclear payment closes to home and Ark checks it', (
     tester,
   ) async {

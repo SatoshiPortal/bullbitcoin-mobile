@@ -15,6 +15,7 @@ import 'package:bull_ark/src/presentation/ark_board_cubit.dart';
 import 'package:bull_ark/src/ui/ark_board_amount_screen.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/ui/ark_board_screen.dart';
+import 'package:bull_ark/src/ui/ark_review.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
@@ -26,6 +27,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullLoader,
         BullPaymentTransition,
         BullSuccessScreen,
+        BullTopBar,
         BullText,
         Row,
         SizedBox;
@@ -284,6 +286,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Boarding started'), findsOneWidget);
     expect(find.text('990 sats'), findsOneWidget);
+  });
+
+  testWidgets('the bar opens the Board facts beside its status', (
+    tester,
+  ) async {
+    final rig = Rig()
+      ..funding.confirmed = Ok(
+        submitted(ArkOperationStatus.pending, id: 'original-operation'),
+      )
+      ..readAnimations = () async => true;
+    await review(tester, rig);
+    button(tester, 'Confirm').onPressed();
+    await tester.pump();
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    await tester.tap(find.text('Details'));
+    await tester.pump();
+    final facts = {
+      for (final fact in tester.widgetList<ArkReviewFact>(
+        find.byType(ArkReviewFact),
+      ))
+        fact.label: fact.value,
+    };
+    expect(facts['From'], 'On-chain wallet');
+    expect(facts['To'], 'Ark');
+    expect(facts['Amount'], '1,000 sats');
+    expect(facts['Network fees'], '100 sats');
+    expect(facts['Ark boarding fee'], '10 sats');
+    expect(facts['Receive amount'], '990 sats');
+    expect(facts['Status'], 'Pending');
+    // The details' back returns to the status, without closing the flow.
+    tester.widget<BullTopBar>(find.byType(BullTopBar)).onBack!();
+    await tester.pump();
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    expect(rig.closes, 0);
   });
 
   for (final status in [
