@@ -198,6 +198,12 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         } else {
           _pop();
         }
+      case _Step.notChanged:
+        if (widget.settings.isBusy) return;
+        // A choice that was staged before the failure is dropped with it.
+        if (widget.settings.hasStaged) await _discardStaged();
+        if (!mounted) return;
+        _pop();
       case _:
         if (widget.settings.isBusy &&
             (_top == _Step.notChanged || _top == _Step.location)) {

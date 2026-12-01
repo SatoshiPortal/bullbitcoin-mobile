@@ -85,6 +85,10 @@ final class BackupMetadataSettingsCubit
   BackupMetadataSettingsCubit(this._status, this._configure, this._run)
     : super(const BackupMetadataSettingsInitial());
 
+  /// Whether a staged choice is still held for [chooseWallets] to retry or
+  /// [decline] to drop.
+  bool get hasStaged => _handle != null;
+
   /// Whether an operation is running: a new one is refused until it ends.
   bool get isBusy => state is BackupMetadataSettingsLoading;
 
@@ -146,9 +150,11 @@ final class BackupMetadataSettingsCubit
         _handle = value;
         emit(BackupMetadataSettingsConfirming(status, value, groups));
       case Err(:final failure):
-        // A binding that failed was refused for a stale intent, which dropped
-        // its own pick: there is nothing left to clean up.
-        _handle = null;
+        // The handle stays whatever the reason: a locked keystore or a failing
+        // journal can answer before the repository dropped anything, and only
+        // the token-checked discard knows whether the pick is still staged.
+        // The user can retry, and leaving drops it (a no-op when the
+        // repository already did).
         emit(BackupMetadataSettingsFailed(failure, status));
     }
   }

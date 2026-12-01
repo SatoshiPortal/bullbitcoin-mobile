@@ -21,6 +21,10 @@ final class _Repository implements BackupMetadataRepository {
   bool failInclude = false;
   bool failStageGroups = false;
 
+  /// A failure that answers before anything was dropped, as a locked keystore
+  /// or a failing journal does.
+  BackupMetadataFailure? stageGroupsFailure;
+
   BackupConfirmation confirmation(Set<String> groups) => BackupConfirmation(
     destination: BackupDestination.googleDrive,
     account: 'me@example.test',
@@ -68,6 +72,8 @@ final class _Repository implements BackupMetadataRepository {
   ) async {
     calls.add('stageGroups');
     await stageGroupsGate?.future;
+    final failure = stageGroupsFailure;
+    if (failure != null) return Err(failure);
     if (failStageGroups) return const Err(BackupMetadataScopeChangedFailure());
     return Ok(confirmation(groups));
   }
@@ -199,15 +205,52 @@ void main() {
     expect(repository.calls.where((c) => c == 'discard'), hasLength(1));
   });
 
-  test('a failed binding leaves nothing to clean up', () async {
+  test('a binding that failed before any discard keeps the choice', () async {
     await cubit.authorize(BackupDestination.googleDrive);
-    repository.failStageGroups = true;
+    repository.stageGroupsFailure = const BackupMetadataNotReadyFailure();
     await cubit.chooseWallets({'g'});
     expect(cubit.state, isA<BackupMetadataSettingsFailed>());
-    repository.calls.clear();
-    await cubit.decline();
+    expect(cubit.hasStaged, isTrue);
     expect(repository.calls, isNot(contains('discard')));
+
+    // Retrying works once the keystore answers again.
+    repository.stageGroupsFailure = null;
+    await cubit.chooseWallets({'g'});
+    expect(cubit.state, isA<BackupMetadataSettingsConfirming>());
+    expect(repository.calls.where((c) => c == 'stageGroups'), hasLength(2));
   });
+
+  test(
+    'leaving after a failed binding drops the choice by its token',
+    () async {
+      await cubit.authorize(BackupDestination.googleDrive);
+      repository.stageGroupsFailure = const BackupMetadataNotReadyFailure();
+      await cubit.chooseWallets({'g'});
+
+      await cubit.decline();
+      expect(repository.calls.where((c) => c == 'discard'), hasLength(1));
+      expect(cubit.hasStaged, isFalse);
+      expect(cubit.state, isA<BackupMetadataSettingsReady>());
+      // Nothing is left, so a second decline drops nothing more.
+      await cubit.decline();
+      expect(repository.calls.where((c) => c == 'discard'), hasLength(1));
+    },
+  );
+
+  test(
+    'a stale binding is also cleaned up by the discard, harmlessly',
+    () async {
+      await cubit.authorize(BackupDestination.googleDrive);
+      repository.failStageGroups = true;
+      await cubit.chooseWallets({'g'});
+      expect(cubit.state, isA<BackupMetadataSettingsFailed>());
+      expect(cubit.hasStaged, isTrue);
+
+      await cubit.decline();
+      expect(repository.calls, contains('discard'));
+      expect(cubit.hasStaged, isFalse);
+    },
+  );
 
   test('a refused confirmation is cleaned up instead of lingering', () async {
     await cubit.authorize(BackupDestination.googleDrive);
