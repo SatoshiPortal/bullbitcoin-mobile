@@ -16,7 +16,7 @@ import 'package:wizard/src/ui/widgets/wizard_network_control.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullShapesX, BullText, BullTypographyX;
+    show BullButton, BullLoader, BullShapesX, BullText, BullTypographyX;
 
 /// 4-page wizard body rendered inside [WizardApp] pre-init. Pure UI —
 /// reads choices from the surrounding [WizardBloc] and dispatches
@@ -195,7 +195,7 @@ class _WizardScreenState extends State<WizardScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (!failed) const CircularProgressIndicator(),
+                          if (!failed) const BullLoader.large(),
                           const SizedBox(height: 24),
                           Semantics(
                             liveRegion: true,

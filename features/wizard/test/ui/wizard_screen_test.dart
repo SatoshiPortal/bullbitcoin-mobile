@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/ui/screens/wizard_screen.dart';
 import 'package:wizard/src/ui/widgets/customize_step.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullLoader, BullSwitch;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +14,33 @@ import 'test_branding.dart';
 import 'wizard_test_support.dart';
 
 void main() {
+  testWidgets('finishing shows the Bull loader, never a spinner', (
+    tester,
+  ) async {
+    await pumpWizard(
+      tester,
+      BlocProvider(
+        create: (_) =>
+            buildWizardBloc(FakeWizardRepository(), FakePermissions()),
+        child: WizardScreen(
+          branding: testBranding,
+          exchangeAllowed: false,
+          backgroundTasksAvailable: false,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Starting your wallet…'), findsOneWidget);
+    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
   testWidgets('wizard stages the confirmed network before completion', (
     tester,
   ) async {

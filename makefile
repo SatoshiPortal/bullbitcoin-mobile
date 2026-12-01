@@ -66,6 +66,8 @@ bull-ui-check: typography-check
 	@echo "🧱 text sizes (typography roles, never a typed-in font size)"
 	@if grep -rnE "fontSize:[^,;]*([^A-Za-z0-9_.]|^)[0-9]+(\.[0-9]+)?([^A-Za-z0-9_]|$$)" lib features packages --include='*.dart' | grep -v "/test/" | grep -v "^packages/bull_ui/lib/src/theme/bull_typography.dart:" | grep -vE "$(FONT_SIZE_ALLOWLIST)"; then echo "Read a text size from context.bullType.<role> (or BullText(role: ...)), changing only its weight or colour; size a keypad glyph from BullKeypadMetrics.glyphSize. The numbers live only in BullTypography.standard"; exit 1; fi
 	@if grep -rnE "fontSize: *$$" lib features packages --include='*.dart' | grep -v "/test/"; then echo "Keep a fontSize on one line so the typed-in size check can read it"; exit 1; fi
+	@echo "🧱 loaders (BullLoader or BullFadingLinearProgress, never a Material/Cupertino spinner)"
+	@if grep -rnE "CircularProgressIndicator|CupertinoActivityIndicator|RefreshProgressIndicator|[^A-Za-z]RefreshIndicator\(|CupertinoSliverRefreshControl" lib features packages --include='*.dart' | grep -v "/test/" | grep -vE "\.(g|freezed)\.dart:"; then echo "Show BullLoader on a progress screen, BullFadingLinearProgress for a running action and BullRefreshIndicator for pull-to-refresh"; exit 1; fi
 	@echo "🧱 keypad colours (BullKeypadColors, never a typed-in colour)"
 	@if grep -n "Color(0x" $(BULL_KEYPAD_FILES); then echo "Read a keypad colour from context.bullKeypad.<role>; the values live only in BullKeypadColors"; exit 1; fi
 
