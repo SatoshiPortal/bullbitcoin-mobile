@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:swaps/swaps.dart' show ChainSwap;
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
@@ -25,6 +27,18 @@ bool shouldNavigateOnTransferBroadcast(
     previous.txId.isEmpty &&
     current.txId.isNotEmpty &&
     current.isSameChainTransfer;
+
+/// Where a broadcast same-chain transfer hands off: its transaction, in the
+/// wallet that sent it. Swappable transfers are the confirmation page's.
+({String txId, String walletId})? sameChainTransferBroadcast(
+  TransferState state,
+) {
+  final walletId = state.fromWallet?.id;
+  if (!state.isSameChainTransfer || state.txId.isEmpty || walletId == null) {
+    return null;
+  }
+  return (txId: state.txId, walletId: walletId);
+}
 
 class SwapRouter {
   static GoRoute route({
@@ -64,22 +78,26 @@ class SwapRouter {
             child: BlocListener<TransferBloc, TransferState>(
               listenWhen: shouldNavigateOnTransferBroadcast,
               listener: (context, state) {
-                final orderSwap = state.orderSwap;
-                final swap = state.swap;
-                final TransactionDetailsTarget? target = orderSwap != null
-                    ? TransactionDetailsTarget.orderSwap(orderSwap.localId)
-                    : swap == null
-                    ? null
-                    : TransactionDetailsTarget.swap(
-                        swap.id,
-                        walletId: swap.walletId,
-                      );
-                if (target == null) return;
-                TransactionsNavigation.goToDetails(
-                  context,
-                  target,
-                  returnHome: true,
-                  view: TransactionDetailsView.details,
+                final broadcast = sameChainTransferBroadcast(state);
+                if (broadcast == null) return;
+                // The sending wallet indexes the transaction right after the
+                // broadcast: open on the wait, never on a not-found.
+                final reduced =
+                    MediaQuery.disableAnimationsOf(context) ||
+                    MediaQuery.reduceMotionOf(context);
+                unawaited(
+                  TransactionsNavigation.openDetails(
+                    context,
+                    TransactionDetailsTarget.wallet(
+                      broadcast.txId,
+                      walletId: broadcast.walletId,
+                    ),
+                    returnHome: true,
+                    view: state.showPaymentAnimations == false || reduced
+                        ? TransactionDetailsView.details
+                        : TransactionDetailsView.status,
+                    provenBroadcastIsLiquid: false,
+                  ),
                 );
               },
               child: const SwapConfirmPage(),
