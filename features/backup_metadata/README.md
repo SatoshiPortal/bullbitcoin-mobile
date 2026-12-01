@@ -71,9 +71,11 @@ iCloud and the iOS folder need a container identifier and a device qualification
 ## Known follow-ups
 
 - Group names for a default or unnamed wallet come from the English catalog, because the journal's owner builds them outside the widget tree; they should become keys resolved at render time.
+- Concurrent engines are only partly protected. A journal picking mark lets one engine choose a location while another reads the status, and refuses a second picker while the mark is current; the mark expires after five minutes. If two engines use this feature at once and a picker stays open past its mark, the late pick can replace a newer pending pick before its own staging fails, so the newer confirmation must be chosen again. Only the foreground engine uses this feature today; a per-attempt mark checked before the pending pick is replaced, for every destination, is needed before a second engine does.
+- The wallets page does not show per-wallet label counts: the labels backup API has no cheap count.
 
 ## Qualification
 
-Unit and round-trip tests run against an in-memory storage and the native BIP138 library. Drive, iCloud and the folder picker have mocked-transport tests only; their native permissions, quotas and durability are **not** qualified on a device and must be tried on one before the entry is offered to users.
+Unit and round-trip tests run against an in-memory storage and the native BIP138 library. Drive, iCloud and the folder picker have mocked-transport tests only. The Android folder destination was tried on a Galaxy S10e (Android 12): one pick, a verified first copy, reuse after a force-stop without a new pick, a new copy after a change with the previous one kept, a wallet edit without the picker, restore and turn-off. Reboot, revoked access, pruning of a third copy, Drive and iCloud are **not** qualified on a device.
 
 A backup of a wallet with no Bitcoin label (a fresh one) carries no BIP329 item: the encryption library refuses an item without bytes, and until this was fixed such a wallet could never be backed up, to any destination.
