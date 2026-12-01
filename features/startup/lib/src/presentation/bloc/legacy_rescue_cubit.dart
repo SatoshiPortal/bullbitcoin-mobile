@@ -453,6 +453,11 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     _readWalletIds.clear();
     if (state.stage == LegacyRescueStage.admitting) {
       _admissionInvalidated = true;
+      // A resume observed before this lock belonged to the foreground this
+      // lock just ended. Keeping it would let the suspended attempt's answer
+      // consume it and start an admission, and its preparation, while the app
+      // is still away: only a resume after the last lock may admit.
+      _resumePending = false;
       emit(state.copyWith(sessionEpoch: _sessionEpoch));
       if (await _release.execute() case Err()) {
         // The local session is over either way; there is nothing to show.
@@ -474,14 +479,21 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
 
   /// The app is back in the foreground.
   ///
-  /// An admission a lock ended is attempted again, exactly once, and never
-  /// while the app is away. A session that survived its lock keeps its own
+  /// A first admission that never ran — the screen was mounted while the app
+  /// was already away — starts here, and one a lock ended is attempted again,
+  /// exactly once. A current attempt already running in the foreground is
+  /// never duplicated, and a session that survived its lock keeps its own
   /// resume path: [recaptureLabels] for a store without a PIN, and nothing at
   /// all for an authorized one, which must not be admitted a second time.
   Future<void> resume() async {
     if (isClosed || state.stage != LegacyRescueStage.admitting) return;
-    if (!_admissionInvalidated) return;
-    _resumePending = true;
+    if (_admitting && !_admissionInvalidated) {
+      // An attempt is already running in the foreground: nothing to redo.
+      return;
+    }
+    // A fresh attempt consumes this request directly; one already in flight
+    // ended by the last lock consumes it when its stale answer lands.
+    _resumePending = _admissionInvalidated;
     await start();
   }
 

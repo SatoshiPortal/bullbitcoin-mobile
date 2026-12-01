@@ -109,7 +109,21 @@ class _LegacyRescueScreenState extends State<LegacyRescueScreen>
       saveLabels: SaveLegacyLabelsUsecase(widget.labelsSave),
       verifyLabels: VerifyLegacyLabelsUsecase(widget.labelsVerify),
     );
-    unawaited(_cubit.start());
+    // The bootstrap awaits directories and logging before mounting this screen,
+    // so the app may already have lost the foreground: the notification that
+    // would have veiled and locked a mounted screen was dispatched before this
+    // observer existed. The current state decides instead, and the first
+    // admission waits for the foreground. A test environment that never
+    // reported a state is the ordinary foreground.
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
+      _veiled = true;
+      // The background state this screen mounts into is already accounted for:
+      // there is no admission or grant yet to end.
+      _lockRequested = true;
+    } else {
+      unawaited(_cubit.start());
+    }
   }
 
   @override
