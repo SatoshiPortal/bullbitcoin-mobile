@@ -1450,7 +1450,128 @@ void main() {
         expect(storage.hasPending('scope'), isFalse);
 
         resume.complete();
-        await staging;
+        // The pick was reconciled away meanwhile: staging reports it instead of
+        // returning a confirmation that cannot succeed.
+        final result = await staging;
+        expect(
+          result.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataScopeChangedFailure>(),
+        );
+        expect(storage.pendingPick('scope'), isNull);
+        expect(storage.accountOf('scope'), 'a');
+      },
+    );
+
+    test('a suspended picker whose mark expired fails as stale', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      var clock = DateTime.now();
+      final picked = Completer<void>();
+      final resume = Completer<void>();
+      storage.onPicked = () async {
+        picked.complete();
+        await resume.future;
+      };
+      final staging = engine(now: () => clock)
+          .stage(storage.destination, {'group'}, reselect: true);
+      await picked.future;
+
+      // The device slept past the window; nobody reconciled the pick, but the
+      // protection is over, so the choice cannot be trusted.
+      clock = clock.add(const Duration(minutes: 30));
+      resume.complete();
+      final result = await staging;
+      expect(
+        result.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataScopeChangedFailure>(),
+      );
+      expect(
+        storage.pendingPick('scope'),
+        isNull,
+        reason: 'its pick is dropped',
+      );
+      expect(storage.accountOf('scope'), 'a');
+
+      // Picking again works.
+      storage.onPicked = null;
+      expect(
+        await engine().stage(storage.destination, {'group'}, reselect: true),
+        isA<Ok>(),
+      );
+    });
+
+    test(
+      'a second engine cannot start a pick while the first one is picking',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final picked = Completer<void>();
+        final resume = Completer<void>();
+        storage.onPicked = () async {
+          picked.complete();
+          await resume.future;
+        };
+        final first = engine();
+        final second = engine();
+        final staging = first.stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        await picked.future;
+        final opened = storage.interactiveAuthorizations;
+
+        final refused = await second.stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        expect(
+          refused.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataPickInProgressFailure>(),
+        );
+        expect(storage.interactiveAuthorizations, opened, reason: 'no picker');
+        // Neither engine's pick was disturbed.
+        expect(await second.status(), isA<Ok>());
+        expect(storage.hasPending('scope'), isTrue);
+        expect(storage.dropped, 0);
+
+        resume.complete();
+        final confirmation = confirmed(await staging);
+        expect(await first.include({'group'}, confirmation), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+
+        // Once the first engine is done its mark is cleared: the second picks.
+        storage.onPicked = null;
+        storage.discoveryAccountId = 'c';
+        expect(
+          await second.stage(storage.destination, {'group'}, reselect: true),
+          isA<Ok>(),
+        );
+      },
+    );
+
+    test(
+      'two engines starting picks at once never both pick unprotected',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final results = await Future.wait([
+          engine().stage(storage.destination, {'group'}, reselect: true),
+          engine().stage(storage.destination, {'group'}, reselect: true),
+        ]);
+        final failures = [
+          for (final result in results)
+            result.fold<BackupMetadataFailure?>((_) => null, (f) => f),
+        ];
+        // The marks are taken one after the other under the journal guard: the
+        // second engine waits for the first to finish or is refused, and no
+        // pick is ever dropped meanwhile.
+        for (final failure in failures) {
+          expect(
+            failure == null || failure is BackupMetadataPickInProgressFailure,
+            isTrue,
+            reason: '$failure',
+          );
+        }
+        expect(failures.whereType<BackupMetadataFailure>().length, lessThan(2));
+        expect(storage.dropped, 0);
       },
     );
 

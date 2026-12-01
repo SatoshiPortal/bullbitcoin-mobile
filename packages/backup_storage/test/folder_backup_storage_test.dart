@@ -326,6 +326,56 @@ void main() {
             .displayName ??
         '';
 
+    test(
+      'a pending pick is reported until it is dropped or replaced',
+      () async {
+        await select();
+        final first = await pick('second');
+        final firstPick = first.account.pendingPick ?? '';
+        expect(
+          ok(await storage.isAuthorizationPending(pick: firstPick)),
+          isTrue,
+        );
+        expect(
+          ok(await storage.isAuthorizationPending(pick: 'other')),
+          isFalse,
+        );
+
+        // A newer choice replaces it: the older pick can never be confirmed.
+        final second = await pick('third');
+        final secondPick = second.account.pendingPick ?? '';
+        expect(
+          ok(await storage.isAuthorizationPending(pick: firstPick)),
+          isFalse,
+        );
+        expect(
+          ok(await storage.isAuthorizationPending(pick: secondPick)),
+          isTrue,
+        );
+
+        // A reconcile that keeps no pick drops it.
+        ok(await storage.reconcileAuthorization());
+        expect(
+          ok(await storage.isAuthorizationPending(pick: secondPick)),
+          isFalse,
+        );
+      },
+    );
+
+    test('a pick is not pending in another scope', () async {
+      await select();
+      final picked = await pick('second');
+      expect(
+        ok(
+          await storage.isAuthorizationPending(
+            scope: 'other',
+            pick: picked.account.pendingPick ?? '',
+          ),
+        ),
+        isFalse,
+      );
+    });
+
     test('an unconfirmed pick leaves the configured folder working', () async {
       final first = await select();
       final object = await create(first);
@@ -506,7 +556,7 @@ void main() {
         () async {
           await select();
           await pick('second');
-          await reconcile();
+          ok(await storage.reconcileAuthorization());
           expect(platform.grants, {'first'});
           expect(await configured(), 'first');
         },
@@ -547,7 +597,7 @@ void main() {
           await select();
           platform.grants.add('another-owner');
 
-          await reconcile();
+          ok(await storage.reconcileAuthorization());
           expect(platform.grants, {'first', 'another-owner'});
           expect(
             platform.calls.where((call) => call == 'persisted'),
