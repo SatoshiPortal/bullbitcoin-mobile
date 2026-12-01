@@ -124,6 +124,15 @@ void main() {
       onTryAgain: _noop,
       onBack: _noop,
     ),
+    'access lost': () => const BackupMetadataNotChangedPage(
+      cancelled: false,
+      accessLost: true,
+      attempted: BackupDestination.folder,
+      kept: BackupDestination.folder,
+      keptName: 'Documents',
+      onTryAgain: _noop,
+      onBack: _noop,
+    ),
     'not changed': () => const BackupMetadataNotChangedPage(
       cancelled: false,
       attempted: BackupDestination.googleDrive,

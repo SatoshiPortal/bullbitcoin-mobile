@@ -46,6 +46,7 @@ final class _Repository implements BackupMetadataRepository {
   int excluded = 0;
   bool failConfigure = false;
   bool cancelStage = false;
+  bool accessLostOnReuse = false;
 
   /// Holds the matching call until the test completes it.
   Completer<void>? stageGate;
@@ -140,6 +141,9 @@ final class _Repository implements BackupMetadataRepository {
     calls.add('stage');
     reselects.add(reselect);
     await stageGate?.future;
+    if (!reselect && accessLostOnReuse) {
+      return const Err(BackupMetadataAccessLostFailure());
+    }
     if (cancelStage) return const Err(BackupMetadataCancelledFailure());
     if (failConfigure) return const Err(BackupMetadataUnexpectedFailure());
     staged = destination;
@@ -922,6 +926,50 @@ void main() {
       repository.discardGate = null;
       await tapText(tester, l10n.continueAction);
       expect(find.text(l10n.confirmTitle), findsOneWidget);
+    });
+  });
+
+  group('a wallet edit that finds the access lost', () {
+    testWidgets('reports it and lets the user choose the location again', (
+      tester,
+    ) async {
+      on();
+      repository.accessLostOnReuse = true;
+      await pump(tester);
+      await tapText(tester, l10n.changeWallets);
+      await tapText(tester, l10n.continueAction);
+
+      // No picker opened: the wallet edit asked for the granted location only.
+      expect(repository.reselects, [false]);
+      expect(
+        find.text(l10n.barAccessRemoved(l10n.googleDrive)),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.tryAgain), findsNothing);
+      await accessible(tester);
+
+      await tapText(tester, l10n.chooseLocationAgain);
+      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(repository.reselects, [false], reason: 'still no picker');
+
+      // Only the user's explicit choice of a location authorizes.
+      await tapText(tester, l10n.googleDrive);
+      await tapText(tester, l10n.continueAction);
+      expect(repository.reselects, [false, true]);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+    });
+
+    testWidgets('Back leaves the backup as it was', (tester) async {
+      on();
+      repository.accessLostOnReuse = true;
+      await pump(tester);
+      await tapText(tester, l10n.changeWallets);
+      await tapText(tester, l10n.continueAction);
+      await tapText(tester, l10n.back);
+      expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
+      await tapBack(tester);
+      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+      expect(repository.reselects, [false]);
     });
   });
 
