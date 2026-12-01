@@ -264,6 +264,16 @@ void main() {
     expect(events.single, isA<SellDonePressed>());
   });
 
+  testWidgets('done hands the payment to its transaction details', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    final labels = await _pump(tester, sellDoneState, opened: opened);
+    expect(opened, ['s-1']);
+    // The success content stays in place under the details.
+    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+  });
+
   testWidgets('done says the payment was received', (tester) async {
     final labels = await _pump(tester, sellDoneState);
     expect(find.text(labels.exchangePayinReceived), findsOneWidget);

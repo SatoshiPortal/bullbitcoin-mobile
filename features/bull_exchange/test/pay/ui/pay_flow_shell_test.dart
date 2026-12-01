@@ -2,6 +2,7 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
 import 'package:bull_exchange/src/pay/ui/pay_flow_shell.dart';
 import 'package:bull_exchange/src/pay/ui/screens/pay_amount_page.dart';
+import 'package:bull_exchange/src/pay/ui/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
@@ -207,6 +208,24 @@ void main() {
       expect(events.single, isA<PayBackPressed>());
     });
   }
+
+  testWidgets('done hands the payment to its transaction details', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    final labels = await _pump(tester, payDoneState, opened: opened);
+    expect(opened, ['p-1']);
+    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+  });
+
+  testWidgets('a SINPE receipt keeps the receipt under the details', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    await _pump(tester, payReceiptState, opened: opened);
+    expect(opened, ['p-1']);
+    expect(find.byType(SinpeReceiptCard), findsOneWidget);
+  });
 
   testWidgets('an order limit refusal shows the amount page with the limit', (
     tester,

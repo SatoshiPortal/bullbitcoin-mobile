@@ -389,6 +389,70 @@ void main() {
     });
   });
 
+  group('Sell order', () {
+    test('a Bitcoin payin is followed to its payout', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(order: sellOrder(payin: OrderPayinStatus.completed))),
+        labels,
+      )!;
+      expect(animation.network, BullPaymentNetwork.bitcoin);
+      expect(animation.direction, BullPaymentDirection.outgoing);
+      expect(animation.progress.steps, [
+        'Order placed',
+        'Payment detected',
+        'Payout in progress',
+        'Completed',
+      ]);
+      expect(animation.progress.completed, 2);
+      expect(animation.phase, BullPaymentPhase.sending);
+      expect(animation.status, 'Payout in progress');
+    });
+
+    test('a completed payout succeeds', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            order: sellOrder(
+              payin: OrderPayinStatus.completed,
+              payout: OrderPayoutStatus.completed,
+            ),
+          ),
+        ),
+        labels,
+      )!;
+      expect(animation.phase, BullPaymentPhase.success);
+      expect(animation.progress.completed, 4);
+      expect(animation.status, 'Completed');
+    });
+
+    test('a Lightning payout ends as paid', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            order: sellOrder(
+              payin: OrderPayinStatus.completed,
+              payout: OrderPayoutStatus.completed,
+              method: OrderPaymentMethod.lnInvoice,
+            ),
+          ),
+        ),
+        labels,
+      )!;
+      expect(animation.network, BullPaymentNetwork.lightning);
+      expect(animation.progress.steps.last, 'Paid');
+    });
+
+    test('a rejected payin fails on its own status', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(order: sellOrder(payin: OrderPayinStatus.rejected))),
+        labels,
+      )!;
+      expect(animation.phase, BullPaymentPhase.failed);
+      expect(animation.progress.failedAt, 1);
+      expect(animation.status, 'Failed');
+    });
+  });
+
   group('no animation', () {
     test('while loading', () {
       expect(transactionPaymentAnimation(state(null), labels), isNull);
