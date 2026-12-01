@@ -50,6 +50,22 @@ void main() {
     inventory = await open();
     final status = ok(await inventory.accessStatus());
     expect(status.remaining, lessThanOrEqualTo(const Duration(seconds: 30)));
+    expect(status.remaining, greaterThan(Duration.zero));
+  });
+
+  test('a deadline within the earned cooldown is left as written', () async {
+    final soon = DateTime.now()
+        .add(const Duration(seconds: 20))
+        .millisecondsSinceEpoch;
+    await fixture.sql([
+      'UPDATE access_state SET failed_attempts = 4, '
+          'locked_until = $soon WHERE singleton = 1',
+    ]);
+    inventory = await open();
+    final refused = ok(await inventory.authenticate('1111'));
+    expect(refused.attempt.accepted, isFalse);
+    final until = ok(await inventory.accessStatus()).lockedUntil;
+    expect(until?.millisecondsSinceEpoch, soon);
   });
 
   test(
@@ -62,7 +78,7 @@ void main() {
     },
   );
 
-  test('the bounded deadline is written back, so it then elapses', () async {
+  test('the bounded deadline is written back within the cooldown', () async {
     await lockFromTheFuture(attempts: 4);
     inventory = await open();
     final refused = ok(await inventory.authenticate('1111'));
