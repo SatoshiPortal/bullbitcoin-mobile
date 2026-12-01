@@ -336,7 +336,8 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
   ) async {
     try {
       final resolved = await _resolveOrderById(localId);
-      final OrderSwapRecord record;
+      // Not final: Dart 3.14.0 AOT crashes on a switch-assigned final captured by a closure (dart-lang/sdk#64917).
+      OrderSwapRecord record;
       switch (resolved) {
         case Ok(:final value):
           record = value;
@@ -626,7 +627,8 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
       // is a typed failure here, never an exception escaping the command.
       return Err(SwapStorageFailure(error.toString()));
     }
-    final OrderSwapRecord record;
+    // Not final: Dart 3.14.0 AOT crashes on a switch-assigned final captured by a closure (dart-lang/sdk#64917).
+    OrderSwapRecord record;
     switch (resolved) {
       case Ok(:final value):
         record = value;
