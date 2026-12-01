@@ -14,7 +14,7 @@ import '../generated/l10n/backup_metadata_localizations.dart';
 import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
-import 'data/bip138_backup_metadata_codec.dart';
+import 'data/seed_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
 import 'data/metadata_backup_labels.dart';
 import 'data/metadata_backup_secrets.dart';
@@ -143,7 +143,7 @@ final class BackupMetadataFeature {
             FolderBackupStorage(BackupFolderGrantStore(store)),
         ];
     final english = lookupBackupMetadataLocalizations(const Locale('en'));
-    final secretsPort = MetadataBackupSecrets(inventory);
+    final secretsPort = MetadataBackupSecrets(inventory, secrets);
     final inventoryPort = data.MetadataBackupInventory(
       wallets: () => inventory.metadataBackupWallets(secrets),
       store: store,
@@ -166,7 +166,7 @@ final class BackupMetadataFeature {
       inventory: inventoryPort,
       labels: labelsPort,
       secrets: secretsPort,
-      codec: const Bip138BackupMetadataCodec(),
+      codec: const SeedBackupMetadataCodec(),
       storages: all,
     );
     final summary = locator<GetBackupSummaryUsecase>();

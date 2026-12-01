@@ -237,6 +237,19 @@ final class _Session implements StorageSession {
   }
 
   @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) async {
+    await storage.onList?.call();
+    return Ok((
+      objects: objects.keys.take(maxObjects).toList(),
+      truncated: objects.length > maxObjects,
+    ));
+  }
+
+  @override
   Future<Result<List<StoredObject>, BackupStorageFailure>> list({
     required String mimeType,
     String? namePrefix,

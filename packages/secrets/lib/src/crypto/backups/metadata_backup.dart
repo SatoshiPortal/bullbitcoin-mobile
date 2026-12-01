@@ -19,7 +19,7 @@ final class MetadataBackupCrypto {
   /// Parses and canonically validates before any seed is read.
   MetadataEnvelope? parse(Uint8List bytes) {
     try {
-      final text = utf8.decode(bytes);
+      final text = ascii.decode(bytes);
       final decoded = jsonDecode(text);
       if (decoded is! Map<String, dynamic> ||
           decoded.length != 3 ||

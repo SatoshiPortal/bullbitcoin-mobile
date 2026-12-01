@@ -11,7 +11,7 @@ import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart';
 import 'package:secrets/metadata_backup.dart';
 import 'package:secrets/storage.dart' show SecretsInventory;
-import 'package:secrets/secrets.dart' show Language, WalletSigner;
+import 'package:secrets/secrets.dart' show Language;
 
 import 'package:labels/testing.dart';
 
@@ -168,7 +168,7 @@ void main() {
         watchId,
       );
     await engine.backUpEverything();
-    expect(storage.created, 2);
+    expect(storage.created, 1);
     return (
       engine: engine,
       seedWalletId: seedId,
@@ -229,17 +229,13 @@ void main() {
       final b = await freshPhone(seed: a.seed, watch: a.watch);
 
       final backups = await discover(b);
-      expect(backups, hasLength(2));
+      expect(backups, hasLength(1));
       final seedBackup = backups.singleWhere(
         (backup) => !backup.group.isWatchOnly,
-      );
-      final watchBackup = backups.singleWhere(
-        (backup) => backup.group.isWatchOnly,
       );
       expect(seedBackup.scope.view, 'all');
 
       final seedReport = await b.restore(seedBackup);
-      final watchReport = await b.restore(watchBackup);
 
       // The seed account: label and birthday attached, registry merged.
       expect(seedReport.secrets?.walletsMatched, 1);
@@ -273,22 +269,8 @@ void main() {
       );
       expect(next.index, 10);
 
-      // The watch-only account: matched by its public descriptors, not by id.
-      expect(watchReport.secrets?.walletsMatched, 1);
-      final watch = valueOf(
-        await b.phone.inventory.readWallet(
-          watchBackup.group.bitcoinWalletIds.single,
-        ),
-      );
-      expect(watch.id, isNot(a.watchWalletId));
-      expect(watch.label, 'Cold storage');
-      expect(watch.birthday, DateTime.utc(2026, 3, 4));
-      expect(watch.signer, WalletSigner.remote);
-      expect(watch.isDefault, isFalse);
-      expect(watchReport.secrets?.derivationsAdded, 0);
-
       // Labels and freezes.
-      expect(b.labels.entries.keys, hasLength(3));
+      expect(b.labels.entries.keys, hasLength(2));
       expect(b.labels.frozen, {'$txid:1'});
     },
   );
@@ -312,7 +294,7 @@ void main() {
       valueOf(await b.phone.inventory.listDerivations()).length,
       before.length,
     );
-    expect(b.labels.entries.keys, hasLength(3));
+    expect(b.labels.entries.keys, hasLength(2));
   });
 
   test(
@@ -436,123 +418,73 @@ void main() {
         expect(text, isNot(contains(word)));
       }
       expect(text, isNot(contains(a.seed.external)));
-      final items = await bip138Decrypt(
-        bytes: bytes,
-        candidatePublicDescriptors: [a.seed.external, a.watch.external],
-      );
-      expect(items, isNotNull);
-      final plaintext = items!.map((item) => utf8.decode(item.bytes)).join();
+      final opened = valueOf(
+        await a.engine.phone.inventory.openMetadataBackups(
+          session: valueOf(await a.engine.phone.inventory.backupSession()),
+          secrets: a.engine.phone.secrets,
+          envelopes: [bytes],
+        ),
+      ).entries.single;
+      expect(opened, isNotNull);
+      final plaintext = latin1.decode(opened?.plaintext ?? []);
       for (final word in ['abandon', 'legal', 'winner', 'prv', 'mnemonic']) {
         expect(plaintext, isNot(contains(word)));
       }
     }
   });
 
-  test('with the real Labels, a re-imported watch-only keeps its label and freeze under its new id', () async {
-    // Phone A: a watch-only account with a label and a frozen coin.
-    final a = await phone('a');
-    final watch = await descriptorsOf(a, watchWords);
-    const oldId = 'wpkh([0a1b2c3d/84h/1h/0h])';
-    valueOf(
-      await a.inventory.registerWallet(
-        registeredWallet(
-          id: oldId,
-          network: 'bitcoinTestnet',
-          external: watch.external,
-          internal: watch.internal,
-          signer: 'remote',
-          label: 'Cold storage',
-        ),
-      ),
-    );
-    final fixtureA = LabelBackupsFixture.open();
-    addTearDown(fixtureA.close);
-    fixtureA.own(oldId, txid, 1);
-    await fixtureA.freeze(oldId, txid, 1);
-    await fixtureA.addTransactionLabel(
-      walletId: oldId,
-      txId: txid,
-      label: 'cold rent',
-    );
-    final source = Engine(a, storage, real: fixtureA);
-    await source.backUpEverything();
-    expect(storage.created, 1);
+  test(
+    'watch-only wallets are excluded even when the device holds a seed',
+    () async {
+      final a = await sourcePhone();
+      expect(storage.created, 1);
+      expect((await a.engine.groups()).map((group) => group.isWatchOnly), [
+        false,
+      ]);
+      final inventory = valueOf(await a.engine.inventoryPort.read());
+      expect(
+        inventory.unsupported.map((wallet) => wallet.walletId),
+        contains(a.watchWalletId),
+      );
+    },
+  );
 
-    // Phone B: the same public account, re-imported under another id.
-    final b = await phone('b');
-    const newId = 'wpkh([99999999/84h/1h/0h])';
-    valueOf(
-      await b.inventory.registerWallet(
-        registeredWallet(
-          id: newId,
+  test(
+    'a public key in another view does not disqualify the active seed',
+    () async {
+      final a = await sourcePhone();
+      final b = await freshPhone(seed: a.seed, watch: a.watch);
+      // The same public key of the seed account, held by a wallet of a second
+      // view, its checksum spelled differently.
+      await b.phone.inventory.insertWalletInViewForTesting(
+        view: 'other',
+        wallet: registeredWallet(
+          id: 'wpkh([abcdef01/84h/1h/0h])',
           network: 'bitcoinTestnet',
-          external: watch.external,
-          internal: watch.internal,
+          external: '${a.seed.external}#abcd1234',
+          internal: '${a.seed.internal}#abcd1234',
           signer: 'remote',
         ),
-      ),
-    );
-    final fixtureB = LabelBackupsFixture.open();
-    addTearDown(fixtureB.close);
-    fixtureB.own(newId, txid, 1);
-    final target = Engine(b, storage, real: fixtureB);
-    await target.store.locked((_) async {}, view: 'all');
+      );
 
-    final backup = (await discover(target)).single;
-    expect(backup.content.wallets.single.walletId, newId);
-    final report = await target.restore(backup);
-
-    expect(report.labels?.freezes.values, [FreezeOutcome.applied]);
-    expect(await fixtureB.frozen(), [(walletId: newId, txId: txid, vout: 1)]);
-    final labels = await fixtureB.labels();
-    expect(labels.single.label, 'cold rent');
-    expect(labels.single.origin, newId, reason: 'attributed to the new id');
-  });
-
-  test('a key present in another view is never published nor restored', () async {
-    final a = await sourcePhone();
-    final b = await freshPhone(seed: a.seed, watch: a.watch);
-    // The same public key of the seed account, held by a wallet of a second
-    // view, its checksum spelled differently.
-    await b.phone.inventory.insertWalletInViewForTesting(
-      view: 'other',
-      wallet: registeredWallet(
-        id: 'wpkh([abcdef01/84h/1h/0h])',
-        network: 'bitcoinTestnet',
-        external: '${a.seed.external}#abcd1234',
-        internal: '${a.seed.internal}#abcd1234',
-        signer: 'remote',
-      ),
-    );
-
-    final before = storage.created;
-    final ids = {for (final group in await b.groups()) group.id};
-    valueOf(
-      await b.repository.configure(
-        destination: storage.destination,
-        groups: ids,
-        deleteOwnedFiles: false,
-      ),
-    );
-    final status = valueOf(await b.repository.run());
-    final seedGroup = status.groups.singleWhere(
-      (entry) => !entry.group.isWatchOnly,
-    );
-    expect(seedGroup.group.ambiguous, isTrue);
-    expect(seedGroup.failure, isA<BackupMetadataIncompatibleFailure>());
-    // The watch-only account has no label to its name: it is published, the
-    // ambiguous seed account is not.
-    expect(
-      storage.created,
-      before + 1,
-      reason: 'nothing of the ambiguous account was published',
-    );
-    // And a file another phone published for that key is attributed to no one.
-    expect(
-      (await discover(b)).where((backup) => !backup.group.isWatchOnly),
-      isEmpty,
-    );
-  });
+      final before = storage.created;
+      final ids = {for (final group in await b.groups()) group.id};
+      valueOf(
+        await b.repository.configure(
+          destination: storage.destination,
+          groups: ids,
+          deleteOwnedFiles: false,
+        ),
+      );
+      final status = valueOf(await b.repository.run());
+      final seedGroup = status.groups.singleWhere(
+        (entry) => !entry.group.isWatchOnly,
+      );
+      expect(seedGroup.failure, isNull);
+      expect(storage.created, before + 1);
+      expect(await discover(b), isNotEmpty);
+    },
+  );
 
   test(
     'a label that is a recovery phrase is left out, counted and never written',
@@ -579,11 +511,15 @@ void main() {
       expect(status.excluded, 1);
       expect(status.groups.where((g) => g.excluded > 0), hasLength(1));
       for (final bytes in storage.objects.values) {
-        final items = await bip138Decrypt(
-          bytes: bytes,
-          candidatePublicDescriptors: [a.seed.external, a.watch.external],
-        );
-        final plaintext = items!.map((item) => utf8.decode(item.bytes)).join();
+        final opened = valueOf(
+          await a.engine.phone.inventory.openMetadataBackups(
+            session: valueOf(await a.engine.phone.inventory.backupSession()),
+            secrets: a.engine.phone.secrets,
+            envelopes: [bytes],
+          ),
+        ).entries.single;
+        expect(opened, isNotNull);
+        final plaintext = latin1.decode(opened?.plaintext ?? []);
         expect(plaintext, isNot(contains('abandon')));
         expect(plaintext, isNot(contains('dd' * 32)));
       }

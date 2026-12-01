@@ -57,6 +57,11 @@ final class BackupMetadataCancelledFailure extends BackupMetadataFailure {
   const BackupMetadataCancelledFailure();
 }
 
+/// Discovery exhausted its storage or decryption budget.
+final class BackupMetadataScanIncompleteFailure extends BackupMetadataFailure {
+  const BackupMetadataScanIncompleteFailure();
+}
+
 final class BackupMetadataUnexpectedFailure extends BackupMetadataFailure {
   const BackupMetadataUnexpectedFailure();
 }

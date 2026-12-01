@@ -51,6 +51,7 @@ class BackupMetadataRestoreListPage extends StatelessWidget {
   /// The name of the folder the backups were found in, when it has one.
   final String? locationName;
   final List<BackupMetadataRestoreChoice> choices;
+  final bool incomplete;
   final VoidCallback onBack;
   final VoidCallback? onContinue;
 
@@ -59,6 +60,7 @@ class BackupMetadataRestoreListPage extends StatelessWidget {
     required this.destination,
     this.locationName,
     required this.choices,
+    this.incomplete = false,
     required this.onBack,
     required this.onContinue,
   });
@@ -73,6 +75,8 @@ class BackupMetadataRestoreListPage extends StatelessWidget {
         BackupSectionTitle(
           l10n.inPlace(backupPlaceLabel(l10n, destination, locationName)),
         ),
+        if (incomplete)
+          BullInfoBar(message: l10n.scanIncomplete, tone: BullInfoTone.warning),
         for (final choice in choices)
           BackupPickerRow(
             icon: BullIcons.history,

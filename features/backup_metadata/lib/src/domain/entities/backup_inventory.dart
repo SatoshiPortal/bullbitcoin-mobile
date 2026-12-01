@@ -14,7 +14,7 @@ final class BackupGroup {
   /// item of this group. Their confidential descriptors never leave the app.
   final List<String> liquidWalletIds;
 
-  /// Public descriptors only; they are the BIP138 recipient keys.
+  /// Public descriptors used to match the archived accounts.
   final List<String> bitcoinPublicDescriptors;
   final bool seedBackupVerified;
 
@@ -54,7 +54,7 @@ final class BackupGroup {
   }
 }
 
-enum UnsupportedReason { silentPayments, noBitcoinAccount, other }
+enum UnsupportedReason { silentPayments, noBitcoinAccount, watchOnly, other }
 
 final class UnsupportedWallet {
   final String walletId;

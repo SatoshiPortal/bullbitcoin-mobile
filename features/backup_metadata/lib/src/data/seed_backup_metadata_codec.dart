@@ -2,19 +2,14 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:bull_logger/bull_logger.dart';
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart';
-import 'package:rust_bindings/rust_bindings.dart';
 
 import '../domain/backup_metadata_failure.dart';
 import '../domain/content_sanitizer.dart';
 import '../domain/entities/backup_content.dart';
 import '../domain/entities/backup_inventory.dart';
 import '../domain/repositories/backup_metadata_codec.dart';
-
-/// Vendor tag of the structured metadata item, version 2.
-const backupMetadataVendorTag = 'bull.metadata.v2';
 
 const _maxRecords = 50000;
 const _maxWallets = 64;
@@ -26,123 +21,77 @@ final _privateKey = RegExp(
 );
 final _confidential = RegExp(r'\bct\s*\(', caseSensitive: false);
 
-/// The production codec: a BIP138 envelope whose recipients are the group's
-/// public descriptors.
-///
-/// Three items, each with a closed list of fields:
-/// - BIP139: the group's accounts as `multi_bip380` descriptor pairs, which
-///   are the descriptors the envelope is encrypted to;
-/// - BIP329: Bitcoin labels and freezes, standard fields only;
-/// - a Bull vendor item: Liquid labels, wallet attribution of records,
-///   account metadata and the BIP85 registry (path, application, status,
-///   alias).
-///
-/// No seed, private key, derived child, passphrase or confidential Liquid
-/// descriptor is ever accepted here. Whoever knows one of the group's public
-/// descriptors can decrypt the file: it protects metadata from everyone
-/// else, not from a holder of an xpub.
-final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
-  const Bip138BackupMetadataCodec();
+/// Closed payload sealed by Secrets under the owning seed.
+final class SeedBackupMetadataCodec implements BackupMetadataCodec {
+  const SeedBackupMetadataCodec();
+
+  static const _maxBucket = 2 * 1024 * 1024;
+
+  static int _bucket(int length) {
+    var bucket = 256;
+    while (bucket < length + 4) {
+      bucket *= 2;
+    }
+    return bucket;
+  }
 
   @override
   Result<PreparedBackup, BackupMetadataFailure> prepare(
     BackupGroup group,
     BackupContent content,
   ) {
-    // Secret-shaped text must have been left out already; refusing here makes
-    // a missed call a failure, never a leak.
-    if (sanitizeContent(content).excluded != content.excluded) {
+    if (group.isWatchOnly ||
+        sanitizeContent(content).excluded != content.excluded) {
       return const Err(BackupMetadataIncompatibleFailure());
     }
     try {
-      final descriptors = _descriptors(group);
-      if (descriptors.isEmpty ||
-          descriptors.any((descriptor) => !_isPublic(descriptor))) {
+      final bytes = _json(_document(group, content));
+      final size = _bucket(bytes.length);
+      if (size > _maxBucket) return const Err(BackupMetadataTooLargeFailure());
+      final framed = Uint8List(size);
+      ByteData.sublistView(framed).setUint32(0, bytes.length);
+      framed.setRange(4, 4 + bytes.length, bytes);
+      if (_read(group, _object(jsonDecode(utf8.decode(bytes)))) == null) {
         return const Err(BackupMetadataIncompatibleFailure());
       }
-      final items = _items(group, content);
-      final digest = sha256.convert(_canonical(items)).toString();
-      return Ok((
-        digest: digest,
-        encrypt: () async {
-          try {
-            return Ok(
-              await bip138Encrypt(
-                publicDescriptors: descriptors,
-                items: items,
-                padded: true,
-              ),
-            );
-          } on Bip138Error catch (error) {
-            _logFailure('encrypt', error.name);
-            return Err(_failure(error));
-          } on Exception catch (error) {
-            _logFailure('encrypt', error.runtimeType.toString());
-            return const Err(BackupMetadataUnexpectedFailure());
-          }
-        },
-      ));
-    } on ArgumentError {
-      return const Err(BackupMetadataUnexpectedFailure());
+      return Ok((digest: sha256.convert(bytes).toString(), plaintext: framed));
+    } on _Rejected {
+      return const Err(BackupMetadataIncompatibleFailure());
     } on FormatException {
-      return const Err(BackupMetadataUnexpectedFailure());
+      return const Err(BackupMetadataIncompatibleFailure());
+    } on ArgumentError {
+      return const Err(BackupMetadataIncompatibleFailure());
     }
   }
 
   @override
-  Future<Result<BackupContent?, BackupMetadataFailure>> decode(
+  Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
-    Uint8List envelope,
-  ) async {
-    final List<Bip138Item>? items;
+    Uint8List plaintext,
+  ) {
     try {
-      items = await bip138Decrypt(
-        bytes: envelope,
-        candidatePublicDescriptors: _descriptors(group),
-      );
-    } on Bip138Error catch (error) {
-      return switch (error) {
-        // The candidates are the group's own public descriptors; none of them
-        // can seed a key for this envelope.
-        Bip138Error.noEligibleKeys => const Ok(null),
-        _ => Err(_failure(error)),
-      };
-    } on Exception {
-      return const Err(BackupMetadataUnexpectedFailure());
-    }
-    if (items == null) return const Ok(null);
-    try {
-      return Ok(_read(group, items));
+      if (plaintext.length < 4 || plaintext.length > _maxBucket) {
+        throw const _Rejected();
+      }
+      final length = ByteData.sublistView(plaintext).getUint32(0);
+      if (length > plaintext.length - 4 ||
+          _bucket(length) != plaintext.length) {
+        throw const _Rejected();
+      }
+      if (Uint8List.sublistView(
+        plaintext,
+        4 + length,
+      ).any((byte) => byte != 0)) {
+        throw const _Rejected();
+      }
+      final bytes = Uint8List.sublistView(plaintext, 4, 4 + length);
+      return Ok(_read(group, _object(jsonDecode(utf8.decode(bytes)))));
     } on _Rejected {
-      return const Err(BackupMetadataUnexpectedFailure());
-    } on ArgumentError {
-      return const Err(BackupMetadataUnexpectedFailure());
+      return const Err(BackupMetadataIncompatibleFailure());
     } on FormatException {
-      return const Err(BackupMetadataUnexpectedFailure());
+      return const Err(BackupMetadataIncompatibleFailure());
     }
   }
-
-  static String? _lastLogged;
-
-  /// The operation and the library's error code or the exception's type only,
-  /// once per distinct cause: never a message, descriptor or label.
-  static void _logFailure(String operation, String cause) {
-    final message = 'backup_metadata.codec.failed op=$operation error=$cause';
-    if (_lastLogged == message) return;
-    _lastLogged = message;
-    log.warning(message);
-  }
-
-  static BackupMetadataFailure _failure(Bip138Error error) => switch (error) {
-    Bip138Error.tooLarge => const BackupMetadataTooLargeFailure(),
-    Bip138Error.noEligibleKeys ||
-    Bip138Error.descriptorMismatch ||
-    Bip138Error.invalidDescriptor => const BackupMetadataIncompatibleFailure(),
-    _ => const BackupMetadataUnexpectedFailure(),
-  };
-
-  static List<String> _descriptors(BackupGroup group) =>
-      ({...group.bitcoinPublicDescriptors}.toList()..sort());
 
   static bool _isPublic(String descriptor) =>
       descriptor.contains('(') &&
@@ -151,20 +100,13 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
 
   // ---------------------------------------------------------------- write
 
-  List<Bip138Item> _items(BackupGroup group, BackupContent content) {
+  Map<String, Object?> _document(BackupGroup group, BackupContent content) {
     final wallets = [...content.wallets]
       ..sort((a, b) => a.externalDescriptor.compareTo(b.externalDescriptor));
     if (wallets.length > _maxWallets ||
         content.derivations.length > _maxDerivations ||
         content.labels.records.length > _maxRecords) {
       throw ArgumentError('backup content over the limit');
-    }
-    final accountDescriptors = {
-      for (final wallet in wallets) wallet.externalDescriptor,
-      for (final wallet in wallets) wallet.internalDescriptor,
-    };
-    if (!_sameSet(accountDescriptors, group.bitcoinPublicDescriptors)) {
-      throw ArgumentError('accounts do not match the recipient descriptors');
     }
     final records = [...content.labels.records]
       ..sort((a, b) {
@@ -181,17 +123,9 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
     );
     final derivations = [...content.derivations]
       ..sort((a, b) => a.path.compareTo(b.path));
-    final network = group.network.env.name;
-    final account = <Map<String, Object?>>[
-      for (final wallet in wallets)
-        {
-          'type': 'multi_bip380',
-          'descriptor': [wallet.externalDescriptor, wallet.internalDescriptor],
-        },
-    ];
     final vendor = <String, Object?>{
       'v': 2,
-      'kind': group.isWatchOnly ? 'watch' : 'seed',
+      'kind': 'seed',
       'liquid': [for (final record in liquid) _record(record)],
       'attribution': [
         for (final record in bitcoin)
@@ -225,35 +159,14 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
           },
       ],
     };
-    return [
-      Bip138Item(
-        contentType: const Bip138ContentType.bip(number: 139),
-        bytes: _json({
-          'version': 'BIP139-1',
-          'network': network,
-          'accounts': account,
-        }),
-      ),
-      // The encryption library refuses an item without bytes: a wallet with
-      // no Bitcoin label (a fresh one) carries no BIP329 item at all.
-      if (bitcoin.isNotEmpty)
-        Bip138Item(
-          contentType: const Bip138ContentType.bip(number: 329),
-          bytes: Uint8List.fromList(
-            utf8.encode(
-              bitcoin
-                  .map((record) => '${jsonEncode(_bip329(record))}\n')
-                  .join(),
-            ),
-          ),
-        ),
-      Bip138Item(
-        contentType: Bip138ContentType.vendor(
-          tag: Uint8List.fromList(utf8.encode(backupMetadataVendorTag)),
-        ),
-        bytes: _json(vendor),
-      ),
-    ];
+    final labels = bitcoin
+        .map((record) => '${jsonEncode(_bip329(record))}\n')
+        .join();
+    if (utf8.encode(labels).length > 1024 * 1024 ||
+        _json(vendor).length > 512 * 1024) {
+      throw const _Rejected();
+    }
+    return {'bip329': labels, 'bull': vendor};
   }
 
   static Map<String, Object?> _bip329(BackupLabelRecord record) => {
@@ -276,48 +189,20 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
   static Uint8List _json(Object value) =>
       Uint8List.fromList(utf8.encode(jsonEncode(value)));
 
-  static List<int> _canonical(List<Bip138Item> items) {
-    final out = BytesBuilder();
-    for (final item in items) {
-      final type = jsonEncode(item.contentType.toString());
-      out
-        ..add(utf8.encode('$type:${item.bytes.length}:'))
-        ..add(item.bytes);
-    }
-    return out.toBytes();
-  }
-
-  static bool _sameSet(Set<String> a, List<String> b) {
-    final other = b.toSet();
-    return a.length == other.length && a.containsAll(other);
-  }
-
-  // ----------------------------------------------------------------- read
-
-  BackupContent? _read(BackupGroup group, List<Bip138Item> items) {
-    Bip138Item? accounts;
-    Bip138Item? labels;
-    Bip138Item? vendor;
-    for (final item in items) {
-      switch (item.contentType) {
-        case Bip138ContentType_Bip(number: 139) when accounts == null:
-          accounts = item;
-        case Bip138ContentType_Bip(number: 329) when labels == null:
-          labels = item;
-        case Bip138ContentType_Vendor(:final tag)
-            when vendor == null &&
-                utf8.decode(tag, allowMalformed: true) ==
-                    backupMetadataVendorTag:
-          vendor = item;
-        default:
-          throw const _Rejected();
-      }
-    }
-    if (accounts == null || vendor == null) {
+  BackupContent? _read(BackupGroup group, Map<String, Object?> payload) {
+    _only(
+      payload,
+      const {'bip329', 'bull'},
+      required: const {'bip329', 'bull'},
+    );
+    final labels = payload['bip329'];
+    if (labels is! String || utf8.encode(labels).length > 1024 * 1024) {
       throw const _Rejected();
     }
+    final vendor = _object(payload['bull']);
+    if (_json(vendor).length > 512 * 1024) throw const _Rejected();
     final document = _only(
-      _object(jsonDecode(utf8.decode(vendor.bytes))),
+      vendor,
       const {'v', 'kind', 'liquid', 'attribution', 'wallets', 'derivations'},
       required: const {
         'v',
@@ -329,32 +214,7 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
       },
     );
     if (document['v'] != 2) throw const _Rejected();
-    final kind = document['kind'];
-    if (kind != 'seed' && kind != 'watch') throw const _Rejected();
-    // A file of the other kind is not this group's file.
-    if ((kind == 'watch') != group.isWatchOnly) return null;
-
-    final container = _only(
-      _object(jsonDecode(utf8.decode(accounts.bytes))),
-      const {'version', 'network', 'accounts'},
-      required: const {'version', 'network', 'accounts'},
-    );
-    if (container['version'] != 'BIP139-1') throw const _Rejected();
-    if (container['network'] != group.network.env.name) return null;
-    final fromContainer = <String>{};
-    for (final account in _list(container['accounts'])) {
-      final data = _only(
-        _object(account),
-        const {'type', 'descriptor'},
-        required: const {'type', 'descriptor'},
-      );
-      if (data['type'] != 'multi_bip380') throw const _Rejected();
-      final pair = _list(data['descriptor']);
-      if (pair.length != 2) throw const _Rejected();
-      for (final descriptor in pair) {
-        fromContainer.add(_requiredText(descriptor));
-      }
-    }
+    if (document['kind'] != 'seed' || group.isWatchOnly) return null;
     final walletsJson = _list(document['wallets']);
     if (walletsJson.isEmpty || walletsJson.length > _maxWallets) {
       throw const _Rejected();
@@ -394,9 +254,9 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
       final internal = _requiredText(data['internal']);
       final birthday = _text(data['birthday']);
       final watch = data['watch'];
+      if (env != group.network.env) return null;
       if (scriptType == null ||
-          env != group.network.env ||
-          watch is! bool ||
+          watch != false ||
           !_isPublic(external) ||
           !_isPublic(internal)) {
         throw const _Rejected();
@@ -410,30 +270,22 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
           internalDescriptor: internal,
           label: _text(data['label']),
           birthday: birthday == null ? null : DateTime.parse(birthday),
-          watchOnly: watch,
+          watchOnly: false,
         ),
       );
     }
-    final fromVendor = {
-      for (final wallet in wallets) wallet.externalDescriptor,
-      for (final wallet in wallets) wallet.internalDescriptor,
-    };
-    // The descriptors the file is encrypted to are the descriptors of its
-    // accounts.
-    if (fromVendor.length != fromContainer.length ||
-        !fromVendor.containsAll(fromContainer)) {
-      throw const _Rejected();
-    }
-    // A file belongs to a group only when every descriptor matches exactly,
-    // checksums aside: sharing one key with another account is not a match.
-    final local = {
-      for (final descriptor in group.bitcoinPublicDescriptors)
-        canonicalDescriptor(descriptor),
-    };
-    final archived = {
-      for (final descriptor in fromVendor) canonicalDescriptor(descriptor),
-    };
-    if (local.length != archived.length || !local.containsAll(archived)) {
+    (String, String) pair(BackupWallet wallet) => (
+      canonicalDescriptor(wallet.externalDescriptor),
+      canonicalDescriptor(wallet.internalDescriptor),
+    );
+    final archived = wallets.map(pair).toSet();
+    final local = group.wallets.map(pair).toSet();
+    if (archived.length != wallets.length ||
+        local.length != group.wallets.length ||
+        local.length != archived.length ||
+        !local.containsAll(archived) ||
+        wallets.map((wallet) => wallet.walletId).toSet().length !=
+            wallets.length) {
       return null;
     }
 
@@ -451,7 +303,7 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
     }
     final records = <BackupLabelRecord>[];
     // No BIP329 item means no Bitcoin label.
-    final lines = utf8.decode(labels?.bytes ?? Uint8List(0)).split('\n');
+    final lines = labels.split('\n');
     for (final line in lines) {
       if (line.isEmpty) continue;
       final data = _only(
@@ -498,9 +350,6 @@ final class Bip138BackupMetadataCodec implements BackupMetadataCodec {
     if (records.length > _maxRecords) throw const _Rejected();
     final derivationsJson = _list(document['derivations']);
     if (derivationsJson.length > _maxDerivations) throw const _Rejected();
-    if (group.isWatchOnly && derivationsJson.isNotEmpty) {
-      throw const _Rejected();
-    }
     final derivations = [
       for (final entry in derivationsJson)
         _derivation(

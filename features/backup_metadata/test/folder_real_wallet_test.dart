@@ -71,7 +71,7 @@ void main() {
       path: phone.journalPath,
       key: testJournalKey,
     );
-    final secretsPort = MetadataBackupSecrets(phone.inventory);
+    final secretsPort = MetadataBackupSecrets(phone.inventory, phone.secrets);
     final inventoryPort = bm.MetadataBackupInventory(
       wallets: () => phone.inventory.metadataBackupWallets(phone.secrets),
       store: store,
@@ -86,7 +86,7 @@ void main() {
       inventory: inventoryPort,
       labels: MemoryLabels(),
       secrets: secretsPort,
-      codec: const Bip138BackupMetadataCodec(),
+      codec: const SeedBackupMetadataCodec(),
       storages: [FolderBackupStorage(BackupFolderGrantStore(store))],
     );
 

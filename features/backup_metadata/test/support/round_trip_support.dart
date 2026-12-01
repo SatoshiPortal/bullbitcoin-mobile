@@ -126,6 +126,7 @@ final class Engine {
   final LabelBackupsFixture? real;
   late final MetadataBackupSecrets secretsPort = MetadataBackupSecrets(
     phone.inventory,
+    phone.secrets,
   );
   late final BackupMetadataStore store = BackupMetadataStore(
     path: phone.journalPath,
@@ -154,7 +155,7 @@ final class Engine {
         inventory: inventoryPort,
         labels: labelsPort,
         secrets: secretsPort,
-        codec: const Bip138BackupMetadataCodec(),
+        codec: const SeedBackupMetadataCodec(),
         storages: [storage],
       );
 

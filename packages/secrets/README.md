@@ -245,4 +245,6 @@ Reserve BIP85 indices per parent and application before deriving the child. Keep
 
 ### Recorded BIP85 derivations
 
+The live inventory authorizes metadata backup sealing and opening for seeds held by its view. Secrets derives the encryption key internally from the effective seed, including any BIP39 passphrase. Discovery reads each candidate seed at most once per batch and returns the authenticating parent with each opened file. See the [metadata file format](../../features/backup_metadata/FORMAT.md).
+
 The authorized inventory opens a `Bip85Derivations` capability via `inventory.bip85(secrets)`. Its `list()` returns metadata for all recorded children in the active view, including revoked entries. Deriving a new child reserves a distinct index in the encrypted inventory before deriving it. `reveal(parent)` checks stored paths and returns only the derived children of that parent. The BIP85 root stays in Secrets and an inventory lock invalidates in-flight results.

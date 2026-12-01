@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
@@ -43,21 +45,33 @@ abstract interface class BackupSessionRef {
   bool get isCurrent;
 }
 
+typedef OpenedBackup = ({Uint8List plaintext, String parent});
+
 /// The Secrets owner's side of a metadata backup: the BIP85 registry, the
-/// public wallet match and the session. It never reaches a seed.
+/// public wallet match and the session. Secrets owns all seed access.
 abstract interface class BackupSecretsPort {
   /// The live session; an error while the inventory is locked.
   @useResult
   Future<Result<BackupSessionRef, BackupMetadataFailure>> session();
 
-  /// The Bitcoin wallets of [network] visible in the session's view, each with
-  /// Secrets' verdict of exclusivity (true: its BIP138 recipient keys are its
-  /// own in every view). A wallet absent from the answer is not trusted.
-  /// Nothing of another view is returned.
   @useResult
-  Future<Result<Map<String, bool>, BackupMetadataFailure>> exclusivity(
+  Future<Result<Uint8List, BackupMetadataFailure>> seal(
     BackupSessionRef session,
-    BitcoinNetwork network,
+    BackupGroup group,
+    Uint8List plaintext,
+  );
+
+  @useResult
+  Future<
+    Result<
+      ({List<OpenedBackup?> entries, bool incomplete}),
+      BackupMetadataFailure
+    >
+  >
+  open(
+    BackupSessionRef session,
+    List<Uint8List> envelopes,
+    Set<String> parents,
   );
 
   /// The recorded BIP85 children of the group's seed; empty for watch-only.

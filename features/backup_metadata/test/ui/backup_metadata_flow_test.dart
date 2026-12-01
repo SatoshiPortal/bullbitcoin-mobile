@@ -68,7 +68,7 @@ final class _Repository implements BackupMetadataRepository {
     secretReference: 'secret',
   );
 
-  /// Groups beyond [group], such as a watch-only wallet or a shared key.
+  /// Groups beyond [group], such as a watch-only wallet or ambiguous descriptors.
   final List<BackupGroup> others = [];
   bool pending = false;
   List<UnsupportedWallet> unsupported = const [];
@@ -644,7 +644,7 @@ void main() {
       expect(walletSwitch().value, isTrue);
     });
 
-    testWidgets('watch-only and shared-key wallets are told apart', (
+    testWidgets('watch-only and descriptor-ambiguous wallets are told apart', (
       tester,
     ) async {
       repository.others.addAll([
@@ -1466,7 +1466,7 @@ void main() {
       expect(repository.staged, BackupDestination.folder);
     });
 
-    testWidgets('a shared-key wallet is left out and explained', (
+    testWidgets('a descriptor-ambiguous wallet is left out and explained', (
       tester,
     ) async {
       repository.others.add(_group('s', 'Joint account', ambiguous: true));
@@ -1478,10 +1478,7 @@ void main() {
       expect(find.text(l10n.barSharedKey('Joint account')), findsOneWidget);
       await accessible(tester);
       await tapText(tester, l10n.learnMore);
-      expect(
-        find.textContaining('Two wallets built from the same key'),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.sharedKeyBody), findsOneWidget);
     });
 
     testWidgets('changing the wallets reuses the granted location', (
@@ -1650,7 +1647,7 @@ void main() {
       },
     );
 
-    testWidgets('a shared-key backup cannot be restored separately', (
+    testWidgets('a descriptor-ambiguous backup cannot be restored separately', (
       tester,
     ) async {
       repository.found = [

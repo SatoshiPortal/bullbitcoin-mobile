@@ -268,7 +268,7 @@ void main() {
     storage.accounts['b'] = {
       StoredObject(
         id: 'from-b',
-        name: 'bull-data-fromb.bip138',
+        name: 'bull-data-fromb.bullmeta',
         size: envelopeFor(0).length,
         createdAt: DateTime.utc(2026, 1, 2),
         durability: Durability.durable,
@@ -328,7 +328,7 @@ void main() {
       await run();
       final broken = StoredObject(
         id: 'broken',
-        name: 'bull-data-broken.bip138',
+        name: 'bull-data-broken.bullmeta',
         size: 6,
         createdAt: DateTime.utc(2026, 1, 3),
         durability: Durability.durable,
@@ -348,13 +348,64 @@ void main() {
     },
   );
 
+  test('discovery reports a truncated listing with no matches', () async {
+    final bytes = Uint8List(0);
+    for (var i = 0; i < 129; i++) {
+      storage.objects[StoredObject(
+            id: 'other-$i',
+            name: 'other-$i',
+            durability: Durability.durable,
+          )] =
+          bytes;
+    }
+    var downloads = 0;
+    storage.onRead = () async {
+      downloads++;
+    };
+
+    final result = await repository().discover(storage.destination);
+
+    expect(
+      result.fold((_) => null, (failure) => failure),
+      isA<BackupMetadataScanIncompleteFailure>(),
+    );
+    expect(downloads, 0);
+  });
+
+  test('discovery marks matches incomplete at the download limit', () async {
+    final bytes = envelopeFor(0);
+    for (var i = 0; i < 33; i++) {
+      storage.objects[StoredObject(
+            id: '$i',
+            name: 'bull-data-$i.bullmeta',
+            size: bytes.length,
+            durability: Durability.durable,
+          )] =
+          bytes;
+    }
+    var downloads = 0;
+    storage.onRead = () async {
+      downloads++;
+    };
+
+    final result = await repository().discover(storage.destination);
+    final backups = result.fold(
+      (value) => value,
+      (failure) => throw StateError('$failure'),
+    );
+
+    expect(downloads, 32);
+    expect(backups, hasLength(32));
+    expect(backups.every((backup) => backup.discoveryIncomplete), isTrue);
+  });
+
   test('discovery keeps a usable copy when another fails to decode', () async {
     await enable();
     await run();
     final usable = objectById('1');
     storage.objects[StoredObject(
       id: 'broken',
-      name: 'bull-data-broken.bip138',
+      name: 'bull-data-broken.bullmeta',
       size: 6,
       createdAt: DateTime.utc(2026, 1, 3),
       durability: Durability.durable,
@@ -742,10 +793,8 @@ void main() {
     test('during the encryption nothing is journaled or uploaded', () async {
       await enable();
       final status = await (() async {
-        final result = await repository(
-          null,
-          _HookedCodec(const _Codec(), onEncrypt: () async => secrets.reopen()),
-        ).run();
+        secrets.onSeal = secrets.reopen;
+        final result = await repository().run();
         return result.fold(
           (value) => value.groups.single,
           (failure) => throw StateError('$failure'),
@@ -2188,15 +2237,18 @@ void main() {
     );
   });
 
-  test('a group whose key is shared is reported and never published', () async {
-    inventory.ambiguous = true;
-    await enable();
-    final status = await run();
-    expect(status.failure, isA<BackupMetadataIncompatibleFailure>());
-    expect(status.actionNeeded, BackupActionReason.ambiguous);
-    expect(storage.created, 0);
-    expect(labels.captures, 0, reason: 'its labels are not even read');
-  });
+  test(
+    'a group with ambiguous descriptors is reported and never published',
+    () async {
+      inventory.ambiguous = true;
+      await enable();
+      final status = await run();
+      expect(status.failure, isA<BackupMetadataIncompatibleFailure>());
+      expect(status.actionNeeded, BackupActionReason.ambiguous);
+      expect(storage.created, 0);
+      expect(labels.captures, 0, reason: 'its labels are not even read');
+    },
+  );
 
   test('separate isolates serialize access to the same state path', () async {
     final acquired = Completer<void>();
@@ -2275,6 +2327,7 @@ final class _Inventory implements BackupInventoryPort {
         groups: [
           BackupGroup(
             id: 'group',
+            secretReference: '01234567',
             displayName: 'Group',
             network: BitcoinNetwork.regtest,
             bitcoinWalletIds: ['wallet'],
@@ -2368,17 +2421,14 @@ final class _Codec implements BackupMetadataCodec {
         ]),
       ),
     );
-    return Ok((
-      digest: sha256.convert(bytes).toString(),
-      encrypt: () async => Ok(bytes),
-    ));
+    return Ok((digest: sha256.convert(bytes).toString(), plaintext: bytes));
   }
 
   @override
-  Future<Result<BackupContent?, BackupMetadataFailure>> decode(
+  Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
     Uint8List envelope,
-  ) async {
+  ) {
     final data = jsonDecode(utf8.decode(envelope));
     if (data case [final String descriptor, final String revision]
         when group.bitcoinPublicDescriptors.contains(descriptor)) {
@@ -2416,44 +2466,14 @@ final class _BrokenCodec implements BackupMetadataCodec {
   ) => const _Codec().prepare(group, content);
 
   @override
-  Future<Result<BackupContent?, BackupMetadataFailure>> decode(
+  Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
     Uint8List envelope,
-  ) async {
+  ) {
     final data = utf8.decode(envelope, allowMalformed: true);
     if (data == 'broken') {
       return const Err(BackupMetadataUnexpectedFailure());
     }
     return const _Codec().decode(group, envelope);
   }
-}
-
-/// Wraps a codec so a test can act while the envelope is being encrypted.
-final class _HookedCodec implements BackupMetadataCodec {
-  final BackupMetadataCodec inner;
-  final Future<void> Function() onEncrypt;
-
-  const _HookedCodec(this.inner, {required this.onEncrypt});
-
-  @override
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
-    BackupGroup group,
-    BackupContent content,
-  ) => inner
-      .prepare(group, content)
-      .map(
-        (prepared) => (
-          digest: prepared.digest,
-          encrypt: () async {
-            await onEncrypt();
-            return prepared.encrypt();
-          },
-        ),
-      );
-
-  @override
-  Future<Result<BackupContent?, BackupMetadataFailure>> decode(
-    BackupGroup group,
-    Uint8List envelope,
-  ) => inner.decode(group, envelope);
 }

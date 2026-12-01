@@ -1,7 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:primitives/primitives.dart';
 import 'package:secrets/metadata_backup.dart';
 import 'package:secrets/secrets.dart'
-    show UseSecretFailure, WalletRegistrationNotFoundFailure;
+    show Secrets, UseSecretFailure, WalletRegistrationNotFoundFailure;
 import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../domain/backup_metadata_failure.dart';
@@ -13,7 +15,9 @@ import '../domain/ports/backup_secrets_port.dart';
 final class MetadataBackupSecrets implements BackupSecretsPort {
   final SecretsInventory _inventory;
 
-  const MetadataBackupSecrets(this._inventory);
+  final Secrets _secrets;
+
+  const MetadataBackupSecrets(this._inventory, this._secrets);
 
   @override
   Future<Result<BackupSessionRef, BackupMetadataFailure>> session() async =>
@@ -23,17 +27,57 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
       };
 
   @override
-  Future<Result<Map<String, bool>, BackupMetadataFailure>> exclusivity(
+  Future<Result<Uint8List, BackupMetadataFailure>> seal(
     BackupSessionRef session,
-    BitcoinNetwork network,
+    BackupGroup group,
+    Uint8List plaintext,
+  ) async {
+    final handle = _handle(session);
+    final fingerprint = Fingerprint.tryParse(group.secretReference ?? '');
+    if (handle == null || fingerprint == null) {
+      return const Err(BackupMetadataScopeChangedFailure());
+    }
+    return switch (await _inventory.sealMetadataBackup(
+      session: handle,
+      secrets: _secrets,
+      fingerprint: fingerprint,
+      plaintext: plaintext,
+    )) {
+      Ok(:final value) => Ok(value),
+      Err() => const Err(BackupMetadataNotReadyFailure()),
+    };
+  }
+
+  @override
+  Future<
+    Result<
+      ({List<OpenedBackup?> entries, bool incomplete}),
+      BackupMetadataFailure
+    >
+  >
+  open(
+    BackupSessionRef session,
+    List<Uint8List> envelopes,
+    Set<String> parents,
   ) async {
     final handle = _handle(session);
     if (handle == null) return const Err(BackupMetadataScopeChangedFailure());
-    return switch (await _inventory.backupCandidates(handle, network)) {
-      Ok(:final value) => Ok({
-        for (final candidate in value) candidate.walletId: candidate.exclusive,
-      }),
-      Err() => const Err(BackupMetadataUnexpectedFailure()),
+    return switch (await _inventory.openMetadataBackups(
+      session: handle,
+      secrets: _secrets,
+      envelopes: envelopes,
+      candidates: parents.map(Fingerprint.tryParse).nonNulls.toSet(),
+    )) {
+      Ok(:final value) => Ok((
+        entries: [
+          for (final entry in value.entries)
+            entry == null
+                ? null
+                : (plaintext: entry.plaintext, parent: entry.fingerprint.hex),
+        ],
+        incomplete: value.incomplete,
+      )),
+      Err() => const Err(BackupMetadataNotReadyFailure()),
     };
   }
 

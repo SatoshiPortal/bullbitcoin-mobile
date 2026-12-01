@@ -77,6 +77,7 @@ void main() {
   test('rejects noncanonical and invalid envelopes', () {
     final invalid = [
       ' $_vector',
+      '\uFEFF$_vector',
       '$_vector\n',
       _vector.replaceFirst('"version":1', '"version":1,"version":1'),
       _vector.replaceFirst('"version":1', '"version":1,"extra":1'),

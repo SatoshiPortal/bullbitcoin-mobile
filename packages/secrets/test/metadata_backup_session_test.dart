@@ -86,7 +86,7 @@ void main() {
             candidates: {other.id},
           ),
         );
-        expect(wrong, [null]);
+        expect(wrong.entries, [null]);
         final result = valueOf(
           await inventory.openMetadataBackups(
             session: session,
@@ -97,14 +97,15 @@ void main() {
             ],
           ),
         );
-        expect(result[0], isNull);
-        expect(result[1]?.fingerprint, first.id);
-        expect(result[1]?.plaintext, plaintext);
+        expect(result.entries[0], isNull);
+        expect(result.entries[1]?.fingerprint, first.id);
+        expect(result.entries[1]?.plaintext, plaintext);
 
         final rawSeed = Uint8List.fromList(List<int>.filled(64, 7));
         final rawFingerprint = Deriver.fingerprint.fingerprint(rawSeed);
         final storage = FakeSecureStoragePlatform(
           entries: {
+            'seed_${first.id.hex}': 'unreadable',
             'seed_${rawFingerprint.hex}': jsonEncode({
               'bytes': rawSeed,
               'runtimeType': 'bytes',
@@ -126,7 +127,7 @@ void main() {
             ],
           ),
         );
-        expect(invalid, [null]);
+        expect(invalid.entries, [null]);
         expect(storage.reads, readsBeforeInvalid);
         expect(
           await inventory.sealMetadataBackup(
@@ -146,6 +147,28 @@ void main() {
             plaintext: plaintext,
           ),
         );
+        final partial = valueOf(
+          await inventory.openMetadataBackups(
+            session: session,
+            secrets: secrets,
+            envelopes: [encrypted, rawEnvelope],
+            candidates: {first.id, rawFingerprint},
+          ),
+        );
+        expect(partial.entries[0], isNull);
+        expect(partial.entries[1]?.fingerprint, rawFingerprint);
+        expect(partial.entries[1]?.plaintext, plaintext);
+        expect(partial.incomplete, isTrue);
+        final complete = valueOf(
+          await inventory.openMetadataBackups(
+            session: session,
+            secrets: secrets,
+            envelopes: [rawEnvelope],
+            candidates: {first.id, rawFingerprint},
+          ),
+        );
+        expect(complete.entries.single?.fingerprint, rawFingerprint);
+        expect(complete.incomplete, isFalse);
         final readsBeforeOpen = storage.reads;
         final rawOpened = valueOf(
           await inventory.openMetadataBackups(
@@ -155,8 +178,8 @@ void main() {
             candidates: {rawFingerprint},
           ),
         );
-        expect(rawOpened.single?.fingerprint, rawFingerprint);
-        expect(rawOpened.single?.plaintext, plaintext);
+        expect(rawOpened.entries.single?.fingerprint, rawFingerprint);
+        expect(rawOpened.entries.single?.plaintext, plaintext);
         expect(storage.reads - readsBeforeOpen, 1);
 
         await inventory.lock();

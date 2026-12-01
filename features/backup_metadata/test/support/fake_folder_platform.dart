@@ -49,8 +49,10 @@ final class FakeFolderPlatform {
     final folder = files(token);
     switch (call.method) {
       case 'list':
-        return [
-          for (final entry in folder.entries)
+      case 'listBounded':
+        final limit = args['maxObjects'] as int?;
+        final objects = [
+          for (final entry in folder.entries.take(limit ?? folder.length))
             {
               'id': entry.key,
               'name': entry.key,
@@ -58,6 +60,9 @@ final class FakeFolderPlatform {
               'modifiedMs': 1700000000000,
             },
         ];
+        return limit == null
+            ? objects
+            : {'objects': objects, 'truncated': folder.length > limit};
       case 'create':
         final fileName = args['name'] as String;
         if (folder.containsKey(fileName)) {

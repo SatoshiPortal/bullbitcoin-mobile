@@ -13,6 +13,7 @@ final class DiscoveredBackup {
   /// the folder the user picked. Null when it has none.
   final String? locationName;
   final BackupContent content;
+  final bool discoveryIncomplete;
 
   /// The session the discovery ran in; preview and apply refuse a backup
   /// once it is no longer current, even if the same view was reopened.
@@ -24,6 +25,7 @@ final class DiscoveredBackup {
     required this.storedAt,
     this.locationName,
     required this.content,
+    this.discoveryIncomplete = false,
     required this.scope,
   });
 }

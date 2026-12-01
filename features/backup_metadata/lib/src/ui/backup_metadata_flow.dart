@@ -404,6 +404,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         for (final wallet in status.unsupported)
           BackupMetadataWalletRow(
             name: switch (wallet.reason) {
+              UnsupportedReason.watchOnly => l10n.watchOnlyKind,
               UnsupportedReason.silentPayments => l10n.silentPaymentsWallet,
               UnsupportedReason.noBitcoinAccount ||
               UnsupportedReason.other => l10n.unsupportedWallet,
@@ -725,6 +726,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             BackupMetadataRestoreListPage(
               destination: source,
               locationName: backups.firstOrNull?.locationName,
+              incomplete: backups.any((backup) => backup.discoveryIncomplete),
               choices: [
                 for (final backup in backups)
                   BackupMetadataRestoreChoice(
@@ -754,6 +756,11 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             BackupMetadataRestoreProblemPage(
               destination: source,
               problem: switch ((_restoreAction, failure)) {
+                (
+                  _RestoreAction.discover,
+                  BackupMetadataScanIncompleteFailure(),
+                ) =>
+                  BackupMetadataRestoreProblem.other,
                 (_RestoreAction.discover, _) =>
                   BackupMetadataRestoreProblem.checkFailed,
                 (_RestoreAction.preview, BackupMetadataIncompatibleFailure()) =>

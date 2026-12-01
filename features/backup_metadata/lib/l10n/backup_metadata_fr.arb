@@ -25,7 +25,6 @@
   "unnamedWallet": "Portefeuille sans nom",
   "unattributedLabels": "{count, plural, one{1 libellé sans portefeuille n’est pas sauvegardé.} other{{count} libellés sans portefeuille ne sont pas sauvegardés.}}",
   "backUpWallet": "Sauvegarder {wallet}",
-  "publicKeyWarning": "La clé publique peut ouvrir cette copie. Les applications ou serveurs qui la connaissent pourraient lire ces libellés.",
   "unsupported": "Ce portefeuille n’est pas encore pris en charge.",
   "googleDrive": "Google Drive",
   "iCloud": "iCloud",
@@ -57,7 +56,8 @@
   "recoveryPhrase": "Phrase de récupération",
   "keepPhysicalBackup": "Gardez votre sauvegarde physique.",
   "whoCanRead": "Qui peut la lire",
-  "privacy": "La sauvegarde est chiffrée sur ce téléphone. Toute personne ayant la phrase de récupération ou la clé publique étendue (xpub) du portefeuille peut l’ouvrir.",
+  "scanIncomplete": "Cette recherche n’a couvert qu’une partie de cet emplacement. D’autres sauvegardes peuvent y être présentes.",
+  "privacy": "La sauvegarde est chiffrée sur ce téléphone. Seule la seed de votre portefeuille peut l’ouvrir : sa phrase de récupération, et sa passphrase s’il en a une. Les portefeuilles en lecture seule ne sont pas sauvegardés.",
   "createBackup": "Créer une sauvegarde",
   "restoreBackup": "Restaurer une sauvegarde",
   "whereToSave": "Où sauvegarder",
@@ -81,7 +81,7 @@
   "chooseWhatToBackUp": "Choisissez quoi sauvegarder",
   "recoveryPhraseKind": "Phrase de récupération",
   "watchOnlyKind": "Lecture seule",
-  "sharedKeyReason": "Ne peut pas être sauvegardé séparément : sa clé est partagée avec un autre portefeuille.",
+  "sharedKeyReason": "Plusieurs portefeuilles correspondent à ce compte.",
   "unverifiedWallet": "{wallet} : sa sauvegarde physique n’est pas testée. Testez-la pour pouvoir récupérer ce portefeuille.",
   "@unverifiedWallet": {
     "placeholders": {
@@ -193,7 +193,7 @@
       }
     }
   },
-  "barSharedKey": "{wallet} ne peut pas être sauvegardé séparément : sa clé est partagée avec un autre portefeuille. Vos autres portefeuilles restent sauvegardés.",
+  "barSharedKey": "{wallet} correspond à plusieurs portefeuilles de cette vue.",
   "@barSharedKey": {
     "placeholders": {
       "wallet": {
@@ -212,8 +212,8 @@
   },
   "changeWallets": "Changer de portefeuilles",
   "learnMore": "En savoir plus",
-  "sharedKeyTitle": "Clé partagée",
-  "sharedKeyBody": "Deux portefeuilles issus de la même clé ne se distinguent pas dans une sauvegarde : BULL laisse celui-ci de côté.\n\nVos autres portefeuilles ne sont pas touchés. Utilisez Changer de portefeuilles pour vérifier ce qui est sauvegardé.",
+  "sharedKeyTitle": "Compte ambigu",
+  "sharedKeyBody": "Plusieurs portefeuilles ont les mêmes descripteurs de compte. Vérifiez les portefeuilles sélectionnés pour la sauvegarde.",
   "turnOffTitle": "Désactiver la sauvegarde des métadonnées ?",
   "turnOffKept": "BULL arrête d’enregistrer les changements. Vos fichiers de sauvegarde restent dans {place}.",
   "@turnOffKept": {
@@ -245,7 +245,7 @@
   "restoreCheckFailedTitle": "Impossible de vérifier les sauvegardes",
   "restoreCheckFailed": "Certains fichiers n’ont pas pu être vérifiés. Rien n’a été restauré.",
   "restoreCantTitle": "Impossible de restaurer cette sauvegarde",
-  "restoreCant": "La clé de ce portefeuille est partagée avec un autre portefeuille : sa sauvegarde ne peut pas être restaurée séparément. Rien n’a été restauré.",
+  "restoreCant": "Plusieurs portefeuilles correspondent à ce compte. Sa sauvegarde n’a pas pu être restaurée.",
   "chooseAnotherLocation": "Choisir un autre emplacement",
   "backupsFound": "Sauvegardes trouvées",
   "inPlace": "Dans {place}",

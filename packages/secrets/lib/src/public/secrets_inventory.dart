@@ -34,7 +34,6 @@ import '../data/view_administration_repository.dart';
 export '../data/ready_inventory_store.dart' show inventoryReadinessFailure;
 import '../data/secrets_database.drift.dart' show DerivationsCompanion;
 import '../domain/access_attempt.dart';
-import '../domain/backup_candidate.dart';
 import '../domain/domain.dart';
 import '../domain/inventory_backup_verification.dart';
 import '../domain/metadata_backup_wallet.dart';
@@ -766,6 +765,17 @@ final class OpenedMetadataBackup {
   });
 }
 
+/// Opened files and whether unavailable seeds left any file unresolved.
+final class MetadataBackupOpenResult {
+  final List<OpenedMetadataBackup?> entries;
+  final bool incomplete;
+
+  const MetadataBackupOpenResult({
+    required this.entries,
+    required this.incomplete,
+  });
+}
+
 /// Metadata backup operations bound to a live view. Encryption reads a
 /// view-member seed inside Secrets; neither seeds nor derived keys leave it.
 /// Every operation refuses a [BackupSession] that is no longer current.
@@ -822,8 +832,7 @@ extension MetadataBackupRestore on SecretsInventory {
   /// unauthenticated files have a null entry. All envelopes are parsed before
   /// the first keystore read; omitted [candidates] means all view members.
   @useResult
-  Future<Result<List<OpenedMetadataBackup?>, SecretFailure>>
-  openMetadataBackups({
+  Future<Result<MetadataBackupOpenResult, SecretFailure>> openMetadataBackups({
     required BackupSession session,
     required Secrets secrets,
     required List<Uint8List> envelopes,
@@ -839,7 +848,12 @@ extension MetadataBackupRestore on SecretsInventory {
     final selected = candidates?.toSet();
     return _inBackupSession(session, (view) async {
       final results = List<OpenedMetadataBackup?>.filled(parsed.length, null);
-      if (parsed.every((envelope) => envelope == null)) return Ok(results);
+      if (parsed.every((envelope) => envelope == null)) {
+        return Ok(
+          MetadataBackupOpenResult(entries: results, incomplete: false),
+        );
+      }
+      var unavailable = false;
       final members = await _access.backupSeedMembers(view);
       if (members case Err(:final failure)) return Err(failure);
       final fingerprints = (members as Ok<List<Fingerprint>, SecretFailure>)
@@ -867,7 +881,17 @@ extension MetadataBackupRestore on SecretsInventory {
           for (var i = 0; i < parsed.length; i++)
             results[i] == null ? parsed[i] : null,
         ]);
-        if (opened case Err(:final failure)) return Err(failure);
+        if (opened case Err(:final failure)) {
+          if (!session.isCurrent) {
+            return const Err(inventorySessionChangedFailure);
+          }
+          if (failure is FetchSecretFailure ||
+              failure is SecretNotFoundFailure) {
+            unavailable = true;
+            continue;
+          }
+          return Err(failure);
+        }
         final values = (opened as Ok<List<Uint8List?>, SecretFailure>).value;
         for (var i = 0; i < values.length; i++) {
           final value = values[i];
@@ -887,22 +911,19 @@ extension MetadataBackupRestore on SecretsInventory {
           return const Err(secretNotInViewFailure);
         }
       }
-      return Ok(List.unmodifiable(results));
+      return Ok(
+        MetadataBackupOpenResult(
+          entries: List.unmodifiable(results),
+          incomplete:
+              unavailable &&
+              [
+                for (var i = 0; i < parsed.length; i++)
+                  if (parsed[i] != null && results[i] == null) i,
+              ].isNotEmpty,
+        ),
+      );
     });
   }
-
-  /// The Bitcoin wallets of [network] visible in this session's view, each with
-  /// a verdict of exclusivity decided by Secrets from the real memberships and
-  /// the BIP138 recipient keys (see `InventoryRepository.backupCandidates`).
-  /// Nothing of another view is ever returned.
-  @useResult
-  Future<Result<List<BackupCandidate>, SecretFailure>> backupCandidates(
-    BackupSession session,
-    BitcoinNetwork network,
-  ) => _inBackupSession(
-    session,
-    (view) => _wallets.backupCandidates(view, network),
-  );
 
   /// The visible wallet whose network and two public descriptors equal the
   /// given ones. Never matched by identifier.

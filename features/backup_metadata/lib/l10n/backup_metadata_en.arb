@@ -108,7 +108,6 @@
       }
     }
   },
-  "publicKeyWarning": "Opens with its public key. Apps or servers that know it could read these labels.",
   "unsupported": "This wallet is not supported.",
   "googleDrive": "Google Drive",
   "iCloud": "iCloud",
@@ -140,7 +139,8 @@
   "recoveryPhrase": "Recovery phrase",
   "keepPhysicalBackup": "Keep your physical backup.",
   "whoCanRead": "Who can read it",
-  "privacy": "The backup is encrypted on this phone. Anyone with your wallet’s recovery phrase or extended public key (xpub) can open it.",
+  "scanIncomplete": "Only part of this location could be checked. Other backups may be present.",
+  "privacy": "The backup is encrypted on this phone. Only your wallet's seed can open it: its recovery phrase, plus its passphrase if it has one. Watch-only wallets are not backed up.",
   "createBackup": "Create a backup",
   "restoreBackup": "Restore a backup",
   "whereToSave": "Where to save",
@@ -164,7 +164,7 @@
   "chooseWhatToBackUp": "Choose what to back up",
   "recoveryPhraseKind": "Recovery phrase",
   "watchOnlyKind": "Watch-only",
-  "sharedKeyReason": "Can’t be backed up separately: its key is shared with another wallet.",
+  "sharedKeyReason": "Multiple wallets match this account.",
   "unverifiedWallet": "{wallet}: its physical backup is not tested yet. Test it so you can recover this wallet.",
   "@unverifiedWallet": {
     "placeholders": {
@@ -276,7 +276,7 @@
       }
     }
   },
-  "barSharedKey": "{wallet} can’t be backed up separately: its key is shared with another wallet. Your other wallets are still backed up.",
+  "barSharedKey": "{wallet} matches more than one wallet in this view.",
   "@barSharedKey": {
     "placeholders": {
       "wallet": {
@@ -295,8 +295,8 @@
   },
   "changeWallets": "Change wallets",
   "learnMore": "Learn more",
-  "sharedKeyTitle": "Shared key",
-  "sharedKeyBody": "Two wallets built from the same key cannot be told apart in a backup, so BULL leaves this one out.\n\nYour other wallets are not affected. Use Change wallets to review what is backed up.",
+  "sharedKeyTitle": "Ambiguous account",
+  "sharedKeyBody": "Multiple wallets have the same account descriptors. Review the wallets selected for backup.",
   "turnOffTitle": "Turn off metadata backup?",
   "turnOffKept": "BULL stops saving changes. Your backup files stay in {place}.",
   "@turnOffKept": {
@@ -328,7 +328,7 @@
   "restoreCheckFailedTitle": "Can’t check backups",
   "restoreCheckFailed": "Some files could not be checked. Nothing was restored.",
   "restoreCantTitle": "Can’t restore this backup",
-  "restoreCant": "This wallet’s key is shared with another wallet, so its backup can’t be restored separately. Nothing was restored.",
+  "restoreCant": "Multiple wallets match this account. Its backup could not be restored.",
   "chooseAnotherLocation": "Choose another location",
   "backupsFound": "Backups found",
   "inPlace": "In {place}",

@@ -26,7 +26,7 @@ import 'backup_content_localizer.dart';
 import 'backup_metadata_store.dart';
 
 const backupMetadataNamePrefix = 'bull-data-';
-const backupMetadataMimeType = 'application/vnd.bull.backup+bip138';
+const backupMetadataMimeType = 'application/vnd.bull.metadata+json';
 const backupMetadataMaxBytes = 4 * 1024 * 1024;
 
 final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
@@ -126,8 +126,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           continue;
         }
         if (group.ambiguous) {
-          // Its public key is carried by another wallet, possibly in another
-          // view: it is never captured nor published.
+          // The visible inventory contains duplicate account descriptors.
           groups.add(
             BackupGroupStatus(
               group: group,
@@ -192,7 +191,15 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
             if (latest == null ||
                 latest.digest != digest ||
                 !await _canSkipWrite(scope, session, listed, latest)) {
-              await _create(state, live, scope, session, listed, prepared);
+              await _create(
+                state,
+                live,
+                scope,
+                session,
+                listed,
+                group,
+                prepared,
+              );
             }
             _admit(live);
             durable = await _prune(state, live, scope, session, listed);
@@ -348,9 +355,13 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     BackupScope scope,
     StorageSession session,
     Map<String, StoredObject> listed,
+    BackupGroup group,
     PreparedBackup prepared,
   ) async {
-    final bytes = _value(await prepared.encrypt(), 'codec.encrypt');
+    final bytes = _value(
+      await _secrets.seal(live, group, prepared.plaintext),
+      'secrets.seal',
+    );
     if (bytes.length > backupMetadataMaxBytes) {
       throw const _OperationFailure(
         BackupMetadataTooLargeFailure(),
@@ -361,7 +372,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     // new one, since. The check, the journal write and the start of the
     // upload follow one another without yielding.
     _admit(live);
-    final name = '$backupMetadataNamePrefix${randomHex(8)}.bip138';
+    final name = '$backupMetadataNamePrefix${randomHex(8)}.bullmeta';
     final BackupIntent intent = (
       name: name,
       digest: prepared.digest,
@@ -562,63 +573,118 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     StorageReadSession session,
   ) async {
     final inventory = _value(await _inventory.read(), 'inventory.read');
-    {
-      final objects = (await _list(session)).values.toList()
-        ..sort((a, b) {
-          final first = a.createdAt ?? a.modifiedAt;
-          final second = b.createdAt ?? b.modifiedAt;
-          return (second?.millisecondsSinceEpoch ?? 0).compareTo(
-            first?.millisecondsSinceEpoch ?? 0,
+    const maxObjects = 128;
+    const maxDownloads = 32;
+    const maxTotalBytes = 16 * 1024 * 1024;
+    const maxAttempts = 256;
+    _admit(live);
+    final listing = _storageValue(
+      await session.listBounded(
+        mimeType: backupMetadataMimeType,
+        namePrefix: backupMetadataNamePrefix,
+        maxObjects: maxObjects,
+      ),
+    );
+    final objects =
+        listing.objects
+            .where(
+              (object) =>
+                  object.name.startsWith(backupMetadataNamePrefix) &&
+                  object.name.endsWith('.bullmeta'),
+            )
+            .toList()
+          ..sort(
+            (a, b) =>
+                ((b.createdAt ?? b.modifiedAt)?.millisecondsSinceEpoch ?? 0)
+                    .compareTo(
+                      (a.createdAt ?? a.modifiedAt)?.millisecondsSinceEpoch ??
+                          0,
+                    ),
           );
-        });
-      final discovered = <DiscoveredBackup>[];
-      BackupMetadataFailure? decodeFailure;
-      for (final object in objects) {
-        if ((object.size ?? 0) > backupMetadataMaxBytes) continue;
-        final result = await session.read(
-          object,
-          maxBytes: backupMetadataMaxBytes,
-        );
-        if (result case Err(
-          failure: BackupStorageTooLargeFailure() ||
-              BackupStorageNotFoundFailure(),
-        )) {
-          continue;
-        }
-        final bytes = _storageValue(result);
-        if (bytes.length > backupMetadataMaxBytes) continue;
-        for (final group in inventory.groups.where(
-          (group) => !group.ambiguous,
-        )) {
-          final decoded = await _codec.decode(group, bytes);
-          switch (decoded) {
-            case Ok(value: final backup?):
-              discovered.add(
-                DiscoveredBackup(
-                  group: group,
-                  destination: destination,
-                  storedAt: object.createdAt ?? object.modifiedAt,
-                  locationName: session.account.displayName,
-                  content: localizeContent(group, sanitizeContent(backup)),
-                  scope: live,
-                ),
-              );
-            case Ok():
-              // This copy did not authenticate for this group.
-              break;
-            case Err(:final failure):
-              decodeFailure ??= failure;
-          }
-        }
-      }
-      if (discovered.isEmpty && decodeFailure != null) {
-        // Nothing usable was found and at least one copy failed to decode:
-        // reporting an empty destination would hide a damaged backup.
-        throw _OperationFailure(decodeFailure, BackupActionReason.unexpected);
-      }
+    final groups = inventory.groups
+        .where((group) => !group.isWatchOnly && !group.ambiguous)
+        .toList();
+    final parents = groups
+        .map((group) => group.secretReference)
+        .nonNulls
+        .toSet();
+    final files = <Uint8List>[];
+    final downloaded = <StoredObject>[];
+    var incomplete = listing.truncated;
+    var reads = 0;
+    var remaining = maxTotalBytes;
+    for (final object in objects) {
       _admit(live);
-      return List<DiscoveredBackup>.unmodifiable(discovered);
+      if (parents.isEmpty) break;
+      if ((object.size ?? 0) > backupMetadataMaxBytes) continue;
+      if (reads >= maxDownloads ||
+          (files.length + 1) * parents.length > maxAttempts ||
+          remaining <= 0 ||
+          (object.size ?? 0) > remaining) {
+        incomplete = true;
+        break;
+      }
+      final limit = min(remaining, backupMetadataMaxBytes);
+      reads++;
+      final read = await session.read(object, maxBytes: limit);
+      if (read case Err(failure: BackupStorageNotFoundFailure())) continue;
+      if (read case Err(failure: BackupStorageTooLargeFailure())) {
+        remaining -= limit;
+        if (limit < backupMetadataMaxBytes) incomplete = true;
+        continue;
+      }
+      final bytes = _storageValue(read);
+      if (bytes.length > limit) throw const _OperationFailure.unexpected();
+      remaining -= bytes.length;
+      files.add(bytes);
+      downloaded.add(object);
     }
+    _admit(live);
+    final opened = files.isEmpty
+        ? (entries: <OpenedBackup?>[], incomplete: false)
+        : _value(await _secrets.open(live, files, parents), 'secrets.open');
+    incomplete |= opened.incomplete;
+    _admit(live);
+    final discovered = <DiscoveredBackup>[];
+    BackupMetadataFailure? decodeFailure;
+    for (var i = 0; i < opened.entries.length; i++) {
+      final authenticated = opened.entries[i];
+      if (authenticated == null) continue;
+      final object = downloaded[i];
+      for (final group in groups.where(
+        (group) => group.secretReference == authenticated.parent,
+      )) {
+        switch (_codec.decode(group, authenticated.plaintext)) {
+          case Ok(value: final backup?):
+            discovered.add(
+              DiscoveredBackup(
+                group: group,
+                destination: destination,
+                storedAt: object.createdAt ?? object.modifiedAt,
+                locationName: session.account.displayName,
+                content: localizeContent(group, sanitizeContent(backup)),
+                scope: live,
+                discoveryIncomplete: incomplete,
+              ),
+            );
+          case Ok():
+            break;
+          case Err(:final failure):
+            decodeFailure ??= failure;
+        }
+      }
+    }
+    if (discovered.isEmpty && incomplete) {
+      throw const _OperationFailure(
+        BackupMetadataScanIncompleteFailure(),
+        BackupActionReason.unexpected,
+      );
+    }
+    if (discovered.isEmpty && decodeFailure != null) {
+      throw _OperationFailure(decodeFailure, BackupActionReason.unexpected);
+    }
+    _admit(live);
+    return List.unmodifiable(discovered);
   }
 
   @override
@@ -1163,7 +1229,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     return {
       for (final object in objects)
         if (object.name.startsWith(backupMetadataNamePrefix) &&
-            object.name.endsWith('.bip138'))
+            object.name.endsWith('.bullmeta'))
           object.id: object,
     };
   }
