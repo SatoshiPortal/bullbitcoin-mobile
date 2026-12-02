@@ -2853,10 +2853,10 @@ final class _Codec implements BackupMetadataCodec {
   const _Codec();
 
   @override
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
+  Future<Result<PreparedBackup, BackupMetadataFailure>> prepare(
     BackupGroup group,
     BackupContent content,
-  ) {
+  ) async {
     final bytes = Uint8List.fromList(
       utf8.encode(
         jsonEncode([
@@ -2904,7 +2904,7 @@ final class _BrokenCodec implements BackupMetadataCodec {
   const _BrokenCodec();
 
   @override
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
+  Future<Result<PreparedBackup, BackupMetadataFailure>> prepare(
     BackupGroup group,
     BackupContent content,
   ) => const _Codec().prepare(group, content);

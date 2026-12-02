@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
+import 'package:backup_metadata/src/data/seed_backup_metadata_codec.dart';
 import 'package:backup_metadata/src/domain/content_sanitizer.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language, Mnemonic;
 import 'package:flutter_test/flutter_test.dart';
@@ -106,8 +107,8 @@ const _children = [
   ),
 ];
 
-Uint8List _prepare(BackupGroup group, BackupContent content) {
-  final prepared = (_codec.prepare(
+Future<Uint8List> _prepare(BackupGroup group, BackupContent content) async {
+  final prepared = (await _codec.prepare(
     group,
     content,
   ) as Ok<PreparedBackup, BackupMetadataFailure>).value;
@@ -140,12 +141,13 @@ Uint8List _frame(Map<String, dynamic> document) {
 void main() {
   test(
     'automatic file reservations do not invalidate other groups of the seed',
-    () {
+    () async {
       final group = _group();
-      PreparedBackup prepare(List<BackupDerivation> records) => (_codec.prepare(
-        group,
-        _content(derivations: records),
-      ) as Ok<PreparedBackup, BackupMetadataFailure>).value;
+      Future<PreparedBackup> prepare(List<BackupDerivation> records) async =>
+          (await _codec.prepare(
+            group,
+            _content(derivations: records),
+          ) as Ok<PreparedBackup, BackupMetadataFailure>).value;
       const automatic = BackupDerivation(
         path: "1608'/1'/123'",
         application: 'backup_data',
@@ -156,22 +158,25 @@ void main() {
         application: 'backup_money',
         status: 'active',
       );
-      final original = prepare(_children);
-      final reserved = prepare([..._children, automatic]);
+      final original = await prepare(_children);
+      final reserved = await prepare([..._children, automatic]);
       expect(reserved.digest, original.digest);
       expect(
         _decode(group, reserved.plaintext)?.derivations.map((d) => d.path),
         contains(automatic.path),
       );
-      expect(prepare([..._children, money]).digest, isNot(original.digest));
+      expect(
+        (await prepare([..._children, money])).digest,
+        isNot(original.digest),
+      );
     },
   );
 
-  test('silent public account remains in proprietary data', () {
+  test('silent public account remains in proprietary data', () async {
     const address =
         'tsp1qqdpels3srq45dlezqvk20t3dlueftry6p5thc7msjm0s6jm3g84jzq5rxzzunfck6d45va2jcqxk429agt3e4klf3vzmcgp3zqthryhhqgnz4k3n';
     final source = _content();
-    final bytes = _prepare(
+    final bytes = await _prepare(
       _group(),
       BackupContent(
         labels: source.labels,
@@ -193,7 +198,7 @@ void main() {
     expect(_codec.decode(_group(), _frame(document)), isA<Err>());
   });
 
-  test('mainnet uses the BIP139 bitcoin network name', () {
+  test('mainnet uses the BIP139 bitcoin network name', () async {
     const external =
         'wpkh(xpub661MyMwAqRbcEYS8w7XLSVeEsBXy79zSzH1J8vCdxAZningWLdN3zgtU6RpmZnd4aqWHHnM5UyKSsvyBgU61Xo1DJ8wYJfuTHfCzDdfJhT4/0/*)';
     const internal =
@@ -216,64 +221,69 @@ void main() {
       wallets: [wallet],
       derivations: [],
     );
-    final bytes = _prepare(group, content);
+    final bytes = await _prepare(group, content);
     expect(_document(bytes)['network'], 'bitcoin');
     expect(_decode(group, bytes)?.wallets.single.externalDescriptor, external);
   });
 
-  test('BIP139 preserves duplicate labels and their account attribution', () {
-    final wallets = [
-      _wallet(),
-      _wallet(id: 'second', external: _internal, internal: _external),
-    ];
-    final group = _group(wallets: wallets);
-    final records = [
-      for (final id in ['wallet', 'second'])
+  test(
+    'BIP139 preserves duplicate labels and their account attribution',
+    () async {
+      final wallets = [
+        _wallet(),
+        _wallet(id: 'second', external: _internal, internal: _external),
+      ];
+      final group = _group(wallets: wallets);
+      final records = [
+        for (final id in ['wallet', 'second'])
+          BackupLabelRecord(
+            chain: BackupLabelChain.bitcoin,
+            type: BackupLabelType.tx,
+            ref: 'aa' * 32,
+            label: id,
+            walletId: id,
+          ),
         BackupLabelRecord(
-          chain: BackupLabelChain.bitcoin,
+          chain: BackupLabelChain.liquid,
           type: BackupLabelType.tx,
           ref: 'aa' * 32,
-          label: id,
-          walletId: id,
+          label: 'liquid',
+          walletId: 'liquid',
         ),
-      BackupLabelRecord(
-        chain: BackupLabelChain.liquid,
-        type: BackupLabelType.tx,
-        ref: 'aa' * 32,
-        label: 'liquid',
-        walletId: 'liquid',
-      ),
-    ];
-    final content = BackupContent(
-      labels: LabelsSnapshot(
-        records: records,
-        unattributedCount: 0,
-        skippedCount: 0,
-      ),
-      wallets: wallets,
-      derivations: _children,
-    );
-    final bytes = _prepare(group, content);
-    final doc = _document(bytes);
-    expect(doc['version'], 'BIP139-1');
-    expect(doc['network'], 'testnet3');
-    expect(
-      (doc['accounts'] as List).map((a) => (a as Map)['labels']),
-      everyElement(hasLength(1)),
-    );
-    final restored = _decode(group, bytes)!.labels.records;
-    expect(
-      restored.map((r) => (r.chain, r.label, r.walletId)),
-      containsAll([
-        (BackupLabelChain.bitcoin, 'wallet', 'wallet'),
-        (BackupLabelChain.bitcoin, 'second', 'second'),
-        (BackupLabelChain.liquid, 'liquid', 'liquid'),
-      ]),
-    );
-  });
+      ];
+      final content = BackupContent(
+        labels: LabelsSnapshot(
+          records: records,
+          unattributedCount: 0,
+          skippedCount: 0,
+        ),
+        wallets: wallets,
+        derivations: _children,
+      );
+      final bytes = await _prepare(group, content);
+      final doc = _document(bytes);
+      expect(doc['version'], 'BIP139-1');
+      expect(doc['network'], 'testnet3');
+      expect(
+        (doc['accounts'] as List).map((a) => (a as Map)['labels']),
+        everyElement(hasLength(1)),
+      );
+      final restored = _decode(group, bytes)!.labels.records;
+      expect(
+        restored.map((r) => (r.chain, r.label, r.walletId)),
+        containsAll([
+          (BackupLabelChain.bitcoin, 'wallet', 'wallet'),
+          (BackupLabelChain.bitcoin, 'second', 'second'),
+          (BackupLabelChain.liquid, 'liquid', 'liquid'),
+        ]),
+      );
+    },
+  );
 
-  test('reads an existing v1 Bull plaintext', () {
-    final doc = _document(_prepare(_group(), _content(derivations: _children)));
+  test('reads an existing v1 Bull plaintext', () async {
+    final doc = _document(
+      await _prepare(_group(), _content(derivations: _children)),
+    );
     final vendor = Map<String, dynamic>.from(
       (doc['proprietary'] as Map)['bull'] as Map,
     );
@@ -305,9 +315,9 @@ void main() {
     expect(result?.derivations, hasLength(2));
   });
 
-  test('rejects Liquid attribution outside the local Liquid wallets', () {
+  test('rejects Liquid attribution outside the local Liquid wallets', () async {
     final group = _group();
-    final doc = _document(_prepare(group, _content()));
+    final doc = _document(await _prepare(group, _content()));
     final bull = (doc['proprietary'] as Map)['bull'] as Map;
     final liquid = (bull['liquid'] as List).single as Map;
     liquid['wallet'] = 'wallet';
@@ -316,8 +326,8 @@ void main() {
     expect(_codec.decode(group, _frame(doc)), isA<Err>());
   });
 
-  test('unattributed Bitcoin labels stay outside every account', () {
-    final doc = _document(_prepare(_group(), _content()));
+  test('unattributed Bitcoin labels stay outside every account', () async {
+    final doc = _document(await _prepare(_group(), _content()));
     final account = (doc['accounts'] as List).single as Map;
     final labels = account['labels'] as List;
     expect(labels, hasLength(1));
@@ -331,7 +341,7 @@ void main() {
     );
   });
 
-  test('a group without Bitcoin accounts keeps the Bull plaintext', () {
+  test('a group without Bitcoin accounts keeps the Bull plaintext', () async {
     final group = BackupGroup(
       id: 'group',
       displayName: 'Group',
@@ -359,90 +369,103 @@ void main() {
       wallets: [],
       derivations: _children,
     );
-    final bytes = _prepare(group, content);
+    final bytes = await _prepare(group, content);
     expect(_document(bytes).keys, unorderedEquals(['bip329', 'bull']));
     expect(_decode(group, bytes)?.labels.records.single.walletId, 'liquid');
     expect(_decode(group, bytes)?.derivations, hasLength(2));
   });
 
-  test('a group round-trips labels, freezes, accounts and the registry', () {
-    final group = _group();
-    final bytes = _prepare(group, _content(derivations: _children));
-    final decoded = _decode(group, bytes);
+  test(
+    'a group round-trips labels, freezes, accounts and the registry',
+    () async {
+      final group = _group();
+      final bytes = await _prepare(group, _content(derivations: _children));
+      final decoded = _decode(group, bytes);
 
-    expect(decoded, isNotNull);
-    final records = decoded!.labels.records;
-    expect(records, hasLength(3));
-    final freeze = records.singleWhere((record) => record.spendable == false);
-    expect(freeze.walletId, 'wallet');
-    expect(freeze.type, BackupLabelType.output);
-    final liquid = records.singleWhere(
-      (record) => record.chain == BackupLabelChain.liquid,
-    );
-    expect((liquid.label, liquid.walletId), ('liquid coffee', 'liquid'));
-    final wallet = decoded.wallets.single;
-    expect(wallet.externalDescriptor, _external);
-    expect(wallet.internalDescriptor, _internal);
-    expect(wallet.label, 'Savings');
-    expect(wallet.birthday, DateTime.utc(2026, 11, 21));
-    expect(wallet.watchOnly, isFalse);
-    expect(
-      decoded.derivations.map(
-        (child) => (child.path, child.status, child.alias),
-      ),
-      [
-        ("128169'/32'/0'", 'active', 'one'),
-        ("128169'/32'/4'", 'revoked', null),
-      ],
-    );
-  });
+      expect(decoded, isNotNull);
+      final records = decoded!.labels.records;
+      expect(records, hasLength(3));
+      final freeze = records.singleWhere((record) => record.spendable == false);
+      expect(freeze.walletId, 'wallet');
+      expect(freeze.type, BackupLabelType.output);
+      final liquid = records.singleWhere(
+        (record) => record.chain == BackupLabelChain.liquid,
+      );
+      expect((liquid.label, liquid.walletId), ('liquid coffee', 'liquid'));
+      final wallet = decoded.wallets.single;
+      expect(wallet.externalDescriptor, _external);
+      expect(wallet.internalDescriptor, _internal);
+      expect(wallet.label, 'Savings');
+      expect(wallet.birthday, DateTime.utc(2026, 11, 21));
+      expect(wallet.watchOnly, isFalse);
+      expect(
+        decoded.derivations.map(
+          (child) => (child.path, child.status, child.alias),
+        ),
+        [
+          ("128169'/32'/0'", 'active', 'one'),
+          ("128169'/32'/4'", 'revoked', null),
+        ],
+      );
+    },
+  );
 
-  test('a wallet without any Bitcoin label is encrypted and read back', () {
-    final group = _group();
-    final empty = BackupContent(
-      labels: LabelsSnapshot(
-        records: const [],
-        unattributedCount: 0,
-        skippedCount: 0,
-      ),
-      wallets: [_wallet()],
-      derivations: const [],
-    );
+  test(
+    'a wallet without any Bitcoin label is encrypted and read back',
+    () async {
+      final group = _group();
+      final empty = BackupContent(
+        labels: LabelsSnapshot(
+          records: const [],
+          unattributedCount: 0,
+          skippedCount: 0,
+        ),
+        wallets: [_wallet()],
+        derivations: const [],
+      );
 
-    final bytes = _prepare(group, empty);
-    final restored = _decode(group, bytes);
+      final bytes = await _prepare(group, empty);
+      final restored = _decode(group, bytes);
 
-    expect(restored?.labels.records, isEmpty);
-    expect(restored?.wallets.single.label, 'Savings');
-  });
+      expect(restored?.labels.records, isEmpty);
+      expect(restored?.wallets.single.label, 'Savings');
+    },
+  );
 
-  test('the digest follows the content, not the order of its records', () {
-    final group = _group();
-    String digest(BackupContent content) => (_codec.prepare(
-      group,
-      content,
-    ) as Ok<PreparedBackup, BackupMetadataFailure>).value.digest;
-    final base = _content(derivations: _children);
-    final reversed = BackupContent(
-      labels: LabelsSnapshot(
-        records: base.labels.records.reversed.toList(),
-        unattributedCount: 0,
-        skippedCount: 0,
-      ),
-      wallets: base.wallets,
-      derivations: base.derivations.reversed.toList(),
-    );
-    expect(digest(reversed), digest(base));
-    expect(digest(_content(label: 'Other')), isNot(digest(_content())));
-    expect(digest(_content()), isNot(digest(base)));
-  });
+  test(
+    'the digest follows the content, not the order of its records',
+    () async {
+      final group = _group();
+      Future<String> digest(BackupContent content) async =>
+          (await _codec.prepare(
+            group,
+            content,
+          ) as Ok<PreparedBackup, BackupMetadataFailure>).value.digest;
+      final base = _content(derivations: _children);
+      final reversed = BackupContent(
+        labels: LabelsSnapshot(
+          records: base.labels.records.reversed.toList(),
+          unattributedCount: 0,
+          skippedCount: 0,
+        ),
+        wallets: base.wallets,
+        derivations: base.derivations.reversed.toList(),
+      );
+      expect(await digest(reversed), await digest(base));
+      expect(
+        await digest(_content(label: 'Other')),
+        isNot(await digest(_content())),
+      );
+      expect(await digest(_content()), isNot(await digest(base)));
+    },
+  );
 
   for (final language in [
     Language.simplifiedChinese,
     Language.traditionalChinese,
   ]) {
     test('a ${language.label} phrase with no separator never reaches the '
-        'decrypted archive', () {
+        'decrypted archive', () async {
       final phrase = Mnemonic(List.filled(16, 0), language).words.join();
       final group = _group();
       final dirty = BackupContent(
@@ -476,7 +499,7 @@ void main() {
       );
       final clean = sanitizeContent(dirty);
       expect(clean.excluded, 3);
-      final text = jsonEncode(_document(_prepare(group, clean)));
+      final text = jsonEncode(_document(await _prepare(group, clean)));
       expect(text, isNot(contains(phrase)));
       expect(text, contains('rent'));
     });
@@ -484,9 +507,9 @@ void main() {
 
   test(
     'the decrypted plaintext holds a closed set of fields and no secret',
-    () {
+    () async {
       final group = _group();
-      final bytes = _prepare(group, _content(derivations: _children));
+      final bytes = await _prepare(group, _content(derivations: _children));
       final root = _document(bytes);
       expect(
         root.keys,
@@ -518,8 +541,8 @@ void main() {
     },
   );
 
-  test('a file of another group, kind or network is not this group\'s', () {
-    final bytes = _prepare(_group(), _content());
+  test('a file of another group, kind or network is not this group\'s', () async {
+    final bytes = await _prepare(_group(), _content());
     // An authenticated archive still has to match the local wallet.
     const other =
         'wpkh(xpub661MyMwAqRbcEYS8w7XLSVeEsBXy79zSzH1J8vCdxAZningWLdN3zgtU6RpmZnd4aqWHHnM5UyKSsvyBgU61Xo1DJ8wYJfuTHfCzDdfJhT4)';
@@ -528,14 +551,17 @@ void main() {
     // A watch-only group cannot restore the archive.
     expect(_decode(_group(secretReference: null), bytes), isNull);
     expect(
-      _codec.prepare(_group(secretReference: null), _content(watchOnly: true)),
+      await _codec.prepare(
+        _group(secretReference: null),
+        _content(watchOnly: true),
+      ),
       isA<Err>(),
     );
   });
 
-  test('a damaged or truncated envelope never decodes', () {
+  test('a damaged or truncated envelope never decodes', () async {
     final group = _group();
-    final bytes = _prepare(group, _content());
+    final bytes = await _prepare(group, _content());
     final flipped = Uint8List.fromList(bytes)..[bytes.length - 3] ^= 1;
     final damaged = _codec.decode(group, flipped);
     expect(damaged.fold((value) => value, (_) => null), isNull);
@@ -546,9 +572,9 @@ void main() {
     expect(truncated.fold((value) => value, (_) => null), isNull);
   });
 
-  test('export rejects mismatched accounts and private descriptors', () {
+  test('export rejects mismatched accounts and private descriptors', () async {
     expect(
-      _codec.prepare(
+      await _codec.prepare(
         _group(
           wallets: [_wallet(external: _internal, internal: _external)],
         ),
@@ -561,17 +587,20 @@ void main() {
         'wpkh(tprv8ZgxMBicQKsPd4cSWHRBwJt5ZjFAq6mY2dP7wK4rWjYaXvNf5wB8m5nQ3Zk2cXrZ4Yk9T6bL1Vh7Q2c8dFgHj3KmNpQrStUvWxYz1A2B3C4D5E6F7G8/0/*)';
     final wallets = [_wallet(external: private)];
     expect(
-      _codec.prepare(_group(wallets: wallets), _content(wallets: wallets)),
+      await _codec.prepare(
+        _group(wallets: wallets),
+        _content(wallets: wallets),
+      ),
       isA<Err<PreparedBackup, BackupMetadataFailure>>(),
     );
   });
 
   group('the reader is closed', () {
-    Map<String, dynamic> base() =>
-        _document(_prepare(_group(), _content(derivations: _children)));
+    Future<Map<String, dynamic>> base() async =>
+        _document(await _prepare(_group(), _content(derivations: _children)));
     for (final field in ['liquid', 'derivations']) {
-      test('rejects an unknown field in $field', () {
-        final doc = base();
+      test('rejects an unknown field in $field', () async {
+        final doc = await base();
         final vendor = (doc['proprietary'] as Map)['bull'] as Map;
         final record = (vendor[field] as List).first as Map;
         record['extra'] = 1;
@@ -581,7 +610,7 @@ void main() {
 
     test(
       'rejects unknown and missing fields, versions and malformed records',
-      () {
+      () async {
         for (final edit in <void Function(Map<String, dynamic>)>[
           (doc) => doc['extra'] = 1,
           (doc) =>
@@ -593,14 +622,14 @@ void main() {
             {'extra': 1},
           ],
         ]) {
-          final doc = base();
+          final doc = await base();
           edit(doc);
           expect(_codec.decode(_group(), _frame(doc)), isA<Err>());
         }
       },
     );
 
-    test('the writer refuses content that was not sanitized', () {
+    test('the writer refuses content that was not sanitized', () async {
       final unsafe = BackupContent(
         labels: LabelsSnapshot(
           records: [
@@ -620,14 +649,14 @@ void main() {
         derivations: const [],
       );
       expect(
-        _codec.prepare(_group(), unsafe),
+        await _codec.prepare(_group(), unsafe),
         isA<Err<PreparedBackup, BackupMetadataFailure>>(),
       );
     });
   });
 
-  test('a file belongs to a group only when every descriptor pair matches', () {
-    final bytes = _prepare(_group(), _content());
+  test('a file belongs to a group only when every descriptor pair matches', () async {
+    final bytes = await _prepare(_group(), _content());
     expect(_decode(_group(), bytes), isNotNull);
     // One more key in the group: sharing a descriptor is not a match.
     const extra =

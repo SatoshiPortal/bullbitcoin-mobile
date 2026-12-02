@@ -13,8 +13,11 @@ typedef PreparedBackup = ({String digest, Uint8List plaintext});
 /// An implementation writes a closed list of fields and, on decode, accepts
 /// nothing it did not write.
 abstract interface class BackupMetadataCodec {
+  /// The plaintext and its digest, computed away from the caller's isolate
+  /// when the implementation can: the message carries the group and its
+  /// sanitized content only, never key material or a storage handle.
   @useResult
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
+  Future<Result<PreparedBackup, BackupMetadataFailure>> prepare(
     BackupGroup group,
     BackupContent content,
   );

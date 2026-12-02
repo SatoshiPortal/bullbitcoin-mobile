@@ -211,7 +211,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           );
           excluded = content.excluded;
           var prepared = _value(
-            _codec.prepare(group, content),
+            await _codec.prepare(group, content),
             'codec.prepare',
           );
           if (write && state.intent(scope) == null) {
@@ -238,7 +238,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
                   'secrets.reserve',
                 );
                 prepared = _value(
-                  _codec.prepare(
+                  await _codec.prepare(
                     group,
                     _namingReservation(content, reservation),
                   ),

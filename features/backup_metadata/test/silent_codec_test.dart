@@ -9,7 +9,7 @@ import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart';
 
 void main() {
-  test('public Silent account round-trips without a descriptor', () {
+  test('public Silent account round-trips without a descriptor', () async {
     const address =
         'tsp1qqdpels3srq45dlezqvk20t3dlueftry6p5thc7msjm0s6jm3g84jzq5rxzzunfck6d45va2jcqxk429agt3e4klf3vzmcgp3zqthryhhqgnz4k3n';
     const wallet = BackupWallet(
@@ -42,7 +42,7 @@ void main() {
       silentAccount: const BackupSilentAccount(address: address, scanFloor: 0),
     );
     const codec = SeedBackupMetadataCodec();
-    final prepared = codec.prepare(group, content);
+    final prepared = await codec.prepare(group, content);
     expect(prepared, isA<Ok>());
     if (prepared case Ok(:final value)) {
       final length = ByteData.sublistView(value.plaintext).getUint32(0);

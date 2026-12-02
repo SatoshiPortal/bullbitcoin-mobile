@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart';
@@ -16,75 +18,52 @@ const _maxLabelBytes = 1024 * 1024;
 const _maxWallets = 64;
 const _maxDerivations = 20000;
 const _maxText = 4096;
+const _maxBucket = 2 * 1024 * 1024;
 
 final _privateKey = RegExp(
   r'\b[xtyuzvYUZV]prv|\b[5KLc9][1-9A-HJ-NP-Za-km-z]{50,51}\b',
 );
 final _confidential = RegExp(r'\bct\s*\(', caseSensitive: false);
 
+int _bucket(int length) {
+  var bucket = 256;
+  while (bucket < length + 4) {
+    bucket *= 2;
+  }
+  return bucket;
+}
+
 /// Closed payload sealed by Secrets under the owning seed.
+///
+/// Prepare runs in a fresh isolate, so the message carries the group and the
+/// sanitized content only: never key material, a storage handle or a stream.
 final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   const SeedBackupMetadataCodec();
 
-  static const _maxBucket = 2 * 1024 * 1024;
-
-  static int _bucket(int length) {
-    var bucket = 256;
-    while (bucket < length + 4) {
-      bucket *= 2;
-    }
-    return bucket;
-  }
-
   @override
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
+  Future<Result<PreparedBackup, BackupMetadataFailure>> prepare(
     BackupGroup group,
     BackupContent content,
-  ) {
-    if (group.isWatchOnly ||
-        sanitizeContent(content).excluded != content.excluded) {
-      return const Err(BackupMetadataIncompatibleFailure());
-    }
+  ) async {
     try {
-      final document = _document(group, content);
-      final bytes = _json(document);
-      final size = _bucket(bytes.length);
-      if (size > _maxBucket) return const Err(BackupMetadataTooLargeFailure());
-      final framed = Uint8List(size);
-      ByteData.sublistView(framed).setUint32(0, bytes.length);
-      framed.setRange(4, 4 + bytes.length, bytes);
-      if (_read(group, document) == null) {
-        return const Err(BackupMetadataIncompatibleFailure());
-      }
-      // A metadata upload creates its own reservation. Including those active
-      // paths in change detection would make two networks sharing a seed
-      // trigger uploads for each other. The encrypted bytes retain every path.
-      final vendor = document.containsKey('proprietary')
-          ? _object(_object(document['proprietary'])['bull'])
-          : _object(document['bull']);
-      final derivations = _list(vendor['derivations']);
-      final changes = derivations.where((entry) {
-        final row = _object(entry);
-        return row['application'] != 'backup_data' ||
-            row['status'] != 'active' ||
-            row['alias'] != null;
-      }).toList();
-      var digestBytes = bytes;
-      if (changes.length != derivations.length) {
-        vendor['derivations'] = changes;
-        digestBytes = _json(document);
-      }
-      return Ok((
-        digest: sha256.convert(digestBytes).toString(),
-        plaintext: framed,
-      ));
-    } on _Rejected {
-      return const Err(BackupMetadataIncompatibleFailure());
-    } on FormatException {
-      return const Err(BackupMetadataIncompatibleFailure());
+      // Only the two arguments and a top-level function cross the boundary:
+      // the closure captures nothing else, in particular not `this`.
+      return await Isolate.run(() => prepareSeedBackupMetadata(group, content));
+    } on RemoteError {
+      return _offloadFailed();
+    } on IsolateSpawnException {
+      return _offloadFailed();
     } on ArgumentError {
-      return const Err(BackupMetadataIncompatibleFailure());
+      // A message the isolate cannot take is refused before it starts.
+      return _offloadFailed();
     }
+  }
+
+  /// A failed spawn or transfer wrote nothing and kept nothing: the next run
+  /// tries again. The label is fixed, so no content ever reaches the log.
+  static Result<PreparedBackup, BackupMetadataFailure> _offloadFailed() {
+    log.warning('backup_metadata.codec.prepare.offload.failed');
+    return const Err(BackupMetadataUnexpectedFailure());
   }
 
   @override
@@ -125,7 +104,10 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
 
   // ---------------------------------------------------------------- write
 
-  Map<String, Object?> _document(BackupGroup group, BackupContent content) {
+  static Map<String, Object?> _document(
+    BackupGroup group,
+    BackupContent content,
+  ) {
     final silent = content.silentAccount;
     if (silent != null &&
         !_silentNetworkMatches(group.network, silent.address)) {
@@ -212,7 +194,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     BitcoinNetwork.regtest => 'regtest',
   };
 
-  Map<String, Object?> _legacyDocument(
+  static Map<String, Object?> _legacyDocument(
     BackupGroup group,
     BackupContent content,
   ) {
@@ -334,13 +316,16 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   static Uint8List _json(Object value) =>
       Uint8List.fromList(utf8.encode(jsonEncode(value)));
 
-  BackupContent? _read(BackupGroup group, Map<String, Object?> payload) {
+  static BackupContent? _read(BackupGroup group, Map<String, Object?> payload) {
     if (payload.containsKey('version')) return _readBip139(group, payload);
     if (_object(payload['bull']).containsKey('silent')) throw const _Rejected();
     return _readLegacy(group, payload);
   }
 
-  BackupContent? _readBip139(BackupGroup group, Map<String, Object?> payload) {
+  static BackupContent? _readBip139(
+    BackupGroup group,
+    Map<String, Object?> payload,
+  ) {
     _only(
       payload,
       const {'version', 'network', 'accounts', 'proprietary'},
@@ -457,7 +442,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     }, records);
   }
 
-  BackupContent? _readLegacy(
+  static BackupContent? _readLegacy(
     BackupGroup group,
     Map<String, Object?> payload, [
     List<BackupLabelRecord> bitcoinRecords = const [],
@@ -698,6 +683,62 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     }
     if (required && value.isEmpty) throw const _Rejected();
     return value;
+  }
+}
+
+/// Everything one preparation decides, as a pure function of the group and its
+/// sanitized content: no seed, key, storage handle or stream is read or kept,
+/// so it is safe to run in another isolate, whose message is those two
+/// arguments alone.
+Result<PreparedBackup, BackupMetadataFailure> prepareSeedBackupMetadata(
+  BackupGroup group,
+  BackupContent content,
+) {
+  if (group.isWatchOnly ||
+      sanitizeContent(content).excluded != content.excluded) {
+    return const Err(BackupMetadataIncompatibleFailure());
+  }
+  try {
+    final document = SeedBackupMetadataCodec._document(group, content);
+    final bytes = SeedBackupMetadataCodec._json(document);
+    final size = _bucket(bytes.length);
+    if (size > _maxBucket) return const Err(BackupMetadataTooLargeFailure());
+    final framed = Uint8List(size);
+    ByteData.sublistView(framed).setUint32(0, bytes.length);
+    framed.setRange(4, 4 + bytes.length, bytes);
+    if (SeedBackupMetadataCodec._read(group, document) == null) {
+      return const Err(BackupMetadataIncompatibleFailure());
+    }
+    // A metadata upload creates its own reservation. Including those active
+    // paths in change detection would make two networks sharing a seed
+    // trigger uploads for each other. The encrypted bytes retain every path.
+    final vendor = document.containsKey('proprietary')
+        ? SeedBackupMetadataCodec._object(
+            SeedBackupMetadataCodec._object(document['proprietary'])['bull'],
+          )
+        : SeedBackupMetadataCodec._object(document['bull']);
+    final derivations = SeedBackupMetadataCodec._list(vendor['derivations']);
+    final changes = derivations.where((entry) {
+      final row = SeedBackupMetadataCodec._object(entry);
+      return row['application'] != 'backup_data' ||
+          row['status'] != 'active' ||
+          row['alias'] != null;
+    }).toList();
+    var digestBytes = bytes;
+    if (changes.length != derivations.length) {
+      vendor['derivations'] = changes;
+      digestBytes = SeedBackupMetadataCodec._json(document);
+    }
+    return Ok((
+      digest: sha256.convert(digestBytes).toString(),
+      plaintext: framed,
+    ));
+  } on _Rejected {
+    return const Err(BackupMetadataIncompatibleFailure());
+  } on FormatException {
+    return const Err(BackupMetadataIncompatibleFailure());
+  } on ArgumentError {
+    return const Err(BackupMetadataIncompatibleFailure());
   }
 }
 
