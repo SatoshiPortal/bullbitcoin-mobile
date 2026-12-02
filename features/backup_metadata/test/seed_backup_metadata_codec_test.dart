@@ -355,6 +355,55 @@ void main() {
     expect(_codec.decode(group, _frame(doc)), isA<Err>());
   });
 
+  test('two Liquid records naming one item keep one canonical order', () async {
+    // Same chain, type and reference: every key the writer sorts on today.
+    // Only the text and the owning wallet differ, and the plaintext must not
+    // depend on the order the caller happened to hand them over.
+    final rent = BackupLabelRecord(
+      chain: BackupLabelChain.liquid,
+      type: BackupLabelType.tx,
+      ref: 'aa' * 32,
+      label: 'rent',
+      walletId: 'liquid',
+    );
+    final coffee = BackupLabelRecord(
+      chain: BackupLabelChain.liquid,
+      type: BackupLabelType.tx,
+      ref: 'aa' * 32,
+      label: 'coffee',
+      walletId: 'liquid-two',
+    );
+    final wallets = [_wallet()];
+    final group = BackupGroup(
+      id: 'group',
+      displayName: 'Group',
+      network: BitcoinNetwork.testnet,
+      bitcoinWalletIds: const ['wallet'],
+      liquidWalletIds: const ['liquid', 'liquid-two'],
+      bitcoinPublicDescriptors: const [_external, _internal],
+      seedBackupVerified: true,
+      wallets: wallets,
+      secretReference: '01234567',
+    );
+    Future<PreparedBackup> prepare(List<BackupLabelRecord> records) async =>
+        (await _codec.prepare(
+          group,
+          BackupContent(
+            labels: LabelsSnapshot(
+              records: records,
+              unattributedCount: 0,
+              skippedCount: 0,
+            ),
+            wallets: wallets,
+            derivations: const [],
+          ),
+        ) as Ok<PreparedBackup, BackupMetadataFailure>).value;
+    final forward = await prepare([rent, coffee]);
+    final reverse = await prepare([coffee, rent]);
+    expect(forward.digest, reverse.digest);
+    expect(forward.plaintext, orderedEquals(reverse.plaintext));
+  });
+
   test('unattributed Bitcoin labels stay outside every account', () async {
     final doc = _document(await _prepare(_group(), _content()));
     final account = (doc['accounts'] as List).single as Map;
