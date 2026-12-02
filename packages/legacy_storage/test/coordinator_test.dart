@@ -12,6 +12,49 @@ import 'package:test/test.dart';
 import 'support/dart_executable.dart';
 import 'support/coordinator_fixture.dart';
 
+final class _FailingOwner extends FixtureOwner {
+  final bool failReceipt;
+
+  _FailingOwner(super.ownerId, super.file, {required this.failReceipt});
+
+  @override
+  Future<Result<PreparedOwner, LegacyImportFailure>> prepare(
+    ExclusiveAdmission admission,
+    OwnerOrigin origin,
+  ) async {
+    final result = await super.prepare(admission, origin);
+    return switch (result) {
+      Ok(:final value) => Ok(_FailingPrepared(value, failReceipt)),
+      Err(:final failure) => Err(failure),
+    };
+  }
+}
+
+final class _FailingPrepared implements PreparedOwner {
+  final PreparedOwner inner;
+  final bool failReceipt;
+
+  _FailingPrepared(this.inner, this.failReceipt);
+
+  @override
+  Future<Result<void, LegacyImportFailure>> importLegacy(LegacySource source) =>
+      inner.importLegacy(source);
+
+  @override
+  Future<Result<void, LegacyImportFailure>> initializeFresh() =>
+      inner.initializeFresh();
+
+  @override
+  Future<Result<OwnerReadiness, LegacyImportFailure>> receipt() async =>
+      failReceipt ? const Ok(OwnerReadiness.pending) : inner.receipt();
+
+  @override
+  Future<Result<void, LegacyImportFailure>> close() async {
+    final result = await inner.close();
+    return failReceipt ? result : const Err(LegacyImportUnavailable());
+  }
+}
+
 void main() {
   late Directory directory;
   setUp(
@@ -24,6 +67,245 @@ void main() {
     expect(result, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
     return (result as Ok<RuntimeAdmission, LegacyImportFailure>).value;
   }
+
+  test(
+    'progress describes fresh admission and omits owners on fast path',
+    () async {
+      final events = <StorageCutoverProgress>[];
+      final result = await fixtureCutover(directory)
+          .prepare(observer: events.add);
+      expect(result, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
+      expect(events.map((event) => event.runtimeType), [
+        StorageCutoverStarted,
+        StorageCutoverOwnerStarted,
+        StorageCutoverOwnerAdmitted,
+        StorageCutoverCompleted,
+      ]);
+      final started = events.first as StorageCutoverStarted;
+      expect(started.ownerIds, ['pilot']);
+      expect(started.admittedOwnerIds, isEmpty);
+      expect(
+        () => started.admittedOwnerIds.add('other'),
+        throwsUnsupportedError,
+      );
+      expect(() => started.ownerIds.add('other'), throwsUnsupportedError);
+      expect(started.legacyPresent, isFalse);
+      final admitted = events[2] as StorageCutoverOwnerAdmitted;
+      expect(admitted.ownerId, 'pilot');
+      expect(admitted.origin, OwnerOrigin.fresh);
+      await (result as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+      events.clear();
+      final fast = await fixtureCutover(directory)
+          .prepare(observer: events.add);
+      expect(fast, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
+      expect(events, isEmpty);
+      await (fast as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+    },
+  );
+
+  test('observer exceptions do not interrupt admission', () async {
+    final result = await fixtureCutover(directory)
+        .prepare(observer: (_) => throw StateError('observer'));
+    expect(result, isA<Ok<RuntimeAdmission, LegacyImportFailure>>());
+    await (result as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+  });
+
+  test('marker failure is attributed before the started event', () async {
+    final events = <StorageCutoverProgress>[];
+    final result = await fixtureCutover(
+      directory,
+      durableStep: (step) async {
+        if (step == 'marker') throw const FileSystemException('interrupted');
+      },
+    ).prepare(observer: events.add);
+    expect(result, isA<Err>());
+    expect(events.whereType<StorageCutoverStarted>(), isEmpty);
+    expect(
+      events.whereType<StorageCutoverFailed>().single.stage,
+      StorageCutoverFailureStage.cutover,
+    );
+  });
+
+  test('busy fallback does not report owner progress', () async {
+    final first = await fixtureCutover(directory).prepare();
+    final lease = (first as Ok<RuntimeAdmission, LegacyImportFailure>).value;
+    try {
+      final events = <StorageCutoverProgress>[];
+      final result = await fixtureCutover(
+        directory,
+        later: true,
+      ).prepare(timeout: Duration.zero, observer: events.add);
+      expect(result, isA<Err>());
+      expect(events.single, isA<StorageCutoverFailed>());
+      expect(
+        (events.single as StorageCutoverFailed).stage,
+        StorageCutoverFailureStage.lock,
+      );
+    } finally {
+      await lease.close();
+    }
+  });
+
+  for (final stage in [
+    'marker-owner-pilot-flushed',
+    'marker-owner-pilot-renamed',
+  ]) {
+    test(
+      'publication failure at $stage does not report owner admitted',
+      () async {
+        final events = <StorageCutoverProgress>[];
+        final result = await fixtureCutover(
+          directory,
+          durableStep: (step) async {
+            if (step == stage) throw const FileSystemException('interrupted');
+          },
+        ).prepare(observer: events.add);
+        expect(result, isA<Err>());
+        expect(events.whereType<StorageCutoverOwnerStarted>(), hasLength(1));
+        expect(events.whereType<StorageCutoverOwnerAdmitted>(), isEmpty);
+        expect(events.whereType<StorageCutoverCompleted>(), isEmpty);
+        expect(events.last, isA<StorageCutoverFailed>());
+      },
+    );
+  }
+
+  for (final failReceipt in [true, false]) {
+    test(
+      'owner ${failReceipt ? 'receipt' : 'close'} failure is not admitted',
+      () async {
+        final owner = _FailingOwner(
+          'pilot',
+          File('${directory.path}/pilot.sqlite'),
+          failReceipt: failReceipt,
+        );
+        final events = <StorageCutoverProgress>[];
+        final result = await fixtureCutover(
+          directory,
+          participants: [owner],
+        ).prepare(observer: events.add);
+        expect(result, isA<Err>());
+        expect(events.whereType<StorageCutoverOwnerAdmitted>(), isEmpty);
+        expect(events.whereType<StorageCutoverCompleted>(), isEmpty);
+        expect((events.last as StorageCutoverFailed).ownerId, 'pilot');
+      },
+    );
+  }
+
+  test('interruption never reports an unpublished owner as admitted', () async {
+    final events = <StorageCutoverProgress>[];
+    final interrupted = await fixtureCutover(
+      directory,
+      durableStep: (step) async {
+        if (step == 'owner-pilot') {
+          throw const FileSystemException('fixture interruption');
+        }
+      },
+    ).prepare(observer: events.add);
+    expect(interrupted, isA<Err>());
+    expect(events.whereType<StorageCutoverOwnerStarted>(), hasLength(1));
+    expect(events.whereType<StorageCutoverOwnerAdmitted>(), isEmpty);
+    expect(events.last, isA<StorageCutoverFailed>());
+    expect(events.whereType<StorageCutoverCompleted>(), isEmpty);
+  });
+
+  test('resume reports skipped owner and imported later owner', () async {
+    final first = await fixtureCutover(directory).prepare();
+    await (first as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+    final events = <StorageCutoverProgress>[];
+    final resumed = await fixtureCutover(
+      directory,
+      later: true,
+    ).prepare(observer: events.add);
+    expect(resumed, isA<Ok>());
+    expect((events.first as StorageCutoverStarted).admittedOwnerIds, {'pilot'});
+    expect(
+      events.whereType<StorageCutoverOwnerSkippedAdmitted>().single.ownerId,
+      'pilot',
+    );
+    final admitted = events.whereType<StorageCutoverOwnerAdmitted>().single;
+    expect(admitted.ownerId, 'later');
+    expect(admitted.origin, OwnerOrigin.legacy);
+    await (resumed as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+  });
+
+  test(
+    'resume reports noncontiguous admitted owners in manifest order',
+    () async {
+      final fixture = fixtureCutover(directory);
+      StorageCutover cutover(List<String> ids) => StorageCutover(
+        directory: fixture.directory,
+        legacy: fixture.legacy,
+        expectedOwners: const {'pilot', 'later', 'third'},
+        participants: [
+          for (final id in ids)
+            FixtureOwner(id, File('${directory.path}/$id.sqlite')),
+        ],
+      );
+      final first = await cutover(['pilot', 'third']).prepare();
+      await (first as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+      final events = <StorageCutoverProgress>[];
+      final result = await cutover(['pilot', 'later', 'third'])
+          .prepare(observer: events.add);
+      expect(result, isA<Ok>());
+      expect(
+        events.whereType<StorageCutoverOwnerSkippedAdmitted>().map(
+          (e) => e.ownerId,
+        ),
+        ['pilot', 'third'],
+      );
+      expect(
+        events.whereType<StorageCutoverOwnerAdmitted>().single.ownerId,
+        'later',
+      );
+      expect(
+        events.whereType<StorageCutoverOwnerAdmitted>().single.origin,
+        OwnerOrigin.legacy,
+      );
+      await (result as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+    },
+  );
+
+  test('legacy source is reported with imported origin', () async {
+    final source = FixtureDatabase(
+      File('${directory.path}/legacy.sqlite'),
+      legacy: true,
+    );
+    await source.customStatement("INSERT INTO sample VALUES (7, 'legacy')");
+    await source.close();
+    final events = <StorageCutoverProgress>[];
+    final result = await fixtureCutover(directory)
+        .prepare(observer: events.add);
+    expect(result, isA<Ok>());
+    expect((events.first as StorageCutoverStarted).legacyPresent, isTrue);
+    expect(
+      events.whereType<StorageCutoverOwnerAdmitted>().single.origin,
+      OwnerOrigin.legacy,
+    );
+    await (result as Ok<RuntimeAdmission, LegacyImportFailure>).value.close();
+  });
+
+  test(
+    'failed final admission reports a global failure, not completion',
+    () async {
+      final owner = BrokenInspectOwner(
+        'pilot',
+        File('${directory.path}/pilot.sqlite'),
+      )..broken = true;
+      final events = <StorageCutoverProgress>[];
+      final result = await fixtureCutover(
+        directory,
+        participants: [owner],
+      ).prepare(observer: events.add);
+      expect(result, isA<Err>());
+      expect(events.whereType<StorageCutoverOwnerAdmitted>(), hasLength(1));
+      expect(events.whereType<StorageCutoverCompleted>(), isEmpty);
+      expect((events.last as StorageCutoverFailed).ownerId, isNull);
+      expect(
+        (events.last as StorageCutoverFailed).stage,
+        StorageCutoverFailureStage.finalAdmission,
+      );
+    },
+  );
 
   test(
     'fresh pilot preserves later owner legacy writes across its future import',
