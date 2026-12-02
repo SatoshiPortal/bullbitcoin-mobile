@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:bull_ui/bull_ui.dart' show BullContactSupport;
@@ -27,21 +28,25 @@ final class LegacyRescueFeature {
   /// ordinary startup owns it.
   ///
   /// Only a read-only [LegacyRescueProbe.inspect] answering
-  /// [LegacyRescuePresence.normal] lets the ordinary startup continue; a
-  /// `legacyCandidate`, a `blocked` store and every failure fail closed into
-  /// the rescue, because an unreadable previous install must never be silently
-  /// replaced by a fresh one. A non-Android platform does not probe at all: the
-  /// native inspection is unavailable there, which is not evidence about the
-  /// user's seeds.
+  /// [LegacyRescuePresence.normal] lets the ordinary startup continue, and a
+  /// `legacyCandidate` or a `blocked` store mounts the rescue. An inspection
+  /// that fails decides nothing: [present] shows a retry screen and the
+  /// inspection runs again when the user asks, so a store this build owns is
+  /// never locked out by one failed read and an unreadable previous install is
+  /// never silently replaced by a fresh one. A non-Android platform does not
+  /// probe at all: the native inspection is unavailable there, which is not
+  /// evidence about the user's seeds.
   ///
   /// Nothing else is opened here: the wizard, the app databases and the
   /// reporter all stay behind this decision, which the caller takes before it
   /// prepares the ordinary startup.
   static Future<Widget?> admit({
     required BullContactSupport onContactSupport,
+    required void Function(Widget screen) present,
     List<LocalizationsDelegate<dynamic>> extraLocalizations = const [],
   }) => admitWith(
     onContactSupport: onContactSupport,
+    present: present,
     extraLocalizations: extraLocalizations,
     inspect: LegacyRescueProbe.inspect,
     isAndroid: Platform.isAndroid,
@@ -55,29 +60,48 @@ final class LegacyRescueFeature {
   @internal
   static Future<Widget?> admitWith({
     required BullContactSupport onContactSupport,
+    required void Function(Widget screen) present,
     List<LocalizationsDelegate<dynamic>> extraLocalizations = const [],
     required LegacyRescueInspect inspect,
     required bool isAndroid,
   }) async {
     if (!isAndroid) return null;
 
-    LegacyRescuePresence? presence;
-    try {
-      final inspection = await inspect();
-      presence = switch (inspection) {
-        Ok(:final value) => value,
-        Err() => null,
-      };
-    } on Exception {
-      // A transport that throws is no more evidence of a normal store than one
-      // that returns a failure. Never continue into the ordinary startup.
+    for (var attempt = 0; ; attempt++) {
+      LegacyRescuePresence? presence;
+      try {
+        final inspection = await inspect();
+        presence = switch (inspection) {
+          Ok(:final value) => value,
+          Err() => null,
+        };
+      } on Exception {
+        presence = null;
+      }
+      switch (presence) {
+        case LegacyRescuePresence.normal:
+          return null;
+        case LegacyRescuePresence.legacyCandidate ||
+            LegacyRescuePresence.blocked:
+          return mount(
+            onContactSupport: onContactSupport,
+            extraLocalizations: extraLocalizations,
+          ).screen();
+        case null:
+          final retry = Completer<void>();
+          present(
+            LegacyRescueRetryScreen(
+              key: ValueKey('legacy-rescue-retry-$attempt'),
+              onRetry: () {
+                if (!retry.isCompleted) retry.complete();
+              },
+              onContactSupport: onContactSupport,
+              extraLocalizations: extraLocalizations,
+            ),
+          );
+          await retry.future;
+      }
     }
-    if (presence == LegacyRescuePresence.normal) return null;
-
-    return mount(
-      onContactSupport: onContactSupport,
-      extraLocalizations: extraLocalizations,
-    ).screen();
   }
 
   /// Builds the rescue screen.

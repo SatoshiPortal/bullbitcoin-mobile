@@ -250,6 +250,7 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                 // dropped or turned into a store-wide refusal that would hide
                 // its readable siblings.
                 result.put("unreadable", new ArrayList<>(revealed.inventory.unreadable));
+                result.put("incomplete", revealed.inventory.incomplete);
                 return new Answer(result, engine, request.preparation);
             case LOCKED:
                 result.put("status", "locked");
@@ -298,6 +299,11 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         public Key unwrapGcm(byte[] wrapped) throws GeneralSecurityException {
             return unwrap(wrapped, ".FlutterSecureStoragePluginKeyOAEP", "RSA/ECB/OAEPPadding",
                     new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA1, PSource.PSpecified.DEFAULT));
+        }
+
+        @Override
+        public Key unwrapCbc(byte[] wrapped) throws GeneralSecurityException {
+            return unwrap(wrapped, ".FlutterSecureStoragePluginKey", "RSA/ECB/PKCS1Padding", null);
         }
 
         private Key unwrap(byte[] wrapped, String aliasSuffix, String transformation,

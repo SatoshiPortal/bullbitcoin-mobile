@@ -12,7 +12,7 @@ final class RevealLegacyRescueUsecase {
   /// [pin] is ephemeral: it reaches the port for this call only and is never
   /// stored, emitted or logged.
   @useResult
-  Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> execute(
+  Future<Result<LegacyRescueBackup, LegacyRescueFailure>> execute(
     String pin,
   ) async {
     try {

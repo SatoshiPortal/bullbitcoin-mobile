@@ -5,7 +5,8 @@ import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 /// What the previous install's storage means for this screen.
 ///
 /// Exclusive, like the admission it stands for: only [LegacyRescueReady] shows
-/// a PIN gate or a wallet card. Everything else is terminal on this screen.
+/// a PIN gate or a wallet card, and [LegacyRescueBlocked] is terminal. A read
+/// that failed is neither: it is a failure, which the user may retry.
 sealed class LegacyRescueAdmission {
   const LegacyRescueAdmission();
 }
@@ -30,8 +31,9 @@ final class LegacyRescueReady extends LegacyRescueAdmission {
   });
 }
 
-/// The store cannot be read or cannot be interpreted. Terminal: the two
-/// safety sentences and the support action, never a restore or a delete offer.
+/// The store was read and holds nothing this rescue can show. Terminal: the
+/// two safety sentences and the support action, never a restore or a delete
+/// offer.
 final class LegacyRescueBlocked extends LegacyRescueAdmission {
   const LegacyRescueBlocked();
 }
@@ -51,6 +53,44 @@ abstract interface class LegacyRescuePhrase {
 
   /// Whether the rescue that produced this handle is still open.
   bool get isCurrent;
+}
+
+/// Everything one accepted reveal found, and what it could not read.
+///
+/// The rule that decides whether the user may be told to uninstall lives here:
+/// it needs every wallet of the previous install read and every phrase shown.
+final class LegacyRescueBackup {
+  /// The recovery phrases that were read, in display order.
+  final List<LegacyRescuePhrase> phrases;
+
+  /// Wallets the store names whose recovery phrase could not be read.
+  final int unreadableWallets;
+
+  /// Whether part of the store could not be opened at all, so it may hold
+  /// wallets that are not even counted.
+  final bool mayMissWallets;
+
+  const LegacyRescueBackup({
+    required this.phrases,
+    this.unreadableWallets = 0,
+    this.mayMissWallets = false,
+  });
+
+  const LegacyRescueBackup.none() : this(phrases: const []);
+
+  /// Whether the reveal found nothing at all, which is a read that failed and
+  /// never a backup to act on.
+  bool get isEmpty =>
+      phrases.isEmpty && unreadableWallets == 0 && !mayMissWallets;
+
+  /// Whether every wallet of the previous install is among [phrases].
+  bool get isComplete =>
+      phrases.isNotEmpty && unreadableWallets == 0 && !mayMissWallets;
+
+  /// Whether the user may be told to uninstall, once [phrasesShown] of the
+  /// phrases have been on screen.
+  bool allowsReinstall({required int phrasesShown}) =>
+      isComplete && phrasesShown >= phrases.length;
 }
 
 /// Reads the previous install's recovery phrases behind the historical PIN.
@@ -74,9 +114,7 @@ abstract interface class LegacyRescueRepository {
   /// locked PIN is a failure, never stored state, and a store without a PIN is
   /// revealed with an empty one. The entered value is ephemeral.
   @useResult
-  Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> reveal(
-    String pin,
-  );
+  Future<Result<LegacyRescueBackup, LegacyRescueFailure>> reveal(String pin);
 
   /// Ends the rescue session. Idempotent; handles stop being current on the
   /// first call, whether or not the native side answers.

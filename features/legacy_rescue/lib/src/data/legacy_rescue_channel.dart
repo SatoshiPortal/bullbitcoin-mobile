@@ -70,7 +70,16 @@ final class LegacyChannelReply {
       if (name is! String) throw const LegacyRescueException('unreadable');
       names.add(name);
     }
-    return LegacyRevealReply(status: status, seeds: values, unreadable: names);
+    final incomplete = record['incomplete'];
+    if (incomplete != null && incomplete is! bool) {
+      throw const LegacyRescueException('unreadable');
+    }
+    return LegacyRevealReply(
+      status: status,
+      seeds: values,
+      unreadable: names,
+      incomplete: incomplete == true,
+    );
   }
 
   static Map<Object?, Object?> _record(Object? reply) {

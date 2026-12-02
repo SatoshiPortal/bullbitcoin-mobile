@@ -41,7 +41,8 @@ void main() {
       );
 
       final failure = result.fold(
-        (value) => fail('an empty inventory must not reveal ${value.length}'),
+        (value) =>
+            fail('an empty inventory must not reveal ${value.seeds.length}'),
         (failure) => failure,
       );
       expect(

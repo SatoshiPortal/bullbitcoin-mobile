@@ -13,8 +13,12 @@ enum LegacyRescueStage {
   /// The recovery phrases, each behind its own show action.
   backup,
 
-  /// The store cannot be read or interpreted. The two safety sentences and the
-  /// support action only.
+  /// The store could not be read this time. The safety sentences, the support
+  /// action and a retry: a failed read is never a verdict on the store.
+  unavailable,
+
+  /// Nothing on this device can be rescued or started from. The two safety
+  /// sentences and the support action only.
   terminal,
 }
 
@@ -43,9 +47,9 @@ final class LegacyRescueState {
 
   final bool pinChecking;
 
-  /// The phrases an accepted PIN revealed, in display order. Empty before the
-  /// reveal and after the session ends.
-  final List<LegacyRescuePhrase> phrases;
+  /// What an accepted PIN revealed. Empty before the reveal and after the
+  /// session ends.
+  final LegacyRescueBackup backup;
 
   /// Incremented when the session ends. It resets the PIN widget's own digits
   /// and every card's local reveal state, and invalidates a result that settles
@@ -57,9 +61,12 @@ final class LegacyRescueState {
     this.pinRequired = false,
     this.pinFailure,
     this.pinChecking = false,
-    this.phrases = const [],
+    this.backup = const LegacyRescueBackup.none(),
     this.sessionEpoch = 0,
   });
+
+  /// The phrases that were read, in display order.
+  List<LegacyRescuePhrase> get phrases => backup.phrases;
 
   const LegacyRescueState.admitting()
     : this(stage: LegacyRescueStage.admitting);
@@ -76,7 +83,7 @@ final class LegacyRescueState {
     bool? pinRequired,
     Object? pinFailure = _unset,
     bool? pinChecking,
-    List<LegacyRescuePhrase>? phrases,
+    LegacyRescueBackup? backup,
     int? sessionEpoch,
   }) {
     return LegacyRescueState(
@@ -86,7 +93,7 @@ final class LegacyRescueState {
           ? this.pinFailure
           : pinFailure as LegacyRescueFailure?,
       pinChecking: pinChecking ?? this.pinChecking,
-      phrases: phrases ?? this.phrases,
+      backup: backup ?? this.backup,
       sessionEpoch: sessionEpoch ?? this.sessionEpoch,
     );
   }

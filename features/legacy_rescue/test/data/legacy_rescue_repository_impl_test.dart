@@ -86,10 +86,23 @@ void main() {
     expect(fake.calls, ['inspect'], reason: 'nothing is prepared');
   });
 
-  test('a store this build cannot own is terminal', () async {
+  test('a store holding two layouts is rescued as a whole', () async {
     final fake = transport()
       ..inspection = const LegacyInspection(
         format: LegacyStoreFormat.mixed,
+        sourcePresent: true,
+        priorStoreHint: false,
+      );
+    final adapter = adapterFor(fake);
+    addTearDown(adapter.close);
+
+    expect(admissionOf(await adapter.open()), isA<LegacyRescueReady>());
+  });
+
+  test('a store no key accounts for is terminal', () async {
+    final fake = transport()
+      ..inspection = const LegacyInspection(
+        format: LegacyStoreFormat.unknown,
         sourcePresent: true,
         priorStoreHint: true,
       );
@@ -192,7 +205,7 @@ void main() {
       admissionOf(await adapter.open());
 
       final phrases = (await adapter.reveal('1234')).fold(
-        (value) => value,
+        (value) => value.phrases,
         (failure) => fail('unexpected failure ${failure.runtimeType}'),
       );
 
@@ -264,7 +277,7 @@ void main() {
   );
 
   test(
-    'a seed that is not a mnemonic makes the whole reveal terminal',
+    'a seed that is not a mnemonic is handed over as an unreadable wallet',
     () async {
       final good = fingerprintOfWords(words);
       final fake = transport()
@@ -283,9 +296,15 @@ void main() {
       addTearDown(adapter.close);
       admissionOf(await adapter.open());
 
-      final failure = failureOf(await adapter.reveal('1234'));
+      final backup = switch (await adapter.reveal('1234')) {
+        Ok(:final value) => value,
+        Err(:final failure) => fail('unexpected ${failure.runtimeType}'),
+      };
 
-      expect(failure, isA<LegacyRescueStoreUnreadableFailure>());
+      expect(backup.phrases, hasLength(1));
+      expect(backup.unreadableWallets, 1);
+      expect(backup.isComplete, isFalse);
+      expect(backup.allowsReinstall(phrasesShown: 1), isFalse);
     },
   );
 
@@ -310,7 +329,7 @@ void main() {
     final adapter = adapterFor(fake);
     admissionOf(await adapter.open());
     final phrases = (await adapter.reveal('1234')).fold(
-      (value) => value,
+      (value) => value.phrases,
       (failure) => fail('unexpected failure ${failure.runtimeType}'),
     );
     expect(phrases.single.isCurrent, isTrue);

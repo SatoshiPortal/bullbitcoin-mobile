@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import android.security.keystore.UserNotAuthenticatedException;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.spec.IvParameterSpec;
@@ -36,9 +37,10 @@ import javax.crypto.spec.PSource;
  * A real previous-install store on disk: genuine ciphertexts, synthetic values.
  *
  * The Android Keystore is replaced by an in-memory AES key (ESP master) and a
- * throwaway RSA key pair (GCM wrapping), so the reader exercises the same
- * decryption paths it does on a device without mocking the crypto. A CBC
- * fixture is written only to prove the layout is classified and refused.
+ * throwaway RSA key pair per wrapping scheme (OAEP for GCM, PKCS1 for CBC), so
+ * the reader exercises the same decryption paths it does on a device without
+ * mocking the crypto. CBC values are encoded as Android's Base64.DEFAULT does,
+ * with line breaks.
  */
 final class LegacyStoreFixture {
     private static final OAEPParameterSpec OAEP =
@@ -62,7 +64,23 @@ final class LegacyStoreFixture {
             cipher.init(Cipher.UNWRAP_MODE, rsa.getPrivate(), OAEP);
             return cipher.unwrap(wrapped, "AES", Cipher.SECRET_KEY);
         }
+
+        @Override
+        public Key unwrapCbc(byte[] wrapped) throws GeneralSecurityException {
+            if (cbcLocked) throw new GeneralSecurityException(new UserNotAuthenticatedException());
+            Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+            cipher.init(Cipher.UNWRAP_MODE, cbcRsa.getPrivate());
+            return cipher.unwrap(wrapped, "AES", Cipher.SECRET_KEY);
+        }
     };
+
+    /** The historical PKCS1 wrapping key; a different alias from the OAEP one. */
+    KeyPair cbcRsa;
+    boolean cbcLocked;
+    /** When set, a writer adds to the files on disk instead of replacing them. */
+    boolean append;
+    /** Whether a current store is written with its algorithm markers. */
+    boolean markers = true;
 
     LegacyStoreFixture() throws Exception {
         dataDir = Files.createTempDirectory("legacy-rescue-test");
@@ -72,6 +90,18 @@ final class LegacyStoreFixture {
         DeterministicAeadConfig.register();
         master = newMaster();
         rsa = newRsa();
+        cbcRsa = newRsa();
+    }
+
+    private void put(String name, Map<String, ?> entries) throws Exception {
+        if (!append || !Files.exists(file(name))) {
+            write(name, entries);
+            return;
+        }
+        Map<String, Object> merged =
+                new LinkedHashMap<>(LegacyPreferencesSnapshot.parse(Files.readAllBytes(file(name))));
+        merged.putAll(entries);
+        write(name, merged);
     }
 
     LegacyKeystoreReader reader() {
@@ -160,7 +190,7 @@ final class LegacyStoreFixture {
             }
             raw.put(encryptedName, Base64.getEncoder().encodeToString(encrypted));
         }
-        write(LegacyPreferencesSnapshot.DATA, raw);
+        put(LegacyPreferencesSnapshot.DATA, raw);
     }
 
     void writeCbc(Map<String, String> values) throws Exception {
@@ -180,9 +210,9 @@ final class LegacyStoreFixture {
         generator.init(128);
         Key aes = generator.generateKey();
         Cipher wrapper = Cipher.getInstance("RSA/ECB/PKCS1Padding");
-        wrapper.init(Cipher.WRAP_MODE, rsa.getPublic());
-        write(LegacyPreferencesSnapshot.KEYS,
-                Map.of(LegacyKeystoreReader.CBC_KEY, Base64.getEncoder().encodeToString(wrapper.wrap(aes))));
+        wrapper.init(Cipher.WRAP_MODE, cbcRsa.getPublic());
+        put(LegacyPreferencesSnapshot.KEYS,
+                Map.of(LegacyKeystoreReader.CBC_KEY, Base64.getMimeEncoder().encodeToString(wrapper.wrap(aes))));
         Map<String, Object> raw = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : values.entrySet()) {
             if (typed.contains(entry.getKey())) {
@@ -192,10 +222,10 @@ final class LegacyStoreFixture {
             Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
             cipher.init(Cipher.ENCRYPT_MODE, aes);
             byte[] encrypted = cipher.doFinal(entry.getValue().getBytes(StandardCharsets.UTF_8));
-            raw.put(LegacyKeystoreReader.PREFIX + entry.getKey(), Base64.getEncoder().encodeToString(
-                    ByteBuffer.allocate(16 + encrypted.length).put(cipher.getIV()).put(encrypted).array()));
+            raw.put(LegacyKeystoreReader.PREFIX + entry.getKey(), Base64.getMimeEncoder().encodeToString(
+                    ByteBuffer.allocate(16 + encrypted.length).put(cipher.getIV()).put(encrypted).array()) + "\n");
         }
-        write(LegacyPreferencesSnapshot.DATA, raw);
+        put(LegacyPreferencesSnapshot.DATA, raw);
     }
 
     void writeGcm(Map<String, String> values) throws Exception {
@@ -219,11 +249,13 @@ final class LegacyStoreFixture {
         Key aes = generator.generateKey();
         Cipher wrapper = Cipher.getInstance("RSA/ECB/OAEPPadding");
         wrapper.init(Cipher.WRAP_MODE, rsa.getPublic(), OAEP);
-        write(LegacyPreferencesSnapshot.KEYS,
+        put(LegacyPreferencesSnapshot.KEYS,
                 Map.of(LegacyKeystoreReader.GCM_KEY, Base64.getEncoder().encodeToString(wrapper.wrap(aes))));
-        write(LegacyPreferencesSnapshot.CONFIG, Map.of(
-                LegacyKeystoreReader.KEY_ALGORITHM, "RSA_ECB_OAEPwithSHA_256andMGF1Padding",
-                LegacyKeystoreReader.STORAGE_ALGORITHM, "AES_GCM_NoPadding"));
+        if (markers) {
+            write(LegacyPreferencesSnapshot.CONFIG, Map.of(
+                    LegacyKeystoreReader.KEY_ALGORITHM, "RSA_ECB_OAEPwithSHA_256andMGF1Padding",
+                    LegacyKeystoreReader.STORAGE_ALGORITHM, "AES_GCM_NoPadding"));
+        }
         Map<String, String> raw = new LinkedHashMap<>();
         for (Map.Entry<String, byte[]> entry : values.entrySet()) {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -232,7 +264,7 @@ final class LegacyStoreFixture {
             raw.put(LegacyKeystoreReader.PREFIX + entry.getKey(), Base64.getEncoder().encodeToString(
                     ByteBuffer.allocate(12 + encrypted.length).put(cipher.getIV()).put(encrypted).array()));
         }
-        write(LegacyPreferencesSnapshot.DATA, raw);
+        put(LegacyPreferencesSnapshot.DATA, raw);
     }
 
     Map<String, String> strings(String name) throws Exception {
@@ -296,6 +328,10 @@ final class LegacyStoreFixture {
         try (var paths = Files.walk(dataDir)) {
             for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
         }
+    }
+
+    static Path backup(Path file) {
+        return file.resolveSibling(file.getFileName() + ".bak");
     }
 
     private static String escape(String value) {

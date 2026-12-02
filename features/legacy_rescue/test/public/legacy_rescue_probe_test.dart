@@ -80,15 +80,25 @@ void main() {
       LegacyRescuePresence.blocked,
     );
 
-    for (final format in [LegacyStoreFormat.mixed, LegacyStoreFormat.unknown]) {
-      inspection(fake, format: format);
+    inspection(fake, format: LegacyStoreFormat.unknown);
+    expect(
+      presenceOf(await LegacyRescueProbe.inspectWith(fake)),
+      LegacyRescuePresence.blocked,
+    );
+  });
+
+  test(
+    'a store holding a historical layout beside another is a candidate',
+    () async {
+      final fake = transport();
+      inspection(fake, format: LegacyStoreFormat.mixed);
       expect(
         presenceOf(await LegacyRescueProbe.inspectWith(fake)),
-        LegacyRescuePresence.blocked,
-        reason: format.name,
+        LegacyRescuePresence.legacyCandidate,
       );
-    }
-  });
+      expect(fake.calls, ['inspect']);
+    },
+  );
 
   test('a failed inspection is a failure, never "normal"', () async {
     final fake = transport()..inspectFailureCode = 'unavailable';

@@ -151,6 +151,7 @@ Future<void> _initializeLegacyRescueLogs(Directory documents) =>
 /// support action and the localization delegates the pre-router mount needs.
 Future<Widget?> _admitLegacyRescue() => LegacyRescueFeature.admit(
   onContactSupport: Support.contactSupport,
+  present: runApp,
   extraLocalizations: const [SettingsLocalizations.delegate],
 );
 

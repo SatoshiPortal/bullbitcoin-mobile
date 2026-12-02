@@ -39,7 +39,7 @@ enum LegacyStoreBlockedReason {
   /// A previous install left data but no readable secure store.
   storeMissing,
 
-  /// The store mixes cipher layouts or has markers this build cannot own.
+  /// The store holds entries no existing key or keyset accounts for.
   storeAmbiguous,
 }
 
@@ -72,9 +72,10 @@ _StoreKind _kindOf(LegacyInspection inspection) => switch (inspection.format) {
     _StoreKind.missingStore,
   LegacyStoreFormat.empty => _StoreKind.freshInstall,
   LegacyStoreFormat.gcm => _StoreKind.modernStore,
-  LegacyStoreFormat.mixed ||
   LegacyStoreFormat.unknown => _StoreKind.ambiguousStore,
-  LegacyStoreFormat.esp || LegacyStoreFormat.cbc => _StoreKind.legacyStore,
+  LegacyStoreFormat.esp ||
+  LegacyStoreFormat.cbc ||
+  LegacyStoreFormat.mixed => _StoreKind.legacyStore,
 };
 
 LegacyRescuePresence _presenceOf(_StoreKind kind) => switch (kind) {
@@ -90,7 +91,7 @@ LegacyRescuePresence _presenceOf(_StoreKind kind) => switch (kind) {
 /// It is the background-safe probe, not a rescue: it calls the native inspection only.
 /// Only [backgroundMustDefer] is part of the capability; [inspect] stays internal to the package, so another member cannot reach the inspection directly.
 /// It never prepares, never reads or compares the historical PIN, and never decrypts a historical seed.
-/// Authenticating an already-current GCM store produces temporary plaintext bytes that are cleared without being converted to text or delivered to Dart.
+/// A store under only the current plugin's key is recognised from its files, without the keystore. Only a store holding both a historical and a current wrapped key is authenticated, and those temporary plaintext bytes are cleared without being converted to text or delivered to Dart.
 /// The probe starts no attempt budget, so it is safe in a WorkManager engine while the foreground owns the store.
 /// A [LegacyRescuePresence.legacyCandidate] means the foreground `LegacyRescue` is the only thing that may read them; this probe says nothing about them beyond that.
 /// A failed inspection is a [LegacyRescueFailure] — never [LegacyRescuePresence.normal].
@@ -218,7 +219,7 @@ final class LegacyRescue {
   /// Every call needs the PIN again: there is no grant to replay. Each returned
   /// handle is bound to this rescue and stops rendering once it closes.
   @useResult
-  Future<Result<List<LegacySeed>, LegacyRescueFailure>> reveal(
+  Future<Result<LegacySeedInventory, LegacyRescueFailure>> reveal(
     String pin,
   ) async {
     if (_closed) return const Err(LegacyRescueNotAuthorizedFailure());
@@ -257,7 +258,7 @@ final class LegacyRescue {
     return failure;
   }
 
-  List<LegacySeed> _accepted(List<LegacySeed> seeds) {
+  LegacySeedInventory _accepted(LegacySeedInventory seeds) {
     _state = LegacyStoreState(
       pinRequired: _state.pinRequired,
       seedCount: _state.seedCount,

@@ -87,7 +87,7 @@ void main() {
     expect(transport.calls, ['inspect']);
   });
 
-  for (final format in [LegacyStoreFormat.mixed, LegacyStoreFormat.unknown]) {
+  for (final format in [LegacyStoreFormat.unknown]) {
     test(
       '$format is ambiguous and asks for support, never for a reset',
       () async {
@@ -164,10 +164,8 @@ void main() {
     expect(transport.calls, ['inspect', 'prepare']);
   });
 
-  test('a historical CBC store is classified, then refused as support-only', () async {
-    // This build classifies the old layout but decodes no seed from it: the
-    // screen must be able to say so, and the refusal is a support state rather
-    // than a fresh install or an empty store.
+  test('a preparation refused as unsupported is a failure, never a fresh '
+      'install', () async {
     final transport = FakeLegacyRescueTransport()
       ..inspection = const LegacyInspection(
         format: LegacyStoreFormat.cbc,

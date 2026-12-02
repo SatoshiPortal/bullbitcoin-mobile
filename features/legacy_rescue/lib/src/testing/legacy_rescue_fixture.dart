@@ -69,6 +69,9 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// sets [preparation] to the matching `seedCount`.
   List<String> unreadableSeeds = const [];
 
+  /// Whether a whole layout of the scripted store could not be opened.
+  bool incomplete = false;
+
   /// The native code the named method raises, when set. Tests script a failure
   /// by code: the exception type is internal, the fixed codes are the seam.
   String? inspectFailureCode;
@@ -147,6 +150,7 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
       status: revealStatus,
       seeds: seeds,
       unreadable: unreadableSeeds,
+      incomplete: incomplete,
     );
   }
 
