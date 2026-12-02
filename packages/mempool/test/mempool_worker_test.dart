@@ -63,7 +63,8 @@ void main() {
       expect(opened, isA<Ok>());
       final store = (opened as Ok<MempoolStore, DatabaseOpenFailure>).value;
       await store.database.customStatement(
-        "INSERT INTO mempool_settings VALUES ('test', 0)",
+        "INSERT INTO mempool_servers (url, network, is_custom, enable_ssl) "
+        "VALUES ('worker.example', 'bitcoinMainnet', 0, 1)",
       );
       await admission.close();
       final next = await gate.acquire(exclusive: true, timeout: Duration.zero);

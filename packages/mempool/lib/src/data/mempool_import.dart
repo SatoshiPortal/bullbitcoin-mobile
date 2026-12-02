@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:legacy_storage/coordination.dart';
@@ -161,9 +160,6 @@ final class _PreparedMempool implements PreparedOwner {
         if (fresh is! Ok<bool, LegacyImportFailure> || fresh.value) {
           return false;
         }
-        // Settings keep the legacy vocabulary verbatim, including values this
-        // build does not know, so a downgrade never loses a stored choice.
-        if (!await _copySettings(source)) return false;
         // Servers change representation: the two legacy booleans become one
         // chain-qualified code. Verified by key, never by row order, because
         // the two orderings differ.
@@ -178,39 +174,10 @@ final class _PreparedMempool implements PreparedOwner {
     return result;
   }
 
-  static const _settingsTable = 'mempool_settings';
-  static const _settingsColumns = 'network,use_for_fee_estimation';
   static const _serversTable = 'mempool_servers';
   static const _serversColumns = 'url,network,is_custom,enable_ssl';
   static const _legacyServersColumns =
       'url,is_testnet,is_liquid,is_custom,enable_ssl';
-
-  Future<bool> _copySettings(Database source) async {
-    final originals = source.select(
-      'SELECT $_settingsColumns FROM $_settingsTable ORDER BY $_settingsColumns',
-    );
-    for (final row in originals) {
-      await store.database.customStatement(
-        'INSERT INTO $_settingsTable ($_settingsColumns) VALUES (?, ?)',
-        row.values.toList(),
-      );
-    }
-    await checkpoint?.call('import-settings-rows');
-    final copied = await store.database
-        .customSelect(
-          'SELECT $_settingsColumns FROM $_settingsTable '
-          'ORDER BY $_settingsColumns',
-        )
-        .get();
-    if (copied.length != originals.length) return false;
-    for (var index = 0; index < originals.length; index++) {
-      if (jsonEncode(originals[index].values.toList()) !=
-          jsonEncode(copied[index].data.values.toList())) {
-        return false;
-      }
-    }
-    return true;
-  }
 
   Future<bool> _copyServers(Database source) async {
     final originals = source.select(
@@ -273,28 +240,18 @@ final class _PreparedMempool implements PreparedOwner {
             readiness.value != OwnerReadiness.pending) {
           throw const _FreshConflict();
         }
-        for (final table in [_settingsTable, _serversTable]) {
-          final rows = await store.database
-              .customSelect('SELECT 1 FROM $table LIMIT 1')
-              .get();
-          if (rows.isNotEmpty) throw const _FreshConflict();
-        }
+        final existing = await store.database
+            .customSelect('SELECT 1 FROM $_serversTable LIMIT 1')
+            .get();
+        if (existing.isNotEmpty) throw const _FreshConflict();
         await MempoolSeeds.seedDefaultServers(
           store.database,
           servers: defaults,
         );
-        await MempoolSeeds.seedDefaultSettings(store.database);
         final servers = await store.database
             .customSelect('SELECT * FROM mempool_servers')
             .get();
-        final settings = await store.database
-            .customSelect('SELECT * FROM mempool_settings')
-            .get();
-        if (servers.length != 4 ||
-            settings.length != 4 ||
-            settings.any(
-              (row) => row.read<int>('use_for_fee_estimation') != 1,
-            )) {
+        if (servers.length != 4) {
           throw const _FreshConflict();
         }
         for (final entry in defaults.entries) {
