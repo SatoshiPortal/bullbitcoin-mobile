@@ -334,5 +334,9 @@
         "type": "String"
       }
     }
+  },
+  "receiveShowInvoiceAnyway": "Show invoice anyway",
+  "@receiveShowInvoiceAnyway": {
+    "description": "Button that reveals the Lightning invoice after a high swap fee warning"
   }
 }

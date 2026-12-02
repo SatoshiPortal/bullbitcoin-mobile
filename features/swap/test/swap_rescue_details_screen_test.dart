@@ -119,11 +119,29 @@ void main() {
           providerLockupSat: 1000,
           ownLockupSat: 100000,
         ),
-        isLockupShort: true,
+        lockupCheck: RescueAmountCheck.short,
       ),
     );
 
     expect(find.text('Amount is lower than expected'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'Restore'), findsNothing);
+    expect(button(tester, 'Restore anyway').disabled, isFalse);
+  });
+
+  testWidgets('a chain swap that cannot be compared asks for an explicit '
+      'rescue', (tester) async {
+    await pumpState(
+      tester,
+      const SwapRescueState(
+        status: SwapRescueStatus.ready,
+        selectedWalletId: 'wallet',
+        lockupStatus: SwapRescueLockupStatus.loaded,
+        lockup: RescueLockupAmounts(providerLockupSat: 1000),
+        lockupCheck: RescueAmountCheck.unverified,
+      ),
+    );
+
+    expect(find.text('Amount could not be checked'), findsOneWidget);
     expect(find.widgetWithText(BullButton, 'Restore'), findsNothing);
     expect(button(tester, 'Restore anyway').disabled, isFalse);
   });

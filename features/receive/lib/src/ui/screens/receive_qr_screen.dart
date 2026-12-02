@@ -9,7 +9,7 @@ import 'package:receive/src/ui/widgets/receive_amount_input.dart';
 import 'package:receive/src/ui/widgets/receive_advanced_settings.dart';
 import 'package:receive/src/ui/widgets/receive_enlarged_qr.dart';
 import 'package:swaps/order_swaps.dart' show OrderSwapRecord;
-import 'package:swaps/swaps.dart' show SwapFeePercent;
+import 'package:swaps/swaps.dart' show Swap, SwapFeePercent;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show EdgeInsetsDirectional;
@@ -66,12 +66,35 @@ class ReceiveQrPage extends StatelessWidget {
   }
 }
 
-class ReceiveQRDetails extends StatelessWidget {
+class ReceiveQRDetails extends StatefulWidget {
   const ReceiveQRDetails({super.key});
+
+  @override
+  State<ReceiveQRDetails> createState() => _ReceiveQRDetailsState();
+}
+
+class _ReceiveQRDetailsState extends State<ReceiveQRDetails> {
+  String? _acceptedSwapId;
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ReceiveBloc>().state;
+    final swap = state.isLightning ? state.getSwap : null;
+    if (swap != null &&
+        swap.id != _acceptedSwapId &&
+        (swap.showFeeWarning() || swap.isProviderFeeHigh)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          _ReceiveSwapFeeWarnings(swap),
+          BullButton.secondary(
+            label: context.loc.receiveShowInvoiceAnyway,
+            onPressed: () => setState(() => _acceptedSwapId = swap.id),
+          ),
+        ],
+      );
+    }
     final failure = state.failure;
     final qrSize = state.isLightning ? 217.0 : 240.0;
     final displayQrData = state.displayQrData;
@@ -170,6 +193,38 @@ class ReceiveQRDetails extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ReceiveSwapFeeWarnings extends StatelessWidget {
+  const _ReceiveSwapFeeWarnings(this.swap);
+
+  final Swap swap;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      if (swap.showFeeWarning())
+        BullInfoCard(
+          title: context.loc.receiveHighFeeWarning,
+          description: context.loc.receiveHighFeeWarningDescription(
+            swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
+          ),
+          tagColor: context.appColors.error,
+          bgColor: context.appColors.errorContainer,
+        ),
+      if (swap.isProviderFeeHigh)
+        BullInfoCard(
+          title: context.loc.receiveHighProviderFeeWarning,
+          description: context.loc.receiveHighProviderFeeWarningDescription(
+            swap.providerFeePercent.toStringAsFixed(2),
+          ),
+          tagColor: context.appColors.error,
+          bgColor: context.appColors.errorContainer,
+        ),
+    ],
+  );
 }
 
 class ReceiveInfoDetails extends StatefulWidget {
@@ -284,27 +339,10 @@ class ReceiveLnInfoDetails extends StatelessWidget {
             label: context.loc.receiveMessage,
             value: Text(state.confirmedNote, textAlign: TextAlign.end),
           ),
-        if (swap != null && swap.showFeeWarning()) ...[
+        if (swap != null &&
+            (swap.showFeeWarning() || swap.isProviderFeeHigh)) ...[
           const SizedBox(height: 16),
-          BullInfoCard(
-            title: context.loc.receiveHighFeeWarning,
-            description: context.loc.receiveHighFeeWarningDescription(
-              swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
-            ),
-            tagColor: context.appColors.error,
-            bgColor: context.appColors.errorContainer,
-          ),
-        ],
-        if (swap != null && swap.isProviderFeeHigh) ...[
-          const SizedBox(height: 16),
-          BullInfoCard(
-            title: context.loc.receiveHighProviderFeeWarning,
-            description: context.loc.receiveHighProviderFeeWarningDescription(
-              swap.providerFeePercent.toStringAsFixed(2),
-            ),
-            tagColor: context.appColors.error,
-            bgColor: context.appColors.errorContainer,
-          ),
+          _ReceiveSwapFeeWarnings(swap),
         ],
         if (showsLiquidDisclosure) ...[
           Container(color: context.appColors.surface, height: 1),

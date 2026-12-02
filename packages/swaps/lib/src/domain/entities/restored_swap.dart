@@ -80,6 +80,8 @@ class RestoredSwap {
   }
 }
 
+enum RescueAmountCheck { ok, short, unverified }
+
 /// What the user's own chain server shows locked for a swap being rescued.
 class RescueLockupAmounts {
   /// The provider's lockup, the output the rescue would claim.
@@ -90,17 +92,21 @@ class RescueLockupAmounts {
 
   const RescueLockupAmounts({this.providerLockupSat, this.ownLockupSat});
 
-  /// Whether the provider locked noticeably less than it should have:
-  /// against our own lockup when that is visible, or else against
-  /// [statedSat], the amount the provider itself reported.
-  bool isShort({required int statedSat}) {
-    final provider = providerLockupSat;
-    if (provider == null) return false;
+  /// Judges the amount a rescue would claim against: the provider lockup
+  /// seen on chain, or else [statedSat], what the provider reported. A chain
+  /// swap is compared with our own lockup and cannot be judged without it; a
+  /// Lightning receive has only [statedSat] to compare with.
+  RescueAmountCheck check({required int statedSat, required bool isChainSwap}) {
+    final claimed = providerLockupSat ?? (statedSat > 0 ? statedSat : null);
+    if (claimed == null) return RescueAmountCheck.ok;
     final own = ownLockupSat;
     if (own != null) {
-      return (own - provider) * 100 > own * SwapFeePercent.highTotalFeePercent;
+      return (own - claimed) * 100 > own * SwapFeePercent.highTotalFeePercent
+          ? RescueAmountCheck.short
+          : RescueAmountCheck.ok;
     }
-    return provider < statedSat;
+    if (isChainSwap) return RescueAmountCheck.unverified;
+    return claimed < statedSat ? RescueAmountCheck.short : RescueAmountCheck.ok;
   }
 }
 

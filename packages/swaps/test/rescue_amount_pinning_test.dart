@@ -94,6 +94,27 @@ void main() {
       expect(merged.expectedOnchainAmount, 99000);
     });
 
+    test('the key index, lockup address and amount stay the local ones', () {
+      final provider = SwapModel.chain(
+        id: 'swap',
+        type: 'liquidToBitcoin',
+        status: 'claimable',
+        network: 'liquidMainnet',
+        keyIndex: 900,
+        creationTime: 99,
+        sendWalletId: 'w',
+        paymentAddress: 'lq1other',
+        paymentAmount: 5,
+      );
+
+      final merged = mergeRescuedSwap(row(), provider) as ChainSwapModel;
+
+      expect(merged.keyIndex, 1);
+      expect(merged.creationTime, 0);
+      expect(merged.paymentAddress, 'lq1lockup');
+      expect(merged.paymentAmount, 100000);
+    });
+
     test('a row without one takes the confirmed amount', () {
       final merged = mergeRescuedSwap(
         row(),
@@ -149,7 +170,14 @@ void main() {
     });
   });
 
-  group('short lockup', () {
+  group('amount check of a rescue', () {
+    RescueAmountCheck chain(RescueLockupAmounts lockup, {int statedSat = 0}) =>
+        lockup.check(statedSat: statedSat, isChainSwap: true);
+    RescueAmountCheck receive(
+      RescueLockupAmounts lockup, {
+      int statedSat = 0,
+    }) => lockup.check(statedSat: statedSat, isChainSwap: false);
+
     test('a chain swap is judged against our own lockup', () {
       const honest = RescueLockupAmounts(
         providerLockupSat: 99000,
@@ -160,8 +188,8 @@ void main() {
         ownLockupSat: 100000,
       );
 
-      expect(honest.isShort(statedSat: 1000), isFalse);
-      expect(dust.isShort(statedSat: 1000), isTrue);
+      expect(chain(honest, statedSat: 1000), RescueAmountCheck.ok);
+      expect(chain(dust, statedSat: 1000), RescueAmountCheck.short);
     });
 
     test('five percent below our own lockup is still accepted', () {
@@ -174,19 +202,91 @@ void main() {
         ownLockupSat: 100000,
       );
 
-      expect(atLimit.isShort(statedSat: 0), isFalse);
-      expect(below.isShort(statedSat: 0), isTrue);
+      expect(chain(atLimit), RescueAmountCheck.ok);
+      expect(chain(below), RescueAmountCheck.short);
     });
 
-    test('without our own lockup the stated amount is the reference', () {
+    test('with no provider lockup visible the reported amount is judged '
+        'against our own lockup', () {
+      const ownOnly = RescueLockupAmounts(ownLockupSat: 1000000);
+
+      expect(chain(ownOnly, statedSat: 1000), RescueAmountCheck.short);
+      expect(chain(ownOnly, statedSat: 995000), RescueAmountCheck.ok);
+    });
+
+    test('a chain swap whose own lockup is unreadable cannot be judged', () {
+      const providerOnly = RescueLockupAmounts(providerLockupSat: 1000);
+
+      expect(
+        chain(providerOnly, statedSat: 1000),
+        RescueAmountCheck.unverified,
+      );
+      expect(
+        chain(const RescueLockupAmounts(), statedSat: 1000),
+        RescueAmountCheck.unverified,
+      );
+    });
+
+    test('a Lightning receive is judged against the reported amount', () {
       const lockup = RescueLockupAmounts(providerLockupSat: 900);
 
-      expect(lockup.isShort(statedSat: 1000), isTrue);
-      expect(lockup.isShort(statedSat: 900), isFalse);
+      expect(receive(lockup, statedSat: 1000), RescueAmountCheck.short);
+      expect(receive(lockup, statedSat: 900), RescueAmountCheck.ok);
+      expect(
+        receive(const RescueLockupAmounts(), statedSat: 1000),
+        RescueAmountCheck.ok,
+      );
     });
 
-    test('nothing visible on chain is not a short lockup', () {
-      expect(const RescueLockupAmounts().isShort(statedSat: 1000), isFalse);
+    test('with no amount at all there is nothing to judge', () {
+      expect(chain(const RescueLockupAmounts()), RescueAmountCheck.ok);
+    });
+  });
+
+  group('swap keys', () {
+    SwapModel chainRow(String type, int keyIndex) => SwapModel.chain(
+      id: 'chain',
+      type: type,
+      status: 'pending',
+      network: 'liquidMainnet',
+      keyIndex: keyIndex,
+      creationTime: 0,
+      sendWalletId: 'w',
+      paymentAddress: 'lockup',
+      paymentAmount: 1000,
+    );
+
+    test('a Lightning swap holds one key on its own chain', () {
+      const receive = SwapModel.lnReceive(
+        id: 'r',
+        type: 'lightningToLiquid',
+        status: 'pending',
+        network: 'liquidMainnet',
+        keyIndex: 7,
+        creationTime: 0,
+        receiveWalletId: 'w',
+        invoice: '',
+      );
+
+      expect(swapKeysOf(receive), {(liquid: true, index: 7)});
+    });
+
+    test('a chain swap holds its refund key and the next key on the other '
+        'chain', () {
+      expect(swapKeysOf(chainRow('liquidToBitcoin', 4)), {
+        (liquid: true, index: 4),
+        (liquid: false, index: 5),
+      });
+      expect(swapKeysOf(chainRow('bitcoinToLiquid', 4)), {
+        (liquid: false, index: 4),
+        (liquid: true, index: 5),
+      });
+    });
+
+    test('a decoy on the claim key of a live chain swap shares a key', () {
+      const decoy = (liquid: false, index: 5);
+
+      expect(swapKeysOf(chainRow('liquidToBitcoin', 4)), contains(decoy));
     });
   });
 }

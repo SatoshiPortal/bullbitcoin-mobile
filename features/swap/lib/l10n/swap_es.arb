@@ -265,5 +265,7 @@
   "swapRescueRetryLockup": "Comprobar el monto de nuevo",
   "swapRescueShortLockupWarning": "El monto es menor de lo esperado",
   "swapRescueShortLockupWarningDescription": "El proveedor de intercambio bloqueó menos de lo esperado. Restaura solo si aceptas recibir el monto mostrado.",
-  "swapRescueAnywayButton": "Restaurar de todos modos"
+  "swapRescueAnywayButton": "Restaurar de todos modos",
+  "swapRescueUnverifiedLockupWarning": "No se pudo comprobar el monto",
+  "swapRescueUnverifiedLockupWarningDescription": "No se pudo leer tu propio bloqueo, así que no se puede comparar con el monto a recibir. Restaura solo si el monto mostrado es el que esperas."
 }

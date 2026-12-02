@@ -598,6 +598,7 @@ class BoltzDatasource {
           referralId: boltzReferralId,
         ),
       );
+      await _refuseStoredId(btcLnSwap.id);
       await _requireReverseQuote(
         invoice: btcLnSwap.invoice,
         onchainAmount: btcLnSwap.expectedOnchainAmount?.toInt(),
@@ -700,6 +701,7 @@ class BoltzDatasource {
         ),
       );
 
+      await _refuseStoredId(lbtcLnSwap.id);
       await _requireReverseQuote(
         invoice: lbtcLnSwap.invoice,
         onchainAmount: lbtcLnSwap.expectedOnchainAmount?.toInt(),
@@ -850,6 +852,7 @@ class BoltzDatasource {
         ),
       );
 
+      await _refuseStoredId(btcLnSwap.id);
       await _requireSubmarineQuote(
         invoice: invoice,
         expectedAmount: btcLnSwap.outAmount.toInt(),
@@ -928,6 +931,7 @@ class BoltzDatasource {
         ),
       );
 
+      await _refuseStoredId(lbtcLnSwap.id);
       await _requireSubmarineQuote(
         invoice: invoice,
         expectedAmount: lbtcLnSwap.outAmount.toInt(),
@@ -1116,6 +1120,7 @@ class BoltzDatasource {
         ),
       );
 
+      await _refuseStoredId(chainSwap.id);
       await _requireChainQuote(
         lockupAmount: chainSwap.outAmount.toInt(),
         onchainAmount: chainSwap.expectedOnchainAmount?.toInt(),
@@ -1199,6 +1204,7 @@ class BoltzDatasource {
         ),
       );
 
+      await _refuseStoredId(chainSwap.id);
       await _requireChainQuote(
         lockupAmount: chainSwap.outAmount.toInt(),
         onchainAmount: chainSwap.expectedOnchainAmount?.toInt(),
@@ -1952,6 +1958,12 @@ class BoltzDatasource {
     refetch: () => updateFees(swapType: type),
     mismatchFor: mismatchFor,
   );
+
+  Future<void> _refuseStoredId(String swapId) async {
+    if (await _boltzStore.fetchUnique(_networks, swapId) != null) {
+      throw SwapsException('swap $swapId is already stored on this device');
+    }
+  }
 
   Future<void> _requireReverseQuote({
     required swap_entity.SwapType type,

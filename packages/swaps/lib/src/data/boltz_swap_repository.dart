@@ -1311,6 +1311,34 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         : restored.status.name;
     final id = restored.id;
     final isLiquid = _lnSwapIsLiquid(restored);
+    final rescuedType = switch (restored.kind) {
+      RestoredSwapKind.lightningReceive =>
+        isLiquid ? SwapType.lightningToLiquid : SwapType.lightningToBitcoin,
+      RestoredSwapKind.lightningSend =>
+        isLiquid ? SwapType.liquidToLightning : SwapType.bitcoinToLightning,
+      RestoredSwapKind.crossChain =>
+        restored.fromAsset == 'BTC'
+            ? SwapType.bitcoinToLiquid
+            : SwapType.liquidToBitcoin,
+    };
+    final local = await _boltz.storage.fetchAll(networks: _networks);
+    for (final stored in local) {
+      if (stored.swapId == id && stored.type != rescuedType.name) {
+        throw SwapsException(
+          'restored swap $id does not match the swap stored on this device',
+        );
+      }
+    }
+    void refuseSharedKeys(Set<SwapKeyRef> keys) {
+      for (final stored in local) {
+        if (stored.swapId != id &&
+            swapKeysOf(stored).intersection(keys).isNotEmpty) {
+          throw SwapsException(
+            'restored swap $id reuses the key of another swap on this device',
+          );
+        }
+      }
+    }
 
     final SwapModel model;
     switch (restored.kind) {
@@ -1325,6 +1353,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
+          refuseSharedKeys({(liquid: true, index: obj.keyIndex.toInt())});
           await _keepOrStoreRescued(
             _network(isLiquid: true),
             id,
@@ -1360,6 +1389,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
+          refuseSharedKeys({(liquid: false, index: obj.keyIndex.toInt())});
           await _keepOrStoreRescued(
             _network(isLiquid: false),
             id,
@@ -1397,6 +1427,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
+          refuseSharedKeys({(liquid: true, index: obj.keyIndex.toInt())});
           await _keepOrStoreRescued(
             _network(isLiquid: true),
             id,
@@ -1433,6 +1464,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
+          refuseSharedKeys({(liquid: false, index: obj.keyIndex.toInt())});
           await _keepOrStoreRescued(
             _network(isLiquid: false),
             id,
@@ -1471,6 +1503,11 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           (s) => s.id == id,
           orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
         );
+        final userLocksLiquid = rescuedType == SwapType.liquidToBitcoin;
+        refuseSharedKeys({
+          (liquid: userLocksLiquid, index: obj.refundIndex.toInt()),
+          (liquid: !userLocksLiquid, index: obj.claimIndex.toInt()),
+        });
         await _keepOrStoreRescued(
           swapNetworkForType(
             restored.fromAsset == 'BTC'
@@ -1565,47 +1602,74 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       case RestoredSwapKind.lightningReceive:
         if (_lnSwapIsLiquid(restored)) {
           final electrum = await _electrumConnection(isLiquid: true);
-          final restoredSwaps = await _boltz.restoreLbtcLnSwaps(
-            swapMasterKey: swapMasterKey,
-            electrumUrl: electrum.url,
-          );
-          final obj = restoredSwaps.swaps.firstWhere(
-            (s) => s.id == id,
-            orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
-          );
+          var obj = await _storedOrNull(() => _boltz.fetchLbtcLnSwap(id));
+          if (obj == null) {
+            final restoredSwaps = await _boltz.restoreLbtcLnSwaps(
+              swapMasterKey: swapMasterKey,
+              electrumUrl: electrum.url,
+            );
+            obj = restoredSwaps.swaps.firstWhere(
+              (s) => s.id == id,
+              orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
+            );
+          }
           return RescueLockupAmounts(
             providerLockupSat: await _boltz.lbtcLnLockupAmount(obj, electrum),
           );
         }
         final electrum = await _electrumConnection(isLiquid: false);
-        final restoredSwaps = await _boltz.restoreBtcLnSwaps(
-          swapMasterKey: swapMasterKey,
-          electrumUrl: electrum.url,
-        );
-        final obj = restoredSwaps.swaps.firstWhere(
-          (s) => s.id == id,
-          orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
-        );
+        var obj = await _storedOrNull(() => _boltz.fetchBtcLnSwap(id));
+        if (obj == null) {
+          final restoredSwaps = await _boltz.restoreBtcLnSwaps(
+            swapMasterKey: swapMasterKey,
+            electrumUrl: electrum.url,
+          );
+          obj = restoredSwaps.swaps.firstWhere(
+            (s) => s.id == id,
+            orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
+          );
+        }
         return RescueLockupAmounts(
           providerLockupSat: await _boltz.btcLnLockupAmount(obj, electrum),
         );
       case RestoredSwapKind.crossChain:
         final btcElectrum = await _electrumConnection(isLiquid: false);
         final lbtcElectrum = await _electrumConnection(isLiquid: true);
-        final restoredSwaps = await _boltz.restoreChainSwaps(
-          swapMasterKey: swapMasterKey,
-          btcElectrumUrl: btcElectrum.url,
-          lbtcElectrumUrl: lbtcElectrum.url,
+        var obj = await _storedOrNull(
+          () => _boltz.fetchChainSwap(
+            swapNetworkForType(
+              restored.fromAsset == 'BTC'
+                  ? SwapType.bitcoinToLiquid
+                  : SwapType.liquidToBitcoin,
+              _environment,
+            ),
+            id,
+          ),
         );
-        final obj = restoredSwaps.swaps.firstWhere(
-          (s) => s.id == id,
-          orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
-        );
+        if (obj == null) {
+          final restoredSwaps = await _boltz.restoreChainSwaps(
+            swapMasterKey: swapMasterKey,
+            btcElectrumUrl: btcElectrum.url,
+            lbtcElectrumUrl: lbtcElectrum.url,
+          );
+          obj = restoredSwaps.swaps.firstWhere(
+            (s) => s.id == id,
+            orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
+          );
+        }
         return _boltz.chainLockupAmounts(
           obj,
           btcElectrum: btcElectrum,
           lbtcElectrum: lbtcElectrum,
         );
+    }
+  }
+
+  Future<T?> _storedOrNull<T>(Future<T> Function() read) async {
+    try {
+      return await read();
+    } catch (_) {
+      return null;
     }
   }
 
@@ -3406,6 +3470,10 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
 )) {
   (final ChainSwapModel e, final ChainSwapModel r) => r.copyWith(
     status: e.receiveTxid != null || e.refundTxid != null ? e.status : r.status,
+    keyIndex: e.keyIndex,
+    creationTime: e.creationTime,
+    paymentAddress: e.paymentAddress,
+    paymentAmount: e.paymentAmount,
     sendTxid: e.sendTxid ?? r.sendTxid,
     receiveTxid: e.receiveTxid,
     refundTxid: e.refundTxid,
@@ -3418,6 +3486,11 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
   ),
   (final LnSendSwapModel e, final LnSendSwapModel r) => r.copyWith(
     status: e.refundTxid != null ? e.status : r.status,
+    keyIndex: e.keyIndex,
+    creationTime: e.creationTime,
+    invoice: e.invoice,
+    paymentAddress: e.paymentAddress,
+    paymentAmount: e.paymentAmount,
     sendTxid: e.sendTxid ?? r.sendTxid,
     refundTxid: e.refundTxid,
     refundAddress: e.refundAddress ?? r.refundAddress,
@@ -3428,6 +3501,9 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
   ),
   (final LnReceiveSwapModel e, final LnReceiveSwapModel r) => r.copyWith(
     status: e.receiveTxid != null ? e.status : r.status,
+    keyIndex: e.keyIndex,
+    creationTime: e.creationTime,
+    invoice: e.invoice,
     receiveTxid: e.receiveTxid,
     receiveAddress: e.receiveAddress ?? r.receiveAddress,
     wasDirectPayment: e.wasDirectPayment,
@@ -3435,6 +3511,26 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
     expectedOnchainAmount: e.expectedOnchainAmount ?? r.expectedOnchainAmount,
   ),
   _ => rescued,
+};
+
+/// One derived swap key: its index on the Bitcoin or the Liquid derivation.
+typedef SwapKeyRef = ({bool liquid, int index});
+
+/// The swap keys a stored swap holds. A Lightning swap holds one on its own
+/// chain; a chain swap holds the refund key on the chain we lock on and the
+/// claim key, one index later, on the other.
+@visibleForTesting
+Set<SwapKeyRef> swapKeysOf(SwapModel model) => switch (model) {
+  LnReceiveSwapModel(:final type, :final keyIndex) => {
+    (liquid: type == SwapType.lightningToLiquid.name, index: keyIndex),
+  },
+  LnSendSwapModel(:final type, :final keyIndex) => {
+    (liquid: type == SwapType.liquidToLightning.name, index: keyIndex),
+  },
+  ChainSwapModel(:final type, :final keyIndex) => {
+    (liquid: type == SwapType.liquidToBitcoin.name, index: keyIndex),
+    (liquid: type != SwapType.liquidToBitcoin.name, index: keyIndex + 1),
+  },
 };
 
 /// The swap data a rescue leaves stored. What is already [stored] is kept and

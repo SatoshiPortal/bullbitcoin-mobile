@@ -18,7 +18,7 @@ class SwapRescueState {
   final SwapsFailure? error;
   final SwapRescueLockupStatus lockupStatus;
   final RescueLockupAmounts lockup;
-  final bool isLockupShort;
+  final RescueAmountCheck lockupCheck;
 
   const SwapRescueState({
     this.status = SwapRescueStatus.loading,
@@ -27,7 +27,7 @@ class SwapRescueState {
     this.error,
     this.lockupStatus = SwapRescueLockupStatus.notNeeded,
     this.lockup = const RescueLockupAmounts(),
-    this.isLockupShort = false,
+    this.lockupCheck = RescueAmountCheck.ok,
   });
 
   bool get canRescue =>
@@ -43,7 +43,7 @@ class SwapRescueState {
     SwapsFailure? error,
     SwapRescueLockupStatus? lockupStatus,
     RescueLockupAmounts? lockup,
-    bool? isLockupShort,
+    RescueAmountCheck? lockupCheck,
   }) {
     return SwapRescueState(
       status: status ?? this.status,
@@ -52,7 +52,7 @@ class SwapRescueState {
       error: error,
       lockupStatus: lockupStatus ?? this.lockupStatus,
       lockup: lockup ?? this.lockup,
-      isLockupShort: isLockupShort ?? this.isLockupShort,
+      lockupCheck: lockupCheck ?? this.lockupCheck,
     );
   }
 }
@@ -84,12 +84,23 @@ class SwapRescueCubit extends Cubit<SwapRescueState> {
           state.copyWith(
             lockupStatus: SwapRescueLockupStatus.loaded,
             lockup: value,
-            isLockupShort: value.isShort(statedSat: _restored.amountSat),
+            lockupCheck: value.check(
+              statedSat: _restored.amountSat,
+              isChainSwap: _restored.kind == RestoredSwapKind.crossChain,
+            ),
           ),
         );
       case Err(:final failure):
         log.warning('SWAPS: rescue lockup read failed: ${failure.runtimeType}');
-        emit(state.copyWith(lockupStatus: SwapRescueLockupStatus.unavailable));
+        emit(
+          state.copyWith(
+            lockupStatus: SwapRescueLockupStatus.unavailable,
+            lockupCheck: const RescueLockupAmounts().check(
+              statedSat: _restored.amountSat,
+              isChainSwap: _restored.kind == RestoredSwapKind.crossChain,
+            ),
+          ),
+        );
     }
   }
 

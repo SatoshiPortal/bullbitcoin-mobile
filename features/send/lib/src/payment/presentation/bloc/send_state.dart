@@ -836,8 +836,15 @@ extension SendStateFeePercent on SendState {
     return calculatePercentage(amount, fee);
   }
 
-  bool get showFeeWarning =>
-      getFeeAsPercentOfAmount() > SwapFeePercent.highTotalFeePercent;
+  bool get showFeeWarning {
+    final payout = lightningPayoutAmountSat;
+    if (lightningPayinAmountSat != null && payout != null) {
+      return (totalSwapFees ?? 0) * 100 >
+          payout * SwapFeePercent.highTotalFeePercent;
+    }
+    if (chainSwap case final swap?) return swap.showFeeWarning();
+    return getFeeAsPercentOfAmount() > SwapFeePercent.highTotalFeePercent;
+  }
 
   double get providerFeePercent {
     if (boltzSendSwap case final swap?) return swap.providerFeePercent;

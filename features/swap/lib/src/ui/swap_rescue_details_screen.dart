@@ -109,13 +109,20 @@ class SwapRescueDetailsScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      if (state.isLockupShort) ...[
+                      if (state.lockupCheck != RescueAmountCheck.ok) ...[
                         const Gap(16),
                         BullInfoCard(
-                          title: context.loc.swapRescueShortLockupWarning,
-                          description: context
-                              .loc
-                              .swapRescueShortLockupWarningDescription,
+                          title: state.lockupCheck == RescueAmountCheck.short
+                              ? context.loc.swapRescueShortLockupWarning
+                              : context.loc.swapRescueUnverifiedLockupWarning,
+                          description:
+                              state.lockupCheck == RescueAmountCheck.short
+                              ? context
+                                    .loc
+                                    .swapRescueShortLockupWarningDescription
+                              : context
+                                    .loc
+                                    .swapRescueUnverifiedLockupWarningDescription,
                           tagColor: context.appColors.error,
                           bgColor: context.appColors.errorContainer,
                         ),
@@ -133,7 +140,7 @@ class SwapRescueDetailsScreen extends StatelessWidget {
                         const Gap(12),
                       ],
                       BullButton.primary(
-                        label: state.isLockupShort
+                        label: state.lockupCheck != RescueAmountCheck.ok
                             ? context.loc.swapRescueAnywayButton
                             : context.loc.swapRescueButton,
                         onPressed: (!restorable.isRescuable || !state.canRescue)

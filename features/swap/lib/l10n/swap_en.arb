@@ -851,5 +851,13 @@
   "swapRescueAnywayButton": "Restore anyway",
   "@swapRescueAnywayButton": {
     "description": "Restore button label when the user must accept a lower amount"
+  },
+  "swapRescueUnverifiedLockupWarning": "Amount could not be checked",
+  "@swapRescueUnverifiedLockupWarning": {
+    "description": "Warning title on the rescue details screen when the user's own lockup could not be read, so the amount cannot be checked"
+  },
+  "swapRescueUnverifiedLockupWarningDescription": "Your own lockup could not be read, so the amount to receive cannot be compared with it. Restore only if the amount shown is what you expect.",
+  "@swapRescueUnverifiedLockupWarningDescription": {
+    "description": "Warning message on the rescue details screen when the amount to receive cannot be compared with what the user locked"
   }
 }

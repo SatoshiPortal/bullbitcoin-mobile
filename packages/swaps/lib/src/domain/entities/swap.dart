@@ -602,7 +602,11 @@ extension SwapFeePercent on Swap {
     return calculatePercentage(amount, totalFees);
   }
 
-  bool showFeeWarning() => getFeeAsPercentOfAmount() > highTotalFeePercent;
+  bool showFeeWarning() {
+    final totalFees = totalFeesSat;
+    if (totalFees == null) return false;
+    return totalFees * 100 > amountSat * highTotalFeePercent;
+  }
 
   /// The provider's own fee, apart from network fees, as a share of the
   /// amount.
