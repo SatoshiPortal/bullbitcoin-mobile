@@ -210,7 +210,13 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
         final byChain = a.chain.index.compareTo(b.chain.index);
         if (byChain != 0) return byChain;
         final byType = a.type.index.compareTo(b.type.index);
-        return byType != 0 ? byType : a.ref.compareTo(b.ref);
+        if (byType != 0) return byType;
+        final byRef = a.ref.compareTo(b.ref);
+        if (byRef != 0 || a.chain != BackupLabelChain.liquid) return byRef;
+        // Two Liquid records can name the same item with different text or
+        // wallet. The serialized record then decides their order, so the
+        // plaintext and its digest never depend on the order handed in.
+        return jsonEncode(_record(a)).compareTo(jsonEncode(_record(b)));
       });
     final bitcoin = records.where(
       (record) => record.chain == BackupLabelChain.bitcoin,
