@@ -2,14 +2,17 @@ part of 'send_screen.dart';
 
 /// Owns ephemeral mono UI state; transaction intent remains in SendCubit.
 final class _SendPaymentSession {
-  _SendPaymentSession(this.cubit, this.confirm, this.startMultipleRecipients)
+  _SendPaymentSession(this.cubit, this.confirm, this.recipientList)
     : amountController = TextEditingController(text: cubit.state.amount),
       unit = ValueNotifier(cubit.state.bitcoinUnit ?? BitcoinUnit.btc);
   final SendCubit cubit;
   final Future<void> Function() confirm;
 
-  /// Hands over to the classic recipient screen, which owns several recipients.
-  final VoidCallback startMultipleRecipients;
+  /// The Multiple recipients switch of the current payment: its value, and a
+  /// handler that confirms before clearing a request or removing recipients,
+  /// or null when a recipient list is unavailable.
+  final ({bool value, ValueChanged<bool>? onChanged}) Function(SendState)
+  recipientList;
   final TextEditingController amountController;
   final FocusNode amountFocus = FocusNode();
   final ValueNotifier<BitcoinUnit> unit;
@@ -597,7 +600,7 @@ final class _SendPaymentSession {
                 rbfLabel: context.loc.sendReplaceByFeeActivated,
                 replaceByFee: state.replaceByFee,
                 multipleLabel: context.loc.sendMultipleRecipients,
-                multipleRecipients: false,
+                multipleRecipients: recipientList(state).value,
                 showMultipleRecipients: multipleSwitch,
                 coinsLabel: context.loc.sendCoinsInstead,
                 onClose: () => Navigator.pop(sheetContext),
@@ -609,13 +612,15 @@ final class _SendPaymentSession {
                   }
                 },
                 onReplaceByFee: (value) => cubit.replaceByFeeChanged(value),
-                onMultipleRecipients: state.canAddRecipient
-                    ? (_) {
-                        Navigator.pop(sheetContext);
-                        if (cubit.state.step != SendStep.address) edit();
-                        startMultipleRecipients();
-                      }
-                    : null,
+                onMultipleRecipients: switch (recipientList(state).onChanged) {
+                  final handler? => (value) {
+                    Navigator.pop(sheetContext);
+                    // Recipients are managed on the recipient step.
+                    if (value && cubit.state.step != SendStep.address) edit();
+                    handler(value);
+                  },
+                  null => null,
+                },
                 // Coins belong to a wallet, picked once the address is in:
                 // say so instead of a tap that does nothing.
                 onCoins: state.selectedBitcoinWallet == null

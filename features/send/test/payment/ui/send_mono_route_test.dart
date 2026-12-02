@@ -937,6 +937,40 @@ void main() {
     expect(find.byType(SendAddressScreen), findsOneWidget);
   });
 
+  testWidgets('an open recipient list can always be switched off', (
+    tester,
+  ) async {
+    final start = state(step: SendStep.address);
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    await pump(tester, start, updates: updates.stream);
+    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Multiple recipients'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SendAddressScreen), findsOneWidget);
+
+    // The first recipient becomes one that has no settings of its own.
+    updates.add(
+      start.copyWith(
+        selectedWallet: null,
+        paymentRequest: const PaymentRequest.liquid(
+          address: 'lq1fixture',
+          isTestnet: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Multiple recipients'));
+    await tester.pumpAndSettle();
+    // The list is closed: the single-recipient page is back.
+    expect(find.byType(SendAddressScreen), findsNothing);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+  });
+
   testWidgets('Send UTXOs instead asks for an address first', (tester) async {
     await pump(
       tester,

@@ -219,8 +219,6 @@
   "destinationAmountFromQr": "{type} · {amount} sats depuis le QR",
   "sendRecipients": "Destinataires",
   "sendMultipleRecipients": "Plusieurs destinataires",
-  "sendMultipleRecipientsHint": "Payer plusieurs adresses en une transaction",
-  "sendMultipleUnavailable": "Indisponible pour cette destination",
   "sendAdd": "Ajouter",
   "sendRecipient": "Destinataire",
   "sendMyWallet": "Mon portefeuille",
@@ -229,10 +227,6 @@
   "sendToMyWallet": "Envoyer à mon portefeuille",
   "sendMyWalletAddressHint": "Une nouvelle adresse de réception du portefeuille choisi est utilisée.",
   "sendLiquidUnavailable": "Liquid est indisponible pour plusieurs destinataires",
-  "sendMultipleUnavailableLightning": "Indisponible pour les factures ou adresses Lightning",
-  "sendMultipleUnavailableLiquid": "Indisponible pour les paiements Liquid",
-  "sendMultipleUnavailableAmount": "Indisponible quand la demande de paiement fixe le montant",
-  "sendMultipleUnavailableSilent": "Indisponible pour les paiements silencieux",
   "sendLightningInvoice": "Facture Lightning",
   "sendRemove": "Retirer",
   "sendAmountSetByRequest": "Montant fixé par la demande de paiement",
@@ -309,5 +303,7 @@
   "sendToRecipientNumber": "Vers le destinataire {number}",
   "sendRemoveRecipient": "Supprimer le destinataire",
   "sendSelectedCoinsLabel": "Pièces sélectionnées",
-  "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez."
+  "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez.",
+  "sendClearAmountRequest": "Effacer cette demande de paiement ?",
+  "sendClearAmountRequestMessage": "Plusieurs destinataires ne peuvent pas garder un montant fixé par la demande. L'adresse et le montant seront effacés."
 }

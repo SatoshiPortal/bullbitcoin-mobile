@@ -862,10 +862,6 @@
   "@sendRecipients": {},
   "sendMultipleRecipients": "Multiple recipients",
   "@sendMultipleRecipients": {},
-  "sendMultipleRecipientsHint": "Pay several addresses in one transaction",
-  "@sendMultipleRecipientsHint": {},
-  "sendMultipleUnavailable": "Not available for this destination",
-  "@sendMultipleUnavailable": {},
   "sendAdd": "Add",
   "@sendAdd": {},
   "sendRecipient": "Recipient",
@@ -882,14 +878,6 @@
   "@sendMyWalletAddressHint": {},
   "sendLiquidUnavailable": "Liquid is not available for multiple recipients",
   "@sendLiquidUnavailable": {},
-  "sendMultipleUnavailableLightning": "Not available for Lightning invoices or addresses",
-  "@sendMultipleUnavailableLightning": {},
-  "sendMultipleUnavailableLiquid": "Not available for Liquid payments",
-  "@sendMultipleUnavailableLiquid": {},
-  "sendMultipleUnavailableAmount": "Not available when the payment request sets an amount",
-  "@sendMultipleUnavailableAmount": {},
-  "sendMultipleUnavailableSilent": "Not available for silent payments",
-  "@sendMultipleUnavailableSilent": {},
   "sendLightningInvoice": "Lightning invoice",
   "@sendLightningInvoice": {
     "description": "Send payment form"
@@ -1108,5 +1096,13 @@
   "paymentStepClaimBroadcast": "Claim broadcast",
   "paymentStepPayoutInProgress": "Payout in progress",
   "paymentPendingMempool": "Pending in the mempool",
-  "paymentExchangeDescriptor": "EXCHANGE // ORDER"
+  "paymentExchangeDescriptor": "EXCHANGE // ORDER",
+  "sendClearAmountRequest": "Clear this payment request?",
+  "@sendClearAmountRequest": {
+    "description": "Title of the dialog shown when the user turns on Multiple recipients while the pasted or scanned payment request sets its own amount"
+  },
+  "sendClearAmountRequestMessage": "Multiple recipients can't keep an amount set by the request. The address and the amount will be cleared.",
+  "@sendClearAmountRequestMessage": {
+    "description": "Body of the dialog shown when the user turns on Multiple recipients while the payment request sets its own amount; confirming clears the address and the amount"
+  }
 }

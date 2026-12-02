@@ -88,7 +88,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullCountdown,
         BullConfirmDialog,
         BullPaymentDestinationInput,
-        BullSwitch,
         BullTypographyX,
         BullDropdown,
         BullFadingLinearProgress,
@@ -175,7 +174,12 @@ class _SendScreenState extends State<SendScreen> {
     _payment = _SendPaymentSession(
       cubit,
       _confirm,
-      () => setState(() => multipleRecipients = true),
+      (state) => (
+        value: multipleRecipients,
+        onChanged: multipleRecipients || _canStartMultipleRecipients(state)
+            ? _setMultipleRecipients
+            : null,
+      ),
     );
     _animationsRead = cubit.readShowPaymentAnimations().then((enabled) {
       _showAnimations = enabled;
@@ -488,12 +492,18 @@ class _SendScreenState extends State<SendScreen> {
   ///
   /// Bitcoin settings open as soon as a Bitcoin recipient is entered, before
   /// a wallet is picked, so a request that opens this screen can still choose
-  /// its fee on the recipient step.
+  /// its fee on the recipient step. On the [recipientStep] they also hold the
+  /// Multiple recipients switch, as on the new send page.
   SendAdvancedSettings? _advancedSettings(
     BuildContext context,
-    SendState state,
-  ) {
+    SendState state, {
+    bool recipientStep = false,
+  }) {
     if (_payment.cubit.isSpMode) return null;
+    // An open recipient list is switched off from here, whatever is entered.
+    if (recipientStep && multipleRecipients) {
+      return () => _payment.settings(context);
+    }
     if (_SendPaymentSession.isLiquidPayment(state)) return null;
     final request = state.paymentRequest;
     // Settings follow the recipient: none until one is entered.
@@ -505,7 +515,56 @@ class _SendScreenState extends State<SendScreen> {
         )) {
       return null;
     }
-    return () => _payment.settings(context, multipleSwitch: false);
+    return () => _payment.settings(context, multipleSwitch: recipientStep);
+  }
+
+  /// A Bitcoin request that sets its own amount cannot join a recipient list;
+  /// turning Multiple recipients on clears it instead of being unavailable.
+  bool _replacesAmountRequest(SendState state) =>
+      !state.supportsRecipientList &&
+      const BitcoinRecipientListPolicy().supports(
+        state.paymentRequest,
+        allowAmount: true,
+      );
+
+  bool _canStartMultipleRecipients(SendState state) =>
+      !_payment.cubit.isSpMode &&
+      !state.selectedInputsUnavailable &&
+      !(state.usesSelectedInputsOnly &&
+          state.selectedWallet?.isLiquid == true) &&
+      (state.paymentRequest == null ||
+          state.canAddRecipient ||
+          _replacesAmountRequest(state));
+
+  Future<void> _setMultipleRecipients(bool value) async {
+    final cubit = _payment.cubit;
+    if (value && _replacesAmountRequest(cubit.state)) {
+      final confirmed = await BullConfirmDialog.show(
+        context,
+        title: context.loc.sendClearAmountRequest,
+        message: context.loc.sendClearAmountRequestMessage,
+        confirmLabel: context.silentLoc.silentClearButton,
+        cancelLabel: context.loc.cancel,
+      );
+      if (!confirmed || !mounted) return;
+      await cubit.onChangedText('');
+      if (!mounted) return;
+    }
+    if (!value && cubit.state.recipientDrafts.length > 1) {
+      final confirmed = await BullConfirmDialog.show(
+        context,
+        title: context.loc.sendRemoveOtherRecipients,
+        message: context.loc.sendRemoveOtherRecipientsMessage,
+        confirmLabel: context.loc.sendRemove,
+        cancelLabel: context.loc.cancel,
+      );
+      if (!confirmed || !mounted) return;
+      for (final recipient in cubit.state.recipientDrafts.skip(1).toList()) {
+        cubit.removeRecipient(recipient.id);
+      }
+    }
+    if (!value) cubit.cancelPendingInternalRecipient();
+    setState(() => multipleRecipients = value);
   }
 
   Widget _content(BuildContext context, SendState state) {
@@ -526,10 +585,13 @@ class _SendScreenState extends State<SendScreen> {
       case SendStep.address:
         return SendAddressScreen(
           multipleRecipients: multipleRecipients,
-          onToggle: (value) => setState(() => multipleRecipients = value),
-          // Fees are chosen here already; a single sweep has no amount step,
-          // so this is its only place for a fee.
-          advancedSettings: _advancedSettings(context, state),
+          // Fees and Multiple recipients are chosen here already; a single
+          // sweep has no amount step, so this is its only place for a fee.
+          advancedSettings: _advancedSettings(
+            context,
+            state,
+            recipientStep: true,
+          ),
         );
       case SendStep.amount:
         return SendAmountScreen(
@@ -549,50 +611,16 @@ class SendAddressScreen extends StatelessWidget {
   const SendAddressScreen({
     super.key,
     this.multipleRecipients = false,
-    this.onToggle,
     this.advancedSettings,
   });
 
   final bool multipleRecipients;
-  final ValueChanged<bool>? onToggle;
   final SendAdvancedSettings? advancedSettings;
-
-  Future<void> _toggle(
-    BuildContext context,
-    bool value,
-    SendCubit cubit,
-  ) async {
-    if (!value && cubit.state.recipientDrafts.length > 1) {
-      final confirmed = await BullConfirmDialog.show(
-        context,
-        title: context.loc.sendRemoveOtherRecipients,
-        message: context.loc.sendRemoveOtherRecipientsMessage,
-        confirmLabel: context.loc.sendRemove,
-        cancelLabel: context.loc.cancel,
-      );
-      if (!confirmed || !context.mounted) return;
-      for (final recipient in cubit.state.recipientDrafts.skip(1).toList()) {
-        cubit.removeRecipient(recipient.id);
-      }
-    }
-    if (!value) cubit.cancelPendingInternalRecipient();
-    onToggle?.call(value);
-  }
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SendCubit>().state;
     final cubit = context.read<SendCubit>();
-    final isLiquidRequest = switch (state.paymentRequest) {
-      Bip21PaymentRequest(:final network) => network is chains.LiquidNetwork,
-      _ => state.paymentRequest?.isLiquidAddress == true,
-    };
-    final canToggle =
-        !cubit.isSpMode &&
-        !state.selectedInputsUnavailable &&
-        !(state.usesSelectedInputsOnly &&
-            state.selectedWallet?.isLiquid == true) &&
-        (state.paymentRequest == null || state.canAddRecipient);
     final canAdd =
         multipleRecipients &&
         state.canAddRecipient &&
@@ -650,59 +678,6 @@ class SendAddressScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Column(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: context.appColors.border),
-                      ),
-                    ),
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.loc.sendMultipleRecipients,
-                                style: context.bullType.body,
-                              ),
-                              Text(
-                                canToggle
-                                    ? context.loc.sendMultipleRecipientsHint
-                                    : cubit.isSpMode
-                                    ? context.loc.sendMultipleUnavailableSilent
-                                    : state.paymentRequest?.isBolt11 == true ||
-                                          state.paymentRequest?.isLnAddress ==
-                                              true
-                                    ? context
-                                          .loc
-                                          .sendMultipleUnavailableLightning
-                                    : isLiquidRequest
-                                    ? context.loc.sendMultipleUnavailableLiquid
-                                    : (state.paymentRequest?.amountSat ?? 0) > 0
-                                    ? context.loc.sendMultipleUnavailableAmount
-                                    : context.loc.sendMultipleUnavailable,
-                                style: context.bullType.label.copyWith(
-                                  color: context.appColors.textMuted,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        BullSwitch(
-                          value: multipleRecipients,
-                          onChanged:
-                              (canToggle || multipleRecipients) &&
-                                  onToggle != null
-                              ? (value) => _toggle(context, value, cubit)
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Gap(16),
                   if (advancedSettings case final settings?
                       when MediaQuery.viewInsetsOf(context).bottom == 0) ...[
                     BullSettingsEntryTile(

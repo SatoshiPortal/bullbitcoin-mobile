@@ -229,8 +229,6 @@
   "destinationAmountFromQr": "{type} · {amount} sats del QR",
   "sendRecipients": "Destinatarios",
   "sendMultipleRecipients": "Varios destinatarios",
-  "sendMultipleRecipientsHint": "Paga a varias direcciones en una sola transacción",
-  "sendMultipleUnavailable": "No disponible para este destino",
   "sendAdd": "Agregar",
   "sendRecipient": "Destinatario",
   "sendMyWallet": "Mi billetera",
@@ -239,10 +237,6 @@
   "sendToMyWallet": "Enviar a mi billetera",
   "sendMyWalletAddressHint": "Se usa una nueva dirección de recepción de la billetera elegida.",
   "sendLiquidUnavailable": "Liquid no está disponible para varios destinatarios",
-  "sendMultipleUnavailableLightning": "No disponible para facturas ni direcciones Lightning",
-  "sendMultipleUnavailableLiquid": "No disponible para pagos en Liquid",
-  "sendMultipleUnavailableAmount": "No disponible cuando la solicitud de pago fija un monto",
-  "sendMultipleUnavailableSilent": "No disponible para pagos silenciosos",
   "sendLightningInvoice": "Factura Lightning",
   "sendRemove": "Quitar",
   "sendAmountSetByRequest": "Monto fijado por la solicitud de pago",
@@ -308,5 +302,7 @@
   "sendLnurlLimitsUnavailable": "No se pudieron consultar los límites de pago del destinatario de Lightning. Inténtalo de nuevo.",
   "sendLnurlNoPayableAmount": "Esta solicitud de Lightning no admite un monto en satoshis enteros.",
   "sendLnurlAmountRange": "Este destinatario acepta entre {minimumSat} y {maximumSat} sats.",
-  "networkRelaunchRequiredError": "La red cambió desde que abriste la app. Ciérrala, vuelve a abrirla e inténtalo de nuevo."
+  "networkRelaunchRequiredError": "La red cambió desde que abriste la app. Ciérrala, vuelve a abrirla e inténtalo de nuevo.",
+  "sendClearAmountRequest": "¿Borrar esta solicitud de pago?",
+  "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe."
 }
