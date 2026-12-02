@@ -8,12 +8,16 @@ import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
+import 'support/fake_backup_secrets.dart';
+
 final class _Repository extends Fake implements BackupMetadataRepository {
   final List<Completer<void>> gates = [];
   int runs = 0;
 
   @override
-  Future<Result<BackupRunStatus, BackupMetadataFailure>> run() async {
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
+    BackupSessionRef? session,
+  }) async {
     final started = ++runs;
     final gate = Completer<void>();
     gates.add(gate);
@@ -34,13 +38,15 @@ void main() {
   late StreamController<void> changes;
   late BackupMetadataTrigger trigger;
   var afterRuns = 0;
+  late FakeBackupSecrets secrets;
 
   setUp(() {
     repository = _Repository();
+    secrets = FakeBackupSecrets();
     changes = StreamController<void>.broadcast();
     afterRuns = 0;
     trigger = BackupMetadataTrigger(
-      run: RunBackupUsecase(repository),
+      run: RunBackupUsecase(repository, secrets),
       changes: changes.stream,
       hasJournal: () => true,
       afterRun: () async => afterRuns++,
@@ -76,14 +82,15 @@ void main() {
     await resumed;
     await settle();
     expect(repository.runs, 2);
-    expect(afterRuns, 4);
+    expect(afterRuns, 2);
   });
 
   test('each caller receives the next run started after its call', () async {
-    final run = RunBackupUsecase(repository);
+    final run = RunBackupUsecase(repository, secrets);
     final first = run.execute();
     final second = run.execute();
     final sameTrailing = run.execute();
+    await settle();
     repository.gates[0].complete();
     await settle();
     expect(repository.runs, 2);
@@ -115,7 +122,7 @@ void main() {
 
   test('a call without a journal runs nothing', () async {
     final quiet = BackupMetadataTrigger(
-      run: RunBackupUsecase(repository),
+      run: RunBackupUsecase(repository, secrets),
       changes: changes.stream,
       hasJournal: () => false,
       afterRun: () async {},

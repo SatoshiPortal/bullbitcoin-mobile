@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/src/domain/repositories/backup_metadata_repository.dart';
+import 'package:backup_metadata/src/domain/ports/backup_secrets_port.dart';
 import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/get_backup_status_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
@@ -50,7 +51,9 @@ final class _Repository implements BackupMetadataRepository {
   }
 
   @override
-  Future<Result<BackupRunStatus, BackupMetadataFailure>> run() async {
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
+    BackupSessionRef? session,
+  }) async {
     calls.add('run');
     return Ok(_status);
   }
@@ -126,7 +129,7 @@ void main() {
     cubit = BackupMetadataSettingsCubit(
       GetBackupStatusUsecase(repository),
       ConfigureBackupUsecase(repository),
-      RunBackupUsecase(repository),
+      RunBackupUsecase(repository, FakeBackupSecrets()),
     );
   });
 

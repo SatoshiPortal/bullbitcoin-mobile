@@ -2347,7 +2347,7 @@ void main() {
         codec: const _Codec(),
         storages: [storage],
       );
-      final usecase = RunBackupUsecase(shared);
+      final usecase = RunBackupUsecase(shared, secrets);
       final automatic = usecase.execute();
       await blocked.future;
       labels.revision = 1;
@@ -2412,7 +2412,7 @@ void main() {
       codec: const _Codec(),
       storages: [storage],
     );
-    final running = RunBackupUsecase(shared).execute();
+    final running = RunBackupUsecase(shared, secrets).execute();
     await blocked.future;
     final status = shared.status();
     final summary = shared.summary();
@@ -2512,7 +2512,7 @@ void main() {
     final cubit = BackupMetadataSettingsCubit(
       GetBackupStatusUsecase(contender),
       ConfigureBackupUsecase(contender),
-      RunBackupUsecase(contender),
+      RunBackupUsecase(contender, secrets),
     );
     addTearDown(cubit.close);
     await cubit.refresh();

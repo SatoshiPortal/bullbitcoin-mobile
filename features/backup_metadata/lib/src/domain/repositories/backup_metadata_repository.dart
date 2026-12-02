@@ -7,10 +7,13 @@ import '../entities/backup_confirmation.dart';
 import '../entities/backup_status.dart';
 import '../entities/backup_summary.dart';
 import '../entities/discovered_backup.dart';
+import '../ports/backup_secrets_port.dart';
 
 abstract interface class BackupMetadataRepository {
   @useResult
-  Future<Result<BackupRunStatus, BackupMetadataFailure>> run();
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
+    BackupSessionRef? session,
+  });
 
   @useResult
   Future<Result<BackupRunStatus, BackupMetadataFailure>> status();

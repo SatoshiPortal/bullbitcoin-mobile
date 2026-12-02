@@ -114,7 +114,9 @@ final class _Repository implements BackupMetadataRepository {
   );
 
   @override
-  Future<Result<BackupRunStatus, BackupMetadataFailure>> run() async {
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
+    BackupSessionRef? session,
+  }) async {
     calls.add('run');
     return Ok(_status);
   }
@@ -405,7 +407,7 @@ void main() {
     settings = BackupMetadataSettingsCubit(
       GetBackupStatusUsecase(repository),
       ConfigureBackupUsecase(repository),
-      RunBackupUsecase(repository),
+      RunBackupUsecase(repository, secrets),
     );
     restore = BackupMetadataRestoreCubit(
       DiscoverBackupsUsecase(repository),

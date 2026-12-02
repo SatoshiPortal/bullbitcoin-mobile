@@ -64,8 +64,7 @@ final class BackupMetadataTrigger {
     // The journal exists only once the user opened the feature: before that
     // nothing is read, created or sent.
     if (!_hasJournal()) return;
-    await _run.execute();
-    await _afterRun();
+    await _run.execute(afterRun: _afterRun);
   }
 
   Future<void> dispose() async {

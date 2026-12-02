@@ -74,8 +74,14 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
        _now = now ?? DateTime.now;
 
   @override
-  Future<Result<BackupRunStatus, BackupMetadataFailure>> run() =>
-      _serializeInspection(() => _inspect(write: true));
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
+    BackupSessionRef? session,
+  }) => _serializeInspection(() {
+    if (session != null && !session.isCurrent) {
+      return Future.value(const Err(BackupMetadataScopeChangedFailure()));
+    }
+    return _inspect(write: true, opened: session);
+  });
 
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> status() =>
@@ -95,7 +101,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
 
   Future<Result<BackupRunStatus, BackupMetadataFailure>> _inspect({
     required bool write,
-  }) => _locked((state, live) async {
+    BackupSessionRef? opened,
+  }) => _lockedInspection(opened, write, (state, live) async {
+    _admit(live);
     final seen = <String>{};
     // Whatever an interruption left, settled against what the journal says.
     await _settleAll(state, live.view);
@@ -331,7 +339,14 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       authorized?.dispose();
       if (write) _settleFailures(live.view, seen);
     }
-  }, isRun: write);
+  });
+
+  Future<Result<BackupRunStatus, BackupMetadataFailure>> _lockedInspection(
+    BackupSessionRef? opened,
+    bool write,
+    Future<BackupRunStatus> Function(BackupMetadataState, BackupSessionRef)
+    action,
+  ) => _locked(action, opened: opened, isRun: write);
 
   /// When the journal last recorded a verified copy of [group], without
   /// touching the storage.
