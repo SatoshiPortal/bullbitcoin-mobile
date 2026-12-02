@@ -14,16 +14,16 @@ final class _Repository extends Fake implements BackupMetadataRepository {
 
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run() async {
-    runs++;
+    final started = ++runs;
     final gate = Completer<void>();
     gates.add(gate);
     await gate.future;
-    return const Ok(
+    return Ok(
       BackupRunStatus(
         destination: null,
         groups: [],
         unsupported: [],
-        unattributedCount: 0,
+        unattributedCount: started,
       ),
     );
   }
@@ -63,7 +63,7 @@ void main() {
 
     changes.add(null);
     await settle();
-    await trigger.onResumed();
+    final resumed = trigger.onResumed();
     changes.add(null);
     await settle();
     expect(repository.runs, 1, reason: 'the run in progress is not doubled');
@@ -73,9 +73,36 @@ void main() {
     expect(repository.runs, 2, reason: 'one run follows the changes');
     repository.gates.last.complete();
     await first;
+    await resumed;
     await settle();
     expect(repository.runs, 2);
-    expect(afterRuns, 2);
+    expect(afterRuns, 4);
+  });
+
+  test('each caller receives the next run started after its call', () async {
+    final run = RunBackupUsecase(repository);
+    final first = run.execute();
+    final second = run.execute();
+    final sameTrailing = run.execute();
+    repository.gates[0].complete();
+    await settle();
+    expect(repository.runs, 2);
+    final third = run.execute();
+    repository.gates[1].complete();
+    await settle();
+    expect(repository.runs, 3);
+    repository.gates[2].complete();
+    for (final (result, expected) in [
+      (await first, 1),
+      (await second, 2),
+      (await sameTrailing, 2),
+      (await third, 3),
+    ]) {
+      expect(
+        result.fold((status) => status.unattributedCount, (_) => -1),
+        expected,
+      );
+    }
   });
 
   test('without a change there is no trailing run', () async {

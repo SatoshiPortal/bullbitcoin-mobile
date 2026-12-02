@@ -10,6 +10,7 @@ import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
@@ -2312,6 +2313,73 @@ void main() {
       expect(status.actionNeeded, BackupActionReason.ambiguous);
       expect(storage.created, 0);
       expect(labels.captures, 0, reason: 'its labels are not even read');
+    },
+  );
+
+  test(
+    'R1 retry waits for a trailing run and archives changed labels',
+    () async {
+      storage = MemoryBackupStorage(destination: BackupDestination.folder);
+      await enable();
+      final blocked = Completer<void>();
+      final release = Completer<void>();
+      var listings = 0;
+      storage.onList = () async {
+        if (++listings == 2) {
+          blocked.complete();
+          await release.future;
+        }
+      };
+      final shared = BackupMetadataRepositoryImpl(
+        store: BackupMetadataStore(
+          path: path,
+          key: testJournalKey,
+          lockTimeout: const Duration(milliseconds: 200),
+        ),
+        inventory: inventory,
+        labels: labels,
+        secrets: secrets,
+        codec: const _Codec(),
+        storages: [storage],
+      );
+      final usecase = RunBackupUsecase(shared);
+      final automatic = usecase.execute();
+      await blocked.future;
+      labels.revision = 1;
+      final retry = usecase.execute();
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      release.complete();
+      final first = await automatic;
+      final retried = await retry;
+      expect(first, isA<Ok<BackupRunStatus, BackupMetadataFailure>>());
+      expect(
+        retried,
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+        reason: 'retry must wait for a fresh run instead of timing out on the journal',
+      );
+      final retryStatus =
+          (retried as Ok<BackupRunStatus, BackupMetadataFailure>).value;
+      expect(retryStatus.groups.single.failure, isNull);
+      expect(retryStatus.groups.single.pendingChanges, isFalse);
+      expect(storage.created, 2);
+      final last = storage.objects.entries.singleWhere(
+        (entry) => entry.key.id == '2',
+      );
+      final group =
+          (await inventory.read() as Ok<BackupInventory, BackupMetadataFailure>)
+              .value
+              .groups
+              .single;
+      final decoded = const _Codec().decode(group, last.value);
+      expect(
+        (decoded as Ok<BackupContent?, BackupMetadataFailure>)
+            .value
+            ?.labels
+            .records
+            .single
+            .ref,
+        '1',
+      );
     },
   );
 
