@@ -352,6 +352,26 @@ void main() {
     verify(cubit.continueOnAddressConfirmed).called(1);
   });
 
+  testWidgets('a valid typed or pasted recipient stays on the recipient step', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      state(step: SendStep.address).copyWith(paymentRequest: null),
+    );
+    when(() => cubit.onChangedText(any())).thenAnswer((_) async {
+      when(() => cubit.state).thenReturn(state(step: SendStep.address));
+    });
+    when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
+
+    await tester.enterText(find.byType(TextField).first, 'bc1qfixture');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.onChangedText('bc1qfixture')).called(1);
+    verifyNever(cubit.continueOnAddressConfirmed);
+  });
+
   testWidgets('From lists the Liquid wallet without subtitles', (tester) async {
     final liquid = sendSourceFixture(
       id: 'mono-liquid',

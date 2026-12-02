@@ -601,24 +601,14 @@ class SendCubit extends Cubit<SendState>
     if (!isClosed) emit(state.copyWith(loadingBestWallet: false));
   }
 
-  /// Called when a payment request is detected directly from the scanner
-  Future<void> onScannedPaymentRequest(
-    String scannedRawPaymentRequest, {
-    bool autoContinue = true,
-  }) async {
+  /// Called when a payment request is detected directly from the scanner.
+  ///
+  /// Like pasted text, a scanned request only fills in the recipient: the
+  /// user confirms it with Continue.
+  Future<void> onScannedPaymentRequest(String scannedRawPaymentRequest) async {
     if (state.selectedInputsUnavailable) return;
     if (isSpMode) {
-      final input = onChangedText(scannedRawPaymentRequest);
-      final generation = _paymentRequestInputGeneration;
-      await input;
-      if (!isClosed &&
-          generation == _paymentRequestInputGeneration &&
-          state.copiedRawPaymentRequest == scannedRawPaymentRequest.trim() &&
-          state.hasValidPaymentRequest &&
-          state.failure == null &&
-          autoContinue) {
-        await continueOnAddressConfirmed();
-      }
+      await onChangedText(scannedRawPaymentRequest);
       return;
     }
     final sanitizedText = scannedRawPaymentRequest.trim().replaceAll(
@@ -628,7 +618,6 @@ class SendCubit extends Cubit<SendState>
     // The text input path invalidates the old request and fee plans, and shares
     // its parsing future with Continue before yielding to the detector.
     final input = onChangedText(scannedRawPaymentRequest);
-    final generation = _paymentRequestInputGeneration;
     emit(
       state.copyWith(
         scannedRawPaymentRequest: scannedRawPaymentRequest,
@@ -640,14 +629,6 @@ class SendCubit extends Cubit<SendState>
       ),
     );
     await input;
-    if (isClosed ||
-        generation != _paymentRequestInputGeneration ||
-        state.copiedRawPaymentRequest != sanitizedText) {
-      return;
-    }
-    if (state.hasValidPaymentRequest && state.failure == null && autoContinue) {
-      await continueOnAddressConfirmed();
-    }
   }
 
   /// Called when text is pasted or entered manually

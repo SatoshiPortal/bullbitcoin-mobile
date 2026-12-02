@@ -481,6 +481,16 @@ Matcher _paysTo(String address, {int? amountSat}) =>
 Matcher _toAddress(String address) =>
     isA<boltz.ToAddress>().having((d) => d.address, 'address', address);
 
+extension on SendCubit {
+  /// Scans [raw], then confirms a valid recipient as the Continue button does.
+  Future<void> scanAndContinue(String raw) async {
+    await onScannedPaymentRequest(raw);
+    if (state.hasValidPaymentRequest && state.failure == null) {
+      await continueOnAddressConfirmed();
+    }
+  }
+}
+
 void main() {
   late _MockRetryPayjoinProposalUsecase retryPayjoinProposalUsecase;
   late _MockLabels labelsFacade;
@@ -1638,7 +1648,7 @@ void main() {
         isTestnet: false,
       ),
     );
-    await cubit.onScannedPaymentRequest('bc1qapprovedrecipient');
+    await cubit.scanAndContinue('bc1qapprovedrecipient');
     expect(cubit.state.failure, isNull);
     expect(cubit.state.step, SendStep.confirm);
     expect(
@@ -1762,7 +1772,7 @@ void main() {
       await cubit.loadWalletWithRatesAndFees();
       when(() => detectBitcoinStringUsecase.execute(data: 'lq1recipient'))
           .thenAnswer((_) async => request);
-      await cubit.onScannedPaymentRequest('lq1recipient');
+      await cubit.scanAndContinue('lq1recipient');
       return cubit;
     }
 
@@ -2165,7 +2175,7 @@ void main() {
                 isTestnet: false,
               ),
             );
-        await cubit.onScannedPaymentRequest('bc1qrecipient');
+        await cubit.scanAndContinue('bc1qrecipient');
         expect(cubit.state.failure, isA<SendInvalidPaymentRequestFailure>());
         expect(cubit.state.selectedBitcoinWallet, wallet);
         expect(await cubit.addRecipient(), isFalse);
@@ -2459,9 +2469,7 @@ void main() {
           amountSat: 50000,
         ),
       );
-      await cubit.onScannedPaymentRequest(
-        'bitcoin:bc1qrecipient?amount=0.0005',
-      );
+      await cubit.scanAndContinue('bitcoin:bc1qrecipient?amount=0.0005');
       expect(cubit.state.paymentRequest, isNull);
       verifyNever(
         () => prepareBitcoinSendUsecase.execute(
@@ -2578,9 +2586,7 @@ void main() {
           amountSat: 50000,
         ),
       );
-      await cubit.onScannedPaymentRequest(
-        'bitcoin:bc1qrecipient?amount=0.0005',
-      );
+      await cubit.scanAndContinue('bitcoin:bc1qrecipient?amount=0.0005');
 
       expect(cubit.state.step, SendStep.address);
       expect(cubit.state.failure, isA<SendInvalidPaymentRequestFailure>());
@@ -2651,7 +2657,7 @@ void main() {
           label: 'rent',
         ),
       );
-      await cubit.onScannedPaymentRequest('bitcoin:bc1qrecipient?label=rent');
+      await cubit.scanAndContinue('bitcoin:bc1qrecipient?label=rent');
 
       expect(cubit.state.label, 'rent');
       expect(cubit.state.step, SendStep.confirm);
@@ -2998,7 +3004,7 @@ void main() {
               isTestnet: false,
             ),
           );
-      await cubit.onScannedPaymentRequest('bc1qrecipient');
+      await cubit.scanAndContinue('bc1qrecipient');
 
       final captured = verify(
         () => prepareBitcoinSendUsecase.execute(
@@ -3209,7 +3215,7 @@ void main() {
               isTestnet: false,
             ),
           );
-      await cubit.onScannedPaymentRequest('bc1qrecipient');
+      await cubit.scanAndContinue('bc1qrecipient');
 
       verifyNever(
         () => signBitcoinTxUsecase.execute(
@@ -7021,11 +7027,34 @@ void main() {
         );
         await expectLater(cubit.continueOnAddressConfirmed(), throwsStateError);
         await expectLater(
-          cubit.onScannedPaymentRequest('invalid-address'),
+          cubit.scanAndContinue('invalid-address'),
           throwsStateError,
         );
       },
     );
+
+    test('a valid scan fills in the recipient without continuing', () async {
+      final cubit = buildCubit(wallet: stubPaymentRequestContinuation());
+      addTearDown(cubit.close);
+      const request = PaymentRequest.bitcoin(
+        address: 'bc1qrecipient',
+        isTestnet: false,
+      );
+      when(() => detectBitcoinStringUsecase.execute(data: 'bc1qrecipient'))
+          .thenAnswer((_) async => request);
+
+      await cubit.onScannedPaymentRequest('bc1qrecipient');
+
+      expect(cubit.state.paymentRequest, request);
+      expect(cubit.state.step, SendStep.address);
+      verifyNever(
+        () => bestWalletUsecase.execute(
+          wallets: any(named: 'wallets'),
+          request: any(named: 'request'),
+          amountSat: any(named: 'amountSat'),
+        ),
+      );
+    });
 
     test('a scanner update clears stale MAX state outside a sweep', () async {
       final cubit = buildCubit();
@@ -7048,7 +7077,7 @@ void main() {
       when(() => detectBitcoinStringUsecase.execute(data: 'invalid-address'))
           .thenThrow(const FormatException('invalid'));
 
-      await cubit.onScannedPaymentRequest('invalid-address');
+      await cubit.scanAndContinue('invalid-address');
 
       expect(cubit.state.sendMax, isFalse);
       expect(cubit.state.hasRemainderRecipient, isFalse);
@@ -7197,13 +7226,13 @@ void main() {
 
       when(() => detectBitcoinStringUsecase.execute(data: 'old-address'))
           .thenAnswer((_) async => oldRequest);
-      final oldContinuation = cubit.onScannedPaymentRequest('old-address');
+      final oldContinuation = cubit.scanAndContinue('old-address');
       await untilCalled(() => coins.load(walletId: wallet.id));
       verify(() => coins.load(walletId: wallet.id)).called(1);
 
       when(() => detectBitcoinStringUsecase.execute(data: 'new@example.com'))
           .thenAnswer((_) async => newRequest);
-      final newContinuation = cubit.onScannedPaymentRequest('new@example.com');
+      final newContinuation = cubit.scanAndContinue('new@example.com');
       await newContinuation;
       expect(cubit.state.sendType, SendType.lightning);
 
@@ -7253,7 +7282,7 @@ void main() {
 
       when(() => detectBitcoinStringUsecase.execute(data: 'old-address'))
           .thenAnswer((_) async => oldRequest);
-      final oldContinuation = cubit.onScannedPaymentRequest('old-address');
+      final oldContinuation = cubit.scanAndContinue('old-address');
       await untilCalled(() => feeEstimates.estimate(BitcoinNetwork.mainnet));
 
       await cubit.onChangedText('new@example.com');
@@ -7435,7 +7464,7 @@ void main() {
       // A scanned value uses the same detector as typed or pasted input.
       when(() => detectBitcoinStringUsecase.execute(data: 'user@example.com'))
           .thenAnswer((_) async => request);
-      await cubit.onScannedPaymentRequest('  user@example.com  ');
+      await cubit.scanAndContinue('  user@example.com  ');
 
       expect(cubit.state.copiedRawPaymentRequest, 'user@example.com');
       expect(cubit.state.paymentRequest, request);
@@ -8269,7 +8298,7 @@ void main() {
         addTearDown(cubit.close);
         seedConfirm(cubit);
 
-        await cubit.onScannedPaymentRequest('bc1-address');
+        await cubit.scanAndContinue('bc1-address');
 
         expect(cubit.state.step, SendStep.amount);
         expect(cubit.state.failure, isNull);
