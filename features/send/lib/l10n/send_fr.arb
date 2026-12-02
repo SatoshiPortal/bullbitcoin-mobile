@@ -325,5 +325,7 @@
   "sendToRecipientNumber": "Vers le destinataire {number}",
   "sendRemoveRecipient": "Supprimer le destinataire",
   "sendSelectedCoinsLabel": "Pièces sélectionnées",
-  "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez."
+  "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez.",
+  "sendHighProviderFeeWarning": "Les frais du fournisseur de swaps sont élevés",
+  "sendHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude."
 }

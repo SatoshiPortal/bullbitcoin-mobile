@@ -1149,5 +1149,18 @@
   "paymentStepClaimBroadcast": "Claim broadcast",
   "paymentStepPayoutInProgress": "Payout in progress",
   "paymentPendingMempool": "Pending in the mempool",
-  "paymentExchangeDescriptor": "EXCHANGE // ORDER"
+  "paymentExchangeDescriptor": "EXCHANGE // ORDER",
+  "sendHighProviderFeeWarning": "Swap provider fee is high",
+  "@sendHighProviderFeeWarning": {
+    "description": "Warning title when the swap provider's own fee is above 1%"
+  },
+  "sendHighProviderFeeWarningDescription": "The swap provider charges {feePercent}% of the amount, more than usual.",
+  "@sendHighProviderFeeWarningDescription": {
+    "description": "Warning message showing the swap provider fee as a percentage of the amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  }
 }
