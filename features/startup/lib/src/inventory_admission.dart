@@ -29,9 +29,19 @@ admitInventory<A extends Object, I extends Object>({
   required Future<void> Function(A admission) release,
   Future<void> Function(LegacyImportFailure)? retryStorage,
   Future<void> Function(InventoryRecoveryRequired)? blockedInventory,
+  void Function()? onOpened,
+  void Function()? onAttempt,
+  void Function()? onFailed,
 }) async {
+  Future<Result<A, LegacyImportFailure>> attempt() async {
+    try {
+      onAttempt?.call();
+    } catch (_) {}
+    return prepare();
+  }
+
   while (true) {
-    var admitted = await prepare();
+    var admitted = await attempt();
     while (admitted is Err<A, LegacyImportFailure>) {
       final failure = admitted.failure;
       if (inventoryRecoveryFor(failure) case final blocked?) {
@@ -45,7 +55,7 @@ admitInventory<A extends Object, I extends Object>({
       } else {
         return Err(failure);
       }
-      admitted = await prepare();
+      admitted = await attempt();
     }
     final admission = (admitted as Ok<A, LegacyImportFailure>).value;
     final Result<I, Failure> opened;
@@ -55,16 +65,26 @@ admitInventory<A extends Object, I extends Object>({
       // A partial registration must not outlive the failed attempt, and the
       // original exception, with its stack, is the one that propagates.
       await _release(release, admission);
+      try {
+        onFailed?.call();
+      } catch (_) {}
       rethrow;
     }
     switch (opened) {
       case Ok(:final value):
+        try {
+          onOpened?.call();
+        } catch (_) {}
         return Ok((admission: admission, inventory: value));
       case Err(:final failure):
         // Cleaned before any screen: a retry starts from nothing. If the
         // cleanup itself fails, nothing is retried or shown over what may be
         // left behind, and the typed failure ends the attempt.
-        if (!await _release(release, admission)) return Err(failure);
+        final released = await _release(release, admission);
+        try {
+          onFailed?.call();
+        } catch (_) {}
+        if (!released) return Err(failure);
         final owner = inventoryOpenFailureOf(failure);
         if (owner == null) return Err(failure);
         if (inventoryRecoveryFor(owner) case final blocked?) {

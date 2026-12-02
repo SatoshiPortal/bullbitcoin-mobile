@@ -112,5 +112,79 @@
   "inventoryUnreadableQuitButton": "Quit",
   "@inventoryUnreadableQuitButton": {
     "description": "Button that closes the app from the unreadable wallet storage screen"
+  },
+  "setupStorage": "Storage",
+  "@setupStorage": {
+    "description": "Startup progress: Storage."
+  },
+  "setupInventory": "Wallet inventory",
+  "@setupInventory": {
+    "description": "Startup progress: Wallet inventory."
+  },
+  "setupFinalizing": "Finalizing",
+  "@setupFinalizing": {
+    "description": "Startup progress: Finalizing."
+  },
+  "setupPreparing": "Preparing storage",
+  "@setupPreparing": {
+    "description": "Startup progress: Preparing storage."
+  },
+  "setupMigration": "Migration",
+  "setupPreparingMigration": "Preparing migration",
+  "setupMigrationPaused": "Migration paused",
+  "setupStoragePaused": "Storage paused",
+  "setupInventoryPaused": "Wallet inventory paused",
+  "setupReady": "Ready",
+  "setupOwnerOther": "Storage component",
+  "@setupOwnerOther": {
+    "description": "Startup progress: Storage component."
+  },
+  "setupOwnerAnnouncements": "Announcements",
+  "@setupOwnerAnnouncements": {
+    "description": "Startup progress: Announcements."
+  },
+  "setupOwnerOrders": "Swap orders",
+  "@setupOwnerOrders": {
+    "description": "Startup progress: Swap orders."
+  },
+  "setupOwnerSwaps": "Swaps",
+  "@setupOwnerSwaps": {
+    "description": "Startup progress: Swaps."
+  },
+  "setupOwnerPayjoin": "Payjoin",
+  "@setupOwnerPayjoin": {
+    "description": "Startup progress: Payjoin."
+  },
+  "setupOwnerRecoverbull": "RecoverBull",
+  "@setupOwnerRecoverbull": {
+    "description": "Startup progress: RecoverBull."
+  },
+  "setupOwnerSecrets": "Keys",
+  "@setupOwnerSecrets": {
+    "description": "Startup progress: Keys."
+  },
+  "setupOwnerSigners": "Signing devices",
+  "@setupOwnerSigners": {
+    "description": "Startup progress: Signing devices."
+  },
+  "setupOwnerPreferences": "Preferences",
+  "@setupOwnerPreferences": {
+    "description": "Startup progress: Preferences."
+  },
+  "setupOwnerMempool": "Mempool",
+  "@setupOwnerMempool": {
+    "description": "Startup progress: Mempool."
+  },
+  "setupOwnerElectrum": "Electrum",
+  "@setupOwnerElectrum": {
+    "description": "Startup progress: Electrum."
+  },
+  "setupOwnerLabels": "Labels",
+  "@setupOwnerLabels": {
+    "description": "Startup progress: Labels."
+  },
+  "setupOwnerExchange": "Exchange",
+  "@setupOwnerExchange": {
+    "description": "Startup progress: Exchange."
   }
 }

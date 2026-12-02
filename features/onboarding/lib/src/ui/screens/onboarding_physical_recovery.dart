@@ -10,6 +10,7 @@ import 'package:onboarding/src/onboarding_l10n.dart';
 import 'package:mnemonic_entry/mnemonic_entry.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
 import 'package:onboarding/src/ui/widgets/app_bar.dart';
+import 'package:onboarding/src/ui/widgets/onboarding_setup_scene.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -141,52 +142,73 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
     return FutureBuilder(
       future: _privacyFuture,
       builder: (context, snapshot) {
-        return BlocBuilder<OnboardingBloc, OnboardingState>(
+        return BlocConsumer<OnboardingBloc, OnboardingState>(
+          listenWhen: (previous, current) =>
+              previous.onboardingStepStatus != OnboardingStepStatus.loading &&
+              current.onboardingStepStatus == OnboardingStepStatus.loading,
+          listener: (context, state) => FocusScope.of(context).unfocus(),
           builder: (context, state) {
-            return Scaffold(
-              appBar: const OnboardingAppBar(),
-              body: Column(
-                children: [
-                  BullFadingLinearProgress(
-                    trigger:
-                        _scanning ||
-                        state.onboardingStepStatus ==
-                            OnboardingStepStatus.loading,
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    foregroundColor: Theme.of(context).colorScheme.primary,
-                    height: 2.0,
-                  ),
-                  Expanded(
-                    child: SafeArea(
-                      // MnemonicWidget owns its own scroll and docks the
-                      // in-app keyboard at the bottom, so it fills the space.
-                      child: IgnorePointer(
-                        ignoring:
-                            _scanning ||
-                            state.onboardingStepStatus ==
-                                OnboardingStepStatus.loading,
-                        child: Opacity(
-                          opacity:
+            final provisioning =
+                state.onboardingStepStatus == OnboardingStepStatus.loading ||
+                state.onboardingStepStatus == OnboardingStepStatus.success ||
+                state.onboardingStepStatus == OnboardingStepStatus.failed;
+            return Stack(
+              children: [
+                ExcludeSemantics(
+                  excluding: provisioning,
+                  child: Scaffold(
+                    appBar: const OnboardingAppBar(),
+                    body: Column(
+                      children: [
+                        BullFadingLinearProgress(
+                          trigger:
                               _scanning ||
+                              state.onboardingStepStatus ==
+                                  OnboardingStepStatus.loading,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .surface,
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .primary,
+                          height: 2.0,
+                        ),
+                        Expanded(
+                          child: SafeArea(
+                            // MnemonicWidget owns its own scroll and docks the
+                            // in-app keyboard at the bottom, so it fills the space.
+                            child: IgnorePointer(
+                              ignoring:
+                                  _scanning ||
                                   state.onboardingStepStatus ==
-                                      OnboardingStepStatus.loading
-                              ? 0.5
-                              : 1.0,
-                          child: MnemonicWidget(
-                            initialLength: bip39.MnemonicLength.words12,
-                            allowMultipleMnemonicLength: true,
-                            allowLabel: false,
-                            allowPassphrase: true,
-                            submitLabel: context.loc.onboardingRecover,
-                            onSubmit: (mnemonic) =>
-                                unawaited(_submit(mnemonic)),
+                                      OnboardingStepStatus.loading,
+                              child: Opacity(
+                                opacity:
+                                    _scanning ||
+                                        state.onboardingStepStatus ==
+                                            OnboardingStepStatus.loading
+                                    ? 0.5
+                                    : 1.0,
+                                child: MnemonicWidget(
+                                  initialLength: bip39.MnemonicLength.words12,
+                                  allowMultipleMnemonicLength: true,
+                                  allowLabel: false,
+                                  allowPassphrase: true,
+                                  submitLabel: context.loc.onboardingRecover,
+                                  onSubmit: (mnemonic) =>
+                                      unawaited(_submit(mnemonic)),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                if (provisioning)
+                  const Positioned.fill(child: OnboardingSetupScene()),
+              ],
             );
           },
         );

@@ -75,6 +75,11 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       BullPaymentPhase.success,
     ) =>
       1.1,
+    (
+      BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup,
+      BullPaymentPhase.success,
+    ) =>
+      .4,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
     (BullPaymentNetwork.bitcoin, BullPaymentPhase.failed) => 1.5,
@@ -110,6 +115,12 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   @override
   void didUpdateWidget(BullPaymentAnimation oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final setup = widget.progress?.setup;
+    final previous = oldWidget.progress?.setup;
+    if (setup != null && setup != previous) {
+      _frame.previousSetup = previous;
+      if (widget.phase != BullPaymentPhase.success) _frame.elapsed = 0;
+    }
     if (widget.phase != oldWidget.phase ||
         widget.network != oldWidget.network ||
         widget.direction != oldWidget.direction) {
@@ -120,20 +131,28 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     }
   }
 
+  bool get _setupFailure =>
+      widget.network.isSetup && widget.phase == BullPaymentPhase.failed;
+
   void _updateActivity() {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     final active =
         _visible &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed);
-    if (!active || _reduced || _done) {
+    if (!active || _reduced || _done || _setupFailure) {
       _ticker.stop();
       _lastTick = null;
       unawaited(_motion?.cancel());
       _motion = null;
       _targetRoll = 0;
-      if (active && _reduced && !_done && _badgeAt != null) {
+      if (active && (_reduced || _setupFailure) && !_done && _badgeAt != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _reduced && _badgeAt != null && !_done) _finish();
+          if (mounted &&
+              (_reduced || _setupFailure) &&
+              _badgeAt != null &&
+              !_done) {
+            _finish();
+          }
         });
       }
       return;
@@ -173,6 +192,10 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   void _finish() {
     _done = true;
     _updateActivity();
+    if (widget.network.isSetup && widget.phase == BullPaymentPhase.success) {
+      _frame.elapsed = .9;
+      _frame.repaint();
+    }
     widget.onDone?.call();
   }
 
@@ -192,11 +215,16 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     phase: widget.phase,
     direction: widget.direction,
     statusTag: widget.statusTag,
+    descriptor: widget.descriptor,
     steps: widget.progress?.steps ?? const [],
   );
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      widget.network.isSetup == (widget.progress?.setup != null),
+      'Only setup networks take setup details.',
+    );
     return ExcludeSemantics(
       child: IgnorePointer(
         child: RepaintBoundary(
@@ -222,6 +250,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
 
 class _PaymentFrame extends ChangeNotifier {
   final scenes = PaymentScenes();
+  BullSetupScene? previousSetup;
   double elapsed = 0;
   double time = 0;
   double roll = 0;
@@ -259,15 +288,20 @@ class _PaymentPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    final settled =
+        reduced ||
+        network.isSetup &&
+            (phase == BullPaymentPhase.failed ||
+                phase == BullPaymentPhase.success && frame.elapsed >= .9);
     frame.scenes.paint(
       canvas,
       size,
       network: network,
       phase: phase,
-      elapsed: reduced ? 3 : frame.elapsed,
-      time: reduced ? 0 : frame.time,
-      roll: reduced ? 0 : frame.roll,
-      springRoll: reduced ? 0 : frame.springRoll,
+      elapsed: settled ? 3 : frame.elapsed,
+      time: settled ? 0 : frame.time,
+      roll: settled ? 0 : frame.roll,
+      springRoll: settled ? 0 : frame.springRoll,
       palette: palette,
       direction: direction,
       stepCount: progress?.total ?? 0,
@@ -277,8 +311,10 @@ class _PaymentPainter extends CustomPainter {
       refund: progress?.refund,
       currentState: progress?.currentState ?? BullPaymentStepState.active,
       currentFraction: progress?.currentFraction,
+      setup: progress?.setup,
+      previousSetup: frame.previousSetup,
       text: text,
-      reduced: reduced,
+      reduced: settled,
     );
   }
 

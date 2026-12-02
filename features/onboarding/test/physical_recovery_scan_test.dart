@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:bull_ui/app_theme.dart';
 import 'package:mnemonic_entry/mnemonic_entry.dart';
 import 'package:onboarding/onboarding.dart';
+import 'package:onboarding/src/domain/onboarding_operations.dart';
 import 'package:onboarding/src/domain/usecases/scan_onboarding_wallet_usecase.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
 import 'package:onboarding/src/ui/screens/onboarding_physical_recovery.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, bullUiLocalizationsDelegates;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,11 +27,25 @@ abstract interface class _Recovery {
 
 class _Recover extends Mock implements _Recovery {}
 
+RecoverOnboardingWallet _recovery(_Recover recover) =>
+    ({
+      required mnemonicWords,
+      required language,
+      required passphrase,
+      observer,
+      onBackup,
+    }) => recover.execute(
+      mnemonicWords: mnemonicWords,
+      language: language,
+      passphrase: passphrase,
+    );
+
 class _Scan extends Mock implements ScanOnboardingWalletUsecase {}
 
 const _delegates = [
   OnboardingLocalizations.delegate,
   MnemonicEntryLocalizations.delegate,
+  ...bullUiLocalizationsDelegates,
   ...GlobalMaterialLocalizations.delegates,
 ];
 
@@ -46,8 +62,8 @@ void main() {
           .setMockMethodCallHandler(channel, null),
     );
     final bloc = OnboardingBloc(
-      createWallet: () async => const Ok(null),
-      recoverWallet: _Recover().execute,
+      createWallet: ({observer}) async => const Ok(null),
+      recoverWallet: _recovery(_Recover()),
       scanOnboardingWalletUsecase: _Scan(),
     );
     addTearDown(bloc.close);
@@ -94,8 +110,8 @@ void main() {
       ),
     ).thenAnswer((_) => recovery.future);
     final bloc = OnboardingBloc(
-      createWallet: () async => const Ok(null),
-      recoverWallet: recover.execute,
+      createWallet: ({observer}) async => const Ok(null),
+      recoverWallet: _recovery(recover),
       scanOnboardingWalletUsecase: scan,
     );
     await tester.pumpWidget(
@@ -186,8 +202,8 @@ void main() {
         ),
       ).thenAnswer((_) => pending.future);
       final bloc = OnboardingBloc(
-        createWallet: () async => const Ok(null),
-        recoverWallet: recover.execute,
+        createWallet: ({observer}) async => const Ok(null),
+        recoverWallet: _recovery(recover),
         scanOnboardingWalletUsecase: scan,
       );
       await tester.pumpWidget(
@@ -252,8 +268,8 @@ void main() {
       ),
     ).thenAnswer((_) async => const Err(OnboardingWalletScanFailure()));
     final bloc = OnboardingBloc(
-      createWallet: () async => const Ok(null),
-      recoverWallet: recover.execute,
+      createWallet: ({observer}) async => const Ok(null),
+      recoverWallet: _recovery(recover),
       scanOnboardingWalletUsecase: scan,
     );
     await tester.pumpWidget(
@@ -328,8 +344,8 @@ void main() {
       ),
     ).thenAnswer((_) => pending.future);
     final bloc = OnboardingBloc(
-      createWallet: () async => const Ok(null),
-      recoverWallet: _Recover().execute,
+      createWallet: ({observer}) async => const Ok(null),
+      recoverWallet: _recovery(_Recover()),
       scanOnboardingWalletUsecase: scan,
     );
     await tester.pumpWidget(
@@ -390,8 +406,8 @@ void main() {
       ),
     ).thenAnswer((_) async => const Ok(false));
     final bloc = OnboardingBloc(
-      createWallet: () async => const Ok(null),
-      recoverWallet: recover.execute,
+      createWallet: ({observer}) async => const Ok(null),
+      recoverWallet: _recovery(recover),
       scanOnboardingWalletUsecase: scan,
     );
     await tester.pumpWidget(

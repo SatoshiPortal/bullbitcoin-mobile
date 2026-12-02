@@ -3,9 +3,38 @@ import 'package:bull_ui/generated/l10n/bull_ui_localizations_fr.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/payments/payment_scenes.dart' show PaymentSceneText;
+import 'package:flutter/widgets.dart' show TickerMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show Locale, MaterialApp, MediaQueryData, Text;
+
+BullSetupScene? setupDetails(BullPaymentNetwork network) => switch (network) {
+  BullPaymentNetwork.appSetup => BullAppSetupScene(
+    owners: const [
+      BullSetupOwner(
+        id: 'owner',
+        label: 'Owner',
+        state: BullSetupOwnerState.inFlight,
+      ),
+    ],
+    phases: const [],
+  ),
+  BullPaymentNetwork.walletSetup => BullWalletSetupScene(
+    accounts: const [
+      BullSetupAccount(
+        id: 'account',
+        label: 'Account',
+        accent: BullSetupAccent.orange,
+        state: BullSetupAccountState.creating,
+      ),
+    ],
+    backup: BullSetupBackupState.none,
+    secretState: BullSetupSecretState.resolved,
+    walletLabel: 'Wallet',
+    backupLabel: 'Backup',
+  ),
+  _ => null,
+};
 
 void main() {
   test('success treatment is high contrast on the payment background', () {
@@ -96,6 +125,13 @@ void main() {
               data: const MediaQueryData(disableAnimations: true),
               child: BullPaymentAnimation(
                 network: network,
+                progress: network.isSetup
+                    ? BullPaymentProgress(
+                        steps: const ['Setup'],
+                        completed: 0,
+                        setup: setupDetails(network),
+                      )
+                    : null,
                 phase: phase,
                 onDone: () => done++,
                 onImpact: () => impacts++,
@@ -190,6 +226,91 @@ void main() {
     expect(done, 1);
   });
 
+  for (final network in [
+    BullPaymentNetwork.appSetup,
+    BullPaymentNetwork.walletSetup,
+  ]) {
+    testWidgets(
+      '${network.name} resumes its finale after background and offstage pauses',
+      (tester) async {
+        var calls = 0;
+        Widget scene({required bool visible, bool reduced = false}) =>
+            MaterialApp(
+              home: TickerMode(
+                enabled: visible,
+                child: MediaQuery(
+                  data: MediaQueryData(disableAnimations: reduced),
+                  child: BullPaymentAnimation(
+                    network: network,
+                    phase: BullPaymentPhase.success,
+                    progress: BullPaymentProgress(
+                      steps: const ['Ready'],
+                      completed: 1,
+                      setup: setupDetails(network),
+                    ),
+                    onDone: () => calls++,
+                  ),
+                ),
+              ),
+            );
+        await tester.pumpWidget(scene(visible: true));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        expect(tester.binding.transientCallbackCount, 0);
+        await tester.pump(const Duration(seconds: 2));
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpWidget(scene(visible: false));
+        expect(tester.binding.transientCallbackCount, 0);
+        await tester.pump(const Duration(seconds: 2));
+        expect(calls, 0);
+        await tester.pumpWidget(scene(visible: true));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 299));
+        expect(calls, 0);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(calls, 1);
+        expect(tester.binding.transientCallbackCount, 0);
+        await tester.pumpWidget(scene(visible: true, reduced: true));
+        expect(calls, 1);
+      },
+    );
+
+    testWidgets(
+      '${network.name} reduced success notifies after its first frame',
+      (tester) async {
+        var calls = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: BullPaymentAnimation(
+                network: network,
+                phase: BullPaymentPhase.success,
+                progress: BullPaymentProgress(
+                  steps: const ['Ready'],
+                  completed: 1,
+                  setup: setupDetails(network),
+                ),
+                onDone: () => calls++,
+              ),
+            ),
+          ),
+        );
+        expect(calls, 1);
+        await tester.pump(const Duration(seconds: 1));
+        expect(calls, 1);
+        expect(tester.binding.transientCallbackCount, 0);
+      },
+    );
+  }
+
   const steps = ['Lockup sent', 'Boltz locked', 'Claimed'];
   Widget host(Widget child, {Locale locale = const Locale('en')}) =>
       MaterialApp(
@@ -242,6 +363,7 @@ void main() {
                       statusTag: 'PAID',
                       progress: BullPaymentProgress(
                         steps: labels.take(nodes).toList(),
+                        setup: setupDetails(network),
                         completed: completed,
                         failedAt: phase == BullPaymentPhase.failed
                             ? completed.clamp(0, nodes - 1)
@@ -276,6 +398,7 @@ void main() {
                 direction: direction,
                 progress: BullPaymentProgress(
                   steps: labels.take(nodes).toList(),
+                  setup: setupDetails(network),
                   completed: 1,
                   skippedAt: 1,
                 ),
@@ -364,6 +487,29 @@ void main() {
     );
     expect(animation.descriptor, 'EXCHANGE // ORDER');
   });
+
+  for (final network in [
+    BullPaymentNetwork.appSetup,
+    BullPaymentNetwork.walletSetup,
+  ]) {
+    test('$network does not expose technical setup corner text', () {
+      String tag(
+        BullPaymentPhase phase, {
+        String? observed,
+        List<String> steps = const [],
+      }) => PaymentSceneText.resolve(
+        BullUiLocalizationsFr(),
+        network: network,
+        phase: phase,
+        direction: BullPaymentDirection.outgoing,
+        statusTag: observed,
+        steps: steps,
+      ).tag;
+      for (final phase in BullPaymentPhase.values) {
+        expect(tag(phase, observed: 'STOCKAGE 7/15'), isEmpty);
+      }
+    });
+  }
 
   test('an Ark exit is never labelled sent or sending', () {
     PaymentSceneText resolve(BullPaymentPhase phase) =>

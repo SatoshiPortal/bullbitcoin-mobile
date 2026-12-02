@@ -18,6 +18,8 @@ import 'package:wizard/src/domain/wizard_failure.dart';
 import 'package:wizard/src/ui/wizard_app.dart';
 import 'package:wizard/src/ui/wizard_branding.dart';
 
+enum WizardRun { skipped, completed }
+
 /// Collects choices before app initialization and applies them once their
 /// owning capabilities are available. Mounting does not touch storage.
 final class WizardFeature {
@@ -70,7 +72,7 @@ final class WizardFeature {
   }
 
   /// Shows the standalone wizard before migrations or networking can run.
-  Future<Result<void, WizardFailure>> runIfNeeded({
+  Future<Result<WizardRun, WizardFailure>> runIfNeeded({
     required String notificationChannelId,
     required bool exchangeAllowed,
     required WizardBranding branding,
@@ -79,7 +81,7 @@ final class WizardFeature {
     final bool initialReportingConsent;
     try {
       if (await IsWizardCompleteUsecase(repository: _repository).execute()) {
-        return const Ok(null);
+        return const Ok(WizardRun.skipped);
       }
       initialReportingConsent = await Report.readStartupConsent();
     } on Exception {
@@ -98,7 +100,7 @@ final class WizardFeature {
       ),
     );
     await completer.future;
-    return const Ok(null);
+    return const Ok(WizardRun.completed);
   }
 
   /// Returns null when the user has not staged a choice, and false when
