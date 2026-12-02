@@ -2321,6 +2321,74 @@ void main() {
     },
   );
 
+  test('S1 queued retry refuses a reopened session', () async {
+    await enable();
+    final blocked = Completer<void>();
+    final release = Completer<void>();
+    var listings = 0;
+    storage.onList = () async {
+      if (++listings == 1) {
+        blocked.complete();
+        await release.future;
+      }
+    };
+    final shared = repository();
+    final usecase = RunBackupUsecase(shared, secrets);
+    final first = usecase.execute();
+    await blocked.future;
+    final retry = usecase.execute();
+    await Future<void>.delayed(Duration.zero);
+    secrets.reopen('other');
+    release.complete();
+    await first;
+    final result = await retry;
+    expect(
+      result,
+      isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+      reason:
+          'a request from the old session must not return the new view status',
+    );
+    expect(
+      (result as Err<BackupRunStatus, BackupMetadataFailure>).failure,
+      isA<BackupMetadataScopeChangedFailure>(),
+    );
+    expect(listings, 1, reason: 'the stale request must not start a run');
+  });
+
+  test('a reopened view queues its own run after the stale retry', () async {
+    await enable();
+    final blocked = Completer<void>();
+    final release = Completer<void>();
+    var listings = 0;
+    storage.onList = () async {
+      if (++listings == 1) {
+        blocked.complete();
+        await release.future;
+      }
+    };
+    final usecase = RunBackupUsecase(repository(), secrets);
+    final first = usecase.execute();
+    await blocked.future;
+    final stale = usecase.execute();
+    await Future<void>.delayed(Duration.zero);
+    secrets.reopen();
+    final reopened = usecase.execute();
+    final sameGeneration = usecase.execute();
+    await Future<void>.delayed(Duration.zero);
+    release.complete();
+    await first;
+    expect(
+      (await stale as Err<BackupRunStatus, BackupMetadataFailure>).failure,
+      isA<BackupMetadataScopeChangedFailure>(),
+    );
+    expect(await reopened, isA<Ok<BackupRunStatus, BackupMetadataFailure>>());
+    expect(
+      await sameGeneration,
+      isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+    );
+    expect(storage.created, 1);
+  });
+
   test(
     'R1 retry waits for a trailing run and archives changed labels',
     () async {
@@ -2348,22 +2416,31 @@ void main() {
         storages: [storage],
       );
       final usecase = RunBackupUsecase(shared, secrets);
-      final automatic = usecase.execute();
+      final changes = StreamController<void>.broadcast();
+      addTearDown(changes.close);
+      final trigger = BackupMetadataTrigger(
+        run: usecase,
+        changes: changes.stream,
+        hasJournal: () => true,
+        afterRun: () async {},
+      );
+      addTearDown(trigger.dispose);
+      final cubit = BackupMetadataSettingsCubit(
+        GetBackupStatusUsecase(shared),
+        ConfigureBackupUsecase(shared),
+        usecase,
+      );
+      addTearDown(cubit.close);
+      final automatic = trigger.onResumed();
       await blocked.future;
       labels.revision = 1;
-      final retry = usecase.execute();
+      final retry = cubit.backupNow();
       await Future<void>.delayed(const Duration(milliseconds: 350));
       release.complete();
-      final first = await automatic;
-      final retried = await retry;
-      expect(first, isA<Ok<BackupRunStatus, BackupMetadataFailure>>());
-      expect(
-        retried,
-        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
-        reason: 'retry must wait for a fresh run instead of timing out on the journal',
-      );
-      final retryStatus =
-          (retried as Ok<BackupRunStatus, BackupMetadataFailure>).value;
+      await automatic;
+      await retry;
+      expect(cubit.state, isA<BackupMetadataSettingsReady>());
+      final retryStatus = (cubit.state as BackupMetadataSettingsReady).status;
       expect(retryStatus.groups.single.failure, isNull);
       expect(retryStatus.groups.single.pendingChanges, isFalse);
       expect(storage.created, 2);
@@ -2491,6 +2568,28 @@ void main() {
         isEmpty,
       );
       expect(await contender.run(), isA<Ok>());
+      final acquiredAgain = Completer<void>();
+      final releaseAgain = Completer<void>();
+      final secondHolder = BackupMetadataStore(path: path, key: testJournalKey)
+          .locked((_) async {
+            acquiredAgain.complete();
+            await releaseAgain.future;
+          }, view: 'scope');
+      await acquiredAgain.future;
+      expect(
+        await contender.run(),
+        isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(
+        await contender.run(),
+        isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      releaseAgain.complete();
+      await secondHolder;
+      expect(
+        messages.where((message) => message == 'backup_metadata.run.busy'),
+        hasLength(2),
+      );
     },
   );
 
