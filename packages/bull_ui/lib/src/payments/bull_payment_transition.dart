@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../generated/l10n/bull_ui_localizations.dart';
+import '../theme/bull_shapes.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
@@ -83,7 +85,8 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
 
   void _updateIntro() {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (_reduced ||
+    if (widget.network.isSetup ||
+        _reduced ||
         _canAdvance ||
         !_visible ||
         (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
@@ -108,12 +111,14 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
 
   @override
   Widget build(BuildContext context) {
-    final showIntro = !_reduced && !_canAdvance;
+    final showIntro =
+        widget.progress?.setup == null && !_reduced && !_canAdvance;
     final palette =
         Theme.of(context).extension<PaymentAnimationPalette>() ??
         PaymentAnimationPalette.standard;
+    final setup = widget.network.isSetup;
     final successful = !showIntro && widget.phase == BullPaymentPhase.success;
-    final headline = successful
+    final headline = successful && !setup
         ? widget.progress?.steps.last ?? widget.status
         : showIntro
         ? _initialStatus
@@ -142,6 +147,59 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
               onImpact: HapticFeedback.mediumImpact,
               onDone: widget.onDone,
             ),
+            if (setup)
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 44, 22, 0),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            BullUiLocalizations.of(context).setupHeader,
+                            style: context.bullType.body.copyWith(
+                              color: palette.foreground,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: palette.gray),
+                            borderRadius: BorderRadius.circular(
+                              context.bullShapes.chip,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ColoredBox(
+                                color: palette.gray,
+                                child: const SizedBox.square(dimension: 6),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                widget.network == BullPaymentNetwork.appSetup
+                                    ? BullUiLocalizations.of(context)
+                                          .setupStorageChip
+                                    : BullUiLocalizations.of(context)
+                                          .setupWalletChip,
+                                style: context.bullType.body.copyWith(
+                                  color: palette.foreground,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (widget.onBackdropTap case final onBackdropTap?)
               GestureDetector(
                 behavior: HitTestBehavior.opaque,

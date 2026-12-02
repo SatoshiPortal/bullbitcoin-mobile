@@ -4,11 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
+import 'support/inventory.dart';
+
 void main() {
   test('a French mnemonic is sealed and restores to the same seed', () async {
     FakeSecureStoragePlatform().install();
+    final fixture = await VaultInventoryFixture.open();
     final secrets = custody.Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: fixture.authority,
       scratchDirectory: () async => '.',
     );
     // Published BIP39 zero-entropy vector in French, never a user's wallet.
@@ -20,7 +23,8 @@ void main() {
       Ok(:final value) => value,
       Err() => throw StateError('public vector import failed'),
     };
-    final repository = SecretsVaultRepository(secrets);
+    await fixture.add(secret.id);
+    final repository = SecretsVaultRepository(secrets, fixture.inventory);
 
     final backup = switch (await repository.create(
       VaultContext(fingerprint: secret.id, network: BitcoinNetwork.mainnet),

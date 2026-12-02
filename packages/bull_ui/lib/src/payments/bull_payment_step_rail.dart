@@ -68,6 +68,7 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
 
   bool get _pulsing =>
       !widget.reduced &&
+      widget.progress.setup == null &&
       _failedIndex == null &&
       widget.phase != BullPaymentPhase.success &&
       !widget.progress.isComplete;
@@ -102,10 +103,12 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
         !success &&
         progress.currentState == BullPaymentStepState.broadcast;
     final label = progress.steps[shown];
-    final stepText = failed == null
+    final stepText = progress.setup != null && failed != null
+        ? label
+        : failed == null
         ? l10n.paymentStepOf(shown + 1, progress.total, label)
         : l10n.paymentStepFailed(shown + 1, progress.total, label);
-    final leftText = failed == null
+    final leftText = failed == null && progress.setup == null
         ? l10n.paymentStepsLeft(
             // Statuses still ahead of the current one. A payment sitting in
             // its last status without the success phase is not complete yet.

@@ -42,7 +42,5 @@
   "notificationsTitle": "Notificações",
   "wizardBackgroundTasksDescription": "Verifica pagamentos com a app fechada.",
   "wizardNotificationsDescription": "Saiba quando chega um pagamento.",
-  "wizardSavingPreferences": "A guardar as suas preferências…",
-  "wizardStartingWallet": "A iniciar a carteira…",
   "wizardSaveFailed": "Não foi possível guardar as suas preferências."
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bip39_mnemonic/bip39_mnemonic.dart';
 import 'package:bull_logger/bull_logger.dart';
@@ -7,14 +8,18 @@ import 'package:drift/drift.dart' show Value;
 import 'package:legacy_storage/coordination.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/src/crypto/crypto.dart';
 import 'package:secrets/src/data/data.dart'
     show
         inventorySessionChangedFailure,
         inventoryCredentialRequiredFailure,
         inventoryLockedFailure,
+        secretNotInViewFailure,
+        incompatibleBip85ArchiveFailure,
         viewNotOpenFailure,
         viewInUseFailure,
         invalidBip85HexLengthFailure,
+        metadataBackupTooLargeFailure,
         unreadableBip85RecordFailure;
 
 import '../data/access_repository.dart';
@@ -30,7 +35,6 @@ import '../data/view_administration_repository.dart';
 export '../data/ready_inventory_store.dart' show inventoryReadinessFailure;
 import '../data/secrets_database.drift.dart' show DerivationsCompanion;
 import '../domain/access_attempt.dart';
-import '../domain/backup_candidate.dart';
 import '../domain/domain.dart';
 import '../domain/inventory_backup_verification.dart';
 import '../domain/metadata_backup_wallet.dart';
@@ -44,6 +48,7 @@ import 'seed_reference_port.dart';
 import 'wallet_inventory.dart';
 
 part 'bip85_derivations.dart';
+part 'derivation_signal.dart';
 part 'opened_views.dart';
 part 'wallet_catalogue_signal.dart';
 
@@ -88,6 +93,7 @@ final class SecretsInventory implements WalletInventory {
   late final WalletCatalogueSignal walletCatalogue = WalletCatalogueSignal._(
     _authority,
   );
+  late final _derivationsSignal = _DerivationSignal();
   var _session = 0;
   Future<void>? _pendingDrain;
 
@@ -575,6 +581,64 @@ final class SecretsInventory implements WalletInventory {
     ),
   );
 
+  /// Reserves a backup key path for a member of the current view.
+  @useResult
+  Future<Result<RecordedDerivation, SecretFailure>> reserveBackupDerivation({
+    required BackupSession session,
+    required Fingerprint parent,
+    required bool metadata,
+  }) => _inBackupSession(
+    session,
+    (view) => _derivations.reserveBackup(
+      view: view,
+      parent: parent,
+      metadata: metadata,
+    ),
+    isWrite: true,
+  );
+
+  /// Creates a vault only after committing a reservation for its live member.
+  @useResult
+  Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
+  createRecoverbullBackup({
+    required Secret secret,
+    Map<String, dynamic> metadata = const {},
+  }) {
+    final snapshot = Map<String, dynamic>.unmodifiable(metadata);
+    return _inSession((session, view) async {
+      if (!secretBelongsToSession(secret, _authority)) {
+        return const Err(inventorySessionChangedFailure);
+      }
+      final members = await _access.backupSeedMembers(view);
+      if (members case Err(:final failure)) return Err(failure);
+      if (!(members as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        secret.id,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      final reserved = await _derivations.reserveBackup(
+        view: view,
+        parent: secret.id,
+        metadata: false,
+      );
+      if (reserved case Err(:final failure)) return Err(failure);
+      if (session != _session) return const Err(inventorySessionChangedFailure);
+      final sealed = await secret.backupRecoverbull(
+        path: (reserved as Ok<RecordedDerivation, SecretFailure>).value.path,
+        metadata: snapshot,
+      );
+      if (sealed case Err(:final failure)) return Err(failure);
+      final current = await _access.backupSeedMembers(view);
+      if (current case Err(:final failure)) return Err(failure);
+      if (!(current as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        secret.id,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      return sealed;
+    });
+  }
+
   @useResult
   Future<Result<void, SecretFailure>> renameDerivation(
     RecordedDerivation derivation,
@@ -628,6 +692,7 @@ final class SecretsInventory implements WalletInventory {
       isCurrent: () => session == _session,
       preserveCommittedCommand: preserveCommittedCommand,
       onCatalogueCommit: walletCatalogue._committed,
+      onDerivationsCommit: _derivationsSignal._committed,
     );
   }
 
@@ -692,6 +757,7 @@ final class SecretsInventory implements WalletInventory {
   Future<void> close() async {
     await lock();
     await walletCatalogue._close();
+    await _derivationsSignal._close();
     await _store.close();
   }
 }
@@ -751,9 +817,31 @@ final class BackupSession {
       _inventory._unlocked && _inventory._session == _generation;
 }
 
-/// Metadata backup operations that cannot reach a seed or a descriptor
-/// outside the projection above. Every operation takes the [BackupSession] it
-/// belongs to and refuses to run once that session is no longer current.
+/// Authenticated metadata bytes and the seed that authenticated them.
+final class OpenedMetadataBackup {
+  final Uint8List plaintext;
+  final Fingerprint fingerprint;
+
+  const OpenedMetadataBackup({
+    required this.plaintext,
+    required this.fingerprint,
+  });
+}
+
+/// Opened files and whether unavailable seeds left any file unresolved.
+final class MetadataBackupOpenResult {
+  final List<OpenedMetadataBackup?> entries;
+  final bool incomplete;
+
+  const MetadataBackupOpenResult({
+    required this.entries,
+    required this.incomplete,
+  });
+}
+
+/// Metadata backup operations bound to a live view. Encryption reads a
+/// view-member seed inside Secrets; neither seeds nor derived keys leave it.
+/// Every operation refuses a [BackupSession] that is no longer current.
 extension MetadataBackupRestore on SecretsInventory {
   /// The live session. Backup state is partitioned by its [BackupSession.view]
   /// and every effect re-checks [BackupSession.isCurrent] immediately before
@@ -763,18 +851,162 @@ extension MetadataBackupRestore on SecretsInventory {
     (generation, view) async => Ok(BackupSession._(view, this, generation)),
   );
 
-  /// The Bitcoin wallets of [network] visible in this session's view, each with
-  /// a verdict of exclusivity decided by Secrets from the real memberships and
-  /// the BIP138 recipient keys (see `InventoryRepository.backupCandidates`).
-  /// Nothing of another view is ever returned.
+  /// Encrypts once for a seed held by this exact live view, under the
+  /// [reservation] the caller serialized in [plaintext].
+  ///
+  /// The reservation must be a `backup_data` child this inventory recorded for
+  /// [fingerprint] in this view: an envelope is never sealed under a path the
+  /// caller made up, so the file's own path is always one its registry names.
+  /// Nothing is read from the keystore when the reservation is refused.
   @useResult
-  Future<Result<List<BackupCandidate>, SecretFailure>> backupCandidates(
-    BackupSession session,
-    BitcoinNetwork network,
-  ) => _inBackupSession(
-    session,
-    (view) => _wallets.backupCandidates(view, network),
-  );
+  Future<Result<Uint8List, SecretFailure>> sealMetadataBackup({
+    required BackupSession session,
+    required Secrets secrets,
+    required Fingerprint fingerprint,
+    required RecordedDerivation reservation,
+    required Uint8List plaintext,
+  }) {
+    // Reserve the longest canonical path, the JSON framing, nonce and tag.
+    // Every accepted plaintext can therefore produce an envelope under 4 MiB.
+    const maxPlaintextBytes = ((4 * 1024 * 1024 - 59) ~/ 4) * 3 - 28;
+    final snapshot = plaintext.length <= maxPlaintextBytes
+        ? Uint8List.fromList(plaintext)
+        : null;
+    return _inBackupSession(session, (view) async {
+      if (snapshot == null) return const Err(metadataBackupTooLargeFailure);
+      final members = await _access.backupSeedMembers(view);
+      if (members case Err(:final failure)) return Err(failure);
+      if (!(members as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        fingerprint,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      if (!session.isCurrent) return const Err(inventorySessionChangedFailure);
+      if (reservation.application != 'backup_data') {
+        return const Err(incompatibleBip85ArchiveFailure);
+      }
+      final recorded = await _derivations.backupReservation(
+        view: view,
+        parent: fingerprint,
+        path: reservation.path,
+      );
+      if (recorded case Err(:final failure)) return Err(failure);
+      if (!session.isCurrent) return const Err(inventorySessionChangedFailure);
+      final path =
+          (recorded as Ok<RecordedDerivation, SecretFailure>).value.path;
+      final sealed = await secrets.sealMetadataBackupInternal(
+        fingerprint,
+        snapshot,
+        path,
+      );
+      if (sealed case Err(:final failure)) return Err(failure);
+      final current = await _access.backupSeedMembers(view);
+      if (current case Err(:final failure)) return Err(failure);
+      if (!(current as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+        fingerprint,
+      )) {
+        return const Err(secretNotInViewFailure);
+      }
+      return sealed;
+    });
+  }
+
+  /// Opens a batch, reading each eligible seed at most once. Invalid or
+  /// unauthenticated files have a null entry. All envelopes are parsed before
+  /// the first keystore read; omitted [candidates] means all view members.
+  @useResult
+  Future<Result<MetadataBackupOpenResult, SecretFailure>> openMetadataBackups({
+    required BackupSession session,
+    required Secrets secrets,
+    required List<Uint8List> envelopes,
+    Set<Fingerprint>? candidates,
+  }) {
+    const crypto = MetadataBackupCrypto();
+    final parsed = [
+      for (final bytes in envelopes)
+        bytes.length <= 4 * 1024 * 1024
+            ? crypto.parse(Uint8List.fromList(bytes))
+            : null,
+    ];
+    final selected = candidates?.toSet();
+    return _inBackupSession(session, (view) async {
+      final results = List<OpenedMetadataBackup?>.filled(parsed.length, null);
+      if (parsed.every((envelope) => envelope == null)) {
+        return Ok(
+          MetadataBackupOpenResult(entries: results, incomplete: false),
+        );
+      }
+      var unavailable = false;
+      final members = await _access.backupSeedMembers(view);
+      if (members case Err(:final failure)) return Err(failure);
+      final fingerprints = (members as Ok<List<Fingerprint>, SecretFailure>)
+          .value
+          .where((id) => selected == null || selected.contains(id))
+          .toSet();
+      for (final fingerprint in fingerprints) {
+        if (List.generate(
+          parsed.length,
+          (i) => parsed[i] == null || results[i] != null,
+        ).every((done) => done)) {
+          break;
+        }
+        if (!session.isCurrent) {
+          return const Err(inventorySessionChangedFailure);
+        }
+        final current = await _access.backupSeedMembers(view);
+        if (current case Err(:final failure)) return Err(failure);
+        if (!(current as Ok<List<Fingerprint>, SecretFailure>).value.contains(
+          fingerprint,
+        )) {
+          continue;
+        }
+        final opened = await secrets.openMetadataBackupsInternal(fingerprint, [
+          for (var i = 0; i < parsed.length; i++)
+            results[i] == null ? parsed[i] : null,
+        ]);
+        if (opened case Err(:final failure)) {
+          if (!session.isCurrent) {
+            return const Err(inventorySessionChangedFailure);
+          }
+          if (failure is FetchSecretFailure ||
+              failure is SecretNotFoundFailure) {
+            unavailable = true;
+            continue;
+          }
+          return Err(failure);
+        }
+        final values = (opened as Ok<List<Uint8List?>, SecretFailure>).value;
+        for (var i = 0; i < values.length; i++) {
+          final value = values[i];
+          if (value != null) {
+            results[i] = OpenedMetadataBackup(
+              plaintext: value,
+              fingerprint: fingerprint,
+            );
+          }
+        }
+      }
+      final current = await _access.backupSeedMembers(view);
+      if (current case Err(:final failure)) return Err(failure);
+      final eligible = (current as Ok<List<Fingerprint>, SecretFailure>).value;
+      for (final result in results) {
+        if (result != null && !eligible.contains(result.fingerprint)) {
+          return const Err(secretNotInViewFailure);
+        }
+      }
+      return Ok(
+        MetadataBackupOpenResult(
+          entries: List.unmodifiable(results),
+          incomplete:
+              unavailable &&
+              [
+                for (var i = 0; i < parsed.length; i++)
+                  if (parsed[i] != null && results[i] == null) i,
+              ].isNotEmpty,
+        ),
+      );
+    });
+  }
 
   /// The visible wallet whose network and two public descriptors equal the
   /// given ones. Never matched by identifier.
@@ -838,7 +1070,7 @@ extension MetadataBackupRestore on SecretsInventory {
     Future<Result<T, SecretFailure>> Function(String view) run, {
     bool isWrite = false,
   }) async {
-    if (!session.isCurrent) {
+    if (!identical(session._inventory, this) || !session.isCurrent) {
       return const Err(inventorySessionChangedFailure);
     }
     // A write whose transaction committed before the lock reports what

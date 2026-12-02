@@ -36,7 +36,7 @@ abstract final class BackupMetadataLocator {
       storages: storages,
     );
     locator
-      ..registerSingleton(RunBackupUsecase(repository))
+      ..registerSingleton(RunBackupUsecase(repository, secrets))
       ..registerSingleton(GetBackupStatusUsecase(repository))
       ..registerSingleton(GetBackupSummaryUsecase(repository))
       ..registerSingleton(ConfigureBackupUsecase(repository))

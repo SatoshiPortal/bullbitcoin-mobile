@@ -382,7 +382,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'ParentCustodyBackupUnavailableFailure',
       // the grouped spelling: forwards, holds nothing
       'SecretExtension', 'SecretDerivation', 'SecretDescriptors', 'SecretBip85',
-      'SecretSigning', 'SecretBackup', 'SecretVerification',
+      'SecretSigning', 'SecretVerification',
       'SecretSilentPayments', 'DatabaseKeys',
       'Recoverbull', 'SecretPreview',
       'SilentPaymentKeychain',
@@ -511,6 +511,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'verifyWords': 'derived',
       'verifyPassphrase': 'derived',
       'verifySeed': 'derived',
+      'silentPaymentsPublicAddress': 'derived',
       // material by design: children this feature was asked to create, for use elsewhere
       'bip85Hex': 'material',
       'bip85Mnemonic': 'material',

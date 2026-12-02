@@ -50,12 +50,21 @@ final class BackupDerivation {
   });
 }
 
+/// Public recovery information for the seed's Silent Payments account.
+final class BackupSilentAccount {
+  final String address;
+  final int scanFloor;
+
+  const BackupSilentAccount({required this.address, required this.scanFloor});
+}
+
 /// Everything one group writes: labels and freezes, its public accounts and
 /// its BIP85 registry.
 final class BackupContent {
   final LabelsSnapshot labels;
   final List<BackupWallet> wallets;
   final List<BackupDerivation> derivations;
+  final BackupSilentAccount? silentAccount;
 
   /// Free-text fields left out because they looked like secret material. The
   /// count only: what they said is never kept.
@@ -65,6 +74,7 @@ final class BackupContent {
     required this.labels,
     required List<BackupWallet> wallets,
     required List<BackupDerivation> derivations,
+    this.silentAccount,
     this.excluded = 0,
   }) : wallets = List.unmodifiable(wallets),
        derivations = List.unmodifiable(derivations);

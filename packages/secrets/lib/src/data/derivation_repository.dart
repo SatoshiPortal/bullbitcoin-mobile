@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:meta/meta.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart';
 import 'package:bip85_entropy/bip85_entropy.dart' as bip85;
@@ -84,46 +86,107 @@ final class DerivationRepository {
     );
   }
 
+  Future<Result<RecordedDerivation, SecretFailure>> reserveBackup({
+    required String view,
+    required Fingerprint parent,
+    required bool metadata,
+  }) => _reserve(
+    view: view,
+    parent: parent,
+    application: metadata ? 'backup_data' : 'backup_money',
+    prefix: metadata ? "1608'/1'" : "1608'/0'",
+    alias: null,
+    randomIndex: Random.secure().nextInt,
+  );
+
+  /// The recorded backup reservation at [path], for a seal that must use it.
+  ///
+  /// Only a child this inventory already reserved for [parent] is accepted:
+  /// the path is canonical for `backup_data`, belongs to the parent and is
+  /// visible to [view]. Sealing under anything else would produce a file whose
+  /// own path is not in its registry.
+  Future<Result<RecordedDerivation, SecretFailure>> backupReservation({
+    required String view,
+    required Fingerprint parent,
+    required String path,
+  }) async {
+    if (!isCanonicalDerivation('backup_data', path)) {
+      return const Err(incompatibleBip85ArchiveFailure);
+    }
+    final found = await boundary<Derivation?>(() async {
+      await _requireMembership(view, parent.hex);
+      return (_database.select(_database.derivations)..where(
+            (d) =>
+                d.parentFingerprint.equals(parent.hex) &
+                d.application.equals('backup_data') &
+                d.status.equals('active') &
+                d.path.equals(path),
+          ))
+          .getSingleOrNull();
+    }, orElse: FetchSecretFailure.new);
+    return switch (found) {
+      Err(:final failure) => Err(failure),
+      Ok(value: final row?) => Ok(_decode(row)),
+      Ok() => const Err(incompatibleBip85ArchiveFailure),
+    };
+  }
+
   Future<Result<RecordedDerivation, SecretFailure>> _reserve({
     required String view,
     required Fingerprint parent,
     required String application,
     required String prefix,
     required String? alias,
+    int Function(int)? randomIndex,
   }) => boundary(
-    () => guardedTransaction(_database, () async {
-      // The first write acquires SQLite's writer lock before reading the
-      // high-water index, including when another process has opened the store.
-      await _database.customStatement(
-        'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
-      );
-      await _requireMembership(view, parent.hex);
-      final rows =
-          await (_database.select(_database.derivations)..where(
-                (d) =>
-                    d.parentFingerprint.equals(parent.hex) &
-                    d.application.equals(application),
-              ))
-              .get();
-      var index = 0;
-      for (final row in rows) {
-        final previous = _decode(row).index;
-        if (previous == null) throw const _InvalidDerivation();
-        if (previous >= index) index = previous + 1;
-      }
-      if (index >= 0x80000000) throw const _InvalidDerivation();
-      final path = "$prefix/$index'";
-      final record = DerivationsCompanion.insert(
-        parentFingerprint: parent.hex,
-        path: path,
-        application: application,
-        status: 'active',
-        alias: Value(alias),
-      );
-      return _decode(
-        await _database.into(_database.derivations).insertReturning(record),
-      );
-    }),
+    () => guardedTransaction(
+      _database,
+      () async {
+        // The first write acquires SQLite's writer lock before reading the
+        // high-water index, including when another process has opened the store.
+        await _database.customStatement(
+          'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
+        );
+        await _requireMembership(view, parent.hex);
+        final rows =
+            await (_database.select(_database.derivations)..where(
+                  (d) =>
+                      d.parentFingerprint.equals(parent.hex) &
+                      d.application.equals(application),
+                ))
+                .get();
+        var index = 0;
+        final used = <int>{};
+        for (final row in rows) {
+          final previous = _decode(row).index;
+          if (previous == null) throw const _InvalidDerivation();
+          used.add(previous);
+          if (randomIndex == null && previous >= index) index = previous + 1;
+        }
+        if (randomIndex != null) {
+          var attempts = 0;
+          do {
+            if (attempts++ == 128) throw const _InvalidDerivation();
+            index = randomIndex(1 << 31);
+          } while (used.contains(index));
+        }
+        if (index >= 0x80000000) throw const _InvalidDerivation();
+        final path = "$prefix/$index'";
+        final record = DerivationsCompanion.insert(
+          parentFingerprint: parent.hex,
+          path: path,
+          application: application,
+          status: 'active',
+          alias: Value(alias),
+        );
+        return _decode(
+          await _database.into(_database.derivations).insertReturning(record),
+        );
+      },
+      // The metadata backup's own reservation is recorded by the run that
+      // archives it: publishing it would schedule an extra run after an upload.
+      derivationsChanged: () => application != 'backup_data',
+    ),
     orElse: StoreSecretFailure.new,
   );
 
@@ -151,6 +214,7 @@ final class DerivationRepository {
       }
     }
     final merged = await boundary<DerivationMergeReport?>(() async {
+      var changed = false;
       try {
         return await guardedTransaction(_database, () async {
           await _database.customStatement(
@@ -212,12 +276,13 @@ final class DerivationRepository {
                 ))
                 .write(change);
           }
+          changed = inserts.isNotEmpty || updates.isNotEmpty;
           return DerivationMergeReport(
             added: inserts.length,
             updated: updates.length,
             unchanged: unchanged,
           );
-        });
+        }, derivationsChanged: () => changed);
       } on _IncompatibleArchive {
         return null;
       }
@@ -235,20 +300,25 @@ final class DerivationRepository {
     required String path,
     required DerivationsCompanion change,
   }) => boundary(
-    () => guardedTransaction(_database, () async {
-      await _database.customStatement(
-        'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
-      );
-      await _requireMembership(view, parentFingerprint);
-      final count =
-          await (_database.update(_database.derivations)..where(
-                (d) =>
-                    d.parentFingerprint.equals(parentFingerprint) &
-                    d.path.equals(path),
-              ))
-              .write(change);
-      if (count != 1) throw const _InvalidDerivation();
-    }),
+    () => guardedTransaction(
+      _database,
+      () async {
+        await _database.customStatement(
+          'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
+        );
+        await _requireMembership(view, parentFingerprint);
+        final count =
+            await (_database.update(_database.derivations)..where(
+                  (d) =>
+                      d.parentFingerprint.equals(parentFingerprint) &
+                      d.path.equals(path),
+                ))
+                .write(change);
+        if (count != 1) throw const _InvalidDerivation();
+      },
+      // A rename or a status change is user metadata like any other.
+      derivationsChanged: () => true,
+    ),
     orElse: StoreSecretFailure.new,
   );
 
@@ -281,9 +351,7 @@ final class _IncompatibleArchive implements Exception {
 /// Restrictiveness order: a merge never moves a child toward `active`.
 const _statuses = {'active': 0, 'inactive': 1, 'revoked': 2};
 
-/// The only paths this app allocates: `128169'/<16..64>'/<i>'` (hex) and
-/// `39'/<language 0..9>'/<12|15|18|21|24>'/<i>'` (bip39), hardened and
-/// canonical, with an index below 2^31 and no leading zeros.
+/// Checks the hardened application-specific path for each kind of registry entry.
 bool isCanonicalDerivation(String application, String path) {
   final segments = path.split('/');
   final numbers = <int>[];
@@ -304,6 +372,10 @@ bool isCanonicalDerivation(String application, String path) {
           numbers[0] == 39 &&
           numbers[1] <= 9 &&
           const {12, 15, 18, 21, 24}.contains(numbers[2]),
+    'backup_money' =>
+      numbers.length == 3 && numbers[0] == 1608 && numbers[1] == 0,
+    'backup_data' =>
+      numbers.length == 3 && numbers[0] == 1608 && numbers[1] == 1,
     _ => false,
   };
 }

@@ -191,10 +191,15 @@ void main() {
     await tester.tap(find.text('Get started'));
     await tester.pump();
     expect(repository.attempts, 1);
-    expect(find.text('Saving your preferences…'), findsOneWidget);
+    expect(find.byType(PageView), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Saving your preferences…'), findsNothing);
     repository.write.completeError(Exception('write failed'));
     await tester.pumpAndSettle();
     expect(find.text('Couldn’t save your preferences.'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Retry'), findsOneWidget);
     repository.write = Completer<void>();
     await tester.tap(find.text('Retry'));
     await tester.pump();
@@ -202,7 +207,10 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(repository.attempts, 2);
-    expect(find.text('Starting your wallet…'), findsOneWidget);
+    expect(find.byType(PageView), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Starting your wallet…'), findsNothing);
   });
 }
 

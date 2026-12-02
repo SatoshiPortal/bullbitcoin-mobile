@@ -97,7 +97,6 @@
   "backupCardSubtitle": "Haz una copia de seguridad de tu billetera ahora.",
   "backupSettingsMoneySection": "Copia de seguridad de los fondos",
   "backupSettingsDataSection": "Copia de seguridad de los datos",
-  "backupSettingsAutomaticBackup": "Copia de seguridad automática",
   "backupWarningBackupLater": "NO, ENTIENDO EL RIESGO",
   "backupWarningBackupNow": "SÍ",
   "backupWarningDescription": "Sin una copia de seguridad, perderás el acceso a tus bitcoin si:",

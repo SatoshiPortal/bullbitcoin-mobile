@@ -395,7 +395,18 @@ class _Body extends StatelessWidget {
     if (_serverPhase == _PhaseState.failed) {
       // Only blame the server when Tor actually reached readiness.
       if (_tor is! tor.TorReady && _tor is! tor.TorUninitialized) {
-        return context.loc.recoverbullTorCantStart;
+        // Name the Tor failure instead of one catch-all: a timeout, a local
+        // start failure and a stop need different reactions from the user.
+        final torFailure = switch (_tor) {
+          tor.TorUnavailable(:final failure) => failure,
+          _ => null,
+        };
+        return switch (torFailure) {
+          tor.TorBootstrapTimeoutFailure() =>
+            context.loc.recoverbullTorTimedOut,
+          tor.TorStorageFailure() => context.loc.recoverbullTorStorage,
+          _ => context.loc.recoverbullTorCantStart,
+        };
       }
       return switch (state.failure) {
         KeyServerFailure(cause: _?) && final failure => failure.toTranslated(

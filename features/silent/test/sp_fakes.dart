@@ -424,6 +424,9 @@ class FakeSpAccountRepository
   @override
   void notifyBalanceChanged(Sats totalUnifiedSat) =>
       _updates.add(SilentBalanceChanged(totalUnifiedSat));
+
+  void notifyChainTipChanged(int tip) =>
+      _updates.add(SilentChainTipChanged(tip));
 }
 
 /// In-memory fake of [SpBackendConfigRepository]. Holds one config; [fetch]

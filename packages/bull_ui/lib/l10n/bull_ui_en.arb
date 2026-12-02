@@ -188,5 +188,8 @@
   "amountLeaveMax": "Leave MAX to enter a fiat amount",
   "@amountLeaveMax": {
     "description": "Why fiat currency choices are disabled while sending the whole balance"
-  }
+  },
+  "setupHeader": "Set up",
+  "setupStorageChip": "STORAGE",
+  "setupWalletChip": "WALLET"
 }

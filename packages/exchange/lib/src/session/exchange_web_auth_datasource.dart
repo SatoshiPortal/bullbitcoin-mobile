@@ -27,7 +27,7 @@ final class ExchangeWebAuthDatasource {
         xhr.setRequestHeader('Content-Type', 'application/json');
         xhr.withCredentials = true;
         try {
-          xhr.send(JSON.stringify({apiKeyName: 'test-key-' + new Date().getTime()}));
+          xhr.send(JSON.stringify({apiKeyName: 'bullbitcoin-mobile-' + new Date().getTime()}));
           if (xhr.status >= 200 && xhr.status < 300) return xhr.responseText;
         } catch (_) {}
         return JSON.stringify({error: 'Authentication request failed'});

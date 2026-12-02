@@ -126,6 +126,7 @@ final class Engine {
   final LabelBackupsFixture? real;
   late final MetadataBackupSecrets secretsPort = MetadataBackupSecrets(
     phone.inventory,
+    phone.secrets,
   );
   late final BackupMetadataStore store = BackupMetadataStore(
     path: phone.journalPath,
@@ -136,7 +137,6 @@ final class Engine {
         wallets: () => phone.inventory.metadataBackupWallets(phone.secrets),
         store: store,
         secrets: secretsPort,
-        hasSilentPaymentsWallet: () async => false,
         defaultBitcoinWalletLabel: 'Default',
         unnamedWalletLabel: 'Unnamed',
         backupVerified: (_, _) async => true,
@@ -154,7 +154,7 @@ final class Engine {
         inventory: inventoryPort,
         labels: labelsPort,
         secrets: secretsPort,
-        codec: const Bip138BackupMetadataCodec(),
+        codec: const SeedBackupMetadataCodec(),
         storages: [storage],
       );
 

@@ -3,6 +3,7 @@ import 'package:onboarding/src/onboarding_l10n.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
 import 'package:onboarding/src/ui/widgets/create_wallet_button.dart';
 import 'package:onboarding/src/ui/widgets/recover_backup_button.dart';
+import 'package:onboarding/src/ui/widgets/onboarding_setup_scene.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,68 +31,89 @@ class OnboardingSplash extends StatelessWidget {
   final WidgetBuilder advancedOptions;
   @override
   Widget build(BuildContext context) {
+    final provisioning =
+        !loading &&
+        context.select(
+          (OnboardingBloc bloc) =>
+              bloc.state.step == OnboardingStep.create &&
+              (bloc.state.onboardingStepStatus ==
+                      OnboardingStepStatus.loading ||
+                  bloc.state.onboardingStepStatus ==
+                      OnboardingStepStatus.success ||
+                  bloc.state.onboardingStepStatus ==
+                      OnboardingStepStatus.failed),
+        );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         body: Stack(
           children: [
-            _BG(background),
-            Center(
-              child: Column(
-                mainAxisAlignment: .spaceEvenly,
+            ExcludeSemantics(
+              excluding: provisioning,
+              child: Stack(
                 children: [
-                  const Spacer(flex: 2),
-                  logo,
-                  const Gap(36),
-                  BullText(
-                    context.loc.onboardingBullBitcoin,
-                    style: TextStyle(
-                      fontFamily: BullTypography.brandFamily,
-                      fontSize: 54, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
-                      fontWeight: .w500,
-                      color: context.appColors.onPrimaryFixed,
-                      height: 1,
-                    ),
-                  ),
-                  BullText(
-                    context.loc.onboardingOwnYourMoney,
-                    style: TextStyle(
-                      fontFamily: BullTypography.brandFamily,
-                      fontSize: 40, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
-                      fontWeight: .w500,
-                      color: context.appColors.secondaryFixed,
-                      height: 1,
-                    ),
-                  ),
-                  const Gap(10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 48),
-                    child: BullText(
-                      context.loc.onboardingSplashDescription,
-                      style: context.bullType.caption,
-                      color: context.appColors.onPrimaryFixed,
-                      textAlign: .center,
-                      maxLines: 2,
-                    ),
-                  ),
-                  const Spacer(flex: 2),
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 16,
-                      right: 16,
-                      bottom: 40,
-                    ),
-                    child: Theme(
-                      data: AppTheme.themeData(AppThemeType.light),
-                      child: _Actions(
-                        loading: loading,
-                        advancedOptions: advancedOptions,
-                      ),
+                  _BG(background),
+                  Center(
+                    child: Column(
+                      mainAxisAlignment: .spaceEvenly,
+                      children: [
+                        const Spacer(flex: 2),
+                        logo,
+                        const Gap(36),
+                        BullText(
+                          context.loc.onboardingBullBitcoin,
+                          style: TextStyle(
+                            fontFamily: BullTypography.brandFamily,
+                            fontSize: 54, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
+                            fontWeight: .w500,
+                            color: context.appColors.onPrimaryFixed,
+                            height: 1,
+                          ),
+                        ),
+                        BullText(
+                          context.loc.onboardingOwnYourMoney,
+                          style: TextStyle(
+                            fontFamily: BullTypography.brandFamily,
+                            fontSize: 40, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
+                            fontWeight: .w500,
+                            color: context.appColors.secondaryFixed,
+                            height: 1,
+                          ),
+                        ),
+                        const Gap(10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 48),
+                          child: BullText(
+                            context.loc.onboardingSplashDescription,
+                            style: context.bullType.caption,
+                            color: context.appColors.onPrimaryFixed,
+                            textAlign: .center,
+                            maxLines: 2,
+                          ),
+                        ),
+                        const Spacer(flex: 2),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: 16,
+                            right: 16,
+                            bottom: 40,
+                          ),
+                          child: Theme(
+                            data: AppTheme.themeData(AppThemeType.light),
+                            child: _Actions(
+                              loading: loading,
+                              advancedOptions: advancedOptions,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
+            if (provisioning)
+              const Positioned.fill(child: OnboardingSetupScene()),
           ],
         ),
       ),
