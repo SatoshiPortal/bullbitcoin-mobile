@@ -621,13 +621,12 @@ final class _SendPaymentSession {
                   },
                   null => null,
                 },
-                // Coins belong to a wallet, picked once the address is in:
-                // say so instead of a tap that does nothing.
-                onCoins: state.selectedBitcoinWallet == null
-                    ? () => BullSnackBar.show(
-                        sheetContext,
-                        message: context.loc.sendCoinsNeedRecipient,
-                      )
+                // Before a wallet is picked, Coins opens for the user's Bitcoin
+                // wallet, asking which one when there are several.
+                onCoins:
+                    state.selectedBitcoinWallet == null &&
+                        coinsWallets(state).isEmpty
+                    ? null
                     : () async {
                         if (_openingCoins) return;
                         _openingCoins = true;
@@ -781,11 +780,81 @@ final class _SendPaymentSession {
     timer?.cancel();
     if (custom && !_disposed) cancelDraft();
     if (openCoins == true && !_disposed && context.mounted) {
-      final wallet = cubit.state.selectedBitcoinWallet;
-      if (wallet != null) {
+      final wallet =
+          cubit.state.selectedBitcoinWallet ?? await chooseCoinsWallet(context);
+      if (wallet != null && !_disposed && context.mounted) {
         SendPaymentUi.of(context).openCoins(context, wallet.key);
       }
     }
+  }
+
+  /// The Bitcoin wallets whose coins can pay the entered recipient: on its
+  /// network, including a payment request that sets its own amount.
+  List<SendSource> coinsWallets(SendState state) {
+    final network = switch (state.paymentRequest) {
+      Bip21PaymentRequest(network: final chains.BitcoinNetwork network) =>
+        network,
+      final request => const InternalRecipientPolicy().network(request),
+    };
+    return [
+      for (final wallet in state.wallets)
+        if (!wallet.isLiquid &&
+            (network == null || wallet.network.env == network.env))
+          wallet,
+    ];
+  }
+
+  /// Returns the only Bitcoin wallet, or the one the user picks.
+  Future<SendSource?> chooseCoinsWallet(BuildContext context) async {
+    final wallets = coinsWallets(cubit.state);
+    if (wallets.length < 2) return wallets.firstOrNull;
+    return BullBottomSheet.show<SendSource>(
+      context: context,
+      child: Builder(
+        builder: (sheetContext) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(BullSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    context.loc.sendCoinsInstead,
+                    style: context.bullType.subtitle,
+                  ),
+                ),
+                const Gap(BullSpacing.md),
+                for (final wallet in wallets) ...[
+                  BullBorderedTile(
+                    onTap: () => Navigator.of(sheetContext).pop(wallet),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          wallet.displayLabel(context),
+                          style: context.bullType.body.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          wallet.typeLabel(context),
+                          style: context.bullType.label.copyWith(
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Gap(BullSpacing.xs),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<bool> confirmLeave(BuildContext context) async {

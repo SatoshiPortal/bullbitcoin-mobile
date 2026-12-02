@@ -8,6 +8,8 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 
 import '../testing/send_source_fixture.dart';
 
+import 'package:send/src/payment/domain/send_source.dart';
+
 import 'package:go_router/go_router.dart';
 
 import 'dart:async';
@@ -971,22 +973,154 @@ void main() {
     expect(find.byType(SendPaymentPage), findsOneWidget);
   });
 
-  testWidgets('Send UTXOs instead asks for an address first', (tester) async {
-    await pump(
-      tester,
+  SendState beforeWalletPick(List<SendSource> wallets) =>
       state(step: SendStep.address).copyWith(
         selectedWallet: null,
+        wallets: wallets,
+        copiedRawPaymentRequest: 'bc1qfixture',
         amount: '',
         recipientDrafts: [],
         recipientAmountsSat: [],
+      );
+
+  testWidgets(
+    'Send UTXOs instead opens Coins of the only Bitcoin wallet before a pick',
+    (tester) async {
+      Object? source;
+      final router = GoRouter(
+        initialLocation: '/send',
+        routes: [
+          GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+          GoRoute(
+            path: '/coins',
+            name: 'coins',
+            builder: (_, state) {
+              source = state.extra;
+              return const Scaffold(body: Text('Coins destination'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await pump(tester, beforeWalletPick([wallet]), router: router);
+      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send UTXOs instead'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Coins'));
+      await tester.pumpAndSettle();
+      expect(source, WalletKey(id: wallet.id, network: wallet.network));
+    },
+  );
+
+  testWidgets(
+    'Send UTXOs instead asks which Bitcoin wallet when there are several',
+    (tester) async {
+      final second = sendSourceFixture(
+        id: 'second',
+        network: BitcoinNetwork.mainnet,
+        balanceSat: BigInt.from(500000),
+        label: 'Savings',
+      );
+      final liquid = sendSourceFixture(
+        id: 'liquid',
+        network: LiquidNetwork.mainnet,
+        balanceSat: BigInt.from(500000),
+        label: 'Instant',
+      );
+      Object? source;
+      final router = GoRouter(
+        initialLocation: '/send',
+        routes: [
+          GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+          GoRoute(
+            path: '/coins',
+            name: 'coins',
+            builder: (_, state) {
+              source = state.extra;
+              return const Scaffold(body: Text('Coins destination'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await pump(
+        tester,
+        beforeWalletPick([wallet, second, liquid]),
+        router: router,
+      );
+      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send UTXOs instead'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Coins'));
+      await tester.pumpAndSettle();
+
+      // The picker lists the Bitcoin wallets only.
+      expect(find.text('Savings'), findsOneWidget);
+      expect(find.text('Instant'), findsNothing);
+      await tester.tap(find.text('Savings'));
+      await tester.pumpAndSettle();
+      expect(source, WalletKey(id: second.id, network: second.network));
+    },
+  );
+
+  testWidgets('Send UTXOs instead offers only wallets on the request network', (
+    tester,
+  ) async {
+    final savings = sendSourceFixture(
+      id: 'savings',
+      network: BitcoinNetwork.mainnet,
+      balanceSat: BigInt.from(500000),
+      label: 'Savings',
+    );
+    final regtest = sendSourceFixture(
+      id: 'regtest',
+      network: BitcoinNetwork.regtest,
+      balanceSat: BigInt.from(500000),
+      label: 'Regtest',
+    );
+    Object? source;
+    final router = GoRouter(
+      initialLocation: '/send',
+      routes: [
+        GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          path: '/coins',
+          name: 'coins',
+          builder: (_, state) {
+            source = state.extra;
+            return const Scaffold(body: Text('Coins destination'));
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    // A mainnet request that sets its own amount.
+    await pump(
+      tester,
+      beforeWalletPick([wallet, savings, regtest]).copyWith(
+        paymentRequest: const PaymentRequest.bip21(
+          network: BitcoinNetwork.mainnet,
+          uri: 'bitcoin:bc1qfixture?amount=0.0001',
+          address: 'bc1qfixture',
+          amountSat: 10000,
+        ),
       ),
+      router: router,
     );
     await tester.tap(find.byType(BullSettingsEntryTile));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send UTXOs instead'));
-    await tester.pump();
-    expect(find.text('Enter an address first'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Coins'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Savings'), findsOneWidget);
+    expect(find.text('Regtest'), findsNothing);
+    await tester.tap(find.text('Savings'));
+    await tester.pumpAndSettle();
+    expect(source, WalletKey(id: savings.id, network: savings.network));
   });
 
   testWidgets('Advanced settings opens and reopens without a wallet', (

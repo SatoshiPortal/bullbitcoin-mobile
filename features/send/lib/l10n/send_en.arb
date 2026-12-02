@@ -1004,10 +1004,6 @@
   "@sendCustomSubOne": {},
   "sendPaymentChanged": "The payment changed. Please check it again.",
   "@sendPaymentChanged": {},
-  "sendCoinsNeedRecipient": "Enter an address first",
-  "@sendCoinsNeedRecipient": {
-    "description": "Snackbar when Send UTXOs instead is tapped before a recipient picks the wallet"
-  },
   "sendCustomMinimumRate": "Minimum {rate} sat/vB.",
   "@sendCustomMinimumRate": {
     "placeholders": {

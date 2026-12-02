@@ -257,7 +257,6 @@
   "sendCustomSizeUnavailable": "Saisissez d’abord un montant pour calculer la taille de la transaction.",
   "sendCustomSubOne": "Les transactions sous 1 sat/vB peuvent prendre plus de temps à confirmer.",
   "sendPaymentChanged": "Le paiement a changé. Vérifiez-le à nouveau.",
-  "sendCoinsNeedRecipient": "Saisissez d'abord une adresse",
   "sendCustomMinimumRate": "Minimum {rate} sat/vB.",
   "sendCustomMinimumTotal": "Minimum {amount} sats ({rate} sat/vB).",
   "sendEdit": "Modifier",
