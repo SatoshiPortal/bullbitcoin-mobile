@@ -99,18 +99,14 @@ void main() {
   }
 
   test(
-    'copies all raw fields including unknown network and cache nulls',
+    'copies the seven transaction columns and leaves the legacy cache intact',
     () async {
       legacy();
       expect(await owner.importLegacy(source()), isA<Ok>());
       final current = await store();
       final old = sqlite3.open(source().file.path, mode: OpenMode.readOnly);
       try {
-        for (final table in [
-          'electrum_servers',
-          'electrum_settings',
-          'transactions',
-        ]) {
+        for (final table in ['electrum_servers', 'electrum_settings']) {
           final actual = await current.database
               .customSelect('SELECT * FROM $table ORDER BY 1')
               .get();
@@ -122,6 +118,46 @@ void main() {
                 .toList(),
           );
         }
+        const transactionColumns = 'txid,version,size,vsize,locktime,vin,vout';
+        expect(
+          (await current.database
+                  .customSelect(
+                    'SELECT $transactionColumns FROM transactions '
+                    'ORDER BY $transactionColumns',
+                  )
+                  .get())
+              .map((row) => row.data.values.toList())
+              .toList(),
+          old
+              .select(
+                'SELECT $transactionColumns FROM transactions '
+                'ORDER BY $transactionColumns',
+              )
+              .map((row) => row.values.toList())
+              .toList(),
+        );
+        expect(
+          (await current.database
+                  .customSelect(
+                    "SELECT name FROM pragma_table_info('transactions')",
+                  )
+                  .get())
+              .map((row) => row.read<String>('name'))
+              .toList(),
+          ['txid', 'version', 'size', 'vsize', 'locktime', 'vin', 'vout'],
+        );
+        // The legacy-only columns are neither required nor altered.
+        expect(
+          old
+              .select(
+                'SELECT blockhash,height,confirmations,time,blocktime '
+                'FROM transactions',
+              )
+              .single
+              .values
+              .toList(),
+          [null, null, 0, null, 99],
+        );
         expect(
           await owner.receipt(),
           isA<Ok<OwnerReadiness, LegacyImportFailure>>().having(

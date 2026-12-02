@@ -115,7 +115,7 @@ Future<Result<OwnerReadiness, LegacyImportFailure>> readElectrumReadiness(
 const _columns = {
   'electrum_servers': 'url,network,priority,is_custom',
   'electrum_settings': 'network,validate_domain,stop_gap,timeout,retry,socks5',
-  'transactions': 'txid,version,size,vsize,locktime,vin,vout,blockhash,height,confirmations,time,blocktime',
+  'transactions': 'txid,version,size,vsize,locktime,vin,vout',
 };
 
 final class _PreparedElectrum implements PreparedOwner {

@@ -123,11 +123,11 @@ void main() {
           expect(
             (await probe
                     .customSelect(
-                      "SELECT size,vin,height FROM transactions WHERE txid='cache-later'",
+                      "SELECT size,vin FROM transactions WHERE txid='cache-later'",
                     )
                     .getSingle())
                 .data,
-            {'size': '00042', 'vin': ' [ ] ', 'height': null},
+            {'size': '00042', 'vin': ' [ ] '},
           );
           expect(
             (await probe

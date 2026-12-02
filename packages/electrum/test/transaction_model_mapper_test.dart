@@ -74,27 +74,4 @@ void main() {
       expect(output.scriptPubKey.bytes, vout[index].scriptPubKey.bytes);
     }
   });
-
-  test('toEntity ignores the nullable confirmation columns', () {
-    final row = TransactionModel(
-      txid: txid,
-      version: 2,
-      size: '10',
-      vsize: '10',
-      locktime: 5,
-      vin: json.encode(const <TxVin>[].map((e) => e.toJson()).toList()),
-      vout: json.encode(const <TxVout>[].map((e) => e.toJson()).toList()),
-      blockhash: '00ff',
-      height: 800000,
-      confirmations: 6,
-      time: 1700000000,
-      blocktime: 1700000000,
-    );
-
-    final entity = TransactionModelExtension.toEntity(row);
-
-    expect(entity.locktime, 5);
-    expect(entity.vin, isEmpty);
-    expect(entity.vout, isEmpty);
-  });
 }
