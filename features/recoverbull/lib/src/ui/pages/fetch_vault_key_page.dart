@@ -171,12 +171,11 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
         );
         navigator.pop();
       case _Revealed(:final key):
+        final copiedMessage = RecoverBullFlowScope.of(context).copiedMessage;
         await navigator.pushReplacement(
           MaterialPageRoute<void>(
-            builder: (_) => ViewVaultKeyPage(
-              vaultKey: key,
-              copiedMessage: RecoverBullFlowScope.of(context).copiedMessage,
-            ),
+            builder: (_) =>
+                ViewVaultKeyPage(vaultKey: key, copiedMessage: copiedMessage),
           ),
         );
       case _NeedsPassphrase(:final key, :final settings, :final network):
