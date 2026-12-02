@@ -3,4 +3,4 @@ library;
 
 export 'src/domain/wizard_failure.dart';
 export 'src/ui/wizard_branding.dart';
-export 'src/wizard_feature.dart' show WizardFeature;
+export 'src/wizard_feature.dart' show WizardFeature, WizardRun;

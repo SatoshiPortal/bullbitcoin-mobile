@@ -1,4 +1,4 @@
-import 'package:primitives/primitives.dart' show Err;
+import 'package:primitives/primitives.dart' show Err, Ok;
 
 import 'dart:async';
 import 'dart:io';
@@ -9,7 +9,8 @@ import 'package:startup/startup.dart'
     show
         AppInitErrorScreen,
         InventoryRecoveryRequired,
-        InventoryUnreadableScreen;
+        InventoryUnreadableScreen,
+        StartupProgressController;
 import 'package:settings/settings.dart';
 import 'package:bb_mobile/init.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -186,19 +187,29 @@ Future<bool> _prepareStartup() async {
     _showInitError(failure);
     return false;
   }
-  if (await Bull.init(
-        retryStorage: _retryStorage,
-        blockedInventory: _blockedInventory,
-        wizard: wizard,
-      )
-      case Err(:final failure)) {
-    log.severe(
-      message: 'App Init Error',
-      error: failure,
-      trace: StackTrace.current,
-    );
-    _showInitError(failure);
-    return false;
+  final controller = StartupProgressController();
+  try {
+    if (startup case Ok(value: WizardRun.completed)) {
+      controller.showPreparing();
+    }
+    if (await Bull.init(
+          retryStorage: _retryStorage,
+          blockedInventory: _blockedInventory,
+          progress: controller,
+          wizard: wizard,
+        )
+        case Err(:final failure)) {
+      log.severe(
+        message: 'App Init Error',
+        error: failure,
+        trace: StackTrace.current,
+      );
+      _showInitError(failure);
+      return false;
+    }
+    await controller.finish();
+  } finally {
+    controller.close();
   }
   return true;
 }

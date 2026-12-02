@@ -19,7 +19,11 @@ void main() {
         exchangeAllowed: false,
         branding: testBranding,
       ),
-      isA<Ok<void, WizardFailure>>(),
+      isA<Ok<WizardRun, WizardFailure>>().having(
+        (result) => result.value,
+        'run',
+        WizardRun.skipped,
+      ),
     );
   });
 
@@ -52,7 +56,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Skip'));
       await tester.pump();
-      expect(await startup, isA<Ok<void, WizardFailure>>());
+      expect(
+        await startup,
+        isA<Ok<WizardRun, WizardFailure>>().having(
+          (result) => result.value,
+          'run',
+          WizardRun.completed,
+        ),
+      );
       expect(
         await wizard.readReportingConsent(),
         isA<Ok<bool?, WizardFailure>>().having(
