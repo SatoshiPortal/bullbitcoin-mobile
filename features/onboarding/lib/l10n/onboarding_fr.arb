@@ -48,5 +48,17 @@
   "receiveLiquid": "Liquid",
   "walletDeletionErrorWalletNotFound": "Le portefeuille que vous essayez de supprimer n'existe pas.",
   "walletDetailsWalletFingerprintLabel": "Empreinte du portefeuille",
-  "walletLoadFailed": "Vos portefeuilles n'ont pas pu être chargés. Vérifiez votre connexion et réessayez."
+  "walletLoadFailed": "Vos portefeuilles n'ont pas pu être chargés. Vérifiez votre connexion et réessayez.",
+  "setupSettingUpWallet": "Configuration du portefeuille",
+  "setupReady": "Prêt",
+  "setupSecretPaused": "Configuration du secret en pause",
+  "setupBitcoinPaused": "Configuration Bitcoin en pause",
+  "setupLiquidPaused": "Configuration Liquid en pause",
+  "setupBackupPaused": "Vérification de sauvegarde en pause",
+  "setupBack": "Retour",
+  "setupSecret": "Secret",
+  "setupBitcoin": "Bitcoin",
+  "setupLiquid": "Liquid",
+  "setupBackup": "Vérification de sauvegarde",
+  "setupWallet": "Portefeuille"
 }

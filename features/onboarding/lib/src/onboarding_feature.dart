@@ -16,6 +16,7 @@ import 'domain/usecases/recover_onboarding_wallet_usecase.dart';
 import 'domain/usecases/scan_onboarding_wallet_usecase.dart';
 import 'onboarding_navigation.dart';
 import 'presentation/bloc/onboarding_bloc.dart';
+import 'presentation/await_finale.dart';
 import 'presentation/onboarding_failure_l10n.dart';
 import 'ui/screens/advanced_options.dart';
 import 'ui/screens/empty_network_wallets.dart';
@@ -128,11 +129,23 @@ OnboardingFeature mountOnboardingRoutes({
               BlocListener<OnboardingBloc, OnboardingState>(
                 listenWhen: (previous, current) =>
                     !previous.isSuccess && current.isSuccess,
-                listener: (context, _) => onWalletReady(context),
+                listener: (context, _) async {
+                  final bloc = context.read<OnboardingBloc>();
+                  await awaitFinale(
+                    bloc.waitForSetupAnimation(),
+                    cap: const Duration(milliseconds: 1500),
+                    reduced:
+                        MediaQuery.disableAnimationsOf(context) ||
+                        MediaQuery.reduceMotionOf(context),
+                  );
+                  if (context.mounted && !bloc.isClosed) onWalletReady(context);
+                },
               ),
               BlocListener<OnboardingBloc, OnboardingState>(
                 listenWhen: (previous, current) =>
                     previous.failure != current.failure &&
+                    current.onboardingStepStatus !=
+                        OnboardingStepStatus.failed &&
                     current.failure != null,
                 listener: (context, state) {
                   if (state.failure case final failure?) {

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullPaymentPhase, BullPaymentTransition, bullUiLocalizationsDelegates;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +26,7 @@ void main() {
   ) async {
     var commands = 0;
     final feature = _mount(
-      create: () async {
+      create: ({observer}) async {
         commands++;
         return const Ok(null);
       },
@@ -33,6 +35,8 @@ void main() {
             required mnemonicWords,
             required language,
             required passphrase,
+            observer,
+            onBackup,
           }) async {
             commands++;
             return const Ok(null);
@@ -71,12 +75,14 @@ void main() {
     var recovered = 0;
     var ready = 0;
     final feature = _mount(
-      create: () async => fail('Unexpected wallet creation'),
+      create: ({observer}) async => fail('Unexpected wallet creation'),
       recover:
           ({
             required mnemonicWords,
             required language,
             required passphrase,
+            observer,
+            onBackup,
           }) async {
             recovered++;
             expect(mnemonicWords, ['word']);
@@ -101,10 +107,13 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       MaterialApp.router(
+        builder: (context, child) =>
+            TickerMode(enabled: false, child: child ?? const SizedBox()),
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: const [
           OnboardingLocalizations.delegate,
           MnemonicEntryLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
           ...GlobalMaterialLocalizations.delegates,
         ],
         routerConfig: router,
@@ -118,6 +127,14 @@ void main() {
       passphrase: '',
       language: bip39.Language.english,
     ));
+    await tester.pump();
+    await tester.pump();
+    final transition = tester.widget<BullPaymentTransition>(
+      find.byType(BullPaymentTransition),
+    );
+    expect(transition.phase, BullPaymentPhase.success);
+    expect(ready, 0);
+    transition.onDone();
     await tester.pumpAndSettle();
     expect(find.text('Wallet ready'), findsOneWidget);
     expect(recovered, 1);
