@@ -83,7 +83,8 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
 
   void _updateIntro() {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (_reduced ||
+    if (widget.network.isSetup ||
+        _reduced ||
         _canAdvance ||
         !_visible ||
         (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
@@ -108,7 +109,8 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
 
   @override
   Widget build(BuildContext context) {
-    final showIntro = !_reduced && !_canAdvance;
+    final showIntro =
+        widget.progress?.setup == null && !_reduced && !_canAdvance;
     final palette =
         Theme.of(context).extension<PaymentAnimationPalette>() ??
         PaymentAnimationPalette.standard;

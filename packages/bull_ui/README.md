@@ -84,3 +84,17 @@ The public barrel groups components by role.
 **Chrome** — `BullScaffold`, `BullTopBar`, `BullSelectionActionBar`.
 
 **Support** — `BullSupportButton` (`.big`, `.icon`, `.text`, `.tile`) and `BullSupportScope`, which the app places above its screens to supply the contact-support action. Without a scope the button renders disabled.
+
+### Setup scenes
+
+Use `BullPaymentTransition` with `appSetup` or `walletSetup` and matching typed details in `BullPaymentProgress.setup`. The caller owns the observations, localized labels, rail steps and navigation. Setup displays a localized “Set up” heading and STORAGE or WALLET chip instead of the payment descriptor and technical status tag.
+
+`BullAppSetupScene` takes ordered owner IDs, labels, phases and owner states `pending`, `inFlight`, `admitted` or `failed`; `BullSetupArchFailure` identifies a centre or crown failure. `BullWalletSetupScene` takes ordered account IDs, labels, accents and states `absent`, `creating`, `ready` or `failed`; its secret and backup states also represent failure. Admission origin and whether an account already existed remain caller-owned facts.
+
+Use stable, unique, nonempty IDs. Duplicate or empty IDs trigger programmer assertions in debug and a degraded fault pose in release. Labels and the success badge are positioned against scene geometry and frame brackets; dense account lists remain within the frame.
+
+The canvas is excluded from semantics. Supply a localized, actionable announcement through `status`; the rail announces its own step summary. Failure actions remain owned by the caller and can use the `bottom` slot.
+
+On success the scene plays a short finale without flashing or redrawing acquired wallet marks, stops its ticker and calls `onDone` once. Reduced motion shows the final pose immediately; the caller owns any additional hold.
+
+The animation palette is the same in light and dark themes.

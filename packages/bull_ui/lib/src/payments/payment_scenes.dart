@@ -19,6 +19,10 @@ enum BullPaymentNetwork {
   boltz,
   payjoin,
   arkExit,
+  appSetup,
+  walletSetup;
+
+  bool get isSetup => this == appSetup || this == walletSetup;
 }
 
 enum BullPaymentPhase { initiated, sending, success, failed }
@@ -162,26 +166,36 @@ class PaymentSceneText {
   }) {
     final incoming = direction == BullPaymentDirection.incoming;
     final exiting = network == BullPaymentNetwork.arkExit;
-    final fallback = switch (phase) {
-      BullPaymentPhase.initiated => l10n.paymentTagPreparing,
-      BullPaymentPhase.sending =>
-        exiting
-            ? l10n.paymentTagExiting
-            : incoming
-            ? l10n.paymentTagReceiving
-            : l10n.paymentTagSending,
-      BullPaymentPhase.success =>
-        exiting
-            ? l10n.paymentTagExited
-            : incoming
-            ? l10n.paymentTagReceived
-            : l10n.paymentTagSent,
-      BullPaymentPhase.failed => l10n.paymentTagFailed,
-    };
+    final fallback = network.isSetup
+        ? switch (phase) {
+            BullPaymentPhase.initiated => l10n.paymentTagPreparing,
+            BullPaymentPhase.sending => l10n.setupTagInProgress,
+            BullPaymentPhase.success =>
+              steps.isEmpty ? l10n.setupTagComplete : steps.last,
+            BullPaymentPhase.failed => l10n.paymentTagFailed,
+          }
+        : switch (phase) {
+            BullPaymentPhase.initiated => l10n.paymentTagPreparing,
+            BullPaymentPhase.sending =>
+              exiting
+                  ? l10n.paymentTagExiting
+                  : incoming
+                  ? l10n.paymentTagReceiving
+                  : l10n.paymentTagSending,
+            BullPaymentPhase.success =>
+              exiting
+                  ? l10n.paymentTagExited
+                  : incoming
+                  ? l10n.paymentTagReceived
+                  : l10n.paymentTagSent,
+            BullPaymentPhase.failed => l10n.paymentTagFailed,
+          };
     return PaymentSceneText(
       descriptor: descriptor != null && descriptor.isNotEmpty
           ? descriptor
           : switch (network) {
+              BullPaymentNetwork.appSetup => l10n.appSetupDescriptor,
+              BullPaymentNetwork.walletSetup => l10n.walletSetupDescriptor,
               BullPaymentNetwork.bitcoin => l10n.paymentNetworkBitcoin,
               BullPaymentNetwork.lightning => l10n.paymentNetworkLightning,
               BullPaymentNetwork.liquid => l10n.paymentNetworkLiquid,
@@ -232,6 +246,8 @@ class PaymentScenes {
     BullPaymentRefund? refund,
     BullPaymentStepState currentState = BullPaymentStepState.active,
     double? currentFraction,
+    BullSetupScene? setup,
+    BullSetupScene? previousSetup,
     PaymentSceneText text = const PaymentSceneText(),
     bool reduced = false,
   }) {
@@ -266,10 +282,51 @@ class PaymentScenes {
       palette,
       text,
       alert:
+          setup?.fault == true ||
           phase == BullPaymentPhase.failed &&
-          steps.refund != BullPaymentRefund.done,
+              steps.refund != BullPaymentRefund.done,
     );
     switch (network) {
+      case BullPaymentNetwork.appSetup:
+      case BullPaymentNetwork.walletSetup:
+        canvas.save();
+        final tilt =
+            reduced ||
+                setup?.fault == true ||
+                currentState == BullPaymentStepState.held
+            ? 0.0
+            : gx.clamp(-.35, .35);
+        if (network == BullPaymentNetwork.appSetup &&
+            setup is BullAppSetupScene) {
+          _appSetup(
+            canvas,
+            phase,
+            elapsed,
+            time,
+            palette,
+            steps,
+            setup,
+            tilt,
+            previousSetup,
+          );
+        } else if (network == BullPaymentNetwork.walletSetup &&
+            setup is BullWalletSetupScene) {
+          _walletSetup(
+            canvas,
+            phase,
+            elapsed,
+            time,
+            palette,
+            steps,
+            setup,
+            tilt,
+            previousSetup,
+          );
+        } else {
+          assert(false, 'Setup network requires matching setup scene details.');
+          _cross(canvas, const Offset(168, 322), palette.failure, 6);
+        }
+        canvas.restore();
       case BullPaymentNetwork.bitcoin:
         _bitcoin(
           canvas,
@@ -1889,4 +1946,695 @@ void _arkExit(
     key: 'exit|${s.count}|${s.labels.join(',')}',
     ink: () => layout.ink,
   );
+}
+
+// Angles advance from the left springer across the crown to the right springer.
+Offset _archPoint(double r, double a) =>
+    Offset(168 - r * math.cos(a), 322 - r * math.sin(a));
+
+List<Offset> _rib(double r, double from, double to, [int samples = 32]) => [
+  for (var i = 0; i <= samples; i++)
+    _archPoint(r, from + (to - from) * i / samples),
+];
+
+void _trace(
+  Canvas c,
+  List<Offset> points,
+  double fraction,
+  Color color,
+  double width,
+) => _traceTo(c, points, _length(points) * fraction, color, width);
+
+void _dash(Canvas c, List<Offset> points, Color color, [double width = 1]) =>
+    _dashed(c, points, 0, _length(points), color, width);
+
+void _face(Canvas c, List<Offset> points, Color fill) =>
+    c.drawPath(Path()..addPolygon(points, true), _fill(fill));
+
+void _section(Canvas c, List<Offset> quad, Color ink, double elapsed) {
+  for (var i = 1; i <= 6; i++) {
+    final t = i / 7;
+    final start = Offset.lerp(quad[0], quad[3], t) ?? quad[0];
+    final end = Offset.lerp(quad[1], quad[2], t) ?? quad[1];
+    _trace(
+      c,
+      [start, end],
+      _out(_progress(elapsed, (i - 1) * .035, (i - 1) * .035 + .17)),
+      ink,
+      1,
+    );
+  }
+}
+
+void _cross(Canvas c, Offset at, Color color, double radius) {
+  for (final y in [-radius, radius]) {
+    _line(c, [at + Offset(-radius, y), at + Offset(radius, -y)], color, 1.6);
+  }
+}
+
+void _smallSuccess(
+  Canvas c,
+  BullPaymentPhase phase,
+  PaymentAnimationPalette p,
+  _Steps s,
+  Offset at,
+  double elapsed,
+) {
+  if (phase != BullPaymentPhase.success) return;
+  // Reuse the family tick in a 36-unit box at the selected clear corner.
+  c.save();
+  c.translate(at.dx, at.dy);
+  c.scale(36 / 64);
+  c.translate(-168, -320);
+  _badge(
+    c,
+    phase,
+    elapsed,
+    .4,
+    p,
+    s,
+    key: 'setup-small-success',
+    ink: () => [],
+  );
+  c.restore();
+}
+
+// Reserve a centred crown even when the two flanks have unequal counts.
+(double, double) _stoneAngles(int i, int count) {
+  if (count <= 4) {
+    final shoulder = math.pi * (5 - count) / 18;
+    if (count == 1) return (shoulder, math.pi - shoulder);
+    if (count == 2) {
+      return i == 0 ? (shoulder, math.pi * .4) : (math.pi * .4, math.pi * .6);
+    }
+    final (a, b) = _partition(i, count);
+    final scale = (math.pi - 2 * shoulder) / math.pi;
+    return (shoulder + a * scale, shoulder + b * scale);
+  }
+  return _partition(i, count);
+}
+
+(double, double) _partition(int i, int count) {
+  final crown = math.pi / count;
+  final flank = (math.pi - crown) / 2;
+  if (i == count - 1) return (flank, math.pi - flank);
+  final left = i.isEven;
+  final total = left ? count ~/ 2 : (count - 1) ~/ 2;
+  final width = flank / total;
+  final start = (i ~/ 2) * width;
+  return left
+      ? (start, start + width)
+      : (math.pi - start - width, math.pi - start);
+}
+
+void _appSetup(
+  Canvas c,
+  BullPaymentPhase phase,
+  double e,
+  double time,
+  PaymentAnimationPalette p,
+  _Steps s,
+  BullAppSetupScene d,
+  double tilt,
+  BullSetupScene? previous,
+) {
+  const centre = Offset(168, 322);
+  final n = d.owners.length;
+  final inner = n < 5 ? 82.0 : 96.0;
+  final outer = n > 24 ? 132.0 : 122.0;
+  final rowCount = n > 24 ? 2 : 1;
+  final split = (n + 1) ~/ 2;
+  final done = phase == BullPaymentPhase.success && !d.fault;
+  final finalizing = d.phases.any(
+    (phase) => phase.indeterminate && phase.state == BullSetupPhaseState.active,
+  );
+  final prior = previous is BullAppSetupScene ? previous : null;
+  final moving = !_still && !d.fault && !done;
+  final entry = moving ? _out(time / .6) : 1.0;
+  final structure = _alpha(
+    p.foreground,
+    done ? _lerp(.68, .95, _out(e / .4)) : .68,
+  );
+  _line(
+    c,
+    [const Offset(34, 440), const Offset(302, 440)],
+    structure,
+    1.5 + (done ? _ease(_progress(e, .28, .54)) : 0),
+  );
+  for (var x = 46.0; x < 302; x += 12) {
+    _line(
+      c,
+      [Offset(x, 440), Offset(x, x % 24 == 10 ? 446 : 443)],
+      _alpha(p.gray, .65),
+      1,
+    );
+  }
+  for (final x in [168 - outer, 168 + inner]) {
+    final end = x + outer - inner;
+    _line(
+      c,
+      [
+        Offset(end, 440),
+        Offset(end + 6, 434),
+        Offset(end + 6, 316),
+        Offset(end, 322),
+      ],
+      _alpha(p.gray, .45),
+      1,
+    );
+    _line(
+      c,
+      [Offset(x, 440), Offset(x, 322), Offset(end, 322), Offset(end, 440)],
+      structure,
+      1.4,
+    );
+    for (var i = 0; i < 4; i++) {
+      _line(
+        c,
+        [Offset(x + 2 + 6 * i, 439), Offset(x + 8 + 6 * i, 427)],
+        _alpha(p.gray, .6),
+        1,
+      );
+    }
+  }
+  // Built-in springers carry short manifests up to the narrower working span.
+  if (n > 0 && n <= 4) {
+    final left = _stoneAngles(0, n).$1;
+    final right = n == 2 ? _stoneAngles(1, n).$2 : math.pi - left;
+    for (final (a, b) in [(0.0, left), (right, math.pi)]) {
+      final outline = [
+        ..._rib(outer, a, b),
+        ..._rib(inner, b, a),
+        _archPoint(outer, a),
+      ];
+      _face(c, outline, p.background);
+      _line(c, outline, structure, 1.4);
+    }
+  }
+  final completeRing = n > 0 && d.admitted == n;
+  final newlyClosed =
+      completeRing && prior != null && prior.admitted < n && moving;
+  final fade = newlyClosed ? _ease(_progress(e, 0, .4)) : 1.0;
+  final guides = _alpha(p.gray, completeRing ? _lerp(.45, .15, fade) : .45);
+  for (final r in [inner, outer]) {
+    final arc = _rib(r, 0, math.pi, 48);
+    _dashed(c, arc, 0, _length(arc) * entry, guides, 1, 1, 4);
+  }
+  for (var row = 0; row < rowCount; row++) {
+    final count = rowCount == 1
+        ? n
+        : row == 0
+        ? split
+        : n - split;
+    final low = row == 0 ? inner : 116.0;
+    final high = rowCount == 1 || row == 1 ? outer : 113.0;
+    for (var k = 0; k < count; k++) {
+      final (start, end) = _stoneAngles(k, count);
+      for (final a in [start, end]) {
+        _trace(
+          c,
+          [_archPoint(low - 2, a), _archPoint(high + 4, a)],
+          entry,
+          guides,
+          1,
+        );
+      }
+    }
+  }
+  final global = d.failure == BullSetupArchFailure.centre || !d.valid;
+  final centreInk = global ? p.failure : _alpha(p.gray, .8);
+  _line(c, [centre.translate(-6, 0), centre.translate(6, 0)], centreInk, 1.5);
+  _line(c, [centre.translate(0, -6), centre.translate(0, 6)], centreInk, 1.5);
+  if (global) c.drawCircle(centre, 10, _stroke(p.failure, 1.6));
+  c.save();
+  c.translate(-3 * tilt, 0);
+  for (final (i, item) in d.phases.indexed) {
+    final r = 76.0 - 24.0 * i / math.max(1, d.phases.length - 1);
+    final path = [
+      Offset(168 - r, 440),
+      ..._rib(r, 0, math.pi, 48),
+      Offset(168 + r, 440),
+    ];
+    if (item.state == BullSetupPhaseState.pending) {
+      _dashed(c, path, 0, _length(path), _alpha(p.gray, .32), 1, 1, 5);
+    } else {
+      final started =
+          prior != null &&
+          i < prior.phases.length &&
+          prior.phases[i].state == BullSetupPhaseState.pending;
+      _trace(
+        c,
+        path,
+        moving && started ? _out(e / .45) : 1,
+        item.state == BullSetupPhaseState.failed ? p.failure : structure,
+        1.4,
+      );
+    }
+  }
+  c.restore();
+  c.save();
+  c.translate(3 * tilt, 0);
+  for (var i = 0; i < n; i++) {
+    final state = d.owners[i].state;
+    if (state == BullSetupOwnerState.pending &&
+        !(d.failure == BullSetupArchFailure.crown && i == n - 1)) {
+      continue;
+    }
+    final second = rowCount > 1 && i >= split;
+    final count = rowCount == 1
+        ? n
+        : second
+        ? n - split
+        : split;
+    final inner = second
+        ? 116.0
+        : n < 5
+        ? 82.0
+        : 96.0;
+    final outer = rowCount == 1
+        ? 122.0
+        : second
+        ? 132.0
+        : 113.0;
+    final (left, right) = _stoneAngles(second ? i - split : i, count);
+    final gap = 1.55 / inner;
+    final start = left + gap, end = right - gap, mid = (start + end) / 2;
+    final samples = math.max(5, ((end - start) * 20).ceil());
+    final edge = [
+      ..._rib(outer, start, end, samples),
+      ..._rib(inner, end, start, samples),
+      _archPoint(outer, start),
+    ];
+    final old = prior?.owners
+        .where((o) => o.id == d.owners[i].id)
+        .firstOrNull
+        ?.state;
+    final failed =
+            state == BullSetupOwnerState.failed ||
+            d.failure == BullSetupArchFailure.crown && i == n - 1,
+        active = state == BullSetupOwnerState.inFlight;
+    final decay =
+        moving && old == BullSetupOwnerState.inFlight && state.isAdmitted
+        ? 1 - _out(e / .28)
+        : 0.0;
+    final displacement = failed
+        ? 5.0
+        : active && old == BullSetupOwnerState.failed && moving
+        ? 5 * (1 - _out(e / .2))
+        : 3 * decay;
+    final outward = Offset(-math.cos(mid), -math.sin(mid));
+    final keystone = done && state.isAdmitted && i == n - 1;
+    c.save();
+    final lift = displacement + (keystone ? 9 * (1 - _out(e / .4)) : 0);
+    c.translate(outward.dx * lift, outward.dy * lift);
+    if (state.isAdmitted) {
+      for (final r in [inner, outer]) {
+        final arc = _rib(r, start, end, samples);
+        _line(
+          c,
+          [arc.first, ...arc.map((pt) => pt.translate(6, -6)), arc.last],
+          _alpha(p.gray, .36),
+          1,
+        );
+      }
+    }
+    const tone = 0.0;
+    _face(
+      c,
+      edge,
+      _mix(
+        p.background,
+        p.foreground,
+        keystone ? _lerp(tone, 1, _ease(_progress(e, .14, .5))) : tone,
+      ),
+    );
+    final ink = failed
+        ? p.failure
+        : _alpha(p.foreground, active ? 0.45 : .92 + .08 * decay);
+    _line(c, edge, ink, active ? 1 : 1.5 + decay);
+    if (failed) _cross(c, _archPoint((inner + outer) / 2, mid), p.failure, 5);
+    if ((active || failed) && n <= 24 && !global) {
+      final right = mid >= math.pi / 2;
+      final a = _archPoint(outer + 4, mid), b = _archPoint(outer + 15, mid);
+      final tip = Offset((b.dx + (right ? 10 : -10)).clamp(22, 314), b.dy);
+      _trace(c, [a, b, tip], moving ? _out(e / .16) : 1, structure, 1);
+      _text(
+        c,
+        (i + 1).toString().padLeft(2, '0'),
+        tip.translate(right ? 3 : -3, 4),
+        p.foreground,
+        size: 9,
+        align: right ? _Align.left : _Align.right,
+      );
+    }
+    c.restore();
+  }
+  c.restore();
+  if (finalizing ||
+      done &&
+          d.phases.any(
+            (p) => p.indeterminate && p.state == BullSetupPhaseState.done,
+          )) {
+    final top = centre.translate(0, -inner);
+    final drop = moving && finalizing ? _out(e / .35) : 1.0;
+    final swing = moving && finalizing
+        ? 4.2 * math.pi / 180 * math.sin(time * 2.6)
+        : done
+        ? 4.2 * math.pi / 180 * math.sin(time * 2.6) * (1 - _out(e / .28))
+        : 0.0;
+    if (!done) _dash(c, [top, centre], _alpha(p.gray, .4));
+    c.save();
+    c.translate(top.dx, top.dy);
+    c.rotate(-swing);
+    final y = (inner - 6) * drop;
+    _line(c, [Offset.zero, Offset(0, y)], p.foreground, 1);
+    final bob = [
+      Offset(0, y),
+      Offset(4, y + 5),
+      Offset(0, y + 14),
+      Offset(-4, y + 5),
+    ];
+    _face(c, bob, p.background);
+    _line(c, [...bob, bob.first], p.foreground, 1.4);
+    c.restore();
+  }
+  final focus = d.focusedIndex;
+  if (global || focus >= 0) {
+    _text(
+      c,
+      global
+          ? s.label(0).toUpperCase()
+          : '${focus + 1} · ${d.owners[focus].label.toUpperCase()}',
+      const Offset(168, 458),
+      p.foreground,
+      align: _Align.center,
+      width: 240,
+    );
+    _text(
+      c,
+      d.caption,
+      const Offset(168, 470),
+      d.fault ? p.foreground : p.gray,
+      size: 9,
+      align: _Align.center,
+      width: 240,
+    );
+  }
+  if (done) _smallSuccess(c, phase, p, s, const Offset(276, 198), e);
+}
+
+Offset _iso(double x, double y, double z) =>
+    Offset(168 + .8660254 * (y - x), 362 + .5 * (x + y) - z);
+
+void _walletSetup(
+  Canvas c,
+  BullPaymentPhase phase,
+  double e,
+  double time,
+  PaymentAnimationPalette p,
+  _Steps s,
+  BullWalletSetupScene d,
+  double tilt,
+  BullSetupScene? previous,
+) {
+  final prior = previous is BullWalletSetupScene ? previous : null;
+  final moving =
+      !_still &&
+      phase != BullPaymentPhase.success &&
+      !d.fault &&
+      s.currentState != BullPaymentStepState.held;
+  final entry = moving ? _out(time / .6) : 1.0;
+  final structure = _alpha(p.foreground, .7);
+  Offset wall(int side, double u, double z) =>
+      (side == 0 ? _iso(u, 0, z) : _iso(0, u, z)).translate(-3 * tilt, 0);
+  Offset solid(double x, double y, double z) =>
+      _iso(x, y, z).translate(5 * tilt, -7);
+  final origin = wall(0, 0, 0);
+  final terminal = phase == BullPaymentPhase.success;
+  final newlyReady =
+      d.wallet && prior != null && !prior.wallet && moving && !terminal;
+  final post = newlyReady ? _ease(_progress(e, 0, .42)) : 1.0;
+  for (var side = 0; side < 2; side++) {
+    _trace(
+      c,
+      [wall(side, 0, 176), wall(side, 124, 176), wall(side, 124, 0)],
+      entry,
+      _alpha(p.foreground, .2),
+      1,
+    );
+    _trace(
+      c,
+      [origin, wall(side, 124, 0)],
+      entry,
+      d.wallet ? structure : _alpha(p.gray, .7),
+      1.4,
+    );
+    for (var u = 12.0; u <= 124 * entry; u += 12) {
+      _line(
+        c,
+        [wall(side, u, 0), wall(side, u, u % 24 == 0 ? 6 : 3)],
+        _alpha(p.gray, .6),
+        1,
+      );
+    }
+  }
+  _trace(c, [origin, wall(0, 0, 176)], entry, p.gray, 1.3);
+  if (d.wallet) _trace(c, [origin, wall(0, 0, 176)], post, p.foreground, 1.6);
+  for (var z = 16.0; z < 176 * entry; z += 16) {
+    _line(
+      c,
+      [wall(0, 4, z), wall(0, 0, z), wall(1, 4, z)],
+      _alpha(p.gray, .55),
+      1,
+    );
+  }
+  final crowded =
+      d.accounts.length > 2 ||
+      d.accounts.any((a) => a.label.toUpperCase().length > 10);
+  for (final (i, account) in d.accounts.indexed) {
+    final side = i % 2;
+    final state = account.state;
+    final before = prior?.accounts
+        .where((a) => a.id == account.id)
+        .firstOrNull
+        ?.state;
+    final ready = state == BullSetupAccountState.ready,
+        creating = state == BullSetupAccountState.creating;
+    final failed = state == BullSetupAccountState.failed;
+    final accent = account.accent.resolve(p);
+    final tier = i ~/ 2;
+    final z = d.accounts.length > 2 ? 145.0 - tier * 71 : 134.0;
+    final h = d.accounts.length > 2 ? 27.0 : 36.0;
+    final view = [
+      wall(side, 82, z + h),
+      wall(side, 60.8, z),
+      wall(side, 82, z - h),
+      wall(side, 103.2, z),
+    ];
+    final top = view[0], bottom = view[2];
+    // Rays leave the near silhouette, never the interior of the sealed solid.
+    final sourceTop = solid(60, 60, 162), sourceBottom = solid(104, 104, 118);
+    if (!failed && (creating || ready) && d.secret) {
+      final launch = moving && creating && before != state
+          ? _ease(_progress(e, .08, .4))
+          : 1.0;
+      const beam = .1;
+      if (creating) {
+        _face(
+          c,
+          [sourceTop, top, bottom, sourceBottom],
+          _alpha(
+            accent,
+            beam *
+                (moving && before != state ? _ease(_progress(e, .25, .45)) : 1),
+          ),
+        );
+      }
+      for (final ray in [
+        [sourceTop, top],
+        [sourceBottom, bottom],
+      ]) {
+        final distance = _length(ray) * launch;
+        const offset = 0.0;
+        for (var start = -offset; start < distance; start += creating ? 7 : 5) {
+          final end = math.min(distance, start + (creating ? 4 : 1));
+          if (end > 0) {
+            _line(
+              c,
+              [_point(ray, math.max(0, start)), _point(ray, end)],
+              _alpha(accent, creating ? 0.85 : .38),
+              1,
+            );
+          }
+        }
+      }
+    }
+    final outline = [...view, top];
+    if (state == BullSetupAccountState.absent) {
+      _dashed(c, outline, 0, _length(outline), _alpha(p.gray, .48), 1, 1, 4);
+    } else {
+      _face(c, view, p.background);
+      final age = ready && before == BullSetupAccountState.creating && moving
+          ? e
+          : 3.0;
+      _line(
+        c,
+        outline,
+        failed
+            ? p.failure
+            : creating
+            ? _alpha(accent, .55)
+            : p.foreground,
+        ready
+            ? 1.5 + 1 - _out(age / .38)
+            : failed
+            ? 1.6
+            : 1,
+      );
+      if (failed) {
+        _cross(c, wall(side, 82, z), p.failure, 5);
+      } else if (!creating) {
+        _section(c, view, _alpha(accent, .75), age);
+      }
+    }
+    final at = Offset(side == 0 ? 42 : 294, crowded ? view.first.dy - 3 : 238);
+    _text(
+      c,
+      crowded ? '${i + 1}' : account.label.toUpperCase(),
+      at,
+      failed
+          ? p.failure
+          : creating || ready
+          ? accent
+          : p.gray,
+      align: side == 0 ? _Align.left : _Align.right,
+    );
+  }
+  if (crowded) {
+    for (final (i, a) in d.accounts.indexed) {
+      _text(
+        c,
+        '${i + 1} · ${a.label}'.toUpperCase(),
+        Offset(168, 468.0 + i * 14),
+        a.state == BullSetupAccountState.failed
+            ? p.failure
+            : a.accent.resolve(p),
+        size: 11,
+        align: _Align.center,
+        width: 260,
+      );
+    }
+  }
+  if (d.backup != BullSetupBackupState.none) {
+    final floor = [
+      _iso(61, 61, 0),
+      _iso(61, 103, 0),
+      _iso(103, 103, 0),
+      _iso(103, 61, 0),
+    ];
+    final active = d.backup == BullSetupBackupState.active,
+        failed = d.backup == BullSetupBackupState.failed;
+    if (!failed) {
+      final progress = active && moving ? _ease(_progress(e, 0, .35)) : 1.0;
+      for (final ray in [
+        [solid(104, 60, 118), floor[3]],
+        [solid(60, 104, 118), floor[1]],
+      ]) {
+        _dashed(
+          c,
+          ray,
+          0,
+          _length(ray) * progress,
+          _alpha(p.gray, active ? 0.85 : .45),
+          1,
+          active ? 4 : 1,
+          4,
+        );
+      }
+    }
+    _face(c, floor, p.background);
+    _line(
+      c,
+      [...floor, floor.first],
+      failed ? p.failure : _alpha(p.foreground, active ? 0.5 : 1),
+      failed || !active ? 1.5 : 1,
+    );
+    if (failed) {
+      _cross(c, _iso(82, 82, 0), p.failure, 5);
+    } else if (!active) {
+      _section(c, floor, _alpha(p.gray, .7), moving ? e : 3);
+    }
+    _text(
+      c,
+      d.backupLabel.toUpperCase(),
+      const Offset(211, 452),
+      p.foreground,
+      width: 83,
+    );
+  }
+  // All orientations retain the same three planar quadrilaterals. Tilt translates
+  // the solid relative to the walls; it cannot collapse a face to an apex.
+  if (d.secretState != BullSetupSecretState.absent || d.wallet) {
+    const a = 60.0, b = 104.0, lo = 118.0, hi = 162.0;
+    final ghost = !d.secret && !d.wallet;
+    final age = d.secret && prior?.secret == false && moving ? e : 3.0;
+    for (final face in [
+      [solid(a, a, hi), solid(b, a, hi), solid(b, b, hi), solid(a, b, hi)],
+      [solid(b, a, hi), solid(b, b, hi), solid(b, b, lo), solid(b, a, lo)],
+      [solid(a, b, hi), solid(b, b, hi), solid(b, b, lo), solid(a, b, lo)],
+    ]) {
+      _face(c, face, p.background);
+      final outline = [...face, face.first];
+      if (ghost) {
+        _dash(c, outline, p.gray);
+      } else {
+        _line(c, outline, structure, 1.5);
+      }
+    }
+    if (!ghost) {
+      for (var k = 1; k <= 6; k++) {
+        final u = a + (b - a) * k / 7;
+        _trace(
+          c,
+          [solid(b, u, hi - 4), solid(b, u, lo + 4)],
+          _out(_progress(age, .18 + k * .03, .22 + k * .03)),
+          _alpha(p.gray, .62),
+          1,
+        );
+      }
+    }
+    if (d.secretState == BullSetupSecretState.failed) {
+      _cross(c, solid(82, 82, 162), p.failure, 5);
+    }
+  }
+  if (!d.valid) {
+    _cross(c, origin, p.failure, 6);
+    return;
+  }
+  final mark = [
+    origin.translate(0, -8),
+    origin.translate(8, 0),
+    origin.translate(0, 8),
+    origin.translate(-8, 0),
+  ];
+  _face(
+    c,
+    mark,
+    d.wallet
+        ? _mix(
+            p.background,
+            p.foreground,
+            newlyReady ? _out(_progress(e, .42, .54)) : 1,
+          )
+        : p.background,
+  );
+  _line(c, [...mark, mark.first], d.wallet ? p.foreground : p.gray, 1.4);
+  _text(
+    c,
+    d.walletLabel.toUpperCase(),
+    origin.translate(0, 26),
+    d.wallet ? p.foreground : p.gray,
+    align: _Align.center,
+  );
+  if (terminal) _smallSuccess(c, phase, p, s, const Offset(272, 198), e);
 }

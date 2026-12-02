@@ -42,5 +42,9 @@
   "amountEnterIn": "Saisir le montant en",
   "pickerClose": "Fermer",
   "amountBitcoinUnits": "{btc} ou {sats}",
-  "amountLeaveMax": "Quittez MAX pour saisir un montant en monnaie fiat"
+  "amountLeaveMax": "Quittez MAX pour saisir un montant en monnaie fiat",
+  "appSetupDescriptor": "Configuration de l’application",
+  "walletSetupDescriptor": "Configuration du portefeuille",
+  "setupTagInProgress": "EN COURS",
+  "setupTagComplete": "TERMINÉ"
 }
