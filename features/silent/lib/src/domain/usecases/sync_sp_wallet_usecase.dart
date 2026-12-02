@@ -12,15 +12,16 @@ import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 /// already had one in flight, or when [SpScanPolicy] says it is close enough to
 /// the tip to do it without asking.
 ///
-/// Never runs outside the foreground: bwk's scan takes the account lock, and a
-/// backgrounded process can be frozen or killed mid-scan. A wallet with no
+/// Never runs outside the foreground: a backgrounded process can be frozen or
+/// killed mid-scan, and a scanner waiting for blocks asks the server every two
+/// seconds. A wallet with no
 /// cursor, or one far enough behind that the scan would be long, is left for
 /// the user to start by hand.
 ///
 /// Registered as a singleton so the in-flight guard serializes ticks: the tip
 /// watcher and the sync coordinator drive this independently, and the
 /// `isScanning` check below cannot separate them on its own (two awaits elapse
-/// before `scanOnce` sets the flag, so both would pass it).
+/// before `startScan` sets the flag, so both would pass it).
 class SyncSpWalletUsecase {
   final SpAccountRepository _repository;
   final GetSpWalletUsecase _getSpWalletUsecase;
@@ -58,6 +59,9 @@ class SyncSpWalletUsecase {
         .whenComplete(() => _inFlight = null);
   }
 
+  /// The app left the foreground: an idle scanner stops watching for blocks.
+  Future<void> stopFollowing() => _repository.stopFollowingWhenIdle();
+
   Future<Result<void, SilentFailure>> _run({required bool resumeOnly}) async {
     if (!_isForeground() || _isSpScanningUsecase.execute()) {
       return const Ok(null);
@@ -80,7 +84,9 @@ class SyncSpWalletUsecase {
         !_isForeground() ||
         _isSpScanningUsecase.execute() ||
         !_repository.hasSession ||
-        _repository.teardownInProgress) {
+        _repository.teardownInProgress ||
+        // The scanner is alive and watching for the next block.
+        _repository.isFollowingChain) {
       return const Ok(null);
     }
     // Read the snapshot and its revision together, without yielding to Clear,
@@ -103,7 +109,12 @@ class SyncSpWalletUsecase {
       lastScannedHeight: wallet.lastScannedHeight,
       chainTip: _repository.chainTip(),
     );
-    if (policy.trigger != SpScanTrigger.automatic) return const Ok(null);
+    // An up-to-date wallet still starts the scanner: it stays alive to watch
+    // for the next block, and it is what scans it.
+    if (policy.trigger != SpScanTrigger.automatic &&
+        policy.trigger != SpScanTrigger.upToDate) {
+      return const Ok(null);
+    }
 
     return _scanSpWalletUsecase.execute(automatic: admission);
   }

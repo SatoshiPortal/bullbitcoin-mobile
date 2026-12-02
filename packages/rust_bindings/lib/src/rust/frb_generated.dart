@@ -103,7 +103,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1455736624;
+  int get rustContentHash => 490206758;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -414,6 +414,11 @@ abstract class BullSdkApi extends BaseApi {
 
   Future<void> dartBwkApiSpAccountSpAccountRestartElectrum({
     required SpAccount that,
+  });
+
+  Future<void> dartBwkApiSpAccountSpAccountScanContinuous({
+    required SpAccount that,
+    int? startHeight,
   });
 
   Future<void> dartBwkApiSpAccountSpAccountScanOnce({
@@ -3646,6 +3651,43 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       const TaskConstMeta(
         debugName: "SpAccount_restart_electrum",
         argNames: ["that"],
+      );
+
+  @override
+  Future<void> dartBwkApiSpAccountSpAccountScanContinuous({
+    required SpAccount that,
+    int? startHeight,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpAccount(
+                that,
+              );
+          var arg1 = cst_encode_opt_box_autoadd_u_32(startHeight);
+          return wire
+              .wire__dart_bwk__api__sp_account__SpAccount_scan_continuous(
+                port_,
+                arg0,
+                arg1,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_unit,
+          decodeErrorData: dco_decode_sp_error,
+        ),
+        constMeta: kDartBwkApiSpAccountSpAccountScanContinuousConstMeta,
+        argValues: [that, startHeight],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kDartBwkApiSpAccountSpAccountScanContinuousConstMeta =>
+      const TaskConstMeta(
+        debugName: "SpAccount_scan_continuous",
+        argNames: ["that", "startHeight"],
       );
 
   @override
@@ -16504,6 +16546,22 @@ class SpAccountImpl extends RustOpaque implements SpAccount {
   /// reconnects + re-subscribes + re-syncs (re-detecting coins received away).
   Future<void> restartElectrum() => BullSdk.instance.api
       .dartBwkApiSpAccountSpAccountRestartElectrum(that: this);
+
+  /// Starts the scanner in continuous mode: it scans up to the tip, then
+  /// keeps asking the Blindbit server for new blocks and scans each one as it
+  /// arrives, until `stop_scan` or a failure ends it. `start_height` applies
+  /// to the first pass only. Every pass reports like a one-shot scan
+  /// (`ScanStarted` .. `ScanCompleted`), and a scanner that starts already
+  /// caught up reports `ScanCompleted` alone.
+  ///
+  /// The app runs it while automatic scanning is on and the app is in front,
+  /// and stops it in the background: an idle scanner still asks the server
+  /// every two seconds.
+  Future<void> scanContinuous({int? startHeight}) =>
+      BullSdk.instance.api.dartBwkApiSpAccountSpAccountScanContinuous(
+        that: this,
+        startHeight: startHeight,
+      );
 
   /// Starts a one-shot scan. The Dart ScanSpWalletUsecase accepts manual starts
   /// and foreground starts admitted by its wallet sync policy.

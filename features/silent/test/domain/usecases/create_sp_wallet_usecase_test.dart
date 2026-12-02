@@ -352,7 +352,7 @@ void main() {
       final result = await run(scanFromNow: true);
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(accountRepo.scanOnceCount, 1);
+      expect(accountRepo.startScanCount, 1);
       expect(accountRepo.lastScanStartHeight, 912345);
     });
 
@@ -362,7 +362,7 @@ void main() {
       final result = await run();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(accountRepo.scanOnceCount, 0);
+      expect(accountRepo.startScanCount, 0);
       expect(accountRepo.lastScanStartHeight, isNull);
     });
 
@@ -373,7 +373,7 @@ void main() {
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(accountRepo.createCount, 1);
-      expect(accountRepo.scanOnceCount, 0);
+      expect(accountRepo.startScanCount, 0);
     });
   });
 }

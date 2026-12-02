@@ -9640,6 +9640,30 @@ class BullSdkWire implements BaseWire {
       _wire__dart_bwk__api__sp_account__SpAccount_restart_electrumPtr
           .asFunction<void Function(int, int)>();
 
+  void wire__dart_bwk__api__sp_account__SpAccount_scan_continuous(
+    int port_,
+    int that,
+    ffi.Pointer<ffi.Uint32> start_height,
+  ) {
+    return _wire__dart_bwk__api__sp_account__SpAccount_scan_continuous(
+      port_,
+      that,
+      start_height,
+    );
+  }
+
+  late final _wire__dart_bwk__api__sp_account__SpAccount_scan_continuousPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(ffi.Int64, ffi.UintPtr, ffi.Pointer<ffi.Uint32>)
+        >
+      >(
+        'frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_scan_continuous',
+      );
+  late final _wire__dart_bwk__api__sp_account__SpAccount_scan_continuous =
+      _wire__dart_bwk__api__sp_account__SpAccount_scan_continuousPtr
+          .asFunction<void Function(int, int, ffi.Pointer<ffi.Uint32>)>();
+
   void wire__dart_bwk__api__sp_account__SpAccount_scan_once(
     int port_,
     int that,

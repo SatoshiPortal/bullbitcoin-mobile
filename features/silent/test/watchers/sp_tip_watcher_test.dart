@@ -47,6 +47,7 @@ void main() {
         .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
     when(() => syncUsecase.execute(resumeOnly: true))
         .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
+    when(() => syncUsecase.stopFollowing()).thenAnswer((_) async {});
     watcher = SpTipWatcher(
       watchSpUpdatesUsecase: watchUsecase,
       syncSpWalletUsecase: syncUsecase,
@@ -210,7 +211,7 @@ void main() {
     });
   });
 
-  test('a sync runs once a minute in the foreground only', () {
+  test('the scanner stops in the background and a sync restarts it', () {
     fakeAsync((async) {
       var syncs = 0;
       when(() => syncUsecase.execute()).thenAnswer((_) async {
@@ -219,16 +220,18 @@ void main() {
       });
       watcher.start();
 
+      // Nothing polls: the scanner watches for blocks by itself.
       async.elapse(const Duration(minutes: 3));
-      expect(syncs, 3);
+      expect(syncs, 0);
 
       foreground.add(false);
-      async.elapse(const Duration(minutes: 3));
-      expect(syncs, 3);
+      async.flushMicrotasks();
+      verify(() => syncUsecase.stopFollowing()).called(1);
+      expect(syncs, 0);
 
       foreground.add(true);
-      async.elapse(const Duration(minutes: 1));
-      expect(syncs, 4);
+      async.flushMicrotasks();
+      expect(syncs, 1);
     });
   });
 

@@ -106,7 +106,7 @@ SilentWallet spWallet({
 
 /// In-memory fake of [SpAccountRepository]. The repo-rule prefers fakes over
 /// mocks for a datasource/repository: this behaves like a set-up, non-revoked
-/// session and, crucially, counts every [scanOnce] call so a test can assert
+/// session and, crucially, counts every [startScan] call so a test can assert
 /// exactly when a scan is and is not triggered.
 ///
 /// Toggle [hasSessionValue] / [sentinel] to model a fresh, revoked, or
@@ -143,7 +143,7 @@ class FakeSpAccountRepository
 
   /// How many times the Rust scan was reached. Stays 0 unless the user
   /// explicitly triggers a scan.
-  int scanOnceCount = 0;
+  int startScanCount = 0;
 
   /// Start height of the most recent scan, so a test can assert where it began.
   int? lastScanStartHeight;
@@ -295,7 +295,7 @@ class FakeSpAccountRepository
   /// Admissions refused because the state moved on since they were decided.
   int automaticRefusals = 0;
 
-  /// Runs at the top of [scanOnce], before the admission check: models a
+  /// Runs at the top of [startScan], before the admission check: models a
   /// session recycle or a scan-state change landing between the caller's
   /// decision and its launch.
   void Function()? beforeScanOnce;
@@ -309,7 +309,7 @@ class FakeSpAccountRepository
   void setScanSnapshot(SilentWallet wallet) => _wallet = wallet;
 
   @override
-  Future<Result<void, SilentFailure>> scanOnce({
+  Future<Result<void, SilentFailure>> startScan({
     int? startHeight,
     SpAutomaticScanAdmission? automatic,
   }) async {
@@ -322,7 +322,7 @@ class FakeSpAccountRepository
       automaticRefusals++;
       return const Ok<void, SilentFailure>(null);
     }
-    scanOnceCount++;
+    startScanCount++;
     lastScanStartHeight = startHeight;
     return const Ok<void, SilentFailure>(null);
   }
@@ -395,6 +395,19 @@ class FakeSpAccountRepository
 
   @override
   int? chainTip() => chainTipValue;
+
+  /// Whether the scanner is alive and watching for the next block.
+  bool isFollowingChainValue = false;
+  int stopFollowingCalls = 0;
+
+  @override
+  bool get isFollowingChain => isFollowingChainValue;
+
+  @override
+  Future<void> stopFollowingWhenIdle() async {
+    stopFollowingCalls++;
+    isFollowingChainValue = false;
+  }
 
   /// Tip only the header store knows (bwk did not report it); a refresh reads
   /// it into [chainTipValue].

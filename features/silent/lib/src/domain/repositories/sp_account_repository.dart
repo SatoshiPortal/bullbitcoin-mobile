@@ -112,6 +112,16 @@ abstract interface class SpAccountRepository {
   /// automatic resumption across account reopen or process restart.
   bool get canRetryAutomaticScan;
 
+  /// With automatic scanning on, a scan does not end at the tip: the scanner
+  /// keeps watching for the next block and scans it. True while that scanner
+  /// is alive, in a pass or waiting for a block.
+  bool get isFollowingChain;
+
+  /// The scanner may no longer follow the chain: the app left the foreground,
+  /// or automatic scanning was turned off. Ends it when it is only waiting for
+  /// a block; a pass in flight finishes first, then ends it.
+  Future<void> stopFollowingWhenIdle();
+
   /// Latest block available from the live session's Blindbit server. Async: the
   /// tip is read over HTTP, not from the account's electrum cursor, which lags
   /// the Blindbit server the scan follows.

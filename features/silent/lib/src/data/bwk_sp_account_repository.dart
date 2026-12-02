@@ -46,7 +46,7 @@ import 'package:meta/meta.dart';
 /// mapped to domain entities at this boundary.
 /// One live `SpAccount` per data dir, exposed through the account repository
 /// and the four capability ports so each consumer is handed only what it needs.
-/// `scanOnce` lives alone on [SpScanPort] and reaches only
+/// `startScan` lives alone on [SpScanPort] and reaches only
 /// `ScanSpWalletUsecase`.
 class BwkSpAccountRepository
     implements
@@ -84,6 +84,11 @@ class BwkSpAccountRepository
   dom.SpNotification? _scanStart;
   dom.SpNotification? _scanProgress;
   int? _latestHeaderTip;
+  // The scanner keeps following the chain after it catches up: alive, in a
+  // pass or waiting for the next block.
+  bool _following = false;
+  // Set while a stop we asked for, not the user, is ending that scanner.
+  Completer<void>? _followingEnded;
   bool _notifTornDown = false;
   bool _closing = false;
   Future<Result<void, SilentFailure>>? _pendingOpen;
@@ -95,8 +100,8 @@ class BwkSpAccountRepository
   final StreamController<SilentUpdate> _updates =
       StreamController<SilentUpdate>.broadcast();
 
-  // Scanning flag tracked from notifications (no FFI), so reads/dispose can be
-  // skipped while a scan holds the inner lock and would block the UI isolate.
+  // Scanning flag tracked from notifications (no FFI): per-event reads and
+  // dispose wait for the scan pass to end.
   bool _scanning = false;
   // Where the pending-scan marker lives, and what it says. Only a manual scan
   // writes it (an automatic resume adopts the marker it already found); it is
@@ -333,8 +338,8 @@ class BwkSpAccountRepository
     return SilentWallet(
       spAddress: _ffi.spAddress(),
       balance: SpBalanceMapper.toDomain(balance),
-      // Tracked in Dart from notifications: the FFI read takes the account
-      // lock, which a scan can hold for tens of seconds.
+      // Tracked in Dart from notifications, so a snapshot needs no FFI read
+      // for it.
       isScanning: _scanning,
       hasPendingScan: _pendingScan != null,
       isPendingScanPaused: _pendingScan?.isPaused ?? false,
@@ -379,11 +384,11 @@ class BwkSpAccountRepository
     return _guard(_ffi.restampMissingTimestamps);
   }
 
-  // This is the single Dart call site of `scanOnce`; it is
+  // This is the single Dart call site of `startScan`; it is
   // reached only via `ScanSpWalletUsecase`. Do not add other callers; the
   // audited scan policy depends on it.
   @override
-  Future<Result<void, SilentFailure>> scanOnce({
+  Future<Result<void, SilentFailure>> startScan({
     int? startHeight,
     SpAutomaticScanAdmission? automatic,
   }) async {
@@ -457,9 +462,22 @@ class BwkSpAccountRepository
         if (changedMarker) await _savePendingScan(previous);
         return const Ok(null);
       }
-      _scanning = true;
+      // A manual scan requested while the scanner only watches for blocks.
+      if (_following) await _stopFollowing();
+      // With automatic scanning on and the app in front, the scanner does not
+      // end at the tip: it keeps watching for the next block.
+      final follow = _allowAutomaticScan?.call() ?? false;
+      // A scanner a sync tick starts says nothing until it has blocks to scan:
+      // on a synced wallet it only begins to watch. One the user starts shows
+      // as starting at once.
+      _scanning = manual || !follow;
       _automaticScanActive = !manual;
-      await _ffi.scanOnce(startHeight: effectiveStart);
+      if (follow) {
+        _following = true;
+        await _ffi.scanContinuous(startHeight: effectiveStart);
+      } else {
+        await _ffi.scanOnce(startHeight: effectiveStart);
+      }
       // bwk reports the scan only once it knows its range. Until then anyone
       // watching, or opening a screen, is told that it is starting. Skipped if
       // bwk's own report, or the end of the scan, got here first.
@@ -475,6 +493,7 @@ class BwkSpAccountRepository
     } catch (e) {
       _scanning = false;
       _automaticScanActive = false;
+      _following = false;
       // The scan did not start, so the marker must not claim it did: restore
       // the one this launch replaced (or drop the one it wrote).
       if (changedMarker) await _savePendingScan(previous);
@@ -571,6 +590,8 @@ class BwkSpAccountRepository
       return Future.value(const Err(SilentScanBusy('SP scan is running')));
     }
     return _controlScan(() async {
+      // bwk refuses to clear while the scanner is alive, even idle.
+      await _stopFollowing();
       final previous = _pendingScan;
       // Persist a pause before clearing the cursor. If the process dies or
       // cleanup fails, there is no window in which an old resume marker can
@@ -581,7 +602,8 @@ class BwkSpAccountRepository
           isPaused: true,
         ));
       }
-      final result = _guard(_ffi.clearScanState);
+      // Awaited: bwk refuses while a scanner is alive, and says so here.
+      final result = await _guardAsync(_ffi.clearScanState);
       if (result case Ok()) {
         _retryAutomaticScan = false;
         await _setPendingScan(null);
@@ -810,6 +832,50 @@ class BwkSpAccountRepository
   bool get canRetryAutomaticScan => _retryAutomaticScan;
 
   @override
+  bool get isFollowingChain => _following;
+
+  @override
+  Future<void> stopFollowingWhenIdle() async {
+    // A pass in flight ends the scanner itself once it completes.
+    if (_scanning || _scanLaunch != null) return;
+    await _stopFollowing();
+  }
+
+  /// Ends the scanner that follows the chain and waits for it to end. Unlike
+  /// [stopScan] this pauses nothing: the next sync tick may start it again.
+  Future<void> _stopFollowing() async {
+    if (!_following) return;
+    final ended = _followingEnded ??= Completer<void>();
+    try {
+      await _ffi.stopScan();
+    } catch (e) {
+      log.warning('SpAccountRepository: stop following failed: $e');
+    }
+    // A scanner waiting for a block notices within its two-second sleep.
+    await ended.future.timeout(const Duration(seconds: 5), onTimeout: () {});
+  }
+
+  /// The scanner we asked to stop following reports a stop of its own. It is
+  /// not the user's Stop, so it is consumed here and never passed on.
+  bool _endsFollowing(dom.SpNotification n) {
+    if (_followingEnded == null) return false;
+    if (n is! dom.SpScanStopped && n is! dom.SpScanFailed) return false;
+    _forgetFollowing();
+    _scanning = false;
+    _automaticScanActive = false;
+    _scanStart = null;
+    _scanProgress = null;
+    _scanRevision++;
+    return true;
+  }
+
+  void _forgetFollowing() {
+    _following = false;
+    _followingEnded?.complete();
+    _followingEnded = null;
+  }
+
+  @override
   Future<Result<int, SilentFailure>> currentBlockHeight() =>
       _guardAsync(_ffi.blockHeight);
 
@@ -882,12 +948,15 @@ class BwkSpAccountRepository
     _sourceSub = source.listen(
       (frbN) {
         final n = _stampScan(SpNotificationMapper.toDomain(frbN));
+        if (_endsFollowing(n)) return;
         _recordNotification(n);
         controller.add(n);
         _maybeEmitBalanceChange(n);
       },
       onError: controller.addError,
       onDone: () {
+        // The session's stream ended: no scanner is left to report its stop.
+        _forgetFollowing();
         if (!controller.isClosed) unawaited(controller.close());
       },
     );
@@ -955,8 +1024,18 @@ class BwkSpAccountRepository
       _scanStart = null;
       _scanProgress = null;
     }
-    if (n is dom.SpScanFailed && _automaticScanActive) {
+    if (n is dom.SpScanFailed && (_automaticScanActive || _following)) {
       _retryAutomaticScan = true;
+    }
+    // A failure or a stop ends the scanner that follows the chain. So does a
+    // pass that completes after the app left the foreground or automatic
+    // scanning was turned off: it stops here instead of watching for blocks.
+    if (n is dom.SpScanFailed || n is dom.SpScanStopped) {
+      _following = false;
+    } else if (n is dom.SpScanCompleted &&
+        _following &&
+        !(_allowAutomaticScan?.call() ?? false)) {
+      unawaited(_stopFollowing());
     }
     if (n is dom.SpScanCompleted || n is dom.SpScanStopped) {
       _retryAutomaticScan = false;
@@ -1050,6 +1129,8 @@ class BwkSpAccountRepository
     // streams intact. A dispose that times out throws "dispose timed out" from
     // here and the session reference is kept.
     if (_ffi.hasSession) {
+      // An idle scanner would otherwise outlive the session by its sleep.
+      await stopFollowingWhenIdle();
       await _ffi.dispose();
       _notifications = null;
     }
@@ -1067,6 +1148,7 @@ class BwkSpAccountRepository
     _latestHeaderNotification = null;
     _latestHeaderStarted = null;
     _latestHeaderTip = null;
+    _forgetFollowing();
     _clearReadCaches();
     // Best-effort Dart-stream cleanup. NOT awaited: the session is already torn
     // down (its source is done), and cancel/close must never be allowed to
@@ -1110,6 +1192,7 @@ class BwkSpAccountRepository
     _latestHeaderNotification = null;
     _latestHeaderStarted = null;
     _latestHeaderTip = null;
+    _forgetFollowing();
     _scanStart = null;
     _scanProgress = null;
     _notifTornDown = false;

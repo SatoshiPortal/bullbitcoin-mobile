@@ -34,6 +34,9 @@ class ScanSpWalletUsecase {
     if (!await _getSpFeatureGateUsecase.execute()) {
       return const Err(SilentUnsupportedNetwork());
     }
-    return _repository.scanOnce(startHeight: startHeight, automatic: automatic);
+    return _repository.startScan(
+      startHeight: startHeight,
+      automatic: automatic,
+    );
   }
 }

@@ -62,6 +62,14 @@ class _FakeFfiDatasource extends BwkSpAccountDatasource {
   @override
   int? lastScannedHeight() => lastScannedHeightValue;
 
+  final continuousStarts = <int?>[];
+
+  @override
+  Future<void> scanContinuous({int? startHeight}) async {
+    if (scanOnceError case final error?) throw error;
+    continuousStarts.add(startHeight);
+  }
+
   int? headerTipValue;
   int headerTipReads = 0;
 
@@ -72,7 +80,7 @@ class _FakeFfiDatasource extends BwkSpAccountDatasource {
   }
 
   @override
-  void clearScanState() {
+  Future<void> clearScanState() async {
     clearCalls++;
     if (clearScanError case final error?) throw error;
   }
@@ -351,6 +359,151 @@ void main() {
     });
   });
 
+  // With automatic scanning on, the scanner does not end at the tip: it keeps
+  // watching for the next block (bwk's continuous mode).
+  group('following the chain', () {
+    late bool allowed;
+    late StreamController<SpNotification> native;
+    late _OpeningDatasource ffi;
+    late BwkSpAccountRepository repo;
+    late List<dom.SpNotification> seen;
+
+    Future<void> open() async {
+      allowed = true;
+      accountDirOf().createSync(recursive: true);
+      native = StreamController<SpNotification>();
+      ffi = _OpeningDatasource(notifications: native.stream)
+        ..releaseOpen.complete();
+      repo = BwkSpAccountRepository(
+        ffi: ffi,
+        files: _PendingScanFiles(),
+        allowAutomaticScan: () => allowed,
+      );
+      expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
+      seen = [];
+      final sub = repo.notifications.listen(seen.add);
+      // The stream closes first, so a scanner still alive is not waited for.
+      addTearDown(repo.dispose);
+      addTearDown(sub.cancel);
+      addTearDown(native.close);
+    }
+
+    Future<void> startByTick() async {
+      expect(
+        await repo.startScan(automatic: (revision: repo.scanRevision)),
+        isA<Ok<void, SilentFailure>>(),
+      );
+    }
+
+    test('a sync tick starts the scanner without announcing a scan', () async {
+      await open();
+
+      await startByTick();
+      await pumpEventQueue();
+
+      expect(ffi.continuousStarts, [null]);
+      expect(ffi.scanStarts, isEmpty);
+      expect(repo.isFollowingChain, isTrue);
+      // On a synced wallet it only begins to watch for blocks.
+      expect(repo.isScanningCached, isFalse);
+      expect(seen, isEmpty);
+    });
+
+    test('a scan the user starts follows too, and shows as starting', () async {
+      await open();
+
+      await repo.startScan(startHeight: 975000);
+      await pumpEventQueue();
+
+      expect(ffi.continuousStarts, [975000]);
+      expect(repo.isFollowingChain, isTrue);
+      expect(repo.isScanningCached, isTrue);
+      expect(seen.single, isA<dom.SpScanStarting>());
+    });
+
+    test('with automatic scanning off a scan ends at the tip', () async {
+      await open();
+      allowed = false;
+
+      await repo.startScan(startHeight: 975000);
+
+      expect(ffi.scanStarts, [975000]);
+      expect(ffi.continuousStarts, isEmpty);
+      expect(repo.isFollowingChain, isFalse);
+    });
+
+    test('an idle scanner stops without pausing the scan', () async {
+      await open();
+      await startByTick();
+      native.add(const SpNotification.scanCompleted());
+      await pumpEventQueue();
+
+      final stopping = repo.stopFollowingWhenIdle();
+      await pumpEventQueue();
+      expect(ffi.stopCalls, 1);
+      native.add(const SpNotification.scanStopped());
+      await stopping;
+
+      expect(repo.isFollowingChain, isFalse);
+      final wallet = (repo.snapshot() as Ok<SilentWallet, SilentFailure>).value;
+      expect(wallet.hasPendingScan, isFalse);
+      expect(wallet.isPendingScanPaused, isFalse);
+      // The stop was ours, not the user's: nobody is told a scan stopped.
+      expect(seen.whereType<dom.SpScanStopped>(), isEmpty);
+    });
+
+    test('a pass in flight finishes before the scanner stops', () async {
+      await open();
+      await startByTick();
+      native.add(const SpNotification.scanStarted(from: 1, to: 9));
+      await pumpEventQueue();
+
+      // The app left the foreground mid-scan.
+      allowed = false;
+      await repo.stopFollowingWhenIdle();
+      expect(ffi.stopCalls, 0);
+
+      native.add(const SpNotification.scanCompleted());
+      await pumpEventQueue();
+      expect(ffi.stopCalls, 1);
+      native.add(const SpNotification.scanStopped());
+      await pumpEventQueue();
+      expect(repo.isFollowingChain, isFalse);
+      expect(seen.whereType<dom.SpScanStopped>(), isEmpty);
+    });
+
+    test('a scanner that loses the server while idle is retried', () async {
+      await open();
+      await startByTick();
+      native.add(const SpNotification.scanCompleted());
+      await pumpEventQueue();
+      expect(repo.canRetryAutomaticScan, isFalse);
+
+      native.add(const SpNotification.scanFailed(message: 'HTTP GET failed'));
+      await pumpEventQueue();
+
+      expect(repo.isFollowingChain, isFalse);
+      expect(repo.canRetryAutomaticScan, isTrue);
+    });
+
+    test('clearing the scan state stops the scanner first', () async {
+      await open();
+      await startByTick();
+      native.add(const SpNotification.scanCompleted());
+      await pumpEventQueue();
+
+      final clearing = repo.clearScanState();
+      await pumpEventQueue();
+      expect(ffi.stopCalls, 1);
+      expect(ffi.clearCalls, 0);
+      native.add(const SpNotification.scanStopped());
+
+      expect(await clearing, isA<Ok<void, SilentFailure>>());
+      expect(ffi.clearCalls, 1);
+      expect(repo.isFollowingChain, isFalse);
+    });
+  });
+
   group('header tip', () {
     test('a header extension below the tip does not lower it', () async {
       final ffi = StreamController<SpNotification>();
@@ -514,7 +667,7 @@ void main() {
     final watching = repo.notifications.listen(live.add);
     addTearDown(watching.cancel);
 
-    await repo.scanOnce();
+    await repo.startScan();
     await pumpEventQueue();
     // A screen already open is told, and so is one that opens now.
     expect(live.single, isA<dom.SpScanStarting>());
@@ -538,7 +691,7 @@ void main() {
     final watching = repo.notifications.listen(live.add);
     addTearDown(watching.cancel);
 
-    expect(await repo.scanOnce(), isA<Err<void, SilentFailure>>());
+    expect(await repo.startScan(), isA<Err<void, SilentFailure>>());
     await pumpEventQueue();
     expect(live, isEmpty);
     // Nothing is replayed either: a new screen's first event is a live one.
@@ -624,7 +777,7 @@ void main() {
     });
   });
 
-  group('scanOnce and the scanning flag', () {
+  group('startScan and the scanning flag', () {
     test(
       'native Busy does not stick the flag on a scan we did not start',
       () async {
@@ -634,7 +787,7 @@ void main() {
           ),
         );
 
-        final result = await repo.scanOnce();
+        final result = await repo.startScan();
 
         expect(
           (result as Err<void, SilentFailure>).failure,
@@ -651,9 +804,9 @@ void main() {
     test('a second launch is refused without reaching the FFI', () async {
       final ffi = _FakeFfiDatasource();
       final repo = makeRepo(ffi: ffi);
-      expect(await repo.scanOnce(), isA<Ok<void, SilentFailure>>());
+      expect(await repo.startScan(), isA<Ok<void, SilentFailure>>());
 
-      final second = await repo.scanOnce();
+      final second = await repo.startScan();
 
       expect(
         (second as Err<void, SilentFailure>).failure,
@@ -669,7 +822,7 @@ void main() {
         ),
       );
 
-      final result = await repo.scanOnce();
+      final result = await repo.startScan();
 
       expect(
         (result as Err<void, SilentFailure>).failure,
@@ -681,7 +834,7 @@ void main() {
     test('a started scan holds the flag', () async {
       final repo = makeRepo(ffi: _FakeFfiDatasource());
 
-      final result = await repo.scanOnce();
+      final result = await repo.startScan();
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(repo.isScanningCached, isTrue);
@@ -707,7 +860,7 @@ void main() {
       final (repo, ffi) = await open(files);
 
       expect(
-        await repo.scanOnce(startHeight: 975000),
+        await repo.startScan(startHeight: 975000),
         isA<Ok<void, SilentFailure>>(),
       );
 
@@ -758,14 +911,14 @@ void main() {
         notifications: notifications.stream,
       );
       expect(
-        await repo.scanOnce(startHeight: 900000),
+        await repo.startScan(startHeight: 900000),
         isA<Ok<void, SilentFailure>>(),
       );
       notifications.add(const SpNotification.scanStopped());
       await Future<void>.delayed(Duration.zero);
 
       ffi.scanOnceError = const SpError.other(message: 'boom');
-      final failed = await repo.scanOnce(startHeight: 910000);
+      final failed = await repo.startScan(startHeight: 910000);
 
       expect(
         (failed as Err<void, SilentFailure>).failure,
@@ -784,7 +937,7 @@ void main() {
       final files = _PendingScanFiles();
       final (repo, ffi) = await open(files, notifications: native.stream);
       expect(
-        await repo.scanOnce(startHeight: 975000),
+        await repo.startScan(startHeight: 975000),
         isA<Ok<void, SilentFailure>>(),
       );
 
@@ -812,7 +965,7 @@ void main() {
         addTearDown(native.close);
         final files = _PendingScanFiles();
         final (repo, ffi) = await open(files, notifications: native.stream);
-        await repo.scanOnce(startHeight: 975000);
+        await repo.startScan(startHeight: 975000);
         native.add(const SpNotification.scanFailed(message: 'HTTP GET failed'));
         await pumpEventQueue();
 
@@ -838,7 +991,7 @@ void main() {
       addTearDown(native.close);
       final files = _PendingScanFiles();
       final (repo, _) = await open(files, notifications: native.stream);
-      await repo.scanOnce(automatic: (revision: repo.scanRevision));
+      await repo.startScan(automatic: (revision: repo.scanRevision));
       native.add(const SpNotification.scanFailed(message: 'HTTP GET failed'));
       await pumpEventQueue();
       expect(repo.canRetryAutomaticScan, isTrue);
@@ -857,7 +1010,7 @@ void main() {
       addTearDown(native.close);
       final files = _PendingScanFiles();
       final (repo, ffi) = await open(files, notifications: native.stream);
-      await repo.scanOnce(startHeight: 975000);
+      await repo.startScan(startHeight: 975000);
       expect(await repo.stopScan(), isA<Ok<void, SilentFailure>>());
       expect(ffi.stopCalls, 1);
 
@@ -881,7 +1034,7 @@ void main() {
         final files = _PendingScanFiles();
         final (repo, ffi) = await open(files, notifications: native.stream);
         expect(
-          await repo.scanOnce(startHeight: 975000),
+          await repo.startScan(startHeight: 975000),
           isA<Ok<void, SilentFailure>>(),
         );
 
@@ -902,7 +1055,7 @@ void main() {
         final release = Completer<void>();
         final files = _PendingScanFiles();
         final (repo, ffi) = await open(files, notifications: native.stream);
-        await repo.scanOnce(automatic: (revision: repo.scanRevision));
+        await repo.startScan(automatic: (revision: repo.scanRevision));
         files.beforeWrite = (marker) async {
           if (marker?.isPaused != true) return;
           entered.complete();
@@ -935,7 +1088,7 @@ void main() {
         final files = _PendingScanFiles();
         final (repo, ffi) = await open(files);
         expect(
-          await repo.scanOnce(startHeight: 975000),
+          await repo.startScan(startHeight: 975000),
           isA<Ok<void, SilentFailure>>(),
         );
         files.beforeWrite = (pending) async {
@@ -966,7 +1119,7 @@ void main() {
       final files = _PendingScanFiles();
       final (repo, _) = await open(files, notifications: notifications.stream);
       expect(
-        await repo.scanOnce(startHeight: 975000),
+        await repo.startScan(startHeight: 975000),
         isA<Ok<void, SilentFailure>>(),
       );
 
@@ -992,7 +1145,7 @@ void main() {
         notifications: notifications.stream,
       );
       expect(
-        await repo.scanOnce(startHeight: 975000),
+        await repo.startScan(startHeight: 975000),
         isA<Ok<void, SilentFailure>>(),
       );
 
@@ -1031,7 +1184,7 @@ void main() {
       final files = _PendingScanFiles();
       final (repo, ffi) = await open(files);
 
-      final result = await repo.scanOnce(
+      final result = await repo.startScan(
         automatic: (revision: repo.scanRevision),
       );
 
@@ -1050,7 +1203,7 @@ void main() {
         _PendingScanFiles(),
         allowAutomaticScan: () => allowed,
       );
-      final launch = repo.scanOnce(automatic: (revision: repo.scanRevision));
+      final launch = repo.startScan(automatic: (revision: repo.scanRevision));
       allowed = false;
       await launch;
       expect(ffi.scanStarts, isEmpty);
@@ -1061,7 +1214,7 @@ void main() {
       addTearDown(events.close);
       final files = _PendingScanFiles();
       final (repo, _) = await open(files, notifications: events.stream);
-      await repo.scanOnce(automatic: (revision: repo.scanRevision));
+      await repo.startScan(automatic: (revision: repo.scanRevision));
       events.add(
         const SpNotification.scanFailed(message: 'server unavailable'),
       );
@@ -1077,12 +1230,14 @@ void main() {
       () async {
         final files = _PendingScanFiles();
         final (repo, _) = await open(files);
-        await repo.scanOnce(automatic: (revision: repo.scanRevision));
+        await repo.startScan(automatic: (revision: repo.scanRevision));
         await repo.stopScan();
         await repo.dispose();
         final (reopened, ffi) = await open(files);
         expect(
-          await reopened.scanOnce(automatic: (revision: reopened.scanRevision)),
+          await reopened.startScan(
+            automatic: (revision: reopened.scanRevision),
+          ),
           isA<Ok<void, SilentFailure>>(),
         );
         expect(ffi.scanStarts, isEmpty);
@@ -1099,7 +1254,7 @@ void main() {
       final (repo, ffi) = await open(files);
 
       expect(
-        await repo.scanOnce(automatic: (revision: repo.scanRevision)),
+        await repo.startScan(automatic: (revision: repo.scanRevision)),
         isA<Ok<void, SilentFailure>>(),
       );
 
@@ -1119,7 +1274,7 @@ void main() {
       ));
       final (repo, ffi) = await open(files);
 
-      final result = await repo.scanOnce(
+      final result = await repo.startScan(
         automatic: (revision: repo.scanRevision),
       );
 
@@ -1136,10 +1291,10 @@ void main() {
             .createSync();
         final (repo, ffi) = await open(files);
 
-        await repo.scanOnce(automatic: (revision: repo.scanRevision));
+        await repo.startScan(automatic: (revision: repo.scanRevision));
         expect(ffi.scanStarts, isEmpty);
 
-        await repo.scanOnce(startHeight: 975000);
+        await repo.startScan(startHeight: 975000);
         expect(ffi.scanStarts, [975000]);
       },
     );
@@ -1150,7 +1305,7 @@ void main() {
       final revision = repo.scanRevision;
       expect(await repo.stopScan(), isA<Ok<void, SilentFailure>>());
 
-      final result = await repo.scanOnce(automatic: (revision: revision));
+      final result = await repo.startScan(automatic: (revision: revision));
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(ffi.scanStarts, isEmpty);
@@ -1167,7 +1322,7 @@ void main() {
       final revision = repo.scanRevision;
       expect(await repo.clearScanState(), isA<Ok<void, SilentFailure>>());
 
-      final result = await repo.scanOnce(automatic: (revision: revision));
+      final result = await repo.startScan(automatic: (revision: revision));
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(ffi.scanStarts, isEmpty);
@@ -1189,7 +1344,7 @@ void main() {
       final revision = repo.scanRevision;
       release.complete();
       expect(await clear, isA<Ok<void, SilentFailure>>());
-      await repo.scanOnce(automatic: (revision: revision));
+      await repo.startScan(automatic: (revision: revision));
       expect(ffi.scanStarts, isEmpty);
     });
 
@@ -1212,7 +1367,7 @@ void main() {
         );
         await Future<void>.delayed(Duration.zero);
 
-        final result = await repo.scanOnce(automatic: (revision: revision));
+        final result = await repo.startScan(automatic: (revision: revision));
 
         expect(result, isA<Ok<void, SilentFailure>>());
         expect(ffi.scanStarts, isEmpty);
@@ -1235,7 +1390,7 @@ void main() {
         };
 
         expect(await repo.clearScanState(), isA<Err<void, SilentFailure>>());
-        await repo.scanOnce(automatic: (revision: repo.scanRevision));
+        await repo.startScan(automatic: (revision: repo.scanRevision));
 
         expect(ffi.clearCalls, 1);
         expect(ffi.scanStarts, isEmpty);
@@ -1271,7 +1426,7 @@ void main() {
     test('skips while a scan holds the account lock', () async {
       final ffi = _FakeFfiDatasource();
       final repo = makeRepo(ffi: ffi);
-      await repo.scanOnce();
+      await repo.startScan();
 
       final result = repo.restampMissingTimestamps();
 
@@ -1330,7 +1485,7 @@ void main() {
     // test also pins that the boundary actually routes throws through it.
     Future<SilentFailure> failureFromStopScan(Object thrown) async {
       final repo = makeRepo(ffi: _FakeFfiDatasource(stopScanError: thrown));
-      await repo.scanOnce();
+      await repo.startScan();
       return (await repo.stopScan() as Err<void, SilentFailure>).failure;
     }
 

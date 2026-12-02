@@ -14,16 +14,18 @@ import 'package:bull_logger/bull_logger.dart';
 /// Re-runs the SP sync when the chain tip lands, and retries a foreground scan
 /// that failed.
 ///
-/// bwk does not tell the app about a block it follows one at a time, so a sync
-/// also runs once a minute; it reads the header store's tip first.
+/// With automatic scanning on, the scanner the sync starts keeps watching for
+/// new blocks by itself. It asks the server every two seconds while it waits,
+/// so it is stopped when the app leaves the foreground and started again by
+/// the sync on return.
 ///
 /// A sync tick judges the scan policy with whatever tip it has, and at app start
 /// it usually runs before the header store has reported one, so it declines and
 /// nothing would resume the scan until the next foreground. Watching for the tip
 /// keeps that decision from depending on which finishes first.
 ///
-/// Both jobs are foreground-only: bwk's scan holds the account lock, and a
-/// backgrounded process can be frozen or killed mid-scan. A scan that fails
+/// Both jobs are foreground-only: a backgrounded process can be frozen or
+/// killed mid-scan. A scan that fails
 /// while the app is in front is retried with a growing delay. One that lost the
 /// server is retried until it gets through, since the scan screen shows it as
 /// reconnecting; any other failure is retried a bounded number of times, then
@@ -37,8 +39,6 @@ class SpTipWatcher {
   /// request, and the scan picks up within seconds of the network returning.
   static const int _maxDelayDoublings = 2;
 
-  static const Duration _tipPollInterval = Duration(minutes: 1);
-
   final WatchSpUpdatesUsecase _watchSpUpdatesUsecase;
   final SyncSpWalletUsecase _syncSpWalletUsecase;
   final WatchSpNotificationLogUsecase _watchSpNotificationLogUsecase;
@@ -48,7 +48,6 @@ class SpTipWatcher {
   StreamSubscription<SpNotifLogLine>? _notificationSubscription;
   StreamSubscription<bool>? _foregroundSubscription;
   Timer? _retry;
-  Timer? _tipPoll;
   int _attempts = 0;
   bool _foreground;
   int? _lastHandledTip;
@@ -79,12 +78,10 @@ class SpTipWatcher {
           }
         });
     _foregroundSubscription ??= _foregroundChanges.listen(_onForeground);
-    if (_foreground) _startTipPoll();
   }
 
   Future<void> dispose() async {
     _resetRetry();
-    _stopTipPoll();
     await _notificationSubscription?.cancel();
     await _foregroundSubscription?.cancel();
     await _subscription?.cancel();
@@ -107,19 +104,14 @@ class SpTipWatcher {
     if (foreground == _foreground) return;
     _foreground = foreground;
     _resetRetry();
-    if (!foreground) return _stopTipPoll();
-    _startTipPoll();
-    // The normal wallet sync also runs on resume. A deferred retry covers the
-    // case where that tick saw a still-running scan before the failure arrived.
+    if (!foreground) {
+      unawaited(_syncSpWalletUsecase.stopFollowing());
+      return;
+    }
+    unawaited(_sync());
+    // A deferred retry covers the case where that tick saw a still-running
+    // scan before the failure arrived.
     _scheduleRetry();
-  }
-
-  void _startTipPoll() =>
-      _tipPoll ??= Timer.periodic(_tipPollInterval, (_) => unawaited(_sync()));
-
-  void _stopTipPoll() {
-    _tipPoll?.cancel();
-    _tipPoll = null;
   }
 
   void _scheduleRetry({bool untilConnected = false}) {

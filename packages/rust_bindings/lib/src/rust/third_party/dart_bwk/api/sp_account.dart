@@ -350,6 +350,18 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// reconnects + re-subscribes + re-syncs (re-detecting coins received away).
   Future<void> restartElectrum();
 
+  /// Starts the scanner in continuous mode: it scans up to the tip, then
+  /// keeps asking the Blindbit server for new blocks and scans each one as it
+  /// arrives, until `stop_scan` or a failure ends it. `start_height` applies
+  /// to the first pass only. Every pass reports like a one-shot scan
+  /// (`ScanStarted` .. `ScanCompleted`), and a scanner that starts already
+  /// caught up reports `ScanCompleted` alone.
+  ///
+  /// The app runs it while automatic scanning is on and the app is in front,
+  /// and stops it in the background: an idle scanner still asks the server
+  /// every two seconds.
+  Future<void> scanContinuous({int? startHeight});
+
   /// Starts a one-shot scan. The Dart ScanSpWalletUsecase accepts manual starts
   /// and foreground starts admitted by its wallet sync policy.
   ///

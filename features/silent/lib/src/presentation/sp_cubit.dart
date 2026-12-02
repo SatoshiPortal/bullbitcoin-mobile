@@ -46,7 +46,7 @@ class SpCubit extends Cubit<SpState> {
   final SpSyncEstimator _etaEstimator = SpSyncEstimator();
 
   // Synchronous re-entrancy guard for scan(). state.isScanning only flips true
-  // on the ScanStarted notification, which arrives after scanOnce has already
+  // on the ScanStarted notification, which arrives after startScan has already
   // spawned its background thread, so a double-tap in that window would slip
   // past the state check. This flag closes it at tap time.
   bool _scanInFlight = false;
@@ -319,9 +319,8 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _onScanCompleted() {
-    // The one-shot scan runs on a background thread, so ScanCompleted is the
-    // real done signal (scanOnce returned long before). Refresh here; the lock
-    // is free between the scanner's per-block work, so the read does not block.
+    // The scan runs on a background thread, so ScanCompleted is the real done
+    // signal for a pass (startScan returned long before). Refresh here.
     final start = state.scanStartTime;
     emit(
       state.copyWith(
@@ -531,8 +530,8 @@ class SpCubit extends Cubit<SpState> {
     try {
       if (isClosed) return;
       _showScanStarting();
-      // scanOnce returns immediately (the one-shot scan runs on a background
-      // thread); progress + the post-scan refresh are driven by notifications.
+      // startScan returns immediately (the scan runs on a background thread);
+      // progress + the post-scan refresh are driven by notifications.
       final result = await _scanSpWalletUsecase.execute(
         startHeight: startHeight,
       );

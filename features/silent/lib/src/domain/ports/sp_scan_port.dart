@@ -22,16 +22,19 @@ typedef SpAutomaticScanAdmission = ({int revision});
 /// Do not widen this port, and do not inject it anywhere else. Both would give
 /// the capability away.
 abstract interface class SpScanPort {
-  /// Run the one-shot scan. `startHeight` overrides where it begins (null
-  /// resumes from the last scanned position). Returns as soon as the scan is
-  /// spawned; progress arrives on the notification stream.
+  /// Start a scan. With automatic scanning on and the app in front, the
+  /// scanner keeps following the chain after it reaches the tip and scans each
+  /// new block; otherwise it ends at the tip. `startHeight` overrides where the
+  /// first pass begins (null resumes from the last scanned position). Returns as
+  /// soon as the scanner is spawned; progress arrives on the notification
+  /// stream.
   ///
   /// [automatic] marks a scan the app started on its own: the repository checks
   /// its revision and a paused marker before spawning anything, and reports
   /// `Ok(null)` for a decision that no longer applies. An automatic launch
   /// never writes a persistent resume marker.
   @useResult
-  Future<Result<void, SilentFailure>> scanOnce({
+  Future<Result<void, SilentFailure>> startScan({
     int? startHeight,
     SpAutomaticScanAdmission? automatic,
   });
