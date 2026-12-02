@@ -1,6 +1,7 @@
 import 'package:secrets/secrets.dart' show SecretExtension;
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/data/mappers/sp_network_mapper.dart';
+import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/domain/repositories/sp_account_repository.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/sp_config.dart';
@@ -31,6 +32,13 @@ final class SilentMetadata {
   }) : _default = readDefault;
 
   static const _unavailable = SilentUnexpected('Silent account scope changed');
+
+  /// Emitted after the account is created, restored or revoked: exactly what
+  /// this feature archives. Balances and chain-tip moves carry no backed-up
+  /// metadata and are not forwarded. The event carries no account or secret.
+  Stream<void> get setupChanges => _account.updates
+      .where((update) => update is SilentSetupChanged)
+      .map<void>((_) {});
 
   Future<Result<SilentRecoveryAccount?, SilentFailure>> capture({
     required BitcoinNetwork network,

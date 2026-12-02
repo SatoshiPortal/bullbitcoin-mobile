@@ -61,6 +61,13 @@ class Bip85Derivations {
 
   const Bip85Derivations._(this._inventory, this._secrets);
 
+  /// Emitted after a derivation row of this inventory commits: a reservation,
+  /// a merge or a user edit (rename, status). It is not emitted for a
+  /// rolled-back transaction, and the metadata backup's own `backup_data`
+  /// reservation is left out so archiving does not schedule itself. The event
+  /// carries no path, parent or grant: capture the registry again.
+  Stream<void> get changes => _inventory._derivationsSignal.changes;
+
   /// Includes revoked and inactive records. Unreadable metadata fails closed.
   @useResult
   Future<Result<List<Bip85Derivation>, SecretFailure>> list() async {

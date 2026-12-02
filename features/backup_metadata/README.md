@@ -2,7 +2,9 @@
 
 `backup_metadata` owns metadata backup grouping, the encrypted local journal, retention, the metadata payload codec and restore presentation. Its screens and catalogues live in this member; `features/backups` hosts the sections and the entry, and `lib/` only composes the localization delegate.
 
-The feature is **off by default** and the setting is persistent: it is the selection (a destination, an account and wallets) the user confirmed, kept in the member's encrypted journal, per view. Until then nothing is read from a destination, created there or sent. The app always composes the member; the settings entry and its route are always present, and their status line reads the journal (off, or on with the last durable backup). It runs in the foreground only, with an unlocked inventory: after a labels change (debounced), on resume and on request (`BackupMetadataFeature.trigger`, which does nothing before the journal exists). There is no background task, because the inventory projection checks each seed's presence through `Secrets.fetch`, which a background run must never do.
+The feature is **off by default** and the setting is persistent: it is the selection (a destination, an account and wallets) the user confirmed, kept in the member's encrypted journal, per view. Until then nothing is read from a destination, created there or sent. The app always composes the member; the settings entry and its route are always present, and their status line reads the journal (off, or on with the last durable backup). It runs in the foreground only, with an unlocked inventory.
+
+One debounce and one run serve every trigger: a committed change to labels, to the wallet catalogue, to the BIP85 registry or to the Silent Payments setup schedules the same coalesced run, and a resume (unlock) or an explicit request runs at once. `BackupMetadataFeature.open` receives those four change streams (`labels` through its port, the wallet catalogue, `Bip85Derivations.changes` and `SilentMetadata.setupChanges`); the locator supplies them and calls `trigger.onResumed()` after unlock. There is no Merkle tree, no delta and no background task, because the inventory projection checks each seed's presence through `Secrets.fetch`, which a background run must never do. The BIP85 signal leaves out the metadata backup's own `backup_data` reservation, so archiving never schedules itself, and it never fires for a rolled-back transaction.
 
 Dependencies: `backup_storage` for account-bound byte sessions (Drive, Folder and iCloud), `secrets` for the foreground projection and the restore capabilities below, `labels` for transactional capture and restore with freeze checks against the exact wallet, plus `primitives` and `bull_ui`.
 
@@ -60,7 +62,7 @@ A confirmation carries the identity of the pick it was made from, and the journa
 
 Failed runs are logged once per failure episode, with fixed types and reasons only, and the recovery once.
 
-A change that lands while a foreground run is in progress triggers exactly one more run.
+A change that lands while a foreground run is in progress triggers exactly one more run, whatever the source or the number of changes.
 
 iCloud and the iOS folder need a container identifier and a device qualification that the app does not have yet; they are not offered.
 

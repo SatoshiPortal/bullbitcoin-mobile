@@ -139,48 +139,54 @@ final class DerivationRepository {
     required String? alias,
     int Function(int)? randomIndex,
   }) => boundary(
-    () => guardedTransaction(_database, () async {
-      // The first write acquires SQLite's writer lock before reading the
-      // high-water index, including when another process has opened the store.
-      await _database.customStatement(
-        'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
-      );
-      await _requireMembership(view, parent.hex);
-      final rows =
-          await (_database.select(_database.derivations)..where(
-                (d) =>
-                    d.parentFingerprint.equals(parent.hex) &
-                    d.application.equals(application),
-              ))
-              .get();
-      var index = 0;
-      final used = <int>{};
-      for (final row in rows) {
-        final previous = _decode(row).index;
-        if (previous == null) throw const _InvalidDerivation();
-        used.add(previous);
-        if (randomIndex == null && previous >= index) index = previous + 1;
-      }
-      if (randomIndex != null) {
-        var attempts = 0;
-        do {
-          if (attempts++ == 128) throw const _InvalidDerivation();
-          index = randomIndex(1 << 31);
-        } while (used.contains(index));
-      }
-      if (index >= 0x80000000) throw const _InvalidDerivation();
-      final path = "$prefix/$index'";
-      final record = DerivationsCompanion.insert(
-        parentFingerprint: parent.hex,
-        path: path,
-        application: application,
-        status: 'active',
-        alias: Value(alias),
-      );
-      return _decode(
-        await _database.into(_database.derivations).insertReturning(record),
-      );
-    }),
+    () => guardedTransaction(
+      _database,
+      () async {
+        // The first write acquires SQLite's writer lock before reading the
+        // high-water index, including when another process has opened the store.
+        await _database.customStatement(
+          'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
+        );
+        await _requireMembership(view, parent.hex);
+        final rows =
+            await (_database.select(_database.derivations)..where(
+                  (d) =>
+                      d.parentFingerprint.equals(parent.hex) &
+                      d.application.equals(application),
+                ))
+                .get();
+        var index = 0;
+        final used = <int>{};
+        for (final row in rows) {
+          final previous = _decode(row).index;
+          if (previous == null) throw const _InvalidDerivation();
+          used.add(previous);
+          if (randomIndex == null && previous >= index) index = previous + 1;
+        }
+        if (randomIndex != null) {
+          var attempts = 0;
+          do {
+            if (attempts++ == 128) throw const _InvalidDerivation();
+            index = randomIndex(1 << 31);
+          } while (used.contains(index));
+        }
+        if (index >= 0x80000000) throw const _InvalidDerivation();
+        final path = "$prefix/$index'";
+        final record = DerivationsCompanion.insert(
+          parentFingerprint: parent.hex,
+          path: path,
+          application: application,
+          status: 'active',
+          alias: Value(alias),
+        );
+        return _decode(
+          await _database.into(_database.derivations).insertReturning(record),
+        );
+      },
+      // The metadata backup's own reservation is recorded by the run that
+      // archives it: publishing it would schedule an extra run after an upload.
+      derivationsChanged: () => application != 'backup_data',
+    ),
     orElse: StoreSecretFailure.new,
   );
 
@@ -208,6 +214,7 @@ final class DerivationRepository {
       }
     }
     final merged = await boundary<DerivationMergeReport?>(() async {
+      var changed = false;
       try {
         return await guardedTransaction(_database, () async {
           await _database.customStatement(
@@ -269,12 +276,13 @@ final class DerivationRepository {
                 ))
                 .write(change);
           }
+          changed = inserts.isNotEmpty || updates.isNotEmpty;
           return DerivationMergeReport(
             added: inserts.length,
             updated: updates.length,
             unchanged: unchanged,
           );
-        });
+        }, derivationsChanged: () => changed);
       } on _IncompatibleArchive {
         return null;
       }
@@ -292,20 +300,25 @@ final class DerivationRepository {
     required String path,
     required DerivationsCompanion change,
   }) => boundary(
-    () => guardedTransaction(_database, () async {
-      await _database.customStatement(
-        'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
-      );
-      await _requireMembership(view, parentFingerprint);
-      final count =
-          await (_database.update(_database.derivations)..where(
-                (d) =>
-                    d.parentFingerprint.equals(parentFingerprint) &
-                    d.path.equals(path),
-              ))
-              .write(change);
-      if (count != 1) throw const _InvalidDerivation();
-    }),
+    () => guardedTransaction(
+      _database,
+      () async {
+        await _database.customStatement(
+          'UPDATE access_state SET singleton = singleton WHERE singleton = 1',
+        );
+        await _requireMembership(view, parentFingerprint);
+        final count =
+            await (_database.update(_database.derivations)..where(
+                  (d) =>
+                      d.parentFingerprint.equals(parentFingerprint) &
+                      d.path.equals(path),
+                ))
+                .write(change);
+        if (count != 1) throw const _InvalidDerivation();
+      },
+      // A rename or a status change is user metadata like any other.
+      derivationsChanged: () => true,
+    ),
     orElse: StoreSecretFailure.new,
   );
 

@@ -35,7 +35,9 @@ final class _Repository extends Fake implements BackupMetadataRepository {
 
 void main() {
   late _Repository repository;
-  late StreamController<void> changes;
+  late StreamController<void> labels;
+  late StreamController<void> wallets;
+  late StreamController<void> bip85;
   late BackupMetadataTrigger trigger;
   var afterRuns = 0;
   late FakeBackupSecrets secrets;
@@ -43,11 +45,13 @@ void main() {
   setUp(() {
     repository = _Repository();
     secrets = FakeBackupSecrets();
-    changes = StreamController<void>.broadcast();
+    labels = StreamController<void>.broadcast();
+    wallets = StreamController<void>.broadcast();
+    bip85 = StreamController<void>.broadcast();
     afterRuns = 0;
     trigger = BackupMetadataTrigger(
       run: RunBackupUsecase(repository, secrets),
-      changes: changes.stream,
+      changes: [labels.stream, wallets.stream, bip85.stream],
       hasJournal: () => true,
       afterRun: () async => afterRuns++,
       debounce: const Duration(milliseconds: 10),
@@ -56,7 +60,9 @@ void main() {
 
   tearDown(() async {
     await trigger.dispose();
-    await changes.close();
+    await labels.close();
+    await wallets.close();
+    await bip85.close();
   });
 
   Future<void> settle() =>
@@ -67,10 +73,10 @@ void main() {
     await settle();
     expect(repository.runs, 1);
 
-    changes.add(null);
+    labels.add(null);
     await settle();
     final resumed = trigger.onResumed();
-    changes.add(null);
+    labels.add(null);
     await settle();
     expect(repository.runs, 1, reason: 'the run in progress is not doubled');
 
@@ -123,7 +129,7 @@ void main() {
   test('a call without a journal runs nothing', () async {
     final quiet = BackupMetadataTrigger(
       run: RunBackupUsecase(repository, secrets),
-      changes: changes.stream,
+      changes: [labels.stream],
       hasJournal: () => false,
       afterRun: () async {},
     );

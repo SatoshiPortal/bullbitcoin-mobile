@@ -2420,7 +2420,7 @@ void main() {
       addTearDown(changes.close);
       final trigger = BackupMetadataTrigger(
         run: usecase,
-        changes: changes.stream,
+        changes: [changes.stream],
         hasJournal: () => true,
         afterRun: () async {},
       );

@@ -48,6 +48,7 @@ import 'seed_reference_port.dart';
 import 'wallet_inventory.dart';
 
 part 'bip85_derivations.dart';
+part 'derivation_signal.dart';
 part 'opened_views.dart';
 part 'wallet_catalogue_signal.dart';
 
@@ -92,6 +93,7 @@ final class SecretsInventory implements WalletInventory {
   late final WalletCatalogueSignal walletCatalogue = WalletCatalogueSignal._(
     _authority,
   );
+  late final _derivationsSignal = _DerivationSignal();
   var _session = 0;
   Future<void>? _pendingDrain;
 
@@ -690,6 +692,7 @@ final class SecretsInventory implements WalletInventory {
       isCurrent: () => session == _session,
       preserveCommittedCommand: preserveCommittedCommand,
       onCatalogueCommit: walletCatalogue._committed,
+      onDerivationsCommit: _derivationsSignal._committed,
     );
   }
 
@@ -754,6 +757,7 @@ final class SecretsInventory implements WalletInventory {
   Future<void> close() async {
     await lock();
     await walletCatalogue._close();
+    await _derivationsSignal._close();
     await _store.close();
   }
 }

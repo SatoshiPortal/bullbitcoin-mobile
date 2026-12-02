@@ -31,36 +31,49 @@ import 'ui/backup_metadata_summary.dart';
 
 /// Runs a backup in the foreground when the user has turned the feature on.
 ///
-/// A labels change is debounced; a resume runs at once. Until the user has
-/// chosen a destination, a run touches nothing outside the app.
+/// Every change source — labels, the wallet catalogue, the BIP85 registry and
+/// the Silent Payments setup — shares one debounce and one run: a resume runs
+/// at once. Until the user has chosen a destination, a run touches nothing
+/// outside the app.
 final class BackupMetadataTrigger {
   final RunBackupUsecase _run;
-  final Stream<void> _changes;
+  final List<Stream<void>> _sources;
   final Duration _debounce;
   final bool Function() _hasJournal;
   final Future<void> Function() _afterRun;
-  StreamSubscription<void>? _subscription;
+  final List<StreamSubscription<void>> _subscriptions = [];
   Timer? _timer;
 
   BackupMetadataTrigger({
     required this._run,
-    required this._changes,
+    required Iterable<Stream<void>> changes,
     required this._hasJournal,
     required this._afterRun,
     this._debounce = const Duration(seconds: 5),
-  });
+  }) : _sources = List.unmodifiable(changes);
 
   void start() {
-    _subscription ??= _changes.listen((_) {
-      _timer?.cancel();
-      _timer = Timer(_debounce, onResumed);
-    });
+    // One subscription per source, and one timer for all of them: a burst
+    // across sources coalesces into a single run.
+    if (_subscriptions.isNotEmpty) return;
+    for (final source in _sources) {
+      _subscriptions.add(source.listen((_) => _schedule()));
+    }
   }
 
-  /// Also the entry point for a resume; safe to call at any time. A call made
-  /// while a run is in progress is not lost: exactly one more run follows it,
-  /// whatever the number of calls, so a change made mid-run is backed up.
+  void _schedule() {
+    _timer?.cancel();
+    _timer = Timer(_debounce, () => unawaited(onResumed()));
+  }
+
+  /// Also the entry point for a resume; safe to call at any time. A pending
+  /// debounce is cancelled first, so a resume never runs twice for a change it
+  /// already covers. A call made while a run is in progress is not lost:
+  /// exactly one more run follows it, whatever the number of calls, so a change
+  /// made mid-run is backed up.
   Future<void> onResumed() async {
+    _timer?.cancel();
+    _timer = null;
     // The journal exists only once the user opened the feature: before that
     // nothing is read, created or sent.
     if (!_hasJournal()) return;
@@ -69,8 +82,11 @@ final class BackupMetadataTrigger {
 
   Future<void> dispose() async {
     _timer?.cancel();
-    await _subscription?.cancel();
-    _subscription = null;
+    _timer = null;
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    _subscriptions.clear();
   }
 }
 
@@ -112,6 +128,9 @@ final class BackupMetadataFeature {
     required SecretsInventory inventory,
     required Secrets secrets,
     required Labels labels,
+    required Stream<void> walletChanges,
+    required Stream<void> bip85Changes,
+    required Stream<void> silentChanges,
     required File journal,
     required BackupMetadataKey journalKey,
     List<BackupStorage>? storages,
@@ -167,7 +186,12 @@ final class BackupMetadataFeature {
       [for (final storage in all) storage.destination],
       BackupMetadataTrigger(
         run: locator<RunBackupUsecase>(),
-        changes: labelsPort.changes,
+        changes: [
+          labelsPort.changes,
+          walletChanges,
+          bip85Changes,
+          silentChanges,
+        ],
         hasJournal: journal.existsSync,
         afterRun: () => feature.refreshSummary(),
       ),
