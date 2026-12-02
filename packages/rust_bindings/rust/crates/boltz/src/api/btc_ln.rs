@@ -745,3 +745,52 @@ fn extract_id(response: Value) -> Result<String, BoltzError> {
         )),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_claim_without_an_expected_amount_is_refused_before_any_network_call() {
+        let swap = BtcLnSwap::new(
+            "swap".to_string(),
+            SwapType::Reverse,
+            Chain::Bitcoin,
+            KeyPair {
+                secret_key: "5207026dc10ed9e698a210fa33eda0593cc33e02ef9179627c87717b11db70ed"
+                    .to_string(),
+                public_key: "037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542"
+                    .to_string(),
+            },
+            0,
+            PreImage {
+                value: String::new(),
+                sha256: "b2e3a7b04d8da12d66d7675e8b49cd9eb0aacb678906ae6041c841afdad18afa"
+                    .to_string(),
+                hash160: "afb3f5c2b0a81fa6b5fddaa59f860aee631673f9".to_string(),
+            },
+            BtcSwapScriptStr::new(
+                SwapType::Reverse,
+                None,
+                String::new(),
+                String::new(),
+                0,
+                String::new(),
+                None,
+            ),
+            String::new(),
+            String::new(),
+            1_000,
+            "127.0.0.1:1".to_string(),
+            "http://127.0.0.1:1/v2".to_string(),
+            None,
+        );
+
+        let error = swap
+            .claim(String::new(), TxFee::Absolute(100), true, None)
+            .await
+            .unwrap_err();
+
+        assert_eq!(error.kind, "MissingExpectedAmount");
+    }
+}

@@ -748,7 +748,6 @@ mod tests {
             .await
             .unwrap_err();
 
-        assert_eq!(error.kind, "Protocol");
-        assert_eq!(error.message, "No expected lockup amount for this swap");
+        assert_eq!(error.kind, "MissingExpectedAmount");
     }
 }

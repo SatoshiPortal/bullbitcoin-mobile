@@ -18,7 +18,7 @@ impl BoltzError {
 
     pub(crate) fn missing_expected_amount() -> Self {
         BoltzError::new(
-            "Protocol".to_string(),
+            "MissingExpectedAmount".to_string(),
             "No expected lockup amount for this swap".to_string(),
         )
     }
