@@ -41,6 +41,14 @@ jobs:
       - name: Test
         run: fvm flutter test test/
 
+      - name: Install the pinned NDK
+        run: |
+          ndk="$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' android/app/build.gradle)"
+          test -n "$ndk"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "ndk;$ndk"
+
       - name: Build
         run: |
           fvm flutter build apk --${{ inputs.mode }}
