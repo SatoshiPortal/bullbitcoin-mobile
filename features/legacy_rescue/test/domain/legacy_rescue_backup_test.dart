@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 
 import '../support/fakes.dart';
 
@@ -36,6 +36,13 @@ void main() {
 
     expect(backup.isComplete, isFalse);
     expect(backup.allowsReinstall(phrasesShown: 2), isFalse);
+  });
+
+  test('a partial store that names no wallet is an empty reveal', () {
+    const backup = LegacyRescueBackup(phrases: [], mayMissWallets: true);
+
+    expect(backup.isEmpty, isTrue);
+    expect(backup.allowsReinstall(phrasesShown: 0), isFalse);
   });
 
   test('unreadable wallets alone are not an empty reveal', () {

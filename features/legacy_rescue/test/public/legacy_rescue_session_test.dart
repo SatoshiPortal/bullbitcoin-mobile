@@ -7,6 +7,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language, Mnemonic;
 import 'package:convert/convert.dart' show hex;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:legacy_rescue/src/domain/legacy_seed_inventory.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/legacy_seed.dart';

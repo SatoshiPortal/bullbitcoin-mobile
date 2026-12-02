@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart'
     show InvalidMnemonicFailure, Language, Secrets;
 
+import 'package:legacy_rescue/src/domain/legacy_seed_inventory.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/legacy_seed.dart';

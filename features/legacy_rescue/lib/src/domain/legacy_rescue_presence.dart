@@ -7,8 +7,8 @@ import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 /// [normal] is a fresh install or a store in the current format: the ordinary
 /// flow owns it. [legacyCandidate] is a store filed under one of the historical
 /// ciphers, which only the foreground rescue may read. [blocked] is surviving
-/// data without a readable store, or cipher layouts this build cannot own:
-/// neither a restore offer nor a delete.
+/// data of a previous install without any store: neither a restore offer nor
+/// a delete.
 enum LegacyRescuePresence { normal, legacyCandidate, blocked }
 
 /// The inspection-only classification both the startup admission and the

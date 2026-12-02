@@ -167,6 +167,8 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   /// Reads the store again after a failed attempt, at the user's request.
   Future<void> retry() async {
     if (isClosed || state.stage != LegacyRescueStage.unavailable) return;
+    _admissionInvalidated = false;
+    _resumePending = false;
     emit(state.locked(++_sessionEpoch));
     await start();
   }
@@ -225,14 +227,19 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   }
 
   /// Ends the session on the retryable state.
+  ///
+  /// The retry is offered only once the failed session is closed, so a retry
+  /// never lands while the attempt that failed is still running.
   Future<void> _enterUnavailable() async {
+    _sessionEpoch++;
+    final _ = await _release.execute();
+    if (isClosed) return;
     emit(
       LegacyRescueState(
         stage: LegacyRescueStage.unavailable,
         sessionEpoch: ++_sessionEpoch,
       ),
     );
-    final _ = await _release.execute();
   }
 
   /// Ends the session in the terminal state. A terminal screen is the only

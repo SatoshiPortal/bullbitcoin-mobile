@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
+import 'package:legacy_rescue/src/domain/legacy_seed_inventory.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_channel.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_reader.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
@@ -173,8 +174,9 @@ final class LegacyRescue {
   ///
   /// An empty store with no trace of a previous install, or a store in the
   /// current format, is [LegacyStoreNotApplicable] — the normal flow owns
-  /// those. Everything ambiguous is [LegacyStoreBlocked]; everything
-  /// unreadable is a failure, and retryable. Nothing here is destructive.
+  /// those. Evidence of a previous install without any store is
+  /// [LegacyStoreBlocked]; everything unreadable is a failure, and retryable.
+  /// Nothing here is destructive.
   ///
   /// [cancellation] is the caller's hold on this attempt. A cancelled open
   /// hands back no rescue: one it had already prepared is closed before it is

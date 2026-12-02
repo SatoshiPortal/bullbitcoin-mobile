@@ -1,5 +1,5 @@
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
-import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
 
 /// Which part of the terminal flow is on screen.
 enum LegacyRescueStage {
@@ -64,9 +64,6 @@ final class LegacyRescueState {
     this.backup = const LegacyRescueBackup.none(),
     this.sessionEpoch = 0,
   });
-
-  /// The phrases that were read, in display order.
-  List<LegacyRescuePhrase> get phrases => backup.phrases;
 
   const LegacyRescueState.admitting()
     : this(stage: LegacyRescueStage.admitting);

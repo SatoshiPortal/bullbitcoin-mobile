@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_repository_impl.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_presence.dart';
-import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
 import 'package:legacy_rescue/src/public/legacy_rescue.dart';
 import 'package:legacy_rescue/src/ui/screens/legacy_rescue_screen.dart';
 import 'package:legacy_rescue/src/ui/widgets/legacy_seed_view.dart';

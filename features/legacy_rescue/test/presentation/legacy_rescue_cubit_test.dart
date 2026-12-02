@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_state.dart';
@@ -54,7 +55,7 @@ void main() {
     expect(cubit.state.stage, LegacyRescueStage.pinGate);
     expect(cubit.state.pinRequired, isTrue);
     expect(cubit.state.pinFailure, isNull);
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
     expect(port.revealCalls, 0, reason: 'no phrase before the PIN');
   });
 
@@ -69,7 +70,7 @@ void main() {
 
     expect(cubit.state.stage, LegacyRescueStage.backup);
     expect(port.pins, ['']);
-    expect(cubit.state.phrases, hasLength(1));
+    expect(cubit.state.backup.phrases, hasLength(1));
   });
 
   test('a blocked store is terminal and its session ends', () async {
@@ -82,7 +83,7 @@ void main() {
     await cubit.start();
 
     expect(cubit.state.stage, LegacyRescueStage.terminal);
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
     expect(port.closeCalls, 1);
   });
 
@@ -99,7 +100,7 @@ void main() {
     await cubit.start();
 
     expect(cubit.state.stage, LegacyRescueStage.unavailable);
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
     expect(port.closeCalls, 1);
 
     // Leaving and returning never retries on the user's behalf.
@@ -171,7 +172,7 @@ void main() {
     expect(cubit.state.stage, LegacyRescueStage.pinGate);
     expect(cubit.state.pinFailure, isA<LegacyRescuePinRejectedFailure>());
     expect(cubit.state.pinChecking, isFalse);
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
   });
 
   test('a locked PIN check shows the remaining cooldown, rounded up', () async {
@@ -210,7 +211,7 @@ void main() {
     await cubit.submitPin('4321');
 
     expect(cubit.state.stage, LegacyRescueStage.backup);
-    expect(cubit.state.phrases, hasLength(2));
+    expect(cubit.state.backup.phrases, hasLength(2));
     expect(port.pins, ['4321']);
     expect(cubit.state.pinChecking, isFalse);
   });
@@ -249,7 +250,7 @@ void main() {
     await cubit.submitPin('4321');
 
     expect(cubit.state.stage, LegacyRescueStage.unavailable);
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
     expect(port.closeCalls, 1);
   });
 
@@ -284,6 +285,78 @@ void main() {
     expect(cubit.state.backup.isComplete, isFalse);
   });
 
+  test(
+    'a retry tapped while the failed session is closing reads again',
+    () async {
+      final closing = Completer<Result<void, LegacyRescueFailure>>();
+      var closes = 0;
+      final port = FakeLegacyRescueRepository(
+        onReveal: (_) async => const Err(LegacyRescueStoreUnreadableFailure()),
+        onClose: () =>
+            ++closes == 1 ? closing.future : Future.value(const Ok(null)),
+      );
+      final cubit = buildLegacyRescueCubit(rescue: port);
+      addTearDown(cubit.close);
+
+      final started = cubit.start();
+      await pumpEventQueue();
+      expect(cubit.state.stage, LegacyRescueStage.admitting);
+      await cubit.retry();
+      expect(port.openCalls, 1, reason: 'no retry is offered before the close');
+
+      closing.complete(const Ok(null));
+      await started;
+      expect(cubit.state.stage, LegacyRescueStage.unavailable);
+
+      port.onReveal = (_) async =>
+          Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]);
+      await cubit.retry();
+
+      expect(port.openCalls, 2);
+      expect(cubit.state.stage, LegacyRescueStage.backup);
+    },
+  );
+
+  test(
+    'a lock during the closing of a failed session never blocks the retry',
+    () async {
+      final closing = Completer<Result<void, LegacyRescueFailure>>();
+      var closes = 0;
+      final port = FakeLegacyRescueRepository(
+        onReveal: (_) async => const Err(LegacyRescueStoreUnreadableFailure()),
+        onClose: () =>
+            ++closes == 1 ? closing.future : Future.value(const Ok(null)),
+      );
+      final cubit = buildLegacyRescueCubit(rescue: port);
+      addTearDown(cubit.close);
+
+      final started = cubit.start();
+      await pumpEventQueue();
+      await cubit.lock();
+      closing.complete(const Ok(null));
+      await started;
+      expect(cubit.state.stage, LegacyRescueStage.unavailable);
+
+      port.onReveal = (_) async =>
+          Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]);
+      await cubit.retry();
+
+      expect(cubit.state.stage, LegacyRescueStage.backup);
+    },
+  );
+
+  test('a partial store that names no wallet is a failed read', () async {
+    final port = FakeLegacyRescueRepository(
+      onReveal: (_) async => const Ok(<LegacyRescuePhrase>[]),
+    )..mayMissWallets = true;
+    final cubit = buildLegacyRescueCubit(rescue: port);
+    addTearDown(cubit.close);
+
+    await cubit.start();
+
+    expect(cubit.state.stage, LegacyRescueStage.unavailable);
+  });
+
   test('an unavailable PIN check stays on the gate', () async {
     final port = FakeLegacyRescueRepository(
       onOpen: () async => Ok(legacyRescueReady(pinRequired: true)),
@@ -311,7 +384,7 @@ void main() {
     await cubit.lock();
 
     expect(cubit.state.stage, LegacyRescueStage.admitting);
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
     expect(cubit.state.pinFailure, isNull);
     expect(port.closeCalls, 1);
     expect(cubit.state.sessionEpoch, 1);
@@ -352,7 +425,7 @@ void main() {
       LegacyRescueStage.admitting,
       reason: 'the answer belongs to the session the lock ended',
     );
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
   });
 
   test(
@@ -391,7 +464,7 @@ void main() {
     pending.complete(Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]));
     await revealing;
 
-    expect(cubit.state.phrases, isEmpty);
+    expect(cubit.state.backup.phrases, isEmpty);
     expect(cubit.state.stage, LegacyRescueStage.admitting);
   });
 
@@ -437,7 +510,7 @@ void main() {
 
       await cubit.lock();
 
-      expect(cubit.state.phrases, isEmpty);
+      expect(cubit.state.backup.phrases, isEmpty);
       expect(port.closeCalls, 1);
     },
   );
