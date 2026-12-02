@@ -2,22 +2,31 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language, Mnemonic;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:secrets/secrets.dart';
+import 'package:secrets/storage.dart';
 import 'package:secrets/src/widgets/painted_text.dart'
     show PaintedMnemonic, PaintedWord, debugPaintedTextOf;
-import 'package:secrets/testing.dart';
 import 'package:unorm_dart/unorm_dart.dart';
 
 import 'result_helpers.dart';
 import 'read_budget.dart';
+import 'support/open_inventory.dart';
 
 void main() {
   const style = TextStyle(inherit: false, fontSize: 14);
   late Secrets secrets;
+  late SecretsInventory inventory;
 
-  setUp(() {
-    FakeSecureStoragePlatform().install();
+  setUp(() async {
+    final directory = await vaultTestDirectory('vault-widget-');
+    final opened = await openFreshInventory(directory);
+    inventory = opened.inventory;
+    addTearDown(() async {
+      await inventory.close();
+      await opened.admission.close();
+      await directory.delete(recursive: true);
+    });
     secrets = Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: opened.authority,
       scratchDirectory: () async => '/tmp',
     );
   });
@@ -39,7 +48,14 @@ void main() {
     if (result == null) fail('import did not complete');
     if (!restore) return result;
     final restored = await tester.runAsync(() async {
-      final backup = ok(await result.backup.recoverbull());
+      valueOf(
+        await inventory.registerWallet(
+          localWallet(result.id.hex, result.id.hex),
+        ),
+      );
+      final backup = ok(
+        await inventory.createRecoverbullBackup(secret: result),
+      );
       ok(await secrets.trash(result.id));
       return ok(
         await secrets.recoverbull.restore(vault: backup.vault, key: backup.key),

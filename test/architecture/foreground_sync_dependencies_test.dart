@@ -29,6 +29,7 @@ import 'package:path/path.dart' as p;
 // Wallet details read device associations through Signers' public storage API.
 // Wallet Import owns mnemonic input and scanning.
 const _allowedTargets = <String, String>{
+  'backup_metadata': 'silent',
   'address_view': 'label_editor scanning silent',
   'ark': 'address_view scanning',
   'all_seed_view': 'access',

@@ -21,13 +21,22 @@ final class ConfigureBackupUsecase {
   );
 
   /// Grants the destination and returns what to confirm; selects nothing.
+  /// [reselect] asks the user to choose again even when it is already granted.
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
     BackupDestination destination,
-    Set<String> groups,
-  ) => _repository.stage(destination, groups);
+    Set<String> groups, {
+    bool reselect = false,
+  }) => _repository.stage(destination, groups, reselect: reselect);
 
-  Future<Result<void, BackupMetadataFailure>> discardStaged() =>
-      _repository.discardStaged();
+  /// Binds the chosen wallets to a destination granted with none.
+  Future<Result<BackupConfirmation, BackupMetadataFailure>> stageGroups(
+    BackupConfirmation authorized,
+    Set<String> groups,
+  ) => _repository.stageGroups(authorized, groups);
+
+  Future<Result<void, BackupMetadataFailure>> discardStaged(
+    BackupConfirmation confirmation,
+  ) => _repository.discardStaged(confirmation);
 
   /// Turns on for [groups] only if [confirmation] still holds.
   Future<Result<void, BackupMetadataFailure>> include(

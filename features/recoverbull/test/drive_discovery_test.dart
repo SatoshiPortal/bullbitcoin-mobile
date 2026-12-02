@@ -13,7 +13,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show Secrets;
-import 'package:secrets/testing.dart' show unlockedSessionAuthority;
+import 'package:secrets/testing.dart' show FakeSecureStoragePlatform;
+
+import 'support/inventory.dart';
 
 void main() {
   late RecoverBullDatabase database;
@@ -23,15 +25,18 @@ void main() {
   late DiscoverDriveBackupsUsecase discover;
 
   setUp(() async {
+    FakeSecureStoragePlatform().install();
+    final fixture = await VaultInventoryFixture.open();
     database = RecoverBullDatabase.forTesting(NativeDatabase.memory());
     await database.forceOpen();
     metadata = BackupMetadataRepositoryImpl(database);
     monitoring = AttemptMonitoringRepositoryImpl(database, durable: true);
     final vaults = SecretsVaultRepository(
       Secrets(
-        authority: unlockedSessionAuthority(),
+        authority: fixture.authority,
         scratchDirectory: () async => '/unused',
       ),
+      fixture.inventory,
     );
     final vault = EncryptedVault(
       id: '11' * 32,

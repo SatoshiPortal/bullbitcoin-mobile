@@ -23,6 +23,8 @@ import 'package:recoverbull/recoverbull.dart';
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
+import 'support/inventory.dart';
+
 class _Wallets implements RecoverBullWalletPort {
   VaultContext? current;
   int restores = 0;
@@ -111,8 +113,9 @@ void main() {
 
   setUp(() async {
     storage = FakeSecureStoragePlatform().install();
+    final fixture = await VaultInventoryFixture.open();
     secrets = custody.Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: fixture.authority,
       scratchDirectory: () async => '.',
     );
     final imported = await secrets.import(
@@ -129,7 +132,8 @@ void main() {
       network: BitcoinNetwork.mainnet,
       hasPassphrase: true,
     );
-    repository = SecretsVaultRepository(secrets);
+    await fixture.add(secret.id);
+    repository = SecretsVaultRepository(secrets, fixture.inventory);
     backup = ok(await repository.create(context));
   });
 

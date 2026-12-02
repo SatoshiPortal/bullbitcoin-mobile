@@ -10,6 +10,11 @@ final class BackupMetadataNotReadyFailure extends BackupMetadataFailure {
   const BackupMetadataNotReadyFailure();
 }
 
+/// Another engine is holding the journal guard. Try again shortly.
+final class BackupMetadataBusyFailure extends BackupMetadataFailure {
+  const BackupMetadataBusyFailure();
+}
+
 /// The merge plan was built from labels that changed since the preview.
 final class BackupMetadataStalePlanFailure extends BackupMetadataFailure {
   const BackupMetadataStalePlanFailure();
@@ -36,6 +41,30 @@ final class BackupMetadataIncompatibleFailure extends BackupMetadataFailure {
 /// Nothing is sent until they reconnect and choose again.
 final class BackupMetadataAccountChangedFailure extends BackupMetadataFailure {
   const BackupMetadataAccountChangedFailure();
+}
+
+/// The location that a wallet edit reuses can no longer be reached as it was
+/// confirmed: its grant was revoked or its account changed. The user must
+/// choose the location again; nothing opened a picker.
+final class BackupMetadataAccessLostFailure extends BackupMetadataFailure {
+  const BackupMetadataAccessLostFailure();
+}
+
+/// Another BULL engine on this journal is letting the user choose a location
+/// right now. Nothing changed; trying again in a moment works.
+final class BackupMetadataPickInProgressFailure extends BackupMetadataFailure {
+  const BackupMetadataPickInProgressFailure();
+}
+
+/// The user dismissed the system screen that chooses or authorizes the
+/// location. Nothing changed.
+final class BackupMetadataCancelledFailure extends BackupMetadataFailure {
+  const BackupMetadataCancelledFailure();
+}
+
+/// Discovery exhausted its storage or decryption budget.
+final class BackupMetadataScanIncompleteFailure extends BackupMetadataFailure {
+  const BackupMetadataScanIncompleteFailure();
 }
 
 final class BackupMetadataUnexpectedFailure extends BackupMetadataFailure {

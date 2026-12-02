@@ -63,7 +63,7 @@ Future<void> pumpFlowOver(WidgetTester tester, Engine engine) async {
         settings: BackupMetadataSettingsCubit(
           GetBackupStatusUsecase(engine.repository),
           ConfigureBackupUsecase(engine.repository),
-          RunBackupUsecase(engine.repository),
+          RunBackupUsecase(engine.repository, engine.secretsPort),
         ),
         restore: BackupMetadataRestoreCubit(
           DiscoverBackupsUsecase(engine.repository),

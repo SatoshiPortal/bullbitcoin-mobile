@@ -9,7 +9,7 @@ import 'support/storage_contract.dart';
 
 const _channel = MethodChannel('com.bullbitcoin.backup_storage/icloud');
 const _container = 'iCloud.com.example.test';
-const _mime = 'application/vnd.bull.backup+bip138';
+const _mime = 'application/vnd.bull.metadata+json';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,7 +61,7 @@ void main() {
       final staleDisconnect = await authorize();
       final object = ok(
         await session.create(
-          name: 'bull-data-1.bip138',
+          name: 'bull-data-1.bullmeta',
           mimeType: _mime,
           bytes: Uint8List.fromList([1]),
         ),
@@ -138,7 +138,7 @@ void main() {
       final session = await authorize();
       final object = ok(
         await session.create(
-          name: 'bull-data-1.bip138',
+          name: 'bull-data-1.bullmeta',
           mimeType: _mime,
           bytes: Uint8List.fromList([1, 2, 3]),
         ),
@@ -204,7 +204,7 @@ void main() {
       final session = await authorize();
       final object = ok(
         await session.create(
-          name: 'bull-data-1.bip138',
+          name: 'bull-data-1.bullmeta',
           mimeType: _mime,
           bytes: Uint8List.fromList([1]),
         ),
@@ -230,7 +230,7 @@ void main() {
     final session = await authorize();
     final previous = platform.lastArguments;
     final result = await session.create(
-      name: '../outside.bip138',
+      name: '../outside.bullmeta',
       mimeType: _mime,
       bytes: Uint8List(0),
     );
@@ -317,9 +317,14 @@ final class _ICloudChannel {
       case 'list':
         final pending = pendingList;
         if (pending != null) return pending.future;
-        return [
-          for (final entry in files.entries) entry.value.describe(entry.key),
+        final limit = arguments['maxObjects'] as int?;
+        final objects = [
+          for (final entry in files.entries.take(limit ?? files.length))
+            entry.value.describe(entry.key),
         ];
+        return limit == null
+            ? objects
+            : {'objects': objects, 'truncated': files.length > limit};
       case 'create':
         final name = arguments['name'] as String;
         final file = _CloudFile(arguments['bytes'] as Uint8List);

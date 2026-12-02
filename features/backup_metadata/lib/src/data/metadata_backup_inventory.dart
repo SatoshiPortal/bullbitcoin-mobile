@@ -18,7 +18,6 @@ final class MetadataBackupInventory implements BackupInventoryPort {
   /// per view.
   final BackupMetadataStore _store;
   final BackupSecretsPort _secrets;
-  final Future<bool> Function() _hasSilentPaymentsWallet;
   final String _defaultBitcoinWalletLabel;
   final String _unnamedWalletLabel;
   final Future<bool> Function(Fingerprint, BitcoinNetwork) _backupVerified;
@@ -27,7 +26,6 @@ final class MetadataBackupInventory implements BackupInventoryPort {
     required this._wallets,
     required this._store,
     required this._secrets,
-    required this._hasSilentPaymentsWallet,
     required this._defaultBitcoinWalletLabel,
     required this._unnamedWalletLabel,
     required this._backupVerified,
@@ -49,36 +47,38 @@ final class MetadataBackupInventory implements BackupInventoryPort {
       }
       final groups =
           <(Fingerprint, NetworkEnv), List<secrets.MetadataBackupWallet>>{};
-      final watchOnly = <secrets.MetadataBackupWallet>[];
-      // Secrets decides, from the real memberships and the BIP138 recipient
-      // keys, which wallets are the only holders of theirs in every view. A
-      // group with a wallet that is not, or that Secrets did not name, is
-      // reported and never backed up.
-      final exclusive = <BitcoinNetwork, Map<String, bool>>{};
+      // Detect duplicate public account pairs only among visible wallets.
+      // A membership in any other view must not affect this view's status.
+      final pairCounts = <(NetworkEnv, String, String), int>{};
+      (NetworkEnv, String, String) pair(
+        NetworkEnv network,
+        secrets.MetadataBackupWallet wallet,
+      ) => (
+        network,
+        canonicalDescriptor(wallet.bitcoinPublicDescriptors.first),
+        canonicalDescriptor(wallet.bitcoinPublicDescriptors.last),
+      );
       for (final wallet in result.value) {
         final network = wallet.network;
-        if (network is! BitcoinNetwork || exclusive.containsKey(network)) {
-          continue;
-        }
-        final found = await _secrets.exclusivity(session, network);
-        if (found is! Ok<Map<String, bool>, BackupMetadataFailure>) {
-          return Err(
-            (found as Err<Map<String, bool>, BackupMetadataFailure>).failure,
+        if (network is BitcoinNetwork &&
+            wallet.bitcoinPublicDescriptors.length == 2) {
+          pairCounts.update(
+            pair(network.env, wallet),
+            (n) => n + 1,
+            ifAbsent: () => 1,
           );
         }
-        exclusive[network] = found.value;
       }
-      bool ambiguous(
-        BitcoinNetwork network,
-        Iterable<secrets.MetadataBackupWallet> wallets,
-      ) => wallets.any((wallet) => exclusive[network]?[wallet.id] != true);
       for (final wallet in result.value) {
         final network = wallet.network;
         final reference = wallet.secret;
-        if (wallet.isWatchOnly &&
-            network is BitcoinNetwork &&
-            wallet.bitcoinPublicDescriptors.isNotEmpty) {
-          watchOnly.add(wallet);
+        if (wallet.isWatchOnly) {
+          unsupported.add(
+            UnsupportedWallet(
+              walletId: wallet.id,
+              reason: UnsupportedReason.watchOnly,
+            ),
+          );
         } else if (network == null || reference == null) {
           unsupported.add(
             UnsupportedWallet(
@@ -90,21 +90,13 @@ final class MetadataBackupInventory implements BackupInventoryPort {
           (groups[(reference, network.env)] ??= []).add(wallet);
         }
       }
-      if (await _hasSilentPaymentsWallet()) {
-        unsupported.add(
-          const UnsupportedWallet(
-            walletId: 'silent-payments',
-            reason: UnsupportedReason.silentPayments,
-          ),
-        );
-      }
       final inventory = <BackupGroup>[];
       for (final entry in groups.entries) {
         final bitcoin = entry.value
             .where(
               (wallet) =>
                   wallet.network is BitcoinNetwork &&
-                  wallet.bitcoinPublicDescriptors.isNotEmpty,
+                  wallet.bitcoinPublicDescriptors.length == 2,
             )
             .toList();
         final liquid = entry.value.where(
@@ -154,35 +146,9 @@ final class MetadataBackupInventory implements BackupInventoryPort {
             seedBackupVerified: await _backupVerified(reference, network),
             wallets: [for (final wallet in bitcoin) _account(wallet)],
             secretReference: reference.hex,
-            ambiguous: ambiguous(network, bitcoin),
-          ),
-        );
-      }
-      for (final wallet in watchOnly) {
-        final network = wallet.network;
-        if (network is! BitcoinNetwork) continue;
-        final label = wallet.label;
-        final groupId = await _store.groupId(
-          view,
-          'watch:${wallet.id}',
-          network.env.name,
-        );
-        if (groupId == null) return const Err(BackupMetadataNotReadyFailure());
-        inventory.add(
-          BackupGroup(
-            id: groupId,
-            displayName: label == null || label.trim().isEmpty
-                ? _unnamedWalletLabel
-                : label,
-            network: network,
-            bitcoinWalletIds: [wallet.id],
-            liquidWalletIds: const [],
-            bitcoinPublicDescriptors: wallet.bitcoinPublicDescriptors,
-            // A watch-only wallet has no seed to back up (D95): it is never
-            // reported as a verified seed backup.
-            seedBackupVerified: false,
-            wallets: [_account(wallet)],
-            ambiguous: ambiguous(network, [wallet]),
+            ambiguous: bitcoin.any(
+              (wallet) => pairCounts[pair(network.env, wallet)] != 1,
+            ),
           ),
         );
       }

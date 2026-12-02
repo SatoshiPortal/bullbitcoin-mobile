@@ -1,8 +1,12 @@
 import 'package:bull_ui/bull_ui.dart';
 
+/// One page of the journey: a top bar, the content and an optional footer.
+///
+/// A null [onBack] leaves the bar without a back button: a page that is busy
+/// or that ends the journey.
 class BackupPage extends StatelessWidget {
   final String title;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
   final List<Widget> children;
   final Widget? footer;
   final bool loading;
@@ -38,6 +42,25 @@ class BackupPage extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Stacked footer buttons.
+class BackupActions extends StatelessWidget {
+  final List<Widget> children;
+
+  const BackupActions(this.children, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < children.length; i++) ...[
+        if (i > 0) const Gap(BullSpacing.sm),
+        children[i],
+      ],
+    ],
   );
 }
 
@@ -79,8 +102,8 @@ class BackupRowText extends StatelessWidget {
       Text(
         title,
         style: context.bullType.body.copyWith(
-          fontWeight: FontWeight.w500,
-          color: selected ? context.bull.primary : context.bull.text,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: context.bull.text,
         ),
       ),
       if (subtitle case final detail?)
@@ -95,18 +118,20 @@ class BackupRowText extends StatelessWidget {
   );
 }
 
+/// A row of a list. With [onTap] it is one choice of a mutually exclusive
+/// group, exposed as selected or not; without it, plain information.
 class BackupPickerRow extends StatelessWidget {
   final String title;
   final String? subtitle;
-  final IconData? icon;
+  final IconData icon;
   final bool selected;
   final VoidCallback? onTap;
 
   const BackupPickerRow({
     super.key,
     required this.title,
+    required this.icon,
     this.subtitle,
-    this.icon,
     this.selected = false,
     this.onTap,
   });
@@ -115,21 +140,25 @@ class BackupPickerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final content = Container(
-      constraints: BoxConstraints(minHeight: icon == null ? 48 : 64),
+      constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(
         horizontal: BullSpacing.sm,
         vertical: BullSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: selected ? colors.surfaceContainerHighest : null,
-        border: Border(top: BorderSide(color: colors.border)),
+        border: Border(
+          top: BorderSide(color: colors.border),
+          left: BorderSide(
+            width: 4,
+            color: selected ? colors.primary : colors.transparent,
+          ),
+        ),
       ),
       child: Row(
         children: [
-          if (icon case final glyph?) ...[
-            BullIcon(glyph, color: selected ? colors.primary : colors.text),
-            const Gap(BullSpacing.md),
-          ],
+          BullIcon(icon, color: colors.text),
+          const Gap(BullSpacing.md),
           Expanded(
             child: BackupRowText(
               title: title,
@@ -137,6 +166,19 @@ class BackupPickerRow extends StatelessWidget {
               selected: selected,
             ),
           ),
+          if (onTap != null) ...[
+            const Gap(BullSpacing.sm),
+            selected
+                ? BullIcon(BullIcons.checkCircle, color: colors.primary)
+                : Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(width: 2, color: colors.outline),
+                    ),
+                  ),
+          ],
         ],
       ),
     );
@@ -160,43 +202,197 @@ class BackupPickerRow extends StatelessWidget {
   }
 }
 
-class BackupSummaryEntry extends StatelessWidget {
+/// A wallet of the draft: its name and kind, and a switch that a wallet which
+/// cannot be backed up shows disabled with its [note].
+class BackupSwitchRow extends StatelessWidget {
   final String title;
-  final String summary;
-  final IconData icon;
-  final VoidCallback onTap;
+  final String? subtitle;
+  final String? note;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String semanticLabel;
 
-  const BackupSummaryEntry({
+  const BackupSwitchRow({
     super.key,
     required this.title,
-    required this.summary,
-    required this.icon,
-    required this.onTap,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+    required this.semanticLabel,
+    this.note,
   });
 
   @override
-  Widget build(BuildContext context) => BullSettingsEntryItem(
-    icon: icon,
-    title: title,
-    onTap: onTap,
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 112),
-          child: Text(
-            summary,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.bullType.label.copyWith(
-              color: context.bull.textMuted,
-              fontWeight: FontWeight.w400,
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    void toggle() => change?.call(!value);
+    return Semantics(
+      label: [semanticLabel, ?subtitle, ?note].join(', '),
+      toggled: value,
+      enabled: change != null,
+      onTap: change == null ? null : toggle,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: change == null ? null : toggle,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 64),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: context.bull.border)),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BackupRowText(title: title, subtitle: subtitle),
+                      if (note case final reason?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: BullSpacing.xxs),
+                          child: Text(
+                            reason,
+                            style: context.bullType.label.copyWith(
+                              color: context.bull.warning,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const Gap(BullSpacing.sm),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: IgnorePointer(
+                      child: BullSwitch(value: value, onChanged: change),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        const BullIcon(BullIcons.chevronRight),
+      ),
+    );
+  }
+}
+
+/// A key and value pair, read as one sentence.
+class BackupFact extends StatelessWidget {
+  final String name;
+  final String value;
+
+  const BackupFact(this.name, this.value, {super.key});
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.only(top: BullSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              name,
+              style: context.bullType.label.copyWith(
+                color: context.bull.textMuted,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: context.bullType.label.copyWith(
+                color: context.bull.text,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Key and value card of the confirmation and management pages.
+class BackupFactsCard extends StatelessWidget {
+  final Widget? header;
+  final List<BackupFact> facts;
+
+  const BackupFactsCard({super.key, required this.facts, this.header});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(BullSpacing.md),
+    decoration: BoxDecoration(
+      color: context.bull.surface,
+      border: Border.all(color: context.bull.border),
+      borderRadius: BorderRadius.circular(context.bullShapes.card),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (header case final top?) ...[top, const Gap(BullSpacing.sm)],
+        ...facts,
       ],
     ),
+  );
+}
+
+/// A centered outcome: an icon, a heading and a sentence.
+class BackupOutcome extends StatelessWidget {
+  final IconData icon;
+  final Color? tint;
+  final String title;
+  final String? text;
+  final List<Widget> details;
+
+  const BackupOutcome({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.tint,
+    this.text,
+    this.details = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Gap(BullSpacing.xl),
+      Center(
+        child: BullIcon(icon, size: 64, color: tint ?? context.bull.success),
+      ),
+      const Gap(BullSpacing.lg),
+      Semantics(
+        header: true,
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: context.bullType.title,
+        ),
+      ),
+      if (text case final sentence?) ...[
+        const Gap(BullSpacing.sm),
+        Text(
+          sentence,
+          textAlign: TextAlign.center,
+          style: context.bullType.body.copyWith(color: context.bull.textMuted),
+        ),
+      ],
+      for (final detail in details) ...[const Gap(BullSpacing.sm), detail],
+    ],
   );
 }
 

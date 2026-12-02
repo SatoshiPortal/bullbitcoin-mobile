@@ -87,6 +87,9 @@ const unreadableBip85RecordFailure = FetchSecretFailure(
 const invalidBip85HexLengthFailure = UseSecretFailure(
   'Invalid BIP85 HEX length',
 );
+const metadataBackupTooLargeFailure = UseSecretFailure(
+  'metadata backup exceeds the envelope size limit',
+);
 const incompatibleBip85ArchiveFailure = UseSecretFailure(
   'Incompatible BIP85 archive',
 );

@@ -11,6 +11,15 @@ final class BackupConfirmation {
 
   /// As the storage names the account; shown on the confirmation only.
   final String account;
+
+  /// The account's name when the storage has one (a folder's name): what the
+  /// confirmation shows instead of the opaque identifier.
+  final String? accountName;
+
+  /// Identifies the unconfirmed choice behind this confirmation, when the
+  /// user made one; null when an existing grant was reused. Confirming or
+  /// declining acts on this choice only.
+  final String? pick;
   final int generation;
   final BackupSessionRef session;
 
@@ -24,6 +33,8 @@ final class BackupConfirmation {
   const BackupConfirmation({
     required this.destination,
     required this.account,
+    this.accountName,
+    this.pick,
     required this.generation,
     required this.session,
     required this.token,

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
 import 'package:primitives/primitives.dart';
@@ -23,8 +25,14 @@ final class FakeBackupSecrets implements BackupSecretsPort {
   FakeSession live;
   List<BackupDerivation> registry;
 
-  /// Wallet identifiers Secrets would call not exclusive.
-  Set<String> shared;
+  /// Reservations made, so a test can prove a retry did not make another.
+  int reservations = 0;
+
+  /// The path each seal was asked to use, in order.
+  final List<String> sealedUnder = [];
+
+  bool failReserve = false;
+
   final List<BackupContent> restored = [];
   bool failRestore = false;
 
@@ -39,11 +47,16 @@ final class FakeBackupSecrets implements BackupSecretsPort {
     derivationsUpdated: 0,
   );
 
-  FakeBackupSecrets({
-    String view = 'scope',
-    this.registry = const [],
-    this.shared = const {},
-  }) : live = FakeSession(view);
+  @override
+  Future<Result<BackupSilentAccount?, BackupMetadataFailure>> silentAccount(
+    BackupSessionRef session,
+    BackupGroup group,
+  ) async => const Ok(null);
+
+  String? authenticatingParent;
+
+  FakeBackupSecrets({String view = 'scope', this.registry = const []})
+    : live = FakeSession(view);
 
   /// Ends the live session and opens another one, on [view] or the same view.
   void reopen([String? view]) {
@@ -58,18 +71,64 @@ final class FakeBackupSecrets implements BackupSecretsPort {
   Future<Result<BackupSessionRef, BackupMetadataFailure>> session() async =>
       live.current ? Ok(live) : const Err(BackupMetadataNotReadyFailure());
 
-  /// Every wallet is exclusive but [shared] ones. The fake group's wallet is
-  /// named 'wallet'.
   @override
-  Future<Result<Map<String, bool>, BackupMetadataFailure>> exclusivity(
+  Future<Result<BackupDerivation, BackupMetadataFailure>> reserveMetadataPath(
     BackupSessionRef session,
-    BitcoinNetwork network,
-  ) async => Ok({
-    for (final id in {...walletIds, ...shared}) id: !shared.contains(id),
-  });
+    BackupGroup group,
+  ) async {
+    if (!session.isCurrent || failReserve) {
+      return const Err(BackupMetadataUnexpectedFailure());
+    }
+    reservations++;
+    final reservation = BackupDerivation(
+      path: "1608'/1'/$reservations'",
+      application: 'backup_data',
+      status: 'active',
+      alias: null,
+    );
+    registry = [...registry, reservation];
+    return Ok(reservation);
+  }
 
-  /// The wallets the fake names in its answer.
-  Set<String> walletIds = {'wallet', 'bitcoin', 'testnet', 'liquid-only'};
+  void Function()? onSeal;
+
+  @override
+  Future<Result<Uint8List, BackupMetadataFailure>> seal(
+    BackupSessionRef session,
+    BackupGroup group,
+    Uint8List plaintext,
+    BackupDerivation reservation,
+  ) async {
+    onSeal?.call();
+    onSeal = null;
+    sealedUnder.add(reservation.path);
+    return Ok(plaintext);
+  }
+
+  @override
+  Future<
+    Result<
+      ({List<OpenedBackup?> entries, bool incomplete}),
+      BackupMetadataFailure
+    >
+  >
+  open(
+    BackupSessionRef session,
+    List<Uint8List> envelopes,
+    Set<String> parents,
+  ) async => Ok((
+    entries: [
+      for (final bytes in envelopes)
+        if (authenticatingParent case final parent?
+            when parents.contains(parent))
+          (parent: parent, plaintext: bytes)
+        else if (parents.length == 1)
+          (parent: parents.single, plaintext: bytes)
+        else
+          null,
+    ],
+    incomplete: false,
+  ));
 
   @override
   Future<Result<List<BackupDerivation>, BackupMetadataFailure>> derivations(
