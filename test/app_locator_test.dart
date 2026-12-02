@@ -140,6 +140,7 @@ void main() {
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.empty();
       final database = SqliteDatabase(NativeDatabase.memory());
+      final electrumDatabase = ElectrumTestDatabase(NativeDatabase.memory());
       final locator = GetIt.asNewInstance();
       registerTestOwnerDatabases(locator);
       final inventory = await InventoryFixture.compose(directory, locator);
@@ -147,6 +148,7 @@ void main() {
       addTearDown(() async {
         await locator.reset();
         await inventory.close();
+        await electrumDatabase.close();
         await database.close();
         PathProviderPlatform.instance = previousPaths;
         SharedPreferencesAsyncPlatform.instance = previousPreferences;
@@ -165,7 +167,7 @@ void main() {
         ),
         openElectrum: (readPreferences, tor) async => Ok(
           createElectrumForTesting(
-            database: database,
+            database: electrumDatabase,
             readPreferences: readPreferences,
             tor: tor,
           ),
@@ -213,6 +215,7 @@ void main() {
     late Directory directory;
     late GetIt locator;
     late SqliteDatabase database;
+    late ElectrumTestDatabase electrumDatabase;
     late InventoryFixture inventoryFixture;
     late PathProviderPlatform previousPaths;
     SharedPreferencesAsyncPlatform? previousPreferences;
@@ -227,6 +230,7 @@ void main() {
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.empty();
       database = SqliteDatabase(NativeDatabase.memory());
+      electrumDatabase = ElectrumTestDatabase(NativeDatabase.memory());
       locator = GetIt.asNewInstance();
       registerTestOwnerDatabases(locator);
       inventoryFixture = await InventoryFixture.compose(directory, locator);
@@ -235,6 +239,7 @@ void main() {
     tearDown(() async {
       await locator.reset();
       await inventoryFixture.close();
+      await electrumDatabase.close();
       await database.close();
       PathProviderPlatform.instance = previousPaths;
       SharedPreferencesAsyncPlatform.instance = previousPreferences;
@@ -257,7 +262,7 @@ void main() {
           ),
           openElectrum: (readPreferences, tor) async => Ok(
             createElectrumForTesting(
-              database: database,
+              database: electrumDatabase,
               readPreferences: readPreferences,
               tor: tor,
             ),
@@ -535,6 +540,7 @@ void main() {
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.empty();
       final database = SqliteDatabase(NativeDatabase.memory());
+      final electrumDatabase = ElectrumTestDatabase(NativeDatabase.memory());
       final locator = GetIt.asNewInstance();
       registerTestOwnerDatabases(locator);
       final inventoryFixture = await InventoryFixture.compose(
@@ -546,6 +552,7 @@ void main() {
       addTearDown(() async {
         await locator.reset();
         await inventoryFixture.close();
+        await electrumDatabase.close();
         await database.close();
         PathProviderPlatform.instance = previousPaths;
         SharedPreferencesAsyncPlatform.instance = previousPreferences;
@@ -564,7 +571,7 @@ void main() {
         ),
         openElectrum: (readPreferences, tor) async => Ok(
           createElectrumForTesting(
-            database: database,
+            database: electrumDatabase,
             readPreferences: readPreferences,
             tor: tor,
           ),

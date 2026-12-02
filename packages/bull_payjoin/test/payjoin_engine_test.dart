@@ -17,6 +17,7 @@ import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:drift/native.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:payjoin/payjoin.dart' show OhttpKeys;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
@@ -117,6 +118,17 @@ const _originalBodyHex =
     '0100000001111111111111111111111111111111111111111111111111111111'
     '11111111110000000000ffffffff0101000000000000000000000000';
 
+// Public OHTTP key configuration from payjoin-test-utils.
+const _ohttpKeyConfig =
+    'AQAWBFJz2qj2TN+Ajx6UA5gJ9kf8Icposr0x5zCpxX3zaISy54JuL6GtK58jiBV2WqZ7H1bMcsZpg0BpiYaHgO5Zmx8ABAABAAM=';
+
+/// A discovered directory, as [PayjoinRepositoryImpl.discoverReceiverDirectory]
+/// returns one.
+ReceiverDirectory directory({String url = 'https://payjo.in'}) => (
+  keys: OhttpKeys.decode(bytes: base64Decode(_ohttpKeyConfig)),
+  directory: url,
+);
+
 void main() {
   late PayjoinDatabase database;
   late LocalPayjoinDatasource local;
@@ -137,6 +149,7 @@ void main() {
     registerFallbackValue(Uint8List(0));
     registerFallbackValue(<PayjoinTransaction>[]);
     registerFallbackValue((PayjoinReceiverModel _) async {});
+    registerFallbackValue(directory());
   });
 
   PayjoinReceiverModel receiver({
@@ -341,6 +354,7 @@ void main() {
         isTestnet: any(named: 'isTestnet'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
+        directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
       ),
@@ -379,6 +393,7 @@ void main() {
         isTestnet: any(named: 'isTestnet'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
+        directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
       ),
@@ -390,6 +405,7 @@ void main() {
       isTestnet: true,
       maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
       expireAfterSec: model.expireAfterSec,
+      directory: directory(),
       amountSat: model.amountSat,
     );
 
@@ -409,6 +425,7 @@ void main() {
       isTestnet: true,
       maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
       expireAfterSec: model.expireAfterSec,
+      directory: directory(),
       amountSat: model.amountSat,
     );
     await settle();
@@ -452,6 +469,7 @@ void main() {
         isTestnet: true,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
+        directory: directory(),
         amountSat: model.amountSat,
       ),
       throwsStateError,
@@ -469,6 +487,7 @@ void main() {
         isTestnet: any(named: 'isTestnet'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
+        directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
       ),
@@ -485,6 +504,7 @@ void main() {
         isTestnet: true,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
+        directory: directory(),
         amountSat: model.amountSat,
       ),
       throwsStateError,
@@ -504,6 +524,7 @@ void main() {
           isTestnet: any(named: 'isTestnet'),
           maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
           expireAfterSec: any(named: 'expireAfterSec'),
+          directory: any(named: 'directory'),
           amountSat: any(named: 'amountSat'),
           isTrade: any(named: 'isTrade'),
         ),
@@ -515,6 +536,7 @@ void main() {
         isTestnet: true,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
+        directory: directory(),
         amountSat: model.amountSat,
       );
 
@@ -684,6 +706,99 @@ void main() {
     expect(logs.withCode(PayjoinLogCode.storageFailure), isNotEmpty);
   });
 
+  group('receiver directory discovery', () {
+    test('a receiver the policy does not permit discovers nothing', () async {
+      // defaults(): receiving from users off.
+      await policy.save(PayjoinPolicy.defaults());
+
+      await expectLater(
+        engine.discoverReceiverDirectory(isTrade: false),
+        throwsStateError,
+      );
+      verifyNever(() => pdk.fetchDirectoryKeys());
+    });
+
+    test(
+      'a buy receiver whose switch is off discovers nothing either',
+      () async {
+        await policy.save(
+          PayjoinPolicy.defaults().copyWith(
+            receiveEnabled: true,
+            buyEnabled: false,
+          ),
+        );
+
+        await expectLater(
+          engine.discoverReceiverDirectory(isTrade: true),
+          throwsStateError,
+        );
+        verifyNever(() => pdk.fetchDirectoryKeys());
+      },
+    );
+
+    test('a permitted receiver gets the discovered directory', () async {
+      final discovered = directory();
+      when(() => pdk.fetchDirectoryKeys()).thenAnswer((_) async => discovered);
+
+      expect(
+        await engine.discoverReceiverDirectory(isTrade: false),
+        discovered,
+      );
+      verify(() => pdk.fetchDirectoryKeys()).called(1);
+    });
+
+    test('an inactive runtime refusal is not wrapped', () async {
+      when(
+        () => pdk.fetchDirectoryKeys(),
+      ).thenAnswer((_) async => throw const PayjoinRuntimeInactiveException());
+
+      await expectLater(
+        engine.discoverReceiverDirectory(isTrade: false),
+        throwsA(isA<PayjoinRuntimeInactiveException>()),
+      );
+    });
+
+    test('receiver creation hands the prepared directory on', () async {
+      final model = receiver();
+      final discovered = directory(url: 'https://pj.example');
+      when(
+        () => pdk.createReceiver(
+          walletId: any(named: 'walletId'),
+          address: any(named: 'address'),
+          isTestnet: any(named: 'isTestnet'),
+          maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
+          expireAfterSec: any(named: 'expireAfterSec'),
+          directory: any(named: 'directory'),
+          amountSat: any(named: 'amountSat'),
+          isTrade: any(named: 'isTrade'),
+        ),
+      ).thenAnswer((_) async => model);
+
+      await engine.createPayjoinReceiver(
+        walletId: model.walletId,
+        address: model.address,
+        isTestnet: true,
+        maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
+        expireAfterSec: model.expireAfterSec,
+        amountSat: model.amountSat,
+        directory: discovered,
+      );
+
+      verify(
+        () => pdk.createReceiver(
+          walletId: model.walletId,
+          address: model.address,
+          isTestnet: true,
+          maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
+          expireAfterSec: model.expireAfterSec,
+          directory: discovered,
+          amountSat: model.amountSat,
+          isTrade: false,
+        ),
+      ).called(1);
+    });
+  });
+
   test('receiver creation fails closed when policy is disabled', () async {
     await policy.save(PayjoinPolicy.defaults());
 
@@ -694,6 +809,7 @@ void main() {
         isTestnet: true,
         maxFeeRateSatPerVb: BigInt.from(10000),
         expireAfterSec: 3600,
+        directory: directory(),
       ),
       throwsStateError,
     );
@@ -704,6 +820,7 @@ void main() {
         isTestnet: any(named: 'isTestnet'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
+        directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
       ),
@@ -722,6 +839,7 @@ void main() {
           isTestnet: any(named: 'isTestnet'),
           maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
           expireAfterSec: any(named: 'expireAfterSec'),
+          directory: any(named: 'directory'),
           amountSat: any(named: 'amountSat'),
           isTrade: any(named: 'isTrade'),
         ),
@@ -733,6 +851,7 @@ void main() {
         isTestnet: true,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
+        directory: directory(),
         amountSat: model.amountSat,
         isTrade: true,
       );
@@ -757,6 +876,7 @@ void main() {
           isTestnet: true,
           maxFeeRateSatPerVb: BigInt.from(10000),
           expireAfterSec: 3600,
+          directory: directory(),
           isTrade: true,
         ),
         throwsStateError,

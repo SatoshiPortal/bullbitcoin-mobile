@@ -33,7 +33,6 @@ const splitV1Owners = <String>{
   'announcements',
   'secrets',
   'signers',
-  'sync',
   'exchange',
   'payjoin',
   'recoverbull',

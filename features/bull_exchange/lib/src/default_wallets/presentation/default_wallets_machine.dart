@@ -168,7 +168,7 @@ final class SlotUnsetting extends WalletSlot {
 }
 
 /// A write of this slot may have reached the exchange: the wallets are read
-/// again (and the journal reconciled) before anything else is offered.
+/// again before anything else is offered.
 final class SlotVerifying extends WalletSlot {
   final SlotIntent intent;
   final int attempt;
@@ -227,7 +227,7 @@ final class WalletSlots {
     liquid: network == BtcNetwork.liquid ? slot : liquid,
   );
 
-  /// A write is running or unsettled in some slot: no other is started.
+  /// A write is running or awaiting a re-read in some slot: no other is started.
   bool get mutating => BtcNetwork.values.any((n) => slotMutating(of(n)));
 
   @override
@@ -528,7 +528,7 @@ final class UnsetDefaultWallet extends DefaultWalletsEffect {
   );
 }
 
-/// Reconciles the journal, then reads the wallets again.
+/// Reads the wallets again after a write whose outcome was unknown.
 final class VerifyDefaultWallets extends DefaultWalletsEffect {
   final ExchangeSession session;
   final BtcNetwork network;
@@ -864,10 +864,11 @@ DefaultWalletsNext _saveAnswered(
     const SlotShowing(notice: SlotNoticeSaved()),
     saved: withDefaultWallet(ready.saved, network, value),
   ),
-  GateAdmitted(result: WriteOutcomeUnknown()) ||
-  GateRefused(
-    refusal: WriteGateUnsettled(),
-  ) => _verify(ready, network, SlotSaveIntent(draft: draft, address: address)),
+  GateAdmitted(result: WriteOutcomeUnknown()) => _verify(
+    ready,
+    network,
+    SlotSaveIntent(draft: draft, address: address),
+  ),
   GateAdmitted(
     result: WriteSessionRejected() ||
         WriteNotSent(reason: ExchangeNotSentReason.sessionChanged),
@@ -878,12 +879,11 @@ DefaultWalletsNext _saveAnswered(
     network,
     SlotEditing(draft, problem: const DefaultWalletsSaveFailure()),
   ),
-  GateRefused(refusal: WriteGateBusy() || WriteGateJournalUnreadable()) =>
-    _slot(
-      ready,
-      network,
-      SlotEditing(draft, problem: const DefaultWalletsBusyFailure()),
-    ),
+  GateRefused() => _slot(
+    ready,
+    network,
+    SlotEditing(draft, problem: const DefaultWalletsBusyFailure()),
+  ),
 };
 
 DefaultWalletsNext _unsetAnswered(
@@ -897,10 +897,11 @@ DefaultWalletsNext _unsetAnswered(
     const SlotShowing(notice: SlotNoticeUnset()),
     saved: withDefaultWallet(ready.saved, network, null),
   ),
-  GateAdmitted(result: WriteOutcomeUnknown()) ||
-  GateRefused(
-    refusal: WriteGateUnsettled(),
-  ) => _verify(ready, network, const SlotUnsetIntent()),
+  GateAdmitted(result: WriteOutcomeUnknown()) => _verify(
+    ready,
+    network,
+    const SlotUnsetIntent(),
+  ),
   GateAdmitted(
     result: WriteSessionRejected() ||
         WriteNotSent(reason: ExchangeNotSentReason.sessionChanged),
@@ -911,12 +912,11 @@ DefaultWalletsNext _unsetAnswered(
     network,
     const SlotShowing(notice: SlotNoticeFailed(DefaultWalletsDeleteFailure())),
   ),
-  GateRefused(refusal: WriteGateBusy() || WriteGateJournalUnreadable()) =>
-    _slot(
-      ready,
-      network,
-      const SlotShowing(notice: SlotNoticeFailed(DefaultWalletsBusyFailure())),
-    ),
+  GateRefused() => _slot(
+    ready,
+    network,
+    const SlotShowing(notice: SlotNoticeFailed(DefaultWalletsBusyFailure())),
+  ),
 };
 
 DefaultWalletsNext _verified(

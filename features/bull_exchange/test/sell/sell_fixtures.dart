@@ -33,7 +33,7 @@ final sellSummary = UserSummary(
   ),
 );
 
-final sellContext = SellContext(sellSummary, const []);
+final sellContext = SellContext(sellSummary);
 
 const sellAppWallet = PayinFromAppWallet('w-1', BtcNetwork.bitcoin);
 

@@ -23,7 +23,7 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "receiveViewDetails": "Ver detalles",
+  "receiveViewAddress": "Ver la dirección",
   "silentFailureRequiresSuperuser": "Silent Payments requiere el modo superusuario.",
   "silentFailureRequiresDevMode": "Silent Payments requiere el modo desarrollador.",
   "silentFailureNotSetUp": "Tu billetera Silent Payments no está configurada.",

@@ -22,6 +22,8 @@ import 'package:sync/sync.dart' show WalletKey;
 import 'package:fees/fees.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
+import 'package:silent/silent.dart'
+    show SpPayment, SpPaymentDirection, SpPaymentStatus;
 import 'package:signers/signers.dart' show SignerDevice;
 import 'package:send/src/payment/domain/send_amount_conversion.dart';
 import 'package:primitives/primitives.dart' show Sats;
@@ -947,7 +949,7 @@ void main() {
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
   });
 
-  testWidgets('mono Confirm starts one animated payment for repeated taps', (
+  testWidgets('mono Confirm starts one confirmation for repeated taps', (
     tester,
   ) async {
     final cubit = await pump(
@@ -962,13 +964,9 @@ void main() {
     confirm.onPressed();
     await tester.pump();
 
-    expect(find.byType(BullPaymentTransition), findsOneWidget);
-    expect(
-      tester
-          .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
-          .onSkip,
-      isNull,
-    );
+    // The Send page never plays the payment status: the details own both
+    // views, so no full-screen transition appears here.
+    expect(find.byType(BullPaymentTransition), findsNothing);
     verify(cubit.onConfirmTransactionClicked).called(1);
 
     pending.complete();
@@ -1025,16 +1023,18 @@ void main() {
   );
 
   group('payment animations off: handoff gating', () {
-    OrderSwapRecord order({String? payin}) {
+    OrderSwapRecord order({String? payin, OrderSwapLocalStatus? status}) {
       final record = _OrderRecord();
       when(() => record.localId).thenReturn('order-1');
       when(() => record.localPayinTransactionId).thenReturn(payin);
       when(() => record.localStatus).thenReturn(
-        payin == null
-            ? OrderSwapLocalStatus.readyToBroadcast
-            : OrderSwapLocalStatus.payinBroadcast,
+        status ??
+            (payin == null
+                ? OrderSwapLocalStatus.readyToBroadcast
+                : OrderSwapLocalStatus.payinBroadcast),
       );
       when(() => record.hasFundsMoved).thenReturn(payin != null);
+      when(() => record.inNetwork).thenReturn(OrderSwapNetwork.liquid);
       when(() => record.outNetwork).thenReturn(OrderSwapNetwork.bitcoin);
       when(() => record.order).thenReturn(null);
       return record;
@@ -1058,6 +1058,14 @@ void main() {
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
+          builder: (_, routeState) {
+            opened.add(routeState.uri.toString());
+            return const Scaffold(body: Text('Details'));
+          },
+        ),
+        GoRoute(
+          name: TransactionsRoute.payjoinTransactionDetailsByTxId.name,
+          path: TransactionsRoute.payjoinTransactionDetailsByTxId.path,
           builder: (_, routeState) {
             opened.add(routeState.uri.toString());
             return const Scaffold(body: Text('Details'));
@@ -1135,6 +1143,49 @@ void main() {
       expect(opened.single, contains('view=details'));
     });
 
+    testWidgets(
+      'a payin whose write failed after the receipt opens the wallet transaction',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.bitcoin, lightningOrder: order());
+        final cubit = await pump(
+          tester,
+          base,
+          updates: updates.stream,
+          router: router,
+          animations: false,
+        );
+        final pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+        // The receipt is in, but the order record never learned the payin:
+        // it still reads as a broadcast of unknown outcome.
+        updates.add(
+          base.copyWith(
+            step: SendStep.success,
+            txId: 'payin-tx',
+            lightningOrder: order(
+              status: OrderSwapLocalStatus.broadcastUnknown,
+            ),
+            failure: const SendTransactionConfirmationFailure(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(opened, hasLength(1));
+        expect(opened.single, contains('/transaction/payin-tx'));
+        expect(opened.single, contains('walletId=mono'));
+        pending.complete();
+        await tester.pumpAndSettle();
+      },
+    );
+
     testWidgets('leaving the route while confirming never navigates later', (
       tester,
     ) async {
@@ -1211,7 +1262,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BullPaymentAnimation), findsNothing);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(opened, isEmpty);
+      // The session exists before the payjoin transaction does: its original
+      // transaction id targets the details, never a final id that may never
+      // come.
+      expect(opened, hasLength(1));
+      expect(opened.single, contains('/transaction/payjoin/tx/orig-tx'));
+      expect(opened.single, contains('view=details'));
       updates.add(
         base.copyWith(
           step: SendStep.success,
@@ -1223,7 +1279,154 @@ void main() {
       pending.complete();
       await tester.pumpAndSettle();
       expect(opened, hasLength(1));
-      expect(opened.single, contains('view=details'));
+    });
+
+    testWidgets(
+      'Payjoin send hands off to the status on its original id, never inside',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.bitcoin);
+        final cubit = await pump(
+          tester,
+          base.copyWith(payjoinSender: sender(PayjoinStatus.started)),
+          updates: updates.stream,
+          router: router,
+        );
+        final pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+
+        // The Send page renders neither the status nor an embedded animation:
+        // the details own both, behind their Status | Details bar.
+        expect(find.byType(BullPaymentTransition), findsNothing);
+        expect(find.byType(BullPaymentAnimation), findsNothing);
+        expect(find.text('View Details'), findsNothing);
+        expect(find.text('View status'), findsNothing);
+
+        updates.add(
+          base.copyWith(
+            step: SendStep.sending,
+            txId: 'orig-tx',
+            payjoinSender: sender(PayjoinStatus.requested),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(opened, hasLength(1));
+        expect(opened.single, contains('/transaction/payjoin/tx/orig-tx'));
+        expect(opened.single, isNot(contains('view=details')));
+
+        updates.add(
+          base.copyWith(
+            step: SendStep.success,
+            payjoinSender: sender(PayjoinStatus.completed, txId: 'final-tx'),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        pending.complete();
+        await tester.pumpAndSettle();
+        expect(opened, hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'a payjoin attempt without a session does not swallow the next handoff',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.bitcoin);
+        final cubit = await pump(
+          tester,
+          base.copyWith(payjoinSender: sender(PayjoinStatus.started)),
+          updates: updates.stream,
+          router: router,
+          animations: false,
+        );
+        var pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+        // The negotiation ended before a session existed.
+        updates.add(
+          base.copyWith(failure: const SendTransactionConfirmationFailure()),
+        );
+        await tester.pumpAndSettle();
+        pending.complete();
+        await tester.pumpAndSettle();
+        expect(opened, isEmpty);
+
+        // The retry is a plain send: it still hands off to its details.
+        pending = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => pending.future);
+        tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+        await tester.pump();
+        updates.add(base.copyWith(txId: 'broadcast-tx'));
+        await tester.pumpAndSettle();
+        expect(opened, hasLength(1));
+        expect(opened.single, contains('/transaction/broadcast-tx'));
+        pending.complete();
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('a settling Payjoin never re-opens the details', (
+      tester,
+    ) async {
+      final updates = StreamController<SendState>.broadcast();
+      addTearDown(updates.close);
+      final opened = <String>[];
+      final router = routerFor(opened);
+      addTearDown(router.dispose);
+      final base = state(step: SendStep.confirm)
+          .copyWith(sendType: SendType.bitcoin);
+      final cubit = await pump(
+        tester,
+        base.copyWith(payjoinSender: sender(PayjoinStatus.requested)),
+        updates: updates.stream,
+        router: router,
+      );
+      final pending = Completer<void>();
+      when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
+      tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+      await tester.pump();
+
+      updates.add(
+        base.copyWith(
+          step: SendStep.sending,
+          payjoinSender: sender(PayjoinStatus.requested),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(opened, hasLength(1));
+
+      updates.add(
+        base.copyWith(
+          step: SendStep.success,
+          payjoinSender: sender(PayjoinStatus.aborted),
+        ),
+      );
+      await tester.pumpAndSettle();
+      pending.complete();
+      await tester.pumpAndSettle();
+
+      expect(opened, hasLength(1));
+      expect(opened.single, contains('/transaction/payjoin/tx/orig-tx'));
+      expect(opened.single, isNot(contains('view=details')));
     });
   });
 
@@ -1257,7 +1460,7 @@ void main() {
     when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
     tester.widget<BullButton>(find.byType(BullButton)).onPressed();
     await tester.pump();
-    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    expect(find.byType(BullPaymentTransition), findsNothing);
     updates.add(
       state(step: SendStep.confirm)
           .copyWith(sendType: SendType.bitcoin, txId: ''),
@@ -1332,8 +1535,16 @@ void main() {
     addTearDown(updates.close);
     final opened = <String>[];
     final router = GoRouter(
+      initialLocation: '/send',
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        // A route to pop back to, so Back actually leaves the Send page.
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('Home')),
+          routes: [
+            GoRoute(path: 'send', builder: (_, _) => const SendScreen()),
+          ],
+        ),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
@@ -1367,15 +1578,25 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('Silent Payments never opens the artificial sp wallet target', (
+  testWidgets('Silent Payments hand off to their payment details', (
     tester,
   ) async {
     final updates = StreamController<SendState>.broadcast();
     addTearDown(updates.close);
     final opened = <String>[];
+    final payments = <SpPayment>[];
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: 'spTransactionDetails',
+          path: '/sp-transaction-details',
+          builder: (_, state) {
+            opened.add(state.uri.toString());
+            payments.add(state.extra as SpPayment);
+            return const Scaffold(body: Text('Payment details'));
+          },
+        ),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
@@ -1408,10 +1629,22 @@ void main() {
     await tester.pump();
     updates.add(base.copyWith(txId: 'silent-tx', step: SendStep.success));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(opened, isEmpty);
+    // The txid is durable identity: the details take over from it, never the
+    // send flow's own success screen, and never the artificial sp wallet.
     pending.complete();
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(opened, hasLength(1));
+    expect(opened.single, contains('/sp-transaction-details'));
+    final payment = payments.single;
+    expect(payment.txid, 'silent-tx');
+    expect(payment.direction, SpPaymentDirection.send);
+    expect(payment.status, SpPaymentStatus.unconfirmed);
+    expect(payment.network, BitcoinNetwork.mainnet);
+    expect(payment.amountSat, Sats.fromInt(10000));
+    expect(payment.feeSat, Sats.fromInt(200));
+    expect(find.text('Payment details'), findsOneWidget);
+    expect(find.byType(SendSucessScreen), findsNothing);
   });
 
   testWidgets('Bitcoin broadcast and confirmation navigate only once', (

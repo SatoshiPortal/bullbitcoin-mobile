@@ -84,9 +84,6 @@ class _ExchangeSessionScopeState extends State<ExchangeSessionScope> {
     currentAccess: () => _capability.currentAccess,
     accessChanges: _capability.watchAccess(),
     accountChanges: _capability.watchAccountChanges(),
-    reconcileUnknownWrites: () async {
-      final _ = await _capability.reconcileUnknownWrites();
-    },
   );
 
   late final SupportUnreadBloc _unread = SupportUnreadBloc(

@@ -145,7 +145,6 @@
   "sendSwapInitiated": "Swap Imeanzishwa",
   "sendSwapWillTakeTime": "Itachukua muda kuthibitishwa",
   "sendSuccessfullySent": "Kimetumwa kwa Mafanikio",
-  "sendViewDetails": "Tazama Maelezo",
   "sendShowPsbt": "Onyesha PSBT",
   "sendSignWithLedger": "Saini na Ledger",
   "sendSignWithBitBox": "Saini na BitBox",

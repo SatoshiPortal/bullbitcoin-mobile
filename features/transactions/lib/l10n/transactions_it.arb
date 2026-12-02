@@ -230,5 +230,12 @@
   "transactionPayjoinFallbackProcessing": "Elaborazione come transazione normale in corso…",
   "transactionDetailSwapRetryFailed": "Impossibile completare la riscossione / il rimborso. Riprova.",
   "transactionListPending": "In attesa",
-  "transactionListExchangeOrdersUnavailable": "Impossibile caricare gli ordini dell'exchange."
+  "transactionListExchangeOrdersUnavailable": "Impossibile caricare gli ordini dell'exchange.",
+  "receivePayjoinBelowMinimum": "Importo sotto il minimo per il Payjoin",
+  "receivePayjoinBelowMinimumSubtext": "Questo pagamento era sotto il minimo impostato per il Payjoin, quindi è stato ricevuto come transazione normale. Puoi cambiare la soglia nelle impostazioni Bitcoin.",
+  "receivePayjoinExpired": "Tempo scaduto per il Payjoin",
+  "receivePayjoinExpiredSubtext": "Il tempo per il Payjoin è scaduto. Il pagamento verrà ricevuto come transazione normale.",
+  "receivePayjoinFallbackCompleted": "Ricevuto senza Payjoin",
+  "receivePayjoinExpiredNoPayment": "Il tempo per il Payjoin è scaduto e non è arrivato alcun pagamento.",
+  "receivePayjoinFallbackCompletedSubtext": "Questa volta non è stato possibile completare un Payjoin, quindi il pagamento è stato ricevuto come transazione normale."
 }

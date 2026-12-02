@@ -26,7 +26,7 @@
   },
   "copiedToClipboard": "Copié dans le presse-papiers",
   "silentFailurePassphraseUnsupported": "Les Silent Payments ne sont pas disponibles pour un portefeuille protégé par une passphrase.",
-  "receiveViewDetails": "Voir les détails",
+  "receiveViewAddress": "Voir l’adresse",
   "silentFailureRequiresSuperuser": "Silent Payments nécessite le mode superutilisateur.",
   "silentFailureRequiresDevMode": "Silent Payments nécessite le mode développeur.",
   "silentFailureNotSetUp": "Votre portefeuille Silent Payments n’est pas configuré.",

@@ -2,7 +2,7 @@ import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
-import 'package:exchange/exchange.dart' show BuyOrder;
+import 'package:exchange/exchange.dart' show BuyOrder, Order;
 import 'package:swaps/order_swaps.dart' show OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
@@ -37,9 +37,10 @@ final class TransactionPaymentAnimation {
 /// loading): the screen then shows the details alone.
 ///
 /// A transaction can hold several records; the first that applies wins: order
-/// swap, Boltz swap, Payjoin, Buy order, wallet transaction. [settlement] is
-/// the observed settlement transaction (see [settlementTargetOf]); only a
-/// confirmed observation of that exact transaction completes the last status.
+/// swap, Boltz swap, Payjoin, Buy order, sell or pay order, wallet
+/// transaction. [settlement] is the observed settlement transaction (see
+/// [settlementTargetOf]); only a confirmed observation of that exact
+/// transaction completes the last status.
 /// A Buy order is shown from its snapshot alone, never a fabricated watch.
 TransactionPaymentAnimation? transactionPaymentAnimation(
   TransactionDetailsState state,
@@ -72,6 +73,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   final order = transaction.order;
   if (order is BuyOrder) return _buy(order, labels);
+  if (order != null) return _payinOrder(order, labels);
   final walletTransaction = transaction.walletTransaction;
   if (walletTransaction != null) return _wallet(walletTransaction, labels);
   return null;
@@ -385,6 +387,34 @@ TransactionPaymentAnimation _buy(
   return TransactionPaymentAnimation(
     network: network,
     direction: BullPaymentDirection.incoming,
+    phase: phase,
+    progress: progress,
+    status: _status(progress, phase, labels),
+  );
+}
+
+/// A sell or a pay: the user's funds leave for the exchange, which then pays
+/// the order out. Both legs are read from the order alone; a fiat-only order
+/// has no chain to draw and falls back to the details.
+TransactionPaymentAnimation? _payinOrder(
+  Order order,
+  TransactionsLocalizations labels,
+) {
+  final network = payinOrderPaymentNetwork(order);
+  if (network == null) return null;
+  final steps = [
+    labels.paymentStatusOrderPlaced,
+    labels.paymentStatusPaymentDetected,
+    labels.paymentStatusPayoutInProgress,
+    network == BullPaymentNetwork.lightning
+        ? labels.paymentStatusPaid
+        : labels.paymentStatusCompleted,
+  ];
+  final progress = payinOrderPaymentProgress(steps: steps, order: order);
+  final phase = payinOrderPaymentPhase(order);
+  return TransactionPaymentAnimation(
+    network: network,
+    direction: BullPaymentDirection.outgoing,
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),

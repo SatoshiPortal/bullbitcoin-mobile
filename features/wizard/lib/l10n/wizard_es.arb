@@ -17,10 +17,6 @@
   "wizardMissionTitle": "Apoya la misión de Bull",
   "wizardMissionBody1": "Para ayudarnos a mejorar nuestro software y garantizar el más alto nivel de seguridad, privacidad y usabilidad, tu aplicación puede enviarnos informes de errores que nos permiten detectar problemas y solucionarlos rápidamente en nuestras próximas actualizaciones. También se pueden enviar registros de diagnóstico.",
   "wizardMissionBody2": "Estos registros son anónimos, no están vinculados a tu dirección IP y nunca comparten información sobre tus transacciones o tu identidad. Son puramente técnicos y no te ponen en riesgo. Nos resulta muy útil y no te cuesta nada.",
-  "wizardMissionQuestion": "¿Aceptas formar parte de nuestro programa automatizado de reporte de problemas?",
-  "wizardMissionYes": "Sí",
-  "wizardMissionNo": "No",
-  "wizardMissionRequired": "Por favor, elige Sí o No antes de continuar.",
   "wizardJourneyTitle": "Avanza en tu camino",
   "wizardJourneyBody": "Si eres nuevo en la billetera BULL, aquí tienes algunas funciones que puedes aprovechar para mejorar tu privacidad, seguridad y experiencia de usuario.",
   "wizardJourneyTip1": "Añade un PIN de seguridad para desbloquear tu billetera",
@@ -46,5 +42,8 @@
   "blockedInSystemSettings": "Bloqueado en los ajustes del sistema",
   "notificationsTitle": "Notificaciones",
   "wizardBackgroundTasksDescription": "Comprueba pagos con la app cerrada.",
-  "wizardNotificationsDescription": "Entérate cuando llega un pago."
+  "wizardNotificationsDescription": "Entérate cuando llega un pago.",
+  "wizardSavingPreferences": "Guardando tus preferencias…",
+  "wizardStartingWallet": "Iniciando tu monedero…",
+  "wizardSaveFailed": "No se pudieron guardar tus preferencias."
 }

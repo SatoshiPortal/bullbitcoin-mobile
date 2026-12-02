@@ -574,7 +574,6 @@
     }
   },
   "buyPayoutWillBeSentIn": "আপোনাৰ পেআউট পঠোৱা হ'ব ",
-  "buyViewDetails": "বিৱৰণ চাওক",
   "buyAccelerateTransaction": "লেনদেন ত্বৰান্বিত কৰক",
   "buyGetConfirmedFaster": "দ্ৰুতভাৱে নিশ্চিত কৰাওক",
   "buyConfirmExpressWithdrawal": "এক্সপ্ৰেছ উত্তোলন নিশ্চিত কৰক",
@@ -918,7 +917,6 @@
   "payCopyInvoice": "Invoice কপি কৰক",
   "payShowQrCode": "QR code দেখুৱাওক",
   "payQrCode": "QR Code",
-  "payViewDetails": "বিৱৰণ চাওক",
   "paySinpeEnviado": "SINPE ENVIADO!",
   "payOrderDetails": "অৰ্ডাৰ বিৱৰণ",
   "paySinpeMonto": "পৰিমাণ",
@@ -944,10 +942,6 @@
   "sellSendPaymentNetworkFees": "নেটৱৰ্ক মাচুল",
   "@sellSendPaymentNetworkFees": {
     "description": "Field label for network fees"
-  },
-  "sellViewDetailsButton": "বিৱৰণ চাওক",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "sellKycPendingTitle": "KYC পৰিচয় যাচাই অপেক্ষাৰত",
   "@sellKycPendingTitle": {
@@ -1150,8 +1144,6 @@
   "exchangeOrderAboveMaximum": "সৰ্বাধিক পৰিমাণ {amount} {currency}",
   "exchangePayeeInactive": "এই প্ৰাপকজন এতিয়াও গোপনীয় SEPA-ৰ বাবে সক্ৰিয় কৰা হোৱা নাই।",
   "exchangeWriteGateBusy": "Exchange-লৈ পঠোৱা আন এটা অনুৰোধ এতিয়াও চলি আছে। সেইটো শেষ হোৱালৈ অপেক্ষা কৰক, তাৰ পিছত পুনৰ চেষ্টা কৰক।",
-  "exchangeWriteGateUnsettled": "Exchange-লৈ পঠোৱা আগৰ এটা অনুৰোধ এতিয়াও পৰীক্ষা কৰি থকা হৈছে। সেইটোৰ নিষ্পত্তি হোৱাৰ পিছত পুনৰ চেষ্টা কৰক।",
-  "exchangeWriteGateJournalUnreadable": "Exchange-লৈ পঠোৱা আপোনাৰ আগৰ অনুৰোধসমূহ আমি পৰীক্ষা কৰিব নোৱাৰিলোঁ। পুনৰ চেষ্টা কৰক।",
   "exchangeStepUnverified": "Exchange-এ এইটো পালে নে নাই আমি পৰীক্ষা কৰিব নোৱাৰিলোঁ। নতুনকৈ আৰম্ভ কৰাৰ আগতে পুনৰ পৰীক্ষা কৰক।",
   "exchangeStepTimedOut": "ইয়াত আশাতকৈ বেছি সময় লাগিছে। আপুনি পুনৰ পৰীক্ষা কৰিব পাৰে, নহ'লে এতিয়া এৰি পিছত উভতি আহিব পাৰে।",
   "exchangeAmountNoRate": "এই মুহূৰ্তত বিটকইনৰ মূল্য উপলব্ধ নহয়। পুনৰ চেষ্টা কৰক।",

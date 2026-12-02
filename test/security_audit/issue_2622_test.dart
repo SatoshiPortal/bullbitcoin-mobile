@@ -18,7 +18,7 @@ void main() {
         'packages/mempool/lib/src/data/http_mempool_server_validator.dart',
       ).readAsStringSync();
 
-      expect(source, contains('required MempoolServerNetwork network'));
+      expect(source, contains('required Network network'));
       expect(source, contains("const path = '/api/v1/blocks/tip/height'"));
       expect(source, contains('MempoolValidationNetworkMismatchFailure'));
       expect(source, contains('block-height/0'));

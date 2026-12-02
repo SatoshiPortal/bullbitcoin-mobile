@@ -35,6 +35,7 @@ final class OverviewSynchronization {
     required Future<Result<void, SyncFailure>> Function() refreshRevisions,
     required SwapActivity Function() swaps,
     required Silent Function() silent,
+    int maxConcurrentWallets = SyncCoordinator.defaultMaxConcurrentWallets,
   }) {
     Future<NetworkEnv> activeNetwork() async =>
         switch (await environment.readActiveEnvironment()) {
@@ -88,6 +89,7 @@ final class OverviewSynchronization {
         walletKey: (key) => key,
         classifyFailure: (failure) =>
             (empty: failure is SyncNotFoundFailure, code: failure.logCode),
+        maxConcurrentWallets: maxConcurrentWallets,
         readNetwork: activeNetwork,
         getWallets: ({onlyBitcoin, onlyLiquid}) async {
           // A switch away and back still revokes this joined selection.

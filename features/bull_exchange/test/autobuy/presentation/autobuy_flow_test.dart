@@ -252,40 +252,6 @@ void main() {
     );
   });
 
-  test(
-    'an open AutoBuy preference save starts the activation in Verifying',
-    () {
-      final entry = UnknownWrite(
-        id: 'e-1',
-        kind: UnknownWriteKind.preferencesSave,
-        environment: ExchangeEnvironment.mainnet,
-        request: const {'autoBuyEnabled': 'true'},
-        recordedAt: DateTime.utc(2026, 11, 24),
-      );
-      final other = UnknownWrite(
-        id: 'e-2',
-        kind: UnknownWriteKind.preferencesSave,
-        environment: ExchangeEnvironment.mainnet,
-        request: const {'language': 'FR'},
-        recordedAt: DateTime.utc(2026, 11, 24),
-      );
-      expect(autoBuyEntries([entry, other]), [entry]);
-      final review = _apply(_loading, [
-        AutoBuyContextLoaded(1, ReadGot(autoBuyContext(entries: [entry]))),
-        const AutoBuyGetStartedPressed(),
-        const AutoBuyWalletsContinued(autoBuyWallets),
-      ]);
-      final next = transitionAutoBuyFlow(
-        review,
-        const AutoBuyActivatePressed(),
-      );
-      expect(
-        (next.state as AutoBuyActivating).confirm,
-        isA<ConfirmVerifying<AutoBuyTarget, bool>>(),
-      );
-    },
-  );
-
   test('the verify-after-write check reads the account', () {
     const on = AutoBuyTarget(enabled: true);
     expect(

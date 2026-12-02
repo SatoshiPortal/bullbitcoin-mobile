@@ -11,7 +11,12 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
     // resolved by the cubit. Used as the received amount because the canonical
     // tx shown can be the lockup (send) leg, whose amount is what was sent.
     int? swapClaimedAmountSat,
+    // The stored receive-side Payjoin minimum, for the details to explain a
+    // below-minimum decline. Null until read, or when the read failed: the
+    // explanation then stays generic instead of guessing the threshold.
+    int? payjoinReceiveMinimumSat,
     @Default(false) bool isBroadcastingPayjoinOriginalTx,
+    @Default(false) bool isRetryingPayjoinProposal,
     @Default(false) bool retryingSwap,
     TransactionFailure? failure,
   }) = _TransactionDetailsState;
@@ -41,6 +46,14 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
   /// The failure the swap retry action owns, so its button renders it inline.
   TransactionFailure? get swapRetryFailure => switch (failure) {
     final TransactionSwapRetryFailure f => f,
+    _ => null,
+  };
+
+  /// The failure the payjoin proposal retry owns, so its button renders it
+  /// inline next to the paused reason and the retry.
+  TransactionFailure? get payjoinProposalRetryFailure => switch (failure) {
+    final TransactionPayjoinProposalRetryFailure f => f,
+    final TransactionPayjoinVerificationFailure f => f,
     _ => null,
   };
 

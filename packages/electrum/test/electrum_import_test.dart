@@ -169,17 +169,10 @@ void main() {
       unorderedEquals([
         [ElectrumDefaultEndpoints.fulcrumElectrumUrl, 'bitcoinMainnet', 0, 0],
         [ElectrumDefaultEndpoints.bbElectrumUrl, 'bitcoinMainnet', 1, 0],
-        [ElectrumDefaultEndpoints.publicElectrumUrl, 'bitcoinMainnet', 2, 0],
         [
           ElectrumDefaultEndpoints.bbLiquidElectrumUrlPath,
           'liquidMainnet',
           0,
-          0,
-        ],
-        [
-          ElectrumDefaultEndpoints.publicLiquidElectrumUrlPath,
-          'liquidMainnet',
-          1,
           0,
         ],
         [

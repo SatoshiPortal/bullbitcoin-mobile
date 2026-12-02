@@ -270,7 +270,6 @@ secrets-drift-migrations:
 .PHONY: wallet-satellite-drift-migrations
 wallet-satellite-drift-migrations:
 	@(cd features/signers && fvm dart run drift_dev make-migrations)
-	@(cd packages/sync && fvm dart run drift_dev make-migrations)
 
 .PHONY: electrum-drift-migrations mempool-drift-migrations labels-drift-migrations
 electrum-drift-migrations:

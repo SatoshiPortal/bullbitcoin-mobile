@@ -59,27 +59,22 @@ final class AccelerateFee {
   int get hashCode => Object.hash(satPerVbyte, sats, fiatPerBitcoin);
 }
 
-/// The one load of the flow: the order, its fee, and the open journal
-/// entries (an accelerate whose outcome is unknown starts in Verifying).
+/// The one load of the flow: the order and its fee.
 @immutable
 final class AccelerateQuote {
   final BuyOrder order;
   final AccelerateFee fee;
-  final List<UnknownWrite> openEntries;
 
-  const AccelerateQuote(this.order, this.fee, this.openEntries);
+  const AccelerateQuote(this.order, this.fee);
 
   AccelerateTarget get target => AccelerateTarget(order.orderId);
 
   @override
   bool operator ==(Object other) =>
-      other is AccelerateQuote &&
-      other.order == order &&
-      other.fee == fee &&
-      identical(other.openEntries, openEntries);
+      other is AccelerateQuote && other.order == order && other.fee == fee;
 
   @override
-  int get hashCode => Object.hash(order, fee, openEntries.length);
+  int get hashCode => Object.hash(order, fee);
 }
 
 @immutable
@@ -96,12 +91,8 @@ final class AccelerateTarget {
   int get hashCode => Object.hash(AccelerateTarget, orderId);
 }
 
-String _targetId(AccelerateTarget target) => target.orderId;
-
-const accelerateConfirmPolicy = ServerConfirmPolicy<AccelerateTarget>(
+const accelerateConfirmPolicy = ServerConfirmPolicy(
   writeKind: FinancialWriteKind.accelerate,
-  journalKind: UnknownWriteKind.accelerate,
-  resourceIdOf: _targetId,
 );
 
 /// The re-read after an accelerate whose outcome is unknown: an order
@@ -357,14 +348,7 @@ AccelerateFlowNext _ready(AccelerateReady state, AccelerateFlowEvent event) =>
       AccelerateConfirmPressed() => _confirmNext(
         state.session,
         state.quote,
-        serverConfirmStart<AccelerateTarget, BuyOrder>(
-          state.quote.target,
-          openEntry: openEntryFor(
-            accelerateConfirmPolicy,
-            state.quote.target,
-            state.quote.openEntries,
-          ),
-        ),
+        serverConfirmStart<AccelerateTarget, BuyOrder>(state.quote.target),
       ),
       AccelerateBackPressed() || AccelerateDonePressed() => _closed,
       AccelerateLoaded() ||
@@ -416,11 +400,7 @@ AccelerateFlowNext _confirming(
         AccelerateSessionChanged():
       return AccelerateFlowNext.stay(state);
   }
-  final next = transitionServerConfirm(
-    accelerateConfirmPolicy,
-    state.confirm,
-    stepEvent,
-  );
+  final next = transitionServerConfirm(state.confirm, stepEvent);
   if (identical(next.state, state.confirm) && next.effects.isEmpty) {
     return AccelerateFlowNext.stay(state);
   }

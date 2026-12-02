@@ -64,7 +64,6 @@ import '../ui/ark_operation_review_screen.dart';
 import '../ui/ark_snapshot_page.dart';
 import '../ui/ark_unavailable_screen.dart';
 import '../ui/ark_board_screen.dart';
-import '../ui/ark_movement_details_screen.dart';
 import 'ark_facade.dart';
 import 'ark_transfer_facade.dart';
 import 'ark_navigation.dart';
@@ -689,60 +688,6 @@ class _ArkPageState extends State<_ArkPage> {
         onSendOnChain: () => _open(owner, _Kind.payment),
       );
 
-  /// Opens the Board funded by [txid] in Ark's activity details.
-  Future<void> _boardDetails(BlocBase<Object?> owner, String txid) =>
-      _movementDetails(
-        owner,
-        (m) => m.kind == ArkMovementKind.board && m.transactionId == txid,
-      );
-
-  /// Opens the payment Ark recorded as [reference]: its movement, or the
-  /// transaction it sent.
-  Future<void> _paymentDetails(BlocBase<Object?> owner, String reference) =>
-      _movementDetails(
-        owner,
-        (m) =>
-            m.kind == ArkMovementKind.payment &&
-            (m.id == reference || m.transactionId == reference),
-      );
-
-  /// Opens the movement [matches] picks, observed afresh when the last
-  /// observation does not have it yet; leaving its details returns home,
-  /// as Send's do. Not observed yet: the Ark wallet, where it will show.
-  Future<void> _movementDetails(
-    BlocBase<Object?> owner,
-    bool Function(ArkMovement movement) matches,
-  ) async {
-    final feature = widget.feature;
-    final account = feature._config.id;
-    ArkMovement? find(Result<ArkSnapshot, ArkFailure> read) => switch (read) {
-      Ok(:final value) => value.movements.where(matches).firstOrNull,
-      Err() => null,
-    };
-    final read = ReadArkUsecase(feature._repository);
-    var movement = find(await read.execute(account));
-    if (movement == null) {
-      await SynchronizeArkUsecase(feature._repository)
-          .execute(account, renew: false);
-      movement = find(await read.execute(account));
-    }
-    if (!_live(owner) || !mounted) return;
-    final found = movement;
-    if (found == null) {
-      _open(owner, _Kind.account);
-      return;
-    }
-    // Closing these details goes home directly, as Send's do.
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              ArkMovementDetailsScreen(movement: found, onClose: _home),
-        ),
-      ),
-    );
-  }
-
   /// The app's home when the host offers one, else just this page closed.
   void _home() {
     if (!mounted) return;
@@ -902,8 +847,6 @@ class _ArkPageState extends State<_ArkPage> {
         onReconcile: () => _open(owner, _Kind.vtxos),
         // A finished payment returns home, wherever it was started from.
         onHome: _home,
-        onViewDetails: (reference) =>
-            unawaited(_paymentDetails(owner, reference)),
         confirmIcon: widget.feature._confirmIcon,
         readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
       ),
@@ -915,7 +858,6 @@ class _ArkPageState extends State<_ArkPage> {
         cubit: owner,
         displayData: displayData,
         onReconcile: () => _open(owner, _Kind.vtxos),
-        onViewDetails: (txid) => unawaited(_boardDetails(owner, txid)),
         onClose: _home,
         confirmIcon: widget.feature._confirmIcon,
         readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,

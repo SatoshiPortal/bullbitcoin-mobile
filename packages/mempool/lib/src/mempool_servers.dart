@@ -16,45 +16,41 @@ class MempoolServerSettings {
   Future<Result<MempoolServerSelection, MempoolFailure>> fetch({
     required Network network,
   }) async {
-    final supported = MempoolServerNetwork.fromNetwork(network);
-    if (supported == null) {
+    if (!_supportsExplorer(network)) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }
     return LoadMempoolServerDataUsecase(serverRepository: _repository)
-        .execute(supported);
+        .execute(network);
   }
 
   /// Validates and replaces the custom server for its network.
   @useResult
   Future<Result<void, MempoolFailure>> store(MempoolServer server) async {
-    final supported = MempoolServerNetwork.fromNetwork(server.network);
-    if (supported == null) {
+    if (!_supportsExplorer(server.network)) {
       return Err(MempoolUnsupportedNetworkFailure(server.network));
     }
     return SetCustomMempoolServerUsecase(
       serverRepository: _repository,
       validator: _validator,
-    ).execute(server, network: supported);
+    ).execute(server);
   }
 
   @useResult
   Future<Result<void, MempoolFailure>> trash({required Network network}) async {
-    final supported = MempoolServerNetwork.fromNetwork(network);
-    if (supported == null) {
+    if (!_supportsExplorer(network)) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }
-    return _repository.deleteCustomServer(supported);
+    return _repository.deleteCustomServer(network);
   }
 
   @useResult
   Future<Result<void, MempoolFailure>> validate(MempoolServer server) async {
-    final network = MempoolServerNetwork.fromNetwork(server.network);
-    if (network == null) {
+    if (!_supportsExplorer(server.network)) {
       return Err(MempoolUnsupportedNetworkFailure(server.network));
     }
     return _validator.validateServer(
       url: server.url,
-      network: network,
+      network: server.network,
       enableSsl: server.enableSsl,
     );
   }
@@ -69,4 +65,7 @@ class MempoolServerSettings {
       Err(:final failure) => Err(failure),
     };
   }
+
+  static bool _supportsExplorer(Network network) =>
+      NetworkCapabilities.supports(network, NetworkCapability.publicExplorer);
 }

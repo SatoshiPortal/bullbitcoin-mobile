@@ -177,7 +177,6 @@
   "sendErrorAmountBelowSwapLimitsBitcoin": "考虑为即时支付充值以进行小额支付。",
   "sendCoinControl": "平行控制",
   "sendAdvancedOptions": "A. 先进选择",
-  "sendViewDetails": "观点细节",
   "transactionNetworkLiquid": "流动资金",
   "coreWalletTransactionStatusConfirmed": "1. 确认",
   "sendErrorBuildFailed": "无法准备此支付。请重试。",

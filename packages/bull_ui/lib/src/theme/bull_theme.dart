@@ -28,6 +28,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.onTertiary,
     required this.tertiaryContainer,
     required this.bitcoinOrange,
+    required this.actionButton,
+    required this.onActionButton,
+    required this.cardBorder,
     required this.background,
     required this.surface,
     required this.surfaceContainer,
@@ -79,6 +82,13 @@ class BullTheme extends ThemeExtension<BullTheme> {
   /// Bitcoin asset colour (`#f7931a`). Used for the on-chain keychain badge and
   /// other BTC-specific accents.
   final Color bitcoinOrange;
+
+  // Action buttons: the main wallet actions (Receive / Send)
+  final Color actionButton;
+  final Color onActionButton;
+
+  // Outline of a card that sits on the page, such as the quick actions bar
+  final Color cardBorder;
 
   // Surface colours.
   final Color background;
@@ -137,6 +147,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? onTertiary,
     Color? tertiaryContainer,
     Color? bitcoinOrange,
+    Color? actionButton,
+    Color? onActionButton,
+    Color? cardBorder,
     Color? background,
     Color? surface,
     Color? surfaceContainer,
@@ -180,6 +193,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
       onTertiary: onTertiary ?? this.onTertiary,
       tertiaryContainer: tertiaryContainer ?? this.tertiaryContainer,
       bitcoinOrange: bitcoinOrange ?? this.bitcoinOrange,
+      actionButton: actionButton ?? this.actionButton,
+      onActionButton: onActionButton ?? this.onActionButton,
+      cardBorder: cardBorder ?? this.cardBorder,
       background: background ?? this.background,
       surface: surface ?? this.surface,
       surfaceContainer: surfaceContainer ?? this.surfaceContainer,
@@ -241,6 +257,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
         t,
       )!,
       bitcoinOrange: Color.lerp(bitcoinOrange, other.bitcoinOrange, t)!,
+      actionButton: Color.lerp(actionButton, other.actionButton, t)!,
+      onActionButton: Color.lerp(onActionButton, other.onActionButton, t)!,
+      cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceContainer: Color.lerp(

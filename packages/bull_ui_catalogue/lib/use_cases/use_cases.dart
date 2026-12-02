@@ -242,14 +242,6 @@ m.Widget bullSuccessScreenUseCase(m.BuildContext context) {
     ),
     message: const m.Text('Your payment was completed successfully.'),
     onClose: () {},
-    actions: [
-      BullButton.big(
-        label: 'View details',
-        onPressed: () {},
-        bgColor: context.bull.secondary,
-        textColor: context.bull.onSecondary,
-      ),
-    ],
   );
 }
 
@@ -845,6 +837,7 @@ m.Widget bullLabelChipUseCase(m.BuildContext context) {
       onRemove: context.knobs.boolean(label: 'removable', initialValue: true)
           ? () {}
           : null,
+      removeTooltip: 'Remove',
     ),
   );
 }

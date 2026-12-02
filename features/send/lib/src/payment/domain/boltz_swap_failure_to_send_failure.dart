@@ -15,6 +15,7 @@ extension BoltzSwapFailureToSendFailure on SwapsFailure {
       logMessage: logMessage,
     ),
     SwapsBoltzUnavailableFailure() ||
+    SwapsBoltzCreationUnconfirmedFailure() ||
     SwapsBoltzRejectedFailure() ||
     SwapsNetworkFailure() ||
     SwapsBusyFailure() ||

@@ -2020,10 +2020,6 @@
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "receivePaymentInProgress": "پرداخت در پیشرفت",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "receiveBoltzSwapFee": "هزینه تعویض",
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
@@ -3062,10 +3058,6 @@
   "swapDoNotUninstallWarning": "برنامه را تا زمانی که مبادله کامل شود، حذف نکنید!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "sendViewDetails": "مشاهده جزئیات",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendSubmarineSwap": "زیردریایی زیردریایی تبادل",
   "@sendSubmarineSwap": {

@@ -17,8 +17,7 @@ final class DefaultWalletsDeleteFailure extends DefaultWalletsFailure {
   const DefaultWalletsDeleteFailure();
 }
 
-/// Another exchange write of the account is running (or the journal can't
-/// tell whether one is unsettled): nothing was sent.
+/// Another exchange write of the account is running: nothing was sent.
 final class DefaultWalletsBusyFailure extends DefaultWalletsFailure {
   const DefaultWalletsBusyFailure();
 }

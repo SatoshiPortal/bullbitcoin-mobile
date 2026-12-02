@@ -1,0 +1,18 @@
+name: recoverbull
+description: "RecoverBull v1 backup container and key-server client, pure Dart."
+version: 1.0.0
+repository: https://github.com/SatoshiPortal/bullbitcoin-mobile
+publish_to: none
+
+environment:
+  sdk: "3.14.0"
+
+resolution: workspace
+
+dependencies:
+  hex: ^0.2.0
+  pointycastle: ^3.9.1
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.3

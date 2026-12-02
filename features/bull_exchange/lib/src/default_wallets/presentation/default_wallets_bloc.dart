@@ -4,7 +4,6 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:primitives/primitives.dart';
 
 import '../domain/validate_default_wallet_destination_usecase.dart';
 import 'default_wallets_machine.dart';
@@ -80,17 +79,12 @@ Future<WalletAddressCheck> _check(
   }
 }
 
-/// Settles a journaled save by re-reading (never by sending it again), then
-/// reads what the exchange has.
+/// Re-reads what the exchange has after a save whose outcome may be unknown
+/// (never by sending it again).
 Future<ExchangeRead<DefaultWallets>> _verify(
   Exchange exchange,
   ExchangeSession session,
-) async {
-  if (await exchange.reconcileUnknownWrites() case Err(:final failure)) {
-    log.warning('Default wallets: journal not reconciled ($failure)');
-  }
-  return exchange.readDefaultWallets(session);
-}
+) async => exchange.readDefaultWallets(session);
 
 /// Shell of [transitionDefaultWallets]: one event at a time, emits the next
 /// state, starts its effects. Results arriving after close are dropped.

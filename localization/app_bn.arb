@@ -2107,10 +2107,6 @@
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "receivePaymentInProgress": "পেমেন্ট প্রক্রিয়াধীন",
-  "@receivePaymentInProgress": {
-    "description": "Status message when a payment is being processed"
-  },
   "receiveBoltzSwapFee": "Boltz Swap ফি",
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
@@ -3377,10 +3373,6 @@
   "swapDoNotUninstallWarning": "সোয়াপ সম্পূর্ণ না হওয়া পর্যন্ত অ্যাপটি আনইনস্টল করবেন না!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "sendViewDetails": "বিস্তারিত দেখুন",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
   },
   "sendSubmarineSwap": "Submarine Swap",
   "@sendSubmarineSwap": {

@@ -3,7 +3,8 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_exchange/testing.dart' show PayinSourcePage;
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart'
+    show BullShimmerLine, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart' show BtcNetwork;
 import 'package:exchange/steps.dart' show PayinFromAppWallet, PayinSource;
@@ -192,6 +193,26 @@ void main() {
     expect(silentOpens, 1);
     expect(selections, hasLength(2));
     expect(payins, hasLength(2));
+  });
+
+  testWidgets('a syncing wallet without a balance loads instead of failing', (
+    tester,
+  ) async {
+    final syncing = _row(
+      'bitcoin',
+      BitcoinNetwork.regtest,
+      isDefault: true,
+      balanceSat: null,
+      isSyncing: true,
+    );
+    await _pump(
+      tester,
+      (context) => WalletPicker(rows: [syncing], copy: _copy(context)),
+    );
+    final l10n = AppLocalizations.of(tester.element(find.byType(WalletPicker)));
+    expect(find.text(l10n.walletLoadFailed), findsNothing);
+    expect(find.byType(BullShimmerLine), findsOneWidget);
+    expect(find.text(l10n.globalDefaultBitcoinWalletLabel), findsOneWidget);
   });
 
   testWidgets('Home orders defaults first and keeps imports in input order', (

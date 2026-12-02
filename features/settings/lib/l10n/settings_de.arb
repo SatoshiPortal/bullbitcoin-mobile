@@ -155,5 +155,7 @@
   "notificationsTitle": "Benachrichtigungen",
   "openSystemSettings": "Systemeinstellungen öffnen",
   "permissionsTitle": "Berechtigungen",
-  "settingsSearchPermissionsKeywords": "Benachrichtigungen|Hintergrundaufgaben|Akku|Hinweise"
+  "settingsSearchPermissionsKeywords": "Benachrichtigungen|Hintergrundaufgaben|Akku|Hinweise",
+  "errorReportingConsentTitle": "Fehlerberichte senden",
+  "errorReportingConsentDescription": "Anonymisierte Fehlerberichte und Diagnoseprotokolle senden, um bei der Fehlerbehebung zu helfen."
 }

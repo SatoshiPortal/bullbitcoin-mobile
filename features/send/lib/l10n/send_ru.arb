@@ -175,7 +175,6 @@
   "sendErrorAmountBelowSwapLimitsBitcoin": "Рассмотрите пополнение Мгновенных Платежей для меньших платежей.",
   "sendCoinControl": "Контроль",
   "sendAdvancedOptions": "Дополнительные параметры",
-  "sendViewDetails": "Просмотр деталей",
   "transactionNetworkLiquid": "Жидкость",
   "coreWalletTransactionStatusConfirmed": "Подтверждено",
   "sendErrorBuildFailed": "Не удалось подготовить этот платёж. Пожалуйста, попробуйте снова.",

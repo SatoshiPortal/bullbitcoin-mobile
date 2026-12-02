@@ -20,6 +20,7 @@ import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:backups/backups.dart';
 import 'package:bull_recoverbull/storage.dart';
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ark/ark_ui_setup.dart';
 import 'package:bull_exchange/bull_exchange.dart'
@@ -112,6 +113,20 @@ class AppRouter {
         ),
       ),
     ),
+    actions: [
+      Builder(
+        builder: (context) => IconButton(
+          tooltip: context.loc.settingsScreenTitle,
+          onPressed: () => SettingsNavigation.open(context),
+          icon: Image.asset(
+            Assets.icons.settingsLine.path,
+            width: 32,
+            height: 32,
+            color: context.appColors.onPrimary,
+          ),
+        ),
+      ),
+    ],
   );
 
   static Widget withBackupWarning(Widget child) =>
@@ -208,6 +223,7 @@ class AppRouter {
     signedOutMessage: (context) => context.loc.notLoggedInMessage,
     accessDescription: (context) =>
         context.loc.exchangeAccessSettingsDescription,
+    accessFooter: (_) => Settings.exchangeTestnetCredentials(),
     onOpenRecipients: (context) => context.pushNamed(PayRoute.pay.name),
     onOpenTransactions: (context) =>
         TransactionsNavigation.openHistory(context, exchangeOnly: true),
@@ -259,8 +275,6 @@ class AppRouter {
         SwapNavigation.open(context);
       case QuickAction.history:
         TransactionsNavigation.openHistory(context);
-      case QuickAction.settings:
-        SettingsNavigation.open(context);
       case QuickAction.support:
         Support.contactSupport(context);
       case QuickAction.priceHistory:
@@ -398,11 +412,6 @@ class AppRouter {
         : null,
     openCoins: CoinsNavigation.replace,
     orderUnderReview: (order) => OrderSwapUnderReviewCard(orderSwap: order),
-    pollSettlement: (id, {required isActive}) =>
-        locator<OverviewSynchronization>().coordinator.pollWallet(
-          id,
-          isActive: isActive,
-        ),
   );
 
   static final GoRouter router = GoRouter(

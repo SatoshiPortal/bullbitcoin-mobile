@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/key_material_gate.dart';
 
+// Interpolation keeps fixture directives out of the repository import scanner.
+const _recoverBullEncryptionImport =
+    "import 'package:recoverbull/src/services/encryption.dart';";
+
 void main() {
   late Directory fixture;
   late AnalysisContextCollection collection;
@@ -524,7 +528,7 @@ Object extract(bdk.DescriptorSecretKeyInterface key) => key.secretBytes;
     () async {
       final violations = await inspect('crypto', '''
 import 'package:bip85_entropy/bip85_entropy.dart';
-import 'package:recoverbull/src/services/encryption.dart';
+$_recoverBullEncryptionImport
 final child = Bip85Entropy.deriveMnemonic;
 final decrypt = EncryptionService.decrypt;
 ''');
@@ -533,6 +537,117 @@ final decrypt = EncryptionService.decrypt;
       expect(violations, contains(endsWith('#EncryptionService.decrypt')));
     },
   );
+
+  test('the absorbed RecoverBull client decrypts only its own key fetch and '
+      'restore', () async {
+    const keyServerPath =
+        'packages/recoverbull/lib/src/services/key_server.dart';
+    const keyServerFetch =
+        '''
+$_recoverBullEncryptionImport
+class KeyServer {
+  List<int> _fetchKey(List<int> key, List<int> ciphertext, List<int> nonce) =>
+      EncryptionService.decrypt(
+        key: key,
+        ciphertext: ciphertext,
+        nonce: nonce,
+      );
+}
+''';
+    expect(
+      await inspect(
+        'recoverbull_key_fetch',
+        keyServerFetch,
+        policyPath: keyServerPath,
+      ),
+      isEmpty,
+    );
+    for (final (name, source, path) in [
+      (
+        'recoverbull_key_fetch_other_function',
+        keyServerFetch.replaceAll('_fetchKey', '_storeKey'),
+        keyServerPath,
+      ),
+      (
+        'recoverbull_key_fetch_other_class',
+        keyServerFetch.replaceAll('KeyServer', 'OtherServer'),
+        keyServerPath,
+      ),
+      (
+        'recoverbull_key_fetch_other_file',
+        keyServerFetch,
+        'packages/recoverbull/lib/src/services/other.dart',
+      ),
+    ]) {
+      expect(
+        await inspect(name, source, policyPath: path),
+        contains(endsWith('#EncryptionService.decrypt')),
+        reason: name,
+      );
+    }
+
+    const restorePath =
+        'packages/recoverbull/lib/src/services/recover_bull.dart';
+    const restore =
+        '''
+$_recoverBullEncryptionImport
+class RecoverBull {
+  static List<int> restoreBackup(
+    List<int> key,
+    List<int> ciphertext,
+    List<int> nonce,
+  ) => EncryptionService.decrypt(
+    key: key,
+    ciphertext: ciphertext,
+    nonce: nonce,
+  );
+}
+''';
+    expect(
+      await inspect('recoverbull_restore', restore, policyPath: restorePath),
+      isEmpty,
+    );
+    for (final (name, source, path) in [
+      (
+        'recoverbull_restore_other_function',
+        restore.replaceAll('restoreBackup', 'createBackup'),
+        restorePath,
+      ),
+      (
+        'recoverbull_restore_other_class',
+        restore.replaceAll('RecoverBull', 'OtherBull'),
+        restorePath,
+      ),
+      (
+        'recoverbull_restore_other_file',
+        restore,
+        'packages/recoverbull/lib/src/services/other.dart',
+      ),
+    ]) {
+      expect(
+        await inspect(name, source, policyPath: path),
+        contains(endsWith('#EncryptionService.decrypt')),
+        reason: name,
+      );
+    }
+
+    expect(
+      await inspect('recoverbull_consumer_decrypt', '''
+$_recoverBullEncryptionImport
+List<int> unwrap(List<int> key, List<int> ciphertext, List<int> nonce) =>
+    EncryptionService.decrypt(key: key, ciphertext: ciphertext, nonce: nonce);
+'''),
+      contains(endsWith('#EncryptionService.decrypt')),
+    );
+    expect(
+      await inspect('recoverbull_consumer_restore', '''
+import 'package:recoverbull/recoverbull.dart';
+List<int> restore(BullBackup backup, List<int> backupKey) =>
+    RecoverBull.restoreBackup(backup: backup, backupKey: backupKey);
+'''),
+      contains(endsWith('#RecoverBull.restoreBackup')),
+    );
+  });
 
   test(
     'public derivation, validation and child formatting remain available',

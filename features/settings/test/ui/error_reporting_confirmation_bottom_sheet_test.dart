@@ -114,7 +114,7 @@ void main() {
       await _pump(
         tester,
         AppThemeType.light,
-        const ErrorReportingSwitch(),
+        const ErrorReportingSetting(),
         wrap: (child) =>
             BlocProvider<SettingsCubit>.value(value: settings, child: child),
       );

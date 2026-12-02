@@ -13,6 +13,9 @@ extension BoltzSwapFailureToReceiveFailure on SwapsFailure {
       ),
     SwapsBoltzUnavailableFailure() ||
     SwapsNetworkFailure() => ReceiveNetworkFailure(logMessage),
+    SwapsBoltzCreationUnconfirmedFailure() => ReceiveUnexpectedFailure(
+      logMessage,
+    ),
     SwapsBoltzRejectedFailure() => ReceiveSwapUnavailableFailure(logMessage),
     SwapsBusyFailure() ||
     SwapsAuthorizationFailure() ||

@@ -143,6 +143,20 @@ final class SignerDevices implements WalletPropertyStore {
       return const Err(SignerDeviceUnavailable());
     }
   }
+
+  /// Removes the association of a wallet that no longer exists. A missing row
+  /// is already the wanted state, so removing it twice is harmless.
+  @useResult
+  Future<Result<void, SignerDeviceFailure>> remove(String walletId) async {
+    try {
+      await (_database.delete(
+        _database.walletSignerDevices,
+      )..where((row) => row.walletId.equals(walletId))).go();
+      return const Ok(null);
+    } on SqliteException {
+      return const Err(SignerDeviceUnavailable());
+    }
+  }
 }
 
 sealed class SignerDeviceFailure extends Failure {

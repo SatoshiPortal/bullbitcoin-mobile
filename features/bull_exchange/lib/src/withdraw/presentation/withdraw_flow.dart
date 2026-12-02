@@ -34,23 +34,16 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
   return true;
 }
 
-/// What the flow loads before the amount: the account (balances, currency)
-/// and the open journal entries, so a confirm whose outcome is still unknown
-/// starts in Verifying instead of offering the write again.
+/// What the flow loads before the amount: the account (balances, currency).
 @immutable
 final class WithdrawContext {
   final UserSummary summary;
-  final List<UnknownWrite> openEntries;
 
   /// The order limits the exchange answered in this flow, per currency:
   /// the amount step checks them before the next order.
   final Map<FiatCurrency, AmountLimits> limits;
 
-  const WithdrawContext(
-    this.summary,
-    this.openEntries, {
-    this.limits = const {},
-  });
+  const WithdrawContext(this.summary, {this.limits = const {}});
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
@@ -68,7 +61,6 @@ final class WithdrawContext {
   WithdrawContext withExchangeLimit(ExchangeOrderLimit limit) =>
       WithdrawContext(
         summary,
-        openEntries,
         limits: amountContext.withExchangeLimit(limit).limits,
       );
 
@@ -84,11 +76,10 @@ final class WithdrawContext {
   bool operator ==(Object other) =>
       other is WithdrawContext &&
       other.summary == summary &&
-      identical(other.openEntries, openEntries) &&
       _sameLimits(other.limits, limits);
 
   @override
-  int get hashCode => Object.hash(summary, openEntries.length);
+  int get hashCode => summary.hashCode;
 }
 
 /// What every state after the account load holds.
@@ -120,8 +111,8 @@ final class WithdrawRequest {
 
   OrderPayoutParams get payout => recipient.orderParams;
 
-  /// What the journal records when the create's outcome is unknown.
-  OrderCreateJournalRequest get journal => OrderCreateJournalRequest(
+  /// What the create sent, to find it after an unknown outcome.
+  OrderCreateSent get sent => OrderCreateSent(
     type: OrderType.withdraw,
     amount: FiatAmount(amount.fiat),
     currency: amount.market.currency,
@@ -176,12 +167,8 @@ const withdrawOrderPolicy = OrderPolicy<WithdrawOrder>(
   locks: false,
 );
 
-String _withdrawTargetId(WithdrawConfirmTarget target) => target.order.orderId;
-
-const withdrawConfirmPolicy = ServerConfirmPolicy<WithdrawConfirmTarget>(
+const withdrawConfirmPolicy = ServerConfirmPolicy(
   writeKind: FinancialWriteKind.withdrawal,
-  journalKind: UnknownWriteKind.withdrawConfirm,
-  resourceIdOf: _withdrawTargetId,
 );
 
 const withdrawRequirementsPolicy = RequirementsPolicy();
@@ -840,14 +827,7 @@ WithdrawFlowNext _review(WithdrawReview state, WithdrawFlowEvent event) =>
         state.amount,
         state.recipient,
         state.order,
-        serverConfirmStart<WithdrawConfirmTarget, WithdrawOrder>(
-          state.target,
-          openEntry: openEntryFor(
-            withdrawConfirmPolicy,
-            state.target,
-            state.open.context.openEntries,
-          ),
-        ),
+        serverConfirmStart<WithdrawConfirmTarget, WithdrawOrder>(state.target),
       ),
       WithdrawBackPressed() => WithdrawFlowNext(
         WithdrawRecipient(state.open, state.amount),
@@ -913,7 +893,7 @@ WithdrawFlowNext _confirming(
   }
   return _stepped(
     state,
-    transitionServerConfirm(withdrawConfirmPolicy, state.confirm, stepEvent),
+    transitionServerConfirm(state.confirm, stepEvent),
     state.confirm,
     (next) =>
         _confirm(state.open, state.amount, state.recipient, state.order, next),

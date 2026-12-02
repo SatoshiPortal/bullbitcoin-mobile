@@ -147,7 +147,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
 
-    final viewAction = find.byTooltip(loc.receiveViewDetails);
+    final viewAction = find.byTooltip(loc.receiveViewAddress);
     expect(tester.getSize(viewAction).shortestSide, greaterThanOrEqualTo(48));
     await tester.tap(viewAction);
     await tester.pumpAndSettle();

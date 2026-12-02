@@ -78,4 +78,36 @@ void main() {
       expect(buildPayment().copyWith().hasSpOutput, isTrue);
     });
   });
+
+  group('spBroadcastPayment', () {
+    test('records a just-broadcast send as unconfirmed', () {
+      final payment = spBroadcastPayment(
+        txid: paymentTxid,
+        amountSat: Sats.fromInt(2500),
+        feeSat: Sats.fromInt(300),
+        network: BitcoinNetwork.mainnet,
+      );
+
+      expect(payment.txid, paymentTxid);
+      expect(payment.direction, SpPaymentDirection.send);
+      expect(payment.status, SpPaymentStatus.unconfirmed);
+      expect(payment.amountSat, Sats.fromInt(2500));
+      expect(payment.feeSat, Sats.fromInt(300));
+      expect(payment.network, BitcoinNetwork.mainnet);
+      // A broadcast proves nothing about confirmation.
+      expect(payment.height, isNull);
+      expect(payment.timestamp, isNull);
+    });
+
+    test('carries no fee when the draft had none to report', () {
+      final payment = spBroadcastPayment(
+        txid: paymentTxid,
+        amountSat: Sats.fromInt(10),
+        network: BitcoinNetwork.testnet,
+      );
+
+      expect(payment.feeSat, isNull);
+      expect(payment.network, BitcoinNetwork.testnet);
+    });
+  });
 }

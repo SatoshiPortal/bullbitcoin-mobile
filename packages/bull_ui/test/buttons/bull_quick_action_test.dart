@@ -176,4 +176,61 @@ void main() {
       },
     );
   }
+
+  for (final (border, glows) in [
+    (const Color(0x00000000), true),
+    (const Color(0xFF1E2A25), false),
+  ]) {
+    testWidgets(
+      'dark bar outlines in cardBorder ${glows ? 'and glows' : 'without glow'}',
+      (tester) async {
+        final dark = testBullTheme.copyWith(cardBorder: border);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData.dark().copyWith(
+              extensions: [dark, BullShapes.standard, BullTypography.standard],
+            ),
+            home: Scaffold(
+              body: Center(
+                child: BullQuickActionBar(
+                  children: [
+                    BullQuickAction(
+                      label: 'More',
+                      icon: BullIcons.moreHoriz,
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final bar = find.byType(BullQuickActionBar);
+        final shape =
+            tester
+                    .widget<Material>(
+                      find
+                          .descendant(of: bar, matching: find.byType(Material))
+                          .first,
+                    )
+                    .shape
+                as RoundedRectangleBorder;
+        expect(shape.side.color, border);
+        final shadows =
+            (tester
+                        .widget<DecoratedBox>(
+                          find
+                              .descendant(
+                                of: bar,
+                                matching: find.byType(DecoratedBox),
+                              )
+                              .first,
+                        )
+                        .decoration
+                    as BoxDecoration)
+                .boxShadow;
+        expect(shadows, glows ? hasLength(1) : isEmpty);
+      },
+    );
+  }
 }

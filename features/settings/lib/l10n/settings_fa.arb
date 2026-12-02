@@ -311,5 +311,7 @@
   "notificationsTitle": "اعلان‌ها",
   "openSystemSettings": "باز کردن تنظیمات سیستم",
   "permissionsTitle": "مجوزها",
-  "settingsSearchPermissionsKeywords": "اعلان‌ها|وظایف پس‌زمینه|باتری|هشدارها"
+  "settingsSearchPermissionsKeywords": "اعلان‌ها|وظایف پس‌زمینه|باتری|هشدارها",
+  "errorReportingConsentTitle": "ارسال گزارش‌های خطا",
+  "errorReportingConsentDescription": "برای کمک به رفع مشکلات، گزارش‌های خطا و گزارش‌های تشخیصی ناشناس ارسال کنید."
 }

@@ -108,7 +108,7 @@ final class AutoswapAmountOutOfBoundsFailure extends AutoswapFailure {
   const AutoswapAmountOutOfBoundsFailure();
 }
 
-/// Boltz could not be reached, so no swap was created and no funds moved.
+/// The Boltz creation POST got no answer or a 5xx; its outcome is uncertain.
 final class AutoswapBoltzUnavailableFailure extends AutoswapFailure {
   const AutoswapBoltzUnavailableFailure([super.logMessage]);
 }

@@ -212,7 +212,7 @@ class _BullAmountUnitToggleState extends State<BullAmountUnitToggle> {
           onLongPress: globalAction,
           style: TextButton.styleFrom(
             minimumSize: const Size(BullSpacing.xxl, BullSpacing.xxl),
-            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.xxs),
+            padding: EdgeInsets.zero,
             foregroundColor: widget.color ?? style.color,
             tapTargetSize: MaterialTapTargetSize.padded,
             visualDensity: VisualDensity.standard,

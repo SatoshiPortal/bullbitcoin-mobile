@@ -342,5 +342,7 @@
   "notificationsTitle": "सूचनाएँ",
   "openSystemSettings": "सिस्टम सेटिंग्स खोलें",
   "permissionsTitle": "अनुमतियाँ",
-  "settingsSearchPermissionsKeywords": "सूचनाएँ|बैकग्राउंड कार्य|बैटरी|अलर्ट"
+  "settingsSearchPermissionsKeywords": "सूचनाएँ|बैकग्राउंड कार्य|बैटरी|अलर्ट",
+  "errorReportingConsentTitle": "गड़बड़ी की रिपोर्ट भेजें",
+  "errorReportingConsentDescription": "समस्याएँ ठीक करने में मदद के लिए पहचान हटाकर गड़बड़ी की रिपोर्ट और डायग्नोस्टिक लॉग भेजें।"
 }

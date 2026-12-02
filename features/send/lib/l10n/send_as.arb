@@ -294,10 +294,6 @@
   "@sendSuccessfullySent": {
     "description": "Title for successful send completion"
   },
-  "sendViewDetails": "বিৱৰণ চাওক",
-  "@sendViewDetails": {
-    "description": "Button to view transaction details"
-  },
   "sendShowPsbt": "PSBT দেখুৱাওক",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"

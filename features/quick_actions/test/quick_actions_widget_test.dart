@@ -28,9 +28,11 @@ void main() {
           exchangeVisible: Stream.value(false),
         );
         addTearDown(cubit.close);
-        if (pinned) {
-          await cubit.save(QuickActionSelection([QuickAction.support]));
-        }
+        await cubit.save(
+          QuickActionSelection([
+            pinned ? QuickAction.support : QuickAction.history,
+          ]),
+        );
         await tester.pumpWidget(
           MaterialApp(
             theme: ThemeData(extensions: testBullExtensions),
@@ -220,7 +222,7 @@ void main() {
     );
     await openEditor(tester, facade);
     final l10n = localizations(tester);
-    await semanticMove(tester, QuickAction.settings, l10n.moveToMore);
+    await semanticMove(tester, QuickAction.support, l10n.moveToMore);
     await tester.pumpAndSettle();
     expect(homeValue(storage.value), '["history","transfer"]');
     expect(find.byType(QuickActionsCustomizationScreen), findsOneWidget);
@@ -295,7 +297,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(locale.languageCode == 'fr' ? 'Réglages' : 'Settings'),
+        find.text(locale.languageCode == 'fr' ? 'Aide' : 'Support'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

@@ -344,42 +344,42 @@ void main() {
     verify(() => dropPendingLockup.execute('swap-id')).called(1);
   });
 
-  test('Boltz unreachable is reported before anything is created', () async {
-    when(
-      () => getLimitsAndFees.execute(SwapType.liquidToBitcoin),
-    ).thenAnswer((_) async => const Err(SwapsBoltzUnavailableFailure('418')));
-
-    final result = await provider.execute(settings);
-
-    expect((result as Err).failure, isA<AutoswapBoltzUnavailableFailure>());
-    verifyNever(
-      () => createLiquidToBitcoinSwap.execute(
-        sendWalletId: any(named: 'sendWalletId'),
-        amountSat: any(named: 'amountSat'),
-        destination: any(named: 'destination'),
-      ),
-    );
-  });
-
   test(
-    'a refused creation maps to the failures the route can fall back on',
+    'a misclassified fee or limits failure never opens the fallback',
     () async {
-      when(
+      when(() => getLimitsAndFees.execute(SwapType.liquidToBitcoin)).thenAnswer(
+        (_) async => const Err(SwapsBoltzUnavailableFailure('outage')),
+      );
+
+      final result = await provider.execute(settings);
+
+      expect((result as Err).failure, isA<AutoswapProviderFailure>());
+      verifyNever(
         () => createLiquidToBitcoinSwap.execute(
           sendWalletId: any(named: 'sendWalletId'),
           amountSat: any(named: 'amountSat'),
           destination: any(named: 'destination'),
         ),
-      ).thenAnswer(
-        (_) async => const Err(
-          SwapsAmountOutOfLimitsFailure(minSat: 3_570, maxSat: 2_000_000),
-        ),
       );
-
-      final result = await provider.execute(settings);
-
-      expect((result as Err).failure, isA<AutoswapAmountOutOfBoundsFailure>());
-      verifyNever(() => spend.broadcastLiquid(any()));
     },
   );
+
+  test('a refused creation preserves its amount failure', () async {
+    when(
+      () => createLiquidToBitcoinSwap.execute(
+        sendWalletId: any(named: 'sendWalletId'),
+        amountSat: any(named: 'amountSat'),
+        destination: any(named: 'destination'),
+      ),
+    ).thenAnswer(
+      (_) async => const Err(
+        SwapsAmountOutOfLimitsFailure(minSat: 3_570, maxSat: 2_000_000),
+      ),
+    );
+
+    final result = await provider.execute(settings);
+
+    expect((result as Err).failure, isA<AutoswapAmountOutOfBoundsFailure>());
+    verifyNever(() => spend.broadcastLiquid(any()));
+  });
 }

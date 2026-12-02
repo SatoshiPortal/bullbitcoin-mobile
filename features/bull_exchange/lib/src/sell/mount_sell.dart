@@ -1,3 +1,4 @@
+import 'package:bull_exchange/src/payin/open_order_details.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_host.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
@@ -28,6 +29,6 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
         accessChanges: exchange.watchAccess(),
       );
     },
-    child: SellFlowShell(ui: host.ui),
+    child: SellFlowShell(ui: host.ui, openOrder: openOrderDetails),
   ),
 );

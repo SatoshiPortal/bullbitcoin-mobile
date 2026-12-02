@@ -8,11 +8,9 @@ import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/ui/settings_item.dart';
 import 'package:settings/src/ui/widgets/dark_mode_switch.dart';
 import 'package:settings/src/ui/widgets/dev_mode_switch.dart';
-import 'package:settings/src/ui/widgets/error_reporting_switch.dart';
 import 'package:settings/src/ui/widgets/payment_animations_switch.dart';
 import 'package:settings/src/ui/widgets/screen_capture_protection_switch.dart';
 import 'package:settings/src/ui/widgets/testnet_mode_switch.dart';
-import 'package:settings/src/ui/widgets/statistics_consent_switch.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_pricer/bull_pricer.dart' show SupportedCurrency;
 import 'package:bull_ui/bull_ui.dart'
@@ -75,7 +73,6 @@ class AppSettingsScreen extends StatelessWidget {
       SettingsItemId.paymentAnimations => const PaymentAnimationsSwitch(),
       SettingsItemId.devMode => const DevModeSwitch(),
       SettingsItemId.testnetMode => const TestnetModeSwitch(),
-      SettingsItemId.errorReporting => const ErrorReportingSwitch(),
       _ => null,
     };
 
@@ -87,19 +84,13 @@ class AppSettingsScreen extends StatelessWidget {
         SettingsItemId.theme ||
         SettingsItemId.screenPrivacy ||
         SettingsItemId.paymentAnimations ||
-        SettingsItemId.devMode ||
-        SettingsItemId.errorReporting when trailing != null => Semantics(
+        SettingsItemId.devMode when trailing != null => Semantics(
           label: item.title,
           child: trailing,
         ),
         _ => trailing,
       };
     }
-
-    const statistics = StatisticsConsentSwitch(
-      showRestartNotice: true,
-      contentPadding: null,
-    );
 
     return BlocListener<SettingsCubit, SettingsState>(
       // Turning dev mode off revokes the SP wallet. The revoke leaves a
@@ -122,17 +113,10 @@ class AppSettingsScreen extends StatelessWidget {
                   for (final item in items.inSection(
                     SettingsItemSection.app,
                   )) ...[
-                    // With the other switches, above the Permissions link.
-                    if (item.id == SettingsItemId.permissions) statistics,
                     item.buildTile(context, trailing: namedTrailingFor(item)),
                     if (item.id == SettingsItemId.currency)
                       const AmountInputModeSetting(),
                   ],
-                  // No Permissions row (it depends on the platform): last.
-                  if (!items
-                      .inSection(SettingsItemSection.app)
-                      .any((item) => item.id == SettingsItemId.permissions))
-                    statistics,
                 ],
               ),
             ),

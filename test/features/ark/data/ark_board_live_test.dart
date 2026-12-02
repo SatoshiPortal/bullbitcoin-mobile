@@ -42,7 +42,6 @@ import 'package:bull_recoverbull/migration.dart';
 import 'package:legacy_storage/coordination.dart';
 import 'package:secrets/migration.dart';
 import 'package:signers/storage.dart';
-import 'package:sync/storage.dart';
 import 'package:provisioning/provisioning.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/native_libraries.dart';
@@ -228,13 +227,11 @@ void main() {
       );
       final inventoryFile = ownerFile('secrets');
       final signersFile = ownerFile('signers');
-      final syncFile = ownerFile('sync');
       final secrets = Secrets(
         authority: unlockedSessionAuthority(),
         scratchDirectory: () async => appDirectory.path,
       );
       final signerKeys = secrets.databaseKeys(module: 'signers');
-      final syncKeys = secrets.databaseKeys(module: 'sync');
       final recoverBull = RecoverBullCutover(
         file: ownerFile('recoverbull'),
         standalone: File('${appDirectory.path}/recoverbull-legacy.sqlite'),
@@ -253,7 +250,6 @@ void main() {
         expectedOwners: const {
           'secrets',
           'signers',
-          'sync',
           'recoverbull',
           'recoverbull_regtest',
         },
@@ -262,7 +258,6 @@ void main() {
           regtestRecoverBull.participant,
           SecretsImport(file: inventoryFile),
           signersWalletMetadataImport(file: signersFile, keys: signerKeys),
-          syncWalletMetadataImport(file: syncFile, keys: syncKeys),
         ],
       ).prepare();
       final admission = _ok(prepared, 'storage admission');
@@ -278,9 +273,7 @@ void main() {
           authority: SessionAuthority(),
           inventoryFile: inventoryFile,
           signersFile: signersFile,
-          syncFile: syncFile,
           signerKeys: signerKeys,
-          syncKeys: syncKeys,
           recoverBull: recoverBull,
           regtestRecoverBull: regtestRecoverBull,
         ),

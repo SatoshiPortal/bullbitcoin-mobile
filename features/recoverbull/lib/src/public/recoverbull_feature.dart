@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:secrets/secrets.dart';
-import 'package:legacy_storage/coordination.dart';
 import 'package:preferences/preferences.dart';
-
-import '../data/database/recoverbull_cutover.dart';
 
 import 'package:bull_tor/tor.dart';
 import 'package:go_router/go_router.dart';
@@ -48,8 +45,7 @@ final class RecoverBullFeature {
     required RecoverBullPermissionPort permission,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
-    required RecoverBullCutover cutover,
-    required RuntimeAdmission admission,
+    required bool regtest,
     required WalletInventory inventory,
     required ActiveEnvironmentReader activeEnvironment,
     required RecoverBullWalletBackups normalBackups,
@@ -63,8 +59,7 @@ final class RecoverBullFeature {
       permission: permission,
       routes: routes,
       clients: clients,
-      cutover: cutover,
-      admission: admission,
+      backups: regtest ? regtestBackups : normalBackups,
     );
     final vaults = SecretsVaultRepository(secrets);
     return RecoverBullFeature._(
@@ -82,7 +77,7 @@ final class RecoverBullFeature {
         BackupWarningNeededUsecase(
           inventory: inventory,
           environment: activeEnvironment,
-          certificateRegtest: cutover.regtest,
+          certificateRegtest: regtest,
           readBackup: (id, {required regtest}) =>
               (regtest ? regtestBackups : normalBackups).read(id),
           status: runtime.readStatus.execute,

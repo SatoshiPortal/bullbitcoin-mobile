@@ -128,5 +128,7 @@
   "notificationsTitle": "Ծանուցումներ",
   "openSystemSettings": "Բացել համակարգի կարգավորումները",
   "permissionsTitle": "Թույլտվություններ",
-  "settingsSearchPermissionsKeywords": "ծանուցումներ|ֆոնային առաջադրանքներ|մարտկոց|ազդանշաններ"
+  "settingsSearchPermissionsKeywords": "ծանուցումներ|ֆոնային առաջադրանքներ|մարտկոց|ազդանշաններ",
+  "errorReportingConsentTitle": "Ուղարկել սխալների հաշվետվություններ",
+  "errorReportingConsentDescription": "Ուղարկեք ապանձնավորված սխալների հաշվետվություններ և ախտորոշման մատյաններ՝ խնդիրները շտկելուն օգնելու համար։"
 }

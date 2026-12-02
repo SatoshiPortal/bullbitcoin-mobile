@@ -22,9 +22,14 @@ import 'package:transactions/src/presentation/order_swap_status_l10n.dart';
 import 'package:transactions/src/ui/widgets/labels_table_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:clock/clock.dart';
+
+import '../../domain/payjoin_receiver_outcome.dart';
+
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
+        BullCountdown,
         BullDetailsTable,
         BullDetailsTableItem,
         BullTransactionViewer,
@@ -49,46 +54,51 @@ class TransactionDetailsTable extends StatelessWidget {
           LiquidNetwork() => context.loc.globalDefaultLiquidWalletLabel,
         };
 
+  /// Without a public explorer [network] is null and the viewer offers only
+  /// its copy action.
   Widget _transactionViewer(
     BuildContext context,
     String txId, {
-    required primitives.Network network,
+    required primitives.Network? network,
     required String? unblindedUrl,
     required String? payjoinFragment,
   }) {
     return BullTransactionViewer(
       txId,
-      style: TextStyle(color: context.bull.primary),
+      style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+      color: context.bull.onSurface,
       title: context.loc.transactionViewerTitle,
       copiedMessage: context.loc.copiedToClipboard,
       copyLabel: context.loc.viewerTapToCopy,
       explorerActions: [
-        (
-          copyLabel: context.loc.viewerCopyLink,
-          openLabel: context.loc.viewerViewInExplorer,
-          resolveUrl: () async {
-            final links = context.read<MempoolLinks>();
-            final link = await switch ((network, unblindedUrl)) {
-              (final LiquidNetwork liquid, final String path) =>
-                links.unblindedTransaction(path, network: liquid),
-              _ => links.transaction(txId, network: network),
-            };
-            return link.fold((uri) => uri.toString(), (_) => null);
-          },
-        ),
-        if (network is BitcoinNetwork && payjoinFragment != null)
+        if (network case final explorer?) ...[
           (
-            copyLabel: context.loc.viewerCopyLinkDisclosePayjoin,
-            openLabel: context.loc.viewerViewInExplorerDisclosePayjoin,
+            copyLabel: context.loc.viewerCopyLink,
+            openLabel: context.loc.viewerViewInExplorer,
             resolveUrl: () async {
-              final link = await context.read<MempoolLinks>().transaction(
-                txId,
-                network: network,
-                fragment: payjoinFragment,
-              );
+              final links = context.read<MempoolLinks>();
+              final link = await switch ((explorer, unblindedUrl)) {
+                (final LiquidNetwork liquid, final String path) =>
+                  links.unblindedTransaction(path, network: liquid),
+                _ => links.transaction(txId, network: explorer),
+              };
               return link.fold((uri) => uri.toString(), (_) => null);
             },
           ),
+          if (explorer is BitcoinNetwork && payjoinFragment != null)
+            (
+              copyLabel: context.loc.viewerCopyLinkDisclosePayjoin,
+              openLabel: context.loc.viewerViewInExplorerDisclosePayjoin,
+              resolveUrl: () async {
+                final link = await context.read<MempoolLinks>().transaction(
+                  txId,
+                  network: explorer,
+                  fragment: payjoinFragment,
+                );
+                return link.fold((uri) => uri.toString(), (_) => null);
+              },
+            ),
+        ],
       ],
       openUrl: (url) async {
         await launchUrl(url, mode: LaunchMode.externalApplication);
@@ -132,6 +142,22 @@ class TransactionDetailsTable extends StatelessWidget {
         transaction?.orderSwapDestinationAddress ??
         transaction?.toAddress;
     final payjoin = transaction?.payjoin;
+    final payjoinDisplayStatus = transaction?.displayPayjoinStatus;
+    // The stored receive minimum, read by the cubit when a receiver payjoin is
+    // on screen: without it the details cannot tell a below-minimum decline
+    // from any other abort.
+    final payjoinReceiveMinimumSat = context.select(
+      (TransactionDetailsCubit cubit) => cubit.state.payjoinReceiveMinimumSat,
+    );
+    final receiverOutcome =
+        payjoin is PayjoinReceiverSession && payjoinDisplayStatus != null
+        ? payjoinReceiverOutcome(
+            payjoin,
+            displayStatus: payjoinDisplayStatus,
+            minimumAmountSat: payjoinReceiveMinimumSat,
+            now: clock.now(),
+          )
+        : null;
     final order = transaction?.order;
     final txFee = transaction?.payjoinSenderFeeSat ?? walletTransaction?.feeSat;
     final swapSendNetworkFee = context.select(
@@ -168,18 +194,15 @@ class TransactionDetailsTable extends StatelessWidget {
         if (txId != null)
           BullDetailsTableItem(
             label: context.loc.transactionDetailLabelTransactionId,
-            displayValue: StringFormatting.truncateMiddle(txId),
             copyValue: txId,
             onCopied: showCopied,
-            displayWidget: explorerNetwork != null
-                ? _transactionViewer(
-                    context,
-                    txId,
-                    network: explorerNetwork,
-                    unblindedUrl: walletTransaction?.unblindedUrl,
-                    payjoinFragment: transaction?.payjoinOwnershipFragment,
-                  )
-                : null,
+            displayWidget: _transactionViewer(
+              context,
+              txId,
+              network: explorerNetwork,
+              unblindedUrl: walletTransaction?.unblindedUrl,
+              payjoinFragment: transaction?.payjoinOwnershipFragment,
+            ),
           ),
 
         if (labels.isNotEmpty && txId != null)
@@ -218,7 +241,10 @@ class TransactionDetailsTable extends StatelessWidget {
             onCopied: showCopied,
             displayWidget: actions.addressViewer(
               toAddress,
-              TextStyle(color: context.bull.onSurface),
+              style: context.bullType.body.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+              color: context.bull.onSurface,
             ),
           ),
         if (addressLabels.isNotEmpty && toAddress != null)
@@ -1278,6 +1304,18 @@ class TransactionDetailsTable extends StatelessWidget {
               PayjoinStatus.proposed =>
                 context.loc.transactionDetailLabelPayjoinInProgress,
             },
+            // A sender's aborted Payjoin landed as a plain transaction; a
+            // receiver's terminal outcome and its fallback deadline belong
+            // here too, since the flow no longer shows its own explanation.
+            expandableChild: _payjoinOutcome(
+              context,
+              payjoin: payjoin,
+              displayStatus: payjoinDisplayStatus!,
+              receiverOutcome: payjoin is PayjoinReceiverSession
+                  ? receiverOutcome
+                  : null,
+            ),
+            initiallyExpanded: true,
           ),
           BullDetailsTableItem(
             label: context.loc.transactionDetailLabelPayjoinCreationTime,
@@ -1308,6 +1346,83 @@ class TransactionDetailsTable extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What the Payjoin status row says beyond the status name: a sender's
+/// fallback, a receiver's terminal outcome, or the imminent fallback countdown.
+///
+/// The receive page owned the receiver's explanations while it stayed on
+/// screen. It now hands its payment to the details, so without this a bare
+/// "Aborted" or "Expired" would never say what happened to the payment or
+/// whether it landed.
+Widget? _payjoinOutcome(
+  BuildContext context, {
+  required PayjoinSession payjoin,
+  required PayjoinStatus displayStatus,
+  required PayjoinReceiverOutcome? receiverOutcome,
+}) {
+  final bodyStyle = context.bullType.label
+      .copyWith(fontWeight: FontWeight.w400)
+      .copyWith(color: context.bull.secondary);
+  if (payjoin is PayjoinSenderSession) {
+    if (displayStatus != PayjoinStatus.aborted) return null;
+    // A sender's aborted Payjoin landed as a plain transaction: the status
+    // alone does not say so.
+    return BullText(
+      context.loc.transactionPayjoinSentWithout,
+      style: bodyStyle,
+    );
+  }
+  final receiver = payjoin as PayjoinReceiverSession;
+  final now = clock.now();
+  final copy = switch (receiverOutcome) {
+    PayjoinReceiverOutcome.belowMinimum => (
+      title: context.loc.receivePayjoinBelowMinimum,
+      subtext: context.loc.receivePayjoinBelowMinimumSubtext,
+    ),
+    PayjoinReceiverOutcome.receivedWithoutPayjoin => (
+      title: context.loc.receivePayjoinFallbackCompleted,
+      subtext: context.loc.receivePayjoinFallbackCompletedSubtext,
+    ),
+    PayjoinReceiverOutcome.expired => (
+      title: context.loc.receivePayjoinExpired,
+      subtext: context.loc.receivePayjoinExpiredSubtext,
+    ),
+    PayjoinReceiverOutcome.expiredWithoutPayment => (
+      title: context.loc.receivePayjoinExpired,
+      subtext: context.loc.receivePayjoinExpiredNoPayment,
+    ),
+    null || PayjoinReceiverOutcome.none => null,
+  };
+  final countdown = payjoinReceiverCountdownVisible(receiver, now: now);
+  if (copy == null && !countdown) return null;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (copy != null) ...[
+        BullText(
+          copy.title,
+          style: context.bullType.label.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        BullText(copy.subtext, style: bodyStyle, maxLines: 5),
+      ],
+      if (countdown) ...[
+        if (copy != null) const Gap(8),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BullText(
+              context.loc.transactionPayjoinFallbackCountdown,
+              style: bodyStyle,
+            ),
+            const Gap(4),
+            BullCountdown(until: receiver.expiresAt),
+          ],
+        ),
+      ],
+    ],
+  );
 }
 
 Widget _feeRow(BuildContext context, String label, int amt) {

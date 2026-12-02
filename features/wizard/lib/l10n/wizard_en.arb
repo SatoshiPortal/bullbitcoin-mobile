@@ -64,22 +64,6 @@
   "@wizardMissionBody2": {
     "description": "Second explanatory paragraph on the wizard error-reporting page"
   },
-  "wizardMissionQuestion": "Do you accept to be part of our automated issue reporting program?",
-  "@wizardMissionQuestion": {
-    "description": "Yes/No question on the wizard error-reporting page"
-  },
-  "wizardMissionYes": "Yes",
-  "@wizardMissionYes": {
-    "description": "Affirmative response button on the wizard error-reporting page"
-  },
-  "wizardMissionNo": "No",
-  "@wizardMissionNo": {
-    "description": "Negative response button on the wizard error-reporting page"
-  },
-  "wizardMissionRequired": "Please choose whether to send error reports before continuing.",
-  "@wizardMissionRequired": {
-    "description": "Snackbar shown when the user tries to leave the wizard without answering the error-reporting question"
-  },
   "wizardJourneyTitle": "Progress on your journey",
   "@wizardJourneyTitle": {
     "description": "Title of the wizard's final tips page"
@@ -143,5 +127,11 @@
   "wizardNotificationsDescription": "Know when a payment arrives.",
   "@wizardNotificationsDescription": {
     "description": "Short line under the notifications switch of the wizard."
-  }
+  },
+  "wizardSavingPreferences": "Saving your preferences…",
+  "@wizardSavingPreferences": {},
+  "wizardStartingWallet": "Starting your wallet…",
+  "@wizardStartingWallet": {},
+  "wizardSaveFailed": "Couldn’t save your preferences.",
+  "@wizardSaveFailed": {}
 }

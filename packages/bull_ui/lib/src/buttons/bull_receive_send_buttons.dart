@@ -1,5 +1,6 @@
 import 'package:bull_ui/src/buttons/bull_button.dart';
 import 'package:bull_ui/src/layout/gap.dart';
+import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,23 +26,48 @@ class BullReceiveSendButtons extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: BullButton.secondary(
+          child: _ActionButton(
             iconData: Icons.arrow_downward,
             label: receiveLabel,
-            iconFirst: true,
             onPressed: onReceive,
           ),
         ),
         const Gap(BullSpacing.xxs),
         Expanded(
-          child: BullButton.secondary(
+          child: _ActionButton(
             iconData: Icons.crop_free,
             label: sendLabel,
-            iconFirst: true,
             onPressed: onSend,
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A main wallet action, filled with the theme's action button colours.
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.iconData,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData iconData;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullButton.big(
+      iconData: iconData,
+      label: label,
+      iconFirst: true,
+      onPressed: onPressed ?? () {},
+      disabled: onPressed == null,
+      bgColor: colors.actionButton,
+      textColor: colors.onActionButton,
     );
   }
 }

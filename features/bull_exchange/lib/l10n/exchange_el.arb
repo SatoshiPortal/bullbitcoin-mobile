@@ -826,10 +826,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "Δείτε λεπτομέρειες",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "Κάθε ώρα",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -988,10 +984,6 @@
   "payShowQrCode": "Show QR code",
   "@payShowQrCode": {
     "description": "Button to show QR code"
-  },
-  "sellViewDetailsButton": "Δείτε λεπτομέρειες",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "paySinpeOrigen": "Προέλευση προέλευσης",
   "@paySinpeOrigen": {
@@ -1221,10 +1213,6 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "payViewDetails": "Δείτε λεπτομέρειες",
-  "@payViewDetails": {
-    "description": "Button to view order details"
-  },
   "viewerTapToCopy": "Πατήστε για αντιγραφή",
   "invoiceViewerTitle": "Τιμολόγιο",
   "paySinpeReceipt": "Απόδειξη SINPE",
@@ -1418,8 +1406,6 @@
   "exchangeOrderAboveMaximum": "Το μέγιστο ποσό είναι {amount} {currency}",
   "exchangePayeeInactive": "Αυτός ο παραλήπτης δεν έχει ενεργοποιηθεί ακόμη για Confidential SEPA.",
   "exchangeWriteGateBusy": "Ένα άλλο αίτημα προς το ανταλλακτήριο βρίσκεται ακόμη σε εξέλιξη. Περιμένετε να ολοκληρωθεί και δοκιμάστε ξανά.",
-  "exchangeWriteGateUnsettled": "Ένα προηγούμενο αίτημα προς το ανταλλακτήριο ελέγχεται ακόμη. Δοκιμάστε ξανά μόλις διευθετηθεί.",
-  "exchangeWriteGateJournalUnreadable": "Δεν ήταν δυνατός ο έλεγχος των προηγούμενων αιτημάτων σας προς το ανταλλακτήριο. Δοκιμάστε ξανά.",
   "exchangeStepUnverified": "Δεν ήταν δυνατό να ελεγχθεί αν το ανταλλακτήριο το έλαβε. Ελέγξτε ξανά πριν ξεκινήσετε νέο.",
   "exchangeStepTimedOut": "Αυτό διαρκεί περισσότερο από το αναμενόμενο. Μπορείτε να ελέγξετε ξανά ή να φύγετε και να επιστρέψετε αργότερα.",
   "exchangeAmountNoRate": "Η τιμή του bitcoin δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκιμάστε ξανά.",

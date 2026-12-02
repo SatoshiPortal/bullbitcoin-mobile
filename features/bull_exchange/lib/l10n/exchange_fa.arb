@@ -889,10 +889,6 @@
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "buyViewDetails": "مشاهده جزئیات",
-  "@buyViewDetails": {
-    "description": "Button to view order details"
-  },
   "dcaConfirmFrequencyHourly": "هر ساعت",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -936,10 +932,6 @@
   "dcaSetupTitle": "خرید Recurring Buy",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
-  },
-  "sellViewDetailsButton": "مشاهده جزئیات",
-  "@sellViewDetailsButton": {
-    "description": "Button text to view order details"
   },
   "sellKycPendingTitle": "KYC ID Verification",
   "@sellKycPendingTitle": {
@@ -1221,10 +1213,6 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "payViewDetails": "مشاهده جزئیات",
-  "@payViewDetails": {
-    "description": "Button to view order details"
-  },
   "viewerTapToCopy": "برای کپی ضربه بزنید",
   "invoiceViewerTitle": "صورتحساب",
   "paySinpeReceipt": "رسید SINPE",
@@ -1418,8 +1406,6 @@
   "exchangeOrderAboveMaximum": "حداکثر مبلغ {amount} {currency} است",
   "exchangePayeeInactive": "این گیرنده هنوز برای SEPA محرمانه فعال نشده است.",
   "exchangeWriteGateBusy": "درخواست دیگری به صرافی هنوز در حال انجام است. صبر کنید تا تمام شود، سپس دوباره تلاش کنید.",
-  "exchangeWriteGateUnsettled": "یک درخواست قبلی به صرافی هنوز در حال بررسی است. پس از مشخص شدن نتیجه آن دوباره تلاش کنید.",
-  "exchangeWriteGateJournalUnreadable": "نتوانستیم درخواست‌های قبلی شما به صرافی را بررسی کنیم. دوباره تلاش کنید.",
   "exchangeStepUnverified": "نتوانستیم بررسی کنیم که صرافی این را دریافت کرده است یا نه. پیش از شروع مورد جدید، دوباره بررسی کنید.",
   "exchangeStepTimedOut": "این کار بیش از حد انتظار طول می‌کشد. می‌توانید دوباره بررسی کنید یا خارج شوید و بعداً برگردید.",
   "exchangeAmountNoRate": "قیمت بیت‌کوین در حال حاضر در دسترس نیست. دوباره تلاش کنید.",

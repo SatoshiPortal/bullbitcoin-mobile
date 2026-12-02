@@ -101,22 +101,15 @@ LimitFlowCalls limitFlowCallsOf(
 
   return (
     loadContext: () async {
-      final (summary, defaults, wallets, entries) = await (
+      final (summary, defaults, wallets) = await (
         exchange.getUserSummary(session.environment),
         exchange.readDefaultWallets(session),
         appWallets(),
-        exchange.openUnknownWrites(),
       ).wait;
       final summaryRead = readOfResult(summary);
-      // A journal that can't be read leaves no entry to start from; the
-      // write gate then refuses the create itself (JournalUnreadable).
-      final open = switch (entries) {
-        Ok(:final value) => value,
-        Err() => const <UnknownWrite>[],
-      };
       return switch ((summaryRead, defaults)) {
         (ReadGot(value: final s), ReadGot(value: final d)) => ReadGot(
-          LimitOrderContext(s, d, wallets, open),
+          LimitOrderContext(s, d, wallets),
         ),
         (ReadSessionRejected(:final why), _) ||
         (_, ReadSessionRejected(:final why)) => ReadSessionRejected(why),
@@ -164,12 +157,8 @@ LimitFlowCalls limitFlowCallsOf(
           ? const WriteNotSent(ExchangeNotSentReason.sessionChanged)
           : await exchange.limitOrders.create(request.draft),
     ),
-    recentOrders: () async {
-      // Settles the journal entries the re-read decides, so a create seen
-      // here no longer holds the write gate.
-      final _ = await exchange.reconcileUnknownWrites();
-      return readOfResult(await exchange.limitOrders.listRecent());
-    },
+    recentOrders: () async =>
+        readOfResult(await exchange.limitOrders.listRecent()),
   );
 }
 

@@ -4,9 +4,6 @@ import 'package:receive/src/domain/receive_wallet.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';
 import 'package:receive/src/ui/screens/receive_amount_screen.dart';
-import 'package:receive/src/ui/screens/receive_payjoin_in_progress_screen.dart';
-import 'package:receive/src/ui/screens/receive_payment_in_progress_screen.dart';
-import 'package:receive/src/ui/screens/receive_payment_received_screen.dart';
 import 'package:receive/src/ui/screens/receive_qr_screen.dart';
 import 'package:receive/src/ui/screens/receive_scaffold.dart';
 import 'package:transactions/routes.dart';
@@ -19,34 +16,30 @@ enum ReceiveRoute {
   receiveLightning('/receive/lightning'),
   receiveLiquid('/receive/liquid'),
   lightningAmount('amount'),
-  lightningQr('qr'),
-  payjoinInProgress('payjoin'),
-  lightningPaymentInProgress('in-progress'),
-  lightningPaymentReceived('received');
+  lightningQr('qr');
 
   final String path;
 
   const ReceiveRoute(this.path);
 }
 
-/// A Boltz Lightning receive animates its payment as a transition; with the
-/// payment animations preference off the flow opens the details instead.
-bool _skipsLightningTransition(ReceiveState state) =>
-    state.showPaymentAnimations == false &&
-    state.orderSwap == null &&
-    state.lightningSwap != null;
+/// A paying Payjoin session owns the receive UX from its first post-`started`
+/// status: a fast sender or a resume can surface it already past `requested`.
+bool _payjoinOwnsNavigation(ReceiveState state) =>
+    state.type == ReceiveType.bitcoin && state.isPayjoinFlowOwningNavigation;
 
-/// A Lightning payment waits for the preference before it picks a path.
-bool _isPaymentInProgress(ReceiveState state) =>
-    state.isPaymentInProgress &&
-    (state.type != ReceiveType.lightning ||
-        state.showPaymentAnimations != null);
+/// A Lightning payment that started (paid, claimable, payout in progress) or
+/// is complete: the swap is its target, no matter the preference.
+bool _lightningPaymentStarted(ReceiveState state) =>
+    state.type == ReceiveType.lightning &&
+    (state.isPaymentInProgress || state.isPaymentReceived);
 
-bool _isPaymentReceived(ReceiveState state) =>
-    state.isPaymentReceived &&
-    !state.isPayjoinFlowOwningNavigation &&
-    (state.type != ReceiveType.lightning ||
-        state.showPaymentAnimations != null);
+/// The details open on their payment status, or on the details alone when
+/// animations are off or reduced motion applies.
+TransactionDetailsView _detailsView(ReceiveState state, bool reduced) =>
+    state.showPaymentAnimations == false || reduced
+    ? TransactionDetailsView.details
+    : TransactionDetailsView.status;
 
 TransactionDetailsTarget? _lightningDetailsTarget(ReceiveState state) {
   final target = receiveDetailsTarget(state);
@@ -84,7 +77,11 @@ class _ReceiveNavigationListenersState
     extends State<_ReceiveNavigationListeners> {
   bool _lightningDetailsOpened = false;
 
-  void _openLightningDetails(BuildContext context, ReceiveState state) {
+  void _openLightningDetails(
+    BuildContext context,
+    ReceiveState state,
+    bool reduced,
+  ) {
     if (_lightningDetailsOpened) return;
     final details = _lightningDetailsTarget(state);
     if (details == null) return;
@@ -93,7 +90,7 @@ class _ReceiveNavigationListenersState
       context,
       details,
       returnHome: true,
-      view: TransactionDetailsView.details,
+      view: _detailsView(state, reduced),
     );
   }
 
@@ -105,55 +102,32 @@ class _ReceiveNavigationListenersState
           listenWhen: (previous, current) =>
               // makes sure it doesn't go from payment received to payment in progress again
               previous.isPaymentReceived != true &&
-              ((!_isPaymentInProgress(previous) &&
-                      _isPaymentInProgress(current)) ||
-                  // A payjoin session can be first observed past
-                  // `requested` (proposed, or already terminal) if the
-                  // stream subscription raced a fast sender or a resume:
-                  // any post-`started` status means the payjoin flow owns
-                  // the UX from here (see isPayjoinFlowOwningNavigation) —
-                  // navigate into the payjoin screen, which renders the
-                  // right in-progress or terminal flavor.
-                  (previous.isPayjoinFlowOwningNavigation != true &&
-                      current.isPayjoinFlowOwningNavigation == true)),
+              ((!_payjoinOwnsNavigation(previous) &&
+                      _payjoinOwnsNavigation(current)) ||
+                  (!_lightningPaymentStarted(previous) &&
+                      _lightningPaymentStarted(current))),
           listener: (context, state) {
-            final bloc = context.read<ReceiveBloc>();
-            final type = state.type;
+            final reduced =
+                MediaQuery.disableAnimationsOf(context) ||
+                MediaQuery.reduceMotionOf(context);
 
-            // For a Payjoin or Lightning receive, show the payment in progress screen
-            //  when the payjoin is requested or swap is claimable.
-            // Since the payment in progress route is outside of the ShellRoute,
-            // it uses the root navigator and so doesn't have the ReceiveBloc
-            //  in the context. We need to pass it as an extra parameter.
-            if (type == ReceiveType.bitcoin &&
-                state.isPayjoinFlowOwningNavigation) {
-              // Settled payjoin: the in-progress screen hands off itself
-              // according to the preference once it is known.
-              if (state.payjoin case final payjoin?
-                  when payjoin.isCompleted &&
-                      state.showPaymentAnimations == false) {
-                TransactionsNavigation.goToDetails(
-                  context,
-                  TransactionDetailsTarget.payjoin(payjoin.id),
-                  returnHome: true,
-                  view: TransactionDetailsView.details,
-                );
-              } else {
-                context.goNamed(
-                  ReceiveRoute.payjoinInProgress.name,
-                  extra: bloc,
-                );
-              }
-            } else if (type == ReceiveType.lightning) {
-              if (_skipsLightningTransition(state)) {
-                _openLightningDetails(context, state);
-                return;
-              }
-              context.goNamed(
-                ReceiveRoute.lightningPaymentInProgress.name,
-                extra: bloc,
+            // Every payment hands off to the transaction details, whose fixed
+            // Status | Details bar owns both views. A terminal Payjoin is a
+            // transaction with no broadcast yet: the details render the
+            // session itself (amount, status, explanation) and its fallback
+            // recovery action, so it needs no page of its own.
+            if (_payjoinOwnsNavigation(state)) {
+              final payjoin = state.payjoin;
+              if (payjoin == null) return;
+              TransactionsNavigation.goToDetails(
+                context,
+                TransactionDetailsTarget.payjoin(payjoin.id),
+                returnHome: true,
+                view: _detailsView(state, reduced),
               );
+              return;
             }
+            _openLightningDetails(context, state, reduced);
           },
         ),
         BlocListener<ReceiveBloc, ReceiveState>(
@@ -161,40 +135,11 @@ class _ReceiveNavigationListenersState
               previous.hasTerminalLightningSwapFailure != true &&
               current.hasTerminalLightningSwapFailure,
           listener: (context, state) {
-            // Details already opened for this payment (animations off):
-            // a later swap failure must not pull the user back here.
+            // The details are open (or just opened) for this payment: they
+            // show the swap outcome and its recovery actions, so a later swap
+            // failure must not pull the user back here.
             if (_lightningDetailsOpened) return;
             context.goNamed(ReceiveRoute.receiveLightning.name);
-          },
-        ),
-        BlocListener<ReceiveBloc, ReceiveState>(
-          listenWhen: (previous, current) =>
-              !_isPaymentReceived(previous) && _isPaymentReceived(current),
-          // The payjoin-in-progress screen (on the root navigator)
-          // owns navigation once a payjoin session exists past
-          // `started`; _isPaymentReceived keeps this generic listener from
-          // whisking the user away before they can read the payjoin outcome.
-          listener: (context, state) {
-            final bloc = context.read<ReceiveBloc>();
-
-            if (state.type == ReceiveType.lightning) {
-              // The details are already open, or opened right here when
-              // the payment went from pending to completed at once.
-              if (_skipsLightningTransition(state)) {
-                _openLightningDetails(context, state);
-                return;
-              }
-              // For a Lightning receive, show the payment received screen
-              //  when the payment is received.
-              // Use pushReplacementNamed to only replace lightningPaymentInProgress
-              // on the root navigator, without rebuilding the entire route stack.
-              // Using goNamed would evict any routes pushed before the receive
-              // flow (e.g. wallet detail) and cause layout errors mid-transition.
-              context.pushReplacementNamed(
-                ReceiveRoute.lightningPaymentReceived.name,
-                extra: bloc,
-              );
-            }
           },
         ),
       ],
@@ -210,7 +155,6 @@ class ReceiveRouter {
     required PollReceiveWalletUsecase poll,
     required void Function(BuildContext) openHome,
     required void Function(BuildContext) openPayjoinSettings,
-    required ImageProvider successAnimation,
     Widget Function(OrderSwapRecord)? orderSwapUnderReview,
   }) => ShellRoute(
     navigatorKey: GlobalKey<NavigatorState>(),
@@ -266,25 +210,6 @@ class ReceiveRouter {
             ),
           );
         },
-        routes: [
-          GoRoute(
-            name: ReceiveRoute.payjoinInProgress.name,
-            path: ReceiveRoute.payjoinInProgress.path,
-            parentNavigatorKey: rootNavigatorKey,
-            redirect: (_, state) => state.extra is ReceiveBloc
-                ? null
-                : ReceiveRoute.receiveBitcoin.path,
-            builder: (context, state) {
-              final bloc = state.extra;
-              if (bloc is! ReceiveBloc) return const SizedBox.shrink();
-
-              return BlocProvider.value(
-                value: bloc,
-                child: ReceivePayjoinInProgressScreen(openHome: openHome),
-              );
-            },
-          ),
-        ],
       ),
       // Lightning receive
       GoRoute(
@@ -328,43 +253,6 @@ class ReceiveRouter {
                     openPayjoinSettings: openPayjoinSettings,
                   ),
                 ),
-              ),
-              GoRoute(
-                name: ReceiveRoute.lightningPaymentInProgress.name,
-                path: ReceiveRoute.lightningPaymentInProgress.path,
-                parentNavigatorKey: rootNavigatorKey,
-                redirect: (_, state) => state.extra is ReceiveBloc
-                    ? null
-                    : ReceiveRoute.receiveLightning.path,
-                builder: (context, state) {
-                  final bloc = state.extra;
-                  if (bloc is! ReceiveBloc) return const SizedBox.shrink();
-
-                  return BlocProvider.value(
-                    value: bloc,
-                    child: ReceivePaymentInProgressScreen(openHome: openHome),
-                  );
-                },
-              ),
-              GoRoute(
-                name: ReceiveRoute.lightningPaymentReceived.name,
-                path: ReceiveRoute.lightningPaymentReceived.path,
-                parentNavigatorKey: rootNavigatorKey,
-                redirect: (_, state) => state.extra is ReceiveBloc
-                    ? null
-                    : ReceiveRoute.receiveLightning.path,
-                builder: (context, state) {
-                  final bloc = state.extra;
-                  if (bloc is! ReceiveBloc) return const SizedBox.shrink();
-
-                  return BlocProvider.value(
-                    value: bloc,
-                    child: ReceivePaymentReceivedScreen(
-                      openHome: openHome,
-                      successAnimation: successAnimation,
-                    ),
-                  );
-                },
               ),
             ],
           ),

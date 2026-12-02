@@ -11,8 +11,8 @@ typedef SwapRouteSettings = ({
 });
 
 /// Which provider creates a swap. Boltz is the default. The exchange takes
-/// over only when the user turned the fallback on, and only after Boltz
-/// failed before anything was created.
+/// over only when the user turned the fallback on, and only after the Boltz
+/// creation request itself failed with no answer or a 5xx.
 enum SwapRoute {
   boltz,
   boltzWithExchangeFallback,
@@ -42,9 +42,5 @@ enum SwapRoute {
 
   bool fallsBackToExchangeAfter(SwapsFailure failure) =>
       this == SwapRoute.boltzWithExchangeFallback &&
-      switch (failure) {
-        SwapsBoltzUnavailableFailure() ||
-        SwapsAmountOutOfLimitsFailure() => true,
-        _ => false,
-      };
+      failure is SwapsBoltzUnavailableFailure;
 }

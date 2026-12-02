@@ -6,6 +6,7 @@ import 'widgets/mempool_server_list.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullThemeX,
@@ -94,13 +95,14 @@ class _MempoolSettingsScreenState extends State<MempoolSettingsScreen> {
                           context.loc.electrumNetworkBitcoin,
                           context.loc.electrumNetworkLiquid,
                         },
-                        initialValue: state.isLiquid
+                        initialValue: state.network is LiquidNetwork
                             ? context.loc.electrumNetworkLiquid
                             : context.loc.electrumNetworkBitcoin,
                         onSelected: (value) {
                           context.read<MempoolSettingsCubit>().loadData(
-                            isLiquid:
-                                value == context.loc.electrumNetworkLiquid,
+                            chain: value == context.loc.electrumNetworkLiquid
+                                ? MempoolSettingsChain.liquid
+                                : MempoolSettingsChain.bitcoin,
                           );
                         },
                       ),

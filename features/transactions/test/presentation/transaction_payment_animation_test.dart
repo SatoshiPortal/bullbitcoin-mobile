@@ -31,6 +31,7 @@ ChainSwap chain({
   SwapStatus status = SwapStatus.completed,
   String? receiveWalletId,
   String? receiveTxid,
+  String? sendTxid = 'lockup',
 }) => Swap.chain(
   id: 'chain',
   keyIndex: 0,
@@ -42,7 +43,7 @@ ChainSwap chain({
   receiveWalletId: receiveWalletId,
   paymentAddress: 'address',
   paymentAmount: 1000,
-  sendTxid: 'lockup',
+  sendTxid: sendTxid,
   receiveTxid: receiveTxid,
 ) as ChainSwap;
 
@@ -164,6 +165,21 @@ void main() {
         settlement: walletTx('claim', confirmed: true, walletId: 'receiver'),
       )!;
       expect(done.phase, BullPaymentPhase.success);
+    });
+
+    test('a chain swap with no funding broadcast stays on the lockup send', () {
+      // The confirmation now hands off as soon as the swap id exists, before
+      // any funding txid: the status must say the lockup is still being sent,
+      // never that it was broadcast.
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(swap: chain(status: SwapStatus.pending, sendTxid: null)),
+        ),
+        labels,
+      )!;
+      expect(animation.phase, BullPaymentPhase.sending);
+      expect(animation.progress.completed, 0);
+      expect(animation.status, 'Sending lockup');
     });
 
     test('a refundable swap holds its refund and stays recoverable', () {
@@ -389,15 +405,79 @@ void main() {
     });
   });
 
+  group('Sell order', () {
+    test('a Bitcoin payin is followed to its payout', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(order: sellOrder(payin: OrderPayinStatus.completed))),
+        labels,
+      )!;
+      expect(animation.network, BullPaymentNetwork.bitcoin);
+      expect(animation.direction, BullPaymentDirection.outgoing);
+      expect(animation.progress.steps, [
+        'Order placed',
+        'Payment detected',
+        'Payout in progress',
+        'Completed',
+      ]);
+      expect(animation.progress.completed, 2);
+      expect(animation.phase, BullPaymentPhase.sending);
+      expect(animation.status, 'Payout in progress');
+    });
+
+    test('a completed payout succeeds', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            order: sellOrder(
+              payin: OrderPayinStatus.completed,
+              payout: OrderPayoutStatus.completed,
+            ),
+          ),
+        ),
+        labels,
+      )!;
+      expect(animation.phase, BullPaymentPhase.success);
+      expect(animation.progress.completed, 4);
+      expect(animation.status, 'Completed');
+    });
+
+    test('a Lightning payout ends as paid', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            order: sellOrder(
+              payin: OrderPayinStatus.completed,
+              payout: OrderPayoutStatus.completed,
+              method: OrderPaymentMethod.lnInvoice,
+            ),
+          ),
+        ),
+        labels,
+      )!;
+      expect(animation.network, BullPaymentNetwork.lightning);
+      expect(animation.progress.steps.last, 'Paid');
+    });
+
+    test('a rejected payin fails on its own status', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(order: sellOrder(payin: OrderPayinStatus.rejected))),
+        labels,
+      )!;
+      expect(animation.phase, BullPaymentPhase.failed);
+      expect(animation.progress.failedAt, 1);
+      expect(animation.status, 'Failed');
+    });
+  });
+
   group('no animation', () {
     test('while loading', () {
       expect(transactionPaymentAnimation(state(null), labels), isNull);
     });
 
-    test('for an order without a payout to show', () {
+    test('for a fiat-only order, which has no chain to draw', () {
       expect(
         transactionPaymentAnimation(
-          state(Transaction(order: sellOrder())),
+          state(Transaction(order: fiatOnlyPayOrder())),
           labels,
         ),
         isNull,

@@ -27,14 +27,7 @@ const _btcOption = DestinationOptionDefaultWallet(
 final _intro = _apply(limitFlowStart(limitSession).state, [
   LimitContextLoaded(
     1,
-    ReadGot(
-      LimitOrderContext(
-        userSummary(),
-        limitDefaultWallets(),
-        const [],
-        const [],
-      ),
-    ),
+    ReadGot(LimitOrderContext(userSummary(), limitDefaultWallets(), const [])),
   ),
 ]);
 final _destination = _apply(_intro, [

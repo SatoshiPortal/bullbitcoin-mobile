@@ -56,11 +56,7 @@ Future<WizardChoices?> _finish(
   FakeWizardRepository repository,
 ) async {
   await tester.tap(find.text('Skip'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('No'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Get started'));
-  await tester.pumpAndSettle();
+  await tester.pump();
   await tester.pump(const Duration(seconds: 4));
   return repository.pending;
 }
@@ -182,7 +178,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Testnet'), findsOneWidget);
 
-    // Going back to mainnet needs no new consent.
+    expect(tester.widget<BullSwitch>(_privacySwitch).value, isFalse);
+    await tester.tap(_privacySwitch);
+    await tester.pumpAndSettle();
+    // A manual override survives a round trip through mainnet.
     await tester.tap(find.text('Testnet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mainnet'));
@@ -195,6 +194,7 @@ void main() {
     expect(find.text(loc.settingsDevModeWarningTitle), findsNothing);
 
     final staged = await _finish(tester, repository);
+    expect(staged?.screenPrivacy, isTrue);
     expect(staged?.network, Environment.testnet);
     expect(staged?.touched, contains(WizardField.network));
   });

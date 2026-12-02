@@ -15,10 +15,10 @@ class WalletHomeTopSection extends StatelessWidget {
     super.key,
     required this.actions,
     required this.background,
+    this.darkBackground,
     required this.totalSat,
     required this.isLoading,
     required this.hideAmounts,
-    required this.unavailableLabel,
     required this.onCurrencyChanged,
     required this.showChart,
     required this.chart,
@@ -28,10 +28,13 @@ class WalletHomeTopSection extends StatelessWidget {
 
   final Widget actions;
   final ImageProvider background;
+
+  /// Shown instead of [background] in a dark theme, when given.
+  final ImageProvider? darkBackground;
+
   final int? totalSat;
   final bool isLoading;
   final bool? hideAmounts;
-  final String unavailableLabel;
   final void Function(BuildContext, String) onCurrencyChanged;
   final bool showChart;
   final Widget chart;
@@ -69,7 +72,7 @@ class WalletHomeTopSection extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: _actionsOverhang(context),
-          child: BullHeaderBackground(background),
+          child: BullHeaderBackground(background, darkImage: darkBackground),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,7 +149,14 @@ class WalletHomeTopSection extends StatelessWidget {
             margin: EdgeInsets.zero,
           )
         else if (total == null)
-          Text(unavailableLabel)
+          // A balance still being produced is loading, never a failure: the
+          // header does not report errors, the home warnings do.
+          const BullShimmerBox(
+            width: 200,
+            height: 40,
+            padding: EdgeInsets.zero,
+            margin: EdgeInsets.zero,
+          )
         else
           BullAmount.signedSats(
             total,
@@ -154,16 +164,15 @@ class WalletHomeTopSection extends StatelessWidget {
             style: context.bullType.headline,
             color: context.appColors.onPrimary,
           ),
-        const Gap(6),
-        if (total == null)
-          Text(unavailableLabel)
-        else
+        if (total != null) ...[
+          const Gap(6),
           HomeFiatBalance(
             balanceSat: total,
             showBalanceLoading: isLoading,
             forceHideAmounts: hideAmounts ?? true,
             onCurrencyChanged: onCurrencyChanged,
           ),
+        ],
       ],
     );
   }

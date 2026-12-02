@@ -180,7 +180,7 @@
   "settingsPayjoinExpireMinutesRangeError": "Debe estar entre {min} y {max} minutos",
   "settingsPayjoinSatsUnit": "sats",
   "settingsPayjoinMinutesUnit": "min",
-  "settingsSearchSwapsKeywords": "intercambios|swaps|boltz|recurrir al exchange|proveedor de intercambios|lightning|liquid",
+  "settingsSearchSwapsKeywords": "intercambios|swaps|boltz|proveedor de respaldo|proveedor de intercambios|lightning|liquid",
   "settingsSearchSwapRestoreKeywords": "restaurar intercambio|recuperar intercambio|rescatar intercambio|reembolso|intercambio bloqueado|boltz",
   "quickActionsSettingsTitle": "Acciones rápidas",
   "electrumRegtest": "Regtest",
@@ -206,5 +206,7 @@
   "statisticsConsentTitle": "Compartir estadísticas de uso",
   "statisticsConsentDescription": "Comparte un registro diario de actividad con la versión de la app y su entorno, sin un identificador persistente de la instalación. Puedes cambiar esta opción en cualquier momento.",
   "statisticsConsentWriteFailed": "No se pudo guardar esta opción. Es posible que se restaure la opción anterior al reiniciar. Inténtalo de nuevo.",
-  "statisticsConsentRetry": "Reintentar"
+  "statisticsConsentRetry": "Reintentar",
+  "errorReportingConsentTitle": "Enviar informes de errores",
+  "errorReportingConsentDescription": "Envía informes de errores y registros de diagnóstico anonimizados para ayudar a corregir problemas."
 }

@@ -8,7 +8,6 @@ import '../domain/exchange_access.dart';
 import '../domain/exchange_call_result.dart';
 import '../domain/exchange_write_gate.dart';
 import '../domain/payin_broadcast.dart';
-import '../domain/unknown_write_journal.dart';
 import 'outcome_watch.dart';
 import 'payin_wallet_admission.dart';
 import 'pick.dart';
@@ -120,17 +119,6 @@ List<PayinOption> payinOptionsFor(Map<String, BtcNetwork> appWallets) => [
   for (final rail in BitcoinRails.all)
     if (rail.canBeExternalPayin) PayinOptionExternal(rail.network),
 ];
-
-/// The open journal entry of a payin to [orderId], if any. A payin with one
-/// starts in Verifying, never offering the send again.
-UnknownWrite? openPayinEntryFor(String orderId, List<UnknownWrite> entries) {
-  for (final entry in entries) {
-    if (entry.kind == UnknownWriteKind.payin && entry.orderId == orderId) {
-      return entry;
-    }
-  }
-  return null;
-}
 
 /// The fee a payin is built at, chosen on the review before Building.
 @immutable
@@ -566,8 +554,7 @@ final class PayinPayjoinPaused<P> extends PayinState<P> {
 
 /// The payin may be on the network: looking [txid] up and re-reading the
 /// order. Back is a stay. [built] is kept so the same transaction can be
-/// sent again; it is null when the app holds none (a payjoin session, a
-/// journal entry from before).
+/// sent again; it is null when the app holds none (a payjoin session).
 final class PayinVerifying<P> extends PayinState<P> {
   final Order order;
   final DepositTarget target;
@@ -589,7 +576,7 @@ final class PayinVerifying<P> extends PayinState<P> {
 
 /// The look-up did not find the payin. It may still be out, so no new payin
 /// is built: look again, send the same signed transaction again (when the
-/// app holds it), or leave with the journal entry open.
+/// app holds it), or leave.
 final class PayinUnseen<P> extends PayinState<P> {
   final Order order;
   final DepositTarget target;
@@ -609,7 +596,7 @@ final class PayinUnseen<P> extends PayinState<P> {
   List<Object?> get props => [order, target, attempt, txid, built];
 }
 
-/// The look-up failed. Retry looks again; leaving keeps the journal entry.
+/// The look-up failed. Retry looks again; leaving stops the flow.
 final class PayinUnverified<P> extends PayinState<P> {
   final Order order;
   final DepositTarget target;
@@ -738,8 +725,7 @@ final class PayinLeft<P> extends PayinState<P> {
   List<Object?> get props => const [];
 }
 
-/// Left while a payin may be or is out; its journal entry (if any) stays
-/// open for reconcile. Terminal.
+/// Left while a payin may be or is out. Terminal.
 final class PayinLeftPending<P> extends PayinState<P> {
   final Order order;
   final String? txid;
@@ -942,8 +928,6 @@ typedef PayinNext<P> = StepNext<PayinState<P>, PayinEffect<P>>;
 
 /// The first state of the payin of [order] from [source], at [now]:
 /// - no deposit on the source's rail → [PayinDepositRefused];
-/// - an open payin journal entry for the order ([openPayinEntryFor]) →
-///   [PayinVerifying] with the journaled txid, never a new send;
 /// - a payin status other than not started / awaiting payment → watching;
 /// - an ended order → [PayinOrderEnded]; past its deadline →
 ///   [PayinQuoteLapsed];
@@ -955,7 +939,6 @@ PayinNext<P> payinStart<P>(
   required PayinSource source,
   required DateTime now,
   required PayinSpendOptions? options,
-  UnknownWrite? openEntry,
 }) {
   final rail = source.rail.rail;
   final target = switch (rail.depositOf(order)) {
@@ -963,9 +946,6 @@ PayinNext<P> payinStart<P>(
     DepositNotGiven() || DepositOnOtherRail() => null,
   };
   if (target == null) return StepNext(PayinDepositRefused<P>(order));
-  if (openEntry != null) {
-    return _verifying(order, target, 1, openEntry.request['txid'], null);
-  }
   if (!_awaitsPayin(order)) {
     return _watching(policy, order, target, null);
   }
@@ -993,22 +973,13 @@ PayinNext<P> payinStart<P>(
 
 /// Runs [PayinSend] through [gate] for [session]'s account as the payin
 /// financial write. Right before sending it checks the order's deadline
-/// (late timers can't send a payin the exchange won't credit). A send whose
-/// outcome is unknown, or that throws (an unclassifiable error counts as
-/// unknown), and a payin handed to a payjoin session are journaled by
-/// [journalUnknown] before the answer is returned.
+/// (late timers can't send a payin the exchange won't credit).
 Future<PayinSendAnswered<P>> runPayinSend<P>({
   required ExchangeWriteGate gate,
   required ExchangeSession session,
   required PayinSend<P> effect,
   required DateTime Function() now,
   required Future<PayinBroadcastOutcome> Function(PayinBuilt<P> built) send,
-  required Future<void> Function(
-    String orderId,
-    BtcNetwork network,
-    String? txid,
-  )
-  journalUnknown,
 }) async => PayinSendAnswered(
   effect.attempt,
   await gate.run(session, FinancialWriteKind.payin, () async {
@@ -1019,34 +990,11 @@ Future<PayinSendAnswered<P>> runPayinSend<P>({
     if (_pastDeadline(effect.order, now())) {
       return const PayinBroadcastNotSent(PayinNotSentReason.deadlinePassed);
     }
-    PayinBroadcastOutcome outcome;
     try {
-      outcome = await send(effect.built);
+      return await send(effect.built);
     } on Object {
-      outcome = PayinBroadcastOutcomeUnknown(effect.built.txid);
+      return PayinBroadcastOutcomeUnknown(effect.built.txid);
     }
-    switch (outcome) {
-      case PayinBroadcastOutcomeUnknown(:final txid):
-        await journalUnknown(
-          effect.order.orderId,
-          effect.target.network,
-          txid ?? effect.built.txid,
-        );
-      // From the handoff on the payjoin session broadcasts (the proposal or
-      // the original), not the app: like an unknown broadcast, the payin is
-      // journaled and reconcile settles it by re-reading the order.
-      case PayinHandedToPayjoin(:final originalTxid):
-        await journalUnknown(
-          effect.order.orderId,
-          effect.target.network,
-          originalTxid,
-        );
-      case PayinBroadcastAccepted() ||
-          PayinBroadcastRefused() ||
-          PayinBroadcastNotSent():
-        break;
-    }
-    return outcome;
   }),
 );
 
@@ -1210,10 +1158,6 @@ PayinNext<P> _sent<P>(
   PayinBuilt<P> built,
   GatedWrite<PayinBroadcastOutcome> answer,
 ) => switch (answer) {
-  GateRefused(refusal: WriteGateUnsettled(:final entry))
-      when entry.kind == UnknownWriteKind.payin &&
-          entry.orderId == order.orderId =>
-    _verifying(order, target, attempt, built.txid, built),
   GateRefused(:final refusal) => StepNext(
     PayinWriteRefused<P>(order, target, attempt, built, refusal),
   ),

@@ -39,13 +39,12 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
 @immutable
 final class PayContext {
   final UserSummary summary;
-  final List<UnknownWrite> openEntries;
 
   /// The order limits the exchange answered in this flow, per currency:
   /// the amount step checks them before the next order.
   final Map<FiatCurrency, AmountLimits> limits;
 
-  const PayContext(this.summary, this.openEntries, {this.limits = const {}});
+  const PayContext(this.summary, {this.limits = const {}});
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
@@ -56,23 +55,21 @@ final class PayContext {
   /// This context, knowing the order limit the exchange refused for.
   PayContext withExchangeLimit(ExchangeOrderLimit limit) => PayContext(
     summary,
-    openEntries,
     limits: amountContext.withExchangeLimit(limit).limits,
   );
 
   /// [loaded] (a reload), keeping the limits this flow learned.
   PayContext withAccount(PayContext loaded) =>
-      PayContext(loaded.summary, loaded.openEntries, limits: limits);
+      PayContext(loaded.summary, limits: limits);
 
   @override
   bool operator ==(Object other) =>
       other is PayContext &&
       other.summary == summary &&
-      identical(other.openEntries, openEntries) &&
       _sameLimits(other.limits, limits);
 
   @override
-  int get hashCode => Object.hash(summary, openEntries.length);
+  int get hashCode => summary.hashCode;
 }
 
 @immutable
@@ -103,7 +100,7 @@ final class PayRequest {
 
   OrderPayoutParams get payout => recipient.orderParams;
 
-  OrderCreateJournalRequest get journal => OrderCreateJournalRequest(
+  OrderCreateSent get sent => OrderCreateSent(
     type: OrderType.fiatPayment,
     amount: FiatAmount(amount.fiat),
     currency: amount.market.currency,
@@ -918,7 +915,6 @@ PayFlowNext _order(
           source: request.source,
           now: at,
           options: options,
-          openEntry: openPayinEntryFor(quoted.id, open.context.openEntries),
         ),
         effects,
       ),
