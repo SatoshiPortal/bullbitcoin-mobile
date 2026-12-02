@@ -54,7 +54,5 @@
   "notificationsTitle": "Ειδοποιήσεις",
   "wizardBackgroundTasksDescription": "Ελέγχει πληρωμές με κλειστή την εφαρμογή.",
   "wizardNotificationsDescription": "Μάθετε πότε φτάνει μια πληρωμή.",
-  "wizardSavingPreferences": "Αποθήκευση προτιμήσεων…",
-  "wizardStartingWallet": "Εκκίνηση πορτοφολιού…",
   "wizardSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των προτιμήσεών σας."
 }

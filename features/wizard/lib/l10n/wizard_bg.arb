@@ -54,7 +54,5 @@
   "notificationsTitle": "Известия",
   "wizardBackgroundTasksDescription": "Проверява плащания при затворено приложение.",
   "wizardNotificationsDescription": "Разберете, когато пристигне плащане.",
-  "wizardSavingPreferences": "Запазване на предпочитанията…",
-  "wizardStartingWallet": "Стартиране на портфейла…",
   "wizardSaveFailed": "Предпочитанията не бяха запазени."
 }
