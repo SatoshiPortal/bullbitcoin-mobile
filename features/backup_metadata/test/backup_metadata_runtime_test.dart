@@ -8,9 +8,14 @@ import 'package:backup_storage/backup_storage.dart';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
+import 'package:backup_metadata/src/data/backup_metadata_store.dart'
+    show BackupMetadataGuardBusy;
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/get_backup_status_usecase.dart';
+import 'package:backup_metadata/src/presentation/backup_metadata_settings_cubit.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
@@ -2426,6 +2431,164 @@ void main() {
     );
   });
 
+  test(
+    'R3 journal guard expiry is typed and logged once per episode',
+    () async {
+      await enable();
+      final acquired = Completer<void>();
+      final release = Completer<void>();
+      final holder = BackupMetadataStore(path: path, key: testJournalKey)
+          .locked((_) async {
+            acquired.complete();
+            await release.future;
+          }, view: 'scope');
+      await acquired.future;
+      final messages = <String>[];
+      final subscription = log.logger.logger.onRecord.listen(
+        (record) => messages.add(
+          record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+        ),
+      );
+      addTearDown(subscription.cancel);
+      final contender = BackupMetadataRepositoryImpl(
+        store: BackupMetadataStore(
+          path: path,
+          key: testJournalKey,
+          lockTimeout: const Duration(milliseconds: 200),
+        ),
+        inventory: inventory,
+        labels: labels,
+        secrets: secrets,
+        codec: const _Codec(),
+        storages: [storage],
+      );
+      final first = await contender.run();
+      final second = await contender.run();
+      release.complete();
+      await holder;
+      expect(
+        first.fold(
+          (_) => 'success',
+          (failure) => failure.runtimeType.toString(),
+        ),
+        'BackupMetadataBusyFailure',
+      );
+      expect(
+        second.fold(
+          (_) => 'success',
+          (failure) => failure.runtimeType.toString(),
+        ),
+        'BackupMetadataBusyFailure',
+      );
+      expect(
+        messages.where((message) => message == 'backup_metadata.run.busy'),
+        hasLength(1),
+      );
+      expect(
+        messages.where(
+          (message) => message.contains('operation.failed site=guard'),
+        ),
+        isEmpty,
+      );
+      expect(await contender.run(), isA<Ok>());
+    },
+  );
+
+  test('a busy retry retains the last verified status', () async {
+    await enable();
+    final contender = BackupMetadataRepositoryImpl(
+      store: BackupMetadataStore(
+        path: path,
+        key: testJournalKey,
+        lockTimeout: const Duration(milliseconds: 200),
+      ),
+      inventory: inventory,
+      labels: labels,
+      secrets: secrets,
+      codec: const _Codec(),
+      storages: [storage],
+    );
+    expect(await contender.run(), isA<Ok>());
+    final cubit = BackupMetadataSettingsCubit(
+      GetBackupStatusUsecase(contender),
+      ConfigureBackupUsecase(contender),
+      RunBackupUsecase(contender),
+    );
+    addTearDown(cubit.close);
+    await cubit.refresh();
+    final previous = (cubit.state as BackupMetadataSettingsReady).status;
+    expect(previous.groups.single.lastDurableBackup, isNotNull);
+    final acquired = Completer<void>();
+    final release = Completer<void>();
+    final holder = BackupMetadataStore(path: path, key: testJournalKey).locked((
+      _,
+    ) async {
+      acquired.complete();
+      await release.future;
+    }, view: 'scope');
+    await acquired.future;
+    final messages = <String>[];
+    final subscription = log.logger.logger.onRecord.listen(
+      (record) => messages.add(
+        record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+      ),
+    );
+    addTearDown(subscription.cancel);
+    final first = await contender.run();
+    final second = await contender.run();
+    await cubit.backupNow();
+    final failed = cubit.state as BackupMetadataSettingsFailed;
+    expect(failed.failure.runtimeType.toString(), 'BackupMetadataBusyFailure');
+    expect(failed.previous, same(previous));
+    release.complete();
+    await holder;
+    expect(
+      first.fold((_) => 'success', (failure) => failure.runtimeType.toString()),
+      'BackupMetadataBusyFailure',
+    );
+    expect(
+      second.fold(
+        (_) => 'success',
+        (failure) => failure.runtimeType.toString(),
+      ),
+      'BackupMetadataBusyFailure',
+    );
+    expect(
+      messages.where((message) => message == 'backup_metadata.run.busy'),
+      hasLength(1),
+    );
+    expect(
+      messages.where(
+        (message) => message.contains('operation.failed site=guard'),
+      ),
+      isEmpty,
+    );
+    expect(await contender.run(), isA<Ok>());
+  });
+
+  test('SQLite busy outside guard acquisition remains unexpected', () async {
+    final shared = BackupMetadataRepositoryImpl(
+      store: BackupMetadataStore(
+        path: path,
+        key: () async => throw SqliteException(
+          extendedResultCode: SqlError.SQLITE_BUSY,
+          message: 'database busy',
+        ),
+        lockTimeout: Duration.zero,
+      ),
+      inventory: inventory,
+      labels: labels,
+      secrets: secrets,
+      codec: const _Codec(),
+      storages: [storage],
+    );
+    final result = await shared.run();
+    expect(
+      result.fold((_) => null, (failure) => failure),
+      isA<BackupMetadataUnexpectedFailure>(),
+    );
+  });
+
   test('separate isolates serialize access to the same state path', () async {
     final acquired = Completer<void>();
     final release = Completer<void>();
@@ -2449,13 +2612,7 @@ void main() {
       // Independently prove the lock rejects a contender while held.
       await expectLater(
         _tryLockInIsolate(statePath),
-        throwsA(
-          isA<SqliteException>().having(
-            (error) => error.resultCode,
-            'result code',
-            SqlError.SQLITE_BUSY,
-          ),
-        ),
+        throwsA(isA<BackupMetadataGuardBusy>()),
       );
       release.complete();
       expect(await incoming.moveNext(), isTrue);
