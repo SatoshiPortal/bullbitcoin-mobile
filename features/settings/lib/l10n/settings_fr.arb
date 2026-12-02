@@ -202,7 +202,7 @@
   "bitcoinSettingsMempoolServerTitle": "Serveur Mempool",
   "settingsWalletSettingsTitle": "Paramètres du portefeuille",
   "settingsDevModeSpRevokeFailed": "Impossible de supprimer complètement le portefeuille Silent Payments. Il est désactivé et ne peut pas être rechargé. Désactivez de nouveau le mode développeur pour réessayer.",
-  "settingsSearchSwapsKeywords": "swaps|boltz|plateforme d’échange de secours|fournisseur de swaps|lightning|liquid",
+  "settingsSearchSwapsKeywords": "swaps|boltz|fournisseur de secours|fournisseur de swaps|lightning|liquid",
   "settingsSearchSwapRestoreKeywords": "restaurer un swap|récupérer un swap|sauver un swap|remboursement|swap bloqué|boltz",
   "networkRestartDialogTitle": "Redémarrage requis",
   "networkRestartDialogMessage": "L’activation ou la désactivation de regtest prend effet après le redémarrage de l’application. L’application va maintenant se fermer. Rouvrez-la pour continuer.",

@@ -595,8 +595,8 @@ class AppLocator {
                 feeSat: transaction.feeSat,
                 vsize: transaction.vsize,
               ),
-          addressViewer: (address, style) =>
-              AddressViewer(address, style: style),
+          addressViewer: (address, {required style, required color}) =>
+              AddressViewer(address, style: style, color: color),
           orderSwapUnderReview: (orderSwap) =>
               OrderSwapUnderReviewCard(orderSwap: orderSwap),
         ),

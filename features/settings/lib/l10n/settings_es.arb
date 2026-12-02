@@ -180,7 +180,7 @@
   "settingsPayjoinExpireMinutesRangeError": "Debe estar entre {min} y {max} minutos",
   "settingsPayjoinSatsUnit": "sats",
   "settingsPayjoinMinutesUnit": "min",
-  "settingsSearchSwapsKeywords": "intercambios|swaps|boltz|recurrir al exchange|proveedor de intercambios|lightning|liquid",
+  "settingsSearchSwapsKeywords": "intercambios|swaps|boltz|proveedor de respaldo|proveedor de intercambios|lightning|liquid",
   "settingsSearchSwapRestoreKeywords": "restaurar intercambio|recuperar intercambio|rescatar intercambio|reembolso|intercambio bloqueado|boltz",
   "quickActionsSettingsTitle": "Acciones rápidas",
   "electrumRegtest": "Regtest",

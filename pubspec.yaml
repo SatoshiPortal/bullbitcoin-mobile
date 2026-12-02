@@ -39,6 +39,7 @@ workspace:
   - features/wallet_import
   - features/views
   - features/wizard
+  - features/legacy_rescue
   - packages/fees
   - packages/ark
   - packages/secrets
@@ -80,6 +81,7 @@ workspace:
   - packages/bitbox_transport
   - packages/satoshifier
   - packages/bbx_api
+  - packages/recoverbull
 
 dependencies:
   send:
@@ -112,6 +114,7 @@ dependencies:
   fees:
   fees_feature:
   swap_feature:
+  legacy_rescue:
   physical_backup_verification:
   cupertino_ui: ^1.1.6
   material_ui: ^1.11.0

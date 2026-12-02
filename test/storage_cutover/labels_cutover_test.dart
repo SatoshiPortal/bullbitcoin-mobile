@@ -175,7 +175,12 @@ void main() {
         );
         final mempool = MempoolImport(
           file: File('${directory.path}/mempool.sqlite'),
-          defaultServers: ['a', 'b', 'c', 'd'],
+          defaultServers: {
+            BitcoinNetwork.mainnet: 'a',
+            BitcoinNetwork.testnet: 'b',
+            LiquidNetwork.mainnet: 'c',
+            LiquidNetwork.testnet: 'd',
+          },
           testingKeys: secrets.databaseKeys(module: 'mempool'),
         );
         final electrumFile = File('${directory.path}/electrum.sqlite');

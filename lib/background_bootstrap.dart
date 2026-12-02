@@ -1,3 +1,4 @@
+import 'package:legacy_rescue/probe.dart' show LegacyRescueProbe;
 import 'package:secrets/migration.dart' show SecretsImport;
 
 import 'dart:io';
@@ -33,11 +34,23 @@ Future<BackgroundTaskRunner> bootstrapBackgroundRunner(
 }
 
 /// Runs storage admission after the platform rollout decision.
+///
+/// [mustDefer] is the seam the focused test scripts; production asks
+/// [LegacyRescueProbe.backgroundMustDefer], which owns the platform check and
+/// the fail-closed reading of the previous install's store.
 @visibleForTesting
 Future<BackgroundTaskRunner> bootstrapAdmittedBackgroundRunner(
   BackgroundTask task, {
   required Stopwatch clock,
+  Future<bool> Function()? mustDefer,
 }) async {
+  // A normal store is the only classification that lets this headless engine
+  // open platform paths, databases or secrets. A candidate, a blocked store
+  // and a failed inspection all defer to the foreground rescue, and retry
+  // instead of acknowledging work that is not ours to complete.
+  if (await (mustDefer ?? LegacyRescueProbe.backgroundMustDefer)()) {
+    return _deferredBackgroundRunner(task);
+  }
   final documents = await getApplicationDocumentsDirectory();
   final logger = await LoggerBackgroundTaskLogger.open(documents);
   const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
@@ -104,5 +117,27 @@ Future<BackgroundTaskRunner> bootstrapAdmittedBackgroundRunner(
         );
       },
     },
+  );
+}
+
+/// Defers a task whose previous install's store is not classified as normal.
+///
+/// No platform path, database, secret or log file is opened: the existing
+/// process logger is reused, only a fixed category is written, and the run
+/// retries so WorkManager never acknowledges work that may still need the
+/// foreground rescue.
+BackgroundTaskRunner _deferredBackgroundRunner(BackgroundTask task) {
+  final logger = LoggerBackgroundTaskLogger.current;
+  try {
+    logger.write(
+      BackgroundLogLevel.fine,
+      'Background admission deferred: category=legacy_rescue',
+    );
+  } catch (_) {
+    // Diagnostics never change the admission decision.
+  }
+  return BackgroundTaskRunner(
+    logger: logger,
+    handlers: {task: () async => const BackgroundTaskExecutionResult.retry()},
   );
 }

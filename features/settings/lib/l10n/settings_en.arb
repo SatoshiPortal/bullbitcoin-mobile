@@ -624,7 +624,7 @@
   "@settingsPayjoinMinutesUnit": {
     "description": "Unit shown inside the payjoin session expiry field"
   },
-  "settingsSearchSwapsKeywords": "swaps|boltz|exchange fallback|swap provider|lightning|liquid",
+  "settingsSearchSwapsKeywords": "swaps|boltz|fallback provider|swap provider|lightning|liquid",
   "@settingsSearchSwapsKeywords": {
     "description": "Pipe-separated search keywords for the swap settings row"
   },

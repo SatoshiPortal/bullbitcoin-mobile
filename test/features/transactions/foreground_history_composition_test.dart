@@ -110,7 +110,8 @@ void main() {
         accelerateOrder: (_, _) => const SizedBox(),
         showReceipt: (_, _) {},
         accelerateWalletTransaction: (_, _) {},
-        addressViewer: (_, _) => const SizedBox(),
+        addressViewer: (_, {required style, required color}) =>
+            const SizedBox(),
         orderSwapUnderReview: (_) => const SizedBox(),
       ),
       pollSettlement: (_, {required isActive}) async {},
