@@ -509,14 +509,22 @@ class _ScanProgressCard extends StatelessWidget {
               ? context.silentLoc.silentScanReconnecting
               : phase == null
               ? context.silentLoc.silentScanStarting
-              : context.silentLoc.silentScanStep(
-                  phase == SpScanPhase.spend ? 2 : 1,
-                  2,
-                  _phaseLabel(context, phase),
-                ),
+              : context.silentLoc.silentScanInProgress,
           style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           textAlign: TextAlign.center,
         ),
+        // The second pass only runs over blocks after a coin the wallet holds,
+        // and its bar starts again from zero: say what it is doing.
+        if (phase == SpScanPhase.spend && !state.isReconnecting) ...[
+          const Gap(4),
+          Text(
+            context.silentLoc.silentScanCheckingSpentCoins,
+            style: context.bullType.label.copyWith(
+              color: context.bull.textMuted,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
         if (state.hasScanProgress) ...[
           const Gap(12),
           Text(
@@ -620,11 +628,6 @@ class _ScanTimingsState extends State<_ScanTimings> {
     );
   }
 }
-
-String _phaseLabel(BuildContext context, SpScanPhase phase) => switch (phase) {
-  SpScanPhase.receive => context.silentLoc.silentScanPhaseReceiving,
-  SpScanPhase.spend => context.silentLoc.silentScanPhaseCheckingSpends,
-};
 
 class _LoadingLine extends StatelessWidget {
   const _LoadingLine();

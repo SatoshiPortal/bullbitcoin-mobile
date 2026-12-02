@@ -13,6 +13,7 @@ class WalletDetailBalanceCard extends StatelessWidget {
     required this.fiatBalance,
     this.eyeToggle,
     this.syncingIndicator,
+    this.accent,
   });
 
   const WalletDetailBalanceCard.localBitcoin({
@@ -22,6 +23,7 @@ class WalletDetailBalanceCard extends StatelessWidget {
     required this.fiatBalance,
     this.eyeToggle,
     this.syncingIndicator,
+    this.accent,
   }) : isLiquid = false,
        signer = SignerEntity.local;
 
@@ -32,6 +34,9 @@ class WalletDetailBalanceCard extends StatelessWidget {
   final Widget fiatBalance;
   final Widget? eyeToggle;
   final Widget? syncingIndicator;
+
+  /// Colour of the bottom band; defaults to the one of the wallet's kind.
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +52,13 @@ class WalletDetailBalanceCard extends StatelessWidget {
         ),
         border: Border(
           bottom: BorderSide(
-            color: isLiquid && signer == SignerEntity.local
-                ? context.appColors.tertiary
-                : !isLiquid && signer == SignerEntity.local
-                ? context.appColors.onTertiary
-                : context.appColors.secondary,
+            color:
+                accent ??
+                (isLiquid && signer == SignerEntity.local
+                    ? context.appColors.tertiary
+                    : !isLiquid && signer == SignerEntity.local
+                    ? context.appColors.onTertiary
+                    : context.appColors.secondary),
             width: 9,
           ),
         ),

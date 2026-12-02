@@ -1,3 +1,4 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show ImageProvider;
 
@@ -29,5 +30,6 @@ class SilentWalletBalance extends StatelessWidget {
     ),
     eyeToggle: eyeToggle,
     fiatBalance: fiatBalance,
+    accent: context.appColors.silentPayments,
   );
 }

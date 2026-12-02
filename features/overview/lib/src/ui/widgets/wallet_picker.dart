@@ -90,7 +90,7 @@ class WalletPicker extends StatelessWidget {
       silent: silentCard == null
           ? null
           : (
-              tagColor: context.appColors.tertiary,
+              tagColor: context.appColors.silentPayments,
               title: copy.silentTitle,
               description: silentCard.balanceSat == null
                   ? copy.silentBalanceUnavailableLabel

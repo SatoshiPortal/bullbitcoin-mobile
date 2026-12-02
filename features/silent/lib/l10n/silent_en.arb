@@ -221,10 +221,6 @@
       }
     }
   },
-  "silentActivityEmpty": "Tap Scan to look for incoming silent payments",
-  "@silentActivityEmpty": {
-    "description": "Silent Payments: empty activity hint"
-  },
   "silentReceiveTabTaproot": "Taproot",
   "@silentReceiveTabTaproot": {
     "description": "Silent Payments: receive tab for the taproot address"
@@ -318,29 +314,6 @@
     "description": "Silent Payments: start scan from a chosen height button",
     "placeholders": {
       "height": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanPhaseReceiving": "Receiving",
-  "@silentScanPhaseReceiving": {
-    "description": "Silent Payments: scan receive phase label"
-  },
-  "silentScanPhaseCheckingSpends": "Checking spends",
-  "@silentScanPhaseCheckingSpends": {
-    "description": "Silent Payments: scan spend phase label"
-  },
-  "silentScanStep": "Step {step} of {total}: {phase}",
-  "@silentScanStep": {
-    "description": "Silent Payments: two-step scan phase header",
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "phase": {
         "type": "String"
       }
     }
@@ -582,7 +555,10 @@
   "silentScanTipUnavailable": "Couldn’t get the latest block from the scan server.",
   "silentScanResumeInterrupted": "Scan unfinished",
   "silentScanResumeButton": "Resume scan",
-  "silentWalletScanUpToDate": "Scan up to date",
+  "silentWalletScanUpToDate": "Synced",
+  "@silentWalletScanUpToDate": {
+    "description": "Scan status on the Silent Payments wallet page once the wallet is scanned up to the chain tip, next to a green checkmark"
+  },
   "silentWalletScanBehind": "Scan behind",
   "silentWalletScanRequired": "Scan needed",
   "silentWalletScanUnknown": "Scan status unknown",
@@ -779,9 +755,9 @@
   "@silentScanPaused": {
     "description": "Status after the user stops a Silent Payments scan"
   },
-  "silentActivityNoPayments": "No payments yet",
-  "@silentActivityNoPayments": {
-    "description": "Empty payment history in a scanned or scanning Silent Payments wallet"
+  "silentActivityNoTransactions": "No transactions yet.",
+  "@silentActivityNoTransactions": {
+    "description": "Empty Silent Payments wallet history; same text as the other wallets' empty transaction list"
   },
   "silentBalanceUnavailable": "Balance unavailable",
   "@silentBalanceUnavailable": {
@@ -806,5 +782,13 @@
   "silentMinScanAmountConfirm": "Lower amounts let you receive very small Bitcoin payments (dust) but will take longer. Larger amounts make your wallet scan the blockchain faster but you won't be able to receive amounts below that.",
   "@silentMinScanAmountConfirm": {
     "description": "Confirmation shown before saving a new minimum scan amount"
+  },
+  "silentScanInProgress": "Scan in progress",
+  "@silentScanInProgress": {
+    "description": "Scan status while a Silent Payments scan runs, on the wallet page and the Scan screen"
+  },
+  "silentScanCheckingSpentCoins": "Checking for spent coins",
+  "@silentScanCheckingSpentCoins": {
+    "description": "Shown under 'Scan in progress' on the Scan screen while the scan checks whether the wallet's coins were spent; the progress bar restarts for this part"
   }
 }

@@ -59,7 +59,6 @@
   "silentSelfSend": "An sich selbst gesendet",
   "silentWalletDetailTitle": "Silent-Payments-Wallet",
   "silentScanBlockProgress": "Block {current} / {total}",
-  "silentActivityEmpty": "Tippen Sie auf „Scannen“, um nach eingehenden Silent Payments zu suchen.",
   "silentReceiveTabTaproot": "Taproot",
   "silentReceiveManualScanRequired": "Manueller Scan erforderlich",
   "silentReceiveReusableInfo": "Diese Adresse ist wiederverwendbar. Das Guthaben wird angezeigt, nachdem Sie auf „Scannen“ getippt haben.",
@@ -78,9 +77,6 @@
   "silentScanChooseStartMessage": "Starten Sie beim Block der ersten Zahlung, die Sie finden möchten, oder bei einem früheren Block. Je früher der Start, desto länger dauert der Scan.",
   "silentScanBlockHeightLabel": "Blockhöhe",
   "silentScanStartFromButton": "Scan ab Block {height} starten",
-  "silentScanPhaseReceiving": "Empfang wird geprüft",
-  "silentScanPhaseCheckingSpends": "Ausgaben werden geprüft",
-  "silentScanStep": "Schritt {step} von {total}: {phase}",
   "silentScanPercent": "{percent}%",
   "silentScanProgressCount": "{current} / {total}",
   "silentScanBlocksLabel": "Blöcke",
@@ -167,9 +163,12 @@
   "silentScanStarting": "Scan wird gestartet…",
   "silentScanStopping": "Scan wird beendet…",
   "silentScanPaused": "Scan pausiert",
-  "silentActivityNoPayments": "Noch keine Zahlungen",
+  "silentActivityNoTransactions": "Noch keine Transaktionen.",
   "silentBalanceUnavailable": "Kontostand nicht verfügbar",
   "silentScanHeightRange": "Geben Sie eine Blockhöhe zwischen {minimum} und {maximum} ein.",
   "silentScanReconnecting": "Server nicht erreichbar. Neuer Versuch …",
-  "silentMinScanAmountConfirm": "Niedrigere Beträge ermöglichen den Empfang sehr kleiner Bitcoin-Zahlungen (Dust), aber der Scan dauert länger. Mit höheren Beträgen scannt Ihre Wallet die Blockchain schneller, aber Sie können keine Beträge darunter empfangen."
+  "silentMinScanAmountConfirm": "Niedrigere Beträge ermöglichen den Empfang sehr kleiner Bitcoin-Zahlungen (Dust), aber der Scan dauert länger. Mit höheren Beträgen scannt Ihre Wallet die Blockchain schneller, aber Sie können keine Beträge darunter empfangen.",
+  "silentScanInProgress": "Scan läuft",
+  "silentWalletScanUpToDate": "Synchronisiert",
+  "silentScanCheckingSpentCoins": "Ausgegebene Coins werden geprüft"
 }

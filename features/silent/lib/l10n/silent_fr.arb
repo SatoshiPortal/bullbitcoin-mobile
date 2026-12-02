@@ -20,7 +20,7 @@
   "viewerViewInExplorer": "Voir dans l'explorateur",
   "transactionViewerTitle": "ID de transaction",
   "viewerCopyLink": "Copier le lien",
-  "coinsTitle": "Pièces",
+  "coinsTitle": "Coins",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
@@ -61,7 +61,6 @@
   "silentSelfSend": "Envoi à soi-même",
   "silentWalletDetailTitle": "Portefeuille Silent Payments",
   "silentScanBlockProgress": "Bloc {current} / {total}",
-  "silentActivityEmpty": "Appuyez sur « Analyser » pour rechercher les paiements Silent Payments reçus.",
   "silentReceiveTabTaproot": "Taproot",
   "silentReceiveManualScanRequired": "Analyse manuelle requise",
   "silentReceiveReusableInfo": "Cette adresse est réutilisable. Les paiements reçus apparaissent après leur confirmation et leur détection par l’analyse.",
@@ -80,9 +79,6 @@
   "silentScanChooseStartMessage": "Commencez au bloc du premier paiement que vous souhaitez retrouver ou à un bloc antérieur. Plus le bloc est ancien, plus l’analyse est longue.",
   "silentScanBlockHeightLabel": "Hauteur de bloc",
   "silentScanStartFromButton": "Lancer l’analyse à partir du bloc {height}",
-  "silentScanPhaseReceiving": "Réception",
-  "silentScanPhaseCheckingSpends": "Vérification des dépenses",
-  "silentScanStep": "Étape {step} sur {total} : {phase}",
   "silentScanPercent": "{percent} %",
   "silentScanProgressCount": "{current} / {total}",
   "silentScanBlocksLabel": "blocs",
@@ -105,7 +101,7 @@
   "silentCoinSourceSegwit": "SW",
   "silentCoinSourceTaproot": "TR",
   "silentCoinSourceOther": "AUTRE",
-  "silentCoinsEmpty": "Aucune pièce pour le moment",
+  "silentCoinsEmpty": "Pas encore de coins",
   "silentCoinSubtitle": "{outpoint} · {status}",
   "silentCoinStatusUnspent": "Non dépensée",
   "silentCoinStatusSpent": "Dépensée",
@@ -128,7 +124,7 @@
   "silentScanTipUnavailable": "Impossible d’obtenir le dernier bloc auprès du serveur d’analyse.",
   "silentScanResumeInterrupted": "Analyse inachevée",
   "silentScanResumeButton": "Reprendre l’analyse",
-  "silentWalletScanUpToDate": "Analyse à jour",
+  "silentWalletScanUpToDate": "Synchronisé",
   "silentWalletScanBehind": "Analyse en retard",
   "silentWalletScanRequired": "Analyse nécessaire",
   "silentWalletScanUnknown": "État de l’analyse inconnu",
@@ -175,9 +171,11 @@
   "silentScanStarting": "Démarrage de l’analyse…",
   "silentScanStopping": "Arrêt de l’analyse…",
   "silentScanPaused": "Analyse en pause",
-  "silentActivityNoPayments": "Aucun paiement pour le moment",
+  "silentActivityNoTransactions": "Aucune transaction pour le moment.",
   "silentBalanceUnavailable": "Solde indisponible",
   "silentScanHeightRange": "Entrez une hauteur de bloc comprise entre {minimum} et {maximum}.",
   "silentScanReconnecting": "Serveur injoignable. Nouvelle tentative…",
-  "silentMinScanAmountConfirm": "Un seuil plus bas vous permet de recevoir de très petits paiements en bitcoin (poussière), mais l’analyse prendra plus de temps. Un seuil plus élevé permet à votre portefeuille d’analyser la blockchain plus vite, mais vous ne pourrez pas recevoir de montants inférieurs à ce seuil."
+  "silentMinScanAmountConfirm": "Un seuil plus bas vous permet de recevoir de très petits paiements en bitcoin (poussière), mais l’analyse prendra plus de temps. Un seuil plus élevé permet à votre portefeuille d’analyser la blockchain plus vite, mais vous ne pourrez pas recevoir de montants inférieurs à ce seuil.",
+  "silentScanInProgress": "Analyse en cours",
+  "silentScanCheckingSpentCoins": "Vérification des coins dépensés"
 }

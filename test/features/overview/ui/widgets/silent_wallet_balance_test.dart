@@ -7,9 +7,9 @@ import 'package:overview/overview.dart';
 
 void main() {
   testWidgets(
-    'Silent balance keeps the supplied slots and noninteractive sats',
+    'Silent balance keeps the supplied slots, noninteractive sats and its green',
     (tester) async {
-      final background = AssetImage(Assets.backgrounds.bgSecureWallet.path);
+      final background = AssetImage(Assets.backgrounds.bgSilentWallet.path);
       const eye = Text('visibility control');
       const fiat = Text('fiat quote');
       await tester.pumpWidget(
@@ -32,6 +32,7 @@ void main() {
       expect(card.background, same(background));
       expect(card.eyeToggle, same(eye));
       expect(card.fiatBalance, same(fiat));
+      expect(card.accent, AppColors.light.silentPayments);
       final amount = tester.widget<BullAmount>(find.byType(BullAmount));
       expect(amount.magnitude.value, BigInt.from(1200));
       expect(amount.interactive, isFalse);

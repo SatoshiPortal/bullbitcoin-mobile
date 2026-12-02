@@ -403,7 +403,7 @@ void main() {
     );
     final card = tester.widget<WalletCard>(find.byType(WalletCard));
     final cardHeight = tester.getSize(find.byType(WalletCard)).height;
-    expect(card.tagColor, AppColors.light.tertiary);
+    expect(card.tagColor, AppColors.light.silentPayments);
     expect(card.balanceSat, 45000);
     expect(card.isSyncing, isTrue);
     expect(find.text('** sats'), findsOneWidget);

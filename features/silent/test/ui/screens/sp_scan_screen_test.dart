@@ -148,12 +148,20 @@ void main() {
     expect(find.text('5 / 9'), findsOneWidget);
     // Inclusive range [1, 9]: block 5 is the 5th of 9, not the 4th of 8.
     expect(find.text('56%'), findsOneWidget);
-    expect(find.text('Step 1 of 2: Receiving'), findsOneWidget);
+    expect(find.text('Scan in progress'), findsOneWidget);
+    expect(find.text('Checking for spent coins'), findsNothing);
     expect(find.textContaining('Elapsed'), findsOneWidget);
     final indicator = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
     expect(indicator.value, closeTo(5 / 9, 0.001));
+
+    // The second pass restarts the bar, and says why.
+    controller.add(const SpScanSpendProgress(3, 9, from: 1));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Scan in progress'), findsOneWidget);
+    expect(find.text('Checking for spent coins'), findsOneWidget);
   });
 
   testWidgets('Stop button calls stopScan usecase once', (tester) async {

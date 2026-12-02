@@ -22,6 +22,9 @@ class AppColors {
   // Asset colors (same in both themes)
   final Color bitcoinOrange;
 
+  // The Silent Payments wallet's bamboo green (same in both themes)
+  final Color silentPayments;
+
   // Action buttons: the main wallet actions (Receive / Send)
   final Color actionButton;
   final Color onActionButton;
@@ -97,6 +100,7 @@ class AppColors {
     required this.onTertiary,
     required this.tertiaryContainer,
     required this.bitcoinOrange,
+    required this.silentPayments,
     required this.actionButton,
     required this.onActionButton,
     required this.banner,
@@ -150,6 +154,7 @@ class AppColors {
     onTertiary: Color(0xFFFF9500),
     tertiaryContainer: Color(0xFFFFF4E6),
     bitcoinOrange: Color(0xFFF7931A),
+    silentPayments: Color(0xFF8AB83B),
     actionButton: Color(0xFF000000),
     onActionButton: Color(0xFFFFFFFF),
     banner: Color(0xFF000000),
@@ -203,6 +208,7 @@ class AppColors {
     onTertiary: Color(0xFFFF9F0A),
     tertiaryContainer: Color(0xFF3D2D00),
     bitcoinOrange: Color(0xFFF7931A),
+    silentPayments: Color(0xFF8AB83B),
     actionButton: Color(0xFFFFFFFF),
     onActionButton: Color(0xFF15171C),
     banner: Color(0xFFFFFFFF),

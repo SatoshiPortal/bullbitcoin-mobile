@@ -7,6 +7,7 @@ import 'package:primitives/primitives.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
+import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/ui/screens/sp_wallet_detail_screen.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
@@ -55,6 +56,8 @@ Widget _buildPage({required SpCubit cubit}) => MaterialApp(
     ),
   ),
 );
+
+class _MockSpCubit extends Mock implements SpCubit {}
 
 void main() {
   late SpCubitHarness harness;
@@ -119,7 +122,7 @@ void main() {
 
       expect(find.text('Balance unavailable'), findsOneWidget);
       expect(find.textContaining('host balance'), findsNothing);
-      expect(find.text('No payments yet'), findsNothing);
+      expect(find.text('No transactions yet.'), findsNothing);
 
       when(
         () => loadUsecase.execute(),
@@ -131,10 +134,10 @@ void main() {
     },
   );
 
-  testWidgets('the nudge Scan button scans in place, without routing away', (
+  testWidgets('a wallet behind shows one status with its last scan', (
     tester,
   ) async {
-    // Auto scanning off and the wallet behind, so the nudge card renders.
+    // Auto scanning off and the wallet behind: the status alone says so.
     await harness.autoScanUsecase.execute(isEnabled: false);
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(
@@ -142,21 +145,94 @@ void main() {
       ),
     );
 
-    when(
-      () => harness.scanUsecase.execute(startHeight: any(named: 'startHeight')),
-    ).thenAnswer((_) async => const Ok<void, SilentFailure>(null));
+    await cubit.load();
+    await pumpPage(tester);
+    await tester.pump();
+
+    final status = find.widgetWithText(ListTile, 'Scan behind');
+    expect(status, findsOneWidget);
+    expect(
+      find.descendant(
+        of: status,
+        matching: find.textContaining('Last scanned'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.text('Scan'), findsNothing);
+  });
+
+  testWidgets('a synced wallet shows Synced with a check, not a link', (
+    tester,
+  ) async {
+    when(() => loadUsecase.execute()).thenAnswer(
+      (_) async => Ok<SpWalletData, SilentFailure>(
+        _walletData(lastScannedHeight: 900000, chainTip: 900000),
+      ),
+    );
 
     await cubit.load();
     await pumpPage(tester);
     await tester.pump();
 
-    expect(find.textContaining('Last scanned'), findsOneWidget);
+    expect(find.text('Synced'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    // A plain line: no row to tap.
+    expect(find.byType(ListTile), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+  });
 
-    await tester.tap(find.text('Scan'));
+  testWidgets('a running scan shows the time remaining next to it', (
+    tester,
+  ) async {
+    final mock = _MockSpCubit();
+    when(() => mock.state).thenReturn(
+      const SpState(
+        isScanning: true,
+        scanPhase: SpScanPhase.receive,
+        scanFrom: 800000,
+        scanCurrent: 850000,
+        scanTo: 900000,
+        scanEtaSecs: 491,
+        minBirthdayHeight: 709656,
+      ),
+    );
+    when(() => mock.stream).thenAnswer((_) => const Stream.empty());
+    when(() => mock.load()).thenAnswer((_) async {});
+    when(() => mock.close()).thenAnswer((_) async {});
+
+    await tester.pumpWidget(_buildPage(cubit: mock));
     await tester.pump();
 
-    // The scan starts here; the user is not sent to the scan screen.
-    verify(() => harness.scanUsecase.execute(startHeight: null)).called(1);
+    final status = find.widgetWithText(ListTile, 'Scan in progress');
+    expect(status, findsOneWidget);
+    expect(
+      find.descendant(of: status, matching: find.text('~8m 11s remaining')),
+      findsOneWidget,
+    );
+    // Block 850000 of 800000..900000, inclusive: just past halfway.
+    expect(find.text('Block 850000 / 900000'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+  });
+
+  testWidgets('a running scan reads Scan in progress', (tester) async {
+    final events = StreamController<SpNotification>.broadcast();
+    addTearDown(events.close);
+    when(() => harness.watchUsecase.execute()).thenAnswer((_) => events.stream);
+    when(() => loadUsecase.execute()).thenAnswer(
+      (_) async => Ok<SpWalletData, SilentFailure>(
+        _walletData(lastScannedHeight: 800000, chainTip: 900000),
+      ),
+    );
+    await cubit.load();
+    await pumpPage(tester);
+
+    events.add(const SpScanStarted(800001, 900000));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.widgetWithText(ListTile, 'Scan in progress'), findsOneWidget);
+    expect(find.text('Receiving'), findsNothing);
   });
 
   testWidgets('shows no Activity heading, matching the other wallets', (
@@ -168,15 +244,14 @@ void main() {
     expect(find.text('Activity'), findsNothing);
   });
 
-  testWidgets('shows empty state message when no history', (tester) async {
+  testWidgets('an empty history reads like the other wallets', (tester) async {
     await cubit.load();
     await pumpPage(tester);
     await tester.pump();
 
-    expect(
-      find.text('Tap Scan to look for incoming silent payments'),
-      findsOneWidget,
-    );
+    // The shared list's empty state: text only, no icon of its own.
+    expect(find.text('No transactions yet.'), findsOneWidget);
+    expect(find.byIcon(Icons.search_off), findsNothing);
   });
 
   testWidgets('shows payment tiles when history is non-empty', (tester) async {
@@ -423,7 +498,7 @@ void main() {
           node.getSemanticsData().hasAction(SemanticsAction.tap),
     );
     expect(status, findsOne);
-    expect(find.text('No payments yet'), findsOneWidget);
+    expect(find.text('No transactions yet.'), findsOneWidget);
     semantics.dispose();
   });
 }

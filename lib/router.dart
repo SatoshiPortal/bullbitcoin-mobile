@@ -191,7 +191,7 @@ class AppRouter {
     walletHomePath: WalletRoute.walletHome.path,
     openSend: SendNavigation.openSilent,
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
-      background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
+      background: AssetImage(Assets.backgrounds.bgSilentWallet.path),
       balanceSat: balanceSat,
       eyeToggle: ValueListenableBuilder<OverviewHomeState>(
         valueListenable: locator<OverviewHomeController>(),

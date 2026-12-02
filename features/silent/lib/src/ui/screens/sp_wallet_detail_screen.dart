@@ -1,9 +1,5 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullButton,
-        BullButtonSize,
         BullPullableBody,
         BullReceiveSendButtons,
         BullShapesX,
@@ -20,6 +16,7 @@ import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
+import 'package:silent/src/presentation/scan_start_ticks.dart';
 import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/ui/sp_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,14 +95,6 @@ class SpWalletDetailScreen extends StatelessWidget {
             if (state.isScanning ||
                 (!state.isLoading && state.minBirthdayHeight != null))
               SliverToBoxAdapter(child: _SpScanStatusStrip(state: state)),
-            if (state.lastScannedHeight case final height?
-                when state.needsScanNudge && !state.isScanning)
-              SliverToBoxAdapter(
-                child: switch (state.chainTip) {
-                  final tip? => _SpScanNudgeCard(height: height, chainTip: tip),
-                  null => const SizedBox.shrink(),
-                },
-              ),
             if (state.blindbitLag case final lag? when lag.isBehind)
               SliverToBoxAdapter(
                 child: Padding(
@@ -275,6 +264,9 @@ class _HeaderValidationCard extends StatelessWidget {
   }
 }
 
+/// The one scan status on this page. Synced is a plain line; anything else
+/// opens the Scan screen, with progress while a scan runs and how long ago the
+/// wallet was last scanned when it is behind.
 class _SpScanStatusStrip extends StatelessWidget {
   const _SpScanStatusStrip({required this.state});
   final SpState state;
@@ -282,129 +274,118 @@ class _SpScanStatusStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = context.silentLoc;
-    final current = state.scanCurrent;
-    final target = state.scanTo;
+    if (state.isCaughtUp && !state.isScanning) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle, color: context.bull.success, size: 20),
+            const Gap(8),
+            Text(loc.silentWalletScanUpToDate, style: context.bullType.body),
+          ],
+        ),
+      );
+    }
     final title = switch (state) {
       SpState(isStoppingScan: true) => loc.silentScanStopping,
       SpState(isReconnecting: true) => loc.silentScanReconnecting,
-      SpState(isScanning: true, scanPhase: SpScanPhase.receive) =>
-        loc.silentScanPhaseReceiving,
-      SpState(isScanning: true, scanPhase: SpScanPhase.spend) =>
-        loc.silentScanPhaseCheckingSpends,
+      SpState(isScanning: true, scanPhase: _?) => loc.silentScanInProgress,
       SpState(isScanning: true) => loc.silentScanStarting,
       SpState(isScanPaused: true) => loc.silentScanPaused,
       SpState(hasPendingScan: true) => loc.silentScanResumeInterrupted,
       SpState(hasScannedBefore: false) => loc.silentWalletScanRequired,
-      SpState(isCaughtUp: true) => loc.silentWalletScanUpToDate,
       SpState(isChainTipReliable: true) => loc.silentWalletScanBehind,
       _ => loc.silentWalletScanUnknown,
     };
+    final eta = state.scanEtaSecs;
     return ListTile(
-      title: Text(title),
+      title: switch (eta) {
+        // Next to "Scan in progress", once the estimate has warmed up.
+        final secs?
+            when state.isScanning &&
+                state.scanPhase != null &&
+                !state.isReconnecting &&
+                !state.isStoppingScan =>
+          Row(
+            children: [
+              Text(title),
+              const Gap(8),
+              Flexible(
+                child: Text(
+                  loc.silentScanEtaRemaining(formatDuration(loc, secs)),
+                  style: context.bullType.label.copyWith(
+                    color: context.bull.textMuted,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        _ => Text(title),
+      },
       trailing: const Icon(Icons.chevron_right),
       onTap: () => context.pushNamed(SpRoute.spScan.name),
       subtitle: state.isScanning
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Gap(4),
-                LinearProgressIndicator(
-                  value: state.hasScanProgress ? state.scanProgress : null,
-                  backgroundColor: context.bull.surface,
-                  color: context.bull.primary,
+          ? _ScanProgress(state: state)
+          : switch ((state.lastScannedHeight, state.chainTip)) {
+              (final height?, final tip?) when height < tip => Text(
+                loc.silentLastScannedAgo(
+                  bullTimeAgo(
+                    context,
+                    SpScanPolicy(
+                          lastScannedHeight: height,
+                          chainTip: tip,
+                        ).lastScannedEstimate() ??
+                        DateTime.now(),
+                  ),
                 ),
-                if (current != null && target != null) ...[
-                  const Gap(4),
-                  Text(loc.silentScanBlockProgress('$current', '$target')),
-                ],
-              ],
-            )
-          : null,
+              ),
+              _ => null,
+            },
     );
   }
 }
 
-/// Asks the user to scan, with how long ago the wallet was last scanned. Shown
-/// only when nothing else will catch it up, so it is always actionable.
-class _SpScanNudgeCard extends StatefulWidget {
-  const _SpScanNudgeCard({required this.height, required this.chainTip});
-
-  final int height;
-  final int chainTip;
-
-  @override
-  State<_SpScanNudgeCard> createState() => _SpScanNudgeCardState();
-}
-
-class _SpScanNudgeCardState extends State<_SpScanNudgeCard> {
-  // The age is derived from the heights, so nothing rebuilds it while the user
-  // sits on this screen and the chain is quiet. Tick it so "5 minutes ago" does
-  // not stay put.
-  static const Duration _tick = Duration(seconds: 30);
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(_tick, (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
+class _ScanProgress extends StatelessWidget {
+  const _ScanProgress({required this.state});
+  final SpState state;
 
   @override
   Widget build(BuildContext context) {
-    final estimate = SpScanPolicy(
-      lastScannedHeight: widget.height,
-      chainTip: widget.chainTip,
-    ).lastScannedEstimate();
-    final ago = bullTimeAgo(context, estimate ?? DateTime.now());
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        elevation: 0,
-        color: context.bull.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
+    final current = state.scanCurrent;
+    final target = state.scanTo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Gap(4),
+        LinearProgressIndicator(
+          value: state.hasScanProgress ? state.scanProgress : null,
+          backgroundColor: context.bull.surface,
+          color: context.bull.primary,
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
+        if (current != null && target != null) ...[
+          const Gap(4),
+          Row(
             children: [
-              Expanded(
-                child: Text(
-                  context.silentLoc.silentLastScannedAgo(ago),
-                  // onSurface, not outline: the card sits on a grey surface and
-                  // the muted colour disappeared into it. This reads near-white
-                  // in dark and dark in light, unlike a hardcoded white.
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
+              Text(
+                context.silentLoc.silentScanBlockProgress(
+                  '$current',
+                  '$target',
                 ),
               ),
-              const Gap(8),
-              // A filled pill, deliberately unlike the outlined Receive and
-              // Send actions: this is a prompt, not a peer of them. It starts
-              // the scan here rather than routing away: the user stays on the
-              // activity list and the card gives way to the progress strip.
-              BullButton.primary(
-                size: BullButtonSize.small,
-                compact: true,
-                label: context.silentLoc.silentScan,
-                onPressed: () => context.read<SpCubit>().scan(),
-                textStyle: context.bullType.label,
-              ),
+              if (state.hasScanProgress) ...[
+                const Gap(8),
+                Text(
+                  context.silentLoc.silentScanPercent(
+                    '${(state.scanProgress * 100).round()}',
+                  ),
+                ),
+              ],
             ],
           ),
-        ),
-      ),
+        ],
+      ],
     );
   }
 }
@@ -415,38 +396,12 @@ class _SpActivitySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final emptyMessage =
-        state.isScanning || state.hasPendingScan || state.hasScannedBefore
-        ? context.silentLoc.silentActivityNoPayments
-        : context.silentLoc.silentActivityEmpty;
-    if (state.history.isEmpty && !state.isLoading) {
-      // Not the shared placeholder: that one is text only and this empty state
-      // keeps its icon.
-      return SliverToBoxAdapter(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                Icon(Icons.search_off, size: 48, color: context.bull.textMuted),
-                const Gap(8),
-                Text(
-                  emptyMessage,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
+    // The shared list draws the empty state, as on the other wallets.
     return BullTransactionsByDayList<SpPayment>(
       sliver: true,
-      itemsByDay: state.history.isEmpty ? null : state.historyByDay,
+      itemsByDay: state.history.isEmpty && state.isLoading
+          ? null
+          : state.historyByDay,
       dayLabel: (context, dayKey) => dayKey == spVerifyingGroupKey
           ? context.silentLoc.silentVerifying
           : null,
@@ -458,7 +413,7 @@ class _SpActivitySection extends StatelessWidget {
       pendingLabel: context.silentLoc.transactionListPending,
       todayLabel: context.silentLoc.transactionListToday,
       yesterdayLabel: context.silentLoc.transactionListYesterday,
-      emptyMessage: emptyMessage,
+      emptyMessage: context.silentLoc.silentActivityNoTransactions,
     );
   }
 }
