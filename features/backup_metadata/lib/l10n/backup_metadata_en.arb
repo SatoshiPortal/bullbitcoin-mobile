@@ -454,5 +454,6 @@
   "unsupportedWallet": "Unsupported wallet",
   "restoreNothingToChange": "No label changes: this phone already has every label of this backup. Restore still brings back the wallet names and derived accounts it holds.",
   "restoreEmptyBackup": "This backup has no labels to restore. Restore still brings back the wallet names and derived accounts it holds.",
-  "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment."
+  "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment.",
+  "failureBusy": "Another BULL window is backing up data. Try again in a moment."
 }

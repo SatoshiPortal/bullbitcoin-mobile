@@ -8,6 +8,7 @@ extension BackupMetadataFailureL10n on BackupMetadataFailure {
     final l10n = BackupMetadataLocalizations.of(context);
     return switch (this) {
       BackupMetadataNotReadyFailure() => l10n.failureNotReady,
+      BackupMetadataBusyFailure() => l10n.failureBusy,
       BackupMetadataStalePlanFailure() => l10n.failureStalePlan,
       BackupMetadataTooLargeFailure() => l10n.failureTooLarge,
       BackupMetadataScopeChangedFailure() => l10n.failureScopeChanged,

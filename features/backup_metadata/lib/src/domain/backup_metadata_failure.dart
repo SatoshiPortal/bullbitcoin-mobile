@@ -10,6 +10,11 @@ final class BackupMetadataNotReadyFailure extends BackupMetadataFailure {
   const BackupMetadataNotReadyFailure();
 }
 
+/// Another engine is holding the journal guard. Try again shortly.
+final class BackupMetadataBusyFailure extends BackupMetadataFailure {
+  const BackupMetadataBusyFailure();
+}
+
 /// The merge plan was built from labels that changed since the preview.
 final class BackupMetadataStalePlanFailure extends BackupMetadataFailure {
   const BackupMetadataStalePlanFailure();

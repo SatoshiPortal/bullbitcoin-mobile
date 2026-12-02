@@ -41,6 +41,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   /// The failures of the last automatic run, per view: a failure is logged
   /// when it first appears, not on every run that repeats it.
   final Map<String, Set<String>> _failing = {};
+  final Set<String> _busyViews = {};
 
   // Run and read operations share the same journal guard. Queue them before
   // acquiring it so a slow provider cannot exhaust this engine's timeout.
@@ -330,7 +331,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       authorized?.dispose();
       if (write) _settleFailures(live.view, seen);
     }
-  });
+  }, isRun: write);
 
   /// When the journal last recorded a verified copy of [group], without
   /// touching the storage.
@@ -1333,6 +1334,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   Future<Result<T, BackupMetadataFailure>> _locked<T>(
     Future<T> Function(BackupMetadataState, BackupSessionRef live) action, {
     BackupSessionRef? opened,
+    bool isRun = false,
   }) async {
     final BackupSessionRef live;
     if (opened != null) {
@@ -1345,21 +1347,34 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       live = session.value;
     }
     try {
-      return Ok(
-        await _store.locked((state) => action(state, live), view: live.view),
+      final result = await _store.locked(
+        (state) => action(state, live),
+        view: live.view,
       );
+      if (isRun) _busyViews.remove(live.view);
+      return Ok(result);
+    } on BackupMetadataGuardBusy {
+      if (isRun && _busyViews.add(live.view)) {
+        log.warning('backup_metadata.run.busy');
+      }
+      return const Err(BackupMetadataBusyFailure());
     } on _OperationFailure catch (error) {
+      if (isRun) _busyViews.remove(live.view);
       _logOperation(error);
       return Err(error.failure);
     } on BackupMetadataStoreNotReady {
+      if (isRun) _busyViews.remove(live.view);
       return const Err(BackupMetadataNotReadyFailure());
     } on SqliteException catch (error) {
+      if (isRun) _busyViews.remove(live.view);
       _logCause(error);
       return const Err(BackupMetadataUnexpectedFailure());
     } on FileSystemException catch (error) {
+      if (isRun) _busyViews.remove(live.view);
       _logCause(error);
       return const Err(BackupMetadataUnexpectedFailure());
     } on FormatException catch (error) {
+      if (isRun) _busyViews.remove(live.view);
       _logCause(error);
       return const Err(BackupMetadataUnexpectedFailure());
     }

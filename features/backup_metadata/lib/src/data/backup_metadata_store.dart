@@ -109,7 +109,7 @@ final class BackupMetadataStore {
     await File(path).parent.create(recursive: true);
     final guard = sqlite3.open('$path.guard');
     try {
-      await _acquire(guard);
+      await _acquire(guard, journal: true);
       final state = await _openWhenFree();
       try {
         state.execute('PRAGMA synchronous = FULL');
@@ -281,7 +281,7 @@ final class BackupMetadataStore {
     );
   }
 
-  Future<void> _acquire(Database guard) async {
+  Future<void> _acquire(Database guard, {bool journal = false}) async {
     final waiting = Stopwatch()..start();
     guard.execute('PRAGMA busy_timeout = 0');
     while (true) {
@@ -289,8 +289,9 @@ final class BackupMetadataStore {
         guard.execute('BEGIN IMMEDIATE');
         return;
       } on SqliteException catch (error) {
-        if (error.resultCode != SqlError.SQLITE_BUSY ||
-            waiting.elapsed >= lockTimeout) {
+        if (error.resultCode != SqlError.SQLITE_BUSY) rethrow;
+        if (waiting.elapsed >= lockTimeout) {
+          if (journal) throw const BackupMetadataGuardBusy();
           rethrow;
         }
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -393,6 +394,11 @@ final class BackupMetadataStore {
       PRIMARY KEY (destination, account, group_id, lineage, generation)
     )
   ''');
+}
+
+/// The journal guard stayed held for the full acquisition timeout.
+final class BackupMetadataGuardBusy implements Exception {
+  const BackupMetadataGuardBusy();
 }
 
 /// The journal key is unavailable or the journal cannot be opened: no
