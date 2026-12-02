@@ -1288,9 +1288,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     if (restored.environment != _environment) {
       throw SwapsException('Restored swap belongs to another network');
     }
-    final claimLockupSat = restored.claimsProviderLockup
-        ? confirmedLockupSat
-        : null;
+    final claimLockupSat = restored.expectedLockupSat(
+      seenOnChainSat: confirmedLockupSat,
+    );
 
     final swapMasterKey = await _boltz.getSwapMasterKey(
       environment: _environment,

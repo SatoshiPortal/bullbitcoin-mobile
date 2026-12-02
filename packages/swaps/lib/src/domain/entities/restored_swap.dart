@@ -69,6 +69,15 @@ class RestoredSwap {
   /// amount the user confirmed.
   bool get claimsProviderLockup =>
       kind != RestoredSwapKind.lightningSend && !isRefundAction;
+
+  /// The provider lockup a rescue claims against: the amount seen on the
+  /// user's own chain server when one was read, or else the amount the
+  /// provider reported. Null when the rescue claims nothing or neither is
+  /// known.
+  int? expectedLockupSat({required int? seenOnChainSat}) {
+    if (!claimsProviderLockup) return null;
+    return seenOnChainSat ?? (amountSat > 0 ? amountSat : null);
+  }
 }
 
 /// What the user's own chain server shows locked for a swap being rescued.

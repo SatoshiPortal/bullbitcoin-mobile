@@ -34,8 +34,7 @@ class SwapRescueState {
       selectedWalletId != null &&
       status != SwapRescueStatus.rescuing &&
       status != SwapRescueStatus.success &&
-      (lockupStatus == SwapRescueLockupStatus.notNeeded ||
-          lockupStatus == SwapRescueLockupStatus.loaded);
+      lockupStatus != SwapRescueLockupStatus.loading;
 
   SwapRescueState copyWith({
     SwapRescueStatus? status,

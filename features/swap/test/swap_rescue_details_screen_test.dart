@@ -128,7 +128,7 @@ void main() {
     expect(button(tester, 'Restore anyway').disabled, isFalse);
   });
 
-  testWidgets('an unread lockup blocks the rescue and offers a retry', (
+  testWidgets('an unread lockup offers a retry and still allows the rescue', (
     tester,
   ) async {
     await pumpState(
@@ -141,7 +141,7 @@ void main() {
     );
 
     expect(find.text('Could not be read'), findsWidgets);
-    expect(button(tester, 'Restore').disabled, isTrue);
+    expect(button(tester, 'Restore').disabled, isFalse);
     expect(button(tester, 'Check the amount again').disabled, isFalse);
   });
 

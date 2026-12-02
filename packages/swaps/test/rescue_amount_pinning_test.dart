@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:swaps/src/data/boltz_swap_repository.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/domain/entities/restored_swap.dart';
+import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -100,6 +101,51 @@ void main() {
       ) as ChainSwapModel;
 
       expect(merged.expectedOnchainAmount, 950);
+    });
+  });
+
+  group('expected lockup of a rescue', () {
+    RestoredSwap restored({
+      RestoredSwapKind kind = RestoredSwapKind.crossChain,
+      SwapStatus status = SwapStatus.claimable,
+      int amountSat = 1000,
+    }) => RestoredSwap(
+      id: 'swap',
+      kind: kind,
+      status: status,
+      recoverable: true,
+      amountSat: amountSat,
+      createdAt: DateTime.utc(2026),
+      fromAsset: 'L-BTC',
+      toAsset: 'BTC',
+    );
+
+    test('the amount seen on chain is used when there is one', () {
+      expect(restored().expectedLockupSat(seenOnChainSat: 950), 950);
+    });
+
+    test('with nothing seen on chain the provider amount is used', () {
+      expect(restored().expectedLockupSat(seenOnChainSat: null), 1000);
+    });
+
+    test('an unknown provider amount leaves nothing to claim against', () {
+      expect(
+        restored(amountSat: 0).expectedLockupSat(seenOnChainSat: null),
+        isNull,
+      );
+    });
+
+    test('a refund or a submarine swap needs no amount', () {
+      expect(
+        restored(status: SwapStatus.failed)
+            .expectedLockupSat(seenOnChainSat: 950),
+        isNull,
+      );
+      expect(
+        restored(kind: RestoredSwapKind.lightningSend)
+            .expectedLockupSat(seenOnChainSat: 950),
+        isNull,
+      );
     });
   });
 
