@@ -60,7 +60,7 @@ void main() {
 OrderSwapRecord _orderSwap() => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.sendLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: BitcoinNetwork.testnet,
   inNetwork: OrderSwapNetwork.bitcoin,
   outNetwork: OrderSwapNetwork.lightning,
   isInAmountFixed: false,

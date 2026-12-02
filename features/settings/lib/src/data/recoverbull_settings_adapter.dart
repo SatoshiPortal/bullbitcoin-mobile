@@ -5,10 +5,15 @@ import 'package:preferences/preferences.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_tor/tor.dart';
+import 'package:primitives/primitives.dart';
 
 import '../domain/regtest_recoverbull_profile.dart';
 
 /// Settings owns environment selection, proxy preference and live consent.
+///
+/// One adapter serves every network: the server and its transport are resolved
+/// from the active network on each call, never captured at construction, so a
+/// network switch needs no relaunch and no second store family.
 final class RecoverBullSettingsAdapter
     implements
         RecoverBullRoutePort,
@@ -18,69 +23,200 @@ final class RecoverBullSettingsAdapter
   final RecoverBullPreferences _preferences;
   final EmbeddedTor _embedded;
   final Tor _tor;
-  final RegtestRecoverBullProfile? regtestProfile;
-  StreamController<TorConnectionState>? _regtestStates;
-  TorConnectionState _regtestState = const TorUninitialized();
+
+  /// Test seams for a regtest fixture; production reads the build defines.
+  final String? _regtestHost;
+  final RegtestHostedDefines? _regtestHosted;
+
+  StreamController<TorConnectionState>? _localStates;
+  TorConnectionState _localState = const TorUninitialized();
+
+  /// The external proxy endpoint [_localState] was observed on, if any.
+  TorProxyEndpoint? _localEndpoint;
+  bool _localProxyActive = false;
   bool _closed = false;
+
+  /// One entry per live `watch()` subscription, closed with the adapter.
+  final Set<_RouteWatch> _watchers = {};
 
   RecoverBullSettingsAdapter(
     this._settings,
     this._preferences,
     this._embedded,
     this._tor, {
-    this.regtestProfile,
-  });
+    String? regtestHost,
+    RegtestHostedDefines? regtestHosted,
+  }) : _regtestHost = regtestHost, // ignore: prefer_initializing_formals
+       _regtestHosted = regtestHosted; // ignore: prefer_initializing_formals
 
-  bool _matchesRuntime(SettingsEntity settings) {
-    final regtest = settings.environment == Environment.regtest;
-    return regtest == (regtestProfile != null) &&
-        (!regtest ||
-            (settings.isSuperuser == true &&
-                settings.isDevModeEnabled == true));
-  }
+  static final _defaultServer = Uri.parse(recoverBullDefaultServerUrl);
 
-  Uri get configuredServer =>
-      regtestProfile?.server ?? Uri.parse(recoverBullDefaultServerUrl);
+  /// The one server mainnet and testnet share today.
+  Uri get configuredServer => _defaultServer;
 
   @override
-  Future<Result<({bool granted, int revision}), RecoverBullFailure>>
+  Future<Result<RecoverBullEndpointConsent, RecoverBullFailure>>
   readPermission() async {
-    if (!await _runtimeIsCurrent()) {
-      return const Err(VaultContextChangedFailure());
-    }
-    final permission = await _preferences.readState(
-      regtest: regtestProfile != null,
+    final resolved = await _endpoint();
+    if (resolved case Err(:final failure)) return Err(failure);
+    final endpoint = (resolved as Ok<_Endpoint, RecoverBullFailure>).value;
+    final state = await _preferences.readState(
+      server: endpoint.server,
+      inheritsHistoricalConsent: endpoint.inheritsHistoricalConsent,
     );
-    if (!await _runtimeIsCurrent()) {
+    if (!await _stillEndpoint(endpoint)) {
       return const Err(VaultContextChangedFailure());
     }
-    return switch (permission) {
-      Ok(value: final value?) => Ok(value),
-      _ => const Err(VaultStorageFailure()),
+    return switch (state) {
+      Ok(value: final value) => Ok((
+        server: endpoint.server,
+        network: endpoint.network,
+        granted: value?.granted ?? false,
+        revision: value?.revision ?? 0,
+      )),
+      Err() => const Err(VaultStorageFailure()),
     };
   }
 
   @override
-  Future<Result<void, RecoverBullFailure>> savePermission(bool granted) async {
-    if (!await _runtimeIsCurrent()) {
+  Future<Result<void, RecoverBullFailure>> savePermission(
+    Uri server,
+    bool granted,
+  ) async {
+    final resolved = await _endpoint();
+    if (resolved case Err(:final failure)) return Err(failure);
+    final endpoint = (resolved as Ok<_Endpoint, RecoverBullFailure>).value;
+    if (endpoint.server != server) {
       return const Err(VaultContextChangedFailure());
     }
     final saved = await _preferences.setPermission(
       granted,
-      regtest: regtestProfile != null,
+      server: server,
+      environment: endpoint.environment,
     );
-    return saved.mapErr(
-      (failure) => failure is PreferencesContextChangedFailure
-          ? const VaultContextChangedFailure()
-          : const VaultStorageFailure(),
-    );
+    final failure = switch (saved) {
+      Ok() => null,
+      Err(failure: PreferencesContextChangedFailure()) =>
+        const VaultContextChangedFailure(),
+      Err() => const VaultStorageFailure(),
+    };
+    if (failure != null) return Err(failure);
+    if (!await _stillEndpoint(endpoint)) {
+      return const Err(VaultContextChangedFailure());
+    }
+    return const Ok(null);
   }
 
-  Future<bool> _runtimeIsCurrent() async {
+  @override
+  Future<Result<BitcoinNetwork, RecoverBullFailure>> currentNetwork() async {
+    final resolved = await _endpoint();
+    return switch (resolved) {
+      Ok(:final value) => Ok(value.network),
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  @override
+  Stream<void> get networkChanges => _settings.environmentChangeStream
+      .where((event) => event is Ok)
+      .map((_) {});
+
+  Future<Result<_Endpoint, RecoverBullFailure>> _endpoint() async {
+    if (_closed) return const Err(VaultContextChangedFailure());
+    try {
+      final settings = switch (await _settings.fetch()) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+      if (settings == null) return const Err(VaultStorageFailure());
+      return _resolve(settings);
+    } on Exception {
+      log.warning('recoverbull.environment.read.failed');
+      return const Err(VaultStorageFailure());
+    }
+  }
+
+  Result<_Endpoint, RecoverBullFailure> _resolve(SettingsEntity settings) {
+    switch (settings.environment) {
+      case Environment.mainnet:
+      case Environment.testnet:
+        _localProxyActive = false;
+        _trackLocal(null);
+        return Ok(
+          _Endpoint(
+            settings: settings,
+            network: BitcoinNetwork.fromName(settings.environment.name),
+            environment: settings.environment,
+            server: _defaultServer,
+            profile: null,
+          ),
+        );
+      case Environment.regtest:
+        if (settings.isSuperuser != true || settings.isDevModeEnabled != true) {
+          _trackLocal(null);
+          return const Err(VaultContextChangedFailure());
+        }
+        final RegtestRecoverBullProfile profile;
+        try {
+          final host = _regtestHost;
+          final hosted = _regtestHosted;
+          final selected = switch ((host, hosted)) {
+            (final host?, _) => RegtestHostProfile.forNetwork(
+              NetworkEnv.regtest,
+              host: host,
+            ),
+            (_, final hosted?) => RegtestHostProfile.forNetwork(
+              NetworkEnv.regtest,
+              host: '',
+              hosted: hosted,
+            ),
+            _ => RegtestHostProfile.forNetwork(NetworkEnv.regtest),
+          };
+          if (selected == null) {
+            _trackLocal(null);
+            return const Err(
+              KeyServerFailure(KeyServerFailureKind.unavailable),
+            );
+          }
+          profile = RegtestRecoverBullProfile(selected);
+        } on ArgumentError {
+          _trackLocal(null);
+          return const Err(KeyServerFailure(KeyServerFailureKind.unavailable));
+        }
+        _localProxyActive = profile.endpoint != null;
+        _trackLocal(profile.endpoint);
+        return Ok(
+          _Endpoint(
+            settings: settings,
+            network: BitcoinNetwork.regtest,
+            environment: Environment.regtest,
+            server: profile.server,
+            profile: profile,
+          ),
+        );
+    }
+  }
+
+  /// A local transport state describes exactly one external proxy endpoint, so
+  /// another endpoint — or no endpoint at all — never inherits its readiness.
+  void _trackLocal(TorProxyEndpoint? endpoint) {
+    if (_localEndpoint == endpoint) {
+      return;
+    }
+    _localEndpoint = endpoint;
+    _localState = const TorUninitialized();
+  }
+
+  Future<bool> _stillEndpoint(_Endpoint endpoint) async {
     if (_closed) return false;
     try {
-      return switch (await _settings.fetch()) {
-        Ok(:final value) => !_closed && _matchesRuntime(value),
+      final settings = switch (await _settings.fetch()) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+      if (settings == null) return false;
+      return switch (_resolve(settings)) {
+        Ok(:final value) => value.server == endpoint.server,
         Err() => false,
       };
     } on Exception {
@@ -88,52 +224,53 @@ final class RecoverBullSettingsAdapter
     }
   }
 
+  /// Observes the transport of the endpoint the active network resolves to.
+  ///
+  /// The listener follows the environment, so a network switch moves it to the
+  /// new endpoint's transport instead of leaving it on the previous one. It
+  /// only reads settings and relays states: it never verifies a proxy,
+  /// bootstraps the engine or opens a session, so observing never starts
+  /// network I/O — [open] stays the only holder of an acquired route.
   @override
-  Future<Result<BitcoinNetwork, RecoverBullFailure>> currentNetwork() async {
-    try {
-      final settings = (await _settings.fetch()).fold(
-        (value) => value,
-        (failure) => throw Exception('Preferences read failed'),
-      );
-      if (!_matchesRuntime(settings)) {
-        return const Err(VaultContextChangedFailure());
-      }
-      return Ok(BitcoinNetwork.fromName(settings.environment.name));
-    } on Exception {
-      log.warning('recoverbull.environment.read.failed');
-      return const Err(VaultStorageFailure());
-    }
-  }
+  Stream<TorConnectionState> watch() => Stream.multi((controller) {
+    final watcher = _RouteWatch(
+      resolve: _endpoint,
+      environmentChanges: _settings.environmentChangeStream,
+      engineStates: () => _embedded.states,
+      localStates: _localStateStream,
+      add: controller.add,
+      addError: controller.addError,
+      complete: controller.close,
+      forget: _watchers.remove,
+    );
+    _watchers.add(watcher);
+    controller.onCancel = watcher.close;
+    watcher.start();
+  }, isBroadcast: false);
 
-  @override
-  Stream<TorConnectionState> watch() {
-    if (regtestProfile?.endpoint == null) {
-      return _embedded.states;
-    }
-    if (_closed) {
-      return Stream.value(const TorStopped(TorSource.external));
-    }
-    return Stream.multi((controller) {
-      controller.add(_regtestState);
-      final states = _regtestStates ??=
-          StreamController<TorConnectionState>.broadcast(sync: true);
-      final subscription = states.stream.listen(controller.add);
-      controller.onCancel = subscription.cancel;
-    }, isBroadcast: true);
-  }
+  Stream<TorConnectionState> _localStateStream() => Stream.multi((controller) {
+    controller.add(_localState);
+    final states = _localStates ??=
+        StreamController<TorConnectionState>.broadcast(sync: true);
+    final subscription = states.stream.listen(controller.add);
+    controller.onCancel = subscription.cancel;
+  }, isBroadcast: true);
 
-  void _publish(TorConnectionState state) {
-    if (_closed) {
+  /// Publishes a state for the resolved local endpoint only.
+  ///
+  /// A verification still in flight when the user leaves [endpoint] never
+  /// labels the endpoint they moved to as connecting or ready.
+  void _publish(TorConnectionState state, TorProxyEndpoint endpoint) {
+    if (_closed || _localEndpoint != endpoint) {
       return;
     }
-    _regtestState = state;
-    _regtestStates?.add(state);
+    _localState = state;
+    _localStates?.add(state);
   }
 
   @override
   bool get snowflakeAvailable =>
-      regtestProfile?.endpoint == null &&
-      _embedded.mode == TorTransportMode.automatic;
+      !_localProxyActive && _embedded.mode == TorTransportMode.automatic;
 
   @override
   Future<Result<RecoverBullRoute, RecoverBullFailure>> open({
@@ -144,40 +281,37 @@ final class RecoverBullSettingsAdapter
       if (_closed) {
         return const Err(VaultCancelledFailure());
       }
-      final settings = (await _settings.fetch()).fold(
-        (value) => value,
-        (failure) => throw Exception('Preferences read failed'),
-      );
-      if (!_matchesRuntime(settings)) {
-        return const Err(VaultContextChangedFailure());
-      }
+      final resolved = await _endpoint();
+      if (resolved case Err(:final failure)) return Err(failure);
+      final endpoint = (resolved as Ok<_Endpoint, RecoverBullFailure>).value;
+      final settings = endpoint.settings;
       // A local stack's fixture onion is only reachable through its own
-      // proxy; a hosted onion service takes the ordinary Tor route below.
-      final regtestProxy = regtestProfile?.endpoint;
+      // proxy; a hosted onion service takes the ordinary route below.
+      final regtestProxy = endpoint.profile?.endpoint;
       if (regtestProxy != null) {
-        _publish(const TorConnecting(source: TorSource.external));
+        _publish(const TorConnecting(source: TorSource.external), regtestProxy);
         final ready = await _tor.external.verify(regtestProxy);
-        if (!await _runtimeIsCurrent()) {
+        if (!await _stillEndpoint(endpoint)) {
           return const Err(VaultContextChangedFailure());
         }
-        _publish(ready);
+        _publish(ready, regtestProxy);
         if (ready is! TorReady || ready.route.source != TorSource.external) {
           return const Err(ExternalTorProxyUnavailableFailure());
         }
         return Ok(RecoverBullRoute(ready.route, () async {}));
       }
       if (settings.useTorProxy) {
-        final TorProxyEndpoint endpoint;
+        final TorProxyEndpoint externalProxy;
         try {
-          endpoint = TorProxyEndpoint(
+          externalProxy = TorProxyEndpoint(
             host: InternetAddress.loopbackIPv4.address,
             port: settings.torProxyPort,
           );
         } on ArgumentError {
           return const Err(ExternalTorProxyUnavailableFailure());
         }
-        final ready = await _tor.external.verify(endpoint);
-        if (!await _runtimeIsCurrent()) {
+        final ready = await _tor.external.verify(externalProxy);
+        if (!await _stillEndpoint(endpoint)) {
           return const Err(VaultContextChangedFailure());
         }
         return switch (ready) {
@@ -190,14 +324,14 @@ final class RecoverBullSettingsAdapter
       final ready = restartEmbedded || viaSnowflake
           ? await _embedded.retry(snowflake: viaSnowflake)
           : await _embedded.ensureReady();
-      if (!await _runtimeIsCurrent()) {
+      if (!await _stillEndpoint(endpoint)) {
         return const Err(VaultContextChangedFailure());
       }
       if (ready is! TorReady || ready.route.source != TorSource.embedded) {
         return const Err(KeyServerFailure(KeyServerFailureKind.unavailable));
       }
       final session = await _embedded.sessions.open();
-      if (!await _runtimeIsCurrent()) {
+      if (!await _stillEndpoint(endpoint)) {
         await session.close();
         return const Err(VaultContextChangedFailure());
       }
@@ -220,6 +354,185 @@ final class RecoverBullSettingsAdapter
 
   Future<void> close() async {
     _closed = true;
-    await _regtestStates?.close();
+    final watchers = _watchers.toList();
+    _watchers.clear();
+    for (final watcher in watchers) {
+      await watcher.close();
+    }
+    await _localStates?.close();
+  }
+}
+
+final class _Endpoint {
+  final SettingsEntity settings;
+  final BitcoinNetwork network;
+  final Environment environment;
+  final Uri server;
+  final RegtestRecoverBullProfile? profile;
+
+  const _Endpoint({
+    required this.settings,
+    required this.network,
+    required this.environment,
+    required this.server,
+    required this.profile,
+  });
+
+  /// Only the verified default endpoint may inherit the frozen historical
+  /// consent; a regtest or custom server starts without one.
+  bool get inheritsHistoricalConsent =>
+      server == RecoverBullSettingsAdapter._defaultServer;
+}
+
+/// The transport a watched route describes.
+enum _RouteKind { engine, local, refused }
+
+/// The transport a watched route describes, compared by value so a repeated
+/// resolution of the same endpoint never re-subscribes or re-emits.
+final class _RouteIdentity {
+  final _RouteKind kind;
+  final TorProxyEndpoint? proxy;
+
+  const _RouteIdentity(this.kind, [this.proxy]);
+
+  static _RouteIdentity of(_Endpoint? endpoint) {
+    if (endpoint == null) return const _RouteIdentity(_RouteKind.refused);
+    final proxy = endpoint.profile?.endpoint;
+    return proxy == null
+        ? const _RouteIdentity(_RouteKind.engine)
+        : _RouteIdentity(_RouteKind.local, proxy);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _RouteIdentity && other.kind == kind && other.proxy == proxy;
+
+  @override
+  int get hashCode => Object.hash(kind, proxy);
+}
+
+/// One `watch()` subscription: it follows the environment so it always relays
+/// the transport of the endpoint it last resolved, and it drops the previous
+/// transport's states instead of applying them to the new endpoint.
+final class _RouteWatch {
+  /// Resolves the endpoint the active settings select, without acquiring it.
+  final Future<Result<_Endpoint, RecoverBullFailure>> Function() resolve;
+
+  /// Announced network selections, re-resolved on each event.
+  final Stream<Result<Environment, PreferencesFailure>> environmentChanges;
+
+  /// The shared Tor engine's states, read only when the endpoint uses it.
+  final Stream<TorConnectionState> Function() engineStates;
+
+  /// The local stack's transport states, keyed by its proxy endpoint.
+  final Stream<TorConnectionState> Function() localStates;
+
+  final void Function(TorConnectionState) add;
+  final void Function(Object error, StackTrace stackTrace) addError;
+  final void Function() complete;
+  final void Function(_RouteWatch) forget;
+
+  StreamSubscription<Result<Environment, PreferencesFailure>>?
+  _environmentSubscription;
+  StreamSubscription<TorConnectionState>? _transportSubscription;
+  _RouteIdentity? _identity;
+  int _generation = 0;
+  bool _resolving = false;
+  bool _stale = false;
+  bool _closed = false;
+
+  _RouteWatch({
+    required this.resolve,
+    required this.environmentChanges,
+    required this.engineStates,
+    required this.localStates,
+    required this.add,
+    required this.addError,
+    required this.complete,
+    required this.forget,
+  });
+
+  void start() {
+    _environmentSubscription = environmentChanges.listen(
+      (_) => unawaited(_follow()),
+      onError: (Object _) {},
+    );
+    unawaited(_follow());
+  }
+
+  Future<void> _follow() async {
+    if (_closed) return;
+    if (_resolving) {
+      // A change that arrived while resolving is resolved once more, against
+      // the settings as they are by then.
+      _stale = true;
+      return;
+    }
+    _resolving = true;
+    try {
+      do {
+        _stale = false;
+        final resolved = await resolve();
+        if (_closed) return;
+        _attach(switch (resolved) {
+          Ok(:final value) => value,
+          Err() => null,
+        });
+      } while (_stale && !_closed);
+    } on Object catch (error, stackTrace) {
+      // Delivered to the subscriber rather than left on an unawaited future:
+      // a resolution failure is the watcher's error, exactly as the former
+      // single-shot watch reported it.
+      if (!_closed) addError(error, stackTrace);
+    } finally {
+      _resolving = false;
+    }
+  }
+
+  void _attach(_Endpoint? endpoint) {
+    final identity = _RouteIdentity.of(endpoint);
+    if (identity == _identity) return;
+    _identity = identity;
+    _generation++;
+    _transportSubscription?.cancel();
+    _transportSubscription = null;
+    switch (identity.kind) {
+      case _RouteKind.local:
+        _listen(localStates());
+      case _RouteKind.engine:
+        _listen(engineStates());
+      case _RouteKind.refused:
+        // No route state models a typed refusal, so the neutral non-ready
+        // state is the only safe thing to publish: never the previous route's.
+        add(const TorUninitialized());
+    }
+  }
+
+  void _listen(Stream<TorConnectionState> states) {
+    final generation = _generation;
+    bool current() => !_closed && generation == _generation;
+    _transportSubscription = states.listen(
+      (state) {
+        if (!current()) return;
+        add(state);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!current()) return;
+        addError(error, stackTrace);
+      },
+    );
+  }
+
+  Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
+    forget(this);
+    final environment = _environmentSubscription;
+    final transport = _transportSubscription;
+    _environmentSubscription = null;
+    _transportSubscription = null;
+    await environment?.cancel();
+    await transport?.cancel();
+    complete();
   }
 }

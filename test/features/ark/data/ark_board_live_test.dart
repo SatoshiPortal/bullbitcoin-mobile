@@ -235,27 +235,13 @@ void main() {
       final recoverBull = RecoverBullCutover(
         file: ownerFile('recoverbull'),
         standalone: File('${appDirectory.path}/recoverbull-legacy.sqlite'),
-        regtest: false,
-      );
-      final regtestRecoverBull = RecoverBullCutover(
-        file: ownerFile('recoverbull_regtest'),
-        standalone: File(
-          '${appDirectory.path}/recoverbull-regtest-legacy.sqlite',
-        ),
-        regtest: true,
       );
       final prepared = await StorageCutover(
         directory: Directory('${appDirectory.path}/coordination'),
         legacy: legacy,
-        expectedOwners: const {
-          'secrets',
-          'signers',
-          'recoverbull',
-          'recoverbull_regtest',
-        },
+        expectedOwners: const {'secrets', 'signers', 'recoverbull'},
         participants: [
           recoverBull.participant,
-          regtestRecoverBull.participant,
           SecretsImport(file: inventoryFile),
           signersWalletMetadataImport(file: signersFile, keys: signerKeys),
         ],
@@ -275,7 +261,6 @@ void main() {
           signersFile: signersFile,
           signerKeys: signerKeys,
           recoverBull: recoverBull,
-          regtestRecoverBull: regtestRecoverBull,
         ),
         'open wallet inventory',
       );

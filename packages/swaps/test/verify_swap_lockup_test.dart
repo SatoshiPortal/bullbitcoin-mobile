@@ -11,7 +11,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.bitcoinToLightning,
       status: SwapStatus.pending,
-      environment: Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'wallet',
       invoice: 'lnbc1',

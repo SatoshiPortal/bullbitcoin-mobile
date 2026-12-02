@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,7 +14,7 @@ void main() {
     keyIndex: 0,
     type: SwapType.bitcoinToLightning,
     status: SwapStatus.pending,
-    environment: SwapEnvironment.mainnet,
+    network: BitcoinNetwork.mainnet,
     creationTime: DateTime(2026),
     sendWalletId: 'wallet-1',
     invoice: invoice,
@@ -40,7 +41,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.bitcoinToLiquid,
         status: SwapStatus.pending,
-        environment: SwapEnvironment.mainnet,
+        network: BitcoinNetwork.mainnet,
         creationTime: DateTime(2026),
         sendWalletId: 'wallet-1',
         paymentAddress: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',

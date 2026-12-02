@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:bull_recoverbull/src/data/database/recoverbull_database.dart';
 import 'package:bull_recoverbull/src/data/database/recoverbull_storage.dart';
 import 'package:bull_recoverbull/src/data/database/recoverbull_wallet_backups.dart'
     show RecoverBullWalletBackupsConnection;
@@ -14,6 +15,7 @@ import 'package:legacy_storage/coordination.dart';
 import 'package:primitives/primitives.dart' show Failure;
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 const _fingerprint = '73c5da0a';
 
@@ -72,6 +74,37 @@ void main() {
   );
 
   test(
+    'a failed durable open fails over once to the store it owns and closes',
+    () async {
+      final future = File('${directory.path}/future.sqlite');
+      final seed = sqlite3.open(future.path);
+      // A schema newer than this build refuses the open and keeps the file.
+      seed.userVersion = RecoverBullDatabase.schema + 1;
+      seed.close();
+      final original = await future.readAsBytes();
+
+      final storage = recoverBullStorageForTesting(future.path);
+      await expectLater(storage.open(), throwsA(anything));
+      expect(storage.unavailableFailure, isNotNull);
+      expect(storage.isTemporary, isFalse);
+      expect(await future.readAsBytes(), original);
+
+      final temporary = await storage.openTemporary();
+      expect(storage.isTemporary, isTrue);
+      expect(identical(await storage.open(), temporary), isTrue);
+      await expectLater(storage.openTemporary(), throwsStateError);
+
+      await storage.dispose();
+      expect(storage.open, throwsStateError);
+      // Disposing closes the store this storage owns.
+      await expectLater(
+        temporary.customSelect('SELECT 1').get(),
+        throwsA(anything),
+      );
+    },
+  );
+
+  test(
     'runtime reads the inventory writes and leaves it open on dispose',
     () async {
       final owners = _Owners();
@@ -82,7 +115,6 @@ void main() {
         ),
         wallets: owners,
         environment: owners,
-        server: Uri.parse('http://fixture.onion'),
         permission: owners,
         routes: _Routes(),
         clients: const TorHttpClientFactory(),
@@ -149,10 +181,15 @@ final class _Owners
       const Ok(BitcoinNetwork.testnet);
 
   @override
-  Future<Result<({bool granted, int revision}), RecoverBullFailure>>
+  Stream<void> get networkChanges => const Stream.empty();
+
+  @override
+  Future<Result<RecoverBullEndpointConsent, RecoverBullFailure>>
   readPermission() async => const Err(RecoverBullUnexpectedFailure());
 
   @override
-  Future<Result<void, RecoverBullFailure>> savePermission(bool granted) async =>
-      const Err(RecoverBullUnexpectedFailure());
+  Future<Result<void, RecoverBullFailure>> savePermission(
+    Uri server,
+    bool granted,
+  ) async => const Err(RecoverBullUnexpectedFailure());
 }

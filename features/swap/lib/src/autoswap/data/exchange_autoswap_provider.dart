@@ -1,7 +1,6 @@
 import 'package:swaps/order_swaps.dart';
 import 'package:address_view/address_view.dart';
 import 'package:fees/fees.dart';
-import 'package:preferences/preferences.dart';
 import 'package:swaps/swaps.dart';
 import 'package:primitives/primitives.dart';
 import 'package:spend/spend.dart';
@@ -22,7 +21,6 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
   static const _maxCreateRetryDelay = Duration(seconds: 30);
 
   final LoadSwapWalletsUsecase _walletRepository;
-  final Preferences _settingsRepository;
   final Spend _spend;
   final AddressView _getReceiveAddress;
   final OrderSwaps _orders;
@@ -31,7 +29,6 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
 
   ExchangeAutoswapProvider(
     this._walletRepository,
-    this._settingsRepository,
     this._spend,
     this._getReceiveAddress,
     this._orders,
@@ -40,14 +37,13 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
   }) : _delay = delay ?? Future<void>.delayed;
 
   @override
-  Future<Result<String, AutoswapFailure>> execute(AutoSwap settings) async {
+  Future<Result<String, AutoswapFailure>> execute(
+    AutoSwap settings, {
+    required LiquidNetwork network,
+  }) async {
     try {
-      final environment = ((await _settingsRepository.fetch()).fold(
-        (value) => value,
-        (failure) => throw Exception('Preferences read failed'),
-      )).environment;
       final List<SwapWallet> wallets;
-      switch (await _walletRepository.execute(environment.networkEnv)) {
+      switch (await _walletRepository.execute(network.env)) {
         case Ok(:final value):
           wallets = value;
         case Err(:final failure):
@@ -56,10 +52,15 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
           );
       }
       final liquidWallet = wallets
-          .where((wallet) => wallet.isDefault && wallet.isLiquid)
+          .where((wallet) => wallet.isDefault && wallet.network == network)
           .firstOrNull;
       final recipientWallet = wallets
-          .where((wallet) => wallet.id == settings.recipientWalletId)
+          .where(
+            (wallet) =>
+                wallet.id == settings.recipientWalletId &&
+                wallet.isBitcoin &&
+                wallet.network.env == network.env,
+          )
           .firstOrNull;
       if (liquidWallet == null ||
           recipientWallet == null ||
@@ -76,6 +77,7 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
             .where(
               (order) =>
                   order.purpose == OrderSwapPurpose.autoswap &&
+                  order.network == network &&
                   order.sourceWalletId == liquidWallet.id,
             )
             .firstOrNull;
@@ -142,11 +144,8 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
         return const Err(AutoswapInsufficientBalanceFailure());
       }
 
-      final orderEnvironment = environment.requireHistoricalTestnet()
-          ? OrderSwapEnvironment.testnet
-          : OrderSwapEnvironment.mainnet;
       final quoteResult = await _orders.getQuote(
-        environment: orderEnvironment,
+        network: liquidWallet.network,
         amountSat: BigInt.from(amountSat),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.liquid,
@@ -178,7 +177,7 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
             destinationAddress: destination.address,
             fallbackAddress: fallback.address,
             purpose: OrderSwapPurpose.autoswap,
-            environment: orderEnvironment,
+            network: liquidWallet.network,
             sourceWalletId: liquidWallet.id,
             destinationWalletId: recipientWallet.id,
             note: LabelSystem.autoSwap.label,
@@ -319,10 +318,7 @@ class ExchangeAutoswapProvider implements AutoswapProviderPort {
     if (record.purpose != OrderSwapPurpose.autoswap ||
         record.inNetwork != OrderSwapNetwork.liquid ||
         record.sourceWalletId != wallet.id ||
-        record.environment !=
-            (wallet.network.isMainnet
-                ? OrderSwapEnvironment.mainnet
-                : OrderSwapEnvironment.testnet) ||
+        record.network != wallet.network ||
         order == null ||
         storedPset == null ||
         record.payinIsPsbt != false ||

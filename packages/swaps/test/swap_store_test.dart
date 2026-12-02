@@ -1,4 +1,5 @@
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, Network, NetworkEnv, NetworkPersistenceCode;
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' show Err, Ok;
 import 'package:swaps/src/data/models/swap_model.dart';
@@ -6,6 +7,7 @@ import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/data/swap_store_impl.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:test/test.dart';
 
 class _MockSwapStorage extends Mock implements SwapStorage {}
@@ -26,6 +28,10 @@ void main() {
     id: id,
     type: SwapType.liquidToBitcoin.name,
     status: status,
+    network: swapNetworkForType(
+      SwapType.liquidToBitcoin,
+      NetworkEnv.mainnet,
+    ).persistenceCode,
     keyIndex: 0,
     creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
     sendWalletId: sendWalletId,
@@ -37,9 +43,13 @@ void main() {
     pendingLockupTx: pendingLockupTx,
   );
 
+  setUpAll(() {
+    registerFallbackValue(BitcoinNetwork.mainnet);
+    registerFallbackValue(<Network>{});
+  });
+
   setUp(() {
     storage = _MockSwapStorage();
-    when(() => storage.isRegtestStore).thenReturn(false);
     store = SwapStoreImpl(storage: storage, environment: NetworkEnv.mainnet);
   });
 
@@ -47,24 +57,25 @@ void main() {
     test(
       'keeps swaps that still need driving and drops settled ones',
       () async {
-        when(() => storage.fetchAll(isTestnet: false)).thenAnswer(
-          (_) async => [
-            chain('pending', status: 'pending'),
-            chain(
-              'confirming',
-              status: 'failed',
-              pendingLockupTx: 'signed-hex',
-            ),
-            chain('claimable', status: 'completed', sendTxid: 'lockup'),
-            chain(
-              'settled',
-              status: 'completed',
-              sendTxid: 'lockup',
-              receiveTxid: 'claim',
-            ),
-            chain('abandoned', status: 'expired'),
-          ],
-        );
+        when(() => storage.fetchAll(networks: any(named: 'networks')))
+            .thenAnswer(
+              (_) async => [
+                chain('pending', status: 'pending'),
+                chain(
+                  'confirming',
+                  status: 'failed',
+                  pendingLockupTx: 'signed-hex',
+                ),
+                chain('claimable', status: 'completed', sendTxid: 'lockup'),
+                chain(
+                  'settled',
+                  status: 'completed',
+                  sendTxid: 'lockup',
+                  receiveTxid: 'claim',
+                ),
+                chain('abandoned', status: 'expired'),
+              ],
+            );
 
         final result = await store.ongoing();
 
@@ -80,7 +91,7 @@ void main() {
     );
 
     test('filters by either side of a chain swap', () async {
-      when(() => storage.fetchAll(isTestnet: false)).thenAnswer(
+      when(() => storage.fetchAll(networks: any(named: 'networks'))).thenAnswer(
         (_) async => [
           chain('to-btc', status: 'pending'),
           chain(
@@ -105,7 +116,7 @@ void main() {
     });
 
     test('a storage failure is a failure, not an empty list', () async {
-      when(() => storage.fetchAll(isTestnet: false))
+      when(() => storage.fetchAll(networks: any(named: 'networks')))
           .thenThrow(Exception('locked'));
 
       final result = await store.ongoing();
@@ -115,7 +126,8 @@ void main() {
   });
 
   test('get reports a missing swap as a failure', () async {
-    when(() => storage.fetch('gone')).thenAnswer((_) async => null);
+    when(() => storage.fetchUnique(any(), 'gone'))
+        .thenAnswer((_) async => null);
 
     final result = await store.get('gone');
 

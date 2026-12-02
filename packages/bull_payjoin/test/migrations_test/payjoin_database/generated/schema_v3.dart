@@ -12,6 +12,14 @@ class PayjoinSenders extends Table
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   PayjoinSenders(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> network = GeneratedColumn<String>(
+    'network',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
   late final GeneratedColumn<String> uri = GeneratedColumn<String>(
     'uri',
     aliasedName,
@@ -19,14 +27,6 @@ class PayjoinSenders extends Table
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<int> isTestnet = GeneratedColumn<int>(
-    'is_testnet',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (is_testnet IN (0, 1))',
   );
   late final GeneratedColumn<String> sender = GeneratedColumn<String>(
     'sender',
@@ -136,8 +136,8 @@ class PayjoinSenders extends Table
   );
   @override
   List<GeneratedColumn> get $columns => [
+    network,
     uri,
-    isTestnet,
     sender,
     walletId,
     originalPsbt,
@@ -158,18 +158,18 @@ class PayjoinSenders extends Table
   String get actualTableName => $name;
   static const String $name = 'payjoin_senders';
   @override
-  Set<GeneratedColumn> get $primaryKey => {uri};
+  Set<GeneratedColumn> get $primaryKey => {network, uri};
   @override
   PayjoinSendersData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PayjoinSendersData(
+      network: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}network'],
+      )!,
       uri: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}uri'],
-      )!,
-      isTestnet: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_testnet'],
       )!,
       sender: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -232,15 +232,15 @@ class PayjoinSenders extends Table
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(uri)'];
+  List<String> get customConstraints => const ['PRIMARY KEY(network, uri)'];
   @override
   bool get dontWriteConstraints => true;
 }
 
 class PayjoinSendersData extends DataClass
     implements Insertable<PayjoinSendersData> {
+  final String network;
   final String uri;
-  final int isTestnet;
   final String sender;
   final String walletId;
   final String originalPsbt;
@@ -255,8 +255,8 @@ class PayjoinSendersData extends DataClass
   final int isAborted;
   final int hasNetworkEvidence;
   const PayjoinSendersData({
+    required this.network,
     required this.uri,
-    required this.isTestnet,
     required this.sender,
     required this.walletId,
     required this.originalPsbt,
@@ -274,8 +274,8 @@ class PayjoinSendersData extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['network'] = Variable<String>(network);
     map['uri'] = Variable<String>(uri);
-    map['is_testnet'] = Variable<int>(isTestnet);
     map['sender'] = Variable<String>(sender);
     map['wallet_id'] = Variable<String>(walletId);
     map['original_psbt'] = Variable<String>(originalPsbt);
@@ -298,8 +298,8 @@ class PayjoinSendersData extends DataClass
 
   PayjoinSendersCompanion toCompanion(bool nullToAbsent) {
     return PayjoinSendersCompanion(
+      network: Value(network),
       uri: Value(uri),
-      isTestnet: Value(isTestnet),
       sender: Value(sender),
       walletId: Value(walletId),
       originalPsbt: Value(originalPsbt),
@@ -324,8 +324,8 @@ class PayjoinSendersData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PayjoinSendersData(
+      network: serializer.fromJson<String>(json['network']),
       uri: serializer.fromJson<String>(json['uri']),
-      isTestnet: serializer.fromJson<int>(json['isTestnet']),
       sender: serializer.fromJson<String>(json['sender']),
       walletId: serializer.fromJson<String>(json['walletId']),
       originalPsbt: serializer.fromJson<String>(json['originalPsbt']),
@@ -345,8 +345,8 @@ class PayjoinSendersData extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'network': serializer.toJson<String>(network),
       'uri': serializer.toJson<String>(uri),
-      'isTestnet': serializer.toJson<int>(isTestnet),
       'sender': serializer.toJson<String>(sender),
       'walletId': serializer.toJson<String>(walletId),
       'originalPsbt': serializer.toJson<String>(originalPsbt),
@@ -364,8 +364,8 @@ class PayjoinSendersData extends DataClass
   }
 
   PayjoinSendersData copyWith({
+    String? network,
     String? uri,
-    int? isTestnet,
     String? sender,
     String? walletId,
     String? originalPsbt,
@@ -380,8 +380,8 @@ class PayjoinSendersData extends DataClass
     int? isAborted,
     int? hasNetworkEvidence,
   }) => PayjoinSendersData(
+    network: network ?? this.network,
     uri: uri ?? this.uri,
-    isTestnet: isTestnet ?? this.isTestnet,
     sender: sender ?? this.sender,
     walletId: walletId ?? this.walletId,
     originalPsbt: originalPsbt ?? this.originalPsbt,
@@ -398,8 +398,8 @@ class PayjoinSendersData extends DataClass
   );
   PayjoinSendersData copyWithCompanion(PayjoinSendersCompanion data) {
     return PayjoinSendersData(
+      network: data.network.present ? data.network.value : this.network,
       uri: data.uri.present ? data.uri.value : this.uri,
-      isTestnet: data.isTestnet.present ? data.isTestnet.value : this.isTestnet,
       sender: data.sender.present ? data.sender.value : this.sender,
       walletId: data.walletId.present ? data.walletId.value : this.walletId,
       originalPsbt: data.originalPsbt.present
@@ -431,8 +431,8 @@ class PayjoinSendersData extends DataClass
   @override
   String toString() {
     return (StringBuffer('PayjoinSendersData(')
+          ..write('network: $network, ')
           ..write('uri: $uri, ')
-          ..write('isTestnet: $isTestnet, ')
           ..write('sender: $sender, ')
           ..write('walletId: $walletId, ')
           ..write('originalPsbt: $originalPsbt, ')
@@ -452,8 +452,8 @@ class PayjoinSendersData extends DataClass
 
   @override
   int get hashCode => Object.hash(
+    network,
     uri,
-    isTestnet,
     sender,
     walletId,
     originalPsbt,
@@ -472,8 +472,8 @@ class PayjoinSendersData extends DataClass
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PayjoinSendersData &&
+          other.network == this.network &&
           other.uri == this.uri &&
-          other.isTestnet == this.isTestnet &&
           other.sender == this.sender &&
           other.walletId == this.walletId &&
           other.originalPsbt == this.originalPsbt &&
@@ -490,8 +490,8 @@ class PayjoinSendersData extends DataClass
 }
 
 class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
+  final Value<String> network;
   final Value<String> uri;
-  final Value<int> isTestnet;
   final Value<String> sender;
   final Value<String> walletId;
   final Value<String> originalPsbt;
@@ -507,8 +507,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
   final Value<int> hasNetworkEvidence;
   final Value<int> rowid;
   const PayjoinSendersCompanion({
+    this.network = const Value.absent(),
     this.uri = const Value.absent(),
-    this.isTestnet = const Value.absent(),
     this.sender = const Value.absent(),
     this.walletId = const Value.absent(),
     this.originalPsbt = const Value.absent(),
@@ -525,8 +525,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
     this.rowid = const Value.absent(),
   });
   PayjoinSendersCompanion.insert({
+    required String network,
     required String uri,
-    required int isTestnet,
     required String sender,
     required String walletId,
     required String originalPsbt,
@@ -541,8 +541,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
     required int isAborted,
     this.hasNetworkEvidence = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : uri = Value(uri),
-       isTestnet = Value(isTestnet),
+  }) : network = Value(network),
+       uri = Value(uri),
        sender = Value(sender),
        walletId = Value(walletId),
        originalPsbt = Value(originalPsbt),
@@ -554,8 +554,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
        isCompleted = Value(isCompleted),
        isAborted = Value(isAborted);
   static Insertable<PayjoinSendersData> custom({
+    Expression<String>? network,
     Expression<String>? uri,
-    Expression<int>? isTestnet,
     Expression<String>? sender,
     Expression<String>? walletId,
     Expression<String>? originalPsbt,
@@ -572,8 +572,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (network != null) 'network': network,
       if (uri != null) 'uri': uri,
-      if (isTestnet != null) 'is_testnet': isTestnet,
       if (sender != null) 'sender': sender,
       if (walletId != null) 'wallet_id': walletId,
       if (originalPsbt != null) 'original_psbt': originalPsbt,
@@ -593,8 +593,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
   }
 
   PayjoinSendersCompanion copyWith({
+    Value<String>? network,
     Value<String>? uri,
-    Value<int>? isTestnet,
     Value<String>? sender,
     Value<String>? walletId,
     Value<String>? originalPsbt,
@@ -611,8 +611,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
     Value<int>? rowid,
   }) {
     return PayjoinSendersCompanion(
+      network: network ?? this.network,
       uri: uri ?? this.uri,
-      isTestnet: isTestnet ?? this.isTestnet,
       sender: sender ?? this.sender,
       walletId: walletId ?? this.walletId,
       originalPsbt: originalPsbt ?? this.originalPsbt,
@@ -633,11 +633,11 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (network.present) {
+      map['network'] = Variable<String>(network.value);
+    }
     if (uri.present) {
       map['uri'] = Variable<String>(uri.value);
-    }
-    if (isTestnet.present) {
-      map['is_testnet'] = Variable<int>(isTestnet.value);
     }
     if (sender.present) {
       map['sender'] = Variable<String>(sender.value);
@@ -687,8 +687,8 @@ class PayjoinSendersCompanion extends UpdateCompanion<PayjoinSendersData> {
   @override
   String toString() {
     return (StringBuffer('PayjoinSendersCompanion(')
+          ..write('network: $network, ')
           ..write('uri: $uri, ')
-          ..write('isTestnet: $isTestnet, ')
           ..write('sender: $sender, ')
           ..write('walletId: $walletId, ')
           ..write('originalPsbt: $originalPsbt, ')
@@ -714,6 +714,14 @@ class PayjoinReceivers extends Table
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   PayjoinReceivers(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> network = GeneratedColumn<String>(
+    'network',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
@@ -729,14 +737,6 @@ class PayjoinReceivers extends Table
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<int> isTestnet = GeneratedColumn<int>(
-    'is_testnet',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (is_testnet IN (0, 1))',
   );
   late final GeneratedColumn<String> receiver = GeneratedColumn<String>(
     'receiver',
@@ -862,9 +862,9 @@ class PayjoinReceivers extends Table
   );
   @override
   List<GeneratedColumn> get $columns => [
+    network,
     id,
     address,
-    isTestnet,
     receiver,
     walletId,
     pjUri,
@@ -887,11 +887,15 @@ class PayjoinReceivers extends Table
   String get actualTableName => $name;
   static const String $name = 'payjoin_receivers';
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {network, id};
   @override
   PayjoinReceiversData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PayjoinReceiversData(
+      network: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}network'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -899,10 +903,6 @@ class PayjoinReceivers extends Table
       address: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}address'],
-      )!,
-      isTestnet: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_testnet'],
       )!,
       receiver: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -973,16 +973,16 @@ class PayjoinReceivers extends Table
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY(network, id)'];
   @override
   bool get dontWriteConstraints => true;
 }
 
 class PayjoinReceiversData extends DataClass
     implements Insertable<PayjoinReceiversData> {
+  final String network;
   final String id;
   final String address;
-  final int isTestnet;
   final String receiver;
   final String walletId;
   final String pjUri;
@@ -999,9 +999,9 @@ class PayjoinReceiversData extends DataClass
   final int isAborted;
   final int isTrade;
   const PayjoinReceiversData({
+    required this.network,
     required this.id,
     required this.address,
-    required this.isTestnet,
     required this.receiver,
     required this.walletId,
     required this.pjUri,
@@ -1021,9 +1021,9 @@ class PayjoinReceiversData extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['network'] = Variable<String>(network);
     map['id'] = Variable<String>(id);
     map['address'] = Variable<String>(address);
-    map['is_testnet'] = Variable<int>(isTestnet);
     map['receiver'] = Variable<String>(receiver);
     map['wallet_id'] = Variable<String>(walletId);
     map['pj_uri'] = Variable<String>(pjUri);
@@ -1054,9 +1054,9 @@ class PayjoinReceiversData extends DataClass
 
   PayjoinReceiversCompanion toCompanion(bool nullToAbsent) {
     return PayjoinReceiversCompanion(
+      network: Value(network),
       id: Value(id),
       address: Value(address),
-      isTestnet: Value(isTestnet),
       receiver: Value(receiver),
       walletId: Value(walletId),
       pjUri: Value(pjUri),
@@ -1089,9 +1089,9 @@ class PayjoinReceiversData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PayjoinReceiversData(
+      network: serializer.fromJson<String>(json['network']),
       id: serializer.fromJson<String>(json['id']),
       address: serializer.fromJson<String>(json['address']),
-      isTestnet: serializer.fromJson<int>(json['isTestnet']),
       receiver: serializer.fromJson<String>(json['receiver']),
       walletId: serializer.fromJson<String>(json['walletId']),
       pjUri: serializer.fromJson<String>(json['pjUri']),
@@ -1115,9 +1115,9 @@ class PayjoinReceiversData extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'network': serializer.toJson<String>(network),
       'id': serializer.toJson<String>(id),
       'address': serializer.toJson<String>(address),
-      'isTestnet': serializer.toJson<int>(isTestnet),
       'receiver': serializer.toJson<String>(receiver),
       'walletId': serializer.toJson<String>(walletId),
       'pjUri': serializer.toJson<String>(pjUri),
@@ -1137,9 +1137,9 @@ class PayjoinReceiversData extends DataClass
   }
 
   PayjoinReceiversData copyWith({
+    String? network,
     String? id,
     String? address,
-    int? isTestnet,
     String? receiver,
     String? walletId,
     String? pjUri,
@@ -1156,9 +1156,9 @@ class PayjoinReceiversData extends DataClass
     int? isAborted,
     int? isTrade,
   }) => PayjoinReceiversData(
+    network: network ?? this.network,
     id: id ?? this.id,
     address: address ?? this.address,
-    isTestnet: isTestnet ?? this.isTestnet,
     receiver: receiver ?? this.receiver,
     walletId: walletId ?? this.walletId,
     pjUri: pjUri ?? this.pjUri,
@@ -1179,9 +1179,9 @@ class PayjoinReceiversData extends DataClass
   );
   PayjoinReceiversData copyWithCompanion(PayjoinReceiversCompanion data) {
     return PayjoinReceiversData(
+      network: data.network.present ? data.network.value : this.network,
       id: data.id.present ? data.id.value : this.id,
       address: data.address.present ? data.address.value : this.address,
-      isTestnet: data.isTestnet.present ? data.isTestnet.value : this.isTestnet,
       receiver: data.receiver.present ? data.receiver.value : this.receiver,
       walletId: data.walletId.present ? data.walletId.value : this.walletId,
       pjUri: data.pjUri.present ? data.pjUri.value : this.pjUri,
@@ -1215,9 +1215,9 @@ class PayjoinReceiversData extends DataClass
   @override
   String toString() {
     return (StringBuffer('PayjoinReceiversData(')
+          ..write('network: $network, ')
           ..write('id: $id, ')
           ..write('address: $address, ')
-          ..write('isTestnet: $isTestnet, ')
           ..write('receiver: $receiver, ')
           ..write('walletId: $walletId, ')
           ..write('pjUri: $pjUri, ')
@@ -1239,9 +1239,9 @@ class PayjoinReceiversData extends DataClass
 
   @override
   int get hashCode => Object.hash(
+    network,
     id,
     address,
-    isTestnet,
     receiver,
     walletId,
     pjUri,
@@ -1262,9 +1262,9 @@ class PayjoinReceiversData extends DataClass
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PayjoinReceiversData &&
+          other.network == this.network &&
           other.id == this.id &&
           other.address == this.address &&
-          other.isTestnet == this.isTestnet &&
           other.receiver == this.receiver &&
           other.walletId == this.walletId &&
           other.pjUri == this.pjUri &&
@@ -1286,9 +1286,9 @@ class PayjoinReceiversData extends DataClass
 }
 
 class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
+  final Value<String> network;
   final Value<String> id;
   final Value<String> address;
-  final Value<int> isTestnet;
   final Value<String> receiver;
   final Value<String> walletId;
   final Value<String> pjUri;
@@ -1306,9 +1306,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
   final Value<int> isTrade;
   final Value<int> rowid;
   const PayjoinReceiversCompanion({
+    this.network = const Value.absent(),
     this.id = const Value.absent(),
     this.address = const Value.absent(),
-    this.isTestnet = const Value.absent(),
     this.receiver = const Value.absent(),
     this.walletId = const Value.absent(),
     this.pjUri = const Value.absent(),
@@ -1327,9 +1327,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
     this.rowid = const Value.absent(),
   });
   PayjoinReceiversCompanion.insert({
+    required String network,
     required String id,
     required String address,
-    required int isTestnet,
     required String receiver,
     required String walletId,
     required String pjUri,
@@ -1346,9 +1346,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
     required int isAborted,
     this.isTrade = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : id = Value(id),
+  }) : network = Value(network),
+       id = Value(id),
        address = Value(address),
-       isTestnet = Value(isTestnet),
        receiver = Value(receiver),
        walletId = Value(walletId),
        pjUri = Value(pjUri),
@@ -1359,9 +1359,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
        isCompleted = Value(isCompleted),
        isAborted = Value(isAborted);
   static Insertable<PayjoinReceiversData> custom({
+    Expression<String>? network,
     Expression<String>? id,
     Expression<String>? address,
-    Expression<int>? isTestnet,
     Expression<String>? receiver,
     Expression<String>? walletId,
     Expression<String>? pjUri,
@@ -1380,9 +1380,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (network != null) 'network': network,
       if (id != null) 'id': id,
       if (address != null) 'address': address,
-      if (isTestnet != null) 'is_testnet': isTestnet,
       if (receiver != null) 'receiver': receiver,
       if (walletId != null) 'wallet_id': walletId,
       if (pjUri != null) 'pj_uri': pjUri,
@@ -1404,9 +1404,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
   }
 
   PayjoinReceiversCompanion copyWith({
+    Value<String>? network,
     Value<String>? id,
     Value<String>? address,
-    Value<int>? isTestnet,
     Value<String>? receiver,
     Value<String>? walletId,
     Value<String>? pjUri,
@@ -1425,9 +1425,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
     Value<int>? rowid,
   }) {
     return PayjoinReceiversCompanion(
+      network: network ?? this.network,
       id: id ?? this.id,
       address: address ?? this.address,
-      isTestnet: isTestnet ?? this.isTestnet,
       receiver: receiver ?? this.receiver,
       walletId: walletId ?? this.walletId,
       pjUri: pjUri ?? this.pjUri,
@@ -1450,14 +1450,14 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (network.present) {
+      map['network'] = Variable<String>(network.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
     if (address.present) {
       map['address'] = Variable<String>(address.value);
-    }
-    if (isTestnet.present) {
-      map['is_testnet'] = Variable<int>(isTestnet.value);
     }
     if (receiver.present) {
       map['receiver'] = Variable<String>(receiver.value);
@@ -1513,9 +1513,9 @@ class PayjoinReceiversCompanion extends UpdateCompanion<PayjoinReceiversData> {
   @override
   String toString() {
     return (StringBuffer('PayjoinReceiversCompanion(')
+          ..write('network: $network, ')
           ..write('id: $id, ')
           ..write('address: $address, ')
-          ..write('isTestnet: $isTestnet, ')
           ..write('receiver: $receiver, ')
           ..write('walletId: $walletId, ')
           ..write('pjUri: $pjUri, ')

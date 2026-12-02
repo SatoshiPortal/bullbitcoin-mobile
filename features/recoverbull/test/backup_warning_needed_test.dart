@@ -17,7 +17,7 @@ void main() {
   late _Preferences preferences;
   late Map<Network, WalletSelection> selections;
   late Map<String, WalletBackupUsage?> facts;
-  late List<bool> families;
+  late List<String> reads;
   late Result<BackupStatus, RecoverBullFailure> certificate;
   late List<VaultContext> contexts;
   late BackupWarningNeededUsecase usecase;
@@ -58,7 +58,7 @@ void main() {
     preferences = _Preferences();
     selections = {};
     facts = {};
-    families = [];
+    reads = [];
     contexts = [];
     certificate = const Ok(BackupStatus());
     when(preferences.readActiveEnvironment)
@@ -79,9 +79,8 @@ void main() {
     usecase = BackupWarningNeededUsecase(
       inventory: inventory,
       environment: preferences,
-      certificateRegtest: false,
-      readBackup: (id, {required regtest}) async {
-        families.add(regtest);
+      readBackup: (id) async {
+        reads.add(id);
         return Ok(facts[id]);
       },
       status: (context) async {
@@ -99,7 +98,7 @@ void main() {
     facts['b'] = usage('b', true);
     expect((await usecase.execute() as Ok).value, false);
     expect(contexts, isEmpty);
-    expect(families, [false, false]);
+    expect(reads, ['a', 'b']);
   });
 
   test('missing physical fact without Bitcoin warns', () async {
@@ -161,9 +160,7 @@ void main() {
     usecase = BackupWarningNeededUsecase(
       inventory: inventory,
       environment: preferences,
-      certificateRegtest: false,
-      readBackup: (id, {required regtest}) async =>
-          const Err(VaultStorageFailure()),
+      readBackup: (id) async => const Err(VaultStorageFailure()),
       status: (_) async => const Ok(BackupStatus()),
     );
     expect(await usecase.execute(), isA<Err<bool, RecoverBullFailure>>());
@@ -174,19 +171,18 @@ void main() {
       wallet('a', LiquidNetwork.mainnet),
       wallet('b', LiquidNetwork.mainnet),
     ]);
-    final reads = <String>[];
+    final localReads = <String>[];
     usecase = BackupWarningNeededUsecase(
       inventory: inventory,
       environment: preferences,
-      certificateRegtest: false,
-      readBackup: (id, {required regtest}) async {
-        reads.add(id);
+      readBackup: (id) async {
+        localReads.add(id);
         return id == 'a' ? const Ok(null) : const Err(VaultStorageFailure());
       },
       status: (_) async => const Ok(BackupStatus()),
     );
     expect(await usecase.execute(), isA<Err<bool, RecoverBullFailure>>());
-    expect(reads, ['a', 'b']);
+    expect(localReads, ['a', 'b']);
   });
 
   test('locked inventory fails rather than suppressing the warning', () async {
@@ -196,15 +192,15 @@ void main() {
     expect(await usecase.execute(), isA<Err<bool, RecoverBullFailure>>());
   });
 
-  test('regtest uses its own physical facts', () async {
+  test('regtest reads the shared physical facts', () async {
     when(preferences.readActiveEnvironment)
         .thenAnswer((_) async => const Ok(Environment.regtest));
     select(LiquidNetwork.regtest, [wallet('r', LiquidNetwork.regtest)]);
     expect((await usecase.execute() as Ok).value, true);
-    expect(families, [true]);
+    expect(reads, ['r']);
   });
 
-  test('a regtest certificate is never read from the normal store', () async {
+  test('a regtest certificate is read for the regtest network', () async {
     when(preferences.readActiveEnvironment)
         .thenAnswer((_) async => const Ok(Environment.regtest));
     select(BitcoinNetwork.regtest, [
@@ -218,7 +214,7 @@ void main() {
         true,
       ),
     );
-    expect(contexts, isEmpty);
+    expect(contexts.single.network, BitcoinNetwork.regtest);
   });
 
   test('verified regtest certificate suppresses warning', () async {
@@ -231,9 +227,8 @@ void main() {
     usecase = BackupWarningNeededUsecase(
       inventory: inventory,
       environment: preferences,
-      certificateRegtest: true,
-      readBackup: (id, {required regtest}) async {
-        families.add(regtest);
+      readBackup: (id) async {
+        reads.add(id);
         return const Ok(null);
       },
       status: (context) async {
@@ -242,12 +237,12 @@ void main() {
       },
     );
     expect((await usecase.execute() as Ok).value, false);
-    expect(families, [true]);
+    expect(reads, ['r']);
     expect(contexts.single.fingerprint, fingerprint);
     expect(contexts.single.network, BitcoinNetwork.regtest);
   });
 
-  test('testnet uses normal facts and its own certificate context', () async {
+  test('testnet uses its own certificate context', () async {
     when(preferences.readActiveEnvironment)
         .thenAnswer((_) async => const Ok(Environment.testnet));
     select(BitcoinNetwork.testnet, [
@@ -255,7 +250,7 @@ void main() {
     ]);
     certificate = Ok(BackupStatus(verifiedAt: DateTime.utc(2026)));
     expect((await usecase.execute() as Ok).value, false);
-    expect(families, [false]);
+    expect(reads, ['t']);
     expect(contexts.single.network, BitcoinNetwork.testnet);
   });
 
@@ -266,8 +261,7 @@ void main() {
     usecase = BackupWarningNeededUsecase(
       inventory: inventory,
       environment: preferences,
-      certificateRegtest: false,
-      readBackup: (id, {required regtest}) async => const Ok(null),
+      readBackup: (id) async => const Ok(null),
       status: (_) async => throw Exception('unavailable'),
     );
     expect((await usecase.execute() as Ok).value, true);

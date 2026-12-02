@@ -155,7 +155,7 @@ lib/src/
     backups/backups.dart  one backup per format  recoverbull — a static namespace
   data/data.dart          where it is kept       the keystore, the two repositories, the one try/catch (boundary.dart)
   domain/domain.dart      what it speaks in      value types, failures
-  widgets/widgets.dart    what the user sees     MnemonicView, MnemonicChallenge, SecretWidgets (`secret.widgets`); PaintedWord, PaintedPassphrase and PaintedMnemonic stay unexported
+  widgets/widgets.dart    what the user sees     MnemonicView, MnemonicChallenge, SecretWidgets (`secret.widgets`), PaintedMnemonic; PaintedWord and PaintedPassphrase stay unexported
   testing/testing.dart    the test seam          the in-memory keystore, behind lib/testing.dart — test code only
 ```
 
@@ -375,6 +375,13 @@ Pre-v5 (0.x, "BULL") installs are not migrated either (decision of
 2026-09-23): the storage generation that could read their entries is the
 same one, and the app's rescue screen for that cohort was removed with it.
 Their way back is the same — a backup.
+
+Reading those entries is not this package's job: the terminal rescue and its
+Android plugin live in `features/legacy_rescue`. What stays here is the generic
+comparison it needs — `Secrets.matchesFingerprint` derives and wipes a
+candidate seed inside one isolate and answers whether it reproduces an expected
+fingerprint, with no store, no session and no material returned. Everything else
+on that device — the generic failure above — stays exactly as described.
 
 ## The package owns the keystore
 

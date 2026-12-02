@@ -1,6 +1,6 @@
-import 'package:startup/src/l10n.dart';
-import 'package:startup/src/domain/app_startup_failure.dart';
 import 'package:flutter/widgets.dart';
+import 'package:startup/src/domain/app_startup_failure.dart';
+import 'package:startup/src/l10n.dart';
 
 extension AppStartupFailureL10n on AppStartupFailure {
   String toTranslated(BuildContext context) => switch (this) {

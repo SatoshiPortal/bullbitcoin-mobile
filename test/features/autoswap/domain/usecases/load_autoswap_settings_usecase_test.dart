@@ -1,7 +1,7 @@
 import 'package:swaps/order_swaps.dart';
 import 'package:secrets/testing.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
+import 'package:swaps/swaps.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swap_feature/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +64,7 @@ void main() {
 
   group('LoadAutoswapSettingsUsecase', () {
     test('does not query wallets when settings reject the network', () async {
-      when(getAutoSwap.readAutoSwap)
+      when(() => getAutoSwap.readAutoSwap(network: LiquidNetwork.mainnet))
           .thenAnswer((_) async => const Err(SwapsUnsupportedNetworkFailure()));
 
       expect(
@@ -75,9 +75,10 @@ void main() {
     });
 
     test('returns only bitcoin wallets and the stored recipient', () async {
-      when(() => getAutoSwap.readAutoSwap()).thenAnswer(
-        (_) async => const Ok(AutoSwap(recipientWalletId: 'stored')),
-      );
+      when(() => getAutoSwap.readAutoSwap(network: LiquidNetwork.mainnet))
+          .thenAnswer(
+            (_) async => const Ok(AutoSwap(recipientWalletId: 'stored')),
+          );
       when(() => wallets.execute(NetworkEnv.mainnet)).thenAnswer(
         (_) async => Ok<List<SwapWallet>, SwapFailure>([
           fakeWallet(id: 'btc', isLiquid: false, isDefault: true),
@@ -89,15 +90,47 @@ void main() {
 
       expect(result, isA<Ok<AutoswapSettingsData, AutoswapFailure>>());
       final data = (result as Ok<AutoswapSettingsData, AutoswapFailure>).value;
+      expect(data.network, LiquidNetwork.mainnet);
       expect(data.bitcoinWallets.map((w) => w.id), ['btc']);
       expect(data.recipientWalletId, 'stored');
       expect(data.bitcoinUnit, BitcoinUnit.sats);
     });
 
+    test('resolves regtest and loads only its own settings', () async {
+      // Regtest starts disabled and inherits no other network's consent or
+      // recipient: the use case names the environment's network explicitly.
+      when(() => getSettings.fetch()).thenAnswer(
+        (_) async => const Ok(
+          SettingsEntity(
+            environment: Environment.regtest,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'CAD',
+          ),
+        ),
+      );
+      when(() => getAutoSwap.readAutoSwap(network: LiquidNetwork.regtest))
+          .thenAnswer((_) async => const Ok(AutoSwap(enabled: false)));
+      when(() => wallets.execute(NetworkEnv.regtest)).thenAnswer(
+        (_) async => Ok<List<SwapWallet>, SwapFailure>([
+          fakeWallet(id: 'btc', isLiquid: false, isDefault: true),
+        ]),
+      );
+
+      final result = await usecase.execute();
+
+      final data = (result as Ok<AutoswapSettingsData, AutoswapFailure>).value;
+      expect(data.network, LiquidNetwork.regtest);
+      expect(data.settings.enabled, isFalse);
+      expect(data.recipientWalletId, 'btc');
+      verifyNever(
+        () => getAutoSwap.readAutoSwap(network: LiquidNetwork.mainnet),
+      );
+    });
+
     test(
       'falls back to the default bitcoin wallet when none is stored',
       () async {
-        when(() => getAutoSwap.readAutoSwap())
+        when(() => getAutoSwap.readAutoSwap(network: LiquidNetwork.mainnet))
             .thenAnswer((_) async => const Ok(AutoSwap()));
         when(() => wallets.execute(NetworkEnv.mainnet)).thenAnswer(
           (_) async => Ok<List<SwapWallet>, SwapFailure>([
@@ -116,9 +149,10 @@ void main() {
 
     test('maps a throwing read to SettingsUnavailable, keeping the raw reason '
         'out of the failure', () async {
-      when(() => getAutoSwap.readAutoSwap()).thenThrow(
-        Exception('drift read failed for $_sentinelWalletId xprv9sSecret'),
-      );
+      when(() => getAutoSwap.readAutoSwap(network: LiquidNetwork.mainnet))
+          .thenThrow(
+            Exception('drift read failed for $_sentinelWalletId xprv9sSecret'),
+          );
 
       final failure = failureOf(await usecase.execute());
 
@@ -129,7 +163,7 @@ void main() {
     });
 
     test('maps a failing wallet lookup to SettingsUnavailable', () async {
-      when(() => getAutoSwap.readAutoSwap())
+      when(() => getAutoSwap.readAutoSwap(network: LiquidNetwork.mainnet))
           .thenAnswer((_) async => const Ok(AutoSwap()));
       when(() => wallets.execute(NetworkEnv.mainnet))
           .thenAnswer((_) async => throw Exception('bdk exploded'));

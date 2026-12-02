@@ -19,12 +19,16 @@ class AutoswapWatcher {
     if (_stopping != null || _subscription != null) return;
     final generation = ++_generation;
     _subscription ??= _finished.listen((wallet) {
+      final network = wallet.network;
       if (generation != _generation ||
-          wallet.network is! LiquidNetwork ||
+          network is! LiquidNetwork ||
           _execution != null) {
         return;
       }
-      _execution = _run().whenComplete(() => _execution = null);
+      // Only the network whose wallet completed this sync may drive the run;
+      // a notification from another network is never applied to these
+      // settings or to this balance.
+      _execution = _run(network).whenComplete(() => _execution = null);
     });
   }
 
@@ -50,9 +54,9 @@ class AutoswapWatcher {
     return completion.future;
   }
 
-  Future<void> _run() async {
+  Future<void> _run(LiquidNetwork network) async {
     try {
-      switch (await _executeAutoswap.execute()) {
+      switch (await _executeAutoswap.execute(network: network)) {
         case Ok():
           log.info('[Autoswap] transfer under way');
         case Err(:final failure):

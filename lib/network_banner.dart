@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
 
-/// Keeps the displayed network aligned with the runtime family until restart.
-class AppliedNetworkBuilder extends StatefulWidget {
+/// Builds against the selected network immediately, including to and from
+/// Regtest, whose stores and runtimes no longer require a process restart.
+class AppliedNetworkBuilder extends StatelessWidget {
   const AppliedNetworkBuilder({
     required this.selected,
     required this.builder,
@@ -13,24 +14,7 @@ class AppliedNetworkBuilder extends StatefulWidget {
   final Widget Function(BuildContext context, NetworkEnv? network) builder;
 
   @override
-  State<AppliedNetworkBuilder> createState() => _AppliedNetworkBuilderState();
-}
-
-class _AppliedNetworkBuilderState extends State<AppliedNetworkBuilder> {
-  NetworkEnv? _applied;
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = widget.selected;
-    final applied = _applied;
-    if (selected != null &&
-        (applied == null ||
-            (applied != NetworkEnv.regtest &&
-                selected != NetworkEnv.regtest))) {
-      _applied = selected;
-    }
-    return widget.builder(context, _applied);
-  }
+  Widget build(BuildContext context) => builder(context, selected);
 }
 
 /// Network banners replace the beta banner, not the content underneath it.

@@ -17,19 +17,17 @@ const _b = '89abcdef';
 const _c = 'fedcba98';
 
 /// The inventory guard exercised end to end with the real RecoverBull
-/// projection of both network families and two (then three) seeds: the owner
-/// of the inventory is judged by the proof the backup owner really stores.
+/// projection of one shared store and three seeds: the owner of the inventory
+/// is judged by the proof the backup owner really stores. A seed is the same
+/// seed on every network, so one store and one positive proof suffice.
 void main() {
-  // Mainnet and regtest deliberately use separate files.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   late Directory directory;
   late File secretsFile;
   late File mainFile;
-  late File regtestFile;
   late RuntimeAdmission admission;
-  late RecoverBullWalletBackups mainBackups;
-  late RecoverBullWalletBackups regtestBackups;
+  late RecoverBullWalletBackups backups;
   late RecoverBullWalletProperties properties;
   late SecretsInventory inventory;
 
@@ -38,10 +36,7 @@ void main() {
       authority: SessionAuthority(),
       file: secretsFile,
       admission: admission,
-      backupVerification: RecoverBullBackupVerification(
-        backups: mainBackups,
-        regtestBackups: regtestBackups,
-      ),
+      backupVerification: RecoverBullBackupVerification(backups: backups),
     ),
   );
 
@@ -51,27 +46,17 @@ void main() {
     File file(String name) => File('${directory.path}/$name.sqlite');
     secretsFile = file('secrets');
     mainFile = file('recoverbull');
-    regtestFile = file('recoverbull_regtest');
 
     FakeSecureStoragePlatform().install();
-    final main = recoverBullCutoverForTesting(
+    final owner = recoverBullCutoverForTesting(
       file: mainFile,
       standalone: file('standalone'),
-    );
-    final regtest = recoverBullCutoverForTesting(
-      file: regtestFile,
-      standalone: file('standalone_regtest'),
-      regtest: true,
     );
     final legacy = LegacySourceStore(
       source: LegacySource(file('legacy'), SqliteDatabase.currentSchemaVersion),
       create: SqliteDatabase.new,
     );
-    final participants = [
-      SecretsImport(file: secretsFile),
-      main.participant,
-      regtest.participant,
-    ];
+    final participants = [SecretsImport(file: secretsFile), owner.participant];
     admission = _ok(
       await StorageCutover(
         directory: Directory('${directory.path}/coordination'),
@@ -81,24 +66,14 @@ void main() {
       ).prepare(),
     );
     addTearDown(admission.close);
-    mainBackups = _ok(
+    backups = _ok(
       await RecoverBullWalletBackups.open(
-        cutover: main,
+        cutover: owner,
         admission: admission,
         legacy: legacy.source,
       ),
     );
-    regtestBackups = _ok(
-      await RecoverBullWalletBackups.open(
-        cutover: regtest,
-        admission: admission,
-        legacy: legacy.source,
-      ),
-    );
-    properties = RecoverBullWalletProperties(
-      backups: mainBackups,
-      regtestBackups: regtestBackups,
-    );
+    properties = RecoverBullWalletProperties(backups: backups);
     inventory = await open();
   });
 
@@ -122,13 +97,8 @@ void main() {
         )).mapErr((_) => const StoreSecretFailure()),
   );
 
-  Future<void> back(
-    RecoverBullWalletBackups store,
-    String id,
-    String seed, {
-    bool tested = true,
-  }) async => _ok(
-    await writeWalletBackupForTesting(store, (
+  Future<void> back(String id, String seed, {bool tested = true}) async => _ok(
+    await writeWalletBackupForTesting(backups, (
       walletId: id,
       secretFingerprint: seed,
       encryptedVaultTested: false,
@@ -141,7 +111,7 @@ void main() {
   Future<void> twoSeeds() async {
     _ok(await register(inventory, 'wallet-a', _a));
     _ok(await register(inventory, 'wallet-b', _b));
-    await back(mainBackups, 'wallet-a', _a);
+    await back('wallet-a', _a);
   }
 
   group('protecting a view', () {
@@ -161,10 +131,10 @@ void main() {
       expect(_ok(await inventory.accessStatus()).failedAttempts, 0);
     });
 
-    test('one proof in either store is enough, never two', () async {
+    test('one proof of a seed is enough, never two', () async {
       await twoSeeds();
-      // The seed is the same on every network: a regtest proof counts.
-      await back(regtestBackups, 'regtest-b', _b);
+      // The same seed under another wallet id in the shared store counts.
+      await back('regtest-b', _b);
 
       _ok(await inventory.setCredential('1234'));
       expect(_ok(await inventory.isProtected()), isTrue);
@@ -173,16 +143,13 @@ void main() {
 
     test('a store that cannot be read is unavailable, not missing', () async {
       _ok(await register(inventory, 'wallet-a', _a));
-      await back(mainBackups, 'wallet-a', _a);
-      final other = openRecoverBullDatabaseForTesting(regtestFile.path);
+      await back('wallet-a', _a);
+      _ok(await register(inventory, 'wallet-b', _b));
+      final other = openRecoverBullDatabaseForTesting(mainFile.path);
       addTearDown(other.close);
       await other.customStatement('DROP TABLE recoverbull_wallet_backups');
 
-      // A positive proof in the readable store still wins.
-      expect(_ok(await inventory.unbackedSecrets()), isEmpty);
-
-      // Without a proof, the unreadable store leaves the state unknown.
-      _ok(await register(inventory, 'wallet-b', _b));
+      // Without a readable proof, the state is unknown, never missing.
       expect(
         _failure(await inventory.setCredential('1234')),
         isA<BackupStateUnavailableFailure>(),
@@ -197,7 +164,7 @@ void main() {
       _ok(await inventory.setCredential('1234'));
       expect(_ok(await inventory.isProtected()), isTrue);
       // Protecting is not proof of a backup: the wallet has no usage row.
-      expect(_ok(await mainBackups.read('watch-only')), isNull);
+      expect(_ok(await backups.read('watch-only')), isNull);
     });
 
     test('a BIP85 child follows the proof of its parent', () async {
@@ -213,7 +180,7 @@ void main() {
         isA<BackupRequiredFailure>(),
       );
 
-      await back(mainBackups, 'wallet-a', _a);
+      await back('wallet-a', _a);
       _ok(await inventory.setCredential('1234'));
     });
   });
@@ -221,7 +188,7 @@ void main() {
   group('a protected view', () {
     Future<void> protectedWithA() async {
       _ok(await register(inventory, 'wallet-a', _a));
-      await back(mainBackups, 'wallet-a', _a);
+      await back('wallet-a', _a);
       _ok(await inventory.setCredential('1234'));
     }
 
@@ -234,13 +201,13 @@ void main() {
       );
       expect(_ok(await inventory.findWallet('wallet-c')), isNull);
       // The backup owner prepared nothing for the refused wallet.
-      expect(_ok(await mainBackups.read('wallet-c')), isNull);
+      expect(_ok(await backups.read('wallet-c')), isNull);
       expect(_ok(await inventory.unbackedSecrets()), isEmpty);
     });
 
     test('accepts a new seed that has a tested backup', () async {
       await protectedWithA();
-      await back(mainBackups, 'earlier-c', _c);
+      await back('earlier-c', _c);
 
       _ok(await register(inventory, 'wallet-c', _c));
       expect(_ok(await inventory.findWallet('wallet-c')), isNotNull);
@@ -250,33 +217,35 @@ void main() {
       'refuses when preparing the wallet would erase its only proof',
       () async {
         await protectedWithA();
-        await back(mainBackups, 'wallet-c', _c);
-        final before = _ok(await mainBackups.read('wallet-c'));
+        await back('wallet-c', _c);
+        final before = _ok(await backups.read('wallet-c'));
 
         expect(
           _failure(await register(inventory, 'wallet-c', _c)),
           isA<BackupRequiredFailure>(),
         );
         expect(_ok(await inventory.findWallet('wallet-c')), isNull);
-        expect(_ok(await mainBackups.read('wallet-c')), before);
+        expect(_ok(await backups.read('wallet-c')), before);
         expect(_ok(await inventory.unbackedSecrets()), isEmpty);
       },
     );
 
     test(
-      'retains a proof with the same wallet id in the other store',
+      'replacing one wallet keeps the proof of another with the same seed',
       () async {
         await protectedWithA();
-        await back(mainBackups, 'wallet-c', _c);
-        await back(regtestBackups, 'wallet-c', _c);
+        await back('wallet-c', _c);
+        await back('earlier-c', _c);
         _ok(await register(inventory, 'wallet-c', _c));
         expect(_ok(await inventory.unbackedSecrets()), isEmpty);
+        // Only the replaced wallet id is excluded; the other keeps its proof
+        // and the replaced row starts without one.
         expect(
-          _ok(await mainBackups.read('wallet-c'))?.physicalBackupTested,
+          _ok(await backups.read('wallet-c'))?.physicalBackupTested,
           isFalse,
         );
         expect(
-          _ok(await regtestBackups.read('wallet-c'))?.physicalBackupTested,
+          _ok(await backups.read('earlier-c'))?.physicalBackupTested,
           isTrue,
         );
       },
@@ -286,7 +255,7 @@ void main() {
       'retains a verified vault when replacing the matching usage',
       () async {
         await protectedWithA();
-        await back(mainBackups, 'wallet-c', _c);
+        await back('wallet-c', _c);
         final db = openRecoverBullDatabaseForTesting(mainFile.path);
         addTearDown(db.close);
         await db.customStatement(
@@ -296,7 +265,7 @@ void main() {
         _ok(await register(inventory, 'wallet-c', _c));
         expect(_ok(await inventory.unbackedSecrets()), isEmpty);
         expect(
-          _ok(await mainBackups.read('wallet-c'))?.physicalBackupTested,
+          _ok(await backups.read('wallet-c'))?.physicalBackupTested,
           isFalse,
         );
       },
@@ -306,19 +275,19 @@ void main() {
       'preserves the only proof when an existing member adds a wallet',
       () async {
         await protectedWithA();
-        await back(mainBackups, 'wallet-a-two', _a);
-        await back(mainBackups, 'wallet-a', _a, tested: false);
-        final before = _ok(await mainBackups.read('wallet-a-two'));
+        await back('wallet-a-two', _a);
+        await back('wallet-a', _a, tested: false);
+        final before = _ok(await backups.read('wallet-a-two'));
         _ok(await register(inventory, 'wallet-a-two', _a));
         expect(_ok(await inventory.findWallet('wallet-a-two')), isNotNull);
-        expect(_ok(await mainBackups.read('wallet-a-two')), before);
+        expect(_ok(await backups.read('wallet-a-two')), before);
         expect(_ok(await inventory.unbackedSecrets()), isEmpty);
       },
     );
 
     test('a legacy unbacked member can add another wallet', () async {
       await protectedWithA();
-      await back(mainBackups, 'wallet-a', _a, tested: false);
+      await back('wallet-a', _a, tested: false);
       _ok(await register(inventory, 'wallet-a-two', _a));
       expect(_ok(await inventory.findWallet('wallet-a-two')), isNotNull);
       expect(_ok(await inventory.unbackedSecrets()), [Fingerprint(_a)]);
@@ -328,17 +297,17 @@ void main() {
       'refuses an existing member wallet id owned by a different seed',
       () async {
         await protectedWithA();
-        await back(mainBackups, 'earlier-b', _b);
+        await back('earlier-b', _b);
         _ok(await register(inventory, 'wallet-b', _b));
-        await back(mainBackups, 'wallet-a-two', _b);
-        await back(mainBackups, 'earlier-b', _b, tested: false);
-        final before = _ok(await mainBackups.read('wallet-a-two'));
+        await back('wallet-a-two', _b);
+        await back('earlier-b', _b, tested: false);
+        final before = _ok(await backups.read('wallet-a-two'));
         expect(
           _failure(await register(inventory, 'wallet-a-two', _a)),
           isA<BackupRequiredFailure>(),
         );
         expect(_ok(await inventory.findWallet('wallet-a-two')), isNull);
-        expect(_ok(await mainBackups.read('wallet-a-two')), before);
+        expect(_ok(await backups.read('wallet-a-two')), before);
         expect(_ok(await inventory.unbackedSecrets()), isEmpty);
       },
     );
@@ -347,14 +316,14 @@ void main() {
       'the property owner refuses a conflicting identity with other proofs',
       () async {
         await protectedWithA();
-        await back(mainBackups, 'wallet-a-two', _b);
-        final before = _ok(await mainBackups.read('wallet-a-two'));
+        await back('wallet-a-two', _b);
+        final before = _ok(await backups.read('wallet-a-two'));
         expect(
           _failure(await register(inventory, 'wallet-a-two', _a)),
           isA<StoreSecretFailure>(),
         );
         expect(_ok(await inventory.findWallet('wallet-a-two')), isNull);
-        expect(_ok(await mainBackups.read('wallet-a-two')), before);
+        expect(_ok(await backups.read('wallet-a-two')), before);
         expect(_ok(await inventory.unbackedSecrets()), isEmpty);
       },
     );
@@ -363,9 +332,9 @@ void main() {
       'refuses watch-only preparation that would erase a member proof',
       () async {
         await protectedWithA();
-        await back(mainBackups, 'watch-only', _a);
-        await back(mainBackups, 'wallet-a', _a, tested: false);
-        final before = _ok(await mainBackups.read('watch-only'));
+        await back('watch-only', _a);
+        await back('wallet-a', _a, tested: false);
+        final before = _ok(await backups.read('watch-only'));
         final result = await inventory.registerWallet(
           _watchOnly('watch-only'),
           prepareProperties: (existingSecretMember) async =>
@@ -380,7 +349,7 @@ void main() {
         );
         expect(_failure(result), isA<BackupRequiredFailure>());
         expect(_ok(await inventory.findWallet('watch-only')), isNull);
-        expect(_ok(await mainBackups.read('watch-only')), before);
+        expect(_ok(await backups.read('watch-only')), before);
       },
     );
 
@@ -395,11 +364,11 @@ void main() {
       'a PIN change needs no proof in a view that predates the rule',
       () async {
         await twoSeeds();
-        await back(mainBackups, 'wallet-b', _b);
+        await back('wallet-b', _b);
         _ok(await inventory.setCredential('1234'));
         // The backups are gone, as for a migrated view that never had a proof.
-        await back(mainBackups, 'wallet-a', _a, tested: false);
-        await back(mainBackups, 'wallet-b', _b, tested: false);
+        await back('wallet-a', _a, tested: false);
+        await back('wallet-b', _b, tested: false);
         expect(_ok(await inventory.unbackedSecrets()), hasLength(2));
 
         _ok(await inventory.setCredential('5678'));
@@ -412,7 +381,7 @@ void main() {
 
   test('a member added while protecting never breaks the rule', () async {
     _ok(await register(inventory, 'wallet-a', _a));
-    await back(mainBackups, 'wallet-a', _a);
+    await back('wallet-a', _a);
     for (var round = 0; round < 8; round++) {
       final other = await open();
       final seed = (0x10000000 + round).toRadixString(16);
@@ -451,7 +420,7 @@ void main() {
         isFalse,
         reason: 'round $round left a protected view with $unbacked',
       );
-      await back(mainBackups, walletId, seed);
+      await back(walletId, seed);
       if (protected) _ok(await inventory.removeCredential());
       await other.close();
     }

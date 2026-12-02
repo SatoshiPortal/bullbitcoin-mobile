@@ -11,13 +11,14 @@ import 'package:legacy_storage/legacy_storage.dart' show LegacyImportFailure;
 import 'package:primitives/primitives.dart';
 
 const _secondary = 'split-v1/recoverbull-wallet-backups';
-const _mainReceipts = [
+const _prepareReceipts = [
   'split-v1/recoverbull',
   'standalone-v1/recoverbull/absent',
 ];
-const _regtestReceipts = ['split-v1/recoverbull_regtest'];
 
-const _mainRows = <WalletBackupUsage>[
+/// One owner holds the backup facts of every network: a seed is the same seed
+/// on mainnet, testnet and regtest, so the import must not filter by network.
+const _rows = <WalletBackupUsage>[
   (
     walletId: 'main-local',
     secretFingerprint: '12345678',
@@ -34,8 +35,14 @@ const _mainRows = <WalletBackupUsage>[
     latestEncryptedBackup: null,
     latestPhysicalBackup: 12,
   ),
-];
-const _regtestRows = <WalletBackupUsage>[
+  (
+    walletId: 'test-local',
+    secretFingerprint: '12345678',
+    encryptedVaultTested: true,
+    physicalBackupTested: true,
+    latestEncryptedBackup: 15,
+    latestPhysicalBackup: 16,
+  ),
   (
     walletId: 'reg-first',
     secretFingerprint: '12345678',
@@ -57,7 +64,7 @@ const _regtestRows = <WalletBackupUsage>[
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the two backup projections survive an interrupted second import', () async {
+  test('the unified backup projection survives an interrupted import', () async {
     final directory = await Directory.systemTemp.createTemp(
       'recoverbull-wallet-backup-cutover-',
     );
@@ -80,6 +87,8 @@ void main() {
            'fixture', 'fixture-external', 'fixture-internal', 0, 1, 0, 10, NULL),
           ('main-watch', 'bitcoinMainnet', 'remote', '12345678', '22222222',
            'fixture', 'fixture-external', 'fixture-internal', 0, 0, 1, NULL, 12),
+          ('test-local', 'bitcoinTestnet', 'local', '12345678', '55555555',
+           'fixture', 'fixture-external', 'fixture-internal', 0, 1, 1, 15, 16),
           ('reg-first', 'bitcoinRegtest', 'local', '12345678', '33333333',
            'fixture', 'fixture-external', 'fixture-internal', 0, 0, 1, NULL, 21),
           ('reg-second', 'liquidRegtest', 'local', '12345678', '44444444',
@@ -94,27 +103,18 @@ void main() {
     );
     // Keep the production admission and import paths, using the existing
     // file-backed executor fixture instead of the platform keystore.
-    final mainnet = recoverBullCutoverForTesting(
+    final owner = recoverBullCutoverForTesting(
       file: file('recoverbull'),
       standalone: file('standalone'),
-    );
-    final regtest = recoverBullCutoverForTesting(
-      file: file('recoverbull_regtest'),
-      standalone: file('standalone_regtest'),
-      regtest: true,
     );
     final cutover = StorageCutover(
       directory: Directory('${directory.path}/coordination'),
       legacy: LegacySourceStore(source: legacy, create: SqliteDatabase.new),
-      expectedOwners: {mainnet.ownerId, regtest.ownerId},
-      participants: [mainnet.participant, regtest.participant],
+      expectedOwners: {owner.ownerId},
+      participants: [owner.participant],
     );
 
     await _ok(await cutover.prepare()).close();
-    expect(
-      await FileSystemEntity.identical(mainnet.file.path, regtest.file.path),
-      isFalse,
-    );
     final sourceFamily = {
       for (final suffix in ['', '-wal', '-shm', '-journal'])
         suffix: File('${sourceFile.path}$suffix'),
@@ -138,7 +138,6 @@ void main() {
     }
 
     Future<Result<RecoverBullWalletBackups, RecoverBullFailure>> openBackups(
-      RecoverBullCutover owner,
       RuntimeAdmission admission,
     ) => RecoverBullWalletBackups.open(
       cutover: owner,
@@ -149,16 +148,13 @@ void main() {
     final gate = NativeFileGate(
       File('${cutover.directory.path}/lifecycle.lock'),
     );
-    Future<Result<void, LegacyImportFailure>> verifyBothNetworks() async {
+    Future<Result<void, LegacyImportFailure>> verifyRetirable() async {
       final admission = await gate.acquire(
         exclusive: true,
         timeout: Duration.zero,
       ) as ExclusiveAdmission;
       try {
-        return await RecoverBullRetirement(
-          mainnet: mainnet,
-          regtest: regtest,
-        ).verifyRetirable(
+        return await RecoverBullRetirement(owner: owner).verifyRetirable(
           admission,
           origin: OwnerOrigin.legacy,
           source: legacy,
@@ -169,13 +165,12 @@ void main() {
     }
 
     await withRuntime((admission) async {
-      await _ok(await openBackups(mainnet, admission)).close();
-      final store = _ok(await regtest.open(admission));
+      final store = _ok(await owner.open(admission));
       try {
-        // Only fail after the receipt and the first projected row are visible
+        // Only fail after the receipt and the first projected rows are visible
         // inside this transaction. An earlier failure would not prove rollback.
         await store.database.customStatement('''
-          CREATE TRIGGER reject_second_backup
+          CREATE TRIGGER reject_late_backup
           BEFORE INSERT ON recoverbull_wallet_backups
           WHEN NEW.wallet_id = 'reg-second'
             AND EXISTS (
@@ -185,68 +180,52 @@ void main() {
               SELECT 1 FROM recoverbull_wallet_backups WHERE wallet_id = 'reg-first'
             )
           BEGIN
-            SELECT RAISE(ABORT, 'fixture second backup insert');
+            SELECT RAISE(ABORT, 'fixture late backup insert');
           END
         ''');
       } finally {
         await store.handle.close();
       }
     });
-    expect(await verifyBothNetworks(), isA<Err>());
+    expect(await verifyRetirable(), isA<Err>());
 
     await withRuntime((admission) async {
-      expect(await openBackups(regtest, admission), isA<Err>());
-      await _expectStore(mainnet, admission, [
-        ..._mainReceipts,
-        _secondary,
-      ], _mainRows);
-      await _expectStore(regtest, admission, _regtestReceipts, const []);
+      expect(await openBackups(admission), isA<Err>());
+      // The failed import leaves neither a receipt nor a partial row.
+      await _expectStore(owner, admission, _prepareReceipts, const []);
     });
-    expect(await verifyBothNetworks(), isA<Err>());
+    expect(await verifyRetirable(), isA<Err>());
 
-    const newerRegtest = (
-      walletId: 'reg-first',
-      secretFingerprint: '12345678',
-      encryptedVaultTested: true,
-      physicalBackupTested: true,
-      latestEncryptedBackup: 31,
-      latestPhysicalBackup: 21,
-    );
     await withRuntime((admission) async {
-      final store = _ok(await regtest.open(admission));
+      final store = _ok(await owner.open(admission));
       try {
-        await store.database.customStatement(
-          'DROP TRIGGER reject_second_backup',
-        );
+        await store.database.customStatement('DROP TRIGGER reject_late_backup');
       } finally {
         await store.handle.close();
       }
-      final backups = _ok(await openBackups(regtest, admission));
+    });
+
+    await withRuntime((admission) async {
+      final backups = _ok(await openBackups(admission));
       try {
-        for (final usage in _regtestRows) {
+        for (final usage in _rows) {
           expect(_ok(await backups.read(usage.walletId)), usage);
         }
-        _ok(await writeWalletBackupForTesting(backups, newerRegtest));
       } finally {
         await backups.close();
       }
     });
 
     await withRuntime((admission) async {
-      await _ok(await openBackups(mainnet, admission)).close();
-      await _ok(await openBackups(regtest, admission)).close();
-      await _expectStore(mainnet, admission, [
-        ..._mainReceipts,
-        _secondary,
-      ], _mainRows);
+      await _ok(await openBackups(admission)).close();
       await _expectStore(
-        regtest,
+        owner,
         admission,
-        [..._regtestReceipts, _secondary],
-        [newerRegtest, _regtestRows.last],
+        [..._prepareReceipts, _secondary],
+        [..._rows],
       );
     });
-    expect(await verifyBothNetworks(), isA<Ok>());
+    expect(await verifyRetirable(), isA<Ok>());
     expect(sourceState(), sourceBefore);
   });
 }

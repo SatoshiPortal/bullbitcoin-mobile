@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spend/spend.dart';
 import 'package:swap_feature/src/presentation/order_payin_retry_policy.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:swaps/order_swaps.dart';
 
 void main() {
@@ -14,7 +15,7 @@ void main() {
   }) => OrderSwapRecord(
     localId: id,
     purpose: OrderSwapPurpose.transfer,
-    environment: OrderSwapEnvironment.testnet,
+    network: BitcoinNetwork.testnet,
     inNetwork: OrderSwapNetwork.bitcoin,
     outNetwork: OrderSwapNetwork.liquid,
     isInAmountFixed: true,

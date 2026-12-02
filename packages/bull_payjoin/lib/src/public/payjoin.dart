@@ -94,8 +94,9 @@ final class _UnavailablePayjoinSessions implements PayjoinSessions {
   ) async => Err(_failure);
 
   @override
-  Future<Result<Set<Outpoint>, PayjoinFailure>> reservedOutpoints() async =>
-      Err(_failure);
+  Future<Result<Set<Outpoint>, PayjoinFailure>> reservedOutpoints({
+    required BitcoinNetwork network,
+  }) async => Err(_failure);
 
   @override
   Future<Result<List<PayjoinInputReservation>, PayjoinFailure>>
@@ -104,6 +105,7 @@ final class _UnavailablePayjoinSessions implements PayjoinSessions {
   @override
   Stream<Result<PayjoinSession, PayjoinFailure>> watch({
     Set<String>? sessionIds,
+    BitcoinNetwork? network,
   }) => Stream.value(Err(_failure));
 
   @override

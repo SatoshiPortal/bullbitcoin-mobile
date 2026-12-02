@@ -68,45 +68,39 @@ void main() {
   }
 
   for (final isTestnet in [false, true]) {
-    final environment = isTestnet
-        ? OrderSwapEnvironment.testnet
-        : OrderSwapEnvironment.mainnet;
     final network = isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet;
-    test(
-      '$environment creates Liquid to Bitcoin with a Liquid fallback',
-      () async {
-        when(() => getWallet.read('wallet-1'))
-            .thenAnswer((_) async => Ok(_wallet(network)));
-        when(() => getReceiveAddress.receiveAddress(walletId: 'wallet-1'))
-            .thenAnswer((_) async => Ok(_address('tlq1-fallback')));
-        when(
-          () => swapFacade.createOrder(
-            amountSat: BigInt.from(100000),
-            isInAmountFixed: false,
-            inNetwork: OrderSwapNetwork.liquid,
-            outNetwork: OrderSwapNetwork.bitcoin,
-            destinationAddress: 'tb1-destination',
-            fallbackAddress: 'tlq1-fallback',
-            purpose: OrderSwapPurpose.sendCrossChain,
-            environment: environment,
-            sourceWalletId: 'wallet-1',
-            note: 'transfer',
-            quotedCounterpartAmountSat: BigInt.from(101000),
-          ),
-        ).thenAnswer((_) async => Ok(_record(environment: environment)));
-        final result = await usecase.execute(
-          walletId: 'wallet-1',
-          destinationAddress: 'tb1-destination',
-          destinationIsTestnet: isTestnet,
-          amountSat: 100000,
+    test('$network creates Liquid to Bitcoin with a Liquid fallback', () async {
+      when(() => getWallet.read('wallet-1'))
+          .thenAnswer((_) async => Ok(_wallet(network)));
+      when(() => getReceiveAddress.receiveAddress(walletId: 'wallet-1'))
+          .thenAnswer((_) async => Ok(_address('tlq1-fallback')));
+      when(
+        () => swapFacade.createOrder(
+          amountSat: BigInt.from(100000),
           isInAmountFixed: false,
+          inNetwork: OrderSwapNetwork.liquid,
+          outNetwork: OrderSwapNetwork.bitcoin,
+          destinationAddress: 'tb1-destination',
+          fallbackAddress: 'tlq1-fallback',
+          purpose: OrderSwapPurpose.sendCrossChain,
+          network: network,
+          sourceWalletId: 'wallet-1',
           note: 'transfer',
           quotedCounterpartAmountSat: BigInt.from(101000),
-        );
+        ),
+      ).thenAnswer((_) async => Ok(_record(network: network)));
+      final result = await usecase.execute(
+        walletId: 'wallet-1',
+        destinationAddress: 'tb1-destination',
+        destinationIsTestnet: isTestnet,
+        amountSat: 100000,
+        isInAmountFixed: false,
+        note: 'transfer',
+        quotedCounterpartAmountSat: BigInt.from(101000),
+      );
 
-        expect(result, isA<Ok<OrderSwapRecord, SendFailure>>());
-      },
-    );
+      expect(result, isA<Ok<OrderSwapRecord, SendFailure>>());
+    });
   }
 
   test('creates Bitcoin to Liquid with a Bitcoin fallback', () async {
@@ -123,7 +117,7 @@ void main() {
         destinationAddress: 'tlq1-destination',
         fallbackAddress: 'tb1-fallback',
         purpose: OrderSwapPurpose.sendCrossChain,
-        environment: OrderSwapEnvironment.testnet,
+        network: BitcoinNetwork.testnet,
         sourceWalletId: 'wallet-1',
         quotedCounterpartAmountSat: BigInt.from(101000),
         note: null,
@@ -182,18 +176,17 @@ WalletAddress _address(String address) => WalletAddress(
   updatedAt: DateTime.utc(2026),
 );
 
-OrderSwapRecord _record({
-  OrderSwapEnvironment environment = OrderSwapEnvironment.testnet,
-}) => OrderSwapRecord(
-  localId: 'local-1',
-  purpose: OrderSwapPurpose.sendCrossChain,
-  environment: environment,
-  inNetwork: OrderSwapNetwork.liquid,
-  outNetwork: OrderSwapNetwork.bitcoin,
-  isInAmountFixed: false,
-  requestedAmountSat: BigInt.from(100000),
-  destination: 'destination',
-  fallback: 'fallback',
-  createdAt: DateTime.utc(2026),
-  localStatus: OrderSwapLocalStatus.creating,
-);
+OrderSwapRecord _record({Network network = LiquidNetwork.testnet}) =>
+    OrderSwapRecord(
+      localId: 'local-1',
+      purpose: OrderSwapPurpose.sendCrossChain,
+      network: network,
+      inNetwork: OrderSwapNetwork.liquid,
+      outNetwork: OrderSwapNetwork.bitcoin,
+      isInAmountFixed: false,
+      requestedAmountSat: BigInt.from(100000),
+      destination: 'destination',
+      fallback: 'fallback',
+      createdAt: DateTime.utc(2026),
+      localStatus: OrderSwapLocalStatus.creating,
+    );

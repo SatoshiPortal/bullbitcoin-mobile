@@ -1,5 +1,11 @@
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show
+        BitcoinNetwork,
+        LiquidNetwork,
+        Network,
+        NetworkEnv,
+        NetworkPersistenceCode;
 import 'package:rust_bindings/boltz.dart' as native;
 import 'package:swaps/swaps.dart';
 import 'package:test/test.dart';
@@ -31,20 +37,51 @@ class _Electrum extends ReproElectrumBackend {
   }) => operation(isLiquid ? _liquid : _bitcoin);
 }
 
+String _identityBlob(String blob) => blob;
+
 void main() {
+  setUpAll(() {
+    registerFallbackValue(<Network>{});
+    registerFallbackValue(_identityBlob);
+  });
+
   for (final btcToLbtc in [true, false]) {
     final type = btcToLbtc
         ? SwapType.bitcoinToLiquid
         : SwapType.liquidToBitcoin;
+    final Network chainNetwork = btcToLbtc
+        ? BitcoinNetwork.regtest
+        : LiquidNetwork.regtest;
     group(type.name, () {
       late BoltzSwapRepository repository;
 
       setUp(() {
         final storage = _Storage();
         final chain = _ChainSwap();
-        when(() => storage.isRegtestStore).thenReturn(true);
-        when(() => storage.fetchChainSwap('swap'))
-            .thenAnswer((_) async => chain);
+        // A chain swap names its sending side first, so the stored row of a
+        // liquidToBitcoin swap lives on Liquid. Both the resolved network and
+        // the blob read below follow that row.
+        when(() => storage.fetchUnique(any(), 'swap')).thenAnswer(
+          (_) async => SwapModel.chain(
+            id: 'swap',
+            type: type.name,
+            status: SwapStatus.pending.name,
+            network: chainNetwork.persistenceCode,
+            keyIndex: 0,
+            creationTime: 0,
+            sendWalletId: 'send-wallet',
+            receiveWalletId: 'receive-wallet',
+            paymentAddress: 'address',
+            paymentAmount: 100000,
+          ),
+        );
+        when(
+          () => storage.fetchChainSwap(
+            chainNetwork,
+            'swap',
+            onLoad: any(named: 'onLoad'),
+          ),
+        ).thenAnswer((_) async => chain);
         when(() => chain.direction).thenReturn(
           btcToLbtc
               ? native.ChainSwapDirection.btcToLbtc

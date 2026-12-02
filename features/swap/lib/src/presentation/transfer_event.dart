@@ -76,6 +76,8 @@ sealed class TransferEvent with _$TransferEvent {
   ) = TransferOrderSwapUpdated;
   const factory TransferEvent.boltzSwapUpdated(Swap swap) =
       TransferBoltzSwapUpdated;
+  const factory TransferEvent.boltzSwapWatchFailed(SwapsFailure failure) =
+      TransferBoltzSwapWatchFailed;
   const factory TransferEvent.receiveTransactionUpdated(
     WalletTransaction transaction,
   ) = TransferReceiveTransactionUpdated;

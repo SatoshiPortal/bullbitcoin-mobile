@@ -67,15 +67,11 @@
             "dsl_features": []
           },
           {
-            "name": "is_testnet",
-            "getter_name": "isTestnet",
-            "moor_type": "bool",
+            "name": "network",
+            "getter_name": "network",
+            "moor_type": "string",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "CHECK (\"is_testnet\" IN (0, 1))",
-            "dialectAwareDefaultConstraints": {
-              "sqlite": "CHECK (\"is_testnet\" IN (0, 1))"
-            },
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
@@ -333,6 +329,7 @@
         "without_rowid": false,
         "constraints": [],
         "explicit_pk": [
+          "network",
           "id"
         ]
       }
@@ -397,6 +394,16 @@
             "dsl_features": [
               "auto-increment"
             ]
+          },
+          {
+            "name": "network",
+            "getter_name": "network",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           },
           {
             "name": "enabled",
@@ -526,6 +533,25 @@
           "id"
         ]
       }
+    },
+    {
+      "id": 4,
+      "references": [
+        2
+      ],
+      "type": "index",
+      "data": {
+        "on": 2,
+        "name": "auto_swap_network",
+        "sql": null,
+        "unique": true,
+        "columns": [
+          {
+            "column": "network",
+            "order_by": null
+          }
+        ]
+      }
     }
   ],
   "fixed_sql": [
@@ -534,7 +560,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"swaps\" (\"id\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"direction\" TEXT NOT NULL, \"status\" TEXT NOT NULL, \"is_testnet\" INTEGER NOT NULL CHECK (\"is_testnet\" IN (0, 1)), \"key_index\" INTEGER NOT NULL, \"creation_time\" INTEGER NOT NULL, \"completion_time\" INTEGER NULL, \"receive_wallet_id\" TEXT NULL, \"send_wallet_id\" TEXT NULL, \"invoice\" TEXT NULL, \"payment_address\" TEXT NULL, \"payment_amount\" INTEGER NULL, \"receive_address\" TEXT NULL, \"receive_txid\" TEXT NULL, \"send_txid\" TEXT NULL, \"preimage\" TEXT NULL, \"refund_address\" TEXT NULL, \"refund_txid\" TEXT NULL, \"boltz_fees\" INTEGER NULL, \"lockup_fees\" INTEGER NULL, \"claim_fees\" INTEGER NULL, \"refund_fees\" INTEGER NULL, \"server_network_fees\" INTEGER NULL, \"was_direct_payment\" INTEGER NOT NULL DEFAULT 0 CHECK (\"was_direct_payment\" IN (0, 1)), \"recovered\" INTEGER NOT NULL DEFAULT 0 CHECK (\"recovered\" IN (0, 1)), \"pending_lockup_tx\" TEXT NULL, \"pending_lockup_txid\" TEXT NULL, \"provider\" TEXT NOT NULL DEFAULT 'boltz', PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"swaps\" (\"id\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"direction\" TEXT NOT NULL, \"status\" TEXT NOT NULL, \"network\" TEXT NOT NULL, \"key_index\" INTEGER NOT NULL, \"creation_time\" INTEGER NOT NULL, \"completion_time\" INTEGER NULL, \"receive_wallet_id\" TEXT NULL, \"send_wallet_id\" TEXT NULL, \"invoice\" TEXT NULL, \"payment_address\" TEXT NULL, \"payment_amount\" INTEGER NULL, \"receive_address\" TEXT NULL, \"receive_txid\" TEXT NULL, \"send_txid\" TEXT NULL, \"preimage\" TEXT NULL, \"refund_address\" TEXT NULL, \"refund_txid\" TEXT NULL, \"boltz_fees\" INTEGER NULL, \"lockup_fees\" INTEGER NULL, \"claim_fees\" INTEGER NULL, \"refund_fees\" INTEGER NULL, \"server_network_fees\" INTEGER NULL, \"was_direct_payment\" INTEGER NOT NULL DEFAULT 0 CHECK (\"was_direct_payment\" IN (0, 1)), \"recovered\" INTEGER NOT NULL DEFAULT 0 CHECK (\"recovered\" IN (0, 1)), \"pending_lockup_tx\" TEXT NULL, \"pending_lockup_txid\" TEXT NULL, \"provider\" TEXT NOT NULL DEFAULT 'boltz', PRIMARY KEY (\"network\", \"id\"));"
         }
       ]
     },
@@ -552,7 +578,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"auto_swap\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"enabled\" IN (0, 1)), \"balance_threshold_sats\" INTEGER NOT NULL, \"trigger_balance_sats\" INTEGER NOT NULL, \"fee_threshold_percent\" REAL NOT NULL, \"block_till_next_execution\" INTEGER NOT NULL DEFAULT 0 CHECK (\"block_till_next_execution\" IN (0, 1)), \"always_block\" INTEGER NOT NULL DEFAULT 0 CHECK (\"always_block\" IN (0, 1)), \"recipient_wallet_id\" TEXT NULL, \"show_warning\" INTEGER NOT NULL DEFAULT 1 CHECK (\"show_warning\" IN (0, 1)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"auto_swap\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"network\" TEXT NOT NULL, \"enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"enabled\" IN (0, 1)), \"balance_threshold_sats\" INTEGER NOT NULL, \"trigger_balance_sats\" INTEGER NOT NULL, \"fee_threshold_percent\" REAL NOT NULL, \"block_till_next_execution\" INTEGER NOT NULL DEFAULT 0 CHECK (\"block_till_next_execution\" IN (0, 1)), \"always_block\" INTEGER NOT NULL DEFAULT 0 CHECK (\"always_block\" IN (0, 1)), \"recipient_wallet_id\" TEXT NULL, \"show_warning\" INTEGER NOT NULL DEFAULT 1 CHECK (\"show_warning\" IN (0, 1)));"
         }
       ]
     },
@@ -562,6 +588,15 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"legacy_import_receipts\" (\"id\" TEXT NOT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "auto_swap_network",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX auto_swap_network ON auto_swap (network)"
         }
       ]
     }

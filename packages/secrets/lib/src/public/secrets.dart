@@ -256,6 +256,22 @@ final class Secrets {
             );
       });
 
+  /// Whether [words] and [passphrase] derive [expected], without reading or writing the keystore.
+  ///
+  /// Unlike the rest of this class it needs no store and no session: it is the comparison for a value the caller already holds, such as a candidate it is about to import or a phrase read from a previous install. Derivation, comparison and the wipe of the seed happen inside one isolate, so no material survives the call and only the boolean crosses back. Invalid words return [InvalidMnemonicFailure].
+  @useResult
+  static Future<Result<bool, SecretFailure>> matchesFingerprint({
+    required List<String> words,
+    required Language language,
+    String? passphrase,
+    required Fingerprint expected,
+  }) => SecretRepository.matchesFingerprint(
+    words: words,
+    language: language,
+    passphrase: passphrase,
+    expected: expected,
+  );
+
   // ----------------------------------------------------------------- restore
 
   /// RecoverBull vault restoration and stateless backup verification.

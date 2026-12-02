@@ -7,6 +7,7 @@ import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:payjoin/payjoin.dart' as pdk;
+import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
 import 'support/test_codec.dart';
@@ -38,7 +39,10 @@ void main() {
                 throw const HttpException('unreachable');
               },
         );
-        datasource.fetchDirectoryKeys(timeout: budget);
+        datasource.fetchDirectoryKeys(
+          network: BitcoinNetwork.mainnet,
+          timeout: budget,
+        );
         clock.flushMicrotasks();
         expect(stageTimeouts, isNotEmpty);
         for (final stageTimeout in stageTimeouts) {
@@ -77,7 +81,9 @@ void main() {
               );
             },
       );
-      datasource.fetchDirectoryKeys().then((keys) => result = keys);
+      datasource
+          .fetchDirectoryKeys(network: BitcoinNetwork.mainnet)
+          .then((keys) => result = keys);
 
       clock.elapse(const Duration(seconds: 10));
       expect(result, isNotNull, reason: 'another pair answered within budget');
@@ -108,7 +114,9 @@ void main() {
               throw const HttpException('simulated timeout');
             },
       );
-      datasource.fetchDirectoryKeys().then((result) {
+      datasource.fetchDirectoryKeys(network: BitcoinNetwork.mainnet).then((
+        result,
+      ) {
         expect(result, isNull);
         completed = true;
       });
@@ -146,7 +154,9 @@ void main() {
               return pending.future;
             },
       );
-      datasource.fetchDirectoryKeys().then((result) {
+      datasource.fetchDirectoryKeys(network: BitcoinNetwork.mainnet).then((
+        result,
+      ) {
         expect(result, isNull);
         completed = true;
       });

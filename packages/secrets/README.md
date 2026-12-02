@@ -18,7 +18,7 @@ Explicit mnemonic import learns the parent identity, takes the same admission, r
 
 Generated from `lib/secrets.dart`; update with `make secrets-api-docs`.
 
-Each asynchronous `Future<Result<T, SecretFailure>>` is shown as `T`. Other returns are unchanged. `name:` denotes a required named argument; brackets denote optional arguments and show explicit defaults. Constructors, static members, Object methods and internal members are omitted. Synchronous capability groups are expanded; data and widget values remain leaves.
+Each asynchronous `Future<Result<T, SecretFailure>>` is shown as `T`. Other returns are unchanged. `name:` denotes a required named argument; brackets denote optional arguments and show explicit defaults. Constructors, static members other than the entry points marked `static`, Object methods and internal members are omitted. Synchronous capability groups are expanded; data and widget values remain leaves.
 
 ```text
 Secrets
@@ -44,14 +44,16 @@ Secrets
 |   |-- arkFingerprint(words:) -> Fingerprint
 |   |-- bitcoinDescriptors(words:, language:, [passphrase:], network:, scriptTypes:) -> Map<ScriptType, ({String external, String internal})>
 |   `-- matchesBitcoinDescriptors(words:, language:, [passphrase:], network:, scriptType:, expected:) -> bool
+|-- static matchesFingerprint(words:, language:, [passphrase:], expected:) -> bool
 |-- recoverbull
 |   |-- restore(vault:, key:, [passphrase:], [allowUnverified: false]) -> RestoredVault
 |   `-- fingerprint(vault:, key:, [passphrase:]) -> Fingerprint
-`-- databaseKeys(module:)
-    |-- open(name:, file:, [existingSchemaVersion:]) -> Future<Result<QueryExecutor, DatabaseOpenFailure>>
-    |-- getOrCreate(name:) -> DatabaseKey
-    |-- get(name:) -> DatabaseKey
-    `-- reset(name:) -> void
+|-- databaseKeys(module:)
+|   |-- open(name:, file:, [existingSchemaVersion:]) -> Future<Result<QueryExecutor, DatabaseOpenFailure>>
+|   |-- getOrCreate(name:) -> DatabaseKey
+|   |-- get(name:) -> DatabaseKey
+|   `-- reset(name:) -> void
+`-- static databaseOpener(module:, name:, file:, schema:, deferred:, unavailable:) -> Future<Result<QueryExecutor, F>> Function() Function(bool)
 ```
 
 ```text
@@ -216,9 +218,13 @@ RecoverBull creation, restoration and backup inspection use the package. Decrypt
 
 ## Legacy owner keychains
 
-`Secrets.silentPaymentKeychain` and `swapKeychain` expose closed handles. The legacy Exchange records are read only during migration under an exclusive admission. The PIN entries have no runtime capability: the access verifier lives in the inventory, and the legacy entries are read only by the import and the retirement. All operations return `Result<…, SecretFailure>`. Silent Payments owns only its backend and auto-scan settings. Swaps accepts only full legacy `swap_` keys, including `swap_regtest_`, and rejects other namespaces before storage access. No capability lists the keychain or accepts a caller-selected prefix.
+`Secrets.silentPaymentKeychain` and `swapKeychain` expose closed handles. The legacy Exchange records are read only during migration under an exclusive admission. The PIN entries have no runtime capability: the access verifier lives in the inventory, and the legacy entries are read only by the import and the retirement. All operations return `Result<…, SecretFailure>`. Silent Payments owns only its backend and auto-scan settings. Swaps accepts only the closed legacy `swap_` key formats used for canonical network-qualified blobs, master keys and the shared fingerprint counter, and rejects other namespaces before storage access. No capability lists the keychain or accepts a caller-selected prefix.
 
 The explicit legacy PIN key allowance is `securityKey`. The remaining fixed keys are `failedUnlockAttemptsKey`, `unlockLockedUntilKey`, `exchange_api_key`, `exchange_api_key_testnet`, `sp_backend_config` and `sp_auto_scan_enabled`. The handles access these entries in place with Android `resetOnError: false` and `migrateOnAlgorithmChange: false`, and iOS `first_unlock_this_device`. Moving SP configuration to another store would require a separate migration. Exchange owns its diagnostics without duplicate keychain reporting.
+
+## Reading a previous install's phrases
+
+Reading the previous install's FSS9 recovery phrases is not this package's job: that capability and its Android plugin live in `features/legacy_rescue`, which composes the rescue over the generic comparison this package keeps — `Secrets.matchesFingerprint` answers, without a store or a session, whether words and a passphrase derive a given fingerprint.
 
 ## Encrypted wallet inventory
 

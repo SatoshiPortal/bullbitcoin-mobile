@@ -19,7 +19,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   final RecoverBullDatabase _database;
   final bool durable;
   final DateTime Function() _now;
-  final ({Uri server, RecoverBullPermissionPort permission})? _configuration;
+  final RecoverBullPermissionPort? _permission;
 
   @visibleForTesting
   BackupMetadataRepositoryImpl(
@@ -27,56 +27,72 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     this.durable = true,
     DateTime Function()? clock,
   }) : _now = clock ?? DateTime.now,
-       _configuration = null;
+       _permission = null;
 
+  /// The permission port resolves the server for the active network on every
+  /// call; the repository never holds a server or a path of its own.
   BackupMetadataRepositoryImpl.configured(
     this._database, {
-    required Uri server,
     required RecoverBullPermissionPort permission,
   }) : durable = true,
        _now = DateTime.now,
-       _configuration = (server: server, permission: permission);
+       // ignore: prefer_initializing_formals
+       _permission = permission;
 
   Future<RecoverbullStateData> _state() =>
       _database.select(_database.recoverbullState).getSingle();
 
   @override
-  Future<Result<BackupSettings, RecoverBullFailure>> settings() =>
-      _guard(() async {
-        final state = await _state();
-        final configuration = _configuration;
-        if (configuration != null) {
-          return (await configuration.permission.readPermission()).map(
-            (permission) => BackupSettings(
-              server: configuration.server,
-              permissionGranted: permission.granted,
-              monitoringEnabled: state.monitoringEnabled,
-              generation: state.generation,
-              permissionRevision: permission.revision,
-              serverEditable: false,
-            ),
-          );
+  Future<Result<BackupSettings, RecoverBullFailure>> settings() => _guard(
+    () async {
+      final state = await _state();
+      final permission = _permission;
+      if (permission != null) {
+        switch (await permission.readPermission()) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            final server = value.server;
+            // The resolved endpoint comes from the environment owner, so a
+            // policy mismatch is a recoverable configuration failure rather
+            // than an Error escaping the entity's validating constructor.
+            if (!isValidRecoverBullServerUrl(server, network: value.network)) {
+              return const Err(VaultInvalidFailure());
+            }
+            return Ok(
+              BackupSettings(
+                server: server,
+                network: value.network,
+                permissionGranted: value.granted,
+                monitoringEnabled: state.monitoringEnabled,
+                generation: state.generation,
+                permissionRevision: value.revision,
+                serverEditable: false,
+              ),
+            );
         }
-        final server = Uri.tryParse(state.server);
-        if (server == null || !isValidRecoverBullServerUrl(server)) {
-          return const Err(VaultStorageFailure());
-        }
-        return Ok(
-          BackupSettings(
-            server: server,
-            permissionGranted: state.permissionGranted,
-            monitoringEnabled: durable && state.monitoringEnabled,
-            generation: state.generation,
-          ),
-        );
-      });
+      }
+      final server = Uri.tryParse(state.server);
+      if (server == null || !isValidRecoverBullServerUrl(server)) {
+        return const Err(VaultStorageFailure());
+      }
+      return Ok(
+        BackupSettings(
+          server: server,
+          permissionGranted: state.permissionGranted,
+          monitoringEnabled: durable && state.monitoringEnabled,
+          generation: state.generation,
+        ),
+      );
+    },
+  );
 
   @override
   Future<Result<void, RecoverBullFailure>> importLegacy(
     LegacyBackupSettings settings,
   ) => _guard(
     () => _database.transaction(() async {
-      if (!durable || _configuration != null) return const Ok(null);
+      if (!durable || _permission != null) return const Ok(null);
       final state = await _state();
       if (state.legacyImportComplete) return const Ok(null);
       await _database
@@ -96,7 +112,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   @override
   Future<Result<void, RecoverBullFailure>> changeServer(Uri server) => _guard(
     () => _database.transaction(() async {
-      if (_configuration != null) return const Err(VaultInvalidFailure());
+      if (_permission != null) return const Err(VaultInvalidFailure());
       if (!isValidRecoverBullServerUrl(server)) {
         return const Err(VaultInvalidFailure());
       }
@@ -118,13 +134,17 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
 
   @override
   Future<Result<void, RecoverBullFailure>> acceptServer(Uri displayedServer) =>
-      _guard(() {
-        final configuration = _configuration;
-        if (configuration != null) {
-          if (displayedServer != configuration.server) {
-            return Future.value(const Err(VaultContextChangedFailure()));
+      _guard(() async {
+        final permission = _permission;
+        if (permission != null) {
+          switch (await permission.readPermission()) {
+            case Err(:final failure):
+              return Err(failure);
+            case Ok(:final value) when value.server != displayedServer:
+              return const Err(VaultContextChangedFailure());
+            case Ok():
+              return permission.savePermission(displayedServer, true);
           }
-          return configuration.permission.savePermission(true);
         }
         return _database.transaction(() async {
           final state = await _state();
@@ -155,7 +175,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
               .write(
                 RecoverbullStateCompanion(
                   monitoringEnabled: Value(enabled),
-                  legacyImportComplete: _configuration == null
+                  legacyImportComplete: _permission == null
                       ? const Value(true)
                       : const Value.absent(),
                   generation: Value(state.generation + 1),

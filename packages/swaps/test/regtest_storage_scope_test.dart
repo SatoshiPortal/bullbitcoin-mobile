@@ -9,13 +9,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/data/db/boltz_swaps_database.dart';
 import 'package:swaps/src/data/db/drift_swap_row_store.dart';
 import 'package:swaps/src/util.dart';
 import 'package:test/test.dart';
-
-const _legacy = bool.fromEnvironment('LEGACY_STORAGE_BASELINE');
 
 class _BtcSwap extends Mock implements native.BtcLnSwap {}
 
@@ -46,116 +45,85 @@ class _Keychain extends ReproKeychainBackend {
   }
 }
 
-SwapStorage _regtest(
-  SwapStorage canonical,
-  SwapRowStore rows,
-  _Keychain keychain,
-) {
-  if (_legacy) return SwapStorage(rows: rows, secrets: keychain.capability);
-  // Dynamic invocation keeps the original750 test compilable. Only the old
-  // constructor selection changes; allocator code/counter/assertions are real.
-  final dynamic owner = canonical;
-  return owner.regtestView(rows: rows) as SwapStorage;
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test(
-    'testnet and regtest stores share one allocation authority per fingerprint',
-    () async {
-      final directory = await Directory.systemTemp.createTemp('swap-scope-');
-      final productionDb = BoltzSwapsDatabase(
-        NativeDatabase(File('${directory.path}/production.sqlite')),
-      );
-      final regtestDb = BoltzSwapsDatabase(
-        NativeDatabase(File('${directory.path}/regtest.sqlite')),
-      );
-      addTearDown(() async {
-        await productionDb.close();
-        await regtestDb.close();
-        await directory.delete(recursive: true);
-      });
-      final keychain = _Keychain();
-      final testnet = SwapStorage(
-        rows: DriftSwapRowStore(productionDb),
-        secrets: keychain.capability,
-      );
-      final regtest = _regtest(testnet, DriftSwapRowStore(regtestDb), keychain);
-      expect(identical(testnet, regtest), isFalse);
-      await testnet.setSwapKeyIndex('00000001', 0);
-      keychain.holdFirstCounterRead = true;
-      final oldCreateRange = testnet.reserveSwapKeyIndex('00000001', 2, 0);
-      await keychain.firstCounterRead.future;
-      final newCreateRange = regtest.reserveSwapKeyIndex('00000001', 1, 0);
-      await pumpEventQueue();
-      keychain.releaseCounterRead.complete();
-      final oldStart = await oldCreateRange;
-      final newStart = await newCreateRange;
-      expect(
-        {oldStart, oldStart + 1}.contains(newStart),
-        isFalse,
-        reason:
-            'Distinct environment stores must never reuse a child-key range',
-      );
-      expect(await testnet.getSwapKeyIndex('00000001'), 3);
-      expect(await regtest.getSwapKeyIndex('00000001'), 3);
-      expect(
-        keychain.values.keys.where(
-          (key) => key.startsWith('swap_master_key_index_'),
-        ),
-        ['swap_master_key_index_00000001'],
-      );
-    },
-  );
+  test('one store serializes allocation authority per fingerprint', () async {
+    final directory = await Directory.systemTemp.createTemp('swap-scope-');
+    final db = BoltzSwapsDatabase(
+      NativeDatabase(File('${directory.path}/swaps.sqlite')),
+    );
+    addTearDown(() async {
+      await db.close();
+      await directory.delete(recursive: true);
+    });
+    final keychain = _Keychain();
+    final storage = SwapStorage(
+      rows: DriftSwapRowStore(db),
+      secrets: keychain.capability,
+    );
+    await storage.setSwapKeyIndex('00000001', 0);
+    keychain.holdFirstCounterRead = true;
+    final oldCreateRange = storage.reserveSwapKeyIndex('00000001', 2, 0);
+    await keychain.firstCounterRead.future;
+    final newCreateRange = storage.reserveSwapKeyIndex('00000001', 1, 0);
+    await pumpEventQueue();
+    keychain.releaseCounterRead.complete();
+    final oldStart = await oldCreateRange;
+    final newStart = await newCreateRange;
+    expect(
+      {oldStart, oldStart + 1}.contains(newStart),
+      isFalse,
+      reason: 'A concurrent creation must never reuse a child-key range',
+    );
+    expect(await storage.getSwapKeyIndex('00000001'), 3);
+    expect(
+      keychain.values.keys.where(
+        (key) => key.startsWith('swap_master_key_index_'),
+      ),
+      ['swap_master_key_index_00000001'],
+    );
+  });
+
+  test('blob reads and deletes use the network-qualified namespace', () async {
+    final db = BoltzSwapsDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final keychain = _Keychain();
+    final storage = SwapStorage(
+      rows: DriftSwapRowStore(db),
+      secrets: keychain.capability,
+    );
+    await expectLater(
+      storage.readSwapBlob(
+        BitcoinNetwork.mainnet,
+        'public-id',
+        onLoad: (blob) => blob,
+      ),
+      throwsA(isA<SwapsException>()),
+    );
+    expect(keychain.keysRead.last, 'swap_bitcoinMainnet_public-id');
+
+    keychain.values['swap_bitcoinMainnet_public-id'] = 'bitcoin-placeholder';
+    keychain.values['swap_liquidMainnet_public-id'] = 'liquid-placeholder';
+    await storage.deleteFromSecureStorage(BitcoinNetwork.mainnet, 'public-id');
+    expect(
+      keychain.values['swap_liquidMainnet_public-id'],
+      'liquid-placeholder',
+    );
+    expect(
+      keychain.values.containsKey('swap_bitcoinMainnet_public-id'),
+      isFalse,
+    );
+  });
 
   test(
-    'regtest blob reads and deletes never use the production namespace',
+    'all three native blob writers use the network-qualified namespace',
     () async {
-      final productionDb = BoltzSwapsDatabase(NativeDatabase.memory());
-      final regtestDb = BoltzSwapsDatabase(NativeDatabase.memory());
-      addTearDown(productionDb.close);
-      addTearDown(regtestDb.close);
+      final db = BoltzSwapsDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
       final keychain = _Keychain();
-      final production = SwapStorage(
-        rows: DriftSwapRowStore(productionDb),
+      final storage = SwapStorage(
+        rows: DriftSwapRowStore(db),
         secrets: keychain.capability,
-      );
-      final regtest = _regtest(
-        production,
-        DriftSwapRowStore(regtestDb),
-        keychain,
-      );
-      await expectLater(
-        regtest.fetchBtcLnSwap('public-id'),
-        throwsA(isA<SwapsException>()),
-      );
-      expect(keychain.keysRead.last, 'swap_regtest_public-id');
-      keychain.values['swap_public-id'] = 'public-production-placeholder';
-      keychain.values['swap_regtest_public-id'] = 'public-regtest-placeholder';
-      await regtest.deleteFromSecureStorage('public-id');
-      expect(
-        keychain.values['swap_public-id'],
-        'public-production-placeholder',
-      );
-      expect(keychain.values.containsKey('swap_regtest_public-id'), isFalse);
-    },
-  );
-  test(
-    'all three native blob writers use only the regtest namespace',
-    () async {
-      final productionDb = BoltzSwapsDatabase(NativeDatabase.memory());
-      final regtestDb = BoltzSwapsDatabase(NativeDatabase.memory());
-      addTearDown(productionDb.close);
-      addTearDown(regtestDb.close);
-      final keychain = _Keychain();
-      final canonical = SwapStorage(
-        rows: DriftSwapRowStore(productionDb),
-        secrets: keychain.capability,
-      );
-      final regtest = _regtest(
-        canonical,
-        DriftSwapRowStore(regtestDb),
-        keychain,
       );
       final btc = _BtcSwap();
       final liquid = _LiquidSwap();
@@ -166,13 +134,13 @@ void main() {
       when(liquid.toJson).thenAnswer((_) async => '{}');
       when(() => chain.id).thenReturn('chain');
       when(chain.toJson).thenAnswer((_) async => '{}');
-      await regtest.storeBtcLnSwap(btc);
-      await regtest.storeLbtcLnSwap(liquid);
-      await regtest.storeChainSwap(chain);
+      await storage.storeBtcLnSwap(BitcoinNetwork.regtest, btc);
+      await storage.storeLbtcLnSwap(LiquidNetwork.regtest, liquid);
+      await storage.storeChainSwap(BitcoinNetwork.regtest, chain);
       expect(keychain.values.keys.toSet(), {
-        'swap_regtest_btc',
-        'swap_regtest_liquid',
-        'swap_regtest_chain',
+        'swap_bitcoinRegtest_btc',
+        'swap_liquidRegtest_liquid',
+        'swap_bitcoinRegtest_chain',
       });
     },
   );

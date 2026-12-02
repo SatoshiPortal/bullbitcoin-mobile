@@ -239,7 +239,12 @@ final class _PreparedPreferences implements PreparedOwner {
           }
         }
         if (!await _writeStandaloneConsent(
-          (consent as Ok<bool?, LegacyImportFailure>).value,
+          (consent
+                  as Ok<
+                    ({String serverUrl, bool granted})?,
+                    LegacyImportFailure
+                  >)
+              .value,
         )) {
           return false;
         }
@@ -287,29 +292,38 @@ final class _PreparedPreferences implements PreparedOwner {
         .isEmpty;
   }
 
-  Future<Result<bool?, LegacyImportFailure>> _readStandaloneConsent() async {
+  /// A completed standalone source takes precedence over the root projection.
+  /// Consent for another URL is discarded, but an explicit default-URL denial
+  /// must remain: otherwise the root grant would resurrect obsolete consent.
+  Future<Result<({String serverUrl, bool granted})?, LegacyImportFailure>>
+  _readStandaloneConsent() async {
     final read = readStandalonePermission;
     if (read == null) return const Ok(null);
-    return (await read()).map(
-      (consent) => consent == null
-          ? null
-          : consent.permissionGranted &&
-                consent.sourceUrl == defaultRecoverBullServerUrl,
-    );
+    return (await read()).map((consent) {
+      if (consent == null) return null;
+      return (
+        serverUrl: defaultRecoverBullServerUrl,
+        granted:
+            consent.sourceUrl == defaultRecoverBullServerUrl &&
+            consent.permissionGranted,
+      );
+    });
   }
 
-  Future<bool> _writeStandaloneConsent(bool? consent) async {
+  Future<bool> _writeStandaloneConsent(
+    ({String serverUrl, bool granted})? consent,
+  ) async {
     if (consent == null) return true;
-    final row = ['default', consent ? 1 : 0];
+    final row = [consent.serverUrl, consent.granted ? 1 : 0];
     await store.database.customStatement(
       'INSERT INTO recoverbull_permission_overrides '
-      '(family, is_permission_granted) VALUES (?, ?)',
+      '(server_url, is_permission_granted) VALUES (?, ?)',
       row,
     );
     final rows = await store.database
         .customSelect(
-          'SELECT family, is_permission_granted '
-          'FROM recoverbull_permission_overrides ORDER BY family',
+          'SELECT server_url, is_permission_granted '
+          'FROM recoverbull_permission_overrides ORDER BY server_url',
         )
         .get();
     return _sameRawValues([
@@ -381,7 +395,12 @@ final class _PreparedPreferences implements PreparedOwner {
               }
             }
             if (!await _writeStandaloneConsent(
-              (consent as Ok<bool?, LegacyImportFailure>).value,
+              (consent
+                      as Ok<
+                        ({String serverUrl, bool granted})?,
+                        LegacyImportFailure
+                      >)
+                  .value,
             )) {
               throw const _FreshConflict();
             }

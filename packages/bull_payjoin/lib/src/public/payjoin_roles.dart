@@ -53,12 +53,22 @@ abstract interface class PayjoinSessions {
     PayjoinSessionFilter filter,
   );
 
+  /// Session updates, optionally narrowed to [sessionIds] and to one
+  /// [network]. An id is only unique within its network, so a caller holding
+  /// an id must also pass its network to avoid hearing another network's
+  /// session of the same id.
   Stream<Result<PayjoinSession, PayjoinFailure>> watch({
     Set<String>? sessionIds,
+    BitcoinNetwork? network,
   });
 
+  /// The outpoints [network]'s unfinished sessions hold, and only those: a
+  /// txid/vout is an identity per chain, so another network's session must
+  /// never freeze this network's coin selection.
   @useResult
-  Future<Result<Set<Outpoint>, PayjoinFailure>> reservedOutpoints();
+  Future<Result<Set<Outpoint>, PayjoinFailure>> reservedOutpoints({
+    required BitcoinNetwork network,
+  });
 
   /// The session's transaction the network already knows (its original or
   /// its payjoin transaction, after a fresh lookup), or null when neither is

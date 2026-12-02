@@ -20,19 +20,35 @@ abstract class PayjoinRepository {
   });
   Future<Payjoin?> getPayjoinById(String payjoinId);
   Future<List<Payjoin>> getPayjoinsByTxId(String txId);
-  Future<List<({String txId, int vout})>> getUtxosFrozenByOngoingPayjoins();
+
+  /// The outpoints [network]'s unfinished sessions hold.
+  ///
+  /// An outpoint is only an identity together with its chain: the same
+  /// txid/vout can exist on another network, whose session must never freeze
+  /// this one's coin selection.
+  Future<List<({String txId, int vout})>> getUtxosFrozenByOngoingPayjoins({
+    required BitcoinNetwork network,
+  });
 
   /// The inputs of [getUtxosFrozenByOngoingPayjoins], each with its session.
-  Future<List<PayjoinInputReservation>> getInputReservations();
+  ///
+  /// [network] narrows the read; left null every network's reservations are
+  /// returned, because each value carries the network that owns it.
+  Future<List<PayjoinInputReservation>> getInputReservations({
+    BitcoinNetwork? network,
+  });
 
-  /// Discovers a directory and the OHTTP keys it publishes for a receiver that
-  /// [isTrade] describes, refusing before the network when the policy does not
-  /// permit that receiver.
+  /// Discovers a directory and the OHTTP keys it publishes on [network] for a
+  /// receiver that [isTrade] describes, refusing before the network when the
+  /// policy does not permit that receiver.
   ///
   /// Kept apart from [createPayjoinReceiver] so the caller can run discovery
   /// alongside its own fee estimate: creation then takes the prepared
   /// [ReceiverDirectory] and makes no network request of its own.
-  Future<ReceiverDirectory?> discoverReceiverDirectory({required bool isTrade});
+  Future<ReceiverDirectory?> discoverReceiverDirectory({
+    required BitcoinNetwork network,
+    required bool isTrade,
+  });
 
   /// [amountSat] pins the amount inside the generated BIP21 URI, for callers
   /// that know it upfront and cannot revise the URI later. Left null, the URI
@@ -41,7 +57,7 @@ abstract class PayjoinRepository {
   /// [directory] is the result of [discoverReceiverDirectory].
   Future<PayjoinReceiver> createPayjoinReceiver({
     required String walletId,
-    required bool isTestnet,
+    required BitcoinNetwork network,
     required String address,
     required BigInt maxFeeRateSatPerVb,
     required int expireAfterSec,
@@ -51,7 +67,7 @@ abstract class PayjoinRepository {
   });
   Future<PayjoinSender> createPayjoinSender({
     required String walletId,
-    required bool isTestnet,
+    required BitcoinNetwork network,
     required String bip21,
     required String originalPsbt,
     required int amountSat,

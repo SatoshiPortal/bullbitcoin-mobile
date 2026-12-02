@@ -41,25 +41,21 @@ final class RecoverBullFeature {
     required Secrets secrets,
     required RecoverBullWalletPort wallets,
     required RecoverBullEnvironmentPort environment,
-    required Uri server,
     required RecoverBullPermissionPort permission,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
-    required bool regtest,
     required WalletInventory inventory,
     required ActiveEnvironmentReader activeEnvironment,
-    required RecoverBullWalletBackups normalBackups,
-    required RecoverBullWalletBackups regtestBackups,
+    required RecoverBullWalletBackups backups,
   }) async {
     final runtime = await RecoverBullRuntime.open(
       secrets: secrets,
       wallets: wallets,
       environment: environment,
-      server: server,
       permission: permission,
       routes: routes,
       clients: clients,
-      backups: regtest ? regtestBackups : normalBackups,
+      backups: backups,
     );
     final vaults = SecretsVaultRepository(secrets);
     return RecoverBullFeature._(
@@ -77,9 +73,7 @@ final class RecoverBullFeature {
         BackupWarningNeededUsecase(
           inventory: inventory,
           environment: activeEnvironment,
-          certificateRegtest: regtest,
-          readBackup: (id, {required regtest}) =>
-              (regtest ? regtestBackups : normalBackups).read(id),
+          readBackup: backups.read,
           status: runtime.readStatus.execute,
         ).execute,
       ),

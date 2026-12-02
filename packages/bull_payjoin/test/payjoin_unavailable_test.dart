@@ -38,7 +38,10 @@ void main() {
       payjoin.sessions.list(PayjoinSessionFilter()),
       failure,
     );
-    await _expectFailure(payjoin.sessions.reservedOutpoints(), failure);
+    await _expectFailure(
+      payjoin.sessions.reservedOutpoints(network: BitcoinNetwork.testnet),
+      failure,
+    );
     await _expectFailure(payjoin.sessions.inputReservations(), failure);
     await _expectFailure(
       payjoin.sessions.visibleTransaction('session'),

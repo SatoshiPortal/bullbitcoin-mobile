@@ -300,7 +300,7 @@ class SendCubit extends Cubit<SendState>
 
   StreamSubscription<Result<OrderSwapRecord, SendFailure>>?
   _orderSwapSubscription;
-  StreamSubscription<Swap>? _boltzSwapSubscription;
+  StreamSubscription<Result<Swap, SwapsFailure>>? _boltzSwapSubscription;
   StreamSubscription<Result<SendSource?, SendFailure>>?
   _selectedWalletSyncingSubscription;
   StreamSubscription<String>? _revisionsSubscription;
@@ -2836,9 +2836,20 @@ class SendCubit extends Cubit<SendState>
 
   void _watchBoltzSwap(String swapId) {
     _boltzSwapSubscription?.cancel();
-    _boltzSwapSubscription = _watchSwapUsecase
-        .execute(swapId)
-        .listen(_onBoltzSwapUpdated);
+    _boltzSwapSubscription = _watchSwapUsecase.execute(swapId).listen((result) {
+      if (isClosed) return;
+      switch (result) {
+        case Ok(:final value):
+          _onBoltzSwapUpdated(value);
+        case Err(:final failure):
+          // No send state models a stopped swap watch: the send keeps its last
+          // known swap and stops updating. Type only, so the shareable log
+          // carries no swap detail.
+          log.warning(
+            '[SendCubit] swap watch stopped (${failure.runtimeType})',
+          );
+      }
+    });
   }
 
   Future<void> _stopWatchingBoltzSwap() async {
@@ -2950,6 +2961,7 @@ class SendCubit extends Cubit<SendState>
           : await _resolveSelectedInputsUsecase.execute(
               outpoints: requiredOutpoints,
               availableUtxos: utxos,
+              network: wallet.network,
             );
       if (isStale()) return;
       final selectedUtxos = switch (selectionResolution) {
@@ -4066,7 +4078,7 @@ class SendCubit extends Cubit<SendState>
               signingTransaction: false,
             ),
           );
-          _watchPayjoin(payjoinSender.id);
+          _watchPayjoin(payjoinSender);
           // The directory did not take the original and the stored row cannot
           // pick up a proposal: settle now rather than at the session
           // deadline. A refusal leaves the armed session as is.
@@ -4292,10 +4304,7 @@ class SendCubit extends Cubit<SendState>
               (null, final saved?, false)
                   when order != null &&
                       lightningOrder?.sourceWalletId == wallet.id &&
-                      lightningOrder?.environment ==
-                          (wallet.network.isMainnet
-                              ? OrderSwapEnvironment.mainnet
-                              : OrderSwapEnvironment.testnet) =>
+                      lightningOrder?.network == wallet.network =>
                 await _spend.resumeLiquidPayin(
                   signedPset: saved,
                   walletId: wallet.id,
@@ -4322,10 +4331,7 @@ class SendCubit extends Cubit<SendState>
               (null, final saved?, final isPsbt?)
                   when order != null &&
                       lightningOrder?.sourceWalletId == wallet.id &&
-                      lightningOrder?.environment ==
-                          (wallet.network.isMainnet
-                              ? OrderSwapEnvironment.mainnet
-                              : OrderSwapEnvironment.testnet) =>
+                      lightningOrder?.network == wallet.network =>
                 await _spend.resumeBitcoinPayin(
                   signedPsbt: saved,
                   walletId: wallet.id,
@@ -4477,6 +4483,7 @@ class SendCubit extends Cubit<SendState>
         Ok(:final value) => (await _resolveSelectedInputsUsecase.execute(
           outpoints: requiredOutpoints,
           availableUtxos: value,
+          network: wallet.network,
         )).map((_) {}),
         Err(:final failure) => Err(failure),
       };
@@ -4907,7 +4914,7 @@ class SendCubit extends Cubit<SendState>
   /// - expired: terminal with nothing broadcast — the original-transaction
   ///   fallback itself also failed — return to confirm with a
   ///   broadcast-failure exception so the user can retry.
-  void _watchPayjoin(String payjoinId) {
+  void _watchPayjoin(PayjoinSenderSession payjoin) {
     _payjoinSubscription?.cancel();
     // Captured up front: the completion event fires arbitrarily later on a
     // background poll, so read these off state now rather than closing over
@@ -4915,7 +4922,7 @@ class SendCubit extends Cubit<SendState>
     final walletId = state.selectedWallet?.id;
     final userLabel = state.label;
     _payjoinSubscription = _watchPayjoinUsecase
-        .execute(ids: [payjoinId])
+        .execute(ids: [payjoin.id], network: payjoin.network)
         // A failed update is logged at the boundary and skipped here: losing one
         // poll must not tear down the subscription, and there is nothing to show
         // the user while the payjoin is still in flight.

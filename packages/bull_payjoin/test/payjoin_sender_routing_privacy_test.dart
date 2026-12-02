@@ -8,6 +8,7 @@ import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:dio/dio.dart';
 import 'package:payjoin/payjoin.dart' as pdk;
+import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
 import 'support/test_codec.dart';
@@ -54,7 +55,7 @@ void main() {
       await expectLater(
         datasource.createSender(
           walletId: 'fixture-wallet',
-          isTestnet: true,
+          network: BitcoinNetwork.testnet,
           bip21: _expiredBip21,
           originalPsbt: _originalPsbt,
           amountSat: 10000,
@@ -176,7 +177,7 @@ Future<void> _expectSenderRoutes({
       await expectLater(
         datasource.createSender(
           walletId: 'fixture-wallet',
-          isTestnet: true,
+          network: BitcoinNetwork.testnet,
           bip21: receiver.pjUri().asString(),
           originalPsbt: _originalPsbt,
           amountSat: 10000,

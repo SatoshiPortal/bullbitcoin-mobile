@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
+import 'dart:io' show TlsException;
 import 'dart:core' as core;
 import 'dart:math';
 import 'dart:typed_data';
@@ -9,19 +10,22 @@ import 'package:bull_payjoin/src/data/payjoin_input_pair_model.dart';
 import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:bull_payjoin/src/domain/payjoin_ports.dart'
     show PayjoinCodecPort, PayjoinLogCode, PayjoinLogRole;
+import 'package:bull_payjoin/src/domain/payjoin_regtest_profile.dart';
 import 'package:bull_payjoin/src/engine/payjoin_ownership.dart';
 import 'package:bull_payjoin/src/engine/directory_poller.dart';
 import 'package:bull_payjoin/src/engine/payjoin.dart' show Payjoin;
 import 'package:bull_payjoin/src/engine/payjoin_constants.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart' as logger;
+import 'package:bull_payjoin/src/engine/payjoin_regtest_transport.dart';
 import 'package:bull_payjoin/src/engine/payjoin_servers.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:meta/meta.dart';
 import 'package:payjoin/payjoin.dart';
 import 'package:payjoin/http.dart' show fetchOhttpKeys;
-import 'package:primitives/primitives.dart' show Outpoint, BitcoinNetwork;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, NetworkEnv, NetworkPersistenceCode, Outpoint;
 
 /// Fetches the OHTTP key config published by [directoryUrl] through
 /// [ohttpRelayUrl]. Matches the signature of `payjoin/http.dart`'s top-level
@@ -40,14 +44,21 @@ typedef OhttpKeysFetcher = Future<OhttpKeys> Function({
 typedef ReceiverDirectory = ({OhttpKeys keys, String directory});
 
 class PdkPayjoinDatasource {
+  // The production fleet: mainnet and testnet share one set of directories,
+  // one client and one key fetcher.
   final List<core.Uri> _servers;
-  final BitcoinNetwork? _networkOverride;
-  final Future<bool> Function()? _isCurrent;
   final Random _random;
   final Dio _dio;
   final logger.PayjoinLogger _log;
   final PayjoinCodecPort _codec;
   final OhttpKeysFetcher _fetchOhttpKeys;
+  final OhttpKeysFetcher? _ohttpKeysFetcherOverride;
+
+  // Regtest reaches its own operators, with its own trust, from the same
+  // store. A build without that trust leaves this null, and only a regtest
+  // operation observes it.
+  final PayjoinRegtestProfile? _regtestProfile;
+  _NetworkTransport? _regtestTransport;
   final StreamController<PayjoinReceiverModel> _payjoinRequestedController;
   final StreamController<PayjoinSenderModel> _proposalSentController;
   final StreamController<PayjoinModel> _expiredController;
@@ -68,21 +79,28 @@ class PdkPayjoinDatasource {
 
   final Map<(PayjoinLogRole, String), PayjoinLogCode> _pollFailures = {};
 
-  bool isPolling(String id) =>
-      _receiverPolls.isPolling(id) || _senderPolls.isPolling(id);
+  bool isPolling({required BitcoinNetwork network, required String id}) {
+    final key = _pollKey(network, id);
+    return _receiverPolls.isPolling(key) || _senderPolls.isPolling(key);
+  }
+
+  static String _pollKey(BitcoinNetwork network, String id) =>
+      '${network.persistenceCode}|$id';
 
   void _pollFailed(
     PayjoinModel model,
     PayjoinLogRole role,
     PayjoinLogCode code,
   ) {
-    if (_pollFailures[(role, model.id)] == code) return;
-    _pollFailures[(role, model.id)] = code;
+    final key = (role, _pollKey(model.network, model.id));
+    if (_pollFailures[key] == code) return;
+    _pollFailures[key] = code;
     _log.warning(code: code, role: role, sessionRef: model.toEntity().logRef);
   }
 
   void _pollRecovered(PayjoinModel model, PayjoinLogRole role) {
-    if (_pollFailures.remove((role, model.id)) != null) {
+    if (_pollFailures.remove((role, _pollKey(model.network, model.id))) !=
+        null) {
       _log.fine(
         code: PayjoinLogCode.pollRecovered,
         role: role,
@@ -94,27 +112,65 @@ class PdkPayjoinDatasource {
   bool _disposed = false;
 
   PdkPayjoinDatasource({
-    this._networkOverride,
-    this._isCurrent,
+    this._regtestProfile,
     List<core.Uri>? servers,
     Random? random,
     required this._dio,
     required this._log,
     required this._codec,
-    OhttpKeysFetcher ohttpKeysFetcher = fetchOhttpKeys,
+    OhttpKeysFetcher? ohttpKeysFetcher,
     this._now = DateTime.now,
   }) : _servers = servers ?? PayjoinConstants.serverUrls,
        _random = random ?? Random.secure(),
-       _fetchOhttpKeys = ohttpKeysFetcher,
+       _fetchOhttpKeys = ohttpKeysFetcher ?? fetchOhttpKeys,
+       _ohttpKeysFetcherOverride = ohttpKeysFetcher,
        _payjoinRequestedController = StreamController.broadcast(),
        _proposalSentController = StreamController.broadcast(),
        _expiredController = StreamController.broadcast();
 
-  Future<void> _requireCurrent() async {
-    final current = _isCurrent;
-    if (current != null && !await current()) {
-      throw const PayjoinRuntimeInactiveException();
+  /// What one operation needs to reach the directories of [network]: its
+  /// servers, HTTP client and OHTTP key fetcher. Mainnet and testnet share the
+  /// production client; regtest builds its own family on first use and is the
+  /// only network a missing or invalid regtest trust can refuse.
+  _NetworkTransport _transportFor(BitcoinNetwork network) {
+    if (network != BitcoinNetwork.regtest) {
+      return _NetworkTransport(
+        servers: _servers,
+        dio: _dio,
+        fetchOhttpKeys: _fetchOhttpKeys,
+      );
     }
+    final built = _regtestTransport;
+    if (built != null) return built;
+    final profile = _regtestProfile;
+    if (profile == null) {
+      throw const PayjoinNetworkUnavailableException(
+        'Regtest Payjoin trust is unavailable',
+      );
+    }
+    try {
+      final transport = PayjoinRegtestTransport(
+        profile: profile,
+        environment: NetworkEnv.regtest,
+      );
+      return _regtestTransport = _NetworkTransport(
+        servers: profile.servers,
+        dio: transport.createDio(),
+        fetchOhttpKeys: _ohttpKeysFetcherOverride ?? transport.fetchOhttpKeys,
+        owned: transport,
+      );
+    } on TlsException {
+      throw const PayjoinNetworkUnavailableException(
+        'Regtest Payjoin trust is unavailable',
+      );
+    }
+  }
+
+  /// Refuses [network] when this build holds no usable transport for it.
+  /// Nothing is sent: the operation that needs the transport is refused
+  /// before its first effect, and the store keeps serving the other networks.
+  void requireTransport(BitcoinNetwork network) {
+    _transportFor(network);
   }
 
   Stream<PayjoinReceiverModel> get requestsForReceivers =>
@@ -134,10 +190,11 @@ class PdkPayjoinDatasource {
   /// raised a stale expired event for an already-completed session
   /// (observed live: a redundant second broadcast of the original
   /// transaction a minute after the session had already resolved).
-  void stopPolling(String payjoinId) {
-    _pollFailures.removeWhere((key, _) => key.$2 == payjoinId);
-    _receiverPolls.stop(payjoinId);
-    _senderPolls.stop(payjoinId);
+  void stopPolling({required BitcoinNetwork network, required String id}) {
+    final key = _pollKey(network, id);
+    _pollFailures.removeWhere((row, _) => row.$2 == key);
+    _receiverPolls.stop(key);
+    _senderPolls.stop(key);
   }
 
   /// Cancels every polling timer and closes the event streams. Individual
@@ -154,6 +211,7 @@ class PdkPayjoinDatasource {
     _pollFailures.clear();
     _receiverPolls.dispose();
     _senderPolls.dispose();
+    await _regtestTransport?.owned?.close();
     await _payjoinRequestedController.close();
     await _proposalSentController.close();
     await _expiredController.close();
@@ -167,9 +225,10 @@ class PdkPayjoinDatasource {
   /// to the next directory when none of them reaches it. Null when no
   /// directory can be reached. The total budget also bounds the wait for a plain receive QR.
   Future<ReceiverDirectory?> fetchDirectoryKeys({
+    required BitcoinNetwork network,
     Duration timeout = const Duration(seconds: 30),
   }) async {
-    await _requireCurrent();
+    final transport = _transportFor(network);
     if (timeout <= Duration.zero) {
       throw ArgumentError.value(timeout, 'timeout', 'must be positive');
     }
@@ -183,13 +242,13 @@ class PdkPayjoinDatasource {
     }
 
     Future<ReceiverDirectory?> discover() async {
-      final directories = [..._servers]..shuffle(_random);
+      final directories = [...transport.servers]..shuffle(_random);
       for (final directory in directories) {
         try {
           ensureActive();
           final keys = await _throughRelays(
             directory,
-            relaysOutsideDomainOf(directory, servers: _servers),
+            relaysOutsideDomainOf(directory, servers: transport.servers),
             (relay) async {
               ensureActive();
               final remaining = timeout - elapsed.elapsed;
@@ -204,11 +263,13 @@ class PdkPayjoinDatasource {
                 // fetchOhttpKeys times each of its three HTTP stages and closes
                 // its client in finally; the outer deadline bounds the attempt
                 // as a whole, so a relay that stalls leaves time for others.
-                keys = await _fetchOhttpKeys(
-                  ohttpRelayUrl: relay,
-                  directoryUrl: directory.toString(),
-                  timeout: attemptBudget,
-                ).timeout(attemptBudget);
+                keys = await transport
+                    .fetchOhttpKeys(
+                      ohttpRelayUrl: relay,
+                      directoryUrl: directory.toString(),
+                      timeout: attemptBudget,
+                    )
+                    .timeout(attemptBudget);
               } on Exception {
                 ensureActive();
                 rethrow;
@@ -218,8 +279,6 @@ class PdkPayjoinDatasource {
             },
           );
           return (keys: keys, directory: directory.toString());
-        } on PayjoinRuntimeInactiveException {
-          rethrow;
         } on _KeyDiscoveryStopped {
           return null;
         } catch (_) {
@@ -245,15 +304,19 @@ class PdkPayjoinDatasource {
 
   /// Sends a session [request] through the relays allowed for [payjoinUri].
   Future<T> _throughSessionRelays<T>(
+    BitcoinNetwork network,
     String payjoinUri,
     Future<T> Function(String relay) request, {
     CancelToken? cancelToken,
-  }) async => _throughRelays(
-    payjoinDirectoryOf(payjoinUri),
-    allowedRelays(payjoinUri, servers: _servers),
-    request,
-    cancelToken: cancelToken,
-  );
+  }) {
+    final servers = _transportFor(network).servers;
+    return _throughRelays(
+      payjoinDirectoryOf(payjoinUri),
+      allowedRelays(payjoinUri, servers: servers),
+      request,
+      cancelToken: cancelToken,
+    );
+  }
 
   /// Sends [request] to [directory] through each of [relays], a non-empty
   /// list, in a random order, and returns the first success. When every relay
@@ -271,7 +334,6 @@ class PdkPayjoinDatasource {
     final failed = <(core.Uri, Object)>[];
     for (final relay in [...relays]..shuffle(_random)) {
       if (cancelToken?.cancelError case final error?) throw error;
-      await _requireCurrent();
       try {
         final result = await request(relay.toString());
         for (final (failedRelay, error) in failed) {
@@ -286,8 +348,6 @@ class PdkPayjoinDatasource {
           _reportServerAnswered(directory, PayjoinLogCode.directoryUnreachable);
         }
         return result;
-      } on PayjoinRuntimeInactiveException {
-        rethrow;
       } on PayjoinExpiredException {
         rethrow;
       } on _KeyDiscoveryStopped {
@@ -299,9 +359,6 @@ class PdkPayjoinDatasource {
         // Same on the receiver side, an expired session included.
         rethrow;
       } catch (e) {
-        if (e is DioException && e.error is PayjoinRuntimeInactiveException) {
-          throw const PayjoinRuntimeInactiveException();
-        }
         if (cancelToken?.isCancelled ?? false) rethrow;
         failed.add((relay, e));
       }
@@ -353,8 +410,8 @@ class PdkPayjoinDatasource {
   /// discovery alongside its fee estimate instead of after it.
   Future<PayjoinReceiverModel> createReceiver({
     required String walletId,
+    required BitcoinNetwork network,
     required String address,
-    required bool isTestnet,
     required BigInt maxFeeRateSatPerVb,
     required int expireAfterSec,
     required ReceiverDirectory directory,
@@ -386,8 +443,8 @@ class PdkPayjoinDatasource {
       // Create and store the model to keep track of the payjoin session
       final model = PayjoinModel.receiver(
         id: id,
+        network: network,
         address: address,
-        isTestnet: isTestnet,
         receiver: persister.toJson(),
         walletId: walletId,
         pjUri: pjUri,
@@ -402,7 +459,9 @@ class PdkPayjoinDatasource {
       // payjoin-cli saves a session before driving it. A request found by a
       // poll must always land on a stored row.
       return model;
-    } on PayjoinRuntimeInactiveException {
+    } on PayjoinNetworkUnavailableException {
+      // Its own refusal, not a creation failure: the caller reports it as the
+      // network being unavailable instead of a rejected protocol exchange.
       rethrow;
     } catch (e) {
       throw ReceiveCreationException(e.toString());
@@ -411,7 +470,7 @@ class PdkPayjoinDatasource {
 
   Future<PayjoinSenderModel> createSender({
     required String walletId,
-    required bool isTestnet,
+    required BitcoinNetwork network,
     required String bip21,
     required String originalPsbt,
     required int amountSat,
@@ -447,7 +506,7 @@ class PdkPayjoinDatasource {
     // session BEFORE publishing anything.
     final model = PayjoinModel.sender(
       uri: parsedUri.asString(),
-      isTestnet: isTestnet,
+      network: network,
       sender: persister.toJson(),
       walletId: walletId,
       originalPsbt: originalPsbt,
@@ -489,16 +548,19 @@ class PdkPayjoinDatasource {
     InMemoryJsonSenderSessionPersister persister,
     PayjoinSenderModel senderModel,
   ) async {
+    final dio = _transportFor(senderModel.network).dio;
     // Set before any relay is contacted: a failure while it is still false
     // provably sent nothing; past that point the outcome is unknown and the
     // original may be in the receiver's hands.
     var reachedRelay = false;
     try {
-      await _throughSessionRelays(senderModel.uri, (relay) async {
+      await _throughSessionRelays(senderModel.network, senderModel.uri, (
+        relay,
+      ) async {
         final reqCtx = withReplyKey.createV2PostRequest(ohttpRelay: relay);
         reachedRelay = true;
         final body = await postBytes(
-          _dio,
+          dio,
           reqCtx.request.url,
           reqCtx.request.body,
           reqCtx.request.contentType,
@@ -888,11 +950,14 @@ class PdkPayjoinDatasource {
     InMemoryJsonReceiverSessionPersister persister,
     PayjoinReceiverModel receiverModel,
   ) async {
+    final dio = _transportFor(receiverModel.network).dio;
     try {
-      await _throughSessionRelays(receiverModel.pjUri, (relay) async {
+      await _throughSessionRelays(receiverModel.network, receiverModel.pjUri, (
+        relay,
+      ) async {
         final req = proposal.createPostRequest(ohttpRelay: relay);
         final body = await postBytes(
-          _dio,
+          dio,
           req.request.url,
           req.request.body,
           req.request.contentType,
@@ -958,15 +1023,21 @@ class PdkPayjoinDatasource {
   /// is already polled is left as it is; [stopPolling] it first to replace it.
   void startListeningForRequest(PayjoinReceiverModel payjoin) {
     _receiverPolls.start(
-      id: payjoin.id,
+      id: _pollKey(payjoin.network, payjoin.id),
       expiresAt: _expiryOf(payjoin),
       poll: (cancelToken) => _pollReceiverOnce(payjoin, cancelToken),
       onFound: (value) {
-        _pollFailures.remove((PayjoinLogRole.receiver, payjoin.id));
+        _pollFailures.remove((
+          PayjoinLogRole.receiver,
+          _pollKey(payjoin.network, payjoin.id),
+        ));
         _payjoinRequestedController.add(value);
       },
       onExpired: () {
-        _pollFailures.remove((PayjoinLogRole.receiver, payjoin.id));
+        _pollFailures.remove((
+          PayjoinLogRole.receiver,
+          _pollKey(payjoin.network, payjoin.id),
+        ));
         _expiredController.add(payjoin.copyWith(isExpired: true));
       },
     );
@@ -977,15 +1048,21 @@ class PdkPayjoinDatasource {
   /// replace it.
   void startListeningForProposal(PayjoinSenderModel payjoin) {
     _senderPolls.start(
-      id: payjoin.id,
+      id: _pollKey(payjoin.network, payjoin.id),
       expiresAt: _expiryOf(payjoin),
       poll: (cancelToken) => _pollSenderOnce(payjoin, cancelToken),
       onFound: (value) {
-        _pollFailures.remove((PayjoinLogRole.sender, payjoin.id));
+        _pollFailures.remove((
+          PayjoinLogRole.sender,
+          _pollKey(payjoin.network, payjoin.id),
+        ));
         _proposalSentController.add(value);
       },
       onExpired: () {
-        _pollFailures.remove((PayjoinLogRole.sender, payjoin.id));
+        _pollFailures.remove((
+          PayjoinLogRole.sender,
+          _pollKey(payjoin.network, payjoin.id),
+        ));
         _expiredController.add(payjoin.copyWith(isExpired: true));
       },
     );
@@ -1026,7 +1103,10 @@ class PdkPayjoinDatasource {
         rethrow;
       }
       if (state is! InitializedReceiveSession) {
-        _pollFailures.remove((PayjoinLogRole.receiver, receiverModel.id));
+        _pollFailures.remove((
+          PayjoinLogRole.receiver,
+          _pollKey(receiverModel.network, receiverModel.id),
+        ));
         return const DirectoryPollResult(DirectoryPollOutcome.stale);
       }
 
@@ -1052,8 +1132,7 @@ class PdkPayjoinDatasource {
         originalTx,
         codec: _codec,
         address: receiverModel.address,
-        isTestnet: receiverModel.isTestnet,
-        networkOverride: _networkOverride,
+        network: receiverModel.network,
       );
 
       _pollRecovered(receiverModel, PayjoinLogRole.receiver);
@@ -1120,7 +1199,10 @@ class PdkPayjoinDatasource {
         rethrow;
       }
       if (state is! PollingForProposalSendSession) {
-        _pollFailures.remove((PayjoinLogRole.sender, senderModel.id));
+        _pollFailures.remove((
+          PayjoinLogRole.sender,
+          _pollKey(senderModel.network, senderModel.id),
+        ));
         return const DirectoryPollResult(DirectoryPollOutcome.stale);
       }
 
@@ -1173,28 +1255,33 @@ class PdkPayjoinDatasource {
     CancelToken cancelToken,
   ) async {
     try {
-      return await _throughSessionRelays(receiverModel.pjUri, (relay) async {
-        try {
-          final poll = initialized.createPollRequest(ohttpRelay: relay);
-          final body = await postBytes(
-            _dio,
-            poll.request.url,
-            poll.request.body,
-            poll.request.contentType,
-            cancelToken: cancelToken,
-          );
-          final outcome = initialized
-              .processResponse(body: body, ctx: poll.clientResponse)
-              .save(persister: persister);
-          if (outcome is StasisInitializedTransitionOutcome) return null;
-          return (outcome as ProgressInitializedTransitionOutcome).inner;
-        } on ReceiverException catch (e) {
-          if (_isExpiredString(e)) {
-            throw PayjoinExpiredException('Payjoin receiver expired: $e');
+      return await _throughSessionRelays(
+        receiverModel.network,
+        receiverModel.pjUri,
+        (relay) async {
+          try {
+            final poll = initialized.createPollRequest(ohttpRelay: relay);
+            final body = await postBytes(
+              _transportFor(receiverModel.network).dio,
+              poll.request.url,
+              poll.request.body,
+              poll.request.contentType,
+              cancelToken: cancelToken,
+            );
+            final outcome = initialized
+                .processResponse(body: body, ctx: poll.clientResponse)
+                .save(persister: persister);
+            if (outcome is StasisInitializedTransitionOutcome) return null;
+            return (outcome as ProgressInitializedTransitionOutcome).inner;
+          } on ReceiverException catch (e) {
+            if (_isExpiredString(e)) {
+              throw PayjoinExpiredException('Payjoin receiver expired: $e');
+            }
+            rethrow;
           }
-          rethrow;
-        }
-      }, cancelToken: cancelToken);
+        },
+        cancelToken: cancelToken,
+      );
     } on ReceiverCreateRequestException catch (e) {
       if (e.isExpired()) {
         throw PayjoinExpiredException('Payjoin receiver expired');
@@ -1219,11 +1306,13 @@ class PdkPayjoinDatasource {
     CancelToken cancelToken,
   ) async {
     try {
-      return await _throughSessionRelays(senderModel.uri, (relay) async {
+      return await _throughSessionRelays(senderModel.network, senderModel.uri, (
+        relay,
+      ) async {
         try {
           final poll = polling.createPollRequest(ohttpRelay: relay);
           final body = await postBytes(
-            _dio,
+            _transportFor(senderModel.network).dio,
             poll.request.url,
             poll.request.body,
             poll.request.contentType,
@@ -1458,4 +1547,21 @@ List<String> _decodeEvents(
     log.warning(code: PayjoinLogCode.storageFailure);
   }
   return const [];
+}
+
+/// One network's way of reaching its directories.
+final class _NetworkTransport {
+  final List<core.Uri> servers;
+  final Dio dio;
+  final OhttpKeysFetcher fetchOhttpKeys;
+
+  /// The regtest client family this transport owns, for teardown.
+  final PayjoinRegtestTransport? owned;
+
+  const _NetworkTransport({
+    required this.servers,
+    required this.dio,
+    required this.fetchOhttpKeys,
+    this.owned,
+  });
 }

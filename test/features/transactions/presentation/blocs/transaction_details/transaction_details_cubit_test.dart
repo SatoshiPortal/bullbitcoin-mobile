@@ -222,8 +222,12 @@ void main() {
     ).thenAnswer(
       (_) async => const Ok<WalletTransaction?, TransactionFailure>(null),
     );
-    when(() => watchPayjoin.execute(ids: any(named: 'ids')))
-        .thenAnswer((_) => const Stream.empty());
+    when(
+      () => watchPayjoin.execute(
+        ids: any(named: 'ids'),
+        network: any(named: 'network'),
+      ),
+    ).thenAnswer((_) => const Stream.empty());
     // Left unstubbed, mocktail would return null and the cubit's
     // `await ...execute()` would throw inside the fire-and-forget read.
     when(() => getPayjoinReceiveMinimum.execute())
@@ -358,7 +362,7 @@ void main() {
       final orderSwap = OrderSwapRecord(
         localId: 'transfer-local',
         purpose: OrderSwapPurpose.transfer,
-        environment: OrderSwapEnvironment.mainnet,
+        network: BitcoinNetwork.mainnet,
         inNetwork: OrderSwapNetwork.bitcoin,
         outNetwork: OrderSwapNetwork.liquid,
         isInAmountFixed: true,
@@ -1014,6 +1018,67 @@ void main() {
     });
 
     test(
+      'refresh retries an initial read failure and arms the watcher',
+      () async {
+        final payjoin = _sender(status: PayjoinStatus.requested);
+        var reads = 0;
+        when(() => getPayjoinById.execute(payjoin.id)).thenAnswer((_) async {
+          if (reads++ == 0) {
+            return const Err<PayjoinSession, TransactionFailure>(
+              TransactionUnexpectedFailure('initial read failed'),
+            );
+          }
+          return Ok<PayjoinSession, TransactionFailure>(payjoin);
+        });
+
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        await cubit.initByPayjoinId(payjoin.id);
+        expect(cubit.state.failure, isA<TransactionUnexpectedFailure>());
+
+        await cubit.refresh();
+
+        expect(cubit.state.failure, isNull);
+        expect(cubit.state.payjoin, payjoin);
+        verify(
+          () => watchPayjoin.execute(
+            ids: [payjoin.id],
+            network: BitcoinNetwork.testnet,
+          ),
+        ).called(1);
+      },
+    );
+
+    test('entry renders the session read after the watcher is armed', () async {
+      final initial = _sender(status: PayjoinStatus.requested);
+      final current = _sender(status: PayjoinStatus.aborted);
+      var reads = 0;
+      when(() => getPayjoinById.execute(initial.id)).thenAnswer(
+        (_) async => Ok<PayjoinSession, TransactionFailure>(
+          reads++ == 0 ? initial : current,
+        ),
+      );
+      when(() => getTransactionsByTxId.execute(any())).thenAnswer(
+        (_) async => Ok<List<Transaction>, TransactionFailure>([
+          Transaction(payjoin: current),
+        ]),
+      );
+
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.initByPayjoinId(initial.id);
+
+      expect(cubit.state.payjoin, current);
+      verify(() => getPayjoinById.execute(initial.id)).called(2);
+      verify(
+        () => watchPayjoin.execute(
+          ids: [initial.id],
+          network: BitcoinNetwork.testnet,
+        ),
+      ).called(1);
+    });
+
+    test(
       'reloads without an error when fallback becomes unavailable',
       () async {
         final payjoin = _sender(status: PayjoinStatus.requested);
@@ -1022,9 +1087,11 @@ void main() {
           txId: 'payjoin-txid',
         );
         var fetches = 0;
+        // Entry reads once to select the watch network and again to render.
+        // The post-broadcast reload observes the completed session.
         when(() => getPayjoinById.execute(payjoin.id)).thenAnswer(
           (_) async => Ok<PayjoinSession, TransactionFailure>(
-            fetches++ == 0 ? payjoin : completed,
+            fetches++ < 2 ? payjoin : completed,
           ),
         );
         when(() => broadcastOriginalTransaction.execute(payjoin)).thenAnswer(
@@ -1183,7 +1250,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.bitcoinToLiquid,
       status: SwapStatus.paid,
-      environment: Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'w1',
       receiveWalletId: 'w2',
@@ -1333,7 +1400,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.lightningToBitcoin,
       status: SwapStatus.claimable,
-      environment: Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'w1',
       invoice: 'lnbc1',
@@ -1784,7 +1851,12 @@ void main() {
             ),
           ]),
         );
-        when(() => watchPayjoin.execute(ids: [ongoing.id])).thenAnswer(
+        when(
+          () => watchPayjoin.execute(
+            ids: [ongoing.id],
+            network: BitcoinNetwork.testnet,
+          ),
+        ).thenAnswer(
           (_) => payjoinEvents.stream.map(
             Ok<PayjoinSession, TransactionFailure>.new,
           ),
@@ -1829,7 +1901,12 @@ void main() {
           ),
         ]),
       );
-      when(() => watchPayjoin.execute(ids: [ongoing.id])).thenAnswer(
+      when(
+        () => watchPayjoin.execute(
+          ids: [ongoing.id],
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer(
         (_) => payjoinEvents.stream.map(
           Ok<PayjoinSession, TransactionFailure>.new,
         ),
@@ -1862,7 +1939,12 @@ void main() {
             Transaction(payjoin: loadCount++ == 0 ? ongoing : proposed),
           ]),
         );
-        when(() => watchPayjoin.execute(ids: [ongoing.id])).thenAnswer(
+        when(
+          () => watchPayjoin.execute(
+            ids: [ongoing.id],
+            network: BitcoinNetwork.testnet,
+          ),
+        ).thenAnswer(
           (_) => payjoinEvents.stream.map(
             Ok<PayjoinSession, TransactionFailure>.new,
           ),
@@ -2004,7 +2086,7 @@ OrderSwapRecord _receiveOrderSwap() {
   return OrderSwapRecord(
     localId: 'receive-local',
     purpose: OrderSwapPurpose.receiveLightning,
-    environment: OrderSwapEnvironment.mainnet,
+    network: LiquidNetwork.mainnet,
     inNetwork: OrderSwapNetwork.lightning,
     outNetwork: OrderSwapNetwork.liquid,
     isInAmountFixed: true,
@@ -2045,7 +2127,7 @@ OrderSwapRecord _copyOrderSwap(
   localId: record.localId,
   requestId: record.requestId,
   purpose: record.purpose,
-  environment: record.environment,
+  network: record.network,
   inNetwork: record.inNetwork,
   outNetwork: record.outNetwork,
   isInAmountFixed: record.isInAmountFixed,

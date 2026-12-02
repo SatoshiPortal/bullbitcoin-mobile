@@ -5,23 +5,106 @@ import 'package:legacy_storage/coordination.dart';
 import 'package:legacy_storage/legacy_storage.dart';
 import 'package:legacy_storage/owner_database.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sqlite3/sqlite3.dart' show Database;
+import 'package:sqlite3/sqlite3.dart' show Database, ResultSet;
 
 import 'boltz_swaps_database.dart';
+import '../models/swap_network.dart';
+import '../../domain/entities/swap.dart' show SwapType;
 
-const _columns =
-    'id,type,direction,status,is_testnet,key_index,creation_time,'
-    'completion_time,receive_wallet_id,send_wallet_id,invoice,payment_address,'
-    'payment_amount,receive_address,receive_txid,send_txid,preimage,'
-    'refund_address,refund_txid,boltz_fees,lockup_fees,claim_fees,refund_fees,'
-    'server_network_fees,was_direct_payment,recovered';
-const _standaloneColumns =
-    '$_columns,pending_lockup_tx,pending_lockup_txid,provider';
+/// The historical swap row, before the network became part of its identity.
+/// `is_testnet` is the only chain marker the old tables carry: it could not
+/// tell regtest from mainnet, which is why the regtest rows lived in their own
+/// database file.
+const _legacySwapColumns = [
+  'id',
+  'type',
+  'direction',
+  'status',
+  'is_testnet',
+  'key_index',
+  'creation_time',
+  'completion_time',
+  'receive_wallet_id',
+  'send_wallet_id',
+  'invoice',
+  'payment_address',
+  'payment_amount',
+  'receive_address',
+  'receive_txid',
+  'send_txid',
+  'preimage',
+  'refund_address',
+  'refund_txid',
+  'boltz_fees',
+  'lockup_fees',
+  'claim_fees',
+  'refund_fees',
+  'server_network_fees',
+  'was_direct_payment',
+  'recovered',
+];
+
+/// The current owner row: `network` replaces `is_testnet`, and the lockup and
+/// provider columns are added.
+const _ownerSwapColumns = [
+  'id',
+  'type',
+  'direction',
+  'status',
+  'network',
+  'key_index',
+  'creation_time',
+  'completion_time',
+  'receive_wallet_id',
+  'send_wallet_id',
+  'invoice',
+  'payment_address',
+  'payment_amount',
+  'receive_address',
+  'receive_txid',
+  'send_txid',
+  'preimage',
+  'refund_address',
+  'refund_txid',
+  'boltz_fees',
+  'lockup_fees',
+  'claim_fees',
+  'refund_fees',
+  'server_network_fees',
+  'was_direct_payment',
+  'recovered',
+  'pending_lockup_tx',
+  'pending_lockup_txid',
+  'provider',
+];
+
+/// The columns that identify one swap: a later state may replace the others,
+/// but only for the same swap on the same network.
+const _swapIdentity = [
+  'id',
+  'type',
+  'direction',
+  'network',
+  'key_index',
+  'creation_time',
+];
+
 const _autoSwap = OwnerTableCopy(
   'auto_swap',
-  'id,enabled,balance_threshold_sats,trigger_balance_sats,fee_threshold_percent,'
-      'block_till_next_execution,always_block,recipient_wallet_id,show_warning',
+  'id,network,enabled,balance_threshold_sats,trigger_balance_sats,'
+      'fee_threshold_percent,block_till_next_execution,always_block,'
+      'recipient_wallet_id,show_warning',
   orderBy: 'id',
+  // The published table keyed its two rows by environment: 1 = mainnet,
+  // 2 = testnet. An autoswap moves L-BTC, so the key is now the Liquid
+  // network; an unknown id projects NULL and is refused by the NOT NULL
+  // constraint rather than mislabelled.
+  sourceQuery:
+      'SELECT id, CASE id WHEN 1 THEN \'liquidMainnet\' '
+      'WHEN 2 THEN \'liquidTestnet\' END AS network, enabled, '
+      'balance_threshold_sats, trigger_balance_sats, fee_threshold_percent, '
+      'block_till_next_execution, always_block, recipient_wallet_id, '
+      'show_warning FROM auto_swap ORDER BY id',
 );
 
 final class BoltzCutover {
@@ -29,7 +112,7 @@ final class BoltzCutover {
 
   final File file;
   final File standalone;
-  final bool regtest;
+
   final void Function(String message)? warning;
   final Future<Result<QueryExecutor, LegacyImportFailure>> Function() Function(
     bool existing,
@@ -39,17 +122,16 @@ final class BoltzCutover {
   const BoltzCutover({
     required this.file,
     required this.standalone,
-    required this.regtest,
     required this.executor,
     this.warning,
   });
 
-  String get ownerId => regtest ? 'swaps_regtest' : 'swaps';
+  String get ownerId => 'swaps';
 
   LegacyImportParticipant get participant => ProjectedOwner(
     ownerId: ownerId,
     file: file,
-    tables: regtest ? const [] : const [_autoSwap],
+    tables: const [_autoSwap],
     open: _open,
     standalone: true,
     onRejected: _warnRejected,
@@ -58,10 +140,10 @@ final class BoltzCutover {
       destination,
       ownerId,
       (source) => _complete(
-        regtest ? null : root,
+        root,
         source,
         destination,
-        seedAutoSwap: !regtest && root == null,
+        seedAutoSwap: root == null,
         reject: _reject,
       ),
       onRejected: _warnRejected,
@@ -123,33 +205,44 @@ Future<bool> _complete(
     if (version != 1 && version != 2) {
       return reject('standalone_schema_unsupported');
     }
-    final projection = version == 1
-        ? "$_columns,NULL,NULL,'boltz'"
-        : _standaloneColumns;
-    final swaps = OwnerTableCopy(
-      'swaps',
-      _standaloneColumns,
-      orderBy: 'id',
-      sourceQuery: 'SELECT $projection FROM swaps ORDER BY id',
+    final columns = version == 1
+        ? [..._legacySwapColumns]
+        : [
+            ..._legacySwapColumns,
+            'pending_lockup_tx',
+            'pending_lockup_txid',
+            'provider',
+          ];
+    final swaps = standalone.select(
+      'SELECT ${columns.join(',')} FROM swaps ORDER BY id',
     );
+    if (swaps.columnNames.length != columns.length) {
+      return reject('standalone_projection_mismatch');
+    }
+    if (!await _importSwaps(swaps, columns, destination)) {
+      return reject('standalone_projection_mismatch');
+    }
     const markers = OwnerTableCopy(
       'swap_data_migrations',
       'name,completed_at',
       orderBy: 'name',
     );
-    if (!await swaps.copyAndVerify(standalone, destination) ||
-        !await markers.copyAndVerify(standalone, destination)) {
+    if (!await markers.copyAndVerify(standalone, destination)) {
       return reject('standalone_projection_mismatch');
     }
   }
   if (root == null) {
     if (seedAutoSwap) {
-      for (final id in [1, 2]) {
+      for (final (id, network) in [
+        (1, LiquidNetwork.mainnet),
+        (2, LiquidNetwork.testnet),
+      ]) {
         await destination
             .into(destination.autoSwap)
             .insert(
               AutoSwapCompanion.insert(
                 id: Value(id),
+                network: network.persistenceCode,
                 balanceThresholdSats: 250000,
                 triggerBalanceSats: 500000,
                 feeThresholdPercent: 1,
@@ -163,46 +256,95 @@ Future<bool> _complete(
     return reject('root_auto_swap_sequence_mismatch');
   }
 
-  final historical = root.select('SELECT $_columns FROM swaps ORDER BY id');
-  for (final row in historical) {
-    final id = row['id'];
+  final historical = root.select(
+    'SELECT ${_legacySwapColumns.join(',')} FROM swaps ORDER BY id',
+  );
+  if (!await _importSwaps(historical, _legacySwapColumns, destination)) {
+    return reject('root_swap_projection_mismatch');
+  }
+  return true;
+}
+
+/// Imports legacy rows, deriving each row's network from its type and the old
+/// 0/1 testnet flag. A row whose chain cannot be determined refuses the whole
+/// import before anything is written, so the source row is never lost.
+Future<bool> _importSwaps(
+  ResultSet rows,
+  List<String> columns,
+  BoltzSwapsDatabase destination,
+) async {
+  for (final row in rows) {
+    final data = <String, Object?>{
+      for (var index = 0; index < columns.length; index++)
+        columns[index]: row.values[index],
+    };
+    final network = _legacyNetwork(
+      type: data['type'],
+      isTestnet: data['is_testnet'],
+    );
+    if (network == null) return false;
+    data.remove('is_testnet');
+    data['network'] = network;
+    data.putIfAbsent('pending_lockup_tx', () => null);
+    data.putIfAbsent('pending_lockup_txid', () => null);
+    data.putIfAbsent('provider', () => 'boltz');
+
+    final id = data['id'];
     Future<QueryRow?> current() => destination
         .customSelect(
-          'SELECT $_columns FROM swaps WHERE id = ?',
-          variables: [Variable(id as String)],
+          'SELECT ${_ownerSwapColumns.join(',')} FROM swaps '
+          'WHERE network = ? AND id = ?',
+          variables: [Variable(network), Variable(id)],
         )
         .getSingleOrNull();
     final existing = await current();
     if (existing != null) {
       // A later swap state is authoritative, but only for the same swap
       // identity. Never overwrite an existing signed/broadcast lockup.
-      const identity = [
-        'id',
-        'type',
-        'direction',
-        'is_testnet',
-        'key_index',
-        'creation_time',
-      ];
-      if (identity.any((column) => row[column] != existing.data[column])) {
-        return reject('root_swap_identity_mismatch');
+      if (_swapIdentity.any(
+        (column) => data[column] != existing.data[column],
+      )) {
+        return false;
       }
     } else {
-      // The old receipt did not certify coverage: its importer could skip
-      // incomplete rows, and older runtimes deleted expired recovery data.
-      // Preserve the raw row without marking it usable or replacing live data.
-      final values = row.values;
-      final placeholders = List.filled(values.length, '?').join(',');
+      final values = [for (final column in _ownerSwapColumns) data[column]];
+      final placeholders = List.filled(_ownerSwapColumns.length, '?').join(',');
       await destination.customStatement(
-        'INSERT INTO swaps ($_columns) VALUES ($placeholders)',
+        'INSERT INTO swaps (${_ownerSwapColumns.join(',')}) '
+        'VALUES ($placeholders)',
         values,
       );
       final copied = await current();
       if (copied == null ||
           !sameSqliteValues(values, copied.data.values.toList())) {
-        return reject('root_swap_copy_mismatch');
+        return false;
       }
     }
   }
   return true;
+}
+
+/// The chain-qualified persistence code a published legacy row belonged to.
+///
+/// An unknown type or a marker that is not 0/1 has no network and is refused
+/// rather than guessed. Regtest-only development sources are not published
+/// compatibility targets.
+String? _legacyNetwork({required Object? type, required Object? isTestnet}) {
+  final bool testnet;
+  if (isTestnet == 0) {
+    testnet = false;
+  } else if (isTestnet == 1) {
+    testnet = true;
+  } else {
+    return null;
+  }
+  if (type is! String) return null;
+  final SwapType swapType;
+  try {
+    swapType = SwapType.values.byName(type);
+  } on ArgumentError {
+    return null;
+  }
+  final environment = testnet ? NetworkEnv.testnet : NetworkEnv.mainnet;
+  return swapNetworkForType(swapType, environment).persistenceCode;
 }

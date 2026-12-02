@@ -194,7 +194,7 @@ void main() {
               contains("p.join(support.path, 'databases',"),
               matches(
                 RegExp(
-                  r'PayjoinCutover\(\s*file: destination\(owner\),\s*standalone: standalone\(',
+                  r"PayjoinCutover\(\s*file: destination\('payjoin'\),\s*standalone: standalone\(payjoinDatabaseFilename\),",
                 ),
               ),
             ),

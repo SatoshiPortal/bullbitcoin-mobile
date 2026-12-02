@@ -4,7 +4,20 @@ import 'package:primitives/primitives.dart';
 import 'package:transactions/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork, Sats;
+
+Network _routeNetwork(
+  OrderSwapNetwork inNetwork,
+  OrderSwapNetwork outNetwork, {
+  bool mainnet = false,
+}) {
+  final onChain = inNetwork == OrderSwapNetwork.lightning
+      ? outNetwork
+      : inNetwork;
+  if (onChain == OrderSwapNetwork.liquid) {
+    return mainnet ? LiquidNetwork.mainnet : LiquidNetwork.testnet;
+  }
+  return mainnet ? BitcoinNetwork.mainnet : BitcoinNetwork.testnet;
+}
 
 WalletTransaction _walletTx({
   required String txId,
@@ -119,7 +132,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.bitcoinToLiquid,
       status: SwapStatus.completed,
-      environment: Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'bitcoin-wallet',
       paymentAddress: 'bc1qlockup',
@@ -532,7 +545,7 @@ OrderSwapRecord _transferOrderSwap({
 }) => OrderSwapRecord(
   localId: 'local-id',
   purpose: OrderSwapPurpose.transfer,
-  environment: OrderSwapEnvironment.mainnet,
+  network: _routeNetwork(inNetwork, outNetwork, mainnet: true),
   inNetwork: inNetwork,
   outNetwork: outNetwork,
   isInAmountFixed: true,
@@ -554,7 +567,7 @@ OrderSwapRecord _receiveOrderSwap() {
   return OrderSwapRecord(
     localId: 'receive-local',
     purpose: OrderSwapPurpose.receiveLightning,
-    environment: OrderSwapEnvironment.testnet,
+    network: LiquidNetwork.testnet,
     inNetwork: OrderSwapNetwork.lightning,
     outNetwork: OrderSwapNetwork.liquid,
     isInAmountFixed: true,
@@ -596,7 +609,7 @@ OrderSwapRecord _orderSwap({
   return OrderSwapRecord(
     localId: 'local-1',
     purpose: OrderSwapPurpose.sendLightning,
-    environment: OrderSwapEnvironment.testnet,
+    network: _routeNetwork(inNetwork, outNetwork),
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: false,

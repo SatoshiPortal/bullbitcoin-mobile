@@ -32,21 +32,14 @@ sealed class Transaction with _$Transaction {
     final origin = swap;
     if (origin != null) {
       return origin.isBitcoin
-          ? primitives.BitcoinNetwork.fromName(origin.environment.name)
-          : primitives.LiquidNetwork.fromName(origin.environment.name);
+          ? primitives.BitcoinNetwork.fromName(origin.network.env.name)
+          : primitives.LiquidNetwork.fromName(origin.network.env.name);
     }
     final orderRecord = orderSwap;
     if (orderRecord != null) {
-      final testnet = orderRecord.environment == OrderSwapEnvironment.testnet;
       return switch (orderRecord.canonicalWalletNetwork) {
-        OrderSwapNetwork.bitcoin =>
-          testnet
-              ? primitives.BitcoinNetwork.testnet
-              : primitives.BitcoinNetwork.mainnet,
-        OrderSwapNetwork.liquid =>
-          testnet
-              ? primitives.LiquidNetwork.testnet
-              : primitives.LiquidNetwork.mainnet,
+        OrderSwapNetwork.bitcoin ||
+        OrderSwapNetwork.liquid => orderRecord.network,
         OrderSwapNetwork.lightning || null => null,
       };
     }

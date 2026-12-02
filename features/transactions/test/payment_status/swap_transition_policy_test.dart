@@ -12,7 +12,7 @@ void main() {
     keyIndex: 0,
     type: SwapType.bitcoinToLiquid,
     status: SwapStatus.paid,
-    environment: SwapEnvironment.testnet,
+    network: BitcoinNetwork.testnet,
     creationTime: DateTime.utc(2026),
     sendWalletId: 'wallet',
     paymentAddress: 'address',
@@ -261,7 +261,7 @@ void main() {
     }) => OrderSwapRecord(
       localId: id,
       purpose: OrderSwapPurpose.transfer,
-      environment: OrderSwapEnvironment.testnet,
+      network: BitcoinNetwork.testnet,
       inNetwork: OrderSwapNetwork.bitcoin,
       outNetwork: OrderSwapNetwork.liquid,
       isInAmountFixed: true,

@@ -1,7 +1,4 @@
 import 'dart:async';
-
-import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -132,31 +129,25 @@ void main() {
       );
     }
   }
-  test('inactive family is checked before any physical dial', () async {
+  test('a closed transport refuses before any physical dial', () async {
     var calls = 0;
     final transport = PayjoinRegtestTransport(
       profile: fixture.profile,
       environment: NetworkEnv.regtest,
-      isCurrent: () async => false,
       startConnect: (_, _) async {
         calls++;
         throw const SocketException('Unexpected dial');
       },
     );
-    try {
-      final task = await transport.connectPinned(fixture.profile.servers.first);
-      await expectLater(
-        task.socket,
-        throwsA(isA<PayjoinRuntimeInactiveException>()),
-      );
-      expect(calls, 0);
-    } finally {
-      await transport.close();
-    }
+    await transport.close();
+    expect(
+      () => transport.connectPinned(fixture.profile.servers.first),
+      throwsA(isA<HttpException>()),
+    );
+    expect(calls, 0);
   });
 
-  test('family change after TCP prevents the next TLS step', () async {
-    var active = true;
+  test('closing after TCP prevents the next TLS step', () async {
     var tlsCalls = 0;
     final server = await ServerSocket.bind(fixture.host, 8040);
     final closed = Completer<void>();
@@ -170,15 +161,15 @@ void main() {
         },
       );
     });
-    final transport = PayjoinRegtestTransport(
+    late final PayjoinRegtestTransport transport;
+    transport = PayjoinRegtestTransport(
       profile: fixture.profile,
       environment: NetworkEnv.regtest,
-      isCurrent: () async => active,
       startConnect: (host, port) async {
         final task = await Socket.startConnect(host, port);
         return ConnectionTask.fromSocket(
           task.socket.then((socket) {
-            active = false;
+            unawaited(transport.close());
             return socket;
           }),
           task.cancel,
@@ -191,10 +182,7 @@ void main() {
     );
     try {
       final task = await transport.connectPinned(fixture.profile.servers.first);
-      await expectLater(
-        task.socket,
-        throwsA(isA<PayjoinRuntimeInactiveException>()),
-      );
+      await expectLater(task.socket, throwsA(anything));
       expect(tlsCalls, 0);
       await closed.future.timeout(
         const Duration(seconds: 5),

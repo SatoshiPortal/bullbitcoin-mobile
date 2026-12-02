@@ -68,13 +68,10 @@ void main() {
   }
 
   for (final isTestnet in [false, true]) {
-    final environment = isTestnet
-        ? OrderSwapEnvironment.testnet
-        : OrderSwapEnvironment.mainnet;
     final network = isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet;
     final fallback = isTestnet ? 'tlq1-fallback' : 'lq1-fallback';
     test(
-      '$environment creates an output-fixed order with an owned fallback address',
+      '$network creates an output-fixed order with an owned fallback address',
       () async {
         final invoice = _invoice(amountSat: 1000, isTestnet: isTestnet);
         when(() => getWallet.read('wallet-1'))
@@ -90,11 +87,11 @@ void main() {
             destinationAddress: invoice.invoice,
             fallbackAddress: fallback,
             purpose: OrderSwapPurpose.sendLightning,
-            environment: environment,
+            network: network,
             sourceWalletId: 'wallet-1',
             note: 'coffee',
           ),
-        ).thenAnswer((_) async => Ok(_record(environment: environment)));
+        ).thenAnswer((_) async => Ok(_record(network: network)));
 
         final result = await usecase.execute(
           walletId: 'wallet-1',
@@ -113,7 +110,7 @@ void main() {
             destinationAddress: invoice.invoice,
             fallbackAddress: fallback,
             purpose: OrderSwapPurpose.sendLightning,
-            environment: environment,
+            network: network,
             sourceWalletId: 'wallet-1',
             note: 'coffee',
           ),
@@ -137,7 +134,7 @@ void main() {
         destinationAddress: 'lntb-invoice',
         fallbackAddress: 'tlq1-fallback',
         purpose: OrderSwapPurpose.sendLightning,
-        environment: OrderSwapEnvironment.testnet,
+        network: BitcoinNetwork.testnet,
         sourceWalletId: 'wallet-1',
         note: null,
       ),
@@ -234,38 +231,37 @@ WalletAddress _address({String address = 'tlq1-fallback'}) => WalletAddress(
   updatedAt: DateTime.utc(2026),
 );
 
-OrderSwapRecord _record({
-  OrderSwapEnvironment environment = OrderSwapEnvironment.testnet,
-}) => OrderSwapRecord(
-  localId: 'local-1',
-  purpose: OrderSwapPurpose.sendLightning,
-  environment: environment,
-  inNetwork: OrderSwapNetwork.liquid,
-  outNetwork: OrderSwapNetwork.lightning,
-  isInAmountFixed: false,
-  requestedAmountSat: BigInt.from(1000),
-  destination: 'lntb-invoice',
-  fallback: 'tlq1-fallback',
-  order: OrderSwap(
-    orderId: 'order-1',
-    orderNumber: 1,
-    inNetwork: OrderSwapNetwork.liquid,
-    outNetwork: OrderSwapNetwork.lightning,
-    payinAmountSat: BigInt.from(1010),
-    payoutAmountSat: BigInt.from(1000),
-    payinCurrency: 'LBTC',
-    payoutCurrency: 'BTCLN',
-    payinMethod: 'Liquid',
-    payoutMethod: 'Lightning',
-    orderType: 'Swap',
-    orderStatus: 'Awaiting payment',
-    payinStatus: 'In progress',
-    payoutStatus: 'In progress',
-    messageCode: 'ORDER_CREATED',
-    liquidAddress: 'tlq1-payin',
-    createdAt: DateTime.utc(2026),
-    confirmationDeadline: DateTime.utc(2026, 1, 1, 0, 5),
-  ),
-  createdAt: DateTime.utc(2026),
-  localStatus: OrderSwapLocalStatus.awaitingUserConfirmation,
-);
+OrderSwapRecord _record({Network network = LiquidNetwork.testnet}) =>
+    OrderSwapRecord(
+      localId: 'local-1',
+      purpose: OrderSwapPurpose.sendLightning,
+      network: network,
+      inNetwork: OrderSwapNetwork.liquid,
+      outNetwork: OrderSwapNetwork.lightning,
+      isInAmountFixed: false,
+      requestedAmountSat: BigInt.from(1000),
+      destination: 'lntb-invoice',
+      fallback: 'tlq1-fallback',
+      order: OrderSwap(
+        orderId: 'order-1',
+        orderNumber: 1,
+        inNetwork: OrderSwapNetwork.liquid,
+        outNetwork: OrderSwapNetwork.lightning,
+        payinAmountSat: BigInt.from(1010),
+        payoutAmountSat: BigInt.from(1000),
+        payinCurrency: 'LBTC',
+        payoutCurrency: 'BTCLN',
+        payinMethod: 'Liquid',
+        payoutMethod: 'Lightning',
+        orderType: 'Swap',
+        orderStatus: 'Awaiting payment',
+        payinStatus: 'In progress',
+        payoutStatus: 'In progress',
+        messageCode: 'ORDER_CREATED',
+        liquidAddress: 'tlq1-payin',
+        createdAt: DateTime.utc(2026),
+        confirmationDeadline: DateTime.utc(2026, 1, 1, 0, 5),
+      ),
+      createdAt: DateTime.utc(2026),
+      localStatus: OrderSwapLocalStatus.awaitingUserConfirmation,
+    );
