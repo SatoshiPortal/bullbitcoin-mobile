@@ -45,6 +45,9 @@ final class NativeFileGate {
     );
     if (stream == nullptr) throw const LifecycleException('open');
     final fd = native.fileno(stream);
+    // Resolve errno before flock: a lazy symbol lookup after a failed call
+    // can overwrite the errno it is meant to read.
+    final errno = native.errno;
     final clock = Stopwatch()..start();
     var transferred = false;
     try {
@@ -62,7 +65,7 @@ final class NativeFileGate {
           _runtimes.add(runtime);
           return runtime;
         }
-        final error = native.errno.value;
+        final error = errno.value;
         // EAGAIN/EWOULDBLOCK differs between Linux and Darwin.
         if (error != (Platform.isMacOS || Platform.isIOS ? 35 : 11) &&
             error != 4) {
