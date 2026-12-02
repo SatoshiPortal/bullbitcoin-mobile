@@ -380,7 +380,11 @@ final class _SendPaymentSession {
       recipientReady: ready,
       isBusy: busy,
       showMax: !fixedInvoice,
-      showSettings: !fixedInvoice && !isLiquidPayment(state),
+      // Settings follow the recipient: none until a Bitcoin one is entered.
+      showSettings:
+          state.paymentRequest != null &&
+          !fixedInvoice &&
+          !isLiquidPayment(state),
       onBack: () {
         if (busy) return;
         if (ready) {

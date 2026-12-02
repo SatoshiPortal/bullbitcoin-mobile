@@ -253,6 +253,41 @@ void main() {
     expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
 
+  testWidgets('the recipient decides whether Advanced settings shows', (
+    tester,
+  ) async {
+    final empty = SendState(step: SendStep.address, wallets: [wallet]);
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    await pump(tester, empty, updates: updates.stream);
+    final tile = find.byType(BullSettingsEntryTile);
+    // Nothing entered yet: no settings.
+    expect(tile, findsNothing);
+
+    updates.add(
+      empty.copyWith(
+        paymentRequest: const PaymentRequest.liquid(
+          address: 'lq1fixture',
+          isTestnet: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(tile, findsNothing);
+
+    updates.add(
+      empty.copyWith(
+        paymentRequest: const PaymentRequest.bitcoin(
+          address: 'bc1qfixture',
+          isTestnet: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tile, findsOneWidget);
+  });
+
   testWidgets('confidential Liquid review does not show the public warning', (
     tester,
   ) async {
@@ -394,6 +429,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Replace-by-fee activated'), findsOneWidget);
   });
+
+  testWidgets(
+    'a chosen Bitcoin wallet keeps settings for a Lightning recipient',
+    (tester) async {
+      Device.screen = const Size(390, 844);
+      final hardware = sendSourceFixture(
+        id: 'hardware',
+        network: BitcoinNetwork.mainnet,
+        balanceSat: BigInt.from(1000000),
+        signerDevice: SignerDevice.ledgerNanoX,
+        signer: WalletSigner.remote,
+        label: 'Ledger',
+      );
+      await pump(
+        tester,
+        state(step: SendStep.address).copyWith(
+          sendType: SendType.lightning,
+          selectedWallet: SendWalletBitcoin(hardware),
+          wallets: [hardware],
+          paymentRequest: const PaymentRequest.lnAddress(address: 'a@b.com'),
+          recipientDrafts: [],
+          recipientAmountsSat: [],
+        ),
+      );
+
+      // The wallet funds the swap with a Bitcoin transaction: its fee is
+      // chosen as usual, even before the amount.
+      expect(find.byType(SendAddressScreen), findsOneWidget);
+      await tester.tap(
+        find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Replace-by-fee activated'), findsOneWidget);
+    },
+  );
 
   testWidgets('From lists the Liquid wallet without subtitles', (tester) async {
     final liquid = sendSourceFixture(
@@ -575,6 +645,40 @@ void main() {
     expect(find.byType(SendAmountScreen), findsOneWidget);
     expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
+
+  testWidgets(
+    'a request with an amount chooses its fee on the recipient step',
+    (tester) async {
+      Device.screen = const Size(390, 844);
+      await pump(
+        tester,
+        SendState(
+          step: SendStep.address,
+          paymentRequest: const PaymentRequest.bip21(
+            network: BitcoinNetwork.mainnet,
+            uri: 'bitcoin:bc1qfixture?amount=0.0001',
+            address: 'bc1qfixture',
+            amountSat: 10000,
+          ),
+          bitcoinFeesList: const FeeOptions(
+            fastest: RelativeFee(500),
+            economic: RelativeFee(250),
+            slow: RelativeFee(125),
+            minRelay: RelativeFee(25),
+          ),
+        ),
+      );
+
+      // The request sets an amount, so the classic screen opens, before any
+      // wallet is picked.
+      expect(find.byType(SendPaymentPage), findsNothing);
+      await tester.tap(
+        find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Replace-by-fee activated'), findsOneWidget);
+    },
+  );
 
   testWidgets('a single sweep chooses its fee on the recipient step', (
     tester,
@@ -838,7 +942,6 @@ void main() {
       tester,
       state(step: SendStep.address).copyWith(
         selectedWallet: null,
-        paymentRequest: null,
         amount: '',
         recipientDrafts: [],
         recipientAmountsSat: [],
@@ -859,7 +962,6 @@ void main() {
       tester,
       state(step: SendStep.address).copyWith(
         selectedWallet: null,
-        paymentRequest: null,
         amount: '',
         confirmedAmountSat: null,
         bitcoinFeesList: null,

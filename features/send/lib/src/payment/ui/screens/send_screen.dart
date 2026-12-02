@@ -485,13 +485,26 @@ class _SendScreenState extends State<SendScreen> {
 
   /// Fee, RBF and coins for Bitcoin. Liquid has none: its fee is fixed, and
   /// its coins are chosen from Coins before opening Send.
+  ///
+  /// Bitcoin settings open as soon as a Bitcoin recipient is entered, before
+  /// a wallet is picked, so a request that opens this screen can still choose
+  /// its fee on the recipient step.
   SendAdvancedSettings? _advancedSettings(
     BuildContext context,
     SendState state,
   ) {
-    final wallet = state.selectedWallet;
-    if (wallet == null || _payment.cubit.isSpMode) return null;
+    if (_payment.cubit.isSpMode) return null;
     if (_SendPaymentSession.isLiquidPayment(state)) return null;
+    final request = state.paymentRequest;
+    // Settings follow the recipient: none until one is entered.
+    if (request == null) return null;
+    if (state.selectedWallet == null &&
+        !const BitcoinRecipientListPolicy().supports(
+          request,
+          allowAmount: true,
+        )) {
+      return null;
+    }
     return () => _payment.settings(context, multipleSwitch: false);
   }
 
@@ -514,13 +527,9 @@ class _SendScreenState extends State<SendScreen> {
         return SendAddressScreen(
           multipleRecipients: multipleRecipients,
           onToggle: (value) => setState(() => multipleRecipients = value),
-          // A single sweep skips the amount step: its fee is chosen here.
-          advancedSettings:
-              state.isSweep &&
-                  !state.hasMultipleRecipients &&
-                  !multipleRecipients
-              ? _advancedSettings(context, state)
-              : null,
+          // Fees are chosen here already; a single sweep has no amount step,
+          // so this is its only place for a fee.
+          advancedSettings: _advancedSettings(context, state),
         );
       case SendStep.amount:
         return SendAmountScreen(
