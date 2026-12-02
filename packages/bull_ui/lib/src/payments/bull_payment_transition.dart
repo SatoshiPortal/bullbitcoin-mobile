@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
+import '../theme/bull_shapes.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
@@ -169,7 +170,9 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                           ),
                           decoration: BoxDecoration(
                             border: Border.all(color: palette.gray),
-                            borderRadius: BorderRadius.circular(2),
+                            borderRadius: BorderRadius.circular(
+                              context.bullShapes.chip,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,

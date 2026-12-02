@@ -54,7 +54,5 @@
   "notificationsTitle": "Oznámení",
   "wizardBackgroundTasksDescription": "Kontroluje platby při zavřené aplikaci.",
   "wizardNotificationsDescription": "Dozvíte se, když dorazí platba.",
-  "wizardSavingPreferences": "Ukládání nastavení…",
-  "wizardStartingWallet": "Spouštění peněženky…",
   "wizardSaveFailed": "Nastavení se nepodařilo uložit."
 }
