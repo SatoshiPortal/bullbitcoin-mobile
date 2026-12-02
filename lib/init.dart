@@ -86,6 +86,7 @@ class Bull {
   static Future<Result<void, Failure>> init({
     Future<void> Function(LegacyImportFailure)? retryStorage,
     Future<void> Function(InventoryRecoveryRequired)? blockedInventory,
+    StartupProgressController? progress,
     WizardFeature? wizard,
     // First-run network chosen by the caller. It goes through the same
     // guarded path as the wizard's pending choice and wins over it.
@@ -239,7 +240,7 @@ class Bull {
     );
     final admittedInventory =
         await admitInventory<RuntimeAdmission, SecretsInventory>(
-          prepare: () => cutover.prepare(),
+          prepare: () => cutover.prepare(observer: progress?.observe),
           openInventory: (admission) async {
             locator.registerSingleton<RuntimeAdmission>(
               admission,
@@ -265,6 +266,9 @@ class Bull {
           },
           retryStorage: retryStorage,
           blockedInventory: blockedInventory,
+          onOpened: progress?.inventoryOpened,
+          onAttempt: progress?.inventoryAttempt,
+          onFailed: progress?.inventoryFailed,
         );
     if (admittedInventory case Err(:final failure)) return Err(failure);
     final (:admission, :inventory) =

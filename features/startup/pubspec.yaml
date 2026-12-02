@@ -36,6 +36,8 @@ dependencies:
   sync:
 dev_dependencies:
   build_runner: ^2.16.1
+  flutter_test:
+    sdk: flutter
   freezed: ^4.0.0
 flutter:
   generate: true
