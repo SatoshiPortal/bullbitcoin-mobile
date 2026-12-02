@@ -574,8 +574,7 @@ fn restore_to_btc_ln_swap(
         electrum_url,
         boltz_url,
         None,
-        (matches!(&restore_response.swap_type, SwapRestoreType::Reverse) && amount > 0)
-            .then_some(amount),
+        None,
     ))
 }
 
@@ -693,8 +692,7 @@ fn restore_to_lbtc_ln_swap(
         electrum_url,
         boltz_url,
         None,
-        (matches!(&restore_response.swap_type, SwapRestoreType::Reverse) && amount > 0)
-            .then_some(amount),
+        None,
     ))
 }
 
@@ -853,7 +851,7 @@ fn restore_to_chain_swap(
         boltz_url,
         None,
         blinding_key,
-        claim_details.amount.filter(|amount| *amount > 0),
+        None,
     ))
 }
 
@@ -1068,7 +1066,7 @@ mod tests {
         assert_eq!(reverse.id, "revSwapTest1");
         assert_eq!(reverse.key_index, REVERSE_KEY_INDEX);
         assert_eq!(reverse.out_amount, 12345);
-        assert_eq!(reverse.expected_onchain_amount, Some(12345));
+        assert_eq!(reverse.expected_onchain_amount, None);
 
         let submarine = &swaps[1];
         assert_eq!(submarine.id, SUBMARINE_SWAP_ID);

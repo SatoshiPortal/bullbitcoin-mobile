@@ -6,8 +6,8 @@ use super::{
 };
 use crate::client::no_redirect_client;
 use crate::util::{
-    bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https, get_electrum_configs,
-    strip_protocol_prefix, HTTP_TIMEOUT,
+    bitcoin_lockup_amount, bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https,
+    get_electrum_configs, strip_protocol_prefix, HTTP_TIMEOUT,
 };
 use boltz_client::util::secrets::{Preimage, SwapMasterKey as BoltzSwapMasterKey};
 use std::str::FromStr;
@@ -359,6 +359,32 @@ impl BtcLnSwap {
                 .then_some(create_swap_response.onchain_amount),
         ))
     }
+    /// Sats in the confirmed lockup output of this swap as the user's own
+    /// Electrum server reports it, or `None` while none is visible. Never asks
+    /// Boltz.
+    pub async fn lockup_amount(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Option<u64>, BoltzError> {
+        let all_chains: AllChains = self.network.into();
+        let bitcoin_chain = match all_chains {
+            AllChains::Bitcoin(inner_chain) => inner_chain,
+            _ => {
+                return Err(BoltzError::new(
+                    "ChainType".to_string(),
+                    "Expected Bitcoin chain but got Liquid chain".to_string(),
+                ))
+            }
+        };
+        let swap_script: BtcSwapScript = self.swap_script.clone().try_into()?;
+        bitcoin_lockup_amount(
+            bitcoin_chain,
+            electrum_settings,
+            &self.electrum_url,
+            &swap_script,
+        )
+        .await
+    }
     /// Used to claim a reverse swap.
     pub async fn claim(
         &self,
@@ -375,6 +401,9 @@ impl BtcLnSwap {
         } else {
             ()
         }
+        let expected_amount = self
+            .expected_onchain_amount
+            .ok_or_else(BoltzError::missing_expected_amount)?;
         let id: String = self.id.clone();
         let all_chains: AllChains = self.network.into();
         let bitcoin_chain = match all_chains {
@@ -409,9 +438,7 @@ impl BtcLnSwap {
                 Ok(result) => result,
                 Err(e) => return Err(e.into()),
             };
-            if let Some(expected_amount) = self.expected_onchain_amount {
-                tx.validate_lockup_amount(expected_amount)?;
-            }
+            tx.validate_lockup_amount(expected_amount)?;
             let ckp: Keypair = self.keys.clone().try_into()?;
             let preimage: Preimage = self.preimage.clone().try_into()?;
             let signed: Transaction = match tx

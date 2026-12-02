@@ -1,7 +1,8 @@
 use crate::client::no_redirect_client;
 use crate::util::{
-    bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https, get_electrum_configs,
-    liquid_tip_height, strip_protocol_prefix, HTTP_TIMEOUT,
+    bitcoin_lockup_amount, bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https,
+    get_electrum_configs, liquid_lockup_amount, liquid_tip_height, strip_protocol_prefix,
+    HTTP_TIMEOUT,
 };
 
 use super::{
@@ -440,6 +441,61 @@ impl ChainSwap {
             Ok(txs.user_lock.unwrap().transaction.id)
         }
     }
+    /// Sats in Boltz's lockup output, the one this swap claims, as the user's
+    /// own Electrum server reports it, or `None` while none is visible. Never
+    /// asks Boltz.
+    pub async fn server_lockup_amount(
+        &self,
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Option<u64>, BoltzError> {
+        match self.direction {
+            ChainSwapDirection::BtcToLbtc => self.liquid_side_amount(lbtc_electrum_settings).await,
+            ChainSwapDirection::LbtcToBtc => self.bitcoin_side_amount(btc_electrum_settings).await,
+        }
+    }
+
+    /// Sats in the user's own lockup output as the user's own Electrum server
+    /// reports it, or `None` while none is visible. Never asks Boltz.
+    pub async fn user_lockup_amount(
+        &self,
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Option<u64>, BoltzError> {
+        match self.direction {
+            ChainSwapDirection::BtcToLbtc => self.bitcoin_side_amount(btc_electrum_settings).await,
+            ChainSwapDirection::LbtcToBtc => self.liquid_side_amount(lbtc_electrum_settings).await,
+        }
+    }
+
+    async fn bitcoin_side_amount(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Option<u64>, BoltzError> {
+        let script: BtcSwapScript = self.btc_script_str.clone().try_into()?;
+        bitcoin_lockup_amount(
+            self.network.bitcoin().into(),
+            electrum_settings,
+            &self.btc_electrum_url,
+            &script,
+        )
+        .await
+    }
+
+    async fn liquid_side_amount(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Option<u64>, BoltzError> {
+        let script: LBtcSwapScript = self.lbtc_script_str.clone().try_into()?;
+        liquid_lockup_amount(
+            self.network.liquid().into(),
+            electrum_settings,
+            &self.lbtc_electrum_url,
+            &script,
+        )
+        .await
+    }
+
     /// Claim a successful swap
     pub async fn claim(
         &self,
@@ -449,6 +505,9 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<String, BoltzError> {
+        let expected_amount = self
+            .expected_onchain_amount
+            .ok_or_else(BoltzError::missing_expected_amount)?;
         let btc_chain: BitcoinChain = self.network.bitcoin().into();
         let lbtc_chain: LiquidChain = self.network.liquid().into();
         let id: String = self.id.clone();
@@ -488,9 +547,7 @@ impl ChainSwap {
                     id.clone(),
                 )
                 .await?;
-                if let Some(expected_amount) = self.expected_onchain_amount {
-                    claim_tx.validate_lockup_amount(lbtc_chain, expected_amount)?;
-                }
+                claim_tx.validate_lockup_amount(lbtc_chain, expected_amount)?;
                 let ckp: Keypair = self.claim_keys.clone().try_into()?;
                 let preimage: Preimage = self.preimage.clone().try_into()?;
                 if try_cooperate {
@@ -549,9 +606,7 @@ impl ChainSwap {
                     &btc_network_config,
                 )
                 .await?;
-                if let Some(expected_amount) = self.expected_onchain_amount {
-                    claim_tx.validate_lockup_amount(expected_amount)?;
-                }
+                claim_tx.validate_lockup_amount(expected_amount)?;
                 let ckp: Keypair = self.claim_keys.clone().try_into()?;
                 let preimage: Preimage = self.preimage.clone().try_into()?;
 
