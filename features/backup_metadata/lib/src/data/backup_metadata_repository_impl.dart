@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -41,6 +42,10 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   /// when it first appears, not on every run that repeats it.
   final Map<String, Set<String>> _failing = {};
 
+  // Run and read operations share the same journal guard. Queue them before
+  // acquiring it so a slow provider cannot exhaust this engine's timeout.
+  Future<void> _inspectionTail = Future.value();
+
   /// Picks the user just made that no staged intent refers to yet: reconciling
   /// must not mistake them for abandoned ones.
   final Set<String> _inFlight = {};
@@ -69,11 +74,23 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
 
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run() =>
-      _inspect(write: true);
+      _serializeInspection(() => _inspect(write: true));
 
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> status() =>
-      _inspect(write: false);
+      _serializeInspection(() => _inspect(write: false));
+
+  Future<T> _serializeInspection<T>(Future<T> Function() action) async {
+    final previous = _inspectionTail;
+    final finished = Completer<void>();
+    _inspectionTail = finished.future;
+    await previous;
+    try {
+      return await action();
+    } finally {
+      finished.complete();
+    }
+  }
 
   Future<Result<BackupRunStatus, BackupMetadataFailure>> _inspect({
     required bool write,
@@ -753,15 +770,18 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
 
   @override
   Future<Result<BackupSummary, BackupMetadataFailure>> summary() =>
-      _locked((state, live) async {
-        final selection = state.selection;
-        return BackupSummary(
-          enabled: selection.destination != null && selection.groups.isNotEmpty,
-          destination: selection.destination,
-          accountName: selection.accountName,
-          lastDurableBackup: state.lastVerified(selection.lineage),
-        );
-      });
+      _serializeInspection(
+        () => _locked((state, live) async {
+          final selection = state.selection;
+          return BackupSummary(
+            enabled:
+                selection.destination != null && selection.groups.isNotEmpty,
+            destination: selection.destination,
+            accountName: selection.accountName,
+            lastDurableBackup: state.lastVerified(selection.lineage),
+          );
+        }),
+      );
 
   @override
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
