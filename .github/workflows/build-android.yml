@@ -1,0 +1,60 @@
+name: Build Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [release, debug]
+        default: release
+      format:
+        type: choice
+        options: [apk]
+        default: apk
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve short commit SHA
+        id: meta
+        run: echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Install FVM
+        run: |
+          curl -fsSL https://fvm.app/install.sh | bash -s -- 4.0.5
+          echo "$HOME/fvm/bin" >> "$GITHUB_PATH"
+
+      - name: Install the pinned Flutter SDK
+        run: fvm install
+
+      - name: Fetch dependencies
+        run: fvm flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        run: fvm flutter analyze --fatal-warnings --fatal-infos
+
+      - name: Test
+        run: fvm flutter test test/
+
+      - name: Build
+        run: |
+          fvm flutter build apk --${{ inputs.mode }}
+          cp build/app/outputs/flutter-apk/app-${{ inputs.mode }}.apk "BULL-rescue-${{ inputs.mode }}.apk"
+
+      - name: Record artifact hash
+        run: |
+          echo "### Artifact hash" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "BULL-rescue-${{ inputs.mode }}.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: BULL-rescue-${{ inputs.mode }}-${{ steps.meta.outputs.sha_short }}-apk
+          path: BULL-rescue-${{ inputs.mode }}.apk
+          retention-days: 30

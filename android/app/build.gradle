@@ -75,10 +75,12 @@ android {
             shrinkResources false
             signingConfig signingConfigs.debug
         }
-        release {        
+        release {
             minifyEnabled false
             shrinkResources false
-            signingConfig signingConfigs.release         
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

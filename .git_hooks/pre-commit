@@ -1,6 +1,9 @@
 #!/bin/bash
 echo "Begin pre-commit hook"
 
+# Flutter uses git describe to detect its SDK version.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
+
 # Prefer FVM Flutter if present; else try `fvm flutter`; else global flutter
 if [[ -x "$REPO_ROOT/.fvm/flutter_sdk/bin/flutter" ]]; then
   FLUTTER="$REPO_ROOT/.fvm/flutter_sdk/bin/flutter"
