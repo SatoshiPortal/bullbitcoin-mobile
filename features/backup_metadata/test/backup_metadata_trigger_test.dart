@@ -91,6 +91,65 @@ void main() {
     expect(afterRuns, 2);
   });
 
+  test('several sources inside one debounce run once', () async {
+    labels.add(null);
+    wallets.add(null);
+    bip85.add(null);
+    wallets.add(null);
+    await settle();
+    expect(repository.runs, 1, reason: 'one debounce serves every source');
+    repository.gates.single.complete();
+    await settle();
+    expect(repository.runs, 1);
+  });
+
+  test('a change on another source during a run follows once', () async {
+    final first = trigger.onResumed();
+    await settle();
+    expect(repository.runs, 1);
+
+    labels.add(null);
+    wallets.add(null);
+    await settle();
+    expect(
+      repository.runs,
+      1,
+      reason: 'the run in progress absorbs the change',
+    );
+
+    repository.gates.first.complete();
+    await settle();
+    expect(repository.runs, 2, reason: 'exactly one trailing run');
+    repository.gates.last.complete();
+    await first;
+    await settle();
+    expect(repository.runs, 2);
+    expect(afterRuns, 2);
+  });
+
+  test('a resume cancels the debounce it makes redundant', () async {
+    labels.add(null);
+    wallets.add(null);
+    await pumpEventQueue();
+    final resumed = trigger.onResumed();
+    await settle();
+    expect(repository.runs, 1);
+    repository.gates.single.complete();
+    await resumed;
+    await settle();
+    expect(repository.runs, 1, reason: 'the cancelled debounce never fires');
+    expect(afterRuns, 1);
+  });
+
+  test('disposing releases every source', () async {
+    await trigger.dispose();
+    labels.add(null);
+    wallets.add(null);
+    bip85.add(null);
+    await settle();
+    expect(repository.runs, 0);
+  });
+
   test('each caller receives the next run started after its call', () async {
     final run = RunBackupUsecase(repository, secrets);
     final first = run.execute();
