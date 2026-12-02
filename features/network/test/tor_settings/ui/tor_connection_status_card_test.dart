@@ -166,13 +166,13 @@ void main() {
       technical: 'SocksPort listener bind failed',
     ),
     _Case(
-      name: 'an unexpected Tor stop',
+      name: 'an unexpected Tor failure without inventing a stop',
       state: const TorUnavailable(
         source: TorSource.embedded,
         failure: TorUnexpectedFailure('Embedded Tor did not become ready'),
       ),
-      title: (l) => l.torSettingsStatusTorStopped,
-      description: (l) => l.torSettingsDescTorStopped,
+      title: (l) => l.torSettingsStatusTorNotConnected,
+      description: (l) => l.torSettingsDescTorNotConnected,
       technical: 'Embedded Tor did not become ready',
     ),
     _Case(

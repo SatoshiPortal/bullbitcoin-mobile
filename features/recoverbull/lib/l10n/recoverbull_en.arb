@@ -258,10 +258,6 @@
   "@recoverbullTorStorage": {
     "description": "Shown when Tor could not bind its local listener or storage: a device problem, not a network problem."
   },
-  "recoverbullTorStopped": "Tor stopped unexpectedly. Try again.",
-  "@recoverbullTorStopped": {
-    "description": "Shown when Tor stopped before reaching readiness for an unexpected reason."
-  },
   "recoverbullDecryptVault": "Decrypt vault",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"

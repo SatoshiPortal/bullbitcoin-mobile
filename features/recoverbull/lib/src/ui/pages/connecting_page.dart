@@ -405,7 +405,6 @@ class _Body extends StatelessWidget {
           tor.TorBootstrapTimeoutFailure() =>
             context.loc.recoverbullTorTimedOut,
           tor.TorStorageFailure() => context.loc.recoverbullTorStorage,
-          tor.TorUnexpectedFailure() => context.loc.recoverbullTorStopped,
           _ => context.loc.recoverbullTorCantStart,
         };
       }

@@ -88,9 +88,11 @@ class TorConnectionStatusCard extends StatelessWidget {
     final byFailure = switch (failure) {
       TorBootstrapTimeoutFailure() => const _FixedCause(_Reason.timedOut),
       TorStorageFailure() => const _FixedCause(_Reason.couldNotStart),
-      TorUnexpectedFailure() => const _FixedCause(_Reason.stoppedUnexpectedly),
-      TorBootstrapFailure() || TorExternalProxyUnavailableFailure() =>
-        const _FixedCause(_Reason.notConnected),
+      TorUnexpectedFailure() ||
+      TorBootstrapFailure() ||
+      TorExternalProxyUnavailableFailure() => const _FixedCause(
+        _Reason.notConnected,
+      ),
       null => null,
     };
     if (byFailure != null) return byFailure;
@@ -212,8 +214,6 @@ class TorConnectionStatusCard extends StatelessWidget {
         context.loc.torSettingsStatusTorTimedOut,
       _FixedCause(reason: _Reason.couldNotStart) =>
         context.loc.torSettingsStatusTorCantStart,
-      _FixedCause(reason: _Reason.stoppedUnexpectedly) =>
-        context.loc.torSettingsStatusTorStopped,
       _FixedCause(reason: _Reason.notConnected) =>
         context.loc.torSettingsStatusTorNotConnected,
       _FixedCause(reason: _Reason.connected) =>
@@ -252,8 +252,6 @@ class TorConnectionStatusCard extends StatelessWidget {
         context.loc.torSettingsDescTorTimedOut,
       _FixedCause(reason: _Reason.couldNotStart) =>
         context.loc.torSettingsDescTorCantStart,
-      _FixedCause(reason: _Reason.stoppedUnexpectedly) =>
-        context.loc.torSettingsDescTorStopped,
       _FixedCause(reason: _Reason.notConnected) =>
         context.loc.torSettingsDescTorNotConnected,
       _FixedCause(reason: _Reason.connected) =>
@@ -344,7 +342,6 @@ enum _Reason {
   clockSkewed,
   timedOut,
   couldNotStart,
-  stoppedUnexpectedly,
   notConnected,
   connected,
   connecting,

@@ -560,14 +560,6 @@
   "@torSettingsDescTorCantStart": {
     "description": "Description for a local Tor start failure: points at the device, not the network."
   },
-  "torSettingsStatusTorStopped": "Tor stopped unexpectedly",
-  "@torSettingsStatusTorStopped": {
-    "description": "Status title when Tor stopped before reaching readiness for an unexpected reason."
-  },
-  "torSettingsDescTorStopped": "Tor stopped before it was ready. Try again.",
-  "@torSettingsDescTorStopped": {
-    "description": "Description for an unexpected Tor stop."
-  },
   "torSettingsStatusTorNotConnected": "Tor did not connect",
   "@torSettingsStatusTorNotConnected": {
     "description": "Status title for a Tor failure with no more specific cause."

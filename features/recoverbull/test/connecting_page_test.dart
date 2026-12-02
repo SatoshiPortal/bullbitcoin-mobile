@@ -350,14 +350,16 @@ void main() {
     await leave(tester);
   });
 
-  testWidgets('an unexpected Tor stop says so', (tester) async {
+  testWidgets('an unexpected Tor failure does not invent a stop', (
+    tester,
+  ) async {
     await pumpTorFailure(
       tester,
       const TorUnexpectedFailure('Embedded Tor did not become ready'),
     );
 
-    expect(find.text('Tor stopped unexpectedly. Try again.'), findsOneWidget);
-    expect(find.text(genericFailure), findsNothing);
+    expect(find.text(genericFailure), findsOneWidget);
+    expect(find.text('Tor stopped unexpectedly. Try again.'), findsNothing);
     expect(
       find.textContaining('Embedded Tor did not become ready'),
       findsNothing,
