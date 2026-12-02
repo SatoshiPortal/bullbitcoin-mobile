@@ -69,15 +69,11 @@
   "transactionNetworkLightning": "照明",
   "sendBroadcastingTransaction": "播放交易.",
   "globalDefaultBitcoinWalletLabel": "安保",
-  "sendAddress": "地址: ",
-  "sendAmountRequested": "要求的数额: ",
   "sendTransferFeeDescription": "这是从发出的款项中扣除的总费用",
   "sendShowPsbt": "显示PSBT",
-  "sendSelectAmount": "选择性数额",
   "sendSendAmount": "数额",
   "sendSelectedUtxosInsufficient": "部分税项不包括所需数额",
   "sendErrorInsufficientFundsForFees": "资金不足以支付数额和费用",
-  "sendChange": "变化",
   "sendSwapWillTakeTime": "待确认",
   "appStartupErrorMessage": "应用启动失败。请尝试完全关闭应用并重新启动。如果错误仍然存在，请联系支持并提供日志。",
   "sendOpenTheCamera": "开放照相机",
@@ -115,7 +111,6 @@
     }
   },
   "sendRefundProcessed": "你的退款已经处理完毕.",
-  "sendUnconfirmed": "未确认",
   "sendTransferFee": "Swap 费用",
   "sendContinue": "继续",
   "sendErrorSwapCreationFailed": "未能制造 s.",
@@ -136,16 +131,7 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} 确认",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "致",
-  "sendSelectCoinsManually": "手工选编",
   "sendReceiveNetworkFee": "接待网",
   "transactionNetworkBitcoin": "页: 1",
   "sendBroadcastTransaction": "广播交易",
@@ -153,7 +139,6 @@
   "sendTransactionSignedLedger": "与Ledger成功签署的交易",
   "sendEconomyFee": "经济",
   "sendEstimatedDelivery10to30Minutes": "10-30分钟",
-  "sendReceive": "收 款",
   "sendSatsPerVB": "注",
   "sendTitle": "修正",
   "sendSlowPaymentWarningDescription": "交换台需要时间才能确认.",
@@ -176,7 +161,6 @@
   "sendErrorAmountBelowSwapLimits": "数额低于互换限额",
   "sendErrorAmountBelowSwapLimitsBitcoin": "考虑为即时支付充值以进行小额支付。",
   "sendCoinControl": "平行控制",
-  "sendAdvancedOptions": "A. 先进选择",
   "transactionNetworkLiquid": "流动资金",
   "coreWalletTransactionStatusConfirmed": "1. 确认",
   "sendErrorBuildFailed": "无法准备此支付。请重试。",

@@ -1,3 +1,5 @@
+import 'package:primitives/primitives.dart' show LiquidNetwork, Network;
+
 import 'order_swap.dart';
 import 'order_swap_network.dart';
 
@@ -8,8 +10,6 @@ enum OrderSwapPurpose {
   sendCrossChain,
   autoswap,
 }
-
-enum OrderSwapEnvironment { testnet, mainnet }
 
 /// The maximum allowed deviation from the amount shown in the swap quote.
 final class OrderSwapQuoteTolerance {
@@ -45,7 +45,9 @@ class OrderSwapRecord {
   final String localId;
   final String? requestId;
   final OrderSwapPurpose purpose;
-  final OrderSwapEnvironment environment;
+
+  /// The chain-qualified network the on-chain leg of this order lives on.
+  final Network network;
   final OrderSwapNetwork inNetwork;
   final OrderSwapNetwork outNetwork;
   final bool isInAmountFixed;
@@ -68,7 +70,7 @@ class OrderSwapRecord {
   OrderSwapRecord({
     required this.localId,
     required this.purpose,
-    required this.environment,
+    required this.network,
     required this.inNetwork,
     required this.outNetwork,
     required this.isInAmountFixed,
@@ -98,6 +100,14 @@ class OrderSwapRecord {
     }
     if (inNetwork == outNetwork) {
       throw ArgumentError('Swap order networks must differ');
+    }
+    final onChainNetwork = inNetwork == OrderSwapNetwork.lightning
+        ? outNetwork
+        : inNetwork;
+    if (onChainNetwork != OrderSwapNetwork.lightning &&
+        (onChainNetwork == OrderSwapNetwork.liquid) !=
+            (network is LiquidNetwork)) {
+      throw ArgumentError('Swap order network chain does not match its route');
     }
     if (destination.isEmpty) {
       throw ArgumentError('Destination cannot be empty');
@@ -253,7 +263,7 @@ class OrderSwapRecord {
     localId: localId,
     requestId: requestId,
     purpose: purpose,
-    environment: environment,
+    network: network,
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: isInAmountFixed,
@@ -278,7 +288,7 @@ class OrderSwapRecord {
     localId: localId,
     requestId: requestId,
     purpose: purpose,
-    environment: environment,
+    network: network,
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: isInAmountFixed,
@@ -297,7 +307,7 @@ class OrderSwapRecord {
     localId: localId,
     requestId: requestId,
     purpose: purpose,
-    environment: environment,
+    network: network,
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: isInAmountFixed,
@@ -321,7 +331,7 @@ class OrderSwapRecord {
     localId: localId,
     requestId: requestId,
     purpose: purpose,
-    environment: environment,
+    network: network,
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: isInAmountFixed,
@@ -346,7 +356,7 @@ class OrderSwapRecord {
     localId: localId,
     requestId: requestId,
     purpose: purpose,
-    environment: environment,
+    network: network,
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: isInAmountFixed,

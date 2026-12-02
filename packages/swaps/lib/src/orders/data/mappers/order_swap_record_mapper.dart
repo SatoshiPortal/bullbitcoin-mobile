@@ -1,5 +1,7 @@
 import 'package:swaps/src/orders/data/order_swaps_table.drift.dart';
 import 'package:swaps/order_swaps.dart';
+import 'package:primitives/primitives.dart'
+    show Network, NetworkPersistenceCode, tryNetworkFromPersistenceCode;
 import 'package:drift/drift.dart';
 
 extension OrderSwapRecordToCompanionMapper on OrderSwapRecord {
@@ -8,7 +10,7 @@ extension OrderSwapRecordToCompanionMapper on OrderSwapRecord {
     requestId: Value(requestId),
     orderId: Value(order?.orderId),
     purpose: purpose.name,
-    environment: environment.name,
+    network: network.persistenceCode,
     inNetwork: inNetwork.name,
     outNetwork: outNetwork.name,
     isInAmountFixed: isInAmountFixed,
@@ -63,11 +65,7 @@ extension OrderSwapRowToEntityMapper on OrderSwapRow {
     localId: localId,
     requestId: requestId,
     purpose: _byName(OrderSwapPurpose.values, purpose, 'purpose'),
-    environment: _byName(
-      OrderSwapEnvironment.values,
-      environment,
-      'environment',
-    ),
+    network: _network(network),
     inNetwork: _byName(OrderSwapNetwork.values, inNetwork, 'inNetwork'),
     outNetwork: _byName(OrderSwapNetwork.values, outNetwork, 'outNetwork'),
     isInAmountFixed: isInAmountFixed,
@@ -128,6 +126,12 @@ extension OrderSwapRowToEntityMapper on OrderSwapRow {
       sentAt: sentAt?.toUtc(),
     );
   }
+}
+
+Network _network(String code) {
+  final network = tryNetworkFromPersistenceCode(code);
+  if (network != null) return network;
+  throw FormatException('Unknown persisted network: $code');
 }
 
 int _sqliteInt(BigInt value) {

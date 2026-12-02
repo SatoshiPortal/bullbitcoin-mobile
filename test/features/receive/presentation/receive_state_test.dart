@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:receive/testing.dart';
@@ -54,7 +55,7 @@ void main() {
 OrderSwapRecord _record(OrderSwapLocalStatus status) => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.receiveLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.lightning,
   outNetwork: OrderSwapNetwork.liquid,
   isInAmountFixed: true,

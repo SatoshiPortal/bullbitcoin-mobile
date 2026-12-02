@@ -27,7 +27,14 @@ void main() {
       final end = source.indexOf('\n  Future<int> getSwapRefundTxSize', start);
       final method = source.substring(start, end);
 
-      expect(method, contains('fetchAll(walletId: walletId)'));
+      expect(
+        method,
+        matches(
+          RegExp(
+            r'fetchAll\(\s*walletId: walletId,\s*networks: _networks,\s*\)',
+          ),
+        ),
+      );
       expect(
         method,
         contains('swap.invoice.toLowerCase() == invoice.toLowerCase()'),

@@ -28,7 +28,7 @@ final class _Proofs implements InventoryBackupVerification {
   @override
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   }) async => unreadable.contains(secret.hex)
       ? const Err(BackupStateUnavailableFailure())
       : Ok(proofs[secret.hex] ?? BackupProof.missing);
@@ -44,7 +44,7 @@ final class _PausedProof implements InventoryBackupVerification {
   @override
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   }) async {
     if (!entered.isCompleted) {
       entered.complete();

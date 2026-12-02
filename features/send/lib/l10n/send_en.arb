@@ -304,14 +304,6 @@
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
   },
-  "sendSelectAmount": "Select amount",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "sendAmountRequested": "Amount requested: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
   "sendDone": "Done",
   "@sendDone": {
     "description": "Button label for completing the send flow"
@@ -320,17 +312,9 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendAdvancedOptions": "Advanced Options",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
-  },
   "sendReplaceByFeeActivated": "Replace-by-fee activated",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
-  },
-  "sendSelectCoinsManually": "Select coins manually",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendRecipientAddress": "Recipient's address",
   "@sendRecipientAddress": {
@@ -364,21 +348,9 @@
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
   },
-  "sendAddress": "Address: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
   "sendType": "Type: ",
   "@sendType": {
     "description": "Label prefix for transaction type field"
-  },
-  "sendReceive": "Receive",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendChange": "Change",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendHighFeeWarning": "High fee warning",
   "@sendHighFeeWarning": {
@@ -463,19 +435,6 @@
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendCoinConfirmations": "{count} confirmations",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Unconfirmed",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
   },
   "sendEconomyFee": "Economy",
   "@sendEconomyFee": {
@@ -903,10 +862,6 @@
   "@sendRecipients": {},
   "sendMultipleRecipients": "Multiple recipients",
   "@sendMultipleRecipients": {},
-  "sendMultipleRecipientsHint": "Pay several addresses in one transaction",
-  "@sendMultipleRecipientsHint": {},
-  "sendMultipleUnavailable": "Not available for this destination",
-  "@sendMultipleUnavailable": {},
   "sendAdd": "Add",
   "@sendAdd": {},
   "sendRecipient": "Recipient",
@@ -923,14 +878,6 @@
   "@sendMyWalletAddressHint": {},
   "sendLiquidUnavailable": "Liquid is not available for multiple recipients",
   "@sendLiquidUnavailable": {},
-  "sendMultipleUnavailableLightning": "Not available for Lightning invoices or addresses",
-  "@sendMultipleUnavailableLightning": {},
-  "sendMultipleUnavailableLiquid": "Not available for Liquid payments",
-  "@sendMultipleUnavailableLiquid": {},
-  "sendMultipleUnavailableAmount": "Not available when the payment request sets an amount",
-  "@sendMultipleUnavailableAmount": {},
-  "sendMultipleUnavailableSilent": "Not available for silent payments",
-  "@sendMultipleUnavailableSilent": {},
   "sendLightningInvoice": "Lightning invoice",
   "@sendLightningInvoice": {
     "description": "Send payment form"
@@ -1057,10 +1004,6 @@
   "@sendCustomSubOne": {},
   "sendPaymentChanged": "The payment changed. Please check it again.",
   "@sendPaymentChanged": {},
-  "sendCoinsNeedRecipient": "Enter an address first",
-  "@sendCoinsNeedRecipient": {
-    "description": "Snackbar when Send UTXOs instead is tapped before a recipient picks the wallet"
-  },
   "sendCustomMinimumRate": "Minimum {rate} sat/vB.",
   "@sendCustomMinimumRate": {
     "placeholders": {
@@ -1149,5 +1092,13 @@
   "paymentStepClaimBroadcast": "Claim broadcast",
   "paymentStepPayoutInProgress": "Payout in progress",
   "paymentPendingMempool": "Pending in the mempool",
-  "paymentExchangeDescriptor": "EXCHANGE // ORDER"
+  "paymentExchangeDescriptor": "EXCHANGE // ORDER",
+  "sendClearAmountRequest": "Clear this payment request?",
+  "@sendClearAmountRequest": {
+    "description": "Title of the dialog shown when the user turns on Multiple recipients while the pasted or scanned payment request sets its own amount"
+  },
+  "sendClearAmountRequestMessage": "Multiple recipients can't keep an amount set by the request. The address and the amount will be cleared.",
+  "@sendClearAmountRequestMessage": {
+    "description": "Body of the dialog shown when the user turns on Multiple recipients while the payment request sets its own amount; confirming clears the address and the amount"
+  }
 }

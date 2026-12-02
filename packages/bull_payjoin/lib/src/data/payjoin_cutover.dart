@@ -12,26 +12,48 @@ import 'payjoin_migration.dart';
 import 'payjoin_policy_store.dart';
 import '../domain/payjoin_ports.dart';
 
-const _senders =
+/// The historical sources only carry the boolean identity of the published
+/// standalone file and of the legacy root database. [networkFromLegacy] turns
+/// it into the persisted network code of the unified store, with no default:
+/// a value that is neither 0 nor 1 projects NULL and the NOT NULL column
+/// rejects the copy.
+String get _networkFromLegacy {
+  final mainnet = BitcoinNetwork.mainnet.persistenceCode;
+  final testnet = BitcoinNetwork.testnet.persistenceCode;
+  return "CASE is_testnet WHEN 0 THEN '$mainnet' WHEN 1 THEN '$testnet' END";
+}
+
+// The published standalone and root columns, in their historical order.
+const _legacySendColumns =
     'uri,is_testnet,sender,wallet_id,original_psbt,original_tx_id,'
     'amount_sat,created_at,expire_after_sec,proposal_psbt,tx_id,is_expired,'
     'is_completed';
-const _receivers =
+const _legacyReceiveColumns =
     'id,address,is_testnet,receiver,wallet_id,pj_uri,max_fee_rate_sat_per_vb,'
     'created_at,expire_after_sec,original_tx_bytes,original_tx_id,amount_sat,'
     'proposal_psbt,tx_id,is_expired,is_completed';
-const _version3Sender = '($_unfinished AND is_aborted = 0)';
+
+// The unified store's columns. The network code replaces the boolean flag and
+// is part of each session's primary key.
+const _sendColumns =
+    'network,uri,sender,wallet_id,original_psbt,original_tx_id,amount_sat,'
+    'created_at,expire_after_sec,proposal_psbt,tx_id,is_expired,is_completed,'
+    'is_aborted,has_network_evidence';
+const _receiveColumns =
+    'network,id,address,receiver,wallet_id,pj_uri,max_fee_rate_sat_per_vb,'
+    'created_at,expire_after_sec,original_tx_bytes,original_tx_id,amount_sat,'
+    'proposal_psbt,tx_id,is_expired,is_completed,is_aborted,is_trade';
 const _unfinished = 'is_expired = 0 AND is_completed = 0';
 const _policies =
     'id,enabled,send_enabled,buy_enabled,sell_enabled,minimum_amount_sat,'
     'session_lifetime_seconds';
 
-/// A payjoin file's owner configuration. The supplied executor is keyed in
-/// the worker by the host without exposing any keys to Payjoin.
+/// The unified payjoin file's owner configuration. One store serves every
+/// network; the trusted executor is keyed in the worker by the host without
+/// exposing any keys to Payjoin.
 final class PayjoinCutover {
   final File file;
   final File standalone;
-  final bool regtest;
   final void Function(String message)? warning;
   final Future<Result<QueryExecutor, LegacyImportFailure>> Function() Function(
     bool existing,
@@ -41,12 +63,11 @@ final class PayjoinCutover {
   const PayjoinCutover({
     required this.file,
     required this.standalone,
-    required this.regtest,
     required this.executor,
     this.warning,
   });
 
-  String get ownerId => regtest ? 'payjoin_regtest' : 'payjoin';
+  String get ownerId => 'payjoin';
 
   static int get schema => PayjoinDatabase.schema;
 
@@ -61,7 +82,7 @@ final class PayjoinCutover {
       standalone,
       destination,
       ownerId,
-      (source) => _complete(regtest ? null : root, source, destination, this),
+      (source) => _complete(root, source, destination, this),
       onRejected: _warnRejected,
     ),
   );
@@ -112,14 +133,16 @@ Future<bool> _complete(
   PayjoinDatabase destination,
   PayjoinCutover cutover,
 ) async {
-  final version = standalone?.userVersion;
   if (standalone != null) {
-    if (version != 1 && version != 2 && version != 3) {
+    // Only the published standalone schemas are import sources. The pending
+    // v3 revision is this owner store's own network-qualified shape, so an
+    // intermediate development file at v3 is not a compatibility target.
+    final version = standalone.userVersion;
+    if (version != 1 && version != 2) {
       return cutover._reject('standalone_schema_unsupported');
     }
-    final networkEvidence = version == 3
-        ? 'has_network_evidence'
-        : _version3Sender;
+    // v1 never stored the exchange buy/trade marker and gated sending with
+    // the single receive switch.
     final trade = version == 1 ? '0' : 'is_trade';
     final policies = version == 1
         ? 'id,enabled,enabled,1,1,minimum_amount_sat,session_lifetime_seconds'
@@ -127,17 +150,28 @@ Future<bool> _complete(
     for (final table in [
       OwnerTableCopy(
         'payjoin_senders',
-        '$_senders,is_aborted,has_network_evidence',
-        orderBy: 'uri',
+        _sendColumns,
+        orderBy: 'network,uri',
         sourceQuery:
-            'SELECT $_senders,is_aborted,$networkEvidence FROM payjoin_senders ORDER BY uri',
+            'SELECT $_networkFromLegacy, '
+            'uri,sender,wallet_id,original_psbt,original_tx_id,amount_sat,'
+            'created_at,expire_after_sec,proposal_psbt,tx_id,is_expired,'
+            'is_completed,is_aborted,($_unfinished AND is_aborted = 0) '
+            'FROM payjoin_senders '
+            'ORDER BY $_networkFromLegacy, uri',
       ),
       OwnerTableCopy(
         'payjoin_receivers',
-        '$_receivers,is_aborted,is_trade',
-        orderBy: 'id',
+        _receiveColumns,
+        orderBy: 'network,id',
         sourceQuery:
-            'SELECT $_receivers,is_aborted,$trade FROM payjoin_receivers ORDER BY id',
+            'SELECT $_networkFromLegacy, '
+            'id,address,receiver,wallet_id,pj_uri,max_fee_rate_sat_per_vb,'
+            'created_at,expire_after_sec,original_tx_bytes,original_tx_id,'
+            'amount_sat,proposal_psbt,tx_id,is_expired,is_completed,'
+            'is_aborted,$trade '
+            'FROM payjoin_receivers '
+            'ORDER BY $_networkFromLegacy, id',
       ),
       OwnerTableCopy(
         'payjoin_policies',
@@ -180,44 +214,40 @@ Future<bool> _reconcileRoot(
   )..where((row) => row.name.equals('root-payjoin-v1'))).getSingleOrNull();
   if (marker == null) {
     // With no prior receipt there is no authoritative interpretation of a
-    // conflicting row. Merge disjoint IDs and accept an existing ID only
+    // conflicting row. Merge disjoint keys and accept an existing key only
     // when its complete projected values match.
-    const senderCopy = OwnerTableCopy(
-      'payjoin_senders',
-      '$_senders,is_aborted,has_network_evidence',
-      orderBy: 'uri',
-      mergeBy: 'uri',
-      sourceQuery:
-          'SELECT $_senders,0,($_unfinished) FROM payjoin_senders ORDER BY uri',
+    final rootSenders = root.select(
+      'SELECT $_networkFromLegacy, '
+      'uri,sender,wallet_id,original_psbt,original_tx_id,amount_sat,'
+      'created_at,expire_after_sec,proposal_psbt,tx_id,is_expired,'
+      'is_completed,0,($_unfinished) FROM payjoin_senders '
+      'ORDER BY $_networkFromLegacy, uri',
     );
-    const receiverCopy = OwnerTableCopy(
-      'payjoin_receivers',
-      '$_receivers,is_aborted,is_trade',
-      orderBy: 'id',
-      mergeBy: 'id',
-      sourceQuery: 'SELECT $_receivers,0,0 FROM payjoin_receivers ORDER BY id',
-    );
-    var skippedSenders = 0;
-    var skippedReceivers = 0;
-    if (!await senderCopy.copyAndVerify(
-      root,
+    final senders = _validRootRows(rootSenders, 'uri');
+    final skippedSenders = rootSenders.length - senders.length;
+    if (!await _mergeRootRows(
       destination,
-      filter: (rows) {
-        final accepted = _validRootRows(rows, 'uri');
-        skippedSenders = rows.length - accepted.length;
-        return accepted;
-      },
+      'payjoin_senders',
+      _sendColumns,
+      senders,
     )) {
       return cutover._reject('root_sender_conflict');
     }
-    if (!await receiverCopy.copyAndVerify(
-      root,
+    final rootReceivers = root.select(
+      'SELECT $_networkFromLegacy, '
+      'id,address,receiver,wallet_id,pj_uri,max_fee_rate_sat_per_vb,'
+      'created_at,expire_after_sec,original_tx_bytes,original_tx_id,'
+      'amount_sat,proposal_psbt,tx_id,is_expired,is_completed,0,0 '
+      'FROM payjoin_receivers '
+      'ORDER BY $_networkFromLegacy, id',
+    );
+    final receivers = _validRootRows(rootReceivers, 'id');
+    final skippedReceivers = rootReceivers.length - receivers.length;
+    if (!await _mergeRootRows(
       destination,
-      filter: (rows) {
-        final accepted = _validRootRows(rows, 'id');
-        skippedReceivers = rows.length - accepted.length;
-        return accepted;
-      },
+      'payjoin_receivers',
+      _receiveColumns,
+      receivers,
     )) {
       return cutover._reject('root_receiver_conflict');
     }
@@ -234,14 +264,17 @@ Future<bool> _reconcileRoot(
     return true;
   }
 
-  // The published receipt was computed after quarantine. Verify exactly that
+  // The published receipt was computed after quarantine, on the historical
+  // boolean identity the root database still carries. Verify exactly that
   // subset before trusting the standalone file as the runtime's authority.
   final senders = _validRootRows(
-    root.select('SELECT $_senders FROM payjoin_senders ORDER BY uri'),
+    root.select('SELECT $_legacySendColumns FROM payjoin_senders ORDER BY uri'),
     'uri',
   );
   final receivers = _validRootRows(
-    root.select('SELECT $_receivers FROM payjoin_receivers ORDER BY id'),
+    root.select(
+      'SELECT $_legacyReceiveColumns FROM payjoin_receivers ORDER BY id',
+    ),
     'id',
   );
   if (senders.length != marker.senderCount ||
@@ -296,12 +329,16 @@ Future<bool> _reconcileRoot(
     return cutover._reject('root_receipt_digest_mismatch');
   }
   for (final row in senders) {
+    final network = _networkOfLegacyFlag(row['is_testnet'] == 1);
     final current =
-        await (destination.select(destination.payjoinSenders)
-              ..where((table) => table.uri.equals(row['uri'] as String)))
+        await (destination.select(destination.payjoinSenders)..where(
+              (table) =>
+                  table.uri.equals(row['uri'] as String) &
+                  table.network.equals(network),
+            ))
             .getSingleOrNull();
     if (current == null) return cutover._reject('root_sender_missing');
-    if (current.isTestnet != (row['is_testnet'] == 1) ||
+    if (current.network != network ||
         current.walletId != row['wallet_id'] ||
         current.originalTxId != row['original_tx_id'] ||
         current.createdAt != row['created_at']) {
@@ -309,9 +346,13 @@ Future<bool> _reconcileRoot(
     }
   }
   for (final row in receivers) {
+    final network = _networkOfLegacyFlag(row['is_testnet'] == 1);
     final current =
-        await (destination.select(destination.payjoinReceivers)
-              ..where((table) => table.id.equals(row['id'] as String)))
+        await (destination.select(destination.payjoinReceivers)..where(
+              (table) =>
+                  table.id.equals(row['id'] as String) &
+                  table.network.equals(network),
+            ))
             .getSingleOrNull();
     if (current == null) {
       // Match deleteIdleReceiver. Historical root rows had no is_aborted
@@ -323,7 +364,7 @@ Future<bool> _reconcileRoot(
       }
       return cutover._reject('root_receiver_missing');
     }
-    if (current.isTestnet != (row['is_testnet'] == 1) ||
+    if (current.network != network ||
         current.walletId != row['wallet_id'] ||
         current.address != row['address'] ||
         current.createdAt != row['created_at']) {
@@ -332,6 +373,50 @@ Future<bool> _reconcileRoot(
   }
   return true;
 }
+
+/// Inserts root rows under the network-qualified primary key and accepts an
+/// existing key only when every projected column already matches. A conflict
+/// at a key is left untouched (`ON CONFLICT DO NOTHING`), so the comparison
+/// below is what decides whether the merged row agrees.
+Future<bool> _mergeRootRows(
+  PayjoinDatabase destination,
+  String table,
+  String columns,
+  List<Row> rows,
+) async {
+  final names = columns.split(',');
+  if (rows.any((row) => row.length != names.length)) return false;
+  final idColumn = table == 'payjoin_senders' ? 'uri' : 'id';
+  final networkPosition = names.indexOf('network');
+  final idPosition = names.indexOf(idColumn);
+  final placeholders = List.filled(names.length, '?').join(',');
+  for (final row in rows) {
+    await destination.customStatement(
+      'INSERT INTO $table ($columns) VALUES ($placeholders) '
+      'ON CONFLICT DO NOTHING',
+      row.values.toList(),
+    );
+  }
+  final copied = await destination
+      .customSelect('SELECT $columns FROM $table ORDER BY network,$idColumn')
+      .get();
+  final byKey = {
+    for (final row in copied)
+      '${row.data['network']}|${row.data[idColumn]}': row.data.values,
+  };
+  for (final row in rows) {
+    final values = row.values.toList();
+    final target = byKey['${values[networkPosition]}|${values[idPosition]}'];
+    if (target == null || !sameSqliteValues(values, target.toList())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+String _networkOfLegacyFlag(bool isTestnet) =>
+    (isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet)
+        .persistenceCode;
 
 List<Row> _validRootRows(ResultSet rows, String idColumn) {
   final seen = <String>{};

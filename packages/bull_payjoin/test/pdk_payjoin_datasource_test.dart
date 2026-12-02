@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
@@ -18,6 +19,7 @@ import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:payjoin/payjoin.dart';
+import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
 import 'support/test_codec.dart';
@@ -172,7 +174,7 @@ void main() {
           final model = await datasource.createReceiver(
             walletId: 'wallet',
             address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
-            isTestnet: true,
+            network: BitcoinNetwork.testnet,
             maxFeeRateSatPerVb: BigInt.one,
             expireAfterSec: 60,
             directory: (
@@ -191,38 +193,94 @@ void main() {
       },
     );
 
-    test(
-      'inactive discovery is terminal without a second server attempt',
-      () async {
-        var active = true;
-        var attempts = 0;
-        final datasource = PdkPayjoinDatasource(
-          codec: const TestPayjoinCodec(),
-          log: PayjoinLogger.silent,
-          dio: Dio(),
-          isCurrent: () async => active,
-          ohttpKeysFetcher:
-              ({
-                required ohttpRelayUrl,
-                required directoryUrl,
-                required timeout,
-              }) async {
-                attempts++;
-                active = false;
-                throw const PayjoinRuntimeInactiveException();
-              },
+    test('a network without a usable transport is refused without another '
+        'attempt, while the other networks keep working', () async {
+      var attempts = 0;
+      final keys = _fakeOhttpKeys();
+      final datasource = PdkPayjoinDatasource(
+        codec: const TestPayjoinCodec(),
+        log: PayjoinLogger.silent,
+        dio: Dio(),
+        ohttpKeysFetcher:
+            ({
+              required ohttpRelayUrl,
+              required directoryUrl,
+              required timeout,
+            }) async {
+              attempts++;
+              return keys;
+            },
+      );
+      try {
+        // No regtest trust was injected, so only regtest operations are
+        // refused; the production fleet still answers on the same store.
+        await expectLater(
+          datasource.fetchDirectoryKeys(network: BitcoinNetwork.regtest),
+          throwsA(isA<PayjoinNetworkUnavailableException>()),
         );
-        try {
-          await expectLater(
-            datasource.fetchDirectoryKeys(),
-            throwsA(isA<PayjoinRuntimeInactiveException>()),
-          );
-          expect(attempts, 1);
-        } finally {
-          await datasource.dispose();
-        }
-      },
-    );
+        expect(attempts, 0);
+        expect(
+          (await datasource.fetchDirectoryKeys(network: BitcoinNetwork.mainnet))
+              ?.keys,
+          same(keys),
+        );
+        expect(
+          (await datasource.fetchDirectoryKeys(network: BitcoinNetwork.testnet))
+              ?.keys,
+          same(keys),
+        );
+      } finally {
+        await datasource.dispose();
+      }
+    });
+
+    test('a refused regtest operation leaves a delayed production '
+        'operation untouched', () async {
+      final started = Completer<void>();
+      final release = Completer<void>();
+      var attempts = 0;
+      final keys = _fakeOhttpKeys();
+      final datasource = PdkPayjoinDatasource(
+        codec: const TestPayjoinCodec(),
+        log: PayjoinLogger.silent,
+        dio: Dio(),
+        ohttpKeysFetcher:
+            ({
+              required ohttpRelayUrl,
+              required directoryUrl,
+              required timeout,
+            }) async {
+              attempts++;
+              if (attempts == 1) {
+                started.complete();
+                await release.future;
+              }
+              return keys;
+            },
+      );
+      try {
+        final pending = datasource.fetchDirectoryKeys(
+          network: BitcoinNetwork.mainnet,
+        );
+        await started.future;
+        // While that production operation is mid-flight, a regtest operation
+        // is refused by its own missing trust and disturbs nothing else.
+        await expectLater(
+          datasource.fetchDirectoryKeys(network: BitcoinNetwork.regtest),
+          throwsA(isA<PayjoinNetworkUnavailableException>()),
+        );
+        expect(
+          (await datasource.fetchDirectoryKeys(network: BitcoinNetwork.testnet))
+              ?.keys,
+          same(keys),
+        );
+        release.complete();
+        expect((await pending)?.keys, same(keys));
+        expect(attempts, 2);
+      } finally {
+        await datasource.dispose();
+      }
+    });
 
     test(
       'moves to another relay off the directory host when one fails',
@@ -251,7 +309,9 @@ void main() {
               },
         );
 
-        final result = await datasource.fetchDirectoryKeys();
+        final result = await datasource.fetchDirectoryKeys(
+          network: BitcoinNetwork.mainnet,
+        );
 
         expect(result?.keys, same(keys));
         expect(result?.directory, directory);
@@ -282,7 +342,10 @@ void main() {
               },
         );
 
-        expect(await datasource.fetchDirectoryKeys(), isNull);
+        expect(
+          await datasource.fetchDirectoryKeys(network: BitcoinNetwork.mainnet),
+          isNull,
+        );
         final urls = PayjoinConstants.serverUrls.map((url) => url.toString());
         expect(attempts.toSet(), {
           for (final directory in urls)
@@ -319,7 +382,7 @@ void main() {
         );
 
         for (var i = 0; i < 20; i++) {
-          await datasource.fetchDirectoryKeys();
+          await datasource.fetchDirectoryKeys(network: BitcoinNetwork.mainnet);
         }
         final warning = port.at(PayjoinLogLevel.warning).single;
         expect(warning.code, PayjoinLogCode.relayUnreachable);
@@ -335,7 +398,7 @@ void main() {
 
         bullUp = true;
         for (var i = 0; i < 20; i++) {
-          await datasource.fetchDirectoryKeys();
+          await datasource.fetchDirectoryKeys(network: BitcoinNetwork.mainnet);
         }
         final recovered = port.at(PayjoinLogLevel.fine).single;
         expect(recovered.code, PayjoinLogCode.serverRecovered);
@@ -368,7 +431,12 @@ void main() {
         );
 
         for (var i = 0; i < 20; i++) {
-          expect(await datasource.fetchDirectoryKeys(), isNotNull);
+          expect(
+            await datasource.fetchDirectoryKeys(
+              network: BitcoinNetwork.mainnet,
+            ),
+            isNotNull,
+          );
         }
         final warning = port.at(PayjoinLogLevel.warning).single;
         expect(warning.code, PayjoinLogCode.directoryUnreachable);
@@ -382,6 +450,33 @@ void main() {
         await datasource.dispose();
       },
     );
+  });
+
+  group('transport admission', () {
+    test('refuses only the network without usable trust', () async {
+      final pdk = PdkPayjoinDatasource(
+        codec: const TestPayjoinCodec(),
+        log: PayjoinLogger.silent,
+        dio: Dio(),
+      );
+      try {
+        expect(
+          () => pdk.requireTransport(BitcoinNetwork.regtest),
+          throwsA(isA<PayjoinNetworkUnavailableException>()),
+        );
+        // The production networks keep their transport.
+        expect(
+          () => pdk.requireTransport(BitcoinNetwork.mainnet),
+          returnsNormally,
+        );
+        expect(
+          () => pdk.requireTransport(BitcoinNetwork.testnet),
+          returnsNormally,
+        );
+      } finally {
+        await pdk.dispose();
+      }
+    });
   });
 
   group('relays reach a directory only from another domain', () {
@@ -410,7 +505,10 @@ void main() {
             },
       );
 
-      expect(await datasource.fetchDirectoryKeys(), isNull);
+      expect(
+        await datasource.fetchDirectoryKeys(network: BitcoinNetwork.mainnet),
+        isNull,
+      );
       expect(attempts.where((attempt) => attempt.$2 == directory.toString()), [
         (otherEntity.toString(), directory.toString()),
       ]);
@@ -451,7 +549,7 @@ void main() {
             .createReceiver(
               walletId: 'w1',
               address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
-              isTestnet: true,
+              network: BitcoinNetwork.testnet,
               maxFeeRateSatPerVb: BigInt.from(10),
               expireAfterSec: 600,
               directory: (
@@ -574,7 +672,7 @@ void main() {
       return PayjoinModel.receiver(
         id: 'receiver-1',
         address: receiverAddress,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         receiver: persister.toJson(),
         walletId: 'w1',
         pjUri:
@@ -633,7 +731,7 @@ void main() {
       required int expireAfterSec,
     }) => PayjoinModel.sender(
       uri: 'bitcoin:tb1qsender?pj=https://payjo.in',
-      isTestnet: true,
+      network: BitcoinNetwork.testnet,
       sender: '[]',
       walletId: 'w1',
       originalPsbt: 'cHNidP8=',
@@ -658,7 +756,7 @@ void main() {
         final model = expiredSender();
 
         datasource.startListeningForProposal(model);
-        datasource.stopPolling(model.id);
+        datasource.stopPolling(network: model.network, id: model.id);
         async.elapse(retryDelay * 3);
 
         expect(events, isEmpty);
@@ -683,7 +781,7 @@ void main() {
           PayjoinLogCode.storageFailure,
         ]);
         expect(logs.events.every((event) => event.error == null), isTrue);
-        datasource.stopPolling(receiver.id);
+        datasource.stopPolling(network: receiver.network, id: receiver.id);
         datasource.startListeningForRequest(receiver);
         async.elapse(Duration.zero);
         expect(logs.at(PayjoinLogLevel.warning), hasLength(2));

@@ -86,7 +86,6 @@ sealed class PayjoinSession {
   bool get isAborted => status == PayjoinStatus.aborted;
   bool get isExpired => status == PayjoinStatus.expired;
   bool get isOngoing => !isCompleted && !isAborted && !isExpired;
-  bool get isTestnet => !network.isMainnet;
   bool get isBitcoin => true;
   bool get isLiquid => false;
   int? get amountSat => amount?.value.toInt();

@@ -167,16 +167,27 @@ final class RecoverBullFixture implements RecoverBullRoutePort {
 }
 
 final class RecoverBullTestPermission implements RecoverBullPermissionPort {
+  Uri _server = Uri.parse('http://fixture.onion');
   bool _granted = false;
   int _revision = 0;
 
   @override
-  Future<Result<({bool granted, int revision}), RecoverBullFailure>>
-  readPermission() async => Ok((granted: _granted, revision: _revision));
+  Future<Result<RecoverBullEndpointConsent, RecoverBullFailure>>
+  readPermission() async => Ok((
+    server: _server,
+    // The fixture stands in for the regtest dev stack's key server.
+    network: BitcoinNetwork.regtest,
+    granted: _granted,
+    revision: _revision,
+  ));
 
   @override
-  Future<Result<void, RecoverBullFailure>> savePermission(bool granted) async {
-    if (_granted != granted) {
+  Future<Result<void, RecoverBullFailure>> savePermission(
+    Uri server,
+    bool granted,
+  ) async {
+    if (_server != server || _granted != granted) {
+      _server = server;
       _granted = granted;
       _revision++;
     }

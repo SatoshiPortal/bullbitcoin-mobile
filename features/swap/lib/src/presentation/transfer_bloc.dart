@@ -1,6 +1,5 @@
 import 'package:swaps/order_swaps.dart';
 import 'package:sync/sync.dart' hide Wallet;
-import 'package:swap_feature/src/domain/swap_environment.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:address_view/address_view.dart';
 import 'package:swap_feature/src/domain/usecases/load_transfer_preferences_usecase.dart';
@@ -21,7 +20,6 @@ import 'package:primitives/primitives.dart'
         ConvertAmount,
         Err,
         FormatAmount,
-        NetworkEnv,
         Ok,
         Result,
         Sats;
@@ -142,6 +140,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     on<TransferPresetFeesPreviewRequested>(_onPresetFeesPreviewRequested);
     on<TransferOrderSwapUpdated>(_onOrderSwapUpdated);
     on<TransferBoltzSwapUpdated>(_onBoltzSwapUpdated);
+    on<TransferBoltzSwapWatchFailed>(_onBoltzSwapWatchFailed);
     on<TransferReceiveTransactionUpdated>(_onReceiveTransactionUpdated);
   }
 
@@ -210,7 +209,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   final RecordPendingSwapLockupUsecase _recordPendingSwapLockupUsecase;
   final DropPendingSwapLockupUsecase _dropPendingSwapLockupUsecase;
   final WatchSwapUsecase _watchSwapUsecase;
-  StreamSubscription<Swap>? _boltzSwapSubscription;
+  StreamSubscription<Result<Swap, SwapsFailure>>? _boltzSwapSubscription;
   final WatchTransferSettlementUsecase _watchSettlement;
   final ReadTransferPaymentAnimationsUsecase? _readPaymentAnimationsUsecase;
   StreamSubscription<WalletTransaction>? _receiveSubscription;
@@ -331,13 +330,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             .where(
               (order) =>
                   order.purpose == OrderSwapPurpose.transfer &&
-                  switch (activeNetwork) {
-                    NetworkEnv.mainnet =>
-                      order.environment == OrderSwapEnvironment.mainnet,
-                    NetworkEnv.testnet =>
-                      order.environment == OrderSwapEnvironment.testnet,
-                    _ => false,
-                  },
+                  order.network.env == activeNetwork,
             )
             .firstOrNull;
         if (pendingTransfer != null) {
@@ -406,12 +399,6 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   Future<void> _resumePendingTransfer(Emitter<TransferState> emit) async {
     final fromWallet = state.fromWallet;
     if (fromWallet == null) return;
-    final expectedEnvironment = switch (fromWallet.network.env) {
-      NetworkEnv.mainnet => OrderSwapEnvironment.mainnet,
-      NetworkEnv.testnet => OrderSwapEnvironment.testnet,
-      _ => null,
-    };
-    if (expectedEnvironment == null) return;
     final pendingResult = await _orders.getPendingOrders();
     if (pendingResult case Err()) return;
     final pending =
@@ -427,7 +414,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           state.amount.isEmpty ||
           candidate.requestedAmountSat == BigInt.from(state.inputAmountSat);
       return candidate.purpose == OrderSwapPurpose.transfer &&
-          candidate.environment == expectedEnvironment &&
+          candidate.network == fromWallet.network &&
           candidate.inNetwork == expectedInNetwork &&
           candidate.outNetwork == expectedOutNetwork &&
           amountMatches &&
@@ -449,9 +436,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       status: isExpired
           ? SwapStatus.expired
           : transferSwapStatusForOrderSwap(record.localStatus),
-      environment: record.environment == OrderSwapEnvironment.testnet
-          ? SwapEnvironment.testnet
-          : SwapEnvironment.mainnet,
+      network: record.network,
       creationTime: record.createdAt,
       sendWalletId: fromWallet.id,
       paymentAddress: order.payinAddress,
@@ -1267,9 +1252,6 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     if (fromWallet.isHardwareWallet) {
       throw SwapCreationException('hardware_wallet_swap_unavailable');
     }
-    final orderEnvironment = fromWallet.network.env.requireSwapTestnet()
-        ? OrderSwapEnvironment.testnet
-        : OrderSwapEnvironment.mainnet;
 
     final destinationWallet = state.sendToExternal ? null : state.toWallet;
     if (!state.sendToExternal && destinationWallet == null) {
@@ -1315,7 +1297,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     final isInAmountFixed = isMaxSend || !state.receiveExactAmount;
 
     final quoteResult = await _orders.getQuote(
-      environment: orderEnvironment,
+      network: fromWallet.network,
       amountSat: BigInt.from(inputAmountSat),
       isInAmountFixed: isInAmountFixed,
       inNetwork: inNetwork,
@@ -1358,7 +1340,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       destinationAddress: destinationAddress,
       fallbackAddress: fallbackAddress,
       purpose: OrderSwapPurpose.transfer,
-      environment: orderEnvironment,
+      network: fromWallet.network,
       sourceWalletId: fromWallet.id,
       destinationWalletId: destinationWallet?.id,
       quotedCounterpartAmountSat: isInAmountFixed
@@ -1374,6 +1356,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     final created = (createResult as Ok<OrderSwapRecord, SwapFailure>).value;
     final order = created.order!;
     final exchangeFeeSat = order.payinAmountSat - order.payoutAmountSat;
+    // A created order and its display projection keep the wallet's exact
+    // chain-qualified network.
     final displaySwap = Swap.chain(
       id: created.localId,
       keyIndex: 0,
@@ -1381,9 +1365,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           ? SwapType.liquidToBitcoin
           : SwapType.bitcoinToLiquid,
       status: SwapStatus.pending,
-      environment: fromWallet.network.env.requireSwapTestnet()
-          ? SwapEnvironment.testnet
-          : SwapEnvironment.mainnet,
+      network: fromWallet.network,
       creationTime: created.createdAt,
       sendWalletId: fromWallet.id,
       paymentAddress: order.payinAddress,
@@ -2612,10 +2594,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         final order = broadcasting.order;
         if (order == null ||
             broadcasting.sourceWalletId != fromWallet.id ||
-            broadcasting.environment !=
-                (fromWallet.network.isMainnet
-                    ? OrderSwapEnvironment.mainnet
-                    : OrderSwapEnvironment.testnet) ||
+            broadcasting.network != fromWallet.network ||
             payinIsPsbt == fromWallet.isLiquid) {
           emit(state.copyWith(swapFailure: const SwapInvalidStateFailure()));
           return;
@@ -3033,6 +3012,22 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     }
   }
 
+  /// The Boltz watch stopped on a recoverable failure: the screen must not keep
+  /// showing the swap as live. The mapping only reads the amount for bounds
+  /// failures, which a watch never produces, so an unknown amount stays unused.
+  void _onBoltzSwapWatchFailed(
+    TransferBoltzSwapWatchFailed event,
+    Emitter<TransferState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        swapFailure: event.failure.toSwapFailure(
+          amountSat: state.swap?.amountSat ?? 0,
+        ),
+      ),
+    );
+  }
+
   Future<void> _stopWatchingSwaps() async {
     await _orderSwapSubscription?.cancel();
     _orderSwapSubscription = null;
@@ -3071,9 +3066,17 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
 
   void _watchBoltzSwap(String swapId) {
     _boltzSwapSubscription?.cancel();
-    _boltzSwapSubscription = _watchSwapUsecase
-        .execute(swapId)
-        .listen((swap) => add(TransferEvent.boltzSwapUpdated(swap)));
+    _boltzSwapSubscription = _watchSwapUsecase.execute(swapId).listen((result) {
+      if (isClosed) return;
+      switch (result) {
+        case Ok(:final value):
+          add(TransferEvent.boltzSwapUpdated(value));
+        case Err(:final failure):
+          // The watch is over: the bloc decides what the screen shows in the
+          // event's own handler, like every other asynchronous result here.
+          add(TransferEvent.boltzSwapWatchFailed(failure));
+      }
+    });
   }
 
   void _watchExchangeOrderSwap(String localId) {

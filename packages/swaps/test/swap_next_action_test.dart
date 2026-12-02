@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:test/test.dart';
 
@@ -8,7 +9,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.lightningToLiquid,
         status: status,
-        environment: Environment.mainnet,
+        network: LiquidNetwork.mainnet,
         creationTime: DateTime.utc(2026),
         receiveWalletId: 'w',
         invoice: 'lnbc1',
@@ -22,7 +23,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.liquidToLightning,
         status: status,
-        environment: Environment.mainnet,
+        network: LiquidNetwork.mainnet,
         creationTime: DateTime.utc(2026),
         sendWalletId: 'w',
         invoice: 'lnbc1',
@@ -42,7 +43,7 @@ void main() {
     keyIndex: 0,
     type: SwapType.liquidToBitcoin,
     status: status,
-    environment: Environment.mainnet,
+    network: LiquidNetwork.mainnet,
     creationTime: DateTime.utc(2026),
     sendWalletId: 'w',
     paymentAddress: 'lq1lockup',

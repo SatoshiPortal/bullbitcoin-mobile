@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
-
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -18,7 +16,6 @@ import 'package:primitives/primitives.dart';
 final class PayjoinRegtestTransport {
   final PayjoinRegtestProfile _profile;
   final NetworkEnv _environment;
-  final Future<bool> Function()? _isCurrent;
   final Set<Future<void>> _pending = {};
   final Set<void Function()> _cancel = {};
   bool _closed = false;
@@ -29,7 +26,6 @@ final class PayjoinRegtestTransport {
   PayjoinRegtestTransport({
     required PayjoinRegtestProfile profile,
     required NetworkEnv environment,
-    this._isCurrent,
     @visibleForTesting
     Future<ConnectionTask<Socket>> Function(String, int)? startConnect,
     @visibleForTesting
@@ -74,15 +70,6 @@ final class PayjoinRegtestTransport {
     if (_closed || _environment != NetworkEnv.regtest) {
       throw const HttpException('Regtest Payjoin context is unavailable');
     }
-  }
-
-  Future<void> _requireActive() async {
-    _requireCurrent();
-    final current = _isCurrent;
-    if (current != null && !await current()) {
-      throw const PayjoinRuntimeInactiveException();
-    }
-    _requireCurrent();
   }
 
   Future<T> _track<T>(Future<T> Function() operation) {
@@ -142,7 +129,7 @@ final class PayjoinRegtestTransport {
       if (cancelled) {
         throw const SocketException('Regtest Payjoin connection cancelled');
       }
-      await _requireActive();
+      _requireCurrent();
       if (cancelled) {
         throw const SocketException('Regtest Payjoin connection cancelled');
       }
@@ -216,7 +203,7 @@ final class PayjoinRegtestTransport {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           try {
-            await _requireActive();
+            _requireCurrent();
             _profile.requireEndpoint(options.uri);
             handler.next(options);
           } on Exception catch (error) {
@@ -282,7 +269,7 @@ final class PayjoinRegtestTransport {
           timeout,
         );
       }
-      await _requireActive();
+      _requireCurrent();
       if (expired) {
         throw TimeoutException(
           'Regtest Payjoin discovery budget exhausted',

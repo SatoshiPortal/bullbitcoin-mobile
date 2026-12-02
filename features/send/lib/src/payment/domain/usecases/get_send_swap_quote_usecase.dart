@@ -32,9 +32,7 @@ class GetSendSwapQuoteUsecase {
         ? OrderSwapNetwork.liquid
         : OrderSwapNetwork.bitcoin;
     final result = await _swapFacade.getQuote(
-      environment: !wallet.network.isMainnet
-          ? OrderSwapEnvironment.testnet
-          : OrderSwapEnvironment.mainnet,
+      network: wallet.network,
       amountSat: amountSat,
       isInAmountFixed: false,
       inNetwork: inNetwork,

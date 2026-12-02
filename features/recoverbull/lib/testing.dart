@@ -39,7 +39,6 @@ Future<RecoverBullRuntime> openRecoverBullRuntimeForTesting({
   permission: permission,
   routes: routes,
   clients: const TorHttpClientFactory(),
-  server: Uri.parse('http://fixture.onion'),
 );
 
 Future<Result<void, RecoverBullFailure>> acceptRecoverBullServerForTesting(
@@ -102,13 +101,11 @@ RecoverBullStorage recoverBullStorageForTesting(String path) =>
 RecoverBullCutover recoverBullCutoverForTesting({
   required File file,
   required File standalone,
-  bool regtest = false,
 }) {
   final path = file.path;
   return RecoverBullCutover.withTestExecutor(
     file: file,
     standalone: standalone,
-    regtest: regtest,
     executor: () => NativeDatabase(File(path)),
   );
 }

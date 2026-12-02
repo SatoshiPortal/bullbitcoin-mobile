@@ -68,14 +68,10 @@ void main() {
         seed.fillRange(0, seed.length, 0);
         expect(regtestKey.fingerprint, key.fingerprint);
         final db = BoltzSwapsDatabase(NativeDatabase.memory());
-        final regtestDb = BoltzSwapsDatabase(NativeDatabase.memory());
         final keychain = _ReadBarrierKeychain();
         final storage = SwapStorage(
           rows: DriftSwapRowStore(db),
           secrets: keychain.capability,
-        );
-        final regtestStorage = storage.regtestView(
-          rows: DriftSwapRowStore(regtestDb),
         );
         await storage.setSwapKeyIndex(key.fingerprint, 0);
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -121,7 +117,7 @@ void main() {
           NetworkEnv environment = NetworkEnv.testnet,
         }) => BoltzSwapRepository.connect(
           url: 'http://127.0.0.1:${server.port}',
-          storage: environment == NetworkEnv.regtest ? regtestStorage : storage,
+          storage: storage,
           environment: environment,
           webSocketUrl: environment == NetworkEnv.regtest
               ? 'ws://127.0.0.1:${server.port}'
@@ -187,7 +183,6 @@ void main() {
           await server.close(force: true);
           await listener.cancel();
           await db.close();
-          await regtestDb.close();
         });
         final engine = SwitchableSwapEngine((
           store: SwapStoreImpl(
@@ -207,7 +202,7 @@ void main() {
           await keychain.firstRead.future.timeout(const Duration(seconds: 5));
           await engine.replace((
             store: SwapStoreImpl(
-              storage: crossEnvironment ? regtestStorage : storage,
+              storage: storage,
               environment: nextEnvironment,
             ),
             boltz: second,

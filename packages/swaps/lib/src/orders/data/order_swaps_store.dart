@@ -20,25 +20,51 @@ import 'order_swaps_database.dart' show OrderSwapsDatabase;
 
 const _owner = 'order_swaps';
 
+/// The destination projection. It is also the verification query run against
+/// the owning database after the copy.
+const _orderSwapColumns =
+    'local_id,request_id,order_id,purpose,network,in_network,out_network,'
+    'is_in_amount_fixed,requested_amount_sat,quoted_amount_sat,'
+    'source_wallet_id,destination_wallet_id,destination,fallback,'
+    'bitcoin_address,liquid_address,lightning_invoice,payin_amount_sat,'
+    'payout_amount_sat,payin_currency,payout_currency,payin_method,'
+    'payout_method,order_type,order_status,payin_status,payout_status,'
+    'message_code,bitcoin_transaction_id,liquid_transaction_id,'
+    'local_payin_transaction_id,signed_payin_transaction,payin_is_psbt,'
+    'order_number,created_at,server_created_at,confirmation_deadline,'
+    'sent_at,local_status,last_polled_at,note,server_completed_at,'
+    'labels_applied_at';
+
+/// The legacy application table stored only `mainnet`/`testnet` in
+/// `environment`; the owning schema stores the chain-qualified
+/// `Network.persistenceCode`. The chain comes from the route's on-chain leg,
+/// and only the two values a published release could have written are
+/// translated. Anything else is copied unchanged, never guessed.
+const _legacyNetworkExpression =
+    "CASE WHEN environment IN ('mainnet', 'testnet') THEN "
+    "(CASE WHEN (CASE WHEN in_network = 'lightning' THEN out_network "
+    "ELSE in_network END) = 'liquid' THEN 'liquid' ELSE 'bitcoin' END) || "
+    "(CASE environment WHEN 'mainnet' THEN 'Mainnet' ELSE 'Testnet' END) "
+    'ELSE environment END AS network';
+
+String _orderSwapSourceQuery() {
+  final columns = _orderSwapColumns.split(',');
+  final index = columns.indexOf('network');
+  if (index < 0) throw StateError('order_swaps projection has no network');
+  columns[index] = _legacyNetworkExpression;
+  return 'SELECT ${columns.join(',')} FROM order_swaps ORDER BY local_id';
+}
+
 final class OrderSwapsStore {
   static LegacyImportParticipant participant(File file) => ProjectedOwner(
     ownerId: _owner,
     file: file,
-    tables: const [
+    tables: [
       OwnerTableCopy(
         'order_swaps',
-        'local_id,request_id,order_id,purpose,environment,in_network,out_network,'
-            'is_in_amount_fixed,requested_amount_sat,quoted_amount_sat,'
-            'source_wallet_id,destination_wallet_id,destination,fallback,'
-            'bitcoin_address,liquid_address,lightning_invoice,payin_amount_sat,'
-            'payout_amount_sat,payin_currency,payout_currency,payin_method,'
-            'payout_method,order_type,order_status,payin_status,payout_status,'
-            'message_code,bitcoin_transaction_id,liquid_transaction_id,'
-            'local_payin_transaction_id,signed_payin_transaction,payin_is_psbt,'
-            'order_number,created_at,server_created_at,confirmation_deadline,'
-            'sent_at,local_status,last_polled_at,note,server_completed_at,'
-            'labels_applied_at',
+        _orderSwapColumns,
         orderBy: 'local_id',
+        sourceQuery: _orderSwapSourceQuery(),
       ),
     ],
     open: (admission, {required existing}) =>
@@ -100,13 +126,14 @@ void _warnRejected(String reason) =>
 
 Future<bool> _verifyIndices(OrderSwapsDatabase database) async {
   const expected = {
-    'order_swaps_request_id': ('request_id', true),
-    'order_swaps_local_status': ('local_status', false),
-    'order_swaps_source_wallet': ('source_wallet_id', false),
-    'order_swaps_destination_wallet': ('destination_wallet_id', false),
-    'order_swaps_bitcoin_txid': ('bitcoin_transaction_id', false),
-    'order_swaps_liquid_txid': ('liquid_transaction_id', false),
-    'order_swaps_local_payin_txid': ('local_payin_transaction_id', false),
+    'order_swaps_request_id': (['network', 'request_id'], true),
+    'order_swaps_order_id': (['network', 'order_id'], true),
+    'order_swaps_local_status': (['local_status'], false),
+    'order_swaps_source_wallet': (['source_wallet_id'], false),
+    'order_swaps_destination_wallet': (['destination_wallet_id'], false),
+    'order_swaps_bitcoin_txid': (['bitcoin_transaction_id'], false),
+    'order_swaps_liquid_txid': (['liquid_transaction_id'], false),
+    'order_swaps_local_payin_txid': (['local_payin_transaction_id'], false),
   };
   final indices = await database
       .customSelect(
@@ -119,7 +146,7 @@ Future<bool> _verifyIndices(OrderSwapsDatabase database) async {
     final name = index.read<String>('name');
     final metadata = expected[name];
     if (metadata == null) return false;
-    final (column, unique) = metadata;
+    final (columns, unique) = metadata;
     if (index.read<int>('unique') != (unique ? 1 : 0) ||
         index.read<int>('partial') != 0) {
       return false;
@@ -130,8 +157,11 @@ Future<bool> _verifyIndices(OrderSwapsDatabase database) async {
           variables: [Variable(name)],
         )
         .get();
-    if (keys.length != 1 || keys.single.read<String>('name') != column) {
-      return false;
+    if (keys.length != columns.length) return false;
+    for (var position = 0; position < columns.length; position++) {
+      if (keys[position].read<String>('name') != columns[position]) {
+        return false;
+      }
     }
   }
   return true;

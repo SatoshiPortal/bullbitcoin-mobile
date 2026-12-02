@@ -36,9 +36,7 @@ class GetSendCrossChainQuoteUsecase {
         ? OrderSwapNetwork.bitcoin
         : OrderSwapNetwork.liquid;
     final result = await _swapFacade.getQuote(
-      environment: !wallet.network.isMainnet
-          ? OrderSwapEnvironment.testnet
-          : OrderSwapEnvironment.mainnet,
+      network: wallet.network,
       amountSat: amountSat,
       isInAmountFixed: isInAmountFixed,
       inNetwork: inNetwork,

@@ -9,6 +9,7 @@ import 'package:satoshifier/payment_request.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/ui/widgets/recipient_fields.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,14 +104,32 @@ void main() {
     return cubit;
   }
 
+  /// Multiple recipients lives in Advanced settings: open it and return the
+  /// switch that is off and enabled, or nothing when it is unavailable.
+  Future<Finder> openMultipleSwitch(WidgetTester tester) async {
+    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.pumpAndSettle();
+    return find.byWidgetPredicate(
+      (widget) =>
+          widget is BullSwitch && !widget.value && widget.onChanged != null,
+    );
+  }
+
+  /// The recipient list, open only once Multiple recipients is on.
+  bool listIsOpen(WidgetTester tester) =>
+      find.byType(RecipientAddressFields).evaluate().isNotEmpty &&
+      tester
+          .widget<RecipientAddressFields>(find.byType(RecipientAddressFields))
+          .multipleRecipients;
+
   testWidgets(
     'legacy amountless Bitcoin BIP21 opens My wallet and selects a wallet',
     (tester) async {
       final cubit = await pump(tester, request: uri);
       expect(find.byType(SendAddressScreen), findsOneWidget);
       expect(find.text('Add'), findsNothing);
-      final toggle = find.byType(BullSwitch);
-      expect(tester.widget<BullSwitch>(toggle).onChanged, isNotNull);
+      final toggle = await openMultipleSwitch(tester);
+      expect(toggle, findsOneWidget);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.text('Add'), findsOneWidget);
@@ -151,4 +170,43 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  group('Multiple recipients with a request that sets an amount', () {
+    const amountRequest = PaymentRequest.bip21(
+      address: address,
+      network: BitcoinNetwork.mainnet,
+      uri: 'bitcoin:bc1qfirst?amount=0.0001',
+      amountSat: 10000,
+    );
+
+    testWidgets('clears the request once the user confirms', (tester) async {
+      final cubit = await pump(tester, request: amountRequest);
+      when(() => cubit.onChangedText('')).thenAnswer((_) async {});
+      final toggle = await openMultipleSwitch(tester);
+      expect(toggle, findsOneWidget);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.text('Clear this payment request?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(BullButton, 'Clear'));
+      await tester.pumpAndSettle();
+
+      verify(() => cubit.onChangedText('')).called(1);
+      expect(listIsOpen(tester), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keeps the request when the user cancels', (tester) async {
+      final cubit = await pump(tester, request: amountRequest);
+
+      await tester.tap(await openMultipleSwitch(tester));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(BullButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => cubit.onChangedText(any()));
+      expect(listIsOpen(tester), isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

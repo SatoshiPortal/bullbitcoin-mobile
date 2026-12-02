@@ -17,13 +17,14 @@ import 'package:coins/coins.dart';
 import 'package:secrets/testing.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:primitives/primitives.dart'
-    show Network, BitcoinNetwork, LiquidNetwork, NetworkEnv;
+    show Network, BitcoinNetwork, LiquidNetwork, NetworkEnv, Result;
 import 'package:swap_feature/testing.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 
 import 'package:satoshifier/payment_request.dart';
 import 'package:swaps/order_swaps.dart';
+import 'package:swaps/swaps.dart';
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
 import 'package:primitives/primitives.dart' as primitives;
@@ -36,8 +37,6 @@ import 'dart:typed_data';
 import 'package:spend/legacy_exceptions.dart';
 import 'package:fees/fees.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
-import 'package:swaps/swaps.dart' as swaps show Environment;
 import 'package:sync/sync.dart' show BitcoinSpendStatus;
 import 'package:address_view/address_view.dart';
 import 'package:send/send.dart';
@@ -188,7 +187,7 @@ void main() {
         destinationAddress: any(named: 'destinationAddress'),
         fallbackAddress: any(named: 'fallbackAddress'),
         purpose: any(named: 'purpose'),
-        environment: any(named: 'environment'),
+        network: any(named: 'network'),
       ),
     );
   }
@@ -201,7 +200,6 @@ void main() {
     registerFallbackValue(SwapType.bitcoinToLiquid);
     registerFallbackValue(const ToWallet(''));
     registerFallbackValue(const RelativeFee(250));
-    registerFallbackValue(OrderSwapEnvironment.mainnet);
     registerFallbackValue(OrderSwapNetwork.bitcoin);
     registerFallbackValue(BigInt.zero);
     registerFallbackValue(BigInt.zero);
@@ -236,6 +234,7 @@ void main() {
   late _MockWatchSwap watchSwap;
   late _MockDetectBitcoin detectBitcoin;
   late OrderSwapRecord prepared;
+  late OrderSwapRecord preparedBitcoin;
   late TransferBloc bloc;
 
   TransferBloc buildBloc({
@@ -343,10 +342,11 @@ void main() {
     watchSwap = _MockWatchSwap();
     detectBitcoin = _MockDetectBitcoin();
     prepared = _prepared();
+    preparedBitcoin = _prepared(liquidPayin: false);
     when(() => getSwapRoute.execute())
         .thenAnswer((_) async => SwapRoute.exchange);
     when(() => watchSwap.execute(any()))
-        .thenAnswer((_) => const Stream<Swap>.empty());
+        .thenAnswer((_) => const Stream<Result<Swap, SwapsFailure>>.empty());
     when(
       () => validateBitcoinSelection.execute(
         walletId: any(named: 'walletId'),
@@ -639,8 +639,12 @@ void main() {
         });
         when(() => orders.markBroadcastUnknown('local-1', requireReady: true))
             .thenAnswer(
-              (_) async =>
-                  Ok(_prepared(status: OrderSwapLocalStatus.broadcastUnknown)),
+              (_) async => Ok(
+                _prepared(
+                  status: OrderSwapLocalStatus.broadcastUnknown,
+                  liquidPayin: false,
+                ),
+              ),
             );
         when(
           () => orders.markPayinBroadcast(
@@ -652,6 +656,7 @@ void main() {
             _prepared(
               status: OrderSwapLocalStatus.payinBroadcast,
               transactionId: 'a' * 64,
+              liquidPayin: false,
             ),
           ),
         );
@@ -679,8 +684,12 @@ void main() {
       (tester) async {
         when(() => orders.markBroadcastUnknown('local-1', requireReady: true))
             .thenAnswer(
-              (_) async =>
-                  Ok(_prepared(status: OrderSwapLocalStatus.broadcastUnknown)),
+              (_) async => Ok(
+                _prepared(
+                  status: OrderSwapLocalStatus.broadcastUnknown,
+                  liquidPayin: false,
+                ),
+              ),
             );
         when(
           () => broadcastBitcoin.execute(
@@ -764,7 +773,7 @@ void main() {
         );
     when(
       () => orders.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: BitcoinNetwork.testnet,
         amountSat: any(named: 'amountSat'),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.bitcoin,
@@ -793,7 +802,7 @@ void main() {
         destinationAddress: any(named: 'destinationAddress'),
         fallbackAddress: any(named: 'fallbackAddress'),
         purpose: OrderSwapPurpose.transfer,
-        environment: OrderSwapEnvironment.testnet,
+        network: BitcoinNetwork.testnet,
         sourceWalletId: 'wallet-1',
         destinationWalletId: null,
         quotedCounterpartAmountSat: any(named: 'quotedCounterpartAmountSat'),
@@ -835,7 +844,7 @@ void main() {
     );
     when(
       () => orders.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         amountSat: BigInt.from(1000),
         isInAmountFixed: false,
         inNetwork: OrderSwapNetwork.liquid,
@@ -864,7 +873,7 @@ void main() {
         destinationAddress: 'destination',
         fallbackAddress: 'destination',
         purpose: OrderSwapPurpose.transfer,
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         sourceWalletId: 'wallet-1',
         destinationWalletId: 'wallet-2',
         quotedCounterpartAmountSat: BigInt.from(1010),
@@ -928,15 +937,19 @@ void main() {
       spendStatus = BitcoinSpendStatus.unavailable;
       when(() => orders.markBroadcastUnknown('local-1', requireReady: true))
           .thenAnswer(
-            (_) async =>
-                Ok(_prepared(status: OrderSwapLocalStatus.broadcastUnknown)),
+            (_) async => Ok(
+              _prepared(
+                status: OrderSwapLocalStatus.broadcastUnknown,
+                liquidPayin: false,
+              ),
+            ),
           );
       bloc.emit(
         TransferState(
           fromWallet: _wallet(balanceSat: BigInt.from(100000)),
           toWallet: _liquidWallet(id: 'wallet-2'),
           swap: _swap(),
-          orderSwap: prepared,
+          orderSwap: preparedBitcoin,
           amount: '1000',
           bitcoinUnit: BitcoinUnit.sats,
           bitcoinNetworkFees: _feeOptions(),
@@ -959,7 +972,7 @@ void main() {
         ),
       );
       verifyZeroInteractions(broadcastBitcoin);
-      expect(bloc.state.orderSwap, same(prepared));
+      expect(bloc.state.orderSwap, same(preparedBitcoin));
       expect(bloc.state.signedPsbt, 'signed-psbt');
 
       spendStatus = BitcoinSpendStatus.ready;
@@ -996,7 +1009,7 @@ void main() {
           signedTransaction: 'edited-signed',
           isPsbt: true,
         ),
-      ).thenAnswer((_) async => Ok(prepared));
+      ).thenAnswer((_) async => Ok(preparedBitcoin));
       bloc.add(const TransferEvent.replaceByFeeChanged(false));
       await pumpEventQueue();
       verify(
@@ -1255,10 +1268,12 @@ void main() {
     () async {
       final broadcasting = _prepared(
         status: OrderSwapLocalStatus.broadcastUnknown,
+        liquidPayin: false,
       );
       final broadcasted = _prepared(
         status: OrderSwapLocalStatus.payinBroadcast,
         transactionId: 'txid-1',
+        liquidPayin: false,
       );
       when(() => orders.markBroadcastUnknown('local-1', requireReady: true))
           .thenAnswer((_) async => Ok(broadcasting));
@@ -1280,7 +1295,7 @@ void main() {
       ).thenAnswer((_) async => Ok(broadcasted));
       bloc.emit(
         TransferState(
-          orderSwap: prepared,
+          orderSwap: preparedBitcoin,
           signedPsbt: 'signed-psbt',
           fromWallet: _wallet(),
           swap: _swap(),
@@ -2052,13 +2067,13 @@ void main() {
           signedTransaction: 'new-signed-psbt',
           isPsbt: true,
         ),
-      ).thenAnswer((_) async => Ok(prepared));
+      ).thenAnswer((_) async => Ok(preparedBitcoin));
       bloc.emit(
         TransferState(
           fromWallet: _wallet(balanceSat: BigInt.from(100000)),
           toWallet: _liquidWallet(id: 'wallet-2'),
           swap: _swap(),
-          orderSwap: prepared,
+          orderSwap: preparedBitcoin,
           amount: '1000',
           bitcoinNetworkFees: _feeOptions(),
           signedPsbt: 'old-signed-psbt',
@@ -2119,13 +2134,13 @@ void main() {
         signedTransaction: 'new-signed-psbt',
         isPsbt: true,
       ),
-    ).thenAnswer((_) async => Ok(prepared));
+    ).thenAnswer((_) async => Ok(preparedBitcoin));
     bloc.emit(
       TransferState(
         fromWallet: _wallet(balanceSat: BigInt.from(100000)),
         toWallet: _liquidWallet(id: 'wallet-2'),
         swap: _swap(),
-        orderSwap: prepared,
+        orderSwap: preparedBitcoin,
         amount: '1000',
         bitcoinNetworkFees: _feeOptions(),
         signedPsbt: 'old-signed-psbt',
@@ -2142,17 +2157,19 @@ void main() {
         isPsbt: true,
       ),
     ).called(1);
-    expect(bloc.state.orderSwap, prepared);
+    expect(bloc.state.orderSwap, preparedBitcoin);
   });
 
   test('emits the transaction id before wallet sync completes', () async {
     final syncCompleter = Completer<SwapWallet>();
     final broadcasting = _prepared(
       status: OrderSwapLocalStatus.broadcastUnknown,
+      liquidPayin: false,
     );
     final broadcasted = _prepared(
       status: OrderSwapLocalStatus.payinBroadcast,
       transactionId: 'txid-1',
+      liquidPayin: false,
     );
     when(() => orders.markBroadcastUnknown('local-1', requireReady: true))
         .thenAnswer((_) async => Ok(broadcasting));
@@ -2172,7 +2189,7 @@ void main() {
     ).thenAnswer((_) async => Ok(broadcasted));
     bloc.emit(
       TransferState(
-        orderSwap: prepared,
+        orderSwap: preparedBitcoin,
         signedPsbt: 'signed-psbt',
         fromWallet: _wallet(),
         swap: _swap(),
@@ -2359,10 +2376,14 @@ void main() {
   test(
     'refreshes an unknown broadcast and skips rebroadcast when payin is seen',
     () async {
-      final unknown = _prepared(status: OrderSwapLocalStatus.broadcastUnknown);
+      final unknown = _prepared(
+        status: OrderSwapLocalStatus.broadcastUnknown,
+        liquidPayin: false,
+      );
       final refreshed = _prepared(
         status: OrderSwapLocalStatus.payoutInProgress,
         payinStatus: 'Completed',
+        liquidPayin: false,
       );
       when(() => orders.refreshOrder('local-1'))
           .thenAnswer((_) async => Ok(refreshed));
@@ -2445,7 +2466,7 @@ void main() {
     'surfaces a broadcast network failure without raw exception text',
     () async {
       when(() => orders.markBroadcastUnknown('local-1', requireReady: true))
-          .thenAnswer((_) async => Ok(prepared));
+          .thenAnswer((_) async => Ok(preparedBitcoin));
       when(
         () => broadcastBitcoin.execute(
           'signed-psbt',
@@ -2461,7 +2482,7 @@ void main() {
       );
       bloc.emit(
         TransferState(
-          orderSwap: prepared,
+          orderSwap: preparedBitcoin,
           signedPsbt: 'signed-psbt',
           fromWallet: _wallet(),
           swap: _swap(),
@@ -2481,7 +2502,7 @@ void main() {
         .thenAnswer((_) async => const Err(SwapOrderExpiredFailure('expired')));
     bloc.emit(
       TransferState(
-        orderSwap: prepared,
+        orderSwap: preparedBitcoin,
         signedPsbt: 'signed-psbt',
         fromWallet: _wallet(),
         swap: _swap(),
@@ -2766,7 +2787,7 @@ void main() {
       verify(() => watchSwap.execute('swap-1')).called(1);
       verifyNever(
         () => orders.getQuote(
-          environment: any(named: 'environment'),
+          network: any(named: 'network'),
           amountSat: any(named: 'amountSat'),
           isInAmountFixed: any(named: 'isInAmountFixed'),
           inNetwork: any(named: 'inNetwork'),
@@ -3022,7 +3043,7 @@ void main() {
       expect(bloc.state.swapFailure, isA<SwapNetworkFailure>());
       verifyNever(
         () => orders.getQuote(
-          environment: any(named: 'environment'),
+          network: any(named: 'network'),
           amountSat: any(named: 'amountSat'),
           isInAmountFixed: any(named: 'isInAmountFixed'),
           inNetwork: any(named: 'inNetwork'),
@@ -3054,7 +3075,7 @@ void main() {
         );
         when(
           () => orders.getQuote(
-            environment: any(named: 'environment'),
+            network: any(named: 'network'),
             amountSat: any(named: 'amountSat'),
             isInAmountFixed: any(named: 'isInAmountFixed'),
             inNetwork: any(named: 'inNetwork'),
@@ -3068,7 +3089,7 @@ void main() {
 
         verify(
           () => orders.getQuote(
-            environment: any(named: 'environment'),
+            network: any(named: 'network'),
             amountSat: any(named: 'amountSat'),
             isInAmountFixed: any(named: 'isInAmountFixed'),
             inNetwork: any(named: 'inNetwork'),
@@ -3094,7 +3115,7 @@ void main() {
       expect(bloc.state.swapFailure, isA<SwapAmountOutOfBoundsFailure>());
       verifyNever(
         () => orders.getQuote(
-          environment: any(named: 'environment'),
+          network: any(named: 'network'),
           amountSat: any(named: 'amountSat'),
           isInAmountFixed: any(named: 'isInAmountFixed'),
           inNetwork: any(named: 'inNetwork'),
@@ -3123,7 +3144,7 @@ void main() {
       );
       verifyNever(
         () => orders.getQuote(
-          environment: any(named: 'environment'),
+          network: any(named: 'network'),
           amountSat: any(named: 'amountSat'),
           isInAmountFixed: any(named: 'isInAmountFixed'),
           inNetwork: any(named: 'inNetwork'),
@@ -3144,7 +3165,7 @@ void main() {
       expect(bloc.state.swapFailure, isA<SwapProviderFailure>());
       verifyNever(
         () => orders.getQuote(
-          environment: any(named: 'environment'),
+          network: any(named: 'network'),
           amountSat: any(named: 'amountSat'),
           isInAmountFixed: any(named: 'isInAmountFixed'),
           inNetwork: any(named: 'inNetwork'),
@@ -3446,7 +3467,7 @@ void main() {
     });
 
     test('watched Boltz updates move the in-progress swap', () async {
-      final controller = StreamController<Swap>();
+      final controller = StreamController<Result<Swap, SwapsFailure>>();
       addTearDown(controller.close);
       when(() => watchSwap.execute('swap-1'))
           .thenAnswer((_) => controller.stream);
@@ -3459,12 +3480,40 @@ void main() {
       await bloc.stream.firstWhere((state) => !state.isCreatingSwap);
       bloc.emit(bloc.state.copyWith(txId: 'lockup-txid'));
 
-      controller.add(_swap().copyWith(status: SwapStatus.completed));
+      controller.add(Ok(_swap().copyWith(status: SwapStatus.completed)));
       await bloc.stream.firstWhere(
         (state) => state.swap?.status == SwapStatus.completed,
       );
 
       expect(bloc.state.swap?.status, SwapStatus.completed);
+    });
+
+    test('a stopped swap watch surfaces a swap failure', () async {
+      final controller = StreamController<Result<Swap, SwapsFailure>>();
+      addTearDown(controller.close);
+      when(() => watchSwap.execute('swap-1'))
+          .thenAnswer((_) => controller.stream);
+      when(() => getSwapRoute.execute())
+          .thenAnswer((_) async => SwapRoute.boltz);
+      stubCreateChain(Ok(_swap()));
+      stubLockupBuild();
+      bloc.emit(crossChain());
+      bloc.add(const TransferEvent.swapCreated('1000'));
+      await bloc.stream.firstWhere((state) => !state.isCreatingSwap);
+
+      // The engine refused the id: the watch is over, and the screen must not
+      // keep showing the swap as if it were still being observed.
+      final stopped = bloc.stream.firstWhere(
+        (state) => state.swapFailure != null,
+      );
+      controller.add(
+        const Err(SwapsStorageFailure('swap id exists on both chains')),
+      );
+      final state = await stopped;
+
+      expect(state.swapFailure, isA<SwapUnexpectedFailure>());
+      // The last known swap stays on screen: the failure is the only change.
+      expect(state.swap, isA<ChainSwap>().having((s) => s.id, 'id', 'swap-1'));
     });
   });
   test(
@@ -3501,7 +3550,8 @@ void main() {
       expect(bloc.state.fromWallet, source);
       expect(bloc.state.toWallet, destination);
       expect(bloc.state.orderSwap, isNull);
-      verify(() => orders.getPendingOrders()).called(1);
+      // Startup preselects wallets from the pending transfer, then resumes it.
+      verify(() => orders.getPendingOrders()).called(2);
       verifyNever(() => orders.watchOrder(any()));
       verifyOrderWasNotCreated();
     },
@@ -3538,7 +3588,8 @@ void main() {
     expect(bloc.state.startError, isNull);
     expect(bloc.state.fromWallet, source);
     expect(bloc.state.orderSwap, isNull);
-    verify(() => orders.getPendingOrders()).called(1);
+    // Startup preselects wallets from the pending transfer, then resumes it.
+    verify(() => orders.getPendingOrders()).called(2);
     verifyNever(() => orders.watchOrder(any()));
     verifyOrderWasNotCreated();
   });
@@ -3657,19 +3708,20 @@ OrderSwapRecord _prepared({
   String? transactionId,
   String payinStatus = 'In progress',
   OrderSwap? order,
+  bool liquidPayin = true,
 }) => OrderSwapRecord(
   localId: 'local-1',
   purpose: purpose,
-  environment: OrderSwapEnvironment.testnet,
-  inNetwork: OrderSwapNetwork.liquid,
-  outNetwork: OrderSwapNetwork.bitcoin,
+  network: liquidPayin ? LiquidNetwork.testnet : BitcoinNetwork.testnet,
+  inNetwork: liquidPayin ? OrderSwapNetwork.liquid : OrderSwapNetwork.bitcoin,
+  outNetwork: liquidPayin ? OrderSwapNetwork.bitcoin : OrderSwapNetwork.liquid,
   isInAmountFixed: false,
   requestedAmountSat: BigInt.from(1000),
   sourceWalletId: 'wallet-1',
   destinationWalletId: 'wallet-2',
   destination: 'destination',
   fallback: 'fallback',
-  order: order ?? _order(payinStatus: payinStatus),
+  order: order ?? _order(payinStatus: payinStatus, liquidPayin: liquidPayin),
   createdAt: DateTime.utc(2026),
   localStatus: status,
   localPayinTransactionId: transactionId,
@@ -3677,36 +3729,39 @@ OrderSwapRecord _prepared({
   payinIsPsbt: true,
 );
 
-OrderSwap _order({String payinStatus = 'In progress', DateTime? deadline}) =>
-    OrderSwap(
-      orderId: 'order-1',
-      orderNumber: 1,
-      inNetwork: OrderSwapNetwork.liquid,
-      outNetwork: OrderSwapNetwork.bitcoin,
-      payinAmountSat: BigInt.from(1010),
-      payoutAmountSat: BigInt.from(1000),
-      payinCurrency: 'LBTC',
-      payoutCurrency: 'BTC',
-      payinMethod: 'Liquid',
-      payoutMethod: 'Bitcoin',
-      orderType: 'Swap',
-      orderStatus: 'Awaiting payment',
-      payinStatus: payinStatus,
-      payoutStatus: 'Not started',
-      messageCode: 'ORDER_CREATED',
-      bitcoinAddress: 'destination',
-      liquidAddress: 'liquid-address',
-      createdAt: DateTime.utc(2026),
-      confirmationDeadline:
-          deadline ?? DateTime.now().toUtc().add(const Duration(days: 365)),
-    );
+OrderSwap _order({
+  String payinStatus = 'In progress',
+  DateTime? deadline,
+  bool liquidPayin = true,
+}) => OrderSwap(
+  orderId: 'order-1',
+  orderNumber: 1,
+  inNetwork: liquidPayin ? OrderSwapNetwork.liquid : OrderSwapNetwork.bitcoin,
+  outNetwork: liquidPayin ? OrderSwapNetwork.bitcoin : OrderSwapNetwork.liquid,
+  payinAmountSat: BigInt.from(1010),
+  payoutAmountSat: BigInt.from(1000),
+  payinCurrency: liquidPayin ? 'LBTC' : 'BTC',
+  payoutCurrency: liquidPayin ? 'BTC' : 'LBTC',
+  payinMethod: liquidPayin ? 'Liquid' : 'Bitcoin',
+  payoutMethod: liquidPayin ? 'Bitcoin' : 'Liquid',
+  orderType: 'Swap',
+  orderStatus: 'Awaiting payment',
+  payinStatus: payinStatus,
+  payoutStatus: 'Not started',
+  messageCode: 'ORDER_CREATED',
+  bitcoinAddress: 'destination',
+  liquidAddress: liquidPayin ? 'liquid-address' : 'destination',
+  createdAt: DateTime.utc(2026),
+  confirmationDeadline:
+      deadline ?? DateTime.now().toUtc().add(const Duration(days: 365)),
+);
 
 ChainSwap _swap() => Swap.chain(
   id: 'swap-1',
   keyIndex: 0,
   type: SwapType.bitcoinToLiquid,
   status: SwapStatus.pending,
-  environment: swaps.Environment.testnet,
+  network: BitcoinNetwork.testnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'wallet-1',
   paymentAddress: 'payin-address',

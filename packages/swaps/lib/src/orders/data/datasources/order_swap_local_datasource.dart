@@ -1,6 +1,8 @@
 import 'package:swaps/src/orders/data/order_swaps_database.dart';
 import 'package:swaps/src/orders/data/order_swaps_table.drift.dart';
 import 'package:drift/drift.dart';
+import 'package:primitives/primitives.dart'
+    show Network, NetworkPersistenceCode;
 
 class OrderSwapLocalDatasource {
   final OrderSwapsDatabase _database;
@@ -10,21 +12,35 @@ class OrderSwapLocalDatasource {
   Future<void> save(OrderSwapsCompanion order) =>
       _database.into(_database.orderSwaps).insertOnConflictUpdate(order);
 
-  Future<OrderSwapRow?> getByLocalId(String localId) => (_database.select(
-    _database.orderSwaps,
-  )..where((table) => table.localId.equals(localId))).getSingleOrNull();
+  /// Every row carrying [localId], across networks. An order is only
+  /// identified within its network, so a caller holding no network must prove
+  /// this result is unambiguous instead of acting on its first row.
+  Future<List<OrderSwapRow>> getByLocalIdAnyNetwork(String localId) =>
+      (_database.select(_database.orderSwaps)
+            ..where((table) => table.localId.equals(localId))
+            ..orderBy([(table) => OrderingTerm.asc(table.network)]))
+          .get();
 
-  Stream<OrderSwapRow> watchByLocalId(String localId) => (_database.select(
-    _database.orderSwaps,
-  )..where((table) => table.localId.equals(localId))).watchSingle();
+  /// The row carrying [localId] on [network].
+  Future<OrderSwapRow?> getByLocalId(Network network, String localId) =>
+      (_database.select(_database.orderSwaps)..where(
+            (table) =>
+                table.network.equals(network.persistenceCode) &
+                table.localId.equals(localId),
+          ))
+          .getSingleOrNull();
 
-  Future<OrderSwapRow?> getByOrderId(String orderId) => (_database.select(
-    _database.orderSwaps,
-  )..where((table) => table.orderId.equals(orderId))).getSingleOrNull();
+  /// Every row carrying [localId], across networks, as they change. See
+  /// [getByLocalIdAnyNetwork].
+  Stream<List<OrderSwapRow>> watchByLocalIdAnyNetwork(String localId) =>
+      (_database.select(_database.orderSwaps)
+            ..where((table) => table.localId.equals(localId))
+            ..orderBy([(table) => OrderingTerm.asc(table.network)]))
+          .watch();
 
   Future<OrderSwapRow?> getMatchingActiveRequest({
     required String purpose,
-    required String environment,
+    required Network network,
     required String inNetwork,
     required String outNetwork,
     required bool isInAmountFixed,
@@ -39,7 +55,7 @@ class OrderSwapLocalDatasource {
       ..where(
         (table) =>
             table.purpose.equals(purpose) &
-            table.environment.equals(environment) &
+            table.network.equals(network.persistenceCode) &
             table.inNetwork.equals(inNetwork) &
             table.outNetwork.equals(outNetwork) &
             table.isInAmountFixed.equals(isInAmountFixed) &
@@ -55,9 +71,15 @@ class OrderSwapLocalDatasource {
     return query.getSingleOrNull();
   }
 
-  Future<void> delete(String localId) => (_database.delete(
-    _database.orderSwaps,
-  )..where((table) => table.localId.equals(localId))).go();
+  /// Deletes one network's order. A local id alone may name an order on
+  /// several networks, so the network is required and the other rows survive.
+  Future<void> delete(Network network, String localId) =>
+      (_database.delete(_database.orderSwaps)..where(
+            (table) =>
+                table.network.equals(network.persistenceCode) &
+                table.localId.equals(localId),
+          ))
+          .go();
 
   Future<List<OrderSwapRow>> getAll({String? walletId}) {
     final query = _database.select(_database.orderSwaps);

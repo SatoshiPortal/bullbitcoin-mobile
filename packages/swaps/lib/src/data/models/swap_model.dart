@@ -1,4 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:primitives/primitives.dart'
+    show
+        Network,
+        NetworkEnv,
+        NetworkPersistenceCode,
+        tryNetworkFromPersistenceCode;
 import 'package:swaps/src/domain/entities/swap.dart';
 
 part 'swap_model.freezed.dart';
@@ -11,7 +17,7 @@ sealed class SwapModel with _$SwapModel {
     required String id,
     required String type,
     required String status,
-    @Default(false) bool isTestnet,
+    required String network,
     required int keyIndex,
     required int creationTime,
     required String receiveWalletId,
@@ -32,7 +38,7 @@ sealed class SwapModel with _$SwapModel {
     required String id,
     required String type,
     required String status,
-    @Default(false) bool isTestnet,
+    required String network,
     required int keyIndex,
     required int creationTime,
     required String sendWalletId,
@@ -59,7 +65,7 @@ sealed class SwapModel with _$SwapModel {
     required String id,
     required String type,
     required String status,
-    @Default(false) bool isTestnet,
+    required String network,
     required int keyIndex,
     required int creationTime,
     required String sendWalletId,
@@ -92,7 +98,7 @@ sealed class SwapModel with _$SwapModel {
         keyIndex: final keyIndex,
         type: final type,
         status: final status,
-        environment: final environment,
+        network: final network,
         creationTime: final creationTime,
         receiveWalletId: final receiveWalletId,
         invoice: final invoice,
@@ -108,7 +114,7 @@ sealed class SwapModel with _$SwapModel {
           id: id,
           type: type.name,
           status: status.name,
-          isTestnet: environment == Environment.testnet,
+          network: network.persistenceCode,
           keyIndex: keyIndex,
           creationTime: creationTime.millisecondsSinceEpoch,
           receiveWalletId: receiveWalletId,
@@ -128,7 +134,7 @@ sealed class SwapModel with _$SwapModel {
         keyIndex: final keyIndex,
         type: final type,
         status: final status,
-        environment: final environment,
+        network: final network,
         creationTime: final creationTime,
         sendWalletId: final sendWalletId,
         invoice: final invoice,
@@ -149,7 +155,7 @@ sealed class SwapModel with _$SwapModel {
           id: id,
           type: type.name,
           status: status.name,
-          isTestnet: environment == Environment.testnet,
+          network: network.persistenceCode,
           keyIndex: keyIndex,
           creationTime: creationTime.millisecondsSinceEpoch,
           sendWalletId: sendWalletId,
@@ -175,7 +181,7 @@ sealed class SwapModel with _$SwapModel {
         keyIndex: final keyIndex,
         type: final type,
         status: final status,
-        environment: final environment,
+        network: final network,
         creationTime: final creationTime,
         sendWalletId: final sendWalletId,
         sendTxid: final sendTxid,
@@ -197,7 +203,7 @@ sealed class SwapModel with _$SwapModel {
           id: id,
           type: type.name,
           status: status.name,
-          isTestnet: environment == Environment.testnet,
+          network: network.persistenceCode,
           keyIndex: keyIndex,
           creationTime: creationTime.millisecondsSinceEpoch,
           sendWalletId: sendWalletId,
@@ -223,13 +229,12 @@ sealed class SwapModel with _$SwapModel {
     };
   }
 
-  Swap toEntity({Environment? environment}) {
+  Swap toEntity() {
     final swapType = SwapType.values.byName(type);
     final swapStatus = SwapStatus.values.byName(status);
-    environment ??= isTestnet ? Environment.testnet : Environment.mainnet;
-    if (environment != Environment.regtest &&
-        isTestnet != (environment == Environment.testnet)) {
-      throw const FormatException('Stored swap belongs to another network');
+    final resolvedNetwork = tryNetworkFromPersistenceCode(network);
+    if (resolvedNetwork == null) {
+      throw const FormatException('Stored swap has an unknown network');
     }
     final creationDateTime = DateTime.fromMillisecondsSinceEpoch(creationTime);
 
@@ -254,7 +259,7 @@ sealed class SwapModel with _$SwapModel {
           keyIndex: keyIndex,
           type: swapType,
           status: swapStatus,
-          environment: environment,
+          network: resolvedNetwork,
           creationTime: creationDateTime,
           receiveWalletId: receiveWalletId,
           invoice: invoice,
@@ -298,7 +303,7 @@ sealed class SwapModel with _$SwapModel {
           keyIndex: keyIndex,
           type: swapType,
           status: swapStatus,
-          environment: environment,
+          network: resolvedNetwork,
           creationTime: creationDateTime,
           sendWalletId: sendWalletId,
           invoice: invoice,
@@ -350,7 +355,7 @@ sealed class SwapModel with _$SwapModel {
           keyIndex: keyIndex,
           type: swapType,
           status: swapStatus,
-          environment: environment,
+          network: resolvedNetwork,
           creationTime: creationDateTime,
           sendWalletId: sendWalletId,
           sendTxid: sendTxid,
@@ -385,6 +390,20 @@ sealed class SwapModel with _$SwapModel {
     LnSendSwapModel(:final id) => id,
     ChainSwapModel(:final id) => id,
   };
+
+  /// The chain-qualified network this persisted swap belongs to.
+  ///
+  /// Every storage identity is `(network, id)`; an unreadable code is a
+  /// corrupted row, never a guess between Bitcoin and Liquid.
+  Network get networkObject {
+    final resolved = tryNetworkFromPersistenceCode(network);
+    if (resolved == null) {
+      throw FormatException('Unknown stored swap network "$network"');
+    }
+    return resolved;
+  }
+
+  NetworkEnv get environment => networkObject.env;
 
   // Factory methods for JSON serialization/deserialization
   factory SwapModel.fromJson(Map<String, dynamic> json) =>

@@ -162,6 +162,22 @@ final class _SigningWallet extends _WalletPort {
   }
 }
 
+/// The hosted regtest stack a build selects by default: no OHTTP relay serves
+/// it, so it carries no regtest Payjoin transport.
+RegtestHostProfile? _hostedStack() => RegtestHostProfile.forNetwork(
+  NetworkEnv.regtest,
+  host: '',
+  hosted: const RegtestHostedDefines(
+    electrumBitcoin: 'ssl://electrum.example:443',
+    electrumLiquid: 'ssl://electrum.example:8443',
+    esploraBitcoin: 'https://esplora.example',
+    esploraLiquid: 'https://liquid.example',
+    boltzApi: 'https://boltz.example/v2',
+    boltzWebSocket: 'wss://boltz.example/v2/ws',
+    recoverBull: 'http://keyserver.onion',
+  ),
+);
+
 final class _GatedFees extends _FeesPort {
   final gate = Completer<void>();
   bool started = false;
@@ -226,13 +242,11 @@ void main() {
     PayjoinRegtestProfile? profile,
     RegtestHostProfile? host,
     PayjoinLegacyDataPort? legacy,
-    Future<bool> Function()? isCurrent,
     OhttpKeysFetcher? ohttpKeysFetcher,
   }) {
     return openPayjoinForTesting(
       regtestProfile: profile,
       regtestHostProfile: host,
-      isCurrent: isCurrent,
       ohttpKeysFetcher: ohttpKeysFetcher,
       codec: const TestPayjoinCodec(),
       databasePath: '${directory.path}/payjoin.sqlite',
@@ -247,7 +261,7 @@ void main() {
   }
 
   test(
-    'regtest opens a separate store without reading or changing production',
+    'a regtest build reads and keeps the same store as production',
     () async {
       final production = switch (await open()) {
         Ok(:final value) => value,
@@ -255,22 +269,55 @@ void main() {
       };
       await production.dispose();
       final path = File('${directory.path}/payjoin.sqlite');
-      final before = await path.readAsBytes();
+      final database = openPayjoinDatabaseForTesting(path.path);
+      final model = PayjoinReceiverModel(
+        id: 'production-receiver',
+        address: 'tb1qproduction',
+        network: BitcoinNetwork.mainnet,
+        receiver: '[]',
+        walletId: 'production-wallet',
+        pjUri: 'bitcoin:tb1qproduction?pj=https://payjo.in/production',
+        maxFeeRateSatPerVb: BigInt.from(100),
+        createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        expireAfterSec: 3600,
+      );
+      await LocalPayjoinDatasource(db: database).storeReceiver(model);
+      await database.close();
+
       final legacy = _CountingLegacy();
-      final isolated = switch (await open(
+      final regtestBuild = switch (await open(
         profile: fixture.profile,
         legacy: legacy,
       )) {
         Ok(:final value) => value,
         Err(:final failure) => throw failure,
       };
-      await isolated.dispose();
-      expect(legacy.reads, 0);
+      try {
+        // The first open already imported and recorded its receipt, so this
+        // regtest build reads the same file instead of migrating it again.
+        expect(legacy.reads, 0);
+        final mainnet = switch (await regtestBuild.payjoin.sessions.list(
+          PayjoinSessionFilter(network: BitcoinNetwork.mainnet),
+        )) {
+          Ok(:final value) => value,
+          Err(:final failure) => throw failure,
+        };
+        expect(mainnet.single.id, 'production-receiver');
+        final regtest = await regtestBuild.payjoin.sessions.list(
+          PayjoinSessionFilter(network: BitcoinNetwork.regtest),
+        );
+        expect(
+          (regtest as Ok<List<PayjoinSession>, PayjoinFailure>).value,
+          isEmpty,
+        );
+      } finally {
+        await regtestBuild.dispose();
+      }
       expect(
         await File('${directory.path}/payjoin-regtest.sqlite').exists(),
-        isTrue,
+        isFalse,
+        reason: 'a regtest build no longer gets a store of its own',
       );
-      expect(await path.readAsBytes(), before);
     },
   );
 
@@ -281,11 +328,11 @@ void main() {
     };
     await initial.dispose();
     final database = openPayjoinDatabaseForTesting(
-      '${directory.path}/payjoin-regtest.sqlite',
+      '${directory.path}/payjoin.sqlite',
     );
     final model = PayjoinSenderModel(
       uri: 'bitcoin:bcrt1fixture?pj=https://localhost:8040/fixture',
-      isTestnet: true,
+      network: BitcoinNetwork.regtest,
       sender: '[]',
       walletId: 'regtest-wallet',
       originalPsbt: 'unused',
@@ -323,47 +370,117 @@ void main() {
     }
   });
 
-  test('a hosted regtest stack keeps Payjoin typed unavailable', () async {
-    final production = File('${directory.path}/payjoin.sqlite');
-    final legacy = _CountingLegacy();
-    final hosted = RegtestHostProfile.forNetwork(
-      NetworkEnv.regtest,
-      host: '',
-      hosted: const RegtestHostedDefines(
-        electrumBitcoin: 'ssl://electrum.example:443',
-        electrumLiquid: 'ssl://electrum.example:8443',
-        esploraBitcoin: 'https://esplora.example',
-        esploraLiquid: 'https://liquid.example',
-        boltzApi: 'https://boltz.example/v2',
-        boltzWebSocket: 'wss://boltz.example/v2/ws',
-        recoverBull: 'http://keyserver.onion',
-      ),
-    );
-    final runtime = switch (await open(host: hosted, legacy: legacy)) {
-      Ok(:final value) => value,
-      Err(:final failure) => throw failure,
-    };
-    final result = await runtime.payjoin.receiver.start(
-      StartPayjoinReceiver(
-        walletId: 'wallet',
-        network: BitcoinNetwork.regtest,
-        address: 'bcrt1fixture',
-      ),
-    );
-    expect(
-      (result as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
-      isA<PayjoinUnavailableFailure>(),
-    );
-    await runtime.dispose();
-    expect(legacy.reads, 0);
-    expect(await production.exists(), isFalse);
-    expect(
-      await File('${directory.path}/payjoin-regtest.sqlite').exists(),
-      isTrue,
-    );
-  });
+  test(
+    'a hosted regtest configuration leaves the other networks available',
+    () async {
+      final log = _LogPort();
+      final runtime = switch (await open(host: _hostedStack(), log: log)) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      addTearDown(runtime.dispose);
 
-  test('without usable fixture trust coin selection works and Payjoin is typed unavailable', () async {
+      // The hosted stack can reach no regtest operator, which says nothing
+      // about the production directories this build still serves.
+      final mainnet = await runtime.payjoin.receiver.start(
+        StartPayjoinReceiver(
+          walletId: 'wallet',
+          network: BitcoinNetwork.mainnet,
+          address: 'bc1qfixture',
+        ),
+      );
+      expect(
+        (mainnet as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
+        isNot(isA<PayjoinUnavailableFailure>()),
+        reason: 'mainnet is not refused because regtest cannot reach its stack',
+      );
+      final testnet = await runtime.payjoin.sender.start(
+        StartPayjoinSender(
+          walletId: 'wallet',
+          network: BitcoinNetwork.testnet,
+          bip21Uri: 'bitcoin:tb1qnopayjoinendpoint?amount=0.001',
+          unsignedOriginalPsbt: 'cHNidP8=',
+          amount: Sats.fromInt(100000),
+          feeRate: FeeRate(2),
+        ),
+      );
+      expect(
+        (testnet as Err<PayjoinSenderSession, PayjoinFailure>).failure,
+        isA<PayjoinProtocolRejectedFailure>(),
+        reason: 'the engine answered for testnet, not the regtest stack',
+      );
+      // Both operations reached the engine, which recorded why they failed.
+      expect(
+        log.events.where(
+          (event) => event.code == PayjoinLogCode.sessionStartFailed,
+        ),
+        hasLength(2),
+      );
+    },
+  );
+
+  test(
+    'a hosted regtest stack refuses regtest operations, not the store',
+    () async {
+      final production = File('${directory.path}/payjoin.sqlite');
+      final legacy = _CountingLegacy();
+      final runtime = switch (await open(
+        host: _hostedStack(),
+        legacy: legacy,
+      )) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      addTearDown(runtime.dispose);
+      // Only the operations that need the transport the stack does not serve
+      // are refused, both roles included.
+      final receiver = await runtime.payjoin.receiver.start(
+        StartPayjoinReceiver(
+          walletId: 'wallet',
+          network: BitcoinNetwork.regtest,
+          address: 'bcrt1fixture',
+        ),
+      );
+      expect(
+        (receiver as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
+        isA<PayjoinUnavailableFailure>(),
+      );
+      final sender = await runtime.payjoin.sender.start(
+        StartPayjoinSender(
+          walletId: 'wallet',
+          network: BitcoinNetwork.regtest,
+          bip21Uri: 'bitcoin:bcrt1fixture?pj=https://localhost:8040/session',
+          unsignedOriginalPsbt: 'cHNidP8=',
+          amount: Sats.fromInt(100000),
+          feeRate: FeeRate(2),
+        ),
+      );
+      expect(
+        (sender as Err<PayjoinSenderSession, PayjoinFailure>).failure,
+        isA<PayjoinUnavailableFailure>(),
+      );
+      // Refused before its first effect: the sender wrote no session row.
+      final regtest = await runtime.payjoin.sessions.list(
+        PayjoinSessionFilter(network: BitcoinNetwork.regtest),
+      );
+      expect(
+        (regtest as Ok<List<PayjoinSession>, PayjoinFailure>).value,
+        isEmpty,
+      );
+      // The store itself opened and keeps answering; recovery is no failure.
+      expect(await runtime.payjoin.sessions.inputReservations(), isA<Ok>());
+      expect(await runtime.resume(), isA<Ok<void, PayjoinFailure>>());
+      await runtime.dispose();
+      expect(legacy.reads, 1);
+      expect(await production.exists(), isTrue);
+      expect(
+        await File('${directory.path}/payjoin-regtest.sqlite').exists(),
+        isFalse,
+      );
+    },
+  );
+
+  test('without usable fixture trust coin selection works and regtest operations are refused', () async {
     final production = File('${directory.path}/payjoin.sqlite');
     final legacy = _CountingLegacy();
     final runtime = switch (await open(
@@ -373,12 +490,8 @@ void main() {
       Ok(:final value) => value,
       Err(:final failure) => throw failure,
     };
-    final resumed = await runtime.resume();
-    expect(resumed, isA<Err<void, PayjoinFailure>>());
-    expect(
-      (resumed as Err<void, PayjoinFailure>).failure,
-      isA<PayjoinUnavailableFailure>(),
-    );
+    // Opening and recovering the store are not transport operations.
+    expect(await runtime.resume(), isA<Ok<void, PayjoinFailure>>());
     final empty = await runtime.payjoin.sessions.inputReservations();
     expect(
       (empty as Ok<List<PayjoinInputReservation>, PayjoinFailure>).value,
@@ -395,17 +508,25 @@ void main() {
       (result as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
       isA<PayjoinUnavailableFailure>(),
     );
+    final sender = await runtime.payjoin.sender.start(
+      StartPayjoinSender(
+        walletId: 'wallet',
+        network: BitcoinNetwork.regtest,
+        bip21Uri: 'bitcoin:bcrt1fixture?pj=https://localhost:8040/session',
+        unsignedOriginalPsbt: 'cHNidP8=',
+        amount: Sats.fromInt(100000),
+        feeRate: FeeRate(2),
+      ),
+    );
     expect(
-      (await runtime.payjoin.diagnostics.relayHealth()
-              as Err<PayjoinRelayHealth, PayjoinFailure>)
-          .failure,
+      (sender as Err<PayjoinSenderSession, PayjoinFailure>).failure,
       isA<PayjoinUnavailableFailure>(),
     );
     await runtime.dispose();
-    expect(legacy.reads, 0);
-    expect(await production.exists(), isFalse);
+    expect(legacy.reads, 1);
+    expect(await production.exists(), isTrue);
     final database = openPayjoinDatabaseForTesting(
-      '${directory.path}/payjoin-regtest.sqlite',
+      '${directory.path}/payjoin.sqlite',
     );
     // Existing public synthetic PSBT: one input whose txid is 0x11 repeated.
     const psbt =
@@ -415,7 +536,7 @@ void main() {
     await LocalPayjoinDatasource(db: database).storeSender(
       PayjoinSenderModel(
         uri: 'bitcoin:bcrt1fixture?pj=https://localhost:8040/session',
-        isTestnet: true,
+        network: BitcoinNetwork.regtest,
         sender: '[]',
         walletId: 'regtest-wallet',
         originalPsbt: psbt,
@@ -441,12 +562,79 @@ void main() {
       expect(reservations.single.network, BitcoinNetwork.regtest);
       expect(reservations.single.outpoint, (txId: '11' * 32, vout: 0));
       expect(
-        await reopened.payjoin.sessions.reservedOutpoints(),
+        await reopened.payjoin.sessions.reservedOutpoints(
+          network: BitcoinNetwork.regtest,
+        ),
         isA<Ok<Set<Outpoint>, PayjoinFailure>>(),
       );
     } finally {
       await reopened.dispose();
     }
+  });
+
+  test('watch narrows an id to the network it belongs to', () async {
+    // Two rows share one id: only the stored network separates them. Both are
+    // idle and expired, so a resume drops them and publishes each outcome on
+    // its own network.
+    final first = switch (await open()) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw failure,
+    };
+    await first.dispose();
+    final seed = openPayjoinDatabaseForTesting(
+      '${directory.path}/payjoin.sqlite',
+    );
+    final datasource = LocalPayjoinDatasource(db: seed);
+    for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]) {
+      await datasource.storeReceiver(
+        PayjoinReceiverModel(
+          id: 'shared',
+          address: 'address-${network.persistenceCode}',
+          network: network,
+          receiver: '[]',
+          walletId: 'wallet-1',
+          pjUri: 'bitcoin:${network.persistenceCode}?pj=https://payjo.in/x',
+          maxFeeRateSatPerVb: BigInt.from(100),
+          createdAt: 0,
+          expireAfterSec: 60,
+          // An exchange order is permitted by default; receiving from another
+          // user is not, and a disabled receiver is settled without an
+          // outcome event.
+          isTrade: true,
+        ),
+      );
+    }
+    await seed.close();
+
+    final lifecycle = switch (await open()) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw failure,
+    };
+    addTearDown(lifecycle.dispose);
+    final heard = <PayjoinSession>[];
+    final subscription = lifecycle.payjoin.sessions
+        .watch(sessionIds: {'shared'}, network: BitcoinNetwork.mainnet)
+        .listen((result) {
+          if (result case Ok(:final value)) heard.add(value);
+        });
+    addTearDown(subscription.cancel);
+
+    expect(await lifecycle.resume(), isA<Ok<void, PayjoinFailure>>());
+    await pumpEventQueue();
+
+    expect(
+      heard.map((session) => session.network),
+      everyElement(BitcoinNetwork.mainnet),
+    );
+    expect(heard, isNotEmpty, reason: 'the mainnet outcome was published');
+    final remaining = await lifecycle.payjoin.sessions.list(
+      PayjoinSessionFilter(),
+    );
+    expect(
+      (remaining as Ok<List<PayjoinSession>, PayjoinFailure>).value,
+      isEmpty,
+      reason: 'both idle sessions were retired, one per network',
+    );
   });
 
   test('regtest reopening preserves the stored policy', () async {
@@ -476,79 +664,6 @@ void main() {
       await second.dispose();
     }
   });
-
-  for (final capturedRegtest in [false, true]) {
-    test(
-      'stale raw runtime refuses before wallet signing regtest=$capturedRegtest',
-      () async {
-        var activeRegtest = capturedRegtest;
-        final lifecycle = switch (await open(
-          profile: capturedRegtest ? fixture.profile : null,
-          wallet: _BusyWalletPort(),
-          isCurrent: () async => activeRegtest == capturedRegtest,
-        )) {
-          Ok(:final value) => value,
-          Err(:final failure) => throw failure,
-        };
-        try {
-          activeRegtest = !capturedRegtest;
-          final result = await lifecycle.payjoin.sender.start(
-            StartPayjoinSender(
-              walletId: 'wallet',
-              network: capturedRegtest
-                  ? BitcoinNetwork.regtest
-                  : BitcoinNetwork.mainnet,
-              bip21Uri: 'bitcoin:fixture?pj=https://localhost:8040/fixture',
-              unsignedOriginalPsbt: 'unused',
-              amount: Sats.fromInt(10000),
-              feeRate: FeeRate(1),
-            ),
-          );
-          expect(
-            (result as Err<PayjoinSenderSession, PayjoinFailure>).failure,
-            isA<PayjoinUnavailableFailure>(),
-          );
-        } finally {
-          await lifecycle.dispose();
-        }
-      },
-    );
-  }
-
-  for (final isolated in [false, true]) {
-    test(
-      'runtime rejects foreign network before wallet signing regtest=$isolated',
-      () async {
-        final lifecycle = switch (await open(
-          profile: isolated ? fixture.profile : null,
-          wallet: _BusyWalletPort(),
-        )) {
-          Ok(:final value) => value,
-          Err(:final failure) => throw failure,
-        };
-        try {
-          final result = await lifecycle.payjoin.sender.start(
-            StartPayjoinSender(
-              walletId: 'wallet',
-              network: isolated
-                  ? BitcoinNetwork.testnet
-                  : BitcoinNetwork.regtest,
-              bip21Uri: 'bitcoin:fixture?pj=https://localhost:8040/fixture',
-              unsignedOriginalPsbt: 'unused',
-              amount: Sats.fromInt(10000),
-              feeRate: FeeRate(1),
-            ),
-          );
-          expect(
-            (result as Err<PayjoinSenderSession, PayjoinFailure>).failure,
-            isA<PayjoinInvalidInputFailure>(),
-          );
-        } finally {
-          await lifecycle.dispose();
-        }
-      },
-    );
-  }
 
   test('a sender refused by a busy wallet says so', () async {
     final lifecycle = switch (await open(wallet: _BusyWalletPort())) {
@@ -619,7 +734,7 @@ void main() {
       );
       final model = PayjoinSenderModel(
         uri: 'bitcoin:tb1qsender?pj=https://payjo.in',
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         sender: '[]',
         walletId: 'wallet-1',
         originalPsbt: 'cHNidP8=',
@@ -708,55 +823,53 @@ void main() {
 
     Future<RecoverablePayjoin> wrapped({
       PayjoinWalletPort? wallet,
-      Future<bool> Function()? isCurrent,
       PayjoinFeesPort? fees,
       OhttpKeysFetcher? ohttpKeysFetcher,
+      Completer<void>? holdOpen,
     }) async {
-      final lifecycle = switch (await openPayjoinForTesting(
-        isCurrent: isCurrent,
-        ohttpKeysFetcher: ohttpKeysFetcher,
-        codec: const TestPayjoinCodec(),
-        databasePath: '${directory.path}/payjoin.sqlite',
-        wallet: wallet ?? _WalletPort(),
-        blockchain: _BlockchainPort(),
-        fees: fees ?? _FeesPort(),
-        transactions: _TransactionPort(),
-        labels: _LabelsPort(),
-        legacyData: const _LegacyData(),
-        log: _LogPort(),
-      )) {
-        Ok(:final value) => value,
-        Err(:final failure) => throw failure,
-      };
-      final runtime = RecoverablePayjoin(() async => Ok(lifecycle));
+      Future<Result<PayjoinLifecycle, PayjoinFailure>> opener() async {
+        return await openPayjoinForTesting(
+          ohttpKeysFetcher: ohttpKeysFetcher,
+          codec: const TestPayjoinCodec(),
+          databasePath: '${directory.path}/payjoin.sqlite',
+          wallet: wallet ?? _WalletPort(),
+          blockchain: _BlockchainPort(),
+          fees: fees ?? _FeesPort(),
+          transactions: _TransactionPort(),
+          labels: _LabelsPort(),
+          legacyData: const _LegacyData(),
+          log: _LogPort(),
+        );
+      }
+
+      final runtime = holdOpen == null
+          ? RecoverablePayjoin(opener)
+          : RecoverablePayjoin(() async {
+              await holdOpen.future;
+              return opener();
+            });
       addTearDown(runtime.dispose);
       return runtime;
     }
 
-    test(
-      'a lock while the sender waits before signing signs nothing',
-      () async {
-        final family = Completer<bool>();
-        final wallet = _SigningWallet();
-        final runtime = await wrapped(
-          wallet: wallet,
-          isCurrent: () => family.future,
-        );
+    test('a lock while the sender is not yet admitted signs nothing', () async {
+      final holdOpen = Completer<void>();
+      final wallet = _SigningWallet();
+      final runtime = await wrapped(wallet: wallet, holdOpen: holdOpen);
 
-        final starting = runtime.payjoin.sender.start(senderRequest());
-        await pumpEventQueue();
-        final suspending = runtime.suspend();
-        family.complete(true);
+      final starting = runtime.payjoin.sender.start(senderRequest());
+      await pumpEventQueue();
+      final suspending = runtime.suspend();
+      holdOpen.complete();
 
-        final result = await starting;
-        expect(
-          (result as Err<PayjoinSenderSession, PayjoinFailure>).failure,
-          isA<PayjoinUnavailableFailure>(),
-        );
-        await suspending;
-        expect(wallet.signs, 0, reason: 'revoked before the first signature');
-      },
-    );
+      final result = await starting;
+      expect(
+        (result as Err<PayjoinSenderSession, PayjoinFailure>).failure,
+        isA<PayjoinUnavailableFailure>(),
+      );
+      await suspending;
+      expect(wallet.signs, 0, reason: 'revoked before the first signature');
+    });
 
     test(
       'a signature already engaged returns its real result and defers the stop',
@@ -858,14 +971,12 @@ void main() {
     /// test decides when it answers.
     Future<PayjoinLifecycle> openReceiving({
       PayjoinFeesPort? fees,
-      Future<bool> Function()? isCurrent,
       required OhttpKeysFetcher ohttpKeysFetcher,
       PayjoinLogPort? log,
     }) async {
       final lifecycle = switch (await open(
         profile: fixture.profile,
         fees: fees,
-        isCurrent: isCurrent,
         ohttpKeysFetcher: ohttpKeysFetcher,
         log: log,
       )) {
@@ -888,14 +999,14 @@ void main() {
       address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
     );
 
-    String regtestDatabasePath() => '${directory.path}/payjoin-regtest.sqlite';
+    String regtestDatabasePath() => '${directory.path}/payjoin.sqlite';
 
     /// The cap the created session was stored with, read back from its row.
     Future<BigInt?> storedMaxFeeRate(String id) async {
       final database = openPayjoinDatabaseForTesting(regtestDatabasePath());
       try {
         final model = await LocalPayjoinDatasource(db: database)
-            .fetchReceiver(id);
+            .fetchReceiver(network: BitcoinNetwork.regtest, id: id);
         return model?.maxFeeRateSatPerVb;
       } finally {
         await database.close();
@@ -1010,7 +1121,7 @@ void main() {
 
       final fees = _GatedFees();
       final opened = await openPayjoinWithStorage(
-        openStorage: (_) async => Ok((database: database, close: () async {})),
+        openStorage: () async => Ok((database: database, close: () async {})),
         wallet: _WalletPort(),
         blockchain: _BlockchainPort(),
         fees: fees,
@@ -1047,7 +1158,7 @@ void main() {
         final session =
             (outcome as Ok<PayjoinReceiverSession, PayjoinFailure>).value;
         LocalPayjoinDatasource(db: database)
-            .fetchReceiver(session.id)
+            .fetchReceiver(network: BitcoinNetwork.regtest, id: session.id)
             .then((model) => storedMaxFeeRate = model?.maxFeeRateSatPerVb);
         async.elapse(Duration.zero);
 
@@ -1101,35 +1212,6 @@ void main() {
         ),
       );
       await suspending;
-      expect(await storedReceivers(), isEmpty);
-    });
-
-    test('a stale runtime during preparation creates no session', () async {
-      var current = true;
-      final fees = _GatedFees();
-      final discovery = _GatedDiscovery();
-      final lifecycle = await openReceiving(
-        fees: fees,
-        isCurrent: () async => current,
-        ohttpKeysFetcher: discovery.fetcher,
-      );
-
-      final starting = lifecycle.payjoin.receiver.start(receiverRequest());
-      await until(() => discovery.started, 'key discovery never started');
-
-      current = false;
-      discovery.gate.complete(_ohttpKeys());
-      fees.gate.complete();
-
-      final result = await starting;
-      expect(
-        (result as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
-        isA<PayjoinUnavailableFailure>().having(
-          (failure) => failure.logMessage,
-          'revocation',
-          contains('family changed'),
-        ),
-      );
       expect(await storedReceivers(), isEmpty);
     });
   });

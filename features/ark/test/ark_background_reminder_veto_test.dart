@@ -54,7 +54,7 @@ final class _Verified implements InventoryBackupVerification {
   @override
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   }) async => const Ok(BackupProof.verified);
 }
 

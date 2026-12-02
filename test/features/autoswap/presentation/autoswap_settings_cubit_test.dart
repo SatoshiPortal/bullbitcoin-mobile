@@ -21,7 +21,10 @@ void main() {
   late MockLoadAutoswapSettingsUsecase load;
   late MockSaveAutoswapSettingsUsecase save;
 
-  setUpAll(() => registerFallbackValue(const AutoSwap()));
+  setUpAll(() {
+    registerFallbackValue(const AutoSwap());
+    registerFallbackValue(LiquidNetwork.mainnet);
+  });
 
   AutoSwapSettingsCubit buildCubit() => AutoSwapSettingsCubit(
     loadAutoswapSettingsUsecase: load,
@@ -36,6 +39,7 @@ void main() {
   }) async {
     when(() => load.execute()).thenAnswer(
       (_) async => Ok((
+        network: LiquidNetwork.mainnet,
         settings: AutoSwap(
           enabled: true,
           balanceThresholdSats: balanceThresholdSats,
@@ -56,7 +60,8 @@ void main() {
   setUp(() {
     load = MockLoadAutoswapSettingsUsecase();
     save = MockSaveAutoswapSettingsUsecase();
-    when(() => save.execute(any())).thenAnswer((_) async => const Ok(null));
+    when(() => save.execute(any(), network: any(named: 'network')))
+        .thenAnswer((_) async => const Ok(null));
   });
 
   group('AutoSwapSettingsCubit loading', () {
@@ -97,7 +102,11 @@ void main() {
 
       expect(cubit.state.successfullySaved, isTrue);
       final saved =
-          verify(() => save.execute(captureAny())).captured.single as AutoSwap;
+          verify(
+                () =>
+                    save.execute(captureAny(), network: LiquidNetwork.mainnet),
+              ).captured.single
+              as AutoSwap;
       expect(saved.balanceThresholdSats, 100000);
       expect(saved.triggerBalanceSats, 250000);
       expect(saved.recipientWalletId, 'btc');
@@ -113,16 +122,21 @@ void main() {
       await cubit.updateSettings();
 
       final saved =
-          verify(() => save.execute(captureAny())).captured.last as AutoSwap;
+          verify(
+                () =>
+                    save.execute(captureAny(), network: LiquidNetwork.mainnet),
+              ).captured.last
+              as AutoSwap;
       expect(saved.balanceThresholdSats, 100000);
       expect(saved.triggerBalanceSats, 200000);
       await cubit.close();
     });
 
     test('puts a recipient failure in the shared slot', () async {
-      when(() => save.execute(any())).thenAnswer(
-        (_) async => const Err(AutoswapRecipientWalletRequiredFailure()),
-      );
+      when(() => save.execute(any(), network: any(named: 'network')))
+          .thenAnswer(
+            (_) async => const Err(AutoswapRecipientWalletRequiredFailure()),
+          );
       final cubit = await loadedCubit();
 
       await cubit.updateSettings();
@@ -145,7 +159,11 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       final saved =
-          verify(() => save.execute(captureAny())).captured.single as AutoSwap;
+          verify(
+                () =>
+                    save.execute(captureAny(), network: LiquidNetwork.mainnet),
+              ).captured.single
+              as AutoSwap;
       expect(saved.enabled, isFalse);
       expect(saved.showWarning, isFalse);
       expect(cubit.state.failure, isNull);
@@ -156,9 +174,11 @@ void main() {
     // What the cubit owns is placing the returned failure next to the field it
     // is about, so the form can render it inline.
     test('puts a balance-threshold failure on the amount field', () async {
-      when(() => save.execute(any())).thenAnswer(
-        (_) async => const Err(AutoswapBalanceThresholdTooLowFailure(50000)),
-      );
+      when(() => save.execute(any(), network: any(named: 'network')))
+          .thenAnswer(
+            (_) async =>
+                const Err(AutoswapBalanceThresholdTooLowFailure(50000)),
+          );
       final cubit = await loadedCubit();
 
       await cubit.updateSettings();
@@ -173,9 +193,10 @@ void main() {
     });
 
     test('puts a trigger-balance failure on the trigger field', () async {
-      when(() => save.execute(any())).thenAnswer(
-        (_) async => const Err(AutoswapTriggerBalanceTooLowFailure()),
-      );
+      when(() => save.execute(any(), network: any(named: 'network')))
+          .thenAnswer(
+            (_) async => const Err(AutoswapTriggerBalanceTooLowFailure()),
+          );
       final cubit = await loadedCubit();
 
       await cubit.updateSettings();
@@ -189,9 +210,10 @@ void main() {
     });
 
     test('puts a fee-threshold failure on the fee field', () async {
-      when(() => save.execute(any())).thenAnswer(
-        (_) async => const Err(AutoswapFeeThresholdTooHighFailure(10)),
-      );
+      when(() => save.execute(any(), network: any(named: 'network')))
+          .thenAnswer(
+            (_) async => const Err(AutoswapFeeThresholdTooHighFailure(10)),
+          );
       final cubit = await loadedCubit();
 
       await cubit.updateSettings();
@@ -211,20 +233,54 @@ void main() {
       await cubit.updateSettings();
 
       final saved =
-          verify(() => save.execute(captureAny())).captured.single as AutoSwap;
+          verify(
+                () =>
+                    save.execute(captureAny(), network: LiquidNetwork.mainnet),
+              ).captured.single
+              as AutoSwap;
       expect(saved.feeThresholdPercent, 3.0);
       await cubit.close();
     });
 
     test('a save failure does not report success', () async {
       final cubit = await loadedCubit();
-      when(() => save.execute(any())).thenAnswer(
-        (_) async => const Err(AutoswapSettingsSaveFailure('_Exception')),
-      );
+      when(() => save.execute(any(), network: any(named: 'network')))
+          .thenAnswer(
+            (_) async => const Err(AutoswapSettingsSaveFailure('_Exception')),
+          );
 
       await cubit.updateSettings();
 
       expect(cubit.state.failure, isA<AutoswapSettingsSaveFailure>());
+      expect(cubit.state.successfullySaved, isFalse);
+      await cubit.close();
+    });
+
+    test('writes the network the form was loaded from', () async {
+      // The recipient wallet and thresholds belong to the loaded network; the
+      // save names it explicitly instead of re-reading the environment, so a
+      // switch while the screen is open cannot move them to another network.
+      final cubit = await loadedCubit();
+
+      await cubit.updateSettings();
+
+      verify(() => save.execute(any(), network: LiquidNetwork.mainnet))
+          .called(1);
+      await cubit.close();
+    });
+
+    test('never writes a form that was not loaded', () async {
+      when(() => load.execute()).thenAnswer(
+        (_) async =>
+            const Err(AutoswapSettingsUnavailableFailure('_Exception')),
+      );
+      final cubit = buildCubit();
+      await cubit.loadSettings();
+
+      await cubit.updateSettings();
+
+      verifyNever(() => save.execute(any(), network: any(named: 'network')));
+      expect(cubit.state.failure, isA<AutoswapSettingsUnavailableFailure>());
       expect(cubit.state.successfullySaved, isFalse);
       await cubit.close();
     });

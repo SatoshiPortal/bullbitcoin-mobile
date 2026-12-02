@@ -162,7 +162,7 @@ void main() {
   }) => PayjoinModel.receiver(
     id: id,
     address: 'tb1qreceiver',
-    isTestnet: true,
+    network: BitcoinNetwork.testnet,
     receiver: '[]',
     walletId: 'wallet-1',
     pjUri: 'bitcoin:tb1qreceiver?pj=https://payjo.in/$id',
@@ -182,7 +182,7 @@ void main() {
     String originalTxId = 'original-tx',
   }) => PayjoinModel.sender(
     uri: 'bitcoin:tb1qsender?pj=https://payjo.in',
-    isTestnet: true,
+    network: BitcoinNetwork.testnet,
     sender: '[]',
     walletId: 'wallet-1',
     originalPsbt: originalPsbt,
@@ -228,7 +228,7 @@ void main() {
     String? transactionId,
   }) => PayjoinModel.sender(
     uri: uri,
-    isTestnet: true,
+    network: BitcoinNetwork.testnet,
     sender: '[]',
     walletId: 'wallet-1',
     originalPsbt: oneInputPsbt,
@@ -276,7 +276,12 @@ void main() {
           ),
         );
     pdk = _MockPdkPayjoinDatasource();
-    when(() => pdk.isPolling(any())).thenReturn(false);
+    when(
+      () => pdk.isPolling(
+        network: any(named: 'network'),
+        id: any(named: 'id'),
+      ),
+    ).thenReturn(false);
     registerFallbackValue(receiver());
     when(() => pdk.receiverProposalNeedsFallback(any())).thenReturn(false);
     blockchain = _MockBlockchainPort();
@@ -295,7 +300,12 @@ void main() {
     when(() => pdk.proposalsForSenders).thenAnswer((_) => proposals.stream);
     when(() => pdk.expiredPayjoins).thenAnswer((_) => const Stream.empty());
     when(() => pdk.dispose()).thenAnswer((_) async {});
-    when(() => pdk.stopPolling(any())).thenReturn(null);
+    when(
+      () => pdk.stopPolling(
+        network: any(named: 'network'),
+        id: any(named: 'id'),
+      ),
+    ).thenReturn(null);
     when(() => transactions.watchWallet(any()))
         .thenAnswer((_) => const Stream.empty());
     stubPresence((_) => false);
@@ -351,7 +361,7 @@ void main() {
       () => pdk.createReceiver(
         walletId: any(named: 'walletId'),
         address: any(named: 'address'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
         directory: any(named: 'directory'),
@@ -367,7 +377,7 @@ void main() {
     when(
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         bip21: any(named: 'bip21'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -390,7 +400,7 @@ void main() {
       () => pdk.createReceiver(
         walletId: any(named: 'walletId'),
         address: any(named: 'address'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
         directory: any(named: 'directory'),
@@ -402,7 +412,7 @@ void main() {
     final created = await engine.createPayjoinReceiver(
       walletId: model.walletId,
       address: model.address,
-      isTestnet: true,
+      network: BitcoinNetwork.testnet,
       maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
       expireAfterSec: model.expireAfterSec,
       directory: directory(),
@@ -410,7 +420,10 @@ void main() {
     );
 
     expect(created.id, model.id);
-    expect(await local.fetchReceiver(model.id), isNotNull);
+    expect(
+      await local.fetchReceiver(network: model.network, id: model.id),
+      isNotNull,
+    );
   });
 
   test('receiver polling waits for the row to be stored', () async {
@@ -422,7 +435,7 @@ void main() {
     final creation = engine.createPayjoinReceiver(
       walletId: model.walletId,
       address: model.address,
-      isTestnet: true,
+      network: BitcoinNetwork.testnet,
       maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
       expireAfterSec: model.expireAfterSec,
       directory: directory(),
@@ -448,8 +461,13 @@ void main() {
     when(() => pdk.startListeningForRequest(model)).thenAnswer((_) {
       active.add(model.id);
     });
-    when(() => pdk.stopPolling(any())).thenAnswer((invocation) {
-      active.remove(invocation.positionalArguments.single as String);
+    when(
+      () => pdk.stopPolling(
+        network: any(named: 'network'),
+        id: any(named: 'id'),
+      ),
+    ).thenAnswer((invocation) {
+      active.remove(invocation.namedArguments[#id] as String);
     });
 
     final resume = engine.resumePayjoinsOnStartup();
@@ -466,7 +484,7 @@ void main() {
       engine.createPayjoinReceiver(
         walletId: model.walletId,
         address: model.address,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
         directory: directory(),
@@ -474,7 +492,10 @@ void main() {
       ),
       throwsStateError,
     );
-    expect(await local.fetchReceiver(model.id), isNull);
+    expect(
+      await local.fetchReceiver(network: model.network, id: model.id),
+      isNull,
+    );
     expect(active, isEmpty);
   });
 
@@ -484,7 +505,7 @@ void main() {
       () => pdk.createReceiver(
         walletId: any(named: 'walletId'),
         address: any(named: 'address'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
         directory: any(named: 'directory'),
@@ -501,7 +522,7 @@ void main() {
       engine.createPayjoinReceiver(
         walletId: model.walletId,
         address: model.address,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
         directory: directory(),
@@ -510,7 +531,10 @@ void main() {
       throwsStateError,
     );
 
-    expect(await local.fetchReceiver(model.id), isNull);
+    expect(
+      await local.fetchReceiver(network: model.network, id: model.id),
+      isNull,
+    );
     verifyNever(() => pdk.startListeningForRequest(model));
   });
 
@@ -521,7 +545,7 @@ void main() {
         () => pdk.createReceiver(
           walletId: any(named: 'walletId'),
           address: any(named: 'address'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
           expireAfterSec: any(named: 'expireAfterSec'),
           directory: any(named: 'directory'),
@@ -533,7 +557,7 @@ void main() {
       await engine.createPayjoinReceiver(
         walletId: model.walletId,
         address: model.address,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
         directory: directory(),
@@ -712,10 +736,13 @@ void main() {
       await policy.save(PayjoinPolicy.defaults());
 
       await expectLater(
-        engine.discoverReceiverDirectory(isTrade: false),
+        engine.discoverReceiverDirectory(
+          network: BitcoinNetwork.testnet,
+          isTrade: false,
+        ),
         throwsStateError,
       );
-      verifyNever(() => pdk.fetchDirectoryKeys());
+      verifyNever(() => pdk.fetchDirectoryKeys(network: any(named: 'network')));
     });
 
     test(
@@ -729,32 +756,47 @@ void main() {
         );
 
         await expectLater(
-          engine.discoverReceiverDirectory(isTrade: true),
+          engine.discoverReceiverDirectory(
+            network: BitcoinNetwork.testnet,
+            isTrade: true,
+          ),
           throwsStateError,
         );
-        verifyNever(() => pdk.fetchDirectoryKeys());
+        verifyNever(
+          () => pdk.fetchDirectoryKeys(network: any(named: 'network')),
+        );
       },
     );
 
     test('a permitted receiver gets the discovered directory', () async {
       final discovered = directory();
-      when(() => pdk.fetchDirectoryKeys()).thenAnswer((_) async => discovered);
+      when(() => pdk.fetchDirectoryKeys(network: any(named: 'network')))
+          .thenAnswer((_) async => discovered);
 
       expect(
-        await engine.discoverReceiverDirectory(isTrade: false),
+        await engine.discoverReceiverDirectory(
+          network: BitcoinNetwork.testnet,
+          isTrade: false,
+        ),
         discovered,
       );
-      verify(() => pdk.fetchDirectoryKeys()).called(1);
+      verify(() => pdk.fetchDirectoryKeys(network: any(named: 'network')))
+          .called(1);
     });
 
-    test('an inactive runtime refusal is not wrapped', () async {
-      when(
-        () => pdk.fetchDirectoryKeys(),
-      ).thenAnswer((_) async => throw const PayjoinRuntimeInactiveException());
+    test('a network transport refusal is not wrapped', () async {
+      when(() => pdk.fetchDirectoryKeys(network: any(named: 'network')))
+          .thenAnswer(
+            (_) async =>
+                throw const PayjoinNetworkUnavailableException('offline'),
+          );
 
       await expectLater(
-        engine.discoverReceiverDirectory(isTrade: false),
-        throwsA(isA<PayjoinRuntimeInactiveException>()),
+        engine.discoverReceiverDirectory(
+          network: BitcoinNetwork.testnet,
+          isTrade: false,
+        ),
+        throwsA(isA<PayjoinNetworkUnavailableException>()),
       );
     });
 
@@ -765,7 +807,7 @@ void main() {
         () => pdk.createReceiver(
           walletId: any(named: 'walletId'),
           address: any(named: 'address'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
           expireAfterSec: any(named: 'expireAfterSec'),
           directory: any(named: 'directory'),
@@ -777,7 +819,7 @@ void main() {
       await engine.createPayjoinReceiver(
         walletId: model.walletId,
         address: model.address,
-        isTestnet: true,
+        network: model.network,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
         amountSat: model.amountSat,
@@ -788,7 +830,7 @@ void main() {
         () => pdk.createReceiver(
           walletId: model.walletId,
           address: model.address,
-          isTestnet: true,
+          network: model.network,
           maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
           expireAfterSec: model.expireAfterSec,
           directory: discovered,
@@ -806,7 +848,7 @@ void main() {
       () => engine.createPayjoinReceiver(
         walletId: 'wallet-1',
         address: 'tb1qreceiver',
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         maxFeeRateSatPerVb: BigInt.from(10000),
         expireAfterSec: 3600,
         directory: directory(),
@@ -817,7 +859,7 @@ void main() {
       () => pdk.createReceiver(
         walletId: any(named: 'walletId'),
         address: any(named: 'address'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
         expireAfterSec: any(named: 'expireAfterSec'),
         directory: any(named: 'directory'),
@@ -836,7 +878,7 @@ void main() {
         () => pdk.createReceiver(
           walletId: any(named: 'walletId'),
           address: any(named: 'address'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           maxFeeRateSatPerVb: any(named: 'maxFeeRateSatPerVb'),
           expireAfterSec: any(named: 'expireAfterSec'),
           directory: any(named: 'directory'),
@@ -848,7 +890,7 @@ void main() {
       final created = await engine.createPayjoinReceiver(
         walletId: model.walletId,
         address: model.address,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
         directory: directory(),
@@ -857,7 +899,10 @@ void main() {
       );
 
       expect(created.id, model.id);
-      expect(await local.fetchReceiver(model.id), isNotNull);
+      expect(
+        await local.fetchReceiver(network: model.network, id: model.id),
+        isNotNull,
+      );
     });
 
     test('a buy receiver fails closed when buying is off, even with '
@@ -873,7 +918,7 @@ void main() {
         () => engine.createPayjoinReceiver(
           walletId: 'wallet-1',
           address: 'tb1qreceiver',
-          isTestnet: true,
+          network: BitcoinNetwork.testnet,
           maxFeeRateSatPerVb: BigInt.from(10000),
           expireAfterSec: 3600,
           directory: directory(),
@@ -897,8 +942,14 @@ void main() {
         );
         await engine.settleReceiversNotPermittedBy(disabled);
 
-        expect(await local.fetchReceiver(regular.id), isNull);
-        expect(await local.fetchReceiver(trade.id), isNotNull);
+        expect(
+          await local.fetchReceiver(network: regular.network, id: regular.id),
+          isNull,
+        );
+        expect(
+          await local.fetchReceiver(network: trade.network, id: trade.id),
+          isNotNull,
+        );
       },
     );
 
@@ -916,8 +967,14 @@ void main() {
         );
         await engine.settleReceiversNotPermittedBy(disabled);
 
-        expect(await local.fetchReceiver(regular.id), isNotNull);
-        expect(await local.fetchReceiver(trade.id), isNull);
+        expect(
+          await local.fetchReceiver(network: regular.network, id: regular.id),
+          isNotNull,
+        );
+        expect(
+          await local.fetchReceiver(network: trade.network, id: trade.id),
+          isNull,
+        );
       },
     );
 
@@ -929,8 +986,14 @@ void main() {
 
       await engine.settleAllReceivers();
 
-      expect(await local.fetchReceiver(regular.id), isNull);
-      expect(await local.fetchReceiver(trade.id), isNull);
+      expect(
+        await local.fetchReceiver(network: regular.network, id: regular.id),
+        isNull,
+      );
+      expect(
+        await local.fetchReceiver(network: trade.network, id: trade.id),
+        isNull,
+      );
     });
 
     test('startup resumes a buy receiver while receiving is off', () async {
@@ -941,10 +1004,14 @@ void main() {
 
       await engine.resumePayjoinsOnStartup();
 
-      expect(await local.fetchReceiver(trade.id), isNotNull);
+      expect(
+        await local.fetchReceiver(network: trade.network, id: trade.id),
+        isNotNull,
+      );
       verify(() => pdk.startListeningForRequest(trade)).called(1);
 
-      when(() => pdk.isPolling(trade.id)).thenReturn(true);
+      when(() => pdk.isPolling(network: trade.network, id: trade.id))
+          .thenReturn(true);
       await engine.resumePayjoinsOnStartup();
       expect(
         logs
@@ -961,7 +1028,10 @@ void main() {
 
       await engine.resumePayjoinsOnStartup();
 
-      expect(await local.fetchReceiver(trade.id), isNull);
+      expect(
+        await local.fetchReceiver(network: trade.network, id: trade.id),
+        isNull,
+      );
       verifyNever(() => pdk.startListeningForRequest(trade));
     });
 
@@ -1028,7 +1098,13 @@ void main() {
             transaction: any(named: 'transaction'),
           ),
         ).called(1);
-        expect((await local.fetchReceiver('trade'))?.isAborted, isTrue);
+        expect(
+          (await local.fetchReceiver(
+            network: BitcoinNetwork.testnet,
+            id: 'trade',
+          ))?.isAborted,
+          isTrue,
+        );
       });
 
       test('a user receiver is not declined when only buying is off', () async {
@@ -1047,14 +1123,18 @@ void main() {
 
     await engine.cancelReceiver(model.id);
 
-    expect(await local.fetchReceiver(model.id), isNull);
+    expect(
+      await local.fetchReceiver(network: model.network, id: model.id),
+      isNull,
+    );
     verifyNever(
       () => blockchain.broadcastTransaction(
         network: any(named: 'network'),
         transaction: any(named: 'transaction'),
       ),
     );
-    verify(() => pdk.stopPolling(model.id)).called(1);
+    verify(() => pdk.stopPolling(network: model.network, id: model.id))
+        .called(1);
   });
 
   test('cancelling a committed proposal does not claim no payment', () async {
@@ -1063,7 +1143,10 @@ void main() {
 
     await engine.cancelReceiver(model.id);
 
-    expect(await local.fetchReceiver(model.id), isNotNull);
+    expect(
+      await local.fetchReceiver(network: model.network, id: model.id),
+      isNotNull,
+    );
     expect(logs.withCode(PayjoinLogCode.sessionCancelled), isEmpty);
     expect(logs.withCode(PayjoinLogCode.fallbackBroadcast), isEmpty);
   });
@@ -1088,7 +1171,13 @@ void main() {
 
       expect(logs.withCode(PayjoinLogCode.sessionCancelled), isEmpty);
       expect(logs.withCode(PayjoinLogCode.fallbackBroadcast), hasLength(1));
-      expect((await local.fetchReceiver(model.id))?.isAborted, isTrue);
+      expect(
+        (await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        ))?.isAborted,
+        isTrue,
+      );
     },
   );
 
@@ -1099,7 +1188,7 @@ void main() {
     expect(
       () => engine.createPayjoinSender(
         walletId: model.walletId,
-        isTestnet: model.isTestnet,
+        network: model.network,
         bip21: model.id,
         originalPsbt: model.originalPsbt,
         amountSat: model.amountSat,
@@ -1110,7 +1199,7 @@ void main() {
     verifyNever(
       () => pdk.createSender(
         walletId: model.walletId,
-        isTestnet: model.isTestnet,
+        network: model.network,
         bip21: model.id,
         originalPsbt: model.originalPsbt,
         networkFeesSatPerVb: 1,
@@ -1136,9 +1225,15 @@ void main() {
     );
     await engine.settleReceiversNotPermittedBy(disabled);
 
-    expect(await local.fetchReceiver(idle.id), isNull);
-    expect(await local.fetchReceiver(proposed.id), isNotNull);
-    verify(() => pdk.stopPolling(idle.id)).called(1);
+    expect(
+      await local.fetchReceiver(network: idle.network, id: idle.id),
+      isNull,
+    );
+    expect(
+      await local.fetchReceiver(network: proposed.network, id: proposed.id),
+      isNotNull,
+    );
+    verify(() => pdk.stopPolling(network: idle.network, id: idle.id)).called(1);
   });
 
   test('sender polling waits for the row to hold the posted state', () async {
@@ -1150,7 +1245,7 @@ void main() {
 
     final creation = engine.createPayjoinSender(
       walletId: posted.walletId,
-      isTestnet: true,
+      network: BitcoinNetwork.testnet,
       bip21: posted.id,
       originalPsbt: posted.originalPsbt,
       amountSat: posted.amountSat,
@@ -1162,7 +1257,13 @@ void main() {
     gated.updateSenderGate?.complete();
     await creation;
     verify(() => pdk.startListeningForProposal(posted)).called(1);
-    expect((await local.fetchSender(posted.id))?.sender, posted.sender);
+    expect(
+      (await local.fetchSender(
+        network: posted.network,
+        uri: posted.id,
+      ))?.sender,
+      posted.sender,
+    );
   });
 
   test('a delivered original is recorded as network evidence', () async {
@@ -1172,7 +1273,7 @@ void main() {
 
     await engine.createPayjoinSender(
       walletId: posted.walletId,
-      isTestnet: true,
+      network: BitcoinNetwork.testnet,
       bip21: posted.id,
       originalPsbt: posted.originalPsbt,
       amountSat: posted.amountSat,
@@ -1181,7 +1282,13 @@ void main() {
 
     // The receiver now holds a signed, broadcastable original that this
     // device cannot revoke: the row must never be released on expiry.
-    expect((await local.fetchSender(posted.id))?.hasNetworkEvidence, isTrue);
+    expect(
+      (await local.fetchSender(
+        network: posted.network,
+        uri: posted.id,
+      ))?.hasNetworkEvidence,
+      isTrue,
+    );
   });
 
   test(
@@ -1193,17 +1300,23 @@ void main() {
 
       await engine.createPayjoinSender(
         walletId: model.walletId,
-        isTestnet: model.isTestnet,
+        network: model.network,
         bip21: model.id,
         originalPsbt: model.originalPsbt,
         amountSat: model.amountSat,
         networkFeesSatPerVb: 1,
         admitOriginal: ({required sessionId, required persist}) async {
           expect(sessionId, model.id);
-          expect(await local.fetchSender(sessionId), isNull);
+          expect(
+            await local.fetchSender(network: model.network, uri: sessionId),
+            isNull,
+          );
           await persist();
           expect(
-            (await local.fetchSender(sessionId))?.originalPsbt,
+            (await local.fetchSender(
+              network: model.network,
+              uri: sessionId,
+            ))?.originalPsbt,
             model.originalPsbt,
           );
           admitted = true;
@@ -1212,7 +1325,13 @@ void main() {
       );
 
       expect(admitted, isTrue);
-      expect((await local.fetchSender(model.id))?.hasNetworkEvidence, isTrue);
+      expect(
+        (await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        ))?.hasNetworkEvidence,
+        isTrue,
+      );
     },
   );
 
@@ -1224,7 +1343,7 @@ void main() {
       await expectLater(
         engine.createPayjoinSender(
           walletId: model.walletId,
-          isTestnet: model.isTestnet,
+          network: model.network,
           bip21: model.id,
           originalPsbt: model.originalPsbt,
           amountSat: model.amountSat,
@@ -1236,7 +1355,13 @@ void main() {
         ),
         throwsA(isA<PayjoinSpendBlockedException>()),
       );
-      expect((await local.fetchSender(model.id))?.isAborted, isTrue);
+      expect(
+        (await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        ))?.isAborted,
+        isTrue,
+      );
       verifyNever(() => pdk.startListeningForProposal(model));
     },
   );
@@ -1264,7 +1389,7 @@ void main() {
       await expectLater(
         engine.createPayjoinSender(
           walletId: model.walletId,
-          isTestnet: model.isTestnet,
+          network: model.network,
           bip21: model.id,
           originalPsbt: model.originalPsbt,
           amountSat: model.amountSat,
@@ -1280,7 +1405,13 @@ void main() {
         ),
         throwsA(isA<PayjoinSpendBlockedException>()),
       );
-      expect((await local.fetchSender(model.id))?.isAborted, isFalse);
+      expect(
+        (await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        ))?.isAborted,
+        isFalse,
+      );
       await engine.dispose();
       engine = open(local);
       when(
@@ -1470,7 +1601,7 @@ void main() {
       when(
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           bip21: any(named: 'bip21'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -1492,7 +1623,7 @@ void main() {
       await expectLater(
         engine.createPayjoinSender(
           walletId: prePost.walletId,
-          isTestnet: true,
+          network: BitcoinNetwork.testnet,
           bip21: prePost.id,
           originalPsbt: prePost.originalPsbt,
           amountSat: prePost.amountSat,
@@ -1509,7 +1640,10 @@ void main() {
 
       // Only a request that provably never left the device lets expiry
       // release the inputs: nobody else can hold that original.
-      final row = await local.fetchSender(prePost.id);
+      final row = await local.fetchSender(
+        network: prePost.network,
+        uri: prePost.id,
+      );
       expect(row, isNotNull);
       expect(row?.hasNetworkEvidence, mayBeDelivered);
     });
@@ -1524,7 +1658,7 @@ void main() {
     when(
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         bip21: any(named: 'bip21'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -1543,7 +1677,7 @@ void main() {
     await expectLater(
       engine.createPayjoinSender(
         walletId: prePost.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: prePost.id,
         originalPsbt: prePost.originalPsbt,
         amountSat: prePost.amountSat,
@@ -1551,7 +1685,13 @@ void main() {
       ),
       throwsA(isA<PayjoinSenderKeptException>()),
     );
-    expect((await local.fetchSender(prePost.id))?.hasNetworkEvidence, isTrue);
+    expect(
+      (await local.fetchSender(
+        network: prePost.network,
+        uri: prePost.id,
+      ))?.hasNetworkEvidence,
+      isTrue,
+    );
 
     // Resumed after its window with the original possibly in the receiver's
     // hands: the row is not expired and its inputs stay reserved.
@@ -1571,10 +1711,18 @@ void main() {
       ),
     ).thenThrow(const PayjoinBroadcastNotAttemptedException());
     await engine.resumePayjoinsOnStartup();
-    final resumed = await local.fetchSender(prePost.id);
+    final resumed = await local.fetchSender(
+      network: prePost.network,
+      uri: prePost.id,
+    );
     expect(resumed?.hasNetworkEvidence, isTrue);
     expect(resumed?.isExpired, isFalse);
-    expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
+    expect(
+      await engine.getUtxosFrozenByOngoingPayjoins(
+        network: BitcoinNetwork.testnet,
+      ),
+      hasLength(1),
+    );
   });
 
   test('a new sender replaces any poll a resume armed meanwhile', () async {
@@ -1584,7 +1732,7 @@ void main() {
 
     await engine.createPayjoinSender(
       walletId: posted.walletId,
-      isTestnet: true,
+      network: BitcoinNetwork.testnet,
       bip21: posted.id,
       originalPsbt: posted.originalPsbt,
       amountSat: posted.amountSat,
@@ -1594,7 +1742,7 @@ void main() {
     // A resume during the POST can arm a poll on the stored pre-POST row,
     // and starting a polled id is a no-op: the creation must replace it.
     verifyInOrder([
-      () => pdk.stopPolling(posted.id),
+      () => pdk.stopPolling(network: posted.network, id: posted.id),
       () => pdk.startListeningForProposal(posted),
     ]);
   });
@@ -1609,7 +1757,7 @@ void main() {
     await expectLater(
       engine.createPayjoinSender(
         walletId: posted.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: posted.id,
         originalPsbt: posted.originalPsbt,
         amountSat: posted.amountSat,
@@ -1635,7 +1783,7 @@ void main() {
     when(
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         bip21: any(named: 'bip21'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -1654,7 +1802,7 @@ void main() {
     await expectLater(
       engine.createPayjoinSender(
         walletId: prePost.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: prePost.id,
         originalPsbt: prePost.originalPsbt,
         amountSat: prePost.amountSat,
@@ -1670,7 +1818,10 @@ void main() {
     // The armed poll reads the stored row, written with its delivery
     // evidence by the write-ahead persist.
     final kept = prePost.copyWith(hasNetworkEvidence: true);
-    expect(await local.fetchSender(prePost.id), kept);
+    expect(
+      await local.fetchSender(network: prePost.network, uri: prePost.id),
+      kept,
+    );
     verify(() => pdk.startListeningForProposal(kept)).called(1);
     verify(() => transactions.watchWallet(prePost.walletId)).called(1);
   });
@@ -1684,7 +1835,7 @@ void main() {
     when(
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         bip21: any(named: 'bip21'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -1703,7 +1854,7 @@ void main() {
     await expectLater(
       engine.createPayjoinSender(
         walletId: prePost.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: prePost.id,
         originalPsbt: prePost.originalPsbt,
         amountSat: prePost.amountSat,
@@ -1716,7 +1867,10 @@ void main() {
     // deadline drives it to the fallback, so it is armed even though that
     // deadline already passed.
     final kept = prePost.copyWith(hasNetworkEvidence: true);
-    expect(await local.fetchSender(prePost.id), kept);
+    expect(
+      await local.fetchSender(network: prePost.network, uri: prePost.id),
+      kept,
+    );
     verify(() => pdk.startListeningForProposal(kept)).called(1);
     verify(() => transactions.watchWallet(prePost.walletId)).called(1);
   });
@@ -1731,7 +1885,7 @@ void main() {
     when(
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
-        isTestnet: any(named: 'isTestnet'),
+        network: any(named: 'network'),
         bip21: any(named: 'bip21'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -1744,7 +1898,7 @@ void main() {
     await expectLater(
       engine.createPayjoinSender(
         walletId: expired.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: expired.id,
         originalPsbt: expired.originalPsbt,
         amountSat: expired.amountSat,
@@ -1773,7 +1927,10 @@ void main() {
 
     await engine.resumePayjoinsOnStartup();
 
-    expect(await local.fetchReceiver(model.id), isNull);
+    expect(
+      await local.fetchReceiver(network: model.network, id: model.id),
+      isNull,
+    );
     verifyNever(() => pdk.startListeningForRequest(model));
   });
 
@@ -1838,7 +1995,10 @@ void main() {
                   as Future<void> Function(PayjoinReceiverModel);
           await persist(proposal);
           expect(
-            (await local.fetchReceiver(model.id))?.proposalPsbt,
+            (await local.fetchReceiver(
+              network: model.network,
+              id: model.id,
+            ))?.proposalPsbt,
             oneInputPsbt,
           );
           if (postFails) {
@@ -1878,7 +2038,10 @@ void main() {
           return;
         }
         await next?.timeout(const Duration(seconds: 5));
-        final until = engine.receiverFallbackAvailableAt(model.id);
+        final until = engine.receiverFallbackAvailableAt(
+          network: model.network,
+          id: model.id,
+        );
         if (until == null) fail('no sender wait recorded for the session');
         expect(
           until.difference(DateTime.now()).inSeconds,
@@ -1892,7 +2055,13 @@ void main() {
           (result as Err<internal.Payjoin, PayjoinFailure>).failure,
           isA<PayjoinFallbackUnavailableFailure>(),
         );
-        expect(engine.receiverFallbackAvailableAt(model.id), until);
+        expect(
+          engine.receiverFallbackAvailableAt(
+            network: model.network,
+            id: model.id,
+          ),
+          until,
+        );
         verifyNever(
           () => blockchain.broadcastTransaction(
             network: any(named: 'network'),
@@ -1956,7 +2125,10 @@ void main() {
       (result as Ok<internal.Payjoin, PayjoinFailure>).value.status,
       internal.PayjoinStatus.aborted,
     );
-    final persisted = await local.fetchReceiver(model.id);
+    final persisted = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
     expect(persisted?.isAborted, isTrue);
     expect(persisted?.txId, isNull);
     verifyNever(
@@ -1989,7 +2161,10 @@ void main() {
       (result as Err<internal.Payjoin, PayjoinFailure>).failure,
       isA<PayjoinBroadcastFailure>(),
     );
-    final persisted = await local.fetchReceiver(model.id);
+    final persisted = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
     expect(persisted?.isAborted, isFalse);
   });
 
@@ -2024,7 +2199,13 @@ void main() {
           (result as Err<internal.Payjoin, PayjoinFailure>).failure,
           isA<PayjoinUnavailableFailure>(),
         );
-        expect((await local.fetchReceiver(model.id))?.isAborted, isFalse);
+        expect(
+          (await local.fetchReceiver(
+            network: model.network,
+            id: model.id,
+          ))?.isAborted,
+          isFalse,
+        );
         verifyNever(
           () => blockchain.broadcastTransaction(
             network: any(named: 'network'),
@@ -2052,7 +2233,10 @@ void main() {
       (result as Ok<internal.Payjoin, PayjoinFailure>).value.isAborted,
       isTrue,
     );
-    final persisted = await local.fetchReceiver(model.id);
+    final persisted = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
     expect(persisted?.isAborted, isTrue);
     expect(persisted?.txId, isNull);
     verifyNever(
@@ -2106,7 +2290,13 @@ void main() {
       (result as Ok<internal.Payjoin, PayjoinFailure>).value.isCompleted,
       isTrue,
     );
-    expect((await local.fetchReceiver(model.id))?.isCompleted, isTrue);
+    expect(
+      (await local.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      ))?.isCompleted,
+      isTrue,
+    );
     verifyNever(
       () => blockchain.broadcastTransaction(
         network: any(named: 'network'),
@@ -2136,8 +2326,19 @@ void main() {
         ),
       ).thenAnswer((_) async => false);
       await engine.tryBroadcastOriginalTransaction(model.toEntity());
-      expect((await local.fetchReceiver(model.id))?.isCompleted, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), isNotEmpty);
+      expect(
+        (await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        ))?.isCompleted,
+        isFalse,
+      );
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        isNotEmpty,
+      );
       verifyNever(
         () => blockchain.broadcastTransaction(
           network: any(named: 'network'),
@@ -2157,8 +2358,19 @@ void main() {
         ),
       ).thenAnswer((_) async {});
       await engine.tryBroadcastOriginalTransaction(model.toEntity());
-      expect((await local.fetchReceiver(model.id))?.isCompleted, isTrue);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), isEmpty);
+      expect(
+        (await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        ))?.isCompleted,
+        isTrue,
+      );
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        isEmpty,
+      );
     },
   );
 
@@ -2176,9 +2388,26 @@ void main() {
         ),
       ).thenThrow(const PayjoinSpendBlockedException());
       await engine.resumePayjoinsOnStartup();
-      expect((await local.fetchSender(model.id))?.isExpired, isFalse);
-      expect((await local.fetchSender(model.id))?.isAborted, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), isNotEmpty);
+      expect(
+        (await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        ))?.isExpired,
+        isFalse,
+      );
+      expect(
+        (await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        ))?.isAborted,
+        isFalse,
+      );
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        isNotEmpty,
+      );
     },
   );
 
@@ -2202,10 +2431,18 @@ void main() {
 
       // Holding the inputs hostage while the payment was never sent locks the
       // user out of their own coins for every send, not just this order.
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.hasNetworkEvidence, isFalse);
       expect(row?.isExpired, isTrue);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), isEmpty);
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        isEmpty,
+      );
 
       // Released inputs may already back a rebuilt payment: a second send of
       // this original could confirm alongside it.
@@ -2231,13 +2468,21 @@ void main() {
       // The receiver holds a signed original it may broadcast at any time
       // (BIP 77): releasing these inputs would let a rebuilt payment confirm
       // alongside it.
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.hasNetworkEvidence, isTrue);
       expect(row?.isExpired, isFalse);
       expect(row?.isAborted, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
       expect(
-        engine.proposalSpendFailure(model.id),
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        hasLength(1),
+      );
+      expect(
+        engine.proposalSpendFailure(network: model.network, id: model.id),
         isA<PayjoinSpendBlockedFailure>(),
       );
     });
@@ -2254,13 +2499,21 @@ void main() {
 
       // Neither transaction is on the network, and the receiver still holds
       // the signed original: the inputs stay reserved instead of released.
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.isExpired, isFalse);
       expect(row?.isAborted, isFalse);
       expect(row?.isCompleted, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
       expect(
-        engine.proposalSpendFailure(model.id),
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        hasLength(1),
+      );
+      expect(
+        engine.proposalSpendFailure(network: model.network, id: model.id),
         isA<PayjoinSpendBlockedFailure>(),
       );
     });
@@ -2275,13 +2528,21 @@ void main() {
 
       // The original may be on its way: releasing its inputs would let a
       // rebuilt payment confirm alongside it and pay twice.
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.hasNetworkEvidence, isTrue);
       expect(row?.isExpired, isFalse);
       expect(row?.isAborted, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
       expect(
-        engine.proposalSpendFailure(model.id),
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        hasLength(1),
+      );
+      expect(
+        engine.proposalSpendFailure(network: model.network, id: model.id),
         isA<PayjoinSpendBlockedFailure>(),
       );
     });
@@ -2333,12 +2594,20 @@ void main() {
         },
         {const TestPayjoinCodec().decodePsbt(model.originalPsbt).txid},
       );
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.originalPsbt, model.originalPsbt);
       expect(row?.originalTxId, model.originalTxId);
       expect(row?.hasNetworkEvidence, isTrue);
       expect(row?.isExpired, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        hasLength(1),
+      );
     });
 
     test('with an unknown outcome settles once its original is '
@@ -2351,10 +2620,18 @@ void main() {
       stubPresence((txid) => txid == psbtTxId(oneInputPsbt));
       await engine.resumePayjoinsOnStartup();
 
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.isAborted, isTrue);
       expect(row?.isExpired, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), isEmpty);
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        isEmpty,
+      );
       verify(
         () => blockchain.broadcastPsbt(
           walletId: any(named: 'walletId'),
@@ -2393,10 +2670,18 @@ void main() {
 
       await failingEngine.resumePayjoinsOnStartup();
 
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.hasNetworkEvidence, isTrue);
       expect(row?.isExpired, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        hasLength(1),
+      );
     });
 
     group('holding evidence since before schema 3', () {
@@ -2423,12 +2708,20 @@ void main() {
         await engine.resumePayjoinsOnStartup();
 
         expect(sentPsbts(), [model.originalPsbt]);
-        final row = await local.fetchSender(model.id);
+        final row = await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        );
         expect(row?.isAborted, isTrue);
         expect(row?.isExpired, isFalse);
         expect(row?.originalPsbt, model.originalPsbt);
         expect(row?.originalTxId, model.originalTxId);
-        expect(await engine.getUtxosFrozenByOngoingPayjoins(), isEmpty);
+        expect(
+          await engine.getUtxosFrozenByOngoingPayjoins(
+            network: BitcoinNetwork.testnet,
+          ),
+          isEmpty,
+        );
       });
 
       for (final (name, Object error) in [
@@ -2447,11 +2740,19 @@ void main() {
           await engine.resumePayjoinsOnStartup();
 
           expect(sentPsbts(), [model.originalPsbt]);
-          final row = await local.fetchSender(model.id);
+          final row = await local.fetchSender(
+            network: model.network,
+            uri: model.id,
+          );
           expect(row?.hasNetworkEvidence, isTrue);
           expect(row?.isExpired, isFalse);
           expect(row?.isAborted, isFalse);
-          expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
+          expect(
+            await engine.getUtxosFrozenByOngoingPayjoins(
+              network: BitcoinNetwork.testnet,
+            ),
+            hasLength(1),
+          );
         });
       }
 
@@ -2461,7 +2762,13 @@ void main() {
 
         await engine.resumePayjoinsOnStartup();
 
-        expect((await local.fetchSender(model.id))?.isAborted, isTrue);
+        expect(
+          (await local.fetchSender(
+            network: model.network,
+            uri: model.id,
+          ))?.isAborted,
+          isTrue,
+        );
         verifyNever(
           () => blockchain.broadcastPsbt(
             walletId: any(named: 'walletId'),
@@ -2495,8 +2802,19 @@ void main() {
               psbt: any(named: 'psbt'),
             ),
           );
-          expect((await local.fetchSender(model.id))?.isExpired, isFalse);
-          expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
+          expect(
+            (await local.fetchSender(
+              network: model.network,
+              uri: model.id,
+            ))?.isExpired,
+            isFalse,
+          );
+          expect(
+            await engine.getUtxosFrozenByOngoingPayjoins(
+              network: BitcoinNetwork.testnet,
+            ),
+            hasLength(1),
+          );
         });
       }
     });
@@ -2521,7 +2839,12 @@ void main() {
           psbt: any(named: 'psbt'),
         ),
       );
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        hasLength(1),
+      );
     });
 
     test('a later resume never broadcasts an abandoned proposal', () async {
@@ -2560,7 +2883,10 @@ void main() {
       await engine.resumePayjoinsOnStartup();
 
       expect(
-        (await local.fetchReceiver(model.id))?.isExpired,
+        (await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        ))?.isExpired,
         isFalse,
         reason: 'the row must stay unfinished so the fallback is retried',
       );
@@ -2596,7 +2922,10 @@ void main() {
       final deadline = DateTime.now().add(const Duration(seconds: 5));
       PayjoinSenderModel? row;
       while (DateTime.now().isBefore(deadline)) {
-        row = await local.fetchSender(stranded.id);
+        row = await local.fetchSender(
+          network: stranded.network,
+          uri: stranded.id,
+        );
         if (row?.isCompleted == true) break;
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
@@ -2686,7 +3015,13 @@ void main() {
 
         // A sender with no proposal must never be "completed" as a payjoin,
         //  even if some unrelated transaction is visible.
-        expect((await local.fetchSender(stranded.id))?.isCompleted, isFalse);
+        expect(
+          (await local.fetchSender(
+            network: stranded.network,
+            uri: stranded.id,
+          ))?.isCompleted,
+          isFalse,
+        );
       },
     );
   });
@@ -2714,7 +3049,7 @@ void main() {
       when(
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           bip21: any(named: 'bip21'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -2731,7 +3066,7 @@ void main() {
       });
       await engine.createPayjoinSender(
         walletId: retried.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: retried.id,
         originalPsbt: retried.originalPsbt,
         amountSat: retried.amountSat,
@@ -2744,7 +3079,10 @@ void main() {
       final deadline = DateTime.now().add(const Duration(seconds: 5));
       PayjoinSenderModel? row;
       while (DateTime.now().isBefore(deadline)) {
-        row = await local.fetchSender(retried.id);
+        row = await local.fetchSender(
+          network: retried.network,
+          uri: retried.id,
+        );
         if (row?.isCompleted == true) break;
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
@@ -2794,7 +3132,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       walletEvents.add(null);
       await Future<void>.delayed(const Duration(milliseconds: 100));
-      final row = await local.fetchSender(live.id);
+      final row = await local.fetchSender(network: live.network, uri: live.id);
       expect(
         attempts,
         2,
@@ -2867,13 +3205,21 @@ void main() {
     }
 
     Future<void> expectReserved() async {
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.isExpired, isFalse);
       expect(row?.isCompleted, isFalse);
       expect(row?.isAborted, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), hasLength(1));
       expect(
-        engine.proposalSpendFailure(model.id),
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        hasLength(1),
+      );
+      expect(
+        engine.proposalSpendFailure(network: model.network, id: model.id),
         isA<PayjoinSpendBlockedFailure>(),
       );
     }
@@ -2893,17 +3239,37 @@ void main() {
       final result = await engine.retryProposal(model.id);
       expect(result, isA<Ok<internal.Payjoin, PayjoinFailure>>());
       expect(broadcasts, 1);
-      expect((await local.fetchSender(model.id))?.isCompleted, isTrue);
-      expect(engine.proposalSpendFailure(model.id), isNull);
+      expect(
+        (await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        ))?.isCompleted,
+        isTrue,
+      );
+      expect(
+        engine.proposalSpendFailure(network: model.network, id: model.id),
+        isNull,
+      );
     });
 
     Future<void> expectReleased() async {
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.isExpired, isTrue);
       expect(row?.isCompleted, isFalse);
       expect(row?.isAborted, isFalse);
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), isEmpty);
-      expect(engine.proposalSpendFailure(model.id), isNull);
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        isEmpty,
+      );
+      expect(
+        engine.proposalSpendFailure(network: model.network, id: model.id),
+        isNull,
+      );
     }
 
     test('proposal received at expiry is recorded, then released without any broadcast', () async {
@@ -2912,7 +3278,13 @@ void main() {
       model = expired.copyWith(proposalPsbt: oneInputPsbt, txId: model.txId);
       proposals.add(model);
       await pumpEventQueue(times: 40);
-      expect((await local.fetchSender(model.id))?.proposalPsbt, oneInputPsbt);
+      expect(
+        (await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        ))?.proposalPsbt,
+        oneInputPsbt,
+      );
       await expectReserved();
       await engine.resumePayjoinsOnStartup();
       expect(attempts, 0);
@@ -2982,7 +3354,13 @@ void main() {
         await refresh();
         expect(attempts, 1);
         expect(broadcasts, 0);
-        expect((await local.fetchSender(model.id))?.isAborted, isTrue);
+        expect(
+          (await local.fetchSender(
+            network: model.network,
+            uri: model.id,
+          ))?.isAborted,
+          isTrue,
+        );
       },
     );
 
@@ -3058,7 +3436,10 @@ void main() {
       await local.storeSender(model);
       stubPresence((txid) => txid == model.txId);
       await engine.resumePayjoinsOnStartup();
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.isCompleted, isTrue);
       expect(row?.isExpired, isFalse);
       expect(attempts, 0);
@@ -3074,7 +3455,10 @@ void main() {
       await local.storeSender(model);
       stubPresence((txid) => txid == psbtTxId(oneInputPsbt));
       await engine.resumePayjoinsOnStartup();
-      final row = await local.fetchSender(model.id);
+      final row = await local.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(row?.isAborted, isTrue);
       expect(row?.isExpired, isFalse);
       expect(attempts, 0);
@@ -3112,7 +3496,13 @@ void main() {
         await failingEngine.resumePayjoinsOnStartup();
         expect(broadcasts, 1);
         expect(logs.withCode(PayjoinLogCode.payjoinBroadcast), hasLength(1));
-        expect((await local.fetchSender(model.id))?.isCompleted, isFalse);
+        expect(
+          (await local.fetchSender(
+            network: model.network,
+            uri: model.id,
+          ))?.isCompleted,
+          isFalse,
+        );
         await Future<void>.delayed(pastExpiry);
         // A cold start: nothing held in memory by the first engine is left.
         await failingEngine.dispose();
@@ -3158,7 +3548,10 @@ void main() {
           await engine.resumePayjoinsOnStartup();
           expect(attempts, 1);
           expect(
-            (await local.fetchSender(model.id))?.hasNetworkEvidence,
+            (await local.fetchSender(
+              network: model.network,
+              uri: model.id,
+            ))?.hasNetworkEvidence,
             isFalse,
           );
           await expectReserved();
@@ -3180,7 +3573,10 @@ void main() {
           ).thenThrow(refusal);
           await engine.resumePayjoinsOnStartup();
           expect(
-            (await local.fetchSender(model.id))?.hasNetworkEvidence,
+            (await local.fetchSender(
+              network: model.network,
+              uri: model.id,
+            ))?.hasNetworkEvidence,
             isTrue,
           );
         });
@@ -3194,7 +3590,10 @@ void main() {
         proposals.add(model);
         await pumpEventQueue(times: 100);
         expect(broadcasts, 2);
-        final row = await local.fetchSender(model.id);
+        final row = await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        );
         expect(row?.hasNetworkEvidence, isTrue);
         expect(row?.txId, model.txId);
         await expectReserved();
@@ -3214,11 +3613,19 @@ void main() {
         ).thenThrow(const PayjoinBroadcastNotAttemptedException());
         proposals.add(model);
         await pumpEventQueue(times: 100);
-        final row = await local.fetchSender(model.id);
+        final row = await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        );
         expect(row?.hasNetworkEvidence, isFalse);
         expect(row?.isExpired, isTrue);
         expect(row?.txId, isNull);
-        expect(await engine.getUtxosFrozenByOngoingPayjoins(), isEmpty);
+        expect(
+          await engine.getUtxosFrozenByOngoingPayjoins(
+            network: BitcoinNetwork.testnet,
+          ),
+          isEmpty,
+        );
       });
 
       for (final (name, send) in [
@@ -3246,13 +3653,18 @@ void main() {
               psbt: any(named: 'psbt'),
             ),
           ).thenAnswer((_) async {
-            evidenceAtWire = (await local.fetchSender(unproposed.id))
-                ?.hasNetworkEvidence;
+            evidenceAtWire = (await local.fetchSender(
+              network: unproposed.network,
+              uri: unproposed.id,
+            ))?.hasNetworkEvidence;
             throw Exception('unknown original outcome');
           });
           await send(unproposed);
           expect(evidenceAtWire, isTrue);
-          final row = await local.fetchSender(unproposed.id);
+          final row = await local.fetchSender(
+            network: unproposed.network,
+            uri: unproposed.id,
+          );
           expect(row?.hasNetworkEvidence, isTrue);
           expect(row?.isExpired, isFalse);
         });
@@ -3307,10 +3719,18 @@ void main() {
           ).thenAnswer((_) async => true);
           stubPresence((txid) => txid == seen);
           await engine.resumePayjoinsOnStartup();
-          final row = await local.fetchSender(model.id);
+          final row = await local.fetchSender(
+            network: model.network,
+            uri: model.id,
+          );
           expect(row?.isExpired, isFalse);
           expect(name == 'payjoin' ? row?.isCompleted : row?.isAborted, isTrue);
-          expect(await engine.getUtxosFrozenByOngoingPayjoins(), isEmpty);
+          expect(
+            await engine.getUtxosFrozenByOngoingPayjoins(
+              network: BitcoinNetwork.testnet,
+            ),
+            isEmpty,
+          );
         });
       }
     });
@@ -3368,7 +3788,7 @@ void main() {
       when(
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           bip21: any(named: 'bip21'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -3385,7 +3805,7 @@ void main() {
       });
       await engine.createPayjoinSender(
         walletId: retried.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: retried.id,
         originalPsbt: retried.originalPsbt,
         amountSat: retried.amountSat,
@@ -3396,11 +3816,11 @@ void main() {
 
     void onlyVisible(String txId) => stubPresence((txid) => txid == txId);
 
-    Future<PayjoinSenderModel?> completedRow(String id) async {
+    Future<PayjoinSenderModel?> completedRow(PayjoinSenderModel model) async {
       final deadline = DateTime.now().add(const Duration(seconds: 5));
       PayjoinSenderModel? row;
       while (DateTime.now().isBefore(deadline)) {
-        row = await local.fetchSender(id);
+        row = await local.fetchSender(network: model.network, uri: model.id);
         if (row?.isCompleted == true) break;
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
@@ -3431,16 +3851,22 @@ void main() {
         ),
       ).thenThrow(StateError('connection reset after send'));
       await engine.resumePayjoinsOnStartup();
-      expect((await local.fetchSender(retried.id))?.isExpired, isFalse);
       expect(
-        engine.proposalSpendFailure(retried.id),
+        (await local.fetchSender(
+          network: retried.network,
+          uri: retried.id,
+        ))?.isExpired,
+        isFalse,
+      );
+      expect(
+        engine.proposalSpendFailure(network: retried.network, id: retried.id),
         isA<PayjoinSpendBlockedFailure>(),
       );
 
       onlyVisible(retriedTxId);
       walletEvents.add(null);
 
-      final row = await completedRow(retried.id);
+      final row = await completedRow(retried);
       expect(row?.isCompleted, isTrue);
       expect(row?.txId, retriedTxId);
     });
@@ -3457,7 +3883,7 @@ void main() {
       onlyVisible(supersededTxId);
       walletEvents.add(null);
 
-      final row = await completedRow(retried.id);
+      final row = await completedRow(retried);
       expect(row?.isCompleted, isTrue);
       expect(row?.txId, supersededTxId);
     });
@@ -3501,7 +3927,7 @@ void main() {
 
     await engine.resumePayjoinsOnStartup();
 
-    final row = await local.fetchSender(live.id);
+    final row = await local.fetchSender(network: live.network, uri: live.id);
     expect(row?.isCompleted, isTrue);
     expect(row?.isExpired, isFalse);
     expect(row?.txId, payjoinTxId);
@@ -3545,7 +3971,7 @@ void main() {
       );
 
       expect(
-        await local.fetchReceiver(idle.id),
+        await local.fetchReceiver(network: idle.network, id: idle.id),
         isNull,
         reason: 'one failed receiver must not abort the rest of the sweep',
       );
@@ -3612,7 +4038,7 @@ void main() {
       when(
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           bip21: any(named: 'bip21'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -3636,7 +4062,7 @@ void main() {
 
       await engine.createPayjoinSender(
         walletId: first.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: first.id,
         originalPsbt: first.originalPsbt,
         amountSat: first.amountSat,
@@ -3647,7 +4073,7 @@ void main() {
       // having definitively failed before any delivery. Only absent network
       // evidence makes it retryable; the earlier observer stays armed.
       expect(
-        await local.setSenderNetworkEvidence(first.id, present: false),
+        await local.setSenderNetworkEvidence(first, present: false),
         isTrue,
       );
       await local.markExpired(first.copyWith(isExpired: true));
@@ -3657,7 +4083,7 @@ void main() {
       when(
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
-          isTestnet: any(named: 'isTestnet'),
+          network: any(named: 'network'),
           bip21: any(named: 'bip21'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -3675,7 +4101,7 @@ void main() {
 
       await engine.createPayjoinSender(
         walletId: retried.walletId,
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         bip21: retried.id,
         originalPsbt: retried.originalPsbt,
         amountSat: retried.amountSat,
@@ -3685,7 +4111,7 @@ void main() {
       // Same id as the first attempt: starting a polled id is a no-op, so the
       // retry must replace the old poll explicitly before arming its own.
       verifyInOrder([
-        () => pdk.stopPolling(retried.id),
+        () => pdk.stopPolling(network: retried.network, id: retried.id),
         () => pdk.startListeningForProposal(retried),
       ]);
 
@@ -3698,7 +4124,7 @@ void main() {
       final deadline = DateTime.now().add(const Duration(seconds: 5));
       PayjoinSenderModel? row;
       while (DateTime.now().isBefore(deadline)) {
-        row = await local.fetchSender(first.id);
+        row = await local.fetchSender(network: first.network, uri: first.id);
         if (row?.isAborted == true) break;
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
@@ -3723,7 +4149,7 @@ void main() {
         when(
           () => pdk.createSender(
             walletId: any(named: 'walletId'),
-            isTestnet: any(named: 'isTestnet'),
+            network: any(named: 'network'),
             bip21: any(named: 'bip21'),
             originalPsbt: any(named: 'originalPsbt'),
             networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
@@ -3741,14 +4167,17 @@ void main() {
 
         await engine.createPayjoinSender(
           walletId: model.walletId,
-          isTestnet: model.isTestnet,
+          network: model.network,
           bip21: model.id,
           originalPsbt: model.originalPsbt,
           amountSat: model.amountSat,
           networkFeesSatPerVb: 1,
         );
 
-        final persisted = await local.fetchSender(model.id);
+        final persisted = await local.fetchSender(
+          network: model.network,
+          uri: model.id,
+        );
         expect(persisted, isNotNull);
         expect(persisted!.sender, model.sender);
       },
@@ -3778,9 +4207,12 @@ void main() {
         expect(held.walletId, 'wallet-1');
         expect(held.network, BitcoinNetwork.testnet);
       }
-      expect(await engine.getUtxosFrozenByOngoingPayjoins(), [
-        for (final held in reservations) held.outpoint,
-      ]);
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        [for (final held in reservations) held.outpoint],
+      );
     });
 
     test('a receiver without a proposal holds nothing yet', () async {
@@ -3805,7 +4237,13 @@ void main() {
       expect(await engine.getInputReservations(), isEmpty);
       await engine.resumePayjoinsOnStartup();
 
-      expect((await local.fetchReceiver(model.id))?.isExpired, isTrue);
+      expect(
+        (await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        ))?.isExpired,
+        isTrue,
+      );
       expect(await engine.getInputReservations(), isEmpty);
     });
 
@@ -3834,7 +4272,13 @@ void main() {
           transaction: original,
         ),
       ).called(1);
-      expect((await local.fetchReceiver(model.id))?.isAborted, isTrue);
+      expect(
+        (await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        ))?.isAborted,
+        isTrue,
+      );
       expect(await engine.getInputReservations(), isEmpty);
     });
 
@@ -3842,6 +4286,316 @@ void main() {
       await local.storeSender(sender());
 
       expect(engine.getInputReservations(), throwsFormatException);
+    });
+  });
+
+  group('network isolation', () {
+    PayjoinReceiverModel receiverOn(
+      BitcoinNetwork network, {
+      String id = 'shared',
+    }) => PayjoinModel.receiver(
+      id: id,
+      address: 'address-${network.persistenceCode}',
+      network: network,
+      receiver: '[]',
+      walletId: 'wallet-1',
+      pjUri: 'bitcoin:${network.persistenceCode}?pj=https://payjo.in/$id',
+      maxFeeRateSatPerVb: BigInt.from(10000),
+      createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      expireAfterSec: 3600,
+      amountSat: 50000,
+    ) as PayjoinReceiverModel;
+
+    const networks = [
+      BitcoinNetwork.mainnet,
+      BitcoinNetwork.testnet,
+      BitcoinNetwork.regtest,
+    ];
+
+    test('one id lives on three networks at once', () async {
+      for (final network in networks) {
+        await local.storeReceiver(receiverOn(network));
+      }
+
+      for (final network in networks) {
+        final stored = await local.fetchReceiver(
+          network: network,
+          id: 'shared',
+        );
+        expect(stored?.network, network);
+        expect(stored?.address, 'address-${network.persistenceCode}');
+      }
+      final all = await engine.getPayjoins();
+      expect(all.map((session) => session.network), networks);
+      for (final network in networks) {
+        final scoped = await engine.getPayjoins(network: network);
+        expect(scoped.single.network, network);
+      }
+    });
+
+    test('a write on one network never touches another', () async {
+      for (final network in networks) {
+        await local.storeReceiver(receiverOn(network));
+      }
+
+      final mainnet = await local.fetchReceiver(
+        network: BitcoinNetwork.mainnet,
+        id: 'shared',
+      );
+      if (mainnet == null) fail('The mainnet receiver must exist');
+      expect(await local.markCompleted(mainnet), isTrue);
+
+      final completed = await local.fetchAll();
+      for (final row in completed) {
+        expect(
+          row.isCompleted,
+          row.network == BitcoinNetwork.mainnet,
+          reason: 'only the mainnet session was completed',
+        );
+      }
+    });
+
+    test('a reservation freezes only the network that holds it', () async {
+      // The same txid/vout exists on both chains as soon as a transaction is
+      // replayed: each network's coin selection must only see the sessions
+      // stored on that network.
+      await local.storeReceiver(
+        receiverOn(
+          BitcoinNetwork.mainnet,
+          id: 'mainnet-session',
+        ).copyWith(proposalPsbt: oneInputPsbt),
+      );
+      await local.storeReceiver(
+        receiverOn(
+          BitcoinNetwork.testnet,
+          id: 'testnet-session',
+        ).copyWith(proposalPsbt: secondInputPsbt),
+      );
+
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.mainnet,
+        ),
+        [(txId: '11' * 32, vout: 0)],
+      );
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.testnet,
+        ),
+        [(txId: '22' * 32, vout: 0)],
+      );
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.regtest,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('the same outpoint is not frozen on another network', () async {
+      await local.storeReceiver(
+        receiverOn(
+          BitcoinNetwork.mainnet,
+          id: 'mainnet-session',
+        ).copyWith(proposalPsbt: oneInputPsbt),
+      );
+
+      expect(
+        await engine.getUtxosFrozenByOngoingPayjoins(
+          network: BitcoinNetwork.mainnet,
+        ),
+        [(txId: '11' * 32, vout: 0)],
+      );
+      for (final other in [BitcoinNetwork.testnet, BitcoinNetwork.regtest]) {
+        expect(
+          await engine.getUtxosFrozenByOngoingPayjoins(network: other),
+          isEmpty,
+          reason: 'a mainnet session holds nothing on $other',
+        );
+      }
+    });
+
+    test('a proposal ignores another network\'s reservation', () async {
+      final model = receiverOn(BitcoinNetwork.testnet, id: 'receiver-1');
+      final proposal = model.copyWith(
+        proposalPsbt: oneInputPsbt,
+        txId: psbtTxId(oneInputPsbt),
+      );
+      // A mainnet session holds the very outpoint the testnet wallet will
+      // spend: only a reservation of the session's own network may hide it.
+      await local.storeReceiver(
+        receiverOn(
+          BitcoinNetwork.mainnet,
+          id: 'mainnet-holder',
+        ).copyWith(proposalPsbt: oneInputPsbt),
+      );
+      await local.storeReceiver(model);
+      registerFallbackValue(model);
+      registerFallbackValue(<PayjoinInputPairModel>[]);
+      registerFallbackValue((Outpoint _) => true);
+      registerFallbackValue((Uint8List _) => true);
+      registerFallbackValue((String psbt) => psbt);
+      when(
+        () => wallet.spendableUtxos(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer(
+        (_) async => [
+          PayjoinUtxo(
+            outpoint: (txId: '11' * 32, vout: 0),
+            value: Sats.fromInt(100000),
+            scriptPubkey: Uint8List.fromList([0, 20]),
+            confirmed: true,
+          ),
+        ],
+      );
+      when(
+        () => wallet.captureOwnership(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer(
+        (_) async => PayjoinWalletOwnership(
+          ownsScript: (_) => true,
+          ownsOutpoint: (_) => true,
+        ),
+      );
+      when(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      ).thenAnswer((invocation) async {
+        final persist =
+            invocation.namedArguments[#persistBeforePost]
+                as Future<void> Function(PayjoinReceiverModel);
+        await persist(proposal);
+        return proposal;
+      });
+
+      requests.add(
+        model.copyWith(
+          originalTxBytes: originalBody,
+          originalTxId: bodyTxId(originalBody),
+        ),
+      );
+      await settle();
+
+      verify(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      ).called(1);
+      final proposed = await engine.getPayjoinById(model.id);
+      expect(proposed?.status, internal.PayjoinStatus.proposed);
+    });
+
+    test('deleting an idle receiver keeps the other networks', () async {
+      for (final network in networks) {
+        await local.storeReceiver(receiverOn(network));
+      }
+
+      expect(
+        await local.deleteIdleReceiver(
+          network: BitcoinNetwork.testnet,
+          id: 'shared',
+        ),
+        isTrue,
+      );
+      expect(
+        await local.fetchReceiver(
+          network: BitcoinNetwork.testnet,
+          id: 'shared',
+        ),
+        isNull,
+      );
+      for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.regtest]) {
+        expect(
+          await local.fetchReceiver(network: network, id: 'shared'),
+          isNotNull,
+        );
+      }
+    });
+
+    test('an id-only lookup refuses an ambiguous session', () async {
+      await local.storeReceiver(receiverOn(BitcoinNetwork.mainnet));
+      await local.storeReceiver(receiverOn(BitcoinNetwork.regtest));
+
+      await expectLater(
+        engine.getPayjoinById('shared'),
+        throwsA(
+          isA<PayjoinEngineException>().having(
+            (error) => error.message,
+            'message',
+            contains('ambiguous across networks'),
+          ),
+        ),
+      );
+      await expectLater(
+        engine.cancelReceiver('shared'),
+        throwsA(isA<PayjoinEngineException>()),
+      );
+
+      await local.deleteIdleReceiver(
+        network: BitcoinNetwork.regtest,
+        id: 'shared',
+      );
+      final resolved = await engine.getPayjoinById('shared');
+      expect(resolved?.network, BitcoinNetwork.mainnet);
+    });
+
+    test('a resume acts on each session\'s own network', () async {
+      // The same payment request on two networks: the ids collide, only the
+      // stored network decides where each session's expiry is handled.
+      for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.regtest]) {
+        await local.storeSender(
+          (PayjoinModel.sender(
+            uri: 'bitcoin:shared?pj=https://payjo.in',
+            network: network,
+            sender: '[]',
+            walletId: 'wallet-1',
+            originalPsbt: oneInputPsbt,
+            originalTxId: psbtTxId(oneInputPsbt),
+            amountSat: 50000,
+            createdAt: 0,
+            expireAfterSec: 300,
+          ) as PayjoinSenderModel),
+        );
+      }
+
+      await engine.resumePayjoinsOnStartup();
+      await settle();
+
+      // Each row's fallback went out on the network that row names, and
+      // nowhere else.
+      for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.regtest]) {
+        verify(
+          () => blockchain.broadcastPsbt(
+            walletId: 'wallet-1',
+            sessionId: 'bitcoin:shared?pj=https://payjo.in',
+            network: network,
+            psbt: any(named: 'psbt'),
+          ),
+        ).called(1);
+      }
+      verifyNever(
+        () => blockchain.broadcastPsbt(
+          walletId: any(named: 'walletId'),
+          sessionId: any(named: 'sessionId'),
+          network: BitcoinNetwork.testnet,
+          psbt: any(named: 'psbt'),
+        ),
+      );
     });
   });
 }

@@ -18,7 +18,6 @@ class SwapEngineSetup {
   }) async {
     final opened = await Swaps.open(
       database: locator<BoltzSwapsDatabase>(),
-      regtestDatabase: locator<BoltzSwapsDatabase>(instanceName: 'regtest'),
       secrets: locator<Secrets>(),
       preferences: locator<settings.Preferences>(),
       electrum: locator<ElectrumServersPort>(),

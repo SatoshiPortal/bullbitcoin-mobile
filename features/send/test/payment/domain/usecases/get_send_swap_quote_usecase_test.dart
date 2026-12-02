@@ -42,16 +42,13 @@ void main() {
   }
 
   for (final isTestnet in [false, true]) {
-    final environment = isTestnet
-        ? OrderSwapEnvironment.testnet
-        : OrderSwapEnvironment.mainnet;
     final network = isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet;
     test(
-      '$environment requests only the selected wallet route in output-fixed mode',
+      '$network requests only the selected wallet route in output-fixed mode',
       () async {
         when(
           () => swapFacade.getQuote(
-            environment: environment,
+            network: network,
             amountSat: BigInt.from(1000),
             isInAmountFixed: false,
             inNetwork: OrderSwapNetwork.bitcoin,
@@ -80,7 +77,7 @@ void main() {
         expect(result, isA<Ok<OrderSwapQuote, SendFailure>>());
         verify(
           () => swapFacade.getQuote(
-            environment: environment,
+            network: network,
             amountSat: BigInt.from(1000),
             isInAmountFixed: false,
             inNetwork: OrderSwapNetwork.bitcoin,
@@ -94,7 +91,7 @@ void main() {
   test('preserves an API minimum in the Send failure family', () async {
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         amountSat: BigInt.from(100),
         isInAmountFixed: false,
         inNetwork: OrderSwapNetwork.liquid,
@@ -125,7 +122,7 @@ void main() {
   test('requests a mainnet quote for a mainnet wallet', () async {
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.mainnet,
+        network: BitcoinNetwork.mainnet,
         amountSat: BigInt.from(1000),
         isInAmountFixed: false,
         inNetwork: OrderSwapNetwork.bitcoin,

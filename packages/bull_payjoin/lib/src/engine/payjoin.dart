@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:primitives/primitives.dart';
 
 part 'payjoin.freezed.dart';
 
@@ -21,7 +22,7 @@ sealed class Payjoin with _$Payjoin {
   const factory Payjoin.receiver({
     @Default(PayjoinStatus.requested) PayjoinStatus status,
     required String id,
-    required bool isTestnet,
+    required BitcoinNetwork network,
     required String walletId,
     required String pjUri,
     required DateTime createdAt,
@@ -35,7 +36,7 @@ sealed class Payjoin with _$Payjoin {
   const factory Payjoin.sender({
     @Default(PayjoinStatus.requested) PayjoinStatus status,
     required String uri,
-    required bool isTestnet,
+    required BitcoinNetwork network,
     required String walletId,
     required String originalPsbt,
     required String originalTxId,

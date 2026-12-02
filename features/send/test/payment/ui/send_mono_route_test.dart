@@ -8,6 +8,8 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 
 import '../testing/send_source_fixture.dart';
 
+import 'package:send/src/payment/domain/send_source.dart';
+
 import 'package:go_router/go_router.dart';
 
 import 'dart:async';
@@ -247,13 +249,45 @@ void main() {
     expect(find.byType(BullAdvancedOptionsLink), findsNothing);
   });
 
-  testWidgets('Liquid advanced settings retain manual coin selection', (
+  testWidgets('Liquid shows no Advanced settings', (tester) async {
+    await pump(tester, liquidState());
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(BullSettingsEntryTile), findsNothing);
+  });
+
+  testWidgets('the recipient decides whether Advanced settings shows', (
     tester,
   ) async {
-    await pump(tester, liquidState());
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    final empty = SendState(step: SendStep.address, wallets: [wallet]);
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    await pump(tester, empty, updates: updates.stream);
+    final tile = find.byType(BullSettingsEntryTile);
+    // Nothing entered yet: no settings.
+    expect(tile, findsNothing);
+
+    updates.add(
+      empty.copyWith(
+        paymentRequest: const PaymentRequest.liquid(
+          address: 'lq1fixture',
+          isTestnet: false,
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Select coins manually'), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(tile, findsNothing);
+
+    updates.add(
+      empty.copyWith(
+        paymentRequest: const PaymentRequest.bitcoin(
+          address: 'bc1qfixture',
+          isTestnet: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tile, findsOneWidget);
   });
 
   testWidgets('confidential Liquid review does not show the public warning', (
@@ -351,6 +385,87 @@ void main() {
     await tester.tap(button);
     verify(cubit.continueOnAddressConfirmed).called(1);
   });
+
+  testWidgets('a valid typed or pasted recipient stays on the recipient step', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      state(step: SendStep.address).copyWith(paymentRequest: null),
+    );
+    when(() => cubit.onChangedText(any())).thenAnswer((_) async {
+      when(() => cubit.state).thenReturn(state(step: SendStep.address));
+    });
+    when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
+
+    await tester.enterText(find.byType(TextField).first, 'bc1qfixture');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.onChangedText('bc1qfixture')).called(1);
+    verifyNever(cubit.continueOnAddressConfirmed);
+  });
+
+  testWidgets('a Bitcoin wallet paying a Liquid address keeps its settings', (
+    tester,
+  ) async {
+    Device.screen = const Size(390, 844);
+    await pump(
+      tester,
+      state().copyWith(
+        sendType: SendType.liquid,
+        paymentRequest: const PaymentRequest.liquid(
+          address: 'lq1fixture',
+          isTestnet: false,
+        ),
+        recipientDrafts: [],
+        recipientAmountsSat: [],
+      ),
+    );
+
+    // A swap funded by a Bitcoin transaction: its fee is chosen as usual.
+    expect(find.byType(SendAmountScreen), findsOneWidget);
+    await tester.tap(
+      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Replace-by-fee activated'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a chosen Bitcoin wallet keeps settings for a Lightning recipient',
+    (tester) async {
+      Device.screen = const Size(390, 844);
+      final hardware = sendSourceFixture(
+        id: 'hardware',
+        network: BitcoinNetwork.mainnet,
+        balanceSat: BigInt.from(1000000),
+        signerDevice: SignerDevice.ledgerNanoX,
+        signer: WalletSigner.remote,
+        label: 'Ledger',
+      );
+      await pump(
+        tester,
+        state(step: SendStep.address).copyWith(
+          sendType: SendType.lightning,
+          selectedWallet: SendWalletBitcoin(hardware),
+          wallets: [hardware],
+          paymentRequest: const PaymentRequest.lnAddress(address: 'a@b.com'),
+          recipientDrafts: [],
+          recipientAmountsSat: [],
+        ),
+      );
+
+      // The wallet funds the swap with a Bitcoin transaction: its fee is
+      // chosen as usual, even before the amount.
+      expect(find.byType(SendAddressScreen), findsOneWidget);
+      await tester.tap(
+        find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Replace-by-fee activated'), findsOneWidget);
+    },
+  );
 
   testWidgets('From lists the Liquid wallet without subtitles', (tester) async {
     final liquid = sendSourceFixture(
@@ -509,7 +624,7 @@ void main() {
     expect(find.byType(SendConfirmScreen), findsOneWidget);
   });
 
-  testWidgets('a Liquid payment on the classic screen keeps coin selection', (
+  testWidgets('a Liquid payment on the classic screen has no settings', (
     tester,
   ) async {
     Device.screen = const Size(390, 844);
@@ -529,13 +644,43 @@ void main() {
       ),
     );
     expect(find.byType(SendPaymentPage), findsNothing);
-
-    await tester.tap(
-      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Select coins manually'), findsOneWidget);
+    expect(find.byType(SendAmountScreen), findsOneWidget);
+    expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
+
+  testWidgets(
+    'a request with an amount chooses its fee on the recipient step',
+    (tester) async {
+      Device.screen = const Size(390, 844);
+      await pump(
+        tester,
+        SendState(
+          step: SendStep.address,
+          paymentRequest: const PaymentRequest.bip21(
+            network: BitcoinNetwork.mainnet,
+            uri: 'bitcoin:bc1qfixture?amount=0.0001',
+            address: 'bc1qfixture',
+            amountSat: 10000,
+          ),
+          bitcoinFeesList: const FeeOptions(
+            fastest: RelativeFee(500),
+            economic: RelativeFee(250),
+            slow: RelativeFee(125),
+            minRelay: RelativeFee(25),
+          ),
+        ),
+      );
+
+      // The request sets an amount, so the classic screen opens, before any
+      // wallet is picked.
+      expect(find.byType(SendPaymentPage), findsNothing);
+      await tester.tap(
+        find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Replace-by-fee activated'), findsOneWidget);
+    },
+  );
 
   testWidgets('a single sweep chooses its fee on the recipient step', (
     tester,
@@ -794,23 +939,188 @@ void main() {
     expect(find.byType(SendAddressScreen), findsOneWidget);
   });
 
-  testWidgets('Send UTXOs instead asks for an address first', (tester) async {
-    await pump(
-      tester,
+  testWidgets('an open recipient list can always be switched off', (
+    tester,
+  ) async {
+    final start = state(step: SendStep.address);
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    await pump(tester, start, updates: updates.stream);
+    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Multiple recipients'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SendAddressScreen), findsOneWidget);
+
+    // The first recipient becomes one that has no settings of its own.
+    updates.add(
+      start.copyWith(
+        selectedWallet: null,
+        paymentRequest: const PaymentRequest.liquid(
+          address: 'lq1fixture',
+          isTestnet: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Multiple recipients'));
+    await tester.pumpAndSettle();
+    // The list is closed: the single-recipient page is back.
+    expect(find.byType(SendAddressScreen), findsNothing);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+  });
+
+  SendState beforeWalletPick(List<SendSource> wallets) =>
       state(step: SendStep.address).copyWith(
         selectedWallet: null,
-        paymentRequest: null,
+        wallets: wallets,
+        copiedRawPaymentRequest: 'bc1qfixture',
         amount: '',
         recipientDrafts: [],
         recipientAmountsSat: [],
+      );
+
+  testWidgets(
+    'Send UTXOs instead opens Coins of the only Bitcoin wallet before a pick',
+    (tester) async {
+      Object? source;
+      final router = GoRouter(
+        initialLocation: '/send',
+        routes: [
+          GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+          GoRoute(
+            path: '/coins',
+            name: 'coins',
+            builder: (_, state) {
+              source = state.extra;
+              return const Scaffold(body: Text('Coins destination'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await pump(tester, beforeWalletPick([wallet]), router: router);
+      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send UTXOs instead'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Coins'));
+      await tester.pumpAndSettle();
+      expect(source, WalletKey(id: wallet.id, network: wallet.network));
+    },
+  );
+
+  testWidgets(
+    'Send UTXOs instead asks which Bitcoin wallet when there are several',
+    (tester) async {
+      final second = sendSourceFixture(
+        id: 'second',
+        network: BitcoinNetwork.mainnet,
+        balanceSat: BigInt.from(500000),
+        label: 'Savings',
+      );
+      final liquid = sendSourceFixture(
+        id: 'liquid',
+        network: LiquidNetwork.mainnet,
+        balanceSat: BigInt.from(500000),
+        label: 'Instant',
+      );
+      Object? source;
+      final router = GoRouter(
+        initialLocation: '/send',
+        routes: [
+          GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+          GoRoute(
+            path: '/coins',
+            name: 'coins',
+            builder: (_, state) {
+              source = state.extra;
+              return const Scaffold(body: Text('Coins destination'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await pump(
+        tester,
+        beforeWalletPick([wallet, second, liquid]),
+        router: router,
+      );
+      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send UTXOs instead'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Coins'));
+      await tester.pumpAndSettle();
+
+      // The picker lists the Bitcoin wallets only.
+      expect(find.text('Savings'), findsOneWidget);
+      expect(find.text('Instant'), findsNothing);
+      await tester.tap(find.text('Savings'));
+      await tester.pumpAndSettle();
+      expect(source, WalletKey(id: second.id, network: second.network));
+    },
+  );
+
+  testWidgets('Send UTXOs instead offers only wallets on the request network', (
+    tester,
+  ) async {
+    final savings = sendSourceFixture(
+      id: 'savings',
+      network: BitcoinNetwork.mainnet,
+      balanceSat: BigInt.from(500000),
+      label: 'Savings',
+    );
+    final regtest = sendSourceFixture(
+      id: 'regtest',
+      network: BitcoinNetwork.regtest,
+      balanceSat: BigInt.from(500000),
+      label: 'Regtest',
+    );
+    Object? source;
+    final router = GoRouter(
+      initialLocation: '/send',
+      routes: [
+        GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          path: '/coins',
+          name: 'coins',
+          builder: (_, state) {
+            source = state.extra;
+            return const Scaffold(body: Text('Coins destination'));
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    // A mainnet request that sets its own amount.
+    await pump(
+      tester,
+      beforeWalletPick([wallet, savings, regtest]).copyWith(
+        paymentRequest: const PaymentRequest.bip21(
+          network: BitcoinNetwork.mainnet,
+          uri: 'bitcoin:bc1qfixture?amount=0.0001',
+          address: 'bc1qfixture',
+          amountSat: 10000,
+        ),
       ),
+      router: router,
     );
     await tester.tap(find.byType(BullSettingsEntryTile));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send UTXOs instead'));
-    await tester.pump();
-    expect(find.text('Enter an address first'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Coins'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Savings'), findsOneWidget);
+    expect(find.text('Regtest'), findsNothing);
+    await tester.tap(find.text('Savings'));
+    await tester.pumpAndSettle();
+    expect(source, WalletKey(id: savings.id, network: savings.network));
   });
 
   testWidgets('Advanced settings opens and reopens without a wallet', (
@@ -820,7 +1130,6 @@ void main() {
       tester,
       state(step: SendStep.address).copyWith(
         selectedWallet: null,
-        paymentRequest: null,
         amount: '',
         confirmedAmountSat: null,
         bitcoinFeesList: null,

@@ -536,15 +536,7 @@ final class InventoryRepository {
           }
           final addsSeed = newSecret != null && !heldElsewhere;
           if (addsSeed || prepareProperties != null) {
-            final regtest = switch (wallet.network) {
-              'bitcoinRegtest' || 'liquidRegtest' => true,
-              'bitcoinMainnet' ||
-              'bitcoinTestnet' ||
-              'liquidMainnet' ||
-              'liquidTestnet' => false,
-              _ => throw const _InvalidRegistration(),
-            };
-            final replacement = (walletId: wallet.id, regtest: regtest);
+            final replacement = wallet.id;
             if (addsSeed) {
               refused = await guard.require(
                 [...members, newSecret],

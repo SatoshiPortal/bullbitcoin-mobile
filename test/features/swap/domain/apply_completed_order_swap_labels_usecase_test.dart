@@ -161,7 +161,7 @@ void main() {
 OrderSwapRecord _record() => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.sendLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.liquid,
   outNetwork: OrderSwapNetwork.lightning,
   isInAmountFixed: false,
@@ -199,7 +199,7 @@ OrderSwapRecord _record() => OrderSwapRecord(
 OrderSwapRecord _receiveRecord() => OrderSwapRecord(
   localId: 'receive-local',
   purpose: OrderSwapPurpose.receiveLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.lightning,
   outNetwork: OrderSwapNetwork.liquid,
   isInAmountFixed: true,

@@ -16,6 +16,7 @@ import 'package:swaps/src/data/boltz_api.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:test/test.dart';
 
 class _Rows extends Fake implements SwapRowStore {
@@ -30,6 +31,10 @@ class _Rows extends Fake implements SwapRowStore {
         id: id,
         type: SwapType.lightningToLiquid.name,
         status: SwapStatus.pending.name,
+        network: swapNetworkForType(
+          SwapType.lightningToLiquid,
+          NetworkEnv.mainnet,
+        ).persistenceCode,
         keyIndex: 0,
         creationTime: DateTime.utc(2026).millisecondsSinceEpoch,
         receiveWalletId: 'public-wallet',
@@ -39,10 +44,48 @@ class _Rows extends Fake implements SwapRowStore {
   }
 
   @override
-  Future<SwapModel?> fetch(String id) async {
+  Future<SwapModel?> fetch(Network network, String id) async {
     fetched.add(id);
     await heldRead?.future;
-    return values[id];
+    final model = values[id];
+    return model != null && model.network == network.persistenceCode
+        ? model
+        : null;
+  }
+
+  @override
+  Future<Set<String>> fetchNetworkCodes(String id) async {
+    final model = values[id];
+    return model == null ? <String>{} : {model.network};
+  }
+
+  @override
+  Stream<SwapModel> watch(Network network, String id) =>
+      Stream.value(values[id])
+          .where((model) => model != null)
+          .cast<SwapModel>();
+
+  @override
+  Future<List<SwapModel>> fetchAll({
+    String? walletId,
+    required Set<Network> networks,
+  }) async => [
+    for (final model in values.values)
+      if (networks
+          .map((network) => network.persistenceCode)
+          .contains(model.network))
+        model,
+  ];
+
+  @override
+  Future<SwapModel?> fetchByTxId({
+    required Set<Network> networks,
+    required String txId,
+  }) async => null;
+
+  @override
+  Future<void> trash(Network network, String id) async {
+    values.remove(id);
   }
 
   @override

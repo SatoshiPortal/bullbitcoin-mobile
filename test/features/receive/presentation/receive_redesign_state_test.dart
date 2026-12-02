@@ -2,7 +2,7 @@ import 'package:primitives/primitives.dart' show ScriptType;
 import 'package:address_view/address_view.dart';
 import 'package:receive/testing.dart';
 import 'package:receive/receive.dart' show ReceiveWallet;
-import 'package:primitives/primitives.dart' show BitcoinNetwork;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swaps/swaps.dart';
 
@@ -74,7 +74,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.lightningToLiquid,
         status: SwapStatus.pending,
-        environment: SwapEnvironment.mainnet,
+        network: LiquidNetwork.mainnet,
         creationTime: DateTime.utc(2026),
         receiveWalletId: 'liquid',
         invoice: 'public-fixture',

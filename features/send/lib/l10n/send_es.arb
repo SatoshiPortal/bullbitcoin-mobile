@@ -75,13 +75,9 @@
   "sendTitle": "Enviar",
   "sendPasteAddressOrInvoice": "Pegar dirección o factura",
   "sendContinue": "Continuar",
-  "sendSelectAmount": "Seleccionar monto",
-  "sendAmountRequested": "Monto solicitado: ",
   "sendDone": "Listo",
   "sendSelectedUtxosInsufficient": "Los UTXO seleccionados no cubren el monto requerido",
-  "sendAdvancedOptions": "Opciones Avanzadas",
   "sendReplaceByFeeActivated": "Reemplazar por comisión activado",
-  "sendSelectCoinsManually": "Seleccionar monedas manualmente",
   "sendRecipientAddress": "Dirección del destinatario",
   "sendInsufficientBalance": "Saldo insuficiente",
   "sendScanBitcoinQRCode": "Analizar cualquier código QR de Bitcoin o Lightning QR para pagar con Bitcoin.",
@@ -90,10 +86,7 @@
   "sendSats": "satoshis",
   "sendSatsPerVB": "sat/vB",
   "sendEstimatedDelivery10to30Minutes": "10-30 minutos",
-  "sendAddress": "Dirección: ",
   "sendType": "Tipo: ",
-  "sendReceive": "Recibir",
-  "sendChange": "Cambio",
   "sendHighFeeWarning": "Advertencia de comisión alta",
   "sendSlowPaymentWarning": "Advertencia de pago lento",
   "sendSlowPaymentWarningDescription": "Intercambios de Bitcoin tomarán tiempo para confirmar.",
@@ -115,15 +108,6 @@
   "globalDefaultLiquidWalletLabel": "Pagos instantáneos",
   "feePrioritySlow": "Lenta",
   "sendCoinControl": "Control de Monedas",
-  "sendCoinConfirmations": "{count} confirmaciones",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Sin Confirmar",
   "sendEconomyFee": "Económica",
   "sendFastFee": "Rápida",
   "sendSwapId": "ID de intercambio",
@@ -245,8 +229,6 @@
   "destinationAmountFromQr": "{type} · {amount} sats del QR",
   "sendRecipients": "Destinatarios",
   "sendMultipleRecipients": "Varios destinatarios",
-  "sendMultipleRecipientsHint": "Paga a varias direcciones en una sola transacción",
-  "sendMultipleUnavailable": "No disponible para este destino",
   "sendAdd": "Agregar",
   "sendRecipient": "Destinatario",
   "sendMyWallet": "Mi billetera",
@@ -255,10 +237,6 @@
   "sendToMyWallet": "Enviar a mi billetera",
   "sendMyWalletAddressHint": "Se usa una nueva dirección de recepción de la billetera elegida.",
   "sendLiquidUnavailable": "Liquid no está disponible para varios destinatarios",
-  "sendMultipleUnavailableLightning": "No disponible para facturas ni direcciones Lightning",
-  "sendMultipleUnavailableLiquid": "No disponible para pagos en Liquid",
-  "sendMultipleUnavailableAmount": "No disponible cuando la solicitud de pago fija un monto",
-  "sendMultipleUnavailableSilent": "No disponible para pagos silenciosos",
   "sendLightningInvoice": "Factura Lightning",
   "sendRemove": "Quitar",
   "sendAmountSetByRequest": "Monto fijado por la solicitud de pago",
@@ -289,7 +267,6 @@
   "sendCustomSizeUnavailable": "Introduce primero un importe para calcular el tamaño de la transacción.",
   "sendCustomSubOne": "Las transacciones por debajo de 1 sat/vB pueden tardar más en confirmarse.",
   "sendPaymentChanged": "El pago ha cambiado. Revísalo de nuevo.",
-  "sendCoinsNeedRecipient": "Introduce primero una dirección",
   "sendCustomMinimumRate": "Mínimo {rate} sat/vB.",
   "sendCustomMinimumTotal": "Mínimo {amount} sats ({rate} sat/vB).",
   "sendEdit": "Editar",
@@ -324,5 +301,7 @@
   "sendLnurlLimitsUnavailable": "No se pudieron consultar los límites de pago del destinatario de Lightning. Inténtalo de nuevo.",
   "sendLnurlNoPayableAmount": "Esta solicitud de Lightning no admite un monto en satoshis enteros.",
   "sendLnurlAmountRange": "Este destinatario acepta entre {minimumSat} y {maximumSat} sats.",
-  "networkRelaunchRequiredError": "La red cambió desde que abriste la app. Ciérrala, vuelve a abrirla e inténtalo de nuevo."
+  "networkRelaunchRequiredError": "La red cambió desde que abriste la app. Ciérrala, vuelve a abrirla e inténtalo de nuevo.",
+  "sendClearAmountRequest": "¿Borrar esta solicitud de pago?",
+  "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe."
 }

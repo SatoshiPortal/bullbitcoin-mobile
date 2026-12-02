@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException, sqlite3;
 import 'package:bull_payjoin/src/data/payjoin_database.dart';
 import 'package:test/test.dart';
 
@@ -268,6 +269,390 @@ void main() {
       'aborted': 0,
     };
     expect(evidence, [migrated, migrated]);
+  });
+
+  group('network identity', () {
+    const insertSenderWithFlag =
+        'INSERT INTO payjoin_senders '
+        '(uri, is_testnet, sender, wallet_id, original_psbt, original_tx_id, '
+        'amount_sat, created_at, expire_after_sec, proposal_psbt, tx_id, '
+        'is_expired, is_completed, is_aborted) '
+        "VALUES (?, ?, '[]', 'wallet-1', 'cHNidP8=', 'original-tx', 50000, "
+        '1700000000, 86400, NULL, NULL, 0, 0, 0)';
+
+    const insertFinalSender =
+        'INSERT INTO payjoin_senders '
+        '(network, uri, sender, wallet_id, original_psbt, original_tx_id, '
+        'amount_sat, created_at, expire_after_sec, is_expired, '
+        'is_completed, is_aborted) '
+        "VALUES (?, ?, '[]', 'wallet-1', 'cHNidP8=', 'original-tx', 50000, "
+        '1700000000, 86400, 0, 0, 0)';
+
+    const insertFinalReceiver =
+        'INSERT INTO payjoin_receivers '
+        '(network, id, address, receiver, wallet_id, pj_uri, '
+        'max_fee_rate_sat_per_vb, created_at, expire_after_sec, '
+        'is_expired, is_completed, is_aborted, is_trade) '
+        "VALUES (?, ?, 'address-fixture', '[]', 'wallet-1', 'bitcoin:fixture', "
+        '20, 1700000000, 86400, 0, 0, 0, 0)';
+
+    const insertReceiverWithFlag =
+        'INSERT INTO payjoin_receivers '
+        '(id, address, is_testnet, receiver, wallet_id, pj_uri, '
+        'max_fee_rate_sat_per_vb, created_at, expire_after_sec, '
+        'is_expired, is_completed, is_aborted) '
+        "VALUES (?, 'address-fixture', ?, '[]', 'wallet-1', 'bitcoin:fixture', "
+        '20, 1700000000, 86400, 0, 0, 0)';
+
+    Future<File> seed(
+      Directory directory, {
+      required int version,
+      List<(String, int)> senders = const [],
+      List<(String, int)> receivers = const [],
+    }) async {
+      final file = File('${directory.path}/payjoin.sqlite');
+      final old = version == 1
+          ? v1.DatabaseAtV1(NativeDatabase(file))
+          : v2.DatabaseAtV2(NativeDatabase(file));
+      await old.customStatement('PRAGMA user_version = $version');
+      for (final (uri, flag) in senders) {
+        await old.customStatement(insertSenderWithFlag, [uri, flag]);
+      }
+      for (final (id, flag) in receivers) {
+        await old.customStatement(insertReceiverWithFlag, [id, flag]);
+      }
+      await old.close();
+      return file;
+    }
+
+    Future<Directory> tempDirectory() async {
+      final directory = await Directory.systemTemp.createTemp('payjoin-v3-');
+      addTearDown(() => directory.delete(recursive: true));
+      return directory;
+    }
+
+    /// The published flag is the only identity v1 and v2 carry.
+    test('v2 rows of both tables keep mainnet and testnet', () async {
+      final directory = await tempDirectory();
+      final file = await seed(
+        directory,
+        version: 2,
+        senders: [('sender-main', 0), ('sender-test', 1)],
+        receivers: [('receiver-main', 0), ('receiver-test', 1)],
+      );
+      final db = PayjoinDatabase.forTesting(NativeDatabase(file));
+      try {
+        expect(
+          {
+            for (final row in await db.select(db.payjoinSenders).get())
+              row.uri: row.network,
+          },
+          {'sender-main': 'bitcoinMainnet', 'sender-test': 'bitcoinTestnet'},
+        );
+        expect(
+          {
+            for (final row in await db.select(db.payjoinReceivers).get())
+              row.id: row.network,
+          },
+          {
+            'receiver-main': 'bitcoinMainnet',
+            'receiver-test': 'bitcoinTestnet',
+          },
+        );
+      } finally {
+        await db.close();
+      }
+    });
+
+    test('v1 rows backfill their network too', () async {
+      final directory = await tempDirectory();
+      final file = await seed(
+        directory,
+        version: 1,
+        senders: [('sender-test', 1)],
+      );
+      final db = PayjoinDatabase.forTesting(NativeDatabase(file));
+      try {
+        final row = await db.select(db.payjoinSenders).getSingle();
+        expect(row.network, 'bitcoinTestnet');
+      } finally {
+        await db.close();
+      }
+    });
+
+    test(
+      'the final schema qualifies the identity and drops the flag',
+      () async {
+        final directory = await tempDirectory();
+        final file = await seed(
+          directory,
+          version: 2,
+          senders: [('sender-1', 0)],
+          receivers: [('receiver-1', 1)],
+        );
+        final db = PayjoinDatabase.forTesting(NativeDatabase(file));
+        try {
+          await db.select(db.payjoinSenders).get();
+          for (final (table, idColumn) in [
+            ('payjoin_senders', 'uri'),
+            ('payjoin_receivers', 'id'),
+          ]) {
+            final columns = await db
+                .customSelect("PRAGMA table_info('$table')")
+                .get();
+            final byName = {
+              for (final column in columns) column.read<String>('name'): column,
+            };
+            expect(byName, isNot(contains('is_testnet')));
+            expect(byName['network']?.read<int>('notnull'), 1);
+            expect(
+              [
+                for (final column in columns)
+                  if (column.read<int>('pk') > 0)
+                    (column.read<int>('pk'), column.read<String>('name')),
+              ]..sort((a, b) => a.$1.compareTo(b.$1)),
+              [(1, 'network'), (2, idColumn)],
+            );
+          }
+          // One identity per network: the same uri or id may exist on another
+          // network, never twice on the same one.
+          await db.customStatement(insertFinalSender, [
+            'bitcoinTestnet',
+            'sender-1',
+          ]);
+          await expectLater(
+            db.customStatement(insertFinalSender, [
+              'bitcoinTestnet',
+              'sender-1',
+            ]),
+            throwsA(isA<Exception>()),
+          );
+          await db.customStatement(insertFinalReceiver, [
+            'bitcoinMainnet',
+            'receiver-1',
+          ]);
+        } finally {
+          await db.close();
+        }
+      },
+    );
+
+    // The published flag is constrained to 0/1, so no row can carry another
+    // value. What a crash can leave is a final senders table beside a
+    // published receivers table: that shape must never be recorded as ready.
+    test(
+      'a torn copy is refused instead of being recorded as migrated',
+      () async {
+        final directory = await tempDirectory();
+        final file = await seed(
+          directory,
+          version: 2,
+          senders: [('sender-1', 0)],
+          receivers: [('receiver-1', 1)],
+        );
+        final published = sqlite3.open(file.path);
+        final receiverDdl =
+            published
+                    .select(
+                      "SELECT sql FROM sqlite_master WHERE name = 'payjoin_receivers'",
+                    )
+                    .single['sql']
+                as String;
+        published.close();
+
+        final migrated = PayjoinDatabase.forTesting(NativeDatabase(file));
+        await migrated.select(migrated.payjoinSenders).get();
+        await migrated.close();
+
+        final torn = sqlite3.open(file.path);
+        try {
+          torn.execute('DROP TABLE payjoin_receivers');
+          torn.execute(receiverDdl);
+          torn.execute(insertReceiverWithFlag, ['receiver-1', 1]);
+          torn.execute('PRAGMA user_version = 2');
+        } finally {
+          torn.close();
+        }
+
+        final reopened = PayjoinDatabase.forTesting(NativeDatabase(file));
+        await expectLater(
+          reopened.select(reopened.payjoinReceivers).get(),
+          throwsA(anything),
+        );
+
+        final raw = sqlite3.open(file.path);
+        try {
+          expect(raw.select('PRAGMA user_version').single.values.single, 2);
+          expect(
+            raw.select('SELECT network FROM payjoin_senders').single['network'],
+            'bitcoinMainnet',
+          );
+          expect([
+            for (final column in raw.select(
+              'PRAGMA table_info(payjoin_receivers)',
+            ))
+              column['name'],
+          ], contains('is_testnet'));
+        } finally {
+          raw.close();
+        }
+      },
+    );
+
+    test(
+      'a final shape with an unknown network code is never trusted',
+      () async {
+        final directory = await tempDirectory();
+        final file = await seed(
+          directory,
+          version: 2,
+          senders: [('sender-1', 0)],
+        );
+        final migrated = PayjoinDatabase.forTesting(NativeDatabase(file));
+        await migrated.select(migrated.payjoinSenders).get();
+        await migrated.customStatement(
+          "UPDATE payjoin_senders SET network = 'legacyTestnet'",
+        );
+        await migrated.customStatement('PRAGMA user_version = 2');
+        await migrated.close();
+
+        final reopened = PayjoinDatabase.forTesting(NativeDatabase(file));
+        await expectLater(
+          reopened.select(reopened.payjoinSenders).get(),
+          throwsA(anything),
+        );
+        final raw = sqlite3.open(file.path);
+        try {
+          expect(raw.select('PRAGMA user_version').single.values.single, 2);
+          expect(
+            raw.select('SELECT network FROM payjoin_senders').single['network'],
+            'legacyTestnet',
+          );
+        } finally {
+          raw.close();
+        }
+      },
+    );
+
+    // The identity columns alone do not make a usable table: every business
+    // column the schema reads and writes has to be there too. A sender table
+    // reduced to its key beside a final receiver table used to be accepted as
+    // already migrated, which recorded readiness over rows the app cannot
+    // read.
+    test('a sender table reduced to its key beside a final receiver table is '
+        'never recorded as migrated', () async {
+      final directory = await tempDirectory();
+      final file = await seed(
+        directory,
+        version: 2,
+        senders: [('sender-1', 0)],
+        receivers: [('receiver-1', 1)],
+      );
+      // Reach the final schema, then keep only its receivers and leave a
+      // look-alike senders table whose primary key is right and whose
+      // columns are not.
+      final migrated = PayjoinDatabase.forTesting(NativeDatabase(file));
+      await migrated.select(migrated.payjoinSenders).get();
+      await migrated.close();
+      final partial = sqlite3.open(file.path);
+      try {
+        partial.execute('DROP TABLE payjoin_senders');
+        partial.execute('''
+            CREATE TABLE payjoin_senders (
+              network TEXT NOT NULL,
+              uri TEXT NOT NULL,
+              PRIMARY KEY (network, uri)
+            )
+          ''');
+        partial.execute('PRAGMA user_version = 2');
+      } finally {
+        partial.close();
+      }
+
+      final reopened = PayjoinDatabase.forTesting(NativeDatabase(file));
+      await expectLater(
+        reopened.select(reopened.payjoinSenders).get(),
+        throwsA(anything),
+      );
+
+      final raw = sqlite3.open(file.path);
+      try {
+        expect(raw.select('PRAGMA user_version').single.values.single, 2);
+        expect(
+          [
+            for (final column in raw.select(
+              'PRAGMA table_info(payjoin_senders)',
+            ))
+              column['name'],
+          ],
+          ['network', 'uri'],
+          reason: 'the unreadable shape was not rebuilt into readiness',
+        );
+      } finally {
+        raw.close();
+      }
+    });
+
+    // A published table that lost a business column is not a v2 file any
+    // more. It is refused by the shape check, before the rebuild runs; a
+    // half-way rebuild would fail on a missing column inside the transaction
+    // instead, which reports a statement error rather than a schema this
+    // build does not support.
+    test('a published table missing a business column is refused before it is '
+        'rebuilt', () async {
+      final directory = await tempDirectory();
+      final file = await seed(
+        directory,
+        version: 2,
+        senders: [('sender-1', 0)],
+        receivers: [('receiver-1', 1)],
+      );
+      final stripped = sqlite3.open(file.path);
+      try {
+        stripped.execute('ALTER TABLE payjoin_senders DROP COLUMN sender');
+      } finally {
+        stripped.close();
+      }
+
+      final reopened = PayjoinDatabase.forTesting(NativeDatabase(file));
+      await expectLater(
+        reopened.select(reopened.payjoinSenders).get(),
+        throwsA(
+          isA<Exception>().having(
+            (error) => error is SqliteException,
+            'a failed statement',
+            isFalse,
+          ),
+        ),
+      );
+
+      final raw = sqlite3.open(file.path);
+      try {
+        expect(raw.select('PRAGMA user_version').single.values.single, 2);
+        expect(
+          raw
+              .select(
+                "SELECT name FROM sqlite_master WHERE type = 'table' "
+                "AND name LIKE 'payjoin_senders_%'",
+              )
+              .isEmpty,
+          isTrue,
+          reason: 'no copy was started',
+        );
+        expect(
+          [
+            for (final column in raw.select(
+              'PRAGMA table_info(payjoin_senders)',
+            ))
+              column['name'],
+          ],
+          isNot(contains('network')),
+          reason: 'the legacy table was not transformed',
+        );
+      } finally {
+        raw.close();
+      }
+    });
   });
 }
 

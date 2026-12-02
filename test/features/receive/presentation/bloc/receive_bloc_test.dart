@@ -204,7 +204,7 @@ swaps.LnReceiveSwap _boltzReceiveSwap({
   swaps.SwapStatus status = swaps.SwapStatus.pending,
   swaps.SwapType type = swaps.SwapType.lightningToLiquid,
   String receiveWalletId = 'w1',
-  swaps.Environment environment = swaps.Environment.testnet,
+  Network network = LiquidNetwork.testnet,
   String invoice = 'lntb10u1boltz',
   String receiveAddress = 'tlq1-claim',
 }) => swaps.Swap.lnReceive(
@@ -212,7 +212,7 @@ swaps.LnReceiveSwap _boltzReceiveSwap({
   keyIndex: 0,
   type: type,
   status: status,
-  environment: environment,
+  network: network,
   creationTime: DateTime.utc(2026),
   receiveWalletId: receiveWalletId,
   invoice: invoice,
@@ -258,6 +258,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(_receiver());
     registerFallbackValue(_testWallet());
+    registerFallbackValue(BitcoinNetwork.mainnet);
   });
 
   ReceiveBloc buildBloc({
@@ -396,6 +397,7 @@ void main() {
     when(
       () => receiveWithPayjoin.execute(
         walletId: any(named: 'walletId'),
+        network: any(named: 'network'),
         address: any(named: 'address'),
       ),
     ).thenAnswer((_) async => Ok(_receiver()));
@@ -409,7 +411,12 @@ void main() {
       ),
     ).thenAnswer((_) async => const Ok(null));
     // WatchPayjoinUsecase.execute returns package session updates.
-    when(() => watchPayjoin.execute(ids: any(named: 'ids'))).thenAnswer(
+    when(
+      () => watchPayjoin.execute(
+        ids: any(named: 'ids'),
+        network: any(named: 'network'),
+      ),
+    ).thenAnswer(
       (_) => const Stream<Result<PayjoinSession, ReceiveFailure>>.empty(),
     );
     when(
@@ -591,7 +598,9 @@ void main() {
                     ? swaps.SwapType.lightningToBitcoin
                     : swaps.SwapType.lightningToLiquid,
                 receiveWalletId: receiveWallet.id,
-                environment: swaps.Environment.regtest,
+                network: preset
+                    ? BitcoinNetwork.regtest
+                    : LiquidNetwork.regtest,
                 invoice: 'lnbcrt10u1public',
                 receiveAddress: preset ? 'bcrt1public' : 'el1public',
               ),
@@ -661,8 +670,8 @@ void main() {
           );
           verifyNoMoreInteractions(receiveWithPayjoin);
           expect(
-            bloc.state.lightningSwap?.environment,
-            swaps.Environment.regtest,
+            bloc.state.lightningSwap?.network,
+            preset ? BitcoinNetwork.regtest : LiquidNetwork.regtest,
           );
           expect(bloc.state.confirmedAmountSat, 1000);
           verify(
@@ -819,6 +828,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) async => Ok(proposedPayjoin));
@@ -856,6 +866,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) async => Ok(requestedPayjoin));
@@ -896,6 +907,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) async => Ok(requestedPayjoin));
@@ -940,6 +952,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) async => Ok(requestedPayjoin));
@@ -968,6 +981,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) async => Ok(requestedPayjoin));
@@ -1008,6 +1022,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) async => Ok(requestedPayjoin));
@@ -1047,6 +1062,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) async => Ok(session));
@@ -1199,6 +1215,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) async => Ok(proposedPayjoin));
@@ -1240,6 +1257,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) => creation.future);
@@ -1362,6 +1380,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer(
@@ -1394,6 +1413,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) => creation.future);
@@ -1443,6 +1463,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer(
@@ -1465,8 +1486,12 @@ void main() {
         final updates =
             StreamController<Result<PayjoinSession, ReceiveFailure>>();
         addTearDown(updates.close);
-        when(() => watchPayjoin.execute(ids: any(named: 'ids')))
-            .thenAnswer((_) => updates.stream);
+        when(
+          () => watchPayjoin.execute(
+            ids: any(named: 'ids'),
+            network: any(named: 'network'),
+          ),
+        ).thenAnswer((_) => updates.stream);
 
         final bloc = buildBloc();
         addTearDown(bloc.close);
@@ -1557,6 +1582,7 @@ void main() {
       verifyNever(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       );
@@ -1568,6 +1594,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) async => Ok(createdPayjoin));
@@ -1593,6 +1620,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) => creation.future);
@@ -1611,7 +1639,12 @@ void main() {
 
         expect(bloc.state.payjoinGloballyEnabled, isFalse);
         expect(bloc.state.payjoin, isNull);
-        verifyNever(() => watchPayjoin.execute(ids: any(named: 'ids')));
+        verifyNever(
+          () => watchPayjoin.execute(
+            ids: any(named: 'ids'),
+            network: any(named: 'network'),
+          ),
+        );
       },
     );
 
@@ -1630,6 +1663,7 @@ void main() {
       verifyNever(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       );
@@ -1646,6 +1680,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) async => Ok(createdPayjoin));
@@ -1676,6 +1711,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) {
@@ -1701,7 +1737,12 @@ void main() {
       creations.single.complete(Ok(_receiver()));
       await pumpEventQueue();
 
-      verify(() => watchPayjoin.execute(ids: any(named: 'ids'))).called(1);
+      verify(
+        () => watchPayjoin.execute(
+          ids: any(named: 'ids'),
+          network: any(named: 'network'),
+        ),
+      ).called(1);
     });
 
     test('does not create duplicate sessions when watcher emits before persistence', () async {
@@ -1713,6 +1754,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) {
@@ -1747,6 +1789,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) async => Ok(createdPayjoin));
@@ -1771,6 +1814,7 @@ void main() {
       when(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       ).thenAnswer((_) async => Ok(createdPayjoin));
@@ -1810,6 +1854,7 @@ void main() {
       verifyNever(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
           address: any(named: 'address'),
         ),
       );
@@ -1832,6 +1877,7 @@ void main() {
         verify(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).called(1);
@@ -1850,6 +1896,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) async {
@@ -2216,10 +2263,11 @@ void main() {
   );
 
   group('Boltz-first Lightning receive', () {
-    late StreamController<swaps.Swap> swapUpdates;
+    late StreamController<Result<swaps.Swap, swaps.SwapsFailure>> swapUpdates;
 
     setUp(() {
-      swapUpdates = StreamController<swaps.Swap>.broadcast();
+      swapUpdates =
+          StreamController<Result<swaps.Swap, swaps.SwapsFailure>>.broadcast();
       when(() => getSwapRoute.execute())
           .thenAnswer((_) async => SwapRoute.boltz);
       when(() => watchSwap.execute(any()))
@@ -2474,12 +2522,16 @@ void main() {
       stubBoltz(Ok(_boltzReceiveSwap()));
       final bloc = await confirmLightning();
 
-      swapUpdates.add(_boltzReceiveSwap(status: swaps.SwapStatus.claimable));
+      swapUpdates.add(
+        Ok(_boltzReceiveSwap(status: swaps.SwapStatus.claimable)),
+      );
       await pumpEventQueue();
       expect(bloc.state.isPaymentInProgress, isTrue);
       expect(bloc.state.isPaymentReceived, isFalse);
 
-      swapUpdates.add(_boltzReceiveSwap(status: swaps.SwapStatus.completed));
+      swapUpdates.add(
+        Ok(_boltzReceiveSwap(status: swaps.SwapStatus.completed)),
+      );
       await pumpEventQueue();
       expect(bloc.state.isPaymentReceived, isTrue);
       expect(lightningRefreshes, 1);
@@ -2489,7 +2541,7 @@ void main() {
       stubBoltz(Ok(_boltzReceiveSwap()));
       final bloc = await confirmLightning();
 
-      swapUpdates.add(_boltzReceiveSwap(status: swaps.SwapStatus.expired));
+      swapUpdates.add(Ok(_boltzReceiveSwap(status: swaps.SwapStatus.expired)));
       await pumpEventQueue();
 
       expect(bloc.state.hasTerminalLightningSwapFailure, isTrue);
@@ -2501,7 +2553,7 @@ void main() {
       final bloc = await confirmLightning();
 
       swapUpdates.add(
-        _boltzReceiveSwap(id: 'other', status: swaps.SwapStatus.completed),
+        Ok(_boltzReceiveSwap(id: 'other', status: swaps.SwapStatus.completed)),
       );
       await pumpEventQueue();
 
@@ -3202,16 +3254,23 @@ void main() {
           : Ok(_testAddress().copyWith(index: 1, address: 'new-a')),
     );
     when(
-      () => receiveWithPayjoin.execute(walletId: walletA.id, address: 'new-a'),
+      () => receiveWithPayjoin.execute(
+        walletId: walletA.id,
+        network: any(named: 'network'),
+        address: 'new-a',
+      ),
     ).thenAnswer((_) => pending.future);
     when(
       () => receiveWithPayjoin.execute(
         walletId: walletB.id,
+        network: any(named: 'network'),
         address: any(named: 'address'),
       ),
     ).thenAnswer((_) async => Ok(bSession));
-    when(() => watchPayjoin.execute(ids: ['pj-b']))
-        .thenAnswer((_) => bUpdates.stream);
+    when(
+      () =>
+          watchPayjoin.execute(ids: ['pj-b'], network: BitcoinNetwork.mainnet),
+    ).thenAnswer((_) => bUpdates.stream);
     final bloc = buildBloc(withPresetWallet: false);
     addTearDown(() async {
       await bloc.close();
@@ -3320,8 +3379,12 @@ void main() {
       addTearDown(() {
         if (!cancel.isCompleted) cancel.complete();
       });
-      when(() => watchPayjoin.execute(ids: any(named: 'ids')))
-          .thenAnswer((_) => _ControlledCancelPayjoinStream(cancel.future));
+      when(
+        () => watchPayjoin.execute(
+          ids: any(named: 'ids'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer((_) => _ControlledCancelPayjoinStream(cancel.future));
 
       final bloc = buildBloc();
       addTearDown(bloc.close);
@@ -3416,6 +3479,7 @@ void main() {
         when(
           () => receiveWithPayjoin.execute(
             walletId: walletB.id,
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).thenAnswer((_) => bPayjoin.future);
@@ -3463,6 +3527,7 @@ void main() {
         verify(
           () => receiveWithPayjoin.execute(
             walletId: walletB.id,
+            network: any(named: 'network'),
             address: any(named: 'address'),
           ),
         ).called(1);
@@ -3735,7 +3800,7 @@ void main() {
 OrderSwapRecord _receiveOrderSwapRecord() => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.receiveLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.lightning,
   outNetwork: OrderSwapNetwork.liquid,
   isInAmountFixed: true,

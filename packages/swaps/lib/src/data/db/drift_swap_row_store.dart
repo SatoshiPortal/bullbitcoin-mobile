@@ -2,13 +2,21 @@ import 'package:swaps/src/log.dart';
 import 'package:swaps/src/data/db/boltz_swaps_database.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/swap_storage.dart';
+import 'package:swaps/src/util.dart' show SwapAmbiguousIdentityException;
 import 'package:drift/drift.dart';
+import 'package:primitives/primitives.dart';
 
 /// The package's own persistence over [BoltzSwapsDatabase].
+///
+/// Every read, watch, update and delete names the swap's network: the same
+/// provider id can exist on Bitcoin and Liquid, so the row identity is
+/// `(network, id)` and never the id alone.
 class DriftSwapRowStore implements SwapRowStore {
   final BoltzSwapsDatabase _db;
 
   DriftSwapRowStore(this._db);
+
+  String _code(Network network) => _networkCode(network);
 
   @override
   Future<void> store(SwapModel swapModel) async {
@@ -25,34 +33,43 @@ class DriftSwapRowStore implements SwapRowStore {
   }
 
   @override
-  Future<SwapModel?> fetch(String swapId) async {
+  Future<SwapModel?> fetch(Network network, String swapId) async {
     final row = await _db.managers.swaps
-        .filter((f) => f.id(swapId))
+        .filter((f) => f.network(_code(network)) & f.id(swapId))
         .getSingleOrNull();
     if (row == null) return null;
     return SwapRowMapper.fromSqlite(row);
   }
 
   @override
-  Stream<SwapModel> watch(String swapId) => _db.managers.swaps
-      .filter((f) => f.id(swapId))
+  Future<Set<String>> fetchNetworkCodes(String swapId) async {
+    final query = _db.selectOnly(_db.swaps)
+      ..addColumns([_db.swaps.network])
+      ..where(_db.swaps.id.equals(swapId));
+    return {for (final row in await query.get()) ?row.read(_db.swaps.network)};
+  }
+
+  @override
+  Stream<SwapModel> watch(Network network, String swapId) => _db.managers.swaps
+      .filter((f) => f.network(_code(network)) & f.id(swapId))
       .watchSingleOrNull()
       .map((row) => row == null ? null : SwapRowMapper.fromSqlite(row))
       .where((model) => model != null)
       .cast<SwapModel>();
 
   @override
-  Future<List<SwapModel>> fetchAll({String? walletId, bool? isTestnet}) async {
+  Future<List<SwapModel>> fetchAll({
+    String? walletId,
+    required Set<Network> networks,
+  }) async {
+    final codes = {for (final network in networks) _code(network)};
     final all = await _db.managers.swaps.filter((f) {
-      Expression<bool> expr = const Constant(true);
+      Expression<bool> expr = f.network.isIn(codes);
       if (walletId != null) {
         expr =
             expr &
             (f.sendWalletId.equals(walletId) |
                 f.receiveWalletId.equals(walletId));
-      }
-      if (isTestnet != null) {
-        expr = expr & f.isTestnet.equals(isTestnet);
       }
       return expr;
     }).get();
@@ -60,26 +77,37 @@ class DriftSwapRowStore implements SwapRowStore {
   }
 
   @override
-  Future<SwapModel?> fetchByTxId(String txId) async {
-    final row = await _db.managers.swaps
+  Future<SwapModel?> fetchByTxId({
+    required Set<Network> networks,
+    required String txId,
+  }) async {
+    final codes = {for (final network in networks) _code(network)};
+    final rows = await _db.managers.swaps
         .filter(
           (f) =>
-              f.sendTxid.equals(txId) |
-              f.receiveTxid.equals(txId) |
-              f.refundTxid.equals(txId),
+              f.network.isIn(codes) &
+              (f.sendTxid.equals(txId) |
+                  f.receiveTxid.equals(txId) |
+                  f.refundTxid.equals(txId)),
         )
         .get();
-    for (final candidate in row) {
-      if (SwapRowMapper.fromSqlite(candidate) case final model?) return model;
-    }
-    return null;
+    // Raw rows, including ones that no longer map to a model: a damaged row
+    // still names the transaction, so answering with the other match would
+    // guess which swap owns it.
+    if (rows.length > 1) throw const SwapAmbiguousIdentityException();
+    if (rows.isEmpty) return null;
+    return SwapRowMapper.fromSqlite(rows.single);
   }
 
   @override
-  Future<void> trash(String swapId) async {
-    await _db.managers.swaps.filter((f) => f.id(swapId)).delete();
+  Future<void> trash(Network network, String swapId) async {
+    await _db.managers.swaps
+        .filter((f) => f.network(_code(network)) & f.id(swapId))
+        .delete();
   }
 }
+
+String _networkCode(Network network) => network.persistenceCode;
 
 /// SwapModel <-> SwapRow. Direction is derived from the model's variant.
 class SwapRowMapper {
@@ -113,7 +141,7 @@ class SwapRowMapper {
           id: swap.id,
           type: swap.type,
           status: _backfillRefundedStatus(swap),
-          isTestnet: swap.isTestnet,
+          network: swap.network,
           keyIndex: swap.keyIndex,
           creationTime: swap.creationTime,
           receiveWalletId: receiveWalletId,
@@ -145,7 +173,7 @@ class SwapRowMapper {
           id: swap.id,
           type: swap.type,
           status: _backfillRefundedStatus(swap),
-          isTestnet: swap.isTestnet,
+          network: swap.network,
           keyIndex: swap.keyIndex,
           creationTime: swap.creationTime,
           sendWalletId: sendWalletId,
@@ -181,7 +209,7 @@ class SwapRowMapper {
           id: swap.id,
           type: swap.type,
           status: _backfillRefundedStatus(swap),
-          isTestnet: swap.isTestnet,
+          network: swap.network,
           keyIndex: swap.keyIndex,
           creationTime: swap.creationTime,
           completionTime: swap.completionTime,
@@ -217,7 +245,7 @@ extension SwapModelToSqliteX on SwapModel {
           type: swap.type,
           direction: SwapRowDirection.receive,
           status: swap.status,
-          isTestnet: swap.isTestnet,
+          network: swap.network,
           keyIndex: swap.keyIndex,
           creationTime: swap.creationTime,
           receiveWalletId: swap.receiveWalletId,
@@ -238,7 +266,7 @@ extension SwapModelToSqliteX on SwapModel {
           type: swap.type,
           direction: SwapRowDirection.send,
           status: swap.status,
-          isTestnet: swap.isTestnet,
+          network: swap.network,
           keyIndex: swap.keyIndex,
           creationTime: swap.creationTime,
           completionTime: swap.completionTime,
@@ -266,7 +294,7 @@ extension SwapModelToSqliteX on SwapModel {
           type: swap.type,
           direction: SwapRowDirection.onchain,
           status: swap.status,
-          isTestnet: swap.isTestnet,
+          network: swap.network,
           keyIndex: swap.keyIndex,
           creationTime: swap.creationTime,
           completionTime: swap.completionTime,

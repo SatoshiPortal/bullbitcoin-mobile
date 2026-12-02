@@ -1,3 +1,5 @@
+import 'package:primitives/primitives.dart';
+
 /// The production key server. Kept in the package so shell configuration is
 /// not able to accidentally drift from the protocol default.
 const recoverBullDefaultServerUrl =
@@ -7,27 +9,53 @@ const recoverBullDefaultServerUrl =
 ///
 /// Key-server traffic is intentionally restricted to HTTP onion endpoints:
 /// the selected Tor route provides the privacy boundary. Loopback HTTP is
-/// retained for local development and tests only.
-Uri validateRecoverBullServerUrl(Uri url, {bool allowLoopback = false}) {
-  if (!isValidRecoverBullServerUrl(url, allowLoopback: allowLoopback)) {
-    throw ArgumentError.value(url, 'url', 'must be an HTTP onion endpoint');
+/// retained for local development and tests only. Endpoint configuration may
+/// explicitly supply an HTTPS origin on [network] regtest; every other
+/// environment, and an unknown network, keeps the onion-only rule. User-entered
+/// URLs are validated without a network and therefore never gain that exception.
+Uri validateRecoverBullServerUrl(
+  Uri url, {
+  bool allowLoopback = false,
+  BitcoinNetwork? network,
+}) {
+  if (!isValidRecoverBullServerUrl(
+    url,
+    allowLoopback: allowLoopback,
+    network: network,
+  )) {
+    throw ArgumentError.value(
+      url,
+      'url',
+      'must be an HTTP onion endpoint, or HTTPS on regtest',
+    );
   }
   return url;
 }
 
 /// Checks user input without converting an invalid URL into a programmer Error.
-bool isValidRecoverBullServerUrl(Uri url, {bool allowLoopback = false}) {
+bool isValidRecoverBullServerUrl(
+  Uri url, {
+  bool allowLoopback = false,
+  BitcoinNetwork? network,
+}) {
   final host = url.host.toLowerCase();
   final isLoopback =
       host == 'localhost' || host == '127.0.0.1' || host == '::1';
-  final validHost = host.endsWith('.onion') || (allowLoopback && isLoopback);
+  final validOnionHost =
+      host.endsWith('.onion') || (allowLoopback && isLoopback);
   final validPort = !url.hasPort || (url.port >= 1 && url.port <= 65535);
+  final validTransport = switch (url.scheme) {
+    // Plain HTTP only reaches an onion service, or loopback for tests.
+    'http' => validOnionHost,
+    // Only the configured regtest endpoint resolver supplies this network.
+    'https' => network == BitcoinNetwork.regtest,
+    _ => false,
+  };
 
-  return !(url.scheme != 'http' ||
-      url.userInfo.isNotEmpty ||
+  return !(url.userInfo.isNotEmpty ||
       url.hasQuery ||
       url.hasFragment ||
       host.isEmpty ||
-      !validHost ||
+      !validTransport ||
       !validPort);
 }

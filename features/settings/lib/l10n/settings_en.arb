@@ -654,11 +654,7 @@
   },
   "networkRestartDialogTitle": "Restart required",
   "@networkRestartDialogTitle": {
-    "description": "Title of the dialog shown after switching to or from regtest in developer settings"
-  },
-  "networkRestartDialogMessage": "Switching to or from regtest takes effect after the app restarts. The app will now close; open it again to continue.",
-  "@networkRestartDialogMessage": {
-    "description": "Body of the restart-required dialog after switching to or from regtest"
+    "description": "Title of the dialog that asks to close and reopen the app to finish a settings change"
   },
   "networkRestartDialogAction": "Close the app",
   "@networkRestartDialogAction": {
