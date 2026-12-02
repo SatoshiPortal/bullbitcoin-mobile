@@ -5,8 +5,7 @@ import 'package:meta/meta.dart';
 /// [empty] holds no entry and [gcm] only entries of the current plugin. [esp]
 /// and [cbc] are the layouts only previous builds wrote, and [mixed] is a store
 /// holding one of them beside another layout: all three are rescued.
-/// [unknown] is kept for the wire contract and is never a fresh install.
-enum LegacyStoreFormat { empty, gcm, esp, cbc, mixed, unknown }
+enum LegacyStoreFormat { empty, gcm, esp, cbc, mixed }
 
 enum LegacyRevealStatus { authorized, rejected, locked }
 

@@ -33,7 +33,7 @@ void main() {
       expect(inspection.priorStoreHint, isFalse);
     });
 
-    for (final format in ['empty', 'gcm', 'esp', 'cbc', 'mixed', 'unknown']) {
+    for (final format in ['empty', 'gcm', 'esp', 'cbc', 'mixed']) {
       test('$format is a known classification', () {
         final inspection = LegacyChannelReply.inspection({
           'format': format,
@@ -48,7 +48,7 @@ void main() {
     test('an unknown format is refused, never treated as empty', () {
       final failure = failureOf(
         () => LegacyChannelReply.inspection({
-          'format': 'aes',
+          'format': 'unknown',
           'sourcePresent': false,
           'priorStoreHint': false,
         }),

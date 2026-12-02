@@ -79,12 +79,6 @@ void main() {
       presenceOf(await LegacyRescueProbe.inspectWith(fake)),
       LegacyRescuePresence.blocked,
     );
-
-    inspection(fake, format: LegacyStoreFormat.unknown);
-    expect(
-      presenceOf(await LegacyRescueProbe.inspectWith(fake)),
-      LegacyRescuePresence.blocked,
-    );
   });
 
   test(

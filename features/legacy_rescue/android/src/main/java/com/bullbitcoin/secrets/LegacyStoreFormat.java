@@ -7,17 +7,15 @@ import java.util.Locale;
  *
  * [EMPTY] holds no entry. [GCM] holds only entries of the current plugin.
  * [ESP] and [CBC] are the two layouts only previous builds wrote, and [MIXED]
- * is a store holding one of them beside another layout. [UNKNOWN] is kept for
- * the wire contract; the reader no longer produces it, because entries nothing
- * can open are reported per entry by the read instead.
+ * is a store holding one of them beside another layout. Entries nothing can
+ * open are reported per entry by the read, never as a format of their own.
  */
 enum LegacyStoreFormat {
     EMPTY,
     GCM,
     ESP,
     CBC,
-    MIXED,
-    UNKNOWN;
+    MIXED;
 
     /** Whether a previous build's layout is present, so the rescue applies. */
     boolean isLegacy() {

@@ -99,18 +99,6 @@ void main() {
     expect(admissionOf(await adapter.open()), isA<LegacyRescueReady>());
   });
 
-  test('a store no key accounts for is terminal', () async {
-    final fake = transport()
-      ..inspection = const LegacyInspection(
-        format: LegacyStoreFormat.unknown,
-        sourcePresent: true,
-        priorStoreHint: true,
-      );
-    final adapter = adapterFor(fake);
-
-    expect(admissionOf(await adapter.open()), isA<LegacyRescueBlocked>());
-  });
-
   test(
     'a store the normal flow owns is terminal here, not a fresh start',
     () async {

@@ -93,7 +93,6 @@ final class LegacyChannelReply {
     'esp' => LegacyStoreFormat.esp,
     'cbc' => LegacyStoreFormat.cbc,
     'mixed' => LegacyStoreFormat.mixed,
-    'unknown' => LegacyStoreFormat.unknown,
     _ => throw const LegacyRescueException('unreadable'),
   };
 

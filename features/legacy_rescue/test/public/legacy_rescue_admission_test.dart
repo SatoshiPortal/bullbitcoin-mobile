@@ -87,32 +87,6 @@ void main() {
     expect(transport.calls, ['inspect']);
   });
 
-  for (final format in [LegacyStoreFormat.unknown]) {
-    test(
-      '$format is ambiguous and asks for support, never for a reset',
-      () async {
-        final transport = FakeLegacyRescueTransport()
-          ..inspection = LegacyInspection(
-            format: format,
-            sourcePresent: true,
-            priorStoreHint: true,
-          );
-
-        final admission = await admit(transport);
-
-        expect(
-          admission,
-          isA<LegacyStoreBlocked>().having(
-            (a) => a.reason,
-            'reason',
-            LegacyStoreBlockedReason.storeAmbiguous,
-          ),
-        );
-        expect(transport.calls, ['inspect']);
-      },
-    );
-  }
-
   for (final format in [LegacyStoreFormat.esp]) {
     test('$format is admitted with its PIN state and seed count', () async {
       final transport = FakeLegacyRescueTransport()

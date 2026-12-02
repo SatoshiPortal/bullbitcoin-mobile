@@ -38,9 +38,6 @@ final class LegacyStoreNotApplicable extends LegacyStoreAdmission {
 enum LegacyStoreBlockedReason {
   /// A previous install left data but no readable secure store.
   storeMissing,
-
-  /// The store holds entries no existing key or keyset accounts for.
-  storeAmbiguous,
 }
 
 /// The rescue must not run and must not be replaced by a confirmation or a
@@ -59,20 +56,13 @@ final class LegacyStoreReadable extends LegacyStoreAdmission {
 }
 
 /// The inspection-only classification behind [LegacyRescuePresence].
-enum _StoreKind {
-  freshInstall,
-  modernStore,
-  legacyStore,
-  missingStore,
-  ambiguousStore,
-}
+enum _StoreKind { freshInstall, modernStore, legacyStore, missingStore }
 
 _StoreKind _kindOf(LegacyInspection inspection) => switch (inspection.format) {
   LegacyStoreFormat.empty when inspection.priorStoreHint =>
     _StoreKind.missingStore,
   LegacyStoreFormat.empty => _StoreKind.freshInstall,
   LegacyStoreFormat.gcm => _StoreKind.modernStore,
-  LegacyStoreFormat.unknown => _StoreKind.ambiguousStore,
   LegacyStoreFormat.esp ||
   LegacyStoreFormat.cbc ||
   LegacyStoreFormat.mixed => _StoreKind.legacyStore,
@@ -82,8 +72,7 @@ LegacyRescuePresence _presenceOf(_StoreKind kind) => switch (kind) {
   _StoreKind.freshInstall ||
   _StoreKind.modernStore => LegacyRescuePresence.normal,
   _StoreKind.legacyStore => LegacyRescuePresence.legacyCandidate,
-  _StoreKind.missingStore ||
-  _StoreKind.ambiguousStore => LegacyRescuePresence.blocked,
+  _StoreKind.missingStore => LegacyRescuePresence.blocked,
 };
 
 /// Answers, from any engine and without opening a historical seed, whether this device still holds a previous install's seeds.
@@ -370,8 +359,8 @@ final class _LegacyRescueOpening {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        final kind = _kindOf(value);
-        if (kind != _StoreKind.legacyStore) return Ok(_classified(kind));
+        final settled = _settled(_kindOf(value));
+        if (settled != null) return Ok(settled);
         if (_cancelled) return const Err(LegacyRescueUnavailableFailure());
         switch (await _reader.prepare()) {
           // A zero-seed store is refused before any rescue exists; the opening
@@ -400,7 +389,9 @@ final class _LegacyRescueOpening {
     }
   }
 
-  static LegacyStoreAdmission _classified(_StoreKind kind) => switch (kind) {
+  /// The admission the inspection alone decides, or null for a legacy store,
+  /// which is admitted only once it has been prepared.
+  static LegacyStoreAdmission? _settled(_StoreKind kind) => switch (kind) {
     _StoreKind.freshInstall => const LegacyStoreNotApplicable(
       LegacyStoreNotApplicableReason.freshInstall,
     ),
@@ -410,13 +401,7 @@ final class _LegacyRescueOpening {
     _StoreKind.missingStore => const LegacyStoreBlocked(
       LegacyStoreBlockedReason.storeMissing,
     ),
-    _StoreKind.ambiguousStore => const LegacyStoreBlocked(
-      LegacyStoreBlockedReason.storeAmbiguous,
-    ),
-    // Only a legacy store is admitted; the callers above never reach here.
-    _StoreKind.legacyStore => const LegacyStoreBlocked(
-      LegacyStoreBlockedReason.storeAmbiguous,
-    ),
+    _StoreKind.legacyStore => null,
   };
 
   Future<Result<void, LegacyRescueFailure>> cancel() {
