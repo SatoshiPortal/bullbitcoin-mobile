@@ -466,7 +466,8 @@ final class _NativeSyncOperation
         WriterSyncOperation,
         WriterSyncMutation,
         WriterSyncChanges,
-        WriterSyncSpendObservation {
+        WriterSyncSpendObservation,
+        WriterSyncCoverage {
   Map<String, Set<String>> _trackedSpends = {};
   @override
   Set<String> observedSpendTransactions = {};
@@ -481,6 +482,8 @@ final class _NativeSyncOperation
   bool mayHaveMutated = false;
   @override
   bool hasChanges = true;
+  @override
+  bool get coversPartOfWallet => params.targets.isNotEmpty;
   final SyncParams params;
   Result<SyncCompletion, SyncFailure>? result;
   String? cacheDiagnostics;

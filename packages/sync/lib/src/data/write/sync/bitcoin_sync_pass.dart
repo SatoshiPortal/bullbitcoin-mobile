@@ -123,10 +123,12 @@ Future<SyncPassOutcome> bitcoinSyncPass(
         update.dispose();
       }
       final presence = _targetPresence(wallet, coverage.targets, observations);
-      reportChanges(store.persist());
+      // As in a whole-wallet pass, spend evidence reads this pass's staged
+      // deltas, so it is taken before they are persisted.
       final evidence = cleanStage
           ? _spendEvidence(wallet, trackedSpends)
           : null;
+      reportChanges(store.persist());
       if (evidence != null) reportSpendEvidence(evidence);
       return SyncPassOutcome(
         Ok(

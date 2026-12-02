@@ -178,7 +178,13 @@ final class WriterSession {
         if (operation case final WriterSyncSpendObservation observer) {
           observer.trackSpendTransactions(tracked);
         }
-        gates.requireValidation(key);
+        // A pass over part of the wallet proves nothing about the rest: only
+        // a whole-wallet pass may ask every tracked spend to be seen again.
+        final partial = switch (operation) {
+          WriterSyncCoverage(:final coversPartOfWallet) => coversPartOfWallet,
+          _ => false,
+        };
+        if (!partial) gates.requireValidation(key);
       } finally {
         gates.close();
       }
