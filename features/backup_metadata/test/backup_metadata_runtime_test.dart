@@ -2383,6 +2383,49 @@ void main() {
     },
   );
 
+  test('R2 status and summary wait for a blocked run', () async {
+    storage = MemoryBackupStorage(destination: BackupDestination.folder);
+    await enable();
+    final blocked = Completer<void>();
+    final release = Completer<void>();
+    var listings = 0;
+    storage.onList = () async {
+      if (++listings == 1) {
+        blocked.complete();
+        await release.future;
+      }
+    };
+    final shared = BackupMetadataRepositoryImpl(
+      store: BackupMetadataStore(
+        path: path,
+        key: testJournalKey,
+        lockTimeout: const Duration(milliseconds: 200),
+      ),
+      inventory: inventory,
+      labels: labels,
+      secrets: secrets,
+      codec: const _Codec(),
+      storages: [storage],
+    );
+    final running = RunBackupUsecase(shared).execute();
+    await blocked.future;
+    final status = shared.status();
+    final summary = shared.summary();
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    release.complete();
+    expect(await running, isA<Ok<BackupRunStatus, BackupMetadataFailure>>());
+    expect(
+      await status,
+      isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      reason: 'status must not contend with an in-process run',
+    );
+    expect(
+      await summary,
+      isA<Ok<BackupSummary, BackupMetadataFailure>>(),
+      reason: 'summary must not contend with an in-process run',
+    );
+  });
+
   test('separate isolates serialize access to the same state path', () async {
     final acquired = Completer<void>();
     final release = Completer<void>();
