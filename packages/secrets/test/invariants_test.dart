@@ -30,6 +30,37 @@ List<ImportDirective> _forbiddenDomainBip39Imports(String source) {
   return forbidden;
 }
 
+/// Cross-module directives a file may not use: `public/` may import
+/// `crypto/crypto.dart`, never `crypto/signers/bitcoin_signer.dart`. Imports and
+/// exports are both checked, because an export republishes the target too.
+/// [mine] is the module directory the file lives in, or null for the package
+/// barrel, whose every `src/` directive must name an entry point.
+List<String> _crossModuleOffenders(
+  String filePath,
+  String? mine,
+  String source,
+) {
+  const modules = {'public', 'crypto', 'data', 'domain', 'widgets', 'testing'};
+  final offenders = <String>[];
+  for (final m in RegExp(
+    r"(?:import|export) 'package:secrets/src/([^']+)'",
+  ).allMatches(source)) {
+    final path = m.group(1)!;
+    final target = path.split('/').first;
+    if (target == mine || !modules.contains(target)) continue;
+    // The one upward directive: a sealed widget wraps the handle it draws for,
+    // and `public/` has no entry point — it is the top.
+    if (mine == 'widgets' &&
+        {'public/secret.dart', 'public/extensions.dart'}.contains(path)) {
+      continue;
+    }
+    if (path != '$target/$target.dart') {
+      offenders.add('$filePath → $path');
+    }
+  }
+  return offenders;
+}
+
 final class _FailureConstructions extends RecursiveAstVisitor<void> {
   final Set<String> failures;
   final names = <String>{};
@@ -151,41 +182,47 @@ void main() {
     expect(forwards, greaterThanOrEqualTo(arrows));
   });
 
-  test('cross-module imports go through the module entry point', () {
-    // Dart has no directory-level visibility, so this is what makes
-    // "one file per module fronts the others" a rule rather than a
-    // habit: `public/` may import `crypto/crypto.dart`; if it reaches for
-    // `crypto/signers/bitcoin_signer.dart`, this fails. Inside a module,
-    // files import each other freely — that is the implementation.
-    const modules = {
-      'public',
-      'crypto',
-      'data',
-      'domain',
-      'widgets',
-      'testing',
-    };
-    final offenders = <String>[];
-    for (final file in sources) {
-      final mine = moduleOf(file);
-      for (final m in RegExp(
-        r"import 'package:secrets/src/([^']+)'",
-      ).allMatches(code(file.readAsStringSync()))) {
-        final path = m.group(1)!;
-        final target = path.split('/').first;
-        if (target == mine || !modules.contains(target)) continue;
-        // The one upward import: a sealed widget wraps the handle it draws
-        // for, and `public/` has no entry point — it is the top.
-        if (mine == 'widgets' &&
-            {'public/secret.dart', 'public/extensions.dart'}.contains(path)) {
-          continue;
-        }
-        if (path != '$target/$target.dart') {
-          offenders.add('${file.path} → $path');
-        }
-      }
+  test(
+    'cross-module imports and exports go through the module entry point',
+    () {
+      // Dart has no directory-level visibility, so this is what makes
+      // "one file per module fronts the others" a rule rather than a
+      // habit: `public/` may import `crypto/crypto.dart`; if it reaches for
+      // `crypto/signers/bitcoin_signer.dart`, this fails. Inside a module,
+      // files import each other freely — that is the implementation. An export
+      // republishes the target just as an import reaches it, so both directives
+      // are checked.
+      final offenders = [
+        for (final file in sources)
+          ..._crossModuleOffenders(
+            file.path,
+            moduleOf(file),
+            code(file.readAsStringSync()),
+          ),
+      ];
+      expect(offenders, isEmpty);
+    },
+  );
+
+  test('a cross-module export of an implementation file is caught', () {
+    expect(
+      _crossModuleOffenders(
+        'lib/src/public/widgets.dart',
+        'public',
+        "export 'package:secrets/src/widgets/painted_text.dart' "
+            'show PaintedMnemonic;',
+      ),
+      ['lib/src/public/widgets.dart → widgets/painted_text.dart'],
+    );
+    for (final allowed in [
+      "export 'package:secrets/src/widgets/widgets.dart' show PaintedMnemonic;",
+      "import 'package:secrets/src/domain/domain.dart' show Result;",
+    ]) {
+      expect(
+        _crossModuleOffenders('lib/src/public/widgets.dart', 'public', allowed),
+        isEmpty,
+      );
     }
-    expect(offenders, isEmpty);
   });
 
   test(
@@ -352,6 +389,8 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'SwapKeychain',
       // sealed display: the only way words reach a screen, built via `secret.widgets`
       'MnemonicView', 'MnemonicChallenge', 'MnemonicTile', 'SecretWidgets',
+      // the painter a member owning its own words composes; it hands back no text
+      'PaintedMnemonic',
       // what generate takes: a closed set, never an int
       'MnemonicLength',
       // the BIP39 wordlist a mnemonic is written in, so consumers need not import bip39

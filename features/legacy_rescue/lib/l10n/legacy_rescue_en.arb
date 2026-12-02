@@ -1,0 +1,117 @@
+{
+  "@@locale": "en",
+  "rescuePinTitle": "Enter your PIN",
+  "@rescuePinTitle": {
+    "description": "Title of the historical PIN gate shown before the legacy backup view"
+  },
+  "rescuePinMessage": "Your old wallets are protected by a PIN. Enter it to open the read-only backup view.",
+  "@rescuePinMessage": {
+    "description": "Explains why the historical PIN is asked on the legacy backup gate"
+  },
+  "rescuePinShow": "Show PIN",
+  "@rescuePinShow": {
+    "description": "Toggles the visibility of the digits being entered on the legacy PIN gate"
+  },
+  "rescuePinHide": "Hide PIN",
+  "@rescuePinHide": {
+    "description": "Toggles the visibility of the digits being entered on the legacy PIN gate"
+  },
+  "rescuePinSemantics": "PIN entry",
+  "@rescuePinSemantics": {
+    "description": "Accessibility name of the PIN dots control on the legacy PIN gate"
+  },
+  "rescuePinScrambleHint": "Scramble keypad",
+  "@rescuePinScrambleHint": {
+    "description": "Accessibility name of the keypad scramble control on the legacy PIN gate"
+  },
+  "rescuePinForgot": "Forgot your PIN? Contact support",
+  "@rescuePinForgot": {
+    "description": "Support entry point on the legacy PIN gate; no reset or delete exists"
+  },
+  "rescueUnlock": "Unlock",
+  "@rescueUnlock": {
+    "description": "Submit button of the legacy PIN gate"
+  },
+  "rescuePinWrong": "That PIN is not correct. Try again.",
+  "@rescuePinWrong": {
+    "description": "Shown after a rejected historical PIN"
+  },
+  "rescuePinLocked": "Too many attempts. Try again in {seconds} seconds.",
+  "@rescuePinLocked": {
+    "description": "Shown when the native historical PIN check reports a remaining cooldown",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "rescuePinUnavailable": "The PIN could not be checked. Try again, or contact support.",
+  "@rescuePinUnavailable": {
+    "description": "Shown when the PIN check itself fails for a reason other than a wrong PIN"
+  },
+  "rescueTitle": "Back up your recovery phrases",
+  "@rescueTitle": {
+    "description": "Title of the legacy backup screen"
+  },
+  "rescueIntro": "These are the recovery phrases saved by the version you are upgrading from. Write them down exactly as shown.",
+  "@rescueIntro": {
+    "description": "Read-only notice at the top of the legacy backup screen"
+  },
+  "rescueDoNotUninstallYetTitle": "Do not uninstall yet",
+  "@rescueDoNotUninstallYetTitle": {
+    "description": "Warning title on the readable legacy backup screen"
+  },
+  "rescueDoNotUninstallYetMessage": "Write down every recovery phrase before you uninstall the app.",
+  "@rescueDoNotUninstallYetMessage": {
+    "description": "Warning body on the readable legacy backup screen"
+  },
+  "rescueWalletNumber": "Wallet {number}",
+  "@rescueWalletNumber": {
+    "description": "Heading of one numbered wallet card; the number is a display ordinal only",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rescuePrivacyUnavailable": "Screen protection is unavailable, so the recovery phrase stays hidden.",
+  "@rescuePrivacyUnavailable": {
+    "description": "Shown inside a sealed region when screen capture protection was refused"
+  },
+  "rescuePinProtectionUnavailable": "Screen protection is unavailable, so the PIN stays hidden.",
+  "@rescuePinProtectionUnavailable": {
+    "description": "Shown on the historical PIN gate when screen capture protection was refused before revealing the digits"
+  },
+  "rescuePrivacyRetry": "Try again",
+  "@rescuePrivacyRetry": {
+    "description": "Retries acquiring screen capture protection before a secret is drawn"
+  },
+  "rescueDoNotUninstallWarningTitle": "Do not uninstall this app",
+  "@rescueDoNotUninstallWarningTitle": {
+    "description": "Warning title on the terminal unreadable or ambiguous screen"
+  },
+  "rescueDoNotUninstallWarningMessage": "Contact support. Do not uninstall the app, erase its data or reset your phone.",
+  "@rescueDoNotUninstallWarningMessage": {
+    "description": "Warning body on the terminal unreadable or ambiguous screen"
+  },
+  "rescueContactSupport": "Contact support",
+  "@rescueContactSupport": {
+    "description": "Support button label on the legacy backup screens"
+  },
+  "rescueUnexpectedMessage": "Something went wrong. Try again, or contact support.",
+  "@rescueUnexpectedMessage": {
+    "description": "Generic message for an unexpected failure; never a developer detail"
+  },
+  "rescueShowPhrase": "Show recovery phrase",
+  "@rescueShowPhrase": {
+    "description": "Shows one wallet recovery phrase on the legacy backup screen"
+  },
+  "rescueHidePhrase": "Hide recovery phrase",
+  "@rescueHidePhrase": {
+    "description": "Hides one wallet recovery phrase on the legacy backup screen"
+  },
+  "rescuePassphraseWarning": "A passphrase is also required to restore this wallet. The words alone are not enough.",
+  "@rescuePassphraseWarning": {
+    "description": "Caveat shown when a revealed recovery phrase also needs a passphrase; never displays the passphrase value"
+  }
+}

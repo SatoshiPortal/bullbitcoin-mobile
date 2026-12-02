@@ -238,6 +238,7 @@ Rules:
 
 ## Dependencies (pubspec)
 
+- **Minimize platform-specific native code.** Before adding Java, Kotlin, Objective-C, Swift, C++ or another per-platform implementation, search pub.dev for a trustworthy, maintained package that satisfies the requirement and evaluate it against this repo's security and dependency rules. If no suitable Dart/Flutter package exists, prefer a shared Rust implementation exposed through the repository's existing Rust bindings over separate platform-native implementations. Keep unavoidable platform glue as thin as possible and document why the pub.dev and Rust alternatives do not fit.
 - **GitHub refs only, never `path:` deps.** All cross-repo packages are pinned via `git: { url, ref }` ([example](pubspec.yaml#L11-L14)).
 - **Our Rust bindings live in this repo.** `packages/rust_bindings` (Boltz, LWK, BWK, BBQR, BitBox, verify_tx; one native library, `rust_lib_bull_sdk`) and `packages/onion` replaced the bull_sdk repository and its binding repositories on 2026-11-17: change them here, never in those repositories, and regenerate with `make rust-bindings-codegen` / `make onion-codegen`. Their upstream libraries (boltz-rust, LWK, BWK, bbqr-rust, bitbox-api-rs, BDK, payjoin) stay pinned by revision in Cargo.toml or pubspec.
 - Adding a dep? Bump `pubspec.yaml`, run `make deps`, commit `pubspec.lock` in the same commit.
