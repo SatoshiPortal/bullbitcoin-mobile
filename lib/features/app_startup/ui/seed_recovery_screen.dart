@@ -1,11 +1,65 @@
 import 'dart:convert';
 
 import 'package:bb_mobile/core/themes/app_theme.dart';
+import 'package:bb_mobile/core/utils/constants.dart';
 import 'package:bb_mobile/core/widgets/buttons/button.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+final _seedRecordKey = RegExp(r'^seed_');
+final _fingerprintRecordKey = RegExp(r'^[0-9a-fA-F]{8}$');
+final _walletRecordKey = RegExp(r'^(?:tn::)?[0-9a-fA-F]{8}_[A-Za-z0-9]+$');
+
+Map<String, String> parseRecoveredSeeds(
+  Map<String, String> entries,
+  List<String> failedKeys,
+) {
+  final parsedSeeds = <String, String>{};
+  for (final pattern in [
+    _seedRecordKey,
+    _fingerprintRecordKey,
+    _walletRecordKey,
+  ]) {
+    final keys = entries.keys.where(pattern.hasMatch).toList()..sort();
+    for (final key in keys) {
+      final value = entries[key] ?? '';
+      Object? json;
+      try {
+        json = jsonDecode(value);
+      } on FormatException {
+        json = null;
+      }
+
+      List<String> words = [];
+      if (pattern == _seedRecordKey) {
+        if (json is Map && json['mnemonicWords'] is List) {
+          final stored = json['mnemonicWords'] as List;
+          words = stored.whereType<String>().toList();
+          if (words.length != stored.length) words = [];
+        } else if (json == null && !value.contains(RegExp(r'[^a-z\s]'))) {
+          words = value.trim().split(RegExp(r'\s+'));
+        }
+      } else if (json is Map) {
+        final mnemonic = json['mnemonic'];
+        if (mnemonic is String && mnemonic.trim().isNotEmpty) {
+          words = mnemonic.trim().split(RegExp(r'\s+'));
+        } else if (pattern == _walletRecordKey) {
+          continue;
+        }
+      }
+
+      if (words.length < 12 || words.length > 24) {
+        failedKeys.add(key);
+        continue;
+      }
+      final phrase = words.join(' ');
+      if (!parsedSeeds.containsValue(phrase)) parsedSeeds[key] = phrase;
+    }
+  }
+  return parsedSeeds;
+}
 
 class SeedRecoveryScreen extends StatefulWidget {
   const SeedRecoveryScreen({super.key});
@@ -33,6 +87,14 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
       _isLoading = true;
       _error = null;
     });
+
+    if (DateTime.now().isAfter(SettingsConstants.buildExpirationTime)) {
+      setState(() {
+        _error = 'This release is expired';
+        _isLoading = false;
+      });
+      return;
+    }
 
     try {
       print('DEBUG: Starting seed recovery');
@@ -67,104 +129,20 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
         return;
       }
 
-      // Parse seed JSON to extract mnemonic words
-      final parsedSeeds = <String, String>{};
       final failedSeeds = <String>[];
-      int totalSeedCount = 0;
-
-      for (final entry in seeds.entries) {
-        if (entry.key == '__DEBUG_LOG__') continue;
-        if (!entry.key.startsWith('seed_')) continue;
-
-        totalSeedCount++;
-        print('DEBUG: ==========================================');
-        print('DEBUG: Processing seed: ${entry.key}');
-
-        bool isValidMnemonic = false;
-
-        try {
-          // Try to parse as JSON (SeedModel format)
-          final jsonData = jsonDecode(entry.value);
-
-          if (jsonData is Map) {
-            print('DEBUG: JSON keys: ${jsonData.keys.toList()}');
-
-            if (jsonData.containsKey('mnemonicWords')) {
-              // Extract mnemonic words and join them
-              final words = (jsonData['mnemonicWords'] as List).cast<String>();
-              print(
-                'DEBUG: Found mnemonicWords array with ${words.length} words',
-              );
-
-              if (words.length >= 12 && words.length <= 24) {
-                parsedSeeds[entry.key] = words.join(' ');
-                isValidMnemonic = true;
-                print(
-                  'DEBUG: ✓ Successfully extracted valid mnemonic (${words.length} words)',
-                );
-              } else {
-                print(
-                  'DEBUG: ✗ Invalid word count: ${words.length} (expected 12-24)',
-                );
-              }
-            } else {
-              print('DEBUG: ✗ JSON does not contain mnemonicWords key');
-            }
-          } else {
-            print('DEBUG: ✗ Parsed JSON is not a Map');
-          }
-        } catch (e) {
-          print('DEBUG: ✗ JSON parsing failed');
-
-          // Check if it might be a raw mnemonic (space-separated words)
-          final words = entry.value.trim().split(RegExp(r'\s+'));
-          if (words.length >= 12 &&
-              words.length <= 24 &&
-              !entry.value.contains(RegExp(r'[^a-z\s]'))) {
-            print(
-              'DEBUG: Raw mnemonic format detected (${words.length} words)',
-            );
-            parsedSeeds[entry.key] = entry.value;
-            isValidMnemonic = true;
-            print('DEBUG: ✓ Treating as valid raw mnemonic');
-          } else {
-            print('DEBUG: ✗ Does not look like valid mnemonic format');
-            print('DEBUG:   - Word count: ${words.length}');
-          }
-        }
-
-        if (!isValidMnemonic) {
-          failedSeeds.add(entry.key);
-          print('DEBUG: ✗ FAILED to extract valid mnemonic for ${entry.key}');
-        }
-
-        print('DEBUG: ==========================================');
-      }
-
-      print('DEBUG: FINAL SUMMARY:');
-      print('DEBUG: Total seeds found: $totalSeedCount');
-      print('DEBUG: Successfully parsed: ${parsedSeeds.length}');
-      print('DEBUG: Failed to parse: ${failedSeeds.length}');
-      if (failedSeeds.isNotEmpty) {
-        print('DEBUG: Failed seed keys: ${failedSeeds.join(", ")}');
-      }
+      final parsedSeeds = parseRecoveredSeeds(seeds, failedSeeds);
+      final totalSeedCount = parsedSeeds.length + failedSeeds.length;
 
       if (parsedSeeds.isEmpty) {
         final message = totalSeedCount > 0
             ? 'Found $totalSeedCount seed${totalSeedCount > 1 ? 's' : ''} but recovery failed.\n\nThe seed data could not be decrypted or parsed correctly.\n\nPress "View Debug Log" for detailed diagnostic information.'
-            : 'No seed keys found (keys starting with "seed_").\n\nPress "View Debug Log" to see what was searched.';
+            : 'No wallet records found.\n\nPress "View Debug Log" to see what was searched.';
 
         setState(() {
           _error = message;
           _isLoading = false;
         });
         return;
-      }
-
-      if (failedSeeds.isNotEmpty) {
-        print(
-          'WARNING: Some seeds could not be recovered: ${failedSeeds.join(", ")}',
-        );
       }
 
       setState(() {
@@ -229,6 +207,7 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
     );
 
     if (confirmed != true) return;
+    if (DateTime.now().isAfter(SettingsConstants.buildExpirationTime)) return;
 
     try {
       // Get FlutterSecureStorage from the locator

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bb_mobile/bloc_observer.dart';
 import 'package:bb_mobile/core/themes/app_theme.dart';
+import 'package:bb_mobile/core/utils/constants.dart';
 import 'package:bb_mobile/core/utils/logger.dart';
 import 'package:bb_mobile/features/app_startup/presentation/bloc/app_startup_bloc.dart';
 import 'package:bb_mobile/features/app_startup/ui/app_startup_widget.dart';
@@ -17,8 +18,7 @@ Future<void> main() async {
 
       // Build expiration check
       final now = DateTime.now();
-      final expirationTime = DateTime(2026, 5, 28, 23, 59);
-      if (now.isAfter(expirationTime)) {
+      if (now.isAfter(SettingsConstants.buildExpirationTime)) {
         runApp(const BuildExpiredScreen());
         return;
       }
