@@ -210,14 +210,14 @@ Local path crates are shown and their own manifests are inventoried separately. 
 
 | Manifest | Crate | Scope | Constraint / source |
 | --- | --- | --- | --- |
-| [`onion`](packages/onion/rust/Cargo.toml) | `arti-client` | `runtime` | `0.48.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `arti-client` | `runtime` | `0.49.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `futures` | `runtime` | `0.3` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `thiserror` | `runtime` | `2` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tokio` | `runtime` | `1` |
-| [`onion`](packages/onion/rust/Cargo.toml) | `tor-error` | `runtime` | `0.48.0` |
-| [`onion`](packages/onion/rust/Cargo.toml) | `tor-rtcompat` | `runtime` | `0.48.0` |
-| [`onion`](packages/onion/rust/Cargo.toml) | `tor-socksproto` | `runtime` | `0.48.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `tor-error` | `runtime` | `0.49.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `tor-rtcompat` | `runtime` | `0.49.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `tor-socksproto` | `runtime` | `0.49.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tracing` | `runtime` | `0.1` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tokio` | `dev` | `1` |
 | [`rust_lib_bull_sdk`](packages/rust_bindings/rust/Cargo.toml) | `bbqr` | `runtime` | `git (see below)` |
