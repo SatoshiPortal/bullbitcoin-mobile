@@ -167,13 +167,7 @@ class PaymentSceneText {
     final incoming = direction == BullPaymentDirection.incoming;
     final exiting = network == BullPaymentNetwork.arkExit;
     final fallback = network.isSetup
-        ? switch (phase) {
-            BullPaymentPhase.initiated => l10n.paymentTagPreparing,
-            BullPaymentPhase.sending => l10n.setupTagInProgress,
-            BullPaymentPhase.success =>
-              steps.isEmpty ? l10n.setupTagComplete : steps.last,
-            BullPaymentPhase.failed => l10n.paymentTagFailed,
-          }
+        ? ''
         : switch (phase) {
             BullPaymentPhase.initiated => l10n.paymentTagPreparing,
             BullPaymentPhase.sending =>
@@ -191,11 +185,13 @@ class PaymentSceneText {
             BullPaymentPhase.failed => l10n.paymentTagFailed,
           };
     return PaymentSceneText(
-      descriptor: descriptor != null && descriptor.isNotEmpty
+      descriptor: network.isSetup
+          ? ''
+          : descriptor != null && descriptor.isNotEmpty
           ? descriptor
           : switch (network) {
-              BullPaymentNetwork.appSetup => l10n.appSetupDescriptor,
-              BullPaymentNetwork.walletSetup => l10n.walletSetupDescriptor,
+              BullPaymentNetwork.appSetup ||
+              BullPaymentNetwork.walletSetup => '',
               BullPaymentNetwork.bitcoin => l10n.paymentNetworkBitcoin,
               BullPaymentNetwork.lightning => l10n.paymentNetworkLightning,
               BullPaymentNetwork.liquid => l10n.paymentNetworkLiquid,
@@ -204,7 +200,11 @@ class PaymentSceneText {
               BullPaymentNetwork.boltz => l10n.paymentNetworkBoltz,
               BullPaymentNetwork.payjoin => l10n.paymentNetworkPayjoin,
             },
-      tag: statusTag == null || statusTag.isEmpty ? fallback : statusTag,
+      tag: network.isSetup
+          ? ''
+          : statusTag == null || statusTag.isEmpty
+          ? fallback
+          : statusTag,
       steps: steps,
     );
   }
@@ -281,6 +281,7 @@ class PaymentScenes {
       gx,
       palette,
       text,
+      showLabels: !network.isSetup,
       alert:
           setup?.fault == true ||
           phase == BullPaymentPhase.failed &&
@@ -290,6 +291,11 @@ class PaymentScenes {
       case BullPaymentNetwork.appSetup:
       case BullPaymentNetwork.walletSetup:
         canvas.save();
+        final placement = _SetupPlacement(
+          canvas,
+          '$network|${size.width}|${size.height}|${setup.hashCode}',
+        );
+        _setupPlacement[canvas] = placement;
         final tilt =
             reduced ||
                 setup?.fault == true ||
@@ -326,6 +332,8 @@ class PaymentScenes {
           assert(false, 'Setup network requires matching setup scene details.');
           _cross(canvas, const Offset(168, 322), palette.failure, 6);
         }
+        _setupPlacement[canvas] = null;
+        placement.finish(canvas, phase, elapsed, palette, steps);
         canvas.restore();
       case BullPaymentNetwork.bitcoin:
         _bitcoin(
@@ -404,6 +412,7 @@ Paint _stroke(Color c, double width) => Paint()
   ..strokeJoin = StrokeJoin.miter;
 void _line(Canvas c, List<Offset> points, Color color, double width) {
   if (points.isEmpty) return;
+  _setupPlacement[c]?.stroke(c, points, width);
   final path = Path()..moveTo(points.first.dx, points.first.dy);
   for (final p in points.skip(1)) {
     path.lineTo(p.dx, p.dy);
@@ -424,6 +433,11 @@ void _text(
   double width = 120,
 }) {
   if (text.isEmpty) return;
+  final setup = _setupPlacement[c];
+  if (setup != null) {
+    setup.label(c, text, at, color, size, right ? _Align.right : align, width);
+    return;
+  }
   final builder =
       ParagraphBuilder(
           ParagraphStyle(
@@ -560,6 +574,7 @@ void _chrome(
   PaymentAnimationPalette p,
   PaymentSceneText text, {
   required bool alert,
+  bool showLabels = true,
 }) {
   final grid = Path();
   for (var x = gx * 10; x < 336; x += 24) {
@@ -586,6 +601,7 @@ void _chrome(
       2,
     );
   }
+  if (!showLabels) return;
   _text(
     c,
     text.descriptor.toUpperCase(),
@@ -634,15 +650,18 @@ void _badge(
   required String key,
   required List<Rect> Function() ink,
   Offset preferred = const Offset(168, 320),
+  ({Offset center, double size})? solved,
 }) {
   final kind = _badgeKind(phase, s);
   if (kind == null) return;
   final t = _progress(elapsed, start, start + .5);
   if (t <= 0) return;
-  final spot = _badgeSpots.putIfAbsent(
-    '$key|${kind.name}',
-    () => placePaymentBadge(ink(), preferred: preferred),
-  );
+  final spot =
+      solved ??
+      _badgeSpots.putIfAbsent(
+        '$key|${kind.name}',
+        () => placePaymentBadge(ink(), preferred: preferred),
+      );
   final a = _out(t), light = kind != _BadgeKind.fail;
   c.save();
   c.translate(spot.center.dx, spot.center.dy);
@@ -1968,8 +1987,10 @@ void _trace(
 void _dash(Canvas c, List<Offset> points, Color color, [double width = 1]) =>
     _dashed(c, points, 0, _length(points), color, width);
 
-void _face(Canvas c, List<Offset> points, Color fill) =>
-    c.drawPath(Path()..addPolygon(points, true), _fill(fill));
+void _face(Canvas c, List<Offset> points, Color fill) {
+  _setupPlacement[c]?.face(c, points);
+  c.drawPath(Path()..addPolygon(points, true), _fill(fill));
+}
 
 void _section(Canvas c, List<Offset> quad, Color ink, double elapsed) {
   for (var i = 1; i <= 6; i++) {
@@ -1992,32 +2013,197 @@ void _cross(Canvas c, Offset at, Color color, double radius) {
   }
 }
 
-void _smallSuccess(
-  Canvas c,
-  BullPaymentPhase phase,
-  PaymentAnimationPalette p,
-  _Steps s,
-  Offset at,
-  double elapsed,
-) {
-  if (phase != BullPaymentPhase.success) return;
-  // Reuse the family tick in a 36-unit box at the selected clear corner.
-  c.save();
-  c.translate(at.dx, at.dy);
-  c.scale(36 / 64);
-  c.translate(-168, -320);
-  _badge(
-    c,
-    phase,
-    elapsed,
-    .4,
-    p,
-    s,
-    key: 'setup-small-success',
-    ink: () => [],
-  );
-  c.restore();
+final _setupPlacement = Expando<_SetupPlacement>();
+final _setupLabelSizes = <(String, double), Size>{};
+final _setupLabelSpots = <String, List<(Rect, PaymentLabelSide)>>{};
+final _setupBadgeSpots = <String, ({Offset center, double size})>{};
+
+/// Cache entry counts for setup geometry tests.
+({int sizes, int labels, int badges}) get debugSetupCacheSizes => (
+  sizes: _setupLabelSizes.length,
+  labels: _setupLabelSpots.length,
+  badges: _setupBadgeSpots.length,
+);
+
+/// Geometry of the last setup paint, populated only with assertions enabled.
+({List<Rect> labels, List<Rect> obstacles, Rect? badge})? debugSetupGeometry;
+
+class _SetupPlacement {
+  final String key;
+  final double unit;
+  final double originX;
+  final double originY;
+  final obstacles = <Rect>[];
+  final labels =
+      <
+        ({
+          String text,
+          Offset at,
+          Color color,
+          double size,
+          _Align align,
+          double width,
+        })
+      >[];
+  Offset? badge;
+
+  _SetupPlacement(Canvas canvas, this.key)
+    : unit = canvas.getTransform()[0],
+      originX = canvas.getTransform()[12],
+      originY = canvas.getTransform()[13];
+
+  List<Offset> logical(Canvas canvas, List<Offset> points) {
+    final m = canvas.getTransform();
+    return [
+      for (final point in points)
+        Offset(
+          (m[0] * point.dx + m[4] * point.dy + m[12] - originX) / unit,
+          (m[1] * point.dx + m[5] * point.dy + m[13] - originY) / unit,
+        ),
+    ];
+  }
+
+  void stroke(Canvas canvas, List<Offset> points, double width) {
+    if (points.length < 2) return;
+    obstacles.addAll(strokeBoxes(logical(canvas, points), size: width + 2));
+  }
+
+  void face(Canvas canvas, List<Offset> points) {
+    if (points.isEmpty) return;
+    obstacles.add(
+      (Path()..addPolygon(logical(canvas, points), true)).getBounds(),
+    );
+  }
+
+  void label(
+    Canvas canvas,
+    String text,
+    Offset at,
+    Color color,
+    double size,
+    _Align align,
+    double width,
+  ) {
+    labels.add((
+      text: text,
+      at: logical(canvas, [at]).single,
+      color: color,
+      size: size,
+      align: align,
+      width: width,
+    ));
+  }
+
+  Size measure(String text, double size) =>
+      _setupLabelSizes.putIfAbsent((text, size), () {
+        final paragraph =
+            (ParagraphBuilder(
+                ParagraphStyle(
+                  fontFamily: 'League Spartan',
+                  fontSize: size,
+                  fontWeight: FontWeight.w700,
+                  maxLines: 1,
+                ),
+              )..addText(text)).build()
+              ..layout(const ParagraphConstraints(width: 1000));
+        final measured = Size(paragraph.maxIntrinsicWidth, paragraph.height);
+        paragraph.dispose();
+        return measured;
+      });
+
+  void finish(
+    Canvas canvas,
+    BullPaymentPhase phase,
+    double elapsed,
+    PaymentAnimationPalette palette,
+    _Steps steps,
+  ) {
+    // Scene labels are user-provided; keep only a bounded set of measurements.
+    if (_setupLabelSizes.length > 256) _setupLabelSizes.clear();
+    if (_setupLabelSpots.length > 128) _setupLabelSpots.clear();
+    if (_setupBadgeSpots.length > 128) _setupBadgeSpots.clear();
+    final layoutKey =
+        '$key|${labels.map((l) => (l.text, l.size, l.width)).toList()}';
+    final spots = _setupLabelSpots.putIfAbsent(
+      layoutKey,
+      () => placePaymentLabels(
+        anchors: [for (final label in labels) label.at],
+        labels: [for (final label in labels) label.text],
+        preferred: [
+          for (final label in labels)
+            [
+              switch (label.align) {
+                _Align.left => PaymentLabelSide.right,
+                _Align.right => PaymentLabelSide.left,
+                _Align.center => PaymentLabelSide.above,
+              },
+            ],
+        ],
+        skipNodeBox: {for (var i = 0; i < labels.length; i++) i},
+        measuredWidths: [
+          for (final label in labels) measure(label.text, label.size).width + 2,
+        ],
+        measuredHeights: [
+          for (final label in labels) measure(label.text, label.size).height,
+        ],
+        searchFrame: true,
+        maxWidth: 240,
+        obstacles: obstacles,
+      ),
+    );
+    final originalObstacles = [...paymentBrackets, ...obstacles];
+    for (final (index, label) in labels.indexed) {
+      final rect = spots[index].$1;
+      _text(
+        canvas,
+        label.text,
+        Offset(rect.left, rect.top + label.size),
+        label.color,
+        size: label.size,
+        width: rect.width,
+      );
+      obstacles.add(rect);
+    }
+    Rect? badgeRect;
+    if (badge case final preferred?) {
+      final ink = [...paymentBrackets, ...obstacles];
+      final spot = _setupBadgeSpots.putIfAbsent(
+        '$layoutKey|setup-small-success',
+        () => placePaymentBadge(
+          ink,
+          preferred: preferred,
+          sizes: const [36, 32, 28],
+        ),
+      );
+      badgeRect = Rect.fromCenter(
+        center: spot.center,
+        width: spot.size,
+        height: spot.size,
+      );
+      _badge(
+        canvas,
+        phase,
+        elapsed,
+        .4,
+        palette,
+        steps,
+        key: layoutKey,
+        ink: () => ink,
+        solved: spot,
+      );
+    }
+    assert(() {
+      debugSetupGeometry = (
+        labels: [for (final spot in spots) spot.$1],
+        obstacles: originalObstacles,
+        badge: badgeRect,
+      );
+      return true;
+    }());
+  }
 }
+
+void _smallSuccess(Canvas c, Offset at) => _setupPlacement[c]?.badge = at;
 
 // Reserve a centred crown even when the two flanks have unequal counts.
 (double, double) _stoneAngles(int i, int count) {
@@ -2319,12 +2505,10 @@ void _appSetup(
     c.restore();
   }
   final focus = d.focusedIndex;
-  if (global || focus >= 0) {
+  if (global || focus >= 0 && n > 24) {
     _text(
       c,
-      global
-          ? s.label(0).toUpperCase()
-          : '${focus + 1} · ${d.owners[focus].label.toUpperCase()}',
+      global ? s.label(0) : '${focus + 1} · ${d.owners[focus].label}',
       const Offset(168, 458),
       p.foreground,
       align: _Align.center,
@@ -2340,7 +2524,7 @@ void _appSetup(
       width: 240,
     );
   }
-  if (done) _smallSuccess(c, phase, p, s, const Offset(276, 198), e);
+  if (done) _smallSuccess(c, const Offset(276, 198));
 }
 
 Offset _iso(double x, double y, double z) =>
@@ -2409,8 +2593,7 @@ void _walletSetup(
     );
   }
   final crowded =
-      d.accounts.length > 2 ||
-      d.accounts.any((a) => a.label.toUpperCase().length > 10);
+      d.accounts.length > 2 || d.accounts.any((a) => a.label.length > 10);
   for (final (i, account) in d.accounts.indexed) {
     final side = i % 2;
     final state = account.state;
@@ -2435,26 +2618,11 @@ void _walletSetup(
     // Rays leave the near silhouette, never the interior of the sealed solid.
     final sourceTop = solid(60, 60, 162), sourceBottom = solid(104, 104, 118);
     if (!failed && (creating || ready) && d.secret) {
-      final launch = moving && creating && before != state
-          ? _ease(_progress(e, .08, .4))
-          : 1.0;
-      const beam = .1;
-      if (creating) {
-        _face(
-          c,
-          [sourceTop, top, bottom, sourceBottom],
-          _alpha(
-            accent,
-            beam *
-                (moving && before != state ? _ease(_progress(e, .25, .45)) : 1),
-          ),
-        );
-      }
       for (final ray in [
         [sourceTop, top],
         [sourceBottom, bottom],
       ]) {
-        final distance = _length(ray) * launch;
+        final distance = _length(ray);
         const offset = 0.0;
         for (var start = -offset; start < distance; start += creating ? 7 : 5) {
           final end = math.min(distance, start + (creating ? 4 : 1));
@@ -2500,7 +2668,7 @@ void _walletSetup(
     final at = Offset(side == 0 ? 42 : 294, crowded ? view.first.dy - 3 : 238);
     _text(
       c,
-      crowded ? '${i + 1}' : account.label.toUpperCase(),
+      crowded ? '${i + 1}' : account.label,
       at,
       failed
           ? p.failure
@@ -2514,14 +2682,14 @@ void _walletSetup(
     for (final (i, a) in d.accounts.indexed) {
       _text(
         c,
-        '${i + 1} · ${a.label}'.toUpperCase(),
-        Offset(168, 468.0 + i * 14),
+        '${i + 1} · ${a.label}',
+        Offset(i.isEven ? 100 : 236, 425.0 + (i ~/ 2) * 16),
         a.state == BullSetupAccountState.failed
             ? p.failure
             : a.accent.resolve(p),
         size: 11,
         align: _Align.center,
-        width: 260,
+        width: 120,
       );
     }
   }
@@ -2564,13 +2732,7 @@ void _walletSetup(
     } else if (!active) {
       _section(c, floor, _alpha(p.gray, .7), moving ? e : 3);
     }
-    _text(
-      c,
-      d.backupLabel.toUpperCase(),
-      const Offset(211, 452),
-      p.foreground,
-      width: 83,
-    );
+    _text(c, d.backupLabel, const Offset(211, 452), p.foreground, width: 83);
   }
   // All orientations retain the same three planar quadrilaterals. Tilt translates
   // the solid relative to the walls; it cannot collapse a face to an apex.
@@ -2631,10 +2793,10 @@ void _walletSetup(
   _line(c, [...mark, mark.first], d.wallet ? p.foreground : p.gray, 1.4);
   _text(
     c,
-    d.walletLabel.toUpperCase(),
+    d.walletLabel,
     origin.translate(0, 26),
     d.wallet ? p.foreground : p.gray,
     align: _Align.center,
   );
-  if (terminal) _smallSuccess(c, phase, p, s, const Offset(272, 198), e);
+  if (terminal) _smallSuccess(c, const Offset(272, 198));
 }

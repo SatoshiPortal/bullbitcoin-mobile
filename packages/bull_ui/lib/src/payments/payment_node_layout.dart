@@ -139,27 +139,33 @@ class PaymentNodeLayout {
   ];
 }
 
-Rect _labelRect(Offset anchor, PaymentLabelSide side, double w, double shift) {
+Rect _labelRect(
+  Offset anchor,
+  PaymentLabelSide side,
+  double w,
+  double shift, [
+  double height = _labelHeight,
+]) {
   final double left, top;
   switch (side) {
     case PaymentLabelSide.above:
       left = anchor.dx - w / 2;
-      top = anchor.dy - 12 - _labelHeight + shift;
+      top = anchor.dy - 12 - height + shift;
     case PaymentLabelSide.below:
       left = anchor.dx - w / 2;
       top = anchor.dy + 16 + shift;
     case PaymentLabelSide.right:
       left = anchor.dx + 14;
-      top = anchor.dy - _labelHeight / 2 + shift;
+      top = anchor.dy - height / 2 + shift;
     case PaymentLabelSide.left:
       left = anchor.dx - 14 - w;
-      top = anchor.dy - _labelHeight / 2 + shift;
+      top = anchor.dy - height / 2 + shift;
   }
   return Rect.fromLTWH(
     left.clamp(paymentFrame.left, paymentFrame.right - w),
     top,
     w,
-    _labelHeight,
+    height,
   );
 }
 
@@ -182,6 +188,9 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
   List<Rect> obstacles = const [],
   Set<int> skipNodeBox = const {},
   double maxWidth = 100,
+  List<double>? measuredWidths,
+  List<double>? measuredHeights,
+  bool searchFrame = false,
 }) {
   final blocked = [
     ...paymentBrackets,
@@ -201,7 +210,12 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
       placed.add((Rect.zero, PaymentLabelSide.below));
       continue;
     }
-    final full = paymentLabelWidth(text, max: maxWidth);
+    final full = measuredWidths != null && i < measuredWidths.length
+        ? math.min(maxWidth, measuredWidths[i])
+        : paymentLabelWidth(text, max: maxWidth);
+    final height = measuredHeights != null && i < measuredHeights.length
+        ? measuredHeights[i]
+        : _labelHeight;
     final order = [
       ...preferred[i],
       for (final s in PaymentLabelSide.values)
@@ -212,7 +226,13 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
     for (final k in const [1.0, .82, .66, .5]) {
       for (final shift in const [0.0, 8.0, -8.0, 16.0, -16.0, 24.0, -24.0]) {
         for (final side in order) {
-          final r = _labelRect(anchors[i], side, math.max(24, full * k), shift);
+          final r = _labelRect(
+            anchors[i],
+            side,
+            math.max(24, full * k),
+            shift,
+            height,
+          );
           if (_clear(r, [...blocked, for (final (p, _) in placed) p])) {
             choice = (r, side);
             break search;
@@ -220,8 +240,35 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
         }
       }
     }
+    if (choice == null && searchFrame) {
+      fallback:
+      for (final k in const [1.0, .82, .66, .5]) {
+        final width = math.max(24.0, full * k);
+        for (
+          var y = paymentFrame.top;
+          y + height <= paymentFrame.bottom;
+          y += 4
+        ) {
+          for (
+            var x = paymentFrame.left;
+            x + width <= paymentFrame.right;
+            x += 4
+          ) {
+            final candidate = Rect.fromLTWH(x, y, width, height);
+            if (_clear(candidate, [
+              ...blocked,
+              for (final (p, _) in placed) p,
+            ])) {
+              choice = (candidate, PaymentLabelSide.below);
+              break fallback;
+            }
+          }
+        }
+      }
+    }
     placed.add(
-      choice ?? (_labelRect(anchors[i], order.first, full, 0), order.first),
+      choice ??
+          (_labelRect(anchors[i], order.first, full, 0, height), order.first),
     );
   }
   return placed;
@@ -706,8 +753,9 @@ PaymentNodeLayout layoutArkExit({
 ({Offset center, double size}) placePaymentBadge(
   List<Rect> ink, {
   Offset preferred = const Offset(168, 320),
+  List<double> sizes = const [64, 52, 44],
 }) {
-  for (final size in const [64.0, 52.0, 44.0]) {
+  for (final size in sizes) {
     final half = size / 2 + 4;
     Offset? best;
     var bestScore = double.infinity;
@@ -751,5 +799,5 @@ PaymentNodeLayout layoutArkExit({
     }
     if (best != null) return (center: best, size: size);
   }
-  return (center: preferred, size: 44);
+  return (center: preferred, size: sizes.last);
 }

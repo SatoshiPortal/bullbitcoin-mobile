@@ -43,8 +43,7 @@
   "pickerClose": "Cerrar",
   "amountBitcoinUnits": "{btc} o {sats}",
   "amountLeaveMax": "Sal de MÁX. para introducir un importe en moneda fíat",
-  "appSetupDescriptor": "Configuración de la aplicación",
-  "walletSetupDescriptor": "Configuración de la cartera",
-  "setupTagInProgress": "EN CURSO",
-  "setupTagComplete": "COMPLETADO"
+  "setupHeader": "Configurar",
+  "setupStorageChip": "ALMACENAMIENTO",
+  "setupWalletChip": "CARTERA"
 }

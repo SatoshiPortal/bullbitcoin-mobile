@@ -492,7 +492,7 @@ void main() {
     BullPaymentNetwork.appSetup,
     BullPaymentNetwork.walletSetup,
   ]) {
-    test('$network resolves the setup phase and honors an observed tag', () {
+    test('$network does not expose technical setup corner text', () {
       String tag(
         BullPaymentPhase phase, {
         String? observed,
@@ -505,16 +505,8 @@ void main() {
         statusTag: observed,
         steps: steps,
       ).tag;
-      expect(tag(BullPaymentPhase.initiated), 'PRÉPARATION');
-      expect(tag(BullPaymentPhase.sending, observed: ''), 'EN COURS');
-      expect(tag(BullPaymentPhase.success), 'TERMINÉ');
-      expect(
-        tag(BullPaymentPhase.success, steps: ['Stockage', 'Prêt']),
-        'Prêt',
-      );
-      expect(tag(BullPaymentPhase.failed), 'ÉCHEC');
       for (final phase in BullPaymentPhase.values) {
-        expect(tag(phase, observed: 'STOCKAGE 7/15'), 'STOCKAGE 7/15');
+        expect(tag(phase, observed: 'STOCKAGE 7/15'), isEmpty);
       }
     });
   }

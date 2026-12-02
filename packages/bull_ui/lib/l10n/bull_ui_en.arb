@@ -189,20 +189,7 @@
   "@amountLeaveMax": {
     "description": "Why fiat currency choices are disabled while sending the whole balance"
   },
-  "appSetupDescriptor": "App setup",
-  "@appSetupDescriptor": {
-    "description": "Diagram heading while the application is being set up"
-  },
-  "walletSetupDescriptor": "Wallet setup",
-  "@walletSetupDescriptor": {
-    "description": "Diagram heading while wallet accounts are being set up"
-  },
-  "setupTagInProgress": "IN PROGRESS",
-  "@setupTagInProgress": {
-    "description": "Fallback tag while setup is running"
-  },
-  "setupTagComplete": "COMPLETE",
-  "@setupTagComplete": {
-    "description": "Fallback tag when setup succeeds without a final step label"
-  }
+  "setupHeader": "Set up",
+  "setupStorageChip": "STORAGE",
+  "setupWalletChip": "WALLET"
 }

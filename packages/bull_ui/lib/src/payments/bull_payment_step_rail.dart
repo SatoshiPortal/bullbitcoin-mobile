@@ -68,6 +68,7 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
 
   bool get _pulsing =>
       !widget.reduced &&
+      widget.progress.setup == null &&
       _failedIndex == null &&
       widget.phase != BullPaymentPhase.success &&
       !widget.progress.isComplete;
