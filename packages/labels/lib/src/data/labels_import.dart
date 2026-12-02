@@ -109,10 +109,29 @@ Future<Result<OwnerReadiness, LegacyImportFailure>> readLabelsReadiness(
   }
 }
 
-const _columns = {
-  'labels': 'id,label,reference,type,origin',
-  'frozen_utxos': 'wallet_id,tx_id,vout',
-};
+const _labelColumns = 'id,label,reference,type,origin';
+const _freezeColumns = 'wallet_id,tx_id,vout';
+const _tables = {'labels': _labelColumns, 'frozen_utxos': _freezeColumns};
+
+/// The rows of one source table that are copied, split by the shared wallet
+/// partition. Every source row has exactly one disposition, so the three
+/// counts must add up to the source total.
+final class _Selection {
+  final List<List<Object?>> rows = [];
+  int imported = 0;
+  int excluded = 0;
+  int quarantined = 0;
+
+  /// Copied freezes attributed to a quarantined or missing wallet. They stay
+  /// inside [imported] because they are preserved spending constraints, not
+  /// admitted wallet history.
+  int preservedConstraints = 0;
+
+  bool accountsFor(Object? total) =>
+      total is int &&
+      total == imported + excluded + quarantined &&
+      preservedConstraints <= imported;
+}
 
 final class _PreparedLabels implements PreparedOwner {
   final LabelsStore store;
@@ -145,31 +164,41 @@ final class _PreparedLabels implements PreparedOwner {
           sourceSchemaVersion: source.schemaVersion,
           destination: store.database,
           copyAndVerify: (source) async {
-            final sequence = readLegacyLabelsSequence(source);
-            for (final entry in _columns.entries) {
-              final columns = entry.value;
-              final rows = source.select(
-                'SELECT $columns FROM ${entry.key} ORDER BY $columns',
-              );
-              for (final row in rows) {
-                await store.database.customStatement(
-                  'INSERT INTO ${entry.key} ($columns) VALUES (${List.filled(columns.split(',').length, '?').join(',')})',
-                  row.values.toList(),
-                );
-              }
-              await checkpoint?.call('import-rows');
-              final copied = await store.database
-                  .customSelect(
-                    'SELECT $columns FROM ${entry.key} ORDER BY $columns',
-                  )
-                  .get();
-              if (jsonEncode(rows.map((row) => row.values.toList()).toList()) !=
-                  jsonEncode(
-                    copied.map((row) => row.data.values.toList()).toList(),
-                  )) {
-                return false;
-              }
+            final LegacyWalletPartition partition;
+            try {
+              // One classification from `wallet_metadatas` serves both tables;
+              // unreadable evidence fails closed instead of inferring.
+              partition = readLegacyWalletPartition(source);
+            } on FormatException {
+              return false;
             }
+            final sourceVersion = _sourceDataVersion(source);
+            final sequence = readLegacyLabelsSequence(source);
+
+            final labels = _selectLabels(source, partition);
+            if (!labels.accountsFor(_sourceCount(source, 'labels'))) {
+              return false;
+            }
+            await _insertRows('labels', _labelColumns, labels.rows);
+            await checkpoint?.call('import-rows');
+            if (!await _exactlyCopied('labels', _labelColumns, labels.rows)) {
+              return false;
+            }
+
+            final freezes = _selectFreezes(source, partition);
+            if (!freezes.accountsFor(_sourceCount(source, 'frozen_utxos'))) {
+              return false;
+            }
+            await _insertRows('frozen_utxos', _freezeColumns, freezes.rows);
+            await checkpoint?.call('import-rows');
+            if (!await _exactlyCopied(
+              'frozen_utxos',
+              _freezeColumns,
+              freezes.rows,
+            )) {
+              return false;
+            }
+
             await store.database.customStatement(
               "DELETE FROM sqlite_sequence WHERE name = 'labels'",
             );
@@ -183,6 +212,9 @@ final class _PreparedLabels implements PreparedOwner {
             if (await readLabelsSequence(store.database) != sequence) {
               return false;
             }
+            // A read transaction over an unchanged source is the whole proof
+            // that every row and byte was preserved.
+            if (_sourceDataVersion(source) != sourceVersion) return false;
             await checkpoint?.call('import-verify');
             return true;
           },
@@ -202,7 +234,7 @@ final class _PreparedLabels implements PreparedOwner {
   }
 
   Future<void> _requireEmpty() async {
-    for (final table in _columns.keys) {
+    for (final table in _tables.keys) {
       if ((await store.database
               .customSelect('SELECT 1 FROM $table LIMIT 1')
               .get())
@@ -212,6 +244,98 @@ final class _PreparedLabels implements PreparedOwner {
     }
     final sequence = await readLabelsSequence(store.database);
     if (sequence != null && sequence != 0) throw const _Conflict();
+  }
+
+  /// Configuration and global labels have no origin and are copied verbatim.
+  /// An admitted origin is copied verbatim; an excluded one is dropped. A
+  /// quarantined origin, or one absent from the source partition, quarantines
+  /// the label: a label carries no independent network proof, so it is never
+  /// inferred into the destination.
+  static _Selection _selectLabels(
+    Database source,
+    LegacyWalletPartition partition,
+  ) {
+    final selection = _Selection();
+    for (final row in source.select(
+      'SELECT $_labelColumns FROM labels ORDER BY $_labelColumns',
+    )) {
+      final origin = row['origin'];
+      if (origin == null || _isAdmitted(partition, origin)) {
+        selection.rows.add(row.values.toList());
+        selection.imported++;
+      } else if (_isExcluded(partition, origin)) {
+        selection.excluded++;
+      } else {
+        selection.quarantined++;
+      }
+    }
+    return selection;
+  }
+
+  /// A freeze attributed to an excluded wallet is dropped with its wallet. An
+  /// admitted, quarantined or missing wallet keeps its freeze verbatim: omitting
+  /// a restriction attributed to an unknown wallet could enable a spend, so it
+  /// is preserved as an imported constraint, never as admitted wallet history.
+  static _Selection _selectFreezes(
+    Database source,
+    LegacyWalletPartition partition,
+  ) {
+    final selection = _Selection();
+    for (final row in source.select(
+      'SELECT $_freezeColumns FROM frozen_utxos ORDER BY $_freezeColumns',
+    )) {
+      final wallet = row['wallet_id'];
+      if (_isExcluded(partition, wallet)) {
+        selection.excluded++;
+        continue;
+      }
+      if (!_isAdmitted(partition, wallet)) selection.preservedConstraints++;
+      selection.rows.add(row.values.toList());
+      selection.imported++;
+    }
+    return selection;
+  }
+
+  static bool _isAdmitted(LegacyWalletPartition partition, Object? id) =>
+      id is String &&
+      partition.classes[id] == LegacyWalletClass.admittedMainnet;
+
+  static bool _isExcluded(LegacyWalletPartition partition, Object? id) =>
+      id is String && partition.excludedIds.contains(id);
+
+  static int _sourceCount(Database source, String table) =>
+      source.select('SELECT COUNT(*) AS total FROM $table').single['total']
+          as int;
+
+  static int _sourceDataVersion(Database source) =>
+      source.select('PRAGMA data_version').single.values.single as int;
+
+  Future<void> _insertRows(
+    String table,
+    String columns,
+    List<List<Object?>> rows,
+  ) async {
+    final placeholders = List.filled(columns.split(',').length, '?').join(',');
+    for (final values in rows) {
+      await store.database.customStatement(
+        'INSERT INTO $table ($columns) VALUES ($placeholders)',
+        values,
+      );
+    }
+  }
+
+  /// Exact filtered equality: the destination holds the selected rows and
+  /// nothing else, in the same column order.
+  Future<bool> _exactlyCopied(
+    String table,
+    String columns,
+    List<List<Object?>> rows,
+  ) async {
+    final copied = await store.database
+        .customSelect('SELECT $columns FROM $table ORDER BY $columns')
+        .get();
+    return jsonEncode(rows) ==
+        jsonEncode(copied.map((row) => row.data.values.toList()).toList());
   }
 
   @override
