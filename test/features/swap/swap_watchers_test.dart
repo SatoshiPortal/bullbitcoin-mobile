@@ -29,7 +29,8 @@ void main() {
     autoswap = _Autoswap();
     refresh = _Refresh();
     running = Completer<Result<String, AutoswapFailure>>();
-    when(() => autoswap.execute()).thenAnswer((_) => running.future);
+    when(() => autoswap.execute(network: LiquidNetwork.testnet))
+        .thenAnswer((_) => running.future);
     when(() => refresh.execute())
         .thenAnswer((_) async => const OrderSwapPollingAttempt());
     watchers = SwapWatchers(
@@ -49,7 +50,7 @@ void main() {
       watchers.start(watchOrders: true, watchAutoswap: true);
       syncs.add(_liquid);
       await pumpEventQueue();
-      verify(() => autoswap.execute()).called(1);
+      verify(() => autoswap.execute(network: LiquidNetwork.testnet)).called(1);
 
       var confirmed = false;
       final suspending = watchers.suspend().whenComplete(
@@ -58,23 +59,24 @@ void main() {
       syncs.add(_liquid);
       await pumpEventQueue();
       expect(confirmed, isFalse, reason: 'the transfer is still running');
-      verifyNever(() => autoswap.execute());
+      verifyNever(() => autoswap.execute(network: LiquidNetwork.testnet));
 
       watchers.resume();
       syncs.add(_liquid);
       await pumpEventQueue();
-      verifyNever(() => autoswap.execute());
+      verifyNever(() => autoswap.execute(network: LiquidNetwork.testnet));
 
       running.complete(const Ok('order'));
       await suspending;
       expect(confirmed, isTrue);
 
-      when(() => autoswap.execute()).thenAnswer((_) async => const Ok('next'));
+      when(() => autoswap.execute(network: LiquidNetwork.testnet))
+          .thenAnswer((_) async => const Ok('next'));
       watchers.resume();
       watchers.resume();
       syncs.add(_liquid);
       await pumpEventQueue();
-      verify(() => autoswap.execute()).called(1);
+      verify(() => autoswap.execute(network: LiquidNetwork.testnet)).called(1);
       expect(watchers.isWatchingOrders, isTrue);
     },
   );
@@ -84,10 +86,11 @@ void main() {
     await suspending;
     watchers.start(watchOrders: false, watchAutoswap: true);
     expect(watchers.isWatchingAutoswap, isFalse);
-    when(() => autoswap.execute()).thenAnswer((_) async => const Ok('x'));
+    when(() => autoswap.execute(network: LiquidNetwork.testnet))
+        .thenAnswer((_) async => const Ok('x'));
     watchers.resume();
     syncs.add(_liquid);
     await pumpEventQueue();
-    verify(() => autoswap.execute()).called(1);
+    verify(() => autoswap.execute(network: LiquidNetwork.testnet)).called(1);
   });
 }

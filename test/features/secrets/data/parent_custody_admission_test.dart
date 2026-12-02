@@ -34,7 +34,7 @@ final class _UnreadableBackups implements InventoryBackupVerification {
   @override
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   }) async => const Err(BackupStateUnavailableFailure());
 }
 

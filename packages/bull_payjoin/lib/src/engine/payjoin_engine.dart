@@ -28,8 +28,6 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   final api.PayjoinLabelsPort _labels;
   final api.PayjoinCodecPort _codec;
   final api.PayjoinInputAdmission? _admitInputs;
-  final bool _regtest;
-  final Future<bool> Function()? _isCurrent;
   // Shared across receiver sessions so two proposals cannot select the same
   // wallet UTXO before either proposal has been persisted.
   final Lock _utxoSelectionLock;
@@ -38,34 +36,37 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
 
   // All effects for one protocol session run in order. These locks are kept
   // until repository disposal so a lock is never replaced while callbacks are
-  // queued on it.
-  final Map<String, Lock> _sessionLocks = {};
+  // queued on it. Keyed by network and id: one id may name a session on each
+  // network, and their effects never serialize against each other.
+  final Map<_SessionRef, Lock> _sessionLocks = {};
 
   /// Shared across screens for the lifetime of this engine. A cold restart
   /// restores the previous immediate-fallback behavior without a schema change.
-  final Map<String, DateTime> _receiverFallbackAvailableAt = {};
+  final Map<_SessionRef, DateTime> _receiverFallbackAvailableAt = {};
   static const receiverSenderWait = Duration(seconds: 60);
 
   final StreamController<Payjoin> _payjoinStreamController;
 
-  final Map<String, _ProposalRetry> _proposalRetries = {};
-  final Set<String> _manualProposalRetries = {};
+  final Map<_SessionRef, _ProposalRetry> _proposalRetries = {};
+  final Set<_SessionRef> _manualProposalRetries = {};
   // Unproposed senders whose original this engine already sent at expiry: one
   // automatic send per session and per run, replays included.
-  final Set<String> _originalsSentAtExpiry = {};
+  final Set<_SessionRef> _originalsSentAtExpiry = {};
   bool _disposed = false;
 
   @visibleForTesting
   Duration proposalRetryWindow = const Duration(seconds: 30);
   static const proposalRetryLimit = 3;
 
-  api.PayjoinSpendBlockedFailure? proposalSpendFailure(String id) =>
-      _proposalRetries.containsKey(id)
+  api.PayjoinSpendBlockedFailure? proposalSpendFailure({
+    required primitives.BitcoinNetwork network,
+    required String id,
+  }) => _proposalRetries.containsKey((network: network, id: id))
       ? const api.PayjoinSpendBlockedFailure()
       : null;
 
   // Per-session subscriptions watching for a completed payjoin transaction to
-  // appear on-chain, keyed by (payjoin id, txid). Kept so each can be
+  // appear on-chain, keyed by (network, payjoin id, txid). Kept so each can be
   // cancelled once its transaction is seen (the watch stream re-emits on every
   // sync), on expiry, or on teardown. This is the only long-lived
   // subscription state in this otherwise fire-and-forget singleton, so its
@@ -101,8 +102,6 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   Duration fallbackRetryDelay = const Duration(seconds: 1);
 
   PayjoinRepositoryImpl({
-    bool regtest = false,
-    Future<bool> Function()? isCurrent,
     required this._localPayjoinDatasource,
     required this._pdkPayjoinDatasource,
     required this._log,
@@ -113,9 +112,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     required api.PayjoinLabelsPort labels,
     required api.PayjoinCodecPort codec,
     api.PayjoinInputAdmission? admitInputs,
-  }) : _regtest = regtest,
-       _isCurrent = isCurrent,
-       _wallet = wallet,
+  }) : _wallet = wallet,
        _codec = codec,
        _admitInputs = admitInputs,
        _blockchain = blockchain,
@@ -136,11 +133,23 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     // Registration alone must not start protocol work in background locators.
   }
 
-  DateTime? receiverFallbackAvailableAt(String sessionId) =>
-      _receiverFallbackAvailableAt[sessionId];
+  DateTime? receiverFallbackAvailableAt({
+    required primitives.BitcoinNetwork network,
+    required String id,
+  }) => _receiverFallbackAvailableAt[(network: network, id: id)];
+
+  /// Refuses [network] when this build holds no usable transport for it — a
+  /// regtest trust that is missing or stale, or a stack that serves no
+  /// directory. No request is made: an operation is refused before its first
+  /// effect, and only that network's operation fails.
+  void requireTransport(primitives.BitcoinNetwork network) =>
+      _pdkPayjoinDatasource.requireTransport(network);
 
   bool _isWaitingForSender(Payjoin payjoin) {
-    final until = receiverFallbackAvailableAt(payjoin.id);
+    final until = receiverFallbackAvailableAt(
+      network: payjoin.network,
+      id: payjoin.id,
+    );
     return payjoin is PayjoinReceiver &&
         payjoin.isOngoing &&
         until != null &&
@@ -189,27 +198,42 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   Future<T> _io<T>(Future<T> Function() operation) async {
-    final current = _isCurrent;
-    if (current != null && !await current()) {
-      throw const PayjoinRuntimeInactiveException();
-    }
     // An admitted opaque call finishes and records its outcome; no post-effect guard.
     return operation();
   }
 
-  primitives.BitcoinNetwork _networkFor(bool isTestnet) => _regtest
-      ? primitives.BitcoinNetwork.regtest
-      : isTestnet
-      ? primitives.BitcoinNetwork.testnet
-      : primitives.BitcoinNetwork.mainnet;
+  /// One session's identity in this engine's in-memory state: the same id on
+  /// two networks names two independent sessions.
+  _SessionRef _refOf(PayjoinModel model) =>
+      (network: model.network, id: model.id);
+
+  _SessionRef _refOfEntity(Payjoin payjoin) =>
+      (network: payjoin.network, id: payjoin.id);
+
+  Future<PayjoinReceiverModel?> _fetchReceiver(_SessionRef ref) =>
+      _localPayjoinDatasource.fetchReceiver(network: ref.network, id: ref.id);
+
+  Future<PayjoinSenderModel?> _fetchSender(_SessionRef ref) =>
+      _localPayjoinDatasource.fetchSender(network: ref.network, uri: ref.id);
+
+  Future<PayjoinModel?> _fetchModel(_SessionRef ref) async =>
+      await _fetchReceiver(ref) ?? await _fetchSender(ref);
+
+  /// In-memory key of one session, and of one watched transaction of it.
+  /// Both separate a network, an id and a txid with '|', which none of them
+  /// can contain on its own (a network is a persistence code, a receiver id is
+  /// a 16-hex-char sha256 prefix, a sender id a percent-encoded BIP21 URI).
+  static String _sessionKey(_SessionRef ref) =>
+      '${ref.network.persistenceCode}|${ref.id}';
+
+  static String _watchKey(_SessionRef ref, String txId) =>
+      '${_sessionKey(ref)}|$txId';
 
   @override
   Stream<Payjoin> get payjoinStream => _payjoinStreamController.stream;
 
-  Future<T> _withSessionLock<T>(
-    String payjoinId,
-    Future<T> Function() action,
-  ) => _sessionLocks.putIfAbsent(payjoinId, Lock.new).synchronized(action);
+  Future<T> _withSessionLock<T>(_SessionRef ref, Future<T> Function() action) =>
+      _sessionLocks.putIfAbsent(ref, Lock.new).synchronized(action);
 
   Future<void> _publishInputReservation({
     required String walletId,
@@ -243,20 +267,29 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     }
   }
 
+  /// Every row carrying [id], across networks. An id is only unique within its
+  /// network, so an id that names more than one session is refused rather than
+  /// resolved to whichever row happened to come back first.
+  Future<PayjoinModel?> _resolveById(String id) async {
+    final receivers = await _localPayjoinDatasource.fetchReceiversAnyNetwork(
+      id,
+    );
+    final senders = await _localPayjoinDatasource.fetchSendersAnyNetwork(id);
+    final matches = <PayjoinModel>[...receivers, ...senders];
+    if (matches.length > 1) {
+      throw const PayjoinEngineException(
+        'Payjoin session id is ambiguous across networks',
+      );
+    }
+    return matches.firstOrNull;
+  }
+
   @override
   Future<Payjoin?> getPayjoinById(String payjoinId) async {
-    final (receiver, sender) = await (
-      _localPayjoinDatasource.fetchReceiver(payjoinId),
-      _localPayjoinDatasource.fetchSender(payjoinId),
-    ).wait;
-    if (receiver != null) {
-      return receiver.toEntity();
-    }
-    if (sender != null && !sender.isAwaitingAdmission) {
-      return sender.toEntity();
-    }
-    // No payjoin found with the given ID
-    return null;
+    final model = await _resolveById(payjoinId);
+    if (model == null) return null;
+    if (model is PayjoinSenderModel && model.isAwaitingAdmission) return null;
+    return model.toEntity();
   }
 
   @override
@@ -265,10 +298,6 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     bool onlyOngoing = false,
     primitives.BitcoinNetwork? network,
   }) async {
-    if (network != null &&
-        (_regtest != (network == primitives.BitcoinNetwork.regtest))) {
-      return [];
-    }
     final models = await _localPayjoinDatasource.fetchAll(
       walletId: walletId,
       onlyUnfinished: onlyOngoing,
@@ -295,21 +324,30 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
 
   @override
   Future<bool> checkOhttpRelayHealth() async {
-    return await _pdkPayjoinDatasource.fetchDirectoryKeys() != null;
+    // Mainnet and testnet share the production fleet, so one membership asks
+    // the same question; regtest operators are never probed from here.
+    return await _pdkPayjoinDatasource.fetchDirectoryKeys(
+          network: primitives.BitcoinNetwork.mainnet,
+        ) !=
+        null;
   }
 
   @override
-  Future<List<({String txId, int vout})>>
-  getUtxosFrozenByOngoingPayjoins() async => [
-    for (final reservation in await getInputReservations())
+  Future<List<({String txId, int vout})>> getUtxosFrozenByOngoingPayjoins({
+    required primitives.BitcoinNetwork network,
+  }) async => [
+    for (final reservation in await getInputReservations(network: network))
       (txId: reservation.outpoint.txId, vout: reservation.outpoint.vout),
   ];
 
   @override
-  Future<List<api.PayjoinInputReservation>> getInputReservations() async {
+  Future<List<api.PayjoinInputReservation>> getInputReservations({
+    primitives.BitcoinNetwork? network,
+  }) async {
     final payjoins = await _localPayjoinDatasource.fetchAll(
       onlyUnfinished: true,
       includeExpiredReservations: true,
+      network: network,
     );
     final reservations = <api.PayjoinInputReservation>[];
     for (final payjoin in payjoins) {
@@ -345,7 +383,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             sessionId: payjoin.id,
             role: role,
             walletId: payjoin.walletId,
-            network: _networkFor(payjoin.isTestnet),
+            network: payjoin.network,
             status: api.PayjoinStatus.values.byName(payjoin.status.name),
           ),
         );
@@ -356,6 +394,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
 
   @override
   Future<ReceiverDirectory?> discoverReceiverDirectory({
+    required primitives.BitcoinNetwork network,
     required bool isTrade,
   }) async {
     // Refused before the network, exactly like the creation that follows: a
@@ -364,14 +403,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     if (!_isReceiverPermitted(policy, isTrade: isTrade)) {
       throw StateError('Payjoin is disabled for this receiver');
     }
-    return _pdkPayjoinDatasource.fetchDirectoryKeys();
+    return _pdkPayjoinDatasource.fetchDirectoryKeys(network: network);
   }
 
   @override
   Future<PayjoinReceiver> createPayjoinReceiver({
     required String walletId,
     required String address,
-    required bool isTestnet,
+    required primitives.BitcoinNetwork network,
     required BigInt maxFeeRateSatPerVb,
     required int expireAfterSec,
     required ReceiverDirectory directory,
@@ -385,8 +424,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
 
     final model = await _pdkPayjoinDatasource.createReceiver(
       walletId: walletId,
+      network: network,
       address: address,
-      isTestnet: isTestnet,
       maxFeeRateSatPerVb: maxFeeRateSatPerVb,
       expireAfterSec: expireAfterSec,
       directory: directory,
@@ -394,7 +433,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       isTrade: isTrade,
     );
 
-    return _withSessionLock(model.id, () async {
+    return _withSessionLock(_refOf(model), () async {
       var stored = false;
       var settled = false;
       try {
@@ -421,11 +460,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         return receiver;
       } catch (_) {
         // A concurrent resume may have started polling after persistence.
-        _pdkPayjoinDatasource.stopPolling(model.id);
+        _pdkPayjoinDatasource.stopPolling(network: model.network, id: model.id);
         if (stored && !settled) {
           // The row is still idle while this session lock is held. If another
           // path already settled it, the conditional delete is a no-op.
-          await _localPayjoinDatasource.deleteIdleReceiver(model.id);
+          await _localPayjoinDatasource.deleteIdleReceiver(
+            network: model.network,
+            id: model.id,
+          );
         }
         rethrow;
       }
@@ -435,265 +477,266 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   @override
   Future<PayjoinSender> createPayjoinSender({
     required String walletId,
-    required bool isTestnet,
+    required primitives.BitcoinNetwork network,
     required String bip21,
     required String originalPsbt,
     required int amountSat,
     required double networkFeesSatPerVb,
     int? expireAfterSec,
     api.PayjoinOriginalAdmission? admitOriginal,
-  }) => _withSessionLock(bip21, () async {
-    // A sender id is the payment request itself. Reject a live or resolved
-    // duplicate before posting another original proposal to the directory;
-    // only an expired payment with no known broadcast outcome is retryable.
-    final existing = await _localPayjoinDatasource.fetchSender(bip21);
-    final canRetry =
-        existing != null &&
-        existing.isExpired &&
-        !existing.hasNetworkEvidence &&
-        !existing.isCompleted &&
-        !existing.isAborted;
-    if (existing != null && !canRetry) {
-      throw StateError('A Payjoin session already exists for this payment');
-    }
+  }) {
+    final ref = (network: network, id: bip21);
+    return _withSessionLock(ref, () async {
+      // A sender id is the payment request itself. Reject a live or resolved
+      // duplicate before posting another original proposal to the directory;
+      // only an expired payment with no known broadcast outcome is retryable.
+      final existing = await _fetchSender(ref);
+      final canRetry =
+          existing != null &&
+          existing.isExpired &&
+          !existing.hasNetworkEvidence &&
+          !existing.isCompleted &&
+          !existing.isAborted;
+      if (existing != null && !canRetry) {
+        throw StateError('A Payjoin session already exists for this payment');
+      }
 
-    final PayjoinSenderModel model;
-    PayjoinSenderModel? persistedAttempt;
-    var attemptStored = false;
-    var publicationAdmitted = false;
-    try {
-      model = await _pdkPayjoinDatasource.createSender(
-        walletId: walletId,
-        isTestnet: isTestnet,
-        bip21: bip21,
-        originalPsbt: originalPsbt,
-        networkFeesSatPerVb: networkFeesSatPerVb,
-        amountSat: amountSat,
-        expireAfterSec: expireAfterSec,
-        // Write-ahead: the datasource invokes this AFTER the session is built
-        // but BEFORE the signed original is posted to the directory. A crash
-        // after the POST with no persisted row would leave a broadcastable
-        // payment with no fallback watcher, no input reservation
-        // (getUtxosFrozenByOngoingPayjoins reads persisted rows only) and no
-        // duplicate guard above — a retry would post a SECOND signed original
-        // for the same payment, potentially on different inputs, and both
-        // could confirm. A persist failure therefore aborts the creation
-        // before any publication; a POST failure after a successful persist
-        // deliberately keeps the row (the receiver may still have received
-        // the original) and lets the expiry fallback settle the payment.
-        // Sync checks ownership again after persist(). Until it accepts, the
-        // durable row reserves inputs but must not poll or broadcast, even if
-        // a crash or a failed abort leaves it behind. Only after admission do
-        // we arm it with network evidence, still before the directory POST:
-        // the receiver might get the signed original and broadcast it at any
-        // point, including if this process dies before reading the response.
-        persistBeforePost: (model) async {
-          final pending = model.copyWith(
-            sender: PayjoinSenderAdmission.pendingState,
-            hasNetworkEvidence: false,
-          );
-          persistedAttempt = pending;
-          Future<void> persist() async {
-            if (existing == null) {
-              await _localPayjoinDatasource.storeSender(pending);
-            } else {
-              final replaced = await _localPayjoinDatasource
-                  .replaceExpiredSender(pending);
-              if (!replaced) {
-                throw const PayjoinEngineException(
-                  'The expired Payjoin session could not be replaced',
-                );
+      final PayjoinSenderModel model;
+      PayjoinSenderModel? persistedAttempt;
+      var attemptStored = false;
+      var publicationAdmitted = false;
+      try {
+        model = await _pdkPayjoinDatasource.createSender(
+          walletId: walletId,
+          network: network,
+          bip21: bip21,
+          originalPsbt: originalPsbt,
+          networkFeesSatPerVb: networkFeesSatPerVb,
+          amountSat: amountSat,
+          expireAfterSec: expireAfterSec,
+          // Write-ahead: the datasource invokes this AFTER the session is built
+          // but BEFORE the signed original is posted to the directory. A crash
+          // after the POST with no persisted row would leave a broadcastable
+          // payment with no fallback watcher, no input reservation
+          // (getUtxosFrozenByOngoingPayjoins reads persisted rows only) and no
+          // duplicate guard above — a retry would post a SECOND signed original
+          // for the same payment, potentially on different inputs, and both
+          // could confirm. A persist failure therefore aborts the creation
+          // before any publication; a POST failure after a successful persist
+          // deliberately keeps the row (the receiver may still have received
+          // the original) and lets the expiry fallback settle the payment.
+          // Sync checks ownership again after persist(). Until it accepts, the
+          // durable row reserves inputs but must not poll or broadcast, even if
+          // a crash or a failed abort leaves it behind. Only after admission do
+          // we arm it with network evidence, still before the directory POST:
+          // the receiver might get the signed original and broadcast it at any
+          // point, including if this process dies before reading the response.
+          persistBeforePost: (model) async {
+            final pending = model.copyWith(
+              sender: PayjoinSenderAdmission.pendingState,
+              hasNetworkEvidence: false,
+            );
+            persistedAttempt = pending;
+            Future<void> persist() async {
+              if (existing == null) {
+                await _localPayjoinDatasource.storeSender(pending);
+              } else {
+                final replaced = await _localPayjoinDatasource
+                    .replaceExpiredSender(pending);
+                if (!replaced) {
+                  throw const PayjoinEngineException(
+                    'The expired Payjoin session could not be replaced',
+                  );
+                }
               }
+              attemptStored = true;
             }
-            attemptStored = true;
-          }
 
-          if (admitOriginal case final admit?) {
-            switch (await admit(sessionId: pending.id, persist: persist)) {
-              case Ok() when attemptStored:
-                break;
-              case primitives.Err(
-                failure: api.PayjoinSpendBlockedFailure(:final busy),
-              ):
-                throw api.PayjoinSpendBlockedException(busy: busy);
-              case _:
-                throw const PayjoinEngineException(
-                  'Prepared original was not admitted',
-                );
-            }
-          } else {
-            await _publishInputReservation(
-              walletId: walletId,
-              sessionId: pending.id,
-              network: _networkFor(isTestnet),
-              readInputs: () =>
-                  _codec.decodePsbt(pending.originalPsbt).inputs.toSet(),
-              persist: persist,
-            );
-          }
-          if (!await _localPayjoinDatasource.admitSenderPublication(model)) {
-            throw const PayjoinEngineException(
-              'Could not arm the admitted Payjoin sender',
-            );
-          }
-          publicationAdmitted = true;
-        },
-      );
-    } catch (error) {
-      final attempt = persistedAttempt;
-      if (!publicationAdmitted) {
-        // A row written while checking admission has not reached the relay.
-        // Do not arm any publication or fallback for a refused handoff.
-        if (attemptStored && attempt != null) {
-          try {
-            if (!await _localPayjoinDatasource.markAborted(attempt)) {
-              throw const PayjoinEngineException(
-                'Could not abort the unadmitted Payjoin sender',
+            if (admitOriginal case final admit?) {
+              switch (await admit(sessionId: pending.id, persist: persist)) {
+                case Ok() when attemptStored:
+                  break;
+                case primitives.Err(
+                  failure: api.PayjoinSpendBlockedFailure(:final busy),
+                ):
+                  throw api.PayjoinSpendBlockedException(busy: busy);
+                case _:
+                  throw const PayjoinEngineException(
+                    'Prepared original was not admitted',
+                  );
+              }
+            } else {
+              await _publishInputReservation(
+                walletId: walletId,
+                sessionId: pending.id,
+                network: network,
+                readInputs: () =>
+                    _codec.decodePsbt(pending.originalPsbt).inputs.toSet(),
+                persist: persist,
               );
             }
-          } on Exception catch (e, st) {
+            if (!await _localPayjoinDatasource.admitSenderPublication(model)) {
+              throw const PayjoinEngineException(
+                'Could not arm the admitted Payjoin sender',
+              );
+            }
+            publicationAdmitted = true;
+          },
+        );
+      } catch (error) {
+        final attempt = persistedAttempt;
+        if (!publicationAdmitted) {
+          // A row written while checking admission has not reached the relay.
+          // Do not arm any publication or fallback for a refused handoff.
+          if (attemptStored && attempt != null) {
+            try {
+              if (!await _localPayjoinDatasource.markAborted(attempt)) {
+                throw const PayjoinEngineException(
+                  'Could not abort the unadmitted Payjoin sender',
+                );
+              }
+            } on Exception catch (e, st) {
+              _log.warning(
+                code: api.PayjoinLogCode.storageFailure,
+                role: api.PayjoinLogRole.sender,
+                sessionRef: attempt.toEntity().logRef,
+                error: e,
+                trace: st,
+              );
+            }
+          }
+          rethrow;
+        }
+        // Nothing left the device: nobody but this row holds the original, so
+        // the evidence set in the write-ahead persist is withdrawn and expiry
+        // may release the inputs as before. Any failure whose request may have
+        // reached a relay keeps it. Best effort: evidence that could not be
+        // withdrawn only keeps the session reserved.
+        if (attempt != null &&
+            error is SendCreationException &&
+            !error.originalMayBeDelivered) {
+          try {
+            await _localPayjoinDatasource.setSenderNetworkEvidence(
+              attempt,
+              present: false,
+            );
+          } catch (e, st) {
             _log.warning(
               code: api.PayjoinLogCode.storageFailure,
               role: api.PayjoinLogRole.sender,
-              sessionRef: attempt.toEntity().logRef,
+              sessionRef: Payjoin.logRefForId(bip21),
               error: e,
               trace: st,
             );
           }
         }
-        rethrow;
-      }
-      // Nothing left the device: nobody but this row holds the original, so
-      // the evidence set in the write-ahead persist is withdrawn and expiry
-      // may release the inputs as before. Any failure whose request may have
-      // reached a relay keeps it. Best effort: evidence that could not be
-      // withdrawn only keeps the session reserved.
-      if (persistedAttempt != null &&
-          error is SendCreationException &&
-          !error.originalMayBeDelivered) {
+        // A POST failure after the write-ahead persist leaves a live row that
+        // only a resume would otherwise drive. Arm it now, exactly as a resume
+        // does for a sender without a proposal: the expiry timer lives in the
+        // poll, and the fallback watcher catches a receiver that broadcasts
+        // the original on its own. Both are no-ops when already armed, and a
+        // deadline the slow post already passed fires at once. A row that is
+        // not this attempt's (a retry whose replacement failed leaves the
+        // expired one) is left alone. A kept row is reported under its own
+        // exception so the caller can settle it at once; every other failure
+        // keeps its type.
+        PayjoinSenderModel? stored;
         try {
-          await _localPayjoinDatasource.setSenderNetworkEvidence(
-            bip21,
-            present: false,
-          );
-        } catch (e, st) {
-          _log.warning(
-            code: api.PayjoinLogCode.storageFailure,
-            role: api.PayjoinLogRole.sender,
-            sessionRef: Payjoin.logRefForId(bip21),
-            error: e,
-            trace: st,
+          stored = await _fetchSender(ref);
+        } catch (_) {
+          stored = null;
+        }
+        if (attempt != null &&
+            stored == null &&
+            (error is! SendCreationException || error.originalMayBeDelivered)) {
+          throw PayjoinSenderKeptException(
+            attempt.originalTxId,
+            error,
+            publicationUnknown: true,
           );
         }
+        if (attempt != null &&
+            stored != null &&
+            stored.originalTxId == attempt.originalTxId &&
+            stored.walletId == attempt.walletId &&
+            !stored.isExpired &&
+            !stored.isCompleted &&
+            !stored.isAborted &&
+            stored.proposalPsbt == null) {
+          _watchForFallback(
+            ref: _refOf(stored),
+            walletId: stored.walletId,
+            originalTxId: stored.originalTxId,
+          );
+          _pdkPayjoinDatasource.startListeningForProposal(stored);
+          _log.fine(
+            code: api.PayjoinLogCode.senderKeptAfterPostFailure,
+            role: api.PayjoinLogRole.sender,
+            sessionRef: stored.toEntity().logRef,
+          );
+          throw PayjoinSenderKeptException(
+            stored.originalTxId,
+            error,
+            publicationUnknown:
+                error is! SendCreationException || error.originalMayBeDelivered,
+          );
+        }
+        rethrow;
       }
-      // A POST failure after the write-ahead persist leaves a live row that
-      // only a resume would otherwise drive. Arm it now, exactly as a resume
-      // does for a sender without a proposal: the expiry timer lives in the
-      // poll, and the fallback watcher catches a receiver that broadcasts
-      // the original on its own. Both are no-ops when already armed, and a
-      // deadline the slow post already passed fires at once. A row that is
-      // not this attempt's (a retry whose replacement failed leaves the
-      // expired one) is left alone. A kept row is reported under its own
-      // exception so the caller can settle it at once; every other failure
-      // keeps its type.
-      PayjoinSenderModel? stored;
+
+      // The datasource returned the session in its post-POST state
+      // (PollingForProposal); the write-ahead persist above stored the
+      // pre-POST one. Bring the row to the live state so a resume replays
+      // PollingForProposal instead of stalling on the pre-POST state, then
+      // start polling the directory for the receiver's proposal. The poll is
+      // armed even if the row update fails: the original is already on the
+      // directory, the poll replays the in-memory posted model, and the
+      // proposal it finds is what brings the row back in line.
       try {
-        stored = await _localPayjoinDatasource.fetchSender(bip21);
-      } catch (_) {
-        stored = null;
-      }
-      if (attempt != null &&
-          stored == null &&
-          (error is! SendCreationException || error.originalMayBeDelivered)) {
+        await _localPayjoinDatasource.updateSenderSessionState(model);
+      } catch (error) {
+        _watchForFallback(
+          ref: _refOf(model),
+          walletId: model.walletId,
+          originalTxId: model.originalTxId,
+        );
         throw PayjoinSenderKeptException(
-          attempt.originalTxId,
+          model.originalTxId,
           error,
           publicationUnknown: true,
         );
+      } finally {
+        // Starting a polled id is a no-op, so replace whatever poll this id may
+        // already hold: one the expired attempt of a retry left (a retry reuses
+        // the payment's BIP21 URI as id), or one a resume armed during the POST
+        // on the stored pre-POST row, which would otherwise stay stale until
+        // the expiry. Only the poll is stopped, not the watchers, which keep an
+        // expired attempt's original under watch on purpose.
+        _pdkPayjoinDatasource.stopPolling(network: model.network, id: model.id);
+        _pdkPayjoinDatasource.startListeningForProposal(model);
       }
-      if (attempt != null &&
-          stored != null &&
-          stored.originalTxId == attempt.originalTxId &&
-          stored.walletId == attempt.walletId &&
-          !stored.isExpired &&
-          !stored.isCompleted &&
-          !stored.isAborted &&
-          stored.proposalPsbt == null) {
-        _watchForFallback(
-          payjoinId: stored.id,
-          walletId: stored.walletId,
-          originalTxId: stored.originalTxId,
-        );
-        _pdkPayjoinDatasource.startListeningForProposal(stored);
-        _log.fine(
-          code: api.PayjoinLogCode.senderKeptAfterPostFailure,
-          role: api.PayjoinLogRole.sender,
-          sessionRef: stored.toEntity().logRef,
-        );
-        throw PayjoinSenderKeptException(
-          stored.originalTxId,
-          error,
-          publicationUnknown:
-              error is! SendCreationException || error.originalMayBeDelivered,
-        );
-      }
-      rethrow;
-    }
 
-    // The datasource returned the session in its post-POST state
-    // (PollingForProposal); the write-ahead persist above stored the
-    // pre-POST one. Bring the row to the live state so a resume replays
-    // PollingForProposal instead of stalling on the pre-POST state, then
-    // start polling the directory for the receiver's proposal. The poll is
-    // armed even if the row update fails: the original is already on the
-    // directory, the poll replays the in-memory posted model, and the
-    // proposal it finds is what brings the row back in line.
-    try {
-      await _localPayjoinDatasource.updateSenderSessionState(model);
-    } catch (error) {
+      // On a retry, a broadcast watcher left on the superseded attempt's payjoin
+      // stays armed on purpose: if that payjoin lands, the payment is made, and
+      // completing on it stops this session's fallback from paying a second time.
       _watchForFallback(
-        payjoinId: model.id,
+        ref: _refOf(model),
         walletId: model.walletId,
         originalTxId: model.originalTxId,
       );
-      throw PayjoinSenderKeptException(
-        model.originalTxId,
-        error,
-        publicationUnknown: true,
+      final sender = model.toEntity() as PayjoinSender;
+      _log.fine(
+        code: api.PayjoinLogCode.sessionStarted,
+        role: api.PayjoinLogRole.sender,
+        sessionRef: sender.logRef,
       );
-    } finally {
-      // Starting a polled id is a no-op, so replace whatever poll this id may
-      // already hold: one the expired attempt of a retry left (a retry reuses
-      // the payment's BIP21 URI as id), or one a resume armed during the POST
-      // on the stored pre-POST row, which would otherwise stay stale until
-      // the expiry. Only the poll is stopped, not the watchers, which keep an
-      // expired attempt's original under watch on purpose.
-      _pdkPayjoinDatasource.stopPolling(model.id);
-      _pdkPayjoinDatasource.startListeningForProposal(model);
-    }
-
-    // On a retry, a broadcast watcher left on the superseded attempt's payjoin
-    // stays armed on purpose: if that payjoin lands, the payment is made, and
-    // completing on it stops this session's fallback from paying a second time.
-    _watchForFallback(
-      payjoinId: model.id,
-      walletId: model.walletId,
-      originalTxId: model.originalTxId,
-    );
-    final sender = model.toEntity() as PayjoinSender;
-    _log.fine(
-      code: api.PayjoinLogCode.sessionStarted,
-      role: api.PayjoinLogRole.sender,
-      sessionRef: sender.logRef,
-    );
-    return sender;
-  });
+      return sender;
+    });
+  }
 
   @override
   Future<bool> canManuallyBroadcastOriginal(String payjoinId) async {
-    final freshModel =
-        await _localPayjoinDatasource.fetchReceiver(payjoinId) ??
-        await _localPayjoinDatasource.fetchSender(payjoinId);
+    final freshModel = await _resolveById(payjoinId);
     if (freshModel == null ||
         (freshModel is PayjoinSenderModel && freshModel.isAwaitingAdmission)) {
       return false;
@@ -717,9 +760,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   Future<Result<String?, api.PayjoinFailure>> visibleCompetingTransaction(
     String payjoinId,
   ) async {
-    final freshModel =
-        await _localPayjoinDatasource.fetchReceiver(payjoinId) ??
-        await _localPayjoinDatasource.fetchSender(payjoinId);
+    final freshModel = await _resolveById(payjoinId);
     if (freshModel == null ||
         (freshModel is PayjoinSenderModel && freshModel.isAwaitingAdmission)) {
       return const Ok(null);
@@ -815,7 +856,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   @override
   Future<Result<Payjoin, api.PayjoinFailure>> tryBroadcastOriginalTransaction(
     Payjoin payjoin,
-  ) => _withSessionLock(payjoin.id, () async {
+  ) => _withSessionLock(_refOfEntity(payjoin), () async {
     // Idempotency/safety guard for MANUAL/external callers only (the
     // BroadcastOriginalTransactionUsecase invoked from
     // ReceiveBloc._onPayjoinOriginalTxBroadcasted and
@@ -843,8 +884,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     // proposal having just failed is why they are falling back at all), so
     // this guard would otherwise block its own legitimate fallback attempt.
     final freshModel = payjoin is PayjoinReceiver
-        ? await _localPayjoinDatasource.fetchReceiver(payjoin.id)
-        : await _localPayjoinDatasource.fetchSender(payjoin.id);
+        ? await _fetchReceiver(_refOfEntity(payjoin))
+        : await _fetchSender(_refOfEntity(payjoin));
     if (freshModel == null ||
         (freshModel is PayjoinSenderModel && freshModel.isAwaitingAdmission)) {
       // No persisted row: nothing to broadcast against. Broadcasting the
@@ -888,14 +929,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // session now instead of leaving them on a spinner until a watcher
       // notices the same transaction.
       final completed = await _completeOnPayjoinTransactionSeen(
-        freshEntity.id,
+        _refOfEntity(freshEntity),
         competingTxId,
       );
       if (completed != null) return Ok(completed);
     }
     if (competingTxId != null && competingTxId == freshEntity.originalTxId) {
       final aborted = await _completeOnOriginalTransactionSeen(
-        freshEntity.id,
+        _refOfEntity(freshEntity),
         competingTxId,
       );
       if (aborted != null) return Ok(aborted);
@@ -935,27 +976,40 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   });
 
   @override
-  Future<void> cancelReceiver(String payjoinId) =>
-      _withSessionLock(payjoinId, () async {
-        final fresh = await _localPayjoinDatasource.fetchReceiver(payjoinId);
-        if (fresh == null || fresh.isCompleted || fresh.isAborted) return;
+  Future<void> cancelReceiver(String payjoinId) async {
+    // An id names at most one session; refuse to guess when it names several.
+    final receivers = await _localPayjoinDatasource.fetchReceiversAnyNetwork(
+      payjoinId,
+    );
+    if (receivers.length > 1) {
+      throw const PayjoinEngineException(
+        'Payjoin session id is ambiguous across networks',
+      );
+    }
+    final located = receivers.firstOrNull;
+    if (located == null) return;
+    final ref = _refOf(located);
+    return _withSessionLock(ref, () async {
+      final fresh = await _fetchReceiver(ref);
+      if (fresh == null || fresh.isCompleted || fresh.isAborted) return;
 
-        // Same three outcomes as a global disable — drop an idle session,
-        // decline and broadcast the sender's original when we already hold it,
-        // leave a committed proposal to the sender — but scoped to one session
-        // and driven by the user rather than by the setting.
-        final wasIdle =
-            fresh.originalTxBytes == null && fresh.proposalPsbt == null;
-        final settled = await _settleReceiverAfterDisable(fresh);
-        if (wasIdle) {
-          _log.fine(
-            code: api.PayjoinLogCode.sessionCancelled,
-            role: api.PayjoinLogRole.receiver,
-            sessionRef: fresh.toEntity().logRef,
-          );
-        }
-        if (settled != null) _payjoinStreamController.add(settled);
-      });
+      // Same three outcomes as a global disable — drop an idle session,
+      // decline and broadcast the sender's original when we already hold it,
+      // leave a committed proposal to the sender — but scoped to one session
+      // and driven by the user rather than by the setting.
+      final wasIdle =
+          fresh.originalTxBytes == null && fresh.proposalPsbt == null;
+      final settled = await _settleReceiverAfterDisable(fresh);
+      if (wasIdle) {
+        _log.fine(
+          code: api.PayjoinLogCode.sessionCancelled,
+          role: api.PayjoinLogRole.receiver,
+          sessionRef: fresh.toEntity().logRef,
+        );
+      }
+      if (settled != null) _payjoinStreamController.add(settled);
+    });
+  }
 
   /// Whether [policy] lets a receiver session of this origin exist. Every
   /// receiver gate (creation, request arrival, disable sweep, resume) goes
@@ -990,10 +1044,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     for (final receiver in receivers) {
       if (!shouldSettle(receiver)) continue;
       try {
-        await _withSessionLock(receiver.id, () async {
-          final fresh = await _localPayjoinDatasource.fetchReceiver(
-            receiver.id,
-          );
+        await _withSessionLock(_refOf(receiver), () async {
+          final fresh = await _fetchReceiver(_refOf(receiver));
           if (fresh == null || fresh.isCompleted || fresh.isAborted) return;
           await _settleReceiverAfterDisable(fresh);
         });
@@ -1053,22 +1105,25 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       return result as PayjoinReceiver;
     }
 
-    _stopWatching(receiver.id);
-    await _localPayjoinDatasource.deleteIdleReceiver(receiver.id);
+    _stopWatching(_refOf(receiver));
+    await _localPayjoinDatasource.deleteIdleReceiver(
+      network: receiver.network,
+      id: receiver.id,
+    );
     return null;
   }
 
   void _watchCommittedReceiver(PayjoinReceiverModel receiver) {
     if (receiver.txId != null) {
       _watchForBroadcast(
-        payjoinId: receiver.id,
+        ref: _refOf(receiver),
         walletId: receiver.walletId,
         txId: receiver.txId!,
       );
     }
     if (receiver.originalTxId != null) {
       _watchForFallback(
-        payjoinId: receiver.id,
+        ref: _refOf(receiver),
         walletId: receiver.walletId,
         originalTxId: receiver.originalTxId!,
       );
@@ -1082,7 +1137,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   Future<Payjoin?> _broadcastOriginalTransaction(Payjoin payjoin) async {
     var broadcasted = false;
     try {
-      final network = _networkFor(payjoin.isTestnet);
+      final network = payjoin.network;
 
       PayjoinModel? model;
       if (payjoin is PayjoinReceiver) {
@@ -1094,12 +1149,12 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         );
         broadcasted = true;
 
-        model = await _localPayjoinDatasource.fetchReceiver(payjoin.id);
+        model = await _fetchReceiver(_refOfEntity(payjoin));
       } else {
         payjoin as PayjoinSender;
         final sender = payjoin;
         await _sendSenderPayment(
-          sender.id,
+          _refOfEntity(payjoin),
           () => _io(
             () => _blockchain.broadcastPsbt(
               walletId: sender.walletId,
@@ -1110,7 +1165,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           ),
         );
         broadcasted = true;
-        model = await _localPayjoinDatasource.fetchSender(payjoin.id);
+        model = await _fetchSender(_refOfEntity(payjoin));
       }
       // logRef, never id/raw txid: a sender payjoin id is the full BIP21
       // URI and a raw txid identifies the payment on-chain — both off-limits
@@ -1147,8 +1202,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       final resolvedModel = applied
           ? abortedModel
           : payjoin is PayjoinReceiver
-          ? await _localPayjoinDatasource.fetchReceiver(payjoin.id)
-          : await _localPayjoinDatasource.fetchSender(payjoin.id);
+          ? await _fetchReceiver(_refOfEntity(payjoin))
+          : await _fetchSender(_refOfEntity(payjoin));
       if (resolvedModel == null) {
         throw Exception('Payjoin disappeared while recording fallback');
       }
@@ -1169,7 +1224,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       //  lookup on every sync for the rest of the app's lifetime. Defensive
       //  and idempotent — a no-op when no watcher is registered. (Re-armed
       //  just below to confirm the tx we broadcast actually lands locally.)
-      _stopWatching(payjoin.id);
+      _stopWatching(_refOfEntity(payjoin));
 
       // Best-effort, non-blocking: get the wallet's balance/tx list to
       // reflect this broadcast promptly instead of waiting on whatever
@@ -1190,7 +1245,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // session.
       if (resolvedModel.originalTxId != null) {
         _watchForFallback(
-          payjoinId: payjoin.id,
+          ref: _refOf(resolvedModel),
           walletId: resolvedModel.walletId,
           originalTxId: resolvedModel.originalTxId!,
         );
@@ -1219,7 +1274,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   Future<void> _processPayjoinRequest(PayjoinReceiverModel model) =>
-      _withSessionLock(model.id, () => _processPayjoinRequestInner(model));
+      _withSessionLock(_refOf(model), () => _processPayjoinRequestInner(model));
 
   Future<void> _processPayjoinRequestInner(PayjoinReceiverModel model) async {
     // The whole handler is inside this try/catch, including the initial DB
@@ -1256,7 +1311,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // attempted below.
       if (model.originalTxId != null) {
         _watchForFallback(
-          payjoinId: model.id,
+          ref: _refOf(model),
           walletId: model.walletId,
           originalTxId: model.originalTxId!,
         );
@@ -1284,7 +1339,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         );
         result = await _settleReceiverAfterDisable(model);
       } else {
-        final network = _networkFor(model.isTestnet);
+        final network = model.network;
         final unspentUtxos = await _io(
           () => _wallet.spendableUtxos(
             walletId: model.walletId,
@@ -1304,7 +1359,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // Do not fall back using the pre-proposal snapshot in that case.
       final PayjoinReceiverModel? latest;
       try {
-        latest = await _localPayjoinDatasource.fetchReceiver(model.id);
+        latest = await _fetchReceiver(_refOf(model));
       } catch (_) {
         return;
       }
@@ -1333,7 +1388,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // can mark the receiver session completed and label the transaction.
       if (result.proposalPsbt != null && result.txId != null) {
         _watchForBroadcast(
-          payjoinId: result.id,
+          ref: _refOfEntity(result),
           walletId: result.walletId,
           txId: result.txId!,
         );
@@ -1400,7 +1455,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   // terminal database transition and never authorizes a competing fallback.
   void _pauseProposal(PayjoinSenderModel model, {bool allowRetry = true}) {
     if (_disposed) return;
-    final retry = _proposalRetries.putIfAbsent(model.id, () {
+    final ref = _refOf(model);
+    final retry = _proposalRetries.putIfAbsent(ref, () {
       final expiresAt = model.toEntity().expiresAt;
       final retryUntil = DateTime.now().add(proposalRetryWindow);
       final state = _ProposalRetry(
@@ -1411,7 +1467,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (remaining > Duration.zero) {
         state.expiryTimer = Timer(remaining, () {
           state.stop();
-          if (!_disposed && identical(_proposalRetries[model.id], state)) {
+          if (!_disposed && identical(_proposalRetries[ref], state)) {
             unawaited(_processExpiredPayjoin(model));
           }
         });
@@ -1424,14 +1480,10 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     });
     final proposalId = model.txId;
     if (proposalId != null) {
-      _watchForBroadcast(
-        payjoinId: model.id,
-        walletId: model.walletId,
-        txId: proposalId,
-      );
+      _watchForBroadcast(ref: ref, walletId: model.walletId, txId: proposalId);
     }
     _watchForFallback(
-      payjoinId: model.id,
+      ref: ref,
       walletId: model.walletId,
       originalTxId: model.originalTxId,
     );
@@ -1445,7 +1497,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           : proposalRetryWindow;
       retry.timer = Timer(window, () {
         retry.stop();
-        if (!_disposed && identical(_proposalRetries[model.id], retry)) {
+        if (!_disposed && identical(_proposalRetries[ref], retry)) {
           _payjoinStreamController.add(model.toEntity());
         }
       });
@@ -1457,7 +1509,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           retry.inFlight = true;
           unawaited(
             _retryProposal(
-              model.id,
+              ref,
               expected: retry,
             ).whenComplete(() => retry.inFlight = false),
           );
@@ -1470,13 +1522,25 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   Future<Result<Payjoin, api.PayjoinFailure>> retryProposal(String id) async {
-    if (!_manualProposalRetries.add(id)) {
+    // This entry point only names a session: resolve it to the one network it
+    // lives on before taking any per-session lock or retry state.
+    final located = await _resolveById(id);
+    if (located == null) {
+      return const Err(api.PayjoinSessionNotFoundFailure('Session not found'));
+    }
+    if (located is! PayjoinSenderModel) {
+      return const Err(
+        api.PayjoinInvalidSessionTransitionFailure('No retained live proposal'),
+      );
+    }
+    final ref = _refOf(located);
+    if (!_manualProposalRetries.add(ref)) {
       return const Err(api.PayjoinSpendBlockedFailure());
     }
     try {
-      await _retryProposal(id, manual: true);
+      await _retryProposal(ref, manual: true);
     } finally {
-      _manualProposalRetries.remove(id);
+      _manualProposalRetries.remove(ref);
     }
     final current = await getPayjoinById(id);
     if (current == null) {
@@ -1489,23 +1553,23 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         api.PayjoinInvalidSessionTransitionFailure('No retained live proposal'),
       );
     }
-    if (proposalSpendFailure(id) != null) {
+    if (proposalSpendFailure(network: ref.network, id: ref.id) != null) {
       return const Err(api.PayjoinSpendBlockedFailure());
     }
     return Ok(current);
   }
 
   Future<void> _retryProposal(
-    String id, {
+    _SessionRef ref, {
     bool manual = false,
     _ProposalRetry? expected,
-  }) => _withSessionLock(id, () async {
+  }) => _withSessionLock(ref, () async {
     if (_disposed ||
-        (expected != null && !identical(_proposalRetries[id], expected))) {
+        (expected != null && !identical(_proposalRetries[ref], expected))) {
       return;
     }
     try {
-      final model = await _localPayjoinDatasource.fetchSender(id);
+      final model = await _fetchSender(ref);
       if (model == null ||
           model.isCompleted ||
           model.isAborted ||
@@ -1513,7 +1577,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         return;
       }
       if (model.proposalPsbt == null) return;
-      var retry = _proposalRetries[id];
+      var retry = _proposalRetries[ref];
       if (retry != null &&
           (retry.model.proposalPsbt != model.proposalPsbt ||
               retry.model.originalPsbt != model.originalPsbt)) {
@@ -1522,9 +1586,9 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (manual) {
         retry?.stop();
         retry?.expiryTimer?.cancel();
-        _proposalRetries.remove(id);
+        _proposalRetries.remove(ref);
         _pauseProposal(model);
-        retry = _proposalRetries[id];
+        retry = _proposalRetries[ref];
       }
       if (retry == null || retry.stopped) return;
       if (!DateTime.now().isBefore(retry.deadline) ||
@@ -1544,21 +1608,21 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (proposalId != null) {
         final visible = answers[proposalId];
         if (visible == null) {
-          _stopProposalAfterFailedRead(id);
+          _stopProposalAfterFailedRead(ref);
           return;
         }
         if (visible) {
-          await _completeOnPayjoinTransactionSeen(id, proposalId);
+          await _completeOnPayjoinTransactionSeen(ref, proposalId);
           return;
         }
       }
       final originalVisible = answers[model.originalTxId];
       if (originalVisible == null) {
-        _stopProposalAfterFailedRead(id);
+        _stopProposalAfterFailedRead(ref);
         return;
       }
       if (originalVisible) {
-        await _completeOnOriginalTransactionSeen(id, model.originalTxId);
+        await _completeOnOriginalTransactionSeen(ref, model.originalTxId);
         return;
       }
       // The deadline stops new attempts, never detaches an in-flight wire call.
@@ -1571,12 +1635,12 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       await _processPayjoinProposalInner(model, allowOriginalFallback: false);
       if (retry.attempts >= proposalRetryLimit) retry.stop();
     } catch (_) {
-      _stopProposalAfterFailedRead(id);
+      _stopProposalAfterFailedRead(ref);
     }
   });
 
-  void _stopProposalAfterFailedRead(String id) {
-    final retry = _proposalRetries[id];
+  void _stopProposalAfterFailedRead(_SessionRef ref) {
+    final retry = _proposalRetries[ref];
     retry?.stop();
     if (!_disposed && retry != null) {
       _payjoinStreamController.add(retry.model.toEntity());
@@ -1586,8 +1650,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   Future<void> _processPayjoinProposal(
     PayjoinSenderModel payjoinModel, {
     bool allowOriginalFallback = true,
-  }) => _withSessionLock(payjoinModel.id, () async {
-    if (_proposalRetries.containsKey(payjoinModel.id)) return;
+  }) => _withSessionLock(_refOf(payjoinModel), () async {
+    if (_proposalRetries.containsKey(_refOf(payjoinModel))) return;
     // Same hardening as _processPayjoinRequest: this runs as a bare stream
     // .listen() callback, so any await throwing outside a try (the re-fetch
     // and update below, or the terminal-persist tail) would surface as an
@@ -1620,9 +1684,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     // flight). Re-fetch and bail on an already-terminal session — mirroring
     // _processExpiredPayjoin — so we neither act on an aborted row nor
     // sign/broadcast against a session that already resolved another way.
-    final persisted = await _localPayjoinDatasource.fetchSender(
-      payjoinModel.id,
-    );
+    final persisted = await _fetchSender(_refOf(payjoinModel));
     if (persisted == null ||
         persisted.isAwaitingAdmission ||
         persisted.isCompleted ||
@@ -1662,7 +1724,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       finalizedPsbt = await _io<String>(
         () => _wallet.signPsbt(
           walletId: payjoin.walletId,
-          network: _networkFor(payjoin.isTestnet),
+          network: payjoin.network,
           psbt: proposalPsbt,
         ),
       );
@@ -1678,7 +1740,6 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       result = await _broadcastPsbt(
         payjoinModel: payjoinModel,
         finalizedPsbt: finalizedPsbt,
-        network: _networkFor(payjoinModel.isTestnet),
       );
       // logRef, never id/raw txid: a sender payjoin id is the full BIP21 URI
       //  and a raw txid identifies the payment on-chain — both off-limits in
@@ -1692,7 +1753,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       _pauseProposal(payjoinModel);
       return;
     } catch (e) {
-      if (!allowOriginalFallback || _proposalRetries.containsKey(payjoin.id)) {
+      if (!allowOriginalFallback ||
+          _proposalRetries.containsKey(_refOf(payjoinModel))) {
         _pauseProposal(payjoinModel, allowRetry: false);
         return;
       }
@@ -1717,13 +1779,13 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       final visibleTxId = await _visiblePayjoinTxId(payjoin);
       if (visibleTxId != null) {
         final completed = await _completeOnPayjoinTransactionSeen(
-          payjoin.id,
+          _refOfEntity(payjoin),
           visibleTxId,
         );
         // Not applied: the watcher retries the same completion.
         if (completed == null) {
           _watchForBroadcast(
-            payjoinId: payjoin.id,
+            ref: _refOfEntity(payjoin),
             walletId: payjoin.walletId,
             txId: visibleTxId,
           );
@@ -1776,22 +1838,21 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // client observed an error. Keep both known txids under observation so
       // the persisted row can still converge instead of repeating failed
       // broadcasts on every startup.
+      final senderRef = _refOf(payjoinModel);
       if (payjoinModel.txId != null) {
         _watchForBroadcast(
-          payjoinId: payjoinModel.id,
+          ref: senderRef,
           walletId: payjoinModel.walletId,
           txId: payjoinModel.txId!,
         );
       }
       _watchForFallback(
-        payjoinId: payjoinModel.id,
+        ref: senderRef,
         walletId: payjoinModel.walletId,
         originalTxId: payjoinModel.originalTxId,
       );
 
-      final freshModel = await _localPayjoinDatasource.fetchSender(
-        payjoinModel.id,
-      );
+      final freshModel = await _fetchSender(senderRef);
       if (freshModel != null &&
           (freshModel.isCompleted || freshModel.isAborted)) {
         return;
@@ -1855,7 +1916,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         final visible = answers[payjoinTxId];
         if (visible == null) return false;
         if (visible) {
-          await _completeOnPayjoinTransactionSeen(sender.id, payjoinTxId);
+          await _completeOnPayjoinTransactionSeen(_refOf(sender), payjoinTxId);
           return false;
         }
       }
@@ -1863,7 +1924,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (originalVisible == null) return false;
       if (originalVisible) {
         await _completeOnOriginalTransactionSeen(
-          sender.id,
+          _refOf(sender),
           sender.originalTxId,
         );
         return false;
@@ -1904,7 +1965,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       final visible = answers[sender.originalTxId];
       if (visible == true) {
         await _completeOnOriginalTransactionSeen(
-          sender.id,
+          _refOf(sender),
           sender.originalTxId,
         );
       } else if (visible == false) {
@@ -1919,14 +1980,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         trace: st,
       );
     }
-    var current = await _localPayjoinDatasource.fetchSender(sender.id);
+    var current = await _fetchSender(_refOf(sender));
     if (current == null || current.isCompleted || current.isAborted) return;
     // Never for a row already expired: its inputs were released.
     if (replay &&
         absent &&
         !current.isExpired &&
         current.proposalPsbt == null &&
-        _originalsSentAtExpiry.add(current.id)) {
+        _originalsSentAtExpiry.add(_refOf(current))) {
       try {
         // Built from the persisted row: the recorded original, unchanged.
         final result = await _broadcastOriginalTransaction(current.toEntity());
@@ -1937,7 +1998,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       } on api.PayjoinSpendBlockedException {
         // Refused locally: the earlier evidence and the reservation stay.
       }
-      current = await _localPayjoinDatasource.fetchSender(sender.id);
+      current = await _fetchSender(_refOf(sender));
       if (current == null || current.isCompleted || current.isAborted) return;
     }
     // Publishes the typed reserved state and arms the fallback observer.
@@ -1945,7 +2006,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   Future<void> _processExpiredPayjoin(PayjoinModel payjoinModel) =>
-      _withSessionLock(payjoinModel.id, () async {
+      _withSessionLock(_refOf(payjoinModel), () async {
         // Same hardening as _processPayjoinRequest/_processPayjoinProposal: a
         // bare stream .listen() callback — a DB throw here must be logged, not
         // escape as an unhandled zone error that strands the session.
@@ -1973,8 +2034,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     // (observed live: a sender's poll expired a minute after
     // _onOriginalTransactionSeen had already completed the session).
     final freshModel = payjoinModel is PayjoinReceiverModel
-        ? await _localPayjoinDatasource.fetchReceiver(payjoinModel.id)
-        : await _localPayjoinDatasource.fetchSender(payjoinModel.id);
+        ? await _fetchReceiver(_refOf(payjoinModel))
+        : await _fetchSender(_refOf(payjoinModel));
     if (freshModel == null || freshModel.isCompleted || freshModel.isAborted) {
       return;
     }
@@ -1999,15 +2060,13 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         return;
       }
       if (!await _isUnobservedAtExpiry(freshModel)) {
-        final current = await _localPayjoinDatasource.fetchSender(
-          freshModel.id,
-        );
+        final current = await _fetchSender(_refOf(freshModel));
         if (current != null && !current.isCompleted && !current.isAborted) {
           _pauseProposal(current, allowRetry: false);
         }
         return;
       }
-      final retry = _proposalRetries.remove(freshModel.id);
+      final retry = _proposalRetries.remove(_refOf(freshModel));
       retry?.stop();
       retry?.expiryTimer?.cancel();
       // Read-only: the row still converges if a transaction lands later.
@@ -2015,13 +2074,13 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           freshModel.txId ?? await _deriveSenderPayjoinTxId(freshModel);
       if (payjoinTxId != null) {
         _watchForBroadcast(
-          payjoinId: freshModel.id,
+          ref: _refOf(freshModel),
           walletId: freshModel.walletId,
           txId: payjoinTxId,
         );
       }
       _watchForFallback(
-        payjoinId: freshModel.id,
+        ref: _refOf(freshModel),
         walletId: freshModel.walletId,
         originalTxId: freshModel.originalTxId,
       );
@@ -2054,9 +2113,10 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // No sender ever contacted this endpoint. It is not a transaction and
       // must not leave a terminal 0-sat row in history. Notify the live
       // receive flow so it can rotate to a fresh endpoint, then remove it.
-      _stopWatching(expiredModel.id);
+      _stopWatching(_refOf(expiredModel));
       final deleted = await _localPayjoinDatasource.deleteIdleReceiver(
-        expiredModel.id,
+        network: expiredModel.network,
+        id: expiredModel.id,
       );
       if (deleted) _payjoinStreamController.add(payjoin);
       return;
@@ -2130,7 +2190,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         await _holdUnresolvedOriginal(freshModel, replay: true);
         return;
       }
-      _originalsSentAtExpiry.add(payjoin.id);
+      _originalsSentAtExpiry.add(_refOfEntity(payjoin));
       final result = await _broadcastOriginalTransaction(payjoin);
       if (result != null) {
         _payjoinStreamController.add(result);
@@ -2162,7 +2222,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       //  re-armed by that sweep: it is read-only, so if the counterparty
       //  broadcasts this original anyway — BIP78 invites them to — the row
       //  still converges to aborted and the history tells the truth.
-      final attempted = await _localPayjoinDatasource.fetchSender(payjoin.id);
+      final attempted = await _fetchSender(_refOfEntity(payjoin));
       if (attempted == null || attempted.isCompleted || attempted.isAborted) {
         return;
       }
@@ -2191,7 +2251,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       //  above intends.
       if (expiredModel is PayjoinReceiverModel && expiredModel.txId != null) {
         _watchForBroadcast(
-          payjoinId: expiredModel.id,
+          ref: _refOf(expiredModel),
           walletId: expiredModel.walletId,
           txId: expiredModel.txId!,
         );
@@ -2204,7 +2264,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         //  sender's fallback.
         if (expiredModel.originalTxId != null) {
           _watchForFallback(
-            payjoinId: expiredModel.id,
+            ref: _refOf(expiredModel),
             walletId: expiredModel.walletId,
             originalTxId: expiredModel.originalTxId!,
           );
@@ -2247,10 +2307,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     for (final receiver in receivers) {
       if (receiver.isCompleted || receiver.isAborted) continue;
       try {
-        await _withSessionLock(receiver.id, () async {
-          final fresh = await _localPayjoinDatasource.fetchReceiver(
-            receiver.id,
-          );
+        await _withSessionLock(_refOf(receiver), () async {
+          final fresh = await _fetchReceiver(_refOf(receiver));
           if (fresh == null || fresh.isCompleted || fresh.isAborted) return;
           if (!_isReceiverPermitted(policy, isTrade: fresh.isTrade)) {
             await _settleReceiverAfterDisable(fresh);
@@ -2264,8 +2322,11 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             }
           }
           if (fresh.originalTxBytes == null) {
-            _stopWatching(fresh.id);
-            await _localPayjoinDatasource.deleteIdleReceiver(fresh.id);
+            _stopWatching(_refOf(fresh));
+            await _localPayjoinDatasource.deleteIdleReceiver(
+              network: fresh.network,
+              id: fresh.id,
+            );
             return;
           }
 
@@ -2275,7 +2336,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           // of logging the same failed retry on every startup.
           if (fresh.originalTxId != null) {
             _watchForFallback(
-              payjoinId: fresh.id,
+              ref: _refOf(fresh),
               walletId: fresh.walletId,
               originalTxId: fresh.originalTxId!,
             );
@@ -2332,13 +2393,13 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             sender.txId ?? await _deriveSenderPayjoinTxId(sender);
         if (payjoinTxId != null) {
           _watchForBroadcast(
-            payjoinId: sender.id,
+            ref: _refOf(sender),
             walletId: sender.walletId,
             txId: payjoinTxId,
           );
         }
         _watchForFallback(
-          payjoinId: sender.id,
+          ref: _refOf(sender),
           walletId: sender.walletId,
           originalTxId: sender.originalTxId,
         );
@@ -2408,11 +2469,11 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (model.isExpiryTimePassed) await _processExpiredPayjoin(model);
       return;
     }
-    bool ofSession(String key) =>
-        key == model.id || key.startsWith('${model.id}|');
+    final sessionKey = _sessionKey(_refOf(model));
+    bool ofSession(String key) => key.startsWith('$sessionKey|');
     // Proposal delivery ends directory polling, but its watchers stay active.
     final alreadyActive =
-        _pdkPayjoinDatasource.isPolling(model.id) ||
+        _pdkPayjoinDatasource.isPolling(network: model.network, id: model.id) ||
         _broadcastWatchers.keys.any(ofSession) ||
         _fallbackWatchers.keys.any(ofSession);
     final record = alreadyActive ? _log.info : _log.fine;
@@ -2443,8 +2504,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         if (_pdkPayjoinDatasource.receiverProposalNeedsFallback(model)) {
           // Serialize recovery with manual fallback and chain observers.
           // Re-read on entry so a concurrent settlement cannot be undone.
-          await _withSessionLock(model.id, () async {
-            final fresh = await _localPayjoinDatasource.fetchReceiver(model.id);
+          await _withSessionLock(_refOf(model), () async {
+            final fresh = await _fetchReceiver(_refOf(model));
             if (fresh == null ||
                 fresh.isCompleted ||
                 fresh.isAborted ||
@@ -2464,7 +2525,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         //  for the payjoin transaction to appear on-chain so the session can
         //  be completed and its transaction labelled.
         _watchForBroadcast(
-          payjoinId: model.id,
+          ref: _refOf(model),
           walletId: model.walletId,
           txId: model.txId!,
         );
@@ -2475,7 +2536,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         //  (see _watchForFallback's doc comment).
         if (model.originalTxId != null) {
           _watchForFallback(
-            payjoinId: model.id,
+            ref: _refOf(model),
             walletId: model.walletId,
             originalTxId: model.originalTxId!,
           );
@@ -2487,7 +2548,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       //  and the receiver could have broadcast it independently at any point
       //  while the app was closed (see _watchForFallback's doc comment).
       _watchForFallback(
-        payjoinId: model.id,
+        ref: _refOf(model),
         walletId: model.walletId,
         originalTxId: model.originalTxId,
       );
@@ -2498,9 +2559,9 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       } else {
         // If the proposal psbt is present, it means a payjoin proposal was
         //  already received  and it should be processed.
-        if (!_proposalRetries.containsKey(model.id)) {
+        if (!_proposalRetries.containsKey(_refOf(model))) {
           _pauseProposal(model);
-          await _retryProposal(model.id);
+          await _retryProposal(_refOf(model));
         }
       }
     }
@@ -2511,7 +2572,9 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     List<api.PayjoinUtxo> unspentUtxos,
   ) {
     return _utxoSelectionLock.synchronized(() async {
-      final lockedUtxos = await getUtxosFrozenByOngoingPayjoins();
+      final lockedUtxos = await getUtxosFrozenByOngoingPayjoins(
+        network: payjoin.network,
+      );
       final inputPairs = _filterAvailableUtxos(
         unspentUtxos,
         lockedUtxos,
@@ -2524,9 +2587,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         );
       }
 
-      final freshModel = await _localPayjoinDatasource.fetchReceiver(
-        payjoin.id,
-      );
+      final freshModel = await _fetchReceiver(_refOf(payjoin));
       if (freshModel == null) throw Exception('Payjoin receiver not found');
       // Re-check terminal state under the lock: a manual "receive payment
       //  normally" tap (allowed by canManuallyBroadcastOriginal while
@@ -2544,7 +2605,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         return null;
       }
 
-      final network = _networkFor(payjoin.isTestnet);
+      final network = payjoin.network;
       // One capture answers both questions from the same committed state.
       // The input guard asks about outpoints, not scripts: the sender supplies
       // the previous outputs in its PSBT, so a script-keyed answer could be
@@ -2601,7 +2662,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       );
 
       _receiverFallbackAvailableAt.putIfAbsent(
-        payjoin.id,
+        _refOf(payjoin),
         () => DateTime.now().add(receiverSenderWait),
       );
       try {
@@ -2609,9 +2670,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           updatedModel,
         );
         if (!recorded) {
-          final resolved = await _localPayjoinDatasource.fetchReceiver(
-            payjoin.id,
-          );
+          final resolved = await _fetchReceiver(_refOf(payjoin));
           if (resolved != null &&
               (resolved.isCompleted || resolved.isAborted)) {
             return null;
@@ -2699,14 +2758,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
 
   /// Records in the sender's row that one of its payments may be on the
   /// network. Returns whether this call is the one that recorded it.
-  Future<bool> _recordSenderNetworkEvidence(String payjoinId) async {
-    final sender = await _localPayjoinDatasource.fetchSender(payjoinId);
+  Future<bool> _recordSenderNetworkEvidence(_SessionRef ref) async {
+    final sender = await _fetchSender(ref);
     if (sender == null || sender.hasNetworkEvidence) return false;
     if (sender.isAwaitingAdmission) {
       throw const api.PayjoinSpendBlockedException();
     }
     return _localPayjoinDatasource.setSenderNetworkEvidence(
-      payjoinId,
+      sender,
       present: true,
     );
   }
@@ -2717,17 +2776,17 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// before anything was sent. It is withdrawn only when the port states that
   /// nothing reached the network, and only if this attempt recorded it.
   Future<void> _sendSenderPayment(
-    String payjoinId,
+    _SessionRef ref,
     Future<void> Function() wire,
   ) async {
-    final recorded = await _recordSenderNetworkEvidence(payjoinId);
+    final recorded = await _recordSenderNetworkEvidence(ref);
     try {
       await wire();
     } on api.PayjoinSpendBlockedException {
-      await _withdrawSenderNetworkEvidence(payjoinId, recorded: recorded);
+      await _withdrawSenderNetworkEvidence(ref, recorded: recorded);
       rethrow;
     } on api.PayjoinBroadcastNotAttemptedException {
-      await _withdrawSenderNetworkEvidence(payjoinId, recorded: recorded);
+      await _withdrawSenderNetworkEvidence(ref, recorded: recorded);
       rethrow;
     }
   }
@@ -2735,20 +2794,22 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// Best effort: evidence that could not be withdrawn stays, which only
   /// keeps the session reserved.
   Future<void> _withdrawSenderNetworkEvidence(
-    String payjoinId, {
+    _SessionRef ref, {
     required bool recorded,
   }) async {
     if (!recorded) return;
     try {
+      final sender = await _fetchSender(ref);
+      if (sender == null) return;
       await _localPayjoinDatasource.setSenderNetworkEvidence(
-        payjoinId,
+        sender,
         present: false,
       );
     } catch (e, st) {
       _log.warning(
         code: api.PayjoinLogCode.storageFailure,
         role: api.PayjoinLogRole.sender,
-        sessionRef: Payjoin.logRefForId(payjoinId),
+        sessionRef: Payjoin.logRefForId(ref.id),
         error: e,
         trace: st,
       );
@@ -2758,15 +2819,15 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   Future<PayjoinSender> _broadcastPsbt({
     required PayjoinSenderModel payjoinModel,
     required String finalizedPsbt,
-    required primitives.BitcoinNetwork network,
   }) async {
+    final ref = _refOf(payjoinModel);
     await _sendSenderPayment(
-      payjoinModel.id,
+      ref,
       () => _io(
         () => _blockchain.broadcastPsbt(
           walletId: payjoinModel.walletId,
           sessionId: payjoinModel.id,
-          network: network,
+          network: payjoinModel.network,
           psbt: finalizedPsbt,
         ),
       ),
@@ -2781,9 +2842,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       isAborted: false,
     );
     try {
-      final persisted = await _localPayjoinDatasource.fetchSender(
-        payjoinModel.id,
-      );
+      final persisted = await _fetchSender(ref);
       if (persisted?.isAborted == true) {
         _log.warning(
           code: api.PayjoinLogCode.conflictingBroadcast,
@@ -2799,9 +2858,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         completedModel,
       );
       if (!applied) {
-        final resolved = await _localPayjoinDatasource.fetchSender(
-          payjoinModel.id,
-        );
+        final resolved = await _fetchSender(ref);
         if (resolved?.isCompleted == true) completedModel = resolved!;
       }
     } catch (e, st) {
@@ -2827,10 +2884,10 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     // watch: _onPayjoinTransactionSeen stops all watchers first, and its
     // fetchReceiver returns null for this SENDER session, making it a pure
     // teardown.
-    _stopWatching(payjoinModel.id);
+    _stopWatching(ref);
     if (completedModel.txId != null) {
       _watchForBroadcast(
-        payjoinId: payjoinModel.id,
+        ref: ref,
         walletId: completedModel.walletId,
         txId: completedModel.txId!,
       );
@@ -2874,18 +2931,17 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// Idempotent per (session, txid), like [_watchForFallback]: a retried
   /// sender watches its own payjoin alongside the superseded attempt's.
   void _watchForBroadcast({
-    required String payjoinId,
+    required _SessionRef ref,
     required String walletId,
     required String txId,
   }) => _watchForTransaction(
-    payjoinId: payjoinId,
+    ref: ref,
     walletId: walletId,
     txId: txId,
     watchers: _broadcastWatchers,
     pollTimers: _broadcastPollTimers,
-    onSeen: (payjoinId) => _onPayjoinTransactionSeen(payjoinId, txId),
+    onSeen: (seen) => _onPayjoinTransactionSeen(seen, txId),
     kind: 'broadcast',
-    watchKey: '$payjoinId|$txId',
   );
 
   /// Watches for the ORIGINAL transaction [originalTxId] to appear in
@@ -2914,8 +2970,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// the session, and [_stopWatching] tears down both together. Mirrors
   /// [_watchForBroadcast]'s passive+active polling exactly.
   ///
-  /// Idempotent per (session, txid): re-arming the same original txid is a
-  /// no-op, but a retried sender (see [createPayjoinSender]'s
+  /// Idempotent per (network, session, txid): re-arming the same original
+  /// txid is a no-op, but a retried sender (see [createPayjoinSender]'s
   /// `replaceExpiredSender` path) arms the NEW original txid ALONGSIDE the
   /// superseded one. Both stay watched on purpose: the receiver still holds
   /// the old original from the first directory POST and can broadcast it
@@ -2925,20 +2981,17 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// inputs, so both could confirm). [_stopWatching] tears down every txid
   /// of the session.
   void _watchForFallback({
-    required String payjoinId,
+    required _SessionRef ref,
     required String walletId,
     required String originalTxId,
   }) => _watchForTransaction(
-    payjoinId: payjoinId,
+    ref: ref,
     walletId: walletId,
     txId: originalTxId,
     watchers: _fallbackWatchers,
     pollTimers: _fallbackPollTimers,
-    onSeen: (id) => _onOriginalTransactionSeen(id, originalTxId),
+    onSeen: (seen) => _onOriginalTransactionSeen(seen, originalTxId),
     kind: 'fallback',
-    // '|' never appears in a session id: a sender id is a percent-encoded
-    // BIP21 URI, a receiver id is a 16-hex-char sha256 prefix.
-    watchKey: '$payjoinId|$originalTxId',
   );
 
   /// Shared engine behind [_watchForBroadcast] and [_watchForFallback]. See
@@ -2946,21 +2999,21 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// separate because both watches can be live for one session at once and
   /// [_stopWatching] tears them down together.
   ///
-  /// [watchKey] is the registry/dedup key and defaults to [payjoinId]; the
-  /// fallback watcher passes a per-txid key so one session can watch several
-  /// original txids at once (sender retry). [onSeen] always receives the
-  /// bare [payjoinId], never the composite key.
+  /// The registry/dedup key is the [ref] and the [txId] together, so one
+  /// session can watch several original txids at once (sender retry) while
+  /// the same id on another network stays a separate session. [onSeen]
+  /// always receives the session ref, never the composite key.
   void _watchForTransaction({
-    required String payjoinId,
+    required _SessionRef ref,
     required String walletId,
     required String txId,
     required Map<String, StreamSubscription<void>> watchers,
     required Map<String, Timer> pollTimers,
-    required Future<void> Function(String payjoinId) onSeen,
+    required Future<void> Function(_SessionRef ref) onSeen,
     required String kind,
-    String? watchKey,
   }) {
-    final key = watchKey ?? payjoinId;
+    final key = _watchKey(ref, txId);
+    final payjoinId = ref.id;
     if (watchers.containsKey(key)) return;
 
     // Best-effort: failing to arm the watch (e.g. a wallet lookup throwing
@@ -2994,7 +3047,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             //  awaited by the stream, so guard it explicitly or it becomes an
             //  unhandled zone error.
             unawaited(
-              onSeen(payjoinId).catchError((Object e) {
+              onSeen(ref).catchError((Object e) {
                 _log.warning(
                   code: api.PayjoinLogCode.watchFailure,
                   sessionRef: payjoinId,
@@ -3007,7 +3060,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       watchers[key] = subscription;
 
       _scheduleTransactionPoll(
-        payjoinId: payjoinId,
+        ref: ref,
         walletId: walletId,
         txId: txId,
         watchers: watchers,
@@ -3015,7 +3068,6 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         onSeen: onSeen,
         kind: kind,
         attempt: 0,
-        watchKey: key,
       );
     } catch (e) {
       // logRefForId: payjoinId is the raw session id, which for a sender IS
@@ -3035,20 +3087,20 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// [_stopWatching] removed the session, a pending poll callback becomes a
   /// no-op.
   ///
-  /// [watchKey] is the registry key (see [_watchForTransaction]); [onSeen]
-  /// still receives the bare [payjoinId].
+  /// The registry key comes from the [ref] and [txId] (see
+  /// [_watchForTransaction]); [onSeen] receives the session ref.
   void _scheduleTransactionPoll({
-    required String payjoinId,
+    required _SessionRef ref,
     required String walletId,
     required String txId,
     required Map<String, StreamSubscription<void>> watchers,
     required Map<String, Timer> pollTimers,
-    required Future<void> Function(String payjoinId) onSeen,
+    required Future<void> Function(_SessionRef ref) onSeen,
     required String kind,
     required int attempt,
-    String? watchKey,
   }) {
-    final key = watchKey ?? payjoinId;
+    final key = _watchKey(ref, txId);
+    final payjoinId = ref.id;
     if (attempt >= broadcastPollMaxAttempts) {
       // The passive sync-driven watcher stays armed; only stop forcing syncs.
       //  Drop the fired timer from the map so it doesn't falsely advertise an
@@ -3068,9 +3120,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         // The session is reloaded here: a targeted pass judges the candidates
         // the persisted row still describes, never a stale copy taken when the
         // watch was armed.
-        final model =
-            await _localPayjoinDatasource.fetchReceiver(payjoinId) ??
-            await _localPayjoinDatasource.fetchSender(payjoinId);
+        final model = await _fetchModel(ref);
         if (model != null) {
           final answers = await _competingPresence(model.toEntity());
           visible = answers[txId] == true;
@@ -3091,7 +3141,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         // Guarded: this runs inside a Timer callback, so a throw would be an
         //  unhandled zone error (same reasoning as the passive watcher).
         try {
-          await onSeen(payjoinId);
+          await onSeen(ref);
         } catch (e) {
           _log.warning(
             code: api.PayjoinLogCode.watchFailure,
@@ -3101,7 +3151,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         }
         if (watchers.containsKey(key)) {
           _scheduleTransactionPoll(
-            payjoinId: payjoinId,
+            ref: ref,
             walletId: walletId,
             txId: txId,
             watchers: watchers,
@@ -3109,12 +3159,11 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             onSeen: onSeen,
             kind: kind,
             attempt: attempt + 1,
-            watchKey: key,
           );
         }
       } else {
         _scheduleTransactionPoll(
-          payjoinId: payjoinId,
+          ref: ref,
           walletId: walletId,
           txId: txId,
           watchers: watchers,
@@ -3122,38 +3171,36 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           onSeen: onSeen,
           kind: kind,
           attempt: attempt + 1,
-          watchKey: key,
         );
       }
     });
   }
 
   Future<void> _onPayjoinTransactionSeen(
-    String payjoinId,
+    _SessionRef ref,
     String observedTxId,
   ) => _withSessionLock(
-    payjoinId,
-    () => _completeOnPayjoinTransactionSeen(payjoinId, observedTxId),
+    ref,
+    () => _completeOnPayjoinTransactionSeen(ref, observedTxId),
   );
 
   /// Body of [_onPayjoinTransactionSeen], for callers already holding the
   /// session lock. Returns the completed session, or null when nothing
   /// changed.
   Future<Payjoin?> _completeOnPayjoinTransactionSeen(
-    String payjoinId,
+    _SessionRef ref,
     String observedTxId,
   ) async {
-    final receiver = await _localPayjoinDatasource.fetchReceiver(payjoinId);
-    final PayjoinModel? model =
-        receiver ?? await _localPayjoinDatasource.fetchSender(payjoinId);
+    final receiver = await _fetchReceiver(ref);
+    final PayjoinModel? model = receiver ?? await _fetchSender(ref);
     if (model == null || model.isCompleted) {
-      _stopWatching(payjoinId);
+      _stopWatching(ref);
       return null;
     }
 
     // Seen on the network: kept even if the settlement below is refused.
     if (model is PayjoinSenderModel) {
-      await _recordSenderNetworkEvidence(payjoinId);
+      await _recordSenderNetworkEvidence(ref);
     }
     if (!await _transactions.protectObservedSpend(
       walletId: model.walletId,
@@ -3180,15 +3227,15 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     final applied = await _localPayjoinDatasource.markCompleted(completedModel);
     if (!applied) {
       final refreshed = model is PayjoinReceiverModel
-          ? await _localPayjoinDatasource.fetchReceiver(payjoinId)
-          : await _localPayjoinDatasource.fetchSender(payjoinId);
-      if (refreshed?.isCompleted == true) _stopWatching(payjoinId);
+          ? await _fetchReceiver(ref)
+          : await _fetchSender(ref);
+      if (refreshed?.isCompleted == true) _stopWatching(ref);
       return null;
     }
 
     // Persistence won. Any already-delivered duplicate callback now observes
     // the terminal row under the same session lock and becomes a no-op.
-    _stopWatching(payjoinId);
+    _stopWatching(ref);
     // Senders too: one reconciled here (e.g. a stranded expired sender on
     // resume) never went through the live broadcast path that labels it.
     final completedTxId = completedModel.txId;
@@ -3216,31 +3263,28 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// [_broadcastOriginalTransaction] clears it. Never labels the transaction
   /// "payjoin" — this is by definition not a real one.
   Future<void> _onOriginalTransactionSeen(
-    String payjoinId,
+    _SessionRef ref,
     String observedTxId,
   ) => _withSessionLock(
-    payjoinId,
-    () => _completeOnOriginalTransactionSeen(payjoinId, observedTxId),
+    ref,
+    () => _completeOnOriginalTransactionSeen(ref, observedTxId),
   );
 
   /// Body of [_onOriginalTransactionSeen] for callers holding the session lock.
   Future<Payjoin?> _completeOnOriginalTransactionSeen(
-    String payjoinId,
+    _SessionRef ref,
     String observedTxId,
   ) async {
-    final receiverModel = await _localPayjoinDatasource.fetchReceiver(
-      payjoinId,
-    );
-    final PayjoinModel? model =
-        receiverModel ?? await _localPayjoinDatasource.fetchSender(payjoinId);
+    final receiverModel = await _fetchReceiver(ref);
+    final PayjoinModel? model = receiverModel ?? await _fetchSender(ref);
     if (model == null || model.isCompleted || model.isAborted) {
-      _stopWatching(payjoinId);
+      _stopWatching(ref);
       return null;
     }
 
     // Seen on the network: kept even if the settlement below is refused.
     if (model is PayjoinSenderModel) {
-      await _recordSenderNetworkEvidence(payjoinId);
+      await _recordSenderNetworkEvidence(ref);
     }
     if (model is PayjoinSenderModel &&
         !await _transactions.protectObservedSpend(
@@ -3260,14 +3304,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     final applied = await _localPayjoinDatasource.markAborted(abortedModel);
     if (!applied) {
       final refreshed = model is PayjoinReceiverModel
-          ? await _localPayjoinDatasource.fetchReceiver(payjoinId)
-          : await _localPayjoinDatasource.fetchSender(payjoinId);
+          ? await _fetchReceiver(ref)
+          : await _fetchSender(ref);
       if (refreshed?.isCompleted == true || refreshed?.isAborted == true) {
-        _stopWatching(payjoinId);
+        _stopWatching(ref);
       }
       return null;
     }
-    _stopWatching(payjoinId);
+    _stopWatching(ref);
     _syncWalletAfterBroadcast(abortedModel.walletId);
     final abortedEntity = abortedModel.toEntity();
     _payjoinStreamController.add(abortedEntity);
@@ -3293,18 +3337,19 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// on its returned future (which only signals resource cleanup) — and
   /// awaiting it would make completion latency depend on the upstream
   /// stream's teardown.
-  void _stopWatching(String payjoinId) {
-    final retry = _proposalRetries.remove(payjoinId);
+  void _stopWatching(_SessionRef ref) {
+    final retry = _proposalRetries.remove(ref);
     retry?.stop();
     retry?.expiryTimer?.cancel();
-    _originalsSentAtExpiry.remove(payjoinId);
+    _originalsSentAtExpiry.remove(ref);
 
-    _receiverFallbackAvailableAt.remove(payjoinId);
-    // Both watcher kinds are keyed per (session, txid) — '$payjoinId|$txId' —
-    // because a retried sender watches its superseded transactions alongside
-    // the new ones (see _watchForFallback). Tear down every txid of the
-    // session.
-    bool ofSession(String k) => k == payjoinId || k.startsWith('$payjoinId|');
+    _receiverFallbackAvailableAt.remove(ref);
+    // Both watcher kinds are keyed per (network, session, txid) — see
+    // _watchKey — because a retried sender watches its superseded
+    // transactions alongside the new ones (see _watchForFallback). Tear down
+    // every txid of the session, and only of this network's session.
+    final sessionKey = _sessionKey(ref);
+    bool ofSession(String k) => k.startsWith('$sessionKey|');
     for (final timers in [_broadcastPollTimers, _fallbackPollTimers]) {
       for (final k in timers.keys.where(ofSession).toList()) {
         timers.remove(k)?.cancel();
@@ -3316,7 +3361,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         if (sub != null) unawaited(sub.cancel());
       }
     }
-    _pdkPayjoinDatasource.stopPolling(payjoinId);
+    _pdkPayjoinDatasource.stopPolling(network: ref.network, id: ref.id);
   }
 
   /// Fire-and-forget wallet sync after WE broadcast a transaction (either a
@@ -3384,6 +3429,10 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     }
   }
 }
+
+/// One payjoin session's identity in this engine's in-memory state. An id is
+/// only unique within its network, so the network is part of the key.
+typedef _SessionRef = ({primitives.BitcoinNetwork network, String id});
 
 class NoInputsToPayjoinException extends PayjoinEngineException {
   NoInputsToPayjoinException(super.message);

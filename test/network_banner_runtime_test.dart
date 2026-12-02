@@ -23,78 +23,82 @@ void main() {
     for (final startsOnRegtest in [false, true]) {
       final initial = startsOnRegtest ? Environment.regtest : production;
       final target = startsOnRegtest ? production : Environment.regtest;
-      testWidgets('$initial to $target keeps the captured RecoverBull family', (
-        tester,
-      ) async {
-        var selected = SettingsEntity(
-          environment: initial,
-          bitcoinUnit: BitcoinUnit.btc,
-          currencyCode: 'USD',
-          isSuperuser: true,
-          isDevModeEnabled: true,
-        );
-        final preferences = _Preferences();
-        final tor = _Tor();
-        final services = GetIt.asNewInstance();
-        when(preferences.fetch).thenAnswer((_) async => Ok(selected));
-        when(() => tor.embedded).thenReturn(_EmbeddedTor());
-        services.registerSingleton<Preferences>(preferences);
-        services.registerSingleton<RecoverBullPreferences>(
-          PreferencesTesting.fromDao(_PreferencesDao()).recoverBull,
-        );
-        services.registerSingleton<Tor>(tor);
-        addTearDown(services.reset);
+      testWidgets(
+        '$initial to $target switches the one RecoverBull runtime without relaunch',
+        (tester) async {
+          var selected = SettingsEntity(
+            environment: initial,
+            bitcoinUnit: BitcoinUnit.btc,
+            currencyCode: 'USD',
+            isSuperuser: true,
+            isDevModeEnabled: true,
+          );
+          final preferences = _Preferences();
+          final tor = _Tor();
+          final services = GetIt.asNewInstance();
+          when(preferences.fetch).thenAnswer((_) async => Ok(selected));
+          when(() => tor.embedded).thenReturn(_EmbeddedTor());
+          services.registerSingleton<Preferences>(preferences);
+          services.registerSingleton<RecoverBullPreferences>(
+            PreferencesTesting.fromDao(_PreferencesDao()).recoverBull,
+          );
+          services.registerSingleton<Tor>(tor);
+          addTearDown(services.reset);
 
-        final captured = await SettingsRecoverBullBindings.setup(
-          services,
-          databasePath: '/tmp/banner-runtime/recoverbull.sqlite',
-          regtestHost: 'stack.example',
-        );
-        expect(
-          captured.path.endsWith('recoverbull-regtest.sqlite'),
-          startsOnRegtest,
-        );
-        expect(
-          await services<RecoverBullEnvironmentPort>().currentNetwork(),
-          isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
-            (result) => result.value.name,
-            'initial network',
-            initial.name,
-          ),
-        );
-
-        Future<void> pumpSelected() => tester.pumpWidget(
-          AppliedNetworkBuilder(
-            selected: selected.environment.networkEnv,
-            builder: (context, applied) => MaterialApp(
-              debugShowCheckedModeBanner: false,
-              builder: (context, child) => networkBanner(
-                context: context,
-                network: applied,
-                beta: true,
-                child: child ?? const SizedBox.shrink(),
-              ),
-              home: const Scaffold(),
+          // One settings adapter serves every network: no storage path is
+          // captured, so the switch below needs no relaunch.
+          await SettingsRecoverBullBindings.setup(
+            services,
+            regtestHost: 'stack.example',
+          );
+          final environment = services<RecoverBullEnvironmentPort>();
+          expect(
+            identical(environment, services<RecoverBullRoutePort>()),
+            isTrue,
+          );
+          expect(
+            await environment.currentNetwork(),
+            isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
+              (result) => result.value.name,
+              'initial network',
+              initial.name,
             ),
-          ),
-        );
-        await pumpSelected();
-        selected = selected.copyWith(environment: target);
-        await pumpSelected();
+          );
 
-        expect(
-          await services<RecoverBullEnvironmentPort>().currentNetwork(),
-          isA<Err<BitcoinNetwork, RecoverBullFailure>>().having(
-            (result) => result.failure,
-            'runtime rejects the pending network',
-            isA<VaultContextChangedFailure>(),
-          ),
-        );
-        expect(
-          tester.widget<Banner>(find.byType(Banner)).message,
-          initial == Environment.mainnet ? 'BETA' : initial.name.toUpperCase(),
-        );
-      });
+          Future<void> pumpSelected() => tester.pumpWidget(
+            AppliedNetworkBuilder(
+              selected: selected.environment.networkEnv,
+              builder: (context, applied) => MaterialApp(
+                debugShowCheckedModeBanner: false,
+                builder: (context, child) => networkBanner(
+                  context: context,
+                  network: applied,
+                  beta: true,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+                home: const Scaffold(),
+              ),
+            ),
+          );
+          await pumpSelected();
+          selected = selected.copyWith(environment: target);
+          await pumpSelected();
+
+          expect(
+            await environment.currentNetwork(),
+            isA<Ok<BitcoinNetwork, RecoverBullFailure>>().having(
+              (result) => result.value.name,
+              'network after the switch',
+              target.name,
+            ),
+          );
+          // The app banner follows the same live selection as the runtime.
+          expect(
+            tester.widget<Banner>(find.byType(Banner)).message,
+            target == Environment.mainnet ? 'BETA' : target.name.toUpperCase(),
+          );
+        },
+      );
     }
   }
 }

@@ -59,8 +59,11 @@ void main() {
         (_) async => Ok<PayjoinReceiverSession, PayjoinFailure>(session),
       );
 
-      final result = await ReceiveWithPayjoinUsecase(receiver)
-          .execute(walletId: 'wallet-1', address: 'bc1qaddress');
+      final result = await ReceiveWithPayjoinUsecase(receiver).execute(
+        walletId: 'wallet-1',
+        network: BitcoinNetwork.mainnet,
+        address: 'bc1qaddress',
+      );
 
       expect(result, isA<Ok<PayjoinReceiverSession, ReceiveFailure>>());
     });
@@ -74,8 +77,11 @@ void main() {
         ),
       );
 
-      final result = await ReceiveWithPayjoinUsecase(receiver)
-          .execute(walletId: 'wallet-1', address: 'bc1qaddress');
+      final result = await ReceiveWithPayjoinUsecase(receiver).execute(
+        walletId: 'wallet-1',
+        network: BitcoinNetwork.mainnet,
+        address: 'bc1qaddress',
+      );
 
       switch (result) {
         case Ok():
@@ -152,7 +158,12 @@ void main() {
       'yields a sanitized failure instead of throwing on the stream',
       () async {
         final sessions = _MockPayjoinSessions();
-        when(() => sessions.watch(sessionIds: {'session-1'})).thenAnswer(
+        when(
+          () => sessions.watch(
+            sessionIds: {'session-1'},
+            network: BitcoinNetwork.mainnet,
+          ),
+        ).thenAnswer(
           (_) => Stream.value(
             const Err<PayjoinSession, PayjoinFailure>(
               PayjoinStorageFailure(_rawReason),
@@ -161,7 +172,7 @@ void main() {
         );
 
         final updates = WatchPayjoinUsecase(sessions)
-            .execute(ids: ['session-1']);
+            .execute(ids: ['session-1'], network: BitcoinNetwork.mainnet);
 
         // Yielded, not thrown: an error on this stream would cancel the
         // subscription and freeze the payjoin state on the receive screen.
@@ -179,7 +190,12 @@ void main() {
     test('a failed update does not end the stream', () async {
       final sessions = _MockPayjoinSessions();
       final session = _session();
-      when(() => sessions.watch(sessionIds: {session.id})).thenAnswer(
+      when(
+        () => sessions.watch(
+          sessionIds: {session.id},
+          network: BitcoinNetwork.mainnet,
+        ),
+      ).thenAnswer(
         (_) => Stream.fromIterable([
           const Err<PayjoinSession, PayjoinFailure>(PayjoinStorageFailure()),
           Ok<PayjoinSession, PayjoinFailure>(session),
@@ -187,7 +203,7 @@ void main() {
       );
 
       final updates = await WatchPayjoinUsecase(sessions)
-          .execute(ids: [session.id])
+          .execute(ids: [session.id], network: BitcoinNetwork.mainnet)
           .toList();
 
       expect(updates, hasLength(2));

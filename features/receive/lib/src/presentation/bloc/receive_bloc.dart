@@ -209,7 +209,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
   int _receiveGeneration = 0;
   StreamSubscription<Result<OrderSwapRecord, ReceiveFailure>>?
   _orderSwapSubscription;
-  StreamSubscription<Swap>? _lightningSwapSubscription;
+  StreamSubscription<Result<Swap, SwapsFailure>>? _lightningSwapSubscription;
   late final StreamSubscription<bool> _payjoinSettingChangeSubscription;
   late final StreamSubscription<int> _payjoinMinAmountChangeSubscription;
 
@@ -539,7 +539,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
           //  disabled.
           if (state.payjoinGloballyEnabled == payjoinEnabled) {
             payjoin = value;
-            _watchPayjoin(payjoin.id);
+            _watchPayjoin(payjoin);
           }
         case Err():
           // Logged by the use-case, not stored: nothing renders a payjoin
@@ -1377,7 +1377,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
               //  (already-updated) chip says is disabled.
               if (state.payjoinGloballyEnabled == payjoinEnabled) {
                 payjoin = value;
-                _watchPayjoin(payjoin.id);
+                _watchPayjoin(payjoin);
               }
             case Err():
               // See _onBitcoinStarted: logged, not stored — only the fact
@@ -1556,7 +1556,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
             return;
           }
           payjoin = value;
-          _watchPayjoin(payjoin.id);
+          _watchPayjoin(payjoin);
         case Err():
           // See _onBitcoinStarted: logged, not stored.
           break;
@@ -1846,35 +1846,35 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
     };
   }
 
-  void _watchPayjoin(String payjoinId) {
+  void _watchPayjoin(PayjoinReceiverSession payjoin) {
     // Cancel the previous subscription if it exists
     _payjoinSubscription?.cancel();
     // The receive flow only deals with the receiver side of a payjoin
     //  (WatchPayjoinUsecase now emits senders too, for the send flow).
-    _payjoinSubscription = _watchPayjoinUsecase.execute(ids: [payjoinId]).listen((
-      result,
-    ) {
-      // cancel() stops FUTURE events but not one already in flight on the
-      //  microtask queue; the repository's poll/expiry timers outlive
-      //  this bloc, so an event can arrive after close(). Never add to a
-      //  closed bloc (it throws).
-      if (isClosed) return;
-      switch (result) {
-        case Ok(:final value):
-          // The receive flow only deals with the receiver side of a payjoin
-          //  (WatchPayjoinUsecase also emits senders, for the send flow).
-          if (value is! PayjoinReceiverSession) return;
-          log.info(
-            '[ReceiveBloc] Watched payjoin ${value.id} updated: ${value.status}',
-          );
-          add(ReceivePayjoinUpdated(value));
-        case Err():
-          // Dropped rather than surfaced (the use-case logs it): the session
-          //  on screen stays valid and the next poll can still succeed, so
-          //  there is nothing actionable to tell the user.
-          break;
-      }
-    });
+    _payjoinSubscription = _watchPayjoinUsecase
+        .execute(ids: [payjoin.id], network: payjoin.network)
+        .listen((result) {
+          // cancel() stops FUTURE events but not one already in flight on the
+          //  microtask queue; the repository's poll/expiry timers outlive
+          //  this bloc, so an event can arrive after close(). Never add to a
+          //  closed bloc (it throws).
+          if (isClosed) return;
+          switch (result) {
+            case Ok(:final value):
+              // The receive flow only deals with the receiver side of a payjoin
+              //  (WatchPayjoinUsecase also emits senders, for the send flow).
+              if (value is! PayjoinReceiverSession) return;
+              log.info(
+                '[ReceiveBloc] Watched payjoin ${value.id} updated: ${value.status}',
+              );
+              add(ReceivePayjoinUpdated(value));
+            case Err():
+              // Dropped rather than surfaced (the use-case logs it): the session
+              //  on screen stays valid and the next poll can still succeed, so
+              //  there is nothing actionable to tell the user.
+              break;
+          }
+        });
   }
 
   int _invalidateTransactionObservation() {
@@ -1920,10 +1920,20 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
   void _watchLightningSwap(String swapId) {
     _lightningSwapSubscription?.cancel();
     _lightningSwapSubscription = _watchSwapUsecase.execute(swapId).listen((
-      swap,
+      result,
     ) {
       if (isClosed) return;
-      add(ReceiveLightningSwapUpdated(swap));
+      switch (result) {
+        case Ok(:final value):
+          add(ReceiveLightningSwapUpdated(value));
+        case Err(:final failure):
+          // Nothing here models a stopped swap watch yet: the row and its
+          // status stay as they are and entering the screen re-subscribes.
+          // Type only, so the shareable log carries no swap detail.
+          log.warning(
+            '[ReceiveBloc] swap watch stopped (${failure.runtimeType})',
+          );
+      }
     });
   }
 

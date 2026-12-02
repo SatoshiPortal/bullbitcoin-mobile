@@ -1,3 +1,5 @@
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, LiquidNetwork, Network;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,13 +9,21 @@ import 'package:swaps/swaps.dart';
 
 Swap _swap(SwapType type) {
   final created = DateTime.utc(2026, 1, type.index + 1);
+  final Network network = switch (type) {
+    SwapType.lightningToBitcoin ||
+    SwapType.bitcoinToLightning ||
+    SwapType.bitcoinToLiquid => BitcoinNetwork.regtest,
+    SwapType.lightningToLiquid ||
+    SwapType.liquidToLightning ||
+    SwapType.liquidToBitcoin => LiquidNetwork.regtest,
+  };
   return switch (type) {
     SwapType.lightningToBitcoin || SwapType.lightningToLiquid => Swap.lnReceive(
       id: type.name,
       keyIndex: 0,
       type: type,
       status: SwapStatus.paid,
-      environment: SwapEnvironment.regtest,
+      network: network,
       creationTime: created,
       receiveWalletId: 'receive-wallet',
       invoice: '',
@@ -23,7 +33,7 @@ Swap _swap(SwapType type) {
       keyIndex: 0,
       type: type,
       status: SwapStatus.paid,
-      environment: SwapEnvironment.regtest,
+      network: network,
       creationTime: created,
       sendWalletId: 'send-wallet',
       invoice: '',
@@ -35,7 +45,7 @@ Swap _swap(SwapType type) {
       keyIndex: 0,
       type: type,
       status: SwapStatus.paid,
-      environment: SwapEnvironment.regtest,
+      network: network,
       creationTime: created,
       sendWalletId: 'send-wallet',
       paymentAddress: 'lockup',

@@ -14,6 +14,12 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
   final LoadAutoswapSettingsUsecase _loadAutoswapSettingsUsecase;
   final SaveAutoswapSettingsUsecase _saveAutoswapSettingsUsecase;
 
+  /// The Liquid network the form was populated from. Every save writes this one
+  /// rather than re-reading the environment, so a network switch while the
+  /// screen is open cannot store one network's thresholds or recipient wallet
+  /// under another network.
+  LiquidNetwork? _network;
+
   AutoSwapSettingsCubit({
     required this._loadAutoswapSettingsUsecase,
     required this._saveAutoswapSettingsUsecase,
@@ -28,6 +34,7 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
     switch (result) {
       case Ok(value: final data):
         final settings = data.settings;
+        _network = data.network;
         emit(
           state.copyWith(
             loading: false,
@@ -67,6 +74,19 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
       ),
     );
 
+    final network = _network;
+    if (network == null) {
+      // Nothing loaded means no network these inputs belong to; writing them
+      // anywhere would be a guess.
+      emit(
+        state.copyWith(
+          saving: false,
+          failure: const AutoswapSettingsUnavailableFailure(),
+        ),
+      );
+      return;
+    }
+
     final unit = state.unit;
     final result = await _saveAutoswapSettingsUsecase.execute(
       AutoSwap(
@@ -79,6 +99,7 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
         // Saving enabled settings is the user's explicit consent to run.
         showWarning: false,
       ),
+      network: network,
     );
     if (isClosed) return;
 

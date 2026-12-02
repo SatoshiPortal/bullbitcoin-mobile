@@ -5,9 +5,9 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_payjoin/migration.dart';
 import 'package:bull_payjoin/setup.dart';
 import 'package:fees/fees.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:get_it/get_it.dart';
 import 'package:legacy_storage/coordination.dart';
-import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
@@ -20,38 +20,27 @@ import 'payjoin_broadcast_wallet.dart';
 import 'payjoin_transaction_adapter.dart';
 import 'payjoin_wallet_adapter.dart';
 
-void mountPayjoin(GetIt locator, {bool startRecovery = true}) {
-  bool? capturedRegtest;
-  Future<bool> isCurrent() async {
-    try {
-      final active = ((await locator<Preferences>().fetch()).fold(
-        (value) => value,
-        (failure) => throw Exception('Preferences read failed'),
-      )).activeNetwork;
-      final captured = capturedRegtest;
-      if (captured == null) return true;
-      return captured
-          ? active == NetworkEnv.regtest
-          : (active == NetworkEnv.mainnet || active == NetworkEnv.testnet);
-    } on Exception {
-      return false;
-    }
-  }
-
-  Future<RegtestHostProfile?>? capturedProfile;
-  Future<RegtestHostProfile?> captureProfile() => capturedProfile ??= () async {
-    final settings = (await locator<Preferences>().fetch()).fold(
-      (value) => value,
-      (failure) => throw Exception('Preferences read failed'),
-    );
-    final host = RegtestHostProfile.forNetwork(settings.activeNetwork);
-    capturedRegtest = host != null;
-    return host;
-  }();
-
+void mountPayjoin(
+  GetIt locator, {
+  bool startRecovery = true,
+  @visibleForTesting RegtestHostProfile? Function()? regtestHostProfileResolver,
+}) {
   final runtime = RecoverablePayjoin(() async {
-    final profile = await captureProfile();
-    // One engine serves the ordinary and the targeted pass of every session.
+    // One engine serves every network and the ordinary and the targeted pass
+    // of every session. The regtest operators are a per-build constant: a
+    // hosted or untrusted stack only makes regtest operations unavailable,
+    // and never falls back to the production directories.
+    RegtestHostProfile? regtestHostProfile;
+    try {
+      regtestHostProfile =
+          (regtestHostProfileResolver ??
+          () => RegtestHostProfile.forNetwork(NetworkEnv.regtest))();
+    } on ArgumentError {
+      // Regtest is unavailable on this build, exactly as for an incomplete
+      // hosted profile. Do not let its configuration revoke the shared
+      // mainnet and testnet runtime.
+      regtestHostProfile = null;
+    }
     // It is built on the first pass, so a Payjoin open that never syncs does
     // not resolve the native writer; every call resolves its descriptor from
     // the catalog.
@@ -65,11 +54,9 @@ void mountPayjoin(GetIt locator, {bool startRecovery = true}) {
       WalletKey key,
     ) async => locator<WalletCatalogPort>().find(key);
     return openPayjoin(
-      regtestHostProfile: profile,
-      isCurrent: isCurrent,
+      regtestHostProfile: regtestHostProfile,
       admission: locator<RuntimeAdmission>(),
-      productionCutover: locator<PayjoinCutover>(),
-      regtestCutover: locator<PayjoinCutover>(instanceName: 'regtest'),
+      cutover: locator<PayjoinCutover>(),
       wallet: PayjoinWalletAdapter(
         locator<Secrets>(),
         locator<WalletNativeRuntime>().wallet,
@@ -154,7 +141,7 @@ void mountPayjoin(GetIt locator, {bool startRecovery = true}) {
       log: const AppPayjoinLogAdapter(),
       codec: const AppPayjoinCodecAdapter(),
     );
-  }, isCurrent: isCurrent);
+  });
   _registerRoles(locator, runtime.payjoin);
   locator.registerSingleton<PayjoinLifecycle>(
     runtime,

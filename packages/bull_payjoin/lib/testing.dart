@@ -6,7 +6,6 @@ import 'package:primitives/primitives.dart';
 import 'bull_payjoin.dart';
 import 'src/data/payjoin_database.dart';
 import 'src/data/payjoin_migration.dart';
-import 'src/data/payjoin_policy_store.dart';
 import 'src/engine/payjoin_logger.dart';
 import 'src/engine/payjoin_runtime.dart';
 import 'src/engine/pdk_payjoin_datasource.dart' show OhttpKeysFetcher;
@@ -35,23 +34,16 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinForTesting({
   required PayjoinCodecPort codec,
   PayjoinRegtestProfile? regtestProfile,
   RegtestHostProfile? regtestHostProfile,
-  Future<bool> Function()? isCurrent,
   OhttpKeysFetcher? ohttpKeysFetcher,
 }) => openPayjoinWithStorage(
-  openStorage: (regtest) async {
-    final path = regtest
-        ? '${File(databasePath).parent.path}${Platform.pathSeparator}payjoin-regtest.sqlite'
-        : databasePath;
-    final database = openPayjoinDatabaseForTesting(path);
+  // One store for every network, exactly like the app's owner file.
+  openStorage: () async {
+    final database = openPayjoinDatabaseForTesting(databasePath);
     var migrating = false;
     try {
       await database.customSelect('SELECT 1').getSingle();
       migrating = true;
-      if (regtest) {
-        await PayjoinPolicyStore(database).ensureDefaults();
-      } else {
-        await importLegacyPayjoinData(database, legacyData, log: log);
-      }
+      await importLegacyPayjoinData(database, legacyData, log: log);
       return Ok((database: database, close: database.close));
     } catch (error, trace) {
       await database.close();
@@ -76,6 +68,5 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinForTesting({
   codec: codec,
   regtestProfile: regtestProfile,
   regtestHostProfile: regtestHostProfile,
-  isCurrent: isCurrent,
   ohttpKeysFetcher: ohttpKeysFetcher,
 );

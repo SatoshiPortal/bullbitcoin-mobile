@@ -100,9 +100,7 @@ class CreateSendSwapUsecase {
         destinationAddress: invoice.invoice,
         fallbackAddress: fallback.address,
         purpose: OrderSwapPurpose.sendLightning,
-        environment: !wallet.network.isMainnet
-            ? OrderSwapEnvironment.testnet
-            : OrderSwapEnvironment.mainnet,
+        network: wallet.network,
         sourceWalletId: walletId,
         quotedCounterpartAmountSat: quote?.inAmountSat,
         note: note,

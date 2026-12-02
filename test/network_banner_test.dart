@@ -61,34 +61,19 @@ void main() {
     expect(messages(tester), isEmpty);
   });
 
-  testWidgets('regtest transition retains applied network until restart', (
+  testWidgets('entering regtest updates the banner without restart', (
     tester,
   ) async {
     await pumpApp(tester, network: NetworkEnv.testnet, beta: true, debug: true);
     await pumpApp(tester, network: NetworkEnv.regtest, beta: true, debug: true);
-    expect(messages(tester), ['TESTNET']);
-    await pumpApp(
-      tester,
-      key: UniqueKey(),
-      network: NetworkEnv.regtest,
-      beta: true,
-      debug: true,
-    );
     expect(messages(tester), ['REGTEST']);
-    await pumpApp(tester, network: NetworkEnv.regtest, beta: true, debug: true);
   });
 
-  testWidgets('leaving regtest keeps its banner until restart', (tester) async {
+  testWidgets('leaving regtest updates the banner without restart', (
+    tester,
+  ) async {
     await pumpApp(tester, network: NetworkEnv.regtest, beta: true, debug: true);
     await pumpApp(tester, network: NetworkEnv.mainnet, beta: true, debug: true);
-    expect(messages(tester), ['REGTEST']);
-    await pumpApp(
-      tester,
-      key: UniqueKey(),
-      network: NetworkEnv.mainnet,
-      beta: true,
-      debug: true,
-    );
     expect(messages(tester), containsAll(['BETA', 'DEBUG']));
   });
 

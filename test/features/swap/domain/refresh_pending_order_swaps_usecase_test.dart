@@ -73,7 +73,7 @@ void main() {
     final unknown = OrderSwapRecord(
       localId: 'local-1',
       purpose: OrderSwapPurpose.sendLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       inNetwork: OrderSwapNetwork.liquid,
       outNetwork: OrderSwapNetwork.lightning,
       isInAmountFixed: false,
@@ -116,7 +116,7 @@ OrderSwapRecord _record(
 }) => OrderSwapRecord(
   localId: localId,
   purpose: OrderSwapPurpose.sendLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.liquid,
   outNetwork: OrderSwapNetwork.lightning,
   isInAmountFixed: false,

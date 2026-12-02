@@ -13,8 +13,7 @@ import 'dart:typed_data';
 
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' hide Environment;
-import 'package:swaps/swaps.dart' as swaps show Environment;
+import 'package:swaps/swaps.dart';
 import 'package:transactions/testing.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart' as bb;
@@ -214,7 +213,7 @@ void main() {
             keyIndex: 0,
             type: SwapType.bitcoinToLightning,
             status: SwapStatus.pending,
-            environment: swaps.Environment.mainnet,
+            network: bb.BitcoinNetwork.mainnet,
             creationTime: DateTime.utc(2026, 7, 29, 12),
             sendWalletId: 'wallet-1',
             invoice: 'lnbc1',

@@ -25,18 +25,25 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
     ownerSettings,
   )..where((row) => row.id.equals(1))).watchSingleOrNull();
 
+  /// Consent recorded for [serverUrl].
+  ///
+  /// Without an override, only the verified default URL may inherit the frozen
+  /// historical projection: [inheritsHistoricalConsent] is computed by the
+  /// composition owner that knows the canonical endpoint. Every other server
+  /// starts without consent and can never inherit one.
   Future<({bool granted, int revision})?> readRecoverBullPermission({
-    required bool regtest,
+    required String serverUrl,
+    required bool inheritsHistoricalConsent,
   }) async {
-    final current =
-        await (select(recoverbullPermissionOverrides)..where(
-              (row) => row.family.equals(regtest ? 'regtest' : 'default'),
-            ))
-            .getSingleOrNull();
+    final current = await (select(
+      recoverbullPermissionOverrides,
+    )..where((row) => row.serverUrl.equals(serverUrl))).getSingleOrNull();
     if (current != null) {
       return (granted: current.isPermissionGranted, revision: current.revision);
     }
-    if (regtest) return (granted: false, revision: 0);
+    // A server that is not the verified default starts without consent; it can
+    // never inherit the frozen historical projection.
+    if (!inheritsHistoricalConsent) return (granted: false, revision: 0);
     final legacy = await (select(
       recoverbullPermissions,
     )..where((row) => row.id.equals(1))).getSingleOrNull();
@@ -44,29 +51,26 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
     return (granted: legacy.isPermissionGranted, revision: 0);
   }
 
+  /// Records consent for [serverUrl] only while [environment] is still the
+  /// active one; regtest additionally requires the developer authorization.
   Future<bool> setRecoverBullPermission(
     bool permission, {
-    required bool regtest,
+    required String serverUrl,
+    required Environment environment,
   }) async {
-    final active = regtest
-        ? 'environment = ? AND is_superuser = 1 AND is_dev_mode_enabled = 1'
-        : 'environment IN (?, ?)';
+    final developer = environment == Environment.regtest;
     final updated = await customUpdate(
       'INSERT INTO recoverbull_permission_overrides '
-      '(family, is_permission_granted, revision) SELECT ?, ?, 1 '
-      'WHERE EXISTS (SELECT 1 FROM settings WHERE id = 1 AND $active) '
-      'ON CONFLICT (family) DO UPDATE SET '
+      '(server_url, is_permission_granted, revision) SELECT ?, ?, 1 '
+      'WHERE EXISTS (SELECT 1 FROM settings WHERE id = 1 AND environment = ?'
+      '${developer ? ' AND is_superuser = 1 AND is_dev_mode_enabled = 1' : ''}) '
+      'ON CONFLICT (server_url) DO UPDATE SET '
       'is_permission_granted = excluded.is_permission_granted, '
       'revision = recoverbull_permission_overrides.revision + 1',
       variables: [
-        Variable(regtest ? 'regtest' : 'default'),
+        Variable(serverUrl),
         Variable(permission ? 1 : 0),
-        if (regtest)
-          Variable(Environment.regtest.name)
-        else ...[
-          Variable(Environment.mainnet.name),
-          Variable(Environment.testnet.name),
-        ],
+        Variable(environment.name),
       ],
       updates: {recoverbullPermissionOverrides},
     );

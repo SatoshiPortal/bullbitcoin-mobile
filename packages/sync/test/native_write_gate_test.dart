@@ -137,7 +137,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:bull_recoverbull/migration.dart';
 final cutover = RecoverBullCutover.withTestExecutor(
-  file: File('owner'), standalone: File('source'), regtest: false,
+  file: File('owner'), standalone: File('source'),
   executor: NativeDatabase.memory,
 );
 ''');

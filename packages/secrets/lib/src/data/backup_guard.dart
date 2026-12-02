@@ -117,7 +117,7 @@ final class BackupGuard {
   /// no verifier.
   Future<Result<List<Fingerprint>, SecretFailure>> missing(
     Iterable<Fingerprint> secrets, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
     Set<Fingerprint> newSecrets = const {},
   }) async {
     final pending = secrets.toSet();
@@ -151,7 +151,7 @@ final class BackupGuard {
   /// Refuses with [BackupRequiredFailure] unless every secret is verified.
   Future<SecretFailure?> require(
     Iterable<Fingerprint> secrets, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
     Set<Fingerprint> newSecrets = const {},
   }) async => switch (await missing(
     secrets,
@@ -215,7 +215,7 @@ final class BackupGuard {
   /// secret and must not require the legacy view to acquire new proofs.
   Future<SecretFailure?> requirePreserved(
     Iterable<Fingerprint> secrets, {
-    required ({String walletId, bool regtest}) replacingWallet,
+    required String replacingWallet,
   }) async {
     final surviving = await missing(secrets, replacingWallet: replacingWallet);
     if (surviving case Err(:final failure)) return failure;

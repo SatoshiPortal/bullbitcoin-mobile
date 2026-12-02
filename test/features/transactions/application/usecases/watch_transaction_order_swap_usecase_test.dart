@@ -77,7 +77,7 @@ void main() {
 OrderSwapRecord _record() => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.transfer,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.liquid,
   outNetwork: OrderSwapNetwork.bitcoin,
   isInAmountFixed: false,

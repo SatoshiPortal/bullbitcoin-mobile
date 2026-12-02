@@ -6,10 +6,12 @@ import 'entities/auto_swap.dart';
 import 'entities/swap_failure.dart';
 import 'entities/swap_route.dart';
 
-typedef _ReadSettings = Future<Result<AutoSwap, AutoswapFailure>> Function();
+typedef ReadAutoSwapSettings =
+    Future<Result<AutoSwap, AutoswapFailure>> Function(LiquidNetwork network);
 typedef _RunProvider = Future<Result<String, AutoswapFailure>> Function(
-  AutoSwap settings,
-);
+  AutoSwap settings, {
+  required LiquidNetwork network,
+});
 
 /// Decides whether to start an automatic swap and which provider may run it.
 ///
@@ -21,20 +23,31 @@ typedef _RunProvider = Future<Result<String, AutoswapFailure>> Function(
 /// exception never permits fallback.
 abstract interface class Autoswap {
   static Autoswap open({
-    required Future<Result<AutoSwap, AutoswapFailure>> Function() readSettings,
+    required ReadAutoSwapSettings readSettings,
     required Future<SwapRoute> Function() resolveRoute,
-    required Future<Result<String, AutoswapFailure>> Function(AutoSwap)
+    required Future<Result<String, AutoswapFailure>> Function(
+      AutoSwap settings, {
+      required LiquidNetwork network,
+    })
     runBoltz,
-    required Future<Result<String, AutoswapFailure>> Function(AutoSwap)
+    required Future<Result<String, AutoswapFailure>> Function(
+      AutoSwap settings, {
+      required LiquidNetwork network,
+    })
     runExchange,
   }) => _Autoswap(readSettings, resolveRoute, runBoltz, runExchange);
 
+  /// Runs for [network], the Liquid network whose wallet just synced. Settings
+  /// of another network are never read, and an autoswap never moves funds on
+  /// a wallet that is not on [network].
   @useResult
-  Future<Result<String, AutoswapFailure>> execute();
+  Future<Result<String, AutoswapFailure>> execute({
+    required LiquidNetwork network,
+  });
 }
 
 final class _Autoswap implements Autoswap {
-  final _ReadSettings _readSettings;
+  final ReadAutoSwapSettings _readSettings;
   final Future<SwapRoute> Function() _resolveRoute;
   final _RunProvider _runBoltz;
   final _RunProvider _runExchange;
@@ -48,18 +61,22 @@ final class _Autoswap implements Autoswap {
 
   @override
   @useResult
-  Future<Result<String, AutoswapFailure>> execute() async {
+  Future<Result<String, AutoswapFailure>> execute({
+    required LiquidNetwork network,
+  }) async {
     try {
-      return await _execute();
+      return await _execute(network);
     } on Exception catch (error) {
       // A thrown provider exception does not establish that no write happened.
       return Err(AutoswapExecutionFailure(error.runtimeType.toString()));
     }
   }
 
-  Future<Result<String, AutoswapFailure>> _execute() async {
+  Future<Result<String, AutoswapFailure>> _execute(
+    LiquidNetwork network,
+  ) async {
     final AutoSwap settings;
-    switch (await _readSettings()) {
+    switch (await _readSettings(network)) {
       case Ok(:final value):
         settings = value;
       case Err(:final failure):
@@ -72,14 +89,16 @@ final class _Autoswap implements Autoswap {
       return Err(AutoswapInvalidSettingsFailure(violation));
     }
     final route = await _resolveRoute();
-    if (!route.startsWithBoltz) return _runExchange(settings);
-    final result = await _runBoltz(settings);
+    if (!route.startsWithBoltz) {
+      return _runExchange(settings, network: network);
+    }
+    final result = await _runBoltz(settings, network: network);
     if (result case Err(failure: AutoswapBoltzUnavailableFailure())
         when route == SwapRoute.boltzWithExchangeFallback) {
       swapsLog.fine(
         '[Autoswap] Boltz cannot take the transfer, using the exchange',
       );
-      return _runExchange(settings);
+      return _runExchange(settings, network: network);
     }
     return result;
   }

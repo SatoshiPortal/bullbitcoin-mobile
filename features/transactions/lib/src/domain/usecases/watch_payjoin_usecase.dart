@@ -17,9 +17,13 @@ class WatchPayjoinUsecase {
   /// unhandled zone error, since the cubit has no `onError`.
   Stream<Result<PayjoinSession, TransactionFailure>> execute({
     List<String>? ids,
+    BitcoinNetwork? network,
   }) async* {
     try {
-      await for (final result in _sessions.watch(sessionIds: ids?.toSet())) {
+      await for (final result in _sessions.watch(
+        sessionIds: ids?.toSet(),
+        network: network,
+      )) {
         yield switch (result) {
           Ok(:final value) => Ok<PayjoinSession, TransactionFailure>(value),
           Err(:final failure) => Err<PayjoinSession, TransactionFailure>(

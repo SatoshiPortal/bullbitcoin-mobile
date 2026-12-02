@@ -7,7 +7,12 @@ import 'package:swap_feature/src/domain/entities/swap_wallet.dart';
 import 'package:meta/meta.dart';
 
 /// Everything the settings form needs to populate itself.
+///
+/// [network] is the Liquid network these settings and wallets belong to, so a
+/// save made from this form writes the same one even if the environment names
+/// another by then.
 typedef AutoswapSettingsData = ({
+  LiquidNetwork network,
   AutoSwap settings,
   BitcoinUnit bitcoinUnit,
   List<SwapWallet> bitcoinWallets,
@@ -32,8 +37,14 @@ class LoadAutoswapSettingsUsecase {
         (value) => value,
         (failure) => throw Exception('Preferences read failed'),
       );
+      // Resolved once, here: the form and the wallets it offers are of this
+      // network, and the cubit keeps it for the save.
+      final network = LiquidNetwork.tryFromName(appSettings.environment.name);
+      if (network == null) {
+        return const Err(AutoswapUnsupportedNetworkFailure());
+      }
       final AutoSwap autoSwapSettings;
-      switch (await _autoSwapSettings.readAutoSwap()) {
+      switch (await _autoSwapSettings.readAutoSwap(network: network)) {
         case Ok(:final value):
           autoSwapSettings = value;
         case Err(failure: SwapsUnsupportedNetworkFailure()):
@@ -61,6 +72,7 @@ class LoadAutoswapSettingsUsecase {
           .firstOrNull;
 
       return Ok((
+        network: network,
         settings: autoSwapSettings,
         bitcoinUnit: appSettings.bitcoinUnit,
         bitcoinWallets: bitcoinWallets,

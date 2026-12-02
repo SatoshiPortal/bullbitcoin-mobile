@@ -1,5 +1,6 @@
 import 'package:preferences/preferences.dart' show Preferences;
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, NetworkEnv, NetworkPersistenceCode;
 
 import 'dart:async';
 import 'dart:convert';
@@ -12,6 +13,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' as primitives;
 import 'package:swaps/swaps.dart';
+import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:sync/sync.dart' as sync;
 
 import 'support/real_swap_backends.dart';
@@ -178,7 +180,10 @@ void main() {
             id: id,
             type: SwapType.bitcoinToLightning.name,
             status: SwapStatus.pending.name,
-            isTestnet: true,
+            network: swapNetworkForType(
+              SwapType.bitcoinToLightning,
+              NetworkEnv.testnet,
+            ).persistenceCode,
             keyIndex: 0,
             creationTime: DateTime.now().millisecondsSinceEpoch,
             sendWalletId: 'test-wallet',
@@ -225,7 +230,7 @@ void main() {
           )).isDevModeEnabled,
           authorized,
         );
-        final persistedModel = await storage.fetch(id);
+        final persistedModel = await storage.fetch(BitcoinNetwork.testnet, id);
         if (persistedModel == null) {
           fail('Pending lockup must survive reopening');
         }
@@ -249,7 +254,9 @@ void main() {
               isA<SwapsBusyFailure>(),
             ),
           );
-          final retained = (await storage.fetch(id))?.toEntity() as LnSendSwap?;
+          final retained =
+              (await storage.fetch(BitcoinNetwork.testnet, id))?.toEntity()
+                  as LnSendSwap?;
           expect(retained?.pendingLockupTx, psbt);
           expect(retained?.pendingLockupTxid, persisted.pendingLockupTxid);
         }
@@ -262,7 +269,9 @@ void main() {
               isA<SwapsAuthorizationFailure>(),
             ),
           );
-          final retained = (await storage.fetch(id))?.toEntity() as LnSendSwap?;
+          final retained =
+              (await storage.fetch(BitcoinNetwork.testnet, id))?.toEntity()
+                  as LnSendSwap?;
           expect(retained?.pendingLockupTx, psbt);
           expect(retained?.pendingLockupTxid, persisted.pendingLockupTxid);
           await appDb.close();

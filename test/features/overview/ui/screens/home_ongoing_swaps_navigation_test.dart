@@ -14,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:overview/routes.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Ok;
 import 'package:send/send.dart' show Consolidation;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/routes.dart';
@@ -28,7 +29,9 @@ Swap _swap(String id, int day, SwapType type) => Swap.chain(
   keyIndex: 0,
   type: type,
   status: SwapStatus.paid,
-  environment: SwapEnvironment.regtest,
+  network: type == SwapType.liquidToBitcoin
+      ? LiquidNetwork.regtest
+      : BitcoinNetwork.regtest,
   creationTime: DateTime.utc(2026, 1, day),
   sendWalletId: 'wallet-$id',
   receiveWalletId: 'other-$id',

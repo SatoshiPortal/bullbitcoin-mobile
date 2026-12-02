@@ -1,7 +1,18 @@
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, LiquidNetwork, Network;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swaps/swaps.dart';
+
+Network _routeNetwork(OrderSwapNetwork inNetwork, OrderSwapNetwork outNetwork) {
+  final onChain = inNetwork == OrderSwapNetwork.lightning
+      ? outNetwork
+      : inNetwork;
+  return onChain == OrderSwapNetwork.liquid
+      ? LiquidNetwork.testnet
+      : BitcoinNetwork.testnet;
+}
 
 void main() {
   for (final status in [SwapStatus.failed, SwapStatus.expired]) {
@@ -12,7 +23,7 @@ void main() {
           keyIndex: 0,
           type: SwapType.bitcoinToLiquid,
           status: status,
-          environment: Environment.mainnet,
+          network: BitcoinNetwork.mainnet,
           creationTime: DateTime.utc(2026),
           sendWalletId: 'wallet-1',
           paymentAddress: 'test-only-address',
@@ -40,7 +51,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.bitcoinToLiquid,
       status: SwapStatus.pending,
-      environment: Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'wallet-1',
       paymentAddress: 'test-only-address',
@@ -55,7 +66,7 @@ void main() {
       keyIndex: 1,
       type: SwapType.lightningToLiquid,
       status: SwapStatus.pending,
-      environment: Environment.mainnet,
+      network: LiquidNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'wallet-2',
       invoice: '',
@@ -66,7 +77,7 @@ void main() {
       keyIndex: 2,
       type: SwapType.liquidToLightning,
       status: SwapStatus.pending,
-      environment: Environment.mainnet,
+      network: LiquidNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'wallet-2',
       invoice: '',
@@ -180,7 +191,7 @@ OrderSwapRecord _orderSwap({
   return OrderSwapRecord(
     localId: 'local-1',
     purpose: OrderSwapPurpose.sendCrossChain,
-    environment: OrderSwapEnvironment.testnet,
+    network: _routeNetwork(inNetwork, outNetwork),
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: false,

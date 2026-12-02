@@ -31,8 +31,7 @@ void main() {
 
       final admitted = BackupMetadataRepositoryImpl.configured(
         database,
-        server: configured,
-        permission: _Permission(),
+        permission: _Permission(configured),
       );
       expect(
         await admitted.settings(),
@@ -122,6 +121,68 @@ void main() {
   );
 
   test(
+    'replacing one wallet excludes that wallet only, never the seed',
+    () async {
+      final database = RecoverBullDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
+      final usages = database.recoverbullWalletBackups;
+      await database.batch((batch) {
+        batch.insertAll(usages, [
+          RecoverbullWalletBackupsCompanion.insert(
+            walletId: 'replaced',
+            secretFingerprint: const Value('00000001'),
+            encryptedVaultTested: false,
+            physicalBackupTested: true,
+            latestPhysicalBackup: const Value(7),
+          ),
+          RecoverbullWalletBackupsCompanion.insert(
+            walletId: 'keeper',
+            secretFingerprint: const Value('00000001'),
+            encryptedVaultTested: true,
+            physicalBackupTested: false,
+            latestEncryptedBackup: const Value(9),
+          ),
+        ]);
+      });
+      // The wallet being replaced no longer proves anything for its seed.
+      expect(
+        await readSecretBackupProjection(
+          database,
+          '00000001',
+          excludingWalletId: 'replaced',
+        ),
+        (
+          encryptedVaultTested: true,
+          physicalBackupTested: false,
+          latestEncryptedBackup: 9,
+          latestPhysicalBackup: null,
+        ),
+      );
+      // The other wallet of the same seed keeps its proof.
+      expect(
+        await readSecretBackupProjection(
+          database,
+          '00000001',
+          excludingWalletId: 'keeper',
+        ),
+        (
+          encryptedVaultTested: false,
+          physicalBackupTested: true,
+          latestEncryptedBackup: null,
+          latestPhysicalBackup: 7,
+        ),
+      );
+      // Only the named wallet is excluded.
+      expect(await readSecretBackupProjection(database, '00000001'), (
+        encryptedVaultTested: true,
+        physicalBackupTested: true,
+        latestEncryptedBackup: 9,
+        latestPhysicalBackup: 7,
+      ));
+    },
+  );
+
+  test(
     'a tested RecoverBull vault supplies proof without a wallet snapshot',
     () async {
       final database = RecoverBullDatabase.forTesting(NativeDatabase.memory());
@@ -165,14 +226,26 @@ void main() {
 }
 
 final class _Permission implements RecoverBullPermissionPort {
+  Uri server;
   bool granted = false;
 
-  @override
-  Future<Result<({bool granted, int revision}), RecoverBullFailure>>
-  readPermission() async => Ok((granted: granted, revision: 0));
+  _Permission(this.server);
 
   @override
-  Future<Result<void, RecoverBullFailure>> savePermission(bool granted) async {
+  Future<Result<RecoverBullEndpointConsent, RecoverBullFailure>>
+  readPermission() async => Ok((
+    server: server,
+    network: BitcoinNetwork.mainnet,
+    granted: granted,
+    revision: 0,
+  ));
+
+  @override
+  Future<Result<void, RecoverBullFailure>> savePermission(
+    Uri server,
+    bool granted,
+  ) async {
+    this.server = server;
     this.granted = granted;
     return const Ok(null);
   }

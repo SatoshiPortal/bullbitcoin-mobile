@@ -28,11 +28,7 @@ final class RecoverBullWalletBackups {
       case Ok(:final value):
         var published = false;
         try {
-          await importLegacyWalletBackupUsages(
-            value.database,
-            legacy,
-            regtest: cutover.regtest,
-          );
+          await importLegacyWalletBackupUsages(value.database, legacy);
           published = true;
           return Ok(RecoverBullWalletBackups._(value));
         } on Exception catch (error) {

@@ -97,7 +97,6 @@ final class RecoverBullRuntime {
     required Secrets secrets,
     required RecoverBullWalletPort wallets,
     required RecoverBullEnvironmentPort environment,
-    required Uri server,
     required RecoverBullPermissionPort permission,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
@@ -109,7 +108,6 @@ final class RecoverBullRuntime {
     environment: environment,
     routes: routes,
     clients: clients,
-    server: server,
     permission: permission,
   );
 
@@ -120,7 +118,6 @@ final class RecoverBullRuntime {
     required RecoverBullEnvironmentPort environment,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
-    required Uri server,
     required RecoverBullPermissionPort permission,
   }) async {
     final vaults = SecretsVaultRepository(secrets);
@@ -136,13 +133,13 @@ final class RecoverBullRuntime {
       final database = await storage.open();
       metadata = BackupMetadataRepositoryImpl.configured(
         database,
-        server: server,
         permission: permission,
       );
       monitoring = AttemptMonitoringRepositoryImpl(
         database,
         durable: true,
         readLiveSettings: metadata.settings,
+        endpointChanges: environment.networkChanges,
       );
     } on Exception {
       unavailable = storage.unavailableFailure ?? unavailable;

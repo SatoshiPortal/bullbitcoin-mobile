@@ -10,9 +10,4 @@ void registerTestOwnerDatabases(GetIt locator) {
     BoltzSwapsDatabase(NativeDatabase.memory()),
     dispose: (database) => database.close(),
   );
-  locator.registerSingleton(
-    BoltzSwapsDatabase(NativeDatabase.memory()),
-    instanceName: 'regtest',
-    dispose: (database) => database.close(),
-  );
 }

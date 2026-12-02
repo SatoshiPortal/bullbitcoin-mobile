@@ -1,7 +1,14 @@
+import 'package:primitives/primitives.dart';
+
 import '../recoverbull_server_url.dart';
 
 final class BackupSettings {
   final Uri server;
+
+  /// The network whose key-server transport policy [server] is validated
+  /// against. A regtest stack may publish it over HTTPS; null means the
+  /// caller has no network identity, so the onion-only policy applies.
+  final BitcoinNetwork? network;
   final bool permissionGranted;
   final bool monitoringEnabled;
   final int generation;
@@ -10,12 +17,13 @@ final class BackupSettings {
 
   BackupSettings({
     required Uri server,
+    this.network,
     required this.permissionGranted,
     required this.monitoringEnabled,
     required this.generation,
     this.permissionRevision = 0,
     this.serverEditable = true,
-  }) : server = validateRecoverBullServerUrl(server);
+  }) : server = validateRecoverBullServerUrl(server, network: network);
 
   bool sameGeneration(BackupSettings other) =>
       generation == other.generation &&

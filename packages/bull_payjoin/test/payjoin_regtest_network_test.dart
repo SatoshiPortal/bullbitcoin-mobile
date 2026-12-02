@@ -16,7 +16,7 @@ class _Codec extends Fake implements PayjoinCodecPort {
 }
 
 void main() {
-  test('regtest ownership and amounts never ask the codec for testnet', () {
+  test('regtest ownership and amounts ask the codec for regtest only', () {
     final codec = _Codec();
     final tx = PayjoinTransaction(
       txid: 'public-id',
@@ -33,8 +33,7 @@ void main() {
         tx,
         codec: codec,
         address: 'bcrt1fixture',
-        isTestnet: true,
-        networkOverride: BitcoinNetwork.regtest,
+        network: BitcoinNetwork.regtest,
       ),
       10000,
     );
@@ -42,8 +41,7 @@ void main() {
       paymentScriptFromBip21(
         'bitcoin:bcrt1fixture?pj=https://localhost:8040',
         codec: codec,
-        isTestnet: true,
-        networkOverride: BitcoinNetwork.regtest,
+        network: BitcoinNetwork.regtest,
       ),
       [0x51],
     );

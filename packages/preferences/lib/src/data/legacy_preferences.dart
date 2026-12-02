@@ -5,30 +5,50 @@ final class RecoverBullPreferences {
   const RecoverBullPreferences._(this._dao);
 
   @useResult
-  Future<Result<bool?, PreferencesFailure>> read({bool regtest = false}) async {
-    return (await readState(regtest: regtest)).map((value) => value?.granted);
+  Future<Result<bool?, PreferencesFailure>> read({
+    required Uri server,
+    required bool inheritsHistoricalConsent,
+  }) async {
+    return (await readState(
+      server: server,
+      inheritsHistoricalConsent: inheritsHistoricalConsent,
+    )).map((value) => value?.granted);
   }
 
+  /// Consent for [server], or the historical projection when
+  /// [inheritsHistoricalConsent] and no decision exists for that URL yet.
   @useResult
   Future<Result<({bool granted, int revision})?, PreferencesFailure>>
-  readState({bool regtest = false}) async {
+  readState({
+    required Uri server,
+    required bool inheritsHistoricalConsent,
+  }) async {
     try {
-      return Ok(await _dao.readRecoverBullPermission(regtest: regtest));
+      return Ok(
+        await _dao.readRecoverBullPermission(
+          serverUrl: server.toString(),
+          inheritsHistoricalConsent: inheritsHistoricalConsent,
+        ),
+      );
     } on Exception catch (error) {
       return Err(PreferencesReadFailure(error.runtimeType.toString()));
     }
   }
 
-  /// Persist consent only while the captured runtime family is still active.
+  /// Records consent for [server] only while [environment] is still active.
+  /// One row per server URL, so a later network never reuses another server's
+  /// decision.
   @useResult
   Future<Result<void, PreferencesFailure>> setPermission(
     bool permission, {
-    bool regtest = false,
+    required Uri server,
+    required Environment environment,
   }) async {
     try {
       final written = await _dao.setRecoverBullPermission(
         permission,
-        regtest: regtest,
+        serverUrl: server.toString(),
+        environment: environment,
       );
       return written
           ? const Ok(null)

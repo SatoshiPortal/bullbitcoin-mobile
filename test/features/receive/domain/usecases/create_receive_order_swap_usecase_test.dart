@@ -53,13 +53,10 @@ void main() {
   }
 
   for (final isTestnet in [false, true]) {
-    final environment = isTestnet
-        ? OrderSwapEnvironment.testnet
-        : OrderSwapEnvironment.mainnet;
     final network = isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet;
     final destination = isTestnet ? 'tlq1-destination' : 'lq1-destination';
     test(
-      '$environment creates an input-fixed Lightning to Liquid order without fallback',
+      '$network creates an input-fixed Lightning to Liquid order without fallback',
       () async {
         usecase = CreateReceiveOrderSwapUsecase(
           swapFacade,
@@ -69,7 +66,7 @@ void main() {
         );
         when(
           () => swapFacade.getQuote(
-            environment: environment,
+            network: network,
             amountSat: BigInt.from(100000),
             isInAmountFixed: true,
             inNetwork: OrderSwapNetwork.lightning,
@@ -91,13 +88,13 @@ void main() {
             destinationAddress: destination,
             fallbackAddress: null,
             purpose: OrderSwapPurpose.receiveLightning,
-            environment: environment,
+            network: network,
             sourceWalletId: null,
             destinationWalletId: 'wallet-1',
             quotedCounterpartAmountSat: BigInt.from(99000),
             note: 'invoice note',
           ),
-        ).thenAnswer((_) async => Ok(_record(environment: environment)));
+        ).thenAnswer((_) async => Ok(_record(network: network)));
 
         final result = await usecase.execute(
           wallet: _wallet(network),
@@ -115,7 +112,7 @@ void main() {
             destinationAddress: destination,
             fallbackAddress: null,
             purpose: OrderSwapPurpose.receiveLightning,
-            environment: environment,
+            network: network,
             sourceWalletId: null,
             destinationWalletId: 'wallet-1',
             quotedCounterpartAmountSat: BigInt.from(99000),
@@ -129,7 +126,7 @@ void main() {
   test('maps the measured minimum rejection to a receive failure', () async {
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         amountSat: BigInt.from(50000),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.lightning,
@@ -166,7 +163,7 @@ void main() {
   test('preserves the provider retry delay for rate limits', () async {
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         amountSat: BigInt.from(50000),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.lightning,
@@ -267,7 +264,7 @@ void main() {
   test('maps a missing payment route to a dedicated failure', () async {
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: LiquidNetwork.testnet,
         amountSat: BigInt.from(50000),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.lightning,
@@ -300,7 +297,7 @@ void main() {
   test('routes mainnet through the Exchange facade', () async {
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.mainnet,
+        network: LiquidNetwork.mainnet,
         amountSat: BigInt.from(100000),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.lightning,
@@ -321,7 +318,7 @@ void main() {
     );
     verify(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.mainnet,
+        network: LiquidNetwork.mainnet,
         amountSat: BigInt.from(100000),
         isInAmountFixed: true,
         inNetwork: OrderSwapNetwork.lightning,
@@ -339,7 +336,7 @@ void _stubSuccessfulCreation(
 }) {
   when(
     () => swapFacade.getQuote(
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       amountSat: BigInt.from(100000),
       isInAmountFixed: true,
       inNetwork: OrderSwapNetwork.lightning,
@@ -358,7 +355,7 @@ void _stubSuccessfulCreation(
       destinationAddress: 'tlq1-destination',
       fallbackAddress: null,
       purpose: OrderSwapPurpose.receiveLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       sourceWalletId: null,
       destinationWalletId: 'wallet-1',
       quotedCounterpartAmountSat: BigInt.from(99000),
@@ -380,11 +377,11 @@ OrderSwapQuote _quote() => OrderSwapQuote(
 
 OrderSwapRecord _record({
   DateTime? confirmationDeadline,
-  OrderSwapEnvironment environment = OrderSwapEnvironment.testnet,
+  Network network = LiquidNetwork.testnet,
 }) => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.receiveLightning,
-  environment: environment,
+  network: network,
   inNetwork: OrderSwapNetwork.lightning,
   outNetwork: OrderSwapNetwork.liquid,
   isInAmountFixed: true,
@@ -408,9 +405,7 @@ OrderSwapRecord _record({
     payinStatus: 'Awaiting payment',
     payoutStatus: 'Not started',
     messageCode: 'PAYMENT_NOT_DETECTED',
-    lightningInvoice: environment == OrderSwapEnvironment.testnet
-        ? 'lntb-invoice'
-        : 'lnbc-invoice',
+    lightningInvoice: network.isMainnet ? 'lnbc-invoice' : 'lntb-invoice',
     liquidAddress: 'tlq1-destination',
     createdAt: DateTime.utc(2026),
     confirmationDeadline:

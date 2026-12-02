@@ -97,7 +97,7 @@ final class TestBackups implements InventoryBackupVerification {
   @override
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   }) async {
     reads++;
     return Ok(verified ? BackupProof.verified : BackupProof.missing);

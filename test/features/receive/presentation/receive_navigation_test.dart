@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:swaps/order_swaps.dart';
 import 'package:receive/testing.dart';
 import 'package:swaps/swaps.dart';
@@ -41,7 +42,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.lightningToLiquid,
         status: status,
-        environment: Environment.testnet,
+        network: LiquidNetwork.testnet,
         creationTime: DateTime.utc(2026),
         receiveWalletId: 'wallet-1',
         invoice: 'lntb-invoice',
@@ -97,7 +98,7 @@ void main() {
 OrderSwapRecord _record(OrderSwapLocalStatus status) => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.receiveLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.lightning,
   outNetwork: OrderSwapNetwork.liquid,
   isInAmountFixed: true,

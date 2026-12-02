@@ -11,11 +11,7 @@ import '../wallet_backup_usage.dart';
 final class BackupWarningNeededUsecase {
   final WalletInventory inventory;
   final ActiveEnvironmentReader environment;
-  final bool certificateRegtest;
-  final Future<Result<WalletBackupUsage?, RecoverBullFailure>> Function(
-    String, {
-    required bool regtest,
-  })
+  final Future<Result<WalletBackupUsage?, RecoverBullFailure>> Function(String)
   readBackup;
   final Future<Result<BackupStatus, RecoverBullFailure>> Function(VaultContext)
   status;
@@ -23,7 +19,6 @@ final class BackupWarningNeededUsecase {
   const BackupWarningNeededUsecase({
     required this.inventory,
     required this.environment,
-    required this.certificateRegtest,
     required this.readBackup,
     required this.status,
   });
@@ -49,10 +44,7 @@ final class BackupWarningNeededUsecase {
       }
       var allVerified = true;
       for (final wallet in defaults) {
-        final result = await readBackup(
-          wallet.id,
-          regtest: env == Environment.regtest,
-        );
+        final result = await readBackup(wallet.id);
         if (result case Err(:final failure)) return Err(failure);
         if ((result as Ok<WalletBackupUsage?, RecoverBullFailure>)
                 .value
@@ -68,9 +60,8 @@ final class BackupWarningNeededUsecase {
       if (bitcoinWallet == null) return const Ok(true);
       final fingerprint = bitcoinWallet.masterFingerprint;
       if (fingerprint == null) return const Ok(true);
-      if ((env == Environment.regtest) != certificateRegtest) {
-        return const Ok(true);
-      }
+      // Certificate status is keyed by network, so the active one is always
+      // answerable; no build-time family gates it.
       try {
         final certificate = await status(
           VaultContext(fingerprint: fingerprint, network: bitcoin),

@@ -9,6 +9,8 @@ import 'package:swaps/src/orders/data/mappers/order_swap_mapper.dart';
 import 'package:swaps/src/orders/data/mappers/order_swap_quote_mapper.dart';
 import 'package:swaps/src/orders/data/mappers/order_swap_record_mapper.dart';
 import 'package:swaps/src/orders/data/order_swap_amount_codec.dart';
+import 'package:swaps/src/orders/data/order_swaps_table.drift.dart'
+    show OrderSwapRow;
 import 'package:swaps/order_swaps.dart';
 
 class OrderSwapRepositoryImpl implements OrderSwaps {
@@ -43,19 +45,27 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
 
   @override
   Future<Result<OrderSwapQuote, SwapFailure>> getQuote({
-    required OrderSwapEnvironment environment,
+    required Network network,
     required BigInt amountSat,
     required bool isInAmountFixed,
     required OrderSwapNetwork inNetwork,
     required OrderSwapNetwork outNetwork,
   }) async {
+    final remote = _remote(network);
+    if (remote == null) {
+      log.warning(
+        '[OrderSwap] quote refused network=${network.persistenceCode} '
+        'route=${inNetwork.name}->${outNetwork.name}',
+      );
+      return const Err(SwapUnsupportedNetworkFailure());
+    }
     try {
       log.info(
-        '[OrderSwap] quote environment=${environment.name} '
+        '[OrderSwap] quote network=${network.persistenceCode} '
         'route=${inNetwork.name}->${outNetwork.name} '
         'amountSat=$amountSat fixedInput=$isInAmountFixed',
       );
-      final model = await _remote(environment).getBestSwapOption(
+      final model = await remote.getBestSwapOption(
         amountSat: amountSat,
         isInAmountFixed: isInAmountFixed,
         inNetwork: inNetwork,
@@ -69,7 +79,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
         outNetwork: outNetwork,
       );
       log.warning(
-        '[OrderSwap] quote failed environment=${environment.name} '
+        '[OrderSwap] quote failed network=${network.persistenceCode} '
         'route=${inNetwork.name}->${outNetwork.name} '
         'failure=${failure.runtimeType}${_serverRequestId(error)}',
       );
@@ -86,12 +96,19 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
     required String destinationAddress,
     required String? fallbackAddress,
     required OrderSwapPurpose purpose,
-    required OrderSwapEnvironment environment,
+    required Network network,
     String? sourceWalletId,
     String? destinationWalletId,
     String? note,
     BigInt? quotedCounterpartAmountSat,
   }) async {
+    if (_remote(network) == null) {
+      log.warning(
+        '[OrderSwap] create refused network=${network.persistenceCode} '
+        'route=${inNetwork.name}->${outNetwork.name} purpose=${purpose.name}',
+      );
+      return const Err(SwapUnsupportedNetworkFailure());
+    }
     final previousCreate = _createQueue;
     final createCompleted = Completer<void>();
     _createQueue = createCompleted.future;
@@ -105,7 +122,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
         destinationAddress: destinationAddress,
         fallbackAddress: fallbackAddress,
         purpose: purpose,
-        environment: environment,
+        network: network,
         sourceWalletId: sourceWalletId,
         destinationWalletId: destinationWalletId,
         note: note,
@@ -124,7 +141,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
     required String destinationAddress,
     required String? fallbackAddress,
     required OrderSwapPurpose purpose,
-    required OrderSwapEnvironment environment,
+    required Network network,
     String? sourceWalletId,
     String? destinationWalletId,
     String? note,
@@ -136,7 +153,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
           .map((status) => status.name);
       final matchingRow = await _local.getMatchingActiveRequest(
         purpose: purpose.name,
-        environment: environment.name,
+        network: network,
         inNetwork: inNetwork.name,
         outNetwork: outNetwork.name,
         isInAmountFixed: isInAmountFixed,
@@ -214,7 +231,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
       localId: _newLocalId(),
       requestId: _newRequestId(),
       purpose: purpose,
-      environment: environment,
+      network: network,
       inNetwork: inNetwork,
       outNetwork: outNetwork,
       isInAmountFixed: isInAmountFixed,
@@ -281,7 +298,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
         }
       } else {
         try {
-          await _local.delete(record.localId);
+          await _local.delete(record.network, record.localId);
         } catch (storageError) {
           return Err(SwapStorageFailure(storageError.toString()));
         }
@@ -301,7 +318,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
     required String destinationAddress,
     required String? fallbackAddress,
   }) async {
-    final order = (await _remote(record.environment).createOrderSwap(
+    final order = (await _requireRemote(record.network).createOrderSwap(
       requestId: record.requestId!,
       amountSat: amountSat,
       isInAmountFixed: isInAmountFixed,
@@ -318,22 +335,32 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
     String localId,
   ) async {
     try {
-      final row = await _local.getByLocalId(localId);
-      if (row == null) {
-        return const Err(SwapOrderNotFoundFailure('Local order not found'));
+      final resolved = await _resolveOrderById(localId);
+      // Not final: Dart 3.14.0 AOT crashes on a switch-assigned final captured by a closure (dart-lang/sdk#64917).
+      OrderSwapRecord record;
+      switch (resolved) {
+        case Ok(:final value):
+          record = value;
+        case Err(:final failure):
+          return Err(failure);
       }
-      final record = row.toEntity();
+      if (_remote(record.network) == null) {
+        log.warning(
+          '[OrderSwap] refresh refused network=${record.network.persistenceCode}',
+        );
+        return const Err(SwapUnsupportedNetworkFailure());
+      }
       final orderId = record.orderId;
       if (orderId == null) {
         return const Err(
           SwapOrderNotFoundFailure('Order has no server identifier'),
         );
       }
-      final order = (await _remote(
-        record.environment,
+      final order = (await _requireRemote(
+        record.network,
       ).getOrderSwapSummary(orderId)).toEntity();
-      return await _withRecordLock(localId, () async {
-        final latestRow = await _local.getByLocalId(localId);
+      return await _withRecordLock(record.network, localId, () async {
+        final latestRow = await _local.getByLocalId(record.network, localId);
         if (latestRow == null) {
           return const Err(SwapOrderNotFoundFailure('Local order not found'));
         }
@@ -366,11 +393,7 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
   @override
   Future<Result<OrderSwapRecord, SwapFailure>> getOrder(String localId) async {
     try {
-      final row = await _local.getByLocalId(localId);
-      if (row == null) {
-        return const Err(SwapOrderNotFoundFailure('Local order not found'));
-      }
-      return Ok(row.toEntity());
+      return await _resolveOrderById(localId);
     } catch (error) {
       return Err(SwapStorageFailure(error.toString()));
     }
@@ -407,18 +430,27 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
           // conditional on the row still being `creating` at that point
           // instead of blindly overwriting whatever `createOrder` just
           // wrote (lost-update race between the periodic poller and an
-          // in-flight create).
-          final maybeUpdated = await _withRecordLock(record.localId, () async {
-            final latestRow = await _local.getByLocalId(record.localId);
-            final latest = latestRow?.toEntity();
-            if (latest == null ||
-                latest.localStatus != OrderSwapLocalStatus.creating) {
-              return latest;
-            }
-            final updated = latest.markCreationUnknown();
-            await _local.save(updated.toCompanion());
-            return updated;
-          });
+          // in-flight create). The lock and the re-read are scoped to the
+          // row's own network: a local id shared with another network names a
+          // different order.
+          final maybeUpdated = await _withRecordLock(
+            record.network,
+            record.localId,
+            () async {
+              final latestRow = await _local.getByLocalId(
+                record.network,
+                record.localId,
+              );
+              final latest = latestRow?.toEntity();
+              if (latest == null ||
+                  latest.localStatus != OrderSwapLocalStatus.creating) {
+                return latest;
+              }
+              final updated = latest.markCreationUnknown();
+              await _local.save(updated.toCompanion());
+              return updated;
+            },
+          );
           if (maybeUpdated == null) continue;
           record = maybeUpdated;
         }
@@ -559,8 +591,24 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
     String localId,
   ) async* {
     try {
-      await for (final row in _local.watchByLocalId(localId)) {
-        yield Ok(row.toEntity());
+      await for (final rows in _local.watchByLocalIdAnyNetwork(localId)) {
+        if (rows.length == 1) {
+          yield Ok(rows.first.toEntity());
+          continue;
+        }
+        if (rows.length > 1) {
+          log.warning(
+            '[OrderSwap] watch refused reason=ambiguous_id_across_networks',
+          );
+        }
+        // A watch emits no record until exactly one network holds the id. An
+        // absent row stays a storage failure, and an id claimed by several
+        // networks is never resolved to one of them.
+        yield Err(
+          SwapStorageFailure(
+            rows.isEmpty ? 'Local order not found' : _ambiguousOrderIdMessage,
+          ),
+        );
       }
     } catch (error) {
       yield Err(SwapStorageFailure(error.toString()));
@@ -570,44 +618,92 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
   Future<Result<OrderSwapRecord, SwapFailure>> _updateLocalRecord(
     String localId,
     OrderSwapRecord Function(OrderSwapRecord record) update,
-  ) => _withRecordLock(localId, () async {
+  ) async {
+    final Result<OrderSwapRecord, SwapFailure> resolved;
     try {
-      final row = await _local.getByLocalId(localId);
-      if (row == null) {
-        return const Err(SwapOrderNotFoundFailure('Local order not found'));
-      }
-      final updated = update(row.toEntity());
-      await _local.save(updated.toCompanion());
-      return Ok(updated);
-    } on _ExpiredOrderSwapTransition catch (error) {
-      return Err(SwapOrderExpiredFailure(error.message));
-    } on _InvalidOrderSwapTransition catch (error) {
-      return Err(SwapInvalidStateFailure(error.message));
+      resolved = await _resolveOrderById(localId);
     } catch (error) {
+      // The resolution reads storage before the lock is taken: a failing read
+      // is a typed failure here, never an exception escaping the command.
       return Err(SwapStorageFailure(error.toString()));
     }
-  });
+    // Not final: Dart 3.14.0 AOT crashes on a switch-assigned final captured by a closure (dart-lang/sdk#64917).
+    OrderSwapRecord record;
+    switch (resolved) {
+      case Ok(:final value):
+        record = value;
+      case Err(:final failure):
+        return Err(failure);
+    }
+    // The record's own network is known now, so the mutation and the re-read
+    // inside the lock can never touch the same local id on another network.
+    return _withRecordLock(record.network, localId, () async {
+      try {
+        final latestRow = await _local.getByLocalId(record.network, localId);
+        if (latestRow == null) {
+          return const Err(SwapOrderNotFoundFailure('Local order not found'));
+        }
+        final updated = update(latestRow.toEntity());
+        await _local.save(updated.toCompanion());
+        return Ok(updated);
+      } on _ExpiredOrderSwapTransition catch (error) {
+        return Err(SwapOrderExpiredFailure(error.message));
+      } on _InvalidOrderSwapTransition catch (error) {
+        return Err(SwapInvalidStateFailure(error.message));
+      } catch (error) {
+        return Err(SwapStorageFailure(error.toString()));
+      }
+    });
+  }
+
+  /// Resolves an order that the caller names by its local id alone: the
+  /// record of its network, or a not-found failure when no network holds it.
+  /// An id claimed by several networks is refused, never resolved to the
+  /// first row or to a default chain.
+  Future<Result<OrderSwapRecord, SwapFailure>> _resolveOrderById(
+    String localId,
+  ) async => _resolveRows(await _local.getByLocalIdAnyNetwork(localId));
+
+  Result<OrderSwapRecord, SwapFailure> _resolveRows(List<OrderSwapRow> rows) {
+    if (rows.length > 1) {
+      log.warning(
+        '[OrderSwap] read refused reason=ambiguous_id_across_networks',
+      );
+      return const Err(SwapStorageFailure(_ambiguousOrderIdMessage));
+    }
+    if (rows.isEmpty) {
+      return const Err(SwapOrderNotFoundFailure('Local order not found'));
+    }
+    return Ok(rows.first.toEntity());
+  }
 
   /// Persists [record] while holding its per-record lock, so this write can
   /// never interleave with a concurrent [getPendingOrders] (or any other
-  /// locked mutation) racing on the same `localId`.
-  Future<void> _saveRecordLocked(OrderSwapRecord record) =>
-      _withRecordLock(record.localId, () => _local.save(record.toCompanion()));
+  /// locked mutation) racing on the same `(network, localId)`.
+  Future<void> _saveRecordLocked(OrderSwapRecord record) => _withRecordLock(
+    record.network,
+    record.localId,
+    () => _local.save(record.toCompanion()),
+  );
 
+  /// Serializes writers per `(network, localId)`: a local id alone may name a
+  /// different order on another network, which never needs to wait here.
   Future<T> _withRecordLock<T>(
+    Network network,
     String localId,
     Future<T> Function() action,
   ) async {
-    final previous = _recordQueues[localId] ?? Future<void>.value();
+    final key = '${network.persistenceCode}:$localId';
+    final previous = _recordQueues[key] ?? Future<void>.value();
     final completed = Completer<void>();
-    _recordQueues[localId] = completed.future;
+    _recordQueues[key] = completed.future;
     await previous;
     try {
       return await action();
     } finally {
       completed.complete();
-      if (identical(_recordQueues[localId], completed.future)) {
-        _recordQueues.remove(localId);
+      if (identical(_recordQueues[key], completed.future)) {
+        _recordQueues.remove(key);
       }
     }
   }
@@ -618,10 +714,21 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
       error is! ExchangeAppUpdateRequiredException &&
       error is! ArgumentError;
 
-  ExchangePublicApiDatasource _remote(OrderSwapEnvironment environment) =>
-      environment == OrderSwapEnvironment.testnet
-      ? _testnetRemote
-      : _mainnetRemote;
+  ExchangePublicApiDatasource? _remote(Network network) =>
+      switch (_exchangeBackend(network)) {
+        _ExchangeBackend.testnet => _testnetRemote,
+        _ExchangeBackend.mainnet => _mainnetRemote,
+        null => null,
+      };
+
+  /// Internal calls reach this only for a record whose network was already
+  /// admitted; a network without a backend is a typed failure, never a
+  /// fallback to another environment's endpoint.
+  ExchangePublicApiDatasource _requireRemote(Network network) {
+    final remote = _remote(network);
+    if (remote == null) throw const UnsupportedNetworkException();
+    return remote;
+  }
 
   OrderSwapLocalStatus _updatedLocalStatus(
     OrderSwapRecord record,
@@ -676,6 +783,9 @@ class OrderSwapRepositoryImpl implements OrderSwaps {
     OrderSwapNetwork? inNetwork,
     OrderSwapNetwork? outNetwork,
   }) {
+    if (error is UnsupportedNetworkException) {
+      return const SwapUnsupportedNetworkFailure();
+    }
     if (error is ArgumentError) {
       return SwapOrderMismatchFailure(error.message.toString());
     }
@@ -747,6 +857,24 @@ final class _ExpiredOrderSwapTransition extends _InvalidOrderSwapTransition {
 }
 
 DateTime _utcNow() => DateTime.now().toUtc();
+
+/// The refusal reported when a caller names an order by an identifier that
+/// more than one network claims. Never replaced by an arbitrary pick.
+const _ambiguousOrderIdMessage = 'Order id exists on more than one network';
+
+/// The Exchange backends this application can reach. Regtest and signet have
+/// no configured Exchange endpoint, so an order swap on those networks is
+/// refused before any request instead of being mapped onto mainnet or
+/// testnet.
+enum _ExchangeBackend { mainnet, testnet }
+
+_ExchangeBackend? _exchangeBackend(Network network) => switch (network) {
+  BitcoinNetwork.mainnet || LiquidNetwork.mainnet => _ExchangeBackend.mainnet,
+  BitcoinNetwork.testnet || LiquidNetwork.testnet => _ExchangeBackend.testnet,
+  BitcoinNetwork.regtest ||
+  LiquidNetwork.regtest ||
+  BitcoinNetwork.signet => null,
+};
 
 String _randomLocalId() {
   final random = Random.secure();

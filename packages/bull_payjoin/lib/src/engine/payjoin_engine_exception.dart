@@ -24,7 +24,15 @@ class PayjoinSenderKeptException extends PayjoinEngineException {
   }) : super('Sender retained after directory publication failed');
 }
 
-/// Refuses a new operation after its captured runtime family is inactive.
-final class PayjoinRuntimeInactiveException implements Exception {
-  const PayjoinRuntimeInactiveException();
+/// Refuses one operation whose network has no usable transport: a regtest
+/// build without its pinned trust, or one whose pin no longer matches. Only
+/// the refused network's operation fails; the same store keeps serving the
+/// other networks.
+final class PayjoinNetworkUnavailableException implements Exception {
+  final String message;
+
+  const PayjoinNetworkUnavailableException(this.message);
+
+  @override
+  String toString() => message;
 }

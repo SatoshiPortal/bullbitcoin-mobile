@@ -711,7 +711,7 @@ void main() {
         keyIndex: 0,
         type: boltz.SwapType.bitcoinToLightning,
         status: boltz.SwapStatus.pending,
-        environment: boltz.Environment.mainnet,
+        network: BitcoinNetwork.mainnet,
         creationTime: DateTime.utc(2026),
         sendWalletId: 'w1',
         invoice: 'fallback',
@@ -819,8 +819,9 @@ void main() {
     watchSwapUsecase = _MockWatchSwapUsecase();
     when(() => getSendSwapRouteUsecase.execute())
         .thenAnswer((_) async => SwapRoute.exchange);
-    when(() => watchSwapUsecase.execute(any()))
-        .thenAnswer((_) => const Stream<boltz.Swap>.empty());
+    when(() => watchSwapUsecase.execute(any())).thenAnswer(
+      (_) => const Stream<Result<boltz.Swap, boltz.SwapsFailure>>.empty(),
+    );
     // A hardware signer that returns what it was asked to sign: the default
     // is acceptance, tests that need a tampered device re-stub it.
     when(
@@ -834,11 +835,17 @@ void main() {
 
     // Benign default stubs for everything the payjoin branch (or its
     // aftermath) touches.
-    when(() => watchPayjoinUsecase.execute(ids: any(named: 'ids'))).thenAnswer(
+    when(
+      () => watchPayjoinUsecase.execute(
+        ids: any(named: 'ids'),
+        network: any(named: 'network'),
+      ),
+    ).thenAnswer(
       (_) => payjoinEvents.stream.map(Ok<PayjoinSession, SendFailure>.new),
     );
-    when(() => payjoinSessions.reservedOutpoints())
-        .thenAnswer((_) async => const Ok(<Outpoint>{}));
+    when(
+      () => payjoinSessions.reservedOutpoints(network: any(named: 'network')),
+    ).thenAnswer((_) async => const Ok(<Outpoint>{}));
     when(() => loadSources.read(any(), sync: any(named: 'sync')))
         .thenAnswer((_) async => Ok(_bitcoinLocalWallet()));
     when(() => labelsFacade.store(any())).thenAnswer(
@@ -2916,7 +2923,10 @@ void main() {
           signedBitcoinPsbt: 'signed',
         ),
       );
-      when(() => payjoinSessions.reservedOutpoints()).thenAnswer(
+      when(
+        () =>
+            payjoinSessions.reservedOutpoints(network: BitcoinNetwork.mainnet),
+      ).thenAnswer(
         (_) async => const Ok(<Outpoint>{(txId: 'selected', vout: 0)}),
       );
 
@@ -3327,7 +3337,7 @@ void main() {
           keyIndex: 0,
           type: boltz.SwapType.bitcoinToLiquid,
           status: boltz.SwapStatus.pending,
-          environment: boltz.Environment.mainnet,
+          network: BitcoinNetwork.mainnet,
           creationTime: DateTime.utc(2026),
           sendWalletId: wallet.id,
           paymentAddress: 'bc1qstaleswap',
@@ -8500,7 +8510,7 @@ void main() {
       keyIndex: 0,
       type: boltz.SwapType.bitcoinToLightning,
       status: status,
-      environment: boltz.Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'w1',
       invoice: 'lnbc1-invoice',
@@ -8988,7 +8998,8 @@ void main() {
     test(
       'a paid invoice moves the send to success; other swaps are ignored',
       () async {
-        final updates = StreamController<boltz.Swap>();
+        final updates =
+            StreamController<Result<boltz.Swap, boltz.SwapsFailure>>();
         addTearDown(updates.close);
         when(() => watchSwapUsecase.execute('boltzSend001'))
             .thenAnswer((_) => updates.stream);
@@ -9001,13 +9012,13 @@ void main() {
         await cubit.onAmountConfirmed();
 
         updates.add(
-          boltzSwap(id: 'otherSwap001', status: boltz.SwapStatus.canCoop),
+          Ok(boltzSwap(id: 'otherSwap001', status: boltz.SwapStatus.canCoop)),
         );
         await pumpEventQueue();
         expect(cubit.state.step, SendStep.confirm);
         expect(cubit.state.lightningSwap?.status, boltz.SwapStatus.pending);
 
-        updates.add(boltzSwap(status: boltz.SwapStatus.canCoop));
+        updates.add(Ok(boltzSwap(status: boltz.SwapStatus.canCoop)));
         await pumpEventQueue();
         expect(cubit.state.step, SendStep.success);
         expect(cubit.state.isLnInvoicePaid, isTrue);
@@ -9031,7 +9042,7 @@ void main() {
       keyIndex: 0,
       type: boltz.SwapType.bitcoinToLiquid,
       status: status,
-      environment: boltz.Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'w1',
       paymentAddress: 'bc1pchainlockup',
@@ -9355,7 +9366,8 @@ void main() {
     });
 
     test('watched chain updates apply; other swaps are ignored', () async {
-      final updates = StreamController<boltz.Swap>();
+      final updates =
+          StreamController<Result<boltz.Swap, boltz.SwapsFailure>>();
       addTearDown(updates.close);
       when(() => watchSwapUsecase.execute('boltzChain01'))
           .thenAnswer((_) => updates.stream);
@@ -9368,12 +9380,12 @@ void main() {
       await cubit.handleChainSwap();
 
       updates.add(
-        chainSwap(id: 'otherChain01', status: boltz.SwapStatus.completed),
+        Ok(chainSwap(id: 'otherChain01', status: boltz.SwapStatus.completed)),
       );
       await pumpEventQueue();
       expect(cubit.state.chainSwap?.status, boltz.SwapStatus.pending);
 
-      updates.add(chainSwap(status: boltz.SwapStatus.completed));
+      updates.add(Ok(chainSwap(status: boltz.SwapStatus.completed)));
       await pumpEventQueue();
       expect(cubit.state.chainSwap?.status, boltz.SwapStatus.completed);
     });

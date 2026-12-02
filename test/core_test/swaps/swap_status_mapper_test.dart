@@ -1,3 +1,5 @@
+import 'package:primitives/primitives.dart'
+    show LiquidNetwork, NetworkPersistenceCode;
 import 'package:swaps/swaps.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +20,7 @@ void main() {
     id: 'rcv123456789',
     type: type,
     status: status,
+    network: LiquidNetwork.mainnet.persistenceCode,
     keyIndex: 0,
     creationTime: creationTime ?? fresh,
     receiveWalletId: 'w1',
@@ -37,6 +40,7 @@ void main() {
     id: 'snd123456789',
     type: type,
     status: status,
+    network: LiquidNetwork.mainnet.persistenceCode,
     keyIndex: 0,
     creationTime: creationTime ?? fresh,
     sendWalletId: 'w1',
@@ -58,6 +62,7 @@ void main() {
     id: 'chn123456789',
     type: type,
     status: status,
+    network: LiquidNetwork.mainnet.persistenceCode,
     keyIndex: 0,
     creationTime: fresh,
     sendWalletId: 'w1',

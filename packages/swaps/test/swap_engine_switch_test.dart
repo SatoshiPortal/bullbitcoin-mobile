@@ -38,7 +38,7 @@ Swap _swap(String id) => Swap.lnReceive(
   keyIndex: 0,
   type: SwapType.lightningToLiquid,
   status: SwapStatus.pending,
-  environment: Environment.testnet,
+  network: LiquidNetwork.testnet,
   creationTime: DateTime.utc(2026),
   receiveWalletId: 'w',
   invoice: 'lntb1',

@@ -186,10 +186,7 @@ void main() {
         );
 
         expect(services.isRegistered<EmbeddedTor>(), isFalse);
-        await AppLocator.setupRecoverBull(
-          services,
-          databasePath: standalone.path,
-        );
+        await AppLocator.setupRecoverBull(services);
 
         expect(
           services<RecoverBullFacade>(),
@@ -223,7 +220,10 @@ void main() {
           ),
         );
         expect(
-          await preferences.recoverBull.readState(),
+          await preferences.recoverBull.readState(
+            server: Uri.parse(recoverBullDefaultServerUrl),
+            inheritsHistoricalConsent: true,
+          ),
           isA<Ok<({bool granted, int revision})?, PreferencesFailure>>().having(
             (result) => result.value,
             'live consent',
@@ -283,13 +283,8 @@ void main() {
           await services<RecoverBullWalletPort>().currentDefault(),
           isA<Ok>().having((result) => result.value, 'default wallet', isNull),
         );
-        final mainBackups = services<RecoverBullWalletBackups>();
-        final regtestBackups = services<RecoverBullWalletBackups>(
-          instanceName: 'regtest',
-        );
-        expect(regtestBackups, isNot(same(mainBackups)));
-        expect(await mainBackups.read('missing'), isA<Ok>());
-        expect(await regtestBackups.read('missing'), isA<Ok>());
+        final backups = services<RecoverBullWalletBackups>();
+        expect(await backups.read('missing'), isA<Ok>());
       },
     );
   }

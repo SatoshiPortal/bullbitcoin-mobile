@@ -308,6 +308,7 @@ final class _Sessions extends Fake implements KeyServerSessionRepository {
   @override
   Future<Result<KeyServerRepository, RecoverBullFailure>> open(
     Uri server, {
+    BitcoinNetwork? network,
     bool restartEmbedded = false,
     bool viaSnowflake = false,
   }) async => Ok(this.server);

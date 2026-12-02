@@ -248,7 +248,7 @@ void main() {
           permission == null
               ? []
               : [
-                  ['default', permission ? 1 : 0, 0],
+                  [_defaultServer, permission ? 1 : 0, 0],
                 ],
         );
         final definition = await store.database
@@ -263,6 +263,30 @@ void main() {
       },
     );
   }
+
+  test(
+    'standalone consent for another server blocks the root fallback',
+    () async {
+      legacy();
+      final lease = await exclusive();
+      final result = await participant(
+        readPermission: () async => const Ok((
+          sourceUrl: 'http://custom.onion',
+          permissionGranted: true,
+        )),
+      ).prepare(lease, OwnerOrigin.legacy);
+      final owner = (result as Ok<PreparedOwner, LegacyImportFailure>).value;
+      expect(await owner.importLegacy(source), isA<Ok>());
+      final store = await open(lease);
+      final overrides = await store.database
+          .customSelect('SELECT * FROM recoverbull_permission_overrides')
+          .get();
+      expect(overrides.map((row) => row.data.values.toList()).toList(), [
+        [_defaultServer, 0, 0],
+      ]);
+      await lease.close();
+    },
+  );
 
   test('deferred standalone consent preserves the failure and rolls back the import', () async {
     legacy();
