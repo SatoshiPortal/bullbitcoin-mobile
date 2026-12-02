@@ -41,8 +41,6 @@ final class BackupMetadataTrigger {
   final Future<void> Function() _afterRun;
   StreamSubscription<void>? _subscription;
   Timer? _timer;
-  bool _running = false;
-  bool _trailing = false;
 
   BackupMetadataTrigger({
     required this._run,
@@ -66,20 +64,8 @@ final class BackupMetadataTrigger {
     // The journal exists only once the user opened the feature: before that
     // nothing is read, created or sent.
     if (!_hasJournal()) return;
-    if (_running) {
-      _trailing = true;
-      return;
-    }
-    _running = true;
-    try {
-      do {
-        _trailing = false;
-        await _run.execute();
-        await _afterRun();
-      } while (_trailing);
-    } finally {
-      _running = false;
-    }
+    await _run.execute();
+    await _afterRun();
   }
 
   Future<void> dispose() async {
