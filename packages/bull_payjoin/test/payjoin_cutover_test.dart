@@ -13,6 +13,7 @@ import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 import 'package:test/test.dart';
 
+import 'migrations_test/payjoin_database/generated/schema_v1.dart' as v1;
 import 'migrations_test/payjoin_database/generated/schema_v2.dart' as v2;
 
 void main() {
@@ -679,6 +680,385 @@ void main() {
     ]);
     expect(await rootFile.readAsBytes(), rootBytes);
   });
+
+  // Published 6.15.0 added the four v2 columns in order and only then ran its
+  // UPDATE, writing user_version last. A crash mid-step can therefore leave
+  // user_version = 1 with any prefix of the columns, and the UPDATE in place
+  // once all four exist. The shorter prefixes are also tried with the UPDATE:
+  // that exact sequence is not reachable from the published order, but it
+  // proves the projection ignores the partially added switch wherever it is
+  // present. Every such file is still a v1 source.
+  for (var added = 0; added <= 4; added++) {
+    // Both legacy switch values must be projected, without growing the matrix.
+    final legacyEnabled = added.isEven;
+    final legacyUpdates = added >= 2 ? [false, true] : [false];
+    for (final appliedUpdate in legacyUpdates) {
+      test(
+        'imports a v1 standalone with $added of 4 v2 columns'
+        '${appliedUpdate ? ' after the legacy update' : ' before the legacy update'}',
+        () async {
+          final directory = await Directory.systemTemp.createTemp(
+            'payjoin-v1-',
+          );
+          addTearDown(() => directory.delete(recursive: true));
+          final standalone = await _seedV1Standalone(
+            directory,
+            addedColumns: added,
+            legacyEnabled: legacyEnabled,
+            appliedLegacyUpdate: appliedUpdate,
+          );
+          final replacement = File('${directory.path}/encrypted.sqlite');
+          final sourceBytes = await standalone.readAsBytes();
+          final gate = await gateFor(directory);
+
+          await _initializeFromStandalone(
+            replacement: replacement,
+            standalone: standalone,
+            gate: gate,
+          );
+          await readDestination(
+            replacement: replacement,
+            standalone: standalone,
+            gate: gate,
+            read: (store) async {
+              final db = store.database;
+              final sender = await db.select(db.payjoinSenders).getSingle();
+              expect(sender.network, 'bitcoinTestnet');
+              expect(sender.uri, _standaloneSenderUri);
+              expect(sender.originalTxId, _standaloneSenderTxId);
+              expect(sender.proposalPsbt, _standaloneSenderProposal);
+              expect(sender.hasNetworkEvidence, isTrue);
+
+              final receiver = await db.select(db.payjoinReceivers).getSingle();
+              expect(receiver.network, 'bitcoinMainnet');
+              expect(receiver.id, _standaloneReceiverId);
+              expect(receiver.address, _standaloneReceiverAddress);
+              expect(receiver.originalTxBytes, orderedEquals([1, 2, 3]));
+              // v1 had no exchange marker, so a receiver is never a trade,
+              // even when the column was already added.
+              expect(receiver.isTrade, isFalse);
+
+              final policy = await db.select(db.payjoinPolicies).getSingle();
+              // The single v1 switch gated both receiving and sending; the
+              // exchange switches start on.
+              expect(policy.receiveEnabled, legacyEnabled);
+              expect(policy.sendEnabled, legacyEnabled);
+              expect(policy.buyEnabled, isTrue);
+              expect(policy.sellEnabled, isTrue);
+              expect(policy.minimumAmountSat, _standaloneMinimumAmount);
+              expect(policy.sessionLifetimeSeconds, _standaloneLifetime);
+              for (final receipt in [
+                'fresh-v1/payjoin',
+                'standalone-v1/payjoin/imported',
+              ]) {
+                expect(
+                  await hasLegacyImportReceipt(db, receipt),
+                  isA<Ok<bool, LegacyImportFailure>>().having(
+                    (r) => r.value,
+                    'value',
+                    true,
+                  ),
+                );
+              }
+              expect(
+                await ownerReadiness(db, 'payjoin', standalone: true),
+                isA<Ok<OwnerReadiness, LegacyImportFailure>>().having(
+                  (r) => r.value,
+                  'readiness',
+                  OwnerReadiness.initialized,
+                ),
+              );
+            },
+          );
+          expect(await standalone.readAsBytes(), sourceBytes);
+        },
+      );
+    }
+  }
+
+  test('imports a v2 standalone with its stored switches', () async {
+    final directory = await Directory.systemTemp.createTemp('payjoin-v2-');
+    addTearDown(() => directory.delete(recursive: true));
+    final standalone = File('${directory.path}/payjoin.sqlite');
+    final replacement = File('${directory.path}/encrypted.sqlite');
+    final old = v2.DatabaseAtV2(NativeDatabase(standalone));
+    try {
+      await old.customStatement('PRAGMA user_version = 2');
+      await old
+          .into(old.payjoinSenders)
+          .insert(
+            const v2.PayjoinSendersData(
+              uri: _standaloneSenderUri,
+              isTestnet: 1,
+              sender: 'v1-sender-state',
+              walletId: 'v1-wallet',
+              originalPsbt: 'v1-original-psbt',
+              originalTxId: _standaloneSenderTxId,
+              amountSat: 21000,
+              createdAt: 1700000100,
+              expireAfterSec: 1800,
+              proposalPsbt: _standaloneSenderProposal,
+              txId: 'v1-proposal-tx-id',
+              isExpired: 0,
+              isCompleted: 0,
+              isAborted: 0,
+            ),
+          );
+      await old
+          .into(old.payjoinReceivers)
+          .insert(
+            v2.PayjoinReceiversData(
+              id: _standaloneReceiverId,
+              address: _standaloneReceiverAddress,
+              isTestnet: 0,
+              receiver: '[]',
+              walletId: 'v1-wallet',
+              pjUri: 'bitcoin:v1-receiver?pj=https://payjo.in/v1',
+              maxFeeRateSatPerVb: 17,
+              createdAt: 1700000001,
+              expireAfterSec: 1800,
+              originalTxBytes: Uint8List.fromList([1, 2, 3]),
+              isExpired: 0,
+              isCompleted: 0,
+              isAborted: 0,
+              isTrade: 1,
+            ),
+          );
+      // Every switch differs from its v1 projection, so a cutover that read
+      // this file as v1 would fail here.
+      await old
+          .into(old.payjoinPolicies)
+          .insert(
+            const v2.PayjoinPoliciesData(
+              id: 1,
+              enabled: 0,
+              sendEnabled: 1,
+              buyEnabled: 0,
+              sellEnabled: 0,
+              minimumAmountSat: _standaloneMinimumAmount,
+              sessionLifetimeSeconds: _standaloneLifetime,
+            ),
+          );
+    } finally {
+      await old.close();
+    }
+    final sourceBytes = await standalone.readAsBytes();
+    final gate = await gateFor(directory);
+
+    await _initializeFromStandalone(
+      replacement: replacement,
+      standalone: standalone,
+      gate: gate,
+    );
+    await readDestination(
+      replacement: replacement,
+      standalone: standalone,
+      gate: gate,
+      read: (store) async {
+        final db = store.database;
+        final receiver = await db.select(db.payjoinReceivers).getSingle();
+        expect(receiver.isTrade, isTrue);
+        final policy = await db.select(db.payjoinPolicies).getSingle();
+        expect(policy.receiveEnabled, isFalse);
+        expect(policy.sendEnabled, isTrue);
+        expect(policy.buyEnabled, isFalse);
+        expect(policy.sellEnabled, isFalse);
+        expect(policy.minimumAmountSat, _standaloneMinimumAmount);
+        expect(policy.sessionLifetimeSeconds, _standaloneLifetime);
+      },
+    );
+    expect(await standalone.readAsBytes(), sourceBytes);
+  });
+}
+
+const _standaloneSenderUri = 'v1-sender';
+const _standaloneSenderTxId = 'v1-original-tx';
+const _standaloneSenderProposal = 'v1-proposal-psbt';
+const _standaloneReceiverId = 'v1-receiver';
+const _standaloneReceiverAddress = 'v1-address';
+const _standaloneMinimumAmount = 12345;
+const _standaloneLifetime = 3600;
+
+/// Seeds a published v1 standalone file and adds the first [addedColumns] of
+/// the four columns drift's v1-to-v2 step adds, in that order, as a crash can
+/// leave them. Contradicting values make the v1 projection observable: a
+/// cutover reading the v2 shape would import them instead.
+Future<File> _seedV1Standalone(
+  Directory directory, {
+  required int addedColumns,
+  required bool legacyEnabled,
+  required bool appliedLegacyUpdate,
+}) async {
+  final file = File('${directory.path}/payjoin.sqlite');
+  final old = v1.DatabaseAtV1(NativeDatabase(file));
+  try {
+    await old.customStatement('PRAGMA user_version = 1');
+    await old
+        .into(old.payjoinSenders)
+        .insert(
+          const v1.PayjoinSendersData(
+            uri: _standaloneSenderUri,
+            isTestnet: 1,
+            sender: 'v1-sender-state',
+            walletId: 'v1-wallet',
+            originalPsbt: 'v1-original-psbt',
+            originalTxId: _standaloneSenderTxId,
+            amountSat: 21000,
+            createdAt: 1700000100,
+            expireAfterSec: 1800,
+            proposalPsbt: _standaloneSenderProposal,
+            txId: 'v1-proposal-tx-id',
+            isExpired: 0,
+            isCompleted: 0,
+            isAborted: 0,
+          ),
+        );
+    await old
+        .into(old.payjoinReceivers)
+        .insert(
+          v1.PayjoinReceiversData(
+            id: _standaloneReceiverId,
+            address: _standaloneReceiverAddress,
+            isTestnet: 0,
+            receiver: '[]',
+            walletId: 'v1-wallet',
+            pjUri: 'bitcoin:v1-receiver?pj=https://payjo.in/v1',
+            maxFeeRateSatPerVb: 17,
+            createdAt: 1700000001,
+            expireAfterSec: 1800,
+            originalTxBytes: Uint8List.fromList([1, 2, 3]),
+            isExpired: 0,
+            isCompleted: 0,
+            isAborted: 0,
+          ),
+        );
+    await old
+        .into(old.payjoinPolicies)
+        .insert(
+          v1.PayjoinPoliciesData(
+            id: 1,
+            enabled: legacyEnabled ? 1 : 0,
+            minimumAmountSat: _standaloneMinimumAmount,
+            sessionLifetimeSeconds: _standaloneLifetime,
+          ),
+        );
+  } finally {
+    await old.close();
+  }
+
+  const addedColumnDdl = [
+    'ALTER TABLE payjoin_receivers ADD COLUMN is_trade INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (is_trade IN (0, 1))',
+    'ALTER TABLE payjoin_policies ADD COLUMN send_enabled INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (send_enabled IN (0, 1))',
+    'ALTER TABLE payjoin_policies ADD COLUMN buy_enabled INTEGER NOT NULL '
+        'DEFAULT 1 CHECK (buy_enabled IN (0, 1))',
+    'ALTER TABLE payjoin_policies ADD COLUMN sell_enabled INTEGER NOT NULL '
+        'DEFAULT 1 CHECK (sell_enabled IN (0, 1))',
+  ];
+  if (appliedLegacyUpdate && addedColumns < 2) {
+    throw ArgumentError('The legacy update needs send_enabled');
+  }
+  final raw = sqlite3.open(file.path);
+  try {
+    for (var i = 0; i < addedColumns; i++) {
+      raw.execute(addedColumnDdl[i]);
+    }
+    // The fixture must be the partial shape the matrix names, not a file that
+    // silently carries all or none of the columns.
+    expect(
+      [
+        for (final row in raw.select('PRAGMA table_info(payjoin_policies)'))
+          row['name'] as String,
+      ].where((name) => name.endsWith('_enabled')),
+      [
+        'send_enabled',
+        'buy_enabled',
+        'sell_enabled',
+      ].take((addedColumns - 1).clamp(0, 3).toInt()),
+    );
+    expect(
+      [
+        for (final row in raw.select('PRAGMA table_info(payjoin_receivers)'))
+          row['name'] as String,
+      ].contains('is_trade'),
+      addedColumns >= 1,
+    );
+    if (addedColumns >= 1) {
+      raw.execute('UPDATE payjoin_receivers SET is_trade = 1');
+    }
+    if (addedColumns >= 2) {
+      // The opposite of what the v1 projection must produce.
+      raw.execute(
+        'UPDATE payjoin_policies SET send_enabled = ${legacyEnabled ? 0 : 1}',
+      );
+    }
+    if (addedColumns >= 3) {
+      raw.execute('UPDATE payjoin_policies SET buy_enabled = 0');
+    }
+    if (addedColumns >= 4) {
+      raw.execute('UPDATE payjoin_policies SET sell_enabled = 0');
+    }
+    if (appliedLegacyUpdate) {
+      raw.execute('UPDATE payjoin_policies SET send_enabled = enabled');
+    }
+    if (addedColumns >= 2) {
+      final policy = raw
+          .select(
+            'SELECT enabled,send_enabled'
+            '${addedColumns >= 3 ? ',buy_enabled' : ''}'
+            '${addedColumns >= 4 ? ',sell_enabled' : ''} '
+            'FROM payjoin_policies',
+          )
+          .single;
+      expect(policy['enabled'], legacyEnabled ? 1 : 0);
+      expect(
+        policy['send_enabled'],
+        appliedLegacyUpdate ? policy['enabled'] : (legacyEnabled ? 0 : 1),
+      );
+      if (addedColumns >= 3) expect(policy['buy_enabled'], 0);
+      if (addedColumns >= 4) expect(policy['sell_enabled'], 0);
+    }
+  } finally {
+    raw.close();
+  }
+  return file;
+}
+
+Future<void> _initializeFromStandalone({
+  required File replacement,
+  required File standalone,
+  required NativeFileGate gate,
+}) async {
+  final cutover = PayjoinCutover(
+    file: replacement,
+    standalone: standalone,
+    executor: (_) => _executor(replacement.path),
+  );
+  final lease = await gate.acquire(
+    exclusive: true,
+    timeout: const Duration(seconds: 2),
+  ) as ExclusiveAdmission;
+  try {
+    final opened = await cutover.participant.prepare(lease, OwnerOrigin.fresh);
+    final owner = (opened as Ok<PreparedOwner, LegacyImportFailure>).value;
+    expect(
+      await owner.initializeFresh(),
+      isA<Ok<void, LegacyImportFailure>>(),
+      reason: 'the import verifies its own projection',
+    );
+    expect(
+      await owner.receipt(),
+      isA<Ok<OwnerReadiness, LegacyImportFailure>>().having(
+        (r) => r.value,
+        'readiness',
+        OwnerReadiness.initialized,
+      ),
+    );
+    expect(await owner.close(), isA<Ok<void, LegacyImportFailure>>());
+  } finally {
+    await lease.close();
+  }
 }
 
 Future<Result<QueryExecutor, LegacyImportFailure>> Function() _executor(
