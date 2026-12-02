@@ -9,7 +9,7 @@ import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/data/backup_metadata_store.dart'
-    show BackupMetadataGuardBusy;
+    show BackupMetadataGuardBusy, BackupMetadataStore;
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
@@ -41,6 +41,7 @@ void main() {
   BackupMetadataRepositoryImpl repository([
     String? statePath,
     BackupMetadataCodec codec = const _Codec(),
+    BackupAttentionPort? attention,
   ]) => BackupMetadataRepositoryImpl(
     store: BackupMetadataStore(path: statePath ?? path, key: testJournalKey),
     inventory: inventory,
@@ -48,6 +49,7 @@ void main() {
     secrets: secrets,
     codec: codec,
     storages: [storage],
+    attention: attention,
   );
 
   Future<void> enable([String? statePath]) async {
@@ -2725,6 +2727,358 @@ void main() {
       messages.close();
     }
   });
+
+  group('an automatic failure announces itself once per incident', () {
+    late _Attention attention;
+
+    BackupMetadataRepositoryImpl watched({BackupAttentionPort? port}) =>
+        repository(null, const _Codec(), port ?? attention);
+
+    Future<Result<BackupRunStatus, BackupMetadataFailure>> automatic() =>
+        watched().run(automatic: true);
+
+    Future<BackupRunStatus> failedAutomatically() async => (await automatic())
+        .fold((status) => status, (failure) => throw StateError('$failure'));
+
+    Future<bool> claimed(String view) => BackupMetadataStore(
+      path: path,
+      key: testJournalKey,
+    ).locked((state) async => state.attentionClaimed, view: view);
+
+    setUp(() => attention = _Attention());
+
+    test('repeated failures of one incident announce once', () async {
+      await enable();
+      storage.failCreate = true;
+
+      final first = await failedAutomatically();
+      expect(first.groups.single.failure, isNotNull);
+      await failedAutomatically();
+      await failedAutomatically();
+
+      expect(attention.announced, hasLength(1));
+      expect(await claimed('scope'), isTrue);
+    });
+
+    test(
+      'an incident keeps its older durable copy and still announces',
+      () async {
+        await enable();
+        await run();
+        labels.revision = 1;
+        storage.failCreate = true;
+
+        final failed = await failedAutomatically();
+        expect(failed.groups.single.lastDurableBackup, isNotNull);
+        expect(failed.groups.single.failure, isNotNull);
+        expect(attention.announced, hasLength(1));
+      },
+    );
+
+    test('a manual failure neither announces nor takes the latch', () async {
+      await enable();
+      storage.failCreate = true;
+
+      expect(
+        await watched().run(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      await watched().run();
+      expect(attention.announced, isEmpty);
+      expect(await claimed('scope'), isFalse);
+
+      // The latch was never taken: the next automatic failure announces.
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+    });
+
+    test('a fully successful automatic run rearms', () async {
+      await enable();
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      storage.failCreate = false;
+      expect(
+        await automatic(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isFalse);
+
+      labels.revision = 1;
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+    });
+
+    test('a fully successful manual run rearms too', () async {
+      await enable();
+      storage.failCreate = true;
+      await failedAutomatically();
+
+      storage.failCreate = false;
+      expect(
+        await watched().run(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isFalse);
+
+      labels.revision = 1;
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+    });
+
+    test(
+      'a session that ends before the rearm keeps the latch claimed',
+      () async {
+        await enable();
+        await run();
+        labels.revision = 1;
+        await run();
+
+        labels.revision = 2;
+        storage.failCreate = true;
+        await failedAutomatically();
+        expect(await claimed('scope'), isTrue);
+        expect(attention.announced, hasLength(1));
+
+        // The oldest object is gone, so the next run's prune refreshes its
+        // listing but has nothing to delete: no session check follows it
+        // before the rearm boundary. Lists: start, upload confirmation, prune.
+        storage.failCreate = false;
+        storage.objects.remove(storage.objects.keys.first);
+        labels.revision = 3;
+        var listings = 0;
+        storage.onList = () async {
+          if (++listings == 3) secrets.lock();
+        };
+
+        // The run itself succeeds; the rearm boundary then refuses the stale
+        // session and the latch stays claimed.
+        expect(
+          await watched().run(automatic: true),
+          isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(listings, 3, reason: 'the run listed, confirmed, then pruned');
+        expect(await claimed('scope'), isTrue);
+        expect(attention.announced, hasLength(1));
+
+        // A live session still rearms: the latch above is not stuck.
+        secrets.reopen();
+        storage.onList = null;
+        labels.revision = 4;
+        expect(
+          await automatic(),
+          isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(await claimed('scope'), isFalse);
+      },
+    );
+
+    test('a status read neither claims nor rearms', () async {
+      await enable();
+      storage.failCreate = true;
+
+      expect(
+        await watched().status(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(attention.announced, isEmpty);
+      expect(await claimed('scope'), isFalse);
+
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      storage.failCreate = false;
+      expect(
+        await watched().status(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isTrue);
+
+      labels.revision = 1;
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+    });
+
+    test(
+      'a disabled destination and its new configuration change nothing',
+      () async {
+        await enable();
+        storage.failCreate = true;
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+
+        // Turning the feature off and running again does not rearm.
+        expect(
+          await repository().configure(
+            destination: null,
+            groups: const {'group'},
+            deleteOwnedFiles: false,
+          ),
+          isA<Ok<void, BackupMetadataFailure>>(),
+        );
+        expect(
+          await automatic(),
+          isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(await claimed('scope'), isTrue);
+
+        // Turning it on again and failing still announces nothing.
+        await enable();
+        labels.revision = 1;
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+        expect(await claimed('scope'), isTrue);
+      },
+    );
+
+    test('one saved group among two does not rearm', () async {
+      inventory.extraParents = 1;
+      expect(
+        await repository().configure(
+          destination: storage.destination,
+          groups: const {'group', 'extra-0'},
+          deleteOwnedFiles: false,
+        ),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      // The first group uploads, the second one fails: a partial run keeps the
+      // latch claimed.
+      var captured = 0;
+      labels.onCapture = () {
+        if (++captured == 2) storage.failCreate = true;
+      };
+      storage.failCreate = false;
+      labels.revision = 1;
+      final partial = await failedAutomatically();
+      expect(
+        partial.groups.where((group) => group.failure != null),
+        hasLength(1),
+      );
+      expect(await claimed('scope'), isTrue);
+
+      // Every selected group succeeds: the latch rearms.
+      labels.onCapture = null;
+      storage.failCreate = false;
+      labels.revision = 2;
+      expect(
+        await automatic(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isFalse);
+
+      storage.failCreate = true;
+      labels.revision = 3;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+    });
+
+    test(
+      'a journal written before the latch opens and keeps working',
+      () async {
+        await enable();
+        final database = sqlite3.open(path);
+        final key = await testJournalKey();
+        database.execute("PRAGMA cipher = 'chacha20'");
+        database.execute('PRAGMA key = "$key"');
+        database.execute('ALTER TABLE selection DROP COLUMN attention_claimed');
+        database.close();
+
+        storage.failCreate = true;
+        await failedAutomatically();
+        // Every open re-adds the column; a second run over the already migrated
+        // journal still announces nothing new.
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+        expect(await claimed('scope'), isTrue);
+      },
+    );
+
+    test(
+      'a session that ends before the claim never takes the latch',
+      () async {
+        await enable();
+        storage.failCreate = true;
+        secrets.onSeal = secrets.lock;
+
+        // A failed group is returned as an Ok status, so the Err can only come
+        // from the claim boundary rejecting the stale session after the run.
+        expect(
+          await automatic(),
+          isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(await claimed('scope'), isFalse);
+        expect(attention.announced, isEmpty);
+
+        secrets.reopen();
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+        expect(await claimed('scope'), isTrue);
+      },
+    );
+
+    test('a failing alert never changes the run or escapes', () async {
+      await enable();
+      storage.failCreate = true;
+      final throwing = _ThrowingAttention();
+      final messages = <String>[];
+      final subscription = log.logger.logger.onRecord.listen(
+        (record) => messages.add(
+          record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+        ),
+      );
+      addTearDown(subscription.cancel);
+
+      final result = await watched(port: throwing).run(automatic: true);
+      final status = result.fold(
+        (value) => value,
+        (failure) => throw StateError('$failure'),
+      );
+      expect(status.groups.single.failure, isNotNull);
+      expect(throwing.calls, 1);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        messages.where((message) => message == 'backup_metadata.alert.failed'),
+        hasLength(1),
+        reason: 'one fixed code, never the port exception',
+      );
+
+      // The guard was released before the alert: a later run still works.
+      storage.failCreate = false;
+      expect(
+        await watched(port: throwing).run(automatic: true),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+    });
+
+    test('the latch belongs to the view that failed', () async {
+      await enable();
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      secrets.reopen('other');
+      expect(
+        await repository().configure(
+          destination: storage.destination,
+          groups: const {'group'},
+          deleteOwnedFiles: false,
+        ),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+      expect(await claimed('scope'), isTrue);
+      expect(await claimed('other'), isTrue);
+    });
+  });
 }
 
 Future<String> _readLineageInIsolate(String path, SendPort events) =>
@@ -2919,5 +3273,25 @@ final class _BrokenCodec implements BackupMetadataCodec {
       return const Err(BackupMetadataUnexpectedFailure());
     }
     return const _Codec().decode(group, envelope);
+  }
+}
+
+/// Records the sessions the repository announces, and nothing else.
+final class _Attention implements BackupAttentionPort {
+  final List<BackupSessionRef> announced = [];
+
+  @override
+  Future<void> announce(BackupSessionRef session) async =>
+      announced.add(session);
+}
+
+/// An alert that fails: the run must keep its result.
+final class _ThrowingAttention implements BackupAttentionPort {
+  int calls = 0;
+
+  @override
+  Future<void> announce(BackupSessionRef session) async {
+    calls++;
+    throw Exception('alert unavailable');
   }
 }

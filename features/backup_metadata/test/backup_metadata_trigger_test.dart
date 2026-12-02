@@ -188,6 +188,41 @@ void main() {
     expect(repository.runs, 1);
   });
 
+  test(
+    'an automatic caller makes the coalesced run automatic in both orders',
+    () async {
+      final run = RunBackupUsecase(repository, secrets);
+
+      // A manual run is in progress, then a manual caller queues a run and an
+      // automatic one joins it.
+      final first = run.execute();
+      final manual = run.execute();
+      final automatic = run.execute(automatic: true);
+      await settle();
+      repository.gates[0].complete();
+      await settle();
+      expect(repository.intents, [false, true]);
+      repository.gates[1].complete();
+      await first;
+      await manual;
+      await automatic;
+
+      // The automatic caller queued the run, a manual one joins it, and another
+      // automatic one joins them both.
+      final autoFirst = run.execute(automatic: true);
+      final queued = run.execute(automatic: true);
+      final joined = run.execute();
+      await settle();
+      repository.gates[2].complete();
+      await settle();
+      expect(repository.intents, [false, true, true, true]);
+      repository.gates[3].complete();
+      await autoFirst;
+      await queued;
+      await joined;
+    },
+  );
+
   test('a call without a journal runs nothing', () async {
     final quiet = BackupMetadataTrigger(
       run: RunBackupUsecase(repository, secrets),
