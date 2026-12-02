@@ -225,10 +225,24 @@ final class WriterSession {
         when key.network is BitcoinNetwork) {
       final observed = openSpendGate();
       try {
-        observed.observed(descriptor, expectedGeneration, {
-          ...observedSpendTransactions,
-          ...settledSpendTransactions,
-        }, inputs: spendTransactionInputs);
+        // A whole-wallet pass already started every spend from nothing. A
+        // pass over part of the wallet did not, so a spend it left missing
+        // from the canonical wallet must stop relying on an older sighting.
+        final withdrawn = switch (operation) {
+          WriterSyncCoverage(
+            coversPartOfWallet: true,
+            :final absentSpendTransactions,
+          ) =>
+            absentSpendTransactions,
+          _ => const <String>{},
+        };
+        observed.observed(
+          descriptor,
+          expectedGeneration,
+          {...observedSpendTransactions, ...settledSpendTransactions},
+          inputs: spendTransactionInputs,
+          withdrawn: withdrawn,
+        );
       } finally {
         observed.close();
       }

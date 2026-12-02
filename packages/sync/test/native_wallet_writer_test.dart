@@ -164,7 +164,14 @@ class ObservingSync extends Sync
   final Set<String> seen;
   @override
   final bool coversPartOfWallet;
-  ObservingSync(this.seen, {required this.coversPartOfWallet}) : super((_) {});
+  @override
+  final Set<String> absentSpendTransactions;
+  ObservingSync(
+    this.seen, {
+    required this.coversPartOfWallet,
+    this.absentSpendTransactions = const {},
+    void Function()? during,
+  }) : super((_) => during?.call());
   @override
   void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) {}
   @override
@@ -964,15 +971,22 @@ void main() {
       admission.close();
     }
 
-    Future<void> pass(Set<String> seen, {required bool partial}) async =>
-        expect(
-          await syncing.sync(
-            bitcoin.key,
-            expectedGeneration: 1,
-            operation: ObservingSync(seen, coversPartOfWallet: partial),
-          ),
-          isA<Ok>(),
-        );
+    Future<void> pass(
+      Set<String> seen, {
+      required bool partial,
+      Set<String> absent = const {},
+    }) async => expect(
+      await syncing.sync(
+        bitcoin.key,
+        expectedGeneration: 1,
+        operation: ObservingSync(
+          seen,
+          coversPartOfWallet: partial,
+          absentSpendTransactions: absent,
+        ),
+      ),
+      isA<Ok>(),
+    );
 
     setUp(() async {
       final catalog = _Both(bitcoin);
@@ -1019,6 +1033,33 @@ void main() {
 
     test('never clears a spend no pass has seen', () async {
       await broadcast(later);
+      await pass(const {}, partial: true);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
+    });
+
+    test('blocks again on a spend it left missing from the wallet', () async {
+      await pass(const {}, partial: true, absent: {earlier});
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
+    });
+
+    test('interrupted, blocks until every spend is seen again', () async {
+      // The process dies inside the native step: the sync intent stays.
+      await expectLater(
+        syncing.sync(
+          bitcoin.key,
+          expectedGeneration: 1,
+          operation: ObservingSync(
+            const {},
+            coversPartOfWallet: true,
+            during: () => throw StateError('interrupted'),
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.unavailable);
+
+      // The next pass resumes the interrupted one, which starts every spend
+      // from nothing whatever that pass covered.
       await pass(const {}, partial: true);
       expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
     });

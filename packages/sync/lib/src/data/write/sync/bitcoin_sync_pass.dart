@@ -129,7 +129,18 @@ Future<SyncPassOutcome> bitcoinSyncPass(
           ? _spendEvidence(wallet, trackedSpends)
           : null;
       reportChanges(store.persist());
-      if (evidence != null) reportSpendEvidence(evidence);
+      // Deltas left by an earlier write prove nothing about this pass, and a
+      // pass over part of the wallet starts no spend from nothing: without
+      // evidence it withdraws every observation, as a whole-wallet pass does.
+      reportSpendEvidence(
+        evidence ??
+            (
+              observed: const {},
+              inputs: const {},
+              settled: const {},
+              absent: trackedSpends.keys.toSet(),
+            ),
+      );
       return SyncPassOutcome(
         Ok(
           SyncCompletion(
@@ -406,6 +417,9 @@ typedef SpendEvidence = ({
   Set<String> observed,
   Map<String, Set<String>> inputs,
   Set<String> settled,
+
+  /// Tracked spends missing from the canonical wallet and not settled.
+  Set<String> absent,
 });
 
 String _outpoint(bdk.OutPoint outpoint) => '${outpoint.txid}:${outpoint.vout}';
@@ -442,8 +456,14 @@ SpendEvidence _spendEvidence(
   final observed = <String>{};
   final inputs = <String, Set<String>>{};
   final settled = <String>{};
+  final absent = <String>{};
   if (tracked.isEmpty) {
-    return (observed: observed, inputs: inputs, settled: settled);
+    return (
+      observed: observed,
+      inputs: inputs,
+      settled: settled,
+      absent: absent,
+    );
   }
   final staged = wallet.staged();
   final positive = <String>{};
@@ -478,6 +498,7 @@ SpendEvidence _spendEvidence(
       try {
         final tx = wallet.getTx(txid: txid);
         if (tx == null) {
+          absent.add(id);
           if (tracked[id]?.isNotEmpty ?? false) displaced.add(id);
           continue;
         }
@@ -503,7 +524,13 @@ SpendEvidence _spendEvidence(
         displaced.where((id) => tracked[id]?.any(spent.contains) ?? false),
       );
     }
-    return (observed: observed, inputs: inputs, settled: settled);
+    absent.removeAll(settled);
+    return (
+      observed: observed,
+      inputs: inputs,
+      settled: settled,
+      absent: absent,
+    );
   } finally {
     staged?.dispose();
   }
