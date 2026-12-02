@@ -505,7 +505,9 @@ class _ScanProgressCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          phase == null
+          state.isReconnecting
+              ? context.silentLoc.silentScanReconnecting
+              : phase == null
               ? context.silentLoc.silentScanStarting
               : context.silentLoc.silentScanStep(
                   phase == SpScanPhase.spend ? 2 : 1,

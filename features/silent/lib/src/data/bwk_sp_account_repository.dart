@@ -522,8 +522,7 @@ class BwkSpAccountRepository
   Future<Result<void, SilentFailure>> stopScan() => _controlScan(() async {
     await _scanLaunch;
     await _pendingScanWrite;
-    // A Stop that arrives after the scan ended has nothing to pause.
-    if (!_scanning) return const Ok(null);
+    if (!_scanning) return _pauseFailedScan();
     _retryAutomaticScan = false;
     _automaticScanActive = false;
     final previous = _pendingScan;
@@ -548,6 +547,23 @@ class BwkSpAccountRepository
         ? const Ok(null)
         : const Err(SilentUnexpected('SP scan pause could not be saved'));
   });
+
+  /// Nothing is running, but a scan that failed is still due a retry: Stop
+  /// pauses it, so no retry picks it up. A scan that completed has nothing
+  /// left to pause.
+  Future<Result<void, SilentFailure>> _pauseFailedScan() async {
+    final previous = _pendingScan;
+    final awaitingRetry =
+        _retryAutomaticScan || (previous != null && !previous.isPaused);
+    _retryAutomaticScan = false;
+    if (awaitingRetry) {
+      await _setPendingScan((
+        startHeight: previous?.startHeight,
+        isPaused: true,
+      ));
+    }
+    return const Ok(null);
+  }
 
   @override
   Future<Result<void, SilentFailure>> clearScanState() {
@@ -763,6 +779,31 @@ class BwkSpAccountRepository
   }
 
   @override
+  Future<void> refreshChainTip() async {
+    if (!_ffi.hasSession) return;
+    final int? tip;
+    try {
+      tip = await _ffi.headerTip();
+    } catch (e) {
+      log.warning('SpAccountRepository: header tip read failed: $e');
+      return;
+    }
+    // The session closed while the read was in flight: the tip was its own.
+    if (!_ffi.hasSession) return;
+    _advanceChainTip(tip);
+  }
+
+  // Extending the chain down to older coins reports a range below the tip
+  // (same phase as the first sync), so the tip only ever moves up.
+  void _advanceChainTip(int? tip) {
+    final latest = _latestHeaderTip;
+    if (tip == null || (latest != null && tip <= latest)) return;
+    _latestHeaderTip = tip;
+    _scanRevision++;
+    _emit(SilentChainTipChanged(tip));
+  }
+
+  @override
   int get scanRevision => _scanRevision;
 
   @override
@@ -895,15 +936,12 @@ class BwkSpAccountRepository
     if (n.isHeaderProgress) {
       _latestHeaderNotification = n;
       if (n is dom.SpHeaderProgressStarted) _latestHeaderStarted = n;
-      final tip = n.headerTip;
-      final latest = _latestHeaderTip;
-      // Extending the chain down to older coins reports a range below the tip
-      // (same phase as the first sync), so the tip only ever moves up.
-      if (tip != null && (latest == null || tip > latest)) {
-        _latestHeaderTip = tip;
-        _scanRevision++;
-        _emit(SilentChainTipChanged(tip));
-      }
+      _advanceChainTip(n.headerTip);
+    }
+    // A run that ends, or a connection that comes back, may not have named
+    // the tip: the store was already current, or one block arrived.
+    if (n is dom.SpHeaderProgressCompleted || n is dom.SpElectrumConnected) {
+      unawaited(refreshChainTip());
     }
     _scanning = n.scanRunningAfter ?? _scanning;
     // Every scan-state event invalidates a decision queued before it.

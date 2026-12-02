@@ -453,6 +453,7 @@ abstract final class SilentGraph {
         generateTaprootAddressUsecase: locator<GenerateTaprootAddressUsecase>(),
         setSpAutoScanUsecase: locator<SetSpAutoScanUsecase>(),
         getSpAutoScanUsecase: locator<GetSpAutoScanUsecase>(),
+        watchSpUpdatesUsecase: locator<WatchSpUpdatesUsecase>(),
         headerRetryWatcher: SpHeaderRetryWatcher(
           resyncSpListenerUsecase: locator<ResyncSpListenerUsecase>(),
         ),

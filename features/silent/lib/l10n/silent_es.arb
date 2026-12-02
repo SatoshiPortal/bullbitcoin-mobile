@@ -178,5 +178,6 @@
   "silentActivityNoPayments": "Aún no hay pagos",
   "silentBalanceUnavailable": "Saldo no disponible",
   "silentScanHeightRange": "Introduce una altura de bloque entre {minimum} y {maximum}.",
+  "silentScanReconnecting": "No se puede conectar con el servidor. Reintentando…",
   "silentMinScanAmountConfirm": "Los importes más bajos te permiten recibir pagos de bitcoin muy pequeños (dust), pero el escaneo tardará más. Los importes más altos hacen que tu billetera escanee la blockchain más rápido, pero no podrás recibir importes inferiores."
 }

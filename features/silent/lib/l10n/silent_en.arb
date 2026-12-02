@@ -799,6 +799,10 @@
       }
     }
   },
+  "silentScanReconnecting": "Can't reach the server. Retrying…",
+  "@silentScanReconnecting": {
+    "description": "Shown in place of the scan progress title while a scan that lost the Silent Payments server waits for the automatic retry"
+  },
   "silentMinScanAmountConfirm": "Lower amounts let you receive very small Bitcoin payments (dust) but will take longer. Larger amounts make your wallet scan the blockchain faster but you won't be able to receive amounts below that.",
   "@silentMinScanAmountConfirm": {
     "description": "Confirmation shown before saving a new minimum scan amount"

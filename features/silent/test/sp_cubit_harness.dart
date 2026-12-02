@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:silent/src/watchers/sp_header_retry_watcher.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/watchers/sp_notifications_watcher.dart';
@@ -11,6 +13,8 @@ import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/watch_sp_notifications_usecase.dart';
+import 'package:silent/src/domain/usecases/watch_sp_updates_usecase.dart';
+import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
@@ -78,6 +82,8 @@ class MockWatchSpNotificationsUsecase extends Mock
 
 class MockScanSpWalletUsecase extends Mock implements ScanSpWalletUsecase {}
 
+class MockSpUpdatesUsecase extends Mock implements WatchSpUpdatesUsecase {}
+
 class MockRestampSpPaymentTimesUsecase extends Mock
     implements RestampSpPaymentTimesUsecase {}
 
@@ -112,12 +118,17 @@ class SpCubitHarness {
   final generateUsecase = MockGenerateTaprootAddressUsecase();
   final resyncUsecase = MockResyncSpListenerUsecase();
   final autoScanRepo = FakeSpAutoScanRepository();
+  final updatesUsecase = MockSpUpdatesUsecase();
+  // Repository updates (a chain tip read from the header store) for the test
+  // to push.
+  final updates = StreamController<SilentUpdate>.broadcast();
   late final autoScanUsecase = SetSpAutoScanUsecase(repository: autoScanRepo);
   late final getAutoScanUsecase = GetSpAutoScanUsecase(
     repository: autoScanRepo,
   );
 
   SpCubit build() {
+    when(() => updatesUsecase.execute()).thenAnswer((_) => updates.stream);
     // Default: a re-establish (only fired when the notification stream closes)
     // finds no wallet, so the watcher does not re-subscribe. Tests override it.
     when(() => ensureUsecase.execute()).thenAnswer((_) async => const Ok(null));
@@ -145,6 +156,7 @@ class SpCubitHarness {
       ),
       setSpAutoScanUsecase: autoScanUsecase,
       getSpAutoScanUsecase: getAutoScanUsecase,
+      watchSpUpdatesUsecase: updatesUsecase,
     );
   }
 }

@@ -92,8 +92,15 @@ abstract interface class SpAccountRepository {
   @useResult
   Result<BitcoinNetwork?, SilentFailure> network();
 
-  /// Latest header-store tip seen from header progress, or null if unknown.
+  /// Latest header-store tip seen from header progress or [refreshChainTip],
+  /// or null if unknown.
   int? chainTip();
+
+  /// Read the tip from the header store. bwk reports it only while catching
+  /// up two or more blocks, not after a restart or reconnect with a current
+  /// store, nor for each new block. Raises `SilentChainTipChanged` when it
+  /// moved up; does nothing without a session.
+  Future<void> refreshChainTip();
 
   /// Monotonic revision of the session and scan state. An automatic scan reads
   /// it before deciding, and the repository refuses to launch when the state

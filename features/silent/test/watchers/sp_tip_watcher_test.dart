@@ -178,10 +178,57 @@ void main() {
       async.elapse(const Duration(seconds: 8));
       expect(retries, 3);
 
-      // Three attempts is the budget: a wallet whose server stays down waits
-      // for the next tip or foreground instead of polling forever.
+      // Three attempts is the budget for a failure that is not a lost
+      // server: it waits for the next tip or foreground instead of looping.
       async.elapse(const Duration(minutes: 5));
       expect(retries, 3);
+    });
+  });
+
+  test('a scan that lost the server is retried until it gets through', () {
+    fakeAsync((async) {
+      setUpRetries();
+      watcher.start();
+
+      // Each retry reaches the server, which is still down.
+      void failAgain() => pushNotification(
+        const SpScanFailed(SilentBackendUnreachable('down')),
+      );
+      failAgain();
+      for (final seconds in [2, 4, 8, 8, 8, 8, 8]) {
+        final before = retries;
+        async.elapse(Duration(seconds: seconds));
+        expect(retries, before + 1, reason: 'retry after $seconds s');
+        failAgain();
+        async.flushMicrotasks();
+      }
+
+      // Back online: the scan runs and completes, and nothing more is queued.
+      pushNotification(const SpScanCompleted());
+      async.elapse(const Duration(minutes: 5));
+      expect(retries, 7);
+    });
+  });
+
+  test('a sync runs once a minute in the foreground only', () {
+    fakeAsync((async) {
+      var syncs = 0;
+      when(() => syncUsecase.execute()).thenAnswer((_) async {
+        syncs++;
+        return const Ok<void, SilentFailure>(null);
+      });
+      watcher.start();
+
+      async.elapse(const Duration(minutes: 3));
+      expect(syncs, 3);
+
+      foreground.add(false);
+      async.elapse(const Duration(minutes: 3));
+      expect(syncs, 3);
+
+      foreground.add(true);
+      async.elapse(const Duration(minutes: 1));
+      expect(syncs, 4);
     });
   });
 

@@ -76,6 +76,17 @@ void main() {
       );
     });
 
+    test('reads a block only the header store knows before judging', () async {
+      // Caught up with the last tip bwk reported; one more block arrived.
+      walletAt(tip);
+      repo.storeTipValue = tip + 1;
+
+      await usecase.execute();
+
+      expect(repo.refreshChainTipCalls, 1);
+      expect(repo.scanOnceCount, 1);
+    });
+
     test('scans at exactly the threshold', () async {
       walletAt(tip - spAutoScanMaxBlocksBehind);
 

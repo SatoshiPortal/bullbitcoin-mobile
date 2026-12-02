@@ -73,6 +73,9 @@ class SyncSpWalletUsecase {
         break;
     }
 
+    // bwk does not report a tip it reaches one block at a time, so read it
+    // before the policy judges against it.
+    await _repository.refreshChainTip();
     if (!await _getSpAutoScanUsecase.read() ||
         !_isForeground() ||
         _isSpScanningUsecase.execute() ||

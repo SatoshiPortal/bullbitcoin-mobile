@@ -103,7 +103,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1238775167;
+  int get rustContentHash => 1455736624;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -372,6 +372,8 @@ abstract class BullSdkApi extends BaseApi {
     required SpAccount that,
     required TxSimulation simulation,
   });
+
+  Future<int?> dartBwkApiSpAccountSpAccountHeaderTip({required SpAccount that});
 
   Stream<SpNotification> dartBwkApiSpAccountSpAccountInit({
     required SpAccount that,
@@ -3219,6 +3221,39 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       const TaskConstMeta(
         debugName: "SpAccount_finalize_psbt",
         argNames: ["that", "simulation"],
+      );
+
+  @override
+  Future<int?> dartBwkApiSpAccountSpAccountHeaderTip({
+    required SpAccount that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpAccount(
+                that,
+              );
+          return wire.wire__dart_bwk__api__sp_account__SpAccount_header_tip(
+            port_,
+            arg0,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_opt_box_autoadd_u_32,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kDartBwkApiSpAccountSpAccountHeaderTipConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kDartBwkApiSpAccountSpAccountHeaderTipConstMeta =>
+      const TaskConstMeta(
+        debugName: "SpAccount_header_tip",
+        argNames: ["that"],
       );
 
   @override
@@ -16375,6 +16410,14 @@ class SpAccountImpl extends RustOpaque implements SpAccount {
         that: this,
         simulation: simulation,
       );
+
+  /// Height of the newest header the header store holds, `None` before it
+  /// holds one or without a header scanner. A local read, unlike
+  /// [`Self::block_height`]: bwk reports this tip only while it catches up
+  /// two or more blocks, so the app reads it. Not sync: a listener restart
+  /// holds the account lock across a blocking connect.
+  Future<int?> headerTip() =>
+      BullSdk.instance.api.dartBwkApiSpAccountSpAccountHeaderTip(that: this);
 
   Stream<SpNotification> init() =>
       BullSdk.instance.api.dartBwkApiSpAccountSpAccountInit(that: this);

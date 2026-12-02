@@ -185,6 +185,8 @@ void main() {
     );
 
     harness = SpCubitHarness();
+    when(() => harness.updatesUsecase.execute())
+        .thenAnswer((_) => harness.updates.stream);
     when(() => harness.watchUsecase.execute())
         .thenAnswer((_) => repository.notifications);
     cubit = SpCubit(
@@ -205,6 +207,7 @@ void main() {
       ),
       setSpAutoScanUsecase: harness.autoScanUsecase,
       getSpAutoScanUsecase: harness.getAutoScanUsecase,
+      watchSpUpdatesUsecase: harness.updatesUsecase,
     );
   });
 

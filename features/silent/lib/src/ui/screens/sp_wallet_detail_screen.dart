@@ -286,6 +286,7 @@ class _SpScanStatusStrip extends StatelessWidget {
     final target = state.scanTo;
     final title = switch (state) {
       SpState(isStoppingScan: true) => loc.silentScanStopping,
+      SpState(isReconnecting: true) => loc.silentScanReconnecting,
       SpState(isScanning: true, scanPhase: SpScanPhase.receive) =>
         loc.silentScanPhaseReceiving,
       SpState(isScanning: true, scanPhase: SpScanPhase.spend) =>

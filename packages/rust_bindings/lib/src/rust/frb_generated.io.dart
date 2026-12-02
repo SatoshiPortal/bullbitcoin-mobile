@@ -9385,6 +9385,21 @@ class BullSdkWire implements BaseWire {
             void Function(int, int, ffi.Pointer<wire_cst_tx_simulation>)
           >();
 
+  void wire__dart_bwk__api__sp_account__SpAccount_header_tip(
+    int port_,
+    int that,
+  ) {
+    return _wire__dart_bwk__api__sp_account__SpAccount_header_tip(port_, that);
+  }
+
+  late final _wire__dart_bwk__api__sp_account__SpAccount_header_tipPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_header_tip',
+      );
+  late final _wire__dart_bwk__api__sp_account__SpAccount_header_tip =
+      _wire__dart_bwk__api__sp_account__SpAccount_header_tipPtr
+          .asFunction<void Function(int, int)>();
+
   WireSyncRust2DartDco wire__dart_bwk__api__sp_account__SpAccount_init(
     int that,
     ffi.Pointer<wire_cst_list_prim_u_8_strict> sink,

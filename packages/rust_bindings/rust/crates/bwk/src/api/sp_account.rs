@@ -995,6 +995,17 @@ impl SpAccount {
             .collect())
     }
 
+    /// Height of the newest header the header store holds, `None` before it
+    /// holds one or without a header scanner. A local read, unlike
+    /// [`Self::block_height`]: bwk reports this tip only while it catches up
+    /// two or more blocks, so the app reads it. Not sync: a listener restart
+    /// holds the account lock across a blocking connect.
+    pub fn header_tip(&self) -> Result<Option<u32>, String> {
+        Ok(lock_inner(&self.inner)?
+            .header_store()
+            .and_then(|store| store.tip()))
+    }
+
     #[frb(sync)]
     pub fn block_height(&self) -> Result<u32, String> {
         lock_inner(&self.inner)?

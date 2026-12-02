@@ -91,6 +91,8 @@ class BwkSpAccountDatasource {
 
   int? lastScannedHeight() => _live.lastScannedHeight();
 
+  Future<int?> headerTip() => _live.headerTip();
+
   Future<String> newTaprootAddress() => _live.newTaprootAddress();
 
   Future<List<SpPaymentView>> unifiedHistory() => _live.unifiedHistory();

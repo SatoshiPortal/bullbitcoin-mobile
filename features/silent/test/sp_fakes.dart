@@ -396,6 +396,17 @@ class FakeSpAccountRepository
   @override
   int? chainTip() => chainTipValue;
 
+  /// Tip only the header store knows (bwk did not report it); a refresh reads
+  /// it into [chainTipValue].
+  int? storeTipValue;
+  int refreshChainTipCalls = 0;
+
+  @override
+  Future<void> refreshChainTip() async {
+    refreshChainTipCalls++;
+    if (storeTipValue case final tip?) chainTipValue = tip;
+  }
+
   @override
   Future<Result<int, SilentFailure>> currentBlockHeight() async {
     final override = currentBlockHeightOverride;

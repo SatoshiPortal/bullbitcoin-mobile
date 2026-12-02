@@ -104,6 +104,28 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a lost server shows the scan retrying, with Stop', (
+    tester,
+  ) async {
+    final controller = StreamController<SpNotification>.broadcast();
+    addTearDown(controller.close);
+    when(() => watchUsecase.execute()).thenAnswer((_) => controller.stream);
+    await cubit.load();
+    await tester.pumpWidget(_buildPage(cubit));
+
+    controller.add(const SpScanStarted(1, 9));
+    controller.add(const SpScanReceiveProgress(5, 9));
+    controller.add(const SpScanFailed(SilentBackendUnreachable('io')));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text("Can't reach the server. Retrying…"), findsOneWidget);
+    expect(find.text('5 / 9'), findsOneWidget);
+    expect(find.text('Oops! Something went wrong'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('Stop'), findsOneWidget);
+  });
+
   testWidgets('scan progress shows determinate bar and current/target', (
     tester,
   ) async {

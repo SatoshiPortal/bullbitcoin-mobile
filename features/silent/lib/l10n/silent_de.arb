@@ -170,5 +170,6 @@
   "silentActivityNoPayments": "Noch keine Zahlungen",
   "silentBalanceUnavailable": "Kontostand nicht verfügbar",
   "silentScanHeightRange": "Geben Sie eine Blockhöhe zwischen {minimum} und {maximum} ein.",
+  "silentScanReconnecting": "Server nicht erreichbar. Neuer Versuch …",
   "silentMinScanAmountConfirm": "Niedrigere Beträge ermöglichen den Empfang sehr kleiner Bitcoin-Zahlungen (Dust), aber der Scan dauert länger. Mit höheren Beträgen scannt Ihre Wallet die Blockchain schneller, aber Sie können keine Beträge darunter empfangen."
 }

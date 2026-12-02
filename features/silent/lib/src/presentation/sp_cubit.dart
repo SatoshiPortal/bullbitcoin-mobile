@@ -10,6 +10,8 @@ import 'package:silent/src/domain/usecases/restamp_sp_payment_times_usecase.dart
 import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
+import 'package:silent/src/domain/usecases/watch_sp_updates_usecase.dart';
+import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/watchers/sp_notifications_watcher.dart';
 import 'package:silent/src/domain/usecases/get_sp_auto_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_scan_server_tip_usecase.dart';
@@ -37,8 +39,10 @@ class SpCubit extends Cubit<SpState> {
   final GenerateTaprootAddressUsecase _generateTaprootAddressUsecase;
   final SetSpAutoScanUsecase _setSpAutoScanUsecase;
   final GetSpAutoScanUsecase _getSpAutoScanUsecase;
+  final WatchSpUpdatesUsecase _watchSpUpdatesUsecase;
 
   StreamSubscription<SpNotification>? _notificationSub;
+  StreamSubscription<SilentUpdate>? _updateSub;
   final SpSyncEstimator _etaEstimator = SpSyncEstimator();
 
   // Synchronous re-entrancy guard for scan(). state.isScanning only flips true
@@ -65,6 +69,7 @@ class SpCubit extends Cubit<SpState> {
     required this._setSpAutoScanUsecase,
     required this._headerRetryWatcher,
     required this._getSpAutoScanUsecase,
+    required this._watchSpUpdatesUsecase,
   }) : super(const SpState());
 
   Future<int?> scanServerTip() async =>
@@ -161,6 +166,12 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _subscribeToNotifications() {
+    // A tip read from the header store arrives as an update, not a
+    // notification: bwk did not report it.
+    _updateSub ??= _watchSpUpdatesUsecase.execute().listen((update) {
+      if (isClosed || update is! SilentChainTipChanged) return;
+      emit(state.copyWith(chainTip: max(update.tip, state.chainTip ?? 0)));
+    });
     unawaited(_notificationSub?.cancel());
     // The watcher owns the self-heal policy (re-establish + backoff + flap
     // cap); the cubit only maps events to state. On reconnect it reloads the
@@ -174,7 +185,8 @@ class SpCubit extends Cubit<SpState> {
     if (isClosed) return;
     switch (n) {
       case SpScanStarting():
-        // Already showing for a scan this screen launched itself.
+        // Already showing for a scan this screen launched itself, or for one
+        // that is reconnecting: that lasts until the server answers.
         if (!state.isScanning) _showScanStarting();
       case SpScanStarted(:final from, :final to, :final startedAt):
         _onScanStarted(from, to, startedAt ?? DateTime.now());
@@ -247,17 +259,24 @@ class SpCubit extends Cubit<SpState> {
     _scanStartToRetry = null;
     _etaEstimator.reset();
     final chainTip = state.chainTip;
+    // A scan that got the server back resumes where it failed: still the same
+    // scan, so the bar and the elapsed time carry on instead of starting over.
+    final resumed =
+        state.isReconnecting &&
+        state.scanPhase == SpScanPhase.receive &&
+        (state.scanFrom ?? from + 1) <= from;
     emit(
       state.copyWith(
         isScanning: true,
+        isReconnecting: false,
         isStoppingScan: false,
         isScanPaused: false,
         error: null,
         scanPhase: SpScanPhase.receive,
-        scanStartTime: startedAt,
+        scanStartTime: resumed ? state.scanStartTime : startedAt,
         scanEtaSecs: null,
         scanLastDurationSecs: null,
-        scanFrom: from,
+        scanFrom: resumed ? state.scanFrom : from,
         scanTo: to,
         scanCurrent: from,
         blindbitLag: chainTip == null
@@ -307,6 +326,7 @@ class SpCubit extends Cubit<SpState> {
     emit(
       state.copyWith(
         isScanning: false,
+        isReconnecting: false,
         isStoppingScan: false,
         hasPendingScan: false,
         isScanPaused: false,
@@ -324,6 +344,7 @@ class SpCubit extends Cubit<SpState> {
     emit(
       state.copyWith(
         isScanning: false,
+        isReconnecting: false,
         isStoppingScan: false,
         hasPendingScan: true,
         isScanPaused: true,
@@ -334,8 +355,27 @@ class SpCubit extends Cubit<SpState> {
 
   void _onScanFailed(SilentFailure failure) {
     log.warning('SpCubit.scan: scan failed: ${failure.logMessage}');
+    // SpTipWatcher retries a scan that lost the server until it gets through,
+    // when automatic scanning is on. Show the scan as reconnecting meanwhile,
+    // not an error that the retry would replace seconds later.
+    final willRetry =
+        failure is SilentBackendUnreachable &&
+        state.isAutoScanEnabled &&
+        !state.isStoppingScan;
     emit(
-      state.copyWith(isScanning: false, isStoppingScan: false, error: failure),
+      willRetry
+          ? state.copyWith(
+              isScanning: true,
+              isReconnecting: true,
+              scanEtaSecs: null,
+              error: null,
+            )
+          : state.copyWith(
+              isScanning: false,
+              isReconnecting: false,
+              isStoppingScan: false,
+              error: failure,
+            ),
     );
     // A partial scan may still have updated the stores; refresh so the UI
     // reflects whatever landed before the failure (matches Completed/Stopped).
@@ -438,7 +478,16 @@ class SpCubit extends Cubit<SpState> {
     if (isClosed) return;
     switch (result) {
       case Ok():
-        emit(state.copyWith(isAutoScanEnabled: isEnabled));
+        // Turned off while reconnecting: nothing will retry the scan any more,
+        // so it shows as interrupted, for the user to resume.
+        final dropRetry = !isEnabled && state.isReconnecting;
+        emit(
+          state.copyWith(
+            isAutoScanEnabled: isEnabled,
+            isScanning: state.isScanning && !dropRetry,
+            isReconnecting: state.isReconnecting && !dropRetry,
+          ),
+        );
       case Err(:final failure):
         emit(state.copyWith(error: failure));
     }
@@ -530,7 +579,12 @@ class SpCubit extends Cubit<SpState> {
       log.warning('SpCubit.stopScan: ${failure.logMessage}');
       if (isClosed) return;
       emit(state.copyWith(isStoppingScan: false, error: failure));
+      return;
     }
+    // While reconnecting nothing runs that could report the stop: the
+    // repository paused the scan, so show it stopped. A retry that started
+    // meanwhile reports its own stop.
+    if (!isClosed && state.isReconnecting) _onScanStopped();
   }
 
   Future<bool> clearScanState() async {
@@ -600,6 +654,7 @@ class SpCubit extends Cubit<SpState> {
   Future<void> close() async {
     _resetHeaderRetry();
     await _notificationSub?.cancel();
+    await _updateSub?.cancel();
     await _spNotificationsWatcher.dispose();
     return super.close();
   }

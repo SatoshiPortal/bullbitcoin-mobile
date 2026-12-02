@@ -178,5 +178,6 @@
   "silentActivityNoPayments": "Aucun paiement pour le moment",
   "silentBalanceUnavailable": "Solde indisponible",
   "silentScanHeightRange": "Entrez une hauteur de bloc comprise entre {minimum} et {maximum}.",
+  "silentScanReconnecting": "Serveur injoignable. Nouvelle tentative…",
   "silentMinScanAmountConfirm": "Un seuil plus bas vous permet de recevoir de très petits paiements en bitcoin (poussière), mais l’analyse prendra plus de temps. Un seuil plus élevé permet à votre portefeuille d’analyser la blockchain plus vite, mais vous ne pourrez pas recevoir de montants inférieurs à ce seuil."
 }

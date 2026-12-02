@@ -54,6 +54,9 @@ sealed class SpState with _$SpState {
 
     // Scan progress
     @Default(false) bool isScanning,
+    // The scan lost the server and waits for the automatic retry. It still
+    // counts as scanning: Stop stays available and nothing else may start.
+    @Default(false) bool isReconnecting,
     @Default(false) bool isStoppingScan,
     @Default(false) bool hasPendingScan,
     @Default(false) bool isScanPaused,

@@ -62,6 +62,15 @@ class _FakeFfiDatasource extends BwkSpAccountDatasource {
   @override
   int? lastScannedHeight() => lastScannedHeightValue;
 
+  int? headerTipValue;
+  int headerTipReads = 0;
+
+  @override
+  Future<int?> headerTip() async {
+    headerTipReads++;
+    return headerTipValue;
+  }
+
   @override
   void clearScanState() {
     clearCalls++;
@@ -380,6 +389,78 @@ void main() {
 
       expect(repo.chainTip(), 970180);
       expect(tips, [970180]);
+    });
+
+    // bwk names the tip only while it catches up two or more blocks.
+    ({
+      StreamController<SpNotification> native,
+      _FakeFfiDatasource ffi,
+      BwkSpAccountRepository repo,
+      List<int> tips,
+    })
+    openTipSession() {
+      final native = StreamController<SpNotification>();
+      addTearDown(native.close);
+      final ffi = _FakeFfiDatasource(notifications: native.stream);
+      final repo = makeRepo(ffi: ffi);
+      final tips = <int>[];
+      final updates = repo.updates.listen((update) {
+        if (update is SilentChainTipChanged) tips.add(update.tip);
+      });
+      addTearDown(updates.cancel);
+      final sub = repo.notifications.listen((_) {});
+      addTearDown(sub.cancel);
+      return (native: native, ffi: ffi, repo: repo, tips: tips);
+    }
+
+    test('a run that names no tip reads it from the header store', () async {
+      final s = openTipSession();
+      s.ffi.headerTipValue = 978376;
+
+      // A restart with a current store: the replay reports only its end.
+      s.native.add(
+        const SpNotification.headerProgressCompleted(
+          phase: HeaderProgressPhase.replay,
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(s.repo.chainTip(), 978376);
+      expect(s.tips, [978376]);
+    });
+
+    test('a reconnect reads the tip, which never moves down', () async {
+      final s = openTipSession();
+      s.native.add(
+        const SpNotification.headerProgressStarted(
+          phase: HeaderProgressPhase.initialSync,
+          start: 978000,
+          end: 978377,
+        ),
+      );
+      await pumpEventQueue();
+
+      s.ffi.headerTipValue = 978370;
+      s.native.add(const SpNotification.electrumConnected());
+      await pumpEventQueue();
+      expect(s.repo.chainTip(), 978377);
+
+      // One new block arrived, which bwk does not report.
+      s.ffi.headerTipValue = 978378;
+      s.native.add(const SpNotification.electrumConnected());
+      await pumpEventQueue();
+      expect(s.repo.chainTip(), 978378);
+      expect(s.tips, [978377, 978378]);
+    });
+
+    test('without a session the tip is not read', () async {
+      final ffi = _FakeFfiDatasource(session: false)..headerTipValue = 1;
+      final repo = makeRepo(ffi: ffi);
+
+      await repo.refreshChainTip();
+
+      expect(ffi.headerTipReads, 0);
+      expect(repo.chainTip(), isNull);
     });
   });
 
@@ -720,6 +801,53 @@ void main() {
       await pumpEventQueue();
       expect(await files.readPendingScan(tempDir.path), (
         startHeight: 975000,
+        isPaused: true,
+      ));
+    });
+
+    test(
+      'Stop after a failed scan pauses it, so no retry resumes it',
+      () async {
+        final native = StreamController<SpNotification>();
+        addTearDown(native.close);
+        final files = _PendingScanFiles();
+        final (repo, ffi) = await open(files, notifications: native.stream);
+        await repo.scanOnce(startHeight: 975000);
+        native.add(const SpNotification.scanFailed(message: 'HTTP GET failed'));
+        await pumpEventQueue();
+
+        expect(await repo.stopScan(), isA<Ok<void, SilentFailure>>());
+
+        // Nothing was running, so there was nothing to stop natively.
+        expect(ffi.stopCalls, 0);
+        expect(await files.readPendingScan(tempDir.path), (
+          startHeight: 975000,
+          isPaused: true,
+        ));
+        expect(
+          (repo.snapshot() as Ok<SilentWallet, SilentFailure>)
+              .value
+              .isPendingScanPaused,
+          isTrue,
+        );
+      },
+    );
+
+    test('Stop after a failed automatic scan ends its retry', () async {
+      final native = StreamController<SpNotification>();
+      addTearDown(native.close);
+      final files = _PendingScanFiles();
+      final (repo, _) = await open(files, notifications: native.stream);
+      await repo.scanOnce(automatic: (revision: repo.scanRevision));
+      native.add(const SpNotification.scanFailed(message: 'HTTP GET failed'));
+      await pumpEventQueue();
+      expect(repo.canRetryAutomaticScan, isTrue);
+
+      expect(await repo.stopScan(), isA<Ok<void, SilentFailure>>());
+
+      expect(repo.canRetryAutomaticScan, isFalse);
+      expect(await files.readPendingScan(tempDir.path), (
+        startHeight: null,
         isPaused: true,
       ));
     });

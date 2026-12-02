@@ -253,6 +253,13 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// change address from the one shown on the Confirm page.
   Future<Uint8List> finalizePsbt({required TxSimulation simulation});
 
+  /// Height of the newest header the header store holds, `None` before it
+  /// holds one or without a header scanner. A local read, unlike
+  /// [`Self::block_height`]: bwk reports this tip only while it catches up
+  /// two or more blocks, so the app reads it. Not sync: a listener restart
+  /// holds the account lock across a blocking connect.
+  Future<int?> headerTip();
+
   Stream<SpNotification> init();
 
   bool isScanning();
