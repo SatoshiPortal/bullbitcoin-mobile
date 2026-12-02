@@ -119,6 +119,12 @@ class BoltzAutoswapProvider implements AutoswapProviderPort {
       if (!limits.accepts(amountSat)) {
         return const Err(AutoswapAmountOutOfBoundsFailure());
       }
+      final quotedProviderPercent = providerFees.boltzPercent ?? 0;
+      if (quotedProviderPercent > SwapFeePercent.highProviderFeePercent) {
+        return Err(
+          AutoswapProviderFeeTooHighFailure(feePercent: quotedProviderPercent),
+        );
+      }
       final totalFeePercent =
           providerFees.totalFeeAsPercentOfAmount(amountSat) +
           (networkFeeSat / amountSat * 100);
@@ -164,9 +170,24 @@ class BoltzAutoswapProvider implements AutoswapProviderPort {
           settings.balanceThresholdSats) {
         return const Err(AutoswapTargetBalanceFailure());
       }
+      final deliveredSat = swap.expectedOnchainAmount;
+      if (deliveredSat == null) {
+        return const Err(AutoswapProviderFailure('no committed amount'));
+      }
+      if (swap.isProviderFeeHigh) {
+        return Err(
+          AutoswapProviderFeeTooHighFailure(
+            feePercent: swap.providerFeePercent,
+          ),
+        );
+      }
+      final keptSat = actualAmount > deliveredSat
+          ? actualAmount - deliveredSat
+          : 0;
       final actualTotalFeePercent =
-          providerFees.totalFeeAsPercentOfAmount(actualAmount) +
-          (actualFeeSat / actualAmount * 100);
+          (keptSat + (swap.fees?.claimFee ?? 0) + actualFeeSat) /
+          actualAmount *
+          100;
       if (!settings.withinFeeThreshold(actualTotalFeePercent)) {
         return Err(
           AutoswapFeeLimitExceededFailure(

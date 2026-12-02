@@ -57,10 +57,19 @@ abstract interface class SwapResolver {
   /// Swaps recoverable from the provider with our rescue key.
   Future<Result<List<RestoredSwap>, SwapsFailure>> restore();
 
+  /// The lockup amounts of [restored] as the user's own chain servers report
+  /// them. Nothing is stored.
+  Future<Result<RescueLockupAmounts, SwapsFailure>> rescueLockupAmounts(
+    RestoredSwap restored,
+  );
+
   /// Stores a restored swap so it is driven again; funds land in
-  /// [walletId] on the swap's acting chain.
+  /// [walletId] on the swap's acting chain. [confirmedLockupSat] is the
+  /// provider lockup the user agreed to claim: a swap with no expected amount
+  /// of its own is claimed only against it.
   Future<Result<Swap, SwapsFailure>> rescue(
     RestoredSwap restored, {
     required String walletId,
+    int? confirmedLockupSat,
   });
 }

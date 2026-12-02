@@ -1,0 +1,146 @@
+import 'dart:convert';
+
+import 'package:swaps/src/data/boltz_swap_repository.dart';
+import 'package:swaps/src/data/models/swap_model.dart';
+import 'package:swaps/src/domain/entities/restored_swap.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('rescued swap data', () {
+    const restored = '{"id":"swap","out_amount":1000,"keys":"restored"}';
+
+    Map<String, dynamic> decode(String blob) =>
+        jsonDecode(blob) as Map<String, dynamic>;
+
+    test('a swap unknown to the device stores the restored copy with the '
+        'confirmed amount', () {
+      final blob = rescuedSwapBlob(
+        stored: null,
+        restored: restored,
+        confirmedLockupSat: 950,
+      );
+
+      expect(decode(blob)['keys'], 'restored');
+      expect(decode(blob)['expected_onchain_amount'], 950);
+    });
+
+    test('a swap created on this device keeps its data and its amount', () {
+      const stored =
+          '{"id":"swap","keys":"local","expected_onchain_amount":99000}';
+
+      final blob = rescuedSwapBlob(
+        stored: stored,
+        restored: restored,
+        confirmedLockupSat: 1000,
+      );
+
+      expect(blob, stored);
+    });
+
+    test('stored data with no amount is kept and gains the confirmed one', () {
+      const stored = '{"id":"swap","keys":"local"}';
+
+      final blob = rescuedSwapBlob(
+        stored: stored,
+        restored: restored,
+        confirmedLockupSat: 950,
+      );
+
+      expect(decode(blob)['keys'], 'local');
+      expect(decode(blob)['expected_onchain_amount'], 950);
+    });
+
+    test('without a confirmed amount nothing is pinned', () {
+      expect(
+        rescuedSwapBlob(
+          stored: null,
+          restored: restored,
+          confirmedLockupSat: null,
+        ),
+        restored,
+      );
+      expect(
+        rescuedSwapBlob(
+          stored: '{"id":"swap","keys":"local"}',
+          restored: restored,
+          confirmedLockupSat: null,
+        ),
+        '{"id":"swap","keys":"local"}',
+      );
+    });
+  });
+
+  group('rescued swap row', () {
+    SwapModel row({int? expectedOnchainAmount}) => SwapModel.chain(
+      id: 'swap',
+      type: 'liquidToBitcoin',
+      status: 'claimable',
+      network: 'liquidMainnet',
+      keyIndex: 1,
+      creationTime: 0,
+      sendWalletId: 'w',
+      paymentAddress: 'lq1lockup',
+      paymentAmount: 100000,
+      expectedOnchainAmount: expectedOnchainAmount,
+    );
+
+    test('the amount recorded at creation survives a rescue', () {
+      final merged = mergeRescuedSwap(
+        row(expectedOnchainAmount: 99000),
+        row(expectedOnchainAmount: 1000),
+      ) as ChainSwapModel;
+
+      expect(merged.expectedOnchainAmount, 99000);
+    });
+
+    test('a row without one takes the confirmed amount', () {
+      final merged = mergeRescuedSwap(
+        row(),
+        row(expectedOnchainAmount: 950),
+      ) as ChainSwapModel;
+
+      expect(merged.expectedOnchainAmount, 950);
+    });
+  });
+
+  group('short lockup', () {
+    test('a chain swap is judged against our own lockup', () {
+      const honest = RescueLockupAmounts(
+        providerLockupSat: 99000,
+        ownLockupSat: 100000,
+      );
+      const dust = RescueLockupAmounts(
+        providerLockupSat: 1000,
+        ownLockupSat: 100000,
+      );
+
+      expect(honest.isShort(statedSat: 1000), isFalse);
+      expect(dust.isShort(statedSat: 1000), isTrue);
+    });
+
+    test('five percent below our own lockup is still accepted', () {
+      const atLimit = RescueLockupAmounts(
+        providerLockupSat: 95000,
+        ownLockupSat: 100000,
+      );
+      const below = RescueLockupAmounts(
+        providerLockupSat: 94999,
+        ownLockupSat: 100000,
+      );
+
+      expect(atLimit.isShort(statedSat: 0), isFalse);
+      expect(below.isShort(statedSat: 0), isTrue);
+    });
+
+    test('without our own lockup the stated amount is the reference', () {
+      const lockup = RescueLockupAmounts(providerLockupSat: 900);
+
+      expect(lockup.isShort(statedSat: 1000), isTrue);
+      expect(lockup.isShort(statedSat: 900), isFalse);
+    });
+
+    test('nothing visible on chain is not a short lockup', () {
+      expect(const RescueLockupAmounts().isShort(statedSat: 1000), isFalse);
+    });
+  });
+}

@@ -302,6 +302,30 @@ class SwapConfirmationDetails extends StatelessWidget {
           _SwapFeeBreakdown(fees: swap.fees, fiatOf: fiatOf),
 
           _divider(context),
+          if (swap.showFeeWarning()) ...[
+            const SizedBox(height: 16),
+            BullInfoCard(
+              title: context.swapCopyForLocale.swapHighFeeWarning,
+              description: context.swapCopyForLocale
+                  .swapHighFeeWarningDescription(
+                    swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
+                  ),
+              tagColor: context.appColors.error,
+              bgColor: context.appColors.errorContainer,
+            ),
+          ],
+          if (swap.isProviderFeeHigh) ...[
+            const SizedBox(height: 16),
+            BullInfoCard(
+              title: context.swapCopyForLocale.swapHighProviderFeeWarning,
+              description: context.swapCopyForLocale
+                  .swapHighProviderFeeWarningDescription(
+                    swap.providerFeePercent.toStringAsFixed(2),
+                  ),
+              tagColor: context.appColors.error,
+              bgColor: context.appColors.errorContainer,
+            ),
+          ],
         ],
       ),
     );

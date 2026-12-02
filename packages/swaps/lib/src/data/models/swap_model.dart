@@ -29,6 +29,7 @@ sealed class SwapModel with _$SwapModel {
     int? boltzFees,
     int? lockupFees,
     int? claimFees,
+    int? expectedOnchainAmount,
     @Default(false) bool recovered,
     @Default('boltz') String provider,
   }) = LnReceiveSwapModel;
@@ -85,6 +86,7 @@ sealed class SwapModel with _$SwapModel {
     int? claimFees,
     int? refundFees,
     int? serverNetworkFees,
+    int? expectedOnchainAmount,
     @Default(false) bool recovered,
     @Default('boltz') String provider,
   }) = ChainSwapModel;
@@ -106,6 +108,7 @@ sealed class SwapModel with _$SwapModel {
         receiveTxid: final receiveTxid,
         wasDirectPayment: final wasDirectPayment,
         fees: final fees,
+        expectedOnchainAmount: final expectedOnchainAmount,
         completionTime: final completionTime,
         recovered: final recovered,
         provider: final provider,
@@ -126,6 +129,7 @@ sealed class SwapModel with _$SwapModel {
           boltzFees: fees?.boltzFee,
           lockupFees: fees?.lockupFee,
           claimFees: fees?.claimFee,
+          expectedOnchainAmount: expectedOnchainAmount,
           recovered: recovered,
           provider: provider.name,
         ),
@@ -195,6 +199,7 @@ sealed class SwapModel with _$SwapModel {
         refundAddress: final refundAddress,
         refundTxid: final refundTxid,
         fees: final fees,
+        expectedOnchainAmount: final expectedOnchainAmount,
         completionTime: final completionTime,
         recovered: final recovered,
         provider: final provider,
@@ -223,6 +228,7 @@ sealed class SwapModel with _$SwapModel {
           claimFees: fees?.claimFee,
           refundFees: fees?.refundFee,
           serverNetworkFees: fees?.serverNetworkFees,
+          expectedOnchainAmount: expectedOnchainAmount,
           recovered: recovered,
           provider: provider.name,
         ),
@@ -250,6 +256,7 @@ sealed class SwapModel with _$SwapModel {
         :final boltzFees,
         :final lockupFees,
         :final claimFees,
+        :final expectedOnchainAmount,
         :final completionTime,
         :final recovered,
         :final provider,
@@ -271,6 +278,7 @@ sealed class SwapModel with _$SwapModel {
             lockupFee: lockupFees,
             claimFee: claimFees,
           ),
+          expectedOnchainAmount: expectedOnchainAmount,
           completionTime: completionTime != null
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,
@@ -346,6 +354,7 @@ sealed class SwapModel with _$SwapModel {
         :final claimFees,
         :final refundFees,
         :final serverNetworkFees,
+        :final expectedOnchainAmount,
         :final completionTime,
         :final recovered,
         :final provider,
@@ -375,6 +384,7 @@ sealed class SwapModel with _$SwapModel {
             refundFee: refundFees,
             serverNetworkFees: serverNetworkFees,
           ),
+          expectedOnchainAmount: expectedOnchainAmount,
           completionTime: completionTime != null
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,

@@ -64,6 +64,35 @@ class RestoredSwap {
       status == SwapStatus.failed ||
       status == SwapStatus.expired ||
       status == SwapStatus.refunded;
+
+  /// Whether rescuing this swap claims the provider's lockup, which needs an
+  /// amount the user confirmed.
+  bool get claimsProviderLockup =>
+      kind != RestoredSwapKind.lightningSend && !isRefundAction;
+}
+
+/// What the user's own chain server shows locked for a swap being rescued.
+class RescueLockupAmounts {
+  /// The provider's lockup, the output the rescue would claim.
+  final int? providerLockupSat;
+
+  /// Our own lockup of a chain swap.
+  final int? ownLockupSat;
+
+  const RescueLockupAmounts({this.providerLockupSat, this.ownLockupSat});
+
+  /// Whether the provider locked noticeably less than it should have:
+  /// against our own lockup when that is visible, or else against
+  /// [statedSat], the amount the provider itself reported.
+  bool isShort({required int statedSat}) {
+    final provider = providerLockupSat;
+    if (provider == null) return false;
+    final own = ownLockupSat;
+    if (own != null) {
+      return (own - provider) * 100 > own * SwapFeePercent.highTotalFeePercent;
+    }
+    return provider < statedSat;
+  }
 }
 
 /// A restored swap paired with whether it is already stored locally.
