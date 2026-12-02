@@ -1579,7 +1579,7 @@
   "sendErrorAddressNetworkMismatch": "Diese Adresse gehört zu einem anderen Netzwerk als Ihre Wallet.",
   "transactionListPending": "Ausstehend",
   "walletSpTitle": "Silent Payments",
-  "walletSpExperimental": "Experimentell",
+  "walletSpDescription": "Wiederverwendbare Bitcoin-Adresse",
   "recipientsTypeConfidentialSepa": "Vertrauliches SEPA",
   "recipientsVirtualIbanActivate": "Vertrauliches SEPA aktivieren",
   "copiedToClipboard": "In die Zwischenablage kopiert",

@@ -72,14 +72,6 @@
   "@receiveViewAddress": {
     "description": "Shows the full receive address in the address viewer."
   },
-  "silentFailureRequiresSuperuser": "Silent Payments requires superuser mode.",
-  "@silentFailureRequiresSuperuser": {
-    "description": "Silent Payments failure: superuser mode is not enabled"
-  },
-  "silentFailureRequiresDevMode": "Silent Payments requires developer mode.",
-  "@silentFailureRequiresDevMode": {
-    "description": "Silent Payments failure: developer mode is not enabled"
-  },
   "silentFailureNotSetUp": "Your Silent Payments wallet is not set up.",
   "@silentFailureNotSetUp": {
     "description": "Silent Payments failure: no wallet is set up"
@@ -510,7 +502,7 @@
   "@silentTransactionIdLabel": {
     "description": "Silent Payments: transaction id label"
   },
-  "silentSettingsTitle": "Silent Payments Wallet Settings",
+  "silentSettingsTitle": "Silent Payments",
   "@silentSettingsTitle": {
     "description": "Silent Payments: settings screen title"
   },

@@ -19,7 +19,6 @@ export 'src/domain/usecases/check_sp_wallet_setup_for_settings_usecase.dart';
 export 'src/domain/usecases/get_payjoin_disclaimer_shown_usecase.dart';
 export 'src/domain/usecases/load_settings_usecase.dart';
 export 'src/domain/usecases/mark_payjoin_disclaimer_shown_usecase.dart';
-export 'src/domain/usecases/revoke_sp_wallet_for_settings_usecase.dart';
 export 'src/domain/usecases/set_active_network_usecase.dart';
 export 'src/domain/usecases/set_amount_input_mode_usecase.dart';
 export 'src/domain/usecases/set_bitcoin_unit_usecase.dart';

@@ -4,7 +4,7 @@ import 'package:silent/src/domain/usecases/ensure_sp_session_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_feature_gate_usecase.dart';
 import 'package:silent/src/domain/entities/sp_wallet.dart';
 
-/// Loads the SP wallet snapshot, enforcing the superuser + dev-mode gate.
+/// Loads the SP wallet snapshot, enforcing the network gate.
 ///
 /// The gate lives here (not in the adapter) so the secondary adapter stays
 /// free of use-case/settings concerns. `EnsureSpSessionUsecase` establishes

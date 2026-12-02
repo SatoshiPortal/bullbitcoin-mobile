@@ -19,8 +19,6 @@ extension SpFailureToSendFailure on SilentFailure {
     // Listed one by one, never a wildcard: a new SilentFailure variant must break
     // the build here rather than silently become a generic (AGENTS.md #15).
     SilentUnsupportedNetwork() ||
-    SilentRequiresSuperuser() ||
-    SilentRequiresDevMode() ||
     SilentNotSetUp() ||
     SilentAlreadySetUp() ||
     SilentSessionBusy() ||

@@ -103,8 +103,6 @@ void main() {
           redirect: (_, state) => spRedirect(
             state.uri.path,
             environment: NetworkEnv.mainnet,
-            isSuperuser: true,
-            isDevModeEnabled: true,
             isSpWalletSetup: setup.state.created,
             gateClosedRedirectPath: '/wallet',
           ),

@@ -108,11 +108,7 @@ class SpCubit extends Cubit<SpState> {
         log.warning('SpCubit.load: ${failure.logMessage}');
         // An amount that could not be re-read is unknown, not the last one.
         emit(state.copyWith(isLoading: false, balance: null, error: failure));
-        if (failure is! SilentNotSetUp &&
-            failure is! SilentRequiresSuperuser &&
-            failure is! SilentRequiresDevMode) {
-          _subscribeToNotifications();
-        }
+        if (failure is! SilentNotSetUp) _subscribeToNotifications();
     }
   }
 

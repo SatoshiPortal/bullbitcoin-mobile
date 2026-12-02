@@ -24,8 +24,6 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "receiveViewAddress": "Ver la dirección",
-  "silentFailureRequiresSuperuser": "Silent Payments requiere el modo superusuario.",
-  "silentFailureRequiresDevMode": "Silent Payments requiere el modo desarrollador.",
   "silentFailureNotSetUp": "Tu billetera Silent Payments no está configurada.",
   "silentFailureAlreadySetUp": "Ya hay una billetera Silent Payments configurada.",
   "silentFailureSessionBusy": "La billetera Silent Payments está ocupada. Inténtalo de nuevo.",
@@ -106,7 +104,7 @@
   "silentDirectionLabel": "Sentido",
   "silentTransactionDateLabel": "Fecha",
   "silentTransactionIdLabel": "ID de transacción",
-  "silentSettingsTitle": "Configuración de la billetera Silent Payments",
+  "silentSettingsTitle": "Silent Payments",
   "silentSettingsBackendConfig": "Configuración del servidor",
   "silentNetworkLabel": "Red",
   "silentSettingsNetworkHelper": "La red no se puede cambiar después de crear la billetera",

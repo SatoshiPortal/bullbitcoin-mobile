@@ -15,16 +15,10 @@ import 'package:silent/src/ui/sp_router.dart';
 import 'package:silent/src/watchers/sp_electrum_reconnect_watcher.dart';
 import 'package:silent/src/watchers/sp_tip_watcher.dart';
 
-typedef SilentRouteAccess = ({
-  NetworkEnv? environment,
-  bool isSuperuser,
-  bool isDevModeEnabled,
-});
-
 final class SilentFeature {
   final GetIt _services;
   final String _walletHomePath;
-  final SilentRouteAccess Function(BuildContext) _readRouteAccess;
+  final NetworkEnv? Function(BuildContext) _readEnvironment;
   final List<RouteBase> routes;
   bool _foregroundWatchers = false;
   bool _suspended = false;
@@ -35,7 +29,7 @@ final class SilentFeature {
   SilentFeature._(
     this._services,
     this._walletHomePath,
-    this._readRouteAccess,
+    this._readEnvironment,
     this.routes,
   );
 
@@ -47,7 +41,7 @@ final class SilentFeature {
     required Preferences preferences,
     required Secrets secrets,
     required ReadSilentFingerprint readDefaultFingerprint,
-    required SilentRouteAccess Function(BuildContext) readRouteAccess,
+    required NetworkEnv? Function(BuildContext) readEnvironment,
     required String walletHomePath,
     required void Function(BuildContext) openSend,
     required Widget Function(BuildContext, int) balanceBuilder,
@@ -61,7 +55,7 @@ final class SilentFeature {
     final feature = SilentFeature._(
       services,
       walletHomePath,
-      readRouteAccess,
+      readEnvironment,
       List.unmodifiable([
         SpSetupRouter.route(
           successRedirectPath: walletHomePath,
@@ -94,12 +88,9 @@ final class SilentFeature {
 
   String? redirect(BuildContext context, String path) {
     if (!isSpPath(path)) return null;
-    final access = _readRouteAccess(context);
     return spRedirect(
       path,
-      environment: access.environment,
-      isSuperuser: access.isSuperuser,
-      isDevModeEnabled: access.isDevModeEnabled,
+      environment: _readEnvironment(context),
       isSpWalletSetup: _services<SilentCapability>().isSetUpNow,
       gateClosedRedirectPath: _walletHomePath,
     );

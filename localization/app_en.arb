@@ -4685,9 +4685,9 @@
   "@walletSpTitle": {
     "description": "Title for the Silent Payments wallet card"
   },
-  "walletSpExperimental": "Experimental",
-  "@walletSpExperimental": {
-    "description": "Label on the Silent Payments wallet card indicating experimental status"
+  "walletSpDescription": "Reusable Bitcoin address",
+  "@walletSpDescription": {
+    "description": "Label under Silent Payments on its Home wallet card: what the wallet gives the user"
   },
   "sendErrorAddressNetworkMismatch": "This address is for a different network than your wallet.",
   "@sendErrorAddressNetworkMismatch": {

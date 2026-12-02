@@ -52,8 +52,6 @@ export 'package:silent/src/domain/entities/sp_wallet.dart' show SilentWallet;
 export 'package:silent/src/domain/silent_failure.dart'
     show
         SilentFailure,
-        SilentRequiresSuperuser,
-        SilentRequiresDevMode,
         SilentNotSetUp,
         SilentAlreadySetUp,
         SilentSessionBusy,
@@ -137,7 +135,7 @@ final class SilentCapability implements Silent {
     BitcoinNetwork network,
   ) => _checkSpServerStatusUsecase.execute(network);
 
-  /// Whether the SP feature is enabled (superuser + dev mode gate). Cross-feature
+  /// Whether the SP feature is enabled on the active network. Cross-feature
   /// consumers (the wallet) read the gate through here instead of the settings.
   @override
   Future<Result<bool, SilentFailure>> isFeatureEnabled() =>

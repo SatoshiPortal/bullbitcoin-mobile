@@ -568,10 +568,6 @@
   "@settingsErrorLoadingLogs": {
     "description": "settings user-facing failure message (#1895)."
   },
-  "settingsDevModeSpRevokeFailed": "Could not fully delete the Silent Payments wallet. It is disabled and cannot be reloaded. Turn developer mode off again to retry.",
-  "@settingsDevModeSpRevokeFailed": {
-    "description": "Shown when turning developer mode off could not remove the Silent Payments wallet from disk."
-  },
   "settingsSearchTorKeywords": "Tor proxy|Orbot|onion routing|embedded Tor|privacy network|socks5|anonymous",
   "@settingsSearchTorKeywords": {
     "description": "Pipe-separated search aliases for Tor. Search metadata; not displayed."

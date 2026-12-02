@@ -43,88 +43,43 @@ void main() {
     when(() => settingsCubit.checkSpWalletSetup()).thenAnswer((_) async {});
   });
 
-  // Pumps the screen with the given gate flags + setup state. Both SP entries
-  // are gated behind superuser AND dev mode; only one number differs per case.
+  // A regular user: Silent Payments no longer needs superuser or dev mode.
   Future<void> pumpScreen(
     WidgetTester tester, {
-    required bool isSuperuser,
-    required bool isDevModeEnabled,
     required bool isSpWalletSetup,
   }) async {
     when(() => settingsCubit.state).thenReturn(
       _settingsState(
-        isSuperuser: isSuperuser,
-        isDevModeEnabled: isDevModeEnabled,
+        isSuperuser: false,
+        isDevModeEnabled: false,
         isSpWalletSetup: isSpWalletSetup,
       ),
     );
     await tester.pumpWidget(_buildPage(settingsCubit: settingsCubit));
   }
 
-  group('superuser + dev mode both on', () {
-    testWidgets('not setup shows Create SP Wallet only', (tester) async {
-      await pumpScreen(
-        tester,
-        isSuperuser: true,
-        isDevModeEnabled: true,
-        isSpWalletSetup: false,
-      );
+  testWidgets('not set up offers to create the wallet', (tester) async {
+    await pumpScreen(tester, isSpWalletSetup: false);
 
-      expect(find.text('Create Silent Payments Wallet'), findsOneWidget);
-      expect(find.text('Silent Payments Wallet Settings'), findsNothing);
-    });
-
-    testWidgets('setup shows SP Wallet Settings only', (tester) async {
-      await pumpScreen(
-        tester,
-        isSuperuser: true,
-        isDevModeEnabled: true,
-        isSpWalletSetup: true,
-      );
-
-      expect(find.text('Silent Payments Wallet Settings'), findsOneWidget);
-      expect(find.text('Create Silent Payments Wallet'), findsNothing);
-    });
-
-    testWidgets('refreshes the SP setup flag on entry', (tester) async {
-      await pumpScreen(
-        tester,
-        isSuperuser: true,
-        isDevModeEnabled: true,
-        isSpWalletSetup: false,
-      );
-
-      verify(() => settingsCubit.checkSpWalletSetup()).called(1);
-    });
+    expect(find.text('Create Silent Payments Wallet'), findsOneWidget);
+    expect(find.text('Silent Payments'), findsNothing);
   });
 
-  group('gate off hides BOTH SP entries regardless of setup', () {
-    // Each false flag alone must hide both the create and settings entries, for
-    // both setup states, so a stale isSpWalletSetup can never leak an SP entry.
-    for (final isSpWalletSetup in [false, true]) {
-      testWidgets('superuser off (setup=$isSpWalletSetup)', (tester) async {
-        await pumpScreen(
-          tester,
-          isSuperuser: false,
-          isDevModeEnabled: true,
-          isSpWalletSetup: isSpWalletSetup,
-        );
+  testWidgets('set up opens Silent Payments, right below Payjoin', (
+    tester,
+  ) async {
+    await pumpScreen(tester, isSpWalletSetup: true);
 
-        expect(find.text('Create Silent Payments Wallet'), findsNothing);
-        expect(find.text('Silent Payments Wallet Settings'), findsNothing);
-      });
+    expect(find.text('Silent Payments'), findsOneWidget);
+    expect(find.text('Create Silent Payments Wallet'), findsNothing);
+    final payjoin = tester.getTopLeft(find.text('Payjoin')).dy;
+    final silent = tester.getTopLeft(find.text('Silent Payments')).dy;
+    expect(silent, greaterThan(payjoin));
+  });
 
-      testWidgets('dev mode off (setup=$isSpWalletSetup)', (tester) async {
-        await pumpScreen(
-          tester,
-          isSuperuser: true,
-          isDevModeEnabled: false,
-          isSpWalletSetup: isSpWalletSetup,
-        );
+  testWidgets('refreshes the SP setup flag on entry', (tester) async {
+    await pumpScreen(tester, isSpWalletSetup: false);
 
-        expect(find.text('Create Silent Payments Wallet'), findsNothing);
-        expect(find.text('Silent Payments Wallet Settings'), findsNothing);
-      });
-    }
+    verify(() => settingsCubit.checkSpWalletSetup()).called(1);
   });
 }

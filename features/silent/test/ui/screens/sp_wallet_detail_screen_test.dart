@@ -105,7 +105,7 @@ void main() {
     await pumpPage(tester);
 
     expect(find.text('host balance 5000'), findsOneWidget);
-    expect(find.byTooltip('Silent Payments Wallet Settings'), findsOneWidget);
+    expect(find.byTooltip('Silent Payments'), findsOneWidget);
   });
 
   testWidgets(

@@ -9,16 +9,6 @@ sealed class SilentFailure extends Failure {
   const SilentFailure([super.logMessage]);
 }
 
-/// Setup/load gate: Silent Payments needs superuser mode enabled.
-final class SilentRequiresSuperuser extends SilentFailure {
-  const SilentRequiresSuperuser([super.logMessage]);
-}
-
-/// Setup/load gate: Silent Payments needs developer mode enabled.
-final class SilentRequiresDevMode extends SilentFailure {
-  const SilentRequiresDevMode([super.logMessage]);
-}
-
 /// No wallet is set up (revoked, no stored config, or no session).
 final class SilentNotSetUp extends SilentFailure {
   const SilentNotSetUp([super.logMessage]);

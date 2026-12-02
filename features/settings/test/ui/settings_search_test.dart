@@ -132,6 +132,7 @@ void main() {
 
       expect(walletSettingsItemOrder, [
         SettingsItemId.payjoin,
+        SettingsItemId.sp,
         SettingsItemId.ark,
         SettingsItemId.autoswap,
         SettingsItemId.swaps,

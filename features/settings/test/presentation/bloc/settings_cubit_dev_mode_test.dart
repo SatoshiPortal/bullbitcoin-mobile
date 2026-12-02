@@ -51,9 +51,6 @@ class _MockSetPayjoinMinAmountUsecase extends Mock
 class _MockSetPayjoinExpireAfterSecUsecase extends Mock
     implements SetPayjoinExpireAfterSecUsecase {}
 
-class _MockRevokeSpWalletUsecase extends Mock
-    implements RevokeSpWalletForSettingsUsecase {}
-
 class _MockCheckSpWalletSetupUsecase extends Mock
     implements CheckSpWalletSetupForSettingsUsecase {}
 
@@ -85,7 +82,6 @@ class _SetAmountMode extends Mock implements SetAmountInputModeUsecase {}
 
 void main() {
   late _MockSetIsDevModeUsecase setIsDevModeUsecase;
-  late _MockRevokeSpWalletUsecase revokeSpWalletUsecase;
   late _MockCheckSpWalletSetupUsecase checkSpWalletSetupUsecase;
   late SettingsCubit cubit;
   late _SetAmountMode setAmountMode;
@@ -97,12 +93,9 @@ void main() {
     setCurrency = _MockSetCurrencyUsecase();
     syncCurrency = _MockSyncExchangeCurrencyUsecase();
     setIsDevModeUsecase = _MockSetIsDevModeUsecase();
-    revokeSpWalletUsecase = _MockRevokeSpWalletUsecase();
     checkSpWalletSetupUsecase = _MockCheckSpWalletSetupUsecase();
 
     when(() => setIsDevModeUsecase.execute(any()))
-        .thenAnswer((_) async => const Ok(null));
-    when(() => revokeSpWalletUsecase.execute())
         .thenAnswer((_) async => const Ok(null));
     when(() => checkSpWalletSetupUsecase.execute())
         .thenAnswer((_) async => Ok(false));
@@ -123,7 +116,6 @@ void main() {
       setIsSuperuserUsecase: _MockSetIsSuperuserUsecase(),
       setIsDevModeUsecase: setIsDevModeUsecase,
       setThemeModeUsecase: _MockSetThemeModeUsecase(),
-      revokeSpWalletUsecase: revokeSpWalletUsecase,
       checkSpWalletSetupUsecase: checkSpWalletSetupUsecase,
       setErrorReportingUsecase: _MockSetErrorReportingUsecase(),
       setScreenCaptureProtectionUsecase:
@@ -206,65 +198,26 @@ void main() {
       },
     );
 
-    test(
-      'dev-mode true -> false revokes the SP wallet; the wallet feature picks '
-      'the change up from SilentSetupChanged, settings never drives it',
-      () async {
-        // Seed cubit state with dev mode currently enabled.
-        cubit.emit(
-          cubit.state.copyWith(
-            storedSettings: _settings(isDevModeEnabled: true),
-          ),
-        );
+    test('turning developer mode off keeps the Silent Payments wallet and '
+        're-reads whether it is set up on mainnet', () async {
+      cubit.emit(
+        cubit.state.copyWith(
+          storedSettings: _settings(isDevModeEnabled: true),
+          isSpWalletSetup: true,
+        ),
+      );
+      when(() => checkSpWalletSetupUsecase.execute())
+          .thenAnswer((_) async => Ok(true));
 
-        await cubit.toggleDevMode(false);
+      await cubit.toggleDevMode(false);
 
-        verify(() => revokeSpWalletUsecase.execute()).called(1);
-        verify(() => setIsDevModeUsecase.execute(false)).called(1);
-        expect(cubit.state.storedSettings?.isDevModeEnabled, false);
-      },
-    );
+      verify(() => setIsDevModeUsecase.execute(false)).called(1);
+      verify(() => checkSpWalletSetupUsecase.execute()).called(1);
+      expect(cubit.state.storedSettings?.isDevModeEnabled, false);
+      expect(cubit.state.isSpWalletSetup, isTrue);
+    });
 
-    test(
-      'dev-mode false -> true does NOT call RevokeSpWalletUsecase',
-      () async {
-        cubit.emit(
-          cubit.state.copyWith(
-            storedSettings: _settings(isDevModeEnabled: false),
-          ),
-        );
-
-        await cubit.toggleDevMode(true);
-
-        verifyNever(() => revokeSpWalletUsecase.execute());
-        verify(() => setIsDevModeUsecase.execute(true)).called(1);
-        expect(cubit.state.storedSettings?.isDevModeEnabled, true);
-      },
-    );
-
-    test(
-      'dev-mode toggle-off keeps dev mode enabled when revoke fails',
-      () async {
-        when(() => revokeSpWalletUsecase.execute()).thenAnswer(
-          (_) async => const Err(SettingsStorageFailure('file locked')),
-        );
-        cubit.emit(
-          cubit.state.copyWith(
-            storedSettings: _settings(isDevModeEnabled: true),
-          ),
-        );
-
-        await cubit.toggleDevMode(false);
-
-        verify(() => revokeSpWalletUsecase.execute()).called(1);
-        verifyNever(() => setIsDevModeUsecase.execute(false));
-        expect(cubit.state.storedSettings?.isDevModeEnabled, true);
-        expect(cubit.state.revokeSpFailed, isTrue);
-      },
-    );
-
-    test('a failed dev-mode write after a successful revoke still re-reads the '
-        'SP setup flag', () async {
+    test('a failed developer mode write changes nothing', () async {
       when(() => setIsDevModeUsecase.execute(any())).thenAnswer(
         (_) async => const Err(SettingsStorageFailure('write failed')),
       );
@@ -277,32 +230,10 @@ void main() {
 
       await cubit.toggleDevMode(false);
 
-      // The revoke already dropped the wallet, so the flag must not keep
-      // claiming it is set up just because the dev-mode write failed.
-      verify(() => revokeSpWalletUsecase.execute()).called(1);
-      verify(() => checkSpWalletSetupUsecase.execute()).called(1);
-      expect(cubit.state.isSpWalletSetup, isFalse);
+      verifyNever(() => checkSpWalletSetupUsecase.execute());
+      expect(cubit.state.isSpWalletSetup, isTrue);
       expect(cubit.state.failure, isA<SettingsStorageFailure>());
       expect(cubit.state.storedSettings?.isDevModeEnabled, true);
     });
-
-    test(
-      'successful toggle-off clears any previously-set revokeSpFailed',
-      () async {
-        // Seed state with a stale failure flag from a previous attempt.
-        cubit.emit(
-          cubit.state.copyWith(
-            storedSettings: _settings(isDevModeEnabled: true),
-            revokeSpFailed: true,
-          ),
-        );
-
-        await cubit.toggleDevMode(false);
-
-        verify(() => revokeSpWalletUsecase.execute()).called(1);
-        expect(cubit.state.storedSettings?.isDevModeEnabled, false);
-        expect(cubit.state.revokeSpFailed, isFalse);
-      },
-    );
   });
 }

@@ -151,7 +151,6 @@
   "settingsErrorLoadingLogs": "Non è stato possibile preparare i log di diagnostica. Riprova.",
   "settingsSearchTorKeywords": "proxy Tor|Orbot|instradamento onion|Tor integrato|rete per la privacy",
   "settingsBackupTitle": "Backup",
-  "settingsDevModeSpRevokeFailed": "Impossibile eliminare completamente il portafoglio Silent Payments. È disattivato e non può essere ricaricato. Disattiva di nuovo la modalità sviluppatore per riprovare.",
   "settingsPayjoinTitle": "Payjoin",
   "settingsPayjoinMinAmountTitle": "Importo minimo",
   "settingsPayjoinMinAmountDescription": "Sotto questo importo il Payjoin viene rifiutato e il pagamento viene ricevuto normalmente.",

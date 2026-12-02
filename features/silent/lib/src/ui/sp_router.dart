@@ -23,19 +23,17 @@ bool isSpPath(String path) => [
 
 /// Pure SP route gate, extracted so it is unit-testable with no widget tree.
 ///
-/// SP is gated behind superuser + dev mode; this re-checks on every navigation
-/// because `WalletBloc.state.isSpWalletSetup` can stay stale for a beat after
-/// dev mode is toggled off. Returns the path to redirect to, or null to allow
-/// the navigation. Non-SP paths always return null.
+/// SP runs only on networks that support it; this re-checks on every
+/// navigation because the active network can change under an open route.
+/// Returns the path to redirect to, or null to allow the navigation. Non-SP
+/// paths always return null.
 ///
-/// [gateClosedRedirectPath] is the destination when the superuser/dev-mode gate
-/// is closed; the composition root supplies it (the wallet home) so this pure
+/// [gateClosedRedirectPath] is the destination when the network does not
+/// support SP; the composition root supplies it (the wallet home) so this pure
 /// gate never imports the wallet feature's router.
 String? spRedirect(
   String path, {
   required NetworkEnv? environment,
-  required bool isSuperuser,
-  required bool isDevModeEnabled,
   required bool isSpWalletSetup,
   required String gateClosedRedirectPath,
 }) {
@@ -46,9 +44,7 @@ String? spRedirect(
           (network) => network.env == environment,
         ),
         NetworkCapability.silentPayments,
-      ) ||
-      !isSuperuser ||
-      !isDevModeEnabled) {
+      )) {
     return gateClosedRedirectPath;
   }
   if (!isSpWalletSetup && path != SpSetupRoute.spSetup.path) {
@@ -112,8 +108,8 @@ class SpRouter {
   }) => ShellRoute(
     builder: (context, state, child) {
       // The SP session lives in the SpAccountRepository (lazySingleton); the
-      // top-level GoRouter redirect already gates entry on
-      // superuser + dev-mode + isSpWalletSetup, so we just provide the cubit.
+      // top-level GoRouter redirect already gates entry on the network and
+      // isSpWalletSetup, so we just provide the cubit.
       return BlocProvider(
         create: (context) => createCubit()..load(),
         child: child,

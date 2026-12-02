@@ -9,7 +9,6 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:screen_privacy/screen_privacy.dart';
 import 'package:settings/src/domain/usecases/check_sp_wallet_setup_for_settings_usecase.dart';
 import 'package:settings/src/domain/settings_failure.dart';
-import 'package:settings/src/domain/usecases/revoke_sp_wallet_for_settings_usecase.dart';
 import 'package:settings/src/domain/usecases/set_bitcoin_unit_usecase.dart';
 import 'package:settings/src/domain/usecases/set_error_reporting_usecase.dart';
 import 'package:settings/src/domain/usecases/set_currency_usecase.dart';
@@ -51,7 +50,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     required this._setIsSuperuserUsecase,
     required this._setIsDevModeUsecase,
     required this._setThemeModeUsecase,
-    required this._revokeSpWalletUsecase,
     required this._checkSpWalletSetupUsecase,
     required this._setErrorReportingUsecase,
     required this._setScreenCaptureProtectionUsecase,
@@ -82,7 +80,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SetIsSuperuserUsecase _setIsSuperuserUsecase;
   final SetThemeModeUsecase _setThemeModeUsecase;
   final SetIsDevModeUsecase _setIsDevModeUsecase;
-  final RevokeSpWalletForSettingsUsecase _revokeSpWalletUsecase;
   final CheckSpWalletSetupForSettingsUsecase _checkSpWalletSetupUsecase;
   final SetErrorReportingUsecase _setErrorReportingUsecase;
   final SetScreenCaptureProtectionUsecase _setScreenCaptureProtectionUsecase;
@@ -326,31 +323,9 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> toggleDevMode(bool isEnabled) async {
-    final settings = state.storedSettings;
-
-    if (state.revokeSpFailed) {
-      emit(state.copyWith(revokeSpFailed: false));
-    }
-
-    // If disabling dev mode, revoke the SP wallet first
-    if (!isEnabled && settings?.isDevModeEnabled == true) {
-      // The revoke use case disposes the live session, deletes the wallet, and
-      // emits SilentSetupChanged; the WalletBloc observes that and refreshes itself,
-      // so settings never drives the wallet for SP.
-      if (await _revokeSpWalletUsecase.execute() case Err()) {
-        // The SP owner reports the failure; this only records the refused change.
-        log.fine('Developer mode unchanged reason=revoke');
-        emit(state.copyWith(revokeSpFailed: true));
-        return;
-      }
-    }
-
     final result = await _setIsDevModeUsecase.execute(isEnabled);
     if (result case Err(:final failure)) {
       emit(state.copyWith(failure: failure));
-      // The revoke above may already have dropped the SP wallet, so the setup
-      // flag is re-read even though the dev-mode write itself failed.
-      await checkSpWalletSetup();
       return;
     }
 
@@ -363,10 +338,10 @@ class SettingsCubit extends Cubit<SettingsState> {
               ? currentSettings.environment
               : Environment.mainnet,
         ),
-        revokeSpFailed: false,
       ),
     );
-    // A revoke (on toggle-off) drops the SP wallet, so re-read the setup flag.
+    // Turning dev mode off returns to mainnet, where a Silent Payments wallet
+    // set up on another network is not set up.
     await checkSpWalletSetup();
   }
 

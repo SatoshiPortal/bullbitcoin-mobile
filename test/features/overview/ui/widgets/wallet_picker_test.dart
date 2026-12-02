@@ -34,7 +34,7 @@ WalletPickerCopy _copy(BuildContext context) => (
   unavailableLabel: context.loc.walletLoadFailed,
   silentBalanceUnavailableLabel: context.loc.walletBalanceUnavailable,
   silentTitle: context.loc.walletSpTitle,
-  silentDescription: context.loc.walletSpExperimental,
+  silentDescription: context.loc.walletSpDescription,
 );
 
 WalletPickerRow _row(
