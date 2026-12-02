@@ -84,19 +84,37 @@ final class OnionTorBackend implements EmbeddedTorPort {
   final Duration Function(TorTransport) _readinessHold;
   final Future<void> Function(Duration) _wait;
 
+  /// Snowflake proxy acquisition and release.
+  ///
+  /// Injectable because the host test platform has no IPtProxy: Linux cannot
+  /// execute the real transport, and the proxy lease is Dart-side state that
+  /// the lifecycle has to own.
+  final Future<int> Function() _startSnowflake;
+  final Future<void> Function() _stopSnowflake;
+
   /// Whether this bootstrap has served its readiness hold; until then Arti's readiness is republished as full progress, not as ready.
   bool _announced = false;
   Future<void> _lifecycleTail = Future<void>.value();
   Future<void> _dormancyTail = Future<void>.value();
   int _generation = 0;
   bool _dormant = false;
-  bool _snowflakeLease = false;
+
+  /// Generation of the newest attempt that acquired the engine-wide Snowflake
+  /// proxy; null when no lease is held.
+  int? _snowflakeOwner;
+
+  /// Generation whose installed client runs on the Snowflake proxy, if any.
+  int? _serviceSnowflakeGeneration;
 
   OnionTorBackend(
     this._log, {
     this._readinessHold = readinessHoldFor,
     Future<void> Function(Duration)? wait,
-  }) : _wait = wait ?? Future<void>.delayed;
+    Future<int> Function()? startSnowflake,
+    Future<void> Function()? stopSnowflake,
+  }) : _wait = wait ?? Future<void>.delayed,
+       _startSnowflake = startSnowflake ?? onion.SnowflakeTransport.start,
+       _stopSnowflake = stopSnowflake ?? onion.SnowflakeTransport.stop;
 
   static Future<void> initialize() => onion.OnionCore.init();
 
@@ -122,11 +140,11 @@ final class OnionTorBackend implements EmbeddedTorPort {
     final DateTime startedAt;
     try {
       if (generation != _generation) throw _cancelled();
-      final constructed = await _construct(transport);
+      final constructed = await _construct(generation, transport);
       service = constructed.service;
       startedAt = constructed.startedAt;
       if (generation != _generation) {
-        await _discard(service);
+        await _discard(generation, service);
         throw _cancelled();
       }
       return await _serialize(
@@ -191,6 +209,7 @@ final class OnionTorBackend implements EmbeddedTorPort {
   /// be lost, and the queue is what stop(), retry and the automatic fallback
   /// have to reach while it is pending.
   Future<({onion.TorService service, DateTime startedAt})> _construct(
+    int generation,
     TorTransport transport,
   ) async {
     final support = await getApplicationSupportDirectory();
@@ -210,6 +229,7 @@ final class OnionTorBackend implements EmbeddedTorPort {
         connectTimeoutMs: _connectTimeoutMs(transport),
       ),
       TorTransport.snowflake => await _startWithSnowflake(
+        generation,
         stateDir.path,
         cacheDir.path,
       ),
@@ -230,63 +250,76 @@ final class OnionTorBackend implements EmbeddedTorPort {
     onion.TorService service,
     DateTime startedAt,
   ) async {
-    if (generation != _generation) {
-      // The queue moved on between the construction and this entry. `stop` is a
-      // bounded native call: it flips a watch channel and drops the client.
-      await _discard(service);
-      throw _cancelled();
-    }
-    // Store the handle before any subsequent await so stop() can abort a
-    // bootstrap that is still in flight.
-    _service = service;
-    _transport = transport;
-    final endpoint = TorProxyEndpoint(
-      host: InternetAddress.loopbackIPv4.address,
-      port: await service.socksPort(),
-    );
-    _endpoint = endpoint;
-
-    _trafficReady = _pendingTrafficReady();
-    _statusSubscription = service.watchStatus().listen(
-      (status) => handleStatus(status, endpoint),
-      onError: (Object error) {
-        _log.warning('Embedded Tor status stream failed: $error');
-        _publish(EmbeddedTorFailed(TorUnexpectedFailure(error.toString())));
-      },
-    );
-
-    // No SDK deadline: the repository's per-transport budget stops the
-    // attempt, and Snowflake bootstraps outlast the SDK's default 120 s
-    // while Arti is still progressing.
-    await service.bootstrapWithTimeout(timeoutMs: null);
-    if (generation != _generation) throw _cancelled();
-    // Bootstrap returns once the directory is usable, before Arti
-    // reports `readyForTraffic`; announcing readiness then sent the first
-    // request into a client that was not ready yet.
-    await waitForTraffic(trafficReadyTimeoutFor(transport));
-    if (generation != _generation) throw _cancelled();
-    _log.fine(
-      'Embedded Tor reports ready after '
-      '${DateTime.now().difference(startedAt).inSeconds}s; holding readiness '
-      'for ${_readinessHold(transport).inSeconds}s',
-    );
-    await holdReadiness(transport);
-    if (generation != _generation) throw _cancelled();
-    await _applyDormancy(service);
-    if (!await service.proxyIsAlive()) {
-      throw const TorBackendException(
-        TorUnexpectedFailure('Embedded SOCKS listener stopped after bootstrap'),
+    try {
+      // The queue moved on between the construction and this entry.
+      _ensureCurrent(generation);
+      // Store the handle before any subsequent await so stop() can abort a
+      // bootstrap that is still in flight.
+      _service = service;
+      _transport = transport;
+      _serviceSnowflakeGeneration = transport == TorTransport.snowflake
+          ? generation
+          : null;
+      final endpoint = TorProxyEndpoint(
+        host: InternetAddress.loopbackIPv4.address,
+        port: await service.socksPort(),
       );
-    }
+      _endpoint = endpoint;
 
-    _announced = true;
-    _publish(EmbeddedTorReady(endpoint, transport));
-    _log.fine(
-      'Embedded Tor ready in '
-      '${DateTime.now().difference(startedAt).inSeconds}s on port '
-      '${endpoint.port}',
-    );
-    return endpoint;
+      _trafficReady = _pendingTrafficReady();
+      _statusSubscription = service.watchStatus().listen(
+        (status) => handleStatus(status, endpoint),
+        onError: (Object error) {
+          _log.warning('Embedded Tor status stream failed: $error');
+          _publish(EmbeddedTorFailed(TorUnexpectedFailure(error.toString())));
+        },
+      );
+
+      // No SDK deadline: the repository's per-transport budget stops the
+      // attempt, and Snowflake bootstraps outlast the SDK's default 120 s
+      // while Arti is still progressing.
+      await service.bootstrapWithTimeout(timeoutMs: null);
+      _ensureCurrent(generation);
+      // Bootstrap returns once the directory is usable, before Arti
+      // reports `readyForTraffic`; announcing readiness then sent the first
+      // request into a client that was not ready yet.
+      await waitForTraffic(trafficReadyTimeoutFor(transport));
+      _ensureCurrent(generation);
+      _log.fine(
+        'Embedded Tor reports ready after '
+        '${DateTime.now().difference(startedAt).inSeconds}s; holding readiness '
+        'for ${_readinessHold(transport).inSeconds}s',
+      );
+      await holdReadiness(transport);
+      _ensureCurrent(generation);
+      await _applyDormancy(service);
+      _ensureCurrent(generation);
+      if (!await service.proxyIsAlive()) {
+        throw const TorBackendException(
+          TorUnexpectedFailure(
+            'Embedded SOCKS listener stopped after bootstrap',
+          ),
+        );
+      }
+
+      _announced = true;
+      _publish(EmbeddedTorReady(endpoint, transport));
+      _log.fine(
+        'Embedded Tor ready in '
+        '${DateTime.now().difference(startedAt).inSeconds}s on port '
+        '${endpoint.port}',
+      );
+      return endpoint;
+    } catch (_) {
+      // Every exit unwinds the client this attempt installed: a lost
+      // generation, a failed bootstrap, a dead listener alike. Checking the
+      // generation on the way out is not enough — the failure itself can be
+      // the first thing that happens after a newer attempt superseded this
+      // one, and a stale attempt's `_endAttempt` never cleans up, leaving the
+      // client for the next start to adopt.
+      await _abandonInstalled(generation, service);
+      rethrow;
+    }
   }
 
   /// Ends an attempt: logs why, then tears the shared lifecycle state down only
@@ -309,16 +342,72 @@ final class OnionTorBackend implements EmbeddedTorPort {
     });
   }
 
-  /// Closes a native client whose attempt lost its generation.
+  /// Throws when a newer generation replaced [generation].
   ///
-  /// It never becomes the active route and never touches the shared lifecycle
+  /// It only checks. The install's own `catch` owns the teardown, so every exit
+  /// — a lost generation, a failed bootstrap, a dead listener — unwinds the
+  /// client exactly once.
+  void _ensureCurrent(int generation) {
+    if (generation != _generation) throw _cancelled();
+  }
+
+  /// Stops a client this attempt built but no longer owns.
+  ///
+  /// While the handle is still [_service], the shared route and the Snowflake
+  /// lease are this attempt's own, so the teardown is the same as [stop]'s.
+  /// Once a newer install replaced it, only the abandoned client is closed:
+  /// clearing the shared state would erase the route that replaced it.
+  Future<void> _abandonInstalled(
+    int generation,
+    onion.TorService service,
+  ) async {
+    if (identical(_service, service)) {
+      await _cleanup();
+      return;
+    }
+    await _discard(generation, service);
+  }
+
+  /// Closes a native client whose attempt lost its generation, and releases the
+  /// Snowflake proxy that attempt acquired.
+  ///
+  /// It never becomes the active route and never clears the shared client
   /// state; a failure here is a leaked client, not a start failure, so it is
   /// logged and not propagated.
-  Future<void> _discard(onion.TorService service) async {
+  Future<void> _discard(int generation, onion.TorService service) async {
     try {
       await service.stop();
     } catch (error) {
       _log.warning('Failed to stop an abandoned embedded Tor service: $error');
+    }
+    await _releaseSnowflake(generation);
+  }
+
+  /// Acquires the engine-wide Snowflake proxy for [generation].
+  ///
+  /// A late answer from an abandoned attempt must not take the proxy away from
+  /// a newer attempt that already acquired it.
+  Future<int> _acquireSnowflake(int generation) async {
+    final port = await _startSnowflake();
+    final owner = _snowflakeOwner;
+    if (owner == null || owner < generation) _snowflakeOwner = generation;
+    return port;
+  }
+
+  /// Releases the engine-wide Snowflake proxy when [generation] still owns it.
+  ///
+  /// `package:onion` exposes a single proxy per engine: every acquisition
+  /// returns the same port, and stopping it tears down every client using it.
+  /// Ownership therefore belongs to the newest attempt that acquired it, and
+  /// an older attempt unwinding leaves a newer acquisition alone. A failure is
+  /// logged, never propagated: it is a leaked proxy, not a start failure.
+  Future<void> _releaseSnowflake(int generation) async {
+    if (_snowflakeOwner != generation) return;
+    _snowflakeOwner = null;
+    try {
+      await _stopSnowflake();
+    } catch (error) {
+      _log.warning('Failed to stop the embedded Snowflake transport: $error');
     }
   }
 
@@ -523,37 +612,46 @@ final class OnionTorBackend implements EmbeddedTorPort {
     }
     _statusSubscription = null;
     final service = _service;
-    final snowflakeLease = _snowflakeLease;
+    final serviceSnowflakeGeneration = _serviceSnowflakeGeneration;
     _service = null;
     _endpoint = null;
     _transport = null;
+    _serviceSnowflakeGeneration = null;
     _lastDiagnostic = null;
     _lastReadinessLog = null;
     _announced = false;
-    _snowflakeLease = false;
     try {
       await service?.stop();
     } catch (error) {
       _log.warning('Failed to stop the embedded Tor service: $error');
     } finally {
-      if (snowflakeLease) await onion.SnowflakeTransport.stop();
+      if (serviceSnowflakeGeneration != null) {
+        await _releaseSnowflake(serviceSnowflakeGeneration);
+      }
     }
   }
 
   Future<onion.TorService> _startWithSnowflake(
+    int generation,
     String stateDir,
     String cacheDir,
   ) async {
-    final snowflakePort = await onion.SnowflakeTransport.start();
-    _snowflakeLease = true;
-    return onion.TorService.startWithSnowflakeConnectTimeout(
-      stateDir: stateDir,
-      cacheDir: cacheDir,
-      socksPort: 0,
-      snowflakePort: snowflakePort,
-      policy: _socksPolicy,
-      connectTimeoutMs: _connectTimeoutMs(TorTransport.snowflake),
-    );
+    final snowflakePort = await _acquireSnowflake(generation);
+    try {
+      return await onion.TorService.startWithSnowflakeConnectTimeout(
+        stateDir: stateDir,
+        cacheDir: cacheDir,
+        socksPort: 0,
+        snowflakePort: snowflakePort,
+        policy: _socksPolicy,
+        connectTimeoutMs: _connectTimeoutMs(TorTransport.snowflake),
+      );
+    } catch (error) {
+      // No client exists to inherit the lease, so the failed construction has
+      // to release the proxy its attempt acquired before it unwinds.
+      await _releaseSnowflake(generation);
+      rethrow;
+    }
   }
 
   /// Errors are observed by [_install] when it waits; marking the future

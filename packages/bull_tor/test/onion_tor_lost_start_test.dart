@@ -47,17 +47,35 @@ void main() {
   Future<void> settle([int milliseconds = 20]) =>
       Future<void>.delayed(Duration(milliseconds: milliseconds));
 
-  _FakeService service(int port, {onion.TorTransport? transport}) {
-    final created = _FakeService(port, transport ?? onion.TorTransport.direct);
+  _FakeService service(
+    int port, {
+    onion.TorTransport? transport,
+    Completer<void>? bootstrapGate,
+    Object? bootstrapFailure,
+    bool aliveAfterBootstrap = true,
+  }) {
+    final created = _FakeService(
+      port,
+      transport ?? onion.TorTransport.direct,
+      bootstrapGate: bootstrapGate,
+      bootstrapFailure: bootstrapFailure,
+      aliveAfterBootstrap: aliveAfterBootstrap,
+    );
     services.add(created);
     return created;
   }
 
-  OnionTorBackend backend() {
+  OnionTorBackend backend({
+    Future<int> Function()? startSnowflake,
+    Future<void> Function()? stopSnowflake,
+  }) {
     final created = OnionTorBackend(
       logs.logger,
       // The readiness hold is a measured delay, not part of this contract.
       wait: (_) async {},
+      // The host has no IPtProxy: the proxy lease is driven by the test.
+      startSnowflake: startSnowflake,
+      stopSnowflake: stopSnowflake,
     );
     backends.add(created);
     return created;
@@ -262,6 +280,267 @@ void main() {
       expect(await embedded.isAlive(), isTrue);
     },
   );
+
+  test(
+    'T6 a superseded install tears its own client down before the next start',
+    () async {
+      final embedded = backend();
+      final gate = Completer<void>();
+
+      final first = observed(embedded.start(TorTransport.direct));
+      await settle();
+      final installed = service(42001, bootstrapGate: gate);
+      api.pending.single.complete(installed);
+      await settle();
+      expect(
+        installed.calls,
+        contains('bootstrap'),
+        reason: 'the first client must be installed and bootstrapping',
+      );
+
+      // The second start supersedes an install that is still waiting on its
+      // bootstrap; it cannot run until that queued operation settles.
+      final second = observed(embedded.start(TorTransport.direct));
+      await settle();
+      expect(api.starts, ['direct']);
+
+      gate.complete();
+      await expectLater(first, throwsA(isA<TorBackendException>()));
+      await settle();
+
+      expect(
+        installed.isStopped,
+        isTrue,
+        reason: 'an install that lost its generation must close its own client',
+      );
+
+      // The replacement must build a client instead of adopting the one the
+      // abandoned install left behind before it was ready.
+      expect(api.starts, [
+        'direct',
+        'direct',
+      ], reason: 'the superseded install must not be adopted');
+      final replacement = service(42002);
+      api.pending.last.complete(replacement);
+      expect(
+        await second.timeout(guard),
+        TorProxyEndpoint(host: '127.0.0.1', port: 42002),
+      );
+      expect(await embedded.isAlive(), isTrue);
+    },
+  );
+
+  test('T7 a late Snowflake acquisition by an abandoned attempt releases the proxy', () async {
+    final snowflake = Completer<int>();
+    final stops = <int>[];
+    final embedded = backend(
+      startSnowflake: () => snowflake.future,
+      stopSnowflake: () async => stops.add(1),
+    );
+
+    final first = observed(embedded.start(TorTransport.snowflake));
+    await settle();
+    expect(
+      api.starts,
+      isEmpty,
+      reason: 'the client waits for the proxy port it was given',
+    );
+
+    // stop() reaches the queue while the proxy acquisition is still pending:
+    // nothing holds the lease yet, so nothing there can release it.
+    await expectLater(embedded.stop().timeout(guard), completes);
+    snowflake.complete(47000);
+    await settle();
+
+    final late = service(42003, transport: onion.TorTransport.snowflake);
+    api.pending.single.complete(late);
+    await expectLater(first, throwsA(isA<TorBackendException>()));
+    await settle();
+
+    expect(late.isStopped, isTrue);
+    expect(
+      stops,
+      hasLength(1),
+      reason: 'the abandoned attempt must release the proxy it acquired',
+    );
+  });
+
+  test('T8 a failed client construction by an abandoned attempt releases the proxy', () async {
+    final snowflake = Completer<int>();
+    final stops = <int>[];
+    final embedded = backend(
+      startSnowflake: () => snowflake.future,
+      stopSnowflake: () async => stops.add(1),
+    );
+
+    final first = observed(embedded.start(TorTransport.snowflake));
+    await settle();
+    await expectLater(embedded.stop().timeout(guard), completes);
+
+    snowflake.complete(47001);
+    await settle();
+    expect(
+      api.pending,
+      hasLength(1),
+      reason: 'the abandoned attempt still reaches the native constructor',
+    );
+    api.pending.single.completeError(
+      const onion.TorFailure(
+        kind: onion.TorFailureKind.listenerBind,
+        logMessage: 'native reply never arrived',
+      ),
+    );
+    await expectLater(first, throwsA(isA<TorBackendException>()));
+    await settle();
+
+    expect(
+      stops,
+      hasLength(1),
+      reason:
+          'a construction that never produced a client still owes the proxy',
+    );
+  });
+
+  test(
+    'T9 an abandoned attempt never stops a proxy a newer attempt holds',
+    () async {
+      final acquisitions = <Completer<int>>[];
+      final stops = <int>[];
+      final embedded = backend(
+        startSnowflake: () {
+          final acquisition = Completer<int>();
+          acquisitions.add(acquisition);
+          return acquisition.future;
+        },
+        stopSnowflake: () async => stops.add(1),
+      );
+
+      final first = observed(embedded.start(TorTransport.snowflake));
+      await settle();
+      final second = observed(embedded.start(TorTransport.snowflake));
+      await settle();
+      expect(acquisitions, hasLength(2));
+
+      // The newer attempt acquires the shared proxy first; the abandoned one
+      // answers late and must not take ownership back.
+      acquisitions[1].complete(47002);
+      await settle();
+      acquisitions[0].complete(47002);
+      await settle();
+
+      final older = service(42004, transport: onion.TorTransport.snowflake);
+      api.pending[1].complete(older);
+      await expectLater(first, throwsA(isA<TorBackendException>()));
+      await settle();
+
+      expect(older.isStopped, isTrue);
+      expect(
+        stops,
+        isEmpty,
+        reason: 'the newer attempt still needs the shared proxy',
+      );
+
+      final active = service(42005, transport: onion.TorTransport.snowflake);
+      api.pending[0].complete(active);
+      expect(
+        await second.timeout(guard),
+        TorProxyEndpoint(host: '127.0.0.1', port: 42005),
+      );
+
+      await embedded.stop().timeout(guard);
+      expect(
+        stops,
+        hasLength(1),
+        reason: 'the proxy is released once its last owner stops',
+      );
+    },
+  );
+
+  test('T10 a superseded install whose bootstrap fails still tears its client down', () async {
+    final embedded = backend();
+    final gate = Completer<void>();
+
+    final first = observed(embedded.start(TorTransport.direct));
+    await settle();
+    final installed = service(
+      42006,
+      bootstrapGate: gate,
+      bootstrapFailure: const onion.TorFailure(
+        kind: onion.TorFailureKind.bootstrap,
+        logMessage: 'directory consensus lost',
+      ),
+    );
+    api.pending.single.complete(installed);
+    await settle();
+    expect(installed.calls, contains('bootstrap'));
+
+    // Superseded while its bootstrap is pending: the failure below never
+    // reaches a generation check on the way out.
+    final second = observed(embedded.start(TorTransport.direct));
+    await settle();
+    gate.complete();
+    await expectLater(first, throwsA(isA<TorBackendException>()));
+    await settle();
+
+    expect(
+      installed.isStopped,
+      isTrue,
+      reason: 'a failed install must close the client it already installed',
+    );
+    expect(
+      api.starts,
+      ['direct', 'direct'],
+      reason:
+          'the replacement must construct instead of adopting a client '
+          'whose bootstrap failed',
+    );
+
+    final replacement = service(42007);
+    api.pending.last.complete(replacement);
+    expect(
+      await second.timeout(guard),
+      TorProxyEndpoint(host: '127.0.0.1', port: 42007),
+    );
+  });
+
+  test(
+    'T11 an install whose listener died still releases the Snowflake proxy',
+    () async {
+      final stops = <int>[];
+      final embedded = backend(
+        startSnowflake: () async => 47003,
+        stopSnowflake: () async => stops.add(1),
+      );
+
+      final first = observed(embedded.start(TorTransport.snowflake));
+      await settle();
+      final broken = service(
+        42008,
+        transport: onion.TorTransport.snowflake,
+        aliveAfterBootstrap: false,
+      );
+      api.pending.single.complete(broken);
+
+      await expectLater(
+        first,
+        throwsA(
+          isA<TorBackendException>().having(
+            (error) => error.failure,
+            'failure',
+            isA<TorUnexpectedFailure>(),
+          ),
+        ),
+      );
+      await settle();
+
+      expect(broken.isStopped, isTrue);
+      expect(
+        stops,
+        hasLength(1),
+        reason: 'the failed install must release the proxy exactly once',
+      );
+    },
+  );
 }
 
 /// Captures the backend's own log lines, which are part of its contract here:
@@ -335,10 +614,25 @@ final class _OnionApi implements OnionCoreApi {
 
 /// A native service handle the test owns: no FFI, no listener, no clock.
 final class _FakeService implements onion.TorService {
-  _FakeService(this.port, this.transport);
+  _FakeService(
+    this.port,
+    this.transport, {
+    this.bootstrapGate,
+    this.bootstrapFailure,
+    this.aliveAfterBootstrap = true,
+  });
 
   final int port;
   final onion.TorTransport transport;
+
+  /// Held open by a test that needs an install to stay mid-bootstrap.
+  final Completer<void>? bootstrapGate;
+
+  /// Thrown once the gate releases, as a bootstrap that fails on the device.
+  final Object? bootstrapFailure;
+
+  /// Whether the SOCKS listener survives bootstrap; false models one that dies.
+  final bool aliveAfterBootstrap;
   final List<String> calls = <String>[];
 
   /// Arti reports `readyForTraffic` as soon as a listener exists.
@@ -357,13 +651,17 @@ final class _FakeService implements onion.TorService {
   @override
   Future<void> bootstrapWithTimeout({BigInt? timeoutMs}) async {
     calls.add('bootstrap');
+    final gate = bootstrapGate;
+    if (gate != null) await gate.future;
+    final failure = bootstrapFailure;
+    if (failure != null) throw failure;
   }
 
   @override
   Future<int> socksPort() async => port;
 
   @override
-  Future<bool> proxyIsAlive() async => !isStopped;
+  Future<bool> proxyIsAlive() async => aliveAfterBootstrap && !isStopped;
 
   @override
   Future<void> setDormant({required bool dormant}) async {
