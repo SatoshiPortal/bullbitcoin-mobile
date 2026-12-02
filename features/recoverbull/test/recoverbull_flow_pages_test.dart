@@ -7,7 +7,18 @@ import 'package:bull_recoverbull/src/domain/repositories/backup_metadata_reposit
 import 'package:bull_recoverbull/src/domain/repositories/attempt_monitoring_repository.dart';
 import 'package:file_system/file_system.dart';
 import 'package:bull_recoverbull/src/domain/repositories/vault_repository.dart';
+import 'package:bull_recoverbull/src/domain/repositories/key_server_repository.dart';
+import 'package:bull_recoverbull/src/domain/repositories/key_server_session_repository.dart';
+import 'package:bull_recoverbull/src/domain/entities/attempt_observation.dart';
+import 'package:bull_recoverbull/src/domain/entities/backup_monitoring.dart';
+import 'package:bull_recoverbull/src/domain/entities/vault_key_fetch.dart';
 import 'package:bull_recoverbull/src/domain/usecases/complete_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/create_and_store_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/create_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/fetch_vault_key_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/manage_vault_session_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/open_key_server_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/save_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/manage_backup_settings_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/pick_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/list_drive_vaults_usecase.dart';
@@ -19,11 +30,14 @@ import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/ui/pages/password_input_page.dart';
+import 'package:bull_recoverbull/src/ui/pages/fetch_vault_key_page.dart';
+import 'package:bull_recoverbull/src/ui/screens/view_vault_key_page.dart';
 import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_privacy/screen_privacy.dart';
 
@@ -72,6 +86,7 @@ VaultFlowPresentation flow({
   RecoverBullWalletPort? wallets,
   BackupMetadataRepository? metadata,
   AttemptMonitoringRepository? monitoring,
+  ManageVaultSessionUsecase? session,
 }) => VaultFlowPresentation(
   VaultFlowCubit(
     const ManageBackupSettingsUsecase(null, RecoverBullStorageFullFailure()),
@@ -82,7 +97,7 @@ VaultFlowPresentation flow({
       delete: DeleteDriveVaultUsecase(_Drive()),
       export: ExportDriveVaultUsecase(_Files(), _Drive()),
     ),
-    null,
+    session,
     CompleteVaultUsecase(
       TestVaultUsecase(vaults ?? _Vaults(), wallets ?? _Wallets()),
       RestoreVaultUsecase(vaults ?? _Vaults(), wallets ?? _Wallets()),
@@ -107,6 +122,93 @@ void main() {
     () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null),
   );
+
+  testWidgets('replacement route builder works after fetch page disposal', (
+    tester,
+  ) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (_) async => true,
+    );
+    final metadata = _Metadata();
+    final monitoring = _FetchMonitoring();
+    final fetch = FetchVaultKeyUsecase(monitoring);
+    final complete = CompleteVaultUsecase(
+      TestVaultUsecase(_Vaults(), _Wallets()),
+      RestoreVaultUsecase(_Vaults(), _Wallets()),
+      null,
+      null,
+    );
+    final session = ManageVaultSessionUsecase(
+      metadata,
+      OpenKeyServerUsecase(metadata, _KeySessions()),
+      fetch,
+      CreateAndStoreVaultUsecase(
+        CreateVaultUsecase(_Vaults(), _Wallets()),
+        SaveVaultUsecase(_Files(), _Drive()),
+        metadata,
+        monitoring,
+        fetch,
+      ),
+      complete,
+    );
+    final presentation = flow(session: session);
+    final observer = _ReplacementObserver();
+    final navigator = GlobalKey<NavigatorState>();
+    final anchor = GlobalKey();
+    await tester.pumpWidget(
+      app(
+        BlocProvider.value(
+          value: presentation.cubit,
+          child: RecoverBullFlowScope(
+            flow: RecoverBullFlow.viewVaultKey,
+            presentation: presentation,
+            copiedMessage: 'placeholder',
+            onTestVault: () {},
+            onFinished: () {},
+            child: Navigator(
+              key: navigator,
+              observers: [observer],
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => SizedBox(key: anchor),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final initialContext = anchor.currentContext;
+    expect(initialContext, isNotNull);
+    final outcome = startVaultKeyFetch(
+      initialContext as BuildContext,
+      input: 'placeholder',
+      inputType: InputType.password,
+    );
+    final pending = Completer<VaultKeyOutcome>();
+    navigator.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => FetchVaultKeyPage(outcome: pending.future),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final oldState = tester.state(find.byType(FetchVaultKeyPage));
+    pending.complete(await outcome);
+    await tester.pumpAndSettle();
+    expect(oldState.mounted, isFalse);
+    final route = observer.replacement;
+    expect(route, isA<MaterialPageRoute<void>>());
+    final validContext = tester.element(find.byType(ViewVaultKeyPage));
+    final rebuilt = (route as MaterialPageRoute<void>).builder(validContext);
+    expect(rebuilt, isA<ViewVaultKeyPage>());
+    expect((rebuilt as ViewVaultKeyPage).copiedMessage, 'placeholder');
+    await tester.pumpWidget(app(rebuilt));
+    await tester.pumpAndSettle();
+    expect(find.byType(ViewVaultKeyPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(app(const SizedBox.shrink()));
+    await presentation.close();
+  });
 
   for (final warning in [true, false]) {
     testWidgets('recovery callback acknowledges accounting warning: $warning', (
@@ -449,4 +551,50 @@ final class _Monitoring extends Fake implements AttemptMonitoringRepository {
     BackupSettings settings,
     EncryptedVault vault,
   ) async => const Ok(null);
+}
+
+final class _ReplacementObserver extends NavigatorObserver {
+  Route<dynamic>? replacement;
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    replacement = newRoute;
+  }
+}
+
+final class _FetchMonitoring extends Fake
+    implements AttemptMonitoringRepository {
+  @override
+  Future<Result<OwnBackupOperation, RecoverBullFailure>> begin(
+    BackupSettings settings,
+    EncryptedVault vault,
+  ) async => Ok(OwnBackupOperation(1, settings));
+
+  @override
+  Future<Result<void, RecoverBullFailure>> complete(
+    OwnBackupOperation operation, {
+    AttemptObservation? observation,
+    bool lockout = false,
+    bool trashed = false,
+  }) async => const Ok(null);
+}
+
+final class _KeySessions extends Fake implements KeyServerSessionRepository {
+  @override
+  Future<Result<KeyServerRepository, RecoverBullFailure>> open(
+    Uri server, {
+    bool restartEmbedded = false,
+    bool viaSnowflake = false,
+  }) async => Ok(_KeyServer());
+}
+
+final class _KeyServer extends Fake implements KeyServerRepository {
+  @override
+  Future<Result<VaultKeyFetch, RecoverBullFailure>> fetch(
+    EncryptedVault vault,
+    String password,
+  ) async => Ok(VaultKeyFetch(VaultKey('ab' * 32), null));
+
+  @override
+  Future<void> close() async {}
 }
