@@ -753,6 +753,64 @@ void main() {
     expect(find.byType(SendAmountScreen), findsOneWidget);
   });
 
+  testWidgets('the locked invoice amount follows a new invoice', (
+    tester,
+  ) async {
+    PaymentRequest invoice(int sats) => PaymentRequest.bolt11(
+      invoice: 'lnbc$sats',
+      amountSat: sats,
+      paymentHash: 'hash',
+      expiresAt: 0,
+      isTestnet: false,
+    );
+    final start = state().copyWith(
+      sendType: SendType.lightning,
+      paymentRequest: invoice(50000),
+    );
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    await pump(tester, start, updates: updates.stream);
+    BullAmountInput input() =>
+        tester.widget<BullAmountInput>(find.byType(BullAmountInput));
+    expect(input().amountController.text, '50000');
+
+    updates.add(start.copyWith(paymentRequest: invoice(21000)));
+    await tester.pumpAndSettle();
+    expect(input().amountController.text, '21000');
+  });
+
+  testWidgets('switching the unit never changes the locked invoice amount', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      state().copyWith(
+        sendType: SendType.lightning,
+        paymentRequest: PaymentRequest.bolt11(
+          invoice: 'lnbc50000',
+          amountSat: 50000,
+          paymentHash: 'hash',
+          expiresAt: 0,
+          isTestnet: false,
+        ),
+      ),
+    );
+    final field = find.byType(BullAmountInput);
+    await tester.tap(
+      find.descendant(of: field, matching: find.byType(BullAmountUnitToggle)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: field, matching: find.textContaining('0.0005')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<BullAmountInput>(field).amountController.text,
+      '50000',
+    );
+  });
+
   testWidgets('fixed invoice offers eligible sources before continuing', (
     tester,
   ) async {
@@ -794,8 +852,11 @@ void main() {
     when(() => cubit.updateSelectedWallet(liquid)).thenAnswer((_) async {});
     when(() => cubit.onAmountConfirmed()).thenAnswer((_) async {});
 
-    expect(find.byType(BullAmountInput), findsNothing);
-    expect(find.textContaining('50,000'), findsOneWidget);
+    // The invoice sets the amount: the same field as a typed one, locked.
+    final input = tester.widget<BullAmountInput>(find.byType(BullAmountInput));
+    expect(input.readOnly, isTrue);
+    expect(input.amountController.text, '50000');
+    expect(find.text('Amount set by the payment request'), findsOneWidget);
     expect(find.text('MAX'), findsNothing);
     expect(find.byType(BullSettingsEntryTile), findsNothing);
     verifyNever(() => cubit.onAmountConfirmed());
