@@ -84,19 +84,37 @@ final class OnionTorBackend implements EmbeddedTorPort {
   final Duration Function(TorTransport) _readinessHold;
   final Future<void> Function(Duration) _wait;
 
+  /// Snowflake proxy acquisition and release.
+  ///
+  /// Injectable because the host test platform has no IPtProxy: Linux cannot
+  /// execute the real transport, and the proxy lease is Dart-side state that
+  /// the lifecycle has to own.
+  final Future<int> Function() _startSnowflake;
+  final Future<void> Function() _stopSnowflake;
+
   /// Whether this bootstrap has served its readiness hold; until then Arti's readiness is republished as full progress, not as ready.
   bool _announced = false;
   Future<void> _lifecycleTail = Future<void>.value();
   Future<void> _dormancyTail = Future<void>.value();
   int _generation = 0;
   bool _dormant = false;
-  bool _snowflakeLease = false;
+
+  /// Generation of the newest attempt that acquired the engine-wide Snowflake
+  /// proxy; null when no lease is held.
+  int? _snowflakeOwner;
+
+  /// Generation whose installed client runs on the Snowflake proxy, if any.
+  int? _serviceSnowflakeGeneration;
 
   OnionTorBackend(
     this._log, {
     this._readinessHold = readinessHoldFor,
     Future<void> Function(Duration)? wait,
-  }) : _wait = wait ?? Future<void>.delayed;
+    Future<int> Function()? startSnowflake,
+    Future<void> Function()? stopSnowflake,
+  }) : _wait = wait ?? Future<void>.delayed,
+       _startSnowflake = startSnowflake ?? onion.SnowflakeTransport.start,
+       _stopSnowflake = stopSnowflake ?? onion.SnowflakeTransport.stop;
 
   static Future<void> initialize() => onion.OnionCore.init();
 
@@ -104,9 +122,46 @@ final class OnionTorBackend implements EmbeddedTorPort {
   Stream<EmbeddedTorEvent> watch() => _events.stream;
 
   @override
-  Future<TorProxyEndpoint> start(TorTransport transport) {
+  Future<TorProxyEndpoint> start(TorTransport transport) async {
+    // Bumped synchronously, before any await: a concurrent stop() must see this
+    // attempt as cancelled from its first line.
     final generation = ++_generation;
-    return _serialize(() => _start(generation, transport));
+
+    // Adoption and the teardown of the superseded client are bounded, so they
+    // stay on the serialized queue. The native construction that follows does
+    // not: its reply can be lost forever, and waiting for it inside the queue
+    // is what made stop(), retry and the automatic fallback wait for the very
+    // start they cancel. Nothing on the Dart side aborts the Rust task behind
+    // that call; the attempt is abandoned by its generation instead.
+    final adopted = await _serialize(() => _beginStart(generation, transport));
+    if (adopted != null) return adopted;
+
+    final onion.TorService service;
+    final DateTime startedAt;
+    try {
+      if (generation != _generation) throw _cancelled();
+      final constructed = await _construct(generation, transport);
+      service = constructed.service;
+      startedAt = constructed.startedAt;
+      if (generation != _generation) {
+        await _discard(generation, service);
+        throw _cancelled();
+      }
+      return await _serialize(
+        () => _install(generation, transport, service, startedAt),
+      );
+    } on TorBackendException catch (error) {
+      await _endAttempt(generation, transport, error.failure);
+      rethrow;
+    } on onion.TorFailure catch (error) {
+      final failure = _mapFailure(error, _lastDiagnostic);
+      await _endAttempt(generation, transport, failure);
+      throw TorBackendException(failure);
+    } catch (error) {
+      final failure = TorUnexpectedFailure(error.toString());
+      await _endAttempt(generation, transport, failure);
+      throw TorBackendException(failure);
+    }
   }
 
   @override
@@ -122,7 +177,10 @@ final class OnionTorBackend implements EmbeddedTorPort {
     if (service != null) await _applyDormancy(service);
   }
 
-  Future<TorProxyEndpoint> _start(
+  /// Queued half of [start]: adopts a client that still serves traffic, or
+  /// tears the superseded one down. Returns the endpoint to hand back when an
+  /// adopted client is reused.
+  Future<TorProxyEndpoint?> _beginStart(
     int generation,
     TorTransport transport,
   ) async {
@@ -142,37 +200,66 @@ final class OnionTorBackend implements EmbeddedTorPort {
     _publish(const EmbeddedTorStopped());
     _publish(EmbeddedTorConnecting(progress: 0, transport: transport));
     _lastDiagnostic = null;
+    return null;
+  }
 
+  /// Builds the native client for [transport].
+  ///
+  /// Deliberately outside the lifecycle queue: this is the call whose reply can
+  /// be lost, and the queue is what stop(), retry and the automatic fallback
+  /// have to reach while it is pending.
+  Future<({onion.TorService service, DateTime startedAt})> _construct(
+    int generation,
+    TorTransport transport,
+  ) async {
+    final support = await getApplicationSupportDirectory();
+    final cacheRoot = await getApplicationCacheDirectory();
+    final (:state, :cache) = torDirectoryNames(transport);
+    final stateDir = await Directory('${support.path}/$state').create();
+    final cacheDir = await Directory('${cacheRoot.path}/$cache').create();
+
+    _log.config('Starting embedded Tor with ${transport.name} transport...');
+    final startedAt = DateTime.now();
+    final service = switch (transport) {
+      TorTransport.direct => await onion.TorService.startWithConnectTimeout(
+        stateDir: stateDir.path,
+        cacheDir: cacheDir.path,
+        socksPort: 0,
+        policy: _socksPolicy,
+        connectTimeoutMs: _connectTimeoutMs(transport),
+      ),
+      TorTransport.snowflake => await _startWithSnowflake(
+        generation,
+        stateDir.path,
+        cacheDir.path,
+      ),
+    };
+    return (service: service, startedAt: startedAt);
+  }
+
+  /// Queued half of [start]: publishes the client that won its generation and
+  /// walks it to readiness.
+  ///
+  /// Every wait below is released by [stop]: `service.stop()` interrupts the
+  /// bootstrap, and [stop] completes [_trafficReady] and [_holdRelease]. The one
+  /// call that cannot be interrupted from here is the native construction, which
+  /// is why it is not part of this operation.
+  Future<TorProxyEndpoint> _install(
+    int generation,
+    TorTransport transport,
+    onion.TorService service,
+    DateTime startedAt,
+  ) async {
     try {
-      final support = await getApplicationSupportDirectory();
-      final cacheRoot = await getApplicationCacheDirectory();
-      final (:state, :cache) = torDirectoryNames(transport);
-      final stateDir = await Directory('${support.path}/$state').create();
-      final cacheDir = await Directory('${cacheRoot.path}/$cache').create();
-
-      _log.config('Starting embedded Tor with ${transport.name} transport...');
-      final startedAt = DateTime.now();
-      final service = switch (transport) {
-        TorTransport.direct => await onion.TorService.startWithConnectTimeout(
-          stateDir: stateDir.path,
-          cacheDir: cacheDir.path,
-          socksPort: 0,
-          policy: _socksPolicy,
-          connectTimeoutMs: _connectTimeoutMs(transport),
-        ),
-        TorTransport.snowflake => await _startWithSnowflake(
-          stateDir.path,
-          cacheDir.path,
-        ),
-      };
-      if (generation != _generation) {
-        await service.stop();
-        throw _cancelled();
-      }
+      // The queue moved on between the construction and this entry.
+      _ensureCurrent(generation);
       // Store the handle before any subsequent await so stop() can abort a
       // bootstrap that is still in flight.
       _service = service;
       _transport = transport;
+      _serviceSnowflakeGeneration = transport == TorTransport.snowflake
+          ? generation
+          : null;
       final endpoint = TorProxyEndpoint(
         host: InternetAddress.loopbackIPv4.address,
         port: await service.socksPort(),
@@ -192,20 +279,21 @@ final class OnionTorBackend implements EmbeddedTorPort {
       // attempt, and Snowflake bootstraps outlast the SDK's default 120 s
       // while Arti is still progressing.
       await service.bootstrapWithTimeout(timeoutMs: null);
-      if (generation != _generation) throw _cancelled();
+      _ensureCurrent(generation);
       // Bootstrap returns once the directory is usable, before Arti
       // reports `readyForTraffic`; announcing readiness then sent the first
       // request into a client that was not ready yet.
       await waitForTraffic(trafficReadyTimeoutFor(transport));
-      if (generation != _generation) throw _cancelled();
+      _ensureCurrent(generation);
       _log.fine(
         'Embedded Tor reports ready after '
         '${DateTime.now().difference(startedAt).inSeconds}s; holding readiness '
         'for ${_readinessHold(transport).inSeconds}s',
       );
       await holdReadiness(transport);
-      if (generation != _generation) throw _cancelled();
+      _ensureCurrent(generation);
       await _applyDormancy(service);
+      _ensureCurrent(generation);
       if (!await service.proxyIsAlive()) {
         throw const TorBackendException(
           TorUnexpectedFailure(
@@ -222,20 +310,104 @@ final class OnionTorBackend implements EmbeddedTorPort {
         '${endpoint.port}',
       );
       return endpoint;
-    } on TorBackendException catch (error) {
-      _logStartFailure(generation, transport, error.failure);
-      await _cleanup();
+    } catch (_) {
+      // Every exit unwinds the client this attempt installed: a lost
+      // generation, a failed bootstrap, a dead listener alike. Checking the
+      // generation on the way out is not enough — the failure itself can be
+      // the first thing that happens after a newer attempt superseded this
+      // one, and a stale attempt's `_endAttempt` never cleans up, leaving the
+      // client for the next start to adopt.
+      await _abandonInstalled(generation, service);
       rethrow;
-    } on onion.TorFailure catch (error) {
-      final failure = _mapFailure(error, _lastDiagnostic);
-      _logStartFailure(generation, transport, failure);
+    }
+  }
+
+  /// Ends an attempt: logs why, then tears the shared lifecycle state down only
+  /// while this attempt still owns it.
+  ///
+  /// A handle that arrives after its generation was replaced must not clear the
+  /// route a newer attempt installed, so [_cleanup] runs only for the current
+  /// generation — and a superseded attempt adds nothing to the queue at all.
+  Future<void> _endAttempt(
+    int generation,
+    TorTransport transport,
+    TorFailure failure,
+  ) async {
+    _logStartFailure(generation, transport, failure);
+    if (generation != _generation) return;
+    await _serialize(() async {
+      // Checked again: the generation can move before this operation runs.
+      if (generation != _generation) return;
       await _cleanup();
-      throw TorBackendException(failure);
+    });
+  }
+
+  /// Throws when a newer generation replaced [generation].
+  ///
+  /// It only checks. The install's own `catch` owns the teardown, so every exit
+  /// — a lost generation, a failed bootstrap, a dead listener — unwinds the
+  /// client exactly once.
+  void _ensureCurrent(int generation) {
+    if (generation != _generation) throw _cancelled();
+  }
+
+  /// Stops a client this attempt built but no longer owns.
+  ///
+  /// While the handle is still [_service], the shared route and the Snowflake
+  /// lease are this attempt's own, so the teardown is the same as [stop]'s.
+  /// Once a newer install replaced it, only the abandoned client is closed:
+  /// clearing the shared state would erase the route that replaced it.
+  Future<void> _abandonInstalled(
+    int generation,
+    onion.TorService service,
+  ) async {
+    if (identical(_service, service)) {
+      await _cleanup();
+      return;
+    }
+    await _discard(generation, service);
+  }
+
+  /// Closes a native client whose attempt lost its generation, and releases the
+  /// Snowflake proxy that attempt acquired.
+  ///
+  /// It never becomes the active route and never clears the shared client
+  /// state; a failure here is a leaked client, not a start failure, so it is
+  /// logged and not propagated.
+  Future<void> _discard(int generation, onion.TorService service) async {
+    try {
+      await service.stop();
     } catch (error) {
-      final failure = TorUnexpectedFailure(error.toString());
-      _logStartFailure(generation, transport, failure);
-      await _cleanup();
-      throw TorBackendException(failure);
+      _log.warning('Failed to stop an abandoned embedded Tor service: $error');
+    }
+    await _releaseSnowflake(generation);
+  }
+
+  /// Acquires the engine-wide Snowflake proxy for [generation].
+  ///
+  /// A late answer from an abandoned attempt must not take the proxy away from
+  /// a newer attempt that already acquired it.
+  Future<int> _acquireSnowflake(int generation) async {
+    final port = await _startSnowflake();
+    final owner = _snowflakeOwner;
+    if (owner == null || owner < generation) _snowflakeOwner = generation;
+    return port;
+  }
+
+  /// Releases the engine-wide Snowflake proxy when [generation] still owns it.
+  ///
+  /// `package:onion` exposes a single proxy per engine: every acquisition
+  /// returns the same port, and stopping it tears down every client using it.
+  /// Ownership therefore belongs to the newest attempt that acquired it, and
+  /// an older attempt unwinding leaves a newer acquisition alone. A failure is
+  /// logged, never propagated: it is a leaked proxy, not a start failure.
+  Future<void> _releaseSnowflake(int generation) async {
+    if (_snowflakeOwner != generation) return;
+    _snowflakeOwner = null;
+    try {
+      await _stopSnowflake();
+    } catch (error) {
+      _log.warning('Failed to stop the embedded Snowflake transport: $error');
     }
   }
 
@@ -379,8 +551,8 @@ final class OnionTorBackend implements EmbeddedTorPort {
     if (!_trafficReady.isCompleted) _trafficReady.completeError(_cancelled());
     if (!_holdRelease.isCompleted) _holdRelease.complete();
     // Interrupt bootstrap before joining the serialized lifecycle tail.
-    // Waiting for `_start` first would make Retry wait for the very bootstrap
-    // it is supposed to cancel.
+    // Waiting for the attempt first would make Retry wait for the very
+    // bootstrap it is supposed to cancel.
     final service = _service;
     if (service != null) {
       try {
@@ -403,6 +575,12 @@ final class OnionTorBackend implements EmbeddedTorPort {
     await _events.close();
   }
 
+  /// Runs [operation] after every earlier lifecycle operation settled.
+  ///
+  /// Not reentrant: the next entry waits for this one's own completion, so an
+  /// operation that calls [_serialize] deadlocks on itself. Only work that can
+  /// finish on its own belongs here — never the native construction in
+  /// [_construct], whose reply may never arrive.
   Future<T> _serialize<T>(Future<T> Function() operation) {
     final previous = _lifecycleTail;
     final completed = Completer<void>();
@@ -423,10 +601,10 @@ final class OnionTorBackend implements EmbeddedTorPort {
   }
 
   Future<void> _cleanup() async {
-    // Nothing here may throw. `_cleanup` runs inside `_start`'s catch blocks,
-    // so an escaping error would replace the mapped failure with a raw one —
-    // and a `TorBootstrapTimeoutFailure` that arrives as `TorUnexpectedFailure`
-    // no longer matches the automatic Snowflake fallback.
+    // Nothing here may throw. `_cleanup` runs while an attempt unwinds, so an
+    // escaping error would replace the mapped failure with a raw one — and a
+    // `TorBootstrapTimeoutFailure` that arrives as `TorUnexpectedFailure` no
+    // longer matches the automatic Snowflake fallback.
     try {
       await _statusSubscription?.cancel();
     } catch (error) {
@@ -434,41 +612,50 @@ final class OnionTorBackend implements EmbeddedTorPort {
     }
     _statusSubscription = null;
     final service = _service;
-    final snowflakeLease = _snowflakeLease;
+    final serviceSnowflakeGeneration = _serviceSnowflakeGeneration;
     _service = null;
     _endpoint = null;
     _transport = null;
+    _serviceSnowflakeGeneration = null;
     _lastDiagnostic = null;
     _lastReadinessLog = null;
     _announced = false;
-    _snowflakeLease = false;
     try {
       await service?.stop();
     } catch (error) {
       _log.warning('Failed to stop the embedded Tor service: $error');
     } finally {
-      if (snowflakeLease) await onion.SnowflakeTransport.stop();
+      if (serviceSnowflakeGeneration != null) {
+        await _releaseSnowflake(serviceSnowflakeGeneration);
+      }
     }
   }
 
   Future<onion.TorService> _startWithSnowflake(
+    int generation,
     String stateDir,
     String cacheDir,
   ) async {
-    final snowflakePort = await onion.SnowflakeTransport.start();
-    _snowflakeLease = true;
-    return onion.TorService.startWithSnowflakeConnectTimeout(
-      stateDir: stateDir,
-      cacheDir: cacheDir,
-      socksPort: 0,
-      snowflakePort: snowflakePort,
-      policy: _socksPolicy,
-      connectTimeoutMs: _connectTimeoutMs(TorTransport.snowflake),
-    );
+    final snowflakePort = await _acquireSnowflake(generation);
+    try {
+      return await onion.TorService.startWithSnowflakeConnectTimeout(
+        stateDir: stateDir,
+        cacheDir: cacheDir,
+        socksPort: 0,
+        snowflakePort: snowflakePort,
+        policy: _socksPolicy,
+        connectTimeoutMs: _connectTimeoutMs(TorTransport.snowflake),
+      );
+    } catch (error) {
+      // No client exists to inherit the lease, so the failed construction has
+      // to release the proxy its attempt acquired before it unwinds.
+      await _releaseSnowflake(generation);
+      rethrow;
+    }
   }
 
-  /// Errors are observed by `_start` when it waits; marking the future handled
-  /// keeps a cancellation nobody waits for from surfacing as uncaught.
+  /// Errors are observed by [_install] when it waits; marking the future
+  /// handled keeps a cancellation nobody waits for from surfacing as uncaught.
   static Completer<void> _pendingTrafficReady() =>
       Completer<void>()..future.ignore();
 

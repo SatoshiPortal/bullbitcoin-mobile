@@ -190,6 +190,7 @@ flowchart TD
   pkg_bull_payjoin --> pkg_sync
   pkg_bull_pricer --> pkg_primitives
   pkg_bull_reporting --> pkg_bull_logger
+  pkg_bull_tor --> pkg_onion
   pkg_bull_tor --> pkg_rust_bindings
   pkg_bull_ui --> pkg_primitives
   pkg_bull_ui_catalogue --> pkg_bull_ui

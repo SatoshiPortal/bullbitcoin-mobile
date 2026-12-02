@@ -33,7 +33,7 @@ Run `make workspace-graph` to regenerate. This inventory lists only direct decla
 | [`bull_quick_actions`](features/quick_actions/pubspec.yaml) | `bloc` (`^9.2.1`), `flutter` (`SDK: flutter`), `flutter_localizations` (`SDK: flutter`), `intl` (`any`), `material_ui` (`^1.11.0`), `meta` (`^1.17.0`), `shared_preferences` (`^2.3.0`) | `flutter_lints` (`^6.0.0`), `flutter_test` (`SDK: flutter`) |
 | [`bull_recoverbull`](features/recoverbull/pubspec.yaml) | `convert` (`^3.1.2`), `crypto` (`^3.0.7`), `cupertino_ui` (`^1.1.6`), `drift` (`^2.35.4`), `flutter` (`SDK: flutter`), `flutter_bloc` (`^9.1.1`), `flutter_localizations` (`SDK: flutter`), `gif` (`^2.3.0`), `go_router` (`^18.1.4`), `http` (`^1.2.2`), `intl` (`any`), `material_ui` (`^1.11.0`), `meta` (`^1.17.0`), `sqlite3` (`^3.5.2`), `url_launcher` (`^6.3.2`) | `build_runner` (`^2.10.4`), `drift_dev` (`^2.35.3`), `file_picker` (`^13.3.3`), `flutter_lints` (`^6.0.0`), `flutter_test` (`SDK: flutter`), `mocktail` (`^1.0.4`) |
 | [`bull_reporting`](packages/bull_reporting/pubspec.yaml) | `flutter` (`SDK: flutter`), `package_info_plus` (`^10.2.2`), `path_provider` (`^2.1.5`), `sentry_flutter` (`^10.7.0`), `shared_preferences` (`^2.3.0`) | `flutter_test` (`SDK: flutter`), `lints` (`^6.1.0`) |
-| [`bull_tor`](packages/bull_tor/pubspec.yaml) | `connectivity_plus` (`^7.3.1`), `flutter` (`SDK: flutter`), `get_it` (`^9.1.1`), `meta` (`^1.17.0`), `path_provider` (`^2.1.5`), `socks5_proxy` (`^2.1.1`) | `flutter_test` (`SDK: flutter`), `lints` (`^6.1.0`), `test` (`^1.31.0`) |
+| [`bull_tor`](packages/bull_tor/pubspec.yaml) | `connectivity_plus` (`^7.3.1`), `flutter` (`SDK: flutter`), `get_it` (`^9.1.1`), `meta` (`^1.17.0`), `path_provider` (`^2.1.5`), `socks5_proxy` (`^2.1.1`) | `flutter_test` (`SDK: flutter`), `lints` (`^6.1.0`), `path_provider_platform_interface` (`^2.1.2`), `test` (`^1.31.0`) |
 | [`bull_ui`](packages/bull_ui/pubspec.yaml) | `auto_size_text` (`^3.0.0`), `cupertino_ui` (`^1.1.6`), `custom_sliding_segmented_control` (`^2.0.0`), `flutter` (`SDK: flutter`), `flutter_localizations` (`SDK: flutter`), `gif` (`^2.3.0`), `intl` (`any`), `keyboard_actions` (`^5.0.3`), `material_ui` (`^1.11.0`), `qr_flutter` (`^4.1.0`), `sensors_plus` (`7.1.1`), `shimmer` (`^4.0.0`), `timeago` (`^3.7.1`) | `flutter_lints` (`^6.0.0`), `flutter_test` (`SDK: flutter`) |
 | [`bull_ui_catalogue`](packages/bull_ui_catalogue/pubspec.yaml) | `flutter` (`SDK: flutter`), `material_ui` (`^1.11.0`), `widgetbook` (`^3.24.0`), `widgetbook_annotation` (`^3.11.0`) | `build_runner` (`^2.4.0`), `flutter_lints` (`^6.0.0`), `flutter_test` (`SDK: flutter`), `widgetbook_generator` (`^3.24.0`) |
 | [`coins`](features/coins/pubspec.yaml) | `flutter` (`SDK: flutter`), `flutter_bloc` (`^9.1.1`), `flutter_localizations` (`SDK: flutter`), `freezed_annotation` (`^3.1.0`), `go_router` (`^18.1.4`), `intl` (`any`), `meta` (`^1.17.0`) | `build_runner` (`^2.10.4`), `fake_async` (`^1.3.3`), `flutter_test` (`SDK: flutter`), `freezed` (`^4.0.0`), `material_ui` (`^1.11.0`), `mocktail` (`^1.0.4`) |
@@ -167,7 +167,7 @@ Run `make workspace-graph` to regenerate. This inventory lists only direct decla
 | `package_info_plus` | [`bb_mobile`](./pubspec.yaml) (runtime), [`bull_logger`](packages/bull_logger/pubspec.yaml) (runtime), [`bull_reporting`](packages/bull_reporting/pubspec.yaml) (runtime), [`settings`](features/settings/pubspec.yaml) (runtime), [`startup`](features/startup/pubspec.yaml) (runtime) |
 | `path` | [`background_tasks`](packages/background_tasks/pubspec.yaml) (runtime), [`bb_mobile`](./pubspec.yaml) (runtime), [`bull_ark`](features/ark/pubspec.yaml) (runtime), [`bull_exchange`](features/bull_exchange/pubspec.yaml) (runtime), [`bull_logger`](packages/bull_logger/pubspec.yaml) (runtime), [`legacy_storage`](packages/legacy_storage/pubspec.yaml) (runtime), [`notifications`](packages/notifications/pubspec.yaml) (runtime), [`secrets`](packages/secrets/pubspec.yaml) (runtime), [`settings`](features/settings/pubspec.yaml) (runtime) |
 | `path_provider` | [`background_tasks`](packages/background_tasks/pubspec.yaml) (runtime), [`bb_mobile`](./pubspec.yaml) (runtime), [`btc_map`](features/btc_map/pubspec.yaml) (runtime), [`bull_ark`](features/ark/pubspec.yaml) (runtime), [`bull_exchange`](features/bull_exchange/pubspec.yaml) (runtime), [`bull_logger`](packages/bull_logger/pubspec.yaml) (runtime), [`bull_reporting`](packages/bull_reporting/pubspec.yaml) (runtime), [`bull_tor`](packages/bull_tor/pubspec.yaml) (runtime), [`legacy_storage`](packages/legacy_storage/pubspec.yaml) (runtime), [`silent`](features/silent/pubspec.yaml) (runtime) |
-| `path_provider_platform_interface` | [`bb_mobile`](./pubspec.yaml) (dev), [`bull_exchange`](features/bull_exchange/pubspec.yaml) (dev) |
+| `path_provider_platform_interface` | [`bb_mobile`](./pubspec.yaml) (dev), [`bull_exchange`](features/bull_exchange/pubspec.yaml) (dev), [`bull_tor`](packages/bull_tor/pubspec.yaml) (dev) |
 | `payjoin` | [`bull_payjoin`](packages/bull_payjoin/pubspec.yaml) (runtime) |
 | `permission_handler` | [`bb_mobile`](./pubspec.yaml) (runtime), [`notifications`](packages/notifications/pubspec.yaml) (runtime), [`signers`](features/signers/pubspec.yaml) (runtime) |
 | `plugin_platform_interface` | [`background_tasks`](packages/background_tasks/pubspec.yaml) (dev) |
@@ -210,14 +210,14 @@ Local path crates are shown and their own manifests are inventoried separately. 
 
 | Manifest | Crate | Scope | Constraint / source |
 | --- | --- | --- | --- |
-| [`onion`](packages/onion/rust/Cargo.toml) | `arti-client` | `runtime` | `0.48.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `arti-client` | `runtime` | `0.49.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `futures` | `runtime` | `0.3` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `thiserror` | `runtime` | `2` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tokio` | `runtime` | `1` |
-| [`onion`](packages/onion/rust/Cargo.toml) | `tor-error` | `runtime` | `0.48.0` |
-| [`onion`](packages/onion/rust/Cargo.toml) | `tor-rtcompat` | `runtime` | `0.48.0` |
-| [`onion`](packages/onion/rust/Cargo.toml) | `tor-socksproto` | `runtime` | `0.48.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `tor-error` | `runtime` | `0.49.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `tor-rtcompat` | `runtime` | `0.49.0` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `tor-socksproto` | `runtime` | `0.49.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tracing` | `runtime` | `0.1` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tokio` | `dev` | `1` |
 | [`rust_lib_bull_sdk`](packages/rust_bindings/rust/Cargo.toml) | `bbqr` | `runtime` | `git (see below)` |

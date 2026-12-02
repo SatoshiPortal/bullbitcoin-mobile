@@ -123,6 +123,18 @@ void main() {
     await tester.pump();
   }
 
+  /// Tor fails, and the probe fails with it: only the Tor cause is left to
+  /// explain the screen.
+  Future<void> pumpTorFailure(WidgetTester tester, TorFailure failure) async {
+    await pumpPage(tester);
+    tor.add(TorUnavailable(source: TorSource.embedded, failure: failure));
+    sessions.pending.complete(
+      const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
   Future<void> leave(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
     if (!sessions.pending.isCompleted) {
@@ -284,6 +296,76 @@ void main() {
     await tester.tap(find.widgetWithText(BullButton, 'Use Snowflake'));
     await tester.pump();
     expect(sessions.snowflake, [false, true]);
+    await leave(tester);
+  });
+
+  // R1: a timeout, a local start failure and an unexpected stop ask for
+  // different reactions, so each names itself instead of one catch-all.
+  const genericFailure = 'Tor could not connect right now. Please try again.';
+
+  testWidgets('a Tor timeout names the timeout and offers the usual actions', (
+    tester,
+  ) async {
+    await pumpTorFailure(
+      tester,
+      const TorBootstrapTimeoutFailure(
+        'Not ready for traffic after 0:01:00.000000',
+      ),
+    );
+
+    expect(
+      find.text(
+        'Tor did not finish connecting in time. The network may be blocking Tor, or be too slow.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(genericFailure), findsNothing);
+    expect(find.textContaining('Not ready for traffic'), findsNothing);
+    expect(tester.takeException(), isNull);
+    expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'Use Snowflake'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'Tor Settings'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('a local Tor start failure points at the device', (tester) async {
+    await pumpTorFailure(
+      tester,
+      const TorStorageFailure('SocksPort listener bind failed'),
+    );
+
+    expect(
+      find.text(
+        'Tor could not start on this device, which is not a network problem. Restart Bull and try again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(genericFailure), findsNothing);
+    expect(find.textContaining('SocksPort listener bind failed'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.widgetWithText(BullButton, 'Tor Settings'));
+    await tester.tap(find.widgetWithText(BullButton, 'Tor Settings'));
+    expect(torSettingsOpened, 1);
+    await leave(tester);
+  });
+
+  testWidgets('an unexpected Tor failure does not invent a stop', (
+    tester,
+  ) async {
+    await pumpTorFailure(
+      tester,
+      const TorUnexpectedFailure('Embedded Tor did not become ready'),
+    );
+
+    expect(find.text(genericFailure), findsOneWidget);
+    expect(find.text('Tor stopped unexpectedly. Try again.'), findsNothing);
+    expect(
+      find.textContaining('Embedded Tor did not become ready'),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
     await leave(tester);
   });
 
