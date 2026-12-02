@@ -17,6 +17,7 @@ import '../generated/l10n/backup_metadata_localizations.dart';
 import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
+import 'data/local_backup_attention.dart';
 import 'data/seed_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
 import 'data/metadata_backup_labels.dart';
@@ -77,7 +78,9 @@ final class BackupMetadataTrigger {
     // The journal exists only once the user opened the feature: before that
     // nothing is read, created or sent.
     if (!_hasJournal()) return;
-    await _run.execute(afterRun: _afterRun);
+    // Every source of this trigger is an automatic run: a failure may announce
+    // itself once, while a "Back up now" the user asked for never does.
+    await _run.execute(afterRun: _afterRun, automatic: true);
   }
 
   Future<void> dispose() async {
@@ -138,6 +141,7 @@ final class BackupMetadataFeature {
     String? unnamedWalletLabel,
     required SilentMetadata silent,
     required Future<bool> Function(Fingerprint, BitcoinNetwork) backupVerified,
+    required BackupAlertLocale alertLocale,
   }) {
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
     // The folder is offered on Android only: iOS has not been qualified on a
@@ -178,6 +182,7 @@ final class BackupMetadataFeature {
       secrets: secretsPort,
       codec: const SeedBackupMetadataCodec(),
       storages: all,
+      attention: LocalBackupAttention(locale: alertLocale),
     );
     final summary = locator<GetBackupSummaryUsecase>();
     late final BackupMetadataFeature feature;

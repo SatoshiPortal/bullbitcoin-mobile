@@ -372,5 +372,7 @@
   "restoreNothingToChange": "Aucun changement d’étiquette : ce téléphone a déjà toutes les étiquettes de cette sauvegarde. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
   "restoreEmptyBackup": "Cette sauvegarde ne contient aucune étiquette à restaurer. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
   "failurePickBusy": "Une autre fenêtre BULL est en train de choisir un emplacement. Réessayez dans un instant.",
-  "failureBusy": "Une autre fenêtre BULL sauvegarde les données. Réessayez dans un instant."
+  "failureBusy": "Une autre fenêtre BULL sauvegarde les données. Réessayez dans un instant.",
+  "metadataBackupAlertTitle": "La sauvegarde des métadonnées demande votre attention",
+  "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde."
 }

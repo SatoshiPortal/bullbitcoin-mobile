@@ -53,6 +53,7 @@ final class _Repository implements BackupMetadataRepository {
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
+    bool automatic = false,
   }) async {
     calls.add('run');
     return Ok(_status);

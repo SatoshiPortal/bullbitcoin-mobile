@@ -12,13 +12,16 @@ import 'support/fake_backup_secrets.dart';
 
 final class _Repository extends Fake implements BackupMetadataRepository {
   final List<Completer<void>> gates = [];
+  final List<bool> intents = [];
   int runs = 0;
 
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
+    bool automatic = false,
   }) async {
     final started = ++runs;
+    intents.add(automatic);
     final gate = Completer<void>();
     gates.add(gate);
     await gate.future;

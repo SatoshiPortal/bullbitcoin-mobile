@@ -172,6 +172,12 @@ class AppLocator {
               value.physicalBackupTested || value.encryptedVaultTested,
             Err() => false,
           },
+      // The alert's language is read when it is shown, never at composition.
+      alertLocale: () async =>
+          switch (await locator<Preferences>().readLanguage()) {
+            Ok(:final value) => value?.locale,
+            Err() => null,
+          },
     );
     feature.trigger.start();
     locator.registerSingleton<BackupMetadataFeature>(
