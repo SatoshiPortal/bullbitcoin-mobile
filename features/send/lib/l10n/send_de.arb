@@ -69,11 +69,8 @@
   "transactionNetworkLightning": "Lightning",
   "sendBroadcastingTransaction": "Transaktion wird übertragen…",
   "globalDefaultBitcoinWalletLabel": "Sichere Bitcoin-Wallet",
-  "sendAddress": "Adresse: ",
-  "sendAmountRequested": "Angeforderter Betrag: ",
   "sendTransferFeeDescription": "Dies ist die Gesamtgebühr, die vom gesendeten Betrag abgezogen wird",
   "sendShowPsbt": "PSBT anzeigen",
-  "sendSelectAmount": "Betrag auswählen",
   "sendSendAmount": "Sendebetrag",
   "sendSelectedUtxosInsufficient": "Die ausgewählten UTXOs erreichen den erforderlichen Betrag nicht.",
   "sendErrorInsufficientFundsForFees": "Nicht genügend Guthaben, um Betrag und Gebühren zu decken.",
@@ -114,7 +111,6 @@
     }
   },
   "sendRefundProcessed": "Ihre Rückerstattung wurde verarbeitet.",
-  "sendUnconfirmed": "Unbestätigt",
   "sendTransferFee": "Swap-Gebühr",
   "sendContinue": "Fortfahren",
   "sendErrorSwapCreationFailed": "Swap konnte nicht erstellt werden.",
@@ -135,16 +131,7 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} Bestätigungen",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "An",
-  "sendSelectCoinsManually": "Coins manuell auswählen",
   "sendReceiveNetworkFee": "Netzwerkgebühren (Empfangen)",
   "transactionNetworkBitcoin": "Bitcoin",
   "sendBroadcastTransaction": "Transaktion senden",
@@ -152,7 +139,6 @@
   "sendTransactionSignedLedger": "Ihre Transaktion wurde erfolgreich mit Ledger signiert.",
   "sendEconomyFee": "Günstig",
   "sendEstimatedDelivery10to30Minutes": "10–30 Minuten",
-  "sendReceive": "Empfangen",
   "sendSatsPerVB": "sat/vB",
   "sendTitle": "Senden",
   "sendSlowPaymentWarningDescription": "Bitcoin-Swaps benötigen einige Zeit, um bestätigt zu werden.",
@@ -173,7 +159,6 @@
   "sendErrorAmountBelowSwapLimits": "Betrag unterhalb der Swap-Grenze.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Erwägen Sie, Sofortzahlungen aufzuladen, um kleinere Zahlungen zu tätigen.",
   "sendCoinControl": "Coin-Auswahl",
-  "sendAdvancedOptions": "Erweiterte Optionen",
   "transactionNetworkLiquid": "Liquid",
   "coreWalletTransactionStatusConfirmed": "Bestätigt",
   "sendErrorBuildFailed": "Transaktion konnte nicht erstellt werden.",
@@ -186,7 +171,6 @@
   "sendErrorInsufficientBalanceForPayment": "Unzureichendes Guthaben, um diese Zahlung zu decken.",
   "sendErrorInsufficientBalanceFrozenHint": "Nicht genügend verfügbares Guthaben — {amount} ist eingefroren. Entfrieren Sie Coins unter „Coins verwalten“, um sie zu verwenden.",
   "sendReceiveAmount": "Empfangsbetrag",
-  "sendChange": "Wechselgeld",
   "sendAdvancedSettings": "Erweiterte Einstellungen",
   "cancel": "Abbrechen",
   "retry": "Erneut versuchen",

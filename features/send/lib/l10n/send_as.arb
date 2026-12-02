@@ -135,13 +135,9 @@
   "sendTitle": "প্ৰেৰণ কৰক",
   "sendPasteAddressOrInvoice": "পৰিশোধ ঠিকনা বা invoice পেষ্ট কৰক",
   "sendContinue": "অব্যাহত ৰাখক",
-  "sendSelectAmount": "পৰিমাণ বাছক",
-  "sendAmountRequested": "অনুৰোধ কৰা পৰিমাণ: ",
   "sendDone": "সম্পন্ন",
   "sendSelectedUtxosInsufficient": "বাছনি কৰা UTXO-সমূহে প্ৰয়োজনীয় পৰিমাণ পূৰণ কৰিবলৈ অপৰ্যাপ্ত",
-  "sendAdvancedOptions": "উন্নত বিকল্পসমূহ",
   "sendReplaceByFeeActivated": "Replace-by-fee সক্ৰিয় কৰা হৈছে",
-  "sendSelectCoinsManually": "Coin হাতেৰে বাছক",
   "sendRecipientAddress": "প্ৰাপকৰ ঠিকনা",
   "sendInsufficientBalance": "পৰ্যাপ্ত ব্যালেন্স নাই",
   "sendScanBitcoinQRCode": "Bitcoin বা Lightning QR code স্কেন কৰক আৰু bitcoin দিয়ক।",
@@ -150,10 +146,7 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendEstimatedDelivery10to30Minutes": "10-30 মিনিট",
-  "sendAddress": "ঠিকনা: ",
   "sendType": "ধৰণ: ",
-  "sendReceive": "গ্ৰহণ কৰক",
-  "sendChange": "পৰিৱৰ্তন",
   "sendHighFeeWarning": "উচ্চ মাচুলৰ সতৰ্কবাণী",
   "sendSlowPaymentWarning": "লেহেমীয়া পৰিশোধৰ সতৰ্কবাণী",
   "sendSlowPaymentWarningDescription": "Bitcoin swap নিশ্চিত হ'বলৈ সময় লাগিব।",
@@ -176,19 +169,6 @@
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendCoinConfirmations": "{count} টা নিশ্চিতকৰণ",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "অনিশ্চিত",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
   },
   "sendEconomyFee": "সাশ্ৰয়ী",
   "@sendEconomyFee": {

@@ -159,14 +159,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendAddress": "Adresa: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "sendAmountRequested": "Požadovaná částka: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
   "sendTransferFeeDescription": "To je celkový poplatek odečtený z výše uvedené částky",
   "@sendTransferFeeDescription": {
     "description": "Explanation of what the transfer fee represents"
@@ -174,10 +166,6 @@
   "sendShowPsbt": "Zobrazit PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSelectAmount": "Vyberte částku",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
   },
   "sendSendAmount": "Odeslat částku",
   "@sendSendAmount": {
@@ -190,10 +178,6 @@
   "sendErrorInsufficientFundsForFees": "Není dostatek prostředků na pokrytí částky a poplatků",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "sendChange": "Změna",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendSwapWillTakeTime": "Při potvrzení",
   "@sendSwapWillTakeTime": {
@@ -294,10 +278,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "sendUnconfirmed": "Nepotvrzený",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
   "sendTransferFee": "Poplatek za swap",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
@@ -348,22 +328,9 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} potvrzení",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "V",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendSelectCoinsManually": "Vyberte mince ručně",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendReceiveNetworkFee": "Obdržet Síťový poplatek",
   "@sendReceiveNetworkFee": {
@@ -396,10 +363,6 @@
   "sendEstimatedDelivery10to30Minutes": "10-30 minut",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
-  },
-  "sendReceive": "Čeština",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
   },
   "sendSatsPerVB": "sat/vB",
   "@sendSatsPerVB": {
@@ -484,10 +447,6 @@
   "sendCoinControl": "Kontrola mincí",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendAdvancedOptions": "Pokročilé možnosti",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
   },
   "transactionNetworkLiquid": "Čeština",
   "@transactionNetworkLiquid": {

@@ -151,14 +151,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendAddress": "Adres: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "sendAmountRequested": "Talep edilen miktar: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
   "sendTransferFeeDescription": "Bu, gönderilen miktarın toplam ücretidir",
   "@sendTransferFeeDescription": {
     "description": "Explanation of what the transfer fee represents"
@@ -166,10 +158,6 @@
   "sendShowPsbt": "Göster PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSelectAmount": "Sayı miktarı seçin",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
   },
   "sendSendAmount": "Gönder",
   "@sendSendAmount": {
@@ -182,10 +170,6 @@
   "sendErrorInsufficientFundsForFees": "Toplam ve ücretleri kapmak için yeterli para değil",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "sendChange": "Change",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendSwapWillTakeTime": "Onaylamak için bir süre alacak",
   "@sendSwapWillTakeTime": {
@@ -286,10 +270,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "sendUnconfirmed": "Unconfirmed",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
   "sendTransferFee": "Takas Ücreti",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
@@ -344,22 +324,9 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} Onayları",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "To",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendSelectCoinsManually": "Paraları manuel olarak seçin",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendReceiveNetworkFee": "Ağ Ücreti Al",
   "@sendReceiveNetworkFee": {
@@ -392,10 +359,6 @@
   "sendEstimatedDelivery10to30Minutes": "10-30 dakika",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
-  },
-  "sendReceive": "Kabul Kabul Al",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
   },
   "sendSatsPerVB": "satmak/vB",
   "@sendSatsPerVB": {
@@ -480,10 +443,6 @@
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendAdvancedOptions": "Gelişmiş Seçenekler",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
   },
   "transactionNetworkLiquid": "Sıvı",
   "@transactionNetworkLiquid": {

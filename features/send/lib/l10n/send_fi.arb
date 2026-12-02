@@ -68,13 +68,9 @@
   "sendTitle": "Lähetä",
   "sendPasteAddressOrInvoice": "Liitä maksun osoite tai lasku",
   "sendContinue": "Jatka",
-  "sendSelectAmount": "Valitse määrä",
-  "sendAmountRequested": "Pyydetty määrä: ",
   "sendDone": "Valmis",
   "sendSelectedUtxosInsufficient": "Valitut UTXO:t eivät kata vaadittua määrää",
-  "sendAdvancedOptions": "Lisäasetukset",
   "sendReplaceByFeeActivated": "Replace-by-fee aktivoitu",
-  "sendSelectCoinsManually": "Valitse kolikot manuaalisesti",
   "sendRecipientAddress": "Vastaanottajan osoite",
   "sendInsufficientBalance": "Riittämätön saldo",
   "sendScanBitcoinQRCode": "Lähetä Bitcoin- tai Lightning-varoja scannaamalla QR-koodi.",
@@ -83,10 +79,7 @@
   "sendSats": "sat",
   "sendSatsPerVB": "sat/vB",
   "sendEstimatedDelivery10to30Minutes": "10-30 minuuttia",
-  "sendAddress": "Osoite: ",
   "sendType": "Tyyppi: ",
-  "sendReceive": "Vastaanotto",
-  "sendChange": "Vaihtoraha",
   "sendHighFeeWarning": "Varoitus - Korkeat kulut",
   "sendSlowPaymentWarning": "Varoitus - pitkä viive",
   "sendSlowPaymentWarningDescription": "Bitcoin-swapit kestävät hetken vahvistua.",
@@ -107,15 +100,6 @@
   "globalDefaultBitcoinWalletLabel": "Turvallinen Bitcoin",
   "globalDefaultLiquidWalletLabel": "Pikamaksulompakko",
   "sendCoinControl": "Kolikkohallinta",
-  "sendCoinConfirmations": "{count} vahvistusta",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Vahvistamaton",
   "sendEconomyFee": "Taloudinen",
   "sendFastFee": "Nopea",
   "sendSwapId": "Swap-ID",
