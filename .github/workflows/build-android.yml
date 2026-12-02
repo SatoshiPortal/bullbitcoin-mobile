@@ -51,6 +51,8 @@ jobs:
 
       - name: Build
         run: |
+          test -n "$JAVA_HOME_21_X64"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
           fvm flutter build apk --${{ inputs.mode }}
           cp build/app/outputs/flutter-apk/app-${{ inputs.mode }}.apk "BULL-rescue-${{ inputs.mode }}.apk"
 
