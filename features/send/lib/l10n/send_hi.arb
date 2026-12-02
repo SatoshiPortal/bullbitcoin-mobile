@@ -152,14 +152,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendAddress": "पता: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "sendAmountRequested": "अनुरोधित राशि: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
   "sendTransferFeeDescription": "यह भेजे गए राशि से कुल शुल्क काटा जाता है",
   "@sendTransferFeeDescription": {
     "description": "Explanation of what the transfer fee represents"
@@ -167,10 +159,6 @@
   "sendShowPsbt": "PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSelectAmount": "राशि चुनें",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
   },
   "sendSendAmount": "राशि भेजना",
   "@sendSendAmount": {
@@ -183,10 +171,6 @@
   "sendErrorInsufficientFundsForFees": "राशि और शुल्क को कवर करने के लिए पर्याप्त धन नहीं",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "sendChange": "परिवर्तन",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendSwapWillTakeTime": "यह पुष्टि करने में कुछ समय लगेगा",
   "@sendSwapWillTakeTime": {
@@ -287,10 +271,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "sendUnconfirmed": "Unconfirmed",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
   "sendTransferFee": "स्वैप शुल्क",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
@@ -345,22 +325,9 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} पुष्टिकरण",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "को",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendSelectCoinsManually": "मुद्राएं मैन्युअल रूप से चुनें",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendReceiveNetworkFee": "प्राप्त नेटवर्क शुल्क",
   "@sendReceiveNetworkFee": {
@@ -393,10 +360,6 @@
   "sendEstimatedDelivery10to30Minutes": "10-30 मिनट",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
-  },
-  "sendReceive": "प्राप्त करें",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
   },
   "sendSatsPerVB": "sat/vB",
   "@sendSatsPerVB": {
@@ -481,10 +444,6 @@
   "sendCoinControl": "सिक्का नियंत्रण",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendAdvancedOptions": "उन्नत विकल्प",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
   },
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {

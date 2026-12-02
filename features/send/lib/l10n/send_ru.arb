@@ -68,15 +68,11 @@
   "transactionNetworkLightning": "Освещение",
   "sendBroadcastingTransaction": "Трансляция сделки.",
   "globalDefaultBitcoinWalletLabel": "Безопасный биткойн",
-  "sendAddress": "Адрес: ",
-  "sendAmountRequested": "Запрошенная сумма: ",
   "sendTransferFeeDescription": "Это общая плата, вычтенная из суммы, отправленной",
   "sendShowPsbt": "Показать PSBT",
-  "sendSelectAmount": "Выберите сумму",
   "sendSendAmount": "Отправить",
   "sendSelectedUtxosInsufficient": "Выбранные utxos не покрывают требуемую сумму",
   "sendErrorInsufficientFundsForFees": "Недостаточно средств для покрытия суммы и сборов",
-  "sendChange": "Изменение",
   "sendSwapWillTakeTime": "Это займет некоторое время, чтобы подтвердить",
   "appStartupErrorMessage": "Не удалось запустить приложение. Попробуйте полностью закрыть его и перезапустить. Если ошибка сохраняется, обратитесь в поддержку и отправьте логи.",
   "sendOpenTheCamera": "Откройте камеру",
@@ -113,7 +109,6 @@
     }
   },
   "sendRefundProcessed": "Ваш возврат был обработан.",
-  "sendUnconfirmed": "Неподтвержденные",
   "sendTransferFee": "Комиссия за своп",
   "sendContinue": "Продолжить",
   "sendErrorSwapCreationFailed": "Не удалось создать свопы.",
@@ -134,16 +129,7 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count}",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "В",
-  "sendSelectCoinsManually": "Выбрать монеты вручную",
   "sendReceiveNetworkFee": "Получение сетевой платы",
   "transactionNetworkBitcoin": "Bitcoin",
   "sendBroadcastTransaction": "Трансляция",
@@ -151,7 +137,6 @@
   "sendTransactionSignedLedger": "Сделка успешно подписана с Ledger",
   "sendEconomyFee": "Экономика",
   "sendEstimatedDelivery10to30Minutes": "10-30 минут",
-  "sendReceive": "Получить",
   "sendSatsPerVB": "sat/vB",
   "sendTitle": "Отправить",
   "sendSlowPaymentWarningDescription": "Биткойн обмены потребуют времени, чтобы подтвердить.",
@@ -174,7 +159,6 @@
   "sendErrorAmountBelowSwapLimits": "Сумма ниже лимитов на свопы",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Рассмотрите пополнение Мгновенных Платежей для меньших платежей.",
   "sendCoinControl": "Контроль",
-  "sendAdvancedOptions": "Дополнительные параметры",
   "transactionNetworkLiquid": "Жидкость",
   "coreWalletTransactionStatusConfirmed": "Подтверждено",
   "sendErrorBuildFailed": "Не удалось подготовить этот платёж. Пожалуйста, попробуйте снова.",

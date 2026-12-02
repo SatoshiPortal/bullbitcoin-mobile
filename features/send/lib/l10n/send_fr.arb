@@ -72,13 +72,9 @@
   "sendTitle": "Envoyer",
   "sendPasteAddressOrInvoice": "Collez une adresse de paiement ou une facture",
   "sendContinue": "Continuer",
-  "sendSelectAmount": "Sélectionnez le montant",
-  "sendAmountRequested": "Montant demandé : ",
   "sendDone": "Terminé",
   "sendSelectedUtxosInsufficient": "Les UTXO sélectionnés ne couvrent pas le montant requis",
-  "sendAdvancedOptions": "Options avancées",
   "sendReplaceByFeeActivated": "Remplacement par frais activé",
-  "sendSelectCoinsManually": "Sélectionner les pièces manuellement",
   "sendRecipientAddress": "Adresse du destinataire",
   "sendInsufficientBalance": "Solde insuffisant",
   "sendScanBitcoinQRCode": "Scannez n'importe quel code QR Bitcoin ou Lightning pour payer avec Bitcoin.",
@@ -87,10 +83,7 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendEstimatedDelivery10to30Minutes": "10-30 minutes",
-  "sendAddress": "Adresse : ",
   "sendType": "Type : ",
-  "sendReceive": "Recevoir",
-  "sendChange": "Monnaie",
   "sendHighFeeWarning": "Avertissement de frais élevés",
   "sendSlowPaymentWarning": "Avertissement de paiement lent",
   "sendSlowPaymentWarningDescription": "Les échanges Bitcoin prendront du temps pour être confirmés.",
@@ -111,15 +104,6 @@
   "globalDefaultBitcoinWalletLabel": "Bitcoin sécurisé",
   "globalDefaultLiquidWalletLabel": "Paiements instantanés",
   "sendCoinControl": "Contrôle des pièces",
-  "sendCoinConfirmations": "{count} confirmations",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Non confirmé",
   "sendEconomyFee": "Économique",
   "sendFastFee": "Rapide",
   "sendSwapId": "ID d'échange",
@@ -235,8 +219,6 @@
   "destinationAmountFromQr": "{type} · {amount} sats depuis le QR",
   "sendRecipients": "Destinataires",
   "sendMultipleRecipients": "Plusieurs destinataires",
-  "sendMultipleRecipientsHint": "Payer plusieurs adresses en une transaction",
-  "sendMultipleUnavailable": "Indisponible pour cette destination",
   "sendAdd": "Ajouter",
   "sendRecipient": "Destinataire",
   "sendMyWallet": "Mon portefeuille",
@@ -245,10 +227,6 @@
   "sendToMyWallet": "Envoyer à mon portefeuille",
   "sendMyWalletAddressHint": "Une nouvelle adresse de réception du portefeuille choisi est utilisée.",
   "sendLiquidUnavailable": "Liquid est indisponible pour plusieurs destinataires",
-  "sendMultipleUnavailableLightning": "Indisponible pour les factures ou adresses Lightning",
-  "sendMultipleUnavailableLiquid": "Indisponible pour les paiements Liquid",
-  "sendMultipleUnavailableAmount": "Indisponible quand la demande de paiement fixe le montant",
-  "sendMultipleUnavailableSilent": "Indisponible pour les paiements silencieux",
   "sendLightningInvoice": "Facture Lightning",
   "sendRemove": "Retirer",
   "sendAmountSetByRequest": "Montant fixé par la demande de paiement",
@@ -279,7 +257,6 @@
   "sendCustomSizeUnavailable": "Saisissez d’abord un montant pour calculer la taille de la transaction.",
   "sendCustomSubOne": "Les transactions sous 1 sat/vB peuvent prendre plus de temps à confirmer.",
   "sendPaymentChanged": "Le paiement a changé. Vérifiez-le à nouveau.",
-  "sendCoinsNeedRecipient": "Saisissez d'abord une adresse",
   "sendCustomMinimumRate": "Minimum {rate} sat/vB.",
   "sendCustomMinimumTotal": "Minimum {amount} sats ({rate} sat/vB).",
   "sendEdit": "Modifier",
@@ -325,5 +302,7 @@
   "sendToRecipientNumber": "Vers le destinataire {number}",
   "sendRemoveRecipient": "Supprimer le destinataire",
   "sendSelectedCoinsLabel": "Pièces sélectionnées",
-  "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez."
+  "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez.",
+  "sendClearAmountRequest": "Effacer cette demande de paiement ?",
+  "sendClearAmountRequestMessage": "Plusieurs destinataires ne peuvent pas garder un montant fixé par la demande. L'adresse et le montant seront effacés."
 }

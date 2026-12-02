@@ -151,14 +151,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendAddress": "Διεύθυνση: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "sendAmountRequested": "Ποσό που απαιτείται: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
   "sendTransferFeeDescription": "Αυτό είναι το συνολικό ποσό που αφαιρείται από το ποσό που αποστέλλεται",
   "@sendTransferFeeDescription": {
     "description": "Explanation of what the transfer fee represents"
@@ -166,10 +158,6 @@
   "sendShowPsbt": "Show PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSelectAmount": "Επιλέξτε ποσό",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
   },
   "sendSendAmount": "Στείλε ποσό",
   "@sendSendAmount": {
@@ -182,10 +170,6 @@
   "sendErrorInsufficientFundsForFees": "Όχι αρκετά κεφάλαια για να καλύψει το ποσό και τα τέλη",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "sendChange": "Αλλαγή αλλαγής",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendSwapWillTakeTime": "Θα χρειαστεί λίγος χρόνος για να επιβεβαιωθεί",
   "@sendSwapWillTakeTime": {
@@ -286,10 +270,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "sendUnconfirmed": "Ανεπιβεβαίωτος",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
   "sendTransferFee": "Τέλος ανταλλαγής",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
@@ -344,22 +324,9 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} επιβεβαιώσεις",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "Για να",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendSelectCoinsManually": "Επιλέξτε νομίσματα",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendReceiveNetworkFee": "Λήψη δικτύου Fee",
   "@sendReceiveNetworkFee": {
@@ -392,10 +359,6 @@
   "sendEstimatedDelivery10to30Minutes": "10-30 λεπτά",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
-  },
-  "sendReceive": "Παραλαβή",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
   },
   "sendSatsPerVB": "sat/vB",
   "@sendSatsPerVB": {
@@ -480,10 +443,6 @@
   "sendCoinControl": "Έλεγχος νομισμάτων",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendAdvancedOptions": "Προχωρημένες επιλογές",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
   },
   "transactionNetworkLiquid": "Υγρό",
   "@transactionNetworkLiquid": {

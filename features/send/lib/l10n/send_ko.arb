@@ -151,14 +151,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendAddress": "주소: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "sendAmountRequested": "요청된 금액: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
   "sendTransferFeeDescription": "전송 금액에서 공제 된 총 수수료입니다",
   "@sendTransferFeeDescription": {
     "description": "Explanation of what the transfer fee represents"
@@ -166,10 +158,6 @@
   "sendShowPsbt": "PSBT 소개",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSelectAmount": "선택 금액",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
   },
   "sendSendAmount": "결제하기",
   "@sendSendAmount": {
@@ -182,10 +170,6 @@
   "sendErrorInsufficientFundsForFees": "금액과 수수료에 대한 자금이 아닌",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "sendChange": "- 기타",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendSwapWillTakeTime": "확인하는 동안 걸릴 것입니다",
   "@sendSwapWillTakeTime": {
@@ -286,10 +270,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "sendUnconfirmed": "견적 요청",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
   "sendTransferFee": "스왑 수수료",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
@@ -344,22 +324,9 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} 확인",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "으로",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendSelectCoinsManually": "동전을 수동으로",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendReceiveNetworkFee": "네트워크 수수료",
   "@sendReceiveNetworkFee": {
@@ -392,10 +359,6 @@
   "sendEstimatedDelivery10to30Minutes": "10-30 분",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
-  },
-  "sendReceive": "이름 *",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
   },
   "sendSatsPerVB": "통계/VB",
   "@sendSatsPerVB": {
@@ -480,10 +443,6 @@
   "sendCoinControl": "동전 통제",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendAdvancedOptions": "고급 옵션",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
   },
   "transactionNetworkLiquid": "제품정보",
   "@transactionNetworkLiquid": {
