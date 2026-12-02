@@ -70,9 +70,24 @@ class SpWalletDetailScreen extends StatelessWidget {
         child: BullPullableBody(
           onRefresh: cubit.pullToRefresh,
           slivers: [
-            SliverToBoxAdapter(
-              child: balanceBuilder(context, state.totalBalance.value.toInt()),
-            ),
+            if (state.balance case final balance?)
+              SliverToBoxAdapter(
+                child: balanceBuilder(
+                  context,
+                  balance.totalUnifiedSat.value.toInt(),
+                ),
+              )
+            else if (!state.isLoading)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    context.silentLoc.silentBalanceUnavailable,
+                    style: context.bullType.body,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
             if (state.isLoading)
               SliverToBoxAdapter(
                 child: LinearProgressIndicator(
@@ -80,26 +95,9 @@ class SpWalletDetailScreen extends StatelessWidget {
                   color: context.bull.primary,
                 ),
               ),
-            if (state.isScanning)
-              SliverToBoxAdapter(child: _SpScanStatusStrip(state: state))
-            else if (!state.isLoading && state.minBirthdayHeight != null)
-              SliverToBoxAdapter(
-                child: ListTile(
-                  title: Text(
-                    state.hasPendingScan
-                        ? context.silentLoc.silentScanResumeInterrupted
-                        : !state.hasScannedBefore
-                        ? context.silentLoc.silentWalletScanRequired
-                        : state.isCaughtUp
-                        ? context.silentLoc.silentWalletScanUpToDate
-                        : state.isChainTipReliable
-                        ? context.silentLoc.silentWalletScanBehind
-                        : context.silentLoc.silentWalletScanUnknown,
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.pushNamed(SpRoute.spScan.name),
-                ),
-              ),
+            if (state.isScanning ||
+                (!state.isLoading && state.minBirthdayHeight != null))
+              SliverToBoxAdapter(child: _SpScanStatusStrip(state: state)),
             if (state.lastScannedHeight case final height?
                 when state.needsScanNudge && !state.isScanning)
               SliverToBoxAdapter(
@@ -128,7 +126,8 @@ class SpWalletDetailScreen extends StatelessWidget {
               const SliverToBoxAdapter(child: Gap(16)),
             ] else
               const SliverToBoxAdapter(child: Gap(16)),
-            _SpActivitySection(state: state),
+            if (state.isLoading || state.balance != null)
+              _SpActivitySection(state: state),
           ],
         ),
       ),
@@ -282,31 +281,45 @@ class _SpScanStatusStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final loc = context.silentLoc;
+    final current = state.scanCurrent;
+    final target = state.scanTo;
+    final title = switch (state) {
+      SpState(isStoppingScan: true) => loc.silentScanStopping,
+      SpState(isScanning: true, scanPhase: SpScanPhase.receive) =>
+        loc.silentScanPhaseReceiving,
+      SpState(isScanning: true, scanPhase: SpScanPhase.spend) =>
+        loc.silentScanPhaseCheckingSpends,
+      SpState(isScanning: true) => loc.silentScanStarting,
+      SpState(isScanPaused: true) => loc.silentScanPaused,
+      SpState(hasPendingScan: true) => loc.silentScanResumeInterrupted,
+      SpState(hasScannedBefore: false) => loc.silentWalletScanRequired,
+      SpState(isCaughtUp: true) => loc.silentWalletScanUpToDate,
+      SpState(isChainTipReliable: true) => loc.silentWalletScanBehind,
+      _ => loc.silentWalletScanUnknown,
+    };
+    return ListTile(
+      title: Text(title),
+      trailing: const Icon(Icons.chevron_right),
       onTap: () => context.pushNamed(SpRoute.spScan.name),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LinearProgressIndicator(
-              value: state.scanProgress,
-              backgroundColor: context.bull.surface,
-              color: context.bull.primary,
-            ),
-            const Gap(4),
-            Text(
-              context.silentLoc.silentScanBlockProgress(
-                '${state.scanCurrent ?? state.scanFrom}',
-                '${state.scanTo}',
-              ),
-              style: context.bullType.label
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(color: context.bull.textMuted),
-            ),
-          ],
-        ),
-      ),
+      subtitle: state.isScanning
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Gap(4),
+                LinearProgressIndicator(
+                  value: state.hasScanProgress ? state.scanProgress : null,
+                  backgroundColor: context.bull.surface,
+                  color: context.bull.primary,
+                ),
+                if (current != null && target != null) ...[
+                  const Gap(4),
+                  Text(loc.silentScanBlockProgress('$current', '$target')),
+                ],
+              ],
+            )
+          : null,
     );
   }
 }
@@ -401,6 +414,10 @@ class _SpActivitySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final emptyMessage =
+        state.isScanning || state.hasPendingScan || state.hasScannedBefore
+        ? context.silentLoc.silentActivityNoPayments
+        : context.silentLoc.silentActivityEmpty;
     if (state.history.isEmpty && !state.isLoading) {
       // Not the shared placeholder: that one is text only and this empty state
       // keeps its icon.
@@ -413,7 +430,7 @@ class _SpActivitySection extends StatelessWidget {
                 Icon(Icons.search_off, size: 48, color: context.bull.textMuted),
                 const Gap(8),
                 Text(
-                  context.silentLoc.silentActivityEmpty,
+                  emptyMessage,
                   style: context.bullType.body.copyWith(
                     color: context.bull.textMuted,
                   ),
@@ -440,7 +457,7 @@ class _SpActivitySection extends StatelessWidget {
       pendingLabel: context.silentLoc.transactionListPending,
       todayLabel: context.silentLoc.transactionListToday,
       yesterdayLabel: context.silentLoc.transactionListYesterday,
-      emptyMessage: context.silentLoc.silentActivityEmpty,
+      emptyMessage: emptyMessage,
     );
   }
 }

@@ -305,7 +305,7 @@
   "@silentScanReadyMessage": {
     "description": "Silent Payments: first scan ready message"
   },
-  "silentScanChooseStartMessage": "Choose where to start scanning. Earlier means a longer scan; pick after the wallet first received funds.",
+  "silentScanChooseStartMessage": "Start at or before the first payment you want to find. Starting earlier takes longer.",
   "@silentScanChooseStartMessage": {
     "description": "Silent Payments: start-height chooser message"
   },
@@ -365,10 +365,6 @@
         "type": "String"
       }
     }
-  },
-  "silentScanScanning": "Scanning",
-  "@silentScanScanning": {
-    "description": "Silent Payments: scanning label when counts are unknown"
   },
   "silentScanBlocksLabel": "blocks",
   "@silentScanBlocksLabel": {
@@ -582,7 +578,6 @@
       "amount": { "type": "String" }
     }
   },
-  "silentMinScanAmountTradeoff": "Lower amounts include smaller payments but can slow scanning. A higher minimum may miss payments below it.",
   "silentMinScanAmountRescan": "To look for earlier payments at a lower minimum, clear scan state and scan from before those payments.",
   "silentScanTipUnavailable": "Couldn’t get the latest block from the scan server.",
   "silentScanResumeInterrupted": "Scan unfinished",
@@ -771,5 +766,41 @@
   "silentFailurePassphraseUnsupported": "Silent Payments is not available for a wallet protected by a passphrase.",
   "@silentFailurePassphraseUnsupported": {
     "description": "Silent Payments failure: the default wallet has a BIP39 passphrase, which the Silent Payments library cannot use"
+  },
+  "silentScanStarting": "Starting scan…",
+  "@silentScanStarting": {
+    "description": "Before the Silent Payments scanner starts"
+  },
+  "silentScanStopping": "Stopping scan…",
+  "@silentScanStopping": {
+    "description": "While the Silent Payments scanner stops"
+  },
+  "silentScanPaused": "Scan paused",
+  "@silentScanPaused": {
+    "description": "Status after the user stops a Silent Payments scan"
+  },
+  "silentActivityNoPayments": "No payments yet",
+  "@silentActivityNoPayments": {
+    "description": "Empty payment history in a scanned or scanning Silent Payments wallet"
+  },
+  "silentBalanceUnavailable": "Balance unavailable",
+  "@silentBalanceUnavailable": {
+    "description": "Shown when the Silent Payments wallet balance cannot be read"
+  },
+  "silentScanHeightRange": "Enter a block height between {minimum} and {maximum}.",
+  "@silentScanHeightRange": {
+    "description": "Error under the first scan block height input",
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "silentMinScanAmountConfirm": "Lower amounts let you receive very small Bitcoin payments (dust) but will take longer. Larger amounts make your wallet scan the blockchain faster but you won't be able to receive amounts below that.",
+  "@silentMinScanAmountConfirm": {
+    "description": "Confirmation shown before saving a new minimum scan amount"
   }
 }

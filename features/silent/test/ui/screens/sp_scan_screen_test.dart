@@ -8,6 +8,7 @@ import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/ui/screens/sp_scan_screen.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -67,11 +68,40 @@ void main() {
     expect(find.text('Scan'), findsOneWidget);
   });
 
-  testWidgets('scanning shows progress indicator and Stop', (tester) async {
-    await loadWith(tester, spWalletData(isScanning: true));
+  testWidgets('starting shows indeterminate progress and a working Stop', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final launch = Completer<Result<void, SilentFailure>>();
+    when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
+        .thenAnswer((_) => launch.future);
+    await loadWith(tester, spWalletData(lastScannedHeight: 5));
+    final scanning = cubit.scan();
+    await tester.pump();
+    await tester.pump();
 
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.text('Stop'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, isNull);
+    expect(find.text('Starting scan…'), findsOneWidget);
+    final stop = find.semantics.byPredicate(
+      (node) => node.label == 'Stop' && node.flagsCollection.isButton,
+    );
+    expect(
+      stop.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap),
+      isTrue,
+    );
+
+    // Stop during the launch is honoured once the launch returns.
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    expect(find.text('Stopping scan…'), findsOneWidget);
+    verifyNever(() => stopUsecase.execute());
+    launch.complete(const Ok(null));
+    await scanning;
+    verify(() => stopUsecase.execute()).called(1);
+    semantics.dispose();
   });
 
   testWidgets('scan progress shows determinate bar and current/target', (
@@ -105,13 +135,29 @@ void main() {
   });
 
   testWidgets('Stop button calls stopScan usecase once', (tester) async {
-    await loadWith(tester, spWalletData(isScanning: true));
+    final semantics = tester.ensureSemantics();
+    final events = StreamController<SpNotification>.broadcast();
+    addTearDown(events.close);
+    when(() => watchUsecase.execute()).thenAnswer((_) => events.stream);
+    await loadWith(tester, spWalletData());
+    events.add(const SpScanStarted(1, 9));
+    await tester.pump();
+    await tester.pump();
+    final stop = find.semantics.byPredicate(
+      (node) => node.label == 'Stop' && node.flagsCollection.isButton,
+    );
+    expect(stop, findsOne);
+    expect(
+      stop.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap),
+      isTrue,
+    );
 
     await tester.tap(find.text('Stop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     verify(() => stopUsecase.execute()).called(1);
+    semantics.dispose();
   });
 
   testWidgets('never scanned with bounds shows the start-height chooser', (
@@ -139,6 +185,118 @@ void main() {
     await tester.pump();
 
     verify(() => scanUsecase.execute(startHeight: 709632)).called(1);
+  });
+
+  testWidgets('invalid text cannot silently scan from a different height', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await loadWith(
+      tester,
+      spWalletData(chainTip: 900000, minBirthdayHeight: 709632),
+    );
+    final input = find.byType(TextField);
+    expect(
+      tester.widget<TextField>(input).textInputAction,
+      TextInputAction.done,
+    );
+    expect(
+      find.semantics.byPredicate(
+        (node) =>
+            node.flagsCollection.isSlider &&
+            node.label == 'Block height' &&
+            node.value == '709632',
+      ),
+      findsOne,
+    );
+    await tester.ensureVisible(input);
+
+    for (final invalid in ['', '709631', '900001', '9999999999999999999999']) {
+      await tester.enterText(input, invalid);
+      await tester.pump();
+      expect(
+        find.text('Enter a block height between 709632 and 900000.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Start scan from'), findsNothing);
+      await tester.tap(find.text('Start scan'), warnIfMissed: false);
+      await tester.pump();
+      verifyNever(
+        () => scanUsecase.execute(startHeight: any(named: 'startHeight')),
+      );
+    }
+
+    await tester.ensureVisible(
+      find.text('Enter a block height between 709632 and 900000.'),
+    );
+    await tester.pump();
+    expect(
+      find.semantics.byPredicate(
+        (node) =>
+            node.flagsCollection.isTextField && node.label == 'Block height',
+      ),
+      findsOne,
+    );
+    expect(
+      find.semantics.byPredicate(
+        (node) =>
+            node.flagsCollection.isLiveRegion &&
+            node.label == 'Enter a block height between 709632 and 900000.',
+      ),
+      findsOne,
+    );
+    final start = find.semantics.byPredicate(
+      (node) => node.flagsCollection.isButton && node.label == 'Start scan',
+    );
+    expect(start, findsOne);
+    expect(
+      start.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap),
+      isFalse,
+    );
+    semantics.dispose();
+
+    await tester.ensureVisible(find.text('Earliest'));
+    await tester.tap(find.text('Earliest'));
+    await tester.pump();
+    expect(tester.widget<TextField>(input).controller?.text, '709632');
+    expect(find.text('Start scan from 709632'), findsOneWidget);
+
+    await tester.ensureVisible(input);
+    await tester.enterText(input, '900000');
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 900000);
+    expect(
+      find.text('Enter a block height between 709632 and 900000.'),
+      findsNothing,
+    );
+    await tester.tap(find.text('Start scan from 900000'));
+    await tester.pump();
+    verify(() => scanUsecase.execute(startHeight: 900000)).called(1);
+  });
+
+  testWidgets('the range error stays above Start while the keyboard is open', (
+    tester,
+  ) async {
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 300 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.reset);
+    await loadWith(
+      tester,
+      spWalletData(chainTip: 900000, minBirthdayHeight: 709632),
+    );
+    final input = find.byType(TextField);
+    await tester.ensureVisible(input);
+    await tester.enterText(input, '1');
+    await tester.pump();
+
+    final error = tester.getRect(
+      find.text('Enter a block height between 709632 and 900000.'),
+    );
+    expect(
+      error.bottom,
+      lessThanOrEqualTo(tester.getRect(find.text('Start scan')).top),
+    );
   });
 
   testWidgets('uses the scan server tip when the chain tip is unknown', (

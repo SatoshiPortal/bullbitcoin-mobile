@@ -64,13 +64,16 @@ String? spRedirect(
 String? spTransactionDetailsRedirect(Object? extra) =>
     extra is SpPayment ? null : SpRoute.spCoins.path;
 
+const _walletDetailPath = '/sp-wallet-detail';
+const _scanPath = 'scan';
+
 enum SpRoute {
-  spWalletDetail('/sp-wallet-detail'),
+  spWalletDetail(_walletDetailPath),
   spSettings('/sp-settings'),
   spCoins('/sp-coins'),
   spTransactionDetails('/sp-transaction-details'),
   spReceive('/sp-receive'),
-  spScan('/sp-scan'),
+  spScan('$_walletDetailPath/$_scanPath'),
   spHeaderValidation('/sp-header-validation');
 
   final String path;
@@ -126,6 +129,13 @@ class SpRouter {
           settingsIconBuilder: settingsIconBuilder,
           onSend: () => openSend(context),
         ),
+        routes: [
+          GoRoute(
+            name: SpRoute.spScan.name,
+            path: _scanPath,
+            builder: (context, state) => const SpScanScreen(),
+          ),
+        ],
       ),
       GoRoute(
         name: SpRoute.spSettings.name,
@@ -155,11 +165,6 @@ class SpRouter {
         name: SpRoute.spReceive.name,
         path: SpRoute.spReceive.path,
         builder: (context, state) => const SpReceiveScreen(),
-      ),
-      GoRoute(
-        name: SpRoute.spScan.name,
-        path: SpRoute.spScan.path,
-        builder: (context, state) => const SpScanScreen(),
       ),
       GoRoute(
         name: SpRoute.spHeaderValidation.name,

@@ -57,6 +57,7 @@ export 'package:silent/src/domain/silent_failure.dart'
         SilentNotSetUp,
         SilentAlreadySetUp,
         SilentSessionBusy,
+        SilentWalletSnapshotUnavailable,
         SilentScanBusy,
         SilentSimulationDrifted,
         SilentBackendUnreachable,

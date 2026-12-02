@@ -24,6 +24,7 @@ extension SpFailureToSendFailure on SilentFailure {
     SilentNotSetUp() ||
     SilentAlreadySetUp() ||
     SilentSessionBusy() ||
+    SilentWalletSnapshotUnavailable() ||
     SilentScanBusy() ||
     SilentSimulationDrifted() ||
     SilentBackendUnreachable() ||

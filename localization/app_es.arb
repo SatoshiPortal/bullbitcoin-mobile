@@ -1776,5 +1776,6 @@
   "receiveVerifyBitbox": "Verificar en BitBox",
   "receiveFeeDetails": "Detalle de las comisiones",
   "walletWarningSwapServerUnreachable": "No se puede conectar con Boltz",
-  "walletWarningSwapServerAction": "Toca para configurar"
+  "walletWarningSwapServerAction": "Toca para configurar",
+  "walletBalanceUnavailable": "Saldo no disponible"
 }

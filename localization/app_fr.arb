@@ -1804,5 +1804,6 @@
   "sendRemainingBalance": "Envoyer le solde restant",
   "sendAddRecipient": "Ajouter un destinataire",
   "walletWarningSwapServerUnreachable": "Impossible de se connecter à Boltz",
-  "walletWarningSwapServerAction": "Touchez pour configurer"
+  "walletWarningSwapServerAction": "Touchez pour configurer",
+  "walletBalanceUnavailable": "Solde indisponible"
 }

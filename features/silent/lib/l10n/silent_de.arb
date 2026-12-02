@@ -75,7 +75,7 @@
   "silentScanApproxDuration": "ca. {duration}",
   "silentScanEtaRemaining": "Noch ca. {duration}",
   "silentScanReadyMessage": "Bereit, nach eingehenden Silent Payments zu suchen.",
-  "silentScanChooseStartMessage": "Wählen Sie aus, ab welcher Stelle gescannt werden soll. Ein früherer Start verlängert den Scan. Wählen Sie einen Zeitpunkt nach dem ersten Geldeingang der Wallet.",
+  "silentScanChooseStartMessage": "Starten Sie beim Block der ersten Zahlung, die Sie finden möchten, oder bei einem früheren Block. Je früher der Start, desto länger dauert der Scan.",
   "silentScanBlockHeightLabel": "Blockhöhe",
   "silentScanStartFromButton": "Scan ab Block {height} starten",
   "silentScanPhaseReceiving": "Empfang wird geprüft",
@@ -83,7 +83,6 @@
   "silentScanStep": "Schritt {step} von {total}: {phase}",
   "silentScanPercent": "{percent}%",
   "silentScanProgressCount": "{current} / {total}",
-  "silentScanScanning": "Scan läuft",
   "silentScanBlocksLabel": "Blöcke",
   "silentScanElapsed": "Verstrichen: {duration}",
   "silentScanTickEarliest": "Frühester Zeitpunkt",
@@ -123,7 +122,6 @@
   "silentSaveBackendConfigContent": "Die Wallet verbindet sich mit den ausgewählten Servern. Scanfortschritt und Empfangsadressen bleiben erhalten.",
   "silentMinScanAmount": "Mindestbetrag für den Scan",
   "silentMinScanAmountValue": "{amount} Sats",
-  "silentMinScanAmountTradeoff": "Ein niedrigerer Mindestbetrag erfasst kleinere Zahlungen, kann den Scan aber verlangsamen. Zahlungen unter einem höheren Mindestbetrag können übersehen werden.",
   "silentMinScanAmountRescan": "Um frühere Zahlungen mit einem niedrigeren Mindestbetrag zu suchen, setze den Scanstatus zurück und beginne vor diesen Zahlungen.",
   "silentSaveBackendConfigButton": "Servereinstellungen speichern",
   "silentWalletManagement": "Wallet-Verwaltung",
@@ -165,5 +163,12 @@
   "silentHeaderValidationInvalidChain": "Electrum-Server liefert eine falsche Blockchain",
   "silentHeaderValidationInvalidChainDetail": "Dieser Server folgt nicht der echten Bitcoin-Blockchain. Wechseln Sie in den Einstellungen zu einem anderen Electrum-Server.",
   "copiedToClipboard": "In die Zwischenablage kopiert",
-  "silentFailurePassphraseUnsupported": "Silent Payments ist für eine Wallet mit Passphrase nicht verfügbar."
+  "silentFailurePassphraseUnsupported": "Silent Payments ist für eine Wallet mit Passphrase nicht verfügbar.",
+  "silentScanStarting": "Scan wird gestartet…",
+  "silentScanStopping": "Scan wird beendet…",
+  "silentScanPaused": "Scan pausiert",
+  "silentActivityNoPayments": "Noch keine Zahlungen",
+  "silentBalanceUnavailable": "Kontostand nicht verfügbar",
+  "silentScanHeightRange": "Geben Sie eine Blockhöhe zwischen {minimum} und {maximum} ein.",
+  "silentMinScanAmountConfirm": "Niedrigere Beträge ermöglichen den Empfang sehr kleiner Bitcoin-Zahlungen (Dust), aber der Scan dauert länger. Mit höheren Beträgen scannt Ihre Wallet die Blockchain schneller, aber Sie können keine Beträge darunter empfangen."
 }

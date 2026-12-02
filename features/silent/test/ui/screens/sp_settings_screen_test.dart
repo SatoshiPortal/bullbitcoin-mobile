@@ -9,7 +9,12 @@ import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/ui/sp_router.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/ui/screens/sp_settings_screen.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullSettingsEntryItem;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullConfirmDialog,
+        BullDropdown,
+        BullSettingsEntryItem,
+        bullUiLocalizationsDelegate;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,16 +52,13 @@ Widget _buildRouterPage({
   final router = GoRouter(
     initialLocation: SpRoute.spSettings.path,
     routes: [
-      GoRoute(
-        name: SpRoute.spSettings.name,
-        path: SpRoute.spSettings.path,
-        builder: (context, state) => MultiBlocProvider(
-          providers: [
-            BlocProvider<SpCubit>.value(value: spCubit),
-            BlocProvider<SpSettingsCubit>.value(value: settingsCubit),
-          ],
-          child: const SpSettingsScreen(exitRedirectPath: _exitPath),
-        ),
+      SpRouter.route(
+        createCubit: () => spCubit,
+        createSettingsCubit: () => settingsCubit,
+        openSend: (_) {},
+        exitRedirectPath: _exitPath,
+        balanceBuilder: (_, amount) => Text('Balance $amount'),
+        settingsIconBuilder: (_) => const Icon(Icons.settings),
       ),
       GoRoute(
         path: _exitPath,
@@ -64,10 +66,14 @@ Widget _buildRouterPage({
       ),
     ],
   );
+  addTearDown(router.dispose);
   return MaterialApp.router(
     theme: ThemeData(extensions: testBullExtensions),
     routerConfig: router,
-    localizationsDelegates: SilentLocalizations.localizationsDelegates,
+    localizationsDelegates: const [
+      bullUiLocalizationsDelegate,
+      ...SilentLocalizations.localizationsDelegates,
+    ],
     supportedLocales: SilentLocalizations.supportedLocales,
   );
 }
@@ -87,6 +93,7 @@ void main() {
         .thenReturn(const SpState(network: BitcoinNetwork.mainnet));
     when(() => spCubit.stream).thenAnswer((_) => const Stream.empty());
     when(() => spCubit.load()).thenAnswer((_) async {});
+    when(() => spCubit.close()).thenAnswer((_) async {});
     when(() => spCubit.reloadAfterBackendChange()).thenAnswer((_) async {});
     when(() => spCubit.scan()).thenAnswer((_) async {});
     when(() => spCubit.revokeWallet()).thenAnswer((_) async => true);
@@ -104,6 +111,7 @@ void main() {
     );
     when(() => settingsCubit.stream)
         .thenAnswer((_) => const Stream<SpSettingsState>.empty());
+    when(() => settingsCubit.close()).thenAnswer((_) async {});
     when(() => settingsCubit.initFromNetwork(any())).thenAnswer((_) async {});
     when(() => settingsCubit.setNetwork(any())).thenAnswer((_) async {});
     when(() => settingsCubit.setBlindbitUrl(any())).thenReturn(null);
@@ -135,6 +143,75 @@ void main() {
     expect(find.text('Delete Silent Payments wallet'), findsOneWidget);
     // Wallet management rows use the shared settings row widget.
     expect(find.byType(BullSettingsEntryItem), findsNWidgets(8));
+  });
+
+  testWidgets('Scan opened from Settings returns to Settings', (tester) async {
+    when(() => spCubit.state).thenReturn(
+      const SpState(
+        network: BitcoinNetwork.mainnet,
+        lastScannedHeight: 900000,
+        chainTip: 900000,
+      ),
+    );
+    await tester.pumpWidget(
+      _buildRouterPage(spCubit: spCubit, settingsCubit: settingsCubit),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Scan'));
+    await tester.tap(find.text('Scan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Auto scan enabled, synced'), findsOneWidget);
+    expect(find.text('Server settings'), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Server settings'), findsOneWidget);
+    expect(find.text('Silent Payment Wallet'), findsNothing);
+  });
+
+  testWidgets('a new minimum scan amount saves only once confirmed', (
+    tester,
+  ) async {
+    when(() => settingsCubit.saveMinScanAmount(any())).thenAnswer((_) async {});
+    await tester.pumpWidget(
+      _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
+    );
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Minimum scan amount'));
+    await tester.tap(find.text('Minimum scan amount'));
+    await tester.pumpAndSettle();
+    final input = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(input, '5000');
+    await tester.pump();
+    final confirmation = find.text(
+      'Lower amounts let you receive very small Bitcoin payments (dust) but '
+      'will take longer. Larger amounts make your wallet scan the blockchain '
+      "faster but you won't be able to receive amounts below that.",
+    );
+    Finder inConfirm(String label) => find.descendant(
+      of: find.byType(BullConfirmDialog),
+      matching: find.text(label),
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(confirmation, findsOneWidget);
+    await tester.tap(inConfirm('Cancel'));
+    await tester.pumpAndSettle();
+    expect(confirmation, findsNothing);
+    expect(tester.widget<TextField>(input).controller?.text, '5000');
+    verifyNever(() => settingsCubit.saveMinScanAmount(any()));
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(inConfirm('Save'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    verify(() => settingsCubit.saveMinScanAmount(5000)).called(1);
   });
 
   testWidgets('network is read-only after wallet creation', (tester) async {

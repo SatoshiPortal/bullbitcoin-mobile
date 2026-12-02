@@ -77,7 +77,7 @@
   "silentScanApproxDuration": "~{duration}",
   "silentScanEtaRemaining": "Temps restant : environ {duration}",
   "silentScanReadyMessage": "Prêt à rechercher les paiements Silent Payments reçus.",
-  "silentScanChooseStartMessage": "Choisissez le point de départ de l’analyse. Plus il est ancien, plus l’analyse est longue. Choisissez un point postérieur à la première réception de fonds dans le portefeuille.",
+  "silentScanChooseStartMessage": "Commencez au bloc du premier paiement que vous souhaitez retrouver ou à un bloc antérieur. Plus le bloc est ancien, plus l’analyse est longue.",
   "silentScanBlockHeightLabel": "Hauteur de bloc",
   "silentScanStartFromButton": "Lancer l’analyse à partir du bloc {height}",
   "silentScanPhaseReceiving": "Réception",
@@ -85,7 +85,6 @@
   "silentScanStep": "Étape {step} sur {total} : {phase}",
   "silentScanPercent": "{percent} %",
   "silentScanProgressCount": "{current} / {total}",
-  "silentScanScanning": "Analyse en cours",
   "silentScanBlocksLabel": "blocs",
   "silentScanElapsed": "Temps écoulé : {duration}",
   "silentScanTickEarliest": "Le plus ancien",
@@ -125,7 +124,6 @@
   "silentSaveBackendConfigContent": "Le portefeuille se reconnectera via les serveurs sélectionnés. La progression de l’analyse et les adresses de réception sont conservées.",
   "silentMinScanAmount": "Montant minimal à détecter",
   "silentMinScanAmountValue": "{amount} sats",
-  "silentMinScanAmountTradeoff": "Un seuil plus bas permet de détecter les petits paiements, mais peut ralentir l’analyse. Un seuil plus élevé peut laisser de côté les paiements inférieurs à ce montant.",
   "silentMinScanAmountRescan": "Pour rechercher d’anciens paiements avec un seuil plus bas, réinitialisez l’analyse et relancez-la à partir d’un bloc antérieur à ces paiements.",
   "silentScanTipUnavailable": "Impossible d’obtenir le dernier bloc auprès du serveur d’analyse.",
   "silentScanResumeInterrupted": "Analyse inachevée",
@@ -173,5 +171,12 @@
   "silentFailureBroadcastUncertain": "Votre transaction a peut-être déjà été envoyée. Vérifiez votre historique de transactions avant de réessayer.",
   "silentBlindbitBehindWarning": "Le serveur d’analyse a {count} blocs de retard sur la chaîne. Les paiements récents peuvent manquer jusqu’à ce qu’il rattrape son retard.",
   "silentHeaderValidationInvalidChain": "Le serveur Electrum fournit une chaîne incorrecte",
-  "silentHeaderValidationInvalidChainDetail": "Ce serveur ne suit pas la véritable chaîne Bitcoin. Sélectionnez un autre serveur Electrum dans les paramètres."
+  "silentHeaderValidationInvalidChainDetail": "Ce serveur ne suit pas la véritable chaîne Bitcoin. Sélectionnez un autre serveur Electrum dans les paramètres.",
+  "silentScanStarting": "Démarrage de l’analyse…",
+  "silentScanStopping": "Arrêt de l’analyse…",
+  "silentScanPaused": "Analyse en pause",
+  "silentActivityNoPayments": "Aucun paiement pour le moment",
+  "silentBalanceUnavailable": "Solde indisponible",
+  "silentScanHeightRange": "Entrez une hauteur de bloc comprise entre {minimum} et {maximum}.",
+  "silentMinScanAmountConfirm": "Un seuil plus bas vous permet de recevoir de très petits paiements en bitcoin (poussière), mais l’analyse prendra plus de temps. Un seuil plus élevé permet à votre portefeuille d’analyser la blockchain plus vite, mais vous ne pourrez pas recevoir de montants inférieurs à ce seuil."
 }

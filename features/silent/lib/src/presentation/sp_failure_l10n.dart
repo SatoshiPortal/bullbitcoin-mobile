@@ -34,6 +34,7 @@ extension SpFailureL10n on SilentFailure {
     SilentBroadcastUncertain() =>
       context.silentLoc.silentFailureBroadcastUncertain,
     SilentUnsupportedNetwork() => context.silentLoc.oopsSomethingWentWrong,
-    SilentUnexpected() => context.silentLoc.oopsSomethingWentWrong,
+    SilentUnexpected() || SilentWalletSnapshotUnavailable() =>
+      context.silentLoc.oopsSomethingWentWrong,
   };
 }

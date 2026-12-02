@@ -12,6 +12,7 @@ import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -103,6 +104,32 @@ void main() {
     expect(find.text('host balance 5000'), findsOneWidget);
     expect(find.byTooltip('Silent Payments Wallet Settings'), findsOneWidget);
   });
+
+  testWidgets(
+    'a failed balance read shows unavailable, never the last amount',
+    (tester) async {
+      await cubit.load();
+      await pumpPage(tester);
+      expect(find.text('host balance 5000'), findsOneWidget);
+
+      when(() => loadUsecase.execute())
+          .thenAnswer((_) async => const Err(SilentUnexpected('read failed')));
+      await cubit.load();
+      await tester.pump();
+
+      expect(find.text('Balance unavailable'), findsOneWidget);
+      expect(find.textContaining('host balance'), findsNothing);
+      expect(find.text('No payments yet'), findsNothing);
+
+      when(
+        () => loadUsecase.execute(),
+      ).thenAnswer((_) async => Ok<SpWalletData, SilentFailure>(_walletData()));
+      await cubit.load();
+      await tester.pump();
+      expect(find.text('host balance 5000'), findsOneWidget);
+      expect(find.text('Balance unavailable'), findsNothing);
+    },
+  );
 
   testWidgets('the nudge Scan button scans in place, without routing away', (
     tester,
@@ -372,15 +399,31 @@ void main() {
   });
 
   testWidgets('shows scan strip when scanning', (tester) async {
+    final semantics = tester.ensureSemantics();
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(
-        _walletData(isScanning: true, lastScannedHeight: 800000),
+        _walletData(lastScannedHeight: 800000),
       ),
     );
     await cubit.load();
+    final launch = Completer<Result<void, SilentFailure>>();
+    when(
+      () => harness.scanUsecase.execute(startHeight: any(named: 'startHeight')),
+    ).thenAnswer((_) => launch.future);
+    unawaited(cubit.scan());
     await pumpPage(tester);
     await tester.pump();
 
     expect(find.byType(LinearProgressIndicator), findsWidgets);
+    final row = find.widgetWithText(ListTile, 'Starting scan…');
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+    final status = find.semantics.byPredicate(
+      (node) =>
+          node.label.contains('Starting scan…') &&
+          node.getSemanticsData().hasAction(SemanticsAction.tap),
+    );
+    expect(status, findsOne);
+    expect(find.text('No payments yet'), findsOneWidget);
+    semantics.dispose();
   });
 }

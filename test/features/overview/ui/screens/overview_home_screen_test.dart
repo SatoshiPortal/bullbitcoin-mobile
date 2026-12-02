@@ -18,6 +18,7 @@ const pickerCopy = (
   remoteDescription: 'Remote',
   watchOnlyDescription: 'Watch',
   unavailableLabel: 'Unavailable',
+  silentBalanceUnavailableLabel: 'Balance unavailable',
   silentTitle: 'Silent',
   silentDescription: 'Experimental',
 );

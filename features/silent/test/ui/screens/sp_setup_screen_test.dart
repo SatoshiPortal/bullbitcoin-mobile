@@ -1,7 +1,9 @@
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
-import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullLabeledTextInput;
+import 'package:bull_ui/bull_ui.dart'
+    show BullDropdown, BullLabeledTextInput, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
+import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/get_sp_backend_defaults_usecase.dart';
@@ -11,11 +13,15 @@ import 'package:silent/src/domain/usecases/test_sp_backend_usecase.dart';
 import 'package:silent/src/presentation/sp_connection_status.dart';
 import 'package:silent/src/presentation/sp_setup_state.dart';
 import 'package:silent/src/ui/screens/sp_setup_screen.dart';
+import 'package:silent/src/ui/sp_router.dart';
 import 'package:silent/localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../sp_cubit_harness.dart';
+import '../../sp_test_streams.dart';
 
 // bloc_test is not a dependency in this repo, so we build the mock directly on
 // mocktail's Mock and stub the BlocBase surface (state + stream + close) that
@@ -77,6 +83,81 @@ Widget _buildPage(_FakeSpSetupCubit cubit) => MaterialApp(
 );
 
 void main() {
+  for (final systemBack in [false, true]) {
+    testWidgets(
+      'historical setup Back opens Wallet Detail (system=$systemBack)',
+      (tester) async {
+        final setup = _FakeSpSetupCubit(
+          const SpSetupState(scanStart: SpScanStart.earlierBlock),
+        );
+        final harness = SpCubitHarness();
+        when(() => harness.loadUsecase.execute()).thenAnswer(
+          (_) async =>
+              Ok(spWalletData(chainTip: 900000, minBirthdayHeight: 709632)),
+        );
+        when(() => harness.watchUsecase.execute())
+            .thenAnswer((_) => openSpNotificationStream());
+
+        final router = GoRouter(
+          initialLocation: SpSetupRoute.spSetup.path,
+          redirect: (_, state) => spRedirect(
+            state.uri.path,
+            environment: NetworkEnv.mainnet,
+            isSuperuser: true,
+            isDevModeEnabled: true,
+            isSpWalletSetup: setup.state.created,
+            gateClosedRedirectPath: '/wallet',
+          ),
+          routes: [
+            GoRoute(
+              path: '/wallet',
+              builder: (_, _) => const Scaffold(body: Text('Wallet Home')),
+            ),
+            SpSetupRouter.route(
+              successRedirectPath: '/wallet',
+              createSetupCubit: () => setup,
+            ),
+            SpRouter.route(
+              createCubit: harness.build,
+              createSettingsCubit: () => throw UnimplementedError(),
+              openSend: (_) {},
+              exitRedirectPath: '/wallet',
+              balanceBuilder: (_, amount) => Text('Balance $amount'),
+              settingsIconBuilder: (_) => const Icon(Icons.settings),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            routerConfig: router,
+            theme: ThemeData(extensions: testBullExtensions),
+            localizationsDelegates: const [
+              bullUiLocalizationsDelegate,
+              ...SilentLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: SilentLocalizations.supportedLocales,
+          ),
+        );
+        expect(find.text('Create Silent Payments Wallet'), findsOneWidget);
+        setup.pushState(setup.state.copyWith(created: true));
+        await tester.pumpAndSettle();
+        expect(find.text('Start scan from 709632'), findsOneWidget);
+        expect(find.text('Create Silent Payments Wallet'), findsNothing);
+
+        if (systemBack) {
+          await tester.binding.handlePopRoute();
+        } else {
+          await tester.tap(find.byType(BackButton));
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('Silent Payment Wallet'), findsOneWidget);
+        expect(find.text('Create Silent Payments Wallet'), findsNothing);
+        expect(find.text('Wallet Home'), findsNothing);
+      },
+    );
+  }
+
   group('SpSetupScreen', () {
     testWidgets('renders title and Create button', (tester) async {
       final cubit = _FakeSpSetupCubit(

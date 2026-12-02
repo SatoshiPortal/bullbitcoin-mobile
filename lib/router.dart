@@ -149,6 +149,7 @@ class AppRouter {
     remoteDescription: context.loc.walletTypeWatchSigner,
     watchOnlyDescription: context.loc.walletTypeWatchOnly,
     unavailableLabel: context.loc.walletLoadFailed,
+    silentBalanceUnavailableLabel: context.loc.walletBalanceUnavailable,
     silentTitle: context.loc.walletSpTitle,
     silentDescription: context.loc.walletSpExperimental,
   );
