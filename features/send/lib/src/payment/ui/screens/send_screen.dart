@@ -619,9 +619,7 @@ class SendAddressScreen extends StatelessWidget {
                       recipients: state.recipientDrafts,
                       multipleRecipients: multipleRecipients,
                       internalRecipientWallets: state.internalRecipientWallets,
-                      primaryField: AddressField(
-                        multipleRecipients: multipleRecipients,
-                      ),
+                      primaryField: const AddressField(),
                       onRemoveRecipient: cubit.removeRecipient,
                       onAddressChanged: cubit.recipientAddressChanged,
                     ),
@@ -826,13 +824,11 @@ class SendContinueWithAddressButton extends StatelessWidget {
 class AddressField extends StatelessWidget {
   const AddressField({
     super.key,
-    this.multipleRecipients = false,
     this.onInput,
     this.onScanned,
     this.showLabel = true,
   });
 
-  final bool multipleRecipients;
   final Future<void> Function(String)? onInput;
   final Future<void> Function(String)? onScanned;
   final bool showLabel;
@@ -879,12 +875,7 @@ class AddressField extends StatelessWidget {
       onScan: () => Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => FullScreenScannerPage(
-            onScannedPaymentRequest:
-                onScanned ??
-                (raw) => cubit.onScannedPaymentRequest(
-                  raw,
-                  autoContinue: !multipleRecipients,
-                ),
+            onScannedPaymentRequest: onScanned ?? cubit.onScannedPaymentRequest,
           ),
         ),
       ),

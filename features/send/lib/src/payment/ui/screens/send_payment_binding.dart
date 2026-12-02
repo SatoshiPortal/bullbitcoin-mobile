@@ -85,20 +85,14 @@ final class _SendPaymentSession {
     );
   }
 
-  Future<void> input(String text) async {
-    final revision = ++_inputRevision;
-    await cubit.onChangedText(text);
-    if (_disposed ||
-        revision != _inputRevision ||
-        !supports(cubit.state) ||
-        !cubit.state.hasValidPaymentRequest ||
-        cubit.state.failure != null) {
-      return;
-    }
-    await _toAmount(revision);
+  /// A pasted or typed recipient stays on the recipient step, so Advanced
+  /// settings remain reachable; Continue moves to the amount.
+  Future<void> input(String text) {
+    _inputRevision++;
+    return cubit.onChangedText(text);
   }
 
-  /// Confirms the recipient already entered, as after Edit, where nothing is typed again.
+  /// Confirms the recipient entered on the recipient step.
   Future<void> confirmRecipient() => _toAmount(++_inputRevision);
 
   Future<void> _toAmount(int revision) async {
@@ -113,15 +107,10 @@ final class _SendPaymentSession {
     });
   }
 
-  Future<void> scan(String raw) async {
-    final revision = ++_inputRevision;
-    await cubit.onScannedPaymentRequest(raw);
-    if (!_disposed &&
-        revision == _inputRevision &&
-        supports(cubit.state) &&
-        cubit.state.step == SendStep.amount) {
-      amountFocus.requestFocus();
-    }
+  /// A scanned recipient stays on the recipient step, like a pasted one.
+  Future<void> scan(String raw) {
+    _inputRevision++;
+    return cubit.onScannedPaymentRequest(raw);
   }
 
   void edit() {
