@@ -42,50 +42,20 @@ void main() {
   }
 
   group('GetSpFeatureGateUsecase', () {
-    test('enabled only when superuser and dev mode are both true', () async {
-      expect(await gateWith(isSuperuser: true, isDevModeEnabled: true), isTrue);
-    });
-
-    test('disabled when dev mode is off', () async {
-      expect(
-        await gateWith(isSuperuser: true, isDevModeEnabled: false),
-        isFalse,
-      );
-    });
-
-    test('disabled when superuser is off', () async {
-      expect(
-        await gateWith(isSuperuser: false, isDevModeEnabled: true),
-        isFalse,
-      );
-    });
-
-    test('disabled when both are off', () async {
-      expect(
-        await gateWith(isSuperuser: false, isDevModeEnabled: false),
-        isFalse,
-      );
-    });
-
-    test('null superuser is treated as off', () async {
-      expect(
-        await gateWith(isSuperuser: null, isDevModeEnabled: true),
-        isFalse,
-      );
-    });
-
-    test('null dev mode is treated as off', () async {
-      expect(
-        await gateWith(isSuperuser: true, isDevModeEnabled: null),
-        isFalse,
-      );
-    });
-
-    test('both null is treated as off', () async {
-      expect(
-        await gateWith(isSuperuser: null, isDevModeEnabled: null),
-        isFalse,
-      );
-    });
+    // Silent Payments is for everyone: superuser and developer mode, set or
+    // not, never close the gate on a supported network.
+    for (final superuser in [true, false, null]) {
+      for (final devMode in [true, false, null]) {
+        test(
+          'enabled with superuser $superuser and dev mode $devMode',
+          () async {
+            expect(
+              await gateWith(isSuperuser: superuser, isDevModeEnabled: devMode),
+              isTrue,
+            );
+          },
+        );
+      }
+    }
   });
 }

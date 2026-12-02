@@ -31,9 +31,9 @@ void main() {
   );
 
   group('ScanSpWalletUsecase', () {
-    test('calls scanOnce exactly once on the repository', () async {
+    test('calls startScan exactly once on the repository', () async {
       when(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
@@ -43,7 +43,7 @@ void main() {
 
       expect(result, isA<Ok<void, SilentFailure>>());
       verify(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
@@ -51,10 +51,10 @@ void main() {
     });
 
     test(
-      'each execute() delegates to scanOnce (idempotent pass-through)',
+      'each execute() delegates to startScan (idempotent pass-through)',
       () async {
         when(
-          () => repository.scanOnce(
+          () => repository.startScan(
             startHeight: any(named: 'startHeight'),
             automatic: any(named: 'automatic'),
           ),
@@ -66,7 +66,7 @@ void main() {
         // Two calls => two delegations, one-to-one. The use case adds no
         // dedup/throttle of its own; it is a thin pass-through.
         verify(
-          () => repository.scanOnce(
+          () => repository.startScan(
             startHeight: any(named: 'startHeight'),
             automatic: any(named: 'automatic'),
           ),
@@ -74,10 +74,10 @@ void main() {
       },
     );
 
-    test('rethrows the exact error thrown by scanOnce', () async {
+    test('rethrows the exact error thrown by startScan', () async {
       final scanError = StateError('scan backend offline');
       when(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
@@ -87,16 +87,16 @@ void main() {
       await expectLater(usecase.execute(), throwsA(same(scanError)));
 
       verify(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
       ).called(1);
     });
 
-    test('does not touch any repository method other than scanOnce', () async {
+    test('does not touch any repository method other than startScan', () async {
       when(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
@@ -105,7 +105,7 @@ void main() {
       expect(await usecase.execute(), isA<Ok<void, SilentFailure>>());
 
       verify(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
@@ -116,9 +116,9 @@ void main() {
       verifyNoMoreInteractions(repository);
     });
 
-    test('forwards a chosen start height to scanOnce', () async {
+    test('forwards a chosen start height to startScan', () async {
       when(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
@@ -129,13 +129,13 @@ void main() {
         isA<Ok<void, SilentFailure>>(),
       );
 
-      verify(() => repository.scanOnce(startHeight: 800000, automatic: null))
+      verify(() => repository.startScan(startHeight: 800000, automatic: null))
           .called(1);
     });
 
     test('forwards an automatic admission untouched', () async {
       when(
-        () => repository.scanOnce(
+        () => repository.startScan(
           startHeight: any(named: 'startHeight'),
           automatic: any(named: 'automatic'),
         ),
@@ -147,7 +147,7 @@ void main() {
       );
 
       verify(
-        () => repository.scanOnce(startHeight: null, automatic: (revision: 7)),
+        () => repository.startScan(startHeight: null, automatic: (revision: 7)),
       ).called(1);
     });
   });

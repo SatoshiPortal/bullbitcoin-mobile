@@ -19,6 +19,7 @@ sealed class SpNotification {
     SpElectrumTx() ||
     SpReorg() ||
     SpScanCompleted() => true,
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
@@ -43,6 +44,7 @@ sealed class SpNotification {
     SpHeaderProgress() ||
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() => true,
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
@@ -67,6 +69,7 @@ sealed class SpNotification {
     SpHeaderProgressStarted(:final end) || SpHeaderProgress(:final end) => end,
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() ||
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
@@ -90,6 +93,7 @@ sealed class SpNotification {
   bool? get scanRunningAfter => switch (this) {
     SpScanStarted() => true,
     SpScanCompleted() || SpScanStopped() || SpScanFailed() => false,
+    SpScanStarting() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
     SpNewOutput() ||
@@ -109,10 +113,21 @@ sealed class SpNotification {
   };
 }
 
+/// bwk accepted a scan but has not reported it yet: it sends [SpScanStarted]
+/// only once it knows the range. Raised by the repository, not by bwk, so a
+/// screen that opens in between shows the scan as starting instead of idle.
+final class SpScanStarting extends SpNotification {
+  const SpScanStarting();
+}
+
 final class SpScanStarted extends SpNotification {
   final int from;
   final int to;
-  const SpScanStarted(this.from, this.to);
+
+  /// When the scan started, so a screen that joins later shows the real
+  /// elapsed time. bwk does not report it; the repository stamps it.
+  final DateTime? startedAt;
+  const SpScanStarted(this.from, this.to, {this.startedAt});
 }
 
 final class SpScanReceiveProgress extends SpNotification {
@@ -124,7 +139,11 @@ final class SpScanReceiveProgress extends SpNotification {
 final class SpScanSpendProgress extends SpNotification {
   final int current;
   final int end;
-  const SpScanSpendProgress(this.current, this.end);
+
+  /// Where the spend phase began, so a screen that joins later keeps the same
+  /// progress bar. bwk does not report it; the repository stamps it.
+  final int? from;
+  const SpScanSpendProgress(this.current, this.end, {this.from});
 }
 
 final class SpScanCompleted extends SpNotification {

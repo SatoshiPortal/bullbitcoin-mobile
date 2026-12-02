@@ -119,6 +119,56 @@ void main() {
   });
 
   test(
+    'a snapshot error cannot readmit Silent after a default change',
+    () async {
+      final h = _Home();
+      addTearDown(h.close);
+      expect(h.controller.isClosed, isFalse);
+      const network = BitcoinNetwork.mainnet;
+      const unavailable = Err<SilentWallet?, SilentFailure>(
+        SilentWalletSnapshotUnavailable(network),
+      );
+      void publishDefault(String id) {
+        h.source.publish(
+          snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet(
+              'a',
+              network: network,
+              isDefault: id == 'a',
+              balanceSat: 100,
+            ),
+            homeWallet(
+              'b',
+              network: network,
+              isDefault: id == 'b',
+              balanceSat: 200,
+            ),
+          ]),
+        );
+      }
+
+      h.silent.answer = Ok(silentWallet(3000, network: network));
+      publishDefault('a');
+      await flushEvents();
+      expect(h.controller.current.totalSat, 3300);
+
+      h.silent.hold = true;
+      h.silent.updates.add(const Ok(SilentSetupChanged()));
+      await flushEvents();
+      publishDefault('b');
+      await flushEvents();
+      expect(h.controller.current.showSilentCard, isFalse);
+      expect(h.silent.pending, hasLength(2));
+
+      h.silent.pending[1].complete(unavailable);
+      h.silent.pending[0].complete(Ok(silentWallet(4000, network: network)));
+      await flushEvents();
+      expect(h.controller.current.showSilentCard, isFalse);
+      expect(h.controller.current.totalSat, 300);
+    },
+  );
+
+  test(
     'Home ignores untagged balance notifications while gate is disabled',
     () async {
       final h = _Home();
@@ -267,6 +317,7 @@ void main() {
         visible: true,
         configured: true,
         balanceSat: 5000,
+        balanceUnavailable: false,
         loading: false,
       ));
       expect(silent.reads, 1);

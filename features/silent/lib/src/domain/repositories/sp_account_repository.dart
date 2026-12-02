@@ -92,8 +92,15 @@ abstract interface class SpAccountRepository {
   @useResult
   Result<BitcoinNetwork?, SilentFailure> network();
 
-  /// Latest header-store tip seen from header progress, or null if unknown.
+  /// Latest header-store tip seen from header progress or [refreshChainTip],
+  /// or null if unknown.
   int? chainTip();
+
+  /// Read the tip from the header store. bwk reports it only while catching
+  /// up two or more blocks, not after a restart or reconnect with a current
+  /// store, nor for each new block. Raises `SilentChainTipChanged` when it
+  /// moved up; does nothing without a session.
+  Future<void> refreshChainTip();
 
   /// Monotonic revision of the session and scan state. An automatic scan reads
   /// it before deciding, and the repository refuses to launch when the state
@@ -104,6 +111,16 @@ abstract interface class SpAccountRepository {
   /// A failed automatic scan in this session may be retried without granting
   /// automatic resumption across account reopen or process restart.
   bool get canRetryAutomaticScan;
+
+  /// With automatic scanning on, a scan does not end at the tip: the scanner
+  /// keeps watching for the next block and scans it. True while that scanner
+  /// is alive, in a pass or waiting for a block.
+  bool get isFollowingChain;
+
+  /// The scanner may no longer follow the chain: the app left the foreground,
+  /// or automatic scanning was turned off. Ends it when it is only waiting for
+  /// a block; a pass in flight finishes first, then ends it.
+  Future<void> stopFollowingWhenIdle();
 
   /// Latest block available from the live session's Blindbit server. Async: the
   /// tip is read over HTTP, not from the account's electrum cursor, which lags

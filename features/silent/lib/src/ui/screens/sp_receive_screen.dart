@@ -101,7 +101,9 @@ class _SpReusableAddressTab extends StatelessWidget {
               child: BullInfoCard(
                 title:
                     context.select(
-                      (SpCubit cubit) => cubit.state.isAutoScanEnabled,
+                      (SpCubit cubit) =>
+                          cubit.state.isAutoScanEnabled &&
+                          !cubit.state.isScanPaused,
                     )
                     ? context.silentLoc.silentScanAutoScanOn
                     : context.silentLoc.silentReceiveManualScanRequired,

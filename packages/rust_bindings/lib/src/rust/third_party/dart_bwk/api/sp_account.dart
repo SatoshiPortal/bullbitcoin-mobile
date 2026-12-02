@@ -253,6 +253,13 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// change address from the one shown on the Confirm page.
   Future<Uint8List> finalizePsbt({required TxSimulation simulation});
 
+  /// Height of the newest header the header store holds, `None` before it
+  /// holds one or without a header scanner. A local read, unlike
+  /// [`Self::block_height`]: bwk reports this tip only while it catches up
+  /// two or more blocks, so the app reads it. Not sync: a listener restart
+  /// holds the account lock across a blocking connect.
+  Future<int?> headerTip();
+
   Stream<SpNotification> init();
 
   bool isScanning();
@@ -342,6 +349,18 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// `stop_electrum` reclaims each listener's statuses store, so `start_electrum`
   /// reconnects + re-subscribes + re-syncs (re-detecting coins received away).
   Future<void> restartElectrum();
+
+  /// Starts the scanner in continuous mode: it scans up to the tip, then
+  /// keeps asking the Blindbit server for new blocks and scans each one as it
+  /// arrives, until `stop_scan` or a failure ends it. `start_height` applies
+  /// to the first pass only. Every pass reports like a one-shot scan
+  /// (`ScanStarted` .. `ScanCompleted`), and a scanner that starts already
+  /// caught up reports `ScanCompleted` alone.
+  ///
+  /// The app runs it while automatic scanning is on and the app is in front,
+  /// and stops it in the background: an idle scanner still asks the server
+  /// every two seconds.
+  Future<void> scanContinuous({int? startHeight});
 
   /// Starts a one-shot scan. The Dart ScanSpWalletUsecase accepts manual starts
   /// and foreground starts admitted by its wallet sync policy.

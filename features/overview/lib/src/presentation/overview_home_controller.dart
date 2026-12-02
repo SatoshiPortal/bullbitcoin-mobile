@@ -78,7 +78,7 @@ final class OverviewHomeController
   var _backupDismissed = false;
   var _silentVisible = false;
   var _silentConfigured = false;
-  var _silentBalanceSat = 0;
+  int? _silentBalanceSat = 0;
   var _silentLoading = false;
   var _backupChecksStarted = false;
 
@@ -90,6 +90,7 @@ final class OverviewHomeController
   var _backupReadVersion = 0;
   var _silentRetired = false;
   String? _publishedMembership;
+  var _publishedBitcoinDefaults = <(WalletKey, String?)>{};
   var _closed = false;
 
   /// [syncStarted] and [syncFinished] carry per-wallet sync activity;
@@ -279,6 +280,9 @@ final class OverviewHomeController
     }
     _status = snapshot.status;
     _wallets = snapshot.wallets;
+    final keys = {for (final wallet in _wallets) wallet.entry.key};
+    _syncing.removeWhere((key) => !keys.contains(key));
+    _updateSilent(snapshot);
     final defaults = {
       for (final wallet in _wallets)
         if (wallet.entry.isDefault) wallet.entry.key,
@@ -288,9 +292,6 @@ final class OverviewHomeController
       _physicalBackupNeeded = null;
       unawaited(_verifyBackup());
     }
-    final keys = {for (final wallet in _wallets) wallet.entry.key};
-    _syncing.removeWhere((key) => !keys.contains(key));
-    _updateSilent(snapshot);
     _publish();
   }
 
@@ -356,8 +357,10 @@ final class OverviewHomeController
       _silentHome.refresh((update) {
         if (_closed) return;
         _silentVisible = update.visible ?? _silentVisible;
+        _silentBalanceSat = update.balanceUnavailable && _silentVisible
+            ? null
+            : update.balanceSat ?? _silentBalanceSat;
         _silentConfigured = update.configured ?? _silentConfigured;
-        _silentBalanceSat = update.balanceSat ?? _silentBalanceSat;
         _silentLoading = update.loading;
         _publish();
       }),
@@ -443,6 +446,7 @@ final class OverviewHomeController
           _silentHome.catalogReplacing();
         }
         _publishedMembership = null;
+        _publishedBitcoinDefaults = {};
         _silentVisible = false;
         _silentConfigured = false;
         _silentBalanceSat = 0;
@@ -456,7 +460,25 @@ final class OverviewHomeController
           for (final wallet in snapshot.wallets)
             '${wallet.entry.key.id}|${wallet.entry.key.network}',
         ]..sort();
-        if (membership.join(',') == _publishedMembership) return;
+        final bitcoinDefaults = {
+          for (final wallet in snapshot.wallets)
+            if (wallet.entry.isDefault &&
+                wallet.entry.key.network is BitcoinNetwork)
+              (wallet.entry.key, wallet.entry.masterFingerprint?.hex),
+        };
+        final defaultChanged = !setEquals(
+          bitcoinDefaults,
+          _publishedBitcoinDefaults,
+        );
+        if (!defaultChanged && membership.join(',') == _publishedMembership) {
+          return;
+        }
+        if (defaultChanged) {
+          _publishedBitcoinDefaults = bitcoinDefaults;
+          _silentVisible = false;
+          _silentConfigured = false;
+          _silentBalanceSat = 0;
+        }
         _publishedMembership = membership.join(',');
         _silentHome.catalogPublished({
           for (final wallet in snapshot.wallets) wallet.entry.key.network.env,
@@ -517,7 +539,11 @@ final class OverviewHomeController
         _status == OverviewCatalogueStatus.unreadable) {
       return null;
     }
-    var total = (_silentVisible && _silentConfigured) ? _silentBalanceSat : 0;
+    final silentBalance = (_silentVisible && _silentConfigured)
+        ? _silentBalanceSat
+        : 0;
+    if (silentBalance == null) return null;
+    var total = silentBalance;
     for (final wallet in _wallets) {
       final balance = wallet.balanceSat;
       if (balance == null) return null;
@@ -549,7 +575,9 @@ final class OverviewHomeController
       _knownBalanceSat() > 0;
 
   int _knownBalanceSat() {
-    var total = (_silentVisible && _silentConfigured) ? _silentBalanceSat : 0;
+    var total = (_silentVisible && _silentConfigured)
+        ? (_silentBalanceSat ?? 0)
+        : 0;
     for (final wallet in _wallets) {
       total += wallet.balanceSat ?? 0;
     }

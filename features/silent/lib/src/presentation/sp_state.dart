@@ -54,7 +54,12 @@ sealed class SpState with _$SpState {
 
     // Scan progress
     @Default(false) bool isScanning,
+    // The scan lost the server and waits for the automatic retry. It still
+    // counts as scanning: Stop stays available and nothing else may start.
+    @Default(false) bool isReconnecting,
+    @Default(false) bool isStoppingScan,
     @Default(false) bool hasPendingScan,
+    @Default(false) bool isScanPaused,
     // Which phase the current scan is in (receive then spend); null when idle.
     SpScanPhase? scanPhase,
     // Start of the current scan (for the live elapsed timer); null when idle.
@@ -83,7 +88,10 @@ sealed class SpState with _$SpState {
   }) = _SpState;
   const SpState._();
 
-  Sats get totalBalance => balance?.totalUnifiedSat ?? Sats.zero;
+  bool get canStopScan => isScanning && !isStoppingScan;
+
+  bool get hasScanProgress =>
+      scanFrom != null && scanCurrent != null && scanTo != null;
 
   double get scanProgress =>
       // A phase's current can briefly sit outside [from, to] at a transition,

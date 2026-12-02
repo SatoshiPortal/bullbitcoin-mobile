@@ -46,13 +46,6 @@ use crate::frb_generated::StreamSink;
 #[cfg(feature = "bull_sdk")]
 use crate::frb_generated::SpStreamSinkExt as _;
 
-// Prevent anyone from enabling continuous-scan mode across the FRB boundary.
-#[cfg(feature = "continuous-scan")]
-compile_error!(
-    "ScanMode::Continuous is intentionally not exposed across FRB. \
-     Removing this guard requires a deliberate design change."
-);
-
 // First mainnet block served by BlindBit's Silent Payments filters.
 const MAINNET_SCAN_MINIMUM: u32 = 709_656;
 
@@ -740,13 +733,56 @@ impl SpAccount {
             // the Sender drops, and `rx.recv_timeout` would return Disconnected
             // — but we cannot rely on that alone because the JoinHandle is
             // joined from Drop while the strong Arc count is still >0.
+            // Whether the scan pass under way has reported its end. A continuous
+            // scanner that starts already caught up never starts a pass: it only
+            // says it is waiting for blocks, which the app is told as a
+            // completed pass, as a one-shot scan with nothing to do reports.
+            let mut pass_completed = true;
+            // A continuous scanner that ends on a failure reports a stop right
+            // after it. The app takes a stop for the user's Stop, which cancels
+            // its retry, so only the failure is passed on.
+            let mut failed = false;
             'outer: loop {
                 if shutdown.load(Ordering::Acquire) {
                     break;
                 }
                 match rx.recv_timeout(Duration::from_millis(50)) {
                     Ok(n) => {
-                        for mapped in map_notification(n, &inner_arc) {
+                        let mut caught_up = false;
+                        let mut stop_after_failure = false;
+                        if let notification::Notification::Sp(sp) = &n {
+                            match sp {
+                                notification::SpNotification::StartingScan
+                                | notification::SpNotification::ScanStarted { .. } => {
+                                    pass_completed = false;
+                                    failed = false;
+                                }
+                                notification::SpNotification::FailStartScanning { .. }
+                                | notification::SpNotification::FailScan { .. } => {
+                                    failed = true;
+                                }
+                                notification::SpNotification::ScanStopped { .. } => {
+                                    stop_after_failure = failed;
+                                    failed = false;
+                                }
+                                notification::SpNotification::ScanCompleted => {
+                                    pass_completed = true;
+                                }
+                                notification::SpNotification::WaitingForBlocks { .. } => {
+                                    caught_up = !pass_completed;
+                                    pass_completed = true;
+                                }
+                                _ => {}
+                            }
+                        }
+                        let mut mapped = map_notification(n, &inner_arc);
+                        if stop_after_failure {
+                            mapped.clear();
+                        }
+                        if caught_up {
+                            mapped.push(SpNotification::ScanCompleted);
+                        }
+                        for mapped in mapped {
                             if thread_sink.add(mapped).is_err() {
                                 break 'outer;
                             }
@@ -933,12 +969,39 @@ impl SpAccount {
     /// every OneShot run, so a stale `true` from a previous cancel does
     /// not affect subsequent scans.
     pub fn scan_once(&self, start_height: Option<u32>) -> Result<(), SpError> {
+        self.launch_scan(sp_account::ScanMode::OneShot, start_height)
+    }
+
+    /// Starts the scanner in continuous mode: it scans up to the tip, then
+    /// keeps asking the Blindbit server for new blocks and scans each one as it
+    /// arrives, until `stop_scan` or a failure ends it. `start_height` applies
+    /// to the first pass only. Every pass reports like a one-shot scan
+    /// (`ScanStarted` .. `ScanCompleted`), and a scanner that starts already
+    /// caught up reports `ScanCompleted` alone.
+    ///
+    /// The app runs it while automatic scanning is on and the app is in front,
+    /// and stops it in the background: an idle scanner still asks the server
+    /// every two seconds.
+    pub fn scan_continuous(&self, start_height: Option<u32>) -> Result<(), SpError> {
+        self.launch_scan(sp_account::ScanMode::Continuous, start_height)
+    }
+
+    fn launch_scan(
+        &self,
+        mode: sp_account::ScanMode,
+        start_height: Option<u32>,
+    ) -> Result<(), SpError> {
         // Explicitly clear the cancel flag here too, even though bwk_sp's
         // scan_oneshot resets it: this guards against the edge case where
         // a previous `dispose()` flipped the flag and a brand-new
         // SpAccount is being scanned. Cheap relaxed store.
         self.scan_cancel.store(false, Ordering::Relaxed);
         let mut g = lock_inner(&self.inner)?;
+        // bwk keeps the handle of a scanner that ended and refuses a continuous
+        // start while it holds one. Joining an ended scanner returns at once.
+        if matches!(mode, sp_account::ScanMode::Continuous) && !g.is_scanning() {
+            g.stop_scan();
+        }
         // A legacy account may have a persisted birthday below the filter
         // range. Retain native resume behavior for cursors already in range.
         let start_height = match (self.mainnet_birthday, start_height) {
@@ -950,15 +1013,14 @@ impl SpAccount {
             },
             (None, height) => height,
         };
-        g.start_scan(sp_account::ScanMode::OneShot, start_height)
-            .map_err(|e| match e {
-                // Preserved as a variant: callers skip a redundant start
-                // instead of matching on the message.
-                sp_account::AccountError::ScannerAlreadyRunning => SpError::ScannerAlreadyRunning,
-                other => SpError::Other {
-                    message: other.to_string(),
-                },
-            })
+        g.start_scan(mode, start_height).map_err(|e| match e {
+            // Preserved as a variant: callers skip a redundant start
+            // instead of matching on the message.
+            sp_account::AccountError::ScannerAlreadyRunning => SpError::ScannerAlreadyRunning,
+            other => SpError::Other {
+                message: other.to_string(),
+            },
+        })
     }
 
     /// Cooperatively cancel an in-flight `scan_once`. Returns immediately
@@ -993,6 +1055,17 @@ impl SpAccount {
                 label: None,
             })
             .collect())
+    }
+
+    /// Height of the newest header the header store holds, `None` before it
+    /// holds one or without a header scanner. A local read, unlike
+    /// [`Self::block_height`]: bwk reports this tip only while it catches up
+    /// two or more blocks, so the app reads it. Not sync: a listener restart
+    /// holds the account lock across a blocking connect.
+    pub fn header_tip(&self) -> Result<Option<u32>, String> {
+        Ok(lock_inner(&self.inner)?
+            .header_store()
+            .and_then(|store| store.tip()))
     }
 
     #[frb(sync)]

@@ -8,6 +8,7 @@ import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -69,7 +70,7 @@ void main() {
     await cubit.load();
     await cubit.scan(startHeight: 800000);
     notifController.add(const SpScanStarted(800000, 850000));
-    notifController.add(const SpScanFailed(SilentBackendUnreachable()));
+    notifController.add(const SpScanFailed(SilentUnexpected('boom')));
     await Future<void>.delayed(Duration.zero);
 
     await cubit.retryScan();
@@ -82,9 +83,9 @@ void main() {
 
   test('a resumed scan clears the error from the previous attempt', () async {
     await cubit.load();
-    notifController.add(const SpScanFailed(SilentBackendUnreachable()));
+    notifController.add(const SpScanFailed(SilentUnexpected('boom')));
     await Future<void>.delayed(Duration.zero);
-    expect(cubit.state.error, isA<SilentBackendUnreachable>());
+    expect(cubit.state.error, isA<SilentUnexpected>());
 
     notifController.add(const SpScanStarted(810000, 850000));
     notifController.add(const SpScanCompleted());
@@ -375,8 +376,203 @@ void main() {
   test('stopScan() invokes StopSpScanUsecase.execute', () async {
     when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
     await cubit.load();
+    notifController.add(const SpScanStarted(1, 10));
+    await pumpEventQueue();
 
     await cubit.stopScan();
+
+    verify(() => stopUsecase.execute()).called(1);
+  });
+
+  test('a tip read from the header store reaches the status', () async {
+    await cubit.load();
+    expect(cubit.state.chainTip, isNull);
+
+    harness.updates.add(const SilentChainTipChanged(978377));
+    await pumpEventQueue();
+
+    expect(cubit.state.chainTip, 978377);
+  });
+
+  group('a scan that lost the server', () {
+    Future<void> loseServer() async {
+      await cubit.load();
+      notifController.add(const SpScanStarted(800000, 850000));
+      notifController.add(const SpScanReceiveProgress(810000, 850000));
+      notifController.add(const SpScanFailed(SilentBackendUnreachable('io')));
+      await pumpEventQueue();
+    }
+
+    test('shows as reconnecting, not as an error', () async {
+      await loseServer();
+
+      expect(cubit.state.isReconnecting, isTrue);
+      expect(cubit.state.isScanning, isTrue);
+      expect(cubit.state.error, isNull);
+      expect(cubit.state.canStopScan, isTrue);
+      // The bar stays where the scan got to.
+      expect(cubit.state.scanCurrent, 810000);
+    });
+
+    test('stays reconnecting until the server answers', () async {
+      await loseServer();
+
+      // The retry is under way, but the server has not answered yet.
+      notifController.add(const SpScanStarting());
+      await pumpEventQueue();
+      expect(cubit.state.isReconnecting, isTrue);
+      expect(cubit.state.scanCurrent, 810000);
+
+      notifController.add(const SpScanStarted(810001, 850000));
+      await pumpEventQueue();
+      expect(cubit.state.isReconnecting, isFalse);
+      expect(cubit.state.isScanning, isTrue);
+      expect(cubit.state.scanCurrent, 810001);
+    });
+
+    test('carries on the same bar and timer once it reconnects', () async {
+      await loseServer();
+      final startedAt = cubit.state.scanStartTime;
+      expect(startedAt, isNotNull);
+
+      notifController.add(
+        SpScanStarted(
+          810001,
+          850500,
+          startedAt: startedAt!.add(const Duration(seconds: 30)),
+        ),
+      );
+      await pumpEventQueue();
+
+      // Measured from where the scan began, not from the resume point.
+      expect(cubit.state.scanFrom, 800000);
+      expect(cubit.state.scanCurrent, 810001);
+      expect(cubit.state.scanTo, 850500);
+      expect(cubit.state.scanStartTime, startedAt);
+    });
+
+    test('a new scan after it was stopped starts its own bar', () async {
+      when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
+      await loseServer();
+      await cubit.stopScan();
+      await pumpEventQueue();
+
+      notifController.add(const SpScanStarted(810001, 850000));
+      await pumpEventQueue();
+
+      expect(cubit.state.scanFrom, 810001);
+    });
+
+    test('shows the error when automatic scanning is off', () async {
+      await cubit.setAutoScanEnabled(isEnabled: false);
+      await loseServer();
+
+      expect(cubit.state.isReconnecting, isFalse);
+      expect(cubit.state.isScanning, isFalse);
+      expect(cubit.state.error, isA<SilentBackendUnreachable>());
+    });
+
+    test('turning automatic scanning off leaves it interrupted', () async {
+      await loseServer();
+
+      await cubit.setAutoScanEnabled(isEnabled: false);
+
+      expect(cubit.state.isReconnecting, isFalse);
+      expect(cubit.state.isScanning, isFalse);
+    });
+
+    test('Stop pauses it without waiting for a stop report', () async {
+      when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
+      await loseServer();
+      // The wallet read that follows the stop cannot be relied on to say so.
+      when(() => loadUsecase.execute())
+          .thenAnswer((_) async => const Err(SilentUnexpected('read failed')));
+
+      await cubit.stopScan();
+      await pumpEventQueue();
+
+      verify(() => stopUsecase.execute()).called(1);
+      expect(cubit.state.isReconnecting, isFalse);
+      expect(cubit.state.isScanning, isFalse);
+      expect(cubit.state.isStoppingScan, isFalse);
+      expect(cubit.state.isScanPaused, isTrue);
+      expect(cubit.state.hasPendingScan, isTrue);
+    });
+  });
+
+  test('a scan this screen did not launch shows as starting', () async {
+    // An automatic scan, or one launched before this screen opened, that bwk
+    // has accepted but not reported yet.
+    await cubit.load();
+    notifController.add(const SpScanStarting());
+    await pumpEventQueue();
+
+    expect(cubit.state.isScanning, isTrue);
+    expect(cubit.state.scanPhase, isNull);
+    expect(cubit.state.hasScanProgress, isFalse);
+    expect(cubit.state.canStopScan, isTrue);
+
+    notifController.add(const SpScanStarted(1, 10));
+    await pumpEventQueue();
+    expect(cubit.state.scanPhase, SpScanPhase.receive);
+    expect(cubit.state.scanFrom, 1);
+  });
+
+  test('Stop shows as stopping, then paused once the scan stops', () async {
+    final stop = Completer<Result<void, SilentFailure>>();
+    when(() => stopUsecase.execute()).thenAnswer((_) => stop.future);
+    // The wallet read that follows the stop cannot be relied on to say so.
+    await cubit.load();
+    when(() => loadUsecase.execute())
+        .thenAnswer((_) async => const Err(SilentUnexpected('read failed')));
+    notifController.add(const SpScanStarted(1, 10));
+    await pumpEventQueue();
+
+    final stopping = cubit.stopScan();
+    expect(cubit.state.isStoppingScan, isTrue);
+    expect(cubit.state.canStopScan, isFalse);
+    stop.complete(const Ok(null));
+    await stopping;
+    notifController.add(const SpScanStopped());
+    await pumpEventQueue();
+
+    expect(cubit.state.isScanning, isFalse);
+    expect(cubit.state.isStoppingScan, isFalse);
+    expect(cubit.state.isScanPaused, isTrue);
+    expect(cubit.state.hasPendingScan, isTrue);
+  });
+
+  test('a scan that completes despite Stop is not left paused', () async {
+    when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
+    await cubit.load();
+    when(() => loadUsecase.execute())
+        .thenAnswer((_) async => const Err(SilentUnexpected('read failed')));
+    notifController.add(const SpScanStarted(1, 10));
+    await pumpEventQueue();
+
+    await cubit.stopScan();
+    notifController.add(const SpScanCompleted());
+    await pumpEventQueue();
+
+    expect(cubit.state.isScanning, isFalse);
+    expect(cubit.state.isStoppingScan, isFalse);
+    expect(cubit.state.isScanPaused, isFalse);
+    expect(cubit.state.hasPendingScan, isFalse);
+  });
+
+  test('Stop tapped while the launch is in flight stops it after', () async {
+    final launch = Completer<Result<void, SilentFailure>>();
+    when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
+        .thenAnswer((_) => launch.future);
+    when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
+    await cubit.load();
+
+    final scanning = cubit.scan();
+    await cubit.stopScan();
+    expect(cubit.state.isStoppingScan, isTrue);
+    verifyNever(() => stopUsecase.execute());
+    launch.complete(const Ok(null));
+    await scanning;
 
     verify(() => stopUsecase.execute()).called(1);
   });
@@ -455,16 +651,24 @@ void main() {
       expect(cubit.state.error, isNotNull);
     });
 
-    test('stopScan() is idempotent across repeated calls', () async {
-      when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
-      await cubit.load();
+    test(
+      'stopScan() ignores a second tap while the request is in flight',
+      () async {
+        final stop = Completer<Result<void, SilentFailure>>();
+        when(() => stopUsecase.execute()).thenAnswer((_) => stop.future);
+        await cubit.load();
+        notifController.add(const SpScanStarted(1, 10));
+        await pumpEventQueue();
 
-      await cubit.stopScan();
-      await cubit.stopScan();
+        final first = cubit.stopScan();
+        await cubit.stopScan();
+        stop.complete(const Ok(null));
+        await first;
 
-      verify(() => stopUsecase.execute()).called(2);
-      expect(cubit.state.error, isNull);
-    });
+        verify(() => stopUsecase.execute()).called(1);
+        expect(cubit.state.error, isNull);
+      },
+    );
 
     test('stopScan() exposes a failure so the user can retry Stop', () async {
       when(() => stopUsecase.execute()).thenAnswer(
@@ -472,6 +676,8 @@ void main() {
             const Err<void, SilentFailure>(SilentUnexpected('stop failed')),
       );
       await cubit.load();
+      notifController.add(const SpScanStarted(1, 10));
+      await pumpEventQueue();
 
       await cubit.stopScan();
 
@@ -483,6 +689,8 @@ void main() {
       () async {
         when(() => stopUsecase.execute()).thenThrow(StateError('stop failed'));
         await cubit.load();
+        notifController.add(const SpScanStarted(1, 10));
+        await pumpEventQueue();
 
         await expectLater(cubit.stopScan(), throwsStateError);
         expect(cubit.state.error, isNull);

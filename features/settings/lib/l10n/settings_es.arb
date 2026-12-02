@@ -168,7 +168,6 @@
   "settingsErrorSavingSetting": "No se pudo guardar ese ajuste. Por favor, inténtelo de nuevo.",
   "settingsErrorConsentNotGiven": "Este ajuste necesita su confirmación antes de poder cambiarse.",
   "settingsErrorLoadingLogs": "No se pudieron preparar los registros de diagnóstico. Por favor, inténtelo de nuevo.",
-  "settingsDevModeSpRevokeFailed": "No se pudo eliminar por completo la billetera Silent Payments. Está desactivada y no se puede volver a cargar. Vuelve a desactivar el modo desarrollador para reintentarlo.",
   "settingsSearchTorKeywords": "proxy Tor|Orbot|enrutamiento onion|Tor integrado|red de privacidad|socks5|anónimo",
   "settingsPayjoinUsersSection": "Con otros usuarios",
   "settingsPayjoinSendLabel": "Enviar",

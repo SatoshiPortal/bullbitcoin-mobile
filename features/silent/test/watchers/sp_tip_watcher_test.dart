@@ -47,6 +47,7 @@ void main() {
         .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
     when(() => syncUsecase.execute(resumeOnly: true))
         .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
+    when(() => syncUsecase.stopFollowing()).thenAnswer((_) async {});
     watcher = SpTipWatcher(
       watchSpUpdatesUsecase: watchUsecase,
       syncSpWalletUsecase: syncUsecase,
@@ -178,10 +179,59 @@ void main() {
       async.elapse(const Duration(seconds: 8));
       expect(retries, 3);
 
-      // Three attempts is the budget: a wallet whose server stays down waits
-      // for the next tip or foreground instead of polling forever.
+      // Three attempts is the budget for a failure that is not a lost
+      // server: it waits for the next tip or foreground instead of looping.
       async.elapse(const Duration(minutes: 5));
       expect(retries, 3);
+    });
+  });
+
+  test('a scan that lost the server is retried until it gets through', () {
+    fakeAsync((async) {
+      setUpRetries();
+      watcher.start();
+
+      // Each retry reaches the server, which is still down.
+      void failAgain() => pushNotification(
+        const SpScanFailed(SilentBackendUnreachable('down')),
+      );
+      failAgain();
+      for (final seconds in [2, 4, 8, 8, 8, 8, 8]) {
+        final before = retries;
+        async.elapse(Duration(seconds: seconds));
+        expect(retries, before + 1, reason: 'retry after $seconds s');
+        failAgain();
+        async.flushMicrotasks();
+      }
+
+      // Back online: the scan runs and completes, and nothing more is queued.
+      pushNotification(const SpScanCompleted());
+      async.elapse(const Duration(minutes: 5));
+      expect(retries, 7);
+    });
+  });
+
+  test('the scanner stops in the background and a sync restarts it', () {
+    fakeAsync((async) {
+      var syncs = 0;
+      when(() => syncUsecase.execute()).thenAnswer((_) async {
+        syncs++;
+        return const Ok<void, SilentFailure>(null);
+      });
+      watcher.start();
+
+      // Nothing polls: the scanner watches for blocks by itself.
+      async.elapse(const Duration(minutes: 3));
+      expect(syncs, 0);
+
+      foreground.add(false);
+      async.flushMicrotasks();
+      verify(() => syncUsecase.stopFollowing()).called(1);
+      expect(syncs, 0);
+
+      foreground.add(true);
+      async.flushMicrotasks();
+      expect(syncs, 1);
     });
   });
 

@@ -13,6 +13,15 @@ abstract final class SpNotificationMapper {
     bwk.HeaderProgressPhase.initialSync => SpHeaderValidationPhase.initialSync,
   };
 
+  /// bwk reports every scan failure as text. Its Blindbit client prefixes a
+  /// failed request (no network, timeout, error status) or a dropped response
+  /// with these, so those read as the server being out of reach.
+  static SilentFailure _scanFailure(String message) =>
+      message.startsWith('HTTP GET failed:') ||
+          message.startsWith('failed to read response body:')
+      ? SilentBackendUnreachable(message)
+      : SilentUnexpected(message);
+
   static SpNotification toDomain(bwk.SpNotification n) => switch (n) {
     bwk.SpNotification_ScanStarted(:final from, :final to) => SpScanStarted(
       from,
@@ -25,7 +34,7 @@ abstract final class SpNotificationMapper {
     bwk.SpNotification_ScanCompleted() => const SpScanCompleted(),
     bwk.SpNotification_ScanStopped() => const SpScanStopped(),
     bwk.SpNotification_ScanFailed(:final message) => SpScanFailed(
-      SilentUnexpected(message),
+      _scanFailure(message),
     ),
     bwk.SpNotification_NewOutput(:final outpoint, :final amountSat) =>
       SpNewOutput(outpoint, Sats(amountSat)),

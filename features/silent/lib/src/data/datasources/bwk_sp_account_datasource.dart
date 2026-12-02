@@ -91,6 +91,8 @@ class BwkSpAccountDatasource {
 
   int? lastScannedHeight() => _live.lastScannedHeight();
 
+  Future<int?> headerTip() => _live.headerTip();
+
   Future<String> newTaprootAddress() => _live.newTaprootAddress();
 
   Future<List<SpPaymentView>> unifiedHistory() => _live.unifiedHistory();
@@ -102,9 +104,12 @@ class BwkSpAccountDatasource {
   Future<void> scanOnce({int? startHeight}) =>
       _live.scanOnce(startHeight: startHeight);
 
+  Future<void> scanContinuous({int? startHeight}) =>
+      _live.scanContinuous(startHeight: startHeight);
+
   Future<void> stopScan() => _live.stopScan();
 
-  void clearScanState() => _live.clearScanState();
+  Future<void> clearScanState() => _live.clearScanState();
 
   int minBirthdayHeight() => _live.minBirthdayHeight();
 

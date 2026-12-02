@@ -1,8 +1,14 @@
+import 'package:primitives/primitives.dart';
+import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/get_sp_auto_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/set_sp_auto_scan_usecase.dart';
+import 'package:silent/src/domain/usecases/sync_sp_wallet_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../sp_fakes.dart';
+
+class _MockSyncSpWalletUsecase extends Mock implements SyncSpWalletUsecase {}
 
 void main() {
   late FakeSpAutoScanRepository repo;
@@ -50,5 +56,39 @@ void main() {
     await repo.warmUp();
 
     expect(getUsecase.execute(), isTrue);
+  });
+
+  group('the scan starts with the setting', () {
+    late _MockSyncSpWalletUsecase sync;
+
+    setUp(() {
+      sync = _MockSyncSpWalletUsecase();
+      when(() => sync.execute()).thenAnswer((_) async => const Ok(null));
+      setUsecase = SetSpAutoScanUsecase(repository: repo, sync: sync);
+    });
+
+    test('turning it on runs a sync right away', () async {
+      await setUsecase.execute(isEnabled: false);
+
+      await setUsecase.execute(isEnabled: true);
+
+      verify(() => sync.execute()).called(1);
+    });
+
+    test('turning it off runs none', () async {
+      await setUsecase.execute(isEnabled: false);
+
+      verifyNever(() => sync.execute());
+    });
+
+    test('a failed sync does not fail the setting', () async {
+      when(() => sync.execute())
+          .thenAnswer((_) async => const Err(SilentScanBusy('busy')));
+
+      final result = await setUsecase.execute(isEnabled: true);
+
+      expect(result, isA<Ok<void, SilentFailure>>());
+      expect(getUsecase.execute(), isTrue);
+    });
   });
 }

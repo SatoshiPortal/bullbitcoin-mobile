@@ -25,7 +25,7 @@ class WalletCard extends StatelessWidget {
   final Color tagColor;
   final String title;
   final String description;
-  final int balanceSat;
+  final int? balanceSat;
   final bool isSyncing;
   final void Function()? onTap;
 
@@ -125,31 +125,35 @@ class WalletCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      const Gap(4),
-      ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.5,
+      if (balanceSat case final balance?) ...[
+        const Gap(4),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.5,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: showFiat
+                ? FiatAmountText.quote(
+                    balance,
+                    hideAmounts:
+                        BullAmountScope.maybeOf(context)
+                            ?.snapshot
+                            .hideAmounts ??
+                        true,
+                    style: style,
+                    color: color,
+                  )
+                : BullAmount.signedSats(
+                    balance,
+                    interactive: false,
+                    style: style,
+                    color: color,
+                  ),
+          ),
         ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerRight,
-          child: showFiat
-              ? FiatAmountText.quote(
-                  balanceSat,
-                  hideAmounts:
-                      BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ??
-                      true,
-                  style: style,
-                  color: color,
-                )
-              : BullAmount.signedSats(
-                  balanceSat,
-                  interactive: false,
-                  style: style,
-                  color: color,
-                ),
-        ),
-      ),
+      ],
     ],
   );
 }

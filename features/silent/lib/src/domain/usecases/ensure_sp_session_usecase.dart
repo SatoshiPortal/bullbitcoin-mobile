@@ -76,7 +76,7 @@ class EnsureSpSessionUsecase {
         case Ok():
           break;
       }
-      return _snapshot(config);
+      return _snapshot(config, allowDuringTeardown: allowDuringTeardown);
     }
     // Share native establishment, but each caller revalidates its own captured
     // config after waiting. Another caller's admitted context is not ours.
@@ -97,13 +97,14 @@ class EnsureSpSessionUsecase {
       case Ok(value: null):
         return const Ok(null);
       case Ok():
-        return _snapshot(config);
+        return _snapshot(config, allowDuringTeardown: allowDuringTeardown);
     }
   }
 
   Future<Result<SilentWallet?, SilentFailure>> _snapshot(
-    SpBackendConfig config,
-  ) async {
+    SpBackendConfig config, {
+    required bool allowDuringTeardown,
+  }) async {
     switch (_repository.network()) {
       case Err(:final failure):
         return Err(failure);
@@ -116,8 +117,13 @@ class EnsureSpSessionUsecase {
     if (!await _getSpFeatureGateUsecase.execute(config: config)) {
       return const Err(SilentUnsupportedNetwork());
     }
+    if (!allowDuringTeardown && _repository.teardownInProgress) {
+      return const Ok(null);
+    }
     return switch (snapshot) {
-      Err(:final failure) => Err(failure),
+      Err(:final failure) => Err(
+        SilentWalletSnapshotUnavailable(config.network, failure.logMessage),
+      ),
       Ok(value: final wallet) => Ok(
         SilentWallet(
           network: config.network,
@@ -188,6 +194,6 @@ class EnsureSpSessionUsecase {
       minScanAmountSat: config.minScanAmountSat,
     );
     if (created case Err(:final failure)) return Err(failure);
-    return _snapshot(config);
+    return _snapshot(config, allowDuringTeardown: allowDuringTeardown);
   }
 }

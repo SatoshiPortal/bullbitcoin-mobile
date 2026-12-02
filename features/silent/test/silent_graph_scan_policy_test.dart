@@ -31,7 +31,7 @@ import 'package:secrets/testing.dart' show unlockedSessionAuthority;
 // Real-wiring SP scan policy. Unlike the cubit-only cubit_scan_test,
 // this boots the SpCubit through the actual graph (LoadSpWalletData
 // -> EnsureSpSession -> the account repository port) with ONLY the outbound
-// repository port faked. FakeSpAccountRepository counts every scanOnce reaching
+// repository port faked. FakeSpAccountRepository counts every startScan reaching
 // the Rust boundary, so an accidental auto-scan anywhere in that chain trips the
 // counter. Every case runs under fakeAsync and elapses a window wide enough for
 // any stray timer- or lifecycle-driven scan to have fired.
@@ -137,20 +137,20 @@ void main() {
         );
         await cubit.load();
         await cubit.scan();
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
         expect(fakeRepo.createCount, 0);
         expect(fakeRepo.hasSession, isTrue);
       },
     );
 
-    test('load() through the real graph never reaches scanOnce', () {
+    test('load() through the real graph never reaches startScan', () {
       fakeAsync((async) {
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
 
         unawaited(cubit.load());
         async.elapse(settleWindow);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
@@ -171,20 +171,20 @@ void main() {
         fakeRepo.emitNotification(const SpScanCompleted());
         async.elapse(settleWindow);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
-    test('only an explicit user scan() reaches scanOnce, exactly once', () {
+    test('only an explicit user scan() reaches startScan, exactly once', () {
       fakeAsync((async) {
         unawaited(cubit.load());
         async.elapse(settleWindow);
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
 
         unawaited(cubit.scan());
         async.elapse(settleWindow);
 
-        expect(fakeRepo.scanOnceCount, 1);
+        expect(fakeRepo.startScanCount, 1);
       });
     });
   });
@@ -202,7 +202,7 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
@@ -213,7 +213,7 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
@@ -224,7 +224,7 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 1);
+        expect(fakeRepo.startScanCount, 1);
       });
     });
 
@@ -242,7 +242,7 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
@@ -255,7 +255,7 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 1);
+        expect(fakeRepo.startScanCount, 1);
       });
     });
   });

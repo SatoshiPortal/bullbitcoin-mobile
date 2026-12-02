@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:primitives/primitives.dart';
+import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/entities/sp_notif_log.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_update.dart';
@@ -12,20 +14,30 @@ import 'package:bull_logger/bull_logger.dart';
 /// Re-runs the SP sync when the chain tip lands, and retries a foreground scan
 /// that failed.
 ///
+/// With automatic scanning on, the scanner the sync starts keeps watching for
+/// new blocks by itself. It asks the server every two seconds while it waits,
+/// so it is stopped when the app leaves the foreground and started again by
+/// the sync on return.
+///
 /// A sync tick judges the scan policy with whatever tip it has, and at app start
 /// it usually runs before the header store has reported one, so it declines and
 /// nothing would resume the scan until the next foreground. Watching for the tip
 /// keeps that decision from depending on which finishes first.
 ///
-/// Both jobs are foreground-only: bwk's scan holds the account lock, and a
-/// backgrounded process can be frozen or killed mid-scan. A scan that fails
-/// while the app is in front is retried a bounded number of times with a
-/// growing delay, then left alone until the next tip or foreground.
+/// Both jobs are foreground-only: a backgrounded process can be frozen or
+/// killed mid-scan. A scan that fails
+/// while the app is in front is retried with a growing delay. One that lost the
+/// server is retried until it gets through, since the scan screen shows it as
+/// reconnecting; any other failure is retried a bounded number of times, then
+/// left alone until the next tip or foreground.
 class SpTipWatcher {
-  /// Three attempts, at 2 s, 4 s and 8 s: long enough to ride out a dropped
-  /// connection or a server restart, short enough to give up before the user
-  /// wonders whether the app is stuck.
+  /// Three attempts, at 2 s, 4 s and 8 s, for a failure that is not a lost
+  /// server: one that keeps failing the same way would otherwise loop.
   static const int _maxRetries = 3;
+
+  /// The delay doubles from 2 s up to 8 s: a retry costs the server one small
+  /// request, and the scan picks up within seconds of the network returning.
+  static const int _maxDelayDoublings = 2;
 
   final WatchSpUpdatesUsecase _watchSpUpdatesUsecase;
   final SyncSpWalletUsecase _syncSpWalletUsecase;
@@ -55,8 +67,10 @@ class SpTipWatcher {
         .updates
         .listen((line) {
           switch (line.notification) {
-            case SpScanFailed():
-              _scheduleRetry();
+            case SpScanFailed(:final failure):
+              _scheduleRetry(
+                untilConnected: failure is SilentBackendUnreachable,
+              );
             case SpScanCompleted() || SpScanStopped():
               _resetRetry();
             default:
@@ -90,14 +104,20 @@ class SpTipWatcher {
     if (foreground == _foreground) return;
     _foreground = foreground;
     _resetRetry();
-    // The normal wallet sync also runs on resume. A deferred retry covers the
-    // case where that tick saw a still-running scan before the failure arrived.
-    if (foreground) _scheduleRetry();
+    if (!foreground) {
+      unawaited(_syncSpWalletUsecase.stopFollowing());
+      return;
+    }
+    unawaited(_sync());
+    // A deferred retry covers the case where that tick saw a still-running
+    // scan before the failure arrived.
+    _scheduleRetry();
   }
 
-  void _scheduleRetry() {
-    if (!_foreground || _retry != null || _attempts >= _maxRetries) return;
-    final delay = Duration(seconds: 2 << _attempts);
+  void _scheduleRetry({bool untilConnected = false}) {
+    if (!_foreground || _retry != null) return;
+    if (!untilConnected && _attempts >= _maxRetries) return;
+    final delay = Duration(seconds: 2 << min(_attempts, _maxDelayDoublings));
     _retry = Timer(delay, () {
       _retry = null;
       _attempts++;

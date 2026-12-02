@@ -1,4 +1,4 @@
-import 'package:primitives/primitives.dart' show Failure;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, Failure;
 
 /// Closed set of every failure the Silent Payments feature surfaces to the
 /// user. `sealed` keeps it closed (exhaustive switches; no foreign variants).
@@ -7,16 +7,6 @@ import 'package:primitives/primitives.dart' show Failure;
 /// logs ONLY and MUST never reach the UI.
 sealed class SilentFailure extends Failure {
   const SilentFailure([super.logMessage]);
-}
-
-/// Setup/load gate: Silent Payments needs superuser mode enabled.
-final class SilentRequiresSuperuser extends SilentFailure {
-  const SilentRequiresSuperuser([super.logMessage]);
-}
-
-/// Setup/load gate: Silent Payments needs developer mode enabled.
-final class SilentRequiresDevMode extends SilentFailure {
-  const SilentRequiresDevMode([super.logMessage]);
 }
 
 /// No wallet is set up (revoked, no stored config, or no session).
@@ -33,6 +23,13 @@ final class SilentAlreadySetUp extends SilentFailure {
 /// bwk "dispose timed out" signal at the adapter boundary.
 final class SilentSessionBusy extends SilentFailure {
   const SilentSessionBusy([super.logMessage]);
+}
+
+/// The current configured session passed admission but its snapshot failed.
+final class SilentWalletSnapshotUnavailable extends SilentFailure {
+  final BitcoinNetwork network;
+
+  const SilentWalletSnapshotUnavailable(this.network, [super.logMessage]);
 }
 
 /// A scan is already running. Mapped from the bwk "scanner already running"

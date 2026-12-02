@@ -21,7 +21,6 @@ import 'domain/usecases/set_currency_usecase.dart';
 import 'domain/usecases/load_exchange_testnet_basic_auth_usecase.dart';
 import 'domain/usecases/set_exchange_testnet_basic_auth_usecase.dart';
 import 'domain/usecases/set_hide_amounts_usecase.dart';
-import 'domain/usecases/revoke_sp_wallet_for_settings_usecase.dart';
 import 'domain/usecases/mark_payjoin_disclaimer_shown_usecase.dart';
 import 'domain/usecases/set_bitcoin_unit_usecase.dart';
 import 'domain/usecases/set_environment_usecase.dart';
@@ -167,7 +166,6 @@ class Settings {
         setThemeModeUsecase: SetThemeModeUsecase(
           settingsRepository: preferences,
         ),
-        revokeSpWalletUsecase: RevokeSpWalletForSettingsUsecase(silent: silent),
         checkSpWalletSetupUsecase: CheckSpWalletSetupForSettingsUsecase(
           silent: silent,
         ),

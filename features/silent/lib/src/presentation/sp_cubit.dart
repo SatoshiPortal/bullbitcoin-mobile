@@ -10,6 +10,8 @@ import 'package:silent/src/domain/usecases/restamp_sp_payment_times_usecase.dart
 import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
+import 'package:silent/src/domain/usecases/watch_sp_updates_usecase.dart';
+import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/watchers/sp_notifications_watcher.dart';
 import 'package:silent/src/domain/usecases/get_sp_auto_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_scan_server_tip_usecase.dart';
@@ -37,16 +39,17 @@ class SpCubit extends Cubit<SpState> {
   final GenerateTaprootAddressUsecase _generateTaprootAddressUsecase;
   final SetSpAutoScanUsecase _setSpAutoScanUsecase;
   final GetSpAutoScanUsecase _getSpAutoScanUsecase;
+  final WatchSpUpdatesUsecase _watchSpUpdatesUsecase;
 
   StreamSubscription<SpNotification>? _notificationSub;
+  StreamSubscription<SilentUpdate>? _updateSub;
   final SpSyncEstimator _etaEstimator = SpSyncEstimator();
 
   // Synchronous re-entrancy guard for scan(). state.isScanning only flips true
-  // on the ScanStarted notification, which arrives after scanOnce has already
+  // on the ScanStarted notification, which arrives after startScan has already
   // spawned its background thread, so a double-tap in that window would slip
   // past the state check. This flag closes it at tap time.
   bool _scanInFlight = false;
-  bool _stopRequested = false;
   int? _scanStartToRetry;
 
   // The retry policy (attempts + backoff) lives in the watcher; the cubit only
@@ -66,6 +69,7 @@ class SpCubit extends Cubit<SpState> {
     required this._setSpAutoScanUsecase,
     required this._headerRetryWatcher,
     required this._getSpAutoScanUsecase,
+    required this._watchSpUpdatesUsecase,
   }) : super(const SpState());
 
   Future<int?> scanServerTip() async =>
@@ -87,24 +91,24 @@ class SpCubit extends Cubit<SpState> {
             coins: value.coins,
             lastScannedHeight: value.wallet.lastScannedHeight,
             hasPendingScan: value.wallet.hasPendingScan,
-            isScanning: value.wallet.isScanning,
+            isScanPaused: value.wallet.isPendingScanPaused,
             network: value.network,
             chainTip: value.chainTip,
             minBirthdayHeight: value.minBirthdayHeight,
             isAutoScanEnabled: _getSpAutoScanUsecase.execute(),
           ),
         );
+        // Whether a scan is running is never taken from this read: the
+        // subscription replays the running scan and then follows it live, so
+        // a read that raced the end of a scan cannot leave it "running".
         // A genuinely revoked wallet returns Err (below) and does not
         // re-subscribe, so the self-heal onDone cannot loop.
         _subscribeToNotifications();
       case Err(:final failure):
         log.warning('SpCubit.load: ${failure.logMessage}');
-        emit(state.copyWith(isLoading: false, error: failure));
-        if (failure is! SilentNotSetUp &&
-            failure is! SilentRequiresSuperuser &&
-            failure is! SilentRequiresDevMode) {
-          _subscribeToNotifications();
-        }
+        // An amount that could not be re-read is unknown, not the last one.
+        emit(state.copyWith(isLoading: false, balance: null, error: failure));
+        if (failure is! SilentNotSetUp) _subscribeToNotifications();
     }
   }
 
@@ -158,6 +162,12 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _subscribeToNotifications() {
+    // A tip read from the header store arrives as an update, not a
+    // notification: bwk did not report it.
+    _updateSub ??= _watchSpUpdatesUsecase.execute().listen((update) {
+      if (isClosed || update is! SilentChainTipChanged) return;
+      emit(state.copyWith(chainTip: max(update.tip, state.chainTip ?? 0)));
+    });
     unawaited(_notificationSub?.cancel());
     // The watcher owns the self-heal policy (re-establish + backoff + flap
     // cap); the cubit only maps events to state. On reconnect it reloads the
@@ -170,12 +180,16 @@ class SpCubit extends Cubit<SpState> {
   void _onNotification(SpNotification n) {
     if (isClosed) return;
     switch (n) {
-      case SpScanStarted(:final from, :final to):
-        _onScanStarted(from, to);
+      case SpScanStarting():
+        // Already showing for a scan this screen launched itself, or for one
+        // that is reconnecting: that lasts until the server answers.
+        if (!state.isScanning) _showScanStarting();
+      case SpScanStarted(:final from, :final to, :final startedAt):
+        _onScanStarted(from, to, startedAt ?? DateTime.now());
       case SpScanReceiveProgress(:final current, :final end):
         _onScanReceiveProgress(current, end);
-      case SpScanSpendProgress(:final current, :final end):
-        _onScanSpendProgress(current, end);
+      case SpScanSpendProgress(:final current, :final end, :final from):
+        _onScanSpendProgress(current, end, from);
       case SpScanCompleted():
         _onScanCompleted();
       case SpScanStopped():
@@ -217,23 +231,48 @@ class SpCubit extends Cubit<SpState> {
     }
   }
 
+  /// A scan is on its way but bwk has not reported it yet. Nothing is known
+  /// about it, so it shows as starting, whoever launched it.
+  void _showScanStarting() => emit(
+    state.copyWith(
+      isScanning: true,
+      scanPhase: null,
+      scanStartTime: null,
+      scanFrom: null,
+      scanCurrent: null,
+      scanTo: null,
+      scanEtaSecs: null,
+      scanLastDurationSecs: null,
+      error: null,
+    ),
+  );
+
   /// [to] is the Blindbit tip the scan runs up to.
-  void _onScanStarted(int from, int to) {
+  void _onScanStarted(int from, int to, DateTime startedAt) {
     // Once BWK starts the scan, the repository's pending start and the native
     // checkpoint own resumption. An explicit retry height is only for a launch
     // that failed before BWK started.
     _scanStartToRetry = null;
     _etaEstimator.reset();
     final chainTip = state.chainTip;
+    // A scan that got the server back resumes where it failed: still the same
+    // scan, so the bar and the elapsed time carry on instead of starting over.
+    final resumed =
+        state.isReconnecting &&
+        state.scanPhase == SpScanPhase.receive &&
+        (state.scanFrom ?? from + 1) <= from;
     emit(
       state.copyWith(
         isScanning: true,
+        isReconnecting: false,
+        isStoppingScan: false,
+        isScanPaused: false,
         error: null,
         scanPhase: SpScanPhase.receive,
-        scanStartTime: DateTime.now(),
+        scanStartTime: resumed ? state.scanStartTime : startedAt,
         scanEtaSecs: null,
         scanLastDurationSecs: null,
-        scanFrom: from,
+        scanFrom: resumed ? state.scanFrom : from,
         scanTo: to,
         scanCurrent: from,
         blindbitLag: chainTip == null
@@ -255,9 +294,10 @@ class SpCubit extends Cubit<SpState> {
     );
   }
 
-  void _onScanSpendProgress(int current, int end) {
+  void _onScanSpendProgress(int current, int end, int? from) {
     // First spend update: switch to step 2 and rebase the bar to the spend
-    // range (its `current` is the spend start) so it runs 0 -> 100% again.
+    // range so it runs 0 -> 100% again. [from] is where that range began, so
+    // a screen that joins mid-phase draws the same bar.
     final entering = state.scanPhase != SpScanPhase.spend;
     // The receive-phase EMA/samples describe a higher height range, so seed the
     // spend ETA from scratch instead of the wrong rate.
@@ -266,7 +306,7 @@ class SpCubit extends Cubit<SpState> {
     emit(
       state.copyWith(
         scanPhase: SpScanPhase.spend,
-        scanFrom: entering ? current : state.scanFrom,
+        scanFrom: entering ? from ?? current : state.scanFrom,
         scanCurrent: current,
         scanTo: end,
         scanEtaSecs: _etaEstimator.estimateSecs(),
@@ -275,14 +315,16 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _onScanCompleted() {
-    // The one-shot scan runs on a background thread, so ScanCompleted is the
-    // real done signal (scanOnce returned long before). Refresh here; the lock
-    // is free between the scanner's per-block work, so the read does not block.
+    // The scan runs on a background thread, so ScanCompleted is the real done
+    // signal for a pass (startScan returned long before). Refresh here.
     final start = state.scanStartTime;
     emit(
       state.copyWith(
         isScanning: false,
+        isReconnecting: false,
+        isStoppingScan: false,
         hasPendingScan: false,
+        isScanPaused: false,
         scanLastDurationSecs: start == null
             ? null
             : DateTime.now().difference(start).inSeconds,
@@ -292,15 +334,44 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _onScanStopped() {
-    // Reload so lastScannedHeight reflects where the scan stopped; the next
-    // scan resumes from there instead of restarting at the birthday.
-    emit(state.copyWith(isScanning: false));
+    // A scan only stops on request, and the request pauses it first. Reload so
+    // lastScannedHeight reflects where it stopped; Resume continues from there.
+    emit(
+      state.copyWith(
+        isScanning: false,
+        isReconnecting: false,
+        isStoppingScan: false,
+        hasPendingScan: true,
+        isScanPaused: true,
+      ),
+    );
     unawaited(_refreshWalletData());
   }
 
   void _onScanFailed(SilentFailure failure) {
     log.warning('SpCubit.scan: scan failed: ${failure.logMessage}');
-    emit(state.copyWith(isScanning: false, error: failure));
+    // SpTipWatcher retries a scan that lost the server until it gets through,
+    // when automatic scanning is on. Show the scan as reconnecting meanwhile,
+    // not an error that the retry would replace seconds later.
+    final willRetry =
+        failure is SilentBackendUnreachable &&
+        state.isAutoScanEnabled &&
+        !state.isStoppingScan;
+    emit(
+      willRetry
+          ? state.copyWith(
+              isScanning: true,
+              isReconnecting: true,
+              scanEtaSecs: null,
+              error: null,
+            )
+          : state.copyWith(
+              isScanning: false,
+              isReconnecting: false,
+              isStoppingScan: false,
+              error: failure,
+            ),
+    );
     // A partial scan may still have updated the stores; refresh so the UI
     // reflects whatever landed before the failure (matches Completed/Stopped).
     unawaited(_refreshWalletData());
@@ -402,7 +473,16 @@ class SpCubit extends Cubit<SpState> {
     if (isClosed) return;
     switch (result) {
       case Ok():
-        emit(state.copyWith(isAutoScanEnabled: isEnabled));
+        // Turned off while reconnecting: nothing will retry the scan any more,
+        // so it shows as interrupted, for the user to resume.
+        final dropRetry = !isEnabled && state.isReconnecting;
+        emit(
+          state.copyWith(
+            isAutoScanEnabled: isEnabled,
+            isScanning: state.isScanning && !dropRetry,
+            isReconnecting: state.isReconnecting && !dropRetry,
+          ),
+        );
       case Err(:final failure):
         emit(state.copyWith(error: failure));
     }
@@ -420,6 +500,7 @@ class SpCubit extends Cubit<SpState> {
             coins: value.coins,
             lastScannedHeight: value.wallet.lastScannedHeight,
             hasPendingScan: value.wallet.hasPendingScan,
+            isScanPaused: value.wallet.isPendingScanPaused,
             chainTip: value.chainTip,
           ),
         );
@@ -444,18 +525,9 @@ class SpCubit extends Cubit<SpState> {
     _scanStartToRetry = startHeight;
     try {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          isScanning: true,
-          scanPhase: SpScanPhase.receive,
-          scanStartTime: DateTime.now(),
-          scanEtaSecs: null,
-          scanLastDurationSecs: null,
-          error: null,
-        ),
-      );
-      // scanOnce returns immediately (the one-shot scan runs on a background
-      // thread); progress + the post-scan refresh are driven by notifications.
+      _showScanStarting();
+      // startScan returns immediately (the scan runs on a background thread);
+      // progress + the post-scan refresh are driven by notifications.
       final result = await _scanSpWalletUsecase.execute(
         startHeight: startHeight,
       );
@@ -465,16 +537,22 @@ class SpCubit extends Cubit<SpState> {
         if (failure is SilentScanBusy) {
           emit(state.copyWith(error: failure));
         } else {
-          emit(state.copyWith(isScanning: false, error: failure));
+          emit(
+            state.copyWith(
+              isScanning: false,
+              isStoppingScan: false,
+              error: failure,
+            ),
+          );
         }
       }
     } finally {
       // Only this call (which passed the guard) started the scan, so only this
       // call clears the flag.
       _scanInFlight = false;
-      if (_stopRequested) {
-        _stopRequested = false;
-        if (!isClosed && state.isScanning) await stopScan();
+      // Stop was tapped while the launch was in flight.
+      if (!isClosed && state.isScanning && state.isStoppingScan) {
+        await _requestStop();
       }
     }
   }
@@ -482,17 +560,26 @@ class SpCubit extends Cubit<SpState> {
   Future<void> retryScan() => scan(startHeight: _scanStartToRetry);
 
   Future<void> stopScan() async {
-    if (_scanInFlight) {
-      _stopRequested = true;
-      return;
-    }
+    if (isClosed || !state.canStopScan) return;
+    emit(state.copyWith(isStoppingScan: true));
+    // A launch still in flight is stopped once it returns; see scan().
+    if (!_scanInFlight) await _requestStop();
+  }
+
+  Future<void> _requestStop() async {
     // Returns after flipping the cancel flag; the scan tears down
     // asynchronously and emits ScanStopped/ScanCompleted, at which point
-    // `_onNotification` clears `state.isScanning`.
+    // `_onNotification` clears the scanning and stopping flags.
     if (await _stopSpScanUsecase.execute() case Err(:final failure)) {
       log.warning('SpCubit.stopScan: ${failure.logMessage}');
-      if (!isClosed) emit(state.copyWith(error: failure));
+      if (isClosed) return;
+      emit(state.copyWith(isStoppingScan: false, error: failure));
+      return;
     }
+    // While reconnecting nothing runs that could report the stop: the
+    // repository paused the scan, so show it stopped. A retry that started
+    // meanwhile reports its own stop.
+    if (!isClosed && state.isReconnecting) _onScanStopped();
   }
 
   Future<bool> clearScanState() async {
@@ -506,6 +593,7 @@ class SpCubit extends Cubit<SpState> {
             error: null,
             lastScannedHeight: null,
             hasPendingScan: false,
+            isScanPaused: false,
             scanPhase: null,
             scanStartTime: null,
             scanEtaSecs: null,
@@ -561,6 +649,7 @@ class SpCubit extends Cubit<SpState> {
   Future<void> close() async {
     _resetHeaderRetry();
     await _notificationSub?.cancel();
+    await _updateSub?.cancel();
     await _spNotificationsWatcher.dispose();
     return super.close();
   }

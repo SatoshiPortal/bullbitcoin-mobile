@@ -122,10 +122,13 @@ abstract final class SilentGraph {
   }
 
   // The single definition of "foreground" the scan path uses: the app is
-  // resumed. A binding that has not reported a state yet is NOT foreground, so
-  // an automatic scan never runs on a guess.
+  // resumed, or only inactive. Inactive is a notification shade, a system
+  // prompt or the app switcher over a running app, so the scanner is not
+  // stopped for it, as the electrum reconnect watcher already does. A binding
+  // that has not reported a state yet is NOT foreground, so an automatic scan
+  // never runs on a guess.
   static bool _isForegroundState(AppLifecycleState? state) =>
-      state == AppLifecycleState.resumed;
+      state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
 
   static bool _isForegroundNow() =>
       _isForegroundState(WidgetsBinding.instance.lifecycleState);
@@ -145,7 +148,7 @@ abstract final class SilentGraph {
     );
     // lazySingleton: exactly one owner of the live SpAccount session. Every
     // session interface below resolves to that same instance; the split only
-    // narrows what each consumer is handed, notably keeping `scanOnce`
+    // narrows what each consumer is handed, notably keeping `startScan`
     // (SpScanPort) away from everything but ScanSpWalletUsecase.
     locator.registerLazySingleton<BwkSpAccountRepository>(
       () => BwkSpAccountRepository(
@@ -217,7 +220,11 @@ abstract final class SilentGraph {
       () => GetSpAutoScanUsecase(repository: locator<SpAutoScanRepository>()),
     );
     locator.registerFactory<SetSpAutoScanUsecase>(
-      () => SetSpAutoScanUsecase(repository: locator<SpAutoScanRepository>()),
+      () => SetSpAutoScanUsecase(
+        repository: locator<SpAutoScanRepository>(),
+        account: locator<SpAccountRepository>(),
+        sync: locator<SyncSpWalletUsecase>(),
+      ),
     );
     locator.registerFactory<CheckSpWalletSetupUsecase>(
       () => CheckSpWalletSetupUsecase(
@@ -453,6 +460,7 @@ abstract final class SilentGraph {
         generateTaprootAddressUsecase: locator<GenerateTaprootAddressUsecase>(),
         setSpAutoScanUsecase: locator<SetSpAutoScanUsecase>(),
         getSpAutoScanUsecase: locator<GetSpAutoScanUsecase>(),
+        watchSpUpdatesUsecase: locator<WatchSpUpdatesUsecase>(),
         headerRetryWatcher: SpHeaderRetryWatcher(
           resyncSpListenerUsecase: locator<ResyncSpListenerUsecase>(),
         ),

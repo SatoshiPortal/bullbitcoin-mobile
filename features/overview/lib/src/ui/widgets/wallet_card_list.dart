@@ -43,12 +43,12 @@ class WalletCardList extends StatelessWidget {
         children: [
           for (final (index, row) in cards.indexed) ...[
             if (index > 0) const Gap(BullSizes.homeCardGap),
-            if (row.balanceSat case final balance?)
+            if (row.balanceSat != null || index == rows.length)
               WalletCard(
                 tagColor: row.tagColor,
                 title: row.title,
                 description: row.description,
-                balanceSat: balance,
+                balanceSat: row.balanceSat,
                 isSyncing: row.isSyncing,
                 onTap: row.onTap,
               )

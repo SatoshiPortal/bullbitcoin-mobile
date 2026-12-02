@@ -8,9 +8,6 @@ import 'package:flutter/widgets.dart';
 /// shared generic string.
 extension SpFailureL10n on SilentFailure {
   String toTranslated(BuildContext context) => switch (this) {
-    SilentRequiresSuperuser() =>
-      context.silentLoc.silentFailureRequiresSuperuser,
-    SilentRequiresDevMode() => context.silentLoc.silentFailureRequiresDevMode,
     SilentNotSetUp() => context.silentLoc.silentFailureNotSetUp,
     SilentAlreadySetUp() => context.silentLoc.silentFailureAlreadySetUp,
     SilentSessionBusy() => context.silentLoc.silentFailureSessionBusy,
@@ -34,6 +31,7 @@ extension SpFailureL10n on SilentFailure {
     SilentBroadcastUncertain() =>
       context.silentLoc.silentFailureBroadcastUncertain,
     SilentUnsupportedNetwork() => context.silentLoc.oopsSomethingWentWrong,
-    SilentUnexpected() => context.silentLoc.oopsSomethingWentWrong,
+    SilentUnexpected() || SilentWalletSnapshotUnavailable() =>
+      context.silentLoc.oopsSomethingWentWrong,
   };
 }

@@ -38,7 +38,7 @@ class SpScanScreen extends StatelessWidget {
         child: BlocBuilder<SpCubit, SpState>(
           builder: (context, state) {
             if (state.isScanning) return _ScanningView(state: state);
-            if (state.error case final error?) {
+            if (state.error case final error? when !state.isScanPaused) {
               return _ErrorView(
                 message: error.toTranslated(context),
                 retry: state.minBirthdayHeight == null
@@ -58,7 +58,18 @@ class SpScanScreen extends StatelessWidget {
             }
             return Column(
               children: [
-                _AutoScanStatus(isEnabled: state.isAutoScanEnabled),
+                if (!state.isScanPaused)
+                  _AutoScanStatus(isEnabled: state.isAutoScanEnabled),
+                if (state.error case final error? when state.isScanPaused)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      error.toTranslated(context),
+                      style: context.bullType.body.copyWith(
+                        color: context.bull.error,
+                      ),
+                    ),
+                  ),
                 if (state.blindbitLag case final lag? when lag.isBehind)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -99,8 +110,12 @@ class _ScanningView extends StatelessWidget {
             ),
           ),
         _BottomAction(
-          label: context.silentLoc.silentScanStopButton,
-          onPressed: () => unawaited(context.read<SpCubit>().stopScan()),
+          label: state.isStoppingScan
+              ? context.silentLoc.silentScanStopping
+              : context.silentLoc.silentScanStopButton,
+          onPressed: state.canStopScan
+              ? () => unawaited(context.read<SpCubit>().stopScan())
+              : null,
         ),
       ],
     );
@@ -227,7 +242,9 @@ class _ResumeView extends StatelessWidget {
                 Icon(Icons.search, color: context.bull.primary, size: 72),
                 const Gap(24),
                 Text(
-                  state.hasPendingScan
+                  state.isScanPaused
+                      ? context.silentLoc.silentScanPaused
+                      : state.hasPendingScan
                       ? context.silentLoc.silentScanResumeInterrupted
                       : state.isChainTipReliable
                       ? context.silentLoc.silentScanBlocksBehind(gap)
@@ -329,9 +346,8 @@ class _FirstScanViewState extends State<_FirstScanView> {
   }
 }
 
-/// Pick the block height the first scan begins at, via a slider, labelled
-/// ruler stops, or a numeric field, kept in sync and clamped to
-/// `[minBirthday, tip]`.
+/// The slider and presets select a height. Manual input must be within the
+/// displayed range before it can start the scan.
 class _ScanStartChooser extends StatefulWidget {
   const _ScanStartChooser({
     required this.minBirthday,
@@ -359,18 +375,26 @@ class _ScanStartChooserState extends State<_ScanStartChooser> {
     super.dispose();
   }
 
-  int _clamp(int h) => h.clamp(widget.minBirthday, widget.tip);
+  int? _validHeight(String text) {
+    final parsed = int.tryParse(text);
+    return parsed != null &&
+            parsed >= widget.minBirthday &&
+            parsed <= widget.tip
+        ? parsed
+        : null;
+  }
 
-  void _setHeight(int h, {bool syncField = true}) {
-    final clamped = _clamp(h);
-    setState(() => _height = clamped);
-    if (syncField) _controller.text = '$clamped';
+  void _selectHeight(int height) {
+    _controller.text = '$height';
+    setState(() => _height = height);
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.silentLoc;
+    final validHeight = _validHeight(_controller.text);
     final ticks = scanStartTicks(
-      loc: context.silentLoc,
+      loc: loc,
       tip: widget.tip,
       minBirthday: widget.minBirthday,
       blocksPerDay: SpConfig.blocksPerDay,
@@ -384,11 +408,12 @@ class _ScanStartChooserState extends State<_ScanStartChooser> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  context.silentLoc.silentScanChooseStartMessage,
+                  loc.silentScanChooseStartMessage,
                   style: context.bullType.body,
                 ),
                 const Gap(24),
                 Slider(
+                  label: loc.silentScanBlockHeightLabel,
                   value: _height.toDouble().clamp(
                     widget.minBirthday.toDouble(),
                     widget.tip.toDouble(),
@@ -397,9 +422,10 @@ class _ScanStartChooserState extends State<_ScanStartChooser> {
                   max: widget.tip.toDouble(),
                   activeColor: context.bull.secondary,
                   inactiveColor: context.bull.surfaceContainer,
+                  semanticFormatterCallback: (value) => '${value.round()}',
                   onChanged: widget.minBirthday == widget.tip
                       ? null
-                      : (v) => _setHeight(v.round()),
+                      : (v) => _selectHeight(v.round()),
                 ),
                 Wrap(
                   spacing: 8,
@@ -410,33 +436,55 @@ class _ScanStartChooserState extends State<_ScanStartChooser> {
                         size: BullButtonSize.small,
                         compact: true,
                         label: t.label,
-                        onPressed: () => _setHeight(t.height),
+                        onPressed: () => _selectHeight(t.height),
                         textStyle: context.bullType.caption,
                       ),
                   ],
                 ),
                 const Gap(24),
                 Text(
-                  context.silentLoc.silentScanBlockHeightLabel,
+                  loc.silentScanBlockHeightLabel,
                   style: context.bullType.body,
                 ),
                 const Gap(8),
                 BullInputText(
                   controller: _controller,
                   value: _controller.text,
+                  semanticLabel: loc.silentScanBlockHeightLabel,
                   digitsOnly: true,
+                  maxLines: 1,
                   onChanged: (v) {
-                    final parsed = int.tryParse(v);
-                    if (parsed != null) _setHeight(parsed, syncField: false);
+                    setState(() => _height = _validHeight(v) ?? _height);
                   },
                 ),
               ],
             ),
           ),
         ),
+        // Outside the scroll view so the keyboard cannot hide it.
+        if (validHeight == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                loc.silentScanHeightRange(
+                  '${widget.minBirthday}',
+                  '${widget.tip}',
+                ),
+                style: context.bullType.body.copyWith(
+                  color: context.bull.error,
+                ),
+              ),
+            ),
+          ),
         _BottomAction(
-          label: context.silentLoc.silentScanStartFromButton('$_height'),
-          onPressed: () => widget.onStart(_height),
+          label: validHeight == null
+              ? loc.silentScanStartButton
+              : loc.silentScanStartFromButton('$validHeight'),
+          onPressed: validHeight == null
+              ? null
+              : () => widget.onStart(validHeight),
         ),
       ],
     );
@@ -456,48 +504,59 @@ class _ScanProgressCard extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (phase != null) ...[
+        Text(
+          state.isReconnecting
+              ? context.silentLoc.silentScanReconnecting
+              : phase == null
+              ? context.silentLoc.silentScanStarting
+              : context.silentLoc.silentScanInProgress,
+          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          textAlign: TextAlign.center,
+        ),
+        // The second pass only runs over blocks after a coin the wallet holds,
+        // and its bar starts again from zero: say what it is doing.
+        if (phase == SpScanPhase.spend && !state.isReconnecting) ...[
+          const Gap(4),
           Text(
-            context.silentLoc.silentScanStep(
-              phase == SpScanPhase.spend ? 2 : 1,
-              2,
-              _phaseLabel(context, phase),
+            context.silentLoc.silentScanCheckingSpentCoins,
+            style: context.bullType.label.copyWith(
+              color: context.bull.textMuted,
             ),
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
             textAlign: TextAlign.center,
           ),
-          const Gap(12),
         ],
-        Text(
-          context.silentLoc.silentScanPercent('${(progress * 100).round()}'),
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-        ),
+        if (state.hasScanProgress) ...[
+          const Gap(12),
+          Text(
+            context.silentLoc.silentScanPercent('${(progress * 100).round()}'),
+            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          ),
+        ],
         const Gap(8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: LinearProgressIndicator(
-            // Indeterminate until the first progress tick, then fill.
-            value: progress > 0 ? progress : null,
+            value: state.hasScanProgress ? progress : null,
             minHeight: 6,
             backgroundColor: context.bull.surface,
             color: context.bull.primary,
           ),
         ),
-        const Gap(16),
-        Text(
-          current != null && target != null
-              ? context.silentLoc.silentScanProgressCount('$current', '$target')
-              : context.silentLoc.silentScanScanning,
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          textAlign: TextAlign.center,
-        ),
-        const Gap(4),
-        Text(
-          context.silentLoc.silentScanBlocksLabel,
-          style: context.bullType.label
-              .copyWith(fontWeight: FontWeight.w400)
-              .copyWith(color: context.bull.textMuted),
-        ),
+        if (current != null && target != null) ...[
+          const Gap(16),
+          Text(
+            context.silentLoc.silentScanProgressCount('$current', '$target'),
+            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+            textAlign: TextAlign.center,
+          ),
+          const Gap(4),
+          Text(
+            context.silentLoc.silentScanBlocksLabel,
+            style: context.bullType.label
+                .copyWith(fontWeight: FontWeight.w400)
+                .copyWith(color: context.bull.textMuted),
+          ),
+        ],
         const Gap(8),
         _ScanTimings(
           startTime: state.scanStartTime,
@@ -570,11 +629,6 @@ class _ScanTimingsState extends State<_ScanTimings> {
   }
 }
 
-String _phaseLabel(BuildContext context, SpScanPhase phase) => switch (phase) {
-  SpScanPhase.receive => context.silentLoc.silentScanPhaseReceiving,
-  SpScanPhase.spend => context.silentLoc.silentScanPhaseCheckingSpends,
-};
-
 class _LoadingLine extends StatelessWidget {
   const _LoadingLine();
 
@@ -592,7 +646,7 @@ class _BottomAction extends StatelessWidget {
   const _BottomAction({required this.label, required this.onPressed});
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

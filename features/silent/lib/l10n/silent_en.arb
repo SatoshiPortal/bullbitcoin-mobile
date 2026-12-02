@@ -72,14 +72,6 @@
   "@receiveViewAddress": {
     "description": "Shows the full receive address in the address viewer."
   },
-  "silentFailureRequiresSuperuser": "Silent Payments requires superuser mode.",
-  "@silentFailureRequiresSuperuser": {
-    "description": "Silent Payments failure: superuser mode is not enabled"
-  },
-  "silentFailureRequiresDevMode": "Silent Payments requires developer mode.",
-  "@silentFailureRequiresDevMode": {
-    "description": "Silent Payments failure: developer mode is not enabled"
-  },
   "silentFailureNotSetUp": "Your Silent Payments wallet is not set up.",
   "@silentFailureNotSetUp": {
     "description": "Silent Payments failure: no wallet is set up"
@@ -221,10 +213,6 @@
       }
     }
   },
-  "silentActivityEmpty": "Tap Scan to look for incoming silent payments",
-  "@silentActivityEmpty": {
-    "description": "Silent Payments: empty activity hint"
-  },
   "silentReceiveTabTaproot": "Taproot",
   "@silentReceiveTabTaproot": {
     "description": "Silent Payments: receive tab for the taproot address"
@@ -305,7 +293,7 @@
   "@silentScanReadyMessage": {
     "description": "Silent Payments: first scan ready message"
   },
-  "silentScanChooseStartMessage": "Choose where to start scanning. Earlier means a longer scan; pick after the wallet first received funds.",
+  "silentScanChooseStartMessage": "Start at or before the first payment you want to find. Starting earlier takes longer.",
   "@silentScanChooseStartMessage": {
     "description": "Silent Payments: start-height chooser message"
   },
@@ -318,29 +306,6 @@
     "description": "Silent Payments: start scan from a chosen height button",
     "placeholders": {
       "height": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanPhaseReceiving": "Receiving",
-  "@silentScanPhaseReceiving": {
-    "description": "Silent Payments: scan receive phase label"
-  },
-  "silentScanPhaseCheckingSpends": "Checking spends",
-  "@silentScanPhaseCheckingSpends": {
-    "description": "Silent Payments: scan spend phase label"
-  },
-  "silentScanStep": "Step {step} of {total}: {phase}",
-  "@silentScanStep": {
-    "description": "Silent Payments: two-step scan phase header",
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "phase": {
         "type": "String"
       }
     }
@@ -365,10 +330,6 @@
         "type": "String"
       }
     }
-  },
-  "silentScanScanning": "Scanning",
-  "@silentScanScanning": {
-    "description": "Silent Payments: scanning label when counts are unknown"
   },
   "silentScanBlocksLabel": "blocks",
   "@silentScanBlocksLabel": {
@@ -541,7 +502,7 @@
   "@silentTransactionIdLabel": {
     "description": "Silent Payments: transaction id label"
   },
-  "silentSettingsTitle": "Silent Payments Wallet Settings",
+  "silentSettingsTitle": "Silent Payments",
   "@silentSettingsTitle": {
     "description": "Silent Payments: settings screen title"
   },
@@ -582,12 +543,14 @@
       "amount": { "type": "String" }
     }
   },
-  "silentMinScanAmountTradeoff": "Lower amounts include smaller payments but can slow scanning. A higher minimum may miss payments below it.",
   "silentMinScanAmountRescan": "To look for earlier payments at a lower minimum, clear scan state and scan from before those payments.",
   "silentScanTipUnavailable": "Couldn’t get the latest block from the scan server.",
   "silentScanResumeInterrupted": "Scan unfinished",
   "silentScanResumeButton": "Resume scan",
-  "silentWalletScanUpToDate": "Scan up to date",
+  "silentWalletScanUpToDate": "Synced",
+  "@silentWalletScanUpToDate": {
+    "description": "Scan status on the Silent Payments wallet page once the wallet is scanned up to the chain tip, next to a green checkmark"
+  },
   "silentWalletScanBehind": "Scan behind",
   "silentWalletScanRequired": "Scan needed",
   "silentWalletScanUnknown": "Scan status unknown",
@@ -771,5 +734,53 @@
   "silentFailurePassphraseUnsupported": "Silent Payments is not available for a wallet protected by a passphrase.",
   "@silentFailurePassphraseUnsupported": {
     "description": "Silent Payments failure: the default wallet has a BIP39 passphrase, which the Silent Payments library cannot use"
+  },
+  "silentScanStarting": "Starting scan…",
+  "@silentScanStarting": {
+    "description": "Before the Silent Payments scanner starts"
+  },
+  "silentScanStopping": "Stopping scan…",
+  "@silentScanStopping": {
+    "description": "While the Silent Payments scanner stops"
+  },
+  "silentScanPaused": "Scan paused",
+  "@silentScanPaused": {
+    "description": "Status after the user stops a Silent Payments scan"
+  },
+  "silentActivityNoTransactions": "No transactions yet.",
+  "@silentActivityNoTransactions": {
+    "description": "Empty Silent Payments wallet history; same text as the other wallets' empty transaction list"
+  },
+  "silentBalanceUnavailable": "Balance unavailable",
+  "@silentBalanceUnavailable": {
+    "description": "Shown when the Silent Payments wallet balance cannot be read"
+  },
+  "silentScanHeightRange": "Enter a block height between {minimum} and {maximum}.",
+  "@silentScanHeightRange": {
+    "description": "Error under the first scan block height input",
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "silentScanReconnecting": "Can't reach the server. Retrying…",
+  "@silentScanReconnecting": {
+    "description": "Shown in place of the scan progress title while a scan that lost the Silent Payments server waits for the automatic retry"
+  },
+  "silentMinScanAmountConfirm": "Lower amounts let you receive very small Bitcoin payments (dust) but will take longer. Larger amounts make your wallet scan the blockchain faster but you won't be able to receive amounts below that.",
+  "@silentMinScanAmountConfirm": {
+    "description": "Confirmation shown before saving a new minimum scan amount"
+  },
+  "silentScanInProgress": "Scan in progress",
+  "@silentScanInProgress": {
+    "description": "Scan status while a Silent Payments scan runs, on the wallet page and the Scan screen"
+  },
+  "silentScanCheckingSpentCoins": "Checking for spent coins",
+  "@silentScanCheckingSpentCoins": {
+    "description": "Shown under 'Scan in progress' on the Scan screen while the scan checks whether the wallet's coins were spent; the progress bar restarts for this part"
   }
 }

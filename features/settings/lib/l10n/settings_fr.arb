@@ -201,7 +201,6 @@
   "bitcoinSettingsElectrumServerTitle": "Serveur Electrum",
   "bitcoinSettingsMempoolServerTitle": "Serveur Mempool",
   "settingsWalletSettingsTitle": "Paramètres du portefeuille",
-  "settingsDevModeSpRevokeFailed": "Impossible de supprimer complètement le portefeuille Silent Payments. Il est désactivé et ne peut pas être rechargé. Désactivez de nouveau le mode développeur pour réessayer.",
   "settingsSearchSwapsKeywords": "swaps|boltz|fournisseur de secours|fournisseur de swaps|lightning|liquid",
   "settingsSearchSwapRestoreKeywords": "restaurer un swap|récupérer un swap|sauver un swap|remboursement|swap bloqué|boltz",
   "networkRestartDialogTitle": "Redémarrage requis",

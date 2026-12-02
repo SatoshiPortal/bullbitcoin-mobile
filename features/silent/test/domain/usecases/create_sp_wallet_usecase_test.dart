@@ -106,46 +106,15 @@ void main() {
       },
     );
 
-    test(
-      'refuses with SilentRequiresSuperuser when superuser is off',
-      () async {
-        when(() => settingsRepo.fetch())
-            .thenAnswer((_) async => Ok(_settings(isSuperuser: false)));
-
-        final result = await run();
-
-        expect(result, isA<Err<void, SilentFailure>>());
-        expect((result as Err).failure, isA<SilentRequiresSuperuser>());
-        expect(
-          accountRepo.createCount,
-          0,
-          reason: 'no create on a gated setup',
-        );
-      },
-    );
-
-    test('refuses with SilentRequiresDevMode when dev mode is off', () async {
-      when(() => settingsRepo.fetch())
-          .thenAnswer((_) async => Ok(_settings(isDevModeEnabled: false)));
-
-      final result = await run();
-
-      expect((result as Err).failure, isA<SilentRequiresDevMode>());
-      expect(accountRepo.createCount, 0);
-    });
-
-    test('checks superuser before dev mode', () async {
+    test('creates the wallet without superuser or developer mode', () async {
       when(() => settingsRepo.fetch()).thenAnswer(
         (_) async => Ok(_settings(isSuperuser: false, isDevModeEnabled: false)),
       );
 
       final result = await run();
 
-      expect(
-        (result as Err).failure,
-        isA<SilentRequiresSuperuser>(),
-        reason: 'the superuser gate is evaluated first',
-      );
+      expect(result, isA<Ok<void, SilentFailure>>());
+      expect(accountRepo.createCount, 1);
     });
   });
 
@@ -352,7 +321,7 @@ void main() {
       final result = await run(scanFromNow: true);
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(accountRepo.scanOnceCount, 1);
+      expect(accountRepo.startScanCount, 1);
       expect(accountRepo.lastScanStartHeight, 912345);
     });
 
@@ -362,7 +331,7 @@ void main() {
       final result = await run();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(accountRepo.scanOnceCount, 0);
+      expect(accountRepo.startScanCount, 0);
       expect(accountRepo.lastScanStartHeight, isNull);
     });
 
@@ -373,7 +342,7 @@ void main() {
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(accountRepo.createCount, 1);
-      expect(accountRepo.scanOnceCount, 0);
+      expect(accountRepo.startScanCount, 0);
     });
   });
 }

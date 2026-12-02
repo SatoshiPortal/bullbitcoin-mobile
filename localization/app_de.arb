@@ -1579,7 +1579,7 @@
   "sendErrorAddressNetworkMismatch": "Diese Adresse gehört zu einem anderen Netzwerk als Ihre Wallet.",
   "transactionListPending": "Ausstehend",
   "walletSpTitle": "Silent Payments",
-  "walletSpExperimental": "Experimentell",
+  "walletSpDescription": "Wiederverwendbare Bitcoin-Adresse",
   "recipientsTypeConfidentialSepa": "Vertrauliches SEPA",
   "recipientsVirtualIbanActivate": "Vertrauliches SEPA aktivieren",
   "copiedToClipboard": "In die Zwischenablage kopiert",
@@ -1632,5 +1632,6 @@
   "networkFeatureUnavailable": "Diese Funktion ist im ausgewählten Netzwerk nicht verfügbar.",
   "sendPayjoinSpendPaused": "Diese Payjoin-Zahlung ist pausiert, weil die Wallet nicht sicher fortfahren kann. Ihre Inputs bleiben reserviert. Aktualisieren Sie die Wallet oder verwenden Sie „Nach fehlenden Transaktionen suchen“ und wiederholen Sie diesen Vorschlag, solange er noch gültig ist. Falls er abgelaufen ist, prüfen Sie die Zahlung unter Transaktionen, bevor Sie weitere Schritte unternehmen.",
   "walletSpendAwaitingObservation": "Ausgaben sind nicht möglich, bis diese Wallet synchronisiert ist und ihre früheren Zahlungen im Netzwerk gesehen hat. Aktualisieren Sie die Wallet oder verwenden Sie „Nach fehlenden Transaktionen suchen“ und versuchen Sie es dann erneut.",
-  "walletSpendBusy": "Die Wallet ist beschäftigt. Versuchen Sie es gleich noch einmal."
+  "walletSpendBusy": "Die Wallet ist beschäftigt. Versuchen Sie es gleich noch einmal.",
+  "walletBalanceUnavailable": "Kontostand nicht verfügbar"
 }

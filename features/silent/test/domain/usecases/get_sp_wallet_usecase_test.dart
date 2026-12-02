@@ -55,26 +55,17 @@ void main() {
   });
 
   group('GetSpWalletUsecase', () {
-    test('returns null when isSuperuser is not true', () async {
-      when(() => settingsRepo.fetch())
-          .thenAnswer((_) async => Ok(_makeSettings(isSuperuser: false)));
-
-      final result = await usecase.execute();
-
-      expect((result as Ok<SilentWallet?, SilentFailure>).value, isNull);
-      verifyNever(() => ensureSpSessionUsecase.execute());
-    });
-
-    test('returns null when isDevModeEnabled is not true', () async {
+    test('loads with superuser and developer mode off', () async {
       when(() => settingsRepo.fetch()).thenAnswer(
         (_) async =>
-            Ok(_makeSettings(isSuperuser: true, isDevModeEnabled: false)),
+            Ok(_makeSettings(isSuperuser: false, isDevModeEnabled: false)),
       );
+      when(() => ensureSpSessionUsecase.execute())
+          .thenAnswer((_) async => const Ok(null));
 
-      final result = await usecase.execute();
+      await usecase.execute();
 
-      expect((result as Ok<SilentWallet?, SilentFailure>).value, isNull);
-      verifyNever(() => ensureSpSessionUsecase.execute());
+      verify(() => ensureSpSessionUsecase.execute()).called(1);
     });
 
     test(

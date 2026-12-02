@@ -11,9 +11,9 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:meta/meta.dart';
 import 'package:secrets/secrets.dart' show Secret;
 
-/// Orchestrates SP wallet creation for the setup flow: gate on superuser +
-/// dev mode, block a double setup, clear any stale revoked state, then create
-/// the on-disk account.
+/// Orchestrates SP wallet creation for the setup flow: check the network,
+/// block a double setup, clear any stale revoked state, then create the
+/// on-disk account.
 class CreateSpWalletUsecase {
   final GetSpSecretUsecase _getSpSecretUsecase;
   final Preferences _settingsRepository;
@@ -46,12 +46,6 @@ class CreateSpWalletUsecase {
       final settingsRead = await _settingsRepository.fetch();
       final settings = settingsRead.fold((value) => value, (_) => null);
       if (settings == null) return _preferencesReadFailure();
-      if (settings.isSuperuser != true) {
-        return const Err(SilentRequiresSuperuser());
-      }
-      if (settings.isDevModeEnabled != true) {
-        return const Err(SilentRequiresDevMode());
-      }
 
       final active = BitcoinNetwork.values.firstWhere(
         (network) => network.env == settings.environment.networkEnv,
@@ -199,8 +193,6 @@ class CreateSpWalletUsecase {
     final settings = read.fold((value) => value, (_) => null);
     if (settings == null) return _preferencesReadFailure();
     final active =
-        settings.isSuperuser == true &&
-        settings.isDevModeEnabled == true &&
         network.env == settings.environment.networkEnv &&
         NetworkCapabilities.supports(network, NetworkCapability.silentPayments);
     return active ? const Ok(null) : const Err(SilentUnsupportedNetwork());

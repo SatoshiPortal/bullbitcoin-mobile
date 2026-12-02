@@ -14,7 +14,7 @@ import 'package:settings/src/ui/widgets/testnet_mode_switch.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_pricer/bull_pricer.dart' show SupportedCurrency;
 import 'package:bull_ui/bull_ui.dart'
-    show BullLanguagePicker, BullPickerChip, BullPickerItem, BullSnackBar;
+    show BullLanguagePicker, BullPickerChip, BullPickerItem;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -92,33 +92,22 @@ class AppSettingsScreen extends StatelessWidget {
       };
     }
 
-    return BlocListener<SettingsCubit, SettingsState>(
-      // Turning dev mode off revokes the SP wallet. The revoke leaves a
-      // `.revoked` sentinel even when the on-disk delete fails, so the wallet
-      // is unloadable but still there; the user is the only one who can retry.
-      listenWhen: (previous, current) =>
-          !previous.revokeSpFailed && current.revokeSpFailed,
-      listener: (context, state) => BullSnackBar.show(
-        context,
-        message: context.loc.settingsDevModeSpRevokeFailed,
-      ),
-      child: Scaffold(
-        appBar: AppBar(title: Text(context.loc.settingsAppSettingsTitle)),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  for (final item in items.inSection(
-                    SettingsItemSection.app,
-                  )) ...[
-                    item.buildTile(context, trailing: namedTrailingFor(item)),
-                    if (item.id == SettingsItemId.currency)
-                      const AmountInputModeSetting(),
-                  ],
+    return Scaffold(
+      appBar: AppBar(title: Text(context.loc.settingsAppSettingsTitle)),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                for (final item in items.inSection(
+                  SettingsItemSection.app,
+                )) ...[
+                  item.buildTile(context, trailing: namedTrailingFor(item)),
+                  if (item.id == SettingsItemId.currency)
+                    const AmountInputModeSetting(),
                 ],
-              ),
+              ],
             ),
           ),
         ),

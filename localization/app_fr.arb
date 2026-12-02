@@ -1792,7 +1792,7 @@
   "torSettingsExternalProxyTitle": "Proxy Tor externe (avancé)",
   "torSettingsExternalProxyDescription": "Vous pouvez utiliser Orbot en mode VPN pour faire passer le trafic réseau de Bull par Tor. Si vous configurez le port SOCKS d’Orbot ci-dessous, seuls le trafic vers RecoverBull et le trafic .onion vers Bitcoin Electrum passeront par Tor.",
   "settingsWalletSettingsTitle": "Paramètres du portefeuille",
-  "walletSpExperimental": "Expérimental",
+  "walletSpDescription": "Adresse Bitcoin réutilisable",
   "allSeedViewSwapLinkedWallet": "Portefeuille associé : {fingerprint}",
   "allSeedViewSwapMnemonicTitle": "Phrase de récupération des swaps",
   "allSeedViewDeleteSwapMnemonicTitle": "Supprimer la phrase de récupération des swaps ?",
@@ -1804,5 +1804,6 @@
   "sendRemainingBalance": "Envoyer le solde restant",
   "sendAddRecipient": "Ajouter un destinataire",
   "walletWarningSwapServerUnreachable": "Impossible de se connecter à Boltz",
-  "walletWarningSwapServerAction": "Touchez pour configurer"
+  "walletWarningSwapServerAction": "Touchez pour configurer",
+  "walletBalanceUnavailable": "Solde indisponible"
 }

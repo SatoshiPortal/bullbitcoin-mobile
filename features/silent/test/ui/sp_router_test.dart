@@ -12,15 +12,11 @@ void main() {
 
   String? redirect(
     String path, {
-    NetworkEnv environment = NetworkEnv.mainnet,
-    bool isSuperuser = true,
-    bool isDevModeEnabled = true,
+    NetworkEnv? environment = NetworkEnv.mainnet,
     bool isSpWalletSetup = true,
   }) => spRedirect(
     path,
     environment: environment,
-    isSuperuser: isSuperuser,
-    isDevModeEnabled: isDevModeEnabled,
     isSpWalletSetup: isSpWalletSetup,
     gateClosedRedirectPath: walletHome,
   );
@@ -38,43 +34,28 @@ void main() {
   );
 
   group('non-SP paths are always allowed', () {
-    test('a wallet-home path is never redirected, even with the gate off', () {
-      expect(
-        redirect(walletHome, isSuperuser: false, isDevModeEnabled: false),
-        isNull,
-      );
+    test('a wallet-home path is never redirected, even on regtest', () {
+      expect(redirect(walletHome, environment: NetworkEnv.regtest), isNull);
       expect(redirect('/some/other/path'), isNull);
     });
   });
 
-  group('gate off redirects every SP route to wallet home', () {
-    // Both false flags, for each SP route and any setup state, must send the
-    // user home; the gate is checked before setup so a stale setup can't leak.
+  group('an unknown network redirects every SP route to wallet home', () {
     for (final route in SpRoute.values) {
-      test('${route.path}: superuser off -> wallet home', () {
-        expect(
-          redirect(route.path, isSuperuser: false, isSpWalletSetup: true),
-          walletHome,
-        );
-      });
-
-      test('${route.path}: dev mode off -> wallet home', () {
-        expect(
-          redirect(route.path, isDevModeEnabled: false, isSpWalletSetup: true),
-          walletHome,
-        );
+      test('${route.path}: no network -> wallet home', () {
+        expect(redirect(route.path, environment: null), walletHome);
       });
     }
 
     test('a nested SP sub-path is gated too', () {
       expect(
-        redirect('${SpRoute.spWalletDetail.path}/extra', isSuperuser: false),
+        redirect('${SpRoute.spWalletDetail.path}/extra', environment: null),
         walletHome,
       );
     });
   });
 
-  group('gated on but not set up redirects to SP setup', () {
+  group('not set up redirects to SP setup', () {
     for (final route in SpRoute.values) {
       test('${route.path}: not set up -> SP setup', () {
         expect(redirect(route.path, isSpWalletSetup: false), spSetup);
@@ -82,9 +63,9 @@ void main() {
     }
   });
 
-  group('fully gated on and set up is allowed', () {
+  group('set up on a supported network is allowed', () {
     for (final route in SpRoute.values) {
-      test('${route.path}: superuser + dev mode + setup -> allow', () {
+      test('${route.path}: mainnet + setup -> allow', () {
         expect(redirect(route.path), isNull);
       });
     }

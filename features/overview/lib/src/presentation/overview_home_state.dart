@@ -19,7 +19,7 @@ typedef OverviewHomeRow = ({
 typedef OverviewHomeSilent = ({
   bool visible,
   bool configured,
-  int balanceSat,
+  int? balanceSat,
   bool loading,
 });
 

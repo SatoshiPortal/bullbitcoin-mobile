@@ -11,15 +11,14 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockSettingsCubit extends Mock implements SettingsCubit {}
 
-SettingsState _settingsState({bool revokeSpFailed = false}) => SettingsState(
-  storedSettings: const SettingsEntity(
+SettingsState _settingsState() => const SettingsState(
+  storedSettings: SettingsEntity(
     environment: Environment.mainnet,
     bitcoinUnit: BitcoinUnit.sats,
     currencyCode: 'USD',
     isSuperuser: true,
     isDevModeEnabled: true,
   ),
-  revokeSpFailed: revokeSpFailed,
 );
 
 Widget _buildPage({required SettingsCubit settingsCubit}) => MaterialApp(
@@ -48,12 +47,6 @@ void main() {
 
   setUpAll(() => registerFallbackValue(AppThemeMode.system));
 
-  // The revoke leaves the wallet unloadable but still on disk, and only the
-  // user can retry it, so the failure has to reach the screen.
-  const failureMessage =
-      'Could not fully delete the Silent Payments wallet. It is disabled and '
-      'cannot be reloaded. Turn developer mode off again to retry.';
-
   setUp(() {
     settingsCubit = _MockSettingsCubit();
     when(() => settingsCubit.state).thenReturn(_settingsState());
@@ -67,22 +60,6 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(_buildPage(settingsCubit: settingsCubit));
   }
-
-  testWidgets('a failed silent payments revoke is surfaced', (tester) async {
-    when(() => settingsCubit.stream)
-        .thenAnswer((_) => Stream.value(_settingsState(revokeSpFailed: true)));
-
-    await pumpScreen(tester);
-    when(() => settingsCubit.state)
-        .thenReturn(_settingsState(revokeSpFailed: true));
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text(failureMessage), findsOneWidget);
-
-    // Drain the snackbar's own display timer so it does not outlive the test.
-    await tester.pump(const Duration(seconds: 4));
-  });
 
   testWidgets('the dark mode switch stores an explicit theme', (tester) async {
     when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
@@ -128,17 +105,6 @@ void main() {
 
     await tester.tap(toggle);
     verify(() => settingsCubit.toggleShowPaymentAnimations(false)).called(1);
-  });
-
-  testWidgets('a clean dev mode toggle says nothing', (tester) async {
-    when(() => settingsCubit.stream)
-        .thenAnswer((_) => Stream.value(_settingsState()));
-
-    await pumpScreen(tester);
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text(failureMessage), findsNothing);
   });
 
   // The privacy consents moved to Permissions, which is listed on every

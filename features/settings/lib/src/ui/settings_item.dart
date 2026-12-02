@@ -78,6 +78,7 @@ enum SettingsItemSection { root, backup, wallet, exchange, app, permissions }
 
 const walletSettingsItemOrder = [
   SettingsItemId.payjoin,
+  SettingsItemId.sp,
   SettingsItemId.ark,
   SettingsItemId.autoswap,
   SettingsItemId.swaps,
@@ -638,24 +639,20 @@ List<SettingsItem> buildSettingsItems({
       ),
     // One row either way: it offers to create the SP wallet until there is one,
     // then opens its settings.
-    if (isSuperuser && isDevModeEnabled)
-      SettingsItem(
-        id: SettingsItemId.sp,
-        section: SettingsItemSection.wallet,
-        title: isSpWalletSetup
-            ? silent.silentSettingsTitle
-            : silent.silentSetupTitle,
-        path: path(
-          SettingsItemSection.wallet,
-          isSpWalletSetup
-              ? silent.silentSettingsTitle
-              : silent.silentSetupTitle,
-        ),
-        icon: isSpWalletSetup ? Icons.currency_bitcoin : Icons.science,
-        open: (context) =>
-            SilentNavigation.openSettings(context, isSetUp: isSpWalletSetup),
-        isSuperuser: true,
+    SettingsItem(
+      id: SettingsItemId.sp,
+      section: SettingsItemSection.wallet,
+      title: isSpWalletSetup
+          ? silent.silentSettingsTitle
+          : silent.silentSetupTitle,
+      path: path(
+        SettingsItemSection.wallet,
+        isSpWalletSetup ? silent.silentSettingsTitle : silent.silentSetupTitle,
       ),
+      icon: isSpWalletSetup ? Icons.currency_bitcoin : Icons.science,
+      open: (context) =>
+          SilentNavigation.openSettings(context, isSetUp: isSpWalletSetup),
+    ),
     SettingsItem(
       id: SettingsItemId.language,
       section: SettingsItemSection.app,

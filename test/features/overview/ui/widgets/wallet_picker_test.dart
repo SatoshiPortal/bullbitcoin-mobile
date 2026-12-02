@@ -8,6 +8,7 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart' show BtcNetwork;
 import 'package:exchange/steps.dart' show PayinFromAppWallet, PayinSource;
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,8 +32,9 @@ WalletPickerCopy _copy(BuildContext context) => (
   remoteDescription: context.loc.walletTypeWatchSigner,
   watchOnlyDescription: context.loc.walletTypeWatchOnly,
   unavailableLabel: context.loc.walletLoadFailed,
+  silentBalanceUnavailableLabel: context.loc.walletBalanceUnavailable,
   silentTitle: context.loc.walletSpTitle,
-  silentDescription: context.loc.walletSpExperimental,
+  silentDescription: context.loc.walletSpDescription,
 );
 
 WalletPickerRow _row(
@@ -400,7 +402,8 @@ void main() {
       ),
     );
     final card = tester.widget<WalletCard>(find.byType(WalletCard));
-    expect(card.tagColor, AppColors.light.tertiary);
+    final cardHeight = tester.getSize(find.byType(WalletCard)).height;
+    expect(card.tagColor, AppColors.light.silentPayments);
     expect(card.balanceSat, 45000);
     expect(card.isSyncing, isTrue);
     expect(find.text('** sats'), findsOneWidget);
@@ -416,6 +419,33 @@ void main() {
     expect(material.color, AppColors.light.walletCardBackground);
     await tester.tap(find.text(card.title));
     expect(opens, 1);
+
+    await _pump(
+      tester,
+      (context) => WalletPicker(
+        rows: const [],
+        copy: _copy(context),
+        silent: (balanceSat: null, isSyncing: false, onOpen: () => opens++),
+      ),
+    );
+    expect(find.text(card.title), findsOneWidget);
+    expect(find.text('Balance unavailable'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(
+      find.semantics.byPredicate(
+        (node) =>
+            node.label.contains(card.title) &&
+            node.label.contains('Balance unavailable') &&
+            node.getSemanticsData().hasAction(SemanticsAction.tap),
+      ),
+      findsOne,
+    );
+    semantics.dispose();
+    expect(find.text('** sats'), findsNothing);
+    expect(tester.getSize(find.byType(WalletCard)).height, cardHeight);
+    await tester.tap(find.text(card.title));
+    expect(opens, 2);
 
     await _pump(
       tester,

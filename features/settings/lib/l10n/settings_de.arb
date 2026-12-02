@@ -137,7 +137,6 @@
   "settingsErrorConsentNotGiven": "Diese Einstellung erfordert Ihre Bestätigung, bevor sie geändert werden kann.",
   "settingsErrorLoadingLogs": "Die Diagnoseprotokolle konnten nicht erstellt werden. Bitte versuchen Sie es erneut.",
   "settingsSearchTorKeywords": "Tor-Proxy|Orbot|Onion-Routing|Integriertes Tor|Privatsphäre-Netzwerk",
-  "settingsDevModeSpRevokeFailed": "Die Silent-Payments-Wallet konnte nicht vollständig gelöscht werden. Sie wurde deaktiviert und kann nicht erneut geladen werden. Deaktivieren Sie den Entwicklermodus erneut, um einen weiteren Versuch zu starten.",
   "settingsPayjoinUsersSection": "Mit anderen Nutzern",
   "settingsPayjoinSendLabel": "Senden",
   "settingsPayjoinReceiveLabel": "Empfangen",

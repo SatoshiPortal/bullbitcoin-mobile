@@ -40,9 +40,7 @@ class GetSpFeatureGateUsecase {
     final active = BitcoinNetwork.values.firstWhere(
       (network) => network.env == settings.environment.networkEnv,
     );
-    if (settings.isSuperuser != true ||
-        settings.isDevModeEnabled != true ||
-        !NetworkCapabilities.supports(
+    if (!NetworkCapabilities.supports(
           active,
           NetworkCapability.silentPayments,
         ) ||
@@ -67,10 +65,6 @@ class GetSpFeatureGateUsecase {
     if (current == null) {
       return const Err(SilentUnexpected('Silent preferences read failed'));
     }
-    return Ok(
-      current.isSuperuser == true &&
-          current.isDevModeEnabled == true &&
-          current.environment == settings.environment,
-    );
+    return Ok(current.environment == settings.environment);
   }
 }

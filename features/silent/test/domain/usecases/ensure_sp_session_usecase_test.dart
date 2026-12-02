@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:silent/src/domain/entities/sp_wallet.dart';
 import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
 import 'package:silent/src/domain/usecases/ensure_sp_session_usecase.dart';
@@ -92,6 +94,49 @@ void main() {
       expect((result as Ok<SilentWallet?, SilentFailure>).value, isNull);
       verify(() => configRepository.fetch()).called(1);
     });
+
+    test('distinguishes a failed snapshot of the admitted session', () async {
+      when(() => repository.hasSession).thenReturn(true);
+      when(() => repository.snapshot())
+          .thenReturn(const Err(SilentUnexpected('snapshot read failed')));
+
+      expect(
+        await usecase.execute(),
+        isA<Err<SilentWallet?, SilentFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SilentWalletSnapshotUnavailable>().having(
+            (failure) => failure.network,
+            'network',
+            BitcoinNetwork.mainnet,
+          ),
+        ),
+      );
+    });
+
+    test(
+      'a failed snapshot cannot retain a session entering teardown',
+      () async {
+        var tearingDown = false;
+        when(() => repository.hasSession).thenReturn(true);
+        when(() => repository.teardownInProgress)
+            .thenAnswer((_) => tearingDown);
+        when(() => repository.snapshot()).thenAnswer((_) {
+          scheduleMicrotask(() => tearingDown = true);
+          return const Err(SilentUnexpected('snapshot read failed'));
+        });
+
+        expect(
+          await usecase.execute(),
+          isA<Ok<SilentWallet?, SilentFailure>>().having(
+            (result) => result.value,
+            'retired session',
+            isNull,
+          ),
+        );
+        verify(() => repository.snapshot()).called(1);
+      },
+    );
 
     test('returns null when no backend config is stored', () async {
       when(() => configRepository.fetch()).thenAnswer(

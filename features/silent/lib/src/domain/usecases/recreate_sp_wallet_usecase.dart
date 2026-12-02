@@ -32,8 +32,8 @@ class RecreateSpWalletUsecase {
     required this._guard,
   });
 
-  /// Runs under [SpSessionGuard] so a concurrent revoke (the SP settings delete,
-  /// or turning developer mode off) cannot tear this session down mid-rebuild.
+  /// Runs under [SpSessionGuard] so a concurrent revoke (the SP settings
+  /// delete) cannot tear this session down mid-rebuild.
   @useResult
   Future<Result<void, SilentFailure>> execute({
     required BitcoinNetwork network,

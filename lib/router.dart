@@ -149,8 +149,9 @@ class AppRouter {
     remoteDescription: context.loc.walletTypeWatchSigner,
     watchOnlyDescription: context.loc.walletTypeWatchOnly,
     unavailableLabel: context.loc.walletLoadFailed,
+    silentBalanceUnavailableLabel: context.loc.walletBalanceUnavailable,
     silentTitle: context.loc.walletSpTitle,
-    silentDescription: context.loc.walletSpExperimental,
+    silentDescription: context.loc.walletSpDescription,
   );
 
   static Widget _payWalletCards(
@@ -179,18 +180,12 @@ class AppRouter {
     preferences: locator(),
     secrets: locator(),
     readDefaultFingerprint: readDefaultFingerprint,
-    readRouteAccess: (context) {
-      final settings = Settings.readEnvironment(context);
-      return (
-        environment: settings.environment?.networkEnv,
-        isSuperuser: settings.isSuperuser,
-        isDevModeEnabled: settings.isDevModeEnabled,
-      );
-    },
+    readEnvironment: (context) =>
+        Settings.readEnvironment(context).environment?.networkEnv,
     walletHomePath: WalletRoute.walletHome.path,
     openSend: SendNavigation.openSilent,
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
-      background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
+      background: AssetImage(Assets.backgrounds.bgSilentWallet.path),
       balanceSat: balanceSat,
       eyeToggle: ValueListenableBuilder<OverviewHomeState>(
         valueListenable: locator<OverviewHomeController>(),

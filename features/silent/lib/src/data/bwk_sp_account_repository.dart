@@ -46,7 +46,7 @@ import 'package:meta/meta.dart';
 /// mapped to domain entities at this boundary.
 /// One live `SpAccount` per data dir, exposed through the account repository
 /// and the four capability ports so each consumer is handed only what it needs.
-/// `scanOnce` lives alone on [SpScanPort] and reaches only
+/// `startScan` lives alone on [SpScanPort] and reaches only
 /// `ScanSpWalletUsecase`.
 class BwkSpAccountRepository
     implements
@@ -78,7 +78,17 @@ class BwkSpAccountRepository
   // origin the progress bar measures from, and a subscriber that joins mid-sync
   // would otherwise only ever see a Progress.
   dom.SpHeaderProgressStarted? _latestHeaderStarted;
+  // The running scan's start and latest progress, replayed the same way so a
+  // screen that opens mid-scan shows where the scan is instead of an empty bar.
+  // The start is a Starting until bwk reports the scan, then its Started.
+  dom.SpNotification? _scanStart;
+  dom.SpNotification? _scanProgress;
   int? _latestHeaderTip;
+  // The scanner keeps following the chain after it catches up: alive, in a
+  // pass or waiting for the next block.
+  bool _following = false;
+  // Set while a stop we asked for, not the user, is ending that scanner.
+  Completer<void>? _followingEnded;
   bool _notifTornDown = false;
   bool _closing = false;
   Future<Result<void, SilentFailure>>? _pendingOpen;
@@ -90,8 +100,8 @@ class BwkSpAccountRepository
   final StreamController<SilentUpdate> _updates =
       StreamController<SilentUpdate>.broadcast();
 
-  // Scanning flag tracked from notifications (no FFI), so reads/dispose can be
-  // skipped while a scan holds the inner lock and would block the UI isolate.
+  // Scanning flag tracked from notifications (no FFI): per-event reads and
+  // dispose wait for the scan pass to end.
   bool _scanning = false;
   // Where the pending-scan marker lives, and what it says. Only a manual scan
   // writes it (an automatic resume adopts the marker it already found); it is
@@ -328,8 +338,8 @@ class BwkSpAccountRepository
     return SilentWallet(
       spAddress: _ffi.spAddress(),
       balance: SpBalanceMapper.toDomain(balance),
-      // Tracked in Dart from notifications: the FFI read takes the account
-      // lock, which a scan can hold for tens of seconds.
+      // Tracked in Dart from notifications, so a snapshot needs no FFI read
+      // for it.
       isScanning: _scanning,
       hasPendingScan: _pendingScan != null,
       isPendingScanPaused: _pendingScan?.isPaused ?? false,
@@ -374,14 +384,19 @@ class BwkSpAccountRepository
     return _guard(_ffi.restampMissingTimestamps);
   }
 
-  // This is the single Dart call site of `scanOnce`; it is
+  // This is the single Dart call site of `startScan`; it is
   // reached only via `ScanSpWalletUsecase`. Do not add other callers; the
   // audited scan policy depends on it.
   @override
-  Future<Result<void, SilentFailure>> scanOnce({
+  Future<Result<void, SilentFailure>> startScan({
     int? startHeight,
     SpAutomaticScanAdmission? automatic,
   }) async {
+    // A Stop or Clear that is still finishing is joined rather than refused,
+    // so a Resume tapped right behind a Stop starts instead of being dropped.
+    // An automatic launch admitted before that control is still refused below.
+    final control = _scanControl;
+    if (control != null) await control;
     if (teardownInProgress || _pendingDispose != null) {
       return const Err(SilentSessionBusy('SP session is closing'));
     }
@@ -447,13 +462,38 @@ class BwkSpAccountRepository
         if (changedMarker) await _savePendingScan(previous);
         return const Ok(null);
       }
-      _scanning = true;
+      // A manual scan requested while the scanner only watches for blocks.
+      if (_following) await _stopFollowing();
+      // With automatic scanning on and the app in front, the scanner does not
+      // end at the tip: it keeps watching for the next block.
+      final follow = _allowAutomaticScan?.call() ?? false;
+      // A scanner a sync tick starts says nothing until it has blocks to scan:
+      // on a synced wallet it only begins to watch. One the user starts shows
+      // as starting at once.
+      _scanning = manual || !follow;
       _automaticScanActive = !manual;
-      await _ffi.scanOnce(startHeight: effectiveStart);
+      if (follow) {
+        _following = true;
+        await _ffi.scanContinuous(startHeight: effectiveStart);
+      } else {
+        await _ffi.scanOnce(startHeight: effectiveStart);
+      }
+      // bwk reports the scan only once it knows its range. Until then anyone
+      // watching, or opening a screen, is told that it is starting. Skipped if
+      // bwk's own report, or the end of the scan, got here first.
+      if (_scanning && _scanStart == null) {
+        const starting = dom.SpScanStarting();
+        _recordNotification(starting);
+        final controller = _broadcastController;
+        if (controller != null && !controller.isClosed) {
+          controller.add(starting);
+        }
+      }
       return const Ok(null);
     } catch (e) {
       _scanning = false;
       _automaticScanActive = false;
+      _following = false;
       // The scan did not start, so the marker must not claim it did: restore
       // the one this launch replaced (or drop the one it wrote).
       if (changedMarker) await _savePendingScan(previous);
@@ -501,6 +541,7 @@ class BwkSpAccountRepository
   Future<Result<void, SilentFailure>> stopScan() => _controlScan(() async {
     await _scanLaunch;
     await _pendingScanWrite;
+    if (!_scanning) return _pauseFailedScan();
     _retryAutomaticScan = false;
     _automaticScanActive = false;
     final previous = _pendingScan;
@@ -508,15 +549,40 @@ class BwkSpAccountRepository
     // Keep the in-memory pause even if persisting it fails. The native stop
     // must still run, and the caller is told the pause may not survive.
     _pendingScan = paused;
+    var saved = true;
     try {
       await _setPendingScan(paused);
     } on Exception {
-      await _ffi.stopScan();
-      return const Err(SilentUnexpected('SP scan pause could not be saved'));
+      saved = false;
+    }
+    // The scan ended while the pause was being saved. A completion has queued
+    // the marker's removal behind that write, so let it land.
+    if (!_scanning) {
+      await _pendingScanWrite;
+      return const Ok(null);
     }
     await _ffi.stopScan();
-    return const Ok(null);
+    return saved
+        ? const Ok(null)
+        : const Err(SilentUnexpected('SP scan pause could not be saved'));
   });
+
+  /// Nothing is running, but a scan that failed is still due a retry: Stop
+  /// pauses it, so no retry picks it up. A scan that completed has nothing
+  /// left to pause.
+  Future<Result<void, SilentFailure>> _pauseFailedScan() async {
+    final previous = _pendingScan;
+    final awaitingRetry =
+        _retryAutomaticScan || (previous != null && !previous.isPaused);
+    _retryAutomaticScan = false;
+    if (awaitingRetry) {
+      await _setPendingScan((
+        startHeight: previous?.startHeight,
+        isPaused: true,
+      ));
+    }
+    return const Ok(null);
+  }
 
   @override
   Future<Result<void, SilentFailure>> clearScanState() {
@@ -524,6 +590,8 @@ class BwkSpAccountRepository
       return Future.value(const Err(SilentScanBusy('SP scan is running')));
     }
     return _controlScan(() async {
+      // bwk refuses to clear while the scanner is alive, even idle.
+      await _stopFollowing();
       final previous = _pendingScan;
       // Persist a pause before clearing the cursor. If the process dies or
       // cleanup fails, there is no window in which an old resume marker can
@@ -534,7 +602,8 @@ class BwkSpAccountRepository
           isPaused: true,
         ));
       }
-      final result = _guard(_ffi.clearScanState);
+      // Awaited: bwk refuses while a scanner is alive, and says so here.
+      final result = await _guardAsync(_ffi.clearScanState);
       if (result case Ok()) {
         _retryAutomaticScan = false;
         await _setPendingScan(null);
@@ -659,11 +728,9 @@ class BwkSpAccountRepository
     required TxSimulation simulation,
   }) async {
     final txHex = await _ffi.finalizeAndSignToHex(simulation);
-    // Listen before broadcasting, and on the session stream itself rather than
-    // the header-replay wrapper: that wrapper is an async generator, so it only
-    // reaches the underlying stream a few microtasks after listen. An outcome
-    // landing in that window is gone for good (nothing buffers a broadcast
-    // stream) and a sent transaction would be reported as uncertain.
+    // Listen before broadcasting: nothing buffers a broadcast stream, so an
+    // outcome that lands before the listener is gone for good and a sent
+    // transaction would be reported as uncertain.
     final outcome = Completer<dom.SpNotification>();
     final subscription = _ensureNotifications().listen(
       (n) {
@@ -734,26 +801,135 @@ class BwkSpAccountRepository
   }
 
   @override
+  Future<void> refreshChainTip() async {
+    if (!_ffi.hasSession) return;
+    final int? tip;
+    try {
+      tip = await _ffi.headerTip();
+    } catch (e) {
+      log.warning('SpAccountRepository: header tip read failed: $e');
+      return;
+    }
+    // The session closed while the read was in flight: the tip was its own.
+    if (!_ffi.hasSession) return;
+    _advanceChainTip(tip);
+  }
+
+  // Extending the chain down to older coins reports a range below the tip
+  // (same phase as the first sync), so the tip only ever moves up.
+  void _advanceChainTip(int? tip) {
+    final latest = _latestHeaderTip;
+    if (tip == null || (latest != null && tip <= latest)) return;
+    _latestHeaderTip = tip;
+    _scanRevision++;
+    _emit(SilentChainTipChanged(tip));
+  }
+
+  @override
   int get scanRevision => _scanRevision;
 
   @override
   bool get canRetryAutomaticScan => _retryAutomaticScan;
 
   @override
+  bool get isFollowingChain => _following;
+
+  @override
+  Future<void> stopFollowingWhenIdle() async {
+    // A pass in flight ends the scanner itself once it completes.
+    if (_scanning || _scanLaunch != null) return;
+    await _stopFollowing();
+  }
+
+  /// Ends the scanner that follows the chain and waits for it to end. Unlike
+  /// [stopScan] this pauses nothing: the next sync tick may start it again.
+  Future<void> _stopFollowing() async {
+    if (!_following) return;
+    final ended = _followingEnded ??= Completer<void>();
+    try {
+      await _ffi.stopScan();
+    } catch (e) {
+      log.warning('SpAccountRepository: stop following failed: $e');
+    }
+    // A scanner waiting for a block notices within its two-second sleep.
+    await ended.future.timeout(const Duration(seconds: 5), onTimeout: () {});
+  }
+
+  /// The scanner we asked to stop following reports a stop of its own. It is
+  /// not the user's Stop, so it is consumed here and never passed on.
+  bool _endsFollowing(dom.SpNotification n) {
+    if (_followingEnded == null) return false;
+    if (n is! dom.SpScanStopped && n is! dom.SpScanFailed) return false;
+    _forgetFollowing();
+    _scanning = false;
+    _automaticScanActive = false;
+    _scanStart = null;
+    _scanProgress = null;
+    _scanRevision++;
+    return true;
+  }
+
+  void _forgetFollowing() {
+    _following = false;
+    _followingEnded?.complete();
+    _followingEnded = null;
+  }
+
+  @override
   Future<Result<int, SilentFailure>> currentBlockHeight() =>
       _guardAsync(_ffi.blockHeight);
 
   @override
-  Stream<dom.SpNotification> get notifications =>
-      _notificationsWithHeaderReplay();
-
-  Stream<dom.SpNotification> _notificationsWithHeaderReplay() async* {
-    final started = _latestHeaderStarted;
+  Stream<dom.SpNotification> get notifications => Stream.multi((observer) {
+    // Attach to the live stream and queue the replay in the same turn. A gap
+    // between the two could drop the event that ends a scan, and the screen
+    // that just opened would show that scan as running forever.
+    final Stream<dom.SpNotification> source;
+    try {
+      source = _ensureNotifications();
+    } catch (error, stack) {
+      observer.addError(error, stack);
+      unawaited(observer.close());
+      return;
+    }
+    final live = source.listen(
+      observer.add,
+      onError: observer.addError,
+      onDone: observer.close,
+    );
+    observer.onCancel = live.cancel;
+    final headerStarted = _latestHeaderStarted;
     final latestHeader = _latestHeaderNotification;
-    if (started != null && !identical(started, latestHeader)) yield started;
-    if (latestHeader != null) yield latestHeader;
-    yield* _ensureNotifications();
-  }
+    final replay = [
+      if (!identical(headerStarted, latestHeader)) ?headerStarted,
+      ?latestHeader,
+      ?_scanStart,
+      ?_scanProgress,
+    ];
+    for (final notification in replay) {
+      observer.add(notification);
+    }
+  });
+
+  // bwk reports neither when a scan started nor where its spend phase began.
+  // Both are stamped once, here, so every subscriber agrees on them.
+  dom.SpNotification _stampScan(dom.SpNotification n) => switch (n) {
+    dom.SpScanStarted(:final from, :final to) => dom.SpScanStarted(
+      from,
+      to,
+      startedAt: DateTime.now(),
+    ),
+    dom.SpScanSpendProgress(:final current, :final end) =>
+      dom.SpScanSpendProgress(
+        current,
+        end,
+        from: switch (_scanProgress) {
+          dom.SpScanSpendProgress(:final from?) => from,
+          _ => current,
+        },
+      ),
+    _ => n,
+  };
 
   // Set up the Rust notification forwarding (init) + source listener exactly
   // once per session. Called from createFromSecret so recording (and electrum
@@ -771,13 +947,16 @@ class BwkSpAccountRepository
     _notifTornDown = false;
     _sourceSub = source.listen(
       (frbN) {
-        final n = SpNotificationMapper.toDomain(frbN);
+        final n = _stampScan(SpNotificationMapper.toDomain(frbN));
+        if (_endsFollowing(n)) return;
         _recordNotification(n);
         controller.add(n);
         _maybeEmitBalanceChange(n);
       },
       onError: controller.addError,
       onDone: () {
+        // The session's stream ended: no scanner is left to report its stop.
+        _forgetFollowing();
         if (!controller.isClosed) unawaited(controller.close());
       },
     );
@@ -826,31 +1005,46 @@ class BwkSpAccountRepository
     if (n.isHeaderProgress) {
       _latestHeaderNotification = n;
       if (n is dom.SpHeaderProgressStarted) _latestHeaderStarted = n;
-      final tip = n.headerTip;
-      final latest = _latestHeaderTip;
-      // Extending the chain down to older coins reports a range below the tip
-      // (same phase as the first sync), so the tip only ever moves up.
-      if (tip != null && (latest == null || tip > latest)) {
-        _latestHeaderTip = tip;
-        _scanRevision++;
-        _emit(SilentChainTipChanged(tip));
-      }
+      _advanceChainTip(n.headerTip);
+    }
+    // A run that ends, or a connection that comes back, may not have named
+    // the tip: the store was already current, or one block arrived.
+    if (n is dom.SpHeaderProgressCompleted || n is dom.SpElectrumConnected) {
+      unawaited(refreshChainTip());
     }
     _scanning = n.scanRunningAfter ?? _scanning;
     // Every scan-state event invalidates a decision queued before it.
     if (n.scanRunningAfter != null) _scanRevision++;
-    // A completed scan reached its target: the resume marker is stale. Stop
-    // keeps it, flipped to paused, so the gap it left is still known.
-    if (n is dom.SpScanFailed && _automaticScanActive) {
+    if (n is dom.SpScanStarting || n is dom.SpScanStarted) {
+      _scanStart = n;
+      _scanProgress = null;
+    } else if (n is dom.SpScanReceiveProgress || n is dom.SpScanSpendProgress) {
+      _scanProgress = n;
+    } else if (n.scanRunningAfter == false) {
+      _scanStart = null;
+      _scanProgress = null;
+    }
+    if (n is dom.SpScanFailed && (_automaticScanActive || _following)) {
       _retryAutomaticScan = true;
+    }
+    // A failure or a stop ends the scanner that follows the chain. So does a
+    // pass that completes after the app left the foreground or automatic
+    // scanning was turned off: it stops here instead of watching for blocks.
+    if (n is dom.SpScanFailed || n is dom.SpScanStopped) {
+      _following = false;
+    } else if (n is dom.SpScanCompleted &&
+        _following &&
+        !(_allowAutomaticScan?.call() ?? false)) {
+      unawaited(_stopFollowing());
     }
     if (n is dom.SpScanCompleted || n is dom.SpScanStopped) {
       _retryAutomaticScan = false;
     }
     if (n.scanRunningAfter == false) _automaticScanActive = false;
-    if (n is dom.SpScanCompleted &&
-        _pendingScan != null &&
-        _pendingScan?.isPaused != true) {
+    // A completed scan reached its target, so its resume marker is stale,
+    // paused or not: a Stop that lost the race with completion left no gap.
+    // A scan that did stop keeps the marker, paused, so its gap stays known.
+    if (n is dom.SpScanCompleted && _pendingScan != null) {
       _pendingScan = null;
       unawaited(_savePendingScan(null));
     }
@@ -935,6 +1129,8 @@ class BwkSpAccountRepository
     // streams intact. A dispose that times out throws "dispose timed out" from
     // here and the session reference is kept.
     if (_ffi.hasSession) {
+      // An idle scanner would otherwise outlive the session by its sleep.
+      await stopFollowingWhenIdle();
       await _ffi.dispose();
       _notifications = null;
     }
@@ -947,9 +1143,12 @@ class BwkSpAccountRepository
     // Only reached on a clean dispose: a timed-out dispose throws above, so a
     // session that stays live keeps its state.
     _scanning = false;
+    _scanStart = null;
+    _scanProgress = null;
     _latestHeaderNotification = null;
     _latestHeaderStarted = null;
     _latestHeaderTip = null;
+    _forgetFollowing();
     _clearReadCaches();
     // Best-effort Dart-stream cleanup. NOT awaited: the session is already torn
     // down (its source is done), and cancel/close must never be allowed to
@@ -993,6 +1192,9 @@ class BwkSpAccountRepository
     _latestHeaderNotification = null;
     _latestHeaderStarted = null;
     _latestHeaderTip = null;
+    _forgetFollowing();
+    _scanStart = null;
+    _scanProgress = null;
     _notifTornDown = false;
   }
 }

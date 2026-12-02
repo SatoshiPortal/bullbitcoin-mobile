@@ -1590,7 +1590,7 @@
   "sellPayoutBalance": "Aggiungi al saldo del mio account",
   "sellPayoutTitle": "Seleziona destinatario",
   "torSettingsExternalProxyUnavailable": "Proxy SOCKS5 non disponibile",
-  "walletSpExperimental": "Sperimentale",
+  "walletSpDescription": "Indirizzo Bitcoin riutilizzabile",
   "walletSpTitle": "Silent Payments",
   "settingsBackupTitle": "Backup",
   "torSettingsExternalProxyUnavailableDescription": "Bull non è riuscito a connettersi al proxy SOCKS5 configurato.",

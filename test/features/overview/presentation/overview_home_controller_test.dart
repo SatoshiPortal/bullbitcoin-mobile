@@ -3,6 +3,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:preferences/preferences.dart' show PreferencesMissingFailure;
 import 'package:primitives/primitives.dart';
+import 'package:silent/silent.dart'
+    show SilentUnexpected, SilentWalletSnapshotUnavailable;
 import 'package:swaps/swaps.dart' show Environment, Swap, SwapStatus, SwapType;
 import 'package:sync/sync.dart' show WalletKey;
 
@@ -521,7 +523,7 @@ void main() {
   });
 
   test(
-    'a failed Silent refresh hides its previously admitted balance',
+    'an unavailable Silent balance keeps the card and clears the Home total',
     () async {
       h.silent
         ..enabled = true
@@ -537,13 +539,44 @@ void main() {
       expect(h.controller.current.silent.balanceSat, 700);
       expect(h.controller.current.totalSat, 800);
 
-      h.silent.failRefresh = true;
+      h.silent.refreshFailure = const SilentWalletSnapshotUnavailable(
+        BitcoinNetwork.mainnet,
+      );
+      await h.controller.refresh();
+      await flushEvents();
+
+      expect(h.controller.current.showSilentCard, isTrue);
+      expect(h.controller.current.silent.balanceSat, isNull);
+      expect(h.controller.current.silent.loading, isFalse);
+      expect(h.controller.current.totalSat, isNull);
+
+      h.silent
+        ..refreshFailure = null
+        ..wallet = silentWallet(900, network: BitcoinNetwork.mainnet);
+      await h.controller.refresh();
+      await flushEvents();
+      expect(h.controller.current.silent.balanceSat, 900);
+      expect(h.controller.current.totalSat, 1000);
+
+      // Only a failed balance read keeps the card. Any other failure says
+      // nothing about this wallet, so the card goes, as it did before.
+      h.silent.refreshFailure = const SilentUnexpected('session failed');
       await h.controller.refresh();
       await flushEvents();
 
       expect(h.controller.current.showSilentCard, isFalse);
       expect(h.controller.current.silent.balanceSat, 0);
       expect(h.controller.current.silent.loading, isFalse);
+      expect(h.controller.current.totalSat, 100);
+
+      // And a failed balance read cannot bring a hidden card back.
+      h.silent.refreshFailure = const SilentWalletSnapshotUnavailable(
+        BitcoinNetwork.mainnet,
+      );
+      await h.controller.refresh();
+      await flushEvents();
+
+      expect(h.controller.current.showSilentCard, isFalse);
       expect(h.controller.current.totalSat, 100);
     },
   );

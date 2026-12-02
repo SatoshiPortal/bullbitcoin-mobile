@@ -10,6 +10,7 @@ typedef SilentHomeUpdate = ({
   bool? visible,
   bool? configured,
   int? balanceSat,
+  bool balanceUnavailable,
   bool loading,
 });
 
@@ -58,11 +59,13 @@ final class SilentHomeObservation {
       bool? visible,
       bool? configured,
       int? balanceSat,
+      bool balanceUnavailable = false,
       required bool loading,
     }) => publish((
       visible: visible,
       configured: configured,
       balanceSat: balanceSat,
+      balanceUnavailable: balanceUnavailable,
       loading: loading,
     ));
     void hide() => update(visible: false, balanceSat: 0, loading: false);
@@ -92,24 +95,36 @@ final class SilentHomeObservation {
     }
     final result = await _silent.refresh();
     if (!current()) return;
-    if (result case Ok(value: final wallet?)) {
-      final network = wallet.network;
-      if (network != null &&
-          NetworkCapabilities.supports(
-            network,
-            NetworkCapability.silentPayments,
-          ) &&
-          networks.every((environment) => environment == network.env)) {
+    final (network, balanceSat) = switch (result) {
+      Ok(value: final wallet?) => (
+        wallet.network,
+        wallet.balance.totalUnifiedSat.value.toInt(),
+      ),
+      Err(failure: SilentWalletSnapshotUnavailable(:final network)) => (
+        network,
+        null,
+      ),
+      _ => (null, null),
+    };
+    if (network != null &&
+        NetworkCapabilities.supports(
+          network,
+          NetworkCapability.silentPayments,
+        ) &&
+        networks.every((environment) => environment == network.env)) {
+      if (balanceSat == null) {
+        update(balanceUnavailable: true, loading: false);
+      } else {
         update(
           visible: true,
           configured: true,
-          balanceSat: wallet.balance.totalUnifiedSat.value.toInt(),
+          balanceSat: balanceSat,
           loading: false,
         );
-        return;
       }
+    } else {
+      hide();
     }
-    hide();
   }
 
   Future<void> close() async {

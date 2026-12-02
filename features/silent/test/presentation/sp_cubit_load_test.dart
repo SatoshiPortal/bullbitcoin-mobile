@@ -91,11 +91,6 @@ void main() {
     expect(cubit.state.isLoading, false);
   });
 
-  test('totalBalance getter returns totalUnifiedSat from balance', () async {
-    await cubit.load();
-    expect(cubit.state.totalBalance, Sats.fromInt(10000));
-  });
-
   test('load() sets error on wallet access failure', () async {
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => const Err<SpWalletData, SilentFailure>(
@@ -180,7 +175,7 @@ void main() {
   );
 
   test(
-    'recreated cubit subscribes to the same broadcast stream (no init reuse)',
+    'recreated cubit restores current progress without another scan start',
     () async {
       // Regression for: after first cubit closes (route leave), a second
       // cubit (route re-entry) must still receive notifications. The usecase
@@ -204,18 +199,44 @@ void main() {
       await firstStateSub.cancel();
       await cubit.close();
 
-      // Second cubit on the same notification stream
+      final startedAt = DateTime(2026, 11, 30);
+      when(() => watchUsecase.execute()).thenAnswer(
+        (_) => Stream.multi((observer) {
+          final live = controller.stream.listen(observer.add);
+          observer.onCancel = live.cancel;
+          // What the repository replays to a subscriber joining mid-scan.
+          observer
+            ..add(SpScanStarted(1, 25, startedAt: startedAt))
+            ..add(const SpScanSpendProgress(15, 20, from: 10));
+        }),
+      );
       final cubit2 = buildCubit();
       addTearDown(cubit2.close);
 
       await cubit2.load();
-      controller.add(const SpScanStarted(10, 20));
       await Future<void>.delayed(Duration.zero);
       expect(cubit2.state.isScanning, true);
+      expect(cubit2.state.scanPhase, SpScanPhase.spend);
       expect(cubit2.state.scanFrom, 10);
+      expect(cubit2.state.scanCurrent, 15);
       expect(cubit2.state.scanTo, 20);
+      expect(cubit2.state.scanStartTime, startedAt);
+      expect(cubit2.state.scanProgress, closeTo(6 / 11, 0.001));
+      verifyNever(() => scanUsecase.execute());
     },
   );
+
+  test('a wallet read never decides whether a scan is running', () async {
+    // The read can race the end of a scan; only notifications say it runs.
+    when(() => loadUsecase.execute())
+        .thenAnswer((_) async => Ok(buildData(isScanning: true)));
+
+    await cubit.load();
+    await pumpEventQueue();
+
+    expect(cubit.state.isScanning, isFalse);
+    expect(cubit.state.hasScanProgress, isFalse);
+  });
 
   test('ScanSpWalletUsecase is never called during load()', () async {
     await cubit.load();

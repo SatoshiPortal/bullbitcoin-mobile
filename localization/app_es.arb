@@ -1563,7 +1563,7 @@
   "testBackupErrorCompletionFailed": "Tu frase de recuperación era correcta, pero no pudimos guardar el resultado. Inténtalo de nuevo.",
   "broadcastSignedTxErrorPsbtFinalization": "No se pudo finalizar la transacción firmada. Asegúrate de que contenga todas las firmas necesarias e inténtalo de nuevo.",
   "walletSpTitle": "Silent Payments",
-  "walletSpExperimental": "Experimental",
+  "walletSpDescription": "Dirección de Bitcoin reutilizable",
   "sendErrorAddressNetworkMismatch": "Esta dirección es de una red distinta a la de tu billetera.",
   "transactionListPending": "Pendientes",
   "receiveErrorAmountAboveProtocolLimit": "El monto supera el monto máximo posible de Bitcoin de {max}",
@@ -1776,5 +1776,6 @@
   "receiveVerifyBitbox": "Verificar en BitBox",
   "receiveFeeDetails": "Detalle de las comisiones",
   "walletWarningSwapServerUnreachable": "No se puede conectar con Boltz",
-  "walletWarningSwapServerAction": "Toca para configurar"
+  "walletWarningSwapServerAction": "Toca para configurar",
+  "walletBalanceUnavailable": "Saldo no disponible"
 }

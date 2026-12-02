@@ -29,4 +29,4 @@ hex = "0.4"
 bull_sdk = []
 
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)', 'cfg(feature, values("continuous-scan"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

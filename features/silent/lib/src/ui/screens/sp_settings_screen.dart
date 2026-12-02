@@ -5,6 +5,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullButtonSize,
         BullConfirmDialog,
+        BullDialog,
         BullInputText,
         BullSettingsEntryItem,
         BullShapesX,
@@ -311,20 +312,31 @@ class _WalletManagementSection extends StatelessWidget {
 
 Future<void> _editMinScanAmount(BuildContext context, int currentAmount) async {
   var text = '$currentAmount';
-  final amount = await showDialog<int>(
+  // BullDialog, not AlertDialog: AlertDialog measures its children's intrinsic
+  // width, which BullButton and BullInputText cannot report.
+  final amount = await BullDialog.show<int>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
         final loc = context.silentLoc;
         final parsed = int.tryParse(text);
-        return AlertDialog(
-          scrollable: true,
-          title: Text(loc.silentMinScanAmount),
-          content: Column(
+        return Semantics(
+          scopesRoute: true,
+          explicitChildNodes: true,
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(loc.silentMinScanAmountTradeoff),
+              Semantics(
+                namesRoute: true,
+                container: true,
+                child: Text(
+                  loc.silentMinScanAmount,
+                  style: context.bullType.subtitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
               const Gap(8),
               Text(loc.silentMinScanAmountRescan),
               const Gap(16),
@@ -337,24 +349,45 @@ Future<void> _editMinScanAmount(BuildContext context, int currentAmount) async {
                   onChanged: (value) => setState(() => text = value),
                 ),
               ),
+              const Gap(16),
+              Row(
+                children: [
+                  Expanded(
+                    child: BullButton.secondary(
+                      size: BullButtonSize.small,
+                      label: loc.cancel,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  const Gap(8),
+                  Expanded(
+                    child: BullButton.primary(
+                      size: BullButtonSize.small,
+                      label: loc.save,
+                      onPressed:
+                          parsed == null ||
+                              parsed < 0 ||
+                              parsed > SpConfig.maxMinScanAmountSat ||
+                              parsed == currentAmount
+                          ? null
+                          : () async {
+                              final confirmed = await BullConfirmDialog.show(
+                                context,
+                                title: loc.silentMinScanAmount,
+                                message: loc.silentMinScanAmountConfirm,
+                                confirmLabel: loc.save,
+                                cancelLabel: loc.cancel,
+                              );
+                              if (confirmed && context.mounted) {
+                                Navigator.of(context).pop(parsed);
+                              }
+                            },
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
-          actions: [
-            BullButton.secondary(
-              label: loc.cancel,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            BullButton.primary(
-              label: loc.save,
-              onPressed:
-                  parsed == null ||
-                      parsed < 0 ||
-                      parsed > SpConfig.maxMinScanAmountSat ||
-                      parsed == currentAmount
-                  ? null
-                  : () => Navigator.of(context).pop(parsed),
-            ),
-          ],
         );
       },
     ),

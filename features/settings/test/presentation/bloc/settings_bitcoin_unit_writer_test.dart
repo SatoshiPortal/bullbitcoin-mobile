@@ -33,9 +33,6 @@ class _MockSetIsDevModeUsecase extends Mock implements SetIsDevModeUsecase {}
 
 class _MockSetThemeModeUsecase extends Mock implements SetThemeModeUsecase {}
 
-class _MockRevokeSpWalletForSettingsUsecase extends Mock
-    implements RevokeSpWalletForSettingsUsecase {}
-
 class _MockCheckSpWalletSetupForSettingsUsecase extends Mock
     implements CheckSpWalletSetupForSettingsUsecase {}
 
@@ -88,7 +85,6 @@ class _TestSettingsCubit extends SettingsCubit {
     required super.setIsSuperuserUsecase,
     required super.setIsDevModeUsecase,
     required super.setThemeModeUsecase,
-    required super.revokeSpWalletUsecase,
     required super.checkSpWalletSetupUsecase,
     required super.setErrorReportingUsecase,
     required super.setScreenCaptureProtectionUsecase,
@@ -136,7 +132,6 @@ void main() {
       setIsSuperuserUsecase: _MockSetIsSuperuserUsecase(),
       setIsDevModeUsecase: _MockSetIsDevModeUsecase(),
       setThemeModeUsecase: _MockSetThemeModeUsecase(),
-      revokeSpWalletUsecase: _MockRevokeSpWalletForSettingsUsecase(),
       checkSpWalletSetupUsecase: _MockCheckSpWalletSetupForSettingsUsecase(),
       setErrorReportingUsecase: _MockSetErrorReportingUsecase(),
       setScreenCaptureProtectionUsecase: setScreenCapture,

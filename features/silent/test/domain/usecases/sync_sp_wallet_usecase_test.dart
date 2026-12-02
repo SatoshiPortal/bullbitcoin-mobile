@@ -68,7 +68,7 @@ void main() {
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
       expect(
         repo.lastScanStartHeight,
         isNull,
@@ -76,12 +76,23 @@ void main() {
       );
     });
 
+    test('reads a block only the header store knows before judging', () async {
+      // Caught up with the last tip bwk reported; one more block arrived.
+      walletAt(tip);
+      repo.storeTipValue = tip + 1;
+
+      await usecase.execute();
+
+      expect(repo.refreshChainTipCalls, 1);
+      expect(repo.startScanCount, 1);
+    });
+
     test('scans at exactly the threshold', () async {
       walletAt(tip - spAutoScanMaxBlocksBehind);
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
   });
 
@@ -94,7 +105,7 @@ void main() {
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
 
     test('resumes a pending scan with no cursor yet', () async {
@@ -102,7 +113,7 @@ void main() {
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
 
     test('never resumes a pending scan the user stopped', () async {
@@ -110,7 +121,7 @@ void main() {
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
 
     test('honours the automatic scanning setting', () async {
@@ -119,7 +130,7 @@ void main() {
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
   });
 
@@ -129,7 +140,7 @@ void main() {
       () async {
         repo.canRetryAutomaticScan = true;
         await usecase.execute(resumeOnly: true);
-        expect(repo.scanOnceCount, 1);
+        expect(repo.startScanCount, 1);
       },
     );
 
@@ -137,7 +148,7 @@ void main() {
       repo.canRetryAutomaticScan = true;
       walletAt(tip - spAutoScanMaxBlocksBehind - 1);
       await usecase.execute(resumeOnly: true);
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
 
     test('does not use a pending snapshot captured before Clear', () async {
@@ -147,14 +158,14 @@ void main() {
         return Ok(spWallet(hasPendingScan: true));
       });
       await usecase.execute(resumeOnly: true);
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
     test('resumes a pending scan without consulting the policy', () async {
       walletAt(tip, hasPendingScan: true);
 
       await usecase.execute(resumeOnly: true);
 
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
 
     test('never starts a fresh scan from the policy', () async {
@@ -162,7 +173,7 @@ void main() {
 
       await usecase.execute(resumeOnly: true);
 
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
   });
 
@@ -177,7 +188,7 @@ void main() {
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
       expect(repo.automaticRefusals, 1);
     });
   });
@@ -190,7 +201,7 @@ void main() {
 
       expect(result, isA<Ok<void, SilentFailure>>());
       verifyNever(() => getWallet.execute());
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
 
     test('scans again once the app is back in front', () async {
@@ -200,7 +211,7 @@ void main() {
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
 
     test(
@@ -220,9 +231,50 @@ void main() {
         release.complete();
         await sync;
 
-        expect(repo.scanOnceCount, 0);
+        expect(repo.startScanCount, 0);
       },
     );
+  });
+
+  group('SyncSpWalletUsecase keeps the scanner following the chain', () {
+    test(
+      'an up-to-date wallet starts it, to watch for the next block',
+      () async {
+        walletAt(tip);
+
+        await usecase.execute();
+
+        expect(repo.startScanCount, 1);
+      },
+    );
+
+    test('a cursor ahead of the header tip starts it too', () async {
+      // The cursor follows the blindbit tip, chainTip follows the header
+      // store, so it sits ahead while headers catch up.
+      walletAt(tip + 10);
+
+      await usecase.execute();
+
+      expect(repo.startScanCount, 1);
+    });
+
+    test('a tick starts nothing while it is alive', () async {
+      walletAt(tip - 10);
+      repo.isFollowingChainValue = true;
+
+      await usecase.execute();
+      await usecase.execute(resumeOnly: true);
+
+      expect(repo.startScanCount, 0);
+    });
+
+    test('leaving the foreground stops it when it is idle', () async {
+      repo.isFollowingChainValue = true;
+
+      await usecase.stopFollowing();
+
+      expect(repo.stopFollowingCalls, 1);
+    });
   });
 
   group('SyncSpWalletUsecase leaves the scan to the user', () {
@@ -231,7 +283,7 @@ void main() {
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
 
     test('does not scan while the tip is still unknown', () async {
@@ -239,25 +291,7 @@ void main() {
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('does not scan when the cursor is already at the tip', () async {
-      walletAt(tip);
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('does not scan when the cursor is ahead of the tip', () async {
-      // The cursor follows the blindbit tip, chainTip follows the header
-      // store, so it sits ahead while headers catch up.
-      walletAt(tip + 10);
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
 
     test('does not scan when too far behind', () async {
@@ -265,7 +299,7 @@ void main() {
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
 
     test(
@@ -276,7 +310,7 @@ void main() {
         final result = await usecase.execute();
 
         expect(result, isA<Ok<void, SilentFailure>>());
-        expect(repo.scanOnceCount, 0);
+        expect(repo.startScanCount, 0);
       },
     );
 
@@ -286,7 +320,7 @@ void main() {
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
   });
 
@@ -298,7 +332,7 @@ void main() {
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
     });
   });
 
@@ -306,7 +340,7 @@ void main() {
     test('a tick arriving mid-flight joins the one already running', () async {
       // The tip watcher and the sync coordinator drive this independently, and
       // the isScanning check cannot separate them: two awaits elapse before
-      // scanOnce sets the flag.
+      // startScan sets the flag.
       final gate = Completer<void>();
       when(() => getWallet.execute()).thenAnswer((_) async {
         await gate.future;
@@ -321,7 +355,7 @@ void main() {
       expect(results.first, isA<Ok<void, SilentFailure>>());
       expect(results.last, isA<Ok<void, SilentFailure>>());
       verify(() => getWallet.execute()).called(1);
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
 
     test('a full tick behind a resume-only one still gets its turn', () async {
@@ -339,14 +373,14 @@ void main() {
       // The retry found nothing to resume, and the queued tick still judged
       // the policy instead of being dropped.
       expect(repo.automaticRefusals, 0);
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
 
     test('a tick after the previous one settled runs again', () async {
       await usecase.execute();
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 2);
+      expect(repo.startScanCount, 2);
     });
   });
 
@@ -354,16 +388,16 @@ void main() {
     test('a tick that scans does not restart the listener', () async {
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
       expect(repo.restartElectrumCount, 0);
     });
 
     test('a tick that does not scan does not restart the listener', () async {
-      walletAt(tip);
+      repo.isFollowingChainValue = true;
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
+      expect(repo.startScanCount, 0);
       expect(repo.restartElectrumCount, 0);
     });
   });

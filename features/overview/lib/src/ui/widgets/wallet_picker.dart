@@ -22,6 +22,7 @@ typedef WalletPickerCopy = ({
   String remoteDescription,
   String watchOnlyDescription,
   String unavailableLabel,
+  String silentBalanceUnavailableLabel,
   String silentTitle,
   String silentDescription,
 });
@@ -29,7 +30,7 @@ typedef WalletPickerCopy = ({
 /// The caller supplies this card only while the Silent feature is enabled
 /// and the wallet is set up. Its route is independent of wallet selection.
 typedef WalletPickerSilentCard = ({
-  int balanceSat,
+  int? balanceSat,
   bool isSyncing,
   VoidCallback onOpen,
 });
@@ -89,9 +90,11 @@ class WalletPicker extends StatelessWidget {
       silent: silentCard == null
           ? null
           : (
-              tagColor: context.appColors.tertiary,
+              tagColor: context.appColors.silentPayments,
               title: copy.silentTitle,
-              description: copy.silentDescription,
+              description: silentCard.balanceSat == null
+                  ? copy.silentBalanceUnavailableLabel
+                  : copy.silentDescription,
               balanceSat: silentCard.balanceSat,
               isSyncing: silentCard.isSyncing,
               onTap: silentCard.onOpen,
