@@ -4,6 +4,9 @@ part of 'send_screen.dart';
 final class _SendPaymentSession {
   _SendPaymentSession(this.cubit, this.confirm, this.startMultipleRecipients)
     : amountController = TextEditingController(text: cubit.state.amount),
+      fixedAmountController = TextEditingController(
+        text: '${cubit.state.effectiveAmountSat}',
+      ),
       unit = ValueNotifier(cubit.state.bitcoinUnit ?? BitcoinUnit.btc);
   final SendCubit cubit;
   final Future<void> Function() confirm;
@@ -11,6 +14,10 @@ final class _SendPaymentSession {
   /// Hands over to the classic recipient screen, which owns several recipients.
   final VoidCallback startMultipleRecipients;
   final TextEditingController amountController;
+
+  /// Holds, in sats, the amount an invoice sets: shown in the same field as a
+  /// typed amount, read-only.
+  final TextEditingController fixedAmountController;
   final FocusNode amountFocus = FocusNode();
   final ValueNotifier<BitcoinUnit> unit;
   int _inputRevision = 0;
@@ -23,6 +30,7 @@ final class _SendPaymentSession {
     _disposed = true;
     _inputRevision++;
     amountController.dispose();
+    fixedAmountController.dispose();
     amountFocus.dispose();
     unit.dispose();
   }
@@ -77,6 +85,10 @@ final class _SendPaymentSession {
       !state.isSweep;
 
   void update(SendState state) {
+    final fixed = '${state.effectiveAmountSat}';
+    if (state.hasFixedRequestAmount && fixedAmountController.text != fixed) {
+      fixedAmountController.text = fixed;
+    }
     if (_canonicalText == state.amount) return;
     _canonicalText = state.amount;
     amountController.value = TextEditingValue(
@@ -118,6 +130,16 @@ final class _SendPaymentSession {
     amountFocus.unfocus();
     cubit.backClicked();
   }
+
+  List<BullAmountCurrency> amountCurrencies(SendState state) => [
+    for (final currency in SupportedCurrency.values)
+      BullAmountCurrency(
+        code: currency.code,
+        decimals: currency.decimals,
+        price: state.amountQuotes[currency]?.fiatAmount,
+        priceAt: state.amountQuotes[currency]?.fetchedAt,
+      ),
+  ];
 
   List<String> steps(BuildContext context) => [
     context.loc.sendRecipient,
@@ -256,25 +278,38 @@ final class _SendPaymentSession {
             )
           : AddressField(onInput: input, onScanned: scan, showLabel: false),
       amountLabel: context.loc.sendAmount,
+      // The invoice sets the amount: the same field as a typed one, locked.
       amount: fixedInvoice
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BullBorderedTile(
-                  child: money(context, state.effectiveAmountSat),
-                ),
-                if (state.failure case final failure?) ...[
-                  const Gap(BullSpacing.xs),
-                  Text(
-                    failure.toTranslated(
+                ValueListenableBuilder<BitcoinUnit>(
+                  valueListenable: unit,
+                  builder: (_, displayUnit, _) => BullAmountInput(
+                    inCard: true,
+                    framed: true,
+                    readOnly: true,
+                    canonicalUnit: BitcoinUnit.sats,
+                    bitcoinDisplayUnit: displayUnit,
+                    onBitcoinUnitChanged: (value) => unit.value = value,
+                    amountController: fixedAmountController,
+                    defaultCurrencyCode: state.fiatCurrencyCode,
+                    currencies: amountCurrencies(state),
+                    isLiquid: wallet?.isLiquid == true,
+                    error: state.failure?.toTranslated(
                       context,
                       formattedFrozenBalance: state.frozenBalanceHint,
                     ),
-                    style: context.bullType.body.copyWith(
-                      color: context.bull.error,
-                    ),
                   ),
-                ],
+                ),
+                const Gap(BullSpacing.xs),
+                Text(
+                  context.loc.sendAmountSetByRequest,
+                  style: context.bullType.label.copyWith(
+                    color: context.bull.textMuted,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ],
             )
           : ValueListenableBuilder<BitcoinUnit>(
@@ -288,15 +323,7 @@ final class _SendPaymentSession {
                 amountController: amountController,
                 focusNode: amountFocus,
                 defaultCurrencyCode: state.fiatCurrencyCode,
-                currencies: [
-                  for (final currency in SupportedCurrency.values)
-                    BullAmountCurrency(
-                      code: currency.code,
-                      decimals: currency.decimals,
-                      price: state.amountQuotes[currency]?.fiatAmount,
-                      priceAt: state.amountQuotes[currency]?.fetchedAt,
-                    ),
-                ],
+                currencies: amountCurrencies(state),
                 onEntryChanged: (entry) => cubit.amountEntryChanged(
                   sats: entry.sats,
                   currencyCode: entry.currencyCode,
