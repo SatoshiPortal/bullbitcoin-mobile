@@ -40,7 +40,11 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:send/src/send_localizations.dart';
 import 'package:send/src/payment/presentation/onchain_send_labels_l10n.dart';
 import 'package:satoshifier/payment_request.dart'
-    show Bip21PaymentRequest, Bolt11PaymentRequest, LiquidPaymentRequest;
+    show
+        Bip21PaymentRequest,
+        Bolt11PaymentRequest,
+        LiquidPaymentRequest,
+        PaymentRequest;
 import 'package:bull_logger/bull_logger.dart';
 
 import 'package:label_editor/label_editor.dart';
@@ -48,7 +52,6 @@ import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_failure_l10n.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
-import 'package:send/src/payment/ui/widgets/advanced_options_bottom_sheet.dart';
 import 'package:send/src/payment/ui/widgets/multi_recipient_transaction_review.dart';
 import 'package:send/src/payment/ui/widgets/recipient_fields.dart';
 import 'package:send/src/payment/ui/widgets/send_info_row.dart';
@@ -480,16 +483,15 @@ class _SendScreenState extends State<SendScreen> {
     );
   }
 
-  /// Fee, RBF and coins for Bitcoin; manual coin selection for Liquid.
+  /// Fee, RBF and coins for Bitcoin. Liquid has none: its fee is fixed, and
+  /// its coins are chosen from Coins before opening Send.
   SendAdvancedSettings? _advancedSettings(
     BuildContext context,
     SendState state,
   ) {
     final wallet = state.selectedWallet;
     if (wallet == null || _payment.cubit.isSpMode) return null;
-    if (wallet.isLiquid) {
-      return () => _payment.liquidSettings(context);
-    }
+    if (_SendPaymentSession.isLiquidPayment(state)) return null;
     return () => _payment.settings(context, multipleSwitch: false);
   }
 

@@ -75,13 +75,9 @@
   "sendTitle": "Enviar",
   "sendPasteAddressOrInvoice": "Pegar dirección o factura",
   "sendContinue": "Continuar",
-  "sendSelectAmount": "Seleccionar monto",
-  "sendAmountRequested": "Monto solicitado: ",
   "sendDone": "Listo",
   "sendSelectedUtxosInsufficient": "Los UTXO seleccionados no cubren el monto requerido",
-  "sendAdvancedOptions": "Opciones Avanzadas",
   "sendReplaceByFeeActivated": "Reemplazar por comisión activado",
-  "sendSelectCoinsManually": "Seleccionar monedas manualmente",
   "sendRecipientAddress": "Dirección del destinatario",
   "sendInsufficientBalance": "Saldo insuficiente",
   "sendScanBitcoinQRCode": "Analizar cualquier código QR de Bitcoin o Lightning QR para pagar con Bitcoin.",
@@ -90,10 +86,7 @@
   "sendSats": "satoshis",
   "sendSatsPerVB": "sat/vB",
   "sendEstimatedDelivery10to30Minutes": "10-30 minutos",
-  "sendAddress": "Dirección: ",
   "sendType": "Tipo: ",
-  "sendReceive": "Recibir",
-  "sendChange": "Cambio",
   "sendHighFeeWarning": "Advertencia de comisión alta",
   "sendSlowPaymentWarning": "Advertencia de pago lento",
   "sendSlowPaymentWarningDescription": "Intercambios de Bitcoin tomarán tiempo para confirmar.",
@@ -115,15 +108,6 @@
   "globalDefaultLiquidWalletLabel": "Pagos instantáneos",
   "feePrioritySlow": "Lenta",
   "sendCoinControl": "Control de Monedas",
-  "sendCoinConfirmations": "{count} confirmaciones",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Sin Confirmar",
   "sendEconomyFee": "Económica",
   "sendFastFee": "Rápida",
   "sendSwapId": "ID de intercambio",

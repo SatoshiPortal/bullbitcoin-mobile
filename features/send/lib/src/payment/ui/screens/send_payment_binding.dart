@@ -49,10 +49,7 @@ final class _SendPaymentSession {
       return false;
     }
     final request = state.paymentRequest;
-    final liquidRequest =
-        request is LiquidPaymentRequest ||
-        (request is Bip21PaymentRequest &&
-            request.network is chains.LiquidNetwork);
+    final liquidRequest = _isLiquidRequest(request);
     if (state.step == SendStep.address && liquidRequest) return true;
     if (state.selectedWallet?.isLiquid == true) {
       return state.sendType == SendType.liquid && liquidRequest;
@@ -60,6 +57,21 @@ final class _SendPaymentSession {
     return request == null ||
         const BitcoinRecipientListPolicy().isPlainAddress(request);
   }
+
+  static bool _isLiquidRequest(PaymentRequest? request) =>
+      request is LiquidPaymentRequest ||
+      (request is Bip21PaymentRequest &&
+          request.network is chains.LiquidNetwork);
+
+  /// Liquid has no Advanced settings: its fee is fixed, and its coins are
+  /// chosen from Coins before opening Send. Once a wallet is chosen, the
+  /// wallet decides: a Bitcoin wallet paying a Liquid address funds a swap
+  /// with a Bitcoin transaction, whose fee is chosen as usual.
+  static bool isLiquidPayment(SendState state) =>
+      switch (state.selectedWallet) {
+        final wallet? => wallet.isLiquid,
+        null => _isLiquidRequest(state.paymentRequest),
+      };
 
   bool supportsLiquidReview(SendState state) =>
       _isPlainLiquidPayment(state, spMode: cubit.isSpMode);
@@ -368,7 +380,7 @@ final class _SendPaymentSession {
       recipientReady: ready,
       isBusy: busy,
       showMax: !fixedInvoice,
-      showSettings: !fixedInvoice,
+      showSettings: !fixedInvoice && !isLiquidPayment(state),
       onBack: () {
         if (busy) return;
         if (ready) {
@@ -377,9 +389,7 @@ final class _SendPaymentSession {
           context.pop();
         }
       },
-      onSettings: () => wallet?.isLiquid == true
-          ? liquidSettings(context)
-          : settings(context),
+      onSettings: () => settings(context),
       onMax: ready
           ? wallet?.isLiquid == true
                 ? () => cubit.amountChanged(
@@ -441,17 +451,6 @@ final class _SendPaymentSession {
                     )))) {
       await cubit.updateSelectedWallet(selected);
     }
-  }
-
-  void liquidSettings(BuildContext context) {
-    amountFocus.unfocus();
-    BullBottomSheet.show(
-      context: context,
-      child: BlocProvider.value(
-        value: cubit,
-        child: const AdvancedOptionsBottomSheet(),
-      ),
-    );
   }
 
   Future<void> max(BuildContext context) async {

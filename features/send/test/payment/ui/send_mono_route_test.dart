@@ -247,13 +247,10 @@ void main() {
     expect(find.byType(BullAdvancedOptionsLink), findsNothing);
   });
 
-  testWidgets('Liquid advanced settings retain manual coin selection', (
-    tester,
-  ) async {
+  testWidgets('Liquid shows no Advanced settings', (tester) async {
     await pump(tester, liquidState());
-    await tester.tap(find.byType(BullSettingsEntryTile));
-    await tester.pumpAndSettle();
-    expect(find.text('Select coins manually'), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
 
   testWidgets('confidential Liquid review does not show the public warning', (
@@ -370,6 +367,32 @@ void main() {
 
     verify(() => cubit.onChangedText('bc1qfixture')).called(1);
     verifyNever(cubit.continueOnAddressConfirmed);
+  });
+
+  testWidgets('a Bitcoin wallet paying a Liquid address keeps its settings', (
+    tester,
+  ) async {
+    Device.screen = const Size(390, 844);
+    await pump(
+      tester,
+      state().copyWith(
+        sendType: SendType.liquid,
+        paymentRequest: const PaymentRequest.liquid(
+          address: 'lq1fixture',
+          isTestnet: false,
+        ),
+        recipientDrafts: [],
+        recipientAmountsSat: [],
+      ),
+    );
+
+    // A swap funded by a Bitcoin transaction: its fee is chosen as usual.
+    expect(find.byType(SendAmountScreen), findsOneWidget);
+    await tester.tap(
+      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Replace-by-fee activated'), findsOneWidget);
   });
 
   testWidgets('From lists the Liquid wallet without subtitles', (tester) async {
@@ -529,7 +552,7 @@ void main() {
     expect(find.byType(SendConfirmScreen), findsOneWidget);
   });
 
-  testWidgets('a Liquid payment on the classic screen keeps coin selection', (
+  testWidgets('a Liquid payment on the classic screen has no settings', (
     tester,
   ) async {
     Device.screen = const Size(390, 844);
@@ -549,12 +572,8 @@ void main() {
       ),
     );
     expect(find.byType(SendPaymentPage), findsNothing);
-
-    await tester.tap(
-      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Select coins manually'), findsOneWidget);
+    expect(find.byType(SendAmountScreen), findsOneWidget);
+    expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
 
   testWidgets('a single sweep chooses its fee on the recipient step', (
