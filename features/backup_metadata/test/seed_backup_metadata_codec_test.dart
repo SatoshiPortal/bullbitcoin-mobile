@@ -172,6 +172,35 @@ void main() {
     },
   );
 
+  test(
+    'the offloaded preparation matches the pure function byte for byte',
+    () async {
+      final group = _group();
+      const automatic = BackupDerivation(
+        path: "1608'/1'/123'",
+        application: 'backup_data',
+        status: 'active',
+      );
+      // The second content takes the reservation-filtered digest branch.
+      for (final content in [
+        _content(derivations: _children),
+        _content(derivations: [..._children, automatic]),
+      ]) {
+        final pure = prepareSeedBackupMetadata(group, content);
+        final offloaded = await _codec.prepare(group, content);
+        expect(pure, isA<Ok<PreparedBackup, BackupMetadataFailure>>());
+        expect(offloaded, isA<Ok<PreparedBackup, BackupMetadataFailure>>());
+        final direct =
+            (pure as Ok<PreparedBackup, BackupMetadataFailure>).value;
+        final isolated =
+            (offloaded as Ok<PreparedBackup, BackupMetadataFailure>).value;
+        expect(isolated.digest, direct.digest);
+        expect(isolated.plaintext.length, direct.plaintext.length);
+        expect(isolated.plaintext, orderedEquals(direct.plaintext));
+      }
+    },
+  );
+
   test('silent public account remains in proprietary data', () async {
     const address =
         'tsp1qqdpels3srq45dlezqvk20t3dlueftry6p5thc7msjm0s6jm3g84jzq5rxzzunfck6d45va2jcqxk429agt3e4klf3vzmcgp3zqthryhhqgnz4k3n';
