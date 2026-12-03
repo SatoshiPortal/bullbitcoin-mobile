@@ -38,7 +38,7 @@ void main() {
         // The session alone may spend the inputs it reserved.
         expect(owner, SpendOwner(protocol: 'payjoin', session: 'session-1'));
         return outcome;
-      }).broadcastPsbt(
+      }, busyRetryDelay: Duration.zero).broadcastPsbt(
         walletId: 'wallet-1',
         sessionId: 'session-1',
         network: BitcoinNetwork.testnet,
@@ -82,6 +82,61 @@ void main() {
       );
     });
   }
+
+  group('a wallet busy with a sync', () {
+    Future<void> broadcastThrough(
+      List<Result<SpendReceipt, SyncFailure>> outcomes,
+    ) {
+      var attempt = 0;
+      return AppPayjoinBlockchainAdapter(servers, (
+        walletId,
+        transaction, {
+        required network,
+        built,
+        owner,
+        replacing,
+      }) async {
+        expect(owner, SpendOwner(protocol: 'payjoin', session: 'session-1'));
+        return outcomes[attempt++];
+      }, busyRetryDelay: Duration.zero).broadcastPsbt(
+        walletId: 'wallet-1',
+        sessionId: 'session-1',
+        network: BitcoinNetwork.testnet,
+        psbt: 'psbt',
+      );
+    }
+
+    const busy = Err<SpendReceipt, SyncFailure>(SyncBusyFailure());
+    const accepted = Ok<SpendReceipt, SyncFailure>(
+      SpendReceipt('txid', durable: true, guarded: true),
+    );
+
+    test('is asked again until the spend is accepted', () async {
+      final outcomes = [busy, busy, accepted];
+      await broadcastThrough(outcomes);
+    });
+
+    test('pauses only after five busy answers', () async {
+      // A sixth attempt would read past the list and fail the test.
+      await expectLater(
+        broadcastThrough(List.filled(5, busy)),
+        throwsA(
+          isA<PayjoinSpendBlockedException>().having(
+            (refusal) => refusal.busy,
+            'busy',
+            true,
+          ),
+        ),
+      );
+    });
+
+    test('never repeats an attempt whose outcome is unknown', () async {
+      await expectLater(
+        broadcastThrough([busy, const Err(SyncOutcomeUnknownFailure())]),
+        throwsStateError,
+      );
+    });
+  });
 
   test('an unknown outcome is never reported as not attempted', () async {
     await expectLater(

@@ -167,12 +167,15 @@ final class SpendGateStoreDatasource {
       _db.execute('UPDATE broadcasts SET observed=0');
 
   /// [txids] stop blocking until the next pass resets them: seen in this
-  /// pass, or settled by a conflict proven in it. No row is ever deleted.
+  /// pass, or settled by a conflict proven in it. [withdrawn] block again: a
+  /// pass over part of the wallet left them missing from the canonical
+  /// wallet. One pass's evidence commits together. No row is ever deleted.
   void observed(
     PublicWalletDescriptor descriptor,
     int generation,
     Set<String> txids, {
     Map<String, Set<String>> inputs = const {},
+    Set<String> withdrawn = const {},
   }) {
     tracked(descriptor);
     final wallet = [descriptor.key.id, descriptor.key.network.env.name];
@@ -182,6 +185,12 @@ final class SpendGateStoreDatasource {
         _db.execute(
           'UPDATE broadcasts SET observed=1, generation=? WHERE wallet=? AND network=? AND txid=?',
           [generation, ...wallet, txid],
+        );
+      }
+      for (final txid in withdrawn.difference(txids)) {
+        _db.execute(
+          'UPDATE broadcasts SET observed=0 WHERE wallet=? AND network=? AND txid=?',
+          [...wallet, txid],
         );
       }
       for (final MapEntry(key: txid, value: outpoints) in inputs.entries) {
