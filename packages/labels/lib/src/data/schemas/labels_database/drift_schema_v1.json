@@ -74,6 +74,20 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "spendable",
+            "getter_name": "spendable",
+            "moor_type": "bool",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"spendable\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"spendable\" IN (0, 1))"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -82,62 +96,14 @@
         "unique_keys": [
           [
             "label",
-            "reference"
+            "reference",
+            "origin"
           ]
         ]
       }
     },
     {
       "id": 1,
-      "references": [],
-      "type": "table",
-      "data": {
-        "name": "frozen_utxos",
-        "was_declared_in_moor": false,
-        "columns": [
-          {
-            "name": "wallet_id",
-            "getter_name": "walletId",
-            "moor_type": "string",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "tx_id",
-            "getter_name": "txId",
-            "moor_type": "string",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "vout",
-            "getter_name": "vout",
-            "moor_type": "int",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          }
-        ],
-        "is_virtual": false,
-        "without_rowid": false,
-        "constraints": [],
-        "explicit_pk": [
-          "wallet_id",
-          "tx_id",
-          "vout"
-        ]
-      }
-    },
-    {
-      "id": 2,
       "references": [],
       "type": "table",
       "data": {
@@ -170,16 +136,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"labels\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"label\" TEXT NOT NULL, \"reference\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"origin\" TEXT NULL, UNIQUE (\"label\", \"reference\"));"
-        }
-      ]
-    },
-    {
-      "name": "frozen_utxos",
-      "sql": [
-        {
-          "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"frozen_utxos\" (\"wallet_id\" TEXT NOT NULL, \"tx_id\" TEXT NOT NULL, \"vout\" INTEGER NOT NULL, PRIMARY KEY (\"wallet_id\", \"tx_id\", \"vout\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"labels\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"label\" TEXT NOT NULL, \"reference\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"origin\" TEXT NULL, \"spendable\" INTEGER NULL CHECK (\"spendable\" IN (0, 1)), UNIQUE (\"label\", \"reference\", \"origin\"));"
         }
       ]
     },
