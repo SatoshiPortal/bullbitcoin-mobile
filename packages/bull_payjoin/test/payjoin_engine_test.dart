@@ -806,7 +806,7 @@ void main() {
       registerFallbackValue(<PayjoinInputPairModel>[]);
       registerFallbackValue((Outpoint _) => true);
       registerFallbackValue((Uint8List _) => true);
-      registerFallbackValue((String psbt) => psbt);
+      registerFallbackValue((String psbt) async => psbt);
       when(
         () => wallet.spendableUtxos(
           walletId: model.walletId,
@@ -847,7 +847,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async =>
-            (String psbt) => psbt,
+            (String psbt) async => psbt,
       );
       when(
         () => pdk.proposePayjoin(

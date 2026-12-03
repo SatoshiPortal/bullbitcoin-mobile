@@ -28,11 +28,11 @@ final class _WalletPort implements PayjoinWalletPort {
       (Outpoint _) => false;
 
   @override
-  Future<String Function(String psbt)> createPsbtProcessor({
+  Future<Future<String> Function(String psbt)> createPsbtProcessor({
     required String walletId,
     required BitcoinNetwork network,
   }) async =>
-      (String psbt) => psbt;
+      (String psbt) async => psbt;
 
   @override
   Future<String> signPsbt({

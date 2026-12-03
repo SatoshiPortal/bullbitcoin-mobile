@@ -2,10 +2,7 @@ import 'package:drift/drift.dart';
 
 /// Persisted user-frozen wallet outputs (coins).
 ///
-/// A frozen outpoint `(walletId, txId, vout)` is excluded from spending until
-/// the user unfreezes it. BDK keeps no frozen flag across restarts
-/// (`txBuilder.unspendable()` is ephemeral per-build), so the durable fact
-/// "this outpoint is frozen" lives here.
+/// A frozen outpoint is excluded from spending until the user unfreezes it. This table stores the user's durable intent, mirrored to the owning Bitcoin wallet's persisted BDK outpoint locks.
 ///
 /// `walletId` IS the wallet origin (`wallet.id => origin`). It records *which*
 /// wallet froze the coin, used for BIP329 export attribution. Exclusion is
