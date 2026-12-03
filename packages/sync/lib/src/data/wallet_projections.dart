@@ -115,6 +115,11 @@ final class WalletProjections {
   /// Called when an exact catalogue frame installs a different financial
   /// tuple. Wake-ups carry no value: readers recheck currency themselves.
   final void Function(WalletKey)? onFinancial;
+
+  /// Whether a sync currently holds [WalletRevision]'s exact stamp. Only the
+  /// foreground revision store can answer this without exposing writer intents
+  /// through the public revision reader port.
+  final bool Function(WalletRevision)? admitSyncFrame;
   final _pendingReads = <Future<void>>{};
   late final StreamSubscription<WalletRevisionState> _subscription;
   late final StreamSubscription<void> _freezeSubscription;
@@ -129,6 +134,7 @@ final class WalletProjections {
     this.catalogueSignal,
     this.bindCatalogue,
     this.onFinancial,
+    this.admitSyncFrame,
   }) {
     _subscription = changes.listen(_changed);
     // A freeze change republishes coins without reloading any wallet.
@@ -263,6 +269,7 @@ final class WalletProjections {
     final epoch = slot.epoch;
     final state = await _revisions.read(key);
     if (!currentCatalogue()) return const Err(SyncClosedFailure());
+    final WalletRevisionState initial;
     switch (state) {
       case Err(:final failure):
         if (failure is SyncNotFoundFailure) _fail(key, slot, failure);
@@ -275,6 +282,7 @@ final class WalletProjections {
         if (value.stamp.generation != generation) {
           return const Err(SyncNotFoundFailure());
         }
+        initial = value;
     }
     final prior = slot.frame;
     final current =
@@ -284,10 +292,32 @@ final class WalletProjections {
         ? prior
         : null;
     final source = _source;
-    final result = bound != null && source is CatalogueFrameSource
-        ? await source.loadFrom(key, current, bound)
-        : await source.load(key, current);
+    Result<LoadedFrame, SyncFailure> result;
+    if (current != null &&
+        initial.lifecycle == WalletLifecycle.pendingWrite &&
+        admitSyncFrame?.call(current.revision) == true) {
+      // A sync does not invalidate the last complete frame. Avoid reopening
+      // native storage, even when this reader has no cached native handle.
+      result = Ok<LoadedFrame, SyncFailure>((
+        frame: _stale(current),
+        admitted: false,
+      ));
+    } else {
+      result = bound != null && source is CatalogueFrameSource
+          ? await source.loadFrom(key, current, bound)
+          : await source.load(key, current);
+    }
     if (!currentCatalogue()) return const Err(SyncClosedFailure());
+    // The writer may have begun after the initial metadata read. Recheck its
+    // intent and the full candidate stamp before using a busy fallback.
+    if (result case Err(failure: SyncBusyFailure())
+        when current != null &&
+            admitSyncFrame?.call(current.revision) == true) {
+      result = Ok<LoadedFrame, SyncFailure>((
+        frame: _stale(current),
+        admitted: false,
+      ));
+    }
     switch (result) {
       case Err(:final failure):
         _fail(key, slot, failure, invalidating: failure is! SyncBusyFailure);
@@ -314,13 +344,27 @@ final class WalletProjections {
           case Ok(:final value):
             committed = value;
         }
+        final reusedCurrent =
+            current != null && identical(current.data, frame.data);
+        // A source may return its stale cache for any writer intent. Only a
+        // sync at this exact stamp may keep an already catalogue-valid frame;
+        // repair, receive and every other pending write invalidate it.
+        if (committed.lifecycle == WalletLifecycle.pendingWrite &&
+            !(reusedCurrent && admitSyncFrame?.call(frame.revision) == true)) {
+          _fail(key, slot, const SyncBusyFailure());
+          return const Err(SyncBusyFailure());
+        }
         final exact =
             admitted &&
             frame.revision.key == key &&
             frame.revision.generation == generation &&
             committed.lifecycle == WalletLifecycle.active &&
             committed.stamp == frame.revision;
-        slot.frameCatalogue = exact ? catalogue : null;
+        slot.frameCatalogue = exact
+            ? catalogue
+            : reusedCurrent
+            ? slot.frameCatalogue
+            : null;
         if (exact &&
             catalogue != null &&
             bound != null &&
@@ -345,6 +389,9 @@ final class WalletProjections {
         return Ok((frame: frame, exact: exact));
     }
   }
+
+  WalletFrame _stale(WalletFrame frame) =>
+      frame.stale ? frame : WalletFrame(frame.data, stale: true);
 
   BigInt? retainedTotal(WalletCatalogueStamp catalogue, WalletRevision stamp) {
     if (_closed || catalogueSignal?.isCurrent(catalogue) != true) return null;

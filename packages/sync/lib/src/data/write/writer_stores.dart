@@ -102,6 +102,26 @@ final class ForegroundStores {
     }
   }
 
+  /// Whether ordinary projections may reuse one complete frame while its exact
+  /// committed stamp is held by a sync. Every other intent remains a read
+  /// barrier, and recovery or an unready schema never gets this admission.
+  @internal
+  bool admitSyncFrame(WalletRevision stamp) {
+    if (_closed || _recovering) return false;
+    try {
+      final record = _store.record(stamp.key);
+      if (record == null || record.state.lifecycle == WalletLifecycle.deleted) {
+        return false;
+      }
+      return record.intent == WriteIntent.sync &&
+          record.state.lifecycle == WalletLifecycle.pendingWrite &&
+          record.state.initializedSchema == writerSchemaVersion &&
+          record.state.stamp == stamp;
+    } on SqliteException {
+      return false;
+    }
+  }
+
   /// Every state this isolate commits or reads, for all wallets.
   Stream<WalletRevisionState> get changes => _revisions.changes;
 

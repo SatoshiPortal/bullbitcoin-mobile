@@ -96,6 +96,7 @@ final class Sync {
         catalogueSignal: ownerCatalogue?.walletCatalogue,
         bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
         onFinancial: onFinancial,
+        admitSyncFrame: stores.admitSyncFrame,
       ),
       source,
     );
