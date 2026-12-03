@@ -7,7 +7,10 @@ import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
 import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
+import 'package:legacy_rescue/src/data/legacy_rescue_channel.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_repository_impl.dart';
+import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
+import 'package:legacy_rescue/src/data/legacy_store_claim.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_presence.dart';
 import 'package:legacy_rescue/src/public/legacy_rescue.dart';
 import 'package:legacy_rescue/src/ui/screens/legacy_rescue_screen.dart';
@@ -27,7 +30,7 @@ final class LegacyRescueFeature {
   /// The rescue screen when this device must be rescued, or null when the
   /// ordinary startup owns it.
   ///
-  /// Only a [LegacyRescueProbe.admit] answering
+  /// Only an [admitLegacyStore] answering
   /// [LegacyRescuePresence.normal] lets the ordinary startup continue, and a
   /// `legacyCandidate` or a `blocked` store mounts the rescue. An inspection
   /// that fails decides nothing: [present] shows a retry screen and the
@@ -48,7 +51,6 @@ final class LegacyRescueFeature {
     onContactSupport: onContactSupport,
     present: present,
     extraLocalizations: extraLocalizations,
-    inspect: LegacyRescueProbe.admit,
     isAndroid: Platform.isAndroid,
   );
 
@@ -56,21 +58,28 @@ final class LegacyRescueFeature {
   ///
   /// Not part of the capability: composition calls [admit]. The package's own
   /// tests script the platform and the inspection here instead of installing a
-  /// MethodChannel or running on a device.
+  /// MethodChannel or running on a device. Without [inspect], the admission is
+  /// [admitLegacyStore] over [transport] and [claim], which default to the
+  /// device's own.
   @internal
   static Future<Widget?> admitWith({
     required BullContactSupport onContactSupport,
     required void Function(Widget screen) present,
     List<LocalizationsDelegate<dynamic>> extraLocalizations = const [],
-    required LegacyRescueInspect inspect,
+    LegacyRescueInspect? inspect,
+    LegacyRescueTransport transport =
+        const MethodChannelLegacyRescueTransport(),
+    LegacyStoreClaim claim = const SharedPreferencesLegacyStoreClaim(),
     required bool isAndroid,
   }) async {
     if (!isAndroid) return null;
+    final admission =
+        inspect ?? () => admitLegacyStore(transport: transport, claim: claim);
 
     for (var attempt = 0; ; attempt++) {
       LegacyRescuePresence? presence;
       try {
-        final inspection = await inspect();
+        final inspection = await admission();
         presence = switch (inspection) {
           Ok(:final value) => value,
           Err() => null,

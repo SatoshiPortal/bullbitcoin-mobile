@@ -63,7 +63,6 @@ final class LegacyKeystoreReader {
     static final String LOCKED_UNTIL_KEY = "unlockLockedUntilKey";
 
     static final String LIBRARY_HINT = "flutter.seed_store_type";
-    static final String CURRENT_LIBRARY = "{\"storageLibrary\":\"fss10\"}";
     private static final Pattern HINTED_LIBRARY =
             Pattern.compile("\"storageLibrary\"\\s*:\\s*\"(fss9|fss10)\"");
     private static final String ESP_NULL = "__NULL__";
@@ -109,16 +108,22 @@ final class LegacyKeystoreReader {
     /**
      * Whether no install has left anything here yet: no stored entry, no key,
      * no recorded library and no application data. Only such a device may be
-     * recorded as owned by the current plugin.
+     * recorded as owned by the current plugin, so a preference file that cannot
+     * be read is never one.
      */
     boolean isUnclaimed() throws LegacyReadException {
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
         boolean untouched = snapshot.get(LegacyPreferencesSnapshot.DATA).isEmpty()
                 && snapshot.get(LegacyPreferencesSnapshot.KEYS).isEmpty();
         snapshot.verifyUnchanged();
-        return untouched
-                && !LegacyPreferencesSnapshot.hint(directory).containsKey(LIBRARY_HINT)
-                && !hasPriorInstallData();
+        if (!untouched) return false;
+        Map<String, Object> hints;
+        try {
+            hints = LegacyPreferencesSnapshot.hint(directory);
+        } catch (LegacyReadException e) {
+            return false;
+        }
+        return !hints.containsKey(LIBRARY_HINT) && !hasPriorInstallData();
     }
 
     /** Opens only the PIN entry, the attempt counter and the deadline. */
@@ -223,10 +228,19 @@ final class LegacyKeystoreReader {
      * Whether an earlier build left evidence that this device held secrets.
      *
      * A build that selected the current plugin recorded it, and that record
-     * outranks leftover files: such a device owns an empty current store.
+     * outranks leftover files: such a device owns an empty current store. A
+     * record that cannot be read beside leftover files decides nothing, and the
+     * inspection fails so it can be retried.
      */
     private boolean expectsPriorSecrets() throws LegacyReadException {
-        Object hint = LegacyPreferencesSnapshot.hint(directory).get(LIBRARY_HINT);
+        Map<String, Object> hints;
+        try {
+            hints = LegacyPreferencesSnapshot.hint(directory);
+        } catch (LegacyReadException e) {
+            if (hasPriorInstallData()) throw new LegacyReadException("unreadable");
+            return false;
+        }
+        Object hint = hints.get(LIBRARY_HINT);
         if (hint instanceof String) {
             Matcher library = HINTED_LIBRARY.matcher((String) hint);
             if (library.find()) return "fss9".equals(library.group(1));

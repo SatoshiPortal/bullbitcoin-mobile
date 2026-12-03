@@ -7,6 +7,7 @@ import 'package:secrets/secrets.dart'
 
 import 'package:legacy_rescue/src/domain/legacy_seed_inventory.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
+import 'package:legacy_rescue/src/data/legacy_store_claim.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/legacy_seed.dart';
 
@@ -29,7 +30,10 @@ final class LegacyRescueReader {
   Future<Result<LegacyInspection, LegacyRescueFailure>> inspect() =>
       _guard(_transport.inspect);
 
-  Future<Result<bool, LegacyRescueFailure>> claim() => _guard(_transport.claim);
+  /// Records the current plugin through [claim] on a device no install has
+  /// touched, and answers whether it did.
+  Future<Result<bool, LegacyRescueFailure>> claim(LegacyStoreClaim claim) =>
+      _guard(() async => await _transport.unclaimed() && await claim.record());
 
   Future<Result<LegacyPreparation, LegacyRescueFailure>> prepare() async {
     final result = await _guard(_transport.prepare);

@@ -20,13 +20,13 @@ void main() {
     fail('expected a LegacyRescueException');
   }
 
-  group('claim', () {
-    test('only a boolean answers a claim', () {
-      expect(LegacyChannelReply.claim(true), isTrue);
-      expect(LegacyChannelReply.claim(false), isFalse);
+  group('unclaimed', () {
+    test('only a boolean answers', () {
+      expect(LegacyChannelReply.unclaimed(true), isTrue);
+      expect(LegacyChannelReply.unclaimed(false), isFalse);
       for (final reply in <Object?>[null, 1, 'true', <String, Object?>{}]) {
         expect(
-          failureOf(() => LegacyChannelReply.claim(reply)).code,
+          failureOf(() => LegacyChannelReply.unclaimed(reply)).code,
           'unreadable',
         );
       }

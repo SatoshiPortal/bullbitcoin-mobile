@@ -6,7 +6,9 @@ import 'package:primitives/primitives.dart';
 
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_presence.dart';
+import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/legacy_rescue_feature.dart';
+import 'package:legacy_rescue/src/testing/legacy_rescue_fixture.dart';
 import 'package:legacy_rescue/src/ui/screens/legacy_rescue_screen.dart';
 
 /// The pre-startup admission: only a store this build classified as normal may
@@ -23,6 +25,33 @@ void main() {
   final presented = <Widget>[];
 
   setUp(presented.clear);
+
+  test(
+    'without a scripted inspection the admission claims the device',
+    () async {
+      final transport = FakeLegacyRescueTransport()
+        ..inspection = const LegacyInspection(
+          format: LegacyStoreFormat.empty,
+          sourcePresent: false,
+          priorStoreHint: false,
+        );
+      final claim = FakeLegacyStoreClaim();
+
+      expect(
+        await LegacyRescueFeature.admitWith(
+          onContactSupport: (_, {String? message}) {},
+          present: presented.add,
+          transport: transport,
+          claim: claim,
+          isAndroid: true,
+        ),
+        isNull,
+      );
+      expect(transport.calls, ['inspect', 'unclaimed']);
+      expect(claim.records, 1);
+      expect(presented, isEmpty);
+    },
+  );
 
   Future<Widget?> admit({
     required LegacyRescueInspect inspect,

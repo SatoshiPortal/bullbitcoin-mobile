@@ -81,10 +81,9 @@ final class LegacyRevealReply {
 abstract interface class LegacyRescueTransport {
   Future<LegacyInspection> inspect();
 
-  /// Records the current plugin as this device's owner when no install has
-  /// left anything on it, and answers whether it did. It never writes a secure
-  /// store.
-  Future<bool> claim();
+  /// Whether no install has left anything on this device yet: no stored
+  /// entry, no key, no recorded library and no application data.
+  Future<bool> unclaimed();
 
   Future<LegacyPreparation> prepare();
 

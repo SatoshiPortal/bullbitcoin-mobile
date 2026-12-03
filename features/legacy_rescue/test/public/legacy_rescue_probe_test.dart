@@ -154,24 +154,53 @@ void main() {
 
     test('an untouched device is claimed for the current plugin', () async {
       final fake = transport()..inspection = fresh;
+      final claim = FakeLegacyStoreClaim();
 
       expect(
-        presenceOf(await LegacyRescueProbe.admitWith(fake)),
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
         LegacyRescuePresence.normal,
       );
-      expect(fake.calls, ['inspect', 'claim']);
+      expect(fake.calls, ['inspect', 'unclaimed']);
+      expect(claim.records, 1);
     });
 
-    test('a claim that fails still starts the app normally', () async {
+    test('a device the native check calls touched is not claimed', () async {
       final fake = transport()
         ..inspection = fresh
-        ..claimFailureCode = 'unreadable';
+        ..untouched = false;
+      final claim = FakeLegacyStoreClaim();
 
       expect(
-        presenceOf(await LegacyRescueProbe.admitWith(fake)),
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
         LegacyRescuePresence.normal,
       );
-      expect(fake.calls, ['inspect', 'claim']);
+      expect(fake.calls, ['inspect', 'unclaimed']);
+      expect(claim.records, 0);
+    });
+
+    test('a check that fails writes nothing and starts normally', () async {
+      final fake = transport()
+        ..inspection = fresh
+        ..unclaimedFailureCode = 'unreadable';
+      final claim = FakeLegacyStoreClaim();
+
+      expect(
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+        LegacyRescuePresence.normal,
+      );
+      expect(claim.records, 0);
+    });
+
+    test('a record that cannot be written still starts normally', () async {
+      final fake = transport()..inspection = fresh;
+      final claim = FakeLegacyStoreClaim()
+        ..failure = const FormatException('preferences unavailable');
+
+      expect(
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+        LegacyRescuePresence.normal,
+      );
+      expect(claim.records, 0);
     });
 
     for (final (label, inspection, presence)
@@ -215,20 +244,27 @@ void main() {
         ]) {
       test('$label is never claimed', () async {
         final fake = transport()..inspection = inspection;
+        final claim = FakeLegacyStoreClaim();
 
-        expect(presenceOf(await LegacyRescueProbe.admitWith(fake)), presence);
+        expect(
+          presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+          presence,
+        );
         expect(fake.calls, ['inspect']);
+        expect(claim.records, 0);
       });
     }
 
     test('a failed inspection claims nothing', () async {
       final fake = transport()..inspectFailureCode = 'unreadable';
+      final claim = FakeLegacyStoreClaim();
 
       expect(
-        failureOf(await LegacyRescueProbe.admitWith(fake)),
+        failureOf(await admitLegacyStore(transport: fake, claim: claim)),
         isA<LegacyStoreUnavailableFailure>(),
       );
       expect(fake.calls, ['inspect']);
+      expect(claim.records, 0);
     });
 
     test('the background probe never claims', () async {

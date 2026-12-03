@@ -48,7 +48,7 @@ final class _StoreSessionTransport implements LegacyRescueTransport {
   );
 
   @override
-  Future<bool> claim() async => false;
+  Future<bool> unclaimed() async => false;
 
   @override
   Future<LegacyPreparation> prepare() async {

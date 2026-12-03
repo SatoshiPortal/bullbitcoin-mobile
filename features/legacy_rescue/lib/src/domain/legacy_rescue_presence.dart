@@ -14,7 +14,7 @@ enum LegacyRescuePresence { normal, legacyCandidate, blocked }
 /// The inspection-only classification both the startup admission and the
 /// background probe take, before any PIN or seed is touched.
 ///
-/// The seam the package's own tests use; production passes
-/// [LegacyRescueProbe.inspect].
+/// The seam the package's own tests use; the background passes
+/// [LegacyRescueProbe.inspect] and the foreground [admitLegacyStore].
 typedef LegacyRescueInspect =
     Future<Result<LegacyRescuePresence, LegacyRescueFailure>> Function();

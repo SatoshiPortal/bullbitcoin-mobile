@@ -679,13 +679,37 @@ public class LegacyKeystoreReaderTest {
     public void aFirstLaunchThatStoppedHalfWayIsNotAMissingStore() throws Exception {
         assertTrue(reader().isUnclaimed());
         fixture.write(LegacyPreferencesSnapshot.HINT,
-                Map.of(LegacyKeystoreReader.LIBRARY_HINT, LegacyKeystoreReader.CURRENT_LIBRARY));
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "{\"storageLibrary\":\"fss10\"}"));
         fixture.writePriorDatabase();
 
         LegacyInspection inspection = reader().inspect();
         assertEquals(LegacyStoreFormat.EMPTY, inspection.format);
         assertFalse(inspection.priorStoreHint);
         assertFalse(reader().isUnclaimed());
+    }
+
+    @Test
+    public void aRecordThatCannotBeReadIsNeverAbsent() throws Exception {
+        Path hint = fixture.file(LegacyPreferencesSnapshot.HINT);
+        for (String damaged : new String[] {"<map>", ""}) {
+            fixture.writeText(hint, damaged);
+            assertFalse(reader().isUnclaimed());
+            assertFalse(reader().inspect().priorStoreHint);
+        }
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "{\"storageLibrary\":\"fss10\"}"));
+        fixture.writeText(LegacyStoreFixture.backup(hint), "");
+        assertFalse(reader().isUnclaimed());
+
+        fixture.writePriorDatabase();
+        fails("unreadable", () -> reader().inspect());
+        Files.delete(LegacyStoreFixture.backup(hint));
+        assertFalse(reader().inspect().priorStoreHint);
+        fixture.writeText(hint, "<map>");
+        fails("unreadable", () -> reader().inspect());
+
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
     }
 
     @Test

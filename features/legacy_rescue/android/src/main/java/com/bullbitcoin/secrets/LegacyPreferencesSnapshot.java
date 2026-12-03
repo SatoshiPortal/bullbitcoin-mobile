@@ -122,19 +122,16 @@ final class LegacyPreferencesSnapshot {
     }
 
     /**
-     * The app's own preference file, or nothing when it cannot be read.
+     * The app's own preference file, empty when there is none.
      *
      * It only ever supplies a hint about which library a previous build
-     * selected. A file that is missing, mid-write or malformed is no hint at
-     * all, and must never stop the secure store from being classified.
+     * selected, and it is consulted only for a store that holds no entry, so a
+     * file that is mid-write or malformed never stops a store with entries
+     * from being classified. Such a file fails here: unreadable is not absent.
      */
-    static Map<String, Object> hint(Path directory) {
-        try {
-            byte[] content = readFile(directory, HINT);
-            return content == null ? Collections.emptyMap() : parse(content);
-        } catch (LegacyReadException e) {
-            return Collections.emptyMap();
-        }
+    static Map<String, Object> hint(Path directory) throws LegacyReadException {
+        byte[] content = readFile(directory, HINT);
+        return content == null ? Collections.emptyMap() : parse(content);
     }
 
     private static byte[] readFile(Path directory, String name) throws LegacyReadException {
