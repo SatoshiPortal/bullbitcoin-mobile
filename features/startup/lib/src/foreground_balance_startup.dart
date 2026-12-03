@@ -318,12 +318,21 @@ final class ForegroundBalanceStartup {
     }
   }
 
-  /// An exact catalogue frame published a newer committed total. Promote the
-  /// receipts that are still held at an older stamp by demanding the newly
-  /// proved one; display keeps the old amount until that demand succeeds.
+  /// An exact catalogue frame published, replaced or dropped a retained total.
+  /// A receipt nothing can be read for at its own stamp any more is retired;
+  /// a receipt still held at an older stamp is promoted by demanding the newly
+  /// proved one, and display keeps the old amount until that demand succeeds.
   void _onFinancial() {
     final candidate = _candidate;
     if (candidate == null || !_current(candidate) || !_settled) return;
+    var retired = false;
+    for (final MapEntry(key: key, value: receipt)
+        in _receipts.entries.toList()) {
+      if (observation.read(receipt) != null) continue;
+      _receipts.remove(key);
+      _strictReceipts.remove(key);
+      retired = true;
+    }
     var queued = false;
     for (final MapEntry(key: key, value: seen) in _seen.entries) {
       if (!_keys.contains(key) || seen.$2 != WalletLifecycle.active) continue;
@@ -331,6 +340,7 @@ final class ForegroundBalanceStartup {
       _queued.add(key);
       queued = true;
     }
+    if (retired) _changes.add(null);
     if (queued) _wake();
   }
 

@@ -725,8 +725,13 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
         fundingReservations: _fundingReservations,
         connections: _connections,
         // An exact catalogue frame mapped a newer committed total: display
-        // readers recheck it instead of keeping the previous one.
-        onFinancial: (_) => _balanceChanges.add(null),
+        // readers recheck it instead of keeping the previous one. A load can
+        // still finish while close() drains, after this stream closed, so a
+        // late mapping must not add to it.
+        onFinancial: (_) {
+          if (_closing != null || _balanceChanges.isClosed) return;
+          _balanceChanges.add(null);
+        },
       );
 
   Future<_NativeServices> _open() async {

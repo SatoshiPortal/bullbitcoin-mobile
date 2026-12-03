@@ -264,11 +264,11 @@ final class WalletProjections {
     if (!currentCatalogue()) return const Err(SyncClosedFailure());
     switch (state) {
       case Err(:final failure):
-        if (failure is SyncNotFoundFailure) _fail(slot, failure);
+        if (failure is SyncNotFoundFailure) _fail(key, slot, failure);
         return Err(failure);
       case Ok(:final value):
         if (value.lifecycle == WalletLifecycle.deleted) {
-          _fail(slot, const SyncNotFoundFailure());
+          _fail(key, slot, const SyncNotFoundFailure());
           return const Err(SyncNotFoundFailure());
         }
         if (value.stamp.generation != generation) {
@@ -289,7 +289,7 @@ final class WalletProjections {
     if (!currentCatalogue()) return const Err(SyncClosedFailure());
     switch (result) {
       case Err(:final failure):
-        _fail(slot, failure, invalidating: failure is! SyncBusyFailure);
+        _fail(key, slot, failure, invalidating: failure is! SyncBusyFailure);
         return Err(failure);
       case Ok(value: (:final frame, :final admitted)):
         // Exact only when the reader admitted this revision and it is still
@@ -303,12 +303,12 @@ final class WalletProjections {
         final WalletRevisionState committed;
         switch (settled) {
           case Err(:final failure):
-            if (failure is SyncNotFoundFailure) _fail(slot, failure);
+            if (failure is SyncNotFoundFailure) _fail(key, slot, failure);
             return Err(failure);
           case Ok(:final value)
               when value.lifecycle == WalletLifecycle.deleted ||
                   value.stamp.generation != frame.revision.generation:
-            _fail(slot, const SyncNotFoundFailure());
+            _fail(key, slot, const SyncNotFoundFailure());
             return const Err(SyncNotFoundFailure());
           case Ok(:final value):
             committed = value;
@@ -335,7 +335,7 @@ final class WalletProjections {
           // wrong. A frame the reader could not admit, or one mapped for
           // another revision, still leaves the committed total displayable at
           // its own stamp until a proven frame replaces it.
-          slot.financial = null;
+          _clearFinancial(slot, key);
         }
         if (!identical(frame, slot.frame)) _publish(key, slot, frame);
         if (frame.revision.generation != generation) {
@@ -399,13 +399,26 @@ final class WalletProjections {
     if (changed) onFinancial?.call(key);
   }
 
-  void _fail(_Slot slot, SyncFailure failure, {bool invalidating = true}) {
+  /// Drops the displayable total, waking display readers when there was one:
+  /// they must stop offering an amount the projections no longer retain.
+  void _clearFinancial(_Slot slot, WalletKey key) {
+    if (slot.financial == null) return;
+    slot.financial = null;
+    onFinancial?.call(key);
+  }
+
+  void _fail(
+    WalletKey key,
+    _Slot slot,
+    SyncFailure failure, {
+    bool invalidating = true,
+  }) {
     // A busy answer proves nothing about the commit: it keeps the total
     // retained for its stamp.
     if (invalidating) slot.epoch++;
     slot.frame = null;
     slot.frameCatalogue = null;
-    if (invalidating) slot.financial = null;
+    if (invalidating) _clearFinancial(slot, key);
     slot.failure = failure;
     slot.derived.clear();
     slot.deriveFailures.clear();
@@ -417,7 +430,7 @@ final class WalletProjections {
     final slot = _slots[key];
     if (_closed || slot == null) return;
     if (state.lifecycle == WalletLifecycle.deleted) {
-      _fail(slot, const SyncNotFoundFailure());
+      _fail(key, slot, const SyncNotFoundFailure());
       return;
     }
     final frame = slot.frame;
