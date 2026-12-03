@@ -118,21 +118,19 @@ RecoverBullConnectionMessage _diagnosticMessage(TorDiagnostic diagnostic) =>
 RecoverBullConnectionMessage _torFailureMessage(
   TorFailure failure,
   TorDiagnostic? blockage,
-) {
-  final message = switch (failure) {
-    TorExternalProxyUnavailableFailure() => RecoverBullConnectionMessage.proxy,
-    TorBootstrapFailure(:final diagnostic) =>
-      diagnostic == null
-          ? RecoverBullConnectionMessage.bootstrap
-          : _diagnosticMessage(diagnostic),
-    TorBootstrapTimeoutFailure() => RecoverBullConnectionMessage.torTimeout,
-    TorStorageFailure() => RecoverBullConnectionMessage.torStorage,
-    TorUnexpectedFailure() => RecoverBullConnectionMessage.bootstrap,
-  };
-  return message == .proxy || blockage == null
-      ? message
-      : _diagnosticMessage(blockage);
-}
+) => switch (failure) {
+  TorExternalProxyUnavailableFailure() => RecoverBullConnectionMessage.proxy,
+  TorBootstrapFailure(diagnostic: final diagnostic?) => _diagnosticMessage(
+    diagnostic,
+  ),
+  TorBootstrapFailure() =>
+    blockage == null
+        ? RecoverBullConnectionMessage.bootstrap
+        : _diagnosticMessage(blockage),
+  TorBootstrapTimeoutFailure() => RecoverBullConnectionMessage.torTimeout,
+  TorStorageFailure() => RecoverBullConnectionMessage.torStorage,
+  TorUnexpectedFailure() => RecoverBullConnectionMessage.bootstrap,
+};
 
 /// A typed HTTP/SOCKS cause is emitted by the probe even when the flow's
 /// observer missed the deadline notification. A generic unavailable is also
@@ -196,10 +194,6 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
   final canUseSnowflake = snowflakeAvailable && !external && tor is! TorReady;
   final diagnostic = evidence.diagnostic;
   final blockage = evidence.blockage;
-  final terminalDiagnostic = switch (torFailure) {
-    TorBootstrapFailure(:final diagnostic) => blockage ?? diagnostic,
-    _ => blockage,
-  };
   final proofOfProbe = evidence.probed || state.keyServerDeadline != null;
 
   RecoverBullConnectionProjection view(
@@ -263,7 +257,8 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
           showActions: true,
         );
       }
-      if ((failure == null || failure is KeyServerFailure) &&
+      if (failure is KeyServerFailure &&
+          failure.kind == .unavailable &&
           torFailure != null) {
         if (proxyFailure) {
           return view(
@@ -273,12 +268,17 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
             showActions: true,
           );
         }
+        final message = _torFailureMessage(torFailure, blockage);
         return view(
           .failed,
-          _torFailureMessage(torFailure, blockage),
+          message,
           torStep: .failed,
           serverStep: .waiting,
-          filterPlate: terminalDiagnostic?.suggestsCensorship ?? false,
+          context: message == .filtered || message == .ambiguous
+              ? null
+              : blockage,
+          filterPlate:
+              message == .filtered || (blockage?.suggestsCensorship ?? false),
           showActions: true,
         );
       }
@@ -295,18 +295,17 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
           showActions: showRetry,
         );
       }
-      if (torFailure != null) {
-        return view(
-          .failed,
-          _torFailureMessage(torFailure, blockage),
-          torStep: proxyFailure ? null : .failed,
-          serverStep: proxyFailure ? null : .waiting,
-          filterPlate:
-              !external && (terminalDiagnostic?.suggestsCensorship ?? false),
-          showActions: true,
-        );
-      }
       return switch (tor) {
+        // The status observer can fail while bootstrap itself is still live.
+        // Only the completed connection request can mark a step as failed.
+        TorUnavailable() => view(
+          .searching,
+          .wait,
+          torStep: .active,
+          serverStep: .waiting,
+          displayRoute: .neutral,
+          showActions: showRetry,
+        ),
         TorReady() => view(
           .idle,
           .wait,
@@ -332,10 +331,7 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
                 (diagnosticSettled &&
                     !(diagnostic.worthSnowflake && snowflakeAvailable)),
           ),
-        TorUninitialized() ||
-        TorStopped() ||
-        TorConnecting() ||
-        TorUnavailable() => view(
+        TorUninitialized() || TorStopped() || TorConnecting() => view(
           .searching,
           switch (route) {
             BullConnectionRoute.neutral => .wait,
