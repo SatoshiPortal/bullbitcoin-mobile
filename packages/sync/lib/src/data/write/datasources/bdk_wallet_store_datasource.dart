@@ -4,6 +4,7 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:primitives/primitives.dart';
 
 import '../../../domain/public_wallet_descriptor.dart';
+import '../bdk_freeze_locks.dart';
 import 'electrum_cache_datasource.dart';
 import 'native_store_errors.dart';
 
@@ -11,9 +12,10 @@ import 'native_store_errors.dart';
 /// itself write, so callers hold the writer lock and never retry afterward.
 final class BdkWalletStoreDatasource {
   final bdk.Wallet wallet;
+  final String path;
   final bdk.Persister _persister;
 
-  BdkWalletStoreDatasource._(this.wallet, this._persister);
+  BdkWalletStoreDatasource._(this.wallet, this.path, this._persister);
 
   static bdk.Network? network(Network network) => switch (network) {
     BitcoinNetwork.mainnet => bdk.Network.bitcoin,
@@ -60,7 +62,7 @@ final class BdkWalletStoreDatasource {
         wallet.dispose();
         throw const NativeNetworkUnsupported();
       }
-      return BdkWalletStoreDatasource._(wallet, persister);
+      return BdkWalletStoreDatasource._(wallet, path, persister);
     } on Object {
       persister?.dispose();
       rethrow;
@@ -126,6 +128,16 @@ final class BdkWalletStoreDatasource {
       if (file.existsSync()) file.deleteSync();
     }
   }
+
+  /// Locks every frozen outpoint this store holds and returns this app's
+  /// claims. Call under the writer lease; see [BdkFreezeLocks].
+  Set<Outpoint> lockFreezes(Set<Outpoint> frozen) =>
+      BdkFreezeLocks.apply(wallet, path, frozen, persist: persist);
+
+  /// Releases the locks this app owns for [outpoints]. An unconfirmed write
+  /// throws, and the claims stay recorded for the next release.
+  void releaseFreezes(Set<Outpoint> outpoints) =>
+      BdkFreezeLocks.release(wallet, path, outpoints, persist: persist);
 
   /// True when the persister wrote changes.
   bool persist() => wallet.persist(persister: _persister);

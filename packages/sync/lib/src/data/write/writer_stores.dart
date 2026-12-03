@@ -28,6 +28,7 @@ import 'native_write_session.dart';
 import '../datasources/revision_store_datasource.dart';
 import '../sqlite_wallet_revision_reader.dart';
 import '../freeze_authority.dart';
+import 'freeze_mirror.dart';
 import 'spend/native_spend.dart';
 import 'spend/spend_writer.dart';
 import 'writer_session.dart';
@@ -198,7 +199,13 @@ ForegroundStores openForeground({
       documentsDirectory: documentsDirectory,
       catalog: catalog,
     );
-    final authority = FreezeAuthority(freezes);
+    final authority = FreezeAuthority(
+      freezes,
+      mirror: BdkFreezeMirror(
+        documentsDirectory: documentsDirectory,
+        catalog: catalog,
+      ),
+    );
     final reservations = CombinedInputReservations(
       inputReservations,
       fundingReservations,

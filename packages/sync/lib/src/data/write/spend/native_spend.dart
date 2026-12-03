@@ -103,6 +103,11 @@ abstract interface class NativeBitcoinSpend {
   /// The unspent outpoints the wallet holds.
   Set<Outpoint> unspent();
 
+  /// Locks [frozen] in this wallet's durable store and returns the outpoints
+  /// this app claims there. Throws when the lock change is not persisted, so
+  /// no build runs on a store whose freezes are unknown.
+  Set<Outpoint> reconcileFreezes(Set<Outpoint> frozen);
+
   /// The inputs of this wallet's transaction [txid], or null when unknown.
   List<Outpoint>? transactionInputs(String txid);
 
@@ -165,15 +170,13 @@ final class SdkSpendSessions implements NativeSpendSessions {
   const SdkSpendSessions(this.documentsDirectory);
 
   @override
-  Future<NativeBitcoinSpend> bitcoin(
-    BitcoinWalletDescriptor descriptor,
-  ) async => _BitcoinSpend(
-    BdkWalletStoreDatasource.load(
-      nativeWalletStoragePath(documentsDirectory, descriptor.key),
+  Future<NativeBitcoinSpend> bitcoin(BitcoinWalletDescriptor descriptor) async {
+    final path = nativeWalletStoragePath(documentsDirectory, descriptor.key);
+    return _BitcoinSpend(
+      BdkWalletStoreDatasource.load(path, descriptor),
       descriptor,
-    ),
-    descriptor,
-  );
+    );
+  }
 
   @override
   Future<NativeLiquidSpend> liquid(LiquidWalletDescriptor descriptor) async {
@@ -218,6 +221,10 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
   Set<Outpoint> unspent() => {
     for (final output in _wallet.listUnspent()) _outpoint(output.outpoint),
   };
+
+  @override
+  Set<Outpoint> reconcileFreezes(Set<Outpoint> frozen) =>
+      _store.lockFreezes(frozen);
 
   @override
   List<Outpoint>? transactionInputs(String txid) {

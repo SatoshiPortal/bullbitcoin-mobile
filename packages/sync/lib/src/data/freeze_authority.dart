@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:primitives/primitives.dart';
 
 import '../domain/coin_freezes.dart';
+import '../domain/ports/freeze_mirror_port.dart';
 import '../domain/ports/freeze_store_port.dart';
 import '../domain/sync_failure.dart';
 
@@ -52,6 +53,9 @@ abstract interface class FreezePolicy {
 /// one after the other here.
 final class FreezeAuthority implements FreezePolicy {
   final FreezeStorePort _store;
+
+  /// Null when nothing native keeps a second copy of the freezes.
+  final FreezeMirrorPort? mirror;
   final _changes = StreamController<void>.broadcast(sync: true);
   Future<void> _tail = Future.value();
   bool _closed = false;
@@ -59,7 +63,7 @@ final class FreezeAuthority implements FreezePolicy {
   FreezeSnapshot? _snapshot;
   SyncFailure? _failure;
 
-  FreezeAuthority(this._store);
+  FreezeAuthority(this._store, {this.mirror});
 
   @override
   FreezeSnapshot? get snapshot => _snapshot;
@@ -118,28 +122,66 @@ final class FreezeAuthority implements FreezePolicy {
     }
   });
 
+  /// Commits the labels first, then mirrors them into the native stores.
+  ///
+  /// The change is a success only once both durable states are confirmed. A
+  /// failed mirror keeps the labels committed: the coin stays frozen and the
+  /// spend policy keeps excluding it, while a later reconcile replays the
+  /// native lock.
   @override
   Future<Result<PolicyRevision, SyncFailure>> freeze(
     List<FrozenOutpoint> rows,
-  ) => _change(() => _store.freeze(rows));
+  ) => _serial(() async {
+    if (await _store.freeze(rows) case Err(:final failure)) {
+      return Err(failure);
+    }
+    final revision = PolicyRevision(++_revision);
+    final List<Outpoint>? frozen;
+    switch (await _store.readAll()) {
+      case Ok(:final value):
+        frozen = [for (final row in value) row.outpoint];
+        _publish(revision, frozen);
+      case Err(:final failure):
+        // The change committed but cannot be read back: what was read before
+        // is out of date, and coins must not show it.
+        frozen = null;
+        _fail(failure);
+    }
+    // Without the committed set there is nothing exact to mirror; the spend
+    // policy already refuses while the freezes are unknown.
+    if (frozen != null) {
+      if (mirror case final native?) {
+        if (await native.apply(frozen.toSet()) case Err(:final failure)) {
+          return Err(failure);
+        }
+      }
+    }
+    return Ok(revision);
+  });
 
+  /// Releases the native locks first, then removes the labels.
+  ///
+  /// An interruption or failure in between leaves the coin frozen and
+  /// excluded everywhere, never spendable on one side only.
   @override
   Future<Result<PolicyRevision, SyncFailure>> unfreeze(
     List<Outpoint> outpoints,
-  ) => _change(() => _store.unfreeze(outpoints));
-
-  /// Commits [write], then republishes what the store holds after it.
-  Future<Result<PolicyRevision, SyncFailure>> _change(
-    Future<Result<void, SyncFailure>> Function() write,
   ) => _serial(() async {
-    if (await write() case Err(:final failure)) return Err(failure);
+    if (mirror case final native?) {
+      if (await native.release(outpoints.toSet()) case Err(:final failure)) {
+        return Err(failure);
+      }
+    }
+    if (await _store.unfreeze(outpoints) case Err(:final failure)) {
+      return Err(failure);
+    }
     final revision = PolicyRevision(++_revision);
     switch (await _store.readAll()) {
       case Ok(:final value):
         _publish(revision, value.map((row) => row.outpoint));
       case Err(:final failure):
-        // The change committed but cannot be read back: what was read before
-        // is out of date, and coins must not show it.
+        // The change committed but cannot be read back: the coins must not
+        // show what was read before.
         _fail(failure);
     }
     return Ok(revision);

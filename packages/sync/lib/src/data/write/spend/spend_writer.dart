@@ -373,11 +373,15 @@ final class SpendWriter implements WalletSpender {
       record,
       () => _natives.bitcoin(descriptor),
       (native) async {
-        final built = native.build(request, excluded);
+        // The labels are the source of truth, but this store keeps its own
+        // locks: apply them before any selection and exclude the claims.
+        final managed = native.reconcileFreezes(policy.frozen);
+        final blocked = {...excluded, ...managed};
+        final built = native.build(request, blocked);
         if (policy.check(built.inputs, exempt: policy.owned) case final hit?) {
           throw SpendRefusal(hit);
         }
-        if (built.inputs.any(request.exclude.contains) ||
+        if (built.inputs.any(blocked.contains) ||
             !native.paysAsRequested(built.encoded, request)) {
           throw const SpendRefusal(SyncSpendRefusedFailure());
         }
@@ -636,6 +640,7 @@ final class SpendWriter implements WalletSpender {
       record,
       () => _natives.bitcoin(descriptor),
       (native) async {
+        final managed = native.reconcileFreezes(policy.frozen);
         final check = await native.originalSignatures(request.txid);
         if (check != SignatureCheck.valid) {
           throw SpendRefusal(SyncOriginalSignaturesFailure(check));
@@ -654,7 +659,8 @@ final class SpendWriter implements WalletSpender {
             case final hit?) {
           throw SpendRefusal(hit);
         }
-        if (!native.keepsPayees(built.encoded, request.txid)) {
+        if (built.inputs.any(managed.contains) ||
+            !native.keepsPayees(built.encoded, request.txid)) {
           throw const SpendRefusal(SyncSpendRefusedFailure());
         }
         return built;
