@@ -191,6 +191,7 @@ void main() {
     transactions = _MockTransactionPort();
     labels = _MockLabelsPort();
     wallet = _MockWalletPort();
+    when(() => wallet.frozenOutpoints()).thenAnswer((_) async => {});
     requests = StreamController<PayjoinReceiverModel>.broadcast();
     when(() => pdk.requestsForReceivers).thenAnswer((_) => requests.stream);
     when(() => pdk.proposalsForSenders).thenAnswer((_) => const Stream.empty());
@@ -611,6 +612,7 @@ void main() {
           ),
         ).thenAnswer((_) async {});
         final wallet = _MockWalletPort();
+        when(() => wallet.frozenOutpoints()).thenAnswer((_) async => {});
         when(
           () => wallet.spendableUtxos(
             walletId: any(named: 'walletId'),

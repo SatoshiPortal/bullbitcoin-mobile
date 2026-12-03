@@ -816,11 +816,20 @@ class BdkWalletDatasource {
   }
 
   Future<String> createUnsignedReplaceByFeePsbt({
+    required Set<Outpoint> excluded,
     required String txid,
     required RelativeFee feeRate,
     required WalletModel wallet,
   }) async {
     final bdkWallet = await BdkFacade.createWallet(wallet);
+    for (final input in excluded) {
+      bdkWallet.lockOutpoint(
+        outpoint: bdk.OutPoint(
+          txid: bdk.Txid.fromString(hex: input.txId),
+          vout: input.vout,
+        ),
+      );
+    }
     // BumpFeeTxBuilder is rate-only by BDK design (BIP-125 requires a
     // higher rate, not absolute, to replace). We hit it with sat/kwu so
     // sub-1 sat/vByte bumps survive without precision loss.

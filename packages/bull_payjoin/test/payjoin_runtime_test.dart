@@ -11,6 +11,9 @@ import 'package:test/test.dart';
 
 final class _WalletPort implements PayjoinWalletPort {
   @override
+  Future<Set<Outpoint>> frozenOutpoints() async => {};
+
+  @override
   Future<bool Function(Uint8List script)> createOwnershipChecker({
     required String walletId,
     required BitcoinNetwork network,

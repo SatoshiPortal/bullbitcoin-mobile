@@ -9,6 +9,8 @@ import 'package:bb_mobile/core/wallet/data/repositories/bitcoin_wallet_repositor
 import 'package:bb_mobile/core/wallet/domain/manipulated_transaction_exception.dart';
 import 'package:bb_mobile/core/wallet/domain/transaction_signature_status.dart';
 import 'package:bb_mobile/core/wallet/domain/unverifiable_transaction_exception.dart';
+import 'package:primitives/primitives.dart' show Outpoint;
+import 'package:bb_mobile/core/wallet/domain/usecases/validate_bitcoin_selection_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,9 +22,12 @@ class MockBroadcastBitcoinTransactionUsecase extends Mock
 
 class MockGetNetworkFeesUsecase extends Mock implements GetNetworkFeesUsecase {}
 
+class MockSelection extends Mock implements ValidateBitcoinSelectionUsecase {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const RelativeFee(250));
+    registerFallbackValue(<Outpoint>{});
   });
 
   late MockBitcoinWalletRepository walletRepository;
@@ -34,7 +39,12 @@ void main() {
     walletRepository = MockBitcoinWalletRepository();
     broadcastUsecase = MockBroadcastBitcoinTransactionUsecase();
     getNetworkFeesUsecase = MockGetNetworkFeesUsecase();
+    final selection = MockSelection();
+    when(
+      () => selection.execute(walletId: any(named: 'walletId')),
+    ).thenAnswer((_) async => []);
     usecase = BumpFeeUsecase(
+      validateSelection: selection,
       bitcoinWalletRepository: walletRepository,
       broadcastBitcoinTransactionUsecase: broadcastUsecase,
       getNetworkFeesUsecase: getNetworkFeesUsecase,
@@ -48,6 +58,7 @@ void main() {
           walletId: any(named: 'walletId'),
           txid: any(named: 'txid'),
           newFeeRate: any(named: 'newFeeRate'),
+          excluded: any(named: 'excluded'),
         ),
       ).thenAnswer((_) async => 'signed-psbt');
       when(
@@ -72,6 +83,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(bdk.FeeRateTooLowCreateTxException('fee too low'));
 
@@ -97,6 +109,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(Exception('internal bdk error'));
 
@@ -125,6 +138,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(ManipulatedTransactionException('forged tx'));
 
@@ -150,6 +164,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(UnverifiableTransactionException('prevouts missing'));
 

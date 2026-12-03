@@ -9,14 +9,17 @@ import 'package:bb_mobile/core/wallet/domain/transaction_signature_status.dart';
 import 'package:bb_mobile/core/wallet/domain/unverifiable_transaction_exception.dart';
 import 'package:bb_mobile/features/replace_by_fee/domain/replace_by_fee_failure.dart';
 import 'package:bull_sdk/bdk.dart' as bdk;
+import 'package:bb_mobile/core/wallet/domain/usecases/validate_bitcoin_selection_usecase.dart';
 import 'package:meta/meta.dart';
 
 class BumpFeeUsecase {
+  final ValidateBitcoinSelectionUsecase _validateSelection;
   final BitcoinWalletRepository _bitcoinWalletRepository;
   final BroadcastBitcoinTransactionUsecase _broadcastBitcoinTransactionUsecase;
   final GetNetworkFeesUsecase _getNetworkFeesUsecase;
 
   BumpFeeUsecase({
+    required this._validateSelection,
     required this._bitcoinWalletRepository,
     required this._broadcastBitcoinTransactionUsecase,
     required this._getNetworkFeesUsecase,
@@ -70,7 +73,9 @@ class BumpFeeUsecase {
     required RelativeFee newFeeRate,
   }) async {
     try {
+      final excluded = await _validateSelection.execute(walletId: walletId);
       final psbt = await _bitcoinWalletRepository.bumpFee(
+        excluded: excluded.toSet(),
         walletId: walletId,
         txid: txid,
         newFeeRate: newFeeRate,

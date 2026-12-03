@@ -34,6 +34,8 @@ abstract interface class PayjoinWalletPort {
     required BitcoinNetwork network,
   });
 
+  Future<Set<Outpoint>> frozenOutpoints();
+
   Future<List<PayjoinUtxo>> spendableUtxos({
     required String walletId,
     required BitcoinNetwork network,
