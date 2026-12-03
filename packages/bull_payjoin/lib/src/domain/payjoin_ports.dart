@@ -29,7 +29,7 @@ abstract interface class PayjoinWalletPort {
     required BitcoinNetwork network,
   });
 
-  Future<Future<String> Function(String psbt)> createPsbtProcessor({
+  Future<String Function(String psbt)> createPsbtProcessor({
     required String walletId,
     required BitcoinNetwork network,
   });

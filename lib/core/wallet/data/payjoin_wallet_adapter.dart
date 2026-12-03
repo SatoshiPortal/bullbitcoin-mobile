@@ -38,10 +38,7 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     required String psbt,
   }) async {
     final wallet = await _loadPrivateWallet(walletId, network);
-    return _freezes.signIfSpendable(
-      psbt,
-      () => _wallet.signPsbt(psbt, wallet: wallet),
-    );
+    return _wallet.signPsbt(psbt, wallet: wallet);
   }
 
   @override
@@ -66,13 +63,12 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
   }
 
   @override
-  Future<Future<String> Function(String psbt)> createPsbtProcessor({
+  Future<String Function(String psbt)> createPsbtProcessor({
     required String walletId,
     required BitcoinNetwork network,
   }) async {
     final wallet = await _loadPrivateWallet(walletId, network);
-    final sign = await _wallet.createPsbtSigner(wallet: wallet);
-    return (psbt) => _freezes.signIfSpendable(psbt, () async => sign(psbt));
+    return _wallet.createPsbtSigner(wallet: wallet);
   }
 
   @override

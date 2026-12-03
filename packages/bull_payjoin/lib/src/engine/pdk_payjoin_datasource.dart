@@ -484,7 +484,7 @@ class PdkPayjoinDatasource {
     required bool Function(Outpoint) ownsOutpoint,
     required bool Function(Uint8List) hasReceiverOutput,
     required List<PayjoinInputPairModel> inputPairs,
-    required Future<String> Function(String) processPsbt,
+    required String Function(String) processPsbt,
   }) async {
     final persister = InMemoryJsonReceiverSessionPersister.fromJson(
       receiverModel.receiver,
@@ -576,7 +576,7 @@ class PdkPayjoinDatasource {
     required bool Function(Uint8List) hasReceiverOutput,
     required List<PayjoinInputPairModel> inputPairs,
     required PayjoinReceiverModel receiverModel,
-    required Future<String> Function(String) processPsbt,
+    required String Function(String) processPsbt,
   }) async {
     switch (state) {
       case InitializedReceiveSession():
@@ -673,7 +673,7 @@ class PdkPayjoinDatasource {
     bool Function(Uint8List) hasReceiverOutput,
     List<PayjoinInputPairModel> inputPairs,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
     final next = inner.assumeInteractiveReceiver().save(persister: persister);
     return _checkInputsNotOwned(
@@ -694,7 +694,7 @@ class PdkPayjoinDatasource {
     bool Function(Uint8List) hasReceiverOutput,
     List<PayjoinInputPairModel> inputPairs,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
     final next = inner
         .checkInputsNotOwned(isOwned: _IsInputOwned(ownsOutpoint))
@@ -715,7 +715,7 @@ class PdkPayjoinDatasource {
     bool Function(Uint8List) hasReceiverOutput,
     List<PayjoinInputPairModel> inputPairs,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
     final next = inner
         .checkNoInputsSeenBefore(isKnown: _AssumeUnseen())
@@ -736,7 +736,7 @@ class PdkPayjoinDatasource {
     bool Function(Uint8List) hasReceiverOutput,
     List<PayjoinInputPairModel> inputPairs,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
     final next = inner
         .identifyReceiverOutputs(
@@ -757,7 +757,7 @@ class PdkPayjoinDatasource {
     InMemoryJsonReceiverSessionPersister persister,
     List<PayjoinInputPairModel> inputPairs,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
     final next = inner.commitOutputs().save(persister: persister);
     return _contributeInputs(
@@ -774,7 +774,7 @@ class PdkPayjoinDatasource {
     InMemoryJsonReceiverSessionPersister persister,
     List<PayjoinInputPairModel> inputPairs,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
     final candidates = inputPairs.map(_buildInputPair).toList();
     InputPair? chosen;
@@ -799,7 +799,7 @@ class PdkPayjoinDatasource {
     WantsFeeRange inner,
     InMemoryJsonReceiverSessionPersister persister,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
     final next = inner
         .applyFeeRange(
@@ -814,11 +814,10 @@ class PdkPayjoinDatasource {
     ProvisionalProposal inner,
     InMemoryJsonReceiverSessionPersister persister,
     PayjoinReceiverModel receiverModel,
-    Future<String> Function(String) processPsbt,
+    String Function(String) processPsbt,
   ) async {
-    final signed = await processPsbt(inner.psbtToSign());
     final next = inner
-        .finalizeSignedProposal(signedPsbt: signed)
+        .finalizeProposal(processPsbt: _ProcessPsbt(processPsbt))
         .save(persister: persister);
     return _sendPayjoinProposal(next, persister, receiverModel);
   }
@@ -1207,6 +1206,14 @@ class _IsInputOwned implements IsInputOwned {
 class _AssumeUnseen implements IsOutputKnown {
   @override
   bool callback(OutPoint outpoint) => false;
+}
+
+class _ProcessPsbt implements ProcessPsbt {
+  final String Function(String) _sign;
+  _ProcessPsbt(this._sign);
+
+  @override
+  String callback(String psbt) => _sign(psbt);
 }
 
 class InMemoryJsonReceiverSessionPersister

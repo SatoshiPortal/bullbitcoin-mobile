@@ -132,10 +132,7 @@ class BitcoinWalletRepository implements BitcoinSendPort {
 
   Future<String> signPsbt(String psbt, {required String walletId}) async {
     final wallet = await getPrivateWallet(walletId: walletId);
-    final signedPsbt = await _frozenUtxos.signIfSpendable(
-      psbt,
-      () => _bdkWallet.signPsbt(wallet: wallet, psbt),
-    );
+    final signedPsbt = await _bdkWallet.signPsbt(wallet: wallet, psbt);
     return signedPsbt;
   }
 
@@ -324,14 +321,7 @@ class BitcoinWalletRepository implements BitcoinSendPort {
       txid: txid,
       feeRate: newFeeRate,
     );
-    final originalInputs = await _bdkWallet.transactionInputs(
-      txid,
-      wallet: wallet,
-    );
-    return _frozenUtxos.signIfSpendable(
-      psbt,
-      () => _bdkWallet.signPsbt(psbt, wallet: wallet),
-      originalInputs: originalInputs,
-    );
+    final signedPsbt = await signPsbt(psbt, walletId: walletId);
+    return signedPsbt;
   }
 }

@@ -815,26 +815,6 @@ class BdkWalletDatasource {
     return allOutputs.whereType<BitcoinTransactionOutputModel>().toList();
   }
 
-  Future<Set<Outpoint>> transactionInputs(
-    String txid, {
-    required WalletModel wallet,
-  }) async {
-    final native = await BdkFacade.createWallet(wallet);
-    try {
-      final original = native.getTx(txid: bdk.Txid.fromString(hex: txid));
-      if (original == null) throw StateError('Missing original transaction');
-      return {
-        for (final input in original.transaction.input())
-          (
-            txId: input.previousOutput.txid.toString(),
-            vout: input.previousOutput.vout,
-          ),
-      };
-    } finally {
-      native.dispose();
-    }
-  }
-
   Future<String> createUnsignedReplaceByFeePsbt({
     required Set<Outpoint> excluded,
     required String txid,

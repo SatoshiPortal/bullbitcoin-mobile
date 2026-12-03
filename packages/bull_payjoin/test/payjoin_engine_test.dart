@@ -806,7 +806,7 @@ void main() {
       registerFallbackValue(<PayjoinInputPairModel>[]);
       registerFallbackValue((Outpoint _) => true);
       registerFallbackValue((Uint8List _) => true);
-      registerFallbackValue((String psbt) async => psbt);
+      registerFallbackValue((String psbt) => psbt);
       when(
         () => wallet.frozenOutpoints(),
       ).thenAnswer((_) async => {(txId: 'frozen-wallet-utxo', vout: 1)});
@@ -856,7 +856,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async =>
-            (String psbt) async => psbt,
+            (String psbt) => psbt,
       );
       final passed = <Outpoint>[];
       when(
