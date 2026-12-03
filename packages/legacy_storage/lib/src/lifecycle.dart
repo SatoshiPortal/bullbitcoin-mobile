@@ -45,6 +45,10 @@ final class NativeFileGate {
     );
     if (stream == nullptr) throw const LifecycleException('open');
     final fd = native.fileno(stream);
+    // Force the lazy errno symbol lookup before flock: running it after a
+    // failed call can overwrite the errno it is meant to read. The location
+    // itself is per thread, so it is read again after each failure.
+    native.errno;
     final clock = Stopwatch()..start();
     var transferred = false;
     try {

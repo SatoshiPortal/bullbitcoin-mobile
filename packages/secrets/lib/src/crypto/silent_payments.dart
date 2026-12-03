@@ -11,6 +11,23 @@ export 'package:rust_bindings/bwk.dart'
 ///
 /// The BIP39 seed crosses into bwk inside this package. The returned native account retains signing capability until disposed and released; copies inside Dart and the bridge cannot all be guaranteed erased.
 abstract final class SilentPayments {
+  /// Derives only the public receiving address without opening an account.
+  static Future<String> publicAddress(
+    Mnemonic secret, {
+    required SpNetwork network,
+  }) async {
+    final seed = Uint8List.fromList(secret.seedBytes);
+    try {
+      return await deriveSpAddressFromSeed(seed: seed, network: network);
+    } on Error {
+      rethrow;
+    } catch (_) {
+      throw const SilentPaymentsOpenFailed();
+    } finally {
+      seed.fillRange(0, seed.length, 0);
+    }
+  }
+
   static Future<SpAccount> open(
     Mnemonic secret, {
     required String name,

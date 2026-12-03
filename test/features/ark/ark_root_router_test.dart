@@ -275,13 +275,6 @@ void main() {
           return const Stream.empty();
         },
       );
-      final recovery = RecoverBullFeature.create(
-        secrets: Secrets(
-          authority: unlockedSessionAuthority(),
-          scratchDirectory: () async => directory.path,
-        ),
-        wallets: wallets,
-      );
       locator.registerSingleton<Exchange>(
         exchangeForTesting(
           access: exchange,
@@ -294,12 +287,20 @@ void main() {
         quickActions,
         dispose: (owner) => owner.close(),
       );
-      locator.registerSingleton<RecoverBullFeature>(recovery);
       FakeSecureStoragePlatform().install();
       final inventoryFixture = await tester.runAsync(
         () => InventoryFixture.open(directory, withSignerDevices: true),
       );
       if (inventoryFixture == null) throw StateError('Inventory unavailable');
+      final recovery = RecoverBullFeature.create(
+        secrets: Secrets(
+          authority: unlockedSessionAuthority(),
+          scratchDirectory: () async => directory.path,
+        ),
+        wallets: wallets,
+        inventory: inventoryFixture.inventory,
+      );
+      locator.registerSingleton<RecoverBullFeature>(recovery);
       final signerDevices = inventoryFixture.signerDevices;
       if (signerDevices == null) throw StateError('Signer devices unavailable');
       final accessServices = GetIt.asNewInstance();

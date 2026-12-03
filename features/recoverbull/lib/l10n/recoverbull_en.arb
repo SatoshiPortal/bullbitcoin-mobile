@@ -250,6 +250,14 @@
   "@recoverbullTorCantStart": {
     "description": "Generic Tor bootstrap failure, for blockages with no actionable cause."
   },
+  "recoverbullTorTimedOut": "Tor did not finish connecting in time. The network may be blocking Tor, or be too slow.",
+  "@recoverbullTorTimedOut": {
+    "description": "Shown when the Tor bootstrap ran out of time: names both plausible causes without asserting one."
+  },
+  "recoverbullTorStorage": "Tor could not start on this device, which is not a network problem. Restart Bull and try again.",
+  "@recoverbullTorStorage": {
+    "description": "Shown when Tor could not bind its local listener or storage: a device problem, not a network problem."
+  },
   "recoverbullDecryptVault": "Decrypt vault",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"

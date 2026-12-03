@@ -28,7 +28,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         switch call.method {
         case "pick":
             pick(result)
-        case "inspect", "list", "create", "read", "delete":
+        case "inspect", "list", "listBounded", "create", "read", "delete":
             io.async {
                 self.respond(result) { try self.operate(call) }
             }
@@ -136,6 +136,28 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                         options: []
                     )
                     return try files.compactMap { try self.entry($0) }
+                }
+            case "listBounded":
+                guard let limit = args["maxObjects"] as? Int, limit > 0 else {
+                    throw FolderError.unexpected
+                }
+                return try coordinate(root, writing: nil) { folder in
+                    var objects: [[String: Any]] = []
+                    var examined = 0
+                    var listingError: Error?
+                    guard let files = FileManager.default.enumerator(
+                        at: folder,
+                        includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey],
+                        options: [.skipsSubdirectoryDescendants],
+                        errorHandler: { _, error in listingError = error; return false }
+                    ) else { throw FolderError.unavailable }
+                    for case let url as URL in files {
+                        if examined == limit { return ["objects": objects, "truncated": true] }
+                        examined += 1
+                        if let object = try self.entry(url) { objects.append(object) }
+                    }
+                    if let listingError { throw listingError }
+                    return ["objects": objects, "truncated": false]
                 }
             case "create":
                 guard let name = args["name"] as? String,

@@ -2,22 +2,33 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:labels/backup.dart';
 import 'package:backup_storage/backup_storage.dart';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
+import 'package:backup_metadata/src/data/backup_metadata_store.dart'
+    show BackupMetadataGuardBusy, BackupMetadataStore;
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/get_backup_status_usecase.dart';
+import 'package:backup_metadata/src/presentation/backup_metadata_settings_cubit.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
+import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'support/fake_backup_secrets.dart';
+import 'support/fake_folder_platform.dart';
 import 'support/memory_backup_storage.dart';
+
+typedef BackupSelectionView = (bool, BackupDestination?, String?);
 
 void main() {
   late Directory directory;
@@ -30,6 +41,7 @@ void main() {
   BackupMetadataRepositoryImpl repository([
     String? statePath,
     BackupMetadataCodec codec = const _Codec(),
+    BackupAttentionPort? attention,
   ]) => BackupMetadataRepositoryImpl(
     store: BackupMetadataStore(path: statePath ?? path, key: testJournalKey),
     inventory: inventory,
@@ -37,6 +49,7 @@ void main() {
     secrets: secrets,
     codec: codec,
     storages: [storage],
+    attention: attention,
   );
 
   Future<void> enable([String? statePath]) async {
@@ -75,10 +88,59 @@ void main() {
     await run();
     expect(storage.created, 1);
 
+    expect(secrets.reservations, 1);
     storage.objects.clear();
 
+    // Replacing a verified object requires a fresh reservation.
     expect((await run()).lastDurableBackup, isNotNull);
     expect(storage.created, 2);
+    expect(secrets.reservations, 2);
+    expect(secrets.sealedUnder.toSet(), hasLength(2));
+  });
+
+  test(
+    'a new generation reserves one path and seals exactly under it',
+    () async {
+      await enable();
+      await run();
+      expect(secrets.reservations, 1);
+      final first = secrets.sealedUnder.single;
+
+      labels.revision = 1;
+      await run();
+
+      expect(storage.created, 2);
+      expect(secrets.reservations, 2);
+      expect(secrets.sealedUnder, [first, "1608'/1'/2'"]);
+      // The child exists in the inventory before the file is sealed, so the
+      // registry the codec serializes can name it.
+      expect(
+        secrets.registry.map((record) => record.path),
+        containsAll([first, "1608'/1'/2'"]),
+      );
+    },
+  );
+
+  test('a failed upload retries under the same path and then skips', () async {
+    await enable();
+    storage.failCreate = true;
+
+    final failed = await run();
+    expect(failed.failure, isNotNull);
+    expect(storage.created, 0);
+    expect(secrets.reservations, 1);
+
+    storage.failCreate = false;
+    await run();
+    expect(storage.created, 1);
+    expect(secrets.reservations, 1, reason: 'the retry reuses the reservation');
+    expect(secrets.sealedUnder.toSet(), hasLength(1));
+
+    // The content did not change while the failure was retried, so the next
+    // run uploads nothing more.
+    await run();
+    expect(storage.created, 1);
+    expect(secrets.reservations, 1);
   });
 
   test(
@@ -263,7 +325,7 @@ void main() {
     storage.accounts['b'] = {
       StoredObject(
         id: 'from-b',
-        name: 'bull-data-fromb.bip138',
+        name: 'bull-data-fromb.bullmeta',
         size: envelopeFor(0).length,
         createdAt: DateTime.utc(2026, 1, 2),
         durability: Durability.durable,
@@ -323,7 +385,7 @@ void main() {
       await run();
       final broken = StoredObject(
         id: 'broken',
-        name: 'bull-data-broken.bip138',
+        name: 'bull-data-broken.bullmeta',
         size: 6,
         createdAt: DateTime.utc(2026, 1, 3),
         durability: Durability.durable,
@@ -343,13 +405,80 @@ void main() {
     },
   );
 
+  test('discovery reports a truncated listing with no matches', () async {
+    final bytes = Uint8List(0);
+    for (var i = 0; i < 129; i++) {
+      storage.objects[StoredObject(
+            id: 'other-$i',
+            name: 'other-$i',
+            durability: Durability.durable,
+          )] =
+          bytes;
+    }
+    var downloads = 0;
+    storage.onRead = () async {
+      downloads++;
+    };
+
+    final result = await repository().discover(storage.destination);
+
+    expect(
+      result.fold((_) => null, (failure) => failure),
+      isA<BackupMetadataScanIncompleteFailure>(),
+    );
+    expect(downloads, 0);
+  });
+
+  test('discovery tries eligible parents up to the attempt limit', () async {
+    await enable();
+    await run();
+    inventory.extraParents = 256;
+    secrets.authenticatingParent = '01234567';
+
+    final result = await repository().discover(storage.destination);
+    final backups = result.fold(
+      (value) => value,
+      (failure) => throw StateError('$failure'),
+    );
+
+    expect(backups.single.group.id, 'group');
+    expect(backups.single.discoveryIncomplete, isTrue);
+  });
+
+  test('discovery marks matches incomplete at the download limit', () async {
+    final bytes = envelopeFor(0);
+    for (var i = 0; i < 33; i++) {
+      storage.objects[StoredObject(
+            id: '$i',
+            name: 'bull-data-$i.bullmeta',
+            size: bytes.length,
+            durability: Durability.durable,
+          )] =
+          bytes;
+    }
+    var downloads = 0;
+    storage.onRead = () async {
+      downloads++;
+    };
+
+    final result = await repository().discover(storage.destination);
+    final backups = result.fold(
+      (value) => value,
+      (failure) => throw StateError('$failure'),
+    );
+
+    expect(downloads, 32);
+    expect(backups, hasLength(32));
+    expect(backups.every((backup) => backup.discoveryIncomplete), isTrue);
+  });
+
   test('discovery keeps a usable copy when another fails to decode', () async {
     await enable();
     await run();
     final usable = objectById('1');
     storage.objects[StoredObject(
       id: 'broken',
-      name: 'bull-data-broken.bip138',
+      name: 'bull-data-broken.bullmeta',
       size: 6,
       createdAt: DateTime.utc(2026, 1, 3),
       durability: Durability.durable,
@@ -737,10 +866,8 @@ void main() {
     test('during the encryption nothing is journaled or uploaded', () async {
       await enable();
       final status = await (() async {
-        final result = await repository(
-          null,
-          _HookedCodec(const _Codec(), onEncrypt: () async => secrets.reopen()),
-        ).run();
+        secrets.onSeal = secrets.reopen;
+        final result = await repository().run();
         return result.fold(
           (value) => value.groups.single,
           (failure) => throw StateError('$failure'),
@@ -863,9 +990,11 @@ void main() {
   group('a confirmation is bound to the exact choice shown', () {
     Future<BackupConfirmation> stage([
       Set<String> groups = const {'group'},
+      bool reselect = true,
     ]) async => (await repository().stage(
       storage.destination,
       groups,
+      reselect: reselect,
     )).fold((value) => value, (failure) => throw StateError('$failure'));
 
     Future<bool> enabled() async => (await repository().summary()).fold(
@@ -965,7 +1094,7 @@ void main() {
 
     test('a declined intent cannot be confirmed afterwards', () async {
       final confirmation = await stage();
-      expect(await repository().discardStaged(), isA<Ok>());
+      expect(await repository().discardStaged(confirmation), isA<Ok>());
       expect(
         await repository().include({'group'}, confirmation),
         isA<Err<void, BackupMetadataFailure>>(),
@@ -974,14 +1103,1103 @@ void main() {
     });
 
     test('declining drops the staged destination', () async {
-      await stage();
-      expect(await repository().discardStaged(), isA<Ok>());
+      final confirmation = await stage();
+      expect(await repository().discardStaged(confirmation), isA<Ok>());
       final status = (await repository().status()).fold(
         (value) => value,
         (_) => throw StateError('status'),
       );
       expect(status.destination, isNull);
     });
+  });
+
+  group('with the real folder storage over a native fake', () {
+    late FakeFolderPlatform platform;
+    late FolderBackupStorage folder;
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+
+    BackupMetadataRepositoryImpl folderRepository() =>
+        BackupMetadataRepositoryImpl(
+          store: BackupMetadataStore(path: path, key: testJournalKey),
+          inventory: inventory,
+          labels: labels,
+          secrets: secrets,
+          codec: const _Codec(),
+          storages: [folder],
+        );
+
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      platform = FakeFolderPlatform();
+      folder = FolderBackupStorage(
+        BackupFolderGrantStore(
+          BackupMetadataStore(path: path, key: testJournalKey),
+        ),
+      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, platform.invoke);
+    });
+
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    test('only recorded trees are released, never enumerated', () async {
+      final repository = folderRepository();
+      final first = (await repository.stage(
+        BackupDestination.folder,
+        {'group'},
+        reselect: true,
+      )).fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(await repository.include({'group'}, first), isA<Ok>());
+      platform.persisted.add('content://other/app/tree');
+
+      platform
+        ..tree = 'content://documents/tree/primary%3ABackups'
+        ..name = 'Backups';
+      final second = (await repository.stage(
+        BackupDestination.folder,
+        {'group'},
+        reselect: true,
+      )).fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(await repository.include({'group'}, second), isA<Ok>());
+
+      expect(platform.calls, isNot(contains('persisted')));
+      expect(platform.persisted, {
+        platform.tree,
+        'content://other/app/tree',
+      }, reason: 'the replaced tree is released, a foreign one never');
+    });
+
+    test('stage, confirm and back up writes the folder', () async {
+      final repository = folderRepository();
+      final staged = await repository.stage(BackupDestination.folder, {
+        'group',
+      }, reselect: true);
+      final confirmation = staged.fold(
+        (value) => value,
+        (failure) => throw StateError('stage $failure'),
+      );
+      expect(confirmation.accountName, 'Documents');
+      expect(platform.persisted, {platform.tree}, reason: 'pick survives');
+
+      final included = await repository.include({'group'}, confirmation);
+      expect(included, isA<Ok<void, BackupMetadataFailure>>());
+      expect(platform.persisted, {platform.tree}, reason: 'grant survives');
+
+      final status = (await repository.run()).fold(
+        (value) => value,
+        (failure) => throw StateError('run $failure'),
+      );
+      final group = status.groups.single;
+      expect(group.failure, isNull, reason: '${group.actionNeeded}');
+      expect(platform.files(platform.tree), hasLength(1));
+      expect(group.lastDurableBackup, isNotNull);
+    });
+  });
+
+  group(
+    'a pick is bound to its confirmation and settled after the journal',
+    () {
+      Future<BackupConfirmation> stage({required bool reselect}) async =>
+          (await repository().stage(
+            storage.destination,
+            {'group'},
+            reselect: reselect,
+          )).fold((value) => value, (failure) => throw StateError('$failure'));
+
+      test(
+        'a stale pending pick is not promoted by a wallet-only edit',
+        () async {
+          await enable();
+          storage.leavePending('scope', 'b');
+
+          final confirmation = await stage(reselect: false);
+          expect(confirmation.pick, isNull, reason: 'the grant was reused');
+          expect(
+            storage.pendingPick('scope'),
+            isNull,
+            reason: 'stale pick dropped',
+          );
+          expect(
+            await repository().include({'group'}, confirmation),
+            isA<Ok<void, BackupMetadataFailure>>(),
+          );
+          expect(storage.commits, 1, reason: 'only the first setup promoted');
+          expect(storage.accountOf('scope'), 'a');
+          expect((await run()).failure, isNull);
+        },
+      );
+
+      test(
+        'a replaced confirmation cannot promote or drop the newer pick',
+        () async {
+          await enable();
+          storage.discoveryAccountId = 'b';
+          final older = await stage(reselect: true);
+          final newer = await stage(reselect: true);
+          expect(older.pick, isNot(newer.pick));
+
+          expect(
+            await repository().include({'group'}, older),
+            isA<Err<void, BackupMetadataFailure>>(),
+          );
+          expect(storage.pendingPick('scope'), newer.pick);
+          expect(await repository().include({'group'}, newer), isA<Ok>());
+          expect(storage.accountOf('scope'), 'b');
+        },
+      );
+
+      test(
+        'a confirmation refused for its session drops its own pick',
+        () async {
+          await enable();
+          storage.discoveryAccountId = 'b';
+          final confirmation = await stage(reselect: true);
+          secrets.reopen();
+
+          expect(
+            await repository().include({'group'}, confirmation),
+            isA<Err<void, BackupMetadataFailure>>(),
+          );
+          expect(storage.pendingPick('scope'), isNull);
+          expect(storage.accountOf('scope'), 'a');
+        },
+      );
+
+      test(
+        'the old grant is released only after the journal selects the new',
+        () async {
+          await enable();
+          storage.discoveryAccountId = 'b';
+          final confirmation = await stage(reselect: true);
+          final reconciles = storage.reconciles;
+
+          expect(
+            await repository().include({'group'}, confirmation),
+            isA<Ok>(),
+          );
+          expect(storage.accountOf('scope'), 'b');
+          expect(storage.rollbacks, 0);
+          expect(storage.reconciles, greaterThan(reconciles));
+          expect((await run()).failure, isNull);
+        },
+      );
+
+      test(
+        'a session lost between the promotion and the journal rolls back',
+        () async {
+          await enable();
+          storage.discoveryAccountId = 'b';
+          final confirmation = await stage(reselect: true);
+          storage.onCommit = () async => secrets.reopen();
+
+          final result = await repository().include({'group'}, confirmation);
+          expect(
+            result.fold((_) => null, (failure) => failure),
+            isA<BackupMetadataScopeChangedFailure>(),
+          );
+          expect(storage.rollbacks, 1);
+          expect(storage.accountOf('scope'), 'a');
+          storage.onCommit = null;
+          expect((await run()).failure, isNull);
+          expect(
+            (await repository().summary()).fold((v) => v.enabled, (_) => false),
+            isTrue,
+          );
+        },
+      );
+
+      test(
+        'the next run settles a promotion the journal never recorded',
+        () async {
+          await enable();
+          storage.leavePending('scope', 'b');
+          expect(
+            await storage.commitAuthorization(
+              scope: 'scope',
+              pick: storage.pendingPick('scope') ?? '',
+            ),
+            isA<Ok>(),
+          );
+          expect(storage.accountOf('scope'), 'b', reason: 'interrupted here');
+
+          final status = await run();
+          expect(storage.rollbacks, 1);
+          expect(storage.accountOf('scope'), 'a');
+          expect(status.failure, isNull);
+        },
+      );
+
+      test(
+        'restore discovery does not hold the journal while the user picks',
+        () async {
+          await enable();
+          final picking = Completer<void>();
+          storage.onDiscover = () => picking.future;
+          final discovery = repository().discover(storage.destination);
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+
+          expect(
+            await repository().summary().timeout(const Duration(seconds: 5)),
+            isA<Ok>(),
+          );
+          picking.complete();
+          expect(await discovery, isA<Ok>());
+        },
+      );
+
+      test('a wallet edit never opens the picker, whatever failed', () async {
+        await enable();
+        expect(storage.interactiveAuthorizations, 1);
+
+        storage.failAuthorize = const BackupStorageUnavailableFailure();
+        final transient = await repository().stage(storage.destination, {
+          'group',
+        }, reselect: false);
+        expect(
+          transient,
+          isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+        );
+        expect(storage.interactiveAuthorizations, 1);
+
+        for (final failure in [
+          const BackupStorageAuthorizationRequiredFailure(),
+          const BackupStoragePermissionRevokedFailure(),
+        ]) {
+          storage.failAuthorize = failure;
+          final before = storage.interactiveAuthorizations;
+          final lost = await repository().stage(storage.destination, {
+            'group',
+          }, reselect: false);
+          expect(
+            lost.fold((_) => null, (failure) => failure),
+            isA<BackupMetadataAccessLostFailure>(),
+          );
+          expect(storage.interactiveAuthorizations, before);
+        }
+      });
+
+      test('a confirmation stays valid however long it is open', () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final confirmation = await stage(reselect: true);
+
+        // The app resumes, runs and reads its status while the dialog is open:
+        // nothing reconciled drops the pick its staged intent refers to.
+        expect((await run()).failure, isNull);
+        expect(await repository().status(), isA<Ok>());
+        expect(storage.pendingPick('scope'), confirmation.pick);
+
+        expect(await repository().include({'group'}, confirmation), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+      });
+
+      test('an interrupted first setup with no selection is cleaned', () async {
+        storage.leavePending('scope', 'b');
+        expect(storage.pendingPick('scope'), isNotNull);
+
+        expect(await repository().status(), isA<Ok>());
+        expect(storage.pendingPick('scope'), isNull);
+        expect(storage.dropped, 1);
+      });
+
+      test(
+        'declining a replaced confirmation spares the newer intent',
+        () async {
+          await enable();
+          storage.discoveryAccountId = 'b';
+          final older = await stage(reselect: true);
+          final newer = await stage(reselect: true);
+
+          expect(await repository().discardStaged(older), isA<Ok>());
+          expect(storage.pendingPick('scope'), newer.pick);
+          expect(await repository().include({'group'}, newer), isA<Ok>());
+          expect(storage.accountOf('scope'), 'b');
+        },
+      );
+
+      test(
+        'declining a stale wallet-only confirmation drops nothing',
+        () async {
+          await enable();
+          final reused = await stage(reselect: false);
+          expect(reused.pick, isNull);
+          storage.discoveryAccountId = 'b';
+          final newer = await stage(reselect: true);
+
+          expect(await repository().discardStaged(reused), isA<Ok>());
+          expect(storage.pendingPick('scope'), newer.pick);
+          expect(storage.discards, 0);
+          expect(await repository().include({'group'}, newer), isA<Ok>());
+        },
+      );
+
+      test(
+        'a stale wallet-only confirmation never drops a newer pick',
+        () async {
+          await enable();
+          final reused = await stage(reselect: false);
+          storage.discoveryAccountId = 'b';
+          final newer = await stage(reselect: true);
+
+          expect(
+            await repository().include({'group'}, reused),
+            isA<Err<void, BackupMetadataFailure>>(),
+          );
+          expect(storage.pendingPick('scope'), newer.pick);
+          expect(await repository().include({'group'}, newer), isA<Ok>());
+          expect(storage.accountOf('scope'), 'b');
+        },
+      );
+
+      test(
+        'a repeated failure is logged once and again after a recovery',
+        () async {
+          await enable();
+          final messages = <String>[];
+          final subscription = log.logger.logger.onRecord.listen(
+            (record) => messages.add(
+              record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+            ),
+          );
+          addTearDown(subscription.cancel);
+          final shared = repository();
+          Future<void> runOnce() async =>
+              (await shared.run()).fold((_) {}, (_) {});
+
+          storage.failAfterCreate = true;
+          await runOnce();
+          await runOnce();
+          await runOnce();
+          storage.failAfterCreate = false;
+          storage.objects.clear();
+          await runOnce();
+          storage.failAfterCreate = true;
+          inventory.descriptor = 'another descriptor';
+          await runOnce();
+          await Future<void>.delayed(Duration.zero);
+
+          expect(
+            messages.where((m) => m.startsWith('backup_metadata.run.failed')),
+            hasLength(2),
+            reason: 'once per episode, not once per run',
+          );
+        },
+      );
+    },
+  );
+
+  group('two engines on the same journal', () {
+    BackupMetadataRepositoryImpl engine({DateTime Function()? now}) =>
+        BackupMetadataRepositoryImpl(
+          store: BackupMetadataStore(path: path, key: testJournalKey),
+          inventory: inventory,
+          labels: labels,
+          secrets: secrets,
+          codec: const _Codec(),
+          storages: [storage],
+          now: now,
+        );
+
+    BackupConfirmation confirmed(
+      Result<BackupConfirmation, BackupMetadataFailure> result,
+    ) => result.fold(
+      (value) => value,
+      (failure) => throw StateError('$failure'),
+    );
+
+    test(
+      'a pick being staged by one is never reconciled away by the other',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final picked = Completer<void>();
+        final resume = Completer<void>();
+        storage.onPicked = () async {
+          picked.complete();
+          await resume.future;
+        };
+        final first = engine();
+        final second = engine();
+
+        final staging = first.stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        await picked.future;
+        expect(storage.hasPending('scope'), isTrue);
+
+        // The other engine reads the status while the pick is not yet in the
+        // journal: it must leave the pick alone.
+        expect(await second.status(), isA<Ok>());
+        expect(await second.run(), isA<Ok>());
+        expect(storage.hasPending('scope'), isTrue);
+        expect(storage.dropped, 0);
+
+        resume.complete();
+        final confirmation = confirmed(await staging);
+        expect(await second.status(), isA<Ok>());
+        expect(storage.hasPending('scope'), isTrue, reason: 'staged by now');
+        expect(await first.include({'group'}, confirmation), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+        expect(storage.commits, 2);
+      },
+    );
+
+    test(
+      'the protection is bounded: an old mark no longer holds a pick',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final picked = Completer<void>();
+        final resume = Completer<void>();
+        storage.onPicked = () async {
+          picked.complete();
+          await resume.future;
+        };
+        final staging = engine().stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        await picked.future;
+
+        // An engine that died after marking never clears it: an hour later the
+        // pick is reconciled away like any abandoned one.
+        final later = engine(
+          now: () => DateTime.now().add(const Duration(hours: 1)),
+        );
+        expect(await later.status(), isA<Ok>());
+        expect(storage.hasPending('scope'), isFalse);
+
+        resume.complete();
+        // The pick was reconciled away meanwhile: staging reports it instead of
+        // returning a confirmation that cannot succeed.
+        final result = await staging;
+        expect(
+          result.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataScopeChangedFailure>(),
+        );
+        expect(storage.pendingPick('scope'), isNull);
+        expect(storage.accountOf('scope'), 'a');
+      },
+    );
+
+    test('a suspended picker whose mark expired fails as stale', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      var clock = DateTime.now();
+      final picked = Completer<void>();
+      final resume = Completer<void>();
+      storage.onPicked = () async {
+        picked.complete();
+        await resume.future;
+      };
+      final staging = engine(now: () => clock)
+          .stage(storage.destination, {'group'}, reselect: true);
+      await picked.future;
+
+      // The device slept past the window; nobody reconciled the pick, but the
+      // protection is over, so the choice cannot be trusted.
+      clock = clock.add(const Duration(minutes: 30));
+      resume.complete();
+      final result = await staging;
+      expect(
+        result.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataScopeChangedFailure>(),
+      );
+      expect(
+        storage.pendingPick('scope'),
+        isNull,
+        reason: 'its pick is dropped',
+      );
+      expect(storage.accountOf('scope'), 'a');
+
+      // Picking again works.
+      storage.onPicked = null;
+      expect(
+        await engine().stage(storage.destination, {'group'}, reselect: true),
+        isA<Ok>(),
+      );
+    });
+
+    test(
+      'a second engine cannot start a pick while the first one is picking',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final picked = Completer<void>();
+        final resume = Completer<void>();
+        storage.onPicked = () async {
+          picked.complete();
+          await resume.future;
+        };
+        final first = engine();
+        final second = engine();
+        final staging = first.stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        await picked.future;
+        final opened = storage.interactiveAuthorizations;
+
+        final refused = await second.stage(storage.destination, {
+          'group',
+        }, reselect: true);
+        expect(
+          refused.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataPickInProgressFailure>(),
+        );
+        expect(storage.interactiveAuthorizations, opened, reason: 'no picker');
+        // Neither engine's pick was disturbed.
+        expect(await second.status(), isA<Ok>());
+        expect(storage.hasPending('scope'), isTrue);
+        expect(storage.dropped, 0);
+
+        resume.complete();
+        final confirmation = confirmed(await staging);
+        expect(await first.include({'group'}, confirmation), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+
+        // Once the first engine is done its mark is cleared: the second picks.
+        storage.onPicked = null;
+        storage.discoveryAccountId = 'c';
+        expect(
+          await second.stage(storage.destination, {'group'}, reselect: true),
+          isA<Ok>(),
+        );
+      },
+    );
+
+    test(
+      'two engines starting picks at once never both pick unprotected',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final results = await Future.wait([
+          engine().stage(storage.destination, {'group'}, reselect: true),
+          engine().stage(storage.destination, {'group'}, reselect: true),
+        ]);
+        final failures = [
+          for (final result in results)
+            result.fold<BackupMetadataFailure?>((_) => null, (f) => f),
+        ];
+        // The marks are taken one after the other under the journal guard: the
+        // second engine waits for the first to finish or is refused, and no
+        // pick is ever dropped meanwhile.
+        for (final failure in failures) {
+          expect(
+            failure == null || failure is BackupMetadataPickInProgressFailure,
+            isTrue,
+            reason: '$failure',
+          );
+        }
+        expect(failures.whereType<BackupMetadataFailure>().length, lessThan(2));
+        expect(storage.dropped, 0);
+      },
+    );
+
+    test('the engine that picks is not held back by its own mark', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final picker = engine();
+      final confirmation = confirmed(
+        await picker.stage(storage.destination, {'group'}, reselect: true),
+      );
+      expect(confirmation.pick, storage.pendingPick('scope'));
+      // Its own settle ran as usual, so the staged pick can be confirmed.
+      expect(await picker.status(), isA<Ok>());
+      expect(storage.pendingPick('scope'), confirmation.pick);
+      expect(await picker.include({'group'}, confirmation), isA<Ok>());
+      expect(storage.accountOf('scope'), 'b');
+    });
+
+    test('the mark is cleared once the choice is staged or fails', () async {
+      await enable();
+      final other = engine();
+      storage.failInteractive = const BackupStorageCancelledFailure();
+      await engine().stage(storage.destination, const {}, reselect: true);
+      storage.failInteractive = null;
+      storage.leavePending('scope', 'c');
+      // A cleared mark lets the other engine reconcile the abandoned pick.
+      expect(await other.status(), isA<Ok>());
+      expect(storage.hasPending('scope'), isFalse);
+    });
+  });
+
+  group('authorizing a location before choosing its wallets', () {
+    Future<BackupConfirmation> authorize({bool reselect = true}) async =>
+        (await repository().stage(
+          storage.destination,
+          const {},
+          reselect: reselect,
+        )).fold((value) => value, (failure) => throw StateError('$failure'));
+
+    Future<BackupConfirmation> choose(
+      BackupConfirmation authorized,
+      Set<String> groups,
+    ) async => (await repository().stageGroups(
+      authorized,
+      groups,
+    )).fold((value) => value, (failure) => throw StateError('$failure'));
+
+    Future<BackupSelectionView> summary() async =>
+        (await repository().summary()).fold(
+          (value) => (value.enabled, value.destination, value.accountName),
+          (_) => throw StateError('summary'),
+        );
+
+    test(
+      'the wallets bind to the same pick and token, confirmed once',
+      () async {
+        storage.discoveryAccountId = 'b';
+        final authorized = await authorize();
+        expect(authorized.groups, isEmpty);
+        expect(storage.interactiveAuthorizations, 1);
+        expect((await summary()).$1, isFalse, reason: 'nothing is on yet');
+
+        final chosen = await choose(authorized, {'group'});
+        expect(chosen.token, authorized.token);
+        expect(chosen.pick, authorized.pick);
+        expect(chosen.groups, {'group'});
+        expect(storage.interactiveAuthorizations, 1, reason: 'no second pick');
+        expect(storage.commits, 0, reason: 'the pick is not committed yet');
+
+        expect(await repository().include({'group'}, chosen), isA<Ok>());
+        expect(storage.commits, 1);
+        expect((await summary()).$1, isTrue);
+        expect(storage.accountOf('scope'), 'b');
+      },
+    );
+
+    test('the chosen wallets can change until the user confirms', () async {
+      final authorized = await authorize();
+      await choose(authorized, {'group'});
+      final again = await choose(authorized, {'other'});
+      // Confirming wallets that were replaced is refused.
+      expect(
+        await repository().include({'group'}, again),
+        isA<Err<void, BackupMetadataFailure>>(),
+      );
+    });
+
+    test('the confirmation refuses groups it was not bound to', () async {
+      final authorized = await authorize();
+      final chosen = await choose(authorized, {'group'});
+      expect(
+        await repository().include({'group', 'other'}, chosen),
+        isA<Err<void, BackupMetadataFailure>>(),
+      );
+      expect((await summary()).$1, isFalse);
+    });
+
+    test(
+      'a newer authorization makes the older one stale and drops its pick',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final older = await authorize();
+        final newer = await authorize();
+        expect(
+          await repository().stageGroups(older, {'group'}),
+          isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+        );
+        expect(storage.pendingPick('scope'), newer.pick);
+        final chosen = await choose(newer, {'group'});
+        expect(await repository().include({'group'}, chosen), isA<Ok>());
+        expect(storage.accountOf('scope'), 'b');
+      },
+    );
+
+    test('a revoked session binds nothing and drops its own pick', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final authorized = await authorize();
+      secrets.reopen();
+      expect(
+        await repository().stageGroups(authorized, {'group'}),
+        isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+      );
+      expect(storage.pendingPick('scope'), isNull);
+      expect(storage.accountOf('scope'), 'a');
+    });
+
+    test('a declined authorization leaves the working grant alone', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final authorized = await authorize();
+      await choose(authorized, {'group'});
+      expect(await repository().discardStaged(authorized), isA<Ok>());
+      expect(storage.pendingPick('scope'), isNull);
+      expect(storage.accountOf('scope'), 'a');
+      expect(
+        await repository().include({'group'}, authorized),
+        isA<Err<void, BackupMetadataFailure>>(),
+      );
+    });
+
+    test(
+      'a keystore that locks before the binding leaves the pick to the discard',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final authorized = await authorize();
+        secrets.lock();
+
+        final bound = await repository().stageGroups(authorized, {'group'});
+        expect(
+          bound.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataNotReadyFailure>(),
+        );
+        // The failure came before any discard: the pick is still pending.
+        expect(storage.pendingPick('scope'), authorized.pick);
+
+        // Once the keystore opens again, the token-checked discard drops it.
+        secrets.reopen();
+        expect(await repository().discardStaged(authorized), isA<Ok>());
+        expect(storage.pendingPick('scope'), isNull);
+        expect(storage.accountOf('scope'), 'a');
+      },
+    );
+
+    test(
+      'discarding after the repository already dropped it is harmless',
+      () async {
+        await enable();
+        storage.discoveryAccountId = 'b';
+        final authorized = await authorize();
+        secrets.reopen();
+        expect(
+          await repository().stageGroups(authorized, {'group'}),
+          isA<Err<BackupConfirmation, BackupMetadataFailure>>(),
+        );
+        expect(storage.pendingPick('scope'), isNull);
+        expect(await repository().discardStaged(authorized), isA<Ok>());
+        expect(storage.accountOf('scope'), 'a');
+      },
+    );
+
+    test('a wallet-only edit stays non-interactive', () async {
+      await enable();
+      final before = storage.interactiveAuthorizations;
+      final confirmation = (await repository().stage(
+        storage.destination,
+        {'group'},
+        reselect: false,
+      )).fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(storage.interactiveAuthorizations, before);
+      expect(confirmation.pick, isNull);
+    });
+  });
+
+  group('a dismissed authorization is a cancellation', () {
+    test(
+      'the picker or sign-in that is dismissed is reported as such',
+      () async {
+        storage.failInteractive = const BackupStorageCancelledFailure();
+        final result = await repository().stage(
+          storage.destination,
+          const {},
+          reselect: true,
+        );
+        expect(
+          result.fold((_) => null, (failure) => failure),
+          isA<BackupMetadataCancelledFailure>(),
+        );
+        expect(
+          (await repository().summary()).fold((v) => v.enabled, (_) => true),
+          isFalse,
+        );
+      },
+    );
+
+    test('any other storage failure stays a plain failure', () async {
+      storage.failInteractive = const BackupStorageUnavailableFailure();
+      final result = await repository().stage(
+        storage.destination,
+        const {},
+        reselect: true,
+      );
+      expect(
+        result.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataUnexpectedFailure>(),
+      );
+    });
+  });
+
+  group('an unreachable storage keeps the last verified copy', () {
+    Future<BackupRunStatus> status() async => (await repository().status())
+        .fold((value) => value, (failure) => throw StateError('$failure'));
+
+    test(
+      'an unavailable storage keeps the time of the verified copy',
+      () async {
+        await enable();
+        final verified = (await run()).lastDurableBackup;
+        expect(verified, isNotNull);
+
+        storage.failAuthorize = const BackupStorageUnavailableFailure();
+        final group = (await status()).groups.single;
+        expect(group.failure, isNotNull);
+        expect(group.actionNeeded, BackupActionReason.unavailable);
+        expect(group.lastDurableBackup, verified);
+        expect(group.pendingChanges, isTrue);
+      },
+    );
+
+    test('a revoked access keeps it too', () async {
+      await enable();
+      final verified = (await run()).lastDurableBackup;
+      storage.failAuthorize = const BackupStoragePermissionRevokedFailure();
+      expect((await status()).groups.single.lastDurableBackup, verified);
+    });
+
+    test('a changed account keeps the time of the confirmed one', () async {
+      await enable();
+      final verified = (await run()).lastDurableBackup;
+      storage.accountId = 'b';
+      final group = (await status()).groups.single;
+      expect(group.actionNeeded, BackupActionReason.accountChanged);
+      expect(group.lastDurableBackup, verified);
+    });
+
+    test('nothing verified yet stays empty', () async {
+      await enable();
+      storage.failAuthorize = const BackupStorageUnavailableFailure();
+      expect((await status()).groups.single.lastDurableBackup, isNull);
+    });
+  });
+
+  test('a discovered backup carries the name of its location', () async {
+    await enable();
+    await run();
+    storage.displayName = 'Documents';
+    final found = (await repository().discover(storage.destination))
+        .fold((value) => value, (failure) => throw StateError('$failure'));
+    expect(found, isNotEmpty);
+    expect(found.first.locationName, 'Documents');
+
+    storage.displayName = null;
+    final unnamed = (await repository().discover(storage.destination))
+        .fold((value) => value, (failure) => throw StateError('$failure'));
+    expect(unnamed.first.locationName, isNull);
+  });
+
+  group('the name of the folder or account is kept with the selection', () {
+    Future<BackupSummary> summary() async => (await repository().summary())
+        .fold((value) => value, (_) => throw StateError('summary'));
+
+    test(
+      'it is saved on confirmation and shown by status and summary',
+      () async {
+        storage.displayName = 'Documents';
+        final confirmation = (await repository().stage(
+          storage.destination,
+          {'group'},
+          reselect: true,
+        )).fold((value) => value, (failure) => throw StateError('$failure'));
+        expect(confirmation.accountName, 'Documents');
+        expect((await summary()).accountName, isNull, reason: 'not confirmed');
+
+        expect(await repository().include({'group'}, confirmation), isA<Ok>());
+        expect((await summary()).accountName, 'Documents');
+        final status = (await repository().status()).fold(
+          (value) => value,
+          (_) => throw StateError('status'),
+        );
+        expect(status.accountName, 'Documents');
+      },
+    );
+
+    test(
+      'a wallet-only edit keeps the saved name when the storage gives none',
+      () async {
+        storage.displayName = 'Documents';
+        await enable();
+        storage.displayName = null;
+        final confirmation = (await repository().stage(
+          storage.destination,
+          {'group'},
+          reselect: false,
+        )).fold((value) => value, (failure) => throw StateError('$failure'));
+        expect(confirmation.accountName, 'Documents');
+        expect(await repository().include({'group'}, confirmation), isA<Ok>());
+        expect((await summary()).accountName, 'Documents');
+      },
+    );
+
+    test('turning off forgets it', () async {
+      storage.displayName = 'Documents';
+      await enable();
+      expect((await summary()).accountName, 'Documents');
+      await repository().configure(
+        destination: null,
+        groups: const {},
+        deleteOwnedFiles: false,
+      );
+      expect((await summary()).accountName, isNull);
+    });
+
+    test(
+      'a journal written before the name existed opens without one',
+      () async {
+        await enable();
+        // Remove the columns as an older journal never had them.
+        final database = sqlite3.open(path);
+        final key = await testJournalKey();
+        database.execute("PRAGMA cipher = 'chacha20'");
+        database.execute('PRAGMA key = "$key"');
+        database.execute('ALTER TABLE selection DROP COLUMN account_name');
+        database.execute(
+          'ALTER TABLE selection DROP COLUMN pending_account_name',
+        );
+        database.close();
+
+        final read = await summary();
+        expect(read.enabled, isTrue);
+        expect(read.accountName, isNull);
+      },
+    );
+  });
+
+  group('a folder pick is confirmed before it replaces the working grant', () {
+    Future<Result<BackupConfirmation, BackupMetadataFailure>> stage({
+      required bool reselect,
+    }) =>
+        repository().stage(storage.destination, {'group'}, reselect: reselect);
+
+    test('a declined reselection keeps the first folder working', () async {
+      await enable();
+      await run();
+      expect(storage.commits, 1);
+
+      storage.discoveryAccountId = 'b';
+      final staged = await stage(reselect: true);
+      expect(staged, isA<Ok>());
+      final confirmation = staged.fold(
+        (value) => value,
+        (failure) => throw StateError('$failure'),
+      );
+      expect(storage.accountOf('scope'), 'a', reason: 'still unconfirmed');
+      expect((await run()).failure, isNull);
+      expect(storage.created, 1, reason: 'the first folder keeps backing up');
+
+      expect(await repository().discardStaged(confirmation), isA<Ok>());
+      expect(storage.discards, 1);
+      expect(storage.hasPending('scope'), isFalse);
+      expect(storage.accountOf('scope'), 'a');
+      expect((await run()).failure, isNull);
+    });
+
+    test('a confirmed reselection replaces it', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      final confirmation = (await stage(reselect: true))
+          .fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(
+        await repository().include({'group'}, confirmation),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      expect(storage.commits, 2);
+      expect(storage.accountOf('scope'), 'b');
+      expect((await run()).failure, isNull);
+    });
+
+    test('an abandoned pick is dropped when the staging fails', () async {
+      await enable();
+      storage.discoveryAccountId = 'b';
+      storage.onAuthorize = () async => secrets.reopen();
+      final result = await stage(reselect: true);
+      expect(
+        result.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataScopeChangedFailure>(),
+      );
+      expect(storage.discards, 1);
+      expect(storage.accountOf('scope'), 'a');
+    });
+
+    test('two views keep independent folders', () async {
+      await enable();
+      secrets.reopen('other');
+      storage.discoveryAccountId = 'b';
+      await enable();
+      expect(storage.accountOf('scope'), 'a');
+      expect(storage.accountOf('other'), 'b');
+
+      expect((await run()).failure, isNull);
+      secrets.reopen('scope');
+      expect((await run()).failure, isNull);
+      expect(storage.scopes.toSet(), {'scope', 'other'});
+    });
+
+    test('editing the wallets reuses the grant without the picker', () async {
+      await enable();
+      expect(storage.interactiveAuthorizations, 1);
+
+      final confirmation = (await stage(reselect: false))
+          .fold((value) => value, (failure) => throw StateError('$failure'));
+      expect(storage.interactiveAuthorizations, 1);
+      expect(confirmation.account, 'a');
+      expect(
+        await repository().include({'group'}, confirmation),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      expect(storage.interactiveAuthorizations, 1);
+      expect(storage.commits, 1);
+    });
+
+    test('the picker opens only when the user chooses again', () async {
+      expect(await stage(reselect: true), isA<Ok>());
+      expect(storage.interactiveAuthorizations, 1);
+
+      await enable();
+      expect(storage.interactiveAuthorizations, 2);
+      // A changed account is reported to a wallet edit, never picked for it.
+      storage.accountId = 'b';
+      final lost = await stage(reselect: false);
+      expect(
+        lost.fold((_) => null, (failure) => failure),
+        isA<BackupMetadataAccessLostFailure>(),
+      );
+      expect(storage.interactiveAuthorizations, 2);
+      expect(await stage(reselect: true), isA<Ok>());
+      expect(storage.interactiveAuthorizations, 3);
+    });
+
+    test('a pending pick does not hold the journal', () async {
+      await enable();
+      final picking = Completer<void>();
+      storage.onAuthorize = () => picking.future;
+      final staging = stage(reselect: true);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      final summary = await repository().summary().timeout(
+        const Duration(seconds: 5),
+      );
+      expect(summary, isA<Ok>());
+      picking.complete();
+      expect(await staging, isA<Ok>());
+    });
+  });
+
+  test('a failed run logs fixed types and reasons, never user data', () async {
+    await enable();
+    storage.failAfterCreate = true;
+    final messages = <String>[];
+    final subscription = log.logger.logger.onRecord.listen(
+      (record) => messages.add(
+        record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+      ),
+    );
+    addTearDown(subscription.cancel);
+
+    final status = await run();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(status.actionNeeded, isNotNull);
+    expect(messages, [
+      'backup_metadata.run.failed failure=BackupMetadataUnexpectedFailure'
+          ' reason=unavailable destination=googleDrive'
+          ' site=storage storage=BackupStorageUnavailableFailure',
+    ]);
   });
 
   group('revocation reaches the point of effect', () {
@@ -1092,14 +2310,384 @@ void main() {
     );
   });
 
-  test('a group whose key is shared is reported and never published', () async {
-    inventory.ambiguous = true;
+  test(
+    'a group with ambiguous descriptors is reported and never published',
+    () async {
+      inventory.ambiguous = true;
+      await enable();
+      final status = await run();
+      expect(status.failure, isA<BackupMetadataIncompatibleFailure>());
+      expect(status.actionNeeded, BackupActionReason.ambiguous);
+      expect(storage.created, 0);
+      expect(labels.captures, 0, reason: 'its labels are not even read');
+    },
+  );
+
+  test('S1 queued retry refuses a reopened session', () async {
     await enable();
-    final status = await run();
-    expect(status.failure, isA<BackupMetadataIncompatibleFailure>());
-    expect(status.actionNeeded, BackupActionReason.ambiguous);
-    expect(storage.created, 0);
-    expect(labels.captures, 0, reason: 'its labels are not even read');
+    final blocked = Completer<void>();
+    final release = Completer<void>();
+    var listings = 0;
+    storage.onList = () async {
+      if (++listings == 1) {
+        blocked.complete();
+        await release.future;
+      }
+    };
+    final shared = repository();
+    final usecase = RunBackupUsecase(shared, secrets);
+    final first = usecase.execute();
+    await blocked.future;
+    final retry = usecase.execute();
+    await Future<void>.delayed(Duration.zero);
+    secrets.reopen('other');
+    release.complete();
+    await first;
+    final result = await retry;
+    expect(
+      result,
+      isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+      reason:
+          'a request from the old session must not return the new view status',
+    );
+    expect(
+      (result as Err<BackupRunStatus, BackupMetadataFailure>).failure,
+      isA<BackupMetadataScopeChangedFailure>(),
+    );
+    expect(listings, 1, reason: 'the stale request must not start a run');
+  });
+
+  test('a reopened view queues its own run after the stale retry', () async {
+    await enable();
+    final blocked = Completer<void>();
+    final release = Completer<void>();
+    var listings = 0;
+    storage.onList = () async {
+      if (++listings == 1) {
+        blocked.complete();
+        await release.future;
+      }
+    };
+    final usecase = RunBackupUsecase(repository(), secrets);
+    final first = usecase.execute();
+    await blocked.future;
+    final stale = usecase.execute();
+    await Future<void>.delayed(Duration.zero);
+    secrets.reopen();
+    final reopened = usecase.execute();
+    final sameGeneration = usecase.execute();
+    await Future<void>.delayed(Duration.zero);
+    release.complete();
+    await first;
+    expect(
+      (await stale as Err<BackupRunStatus, BackupMetadataFailure>).failure,
+      isA<BackupMetadataScopeChangedFailure>(),
+    );
+    expect(await reopened, isA<Ok<BackupRunStatus, BackupMetadataFailure>>());
+    expect(
+      await sameGeneration,
+      isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+    );
+    expect(storage.created, 1);
+  });
+
+  test(
+    'R1 retry waits for a trailing run and archives changed labels',
+    () async {
+      storage = MemoryBackupStorage(destination: BackupDestination.folder);
+      await enable();
+      final blocked = Completer<void>();
+      final release = Completer<void>();
+      var listings = 0;
+      storage.onList = () async {
+        if (++listings == 2) {
+          blocked.complete();
+          await release.future;
+        }
+      };
+      final shared = BackupMetadataRepositoryImpl(
+        store: BackupMetadataStore(
+          path: path,
+          key: testJournalKey,
+          lockTimeout: const Duration(milliseconds: 200),
+        ),
+        inventory: inventory,
+        labels: labels,
+        secrets: secrets,
+        codec: const _Codec(),
+        storages: [storage],
+      );
+      final usecase = RunBackupUsecase(shared, secrets);
+      final changes = StreamController<void>.broadcast();
+      addTearDown(changes.close);
+      final trigger = BackupMetadataTrigger(
+        run: usecase,
+        changes: [changes.stream],
+        hasJournal: () => true,
+        afterRun: () async {},
+      );
+      addTearDown(trigger.dispose);
+      final cubit = BackupMetadataSettingsCubit(
+        GetBackupStatusUsecase(shared),
+        ConfigureBackupUsecase(shared),
+        usecase,
+      );
+      addTearDown(cubit.close);
+      final automatic = trigger.onResumed();
+      await blocked.future;
+      labels.revision = 1;
+      final retry = cubit.backupNow();
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      release.complete();
+      await automatic;
+      await retry;
+      expect(cubit.state, isA<BackupMetadataSettingsReady>());
+      final retryStatus = (cubit.state as BackupMetadataSettingsReady).status;
+      expect(retryStatus.groups.single.failure, isNull);
+      expect(retryStatus.groups.single.pendingChanges, isFalse);
+      expect(storage.created, 2);
+      final last = storage.objects.entries.singleWhere(
+        (entry) => entry.key.id == '2',
+      );
+      final group =
+          (await inventory.read() as Ok<BackupInventory, BackupMetadataFailure>)
+              .value
+              .groups
+              .single;
+      final decoded = const _Codec().decode(group, last.value);
+      expect(
+        (decoded as Ok<BackupContent?, BackupMetadataFailure>)
+            .value
+            ?.labels
+            .records
+            .single
+            .ref,
+        '1',
+      );
+    },
+  );
+
+  test('R2 status and summary wait for a blocked run', () async {
+    storage = MemoryBackupStorage(destination: BackupDestination.folder);
+    await enable();
+    final blocked = Completer<void>();
+    final release = Completer<void>();
+    var listings = 0;
+    storage.onList = () async {
+      if (++listings == 1) {
+        blocked.complete();
+        await release.future;
+      }
+    };
+    final shared = BackupMetadataRepositoryImpl(
+      store: BackupMetadataStore(
+        path: path,
+        key: testJournalKey,
+        lockTimeout: const Duration(milliseconds: 200),
+      ),
+      inventory: inventory,
+      labels: labels,
+      secrets: secrets,
+      codec: const _Codec(),
+      storages: [storage],
+    );
+    final running = RunBackupUsecase(shared, secrets).execute();
+    await blocked.future;
+    final status = shared.status();
+    final summary = shared.summary();
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    release.complete();
+    expect(await running, isA<Ok<BackupRunStatus, BackupMetadataFailure>>());
+    expect(
+      await status,
+      isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      reason: 'status must not contend with an in-process run',
+    );
+    expect(
+      await summary,
+      isA<Ok<BackupSummary, BackupMetadataFailure>>(),
+      reason: 'summary must not contend with an in-process run',
+    );
+  });
+
+  test(
+    'R3 journal guard expiry is typed and logged once per episode',
+    () async {
+      await enable();
+      final acquired = Completer<void>();
+      final release = Completer<void>();
+      final holder = BackupMetadataStore(path: path, key: testJournalKey)
+          .locked((_) async {
+            acquired.complete();
+            await release.future;
+          }, view: 'scope');
+      await acquired.future;
+      final messages = <String>[];
+      final subscription = log.logger.logger.onRecord.listen(
+        (record) => messages.add(
+          record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+        ),
+      );
+      addTearDown(subscription.cancel);
+      final contender = BackupMetadataRepositoryImpl(
+        store: BackupMetadataStore(
+          path: path,
+          key: testJournalKey,
+          lockTimeout: const Duration(milliseconds: 200),
+        ),
+        inventory: inventory,
+        labels: labels,
+        secrets: secrets,
+        codec: const _Codec(),
+        storages: [storage],
+      );
+      final first = await contender.run();
+      final second = await contender.run();
+      release.complete();
+      await holder;
+      expect(
+        first.fold(
+          (_) => 'success',
+          (failure) => failure.runtimeType.toString(),
+        ),
+        'BackupMetadataBusyFailure',
+      );
+      expect(
+        second.fold(
+          (_) => 'success',
+          (failure) => failure.runtimeType.toString(),
+        ),
+        'BackupMetadataBusyFailure',
+      );
+      expect(
+        messages.where((message) => message == 'backup_metadata.run.busy'),
+        hasLength(1),
+      );
+      expect(
+        messages.where(
+          (message) => message.contains('operation.failed site=guard'),
+        ),
+        isEmpty,
+      );
+      expect(await contender.run(), isA<Ok>());
+      final acquiredAgain = Completer<void>();
+      final releaseAgain = Completer<void>();
+      final secondHolder = BackupMetadataStore(path: path, key: testJournalKey)
+          .locked((_) async {
+            acquiredAgain.complete();
+            await releaseAgain.future;
+          }, view: 'scope');
+      await acquiredAgain.future;
+      expect(
+        await contender.run(),
+        isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(
+        await contender.run(),
+        isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      releaseAgain.complete();
+      await secondHolder;
+      expect(
+        messages.where((message) => message == 'backup_metadata.run.busy'),
+        hasLength(2),
+      );
+    },
+  );
+
+  test('a busy retry retains the last verified status', () async {
+    await enable();
+    final contender = BackupMetadataRepositoryImpl(
+      store: BackupMetadataStore(
+        path: path,
+        key: testJournalKey,
+        lockTimeout: const Duration(milliseconds: 200),
+      ),
+      inventory: inventory,
+      labels: labels,
+      secrets: secrets,
+      codec: const _Codec(),
+      storages: [storage],
+    );
+    expect(await contender.run(), isA<Ok>());
+    final cubit = BackupMetadataSettingsCubit(
+      GetBackupStatusUsecase(contender),
+      ConfigureBackupUsecase(contender),
+      RunBackupUsecase(contender, secrets),
+    );
+    addTearDown(cubit.close);
+    await cubit.refresh();
+    final previous = (cubit.state as BackupMetadataSettingsReady).status;
+    expect(previous.groups.single.lastDurableBackup, isNotNull);
+    final acquired = Completer<void>();
+    final release = Completer<void>();
+    final holder = BackupMetadataStore(path: path, key: testJournalKey).locked((
+      _,
+    ) async {
+      acquired.complete();
+      await release.future;
+    }, view: 'scope');
+    await acquired.future;
+    final messages = <String>[];
+    final subscription = log.logger.logger.onRecord.listen(
+      (record) => messages.add(
+        record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+      ),
+    );
+    addTearDown(subscription.cancel);
+    final first = await contender.run();
+    final second = await contender.run();
+    await cubit.backupNow();
+    final failed = cubit.state as BackupMetadataSettingsFailed;
+    expect(failed.failure.runtimeType.toString(), 'BackupMetadataBusyFailure');
+    expect(failed.previous, same(previous));
+    release.complete();
+    await holder;
+    expect(
+      first.fold((_) => 'success', (failure) => failure.runtimeType.toString()),
+      'BackupMetadataBusyFailure',
+    );
+    expect(
+      second.fold(
+        (_) => 'success',
+        (failure) => failure.runtimeType.toString(),
+      ),
+      'BackupMetadataBusyFailure',
+    );
+    expect(
+      messages.where((message) => message == 'backup_metadata.run.busy'),
+      hasLength(1),
+    );
+    expect(
+      messages.where(
+        (message) => message.contains('operation.failed site=guard'),
+      ),
+      isEmpty,
+    );
+    expect(await contender.run(), isA<Ok>());
+  });
+
+  test('SQLite busy outside guard acquisition remains unexpected', () async {
+    final shared = BackupMetadataRepositoryImpl(
+      store: BackupMetadataStore(
+        path: path,
+        key: () async => throw SqliteException(
+          extendedResultCode: SqlError.SQLITE_BUSY,
+          message: 'database busy',
+        ),
+        lockTimeout: Duration.zero,
+      ),
+      inventory: inventory,
+      labels: labels,
+      secrets: secrets,
+      codec: const _Codec(),
+      storages: [storage],
+    );
+    final result = await shared.run();
+    expect(
+      result.fold((_) => null, (failure) => failure),
+      isA<BackupMetadataUnexpectedFailure>(),
+    );
   });
 
   test('separate isolates serialize access to the same state path', () async {
@@ -1125,13 +2713,7 @@ void main() {
       // Independently prove the lock rejects a contender while held.
       await expectLater(
         _tryLockInIsolate(statePath),
-        throwsA(
-          isA<SqliteException>().having(
-            (error) => error.resultCode,
-            'result code',
-            SqlError.SQLITE_BUSY,
-          ),
-        ),
+        throwsA(isA<BackupMetadataGuardBusy>()),
       );
       release.complete();
       expect(await incoming.moveNext(), isTrue);
@@ -1144,6 +2726,358 @@ void main() {
       await incoming.cancel();
       messages.close();
     }
+  });
+
+  group('an automatic failure announces itself once per incident', () {
+    late _Attention attention;
+
+    BackupMetadataRepositoryImpl watched({BackupAttentionPort? port}) =>
+        repository(null, const _Codec(), port ?? attention);
+
+    Future<Result<BackupRunStatus, BackupMetadataFailure>> automatic() =>
+        watched().run(automatic: true);
+
+    Future<BackupRunStatus> failedAutomatically() async => (await automatic())
+        .fold((status) => status, (failure) => throw StateError('$failure'));
+
+    Future<bool> claimed(String view) => BackupMetadataStore(
+      path: path,
+      key: testJournalKey,
+    ).locked((state) async => state.attentionClaimed, view: view);
+
+    setUp(() => attention = _Attention());
+
+    test('repeated failures of one incident announce once', () async {
+      await enable();
+      storage.failCreate = true;
+
+      final first = await failedAutomatically();
+      expect(first.groups.single.failure, isNotNull);
+      await failedAutomatically();
+      await failedAutomatically();
+
+      expect(attention.announced, hasLength(1));
+      expect(await claimed('scope'), isTrue);
+    });
+
+    test(
+      'an incident keeps its older durable copy and still announces',
+      () async {
+        await enable();
+        await run();
+        labels.revision = 1;
+        storage.failCreate = true;
+
+        final failed = await failedAutomatically();
+        expect(failed.groups.single.lastDurableBackup, isNotNull);
+        expect(failed.groups.single.failure, isNotNull);
+        expect(attention.announced, hasLength(1));
+      },
+    );
+
+    test('a manual failure neither announces nor takes the latch', () async {
+      await enable();
+      storage.failCreate = true;
+
+      expect(
+        await watched().run(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      await watched().run();
+      expect(attention.announced, isEmpty);
+      expect(await claimed('scope'), isFalse);
+
+      // The latch was never taken: the next automatic failure announces.
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+    });
+
+    test('a fully successful automatic run rearms', () async {
+      await enable();
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      storage.failCreate = false;
+      expect(
+        await automatic(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isFalse);
+
+      labels.revision = 1;
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+    });
+
+    test('a fully successful manual run rearms too', () async {
+      await enable();
+      storage.failCreate = true;
+      await failedAutomatically();
+
+      storage.failCreate = false;
+      expect(
+        await watched().run(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isFalse);
+
+      labels.revision = 1;
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+    });
+
+    test(
+      'a session that ends before the rearm keeps the latch claimed',
+      () async {
+        await enable();
+        await run();
+        labels.revision = 1;
+        await run();
+
+        labels.revision = 2;
+        storage.failCreate = true;
+        await failedAutomatically();
+        expect(await claimed('scope'), isTrue);
+        expect(attention.announced, hasLength(1));
+
+        // The oldest object is gone, so the next run's prune refreshes its
+        // listing but has nothing to delete: no session check follows it
+        // before the rearm boundary. Lists: start, upload confirmation, prune.
+        storage.failCreate = false;
+        storage.objects.remove(storage.objects.keys.first);
+        labels.revision = 3;
+        var listings = 0;
+        storage.onList = () async {
+          if (++listings == 3) secrets.lock();
+        };
+
+        // The run itself succeeds; the rearm boundary then refuses the stale
+        // session and the latch stays claimed.
+        expect(
+          await watched().run(automatic: true),
+          isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(listings, 3, reason: 'the run listed, confirmed, then pruned');
+        expect(await claimed('scope'), isTrue);
+        expect(attention.announced, hasLength(1));
+
+        // A live session still rearms: the latch above is not stuck.
+        secrets.reopen();
+        storage.onList = null;
+        labels.revision = 4;
+        expect(
+          await automatic(),
+          isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(await claimed('scope'), isFalse);
+      },
+    );
+
+    test('a status read neither claims nor rearms', () async {
+      await enable();
+      storage.failCreate = true;
+
+      expect(
+        await watched().status(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(attention.announced, isEmpty);
+      expect(await claimed('scope'), isFalse);
+
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      storage.failCreate = false;
+      expect(
+        await watched().status(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isTrue);
+
+      labels.revision = 1;
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+    });
+
+    test(
+      'a disabled destination and its new configuration change nothing',
+      () async {
+        await enable();
+        storage.failCreate = true;
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+
+        // Turning the feature off and running again does not rearm.
+        expect(
+          await repository().configure(
+            destination: null,
+            groups: const {'group'},
+            deleteOwnedFiles: false,
+          ),
+          isA<Ok<void, BackupMetadataFailure>>(),
+        );
+        expect(
+          await automatic(),
+          isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(await claimed('scope'), isTrue);
+
+        // Turning it on again and failing still announces nothing.
+        await enable();
+        labels.revision = 1;
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+        expect(await claimed('scope'), isTrue);
+      },
+    );
+
+    test('one saved group among two does not rearm', () async {
+      inventory.extraParents = 1;
+      expect(
+        await repository().configure(
+          destination: storage.destination,
+          groups: const {'group', 'extra-0'},
+          deleteOwnedFiles: false,
+        ),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      // The first group uploads, the second one fails: a partial run keeps the
+      // latch claimed.
+      var captured = 0;
+      labels.onCapture = () {
+        if (++captured == 2) storage.failCreate = true;
+      };
+      storage.failCreate = false;
+      labels.revision = 1;
+      final partial = await failedAutomatically();
+      expect(
+        partial.groups.where((group) => group.failure != null),
+        hasLength(1),
+      );
+      expect(await claimed('scope'), isTrue);
+
+      // Every selected group succeeds: the latch rearms.
+      labels.onCapture = null;
+      storage.failCreate = false;
+      labels.revision = 2;
+      expect(
+        await automatic(),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+      expect(await claimed('scope'), isFalse);
+
+      storage.failCreate = true;
+      labels.revision = 3;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+    });
+
+    test(
+      'a journal written before the latch opens and keeps working',
+      () async {
+        await enable();
+        final database = sqlite3.open(path);
+        final key = await testJournalKey();
+        database.execute("PRAGMA cipher = 'chacha20'");
+        database.execute('PRAGMA key = "$key"');
+        database.execute('ALTER TABLE selection DROP COLUMN attention_claimed');
+        database.close();
+
+        storage.failCreate = true;
+        await failedAutomatically();
+        // Every open re-adds the column; a second run over the already migrated
+        // journal still announces nothing new.
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+        expect(await claimed('scope'), isTrue);
+      },
+    );
+
+    test(
+      'a session that ends before the claim never takes the latch',
+      () async {
+        await enable();
+        storage.failCreate = true;
+        secrets.onSeal = secrets.lock;
+
+        // A failed group is returned as an Ok status, so the Err can only come
+        // from the claim boundary rejecting the stale session after the run.
+        expect(
+          await automatic(),
+          isA<Err<BackupRunStatus, BackupMetadataFailure>>(),
+        );
+        expect(await claimed('scope'), isFalse);
+        expect(attention.announced, isEmpty);
+
+        secrets.reopen();
+        await failedAutomatically();
+        expect(attention.announced, hasLength(1));
+        expect(await claimed('scope'), isTrue);
+      },
+    );
+
+    test('a failing alert never changes the run or escapes', () async {
+      await enable();
+      storage.failCreate = true;
+      final throwing = _ThrowingAttention();
+      final messages = <String>[];
+      final subscription = log.logger.logger.onRecord.listen(
+        (record) => messages.add(
+          record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+        ),
+      );
+      addTearDown(subscription.cancel);
+
+      final result = await watched(port: throwing).run(automatic: true);
+      final status = result.fold(
+        (value) => value,
+        (failure) => throw StateError('$failure'),
+      );
+      expect(status.groups.single.failure, isNotNull);
+      expect(throwing.calls, 1);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        messages.where((message) => message == 'backup_metadata.alert.failed'),
+        hasLength(1),
+        reason: 'one fixed code, never the port exception',
+      );
+
+      // The guard was released before the alert: a later run still works.
+      storage.failCreate = false;
+      expect(
+        await watched(port: throwing).run(automatic: true),
+        isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
+      );
+    });
+
+    test('the latch belongs to the view that failed', () async {
+      await enable();
+      storage.failCreate = true;
+      await failedAutomatically();
+      expect(attention.announced, hasLength(1));
+
+      secrets.reopen('other');
+      expect(
+        await repository().configure(
+          destination: storage.destination,
+          groups: const {'group'},
+          deleteOwnedFiles: false,
+        ),
+        isA<Ok<void, BackupMetadataFailure>>(),
+      );
+      await failedAutomatically();
+      expect(attention.announced, hasLength(2));
+      expect(await claimed('scope'), isTrue);
+      expect(await claimed('other'), isTrue);
+    });
   });
 }
 
@@ -1167,6 +3101,7 @@ Future<void> _tryLockInIsolate(String path) => Isolate.run(
 );
 
 final class _Inventory implements BackupInventoryPort {
+  int extraParents = 0;
   String descriptor = 'first descriptor';
   int calls = 0;
   bool ambiguous = false;
@@ -1179,6 +3114,7 @@ final class _Inventory implements BackupInventoryPort {
         groups: [
           BackupGroup(
             id: 'group',
+            secretReference: '01234567',
             displayName: 'Group',
             network: BitcoinNetwork.regtest,
             bitcoinWalletIds: ['wallet'],
@@ -1187,6 +3123,17 @@ final class _Inventory implements BackupInventoryPort {
             seedBackupVerified: true,
             ambiguous: ambiguous,
           ),
+          for (var i = 0; i < extraParents; i++)
+            BackupGroup(
+              id: 'extra-$i',
+              secretReference: i.toRadixString(16).padLeft(8, '0'),
+              displayName: 'Extra',
+              network: BitcoinNetwork.regtest,
+              bitcoinWalletIds: ['wallet-$i'],
+              liquidWalletIds: [],
+              bitcoinPublicDescriptors: ['descriptor-$i'],
+              seedBackupVerified: true,
+            ),
         ],
         unsupported: [],
       ),
@@ -1260,10 +3207,10 @@ final class _Codec implements BackupMetadataCodec {
   const _Codec();
 
   @override
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
+  Future<Result<PreparedBackup, BackupMetadataFailure>> prepare(
     BackupGroup group,
     BackupContent content,
-  ) {
+  ) async {
     final bytes = Uint8List.fromList(
       utf8.encode(
         jsonEncode([
@@ -1272,17 +3219,14 @@ final class _Codec implements BackupMetadataCodec {
         ]),
       ),
     );
-    return Ok((
-      digest: sha256.convert(bytes).toString(),
-      encrypt: () async => Ok(bytes),
-    ));
+    return Ok((digest: sha256.convert(bytes).toString(), plaintext: bytes));
   }
 
   @override
-  Future<Result<BackupContent?, BackupMetadataFailure>> decode(
+  Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
     Uint8List envelope,
-  ) async {
+  ) {
     final data = jsonDecode(utf8.decode(envelope));
     if (data case [final String descriptor, final String revision]
         when group.bitcoinPublicDescriptors.contains(descriptor)) {
@@ -1314,16 +3258,16 @@ final class _BrokenCodec implements BackupMetadataCodec {
   const _BrokenCodec();
 
   @override
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
+  Future<Result<PreparedBackup, BackupMetadataFailure>> prepare(
     BackupGroup group,
     BackupContent content,
   ) => const _Codec().prepare(group, content);
 
   @override
-  Future<Result<BackupContent?, BackupMetadataFailure>> decode(
+  Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
     Uint8List envelope,
-  ) async {
+  ) {
     final data = utf8.decode(envelope, allowMalformed: true);
     if (data == 'broken') {
       return const Err(BackupMetadataUnexpectedFailure());
@@ -1332,32 +3276,22 @@ final class _BrokenCodec implements BackupMetadataCodec {
   }
 }
 
-/// Wraps a codec so a test can act while the envelope is being encrypted.
-final class _HookedCodec implements BackupMetadataCodec {
-  final BackupMetadataCodec inner;
-  final Future<void> Function() onEncrypt;
-
-  const _HookedCodec(this.inner, {required this.onEncrypt});
+/// Records the sessions the repository announces, and nothing else.
+final class _Attention implements BackupAttentionPort {
+  final List<BackupSessionRef> announced = [];
 
   @override
-  Result<PreparedBackup, BackupMetadataFailure> prepare(
-    BackupGroup group,
-    BackupContent content,
-  ) => inner
-      .prepare(group, content)
-      .map(
-        (prepared) => (
-          digest: prepared.digest,
-          encrypt: () async {
-            await onEncrypt();
-            return prepared.encrypt();
-          },
-        ),
-      );
+  Future<void> announce(BackupSessionRef session) async =>
+      announced.add(session);
+}
+
+/// An alert that fails: the run must keep its result.
+final class _ThrowingAttention implements BackupAttentionPort {
+  int calls = 0;
 
   @override
-  Future<Result<BackupContent?, BackupMetadataFailure>> decode(
-    BackupGroup group,
-    Uint8List envelope,
-  ) => inner.decode(group, envelope);
+  Future<void> announce(BackupSessionRef session) async {
+    calls++;
+    throw Exception('alert unavailable');
+  }
 }

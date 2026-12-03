@@ -51,3 +51,19 @@ abstract interface class WriterSyncSpendObservation {
   Map<String, Set<String>> get spendTransactionInputs;
   Set<String> get settledSpendTransactions;
 }
+
+/// Optional proof that a pass looked at part of the wallet only, such as a
+/// targeted pass over the scripts of a few transactions. Such a pass cannot
+/// see an unconfirmed spend outside what it covered, so it does not start
+/// every tracked spend from nothing: it adds the evidence it found, withdraws
+/// the observation of a spend it left missing from the canonical wallet, and
+/// leaves the rest as it was. Unknown implementations cover the whole wallet
+/// and start every tracked spend from nothing.
+abstract interface class WriterSyncCoverage {
+  bool get coversPartOfWallet;
+
+  /// Tracked spends missing from the canonical wallet once this pass applied
+  /// its update, and not settled by it: their inputs look unspent again, so an
+  /// earlier observation no longer protects them.
+  Set<String> get absentSpendTransactions;
+}

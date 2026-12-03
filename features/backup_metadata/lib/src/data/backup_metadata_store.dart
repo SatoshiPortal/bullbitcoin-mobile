@@ -29,6 +29,10 @@ typedef BackupGeneration = ({
 typedef BackupSelection = ({
   BackupDestination? destination,
   String? account,
+
+  /// What the storage calls the account: a folder's name. Display only, never
+  /// compared; absent in a journal written before it existed.
+  String? accountName,
   int generation,
   String lineage,
   Set<String> groups,
@@ -38,11 +42,24 @@ typedef BackupSelection = ({
   /// selection.
   BackupDestination? pendingDestination,
   String? pendingAccount,
+  String? pendingAccountName,
 
   /// The single-use identifier of the staged intent and the exact groups it
   /// was shown with.
   String? pendingToken,
   Set<String> pendingGroups,
+
+  /// The identity of the destination's own pending choice (a folder pick)
+  /// that the staged intent refers to; null when the grant was reused.
+  String? pendingPick,
+
+  /// A user choice of a location that an engine is making right now, recorded
+  /// before the picker opens and cleared when it ends. Another engine on this
+  /// journal leaves the pick it records alone while the mark is current;
+  /// [pickingUntil] bounds it, so an engine that died never blocks for good.
+  BackupDestination? pickingDestination,
+  String? pickingBy,
+  DateTime? pickingUntil,
 });
 
 String randomHex(int bytes) {
@@ -92,11 +109,14 @@ final class BackupMetadataStore {
     await File(path).parent.create(recursive: true);
     final guard = sqlite3.open('$path.guard');
     try {
-      await _acquire(guard);
-      final state = await _open(OpenMode.readWriteCreate);
+      await _acquire(guard, journal: true);
+      final state = await _openWhenFree();
       try {
         state.execute('PRAGMA synchronous = FULL');
-        _initialize(state);
+        await _initializeWhenFree(state);
+        _ensureColumns(state);
+        // A journal prepared before the reservation table existed gains it here.
+        _createMetadataPaths(state);
         _ensureView(state, view);
         return await action(BackupMetadataState._(state, view));
       } finally {
@@ -105,6 +125,59 @@ final class BackupMetadataStore {
     } finally {
       // Closing rolls back the guard transaction, including on error.
       guard.close();
+    }
+  }
+
+  /// Runs [action] under the folder grant's own cross-isolate guard.
+  ///
+  /// It is separate from the journal guard because folder operations run
+  /// while a journal operation holds that guard; nothing takes the two in the
+  /// opposite order.
+  Future<T> folderGrantLocked<T>(Future<T> Function() action) async {
+    await File(path).parent.create(recursive: true);
+    final guard = sqlite3.open('$path.folder.guard');
+    try {
+      await _acquire(guard);
+      return await action();
+    } finally {
+      guard.close();
+    }
+  }
+
+  /// The folder destination's opaque grants, one value for every view: the
+  /// storage partitions it by view itself. Null when no folder was chosen.
+  Future<String?> readFolderGrant() => _withFolderGrant(
+    (state) =>
+        switch (state.select('SELECT state FROM folder_grant WHERE id = 0')) {
+          [final row] => row['state'] as String,
+          _ => null,
+        },
+  );
+
+  /// Atomically replaces the folder grant; null deletes it.
+  Future<void> writeFolderGrant(String? grant) => _withFolderGrant((state) {
+    if (grant == null) {
+      state.execute('DELETE FROM folder_grant WHERE id = 0');
+    } else {
+      state.execute(
+        '''INSERT INTO folder_grant (id, state) VALUES (0, ?)
+           ON CONFLICT (id) DO UPDATE SET state = excluded.state''',
+        [grant],
+      );
+    }
+  });
+
+  Future<T> _withFolderGrant<T>(T Function(Database) action) async {
+    await File(path).parent.create(recursive: true);
+    final state = await _openWhenFree();
+    try {
+      state.execute('PRAGMA synchronous = FULL');
+      await _initializeWhenFree(state);
+      // A journal prepared before the grant table existed gains it here.
+      _createFolderGrant(state);
+      return action(state);
+    } finally {
+      state.close();
     }
   }
 
@@ -139,6 +212,24 @@ final class BackupMetadataStore {
     }
   }
 
+  /// Opens for the first use too: while another connection creates the
+  /// schema, even reading the header is told the database is busy before the
+  /// wait elapses, so the open is retried like the creation.
+  Future<Database> _openWhenFree() async {
+    final waiting = Stopwatch()..start();
+    while (true) {
+      try {
+        return await _open(OpenMode.readWriteCreate);
+      } on SqliteException catch (error) {
+        if (error.resultCode != SqlError.SQLITE_BUSY ||
+            waiting.elapsed >= lockTimeout) {
+          rethrow;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  }
+
   Future<Database> _open(OpenMode mode) async {
     final literal = await key();
     if (literal == null) throw const BackupMetadataStoreNotReady();
@@ -159,6 +250,32 @@ final class BackupMetadataStore {
     }
   }
 
+  /// A journal prepared before a column existed gains it here, under the
+  /// journal guard.
+  void _ensureColumns(Database state) {
+    final columns = {
+      for (final row in state.select('PRAGMA table_info(selection)'))
+        row['name'] as String,
+    };
+    for (final column in const {
+      'pending_pick': 'TEXT',
+      'account_name': 'TEXT',
+      'pending_account_name': 'TEXT',
+      'picking_destination': 'TEXT',
+      'picking_by': 'TEXT',
+      'picking_until': 'INTEGER',
+      // A journal written before the attention latch existed opens with it
+      // unclaimed.
+      'attention_claimed': 'INTEGER',
+    }.entries) {
+      if (!columns.contains(column.key)) {
+        state.execute(
+          'ALTER TABLE selection ADD COLUMN ${column.key} ${column.value}',
+        );
+      }
+    }
+  }
+
   void _ensureView(Database state, String view) {
     state.execute(
       '''INSERT INTO selection (view, generation, lineage) VALUES (?, 0, ?)
@@ -167,12 +284,32 @@ final class BackupMetadataStore {
     );
   }
 
-  Future<void> _acquire(Database guard) async {
+  Future<void> _acquire(Database guard, {bool journal = false}) async {
     final waiting = Stopwatch()..start();
     guard.execute('PRAGMA busy_timeout = 0');
     while (true) {
       try {
         guard.execute('BEGIN IMMEDIATE');
+        return;
+      } on SqliteException catch (error) {
+        if (error.resultCode != SqlError.SQLITE_BUSY) rethrow;
+        if (waiting.elapsed >= lockTimeout) {
+          if (journal) throw const BackupMetadataGuardBusy();
+          rethrow;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  }
+
+  /// The folder grant path and the journal guard may both create the schema
+  /// on a first use. A connection that loses that race is told the database
+  /// is busy before its wait elapses, so it retries until the other is done.
+  Future<void> _initializeWhenFree(Database state) async {
+    final waiting = Stopwatch()..start();
+    while (true) {
+      try {
+        _initialize(state);
         return;
       } on SqliteException catch (error) {
         if (error.resultCode != SqlError.SQLITE_BUSY ||
@@ -192,6 +329,13 @@ final class BackupMetadataStore {
     }
     state.execute('BEGIN IMMEDIATE');
     try {
+      // The folder grant path opens the database outside the journal guard:
+      // another connection may have created the schema while this one waited
+      // for the write lock.
+      if (state.userVersion == schemaVersion) {
+        state.execute('COMMIT');
+        return;
+      }
       _createSchema(state);
       state.userVersion = schemaVersion;
       state.execute('COMMIT');
@@ -204,9 +348,12 @@ final class BackupMetadataStore {
     state.execute('''
       CREATE TABLE selection (
         view TEXT PRIMARY KEY, destination TEXT, account TEXT,
+        account_name TEXT, pending_account_name TEXT,
+        picking_destination TEXT, picking_by TEXT, picking_until INTEGER,
         generation INTEGER NOT NULL, lineage TEXT NOT NULL,
         pending_destination TEXT, pending_account TEXT,
-        pending_token TEXT, pending_groups TEXT
+        pending_token TEXT, pending_groups TEXT, pending_pick TEXT,
+        attention_claimed INTEGER
       );
       CREATE TABLE included_groups (
         view TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (view, id)
@@ -230,7 +377,32 @@ final class BackupMetadataStore {
         PRIMARY KEY (view, secret_ref, environment)
       );
     ''');
+    _createFolderGrant(state);
+    _createMetadataPaths(state);
   }
+
+  void _createFolderGrant(Database state) => state.execute('''
+    CREATE TABLE IF NOT EXISTS folder_grant (
+      id INTEGER PRIMARY KEY CHECK (id = 0), state TEXT NOT NULL
+    )
+  ''');
+
+  /// The path each scope's current content generation is sealed under, with
+  /// the digest of the plaintext that names it. Persisted so a retried upload
+  /// reuses the reservation instead of reserving another child.
+  void _createMetadataPaths(Database state) => state.execute('''
+    CREATE TABLE IF NOT EXISTS metadata_paths (
+      destination TEXT NOT NULL, account TEXT NOT NULL, group_id TEXT NOT NULL,
+      lineage TEXT NOT NULL, generation INTEGER NOT NULL,
+      path TEXT NOT NULL, digest TEXT NOT NULL,
+      PRIMARY KEY (destination, account, group_id, lineage, generation)
+    )
+  ''');
+}
+
+/// The journal guard stayed held for the full acquisition timeout.
+final class BackupMetadataGuardBusy implements Exception {
+  const BackupMetadataGuardBusy();
 }
 
 /// The journal key is unavailable or the journal cannot be opened: no
@@ -261,13 +433,24 @@ final class BackupMetadataState {
           ? null
           : BackupDestination.values.byName(destination),
       account: row['account'] as String?,
+      accountName: row['account_name'] as String?,
       generation: row['generation'] as int,
       lineage: row['lineage'] as String,
       pendingDestination: pending == null
           ? null
           : BackupDestination.values.byName(pending),
       pendingAccount: row['pending_account'] as String?,
+      pendingAccountName: row['pending_account_name'] as String?,
       pendingToken: row['pending_token'] as String?,
+      pendingPick: row['pending_pick'] as String?,
+      pickingDestination: _destinationOrNull(
+        row['picking_destination'] as String?,
+      ),
+      pickingBy: row['picking_by'] as String?,
+      pickingUntil: switch (row['picking_until']) {
+        final int millis => DateTime.fromMillisecondsSinceEpoch(millis),
+        _ => null,
+      },
       pendingGroups: {
         for (final id in ((row['pending_groups'] as String?) ?? '').split(','))
           if (id.isNotEmpty) id,
@@ -289,24 +472,89 @@ final class BackupMetadataState {
   String stage(
     BackupDestination destination,
     String account,
-    Set<String> groups,
-  ) {
+    Set<String> groups, {
+    String? pick,
+    String? accountName,
+  }) {
     final token = randomHex(16);
     _db.execute(
-      'UPDATE selection SET pending_destination = ?, pending_account = ?, pending_token = ?, pending_groups = ? WHERE view = ?',
+      'UPDATE selection SET pending_destination = ?, pending_account = ?, pending_account_name = ?, pending_token = ?, pending_groups = ?, pending_pick = ? WHERE view = ?',
       [
         destination.name,
         account,
+        accountName,
         token,
         (groups.toList()..sort()).join(','),
+        pick,
         _view,
       ],
     );
     return token;
   }
 
+  static BackupDestination? _destinationOrNull(String? name) =>
+      name == null ? null : BackupDestination.values.byName(name);
+
+  /// Marks that [by] is about to let the user choose a location for
+  /// [destination], until [until]. It is written before the picker opens, so
+  /// no other engine can reconcile the pick away in the gap before the
+  /// journal learns of it.
+  void markPicking(BackupDestination destination, String by, DateTime until) =>
+      _db.execute(
+        'UPDATE selection SET picking_destination = ?, picking_by = ?, picking_until = ? WHERE view = ?',
+        [destination.name, by, until.millisecondsSinceEpoch, _view],
+      );
+
+  /// Clears the mark of [by]; another engine's newer mark stays.
+  void clearPicking(String by) => _db.execute(
+    'UPDATE selection SET picking_destination = NULL, picking_by = NULL, picking_until = NULL WHERE view = ? AND picking_by = ?',
+    [_view, by],
+  );
+
+  /// Sets the groups of the staged intent, only while [token] is still its
+  /// identifier: the choice of wallets is bound to the authorization it
+  /// follows, and a newer staging leaves it unchanged. Returns whether it
+  /// applied.
+  bool stageGroups(String token, Set<String> groups) {
+    _db.execute(
+      'UPDATE selection SET pending_groups = ? WHERE view = ? AND pending_token = ?',
+      [(groups.toList()..sort()).join(','), _view, token],
+    );
+    return _db.updatedRows == 1;
+  }
+
   void clearStaged() => _db.execute(
-    'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL WHERE view = ?',
+    'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_account_name = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
+    [_view],
+  );
+
+  /// Whether an automatic failure was already announced in this view and no
+  /// later fully successful run cleared it. A journal written before the latch
+  /// existed has no value and reads as unclaimed.
+  bool get attentionClaimed {
+    final row = _db.select(
+      'SELECT attention_claimed FROM selection WHERE view = ?',
+      [_view],
+    ).single;
+    return row['attention_claimed'] == 1;
+  }
+
+  /// Claims the latch, so one incident announces once whatever the number of
+  /// runs that repeat it. Returns whether this call claimed it: a latch
+  /// already claimed stays claimed until [clearAttention].
+  bool claimAttention() {
+    _db.execute(
+      'UPDATE selection SET attention_claimed = 1'
+      ' WHERE view = ? AND coalesce(attention_claimed, 0) = 0',
+      [_view],
+    );
+    return _db.updatedRows == 1;
+  }
+
+  /// Rearms the latch: the next incident may announce again.
+  void clearAttention() => _db.execute(
+    'UPDATE selection SET attention_claimed = 0'
+    ' WHERE view = ? AND coalesce(attention_claimed, 0) = 1',
     [_view],
   );
 
@@ -314,16 +562,18 @@ final class BackupMetadataState {
     required BackupDestination? destination,
     required String? account,
     required Set<String> groups,
+    String? accountName,
   }) {
     final previous = selection;
     final changed =
         previous.destination != destination || previous.account != account;
     _atomic(() {
       _db.execute(
-        'UPDATE selection SET destination = ?, account = ?, generation = ?, pending_destination = NULL, pending_account = NULL, pending_token = NULL, pending_groups = NULL WHERE view = ?',
+        'UPDATE selection SET destination = ?, account = ?, account_name = ?, generation = ?, pending_destination = NULL, pending_account = NULL, pending_account_name = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
         [
           destination?.name,
           account,
+          account == null ? null : accountName,
           previous.generation + (changed ? 1 : 0),
           _view,
         ],
@@ -335,8 +585,49 @@ final class BackupMetadataState {
           group,
         ]);
       }
+      if (changed) {
+        // The scope the journal leaves behind keeps no reservation: another
+        // destination or account starts a generation of its own.
+        _db.execute(
+          'DELETE FROM metadata_paths WHERE destination IS ? AND account IS ?'
+          ' AND lineage = ? AND generation = ?',
+          [
+            previous.destination?.name,
+            previous.account,
+            previous.lineage,
+            previous.generation,
+          ],
+        );
+      }
     });
   }
+
+  /// The reservation this scope's current content generation is sealed under,
+  /// with the digest of the plaintext that names it. Null until a generation
+  /// reserved one.
+  ({String path, String digest})? metadataPath(BackupScope scope) {
+    final rows = _db.select(
+      'SELECT path, digest FROM metadata_paths WHERE $_scope',
+      _parameters(scope),
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    return (path: row['path'] as String, digest: row['digest'] as String);
+  }
+
+  /// Records the reservation of [digest] in a single write, before the
+  /// envelope that uses it is sealed: a retry finds the same path and the
+  /// plaintext it was reserved for.
+  void setMetadataPath(
+    BackupScope scope, {
+    required String path,
+    required String digest,
+  }) => _db.execute(
+    'INSERT INTO metadata_paths VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ' ON CONFLICT (destination, account, group_id, lineage, generation)'
+    ' DO UPDATE SET path = excluded.path, digest = excluded.digest',
+    [..._parameters(scope), path, digest],
+  );
 
   BackupIntent? intent(BackupScope scope) {
     final rows = _db.select(
@@ -385,6 +676,9 @@ final class BackupMetadataState {
         intent.envelopeDigest,
       ],
     );
+    // Before acknowledgement, a retry owns the same reservation. A later
+    // replacement of a verified file always reserves its own index.
+    _db.execute('DELETE FROM metadata_paths WHERE $_scope', _parameters(scope));
     discardIntent(scope);
   });
 

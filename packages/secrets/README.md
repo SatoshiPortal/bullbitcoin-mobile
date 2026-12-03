@@ -72,13 +72,12 @@ Secret
 |-- sign
 |   |-- psbt(psbt, network:, scriptType:, [accountIndex: 0]) -> String
 |   `-- pset(pset, network:) -> String
-|-- backup
-|   `-- recoverbull([metadata: const {}]) -> ({VaultKey key, EncryptedVault vault})
 |-- verify
 |   |-- passphrase(candidate) -> bool
 |   |-- mnemonic(words) -> bool
 |   `-- seed(hex) -> bool
 |-- silentPayments
+|   |-- publicAddress(network:) -> String
 |   `-- account(name:, network:, blindbitUrl:, electrumUrl:, dataDir:, dustLimit:, fetchConcurrencyFactor:, matchConcurrencyFactor:, [headerCheckpoint:]) -> SpAccount
 `-- widgets
     |-- mnemonicView([key:], failureBuilder:, [style:], [passphraseLabel:], [passphraseLabelStyle:], [showPassphrase: false], [placeholder: const SizedBox.shrink()], [wordBuilder:], [layoutBuilder:]) -> MnemonicView
@@ -159,7 +158,7 @@ Keep `secret.id`, a `primitives.Fingerprint`, to fetch a new handle later. Impor
 | `info`, `id` | fingerprint and shape | no key material |
 | `derive.bip85.hex`, `derive.bip85.mnemonic` | child entropy or words | spending authority over what the child controls |
 | `derive.swapKey` | `SwapMasterKey`, an independent swap credential | spending authority over swaps |
-| `backup.recoverbull` | encrypted vault and its separate key | together recover the words; store them apart |
+| `inventory.createRecoverbullBackup` | encrypted vault and its separate key | together recover the words; store them apart |
 | `silentPayments.account` | a live bwk Silent Payments account that scans and signs | ⚠️ bwk receives the BIP39 seed; its native account retains signing capability until disposed and released |
 | `databaseKeys(module:).getOrCreate` | module database key | opens the encrypted database |
 | `widgets.mnemonicView`, `widgets.mnemonicChallenge` | sealed widgets and events | words rendered on the protected screen |
@@ -190,7 +189,7 @@ Sealed display and challenge widgets obtain language in the same read as the wor
 
 ## Recovery and module keys
 
-`secret.backup.recoverbull(metadata:)` returns `({EncryptedVault vault, VaultKey key})`. `EncryptedVault.json` is the encoded document, not a filesystem path. It contains no key. `secrets.recoverbull.restore(vault:, key:, passphrase:)` decrypts and imports the words internally, returning `RestoredVault`: a `Secret` and the caller's metadata. Restoring a vault whose secret already exists returns the existing handle, described with that entry's own language even when the vault's differs; direct `import` remains strict about duplicates. Every new RecoverBull vault stores its language in the reserved `mnemonicLanguage` plaintext field spelled as bip39's `Language.label`, including `english`. Historical keyless vaults restore as English unchanged. Open, restore and fingerprint inspection honor it; unknown values return `InvalidVaultFailure`. Caller metadata cannot override `mnemonic` or `mnemonicLanguage` and is snapshotted before the keystore read; a historical caller `language` key stays free and is returned untouched. The vault contains no passphrase; supply one separately when restoring a passphrase-protected Bitcoin wallet. The passphrase is supplied separately and verified against the vault key before import.
+`inventory.createRecoverbullBackup(secret:, metadata:)` reserves a random path for a live view member before returning `({EncryptedVault vault, VaultKey key})`. `EncryptedVault.json` is the encoded document, not a filesystem path. It contains no key. `secrets.recoverbull.restore(vault:, key:, passphrase:)` decrypts and imports the words internally, returning `RestoredVault`: a `Secret` and the caller's metadata. Restoring a vault whose secret already exists returns the existing handle, described with that entry's own language even when the vault's differs; direct `import` remains strict about duplicates. Every new RecoverBull vault stores its language in the reserved `mnemonicLanguage` plaintext field spelled as bip39's `Language.label`, including `english`. Historical keyless vaults restore as English unchanged. Open, restore and fingerprint inspection honor it; unknown values return `InvalidVaultFailure`. Caller metadata cannot override `mnemonic` or `mnemonicLanguage` and is snapshotted before the keystore read; a historical caller `language` key stays free and is returned untouched. The vault contains no passphrase; supply one separately when restoring a passphrase-protected Bitcoin wallet. The passphrase is supplied separately and verified against the vault key before import.
 
 `secrets.recoverbull.fingerprint(vault:, key:, passphrase:)` checks the candidate against the derived vault key and returns its fingerprint without accessing the keystore. It never trusts a fingerprint in metadata and never imports a temporary secret. Explicitly allowing an unverified empty-passphrase sibling does not certify the backup. The vault encryption key is derived from the original secret, including its passphrase, even though the encrypted payload contains words and their language without the passphrase.
 
@@ -240,9 +239,13 @@ The storage library opens an existing admitted inventory. Its foreground capabil
 
 The host gives features the read-only `WalletInventory` from `package:secrets/secrets.dart`, implemented by the admitted `SecretsInventory`. A targeted lookup distinguishes a wallet not visible to this view, unreadable metadata and a storage read failure. The concrete chain and network come from storage, not from the derivation path or the app's current environment. Network selection returns readable wallets in wallet ID order and their explicit defaults; it neither chooses a fallback nor resolves competing defaults. These reads never expose descriptors. The descriptor catalog for native Sync remains a separate projection, not a metadata lookup for features.
 
-Reserve BIP85 indices per parent and application before deriving the child. Keep every reservation, including revoked entries, so a retry cannot return the same child. Historical paths retain their original spelling.
+Reserve BIP85 indices per parent and application before deriving the child. Backup money and metadata reservations draw random indices and retry collisions under the inventory writer transaction; HEX and BIP39 allocations remain sequential. Keep every reservation, including revoked entries, so a retry cannot return the same child. Historical paths retain their original spelling.
 
 
 ### Recorded BIP85 derivations
 
+The live inventory authorizes metadata backup sealing and opening for seeds held by its view. Secrets derives the encryption key internally from the effective seed, including any BIP39 passphrase. Discovery reads each candidate seed at most once per batch and returns the authenticating parent with each opened file. See the [metadata file format](../../features/backup_metadata/FORMAT.md).
+
 The authorized inventory opens a `Bip85Derivations` capability via `inventory.bip85(secrets)`. Its `list()` returns metadata for all recorded children in the active view, including revoked entries. Deriving a new child reserves a distinct index in the encrypted inventory before deriving it. `reveal(parent)` checks stored paths and returns only the derived children of that parent. The BIP85 root stays in Secrets and an inventory lock invalidates in-flight results.
+
+`changes` is the registry's data-free commit signal: it emits after a reservation, a merge, a rename or a status change commits, never for a rolled-back transaction, and never for the metadata backup's own `backup_data` reservation — that run archives the very registry it would otherwise invalidate. An event names no path, parent or grant, so an observer re-reads `list()`.

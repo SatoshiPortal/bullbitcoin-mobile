@@ -84,7 +84,9 @@ final class ICloudBackupStorageChannel {
                 case "checkAccount":
                     respond(true)
                 case "list":
-                    self.list(scope, prefix: arguments["prefix"] as? String, respond: respond)
+                    let limit = arguments["maxObjects"] as? Int
+                    if let limit, limit < 1 { throw Failure.unexpected }
+                    self.list(scope, prefix: arguments["prefix"] as? String, limit: limit, respond: respond)
                 case "read":
                     let url = try self.target(arguments, in: scope)
                     guard let maximum = arguments["maxBytes"] as? Int, maximum >= 0 else {
@@ -183,7 +185,7 @@ final class ICloudBackupStorageChannel {
     }
 
     private static func isBackupName(_ name: String) -> Bool {
-        name.hasSuffix(".bip138") && !name.hasPrefix(".") &&
+        name.hasSuffix(".bullmeta") && !name.hasPrefix(".") &&
             !name.contains("/") && !name.contains("\\") && !name.contains("\0")
     }
 
@@ -224,14 +226,14 @@ final class ICloudBackupStorageChannel {
         Int64(date.timeIntervalSince1970 * 1000)
     }
 
-    private func list(_ scope: Scope, prefix: String?, respond: @escaping FlutterResult) {
+    private func list(_ scope: Scope, prefix: String?, limit: Int?, respond: @escaping FlutterResult) {
         DispatchQueue.main.async {
             let query = NSMetadataQuery()
             query.searchScopes = [NSMetadataQueryUbiquitousDocumentsScope]
-            query.predicate = NSPredicate(format: "%K ENDSWITH %@", NSMetadataItemFSNameKey, ".bip138")
+            query.predicate = NSPredicate(format: "%K ENDSWITH %@", NSMetadataItemFSNameKey, ".bullmeta")
             var observer: NSObjectProtocol?
             var completed = false
-            func complete(_ remote: [CloudObject]?) {
+            func complete(_ remote: [CloudObject]?, examined: Int = 0, truncated: Bool = false) {
                 guard !completed else { return }
                 completed = true
                 if let observer { NotificationCenter.default.removeObserver(observer) }
@@ -243,7 +245,12 @@ final class ICloudBackupStorageChannel {
                 }
                 Self.queue.async {
                     do {
-                        respond(try self.mergeListing(remote, scope, prefix: prefix))
+                        let listing = try self.mergeListing(remote, scope, prefix: prefix, remaining: limit.map { $0 - examined })
+                        if limit != nil {
+                            respond(["objects": listing.objects, "truncated": truncated || listing.truncated])
+                        } else {
+                            respond(listing.objects)
+                        }
                     } catch {
                         respond(Self.platformError(error))
                     }
@@ -259,7 +266,10 @@ final class ICloudBackupStorageChannel {
             ) { _ in
                 query.disableUpdates()
                 var objects: [CloudObject] = []
-                for result in query.results {
+                let resultCount = query.resultCount
+                let examined = min(limit ?? resultCount, resultCount)
+                for index in 0..<examined {
+                    let result = query.result(at: index)
                     guard DispatchTime.now() < scope.deadline.end else {
                         complete(nil)
                         return
@@ -282,14 +292,14 @@ final class ICloudBackupStorageChannel {
                     }
                     objects.append(CloudObject(url: url, values: values))
                 }
-                complete(objects)
+                complete(objects, examined: examined, truncated: examined < resultCount)
             }
             if !query.start() { complete(nil) }
             DispatchQueue.main.asyncAfter(deadline: scope.deadline.end) { complete(nil) }
         }
     }
 
-    private func mergeListing(_ remote: [CloudObject], _ scope: Scope, prefix: String?) throws -> [[String: Any]] {
+    private func mergeListing(_ remote: [CloudObject], _ scope: Scope, prefix: String?, remaining: Int?) throws -> (objects: [[String: Any]], truncated: Bool) {
         try check(scope)
         let directory = scope.documents.standardizedFileURL.path
         func matches(_ url: URL) -> Bool {
@@ -313,19 +323,22 @@ final class ICloudBackupStorageChannel {
             }
         }
 
-        let local: [URL]
-        do {
-            local = try files.contentsOfDirectory(
-                at: scope.documents,
-                includingPropertiesForKeys: Array(Self.resourceKeys),
-                options: []
-            )
-        } catch where Self.failure(error) == .notFound {
-            local = []
-        }
-        // iOS represents some evicted files as hidden .<name>.icloud stubs.
-        // Resolve their logical names and retain the query's logical size.
-        for url in local {
+        var listingError: Error?
+        let local = files.enumerator(
+            at: scope.documents,
+            includingPropertiesForKeys: Array(Self.resourceKeys),
+            options: [.skipsSubdirectoryDescendants],
+            errorHandler: { _, error in listingError = error; return false }
+        )
+        var examined = 0
+        var truncated = false
+        // Evicted files may be hidden .<name>.icloud stubs.
+        while let url = local?.nextObject() as? URL {
+            if let remaining, examined >= remaining {
+                truncated = true
+                break
+            }
+            examined += 1
             try scope.deadline.check()
             let diskName = url.lastPathComponent
             let isPlaceholder = diskName.hasPrefix(".") && diskName.hasSuffix(".icloud")
@@ -347,7 +360,8 @@ final class ICloudBackupStorageChannel {
             }
         }
         try check(scope)
-        return objects.keys.sorted().compactMap { objects[$0] }
+        if let listingError, Self.failure(listingError) != .notFound { throw listingError }
+        return (objects.keys.sorted().compactMap { objects[$0] }, truncated)
     }
 
     private func materialize(_ url: URL, in scope: Scope) throws {

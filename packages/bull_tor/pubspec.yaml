@@ -22,6 +22,12 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   lints: ^6.1.0
+  # `OnionCore.initMock` takes the bridge API type, which `package:onion`
+  # publishes for tests only through `package:onion/testing.dart`.
+  onion:
+  # Supplies the app-support and cache directories the embedded Tor start needs,
+  # without a platform channel, in the lost-native-reply lifecycle tests.
+  path_provider_platform_interface: ^2.1.2
   test: ^1.31.0
 
 flutter:

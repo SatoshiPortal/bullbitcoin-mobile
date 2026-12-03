@@ -651,6 +651,9 @@ m.Widget bullBackupOptionCardUseCase(m.BuildContext context) {
         tag: context.knobs.boolean(label: 'with tag', initialValue: true)
             ? 'Recommended'
             : null,
+        selected: context.knobs.boolean(label: 'choice', initialValue: false)
+            ? context.knobs.boolean(label: 'selected', initialValue: true)
+            : null,
         onTap: () {},
       ),
     ),

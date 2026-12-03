@@ -1,40 +1,39 @@
 {
   "@@locale": "fr",
-  "dataBackup": "Sauvegarde des données",
-  "intro": "BULL conserve une copie chiffrée et à jour des données de vos portefeuilles pour les récupérer sur un nouveau téléphone.",
-  "whatIsSaved": "Données sauvegardées",
-  "labels": "Libellés",
-  "labelsDescription": "Vos notes sur les transactions, les adresses et les pièces, ainsi que les pièces qui sont gelées.",
-  "neverRecoveryPhrase": "Votre phrase de récupération n’est pas récupérée depuis votre portefeuille pour cette copie",
-  "physicalBackup": "Conservez votre sauvegarde physique. Sans le portefeuille, cette copie ne peut pas être ouverte.",
-  "whoCanRead": "Qui peut lire la sauvegarde",
-  "privacy": "La copie est chiffrée sur ce téléphone. Toute personne qui possède la phrase de récupération du portefeuille ou sa clé publique (xpub) peut l’ouvrir.",
-  "where": "Emplacement",
+  "restoreSecretsFailed": "Les détails de vos portefeuilles et la liste BIP85 n'ont pas pu être restaurés.",
+  "restoreRegistryRefused": "La liste BIP85 de cette sauvegarde ne correspond pas à celle de ce téléphone : elle n'a pas été restaurée.",
+  "restoreLabelsFailed": "Vos étiquettes et vos pièces gelées n'ont pas pu être restaurées.",
+  "retryRestore": "Réessayer",
+  "walletsRestored": "{count, plural, one{1 nom et date de portefeuille restaurés} other{{count} noms et dates de portefeuilles restaurés}}",
+  "registryRestored": "{count, plural, one{1 enfant BIP85 restauré} other{{count} enfants BIP85 restaurés}}",
+  "restoreFilteredFields": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la lecture de cette archive.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la lecture de cette archive.}} Une note ordinaire peut ressembler à une phrase de récupération. Ce nombre ne comprend pas les champs omis avant la création de l’archive.",
+  "excludedRecords": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la préparation de la sauvegarde.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la préparation de la sauvegarde.}} Une note ordinaire peut ressembler à une phrase de récupération. Si nécessaire, modifiez le texte local avant la prochaine sauvegarde.",
+  "labelsRejected": "{count, plural, one{1 libellé n’a pas pu être restauré.} other{{count} libellés n’ont pas pu être restaurés.}}",
+  "freezePending": "{count, plural, one{1 pièce n’a pas encore été trouvée.} other{{count} pièces n’ont pas encore été trouvées.}}",
+  "freezeFailed": "{count, plural, one{1 pièce n’a pas pu être gelée.} other{{count} pièces n’ont pas pu être gelées.}}",
+  "retryFreezes": "Réessayer de geler les pièces",
+  "restoredAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce gelée} other{{coins} pièces gelées}}",
+  "pendingAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce en attente} other{{coins} pièces en attente}}",
+  "failureNotReady": "Ouvrez BULL et réessayez une fois le démarrage terminé.",
+  "failureStalePlan": "Vos libellés ont changé. Vérifiez à nouveau la sauvegarde avant de restaurer.",
+  "failureTooLarge": "Cette sauvegarde est trop volumineuse.",
+  "failureScopeChanged": "La vue a changé pendant l'opération. Rien n'a été sauvegardé ni restauré.",
+  "failureIncompatible": "Cette sauvegarde ne correspond pas aux données de ce téléphone. Rien n'a été modifié pour cette partie.",
+  "failureAccountChanged": "Le compte de cette sauvegarde a changé. Choisissez-le à nouveau pour continuer ; rien n'a été envoyé.",
+  "failureUnexpected": "Une erreur est survenue. Veuillez réessayer.",
+  "defaultBitcoinWallet": "Portefeuille Bitcoin par défaut",
+  "unnamedWallet": "Portefeuille sans nom",
+  "unattributedLabels": "{count, plural, one{1 libellé sans portefeuille n’est pas sauvegardé.} other{{count} libellés sans portefeuille ne sont pas sauvegardés.}}",
+  "backUpWallet": "Sauvegarder {wallet}",
+  "unsupported": "Ce portefeuille n’est pas encore pris en charge.",
   "googleDrive": "Google Drive",
   "iCloud": "iCloud",
   "customLocation": "Emplacement personnalisé",
-  "driveDescription": "Dossier masqué de l’application dans votre compte Google",
   "iCloudDescription": "Le dossier de BULL dans votre iCloud Drive",
-  "folderDescription": "Un dossier de votre choix sur le téléphone, une carte SD, une clé USB ou dans une autre application",
-  "continueAction": "Continuer",
-  "walletsTitle": "Portefeuilles à sauvegarder",
-  "walletsIntro": "Un fichier chiffré par phrase de récupération. Seul le portefeuille correspondant permet de l’ouvrir.",
-  "testBackup": "Tester la sauvegarde",
-  "turnOn": "Activer la sauvegarde",
-  "unverified": "La sauvegarde physique n’a pas été testée. Gardez-la à portée de main pour récupérer ce portefeuille.",
-  "publicKeyWarning": "La clé publique peut ouvrir cette copie. Les applications ou serveurs qui la connaissent pourraient lire ces libellés.",
-  "unsupported": "Ce portefeuille n’est pas encore pris en charge.",
-  "wallets": "Portefeuilles",
-  "upToDate": "À jour",
-  "actionNeeded": "Action requise",
-  "backUpNow": "Sauvegarder maintenant",
-  "destination": "Emplacement",
-  "restoreFromBackup": "Restaurer une sauvegarde",
-  "turnOff": "Désactiver",
-  "turnOffTitle": "Désactiver la sauvegarde automatique ?",
-  "turnOffMessage": "Les nouvelles modifications resteront sur ce téléphone. Pour supprimer aussi les sauvegardes créées par ce téléphone, sélectionnez l’option ci-dessous.",
-  "alsoDelete": "Supprimer aussi les sauvegardes",
+  "done": "Terminé",
   "cancel": "Annuler",
+  "continueAction": "Continuer",
+  "restore": "Restaurer",
   "restorePrompt": "Restaurer vos libellés ?",
   "restorePromptMessage": "Si la sauvegarde automatique était activée, vous pouvez retrouver vos libellés et vos pièces gelées. BULL recherche uniquement la sauvegarde de ce portefeuille.",
   "lookInDrive": "Chercher dans Google Drive",
@@ -42,68 +41,338 @@
   "chooseFile": "Choisir un fichier de sauvegarde",
   "notNow": "Pas maintenant",
   "restoreLater": "Vous pourrez le faire plus tard dans Sauvegarde › Sauvegarde des données.",
-  "restoreLabels": "Restaurer les libellés",
-  "version": "Version",
-  "changesTitle": "Modifications sur ce téléphone",
-  "labelsToAdd": "Libellés à ajouter",
-  "coinsToFreeze": "Pièces à geler",
-  "alreadySame": "Déjà identiques",
-  "different": "Différents sur ce téléphone",
-  "nothingDeleted": "Aucune donnée de ce téléphone ne sera supprimée.",
-  "restore": "Restaurer",
-  "labelsRestored": "Libellés restaurés",
-  "restorePartial": "Restauration partielle",
-  "freezePending": "{count, plural, one{1 pièce n’a pas encore été trouvée.} other{{count} pièces n’ont pas encore été trouvées.}}",
-  "freezeFailed": "{count, plural, one{1 pièce n’a pas pu être gelée.} other{{count} pièces n’ont pas pu être gelées.}}",
-  "retryFreezes": "Réessayer de geler les pièces",
-  "done": "Terminé",
-  "enableAfterRestore": "Activer la sauvegarde automatique",
-  "failureNotReady": "Ouvrez BULL et réessayez une fois le démarrage terminé.",
-  "failureStalePlan": "Vos libellés ont changé. Vérifiez à nouveau la sauvegarde avant de restaurer.",
-  "failureTooLarge": "Cette sauvegarde est trop volumineuse.",
-  "failureScopeChanged": "La vue a changé pendant l'opération. Rien n'a été sauvegardé ni restauré.",
-  "failureIncompatible": "Cette sauvegarde ne correspond pas aux données de ce téléphone. Rien n'a été modifié pour cette partie.",
-  "defaultBitcoinWallet": "Portefeuille Bitcoin par défaut",
-  "unnamedWallet": "Portefeuille sans nom",
-  "failureAccountChanged": "Le compte de cette sauvegarde a changé. Choisissez-le à nouveau pour continuer ; rien n'a été envoyé.",
-  "restoreSecretsFailed": "Les détails de vos portefeuilles et la liste BIP85 n'ont pas pu être restaurés.",
-  "restoreRegistryRefused": "La liste BIP85 de cette sauvegarde ne correspond pas à celle de ce téléphone : elle n'a pas été restaurée.",
-  "restoreLabelsFailed": "Vos étiquettes et vos pièces gelées n'ont pas pu être restaurées.",
-  "retryRestore": "Réessayer",
-  "walletsRestored": "{count, plural, one{1 nom et date de portefeuille restaurés} other{{count} noms et dates de portefeuilles restaurés}}",
-  "registryRestored": "{count, plural, one{1 enfant BIP85 restauré} other{{count} enfants BIP85 restaurés}}",
-  "confirmTitle": "Confirmez votre sauvegarde",
-  "confirmMessage": "BULL enverra une copie chiffrée des données de ces portefeuilles vers {provider}.",
-  "confirmAccount": "Compte : {account}",
-  "unknownAccount": "inconnu",
-  "confirmAction": "Confirmer et sauvegarder",
-  "statusOn": "Activée · aucune sauvegarde pour l'instant",
-  "excludedRecords": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la préparation de la sauvegarde.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la préparation de la sauvegarde.}} Une note ordinaire peut ressembler à une phrase de récupération. Si nécessaire, modifiez le texte local avant la prochaine sauvegarde.",
-  "restoreFilteredFields": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la lecture de cette archive.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la lecture de cette archive.}} Une note ordinaire peut ressembler à une phrase de récupération. Ce nombre ne comprend pas les champs omis avant la création de l’archive.",
-  "failureUnexpected": "Une erreur est survenue. Veuillez réessayer.",
-  "privacyProvider": "Sans ces informations, {provider} ne peut pas l’ouvrir.",
-  "backUpWallet": "Sauvegarder {wallet}",
-  "unattributedLabels": "{count, plural, one{1 libellé sans portefeuille n’est pas sauvegardé.} other{{count} libellés sans portefeuille ne sont pas sauvegardés.}}",
-  "changesWaiting": "{count, plural, one{1 modification en attente} other{{count} modifications en attente}}",
-  "reconnect": "Reconnecter {provider}",
-  "walletCount": "{selected} sur {total}",
-  "foundIn": "Sauvegarde trouvée dans {provider}",
-  "keepLabel": "Conserver « {label} »",
-  "useBackupLabel": "Restaurer « {label} »",
-  "restoredAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce gelée} other{{coins} pièces gelées}}",
-  "pendingAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce en attente} other{{coins} pièces en attente}}",
-  "labelsRejected": "{count, plural, one{1 libellé n’a pas pu être restauré.} other{{count} libellés n’ont pas pu être restaurés.}}",
-  "differencesResolved": "{count, plural, one{1 différence réglée selon votre choix.} other{{count} différences réglées selon vos choix.}}",
-  "handedTo": "Envoyée à {provider} {when}",
-  "pendingStatus": "Sauvegarde dès que le téléphone est en ligne. Dernière sauvegarde {when}.",
-  "reconnectStatus": "BULL ne peut plus accéder à {provider}. {count, plural, one{1 modification est conservée} other{{count} modifications sont conservées}} sur ce téléphone jusqu’à la reconnexion.",
-  "labelCount": "{count, plural, one{1 libellé} other{{count} libellés}}",
-  "previousVersionKept": "{labels} · version précédente conservée",
-  "latestVersion": "Dernière · {date}",
-  "previousVersion": "Précédente · {date}",
-  "sameRecoveryPhrase": "Même phrase de récupération",
-  "importedPhrase": "Phrase importée",
-  "watchOnly": "Lecture seule",
   "off": "Désactivée",
-  "recentStatus": "À jour · {when}"
+  "backUpNow": "Sauvegarder maintenant",
+  "turnOff": "Désactiver",
+  "restoreFromBackup": "Restaurer une sauvegarde",
+  "metadataBackup": "Sauvegarde des métadonnées",
+  "metadataBackupBar": "Métadonnées",
+  "whatIsSaved": "Ce qui est sauvegardé",
+  "labels": "Étiquettes",
+  "labelsDescription": "Notes sur les transactions, les adresses et les pièces, et pièces gelées",
+  "walletNames": "Noms des portefeuilles",
+  "derivedAccounts": "Comptes dérivés",
+  "neverSaved": "Non inclus",
+  "recoveryPhrase": "Phrase de récupération",
+  "keepPhysicalBackup": "Gardez votre sauvegarde physique.",
+  "whoCanRead": "Qui peut la lire",
+  "scanIncomplete": "Cette recherche n’a couvert qu’une partie de cet emplacement. D’autres sauvegardes peuvent y être présentes.",
+  "privacy": "La sauvegarde est chiffrée sur ce téléphone. Seule la seed de votre portefeuille peut l’ouvrir : sa phrase de récupération, et sa passphrase s’il en a une. Les portefeuilles en lecture seule ne sont pas sauvegardés.",
+  "createBackup": "Créer une sauvegarde",
+  "restoreBackup": "Restaurer une sauvegarde",
+  "whereToSave": "Où sauvegarder",
+  "restoreFromTitle": "Restaurer depuis",
+  "driveDescription": "Enregistré dans votre compte Google.",
+  "folderDescription": "Un dossier de votre choix : téléphone, carte SD, clé USB ou autre app.",
+  "folderExplorerNow": "Continuer ouvre l’explorateur de fichiers du système pour choisir le dossier.",
+  "howToDecide": "Comment choisir ?",
+  "howToDecideBody": "Google Drive : le plus simple. Le fichier est chiffré et Google le garde dans votre compte.\n\nEmplacement personnalisé : vous gardez le fichier. Choisissez un endroit qui survivra à ce téléphone : carte SD, clé USB ou dossier synchronisé.",
+  "close": "Fermer",
+  "chooseFolderTitle": "Choisir un dossier",
+  "explorerOpenHeading": "L’explorateur de fichiers est ouvert",
+  "explorerOpenText": "Choisissez ou créez un dossier pour la sauvegarde, puis confirmez dans l’explorateur.",
+  "driveSigningHeading": "Connexion à Google…",
+  "driveSigningText": "Terminez la connexion dans la fenêtre Google.",
+  "checkingAccessHeading": "Vérification de l’accès…",
+  "checkingAccessText": "Votre emplacement est conservé. Aucun explorateur ne s’ouvre.",
+  "tryAgain": "Réessayer",
+  "back": "Retour",
+  "walletsTitle": "Portefeuilles à sauvegarder",
+  "chooseWhatToBackUp": "Choisissez quoi sauvegarder",
+  "recoveryPhraseKind": "Phrase de récupération",
+  "watchOnlyKind": "Lecture seule",
+  "sharedKeyReason": "Plusieurs portefeuilles correspondent à ce compte.",
+  "unverifiedWallet": "{wallet} : sa sauvegarde physique n’est pas testée. Testez-la pour pouvoir récupérer ce portefeuille.",
+  "@unverifiedWallet": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "locationKept": "Votre emplacement, {place}, est conservé. Aucun explorateur ne s’ouvre.",
+  "@locationKept": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmTitle": "Confirmer",
+  "confirmHeadline": "Sauvegarder {wallets} dans {place}",
+  "@confirmHeadline": {
+    "placeholders": {
+      "wallets": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "factLocation": "Emplacement",
+  "factAccount": "Compte",
+  "factWallets": "Portefeuilles",
+  "factLastVerified": "Dernière copie vérifiée",
+  "factNone": "Aucune pour le moment",
+  "confirmRemember": "BULL mémorise cet emplacement pour cette vue du portefeuille. Seuls les choix que vous confirmez changent la destination des sauvegardes.",
+  "savesWhileOpen": "BULL enregistre les changements tant qu’il est ouvert et déverrouillé.",
+  "turnOn": "Activer",
+  "saveChanges": "Enregistrer",
+  "firstBackupProgressTitle": "Première sauvegarde en cours",
+  "firstBackupProgressText": "Enregistrement et vérification de la première copie dans {place}. Gardez BULL ouvert.",
+  "@firstBackupProgressText": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "firstBackupFailed": "La première copie n’a pas pu être enregistrée et vérifiée dans {place}. Rien n’est encore sauvegardé.",
+  "@firstBackupFailed": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Réessayer",
+  "changeLocation": "Changer d’emplacement",
+  "successTitle": "La sauvegarde des métadonnées est activée",
+  "successText": "Première copie vérifiée dans {place} à {when}.",
+  "@successText": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "statusUpToDate": "Activée · À jour",
+  "statusWaiting": "Activée · {count, plural, one{1 portefeuille en attente} other{{count} portefeuilles en attente}}",
+  "@statusWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusBackingUp": "Sauvegarde en cours…",
+  "statusUnavailable": "Temporairement indisponible",
+  "actionNeeded": "Action requise",
+  "barWaiting": "Changements en attente pour {count, plural, one{1 portefeuille} other{{count} portefeuilles}}. BULL les enregistre tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
+  "@barWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "barBackingUp": "Enregistrement et vérification d’une nouvelle copie. Gardez BULL ouvert.",
+  "barUnavailable": "{place} est temporairement indisponible. Votre accès n’a pas changé. BULL réessaie tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
+  "@barUnavailable": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "barAccessRemoved": "BULL n’a plus accès à {place}. Choisissez-le à nouveau pour continuer.",
+  "@barAccessRemoved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "barSharedKey": "{wallet} correspond à plusieurs portefeuilles de cette vue.",
+  "@barSharedKey": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseFolderAgain": "Choisir à nouveau le dossier",
+  "reconnect": "Reconnecter {provider}",
+  "@reconnect": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "changeWallets": "Changer de portefeuilles",
+  "learnMore": "En savoir plus",
+  "sharedKeyTitle": "Compte ambigu",
+  "sharedKeyBody": "Plusieurs portefeuilles ont les mêmes descripteurs de compte. Vérifiez les portefeuilles sélectionnés pour la sauvegarde.",
+  "turnOffTitle": "Désactiver la sauvegarde des métadonnées ?",
+  "turnOffKept": "BULL arrête d’enregistrer les changements. Vos fichiers de sauvegarde restent dans {place}.",
+  "@turnOffKept": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "turnOffDeleted": "BULL arrête d’enregistrer les changements et supprime les fichiers de sauvegarde qu’il a créés dans {place}. Cette action est irréversible.",
+  "@turnOffDeleted": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "alsoDeleteFiles": "Supprimer aussi les fichiers de sauvegarde créés par BULL",
+  "restoreChecking": "Vérification des sauvegardes…",
+  "restoreNoneTitle": "Aucune sauvegarde trouvée",
+  "restoreNone": "Aucune sauvegarde des portefeuilles de ce téléphone n’a été trouvée dans {place}. BULL ne liste que les sauvegardes qu’il peut ouvrir avec un portefeuille de ce téléphone. Si la sauvegarde concerne un autre portefeuille, importez d’abord le portefeuille, puis relancez la recherche.",
+  "@restoreNone": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreCheckFailedTitle": "Impossible de vérifier les sauvegardes",
+  "restoreCheckFailed": "Certains fichiers n’ont pas pu être vérifiés. Rien n’a été restauré.",
+  "restoreCantTitle": "Impossible de restaurer cette sauvegarde",
+  "restoreCant": "Plusieurs portefeuilles correspondent à ce compte. Sa sauvegarde n’a pas pu être restaurée.",
+  "chooseAnotherLocation": "Choisir un autre emplacement",
+  "backupsFound": "Sauvegardes trouvées",
+  "inPlace": "Dans {place}",
+  "@inPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePreviewTitle": "Aperçu de la restauration",
+  "changesSection": "Changements",
+  "labelsToAdd": "{count, plural, one{1 étiquette à ajouter} other{{count} étiquettes à ajouter}}",
+  "@labelsToAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsToFreeze": "{count, plural, one{1 pièce à geler} other{{count} pièces à geler}}",
+  "@coinsToFreeze": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadySame": "{count, plural, one{1 déjà identique} other{{count} déjà identiques}}",
+  "@alreadySame": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "differentCount": "{count, plural, one{1 différente} other{{count} différentes}}",
+  "@differentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keepLocal": "Garder : {label}",
+  "@keepLocal": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keepLocalNote": "L’étiquette de ce téléphone",
+  "useBackup": "Utiliser la sauvegarde : {label}",
+  "@useBackup": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "useBackupNote": "L’étiquette de la sauvegarde",
+  "nothingDeleted": "Rien n’est supprimé sur ce téléphone. Votre phrase de récupération n’est pas dans ce fichier.",
+  "restoredTitle": "Métadonnées restaurées",
+  "restoredPartialTitle": "Restauré, avec éléments en attente",
+  "differencesKept": "{count, plural, one{1 étiquette gardée comme sur ce téléphone.} other{{count} étiquettes gardées comme sur ce téléphone.}}",
+  "@differencesKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryOn": "Activée · {place} · Dernière sauvegarde {when}",
+  "@summaryOn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryOnNoBackup": "Activée · {place} · Pas encore de sauvegarde",
+  "@summaryOnNoBackup": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "failureCancelled": "Annulé. Rien n’a changé.",
+  "cancelledNothing": "Annulé. Rien n’a changé.",
+  "authFailed": "{provider} n’a pas pu être configuré. Rien n’a changé. Vérifiez votre connexion et réessayez.",
+  "@authFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "backupsStillGoTo": "Les sauvegardes vont toujours dans {place}.",
+  "@backupsStillGoTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "noLocationYet": "Aucun emplacement n’est choisi.",
+  "failureAccessLost": "BULL n’a plus accès à cet emplacement. Choisissez-le à nouveau.",
+  "chooseLocationAgain": "Choisir à nouveau l’emplacement",
+  "accountTitle": "Utiliser ce compte Google ?",
+  "accountSavedHere": "Les sauvegardes seront enregistrées dans ce compte.",
+  "accountUse": "Utiliser ce compte",
+  "accountUseAnother": "Utiliser un autre compte",
+  "networkBitcoin": "Bitcoin",
+  "networkBitcoinTestnet": "Bitcoin testnet",
+  "networkBitcoinSignet": "Bitcoin signet",
+  "networkBitcoinRegtest": "Bitcoin regtest",
+  "silentPaymentsWallet": "Portefeuille Silent Payments",
+  "unsupportedWallet": "Portefeuille non pris en charge",
+  "restoreNothingToChange": "Aucun changement d’étiquette : ce téléphone a déjà toutes les étiquettes de cette sauvegarde. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
+  "restoreEmptyBackup": "Cette sauvegarde ne contient aucune étiquette à restaurer. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
+  "failurePickBusy": "Une autre fenêtre BULL est en train de choisir un emplacement. Réessayez dans un instant.",
+  "failureBusy": "Une autre fenêtre BULL sauvegarde les données. Réessayez dans un instant.",
+  "metadataBackupAlertTitle": "La sauvegarde des métadonnées demande votre attention",
+  "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde."
 }

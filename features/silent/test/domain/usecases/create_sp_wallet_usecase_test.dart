@@ -67,6 +67,42 @@ void main() {
     usecase = build();
   });
 
+  test(
+    'metadata recovery respects the parent, session and revocation',
+    () async {
+      final secret = await spSecret();
+      Future<Result<void, SilentFailure>> recover(
+        Fingerprint parent,
+        bool live,
+      ) => usecase.execute(
+        network: BitcoinNetwork.testnet,
+        blindbitUrl: 'http://blindbit.example',
+        electrumUrl: 'tcp://electrum.example:50001',
+        scanFromNow: false,
+        recovery: (parent: parent, current: () => live),
+      );
+
+      accountRepo.accountDir = false;
+      expect(await recover(secret.id, false), isA<Err>());
+      expect(await recover(Fingerprint('deadbeef'), true), isA<Err>());
+      accountRepo.sentinel = true;
+      expect(await recover(secret.id, true), isA<Err>());
+      expect(accountRepo.sentinel, isTrue);
+      expect(accountRepo.createCount, 0);
+      accountRepo.sentinel = false;
+      accountRepo.accountDir = true;
+      expect(await recover(secret.id, true), isA<Err>());
+      expect(accountRepo.createCount, 0);
+      accountRepo.accountDir = false;
+      expect(await recover(secret.id, true), isA<Ok>());
+      expect(accountRepo.createCount, 1);
+      expect(accountRepo.scanOnceCount, 0);
+      final saved = await configRepo.fetch();
+      expect(saved, isA<Ok<SpBackendConfig?, SilentFailure>>());
+      if (saved case Ok(:final value)) expect(value?.minScanAmountSat, 0);
+    },
+  );
+
   group('CreateSpWalletUsecase gates', () {
     test(
       'regtest active refuses creation before custody or backend access',

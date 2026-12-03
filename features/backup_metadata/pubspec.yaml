@@ -16,6 +16,7 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
+  bull_logger:
   bull_ui:
   flutter_localizations:
     sdk: flutter
@@ -29,12 +30,14 @@ dependencies:
   meta: ^1.17.0
   primitives:
   backup_storage:
-  rust_bindings:
   labels:
   secrets:
+  silent:
   sqlite3: ^3.5.2
+  notifications:
 
 dev_dependencies:
+  rust_bindings:
   legacy_storage:
   flutter_test:
     sdk: flutter

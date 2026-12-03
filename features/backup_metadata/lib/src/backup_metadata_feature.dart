@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'package:silent/metadata.dart';
+
 import 'dart:io';
 
 import 'package:backup_storage/backup_storage.dart';
@@ -12,8 +15,10 @@ import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../generated/l10n/backup_metadata_localizations.dart';
 import 'backup_metadata_locator.dart';
+import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
-import 'data/bip138_backup_metadata_codec.dart';
+import 'data/local_backup_attention.dart';
+import 'data/seed_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
 import 'data/metadata_backup_labels.dart';
 import 'data/metadata_backup_secrets.dart';
@@ -27,51 +32,64 @@ import 'ui/backup_metadata_summary.dart';
 
 /// Runs a backup in the foreground when the user has turned the feature on.
 ///
-/// A labels change is debounced; a resume runs at once. Until the user has
-/// chosen a destination, a run touches nothing outside the app.
+/// Every change source — labels, the wallet catalogue, the BIP85 registry and
+/// the Silent Payments setup — shares one debounce and one run: a resume runs
+/// at once. Until the user has chosen a destination, a run touches nothing
+/// outside the app.
 final class BackupMetadataTrigger {
   final RunBackupUsecase _run;
-  final Stream<void> _changes;
+  final List<Stream<void>> _sources;
   final Duration _debounce;
   final bool Function() _hasJournal;
   final Future<void> Function() _afterRun;
-  StreamSubscription<void>? _subscription;
+  final List<StreamSubscription<void>> _subscriptions = [];
   Timer? _timer;
-  bool _running = false;
 
   BackupMetadataTrigger({
     required this._run,
-    required this._changes,
+    required Iterable<Stream<void>> changes,
     required this._hasJournal,
     required this._afterRun,
     this._debounce = const Duration(seconds: 5),
-  });
+  }) : _sources = List.unmodifiable(changes);
 
   void start() {
-    _subscription ??= _changes.listen((_) {
-      _timer?.cancel();
-      _timer = Timer(_debounce, onResumed);
-    });
+    // One subscription per source, and one timer for all of them: a burst
+    // across sources coalesces into a single run.
+    if (_subscriptions.isNotEmpty) return;
+    for (final source in _sources) {
+      _subscriptions.add(source.listen((_) => _schedule()));
+    }
   }
 
-  /// Also the entry point for a resume; safe to call at any time.
+  void _schedule() {
+    _timer?.cancel();
+    _timer = Timer(_debounce, () => unawaited(onResumed()));
+  }
+
+  /// Also the entry point for a resume; safe to call at any time. A pending
+  /// debounce is cancelled first, so a resume never runs twice for a change it
+  /// already covers. A call made while a run is in progress is not lost:
+  /// exactly one more run follows it, whatever the number of calls, so a change
+  /// made mid-run is backed up.
   Future<void> onResumed() async {
+    _timer?.cancel();
+    _timer = null;
     // The journal exists only once the user opened the feature: before that
     // nothing is read, created or sent.
-    if (_running || !_hasJournal()) return;
-    _running = true;
-    try {
-      await _run.execute();
-      await _afterRun();
-    } finally {
-      _running = false;
-    }
+    if (!_hasJournal()) return;
+    // Every source of this trigger is an automatic run: a failure may announce
+    // itself once, while a "Back up now" the user asked for never does.
+    await _run.execute(afterRun: _afterRun, automatic: true);
   }
 
   Future<void> dispose() async {
     _timer?.cancel();
-    await _subscription?.cancel();
-    _subscription = null;
+    _timer = null;
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    _subscriptions.clear();
   }
 }
 
@@ -113,23 +131,38 @@ final class BackupMetadataFeature {
     required SecretsInventory inventory,
     required Secrets secrets,
     required Labels labels,
+    required Stream<void> walletChanges,
+    required Stream<void> bip85Changes,
+    required Stream<void> silentChanges,
     required File journal,
     required BackupMetadataKey journalKey,
     List<BackupStorage>? storages,
     String? defaultBitcoinWalletLabel,
     String? unnamedWalletLabel,
-    required Future<bool> Function() hasSilentPaymentsWallet,
+    required SilentMetadata silent,
     required Future<bool> Function(Fingerprint, BitcoinNetwork) backupVerified,
+    required BackupAlertLocale alertLocale,
   }) {
-    final all = storages ?? [GoogleDriveBackupStorage()];
-    final english = lookupBackupMetadataLocalizations(const Locale('en'));
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
-    final secretsPort = MetadataBackupSecrets(inventory);
+    // The folder is offered on Android only: iOS has not been qualified on a
+    // device yet.
+    final all =
+        storages ??
+        [
+          GoogleDriveBackupStorage(),
+          if (Platform.isAndroid)
+            FolderBackupStorage(BackupFolderGrantStore(store)),
+        ];
+    final english = lookupBackupMetadataLocalizations(const Locale('en'));
+    final secretsPort = MetadataBackupSecrets(
+      inventory,
+      secrets,
+      silent: silent,
+    );
     final inventoryPort = data.MetadataBackupInventory(
       wallets: () => inventory.metadataBackupWallets(secrets),
       store: store,
       secrets: secretsPort,
-      hasSilentPaymentsWallet: hasSilentPaymentsWallet,
       // Group names are stored by the journal's owner, outside any widget
       // tree: until they carry a key instead of a string, the English catalog.
       defaultBitcoinWalletLabel:
@@ -147,8 +180,9 @@ final class BackupMetadataFeature {
       inventory: inventoryPort,
       labels: labelsPort,
       secrets: secretsPort,
-      codec: const Bip138BackupMetadataCodec(),
+      codec: const SeedBackupMetadataCodec(),
       storages: all,
+      attention: LocalBackupAttention(locale: alertLocale),
     );
     final summary = locator<GetBackupSummaryUsecase>();
     late final BackupMetadataFeature feature;
@@ -157,7 +191,12 @@ final class BackupMetadataFeature {
       [for (final storage in all) storage.destination],
       BackupMetadataTrigger(
         run: locator<RunBackupUsecase>(),
-        changes: labelsPort.changes,
+        changes: [
+          labelsPort.changes,
+          walletChanges,
+          bip85Changes,
+          silentChanges,
+        ],
         hasJournal: journal.existsSync,
         afterRun: () => feature.refreshSummary(),
       ),

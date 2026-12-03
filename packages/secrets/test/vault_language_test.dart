@@ -5,21 +5,45 @@ import 'package:convert/convert.dart' as convert;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recoverbull/recoverbull.dart';
 import 'package:secrets/secrets.dart';
+import 'package:secrets/storage.dart';
 import 'package:secrets/src/crypto/crypto.dart' show Backup;
 import 'package:secrets/testing.dart';
 
 import 'result_helpers.dart';
+import 'support/open_inventory.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late FakeSecureStoragePlatform storage;
   late Secrets secrets;
-  setUp(() {
+  late SecretsInventory inventory;
+  late Set<String> registered;
+  setUp(() async {
+    final directory = await vaultTestDirectory('vault-language-');
+    final opened = await openFreshInventory(directory);
+    inventory = opened.inventory;
+    registered = {};
+    addTearDown(() async {
+      await inventory.close();
+      await opened.admission.close();
+      await directory.delete(recursive: true);
+    });
     storage = FakeSecureStoragePlatform()..install();
     secrets = Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: opened.authority,
       scratchDirectory: () async => '/tmp',
     );
   });
+
+  Future<void> register(Secret secret) async {
+    if (registered.add(secret.id.hex)) {
+      valueOf(
+        await inventory.registerWallet(
+          localWallet(secret.id.hex, secret.id.hex),
+        ),
+      );
+    }
+  }
 
   test('opens a Japanese vault without interpreting words as English', () {
     final words = [...List.filled(11, 'あいこくしん'), 'あおぞら'];
@@ -51,8 +75,10 @@ void main() {
               passphrase: passphrase,
             ),
           );
+          await register(secret);
           final backup = ok(
-            await secret.backup.recoverbull(
+            await inventory.createRecoverbullBackup(
+              secret: secret,
               metadata: {'label': 'published vector'},
             ),
           );
@@ -138,9 +164,13 @@ void main() {
           language: Language.english,
         ),
       );
+      await register(secret);
       for (final key in ['mnemonic', 'mnemonicLanguage']) {
         await expectLater(
-          secret.backup.recoverbull(metadata: {key: 'override'}),
+          inventory.createRecoverbullBackup(
+            secret: secret,
+            metadata: {key: 'override'},
+          ),
           throwsA(
             isA<ArgumentError>()
                 .having((error) => error.invalidValue, 'invalidValue', key)
@@ -159,8 +189,12 @@ void main() {
           language: Language.english,
         ),
       );
+      await register(secret);
       final metadata = <String, dynamic>{'label': 'published vector'};
-      final sealing = secret.backup.recoverbull(metadata: metadata);
+      final sealing = inventory.createRecoverbullBackup(
+        secret: secret,
+        metadata: metadata,
+      );
       metadata[reservedKey] = reservedKey == 'mnemonic'
           ? ['override']
           : 'japanese';
@@ -211,8 +245,12 @@ void main() {
           language: Language.english,
         ),
       );
+      await register(secret);
       final backup = ok(
-        await secret.backup.recoverbull(metadata: {'language': 'fr'}),
+        await inventory.createRecoverbullBackup(
+          secret: secret,
+          metadata: {'language': 'fr'},
+        ),
       );
       ok(await secrets.trash(secret.id));
       final restored = ok(
@@ -231,7 +269,10 @@ void main() {
       final secret = ok(
         await secrets.import(words: english, language: Language.english),
       );
-      final backup = ok(await secret.backup.recoverbull());
+      await register(secret);
+      final backup = ok(
+        await inventory.createRecoverbullBackup(secret: secret),
+      );
       final path =
           (jsonDecode(backup.vault.json) as Map<String, dynamic>)['path'];
       ok(await secrets.trash(secret.id));
@@ -270,7 +311,10 @@ void main() {
         await secrets.import(words: shared, language: bip39.Language.french),
       );
       final raw = Map<String, String>.of(storage.entries);
-      final backup = ok(await french.backup.recoverbull());
+      await register(french);
+      final backup = ok(
+        await inventory.createRecoverbullBackup(secret: french),
+      );
       final path =
           (jsonDecode(backup.vault.json) as Map<String, dynamic>)['path'];
       final file = jsonDecode(

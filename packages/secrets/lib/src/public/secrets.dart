@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:secrets/src/public/keychains.dart';
 
@@ -120,6 +122,37 @@ final class Secrets {
         return (await _repository.describe(id))
             .map((info) => _handle(info, scope));
       });
+
+  @internal
+  Future<Result<Uint8List, SecretFailure>> sealMetadataBackupInternal(
+    Fingerprint id,
+    Uint8List plaintext,
+    String path,
+  ) => _read((scope) async {
+    if (!await _authority.mayUse(scope.token, id)) {
+      return const Err(secretNotInViewFailure);
+    }
+    return _repository.useId(
+      id,
+      (material) => _sealMetadataOffIsolate(material, plaintext, path),
+      scope: scope,
+    );
+  });
+
+  @internal
+  Future<Result<List<Uint8List?>, SecretFailure>> openMetadataBackupsInternal(
+    Fingerprint id,
+    List<MetadataEnvelope?> envelopes,
+  ) => _read((scope) async {
+    if (!await _authority.mayUse(scope.token, id)) {
+      return const Err(secretNotInViewFailure);
+    }
+    return _repository.useId(
+      id,
+      (material) => _openMetadataOffIsolate(material, envelopes),
+      scope: scope,
+    );
+  });
 
   /// Every stored entry: a usable [Secret] or an [UnreadableSecret] with its failure and, when recoverable, its fingerprint.
   ///
@@ -390,6 +423,30 @@ final class Secrets {
     );
   }
 }
+
+Future<Uint8List> _sealMetadataOffIsolate(
+  SecretMaterial material,
+  Uint8List plaintext,
+  String path,
+) => Isolate.run(
+  () => const MetadataBackupCrypto().seal(
+    Deriver.bip85.root(material),
+    plaintext,
+    path,
+  ),
+);
+
+Future<List<Uint8List?>> _openMetadataOffIsolate(
+  SecretMaterial material,
+  List<MetadataEnvelope?> envelopes,
+) => Isolate.run(() {
+  final root = Deriver.bip85.root(material);
+  const crypto = MetadataBackupCrypto();
+  return [
+    for (final envelope in envelopes)
+      envelope == null ? null : crypto.open(root, envelope),
+  ];
+});
 
 /// What a restored vault gives back: the secret, and the caller's own
 /// fields — never the words. Callers remain responsible for the sensitivity of their own metadata.

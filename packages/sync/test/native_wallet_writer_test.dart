@@ -157,6 +157,31 @@ class UnchangedSync extends Sync implements WriterSyncChanges {
   bool get hasChanges => false;
 }
 
+/// A pass that reports [seen] among the tracked spends, over the whole wallet
+/// or, when [coversPartOfWallet], over part of it only.
+class ObservingSync extends Sync
+    implements WriterSyncSpendObservation, WriterSyncCoverage {
+  final Set<String> seen;
+  @override
+  final bool coversPartOfWallet;
+  @override
+  final Set<String> absentSpendTransactions;
+  ObservingSync(
+    this.seen, {
+    required this.coversPartOfWallet,
+    this.absentSpendTransactions = const {},
+    void Function()? during,
+  }) : super((_) => during?.call());
+  @override
+  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) {}
+  @override
+  Set<String> get observedSpendTransactions => seen;
+  @override
+  Map<String, Set<String>> get spendTransactionInputs => const {};
+  @override
+  Set<String> get settledSpendTransactions => const {};
+}
+
 class UnrecognizedNativeDescriptorException implements Exception {
   @override
   String toString() => 'sensitive-sentinel';
@@ -923,6 +948,126 @@ void main() {
         isA<SyncStorageFailure>(),
       ),
     );
+  });
+
+  group('a pass over part of the wallet', () {
+    const earlier =
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const later =
+        'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    final bitcoin = BitcoinWalletDescriptor(
+      key: WalletKey(id: 'bitcoin', network: BitcoinNetwork.testnet),
+      scriptType: ScriptType.bip84,
+      origin: 'test',
+      externalDescriptor: 'wpkh(public/0)',
+      internalDescriptor: 'wpkh(public/1)',
+    );
+    late BitcoinSpendGate gate;
+    late WriterSession syncing;
+
+    Future<void> broadcast(String txid) async {
+      final admission = await gate.acquire(bitcoin.key);
+      expect((admission as BitcoinSpendAdmission).accepted(txid).durable, true);
+      admission.close();
+    }
+
+    Future<void> pass(
+      Set<String> seen, {
+      required bool partial,
+      Set<String> absent = const {},
+    }) async => expect(
+      await syncing.sync(
+        bitcoin.key,
+        expectedGeneration: 1,
+        operation: ObservingSync(
+          seen,
+          coversPartOfWallet: partial,
+          absentSpendTransactions: absent,
+        ),
+      ),
+      isA<Ok>(),
+    );
+
+    setUp(() async {
+      final catalog = _Both(bitcoin);
+      expect(
+        await NativeWalletWriterRepository.withSessions(
+          documentsDirectory: dir.path,
+          revisions: store,
+          reader: reader,
+          catalog: catalog,
+          reservedAddresses: reserved,
+          sessions: sessions,
+        ).create(bitcoin.key, expectedGeneration: 0),
+        isA<Ok>(),
+      );
+      gate = BitcoinSpendGate(
+        revisions: store,
+        documentsDirectory: dir.path,
+        catalog: catalog,
+      );
+      syncing = WriterSession.app(
+        documentsDirectory: dir.path,
+        revisions: store,
+        reader: reader,
+        sessions: sessions,
+        catalog: catalog,
+      );
+      // An unconfirmed spend a whole-wallet pass has seen on the server.
+      await broadcast(earlier);
+      await pass({earlier}, partial: false);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.ready);
+    });
+
+    test('keeps a spend it did not look at observed', () async {
+      await pass(const {}, partial: true);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.ready);
+    });
+
+    test('adds the spend it did see', () async {
+      await broadcast(later);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
+      await pass({later}, partial: true);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.ready);
+    });
+
+    test('never clears a spend no pass has seen', () async {
+      await broadcast(later);
+      await pass(const {}, partial: true);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
+    });
+
+    test('blocks again on a spend it left missing from the wallet', () async {
+      await pass(const {}, partial: true, absent: {earlier});
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
+    });
+
+    test('interrupted, blocks until every spend is seen again', () async {
+      // The process dies inside the native step: the sync intent stays.
+      await expectLater(
+        syncing.sync(
+          bitcoin.key,
+          expectedGeneration: 1,
+          operation: ObservingSync(
+            const {},
+            coversPartOfWallet: true,
+            during: () => throw StateError('interrupted'),
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.unavailable);
+
+      // The next pass resumes the interrupted one, which starts every spend
+      // from nothing whatever that pass covered.
+      await pass(const {}, partial: true);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
+    });
+
+    test('leaves a whole-wallet pass starting from nothing', () async {
+      await pass(const {}, partial: false);
+      expect(await gate.check(bitcoin.key), BitcoinSpendStatus.pending);
+    });
   });
 
   test('read publishes externally committed revision once', () async {

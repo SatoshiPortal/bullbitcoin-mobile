@@ -445,6 +445,8 @@ void main() {
           : ExchangeDefaults.bbAuthUrl;
       expect(script, contains(jsonEncode('$base/api/generate-api-key')));
       expect(script, contains('xhr.withCredentials = true'));
+      expect(script, contains("apiKeyName: 'bullbitcoin-mobile-'"));
+      expect(script, isNot(contains('test-key-')));
     }
   });
 }

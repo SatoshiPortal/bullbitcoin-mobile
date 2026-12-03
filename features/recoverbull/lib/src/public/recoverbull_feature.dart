@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:secrets/secrets.dart';
+import 'package:secrets/storage.dart' show SecretsInventory;
 import 'package:preferences/preferences.dart';
 
 import 'package:bull_tor/tor.dart';
@@ -44,7 +45,7 @@ final class RecoverBullFeature {
     required RecoverBullPermissionPort permission,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
-    required WalletInventory inventory,
+    required SecretsInventory inventory,
     required ActiveEnvironmentReader activeEnvironment,
     required RecoverBullWalletBackups backups,
   }) async {
@@ -56,8 +57,9 @@ final class RecoverBullFeature {
       routes: routes,
       clients: clients,
       backups: backups,
+      inventory: inventory,
     );
-    final vaults = SecretsVaultRepository(secrets);
+    final vaults = SecretsVaultRepository(secrets, inventory);
     return RecoverBullFeature._(
       RecoverBullFacade(
         CreateVaultUsecase(vaults, wallets),
@@ -145,8 +147,9 @@ final class RecoverBullFeature {
   factory RecoverBullFeature.create({
     required Secrets secrets,
     required RecoverBullWalletPort wallets,
+    required SecretsInventory inventory,
   }) {
-    final vaults = SecretsVaultRepository(secrets);
+    final vaults = SecretsVaultRepository(secrets, inventory);
     return RecoverBullFeature._(
       RecoverBullFacade(
         CreateVaultUsecase(vaults, wallets),

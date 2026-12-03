@@ -8,6 +8,14 @@ import 'package:secrets/migration.dart';
 import 'package:secrets/storage.dart';
 import 'package:secrets/testing.dart';
 
+Future<Directory> vaultTestDirectory(String prefix) async {
+  final root = Directory(
+    '/tmp/opencode/${Platform.environment['OPENCODE_SESSION_ID'] ?? 'secrets-tests'}',
+  );
+  await root.create(recursive: true);
+  return root.createTemp(prefix);
+}
+
 /// A fresh unprotected inventory in [directory], for one test.
 Future<
   ({

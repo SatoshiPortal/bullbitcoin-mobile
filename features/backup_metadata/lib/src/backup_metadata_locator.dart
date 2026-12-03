@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 
 import 'data/backup_metadata_repository_impl.dart';
 import 'data/backup_metadata_store.dart';
+import 'domain/ports/backup_attention_port.dart';
 import 'domain/ports/backup_inventory_port.dart';
 import 'domain/ports/backup_labels_port.dart';
 import 'domain/ports/backup_secrets_port.dart';
@@ -26,6 +27,7 @@ abstract final class BackupMetadataLocator {
     required BackupSecretsPort secrets,
     required BackupMetadataCodec codec,
     required Iterable<BackupStorage> storages,
+    required BackupAttentionPort attention,
   }) {
     final repository = BackupMetadataRepositoryImpl(
       store: store,
@@ -34,9 +36,10 @@ abstract final class BackupMetadataLocator {
       secrets: secrets,
       codec: codec,
       storages: storages,
+      attention: attention,
     );
     locator
-      ..registerSingleton(RunBackupUsecase(repository))
+      ..registerSingleton(RunBackupUsecase(repository, secrets))
       ..registerSingleton(GetBackupStatusUsecase(repository))
       ..registerSingleton(GetBackupSummaryUsecase(repository))
       ..registerSingleton(ConfigureBackupUsecase(repository))

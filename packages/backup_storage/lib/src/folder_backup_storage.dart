@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
@@ -19,7 +20,7 @@ abstract interface class FolderGrantStore {
 
   Future<String?> read();
 
-  /// Atomically replaces the stored value. Null deletes the grant and receipts.
+  /// Atomically replaces the stored value, which holds every scope's grants.
   Future<void> write(String? state);
 }
 
@@ -32,6 +33,14 @@ final class FolderBackupStorage implements BackupStorage {
 
   final FolderGrantStore _store;
 
+  /// Trees this process holds without any record: a discovery view, or a pick
+  /// not yet recorded. They are never released while held.
+  final Map<String, int> _held = {};
+
+  /// Failure transitions only: the last failure logged for each kind of
+  /// operation, until a success of that same kind.
+  final Map<String, String> _failures = {};
+
   FolderBackupStorage(this._store);
 
   @override
@@ -40,91 +49,306 @@ final class FolderBackupStorage implements BackupStorage {
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
-  }) => _run(interactive ? _pickerDeadline : _ioDeadline, (expired) async {
-    final previous = await _readGrant();
-    if (expired()) throw TimeoutException('Folder authorization expired');
-    if (!interactive) {
-      if (previous == null) throw _authorizationRequired;
-      final info = await _invokeMap('inspect', previous.token);
-      if (info['id'] != previous.accountId) throw _revoked;
-      return _FolderSession(this, previous, info['name'] as String?);
-    }
+    String scope = '',
+  }) {
+    if (interactive) return _pickForScope(scope);
+    return _run(op: 'authorize', _ioDeadline, (expired) async {
+      final state = await _readState();
+      if (expired()) throw TimeoutException('Folder authorization expired');
+      final grant = state.scopes[scope]?.configured;
+      if (grant == null) throw _authorizationRequired;
+      final info = await _invokeMap('inspect', grant.token);
+      if (info['id'] != grant.accountId) throw _revoked;
+      return _FolderSession(
+        this,
+        scope,
+        _Slot.configured,
+        grant,
+        info['name'] as String?,
+      );
+    });
+  }
 
-    final pick = await _invokeMap('pick', null);
+  /// The user chooses outside every lock: the picker may stay open for
+  /// minutes and must not block the other folder operations. The choice is
+  /// then recorded as pending, identified by its revision, so the configured
+  /// grant is never touched before [commitAuthorization].
+  Future<Result<StorageSession, BackupStorageFailure>> _pickForScope(
+    String scope,
+  ) async {
+    final picked = await _pick();
+    if (picked is Err<Map<Object?, Object?>, BackupStorageFailure>) {
+      return Err(picked.failure);
+    }
+    final pick = picked.fold(
+      (value) => value,
+      (_) => const <Object?, Object?>{},
+    );
     final token = pick['token'] as String;
+    _hold(token);
+    // Held while the pick is recorded, and released however that ends.
+    final recorded = await _run(
+      op: 'record',
+      _ioDeadline,
+      (expired) => _recordPick(scope, pick, token, expired),
+    ).whenComplete(() => _unhold(token));
+    if (recorded is Err) await _releaseWhenFree(token);
+    return recorded;
+  }
+
+  /// Records the pick as the scope's pending grant, inside the folder lock.
+  Future<StorageSession> _recordPick(
+    String scope,
+    Map<Object?, Object?> pick,
+    String token,
+    bool Function() expired,
+  ) async {
+    final state = await _readState();
+    final entry = state.entry(scope);
+    final configured = entry.configured;
+    final previousPending = entry.pending;
     final accountId = pick['id'] as String;
+    // The pick ran outside the lock: a release that completed since (the same
+    // folder disconnected from another scope) would have revoked it.
+    final info = await _invokeMap('inspect', token);
+    if (info['id'] != accountId) throw _revoked;
     final grant = _FolderGrant(
       token,
       accountId,
       _newRevision(),
-      previous?.accountId == accountId ? previous?.receipts ?? {} : {},
+      configured?.accountId == accountId
+          ? Map.of(configured?.receipts ?? const {})
+          : {},
     );
+    entry.pending = grant;
+    await _writePending(state, entry, previousPending, token, expired);
+    if (previousPending != null && previousPending.token != token) {
+      await _releaseIfUnreferenced(state, previousPending.token);
+    }
+    return _FolderSession(
+      this,
+      scope,
+      _Slot.pending,
+      grant,
+      pick['name'] as String?,
+    );
+  }
+
+  /// Writes the state with the new pending grant; a write that fails or
+  /// expires puts the previous pending grant back and releases the new tree.
+  Future<void> _writePending(
+    _FolderState state,
+    _ScopeGrants entry,
+    _FolderGrant? previousPending,
+    String token,
+    bool Function() expired,
+  ) async {
     try {
       if (expired()) throw TimeoutException('Folder selection expired');
-      await _store.write(grant.encode());
+      await _store.write(state.encode());
     } on Exception {
-      if (previous?.token != token) await _release(token);
+      entry.pending = previousPending;
+      await _releaseIfUnreferenced(state, token, except: token);
       rethrow;
     }
+  }
 
-    final oldToken = previous?.token;
-    if (oldToken != null && oldToken != token) await _release(oldToken);
-    return _FolderSession(this, grant, pick['name'] as String?);
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+    required String pick,
+  }) => _run(op: 'commit', _ioDeadline, (expired) async {
+    final state = await _readState();
+    final entry = state.scopes[scope];
+    final pending = entry?.pending;
+    if (entry == null ||
+        pending == null ||
+        pending.revision != pick ||
+        entry.promotion != null) {
+      // Replaced, dropped or already promoted: never promote another choice.
+      throw _revoked;
+    }
+    if (expired()) throw TimeoutException('Folder commit expired');
+    // The old grant stays recorded and usable: only the caller's own record
+    // tells which of the two it selects.
+    entry
+      ..promotion = _Promotion(entry.configured)
+      ..configured = pending
+      ..pending = null;
+    await _store.write(state.encode());
+  });
+
+  @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) => _run(op: 'pending', _ioDeadline, (expired) async {
+    final state = await _readState();
+    return state.scopes[scope]?.pending?.revision == pick;
+  });
+
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+    required String pick,
+  }) => _run(op: 'discard', _ioDeadline, (expired) async {
+    final state = await _readState();
+    final entry = state.scopes[scope];
+    final pending = entry?.pending;
+    if (entry == null || pending == null || pending.revision != pick) return;
+    if (expired()) throw TimeoutException('Folder discard expired');
+    entry.pending = null;
+    await _store.write(state.encode());
+    await _releaseIfUnreferenced(state, pending.token);
+  });
+
+  @override
+  Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
+    String scope = '',
+    String? selectedAccount,
+    Set<String> keepPicks = const {},
+  }) => _run(op: 'reconcile', _ioDeadline, (expired) async {
+    final state = await _readState();
+    final entry = state.scopes[scope];
+    final released = <String>[];
+    var changed = false;
+    if (entry != null) {
+      final promotion = entry.promotion;
+      final configured = entry.configured;
+      if (promotion != null) {
+        final promotedSelected =
+            configured != null &&
+            _accountHash(configured.accountId) == selectedAccount;
+        if (promotedSelected) {
+          // The record selects the new choice: the old grant is not needed.
+          final previous = promotion.previous;
+          if (previous != null) released.add(previous.token);
+        } else {
+          // The record still selects the old grant (or nothing): the
+          // interrupted promotion never took effect.
+          if (configured != null) released.add(configured.token);
+          entry.configured = promotion.previous;
+        }
+        entry.promotion = null;
+        changed = true;
+      }
+      final pending = entry.pending;
+      if (pending != null && !keepPicks.contains(pending.revision)) {
+        // No staged intent of the caller refers to it: nobody can confirm it.
+        released.add(pending.token);
+        entry.pending = null;
+        changed = true;
+      }
+    }
+    if (changed) {
+      if (expired()) throw TimeoutException('Folder reconcile expired');
+      await _store.write(state.encode());
+      for (final token in released) {
+        await _releaseIfUnreferenced(state, token);
+      }
+    }
   });
 
   @override
   Future<Result<StorageReadSession, BackupStorageFailure>>
-  authorizeForDiscovery() => _run(_pickerDeadline, (expired) async {
-    final previous = await _readGrant();
-    if (expired()) throw TimeoutException('Folder authorization expired');
-    final pick = await _invokeMap('pick', null);
-    final grant = _FolderGrant(
-      pick['token'] as String,
-      pick['id'] as String,
-      _newRevision(),
-      const {},
-    );
-    // The store, the receipts and the configured grant are untouched: this
-    // pick only names the folder this discovery reads.
-    final retain = grant.token == previous?.token;
-    if (expired()) {
-      if (!retain) await _release(grant.token);
-      throw TimeoutException('Folder selection expired');
+  authorizeForDiscovery() async {
+    final picked = await _pick();
+    if (picked is Err<Map<Object?, Object?>, BackupStorageFailure>) {
+      return Err(picked.failure);
     }
-    return _FolderDiscoverySession(
-      this,
-      grant,
-      pick['name'] as String?,
-      retain: retain,
+    final pick = picked.fold(
+      (value) => value,
+      (_) => const <Object?, Object?>{},
     );
-  });
-
-  Future<_FolderGrant?> _readGrant() async {
-    final state = await _store.read();
-    return state == null ? null : _FolderGrant.decode(state);
+    final token = pick['token'] as String;
+    // Held until the view is closed: other views of the same tree, and a
+    // scope configuring it meanwhile, keep it alive.
+    _hold(token);
+    final opened = await _run(_ioDeadline, (expired) async {
+      final grant = _FolderGrant(
+        token,
+        pick['id'] as String,
+        _newRevision(),
+        {},
+      );
+      // The store, the receipts and every configured grant are untouched:
+      // this pick only names the folder this discovery reads.
+      if (expired()) throw TimeoutException('Folder selection expired');
+      return _FolderDiscoverySession(this, grant, pick['name'] as String?);
+    });
+    if (opened is Err) {
+      _unhold(token);
+      await _releaseWhenFree(token);
+    }
+    return opened;
   }
 
-  Future<void> _release(String token) async {
+  Future<Result<Map<Object?, Object?>, BackupStorageFailure>> _pick() => _run(
+    _pickerDeadline,
+    (_) => _invokeMap('pick', null),
+    exclusive: false,
+    op: 'pick',
+  );
+
+  Future<_FolderState> _readState() async {
+    final state = await _store.read();
+    return state == null ? _FolderState() : _FolderState.decode(state);
+  }
+
+  void _hold(String token) => _held[token] = (_held[token] ?? 0) + 1;
+
+  void _unhold(String token) {
+    final count = (_held[token] ?? 1) - 1;
+    if (count <= 0) {
+      _held.remove(token);
+    } else {
+      _held[token] = count;
+    }
+  }
+
+  /// Releases a tree permission only when no scope (configured, pending or
+  /// awaiting its promotion's outcome) and no view of this process still
+  /// names it. Best effort: the state is already consistent.
+  Future<void> _releaseIfUnreferenced(
+    _FolderState state,
+    String token, {
+    String? except,
+  }) async {
+    if (state.references(token)) return;
+    final holds = (_held[token] ?? 0) - (except == token ? 1 : 0);
+    if (holds > 0) return;
     try {
       await _channel.invokeMethod<void>('release', {'token': token});
-    } on PlatformException catch (error) {
-      if (error.code != 'permissionRevoked') rethrow;
+    } on PlatformException {
+      // The permission is gone, or cannot be released now: nothing refers to
+      // it, so leaving it costs a persisted entry at most.
     }
+  }
+
+  /// Releases [token] if nothing refers to it, taking the lock itself. Best
+  /// effort, for paths that could not record it.
+  Future<void> _releaseWhenFree(String token) async {
+    await _run(_ioDeadline, (_) async {
+      await _releaseIfUnreferenced(await _readState(), token);
+    });
   }
 
   Future<Result<T, BackupStorageFailure>> _run<T>(
     Duration deadline,
-    Future<T> Function(bool Function() expired) operation,
-  ) async {
+    Future<T> Function(bool Function() expired) operation, {
+    bool exclusive = true,
+    String op = 'storage',
+  }) async {
     final elapsed = Stopwatch()..start();
     var timedOut = false;
     bool expired() => timedOut || elapsed.elapsed >= deadline;
+    Future<T> guarded() {
+      if (expired()) throw TimeoutException('Folder operation expired');
+      return operation(expired);
+    }
+
     try {
-      final result = await _store
-          .exclusive(() {
-            if (expired()) throw TimeoutException('Folder operation expired');
-            return operation(expired);
-          })
+      final result = await (exclusive ? _store.exclusive(guarded) : guarded())
           .timeout(
             deadline,
             onTimeout: () {
@@ -132,14 +356,28 @@ final class FolderBackupStorage implements BackupStorage {
               throw TimeoutException('Folder operation expired');
             },
           );
+      // Recovery is a success of the same kind of operation that failed: a
+      // reconciliation succeeding says nothing about a failing write.
+      if (_failures.remove(op) != null) {
+        log.fine('backup_storage.folder.recovered op=$op');
+      }
       return Ok(result);
     } on _FolderFailure catch (error) {
+      _logFailure(op, error.failure.runtimeType);
       return Err(error.failure);
     } on TimeoutException {
+      _logFailure(op, BackupStorageUnavailableFailure, cause: 'timeout');
       return Err(const BackupStorageUnavailableFailure());
     } on MissingPluginException {
+      _logFailure(op, BackupStorageUnavailableFailure, cause: 'missing_plugin');
       return Err(const BackupStorageUnavailableFailure(retryable: false));
     } on PlatformException catch (error) {
+      _logFailure(
+        op,
+        BackupStorageFailure,
+        cause: 'platform',
+        code: _knownCodes.contains(error.code) ? error.code : 'other',
+      );
       return Err(switch (error.code) {
         'authorizationRequired' =>
           const BackupStorageAuthorizationRequiredFailure(),
@@ -151,9 +389,40 @@ final class FolderBackupStorage implements BackupStorage {
         'unavailable' => const BackupStorageUnavailableFailure(),
         _ => const BackupStorageUnexpectedFailure(),
       });
-    } on Exception {
+    } on Exception catch (error) {
+      _logFailure(
+        op,
+        BackupStorageUnexpectedFailure,
+        cause: error.runtimeType.toString(),
+      );
       return Err(const BackupStorageUnexpectedFailure());
     }
+  }
+
+  /// Fixed codes the native plugin answers with; anything else is `other`.
+  static const _knownCodes = {
+    'authorizationRequired',
+    'cancelled',
+    'permissionRevoked',
+    'quotaExceeded',
+    'notFound',
+    'tooLarge',
+    'unavailable',
+    'unexpected',
+  };
+
+  /// Only types and the native error code: never a name, URI, account or
+  /// token. Logged on a transition into a failure, not on each repetition; a
+  /// cancelled choice is the user's, not a failure.
+  void _logFailure(String op, Type failure, {String? cause, String? code}) {
+    if (code == 'cancelled') return;
+    final message =
+        'backup_storage.folder.failed op=$op failure=$failure'
+        '${cause == null ? '' : ' cause=$cause'}'
+        '${code == null ? '' : ' code=$code'}';
+    if (_failures[op] == message) return;
+    _failures[op] = message;
+    log.warning(message);
   }
 
   static String _newRevision() {
@@ -172,27 +441,80 @@ abstract base class _FolderView implements StorageReadSession {
   @override
   final StorageAccount account;
   bool _disposed = false;
+  final _boundedReadLimits = <String, int>{};
 
-  _FolderView(this._storage, this._selection, String? name)
-    : account = StorageAccount(
-        id: sha256.convert(utf8.encode(_selection.accountId)).toString(),
-        displayName: name,
-      );
+  _FolderView(
+    this._storage,
+    this._selection,
+    String? name, {
+    String? pendingPick,
+  }) : account = StorageAccount(
+         id: _accountHash(_selection.accountId),
+         displayName: name,
+         pendingPick: pendingPick,
+       );
 
   /// Drops this view. A discovery view cannot read or list afterwards.
   void dispose() => _disposed = true;
 
   @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _run('list', (grant, expired, _) async {
+    RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
+    final page = await _invokeMap('listBounded', grant.token, {
+      'accountId': grant.accountId,
+      'maxObjects': maxObjects,
+    });
+    final entries = page['objects'] as List<Object?>;
+    if (entries.length > maxObjects) throw const FormatException();
+    final objects = <StoredObject>[];
+    for (final entry in entries.cast<Map<Object?, Object?>>()) {
+      if (expired()) throw TimeoutException('Folder listing expired');
+      final name = entry['name'] as String;
+      if (name.endsWith('.bullmeta') &&
+          (namePrefix == null || name.startsWith(namePrefix))) {
+        objects.add(_object(entry, Durability.pending));
+      }
+    }
+    _boundedReadLimits
+      ..clear()
+      ..addEntries(objects.map((object) => MapEntry(object.id, maxObjects)));
+    return (objects: objects, truncated: page['truncated'] as bool);
+  });
+
+  @override
   Future<Result<Uint8List, BackupStorageFailure>> read(
     StoredObject object, {
     required int maxBytes,
-  }) => _run((grant, _) => _read(grant, _nativeId(object), maxBytes));
-
-  Future<Result<T, BackupStorageFailure>> _run<T>(
-    Future<T> Function(_FolderGrant grant, bool Function() expired) operation,
+  }) => _run(
+    'read',
+    (grant, _, _) => _read(
+      grant,
+      _nativeId(object),
+      maxBytes,
+      maxObjects: _boundedReadLimits[object.id],
+    ),
   );
 
-  Future<Uint8List> _read(_FolderGrant grant, String id, int maxBytes) async {
+  Future<Result<T, BackupStorageFailure>> _run<T>(
+    String op,
+    Future<T> Function(
+      _FolderGrant grant,
+      bool Function() expired,
+      _FolderState state,
+    )
+    operation,
+  );
+
+  Future<Uint8List> _read(
+    _FolderGrant grant,
+    String id,
+    int maxBytes, {
+    int? maxObjects,
+  }) async {
     if (maxBytes < 0) {
       throw const _FolderFailure(BackupStorageTooLargeFailure());
     }
@@ -203,6 +525,7 @@ abstract base class _FolderView implements StorageReadSession {
         'accountId': grant.accountId,
         'id': id,
         'maxBytes': maxBytes,
+        'maxObjects': ?maxObjects,
       },
     );
     if (bytes == null) throw const FormatException();
@@ -236,15 +559,24 @@ abstract base class _FolderView implements StorageReadSession {
 }
 
 final class _FolderSession extends _FolderView implements StorageSession {
-  static const _extension = '.bip138';
+  static const _extension = '.bullmeta';
 
-  _FolderSession(super._storage, super._selection, super.name);
+  final String _scope;
+  final _Slot _slot;
+
+  _FolderSession(
+    super._storage,
+    this._scope,
+    this._slot,
+    super._selection,
+    super.name,
+  ) : super(pendingPick: _slot == _Slot.pending ? _selection.revision : null);
 
   @override
   Future<Result<List<StoredObject>, BackupStorageFailure>> list({
     required String mimeType,
     String? namePrefix,
-  }) => _run((grant, expired) async {
+  }) => _run('list', (grant, expired, _) async {
     final entries = await FolderBackupStorage._channel
         .invokeListMethod<Object?>('list', {
           'token': grant.token,
@@ -291,7 +623,7 @@ final class _FolderSession extends _FolderView implements StorageSession {
     final expected = bytes.length <= _FolderView._maxBackupBytes
         ? Uint8List.fromList(bytes)
         : null;
-    return _run((grant, expired) async {
+    return _run('create', (grant, expired, state) async {
       if (expected == null) {
         throw const _FolderFailure(BackupStorageTooLargeFailure());
       }
@@ -309,14 +641,14 @@ final class _FolderSession extends _FolderView implements StorageSession {
       }
       if (expired()) throw TimeoutException('Folder verification expired');
       grant.receipts[id] = sha256.convert(expected).toString();
-      await _storage._store.write(grant.encode());
+      await _storage._store.write(state.encode());
       return _object(entry, Durability.durable);
     });
   }
 
   @override
   Future<Result<void, BackupStorageFailure>> delete(StoredObject object) =>
-      _run((grant, _) async {
+      _run('delete', (grant, _, state) async {
         final id = _nativeId(object);
         await FolderBackupStorage._channel.invokeMethod<void>('delete', {
           'token': grant.token,
@@ -324,15 +656,18 @@ final class _FolderSession extends _FolderView implements StorageSession {
           'id': id,
         });
         if (grant.receipts.remove(id) != null) {
-          await _storage._store.write(grant.encode());
+          await _storage._store.write(state.encode());
         }
       });
 
   @override
   Future<Result<void, BackupStorageFailure>> disconnect() =>
-      _run((grant, _) async {
-        await _storage._release(grant.token);
-        await _storage._store.write(null);
+      _run('disconnect', (grant, _, state) async {
+        // The record goes first: a failure after it leaks a permission, never
+        // a record naming a released one.
+        state.entry(_scope).clear(_slot);
+        await _storage._store.write(state.encode());
+        await _storage._releaseIfUnreferenced(state, grant.token);
         dispose();
       });
 
@@ -343,16 +678,23 @@ final class _FolderSession extends _FolderView implements StorageSession {
 
   @override
   Future<Result<T, BackupStorageFailure>> _run<T>(
-    Future<T> Function(_FolderGrant grant, bool Function() expired) operation,
-  ) => _storage._run(FolderBackupStorage._ioDeadline, (expired) async {
+    String op,
+    Future<T> Function(
+      _FolderGrant grant,
+      bool Function() expired,
+      _FolderState state,
+    )
+    operation,
+  ) => _storage._run(op: op, FolderBackupStorage._ioDeadline, (expired) async {
     if (_disposed) throw _authorizationRequired;
-    final current = await _storage._readGrant();
+    final state = await _storage._readState();
+    final current = state.scopes[_scope]?.slot(_slot);
     if (current == null || current.revision != _selection.revision) {
       throw _revoked;
     }
     if (_disposed) throw _authorizationRequired;
     if (expired()) throw TimeoutException('Folder operation expired');
-    return operation(current, expired);
+    return operation(current, expired, state);
   });
 }
 
@@ -360,25 +702,17 @@ final class _FolderSession extends _FolderView implements StorageSession {
 /// written to the grant store, so the configured destination and its receipts
 /// stay exactly as they were.
 final class _FolderDiscoverySession extends _FolderView {
-  static const _extension = '.bip138';
+  static const _extension = '.bullmeta';
 
-  /// True when the picked folder is already the configured one: closing must
-  /// then leave its grant in place.
-  final bool _retain;
   bool _closed = false;
 
-  _FolderDiscoverySession(
-    super._storage,
-    super._selection,
-    super.name, {
-    required this._retain,
-  });
+  _FolderDiscoverySession(super._storage, super._selection, super.name);
 
   @override
   Future<Result<List<StoredObject>, BackupStorageFailure>> list({
     required String mimeType,
     String? namePrefix,
-  }) => _run((grant, expired) async {
+  }) => _run('list', (grant, expired, _) async {
     final entries = await FolderBackupStorage._channel
         .invokeListMethod<Object?>('list', {
           'token': grant.token,
@@ -404,25 +738,132 @@ final class _FolderDiscoverySession extends _FolderView {
     if (_closed) return;
     _closed = true;
     dispose();
-    // Releasing a temporary pick is best effort: the configured grant and the
-    // store are never touched here, so a failure leaves nothing inconsistent.
+    // Releasing a temporary pick is best effort: the store is never written
+    // here, so a failure leaves nothing inconsistent. A scope may have adopted
+    // this exact folder meanwhile, configured or pending.
+    _storage._unhold(_selection.token);
     await _storage._run(FolderBackupStorage._ioDeadline, (_) async {
-      if (_retain) return;
-      // Another configure may have adopted this exact folder meanwhile.
-      final configured = await _storage._readGrant();
-      if (configured?.token == _selection.token) return;
-      await _storage._release(_selection.token);
+      await _storage._releaseIfUnreferenced(
+        await _storage._readState(),
+        _selection.token,
+      );
     });
   }
 
   @override
   Future<Result<T, BackupStorageFailure>> _run<T>(
-    Future<T> Function(_FolderGrant grant, bool Function() expired) operation,
-  ) => _storage._run(FolderBackupStorage._ioDeadline, (expired) async {
+    String op,
+    Future<T> Function(
+      _FolderGrant grant,
+      bool Function() expired,
+      _FolderState state,
+    )
+    operation,
+  ) => _storage._run(op: op, FolderBackupStorage._ioDeadline, (expired) async {
     if (_disposed) throw _authorizationRequired;
     if (expired()) throw TimeoutException('Folder operation expired');
-    return operation(_selection, expired);
+    // Discovery never writes: its state is a throwaway.
+    return operation(_selection, expired, _FolderState());
   });
+}
+
+enum _Slot { configured, pending }
+
+/// The persisted value: per scope, the configured grant and the choice still
+/// waiting for its confirmation.
+final class _FolderState {
+  final Map<String, _ScopeGrants> scopes;
+
+  _FolderState([Map<String, _ScopeGrants>? scopes]) : scopes = scopes ?? {};
+
+  factory _FolderState.decode(String state) {
+    final data = jsonDecode(state) as Map<String, dynamic>;
+    final scopes = data['scopes'] as Map<String, dynamic>? ?? const {};
+    return _FolderState({
+      for (final MapEntry(:key, :value) in scopes.entries)
+        key: _ScopeGrants.decode(value as Map<String, dynamic>),
+    });
+  }
+
+  _ScopeGrants entry(String scope) =>
+      scopes.putIfAbsent(scope, _ScopeGrants.new);
+
+  bool references(String token) => scopes.values.any(
+    (entry) =>
+        entry.configured?.token == token ||
+        entry.pending?.token == token ||
+        entry.promotion?.previous?.token == token,
+  );
+
+  String encode() => jsonEncode({
+    'scopes': {
+      for (final MapEntry(:key, :value) in scopes.entries)
+        if (!value.isEmpty) key: value.toJson(),
+    },
+  });
+}
+
+/// A pick promoted to configured whose caller has not yet recorded the
+/// choice: [previous] (possibly none) is kept until it is known which of the
+/// two the caller's record selects.
+final class _Promotion {
+  final _FolderGrant? previous;
+
+  const _Promotion(this.previous);
+}
+
+String _accountHash(String accountId) =>
+    sha256.convert(utf8.encode(accountId)).toString();
+
+final class _ScopeGrants {
+  _FolderGrant? configured;
+  _FolderGrant? pending;
+  _Promotion? promotion;
+
+  _ScopeGrants();
+
+  factory _ScopeGrants.decode(Map<String, dynamic> data) => _ScopeGrants()
+    ..configured = switch (data['configured']) {
+      final Map<String, dynamic> grant => _FolderGrant.decode(grant),
+      _ => null,
+    }
+    ..pending = switch (data['pending']) {
+      final Map<String, dynamic> grant => _FolderGrant.decode(grant),
+      _ => null,
+    }
+    ..promotion = switch (data['promotion']) {
+      final Map<String, dynamic> promotion => _Promotion(
+        switch (promotion['previous']) {
+          final Map<String, dynamic> grant => _FolderGrant.decode(grant),
+          _ => null,
+        },
+      ),
+      _ => null,
+    };
+
+  bool get isEmpty =>
+      configured == null && pending == null && promotion == null;
+
+  _FolderGrant? slot(_Slot slot) => switch (slot) {
+    _Slot.configured => configured,
+    _Slot.pending => pending,
+  };
+
+  void clear(_Slot slot) {
+    switch (slot) {
+      case _Slot.configured:
+        configured = null;
+      case _Slot.pending:
+        pending = null;
+    }
+  }
+
+  Map<String, Object?> toJson() => {
+    if (configured case final grant?) 'configured': grant.toJson(),
+    if (pending case final grant?) 'pending': grant.toJson(),
+    if (promotion case final promotion?)
+      'promotion': {'previous': promotion.previous?.toJson()},
+  };
 }
 
 final class _FolderGrant {
@@ -433,22 +874,19 @@ final class _FolderGrant {
 
   _FolderGrant(this.token, this.accountId, this.revision, this.receipts);
 
-  factory _FolderGrant.decode(String state) {
-    final data = jsonDecode(state) as Map<String, dynamic>;
-    return _FolderGrant(
-      data['token'] as String,
-      data['accountId'] as String,
-      data['revision'] as String,
-      Map<String, String>.from(data['receipts'] as Map),
-    );
-  }
+  factory _FolderGrant.decode(Map<String, dynamic> data) => _FolderGrant(
+    data['token'] as String,
+    data['accountId'] as String,
+    data['revision'] as String,
+    Map<String, String>.from(data['receipts'] as Map),
+  );
 
-  String encode() => jsonEncode({
+  Map<String, Object?> toJson() => {
     'token': token,
     'accountId': accountId,
     'revision': revision,
     'receipts': receipts,
-  });
+  };
 }
 
 final class _FolderFailure implements Exception {

@@ -57,8 +57,7 @@ import 'package:network/network.dart'
         ExternalTorProxyStatusAttention,
         NetworkFeature;
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, Err, Failure, Ok;
+import 'package:primitives/primitives.dart' show Err, Failure, Ok;
 import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
@@ -133,6 +132,11 @@ class AppLocator {
     startup.confirmUnlock();
     await startup.start();
     locator<OverviewHomeController>().startBackupChecks();
+    // A resume is a backup trigger of its own; the trigger is inert before the
+    // user turned the feature on and without a journal.
+    if (locator.isRegistered<BackupMetadataFeature>()) {
+      unawaited(locator<BackupMetadataFeature>().trigger.onResumed());
+    }
     unawaited(locator<RecoverBullFacade>().checkAtColdStart());
   }
 
@@ -141,21 +145,25 @@ class AppLocator {
   /// selection kept in its encrypted journal: off by default, persistent.
   static void setupDataBackup(GetIt locator, {required String journalPath}) {
     final secrets = locator<Secrets>();
+    final inventory = locator<SecretsInventory>();
+    final silent = locator<SilentFeature>().metadata;
     final keys = secrets.databaseKeys(module: 'backup_metadata');
     final feature = BackupMetadataFeature.open(
       locator: locator,
-      inventory: locator<SecretsInventory>(),
+      inventory: inventory,
       secrets: secrets,
       labels: locator<Labels>(),
+      // Every metadata owner publishes a data-free "something committed"
+      // signal; the run itself decides whether anything is pending.
+      walletChanges: inventory.walletCatalogue.changes,
+      bip85Changes: locator<Bip85Derivations>().changes,
+      silentChanges: silent.setupChanges,
       journal: File(journalPath),
       journalKey: () async => switch (await keys.getOrCreate(name: 'journal')) {
         Ok(:final value) => value.pragma,
         Err() => null,
       },
-      hasSilentPaymentsWallet: () async =>
-          (await readSilentDefaultFromInventory(locator<SecretsInventory>())(
-            BitcoinNetwork.mainnet,
-          )).fold((value) => value != null, (_) => false),
+      silent: silent,
       backupVerified: (fingerprint, _) async =>
           switch (await locator<RecoverBullWalletBackups>().projection(
             fingerprint,
@@ -163,6 +171,12 @@ class AppLocator {
             Ok(:final value) =>
               value.physicalBackupTested || value.encryptedVaultTested,
             Err() => false,
+          },
+      // The alert's language is read when it is shown, never at composition.
+      alertLocale: () async =>
+          switch (await locator<Preferences>().readLanguage()) {
+            Ok(:final value) => value?.locale,
+            Err() => null,
           },
     );
     feature.trigger.start();

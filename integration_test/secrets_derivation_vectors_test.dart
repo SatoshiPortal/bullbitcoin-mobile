@@ -15,6 +15,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 
 import '../packages/secrets/test/fixtures/liquid_signing_fixture.dart';
+import '../features/recoverbull/test/support/inventory.dart';
 
 import 'package:secrets/testing.dart' show unlockedSessionAuthority;
 
@@ -378,6 +379,14 @@ Future<void> main({bool isInitialized = false}) async {
           seed: convert.hex.decode(seedHex),
           network: bwk.SpNetwork.signet,
         );
+        expect(
+          unwrap(
+            await secret.silentPayments.publicAddress(
+              network: bwk.SpNetwork.signet,
+            ),
+          ),
+          expectedSpAddress,
+        );
         final account = unwrap(
           await secret.silentPayments.account(
             name: 'unicode-vector',
@@ -519,7 +528,16 @@ Future<void> main({bool isInitialized = false}) async {
       'a vault restores its words with a separately supplied passphrase',
       () async {
         final withPassphrase = await importWords(passphrase: 'TREZOR');
-        final sealed = unwrap(await withPassphrase.backup.recoverbull());
+        final fixture = await VaultInventoryFixture.open(parent: scratch);
+        await fixture.add(withPassphrase.id);
+        final scopedSecrets = Secrets(
+          authority: fixture.authority,
+          scratchDirectory: () async => scratch.path,
+        );
+        final member = unwrap(await scopedSecrets.fetch(withPassphrase.id));
+        final sealed = unwrap(
+          await fixture.inventory.createRecoverbullBackup(secret: member),
+        );
 
         // Missing passphrase is refused before import. Only an explicit
         // unverified request may open the empty-passphrase sibling.
