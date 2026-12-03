@@ -348,10 +348,7 @@ class _ConnectionBody extends StatelessWidget {
             time: switch (projection.pose) {
               BullConnectionPose.searching || BullConnectionPose.held
                   when state.tor is! TorUnavailable =>
-                _time(switch (state.tor) {
-                  TorConnecting(:final deadline) => deadline,
-                  _ => null,
-                }),
+                _time(evidence.torDeadline),
               BullConnectionPose.probing => _time(state.keyServerDeadline),
               _ => null,
             },

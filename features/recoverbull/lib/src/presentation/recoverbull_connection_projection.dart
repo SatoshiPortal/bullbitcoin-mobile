@@ -27,6 +27,7 @@ typedef RecoverBullConnectionEvidence = ({
   TorDiagnostic? diagnostic,
   TorDiagnostic? blockage,
   TorUnavailable? torFailure,
+  DateTime? torDeadline,
   bool probed,
 });
 
@@ -35,6 +36,7 @@ const RecoverBullConnectionEvidence noConnectionEvidence = (
   diagnostic: null,
   blockage: null,
   torFailure: null,
+  torDeadline: null,
   probed: false,
 );
 
@@ -54,7 +56,12 @@ RecoverBullConnectionEvidence observeRecoverBullConnection(
   var diagnostic = previous.diagnostic;
   var blockage = previous.blockage;
   var torFailure = previous.torFailure;
+  var torDeadline = previous.torDeadline;
   if (observed) {
+    torDeadline = switch (tor) {
+      TorConnecting(:final deadline) => deadline,
+      _ => null,
+    };
     if (tor.source == .external) {
       transport = null;
       blockage = null;
@@ -82,6 +89,7 @@ RecoverBullConnectionEvidence observeRecoverBullConnection(
     diagnostic: diagnostic,
     blockage: blockage,
     torFailure: torFailure,
+    torDeadline: torDeadline,
     probed: previous.probed || state.keyServerDeadline != null,
   );
 }
@@ -115,22 +123,18 @@ RecoverBullConnectionMessage _diagnosticMessage(TorDiagnostic diagnostic) =>
       TorDiagnostic.cantBootstrap || TorDiagnostic.unknown => .bootstrap,
     };
 
-RecoverBullConnectionMessage _torFailureMessage(
-  TorFailure failure,
-  TorDiagnostic? blockage,
-) => switch (failure) {
-  TorExternalProxyUnavailableFailure() => RecoverBullConnectionMessage.proxy,
-  TorBootstrapFailure(diagnostic: final diagnostic?) => _diagnosticMessage(
-    diagnostic,
-  ),
-  TorBootstrapFailure() =>
-    blockage == null
-        ? RecoverBullConnectionMessage.bootstrap
-        : _diagnosticMessage(blockage),
-  TorBootstrapTimeoutFailure() => RecoverBullConnectionMessage.torTimeout,
-  TorStorageFailure() => RecoverBullConnectionMessage.torStorage,
-  TorUnexpectedFailure() => RecoverBullConnectionMessage.bootstrap,
-};
+RecoverBullConnectionMessage _torFailureMessage(TorFailure failure) =>
+    switch (failure) {
+      TorExternalProxyUnavailableFailure() =>
+        RecoverBullConnectionMessage.proxy,
+      TorBootstrapFailure(diagnostic: final diagnostic?) => _diagnosticMessage(
+        diagnostic,
+      ),
+      TorBootstrapFailure() => .bootstrap,
+      TorBootstrapTimeoutFailure() => RecoverBullConnectionMessage.torTimeout,
+      TorStorageFailure() => RecoverBullConnectionMessage.torStorage,
+      TorUnexpectedFailure() => RecoverBullConnectionMessage.bootstrap,
+    };
 
 /// A typed HTTP/SOCKS cause is emitted by the probe even when the flow's
 /// observer missed the deadline notification. A generic unavailable is also
@@ -268,7 +272,7 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
             showActions: true,
           );
         }
-        final message = _torFailureMessage(torFailure, blockage);
+        final message = _torFailureMessage(torFailure);
         return view(
           .failed,
           message,
