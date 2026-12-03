@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wizard/wizard.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// The read-only classification of the previous install's storage. Production
+/// The classification of the previous install's storage. Production
 /// asks [LegacyRescueFeature], which owns the probe and the fail-closed
 /// decision; the focused test scripts the answer, exactly as the background
 /// admission does.
@@ -152,6 +152,7 @@ Future<void> _initializeLegacyRescueLogs(Directory documents) =>
 /// support action and the localization delegates the pre-router mount needs.
 Future<Widget?> _admitLegacyRescue() => LegacyRescueFeature.admit(
   onContactSupport: Support.contactSupport,
+  present: runApp,
   extraLocalizations: const [SettingsLocalizations.delegate],
 );
 

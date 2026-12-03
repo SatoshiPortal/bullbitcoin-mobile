@@ -6,7 +6,6 @@ import 'package:mempool/testing.dart';
 import 'package:mempool/src/data/mempool_seeds.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.drift.dart';
-import 'package:mempool/src/data/tables/mempool_settings_table.dart';
 
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
@@ -15,7 +14,7 @@ import 'package:primitives/primitives.dart';
 
 import 'mempool_storage_failure_test.drift.dart';
 
-@DriftDatabase(tables: [MempoolServers, MempoolSettings])
+@DriftDatabase(tables: [MempoolServers])
 class TestDatabase extends $TestDatabase {
   TestDatabase(super.executor);
 
@@ -442,17 +441,5 @@ void main() {
         });
       },
     );
-
-    test('seeds one settings row per supported network', () async {
-      await MempoolSeeds.seedDefaultSettings(database);
-
-      final rows = await database.select(database.mempoolSettings).get();
-      expect(rows.map((row) => row.network).toSet(), {
-        'bitcoinMainnet',
-        'bitcoinTestnet',
-        'liquidMainnet',
-        'liquidTestnet',
-      });
-    });
   });
 }

@@ -379,6 +379,7 @@ class _SwapConfirmPageState extends State<SwapConfirmPage> {
                                 formattedConfirmedAmountBitcoin,
                             swap: swap,
                             fiatOf: state.formattedFiatOf,
+                            showFeeWarnings: state.orderSwap == null,
                           );
                         }
                       },

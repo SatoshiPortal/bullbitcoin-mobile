@@ -5,6 +5,8 @@ import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+export 'wallet_partition.dart';
+
 const _receipts = 'legacy_import_receipts';
 
 /// Copies one owner's data from a frozen plaintext source. Only the foreground

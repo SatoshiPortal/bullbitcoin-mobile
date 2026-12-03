@@ -22,6 +22,8 @@ final class LegacyChannelReply {
     );
   }
 
+  static bool unclaimed(Object? reply) => _bool(reply);
+
   static LegacyPreparation preparation(Object? reply) {
     final record = _record(reply);
     return LegacyPreparation(
@@ -70,7 +72,16 @@ final class LegacyChannelReply {
       if (name is! String) throw const LegacyRescueException('unreadable');
       names.add(name);
     }
-    return LegacyRevealReply(status: status, seeds: values, unreadable: names);
+    final incomplete = record['incomplete'];
+    if (incomplete != null && incomplete is! bool) {
+      throw const LegacyRescueException('unreadable');
+    }
+    return LegacyRevealReply(
+      status: status,
+      seeds: values,
+      unreadable: names,
+      incomplete: incomplete == true,
+    );
   }
 
   static Map<Object?, Object?> _record(Object? reply) {
@@ -84,7 +95,6 @@ final class LegacyChannelReply {
     'esp' => LegacyStoreFormat.esp,
     'cbc' => LegacyStoreFormat.cbc,
     'mixed' => LegacyStoreFormat.mixed,
-    'unknown' => LegacyStoreFormat.unknown,
     _ => throw const LegacyRescueException('unreadable'),
   };
 
@@ -128,6 +138,10 @@ final class MethodChannelLegacyRescueTransport
   @override
   Future<LegacyInspection> inspect() async =>
       LegacyChannelReply.inspection(await _invoke('inspect'));
+
+  @override
+  Future<bool> unclaimed() async =>
+      LegacyChannelReply.unclaimed(await _invoke('unclaimed'));
 
   @override
   Future<LegacyPreparation> prepare() async =>

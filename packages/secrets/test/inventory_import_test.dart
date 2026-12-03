@@ -8,6 +8,8 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/migration.dart';
 import 'package:secrets/src/data/fss_datasource.dart';
+import 'package:secrets/src/data/inventory_import.dart'
+    show importedWithAccessReceipt, reconcileInventoryAccess;
 import 'package:secrets/src/data/inventory_store.dart';
 import 'package:secrets/src/data/owner_keychain.dart';
 import 'package:secrets/src/domain/database_open_failure.dart';
@@ -95,6 +97,100 @@ void main() {
     }
   }
 
+  // A source that holds a wallet row but admits none must still carry the
+  // legacy access protection: the keychain is the only place it lives.
+  Future<void> expectImportedAccessPreserved(
+    List<_SourceWallet> wallets,
+  ) async {
+    _createSource(source, wallets: wallets);
+    final keychain = OwnerKeychain();
+    final pin = Random.secure().nextInt(100000000).toString().padLeft(8, '0');
+    final deadline = DateTime.now().add(const Duration(minutes: 5));
+    final epoch = deadline.millisecondsSinceEpoch.toString();
+    _expectOk(await keychain.write(OwnerKey.pin, pin));
+    _expectOk(await keychain.write(OwnerKey.attempts, '2'));
+    _expectOk(await keychain.write(OwnerKey.lockedUntil, epoch));
+
+    final migration = await exclusive();
+    try {
+      final owner = await prepare(migration, OwnerOrigin.legacy);
+      _expectOk(await owner.importLegacy(LegacySource(source, 16)));
+      _expectOk(await owner.close());
+    } finally {
+      await migration.close();
+    }
+
+    final admission = await runtime();
+    try {
+      Future<SecretsInventory> open() async => (await SecretsInventory.open(
+        authority: SessionAuthority(),
+        file: destination,
+        admission: admission,
+      ) as Ok<SecretsInventory, DatabaseOpenFailure>).value;
+
+      Future<void> expectStoredAccess(SecretsInventory inventory) async {
+        final status = await inventory.accessStatus();
+        expect(status.fold((value) => value.failedAttempts, (_) => -1), 2);
+        expect(
+          status.fold(
+            (value) => value.lockedUntil?.millisecondsSinceEpoch,
+            (_) => null,
+          ),
+          deadline.millisecondsSinceEpoch,
+        );
+        expect(
+          (await inventory.isProtected()).fold((value) => value, (_) => null),
+          isTrue,
+        );
+      }
+
+      final first = await open();
+      await expectStoredAccess(first);
+      expect(await first.listWallets(), isA<Err>());
+      await first.close();
+
+      final reopened = await open();
+      // Access survives reopening the inventory, not only the import.
+      await expectStoredAccess(reopened);
+      expect(
+        (await reopened.unlock('${pin}0'))
+            .fold((attempt) => attempt.accepted, (_) => true),
+        isFalse,
+      );
+      expect(
+        (await reopened.unlock(pin))
+            .fold((attempt) => attempt.accepted, (_) => false),
+        isTrue,
+      );
+      expect(
+        (await reopened.listWallets()).fold(
+          (wallets) => wallets.isEmpty,
+          (_) => false,
+        ),
+        isTrue,
+      );
+      await reopened.close();
+    } finally {
+      await admission.close();
+    }
+
+    expect(
+      (await keychain.read(OwnerKey.pin))
+          .fold((value) => value == pin, (_) => false),
+      isTrue,
+    );
+    expect(
+      (await keychain.read(OwnerKey.attempts))
+          .fold((value) => value == '2', (_) => false),
+      isTrue,
+    );
+    expect(
+      (await keychain.read(OwnerKey.lockedUntil))
+          .fold((value) => value == epoch, (_) => false),
+      isTrue,
+    );
+  }
+
   test('copies raw definitions and parent paths exactly once', () async {
     _createSource(source);
     final admission = await exclusive();
@@ -117,15 +213,23 @@ void main() {
       final rows = await store.database
           .customSelect('SELECT * FROM wallets ORDER BY id')
           .get();
-      expect(rows.map((row) => row.data['id']), ['hardware', 'local-wallet']);
+      expect(rows.map((row) => row.data['id']), [
+        _hardwareWalletId,
+        _localWalletId,
+      ]);
       expect(rows.map((row) => row.data['secret_fingerprint']), [
         null,
         'owner',
       ]);
       expect(rows.map((row) => row.data['label']), ['', null]);
+      // The stored network text is copied verbatim, never normalized.
       expect(rows.map((row) => row.data['network']), [
-        'unknown-chain',
-        'bitcoin',
+        'bitcoinMainnet',
+        'bitcoinMainnet',
+      ]);
+      expect(rows.map((row) => row.data['xpub']), [
+        'xpub-marker',
+        'xpub-marker',
       ]);
       expect(rows.last.data['external_descriptor'], 'exact-external-marker');
       expect(rows.last.data['birthday'], '2026-11-21T10:23:17.000Z');
@@ -141,7 +245,7 @@ void main() {
       expect(members.map((row) => row.data['member']), [
         'secret:orphan-parent',
         'secret:owner',
-        'wallet:hardware',
+        'wallet:$_hardwareWalletId',
       ]);
       expect(
         await store.database.select(store.database.credentials).get(),
@@ -161,6 +265,288 @@ void main() {
       await shared.close();
     }
   });
+
+  test(
+    'imports only admitted mainnet wallets and keeps every derivation',
+    () async {
+      const admitted = 'wpkh([73c5da0a/84h/0h/0h])xpubAdmitted/0/*';
+      const anomaly = 'wpkh([73c5da0a/84h/0h/0h])tpubAnomaly/0/*';
+      const testnet = 'wpkh([73c5da0a/84h/1h/0h])tpubTestnet/0/*';
+      const regtest = 'wpkh([73c5da0a/84h/1h/0h]):regtest';
+      const unresolved = 'legacy-wallet-without-origin';
+      const contradictory = 'wpkh([73c5da0a/84h/0h/0h])xpubContradiction/0/*';
+      _createSource(
+        source,
+        wallets: const [
+          _SourceWallet(
+            id: admitted,
+            masterFingerprint: 'admitted-owner',
+            signer: 'local',
+            network: 'bitcoinMainnet',
+            xpub: 'xpubAdmitted',
+            externalDescriptor: 'admitted-external',
+            internalDescriptor: 'admitted-internal',
+            label: 'Admitted',
+            birthday: '2026-11-21T10:23:17.000Z',
+            isDefault: 1,
+          ),
+          // The published admission decision keeps a 0h mainnet row carrying a
+          // testnet key prefix: it is copied verbatim, not repaired.
+          _SourceWallet(
+            id: anomaly,
+            masterFingerprint: 'anomaly-owner',
+            signer: 'remote',
+            network: 'bitcoinMainnet',
+            xpub: 'tpubAnomaly',
+            label: '',
+          ),
+          _SourceWallet(
+            id: testnet,
+            masterFingerprint: 'testnet-owner',
+            signer: 'local',
+            network: 'bitcoinTestnet',
+            xpub: 'tpubTestnet',
+          ),
+          _SourceWallet(
+            id: regtest,
+            masterFingerprint: 'regtest-owner',
+            signer: 'local',
+            network: 'bitcoinRegtest',
+            xpub: 'tpubRegtest',
+          ),
+          _SourceWallet(
+            id: unresolved,
+            masterFingerprint: 'unresolved-owner',
+            signer: 'local',
+            network: 'bitcoinMainnet',
+            xpub: 'xpubUnresolved',
+          ),
+          _SourceWallet(
+            id: contradictory,
+            masterFingerprint: 'contradictory-owner',
+            signer: 'local',
+            network: 'bitcoinTestnet',
+            xpub: 'xpubContradiction',
+          ),
+        ],
+        extraDerivations: const [
+          _SourceDerivation(
+            parentFingerprint: 'admitted-owner',
+            path: "128169'/16'/8'",
+            application: 'hex',
+            status: 'revoked',
+            alias: 'shared',
+          ),
+        ],
+      );
+      final before = await source.readAsBytes();
+      final storedSecret = Fingerprint('0f1e2d3c');
+      FakeSecureStoragePlatform(
+        entries: {
+          FlutterSecureStorageDatasource.keyForSecret(storedSecret):
+              'unreadable',
+        },
+      ).install();
+
+      final migration = await exclusive();
+      try {
+        final owner = await prepare(migration, OwnerOrigin.legacy);
+        _expectOk(await owner.importLegacy(LegacySource(source, 16)));
+        _expectOk(await owner.close());
+      } finally {
+        await migration.close();
+      }
+
+      final shared = await runtime();
+      try {
+        final opened = await InventoryStore.open(
+          destination,
+          shared,
+          existing: true,
+        );
+        final store = (opened as Ok<InventoryStore, DatabaseOpenFailure>).value;
+        try {
+          final wallets = await store.database
+              .customSelect('SELECT * FROM wallets ORDER BY id')
+              .get();
+          expect(wallets.map((row) => row.data['id']), [anomaly, admitted]);
+
+          final legacy = sqlite3.open(source.path, mode: OpenMode.readOnly);
+          try {
+            final expected = legacy.select(
+              'SELECT id, CASE WHEN signer = \'local\' '
+              'THEN master_fingerprint END, '
+              'master_fingerprint, signer, network, xpub, '
+              'external_public_descriptor, internal_public_descriptor, '
+              'label, birthday, is_default FROM wallet_metadatas '
+              'WHERE id IN (?, ?) ORDER BY id',
+              [anomaly, admitted],
+            );
+            expect(wallets.length, expected.length);
+            for (var index = 0; index < expected.length; index++) {
+              expect(
+                wallets[index].data.values,
+                expected[index].values.toList(),
+              );
+            }
+          } finally {
+            legacy.close();
+          }
+
+          final derivations = await store.database
+              .customSelect(
+                'SELECT * FROM derivations '
+                'ORDER BY parent_fingerprint, path',
+              )
+              .get();
+          expect(derivations.map((row) => row.data['parent_fingerprint']), [
+            'admitted-owner',
+            'orphan-parent',
+          ]);
+          expect(derivations.map((row) => row.data['path']), [
+            "128169'/16'/8'",
+            "128169'/16'/7'",
+          ]);
+          expect(derivations.map((row) => row.data['application']), [
+            'hex',
+            'hex',
+          ]);
+          expect(derivations.map((row) => row.data['status']), [
+            'revoked',
+            'revoked',
+          ]);
+
+          final members = await store.database
+              .customSelect('SELECT member FROM view_members ORDER BY member')
+              .get();
+          // An admitted local wallet is a secret member under its
+          // fingerprint; only the remote one is a wallet member.
+          expect(members.map((row) => row.data['member']), [
+            'secret:0f1e2d3c',
+            'secret:admitted-owner',
+            'secret:orphan-parent',
+            'wallet:$anomaly',
+          ]);
+          for (final omitted in {
+            testnet: 'testnet-owner',
+            regtest: 'regtest-owner',
+            unresolved: 'unresolved-owner',
+            contradictory: 'contradictory-owner',
+          }.entries) {
+            expect(
+              members.map((row) => row.data['member']),
+              isNot(contains('wallet:${omitted.key}')),
+            );
+            expect(
+              members.map((row) => row.data['member']),
+              isNot(contains('secret:${omitted.value}')),
+            );
+          }
+
+          final credentials = await store.database
+              .select(store.database.credentials)
+              .get();
+          expect(credentials, isEmpty);
+        } finally {
+          await store.close();
+        }
+      } finally {
+        await shared.close();
+      }
+      expect(await source.readAsBytes(), before);
+    },
+  );
+
+  test(
+    'a source without admitted wallets keeps its derivations and secrets',
+    () async {
+      _createSource(
+        source,
+        wallets: const [
+          _SourceWallet(
+            id: 'wpkh([73c5da0a/84h/1h/0h])tpubOnlyTestnet/0/*',
+            masterFingerprint: 'testnet-owner',
+            signer: 'local',
+            network: 'bitcoinTestnet',
+            xpub: 'tpubOnlyTestnet',
+          ),
+          _SourceWallet(
+            id: 'pkh([73c5da0a/44h/1h/0h])upubOnlyRegtest/0/*:regtest',
+            masterFingerprint: 'regtest-owner',
+            signer: 'local',
+            network: 'bitcoinRegtest',
+            xpub: 'upubOnlyRegtest',
+          ),
+        ],
+      );
+      final before = await source.readAsBytes();
+      final storedSecret = Fingerprint('0f1e2d3d');
+      FakeSecureStoragePlatform(
+        entries: {
+          FlutterSecureStorageDatasource.keyForSecret(storedSecret):
+              'unreadable',
+        },
+      ).install();
+
+      final migration = await exclusive();
+      try {
+        final owner = await prepare(migration, OwnerOrigin.legacy);
+        _expectOk(await owner.importLegacy(LegacySource(source, 16)));
+        _expectOk(await owner.close());
+      } finally {
+        await migration.close();
+      }
+
+      final shared = await runtime();
+      try {
+        final opened = await InventoryStore.open(
+          destination,
+          shared,
+          existing: true,
+        );
+        final store = (opened as Ok<InventoryStore, DatabaseOpenFailure>).value;
+        try {
+          expect(
+            await store.database.select(store.database.wallets).get(),
+            isEmpty,
+          );
+          final derivations = await store.database
+              .customSelect('SELECT * FROM derivations')
+              .get();
+          expect(
+            derivations.single.data['parent_fingerprint'],
+            'orphan-parent',
+          );
+          expect(derivations.single.data['path'], "128169'/16'/7'");
+          final members = await store.database
+              .customSelect('SELECT member FROM view_members ORDER BY member')
+              .get();
+          expect(members.map((row) => row.data['member']), [
+            'secret:0f1e2d3d',
+            'secret:orphan-parent',
+          ]);
+        } finally {
+          await store.close();
+        }
+      } finally {
+        await shared.close();
+      }
+      expect(await source.readAsBytes(), before);
+      final admission = await runtime();
+      try {
+        expect(
+          await participant.inspect(admission),
+          isA<Ok<OwnerReadiness, LegacyImportFailure>>().having(
+            (result) => result.value,
+            'committed import receipt',
+            OwnerReadiness.imported,
+          ),
+        );
+      } finally {
+        await admission.close();
+      }
+    },
+  );
 
   test('a failed import rolls back all projections and can retry', () async {
     _createSource(source, includeDerivations: false);
@@ -284,6 +670,44 @@ void main() {
     } finally {
       await resumed.close();
     }
+  });
+
+  test('a testnet-only source imports access without wallets', () async {
+    await expectImportedAccessPreserved(const [
+      _SourceWallet(
+        id: 'wpkh([73c5da0a/84h/1h/0h])tpubOnlyTestnet/0/*',
+        masterFingerprint: 'testnet-owner',
+        signer: 'local',
+        network: 'bitcoinTestnet',
+        xpub: 'tpubOnlyTestnet',
+      ),
+      _SourceWallet(
+        id: 'pkh([73c5da0a/44h/1h/0h])upubOnlyTestnet/0/*',
+        masterFingerprint: 'testnet-owner-two',
+        signer: 'local',
+        network: 'bitcoinTestnet',
+        xpub: 'upubOnlyTestnet',
+      ),
+    ]);
+  });
+
+  test('a quarantine-only source imports access without wallets', () async {
+    await expectImportedAccessPreserved(const [
+      _SourceWallet(
+        id: 'legacy-wallet-without-origin',
+        masterFingerprint: 'quarantined-owner',
+        signer: 'local',
+        network: 'bitcoinMainnet',
+        xpub: 'xpubQuarantined',
+      ),
+      _SourceWallet(
+        id: 'wpkh([73c5da0a/84h/0h/0h])xpubContradiction/0/*',
+        masterFingerprint: 'quarantined-owner-two',
+        signer: 'local',
+        network: 'bitcoinTestnet',
+        xpub: 'xpubContradiction',
+      ),
+    ]);
   });
 
   test(
@@ -634,6 +1058,138 @@ void main() {
   });
 
   test(
+    'an empty source imports no access but keeps the access receipt',
+    () async {
+      _createSource(source, wallets: const []);
+      final before = await source.readAsBytes();
+      final keychain = OwnerKeychain();
+      final pin = Random.secure().nextInt(100000000).toString().padLeft(8, '0');
+      final deadline = DateTime.now().add(const Duration(minutes: 5));
+      final epoch = deadline.millisecondsSinceEpoch.toString();
+      _expectOk(await keychain.write(OwnerKey.pin, pin));
+      _expectOk(await keychain.write(OwnerKey.attempts, '3'));
+      _expectOk(await keychain.write(OwnerKey.lockedUntil, epoch));
+
+      final migration = await exclusive();
+      try {
+        final owner = await prepare(migration, OwnerOrigin.legacy);
+        _expectOk(await owner.importLegacy(LegacySource(source, 16)));
+        _expectOk(await owner.close());
+      } finally {
+        await migration.close();
+      }
+
+      final admission = await runtime();
+      try {
+        final opened = await InventoryStore.open(
+          destination,
+          admission,
+          existing: true,
+        );
+        final store = (opened as Ok<InventoryStore, DatabaseOpenFailure>).value;
+        try {
+          expect(
+            await store.database.select(store.database.wallets).get(),
+            isEmpty,
+          );
+          expect(
+            (await store.database.select(store.database.derivations).get()).map(
+              (row) => row.parentFingerprint,
+            ),
+            ['orphan-parent'],
+          );
+          // No wallet row means no access protection is imported, but the
+          // access-v2 receipt still attests that the source-wallet access
+          // policy was evaluated. It must not read as "reconcile the surviving
+          // keychain" and pull the stale PIN back in.
+          final state = await store.database
+              .select(store.database.accessState)
+              .getSingle();
+          expect(state.importReceipt, importedWithAccessReceipt);
+          expect(state.failedAttempts, 0);
+          expect(state.lockedUntil, isNull);
+          expect(
+            (await store.database.select(store.database.views).getSingle())
+                .credentialId,
+            isNull,
+          );
+          expect(
+            await store.database.select(store.database.credentials).get(),
+            isEmpty,
+          );
+
+          _expectOk(await reconcileInventoryAccess(store.database));
+
+          final reconciled = await store.database
+              .select(store.database.accessState)
+              .getSingle();
+          expect(reconciled.importReceipt, importedWithAccessReceipt);
+          expect(reconciled.failedAttempts, 0);
+          expect(reconciled.lockedUntil, isNull);
+          expect(
+            (await store.database.select(store.database.views).getSingle())
+                .credentialId,
+            isNull,
+          );
+          expect(
+            await store.database.select(store.database.credentials).get(),
+            isEmpty,
+          );
+        } finally {
+          await store.close();
+        }
+
+        final inventory = (await SecretsInventory.open(
+          authority: SessionAuthority(),
+          file: destination,
+          admission: admission,
+        ) as Ok<SecretsInventory, DatabaseOpenFailure>).value;
+        try {
+          expect(
+            (await inventory.isProtected()).fold((value) => value, (_) => true),
+            isFalse,
+          );
+          final status = await inventory.accessStatus();
+          expect(status.fold((value) => value.failedAttempts, (_) => -1), 0);
+          expect(
+            status.fold((value) => value.lockedUntil, (_) => null),
+            isNull,
+          );
+          expect(
+            (await inventory.listWallets()).fold(
+              (wallets) => wallets.isEmpty,
+              (_) => false,
+            ),
+            isTrue,
+          );
+        } finally {
+          await inventory.close();
+        }
+      } finally {
+        await admission.close();
+      }
+
+      // The stale keychain survives untouched and the source is unchanged.
+      expect(
+        (await keychain.read(OwnerKey.pin))
+            .fold((value) => value == pin, (_) => false),
+        isTrue,
+      );
+      expect(
+        (await keychain.read(OwnerKey.attempts))
+            .fold((value) => value == '3', (_) => false),
+        isTrue,
+      );
+      expect(
+        (await keychain.read(OwnerKey.lockedUntil))
+            .fold((value) => value == epoch, (_) => false),
+        isTrue,
+      );
+      expect(await source.readAsBytes(), before);
+    },
+  );
+
+  test(
     'a malformed seed key does not prevent import after a failed read',
     () async {
       _createSource(source);
@@ -684,7 +1240,42 @@ final class _InventoryReadFailure extends FakeSecureStoragePlatform {
   }
 }
 
-void _createSource(File file, {bool includeDerivations = true}) {
+const _localWalletId = 'wpkh([73c5da0a/84h/0h/0h])xpubLocal/0/*';
+const _hardwareWalletId = 'pkh([73c5da0a/44h/0h/0h])zpubHardware/0/*';
+
+// Unusual raw fields are kept (a non-key xpub, an empty internal descriptor,
+// a null and an empty label, a non-midnight birthday). Only the id and the
+// stored network decide admission, so both wallets are coherent BTC mainnet.
+const _defaultWallets = [
+  _SourceWallet(
+    id: _localWalletId,
+    masterFingerprint: 'owner',
+    signer: 'local',
+    network: 'bitcoinMainnet',
+    xpub: 'xpub-marker',
+    externalDescriptor: 'exact-external-marker',
+    internalDescriptor: 'internal-marker',
+    birthday: '2026-11-21T10:23:17.000Z',
+    isDefault: 1,
+  ),
+  _SourceWallet(
+    id: _hardwareWalletId,
+    masterFingerprint: 'hardware-owner',
+    signer: 'remote',
+    network: 'bitcoinMainnet',
+    xpub: 'xpub-marker',
+    externalDescriptor: 'external-marker',
+    internalDescriptor: 'internal-marker',
+    label: '',
+  ),
+];
+
+void _createSource(
+  File file, {
+  List<_SourceWallet> wallets = _defaultWallets,
+  bool includeDerivations = true,
+  List<_SourceDerivation> extraDerivations = const [],
+}) {
   final legacy = sqlite3.open(file.path);
   try {
     legacy.execute('''
@@ -694,17 +1285,82 @@ void _createSource(File file, {bool includeDerivations = true}) {
         external_public_descriptor TEXT NOT NULL, internal_public_descriptor TEXT NOT NULL,
         label TEXT, birthday TEXT, is_default INTEGER NOT NULL
       );
-      INSERT INTO wallet_metadatas VALUES
-        ('local-wallet', 'owner', 'local', 'bitcoin', 'xpub-marker',
-          'exact-external-marker', 'internal-marker', NULL, '2026-11-21T10:23:17.000Z', 1),
-        ('hardware', 'hardware-owner', 'remote', 'unknown-chain', 'xpub-marker',
-          'external-marker', 'internal-marker', '', NULL, 0);
     ''');
-    if (includeDerivations) _writeDerivations(legacy);
+    for (final wallet in wallets) {
+      legacy.execute(
+        'INSERT INTO wallet_metadatas VALUES (?,?,?,?,?,?,?,?,?,?)',
+        [
+          wallet.id,
+          wallet.masterFingerprint,
+          wallet.signer,
+          wallet.network,
+          wallet.xpub,
+          wallet.externalDescriptor,
+          wallet.internalDescriptor,
+          wallet.label,
+          wallet.birthday,
+          wallet.isDefault,
+        ],
+      );
+    }
+    if (includeDerivations) {
+      _writeDerivations(legacy);
+      for (final derivation in extraDerivations) {
+        legacy.execute('INSERT INTO bip85_derivations VALUES (?,?,?,?,?)', [
+          derivation.path,
+          derivation.parentFingerprint,
+          derivation.application,
+          derivation.status,
+          derivation.alias,
+        ]);
+      }
+    }
     legacy.userVersion = 16;
   } finally {
     legacy.close();
   }
+}
+
+final class _SourceWallet {
+  final String id;
+  final String masterFingerprint;
+  final String signer;
+  final String network;
+  final String xpub;
+  final String externalDescriptor;
+  final String internalDescriptor;
+  final String? label;
+  final String? birthday;
+  final int isDefault;
+
+  const _SourceWallet({
+    required this.id,
+    required this.masterFingerprint,
+    required this.signer,
+    required this.network,
+    required this.xpub,
+    this.externalDescriptor = 'external-marker',
+    this.internalDescriptor = 'internal-marker',
+    this.label,
+    this.birthday,
+    this.isDefault = 0,
+  });
+}
+
+final class _SourceDerivation {
+  final String parentFingerprint;
+  final String path;
+  final String application;
+  final String status;
+  final String? alias;
+
+  const _SourceDerivation({
+    required this.parentFingerprint,
+    required this.path,
+    required this.application,
+    required this.status,
+    this.alias,
+  });
 }
 
 void _writeDerivations(Database legacy) {

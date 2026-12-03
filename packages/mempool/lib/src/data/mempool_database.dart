@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import 'mempool_database.drift.dart';
 import 'tables/mempool_servers_table.dart';
-import 'tables/mempool_settings_table.dart';
 
 class LegacyImportReceipts extends Table {
   TextColumn get id => text()();
@@ -10,7 +9,7 @@ class LegacyImportReceipts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [MempoolServers, MempoolSettings, LegacyImportReceipts])
+@DriftDatabase(tables: [MempoolServers, LegacyImportReceipts])
 class MempoolDatabase extends $MempoolDatabase {
   MempoolDatabase(super.executor);
 

@@ -55,7 +55,5 @@
   "notificationsTitle": "सूचनाएँ",
   "wizardBackgroundTasksDescription": "ऐप बंद होने पर भुगतान जाँचता है।",
   "wizardNotificationsDescription": "भुगतान आने पर जानें।",
-  "wizardSavingPreferences": "आपकी प्राथमिकताएँ सहेजी जा रही हैं…",
-  "wizardStartingWallet": "आपका वॉलेट शुरू हो रहा है…",
   "wizardSaveFailed": "आपकी प्राथमिकताएँ सहेजी नहीं जा सकीं।"
 }

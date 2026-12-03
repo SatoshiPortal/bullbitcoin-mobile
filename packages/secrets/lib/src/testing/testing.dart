@@ -8,6 +8,7 @@ library;
 export 'fake_secure_storage_platform.dart' show FakeSecureStoragePlatform;
 
 export 'exchange_keychain_probe.dart' show ExchangeKeychainProbe;
+export 'legacy_access_keychain_fixture.dart' show LegacyAccessKeychainFixture;
 export 'legacy_exchange_keychain_fixture.dart'
     show LegacyExchangeKeychainFixture;
 

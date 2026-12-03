@@ -164,6 +164,7 @@ sealed class Swap with _$Swap {
     String? receiveTxid,
     @Default(false) bool wasDirectPayment,
     SwapFees? fees,
+    int? expectedOnchainAmount,
     DateTime? completionTime,
     // Reconstructed by the restore/rescue flow rather than created in-app.
     //
@@ -236,6 +237,7 @@ sealed class Swap with _$Swap {
     String? refundAddress,
     String? refundTxid,
     SwapFees? fees,
+    int? expectedOnchainAmount,
     DateTime? completionTime,
     @Default(false) bool recovered,
     @Default(SwapProvider.boltz) SwapProvider provider,
@@ -435,15 +437,15 @@ sealed class Swap with _$Swap {
   };
 
   int get amountSat => switch (this) {
-    LnReceiveSwap(:final invoice) => _invoiceAmountSat(invoice),
-    LnSendSwap(:final invoice) => _invoiceAmountSat(invoice),
+    LnReceiveSwap(:final invoice) => invoiceAmountSat(invoice),
+    LnSendSwap(:final invoice) => invoiceAmountSat(invoice),
     ChainSwap(:final paymentAmount) => paymentAmount,
   };
 
   // Restored/rescued LN swaps can carry an empty invoice (Boltz's restore
   // response doesn't return it), so parse defensively instead of crashing the
   // bolt11 bech32 decoder ("separator '1' at invalid position: -1").
-  static int _invoiceAmountSat(String invoice) {
+  static int invoiceAmountSat(String invoice) {
     if (invoice.isEmpty) return 0;
     try {
       // Exact conversion without package:decimal — the BTC amount as a
@@ -522,23 +524,41 @@ sealed class Swap with _$Swap {
     _ => null,
   };
 
+  int? get expectedOnchainAmountSat => switch (this) {
+    LnReceiveSwap(:final expectedOnchainAmount) ||
+    ChainSwap(:final expectedOnchainAmount) => expectedOnchainAmount,
+    LnSendSwap() => null,
+  };
+
   int? get receieveAmount => switch (this) {
-    ChainSwap(:final paymentAmount, :final fees) => () {
-      if (fees == null) return null;
-      final totalSwapFees = fees.totalFeesMinusLockup(paymentAmount);
-      return paymentAmount - totalSwapFees;
-    }(),
+    ChainSwap(
+      :final paymentAmount,
+      :final fees,
+      :final expectedOnchainAmount,
+    ) =>
+      () {
+        if (fees == null) return null;
+        if (expectedOnchainAmount != null) {
+          return expectedOnchainAmount - (fees.claimFee ?? 0);
+        }
+        final totalSwapFees = fees.totalFeesMinusLockup(paymentAmount);
+        return paymentAmount - totalSwapFees;
+      }(),
     LnSendSwap(:final paymentAmount, :final fees) => () {
       if (fees == null) return null;
       final totalSwapFees = fees.totalFeesMinusLockup(paymentAmount);
       return paymentAmount - totalSwapFees;
     }(),
-    LnReceiveSwap(:final invoice, :final fees) => () {
-      if (fees == null) return null;
-      final invoiceAmount = _invoiceAmountSat(invoice);
-      final totalFees = fees.totalFees(invoiceAmount);
-      return invoiceAmount - totalFees;
-    }(),
+    LnReceiveSwap(:final invoice, :final fees, :final expectedOnchainAmount) =>
+      () {
+        if (fees == null) return null;
+        if (expectedOnchainAmount != null) {
+          return expectedOnchainAmount - (fees.claimFee ?? 0);
+        }
+        final invoiceAmount = invoiceAmountSat(invoice);
+        final totalFees = fees.totalFees(invoiceAmount);
+        return invoiceAmount - totalFees;
+      }(),
   };
 
   int? get sendAmount => switch (this) {
@@ -550,22 +570,60 @@ sealed class Swap with _$Swap {
       if (fees == null) return null;
       return paymentAmount;
     }(),
-    LnReceiveSwap(:final invoice) => _invoiceAmountSat(invoice),
+    LnReceiveSwap(:final invoice) => invoiceAmountSat(invoice),
   };
 }
 
 extension SwapFeePercent on Swap {
-  double getFeeAsPercentOfAmount() {
+  static const double highTotalFeePercent = 5.0;
+  static const int highProviderFeePercent = 1;
+
+  static bool isHighTotalFee({required int amountSat, required int feeSat}) =>
+      feeSat * 100 > amountSat * highTotalFeePercent;
+
+  static bool isHighProviderFee({
+    required int amountSat,
+    required int feeSat,
+  }) => feeSat > (amountSat * highProviderFeePercent / 100).ceil();
+
+  int? get totalFeesSat {
     final fees = this.fees;
+    if (fees == null) return null;
     final amount = amountSat;
-    if (fees == null || amount == 0) return 0.0;
-    final totalFees = fees.totalFees(amount);
+    final delivered = expectedOnchainAmountSat;
+    if (delivered == null) return fees.totalFees(amount);
+    final kept = amount > delivered ? amount - delivered : 0;
+    final ownSpend = fees.refundFee ?? fees.claimFee ?? 0;
+    return switch (this) {
+      ChainSwap() => kept + (fees.lockupFee ?? 0) + ownSpend,
+      LnReceiveSwap() || LnSendSwap() => kept + ownSpend,
+    };
+  }
+
+  double getFeeAsPercentOfAmount() {
+    final amount = amountSat;
+    final totalFees = totalFeesSat;
+    if (totalFees == null || amount == 0) return 0.0;
     return calculatePercentage(amount, totalFees);
   }
 
   bool showFeeWarning() {
-    final feePercent = getFeeAsPercentOfAmount();
-    return feePercent > 5.0;
+    final totalFees = totalFeesSat;
+    if (totalFees == null) return false;
+    return isHighTotalFee(amountSat: amountSat, feeSat: totalFees);
+  }
+
+  double get providerFeePercent {
+    final fee = fees?.boltzFee;
+    final amount = amountSat;
+    if (fee == null || amount == 0) return 0.0;
+    return calculatePercentage(amount, fee);
+  }
+
+  bool get isProviderFeeHigh {
+    final fee = fees?.boltzFee;
+    if (fee == null) return false;
+    return isHighProviderFee(amountSat: amountSat, feeSat: fee);
   }
 }
 

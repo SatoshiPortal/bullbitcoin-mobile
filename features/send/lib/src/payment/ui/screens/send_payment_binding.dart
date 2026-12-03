@@ -1008,17 +1008,19 @@ final class _SendPaymentSession {
       totalEquivalent: fee == null ? null : fiat(state, sats + fee),
       error: state.failure == null ? null : const _SendError(),
       feeWarning:
-          state.showFeeWarning || state.isUnconfidentialLiquidDestination
+          state.showFeeWarning ||
+              state.showProviderFeeWarning ||
+              state.isUnconfidentialLiquidDestination
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: BullSpacing.sm,
               children: [
                 if (state.isUnconfidentialLiquidDestination)
                   const _UnconfidentialLiquidWarning(),
-                if (state.showFeeWarning &&
-                    state.isUnconfidentialLiquidDestination)
-                  const Gap(BullSpacing.sm),
                 if (state.showFeeWarning)
                   _HighFeeWarning(state.getFeeAsPercentOfAmount()),
+                if (state.showProviderFeeWarning)
+                  _HighProviderFeeWarning(state.providerFeePercent),
               ],
             )
           : null,

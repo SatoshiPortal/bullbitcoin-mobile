@@ -6,8 +6,8 @@ use super::{
 };
 use crate::client::no_redirect_client;
 use crate::util::{
-    bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https, get_electrum_configs,
-    strip_protocol_prefix, HTTP_TIMEOUT,
+    bitcoin_lockup_amount, bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https,
+    get_electrum_configs, strip_protocol_prefix, HTTP_TIMEOUT,
 };
 use boltz_client::util::secrets::{Preimage, SwapMasterKey as BoltzSwapMasterKey};
 use std::str::FromStr;
@@ -359,6 +359,32 @@ impl BtcLnSwap {
                 .then_some(create_swap_response.onchain_amount),
         ))
     }
+    /// Sats in the confirmed lockup output of this swap as the user's own
+    /// Electrum server reports it, or `None` while none is visible. Never asks
+    /// Boltz.
+    pub async fn lockup_amount(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Option<u64>, BoltzError> {
+        let all_chains: AllChains = self.network.into();
+        let bitcoin_chain = match all_chains {
+            AllChains::Bitcoin(inner_chain) => inner_chain,
+            _ => {
+                return Err(BoltzError::new(
+                    "ChainType".to_string(),
+                    "Expected Bitcoin chain but got Liquid chain".to_string(),
+                ))
+            }
+        };
+        let swap_script: BtcSwapScript = self.swap_script.clone().try_into()?;
+        bitcoin_lockup_amount(
+            bitcoin_chain,
+            electrum_settings,
+            &self.electrum_url,
+            &swap_script,
+        )
+        .await
+    }
     /// Used to claim a reverse swap.
     pub async fn claim(
         &self,
@@ -375,6 +401,9 @@ impl BtcLnSwap {
         } else {
             ()
         }
+        let expected_amount = self
+            .expected_onchain_amount
+            .ok_or_else(BoltzError::missing_expected_amount)?;
         let id: String = self.id.clone();
         let all_chains: AllChains = self.network.into();
         let bitcoin_chain = match all_chains {
@@ -409,9 +438,7 @@ impl BtcLnSwap {
                 Ok(result) => result,
                 Err(e) => return Err(e.into()),
             };
-            if let Some(expected_amount) = self.expected_onchain_amount {
-                tx.validate_lockup_amount(expected_amount)?;
-            }
+            tx.validate_lockup_amount(expected_amount)?;
             let ckp: Keypair = self.keys.clone().try_into()?;
             let preimage: Preimage = self.preimage.clone().try_into()?;
             let signed: Transaction = match tx
@@ -716,5 +743,54 @@ fn extract_id(response: Value) -> Result<String, BoltzError> {
             "BoltzApi".to_string(),
             "TxId not found in boltz response".to_string(),
         )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_claim_without_an_expected_amount_is_refused_before_any_network_call() {
+        let swap = BtcLnSwap::new(
+            "swap".to_string(),
+            SwapType::Reverse,
+            Chain::Bitcoin,
+            KeyPair {
+                secret_key: "5207026dc10ed9e698a210fa33eda0593cc33e02ef9179627c87717b11db70ed"
+                    .to_string(),
+                public_key: "037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542"
+                    .to_string(),
+            },
+            0,
+            PreImage {
+                value: String::new(),
+                sha256: "b2e3a7b04d8da12d66d7675e8b49cd9eb0aacb678906ae6041c841afdad18afa"
+                    .to_string(),
+                hash160: "afb3f5c2b0a81fa6b5fddaa59f860aee631673f9".to_string(),
+            },
+            BtcSwapScriptStr::new(
+                SwapType::Reverse,
+                None,
+                String::new(),
+                String::new(),
+                0,
+                String::new(),
+                None,
+            ),
+            String::new(),
+            String::new(),
+            1_000,
+            "127.0.0.1:1".to_string(),
+            "http://127.0.0.1:1/v2".to_string(),
+            None,
+        );
+
+        let error = swap
+            .claim(String::new(), TxFee::Absolute(100), true, None)
+            .await
+            .unwrap_err();
+
+        assert_eq!(error.kind, "MissingExpectedAmount");
     }
 }

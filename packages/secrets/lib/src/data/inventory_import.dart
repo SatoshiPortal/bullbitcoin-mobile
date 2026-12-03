@@ -25,7 +25,10 @@ const _fresh = 'fresh-v1/secrets';
 const _importedWithAccess = 'split-v1/secrets/access-v2';
 const _freshWithAccess = 'fresh-v1/secrets/access-v2';
 
-/// Receipts a retirement accepts: access reconciled into the encrypted store.
+/// Receipts a retirement accepts: the source-wallet access policy was evaluated
+/// and its result reconciled into the encrypted store. This does not mean a
+/// credential was imported: a source with no wallet row imports a clean access
+/// state, and the receipt must still not schedule a keychain reconciliation.
 const importedWithAccessReceipt = _importedWithAccess;
 const freshWithAccessReceipt = _freshWithAccess;
 
@@ -362,7 +365,7 @@ final class _PreparedInventory implements PreparedOwner {
         if (secretIds case Err(:final failure)) return Err(failure);
 
         // The iOS keychain may survive a reinstall. Only import its access
-        // protection when there is a wallet to protect.
+        // protection when the source held a wallet row, whatever its class.
         _LegacyAccessSnapshot access = (
           pin: null,
           failedAttempts: 0,
@@ -468,23 +471,35 @@ final class _PreparedInventory implements PreparedOwner {
       if (legacy.userVersion != source.schemaVersion) {
         throw const _WrongSchema();
       }
-      // Keep original stored values, including unknown enum text and the
-      // spelling of descriptors and timestamps. Never reconstruct a wallet.
-      final walletCount = await _copy(
+      // One read transaction covers the source count, the shared partition and
+      // the copied rows: the classification cannot disagree with what is
+      // copied, and every source wallet is accounted for exactly once.
+      final sourceWallets =
+          legacy
+                  .select('SELECT COUNT(*) AS total FROM wallet_metadatas')
+                  .single['total']
+              as int;
+      final LegacyWalletPartition partition;
+      try {
+        partition = readLegacyWalletPartition(legacy);
+      } on FormatException {
+        // Unreadable evidence fails closed: no wallet is promoted.
+        throw const _VerificationRejected();
+      }
+      if (partition.classes.length != sourceWallets) {
+        throw const _VerificationRejected();
+      }
+      final imported = await _copyAdmittedWallets(
         legacy,
-        destination: 'wallets',
-        columns:
-            'id,secret_fingerprint,master_fingerprint,signer,network,xpub,'
-            'external_descriptor,internal_descriptor,label,birthday,is_default',
-        query: '''
-          SELECT id, CASE WHEN signer = 'local' THEN master_fingerprint END,
-                 master_fingerprint, signer, network, xpub,
-                 external_public_descriptor, internal_public_descriptor,
-                 label, birthday, is_default
-          FROM wallet_metadatas ORDER BY id
-        ''',
-        order: 'id',
+        partition.admittedIds,
       );
+      if (imported != partition.admittedIds.length ||
+          sourceWallets !=
+              imported +
+                  partition.excludedIds.length +
+                  partition.quarantinedIds.length) {
+        throw const _VerificationRejected();
+      }
       await _copy(
         legacy,
         destination: 'derivations',
@@ -495,10 +510,46 @@ final class _PreparedInventory implements PreparedOwner {
         ''',
         order: 'parent_fingerprint,path',
       );
-      return walletCount > 0;
+      // Access protection follows the source wallet rows, admitted or not: an
+      // install that only held excluded or quarantined wallets still chose a
+      // PIN, and losing it here would lock nothing but hide its history.
+      return sourceWallets > 0;
     } finally {
       legacy.close();
     }
+  }
+
+  /// Copies only the wallets the shared partition admits, keeping original
+  /// stored values, including unknown enum text and the spelling of
+  /// descriptors and timestamps. Ids are bound, never interpolated, and each
+  /// copied row is verified against its source row.
+  Future<int> _copyAdmittedWallets(
+    Database legacy,
+    Set<String> admittedIds,
+  ) async {
+    const columns =
+        'id,secret_fingerprint,master_fingerprint,signer,network,xpub,'
+        'external_descriptor,internal_descriptor,label,birthday,is_default';
+    final ids = admittedIds.toList()..sort();
+    // SQLite has no empty IN list: no admitted wallet copies no row.
+    final rows = ids.isEmpty
+        ? <Row>[]
+        : legacy.select(
+            'SELECT id, CASE WHEN signer = \'local\' THEN master_fingerprint '
+            'END, master_fingerprint, signer, network, xpub, '
+            'external_public_descriptor, internal_public_descriptor, '
+            'label, birthday, is_default FROM wallet_metadatas '
+            'WHERE id IN (${List.filled(ids.length, '?').join(',')}) '
+            'ORDER BY id',
+            ids,
+          );
+    await _insertAndVerify(
+      rows,
+      destination: 'wallets',
+      columns: columns,
+      order: 'id',
+    );
+    return rows.length;
   }
 
   Future<int> _copy(
@@ -509,7 +560,24 @@ final class _PreparedInventory implements PreparedOwner {
     required String order,
   }) async {
     final rows = legacy.select(query);
-    final placeholders = List.filled(rows.columnNames.length, '?').join(',');
+    await _insertAndVerify(
+      rows,
+      destination: destination,
+      columns: columns,
+      order: order,
+    );
+    return rows.length;
+  }
+
+  /// Inserts [rows] verbatim, then re-reads the destination to prove no value
+  /// was rewritten.
+  Future<void> _insertAndVerify(
+    List<Row> rows, {
+    required String destination,
+    required String columns,
+    required String order,
+  }) async {
+    final placeholders = List.filled(columns.split(',').length, '?').join(',');
     for (final row in rows) {
       await _database.customStatement(
         'INSERT INTO $destination ($columns) VALUES ($placeholders)',
@@ -530,7 +598,6 @@ final class _PreparedInventory implements PreparedOwner {
       }
       if (original.moveNext()) throw const _VerificationRejected();
     }
-    return rows.length;
   }
 
   Future<Result<Set<String>, LegacyImportFailure>> _storedSecretIds() async {

@@ -122,9 +122,75 @@ pub(crate) async fn liquid_tip_height(
     Ok(client.get_tip_height().await?)
 }
 
+/// Sats in the confirmed Bitcoin lockup output of `script` as the user's own
+/// Electrum server reports it, or `None` while none is visible. Never asks
+/// Boltz.
+pub(crate) async fn bitcoin_lockup_amount(
+    chain: boltz_client::network::BitcoinChain,
+    electrum_settings: Option<crate::api::types::ElectrumSettings>,
+    default_electrum_url: &str,
+    script: &boltz_client::BtcSwapScript,
+) -> Result<Option<u64>, crate::api::error::BoltzError> {
+    let (url, tls, validate_domain, timeout) =
+        get_electrum_configs(electrum_settings, default_electrum_url);
+    let client = boltz_client::network::electrum::ElectrumBitcoinClient::new(
+        chain,
+        &url,
+        tls,
+        validate_domain,
+        timeout,
+    )?;
+    let utxos = script.fetch_confirmed_utxos(&client).await?;
+    Ok(utxos.first().map(|(_, output)| output.value.to_sat()))
+}
+
+/// The Liquid Electrum client reports an address nothing was ever sent to as
+/// this error rather than as an empty result.
+fn is_empty_history(error: &boltz_client::error::Error) -> bool {
+    matches!(error, boltz_client::error::Error::Protocol(message) if message == "No Transaction History")
+}
+
+/// Sats in the Liquid lockup output of `script` as the user's own Electrum
+/// server reports it, unblinded with the swap's blinding key, or `None` while
+/// none is visible. Never asks Boltz.
+pub(crate) async fn liquid_lockup_amount(
+    chain: boltz_client::network::LiquidChain,
+    electrum_settings: Option<crate::api::types::ElectrumSettings>,
+    default_electrum_url: &str,
+    script: &boltz_client::LBtcSwapScript,
+) -> Result<Option<u64>, crate::api::error::BoltzError> {
+    use crate::api::error::BoltzError;
+    use boltz_client::elements::secp256k1_zkp::Secp256k1;
+    let (url, tls, validate_domain, timeout) =
+        get_electrum_configs(electrum_settings, default_electrum_url);
+    let client = boltz_client::network::electrum::ElectrumLiquidClient::new(
+        chain,
+        &url,
+        tls,
+        validate_domain,
+        timeout,
+    )?;
+    let output = match script.fetch_utxo(&client).await {
+        Ok(Some((_, output))) => output,
+        Ok(None) => return Ok(None),
+        Err(error) if is_empty_history(&error) => return Ok(None),
+        Err(error) => return Err(error.into()),
+    };
+    let secrets = output
+        .unblind(&Secp256k1::new(), script.blinding_key.secret_key())
+        .map_err(|error| BoltzError::new("Protocol".to_string(), error.to_string()))?;
+    if secrets.asset != chain.bitcoin() {
+        return Err(BoltzError::new(
+            "Protocol".to_string(),
+            "Lockup asset is not bitcoin".to_string(),
+        ));
+    }
+    Ok(Some(secrets.value))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{ensure_boltz_url, force_https, get_electrum_configs};
+    use super::{ensure_boltz_url, force_https, get_electrum_configs, is_empty_history};
     use crate::api::types::ElectrumSettings;
     use boltz_client::network::{electrum::ElectrumBitcoinClient, BitcoinChain};
     use std::io::Read;
@@ -166,6 +232,20 @@ mod tests {
         ));
 
         server.join().unwrap()
+    }
+
+    #[test]
+    fn only_an_unfunded_address_counts_as_empty_history() {
+        use boltz_client::error::Error;
+        assert!(is_empty_history(&Error::Protocol(
+            "No Transaction History".to_string()
+        )));
+        assert!(!is_empty_history(&Error::Protocol(
+            "Lockup amount mismatch".to_string()
+        )));
+        assert!(!is_empty_history(&Error::Generic(
+            "No Transaction History".to_string()
+        )));
     }
 
     #[test]

@@ -95,5 +95,10 @@
   "receiveRecipientMessageHint": "Facultatif, visible par le payeur",
   "receiveVerifyBitbox": "Vérifier sur BitBox",
   "receiveFeeDetails": "Détail des frais",
-  "receivePayjoinQrBadge": "Payjoin"
+  "receivePayjoinQrBadge": "Payjoin",
+  "receiveHighProviderFeeWarning": "Les frais du fournisseur de swaps sont élevés",
+  "receiveHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude.",
+  "receiveHighFeeWarning": "Avertissement de frais élevés",
+  "receiveHighFeeWarningDescription": "Les frais totaux représentent {feePercent} % du montant reçu",
+  "receiveShowInvoiceAnyway": "Afficher la facture quand même"
 }

@@ -8,6 +8,7 @@ import 'package:secrets/secrets.dart';
 import '../presentation/swap_rescue_cubit.dart';
 import '../presentation/swaps_failure_l10n.dart';
 
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -64,11 +65,31 @@ class SwapRescueDetailsScreen extends StatelessWidget {
                                 ? context.loc.coreSwapsStatusPending
                                 : context.loc.coreSwapsStatusCompleted,
                           ),
-                          if (swap.amountSat > 0)
+                          BullDetailsTableItem(
+                            label: context.loc.swapRescueAmountLabel,
+                            displayValue: swap.amountSat > 0
+                                ? FormatAmount.sats(swap.amountSat)
+                                : context.loc.swapRescueAmountUnknown,
+                          ),
+                          if (swap.claimsProviderLockup) ...[
                             BullDetailsTableItem(
-                              label: context.loc.swapRescueAmountLabel,
-                              displayValue: FormatAmount.sats(swap.amountSat),
+                              label: context.loc.swapRescueProviderLockupLabel,
+                              displayValue: _lockupValue(
+                                context,
+                                state,
+                                state.lockup.providerLockupSat,
+                              ),
                             ),
+                            if (swap.kind == RestoredSwapKind.crossChain)
+                              BullDetailsTableItem(
+                                label: context.loc.swapRescueOwnLockupLabel,
+                                displayValue: _lockupValue(
+                                  context,
+                                  state,
+                                  state.lockup.ownLockupSat,
+                                ),
+                              ),
+                          ],
                           BullDetailsTableItem(
                             label: context.loc.swapRescueRouteLabel,
                             displayValue: '${swap.fromAsset} → ${swap.toAsset}',
@@ -88,11 +109,40 @@ class SwapRescueDetailsScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (state.lockupCheck != RescueAmountCheck.ok) ...[
+                        const Gap(16),
+                        BullInfoCard(
+                          title: state.lockupCheck == RescueAmountCheck.short
+                              ? context.loc.swapRescueShortLockupWarning
+                              : context.loc.swapRescueUnverifiedLockupWarning,
+                          description:
+                              state.lockupCheck == RescueAmountCheck.short
+                              ? context
+                                    .loc
+                                    .swapRescueShortLockupWarningDescription
+                              : context
+                                    .loc
+                                    .swapRescueUnverifiedLockupWarningDescription,
+                          tagColor: context.appColors.error,
+                          bgColor: context.appColors.errorContainer,
+                        ),
+                      ],
                       const Gap(24),
                       _WalletSelector(state: state),
                       const Gap(24),
+                      if (state.lockupStatus ==
+                          SwapRescueLockupStatus.unavailable) ...[
+                        BullButton.secondary(
+                          label: context.loc.swapRescueRetryLockup,
+                          onPressed: () =>
+                              context.read<SwapRescueCubit>().loadLockup(),
+                        ),
+                        const Gap(12),
+                      ],
                       BullButton.primary(
-                        label: context.loc.swapRescueButton,
+                        label: state.lockupCheck != RescueAmountCheck.ok
+                            ? context.loc.swapRescueAnywayButton
+                            : context.loc.swapRescueButton,
                         onPressed: (!restorable.isRescuable || !state.canRescue)
                             ? null
                             : () => context.read<SwapRescueCubit>().rescue(),
@@ -106,6 +156,17 @@ class SwapRescueDetailsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _lockupValue(BuildContext context, SwapRescueState state, int? sats) {
+    if (sats != null) return FormatAmount.sats(sats);
+    return switch (state.lockupStatus) {
+      SwapRescueLockupStatus.loading => '…',
+      SwapRescueLockupStatus.unavailable =>
+        context.loc.swapRescueLockupUnavailable,
+      SwapRescueLockupStatus.loaded || SwapRescueLockupStatus.notNeeded =>
+        context.loc.swapRescueLockupNotVisible,
+    };
   }
 
   String _kindLabel(BuildContext context, RestoredSwapKind kind) {

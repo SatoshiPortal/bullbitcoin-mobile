@@ -64,6 +64,37 @@ class RestoredSwap {
       status == SwapStatus.failed ||
       status == SwapStatus.expired ||
       status == SwapStatus.refunded;
+
+  bool get claimsProviderLockup =>
+      kind != RestoredSwapKind.lightningSend && !isRefundAction;
+
+  int? expectedLockupSat({required int? seenOnChainSat}) {
+    if (!claimsProviderLockup) return null;
+    return seenOnChainSat ?? (amountSat > 0 ? amountSat : null);
+  }
+}
+
+enum RescueAmountCheck { ok, short, unverified }
+
+class RescueLockupAmounts {
+  final int? providerLockupSat;
+
+  final int? ownLockupSat;
+
+  const RescueLockupAmounts({this.providerLockupSat, this.ownLockupSat});
+
+  RescueAmountCheck check({required int statedSat, required bool isChainSwap}) {
+    final claimed = providerLockupSat ?? (statedSat > 0 ? statedSat : null);
+    if (claimed == null) return RescueAmountCheck.ok;
+    final own = ownLockupSat;
+    if (own != null) {
+      return (own - claimed) * 100 > own * SwapFeePercent.highTotalFeePercent
+          ? RescueAmountCheck.short
+          : RescueAmountCheck.ok;
+    }
+    if (isChainSwap) return RescueAmountCheck.unverified;
+    return claimed < statedSat ? RescueAmountCheck.short : RescueAmountCheck.ok;
+  }
 }
 
 /// A restored swap paired with whether it is already stored locally.

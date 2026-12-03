@@ -95,5 +95,10 @@
   "receiveEditAmount": "Editar monto",
   "receiveRecipientMessageHint": "Opcional, visible para quien paga",
   "receiveVerifyBitbox": "Verificar en BitBox",
-  "receiveFeeDetails": "Detalle de las comisiones"
+  "receiveFeeDetails": "Detalle de las comisiones",
+  "receiveHighProviderFeeWarning": "La comisión del proveedor de intercambio es alta",
+  "receiveHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
+  "receiveHighFeeWarning": "Advertencia de comisión alta",
+  "receiveHighFeeWarningDescription": "La comisión total es el {feePercent}% del monto que recibes",
+  "receiveShowInvoiceAnyway": "Mostrar la factura de todos modos"
 }

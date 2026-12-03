@@ -178,7 +178,13 @@ final class WriterSession {
         if (operation case final WriterSyncSpendObservation observer) {
           observer.trackSpendTransactions(tracked);
         }
-        gates.requireValidation(key);
+        // A pass over part of the wallet proves nothing about the rest: only
+        // a whole-wallet pass may ask every tracked spend to be seen again.
+        final partial = switch (operation) {
+          WriterSyncCoverage(:final coversPartOfWallet) => coversPartOfWallet,
+          _ => false,
+        };
+        if (!partial) gates.requireValidation(key);
       } finally {
         gates.close();
       }
@@ -219,10 +225,24 @@ final class WriterSession {
         when key.network is BitcoinNetwork) {
       final observed = openSpendGate();
       try {
-        observed.observed(descriptor, expectedGeneration, {
-          ...observedSpendTransactions,
-          ...settledSpendTransactions,
-        }, inputs: spendTransactionInputs);
+        // A whole-wallet pass already started every spend from nothing. A
+        // pass over part of the wallet did not, so a spend it left missing
+        // from the canonical wallet must stop relying on an older sighting.
+        final withdrawn = switch (operation) {
+          WriterSyncCoverage(
+            coversPartOfWallet: true,
+            :final absentSpendTransactions,
+          ) =>
+            absentSpendTransactions,
+          _ => const <String>{},
+        };
+        observed.observed(
+          descriptor,
+          expectedGeneration,
+          {...observedSpendTransactions, ...settledSpendTransactions},
+          inputs: spendTransactionInputs,
+          withdrawn: withdrawn,
+        );
       } finally {
         observed.close();
       }

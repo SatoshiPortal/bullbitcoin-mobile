@@ -84,6 +84,12 @@ final class AutoswapFeeLimitExceededFailure extends AutoswapFailure {
   });
 }
 
+final class AutoswapProviderFeeTooHighFailure extends AutoswapFailure {
+  final double feePercent;
+
+  const AutoswapProviderFeeTooHighFailure({required this.feePercent});
+}
+
 final class AutoswapProviderFailure extends AutoswapFailure {
   const AutoswapProviderFailure([super.logMessage]);
 }

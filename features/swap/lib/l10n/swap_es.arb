@@ -252,5 +252,20 @@
   "swapHomeLightningToLiquid": "Lightning → L-BTC",
   "swapHomeLightningToBitcoin": "Lightning → BTC",
   "swapHomeLiquidToLightning": "L-BTC → Lightning",
-  "swapHomeBitcoinToLightning": "BTC → Lightning"
+  "swapHomeBitcoinToLightning": "BTC → Lightning",
+  "swapHighProviderFeeWarning": "La comisión del proveedor de intercambio es alta",
+  "swapHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
+  "swapHighFeeWarning": "Advertencia de comisión alta",
+  "swapHighFeeWarningDescription": "La comisión total es el {feePercent}% del monto que envías",
+  "swapRescueProviderLockupLabel": "Bloqueado para ti",
+  "swapRescueOwnLockupLabel": "Bloqueaste",
+  "swapRescueLockupNotVisible": "Aún no visible",
+  "swapRescueLockupUnavailable": "No se pudo leer",
+  "swapRescueAmountUnknown": "Desconocido",
+  "swapRescueRetryLockup": "Comprobar el monto de nuevo",
+  "swapRescueShortLockupWarning": "El monto es menor de lo esperado",
+  "swapRescueShortLockupWarningDescription": "El proveedor de intercambio bloqueó menos de lo esperado. Restaura solo si aceptas recibir el monto mostrado.",
+  "swapRescueAnywayButton": "Restaurar de todos modos",
+  "swapRescueUnverifiedLockupWarning": "No se pudo comprobar el monto",
+  "swapRescueUnverifiedLockupWarningDescription": "No se pudo leer tu propio bloqueo, así que no se puede comparar con el monto a recibir. Restaura solo si el monto mostrado es el que esperas."
 }

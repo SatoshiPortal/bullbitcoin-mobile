@@ -1986,6 +1986,21 @@ class SendConfirmScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                    if ((isLnSwap || isChainSwap) &&
+                        context.select(
+                          (SendCubit cubit) =>
+                              cubit.state.showProviderFeeWarning,
+                        )) ...[
+                      const Gap(16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _HighProviderFeeWarning(
+                          context.select(
+                            (SendCubit cubit) => cubit.state.providerFeePercent,
+                          ),
+                        ),
+                      ),
+                    ],
                     if (isUnconfidentialLiquidDestination) ...[
                       const Gap(16),
                       const _UnconfidentialLiquidWarning(),
@@ -2108,6 +2123,23 @@ class _HighFeeWarning extends StatelessWidget {
     return BullInfoCard(
       title: context.loc.sendHighFeeWarning,
       description: context.loc.sendHighFeeWarningDescription(
+        feePercent.toStringAsFixed(2),
+      ),
+      tagColor: context.appColors.error,
+      bgColor: context.appColors.errorContainer,
+    );
+  }
+}
+
+class _HighProviderFeeWarning extends StatelessWidget {
+  final double feePercent;
+  const _HighProviderFeeWarning(this.feePercent);
+
+  @override
+  Widget build(BuildContext context) {
+    return BullInfoCard(
+      title: context.loc.sendHighProviderFeeWarning,
+      description: context.loc.sendHighProviderFeeWarningDescription(
         feePercent.toStringAsFixed(2),
       ),
       tagColor: context.appColors.error,

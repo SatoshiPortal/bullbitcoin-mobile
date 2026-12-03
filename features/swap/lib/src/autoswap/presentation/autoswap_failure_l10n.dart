@@ -32,6 +32,7 @@ extension AutoswapFailureL10n on AutoswapFailure {
         AutoswapUnsupportedWalletFailure() ||
         AutoswapInsufficientBalanceFailure() ||
         AutoswapFeeLimitExceededFailure() ||
+        AutoswapProviderFeeTooHighFailure() ||
         AutoswapProviderFailure() ||
         AutoswapExecutionFailure() ||
         AutoswapPendingFailure() ||

@@ -42,7 +42,5 @@
   "notificationsTitle": "জাননী",
   "wizardBackgroundTasksDescription": "এপ বন্ধ থাকিলেও পেমেণ্ট পৰীক্ষা কৰে।",
   "wizardNotificationsDescription": "পেমেণ্ট আহিলে জানক।",
-  "wizardSavingPreferences": "আপোনাৰ পছন্দসমূহ সংৰক্ষণ কৰি থকা হৈছে…",
-  "wizardStartingWallet": "আপোনাৰ ৱালেট আৰম্ভ কৰি থকা হৈছে…",
   "wizardSaveFailed": "আপোনাৰ পছন্দসমূহ সংৰক্ষণ কৰিব পৰা নগ’ল।"
 }

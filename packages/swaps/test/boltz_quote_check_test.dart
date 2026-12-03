@@ -99,16 +99,22 @@ void main() {
   });
 
   group('reverse swap', () {
-    String? check({int invoice = 80000, int? onchain}) => reverseQuoteMismatch(
-      invoiceSat: invoice,
-      onchainAmount: onchain,
-      outAmount: 80000,
-      percentage: 0.25,
-      lockupFee: 400,
-    );
+    String? check({int invoice = 80000, int? shown, int? onchain}) =>
+        reverseQuoteMismatch(
+          invoiceSat: invoice,
+          shownSat: shown ?? invoice,
+          onchainAmount: onchain,
+          outAmount: 80000,
+          percentage: 0.25,
+          lockupFee: 400,
+        );
 
     test('our amount and a lockup within the quoted fees pass', () {
       expect(check(onchain: 80000 - 200 - 400), isNull);
+    });
+
+    test('an invoice the app would show with another amount is refused', () {
+      expect(check(shown: 0, onchain: 80000 - 200 - 400), 'invoice amount');
     });
 
     test('an invoice for another amount is refused', () {

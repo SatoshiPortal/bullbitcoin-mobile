@@ -9,35 +9,50 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum SwapRescueStatus { loading, ready, rescuing, success, error }
 
+enum SwapRescueLockupStatus { notNeeded, loading, loaded, unavailable }
+
 class SwapRescueState {
   final SwapRescueStatus status;
   final List<WalletRegistration> wallets;
   final String? selectedWalletId;
   final SwapsFailure? error;
+  final SwapRescueLockupStatus lockupStatus;
+  final RescueLockupAmounts lockup;
+  final RescueAmountCheck lockupCheck;
 
   const SwapRescueState({
     this.status = SwapRescueStatus.loading,
     this.wallets = const [],
     this.selectedWalletId,
     this.error,
+    this.lockupStatus = SwapRescueLockupStatus.notNeeded,
+    this.lockup = const RescueLockupAmounts(),
+    this.lockupCheck = RescueAmountCheck.ok,
   });
 
   bool get canRescue =>
       selectedWalletId != null &&
       status != SwapRescueStatus.rescuing &&
-      status != SwapRescueStatus.success;
+      status != SwapRescueStatus.success &&
+      lockupStatus != SwapRescueLockupStatus.loading;
 
   SwapRescueState copyWith({
     SwapRescueStatus? status,
     List<WalletRegistration>? wallets,
     String? selectedWalletId,
     SwapsFailure? error,
+    SwapRescueLockupStatus? lockupStatus,
+    RescueLockupAmounts? lockup,
+    RescueAmountCheck? lockupCheck,
   }) {
     return SwapRescueState(
       status: status ?? this.status,
       wallets: wallets ?? this.wallets,
       selectedWalletId: selectedWalletId ?? this.selectedWalletId,
       error: error,
+      lockupStatus: lockupStatus ?? this.lockupStatus,
+      lockup: lockup ?? this.lockup,
+      lockupCheck: lockupCheck ?? this.lockupCheck,
     );
   }
 }
@@ -45,14 +60,48 @@ class SwapRescueState {
 class SwapRescueCubit extends Cubit<SwapRescueState> {
   final RescueSwapUsecase _rescueSwapUsecase;
   final GetSwapRescueWalletsUsecase _getRescueWalletsUsecase;
+  final GetRescueLockupAmountsUsecase _getLockupAmountsUsecase;
   final RestoredSwap _restored;
 
   SwapRescueCubit({
     required this._rescueSwapUsecase,
     required this._getRescueWalletsUsecase,
+    required this._getLockupAmountsUsecase,
     required this._restored,
   }) : super(const SwapRescueState()) {
     _loadWallets();
+    loadLockup();
+  }
+
+  Future<void> loadLockup() async {
+    if (!_restored.claimsProviderLockup) return;
+    emit(state.copyWith(lockupStatus: SwapRescueLockupStatus.loading));
+    final result = await _getLockupAmountsUsecase.execute(_restored);
+    if (isClosed) return;
+    switch (result) {
+      case Ok(:final value):
+        emit(
+          state.copyWith(
+            lockupStatus: SwapRescueLockupStatus.loaded,
+            lockup: value,
+            lockupCheck: value.check(
+              statedSat: _restored.amountSat,
+              isChainSwap: _restored.kind == RestoredSwapKind.crossChain,
+            ),
+          ),
+        );
+      case Err(:final failure):
+        log.warning('SWAPS: rescue lockup read failed: ${failure.runtimeType}');
+        emit(
+          state.copyWith(
+            lockupStatus: SwapRescueLockupStatus.unavailable,
+            lockupCheck: const RescueLockupAmounts().check(
+              statedSat: _restored.amountSat,
+              isChainSwap: _restored.kind == RestoredSwapKind.crossChain,
+            ),
+          ),
+        );
+    }
   }
 
   Future<void> _loadWallets() async {
@@ -89,6 +138,7 @@ class SwapRescueCubit extends Cubit<SwapRescueState> {
     final result = await _rescueSwapUsecase.execute(
       restored: _restored,
       selectedWalletId: walletId,
+      confirmedLockupSat: state.lockup.providerLockupSat,
     );
     if (isClosed) return;
     switch (result) {

@@ -39,6 +39,7 @@ class Swaps extends Table {
   IntColumn get claimFees => integer().nullable()();
   IntColumn get refundFees => integer().nullable()();
   IntColumn get serverNetworkFees => integer().nullable()();
+  IntColumn get expectedOnchainAmount => integer().nullable()();
   BoolColumn get wasDirectPayment =>
       boolean().withDefault(const Constant(false))();
   BoolColumn get recovered => boolean().withDefault(const Constant(false))();

@@ -43,7 +43,5 @@
   "notificationsTitle": "Ilmoitukset",
   "wizardBackgroundTasksDescription": "Tarkistaa maksut, kun sovellus on suljettu.",
   "wizardNotificationsDescription": "Tiedät, kun maksu saapuu.",
-  "wizardSavingPreferences": "Tallennetaan asetuksia…",
-  "wizardStartingWallet": "Käynnistetään lompakkoa…",
   "wizardSaveFailed": "Asetuksia ei voitu tallentaa."
 }

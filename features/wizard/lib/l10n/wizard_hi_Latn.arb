@@ -110,7 +110,5 @@
   "notificationsTitle": "Notifications",
   "wizardBackgroundTasksDescription": "App band hone par payment check karta hai.",
   "wizardNotificationsDescription": "Payment aane par jaanein.",
-  "wizardSavingPreferences": "Aapki preferences save ho rahi hain…",
-  "wizardStartingWallet": "Aapka wallet shuru ho raha hai…",
   "wizardSaveFailed": "Aapki preferences save nahi ho paayin."
 }

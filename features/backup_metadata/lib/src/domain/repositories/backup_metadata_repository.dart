@@ -10,9 +10,16 @@ import '../entities/discovered_backup.dart';
 import '../ports/backup_secrets_port.dart';
 
 abstract interface class BackupMetadataRepository {
+  /// Writes a backup of the selected wallets.
+  ///
+  /// [automatic] is the intent of the run: a failure of an automatic run may
+  /// announce itself once per incident, while a failure the user asked for
+  /// never does. A completed run that saves every included wallet clears the
+  /// announcement latch, whichever intent it had.
   @useResult
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
+    bool automatic = false,
   });
 
   @useResult
