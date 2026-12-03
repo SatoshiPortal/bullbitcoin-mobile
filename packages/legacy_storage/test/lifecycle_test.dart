@@ -52,6 +52,31 @@ void main() {
     },
   );
 
+  test('contention is reported as busy so callers can defer', () async {
+    // Every acquisition resolves its own native symbols before locking. Reading
+    // errno only after a failed flock can observe a value another lookup wrote
+    // meanwhile: callers map 'busy' to a retryable deferral and every other
+    // reason to an unavailable store, so a misread errno would silently turn
+    // contention into a failure that never resolves.
+    final first = await gate.acquire(exclusive: true, timeout: Duration.zero);
+    try {
+      for (var attempt = 0; attempt < 64; attempt++) {
+        await expectLater(
+          gate.acquire(exclusive: false, timeout: Duration.zero),
+          throwsA(
+            isA<LifecycleException>().having(
+              (error) => error.reason,
+              'reason',
+              'busy',
+            ),
+          ),
+        );
+      }
+    } finally {
+      await first.close();
+    }
+  });
+
   test('separate process contends and SIGKILL releases its lease', () async {
     final child = await Process.start(dartExecutable, [
       'run',
