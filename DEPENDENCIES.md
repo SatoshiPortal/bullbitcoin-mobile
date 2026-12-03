@@ -302,12 +302,12 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 
 | Declaration | Repository | Ref / revision | Repository subdirectory |
 | --- | --- | --- | --- |
-| `Dart: bb_mobile / bolt11_decoder (runtime)` | `https://github.com/fusion44/dart_bolt11_decoder` | `f5deec21fb0ac2ee507de1f683344b03f8cc92a3` | — |
+| `Dart: bb_mobile / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |
 | `Dart: bb_mobile / ur (runtime)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
 | `Dart: rust_bindings / bdk_dart (runtime)` | `https://github.com/SatoshiPortal/bdk-dart` | `5dc0c9a0f46a5c7356a523035f8bb0b43b2bba26` | — |
 | `Dart: signers / ledger_bitcoin (runtime)` | `https://github.com/SatoshiPortal/ledger-flutter-plus-plugins` | `d71f36e95a763491adab95fc1f5abf86f532ac4e` | `packages/ledger-bitcoin` |
 | `Dart: signers / ur (runtime)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
-| `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/fusion44/dart_bolt11_decoder` | `f5deec21fb0ac2ee507de1f683344b03f8cc92a3` | — |
+| `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |
 | `Rust: bitbox / bitbox-api (runtime)` | `https://github.com/ben-kaufman/bitbox-api-rs` | `9f20d81686fa8321c11586cbdc967cc11f3ab26a` | — |
 | `Rust: boltz / boltz-client (runtime)` | `https://github.com/SatoshiPortal/boltz-rust` | `8efe99d91defd294fd6cd5526154432c647b5b3b` | — |
 | `Rust: dart_bbqr / bbqr (runtime)` | `https://github.com/SatoshiPortal/bbqr-rust.git` | `b1b3a7f7b9901b1ec320542bfd84411a4860033e` | — |

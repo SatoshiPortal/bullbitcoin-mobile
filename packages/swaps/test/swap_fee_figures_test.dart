@@ -5,6 +5,9 @@ import 'package:test/test.dart';
 const _thousandSatInvoice =
     'lnbc10u1p59tufasp53yuqahahgct058zglxvhezp9nyz5fvt2kn2lsl6mg9qgsts8c72spp56hym2dpcyy0878h7q5h4t30cwclp9vd0tqpn4dns0a3mmspzkh9qdqqxqyp2xqcqz95rzjqg2n4jluz7ty6mn96krzje43zm7ylttjvcxcccg99tmm30s6lm4d6zzxeyqq28qqqqqqqqqqqqqqq9gq2y9qyysgqpmw883kkclyxpr2u8mg9pl47909yhtt83pjvt3qz3s9puyf39vdp4ar7zu47r4mfawkc2s99vm292udx9n3s5fnrjyngnsxkxn2l60qpn65s0t';
 
+const _millionSatInvoiceWithEmptyFeatureField =
+    'lnbc10m1p45n5sqdq8w3jhxaqpp5wtxkappzcsrlkmgfs6g0zyct0hkhashh7hsaxz7e65slq9fkx7fssp5qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurs9qrsgqcqzys9qq04n08puy7q2fyfr3v0ljycqmfl9t26a7h4vr4f43l6dj9v3vsc353dda548nxzxrs8w6jpd608e750e3hu5w5mryt84k2cl7upl9xwcq2ul4kx';
+
 void main() {
   Swap chain({
     int? expectedOnchainAmount,
@@ -91,6 +94,33 @@ void main() {
 
       expect(swap.receieveAmount, 85);
       expect(swap.totalFeesSat, 915);
+      expect(swap.showFeeWarning(), isTrue);
+    });
+  });
+
+  group('an invoice carrying a second, empty feature field', () {
+    test('reads as its full amount', () {
+      expect(
+        Swap.invoiceAmountSat(_millionSatInvoiceWithEmptyFeatureField),
+        1_000_000,
+      );
+    });
+
+    test('raises the warning when the provider commits to far less', () {
+      final swap = Swap.lnReceive(
+        id: 'reverse',
+        keyIndex: 0,
+        type: SwapType.lightningToLiquid,
+        status: SwapStatus.pending,
+        network: LiquidNetwork.mainnet,
+        creationTime: DateTime.utc(2026),
+        receiveWalletId: 'w',
+        invoice: _millionSatInvoiceWithEmptyFeatureField,
+        expectedOnchainAmount: 999,
+        fees: const SwapFees(boltzFee: 0, lockupFee: 999_000, claimFee: 0),
+      );
+
+      expect(swap.totalFeesSat, 999_001);
       expect(swap.showFeeWarning(), isTrue);
     });
   });
