@@ -5,4 +5,4 @@ export 'src/foreground_balance_startup.dart'
     show
         ForegroundBalanceContext,
         ForegroundBalanceObservation,
-        ForegroundBalanceReceipt;
+        ForegroundBalanceHandle;

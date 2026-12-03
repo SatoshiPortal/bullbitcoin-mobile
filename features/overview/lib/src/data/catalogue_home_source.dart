@@ -3,7 +3,7 @@ import '../domain/overview_home_source.dart';
 
 /// Projects the mounted catalogue onto Home's read-only view.
 ///
-/// The catalogue stays the owner of membership and receipts: this adapter only
+/// The catalogue stays the owner of membership and its balances: this adapter only
 /// copies the snapshot Home would have read anyway, and every later catalogue
 /// event brings a fresh copy. Home can explicitly retry incomplete membership.
 final class CatalogueHomeSource

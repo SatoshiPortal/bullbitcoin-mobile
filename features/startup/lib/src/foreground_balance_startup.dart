@@ -13,9 +13,29 @@ import 'balance_startup_probe.dart';
 part 'foreground_balance_observation.dart';
 
 typedef _Candidate = ({WalletCatalogueStamp catalogue, int environmentEpoch});
-typedef _Revision = (WalletRevision, WalletLifecycle, int);
 
-/// Owns the first and subsequent local balance demands, not the Sync owner.
+/// A selected wallet Startup observes without loading it: the balances its
+/// owner publishes, the generation they belong to, and the catalogue-bound
+/// local load that fills them. Opening and loading stay separate, so the
+/// observation exists before the first frame is published.
+typedef ForegroundBalanceHandle = ({
+  Observed<WalletBalances> balances,
+  int generation,
+  Future<Result<WalletRevision, SyncFailure>> Function(WalletCatalogueStamp)
+  load,
+});
+
+/// Opens one selected wallet without loading it. [ForegroundBalanceStartup.mount]
+/// wires it to the runtime; a focused test supplies its own handles or holds
+/// the open step.
+typedef ForegroundBalanceOpen =
+    Future<Result<ForegroundBalanceHandle, SyncFailure>> Function(
+      WalletKey key,
+    );
+
+/// Owns the first and subsequent local balance loads, not the Sync owner. It
+/// observes the shared values each opened handle publishes: it never maps a
+/// balance itself and never demands a retained total.
 final class ForegroundBalanceStartup {
   final WalletCatalogueSignal _catalogue;
   final ForegroundSession _session;
@@ -27,48 +47,20 @@ final class ForegroundBalanceStartup {
     WalletCatalogueStamp,
   )
   _select;
+  final ForegroundBalanceOpen _open;
   final Stream<WalletRevisionState> Function() _revisions;
-  final RetainedBalanceDemand? Function(
-    WalletKey,
-    BalanceEnvironment? Function(), {
-    WalletCatalogueStamp? catalogue,
-  })
-  _capture;
-  final Future<Result<WalletRevision, SyncFailure>> Function(
-    RetainedBalanceDemand,
-  )
-  _demand;
-  final Result<BigInt, SyncFailure> Function(
-    WalletCatalogueStamp,
-    WalletRevision,
-  )?
-  _readRetained;
-  final Result<BigInt, SyncFailure> Function(
-    WalletCatalogueStamp,
-    WalletRevision,
-  )?
-  _readForDisplay;
-
-  /// Wake-up only, no value: an exact catalogue frame published a newer
-  /// committed total, so receipts may be promotable now.
-  final Stream<void>? _wakeups;
 
   final _changes = StreamController<void>.broadcast();
   late final observation = ForegroundBalanceObservation._(this);
   ForegroundBalanceContext? _context;
   final _subscriptions = <StreamSubscription<void>>[];
   final _keys = <WalletKey>{};
-  final _queued = <WalletKey>{};
-  final _seen = <WalletKey, _Revision>{};
-  final _versions = <WalletKey, int>{};
-  final _receipts = <WalletKey, ForegroundBalanceReceipt>{};
-
-  /// The receipts still admitted for strict reads. Display keeps a receipt
-  /// after [WalletLifecycle.pendingWrite]; this map does not.
-  final _strictReceipts = <WalletKey, ForegroundBalanceReceipt>{};
+  final _due = <WalletKey>{};
+  final _stale = <WalletKey>{};
+  final _handles = <WalletKey, ForegroundBalanceHandle>{};
+  final _watchers = <WalletKey, StreamSubscription<WalletBalances>>{};
   final _probe = BalanceStartupProbe.enabled ? BalanceStartupProbe() : null;
   _Candidate? _candidate;
-  BalanceEnvironment? _environment;
   var _environmentEpoch = 0;
   var _admitted = false;
   var _awaitingUnprotected = false;
@@ -85,7 +77,10 @@ final class ForegroundBalanceStartup {
     required WalletNativeRuntime Function() runtime,
     required SecretsInventory inventory,
     required Preferences preferences,
+    ForegroundBalanceOpen? open,
   }) {
+    // [open] is a test seam only: it wraps the same runtime handle with a
+    // barrier or a substituted load outcome, and never replaces the wiring.
     final catalog = SecretsWalletCatalog.foreground(inventory);
     return ForegroundBalanceStartup.testing(
       catalogue: inventory.walletCatalogue,
@@ -104,14 +99,19 @@ final class ForegroundBalanceStartup {
         );
       },
       revisions: () => runtime().changes,
-      capture: (key, environment, {catalogue}) => runtime()
-          .captureBalanceDemand(key, environment, catalogue: catalogue),
-      demand: (request) => runtime().demandRetainedBalance(request),
-      readRetained: (catalogue, revision) =>
-          runtime().readRetainedBalance(catalogue, revision),
-      readForDisplay: (catalogue, revision) =>
-          runtime().readRetainedBalanceForDisplay(catalogue, revision),
-      wakeups: runtime().retainedBalanceChanges,
+      open:
+          open ??
+          (key) async {
+            final native = runtime();
+            return (await native.wallet(key)).map(
+              (wallet) => (
+                balances: wallet.balances,
+                generation: wallet.generation,
+                load: (catalogue) =>
+                    native.loadWalletFromCatalogue(wallet, catalogue),
+              ),
+            );
+          },
     );
   }
 
@@ -124,12 +124,8 @@ final class ForegroundBalanceStartup {
     this._isUnprotected,
     required this._readEnvironment,
     required this._select,
+    required this._open,
     required this._revisions,
-    required this._capture,
-    required this._demand,
-    this._readRetained,
-    this._readForDisplay,
-    this._wakeups,
   });
 
   /// Called by the accepted PIN continuation (or the explicit no-PIN path).
@@ -160,7 +156,6 @@ final class ForegroundBalanceStartup {
           }
         }),
         _revisions().listen(_onRevision),
-        if (_wakeups case final wakeups?) wakeups.listen((_) => _onFinancial()),
       ]);
     }
     if (_session.capture() == null) {
@@ -231,14 +226,15 @@ final class ForegroundBalanceStartup {
     final hadContext = _context != null;
     _context = null;
     _candidate = null;
-    _environment = null;
     _selecting = false;
     _keys.clear();
-    _queued.clear();
-    _seen.clear();
-    _versions.clear();
-    _receipts.clear();
-    _strictReceipts.clear();
+    _due.clear();
+    _stale.clear();
+    for (final subscription in _watchers.values) {
+      unawaited(subscription.cancel());
+    }
+    _watchers.clear();
+    _handles.clear();
     if (hadContext) _changes.add(null);
   }
 
@@ -276,72 +272,52 @@ final class ForegroundBalanceStartup {
       !_environmentChanging() &&
       _catalogue.isCurrent(candidate.catalogue);
 
+  /// A published balance changed, or the handle stopped being observable. Every
+  /// event is one observation change: readers re-read the shared value. An
+  /// unavailable or closed handle is reopened once, to resolve a delete or
+  /// re-import; a handle of the same generation is left alone, so a refused
+  /// read cannot loop.
+  void _onBalance(
+    WalletKey key,
+    ForegroundBalanceHandle handle,
+    WalletBalances value,
+  ) {
+    final candidate = _candidate;
+    if (candidate == null ||
+        !_current(candidate) ||
+        !identical(_handles[key], handle)) {
+      return;
+    }
+    _changes.add(null);
+    if (value.status != ValueStatus.unavailable &&
+        value.status != ValueStatus.closed) {
+      return;
+    }
+    _stale.add(key);
+    _wake();
+  }
+
+  /// A commit for an admitted key never reloads a handle of its generation:
+  /// the shared values reload their own frames. A key without a handle, or one
+  /// whose handle still describes an older generation, is opened again.
   void _onRevision(WalletRevisionState state) {
     final candidate = _candidate;
     final key = state.stamp.key;
-    if (candidate == null || !_current(candidate) || !_keys.contains(key)) {
+    if (candidate == null ||
+        !_current(candidate) ||
+        !_keys.contains(key) ||
+        state.lifecycle != WalletLifecycle.active) {
       return;
     }
-    final revision = (state.stamp, state.lifecycle, state.initializedSchema);
-    final previous = _seen[key];
-    if (previous == revision) return;
-    _seen[key] = revision;
-    // A first notification for a completed stamp is not new work. A
-    // pending-to-active transition at that same stamp is new work.
-    if (previous == null &&
-        state.lifecycle == WalletLifecycle.active &&
-        _receipts[key]?.revision == state.stamp) {
-      return;
-    }
-    _versions.update(key, (version) => version + 1, ifAbsent: () => 1);
-    // The runtime owns display admission. A receipt survives an event only
-    // while it still proves that amount at the receipt's own stamp: a sync
-    // pending at the same stamp, or a proven sync advance whose newer total is
-    // not mapped yet. Every other event retires it, and every event that moves
-    // the writer revokes its strict admission: only a fresh receipt from a
-    // later demand admits those numbers again.
-    final receipt = _receipts[key];
-    if (receipt != null) {
-      if (observation.read(receipt) == null) {
-        _receipts.remove(key);
-        _strictReceipts.remove(key);
-        _changes.add(null);
-      } else if (_strictReceipts.remove(key) != null) {
-        _changes.add(null);
-      }
-    }
-    if (state.lifecycle == WalletLifecycle.active) {
-      _queued.add(key);
-      _wake();
+    final handle = _handles[key];
+    if (handle == null) {
+      _due.add(key);
+    } else if (handle.generation != state.stamp.generation) {
+      _stale.add(key);
     } else {
-      _queued.remove(key);
+      return;
     }
-  }
-
-  /// An exact catalogue frame published, replaced or dropped a retained total.
-  /// A receipt nothing can be read for at its own stamp any more is retired;
-  /// a receipt still held at an older stamp is promoted by demanding the newly
-  /// proved one, and display keeps the old amount until that demand succeeds.
-  void _onFinancial() {
-    final candidate = _candidate;
-    if (candidate == null || !_current(candidate) || !_settled) return;
-    var retired = false;
-    for (final MapEntry(key: key, value: receipt)
-        in _receipts.entries.toList()) {
-      if (observation.read(receipt) != null) continue;
-      _receipts.remove(key);
-      _strictReceipts.remove(key);
-      retired = true;
-    }
-    var queued = false;
-    for (final MapEntry(key: key, value: seen) in _seen.entries) {
-      if (!_keys.contains(key) || seen.$2 != WalletLifecycle.active) continue;
-      if (_receipts[key]?.revision == seen.$1) continue;
-      _queued.add(key);
-      queued = true;
-    }
-    if (retired) _changes.add(null);
-    if (queued) _wake();
+    _wake();
   }
 
   void _wake() {
@@ -350,7 +326,7 @@ final class ForegroundBalanceStartup {
         !_current(candidate) ||
         !_settled ||
         _work != null ||
-        (!_selecting && _queued.isEmpty)) {
+        (!_selecting && _due.isEmpty && _stale.isEmpty)) {
       return;
     }
     _work = Future<void>.microtask(() async {
@@ -379,40 +355,90 @@ final class ForegroundBalanceStartup {
         final selection = await _select(candidate.catalogue);
         if (!_current(candidate)) continue;
         if (selection case Ok(:final value)) {
-          _environment = (
-            environment: environment,
-            epoch: candidate.environmentEpoch,
-          );
           _keys.addAll(value.where((key) => key.network.env == environment));
-          _queued.addAll(_keys);
+          _due.addAll(_keys);
         }
       }
-      if (_queued.isEmpty) return;
-      final key = _queued.first;
-      _queued.remove(key);
-      final version = _versions[key];
-      BalanceEnvironment? environment() =>
-          _current(candidate) && _versions[key] == version
-          ? _environment
-          : null;
-      final demand = _capture(key, environment, catalogue: candidate.catalogue);
-      if (demand == null) continue;
+      final key = _nextKey();
+      if (key == null) return;
+      final stale = _stale.remove(key);
+      if (!_keys.contains(key)) continue;
+      if (stale) {
+        // A delete or a re-import ends the generation: only a handle of
+        // another generation is rebuilt and loaded again.
+        if (!await _reopen(candidate, key)) continue;
+      } else if (_handles[key] == null) {
+        if (!await _openMissing(candidate, key)) continue;
+      }
+      final handle = _handles[key];
+      if (handle == null) continue;
       if (_probe case final probe?) await probe.beforeDemand();
-      if (!demand.isCurrent) continue;
+      if (!_current(candidate) || !identical(_handles[key], handle)) continue;
       _probe?.attempt();
-      final result = await _demand(demand);
-      if (!demand.isCurrent) continue;
-      if (result case Ok(:final value) when value.key == key) {
-        final context = _context;
-        if (context != null) {
-          final receipt = ForegroundBalanceReceipt._(context, value);
-          _receipts[key] = receipt;
-          _strictReceipts[key] = receipt;
-          _changes.add(null);
-        }
-      }
+      final result = await handle.load(candidate.catalogue);
+      if (!_current(candidate)) continue;
       _probe?.completed(result is Ok, liquid: key.network is LiquidNetwork);
     }
+  }
+
+  WalletKey? _nextKey() {
+    if (_due.isNotEmpty) {
+      final key = _due.first;
+      _due.remove(key);
+      return key;
+    }
+    return _stale.isEmpty ? null : _stale.first;
+  }
+
+  /// Opens [key] for the first time and starts observing it before anything is
+  /// loaded. The subscription is installed before the caller loads, so no
+  /// publication is missed.
+  Future<bool> _openMissing(_Candidate candidate, WalletKey key) async {
+    final opened = await _open(key);
+    if (!_current(candidate) || !_keys.contains(key)) return false;
+    switch (opened) {
+      case Err():
+        await _drop(key);
+        return false;
+      case Ok(:final value):
+        _watch(key, value);
+        return true;
+    }
+  }
+
+  /// Replaces [key]'s handle only when its generation changed. A handle of the
+  /// same generation is left in place: it is what the published values say it
+  /// is, and reloading it here would repeat a refused read.
+  Future<bool> _reopen(_Candidate candidate, WalletKey key) async {
+    final opened = await _open(key);
+    if (!_current(candidate) || !_keys.contains(key)) return false;
+    switch (opened) {
+      case Err():
+        await _drop(key);
+        return false;
+      case Ok(:final value):
+        final previous = _handles[key];
+        if (previous != null && previous.generation == value.generation) {
+          return false;
+        }
+        _watch(key, value);
+        return true;
+    }
+  }
+
+  void _watch(WalletKey key, ForegroundBalanceHandle handle) {
+    final previous = _watchers.remove(key);
+    if (previous != null) unawaited(previous.cancel());
+    _handles[key] = handle;
+    _watchers[key] = handle.balances.watch().listen(
+      (value) => _onBalance(key, handle, value),
+    );
+  }
+
+  Future<void> _drop(WalletKey key) async {
+    _handles.remove(key);
+    _stale.remove(key);
+    await _watchers.remove(key)?.cancel();
   }
 
   Future<void> dispose() => _disposing ??= _dispose();
@@ -420,11 +446,13 @@ final class ForegroundBalanceStartup {
   Future<void> _dispose() async {
     _disabled = true;
     _unprotectedCandidate = null;
+    final watchers = _watchers.values.toList();
     _retire();
     _probe?.release();
-    await Future.wait(
-      _subscriptions.map((subscription) => subscription.cancel()),
-    );
+    await Future.wait([
+      ..._subscriptions.map((subscription) => subscription.cancel()),
+      ...watchers.map((subscription) => subscription.cancel()),
+    ]);
     await _checkingUnprotected;
     await _work;
     unawaited(_changes.close());

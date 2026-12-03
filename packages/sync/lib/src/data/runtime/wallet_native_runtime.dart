@@ -243,6 +243,25 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     return _result(() => _loadWallet(key, stamp));
   }
 
+  /// Loads [wallet] at its latest committed revision under [catalogue], from
+  /// local stores only. [wallet] was already opened by [wallet], so opening
+  /// stays separate from this load: an observer can subscribe to the handle's
+  /// values before the first frame is published.
+  Future<Result<WalletRevision, SyncFailure>> loadWalletFromCatalogue(
+    sync.Wallet wallet,
+    WalletCatalogueStamp catalogue,
+  ) async {
+    final Sync owner;
+    try {
+      owner = (await _services).sync;
+    } on WalletSnapshotException catch (error) {
+      return Err(error.failure);
+    } on Exception {
+      return const Err(SyncStorageFailure());
+    }
+    return owner.loadFromCatalogue(wallet, catalogue);
+  }
+
   WalletCatalogueSignal? get _walletCatalogue => switch (_catalog) {
     final SecretsWalletCatalog catalog => catalog.walletCatalogue,
     _ => null,
