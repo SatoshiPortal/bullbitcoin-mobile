@@ -1,12 +1,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:drift/drift.dart'
-    show
-        GeneratedDatabase,
-        BooleanExpressionOperators,
-        OrderingTerm,
-        TableUpdateQuery;
+import 'package:drift/drift.dart' show GeneratedDatabase, TableUpdateQuery;
 import 'package:labels/labels_table.dart';
 import 'package:labels/labels_table.drift.dart';
 import 'package:primitives/primitives.dart';
@@ -22,8 +17,8 @@ import '../domain/primitive/label_system.dart';
 import '../domain/primitive/label_type.dart';
 import '../domain/wallet_freeze_port.dart';
 import 'drift_labels_repository.dart';
-import 'frozen_utxos_freeze_store.dart';
 import 'label_row_mapper.dart';
+import 'labels_freeze_store.dart';
 
 typedef _LabelKey = (BackupLabelChain, BackupLabelType, String);
 typedef _SqlKey = (String, String);
@@ -32,22 +27,17 @@ final class LabelBackupRepository {
   final GeneratedDatabase _database;
   final WalletFreezePort _walletFreeze;
   final DriftLabelsRepository _labels;
-  final FrozenUtxosFreezeStore _freezes;
+  final LabelsFreezeStore _freezes;
 
   LabelBackupRepository({
     required GeneratedDatabase database,
     required this._walletFreeze,
   }) : _database = database,
        _labels = DriftLabelsRepository(database: database),
-       _freezes = FrozenUtxosFreezeStore(database: database);
+       _freezes = LabelsFreezeStore(database: database);
 
   Stream<void> get changes => _database
-      .tableUpdates(
-        TableUpdateQuery.onAllTables([
-          _labels.labelsTable,
-          _freezes.frozenUtxos,
-        ]),
-      )
+      .tableUpdates(TableUpdateQuery.onAllTables([_labels.labelsTable]))
       .map((_) {});
 
   Future<Result<LabelsSnapshot, LabelFailure>> capture(
@@ -56,16 +46,12 @@ final class LabelBackupRepository {
     return _run(
       () => _database.transaction(() async {
         final rows = await _readRows();
-        final freezes = _database.select(_freezes.frozenUtxos)
-          ..orderBy([
-            (row) => OrderingTerm.asc(row.walletId),
-            (row) => OrderingTerm.asc(row.txId),
-            (row) => OrderingTerm.asc(row.vout),
-          ]);
+        final storedFreezes = await _freezes.readAll();
         final frozen = <(String, String)>{
-          for (final row in await freezes.get())
-            if (scope.wallets.containsKey(row.walletId))
-              (row.walletId, '${row.txId}:${row.vout}'),
+          if (storedFreezes case Ok(:final value))
+            for (final row in value)
+              if (scope.wallets.containsKey(row.origin))
+                (row.origin, LabelsFreezeStore.referenceOf(row.outpoint)),
         };
         final records = <BackupLabelRecord>[];
         var unattributed = 0;
@@ -365,15 +351,15 @@ final class LabelBackupRepository {
     }
     final outpoint = (txId: parts.first, vout: vout);
     try {
-      final frozen =
-          await (_database.select(_freezes.frozenUtxos)..where(
-                (row) =>
-                    row.walletId.equals(request.walletId) &
-                    row.txId.equals(outpoint.txId) &
-                    row.vout.equals(outpoint.vout),
-              ))
-              .getSingleOrNull();
-      if (frozen != null) return FreezeOutcome.applied;
+      final stored = await _freezes.readAll();
+      if (stored case Ok(:final value)) {
+        final frozen = value.any(
+          (row) => row.origin == request.walletId && row.outpoint == outpoint,
+        );
+        if (frozen) return FreezeOutcome.applied;
+      } else {
+        return FreezeOutcome.failed;
+      }
 
       final verified = await _walletFreeze.ownedImportedFreezes(
         request.walletId,
@@ -416,6 +402,7 @@ final class LabelBackupRepository {
         .customSelect(
           '''
       SELECT id, label, reference, type, origin FROM labels
+      WHERE NOT (spendable = 0 AND label = '')
       ORDER BY label, reference
     ''',
           readsFrom: {_labels.labelsTable},
@@ -464,6 +451,7 @@ final class _StoredLabel {
           reference: reference,
           type: category,
           origin: origin,
+          spendable: null,
         ),
       );
     } on LabelValidationException {

@@ -111,7 +111,7 @@ Future<Result<OwnerReadiness, LegacyImportFailure>> readLabelsReadiness(
 
 const _labelColumns = 'id,label,reference,type,origin';
 const _freezeColumns = 'wallet_id,tx_id,vout';
-const _tables = {'labels': _labelColumns, 'frozen_utxos': _freezeColumns};
+const _tables = {'labels': _labelColumns};
 
 /// The rows of one source table that are copied, split by the shared wallet
 /// partition. Every source row has exactly one disposition, so the three
@@ -189,15 +189,9 @@ final class _PreparedLabels implements PreparedOwner {
             if (!freezes.accountsFor(_sourceCount(source, 'frozen_utxos'))) {
               return false;
             }
-            await _insertRows('frozen_utxos', _freezeColumns, freezes.rows);
+            await _insertFreezes(freezes.rows);
             await checkpoint?.call('import-rows');
-            if (!await _exactlyCopied(
-              'frozen_utxos',
-              _freezeColumns,
-              freezes.rows,
-            )) {
-              return false;
-            }
+            if (!await _freezesCopied(freezes.rows)) return false;
 
             await store.database.customStatement(
               "DELETE FROM sqlite_sequence WHERE name = 'labels'",
@@ -322,6 +316,40 @@ final class _PreparedLabels implements PreparedOwner {
         values,
       );
     }
+  }
+
+  /// Legacy `frozen_utxos` rows become textless BIP329 output records with
+  /// `spendable: false`, in the same labels table. `OR REPLACE` keeps the
+  /// freeze when an empty label with the same attribution already exists: the
+  /// replaced row carries no text.
+  Future<void> _insertFreezes(List<List<Object?>> rows) async {
+    for (final row in rows) {
+      await store.database.customStatement(
+        'INSERT OR REPLACE INTO labels '
+        '(label, reference, type, origin, spendable) '
+        "VALUES ('', ?, 'output', ?, 0)",
+        ['${row[1]}:${row[2]}', row[0]],
+      );
+    }
+  }
+
+  /// Exact filtered equality: the destination holds one freeze record per
+  /// selected legacy row, and no other `spendable: false` record.
+  Future<bool> _freezesCopied(List<List<Object?>> rows) async {
+    final expected = [
+      for (final row in rows) jsonEncode([row[0], '${row[1]}:${row[2]}']),
+    ]..sort();
+    final copied = [
+      for (final row
+          in await store.database
+              .customSelect(
+                'SELECT origin, reference FROM labels '
+                'WHERE spendable = 0 ORDER BY origin, reference',
+              )
+              .get())
+        jsonEncode([row.read<String>('origin'), row.read<String>('reference')]),
+    ]..sort();
+    return jsonEncode(expected) == jsonEncode(copied);
   }
 
   /// Exact filtered equality: the destination holds the selected rows and

@@ -21,8 +21,17 @@ class LabelsTable extends Table {
   TextColumn get type => textEnum<LabelTypeColumn>()();
   TextColumn get origin => text().nullable()();
 
+  /// `false` marks a user freeze (BIP329 `spendable: false`). It is only set on
+  /// the textless output record that keeps the freeze; annotations stay on
+  /// their own row. `null` means the record says nothing about spendability.
+  BoolColumn get spendable => boolean().nullable()();
+
+  /// Attribution is part of the identity so one outpoint can keep the
+  /// attributions of several wallets, as BIP329 files and legacy imports do.
+  /// Writers normalize a missing origin to the empty string so the constraint
+  /// still deduplicates unattributed records (SQLite treats NULLs as distinct).
   @override
   List<Set<Column>> get uniqueKeys => [
-    {label, reference},
+    {label, reference, origin},
   ];
 }

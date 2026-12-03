@@ -60,7 +60,7 @@ final class LabelsStore {
         final opened = await testingKeys.open(
           name: 'main',
           file: file,
-          existingSchemaVersion: existing ? 1 : null,
+          existingSchemaVersion: existing ? 2 : null,
         );
         switch (opened) {
           case Err(:final failure):
@@ -97,7 +97,7 @@ final class LabelsStore {
                   module: 'labels',
                   name: 'main',
                   file: file,
-                  schema: 1,
+                  schema: 2,
                   deferred: const DatabaseNotReady(),
                   unavailable: const DatabaseFileUnavailable(
                     DatabaseFileProblem.inaccessible,

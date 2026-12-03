@@ -34,7 +34,10 @@ class LabelRowMapper {
       type: type,
       label: row.label,
       reference: row.reference,
-      origin: row.origin,
+      // Writers persist an unattributed origin as the empty string so the
+      // three-column unique key still deduplicates it (SQLite treats NULLs as
+      // distinct). Readers expose it as absent again.
+      origin: row.origin == null || row.origin!.isEmpty ? null : row.origin,
     );
   }
 

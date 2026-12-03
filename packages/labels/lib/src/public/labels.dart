@@ -6,7 +6,7 @@ import 'package:secrets/secrets.dart';
 
 import '../data/labels_import.dart';
 import '../data/labels_store.dart';
-import '../data/frozen_utxos_freeze_store.dart';
+import '../data/labels_freeze_store.dart';
 import '../data/label_backup_repository.dart';
 import '../data/reserved_address_port_impl.dart';
 import '../domain/label_backup_scope.dart';
@@ -148,7 +148,7 @@ class Labels {
       backup: LabelBackups._(
         LabelBackupRepository(database: database, walletFreeze: freezes),
       ),
-      freezes: FrozenUtxosFreezeStore(database: database),
+      freezes: LabelsFreezeStore(database: database),
       reservedAddresses: ReservedAddressPortImpl(repository),
       fetchLabels: FetchLabelsUsecase(repository),
       storeLabelsUsecase: StoreLabelUsecase(labelRepository: repository),

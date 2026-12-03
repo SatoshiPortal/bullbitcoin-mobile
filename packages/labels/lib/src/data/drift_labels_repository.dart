@@ -40,12 +40,13 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
       label: LabelEntity.sanitizeLabel(newLabel.label),
       origin: newLabel.origin,
     );
-    final companion = LabelRowMapper.newLabelEntityToCompanion(normalized);
+    final companion = LabelRowMapper.newLabelEntityToCompanion(normalized)
+        .copyWith(origin: Value(normalized.origin ?? ''));
     final id = await into(labelsTable).insert(
       companion,
       onConflict: DoUpdate(
         (old) => companion,
-        target: [labelsTable.label, labelsTable.reference],
+        target: [labelsTable.label, labelsTable.reference, labelsTable.origin],
       ),
     );
 
@@ -88,7 +89,10 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
     final row = await (select(
       labelsTable,
     )..where((row) => row.id.equals(id))).getSingleOrNull();
-    return row != null ? LabelRowMapper.toLabelEntity(row) : null;
+    if (row == null || (row.spendable == false && row.label.isEmpty)) {
+      return null;
+    }
+    return LabelRowMapper.toLabelEntity(row);
   }
 
   @override
@@ -112,6 +116,8 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
   List<LabelEntity> _mapRowsTolerantly(List<LabelRow> rows) {
     final entities = <LabelEntity>[];
     for (final row in rows) {
+      // A textless `spendable: false` row is a freeze, not an annotation.
+      if (row.spendable == false && row.label.isEmpty) continue;
       try {
         entities.add(LabelRowMapper.toLabelEntity(row));
       } catch (e) {
