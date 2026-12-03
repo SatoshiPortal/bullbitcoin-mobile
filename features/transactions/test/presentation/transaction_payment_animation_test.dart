@@ -52,6 +52,16 @@ void main() {
   final labels = TransactionsLocalizationsEn();
 
   group('direct wallet transaction', () {
+    test('an unresolved wallet amount is omitted from the payment scene', () {
+      final wallet = walletTx('tx').copyWith(amountSat: 0);
+      final animation = transactionPaymentAnimation(
+        state(Transaction(walletTransaction: wallet)),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
+      expect(wallet.amountSat, 0);
+    });
+
     test('send waits for its confirmation, then succeeds', () {
       final pending = transactionPaymentAnimation(
         state(Transaction(walletTransaction: walletTx('tx'))),
@@ -207,6 +217,18 @@ void main() {
   });
 
   group('Payjoin', () {
+    test('a zero Payjoin amount does not show a payment value', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            payjoin: receiverSession(PayjoinStatus.requested, amountSat: 0),
+          ),
+        ),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
+    });
+
     test('a completed send is confirmed by its observed transaction', () {
       final transaction = Transaction(
         payjoin: senderSession(PayjoinStatus.completed, txId: 'pj'),
@@ -377,6 +399,7 @@ void main() {
         labels,
       )!;
       expect(animation.progress.steps.first, 'Sending payin');
+      expect(animation.amountSat, 990);
     });
   });
 
