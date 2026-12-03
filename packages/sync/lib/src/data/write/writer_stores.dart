@@ -113,8 +113,12 @@ final class ForegroundStores {
       record.state.initializedSchema == writerSchemaVersion &&
       record.state.stamp == stamp;
 
-  /// Every state this isolate commits or reads, for all wallets.
-  Stream<WalletRevisionState> get changes => _revisions.changes;
+  /// Distinct non-pending revision stamps this isolate commits or reads.
+  Stream<WalletRevisionState> get changes => _revisions.revisionChanges;
+
+  /// Wakes frame projections even when the revision itself has not changed.
+  @internal
+  Stream<WalletRevisionState> get admissionChanges => _revisions.changes;
 
   /// Revision metadata was quarantined: adopt existing native stores only,
   /// then call [completeRecovery] once every catalog wallet has an outcome.
