@@ -48,6 +48,7 @@ void main() {
   late List<WalletCatalogueStamp> selections;
   late Map<WalletKey, WalletRevision> committed;
   late Map<WalletKey, ({WalletRevision stamp, BigInt total})> retained;
+  late Map<WalletKey, ({WalletRevision stamp, BigInt total})> pinned;
   late Map<WalletKey, BigInt> totals;
   late Map<WalletKey, WalletRevision> advances;
   late Set<WalletKey> syncPending;
@@ -80,6 +81,7 @@ void main() {
     selections = [];
     committed = {};
     retained = {};
+    pinned = {};
     totals = {};
     advances = {};
     syncPending = {};
@@ -136,10 +138,14 @@ void main() {
           return Err(failure);
         }
         final revision = committed[demand.key] ?? stamp(demand.key);
-        retained[demand.key] = (
+        final value = (
           stamp: revision,
           total: totals[demand.key] ?? BigInt.zero,
         );
+        // A demand both maps the current exact total and pins the amount it
+        // proved, exactly as the runtime's retainBalance does.
+        retained[demand.key] = value;
+        pinned[demand.key] = value;
         return Ok(revision);
       },
       // Both reads answer from the last mapped scalar, at its own stamp only.
@@ -162,7 +168,12 @@ void main() {
         if (deleted.contains(revision.key)) {
           return const Err(SyncNotFoundFailure());
         }
-        final value = retained[revision.key];
+        // The current exact total first, then the amount the last demand
+        // pinned: a later mapped frame never drops it at its own stamp.
+        final mapped = retained[revision.key];
+        final value = mapped != null && mapped.stamp == revision
+            ? mapped
+            : pinned[revision.key];
         if (value == null || value.stamp != revision) {
           return const Err(SyncNotFoundFailure());
         }
@@ -492,6 +503,76 @@ void main() {
     expect(identical(promoted, initial), isFalse);
   });
 
+  test('a newer exact frame keeps the admitted receipt displayable until the queued demand promotes it', () async {
+    totals[btc] = BigInt.from(54321);
+    retained[btc] = (stamp: stamp(btc), total: BigInt.from(54321));
+    initializing.complete(const Ok(null));
+    await startup.start();
+    await pumpEventQueue();
+    final observation = balances.observation;
+    final context = observation.current;
+    if (context == null) throw StateError('Expected an admitted catalogue');
+    final initial = observation.receipt(context, btc);
+    if (initial == null) throw StateError('Expected an admitted receipt');
+
+    var changes = 0;
+    final subscription = observation.changes.listen((_) => changes++);
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+
+    // The sync proved an advance and another consumer mapped its exact
+    // frame while Startup's own demand is still held.
+    committed[btc] = stamp(btc, 2);
+    advances[btc] = stamp(btc, 2);
+    totals[btc] = BigInt.from(54322);
+    retained[btc] = (stamp: stamp(btc, 2), total: BigInt.from(54322));
+    wakeups.add(null);
+    await pumpEventQueue();
+
+    // Display keeps the amount the admitted demand proved, at its own
+    // stamp: nothing is retired and no removal is published.
+    expect(changes, 0);
+    expect(identical(observation.receipt(context, btc), initial), isTrue);
+    expect(observation.read(initial), BigInt.from(54321));
+    expect(observation.readCommitted(initial), isNull);
+
+    // The revision event revokes the strict admission and queues the key;
+    // the receipt itself survives until that demand answers.
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    beforeResult = () async {
+      entered.complete();
+      await release.future;
+    };
+    try {
+      revisions.add(
+        WalletRevisionState(
+          stamp: stamp(btc, 2),
+          lifecycle: WalletLifecycle.active,
+        ),
+      );
+      await entered.future;
+      await pumpEventQueue();
+      expect(changes, 1);
+      expect(identical(observation.receipt(context, btc), initial), isTrue);
+      expect(observation.read(initial), BigInt.from(54321));
+      expect(observation.readCommitted(initial), isNull);
+    } finally {
+      beforeResult = null;
+      release.complete();
+    }
+
+    // The queued demand promotes the receipt to the newly proved total.
+    await pumpEventQueue();
+    final promoted = observation.receipt(context, btc);
+    if (promoted == null) throw StateError('Expected a promoted receipt');
+    expect(promoted.revision, stamp(btc, 2));
+    expect(identical(promoted, initial), isFalse);
+    expect(observation.read(initial), isNull);
+    expect(observation.read(promoted), BigInt.from(54322));
+    expect(observation.readCommitted(promoted), BigInt.from(54322));
+  });
+
   test(
     'a financial wakeup retires a same-stamp receipt nothing can read',
     () async {
@@ -512,9 +593,11 @@ void main() {
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 
-      // The retained tuple is dropped without any revision event: the stamp is
-      // unchanged, but nothing can be read for it any more.
+      // The retained and pinned tuples are both dropped without any revision
+      // event: the stamp is unchanged, but nothing can be read for it any
+      // more.
       retained.remove(btc);
+      pinned.remove(btc);
       nextDemandFailure = const SyncStorageFailure();
       wakeups.add(null);
       await pumpEventQueue();

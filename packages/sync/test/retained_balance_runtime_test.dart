@@ -760,6 +760,59 @@ void main() {
     expect(display(catalogue, first), isA<Err<BigInt, SyncFailure>>());
   });
 
+  test('an exact frame mapped after a proven advance keeps the admitted display total', () async {
+    final catalogue = capture();
+    final funded = await fund();
+    final first = funded.stamp;
+    expect(await retain(bitcoin.key), first);
+    expect(valueOf(display(catalogue, first)), BigInt.from(54321));
+
+    // A sync pass proves a newer revision, then another consumer maps its
+    // exact frame while the balance demand is still held.
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    final second = funded.store.finish(bitcoin.key).stamp;
+    expect(second.revision, greaterThan(first.revision));
+    valueOf(await runtime.refresh(bitcoin.key, syncAdvance: second));
+    expect(await publish(bitcoin.key), second);
+
+    // The admitted amount stays readable at its own stamp, and nowhere it
+    // was never mapped. The strict read still refuses it.
+    expect(valueOf(display(catalogue, first)), BigInt.from(54321));
+    expect(valueOf(display(catalogue, second)), BigInt.from(54321));
+    expect(
+      runtime.readRetainedBalance(catalogue, first),
+      isA<Err<BigInt, SyncFailure>>(),
+    );
+
+    // A second proven advance and a second mapped frame: the admitted
+    // amount belongs to the last demand, not to an immediately previous
+    // frame.
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    final third = funded.store.finish(bitcoin.key).stamp;
+    expect(third.revision, greaterThan(second.revision));
+    valueOf(await runtime.refresh(bitcoin.key, syncAdvance: third));
+    valueOf(await runtime.loadWallet(bitcoin.key));
+    expect(valueOf(display(catalogue, first)), BigInt.from(54321));
+    expect(
+      runtime.readRetainedBalance(catalogue, first),
+      isA<Err<BigInt, SyncFailure>>(),
+    );
+    // A stamp no demand admitted is not displayable from a mapped frame
+    // alone once the committed revision has moved past it.
+    expect(display(catalogue, second), isA<Err<BigInt, SyncFailure>>());
+    expect(valueOf(display(catalogue, third)), BigInt.from(54321));
+
+    // A new demand admits the newest stamp, and the older amount stops
+    // being displayable.
+    expect(await retain(bitcoin.key), third);
+    expect(display(catalogue, first), isA<Err<BigInt, SyncFailure>>());
+    expect(valueOf(display(catalogue, third)), BigInt.from(54321));
+    expect(
+      valueOf(runtime.readRetainedBalance(catalogue, third)),
+      BigInt.from(54321),
+    );
+  });
+
   test('a commit no sync pass proved never keeps the display total', () async {
     final catalogue = capture();
     final funded = await fund();
@@ -813,6 +866,27 @@ void main() {
     expect(await retain(bitcoin.key), funded.stamp);
     await pumpEventQueue();
     expect(notifications, 1);
+  });
+
+  test('pinning a stamp already current wakes display readers once', () async {
+    valueOf(await runtime.initialize());
+    final funded = await fund();
+    final stamp = funded.stamp;
+    // An ordinary exact frame already retains this stamp. The demand's pin is
+    // still new, so display readers recheck once, then never again for it.
+    expect(await publish(bitcoin.key), stamp);
+    var notifications = 0;
+    final subscription = runtime.retainedBalanceChanges.listen(
+      (_) => notifications++,
+    );
+    addTearDown(subscription.cancel);
+    expect(await retain(bitcoin.key), stamp);
+    await pumpEventQueue();
+    expect(notifications, 1);
+    expect(await retain(bitcoin.key), stamp);
+    await pumpEventQueue();
+    expect(notifications, 1);
+    expect(valueOf(display(capture(), stamp)), BigInt.from(54321));
   });
 
   test(
