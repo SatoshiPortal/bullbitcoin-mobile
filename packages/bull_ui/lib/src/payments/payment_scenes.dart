@@ -6,6 +6,8 @@ import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
 import 'payment_node_layout.dart';
 
+part 'recoverbull_onion_scene.dart';
+
 /// The diagram played for a payment. [boltz] stages a swap through Boltz
 /// (lockup, counter-lockup, claim); [payjoin] merges both parties' inputs.
 ///
@@ -1158,9 +1160,10 @@ void _cubeFlash(
   double size,
   double rx,
   double e,
-  double ff,
-) {
-  final signal = p.success;
+  double ff, {
+  Color? accent,
+}) {
+  final signal = accent ?? p.success;
   final ph = (e / 1.2).clamp(0.0, 1.0), fade = 1 - ph;
   const radius = 380.0, rot = .6;
   c.drawRect(
