@@ -15,6 +15,8 @@ import 'payment_scenes.dart';
 
 export 'payment_scenes.dart' show BullPaymentNetwork, BullPaymentPhase;
 
+const _settledSentElapsed = 2.0;
+
 /// Decorative payment scene. Only the caller decides the payment outcome.
 class BullPaymentAnimation extends StatefulWidget {
   final BullPaymentNetwork network;
@@ -100,7 +102,6 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     super.initState();
     _ticker = createTicker(_tick);
     _lifecycle = AppLifecycleListener(onStateChange: (_) => _updateActivity());
-    _updateSentTime();
   }
 
   @override
@@ -142,7 +143,6 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
         widget.phase == BullPaymentPhase.initiated) {
       _sentAt = null;
     }
-    _updateSentTime();
   }
 
   void _updateSentTime() {
@@ -152,6 +152,10 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _sentAt ??= _frame.time;
     } else if (widget.phase != BullPaymentPhase.success) {
       _sentAt = null;
+    }
+    if (_reduced && _sentAt != null) {
+      // Once shown in its settled pose, this observation must not flash on resume.
+      _sentAt = _frame.time - _settledSentElapsed;
     }
   }
 
@@ -245,6 +249,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
 
   @override
   Widget build(BuildContext context) {
+    _updateSentTime();
     assert(
       widget.network.isSetup == (widget.progress?.setup != null),
       'Only setup networks take setup details.',
@@ -347,7 +352,7 @@ class _PaymentPainter extends CustomPainter {
       reduced: settled,
       framed: framed,
       sentElapsed: switch (sentAt) {
-        final sent? => settled ? 2 : frame.time - sent,
+        final sent? => settled ? _settledSentElapsed : frame.time - sent,
         null => null,
       },
     );

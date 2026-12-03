@@ -89,6 +89,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     _reduced =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.reduceMotionOf(context);
+    if (_reduced) _canAdvance = true;
     _visible =
         TickerMode.valuesOf(context).enabled &&
         (ModalRoute.isCurrentOf(context) ?? true);
@@ -171,14 +172,12 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
         PaymentAnimationPalette.standard;
     final successful = phase == BullPaymentPhase.success;
     final progress = widget.progress;
-    final sentStep = progress?.sentStep;
     final sent =
         phase == BullPaymentPhase.sending && progress?.hasReachedSent == true;
     final headline = switch ((showIntro, successful && !setup, progress)) {
-      (true, _, _) => _initialStatus,
+      (true, _, _) when widget.phase != BullPaymentPhase.sending =>
+        _initialStatus,
       (_, true, final progress?) => progress.steps.last,
-      (_, _, final progress?) when sent && sentStep != null =>
-        progress.steps[sentStep],
       _ => widget.status,
     };
     final failed =
@@ -189,7 +188,10 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     final subtitles = {
       if (!showIntro && headline != widget.status) widget.status,
       if (!showIntro && tag != null && tag.isNotEmpty && tag != headline) tag,
-      if (!showIntro && explanation != null) explanation,
+      if (explanation != null &&
+          explanation != headline &&
+          explanation != widget.status)
+        explanation,
     };
     final amount =
         !showIntro && (sent || successful || widget.progress?.sentStep == null)
