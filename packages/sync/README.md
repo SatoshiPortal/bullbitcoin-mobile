@@ -35,7 +35,7 @@ Every `WalletCatalogPort` read must complete, with either a value or a failure. 
 
 `package:sync/inventory.dart` adapts the Secrets inventory to this port. A foreground catalog captures its live grant before each read and discards the result if that grant expires; `captureForeground` binds a read-only port to one explicit grant for callers that must retain that identity across several reads. A background catalog reads only the persisted background grants and does not follow foreground view changes or locking.
 
-For an exact local balance, capture a `RetainedBalanceDemand` for a full `WalletKey` before scheduling work. Its synchronous environment snapshot must be absent during a transition and advance its epoch even when the committed environment is unchanged. `demandRetainedBalance` requires a successfully initialized owner and an existing store and reader lease; it never opens a runtime, provisions, syncs, or retries. It maps only the total, even when the revision has not changed, and returns the exact native revision. Recheck the demand before using that receipt with `readRetainedBalance`: the getter itself only checks the catalogue and native revision, not the environment epoch. `retainedBalanceChanges` is a wake-up signal without data, not a native revision event. Catalogue or environment renewal requires a new explicit demand; no startup or UI consumer is installed by this API.
+For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.balances.watch()` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the complete frame from local stores without synchronization and publishes its balances, history and known addresses together at their own revision. A busy writer can leave the previous frame `stale` exactly when the sync admission permits it; `now` is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
 
 ## Transactions
 
@@ -84,7 +84,7 @@ Each asynchronous `Future<Result<T, SyncFailure>>` is shown as `T`. Other return
 
 ```text
 Sync
-|-- static foreground(documentsDirectory:, catalog:, reservedAddresses:, freezes:, inputReservations:, [fundingReservations:], connections:, [onFinancial:]) -> Sync
+|-- static foreground(documentsDirectory:, catalog:, reservedAddresses:, freezes:, inputReservations:, [fundingReservations:], connections:) -> Sync
 |-- static background(documentsDirectory:, catalog:, connections:) -> BackgroundSync
 |-- wallet(key) -> Wallet
 |-- changes

@@ -19,33 +19,6 @@ import 'foreground_lifetime.dart';
 
 typedef _RevisionMount = ({Sync sync, WalletCatalogPort catalog});
 
-/// The committed environment and its transition epoch. Supply no context
-/// during transitions or while the committed environment is unknown.
-typedef BalanceEnvironment = ({NetworkEnv environment, int epoch});
-
-/// A per-key observation admitted at the origin, not a permission to open.
-final class RetainedBalanceDemand {
-  final WalletKey key;
-  final WalletCatalogueStamp catalogue;
-  final BalanceEnvironment environment;
-  final WalletNativeRuntime _runtime;
-  final BalanceEnvironment? Function() _readEnvironment;
-
-  const RetainedBalanceDemand._(
-    this.key,
-    this.catalogue,
-    this.environment,
-    this._runtime,
-    this._readEnvironment,
-  );
-
-  /// Recheck after awaiting a receipt and before using it.
-  bool get isCurrent =>
-      _runtime._closing == null &&
-      _readEnvironment() == environment &&
-      _runtime._walletCatalogue?.isCurrent(catalogue) == true;
-}
-
 /// Coordinates provisioning and recovery of native stores. Catalog entries are
 /// supplied through [WalletCatalogPort]; their deletion remains with the owner.
 abstract interface class WalletNativeLifecycle {
@@ -72,9 +45,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   final _changes = StreamController<WalletRevisionState>.broadcast();
   final _unavailable = <WalletKey, SyncFailure>{};
   Future<_NativeServices>? _opening;
-  _NativeServices? _openedServices;
   Future<void>? _initialization;
-  bool _initialized = false;
   Type? _initializationFailure;
   final void Function(ForegroundStores)? _onStoresOpened;
   final FreezeStorePort _freezes;
@@ -83,15 +54,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   ForegroundLifetime<_RevisionMount>? _revisionLifetime;
   Future<void> Function()? _afterRevisionRead;
   final _scopedRequests = <Future<void>>{};
-  final _balanceChanges = StreamController<void>.broadcast();
-
-  /// Per key, the revision a foreground sync pass proved it committed. A sync
-  /// advances the revision outside this isolate, so this is the only evidence
-  /// that the newer committed stamp came from a sync. It admits the last
-  /// mapped total for display at its own older stamp, and nothing else.
-  final _syncAdvances = <WalletKey, WalletRevision>{};
-  final Future<void> Function()? _beforeBalanceHydration;
-  final Future<void> Function()? _beforeBalancePublication;
   Future<Result<void, SyncFailure>>? _closing;
 
   WalletNativeRuntime.open({
@@ -106,8 +68,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     required this._connections,
     this._broadcastObservation,
     @visibleForTesting this._onStoresOpened,
-    @visibleForTesting this._beforeBalanceHydration,
-    @visibleForTesting this._beforeBalancePublication,
   });
 
   /// Opt-in proof of the first scoped slice, not an app composition path.
@@ -271,169 +231,10 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     _ => null,
   };
 
-  /// Capture synchronously before queueing or waiting. [readEnvironment] must
-  /// be a synchronous, side-effect-free snapshot; advance its epoch even if a
-  /// transition later returns to the same environment. Pass [catalogue] when
-  /// the caller already captured it before selecting the key: an expired stamp
-  /// is refused, never replaced with the current one.
-  RetainedBalanceDemand? captureBalanceDemand(
-    WalletKey key,
-    BalanceEnvironment? Function() readEnvironment, {
-    WalletCatalogueStamp? catalogue,
-  }) {
-    if (_closing != null) return null;
-    final stamp = catalogue ?? _walletCatalogue?.capture();
-    final environment = readEnvironment();
-    if (stamp == null ||
-        environment == null ||
-        environment.environment != key.network.env) {
-      return null;
-    }
-    final demand = RetainedBalanceDemand._(
-      key,
-      stamp,
-      environment,
-      this,
-      readEnvironment,
-    );
-    return demand.isCurrent ? demand : null;
-  }
-
-  /// Wake-up only: no balance, key, or synthetic native revision. Recheck
-  /// admission when handling an event delivered after an invalidation.
-  Stream<void> get retainedBalanceChanges => _balanceChanges.stream;
-
-  /// Explicitly maps one local balance, even at an unchanged native revision.
-  /// Never waits for initialization, opens an owner, or retries provisioning.
-  @useResult
-  Future<Result<WalletRevision, SyncFailure>> demandRetainedBalance(
-    RetainedBalanceDemand demand,
-  ) async {
-    if (!identical(demand._runtime, this) || !demand.isCurrent) {
-      return const Err(SyncClosedFailure());
-    }
-    final owner = _openedServices;
-    final initialization = _initialization;
-    if (owner == null || initialization == null || !_initialized) {
-      return const Err(SyncBusyFailure());
-    }
-    final key = demand.key;
-    if (_unavailable[key] case final failure?) return Err(failure);
-    final catalog = _catalog;
-    final bound = catalog is SecretsWalletCatalog
-        ? catalog.bindWalletCatalogue(demand.catalogue)
-        : null;
-    if (bound == null) return const Err(SyncClosedFailure());
-
-    final settled = Completer<void>();
-    _scopedRequests.add(settled.future);
-    bool current() =>
-        demand.isCurrent &&
-        identical(owner, _openedServices) &&
-        identical(initialization, _initialization) &&
-        _initialized &&
-        !_unavailable.containsKey(key);
-    try {
-      final result = await owner.sync.retainBalance(
-        key,
-        demand.catalogue,
-        bound,
-        isCurrent: current,
-        beforeHydration: _beforeBalanceHydration,
-        beforePublication: _beforeBalancePublication,
-      );
-      if (!current()) return const Err(SyncClosedFailure());
-      if (result case Ok(value: final stamp)) {
-        // Re-reading proves the demand's own publication. Display readers were
-        // woken by that publication, and only if the tuple actually changed.
-        final retained = readRetainedBalance(demand.catalogue, stamp);
-        if (!current()) return const Err(SyncClosedFailure());
-        if (retained case Err(:final failure)) return Err(failure);
-      }
-      return result;
-    } finally {
-      _scopedRequests.remove(settled.future);
-      settled.complete();
-    }
-  }
-
-  /// A balance already admitted under [catalogue] and exactly [stamp].
-  /// Never opens the runtime or a native wallet, and publishes no revisions.
-  @useResult
-  Result<BigInt, SyncFailure> readRetainedBalance(
-    WalletCatalogueStamp catalogue,
-    WalletRevision stamp,
-  ) {
-    final signal = _walletCatalogue;
-    final owner = _openedServices;
-    if (_closing != null || signal?.isCurrent(catalogue) != true) {
-      return const Err(SyncClosedFailure());
-    }
-    if (owner == null) return const Err(SyncNotFoundFailure());
-    final total = owner.sync.retainedTotal(catalogue, stamp);
-    if (total == null) return const Err(SyncNotFoundFailure());
-    return switch (owner.stores.retainedRevision(stamp.key)) {
-      Ok(value: final state)
-          when state.stamp == stamp &&
-              signal?.isCurrent(catalogue) == true &&
-              _closing == null =>
-        Ok(total),
-      Ok() => const Err(SyncNotFoundFailure()),
-      Err(:final failure) => Err(failure),
-    };
-  }
-
-  /// The last committed total, for display only: still readable while a sync
-  /// is pending at [stamp], and at its own stamp across a sync this runtime
-  /// proved advanced the revision. It admits no spend, ownership or exact
-  /// revision read, and opens nothing.
-  @useResult
-  Result<BigInt, SyncFailure> readRetainedBalanceForDisplay(
-    WalletCatalogueStamp catalogue,
-    WalletRevision stamp,
-  ) {
-    final signal = _walletCatalogue;
-    final owner = _openedServices;
-    if (_closing != null || signal?.isCurrent(catalogue) != true) {
-      return const Err(SyncClosedFailure());
-    }
-    if (owner == null) return const Err(SyncNotFoundFailure());
-    // The total is only ever served at the stamp it was mapped under: an old
-    // amount is never associated with a newer revision.
-    final total = owner.sync.retainedTotal(catalogue, stamp);
-    if (total == null) return const Err(SyncNotFoundFailure());
-    return switch (owner.stores.retainedDisplayRevision(stamp.key)) {
-      Ok(value: final state)
-          when signal?.isCurrent(catalogue) == true &&
-              _closing == null &&
-              (state.stamp == stamp || _provenAdvance(state, stamp)) =>
-        Ok(total),
-      Ok() => const Err(SyncNotFoundFailure()),
-      Err(:final failure) => Err(failure),
-    };
-  }
-
-  /// Whether [state] is exactly the sync advance recorded for [stamp]'s wallet:
-  /// a newer committed stamp in the same generation, proven by the foreground
-  /// sync pass that produced it. A delete, a re-import or any other write
-  /// never reaches this state, so the old total stops being displayable.
-  bool _provenAdvance(WalletRevisionState state, WalletRevision stamp) {
-    final advance = _syncAdvances[stamp.key];
-    return advance != null &&
-        state.lifecycle != WalletLifecycle.deleted &&
-        state.stamp == advance &&
-        advance.generation == stamp.generation &&
-        advance.revision > stamp.revision;
-  }
-
   Future<Result<void, SyncFailure>> refresh(
     WalletKey key, {
     bool catalogChanged = false,
-    WalletRevision? syncAdvance,
-  }) => _result(
-    () =>
-        _refresh(key, catalogChanged: catalogChanged, syncAdvance: syncAdvance),
-  );
+  }) => _result(() => _refresh(key, catalogChanged: catalogChanged));
   @override
   Future<Result<void, SyncFailure>> catalogDeleted(WalletKey key) =>
       _result(() => _catalogDeleted(key));
@@ -444,8 +245,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     if (_closing case final closing?) return closing;
     final closed = Completer<Result<void, SyncFailure>>();
     _closing = closed.future;
-    // A paused observer must not prevent closing the native owner.
-    unawaited(_balanceChanges.close());
     closed.complete(switch (_revisionLifetime) {
       final lifetime? => _closeRevisionProof(lifetime),
       null => _result(_close),
@@ -456,7 +255,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   Future<Result<void, SyncFailure>> _closeRevisionProof(
     ForegroundLifetime<_RevisionMount> lifetime,
   ) async {
-    _syncAdvances.clear();
     final closed = await lifetime.stop();
     await _changes.close();
     return closed;
@@ -747,14 +545,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
         inputReservations: _inputReservations,
         fundingReservations: _fundingReservations,
         connections: _connections,
-        // An exact catalogue frame mapped a newer committed total: display
-        // readers recheck it instead of keeping the previous one. A load can
-        // still finish while close() drains, after this stream closed, so a
-        // late mapping must not add to it.
-        onFinancial: (_) {
-          if (_closing != null || _balanceChanges.isClosed) return;
-          _balanceChanges.add(null);
-        },
       );
 
   Future<_NativeServices> _open() async {
@@ -764,9 +554,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
       subscription = sync.changes.watch().listen(_changes.add);
       // Inject a failure after acquiring resources to verify cleanup in tests.
       _onStoresOpened?.call(sync.stores);
-      final services = _NativeServices(sync, subscription);
-      if (_closing == null) _openedServices = services;
-      return services;
+      return _NativeServices(sync, subscription);
     } catch (_) {
       try {
         await subscription?.cancel();
@@ -780,11 +568,9 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   Future<void> _initialize() => _initialization ??= _initializeSafely();
 
   Future<void> _initializeSafely() async {
-    _initialized = false;
     try {
       await _provision();
       _initializationFailure = null;
-      _initialized = true;
     } catch (error) {
       _initialization = null;
       if (_initializationFailure != error.runtimeType) {
@@ -913,8 +699,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   Future<void> _create(WalletKey key) async {
-    // A new generation invalidates any display admission proven for the old.
-    _syncAdvances.remove(key);
     final services = await _services;
     final state = await _state(services, key);
     _value(
@@ -927,7 +711,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   Future<void> _delete(WalletKey key) async {
-    _syncAdvances.remove(key);
     final services = await _services;
     final state = await _state(services, key);
     _value(
@@ -945,7 +728,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }) async {
     await _initializeBestEffort();
 
-    if (advance) _syncAdvances.remove(key);
     final services = await _services;
     final state = await _state(services, key);
     final issued = _value(
@@ -1075,26 +857,11 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   /// Called after every worker outcome, including interrupted/failed writes.
-  Future<void> _refresh(
-    WalletKey key, {
-    bool catalogChanged = false,
-    WalletRevision? syncAdvance,
-  }) async {
-    // Recorded before the read can publish the state display readers consult.
-    if (syncAdvance != null) _syncAdvances[key] = syncAdvance;
+  Future<void> _refresh(WalletKey key, {bool catalogChanged = false}) async {
     final services = await _services;
     final state = await services.stores.revisions.read(key);
     if (state case Err(:final failure) when failure is! SyncNotFoundFailure) {
       throw WalletSnapshotException(failure);
-    }
-    // A recorded advance describes one commit: once metadata shows any other
-    // state, or a delete, it can never qualify again.
-    if (_syncAdvances[key] case final advance?) {
-      if (state case Ok(value: final value)
-          when value.stamp != advance ||
-              value.lifecycle == WalletLifecycle.deleted) {
-        _syncAdvances.remove(key);
-      }
     }
     if (state case Ok(:final value) when catalogChanged) {
       _changes.add(value);
@@ -1122,9 +889,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   Future<void> _repair(WalletKey key) async {
-    // A repair rewrites the wallet under a later revision: no earlier
-    // admission carries over.
-    _syncAdvances.remove(key);
     final services = await _services;
     final state = await _state(services, key);
     _value(
@@ -1136,8 +900,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   Future<void> _close() async {
-    _openedServices = null;
-    _syncAdvances.clear();
     await Future.wait(_scopedRequests);
     final opening = _opening;
     if (opening != null) {

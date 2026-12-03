@@ -180,15 +180,6 @@ DerivedAddress bitcoinAddress(bdk.Wallet wallet, Keychain keychain, int index) {
   }
 }
 
-Future<BigInt> liquidPolicyBalance(
-  lwk.Wallet wallet, {
-  bool Function()? isCurrent,
-}) async => _liquidPolicyBalance(
-  wallet,
-  await wallet.policyAsset(),
-  isCurrent: isCurrent,
-);
-
 Future<BigInt> _liquidPolicyBalance(
   lwk.Wallet wallet,
   String policy, {

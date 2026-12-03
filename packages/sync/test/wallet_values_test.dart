@@ -50,6 +50,40 @@ void main() {
     },
   );
 
+  test(
+    'a failed load leaves the published values unavailable, not stale',
+    () async {
+      final handle = wallet();
+      await loaded(handle);
+      expect(handle.balances.now.status, ValueStatus.ready);
+      final maps = source.maps;
+
+      // Only a busy answer keeps the held frame; every other failure
+      // invalidates it and publishes the reason instead of an old total.
+      source.failure = const SyncStorageFailure();
+      expect(
+        await handle.load(),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncStorageFailure>(),
+        ),
+      );
+      final balances = handle.balances.now;
+      expect(balances.status, ValueStatus.unavailable);
+      expect(balances.data, isNull);
+      expect(balances.failure, isA<SyncStorageFailure>());
+      expect(handle.history.now.status, ValueStatus.unavailable);
+      expect(handle.addresses.book.now.status, ValueStatus.unavailable);
+
+      // Nothing changed at the revision: no failure starts a retry of its own.
+      await pump();
+      await pump();
+      expect(source.maps, maps);
+      expect(handle.balances.now.status, ValueStatus.unavailable);
+    },
+  );
+
   test('every now read without an await sees one revision', () async {
     final handle = wallet();
     await loaded(handle);

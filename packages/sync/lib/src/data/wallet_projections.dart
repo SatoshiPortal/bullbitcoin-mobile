@@ -88,13 +88,6 @@ abstract interface class CatalogueFrameSource implements FrameSource {
 bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp b) =>
     a != null && identical(a.grant, b.grant) && a.generation == b.generation;
 
-/// The last committed total mapped under one catalogue, at its own stamp.
-typedef _Financial = ({
-  WalletCatalogueStamp catalogue,
-  WalletRevision stamp,
-  BigInt totalSat,
-});
-
 /// The published values of every wallet in this isolate.
 ///
 /// A slot holds one immutable frame. Publication builds the whole frame, then
@@ -113,10 +106,6 @@ final class WalletProjections {
   final WalletCatalogueSignal? catalogueSignal;
   final WalletCatalogPort? Function(WalletCatalogueStamp)? bindCatalogue;
 
-  /// Called when an exact catalogue frame installs a different financial
-  /// tuple. Wake-ups carry no value: readers recheck currency themselves.
-  final void Function(WalletKey)? onFinancial;
-
   /// Whether a sync currently holds [WalletRevision]'s exact stamp. Only the
   /// foreground revision store can answer this without exposing writer intents
   /// through the public revision reader port.
@@ -134,7 +123,6 @@ final class WalletProjections {
     required this.freezes,
     this.catalogueSignal,
     this.bindCatalogue,
-    this.onFinancial,
     this.admitSyncFrame,
   }) {
     _subscription = changes.listen(_changed);
@@ -150,51 +138,6 @@ final class WalletProjections {
   bool get isClosed => _closed;
 
   _Slot _slot(WalletKey key) => _slots.putIfAbsent(key, _Slot.new);
-
-  /// Retains only the scalar. Does not publish a general-purpose wallet frame
-  /// (which would wake observers and schedule address or freeze reads).
-  Future<Result<WalletRevision, SyncFailure>> retainBalance(
-    WalletKey key,
-    WalletCatalogueStamp catalogue, {
-    required bool Function() isCurrent,
-    required Result<WalletRevisionState, SyncFailure> Function() readCommitted,
-    required Future<Result<BigInt, SyncFailure>> Function(WalletRevision)
-    mapBalance,
-    Future<void> Function()? beforePublication,
-  }) {
-    bool current() => !_closed && isCurrent();
-    if (!current()) return Future.value(const Err(SyncClosedFailure()));
-    final slot = _slot(key);
-    final run = slot.tail.then<Result<WalletRevision, SyncFailure>>((_) async {
-      if (!current()) return const Err(SyncClosedFailure());
-      final epoch = slot.epoch;
-      final initial = readCommitted();
-      if (initial case Err(:final failure)) return Err(failure);
-      final stamp =
-          (initial as Ok<WalletRevisionState, SyncFailure>).value.stamp;
-      final balance = await mapBalance(stamp);
-      if (!current()) return const Err(SyncClosedFailure());
-      if (balance case Err(:final failure)) return Err(failure);
-      if (beforePublication != null) await beforePublication();
-      if (!current()) return const Err(SyncClosedFailure());
-      if (slot.epoch != epoch) return const Err(SyncNotFoundFailure());
-      final settled = readCommitted();
-      if (settled case Err(:final failure)) return Err(failure);
-      if ((settled as Ok<WalletRevisionState, SyncFailure>).value.stamp !=
-          stamp) {
-        return const Err(SyncBusyFailure());
-      }
-      final financial = (
-        catalogue: catalogue,
-        stamp: stamp,
-        totalSat: (balance as Ok<BigInt, SyncFailure>).value,
-      );
-      _retain(slot, key, financial, pin: true);
-      return Ok(stamp);
-    });
-    slot.tail = run.then<void>((_) {}, onError: (Object _, StackTrace _) {});
-    return run;
-  }
 
   /// The active generation of [key], from revision metadata only.
   Future<Result<int, SyncFailure>> generation(WalletKey key) async {
@@ -479,23 +422,6 @@ final class WalletProjections {
             : reusedCurrent
             ? slot.frameCatalogue
             : null;
-        if (exact &&
-            catalogue != null &&
-            bound != null &&
-            source is CatalogueFrameSource) {
-          _retain(slot, key, (
-            catalogue: catalogue,
-            stamp: frame.revision,
-            totalSat: frame.balances.totalSat,
-          ));
-        } else if (catalogue != null &&
-            !_sameCatalogue(slot.financial?.catalogue, catalogue)) {
-          // Only a frame mapped under a different catalogue proves this total
-          // wrong. A frame the reader could not admit, or one mapped for
-          // another revision, still leaves the committed total displayable at
-          // its own stamp until a proven frame replaces it.
-          _clearFinancial(slot, key);
-        }
         if (!identical(frame, slot.frame)) _publish(key, slot, frame);
         if (frame.revision.generation != generation) {
           return const Err(SyncNotFoundFailure());
@@ -506,27 +432,6 @@ final class WalletProjections {
 
   WalletFrame _stale(WalletFrame frame) =>
       frame.stale ? frame : WalletFrame(frame.data, stale: true);
-
-  BigInt? retainedTotal(WalletCatalogueStamp catalogue, WalletRevision stamp) {
-    if (_closed || catalogueSignal?.isCurrent(catalogue) != true) return null;
-    final slot = _slots[stamp.key];
-    if (slot == null) return null;
-    final exact = slot.financial;
-    if (exact != null &&
-        _sameCatalogue(exact.catalogue, catalogue) &&
-        exact.stamp == stamp) {
-      return exact.totalSat;
-    }
-    // The demand's own amount survives the frames mapped after it, still only
-    // at the stamp that demand proved.
-    final pinned = slot.financialPinned;
-    if (pinned != null &&
-        _sameCatalogue(pinned.catalogue, catalogue) &&
-        pinned.stamp == stamp) {
-      return pinned.totalSat;
-    }
-    return null;
-  }
 
   /// Loads, then returns the frame only if the reader admitted it and it was
   /// still the committed revision at the end of the load.
@@ -557,47 +462,6 @@ final class WalletProjections {
     }
   }
 
-  /// Installs the displayable total and wakes display readers only when the
-  /// catalogue, stamp or amount actually changed.
-  ///
-  /// [pin] also adopts [value] as the amount the last admitted demand proved.
-  /// A pinned amount stays displayable at its own stamp while later exact
-  /// frames replace the current one, because the display admission the demand
-  /// proved outlives the frame that happened to carry it.
-  void _retain(
-    _Slot slot,
-    WalletKey key,
-    _Financial value, {
-    bool pin = false,
-  }) {
-    final previous = slot.financial;
-    final pinned = slot.financialPinned;
-    slot.financial = value;
-    if (pin) slot.financialPinned = value;
-    final changed =
-        previous == null ||
-        previous.stamp != value.stamp ||
-        previous.totalSat != value.totalSat ||
-        !_sameCatalogue(previous.catalogue, value.catalogue);
-    final repinned =
-        pin &&
-        (pinned == null ||
-            pinned.stamp != value.stamp ||
-            pinned.totalSat != value.totalSat ||
-            !_sameCatalogue(pinned.catalogue, value.catalogue));
-    if (changed || repinned) onFinancial?.call(key);
-  }
-
-  /// Drops the displayable and pinned totals, waking display readers when
-  /// either existed: they must stop offering an amount the projections no
-  /// longer retain.
-  void _clearFinancial(_Slot slot, WalletKey key) {
-    if (slot.financial == null && slot.financialPinned == null) return;
-    slot.financial = null;
-    slot.financialPinned = null;
-    onFinancial?.call(key);
-  }
-
   void _fail(
     WalletKey key,
     _Slot slot,
@@ -609,7 +473,6 @@ final class WalletProjections {
     if (invalidating) slot.epoch++;
     slot.frame = null;
     slot.frameCatalogue = null;
-    if (invalidating) _clearFinancial(slot, key);
     slot.failure = failure;
     slot.derived.clear();
     slot.deriveFailures.clear();
@@ -751,14 +614,6 @@ final class WalletProjections {
 final class _Slot {
   WalletFrame? frame;
   WalletCatalogueStamp? frameCatalogue;
-  ({WalletCatalogueStamp catalogue, WalletRevision stamp, BigInt totalSat})?
-  financial;
-
-  /// The amount the last successful [WalletProjections.retainBalance] proved,
-  /// kept while later exact frames replace [financial]: display serves it at
-  /// its own stamp, and only the admission gates decide whether it still may
-  /// be shown.
-  _Financial? financialPinned;
 
   /// Advanced by every invalidation; a load publishes only if it is unchanged.
   int epoch = 0;
