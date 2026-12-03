@@ -269,7 +269,9 @@ void main() {
     expect(await ark, isA<Ok>());
     expect(journal, ['committed', 'ark settled']);
     finishRead.complete();
-    expect(await freeze, isA<Ok>(), reason: 'the write already committed');
+    // The labels kept the freeze, but the call cannot confirm the set it
+    // produced: it reports the readback failure instead of a success.
+    expect(await freeze, isA<Err>());
     expect(await closed, isA<Ok>());
     expect(journal, ['committed', 'ark settled', 'readback failed', 'closed']);
   });

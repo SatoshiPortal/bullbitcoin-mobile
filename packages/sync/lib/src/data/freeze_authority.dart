@@ -136,24 +136,22 @@ final class FreezeAuthority implements FreezePolicy {
       return Err(failure);
     }
     final revision = PolicyRevision(++_revision);
-    final List<Outpoint>? frozen;
+    final List<Outpoint> frozen;
     switch (await _store.readAll()) {
       case Ok(:final value):
         frozen = [for (final row in value) row.outpoint];
         _publish(revision, frozen);
       case Err(:final failure):
         // The change committed but cannot be read back: what was read before
-        // is out of date, and coins must not show it.
-        frozen = null;
+        // is out of date, and coins must not show it. The labels still hold
+        // the freeze; the next read republishes it and the spend path
+        // replays the native lock.
         _fail(failure);
+        return Err(failure);
     }
-    // Without the committed set there is nothing exact to mirror; the spend
-    // policy already refuses while the freezes are unknown.
-    if (frozen != null) {
-      if (mirror case final native?) {
-        if (await native.apply(frozen.toSet()) case Err(:final failure)) {
-          return Err(failure);
-        }
+    if (mirror case final native?) {
+      if (await native.apply(frozen.toSet()) case Err(:final failure)) {
+        return Err(failure);
       }
     }
     return Ok(revision);

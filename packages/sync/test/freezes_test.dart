@@ -358,12 +358,36 @@ void main() {
       expect(wallet.coins.now.status, ValueStatus.ready);
 
       final point = outpoint('b', 1);
-      expect(await wallet.coins.freeze(point), isA<Ok>());
+      // The labels kept the freeze, but this call cannot confirm the set it
+      // produced: it must not report a success it cannot read back.
+      expect(err(await wallet.coins.freeze(point)), isA<SyncStorageFailure>());
       expect(store.committed, [FrozenOutpoint(point, origin: key.id)]);
       await pumpEventQueue();
       expect(wallet.coins.now.status, ValueStatus.unavailable);
       expect(wallet.coins.now.failure, isA<SyncStorageFailure>());
     });
+    test(
+      'a freeze whose readback failed is published on the next read',
+      () async {
+        final store = _FailsReadbackOnce();
+        final mirror = _Mirror(store: MemoryFreezeStore());
+        final authority = open(store, mirror: mirror);
+        final point = outpoint('b', 1);
+        expect(
+          err(await authority.freeze([row('b', 1, key.id)])),
+          isA<SyncStorageFailure>(),
+        );
+        // Durable in the labels, unknown to the policy, not mirrored yet.
+        expect(store.rows, {row('b', 1, key.id)});
+        expect(authority.snapshot, isNull);
+        expect(mirror.applied, isEmpty);
+        // The next read republishes the exact committed set; the spend path
+        // reconciles the native lock before it selects coins.
+        expect(ok(await authority.read()), [row('b', 1, key.id)]);
+        expect(authority.snapshot?.outpoints, {point});
+        expect(mirror.applied, isEmpty);
+      },
+    );
 
     test(
       'a committed unfreeze with failed readback invalidates coins',
@@ -480,6 +504,32 @@ final class _FailedReadbackStore implements FreezeStorePort {
   @override
   Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) async =>
       fail('Unexpected unfreeze');
+}
+
+final class _FailsReadbackOnce implements FreezeStorePort {
+  final _rows = <FrozenOutpoint>[];
+  var _failed = false;
+  Set<FrozenOutpoint> get rows => Set.unmodifiable(_rows);
+  @override
+  Future<Result<List<FrozenOutpoint>, SyncFailure>> readAll() async {
+    if (!_failed) {
+      _failed = true;
+      return const Err(SyncStorageFailure());
+    }
+    return Ok(_rows.toList());
+  }
+
+  @override
+  Future<Result<void, SyncFailure>> freeze(List<FrozenOutpoint> rows) async {
+    _rows.addAll(rows);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) async {
+    _rows.removeWhere((row) => outpoints.contains(row.outpoint));
+    return const Ok(null);
+  }
 }
 
 final class _UnreadableAfterChange implements FreezeStorePort {
