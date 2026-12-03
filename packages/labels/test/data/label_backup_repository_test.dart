@@ -108,6 +108,36 @@ void main() {
     },
   );
 
+  test('a failed freeze read fails the capture', () async {
+    await db
+        .into(db.labelsTable)
+        .insert(
+          LabelsTableCompanion.insert(
+            label: 'rent',
+            reference: '$_tx:0',
+            type: LabelTypeColumn.output,
+            origin: const Value(_bitcoin),
+            spendable: const Value(false),
+          ),
+        );
+    // A textless flagged row is a freeze marker; this one cannot be parsed,
+    // so the store read fails instead of returning a partial freeze set.
+    await db
+        .into(db.labelsTable)
+        .insert(
+          LabelsTableCompanion.insert(
+            label: '',
+            reference: 'short',
+            type: LabelTypeColumn.output,
+            origin: const Value(_bitcoin),
+            spendable: const Value(false),
+          ),
+        );
+    expect(
+      await adapter.capture(group),
+      isA<Err<LabelsSnapshot, LabelFailure>>(),
+    );
+  });
   test('emits change hints for label and freeze writes', () async {
     await db.select(db.labelsTable).get();
     final labelChange = adapter.changes.first;

@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show GeneratedDatabase, TableUpdateQuery;
 import 'package:labels/labels_table.dart';
 import 'package:labels/labels_table.drift.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/sync.dart' show SyncFailure;
 
 import '../domain/bip329_wallet_origin.dart';
 import '../domain/label_backup_scope.dart';
@@ -46,12 +47,16 @@ final class LabelBackupRepository {
     return _run(
       () => _database.transaction(() async {
         final rows = await _readRows();
-        final storedFreezes = await _freezes.readAll();
+        // A freeze read that failed is not an empty freeze set: exporting
+        // anyway would produce a backup that silently unfreezes coins.
+        final storedFreezes = switch (await _freezes.readAll()) {
+          Ok(:final value) => value,
+          Err(:final failure) => throw _FreezesUnreadable(failure),
+        };
         final frozen = <(String, String)>{
-          if (storedFreezes case Ok(:final value))
-            for (final row in value)
-              if (scope.wallets.containsKey(row.origin))
-                (row.origin, LabelsFreezeStore.referenceOf(row.outpoint)),
+          for (final row in storedFreezes)
+            if (scope.wallets.containsKey(row.origin))
+              (row.origin, LabelsFreezeStore.referenceOf(row.outpoint)),
         };
         final records = <BackupLabelRecord>[];
         var unattributed = 0;
@@ -392,6 +397,10 @@ final class LabelBackupRepository {
       return const Err(LabelBackupStalePlanFailure());
     } on _Revoked {
       return const Err(LabelBackupRevokedFailure());
+    } on _FreezesUnreadable catch (unreadable) {
+      return Err(
+        LabelUnexpectedFailure('labels freezes: ${unreadable.failure.logCode}'),
+      );
     } on Exception {
       return const Err(LabelUnexpectedFailure());
     }
@@ -481,6 +490,11 @@ final class _StalePlan implements Exception {
 
 final class _Revoked implements Exception {
   const _Revoked();
+}
+
+final class _FreezesUnreadable implements Exception {
+  final SyncFailure failure;
+  const _FreezesUnreadable(this.failure);
 }
 
 String? _resolveOrigin(String? origin, Set<String> wallets) {
