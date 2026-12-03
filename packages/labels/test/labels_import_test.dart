@@ -10,7 +10,7 @@ import 'package:legacy_storage/coordination.dart';
 import 'package:legacy_storage/legacy_storage.dart';
 import 'package:labels/src/data/labels_import.dart';
 import 'package:labels/src/data/labels_store.dart';
-import 'package:labels/src/data/frozen_utxos_freeze_store.dart';
+import 'package:labels/src/data/labels_freeze_store.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
@@ -132,18 +132,45 @@ void main() {
     final current = await store();
     final old = sqlite3.open(source().file.path, mode: OpenMode.readOnly);
     try {
-      for (final table in ['labels', 'frozen_utxos']) {
-        final actual = await current.database
-            .customSelect('SELECT * FROM $table ORDER BY 1')
-            .get();
-        expect(
-          actual.map((row) => row.data.values.toList()).toList(),
-          old
-              .select('SELECT * FROM $table ORDER BY 1')
-              .map((row) => row.values.toList())
-              .toList(),
-        );
-      }
+      final storedLabels = await current.database
+          .customSelect(
+            'SELECT id, label, reference, type, origin FROM labels '
+            'WHERE spendable IS NULL ORDER BY 1',
+          )
+          .get();
+      expect(
+        storedLabels.map((row) => row.data.values.toList()).toList(),
+        old
+            .select(
+              'SELECT id, label, reference, type, origin FROM labels '
+              'ORDER BY 1',
+            )
+            .map((row) => row.values.toList())
+            .toList(),
+      );
+      final storedFreezes = await current.database
+          .customSelect(
+            'SELECT origin, reference FROM labels WHERE spendable = 0 '
+            'ORDER BY origin, reference',
+          )
+          .get();
+      expect(
+        storedFreezes
+            .map(
+              (row) => [
+                row.read<String>('origin'),
+                row.read<String>('reference'),
+              ],
+            )
+            .toList(),
+        old
+            .select(
+              "SELECT wallet_id, tx_id || ':' || vout AS reference "
+              'FROM frozen_utxos ORDER BY wallet_id, reference',
+            )
+            .map((row) => [row['wallet_id'], row['reference']])
+            .toList(),
+      );
       expect(await readLabelsSequence(current.database), 99);
       final labels = createLabelsForTesting(
         database: current.database,
@@ -211,7 +238,10 @@ void main() {
       // 7 source labels: 2 imported (global, admitted), 2 excluded
       // (testnet, regtest), 3 quarantined (contradictory, absent, empty).
       final importedLabels = await current.database
-          .customSelect('SELECT * FROM labels ORDER BY id')
+          .customSelect(
+            'SELECT id, label, reference, type, origin FROM labels '
+            'WHERE spendable IS NULL ORDER BY id',
+          )
           .get();
       expect(importedLabels.map((row) => row.data), [
         {
@@ -233,19 +263,20 @@ void main() {
       // 2 excluded with their proven non-mainnet wallets.
       final importedFreezes = await current.database
           .customSelect(
-            'SELECT * FROM frozen_utxos ORDER BY wallet_id, tx_id, vout',
+            'SELECT origin, reference FROM labels WHERE spendable = 0 '
+            'ORDER BY origin, reference',
           )
           .get();
       expect(importedFreezes.map((row) => row.data), [
-        {'wallet_id': '', 'tx_id': 'frozen-unattributed', 'vout': 0},
-        {'wallet_id': mainnet, 'tx_id': 'frozen-tx', 'vout': 2},
-        {'wallet_id': contradictory, 'tx_id': 'frozen-quarantined', 'vout': 0},
-        {'wallet_id': absent, 'tx_id': 'frozen-tx', 'vout': 2},
+        {'origin': '', 'reference': 'frozen-unattributed:0'},
+        {'origin': mainnet, 'reference': 'frozen-tx:2'},
+        {'origin': contradictory, 'reference': 'frozen-quarantined:0'},
+        {'origin': absent, 'reference': 'frozen-tx:2'},
       ]);
 
       // The freeze store returns the unknown-wallet constraints even though
       // this owner database holds no wallet row for any origin.
-      final frozen = await FrozenUtxosFreezeStore(database: current.database)
+      final frozen = await LabelsFreezeStore(database: current.database)
           .readAll();
       expect(
         frozen,
@@ -268,11 +299,15 @@ void main() {
       expect(await readLabelsSequence(current.database), 99);
       expect(await owner.importLegacy(source()), isA<Ok>());
       expect(
-        await current.database.customSelect('SELECT * FROM labels').get(),
+        await current.database
+            .customSelect('SELECT * FROM labels WHERE spendable IS NULL')
+            .get(),
         hasLength(2),
       );
       expect(
-        await current.database.customSelect('SELECT * FROM frozen_utxos').get(),
+        await current.database
+            .customSelect('SELECT * FROM labels WHERE spendable = 0')
+            .get(),
         hasLength(4),
       );
       await current.database.customStatement(
@@ -404,11 +439,7 @@ void main() {
       };
       expect(await owner.importLegacy(source()), isA<Err>());
       final current = await store();
-      for (final table in [
-        'labels',
-        'frozen_utxos',
-        'legacy_import_receipts',
-      ]) {
+      for (final table in ['labels', 'legacy_import_receipts']) {
         expect(
           await current.database.customSelect('SELECT * FROM $table').get(),
           isEmpty,
@@ -439,12 +470,15 @@ void main() {
     expect(await owner.importLegacy(source()), isA<Ok>());
     final current = await store();
     await current.database.customStatement(
-      "INSERT INTO frozen_utxos VALUES ('live','live-tx',3)",
+      "INSERT INTO labels(label, reference, type, origin, spendable) "
+      "VALUES ('', 'live-tx:3', 'output', 'live', 0)",
     );
     await source().file.delete();
     expect(await owner.importLegacy(source()), isA<Ok>());
     expect(
-      await current.database.customSelect('SELECT * FROM frozen_utxos').get(),
+      await current.database
+          .customSelect('SELECT * FROM labels WHERE spendable = 0')
+          .get(),
       hasLength(3),
     );
     await current.handle.close();
@@ -510,8 +544,8 @@ void main() {
       legacy();
       expect(await owner.importLegacy(source()), isA<Ok>());
       final current = await store();
-      final freezes = FrozenUtxosFreezeStore(database: current.database);
-      await current.database.customStatement('DROP TABLE frozen_utxos');
+      final freezes = LabelsFreezeStore(database: current.database);
+      await current.database.customStatement('DROP TABLE labels');
       expect(
         await freezes.readAll(),
         isA<Err<List<FrozenOutpoint>, SyncFailure>>(),

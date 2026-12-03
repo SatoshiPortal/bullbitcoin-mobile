@@ -1,12 +1,13 @@
 import 'dart:io';
 
-import 'package:labels/frozen_utxos_table.drift.dart';
-import 'package:labels/src/data/frozen_utxos_freeze_store.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:labels/labels_table.dart';
+import 'package:labels/labels_table.drift.dart';
+import 'package:labels/src/data/labels_freeze_store.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
-
 import 'package:sync/testing.dart';
 
 import '../support/labels_test_database.dart';
@@ -15,14 +16,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late LabelsTestDatabase db;
-  late FrozenUtxosFreezeStore store;
+  late LabelsFreezeStore store;
   late Directory dir;
 
   setUp(() {
     db = LabelsTestDatabase(NativeDatabase.memory());
-    store = FrozenUtxosFreezeStore(database: db);
-    dir = Directory.systemTemp.createTempSync('frozen-utxos-');
+    store = LabelsFreezeStore(database: db);
+    dir = Directory.systemTemp.createTempSync('labels-freezes-');
   });
+
   tearDown(() async {
     await db.close();
     dir.deleteSync(recursive: true);
@@ -30,6 +32,7 @@ void main() {
 
   final a = 'a' * 64;
   final b = 'b' * 64;
+
   FrozenOutpoint row(String txId, int vout, String origin) =>
       FrozenOutpoint((txId: txId, vout: vout), origin: origin);
 
@@ -39,17 +42,29 @@ void main() {
   };
 
   Future<void> insert(String walletId, String txId, int vout) => db
-      .into(db.frozenUtxos)
+      .into(db.labelsTable)
       .insert(
-        FrozenUtxosCompanion.insert(walletId: walletId, txId: txId, vout: vout),
+        LabelsTableCompanion.insert(
+          label: '',
+          reference: '$txId:$vout',
+          type: LabelTypeColumn.output,
+          origin: Value(walletId),
+          spendable: const Value(false),
+        ),
       );
 
-  Future<Set<FrozenOutpoint>> table() async => {
-    for (final r in await db.select(db.frozenUtxos).get())
-      row(r.txId, r.vout, r.walletId),
+  Future<Set<FrozenOutpoint>> frozenRows() async => {
+    for (final r in await (db.select(
+      db.labelsTable,
+    )..where((row) => row.spendable.equals(false))).get())
+      row(
+        r.reference.substring(0, 64),
+        int.parse(r.reference.substring(65)),
+        r.origin ?? '',
+      ),
   };
 
-  test('sync lists every row of the labels table', () async {
+  test('sync lists every attributed freeze in the labels table', () async {
     await insert('wpkh([0f36572d/84h/1h/0h])', a, 0);
     await insert('tr([0f36572d/86h/1h/0h])', a, 0);
     await insert('', b, 1);
@@ -69,21 +84,20 @@ void main() {
     }
   });
 
-  test('sync freezes and unfreezes in the labels table', () async {
+  test('sync freezes and unfreezes textless output records', () async {
     final sync = freezesOnlySync(dir.path, freezes: store);
     try {
       ok(await sync.coins.freeze((txId: a, vout: 0), origin: 'one'));
       ok(await sync.coins.freeze((txId: a, vout: 0), origin: ''));
       ok(await sync.coins.freeze((txId: b, vout: 1), origin: 'one'));
-      expect(await table(), {
+      expect(await frozenRows(), {
         row(a, 0, 'one'),
         row(a, 0, ''),
         row(b, 1, 'one'),
       });
-
-      // An unfreeze lifts every origin of the outpoint, and only it.
+      // An unfreeze lifts every attribution of the outpoint, and only it.
       ok(await sync.coins.unfreeze((txId: a, vout: 0)));
-      expect(await table(), {row(b, 1, 'one')});
+      expect(await frozenRows(), {row(b, 1, 'one')});
     } finally {
       await sync.close();
     }
@@ -91,10 +105,26 @@ void main() {
 
   test('a freeze already stored is kept as it is', () async {
     await insert('one', a, 0);
-
     ok(await store.freeze([row(a, 0, 'one'), row(a, 0, 'two')]));
+    expect(await frozenRows(), {row(a, 0, 'one'), row(a, 0, 'two')});
+  });
 
-    expect(await table(), {row(a, 0, 'one'), row(a, 0, 'two')});
+  test('an unfreeze leaves an annotated label on its own row', () async {
+    await db
+        .into(db.labelsTable)
+        .insert(
+          LabelsTableCompanion.insert(
+            label: 'keep me',
+            reference: '$a:0',
+            type: LabelTypeColumn.output,
+            origin: const Value('one'),
+          ),
+        );
+    await insert('one', a, 0);
+    ok(await store.unfreeze([(txId: a, vout: 0)]));
+    expect(await frozenRows(), isEmpty);
+    final labels = await db.select(db.labelsTable).get();
+    expect(labels.map((row) => row.label), ['keep me']);
   });
 
   test('an unreadable database is a failure, never an empty table', () async {
@@ -102,7 +132,7 @@ void main() {
       ..writeAsStringSync('not a database ' * 100);
     final corrupt = LabelsTestDatabase(NativeDatabase(file));
     try {
-      final broken = FrozenUtxosFreezeStore(database: corrupt);
+      final broken = LabelsFreezeStore(database: corrupt);
       expect(
         await broken.readAll(),
         isA<Err<List<FrozenOutpoint>, SyncFailure>>(),

@@ -2,7 +2,6 @@ import 'package:labels/backup.dart';
 import 'package:labels/labels.dart';
 import 'package:labels/labels_table.dart';
 import 'package:labels/labels_table.drift.dart';
-import 'package:labels/frozen_utxos_table.drift.dart';
 import 'package:labels/src/data/label_backup_repository.dart';
 import 'package:labels/src/data/labels_database.dart';
 import 'package:labels/src/domain/wallet_freeze_port.dart';
@@ -21,6 +20,17 @@ void main() {
   late LabelsDatabase db;
   late LabelBackupRepository adapter;
   late _FreezeStore freezes;
+
+  Future<List<({String walletId, String txId, int vout})>> frozen() async => [
+    for (final row in await (db.select(
+      db.labelsTable,
+    )..where((row) => row.spendable.equals(false))).get())
+      (
+        walletId: row.origin ?? '',
+        txId: row.reference.substring(0, 64),
+        vout: int.parse(row.reference.substring(65)),
+      ),
+  ];
 
   final group = LabelBackupScope(
     groupId: 'group',
@@ -124,7 +134,7 @@ void main() {
     );
     expect(await db.select(db.labelsTable).get(), hasLength(1));
     expect(freezes.checked, isEmpty);
-    expect(await db.select(db.frozenUtxos).get(), isEmpty);
+    expect(await frozen(), isEmpty);
   });
 
   test('rejects reserved labels after sanitizing and leaves foreign SQL rows intact', () async {
@@ -165,7 +175,7 @@ void main() {
         foreign: FreezeOutcome.notOwned,
       });
       expect(freezes.checked, [_bitcoin]);
-      expect(await db.select(db.frozenUtxos).get(), isEmpty);
+      expect(await frozen(), isEmpty);
 
       freezes.owned[_bitcoin] = {(txId: _tx, vout: 0)};
       for (var count = 0; count < 2; count++) {
@@ -178,8 +188,13 @@ void main() {
         });
         freezes.owned.clear();
       }
-      expect(await db.select(db.labelsTable).get(), hasLength(1));
-      final row = await db.select(db.frozenUtxos).getSingle();
+      expect(
+        await (db.select(
+          db.labelsTable,
+        )..where((row) => row.spendable.isNull())).get(),
+        hasLength(1),
+      );
+      final row = (await frozen()).single;
       expect((row.walletId, row.txId, row.vout), (_bitcoin, _tx, 0));
     },
   );
@@ -201,8 +216,13 @@ void main() {
       FreezeRequest(walletId: _bitcoin, outpoint: '$_otherTx:0'):
           FreezeOutcome.applied,
     });
-    expect((await db.select(db.labelsTable).getSingle()).label, 'memo');
-    expect((await db.select(db.frozenUtxos).getSingle()).txId, _otherTx);
+    expect(
+      (await (db.select(
+        db.labelsTable,
+      )..where((row) => row.spendable.isNull())).getSingle()).label,
+      'memo',
+    );
+    expect(((await frozen()).single).txId, _otherTx);
   });
 
   // A withdrawn authorization:
@@ -269,7 +289,7 @@ void main() {
           await adapter.apply(scopeWith(() => allowed), preview, choices),
         );
         expect(report.freezes.values, [FreezeOutcome.failed]);
-        expect(await db.select(db.frozenUtxos).get(), isEmpty);
+        expect(await frozen(), isEmpty);
       },
     );
 
@@ -295,7 +315,7 @@ void main() {
         FreezeOutcome.applied,
         FreezeOutcome.failed,
       ]);
-      expect((await db.select(db.frozenUtxos).get()).map((r) => r.txId), [_tx]);
+      expect((await frozen()).map((r) => r.txId), [_tx]);
     });
   }
 
@@ -403,12 +423,14 @@ final class _FreezeStore implements WalletFreezePort {
     for (final output in outputs) {
       if (output.txId == failTx) throw const FormatException('Unavailable');
       await _db
-          .into(_db.frozenUtxos)
+          .into(_db.labelsTable)
           .insert(
-            FrozenUtxosCompanion.insert(
-              walletId: output.walletId ?? '',
-              txId: output.txId,
-              vout: output.vout,
+            LabelsTableCompanion.insert(
+              label: '',
+              reference: '${output.txId}:${output.vout}',
+              type: LabelTypeColumn.output,
+              origin: Value(output.walletId ?? ''),
+              spendable: const Value(false),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -418,8 +440,14 @@ final class _FreezeStore implements WalletFreezePort {
   @override
   Future<List<({String walletId, String txId, int vout})>>
   getAllFrozen() async => [
-    for (final row in await _db.select(_db.frozenUtxos).get())
-      (walletId: row.walletId, txId: row.txId, vout: row.vout),
+    for (final row in await (_db.select(
+      _db.labelsTable,
+    )..where((row) => row.spendable.equals(false))).get())
+      (
+        walletId: row.origin ?? '',
+        txId: row.reference.substring(0, 64),
+        vout: int.parse(row.reference.substring(65)),
+      ),
   ];
 
   @override
