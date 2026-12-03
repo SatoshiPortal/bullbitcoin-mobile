@@ -187,10 +187,9 @@ final class WalletProjections {
   /// returning.
   ///
   /// A same-stamp resolution reproduces the state already published, so the
-  /// revision stream stays silent, and a load that published the frame it held
-  /// as stale leaves nothing to ask again. Only a source read can restore
-  /// `ready`: this pass never promotes a frame from metadata alone, and never
-  /// invalidates the one already published.
+  /// revision stream stays silent. A load that races with such a resolution
+  /// also requests a refresh when it publishes a fallback. Only a source
+  /// read can restore `ready`; metadata alone does not promote a frame.
   ///
   /// The pass runs after the work already queued for [key]. Requests made while
   /// it runs coalesce into one further pass of the same drain; every caller's
@@ -205,6 +204,14 @@ final class WalletProjections {
     if (slot == null) return Future.value();
     final catalogue = catalogueSignal?.capture();
     if (catalogueSignal != null && catalogue == null) return Future.value();
+    return _queueFrameRefresh(key, slot, catalogue);
+  }
+
+  Future<void> _queueFrameRefresh(
+    WalletKey key,
+    _Slot slot,
+    WalletCatalogueStamp? catalogue,
+  ) {
     slot.refreshRequest = (catalogue: catalogue);
     final settled = slot.refreshSettled ??= Completer<void>();
     if (slot.refreshing) {
@@ -436,7 +443,8 @@ final class WalletProjections {
         // A source may return its stale cache for any writer intent. Only a
         // sync at this exact stamp may keep an already catalogue-valid frame;
         // repair, receive and every other pending write invalidate it.
-        if (committed.lifecycle == WalletLifecycle.pendingWrite &&
+        final pending = committed.lifecycle == WalletLifecycle.pendingWrite;
+        if (pending &&
             !(reusedCurrent && admitSyncFrame?.call(frame.revision) == true)) {
           _fail(key, slot, const SyncBusyFailure());
           return const Err(SyncBusyFailure());
@@ -452,11 +460,23 @@ final class WalletProjections {
             : reusedCurrent
             ? slot.frameCatalogue
             : null;
-        if (!identical(frame, slot.frame)) _publish(key, slot, frame);
+        final published = pending ? _stale(frame) : frame;
+        if (!identical(published, slot.frame)) _publish(key, slot, published);
+        if (!admitted &&
+            reusedCurrent &&
+            published.stale &&
+            committed.lifecycle == WalletLifecycle.active &&
+            !committed.syncFailed &&
+            committed.stamp == published.revision) {
+          // The settled read can announce the resolution before the stale
+          // publication. Queue a source reread under this load's own grant
+          // without awaiting work that must run after this load.
+          unawaited(_queueFrameRefresh(key, slot, catalogue));
+        }
         if (frame.revision.generation != generation) {
           return const Err(SyncNotFoundFailure());
         }
-        return Ok((frame: frame, exact: exact));
+        return Ok((frame: published, exact: exact));
     }
   }
 
