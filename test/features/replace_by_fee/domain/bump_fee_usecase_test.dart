@@ -33,13 +33,14 @@ void main() {
   late MockBitcoinWalletRepository walletRepository;
   late MockBroadcastBitcoinTransactionUsecase broadcastUsecase;
   late MockGetNetworkFeesUsecase getNetworkFeesUsecase;
+  late MockSelection selection;
   late BumpFeeUsecase usecase;
 
   setUp(() {
     walletRepository = MockBitcoinWalletRepository();
     broadcastUsecase = MockBroadcastBitcoinTransactionUsecase();
     getNetworkFeesUsecase = MockGetNetworkFeesUsecase();
-    final selection = MockSelection();
+    selection = MockSelection();
     when(
       () => selection.execute(walletId: any(named: 'walletId')),
     ).thenAnswer((_) async => []);
@@ -52,28 +53,64 @@ void main() {
   });
 
   group('execute', () {
-    test('returns Ok with txid on success', () async {
-      when(
-        () => walletRepository.bumpFee(
-          walletId: any(named: 'walletId'),
-          txid: any(named: 'txid'),
-          newFeeRate: any(named: 'newFeeRate'),
-          excluded: any(named: 'excluded'),
-        ),
-      ).thenAnswer((_) async => 'signed-psbt');
-      when(
-        () => broadcastUsecase.execute('signed-psbt', isPsbt: true),
-      ).thenAnswer((_) async => 'new-txid');
+    test(
+      'passes the exact exclusions to the builder and broadcasts the result',
+      () async {
+        const protected = [
+          (txId: 'frozen', vout: 0),
+          (txId: 'reserved', vout: 1),
+        ];
+        when(
+          () => selection.execute(walletId: 'w1'),
+        ).thenAnswer((_) async => protected);
+        when(
+          () => walletRepository.bumpFee(
+            walletId: any(named: 'walletId'),
+            txid: any(named: 'txid'),
+            newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
+          ),
+        ).thenAnswer((_) async => 'signed-psbt');
+        when(
+          () => broadcastUsecase.execute('signed-psbt', isPsbt: true),
+        ).thenAnswer((_) async => 'new-txid');
 
-      final result = await usecase.execute(
-        walletId: 'w1',
-        txid: 'old-txid',
-        newFeeRate: const RelativeFee(1250),
-      );
+        final result = await usecase.execute(
+          walletId: 'w1',
+          txid: 'old-txid',
+          newFeeRate: const RelativeFee(1250),
+        );
 
-      expect(result, isA<Ok<String, ReplaceByFeeFailure>>());
-      expect((result as Ok).value, 'new-txid');
-    });
+        expect(result, isA<Ok<String, ReplaceByFeeFailure>>());
+        expect((result as Ok).value, 'new-txid');
+        final passed = verify(
+          () => walletRepository.bumpFee(
+            walletId: 'w1',
+            txid: 'old-txid',
+            newFeeRate: any(named: 'newFeeRate'),
+            excluded: captureAny(named: 'excluded'),
+          ),
+        ).captured.single;
+        expect(passed, protected.toSet());
+      },
+    );
+
+    test(
+      'an unreadable exclusion set prevents building and broadcasting',
+      () async {
+        when(
+          () => selection.execute(walletId: 'w1'),
+        ).thenThrow(Exception('read failed'));
+        final result = await usecase.execute(
+          walletId: 'w1',
+          txid: 'original',
+          newFeeRate: const RelativeFee(1250),
+        );
+        expect(result, isA<Err<String, ReplaceByFeeFailure>>());
+        verifyZeroInteractions(walletRepository);
+        verifyZeroInteractions(broadcastUsecase);
+      },
+    );
 
     test(
       'returns Err(ReplaceByFeeFeeRateTooLowFailure) on FeeRateTooLowCreateTxException — no raw leak',
