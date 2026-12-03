@@ -62,24 +62,8 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     // paths first, from the public descriptors.
     final handle = await _openWallet(key);
     // A coin frozen after the proposal was put together must not be signed.
-    // The freezes are read exactly here and matched against this PSBT's
-    // inputs, so a freeze committed meanwhile blocks the signature before the
-    // key is even fetched.
-    final frozen = {
-      for (final coin in _syncValue(await handle.readExactUnspent()))
-        if (coin.frozen) coin.outpoint,
-    };
-    if (frozen.isNotEmpty) {
-      final List<Outpoint> inputs;
-      try {
-        inputs = sync.decodeBitcoinPsbt(psbt).inputs;
-      } on FormatException {
-        throw const PayjoinSpendBlockedException(busy: false);
-      }
-      if (inputs.any(frozen.contains)) {
-        throw const PayjoinSpendBlockedException(busy: false);
-      }
-    }
+    // A first exact read refuses before fetching the key.
+    await _requireUnfrozenInputs(handle, psbt);
     final secret = _unwrap(await _secrets.fetch(fingerprint));
     if (!secret.info.isMnemonic) {
       throw StateError('Payjoin requires a local mnemonic wallet');
@@ -88,6 +72,13 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
       Ok(:final value) => value,
       Err(:final failure) => throw StateError('sync: ${failure.logCode}'),
     };
+    // The fetch and the annotation both await, and a freeze can commit
+    // meanwhile; read the freezes again, immediately before signing, so a
+    // freeze in that window still refuses. A freeze committed during the
+    // signature itself is not ordered against it: closing that last window
+    // needs the wallet writer lease to cover the check and the signature,
+    // which this adapter does not hold.
+    await _requireUnfrozenInputs(handle, annotated);
     return _unwrap(
       await secret.sign.psbt(
         annotated,
@@ -95,6 +86,24 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
         scriptType: metadata.scriptType,
       ),
     );
+  }
+
+  /// Refuses a PSBT that spends a coin frozen as of this exact read.
+  Future<void> _requireUnfrozenInputs(sync.Wallet handle, String psbt) async {
+    final frozen = {
+      for (final coin in _syncValue(await handle.readExactUnspent()))
+        if (coin.frozen) coin.outpoint,
+    };
+    if (frozen.isEmpty) return;
+    final List<Outpoint> inputs;
+    try {
+      inputs = sync.decodeBitcoinPsbt(psbt).inputs;
+    } on FormatException {
+      throw const PayjoinSpendBlockedException(busy: false);
+    }
+    if (inputs.any(frozen.contains)) {
+      throw const PayjoinSpendBlockedException(busy: false);
+    }
   }
 
   @override

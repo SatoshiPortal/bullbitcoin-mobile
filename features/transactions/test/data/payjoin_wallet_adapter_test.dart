@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -22,6 +23,8 @@ const _psbt =
     'AAEBH2iHAQAAAAAAFgAUMzMzMzMzMzMzMzMzMzMzMzMzMzMAAA==';
 
 final class _MockInventory extends Mock implements WalletInventory {}
+
+final class _MockSpender extends Mock implements WalletSpender {}
 
 /// Records the possible signer exposure without any Ark state.
 final class _Admitted implements ArkFundingSigningAuthority {
@@ -86,6 +89,7 @@ void main() {
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('payjoin-freeze-');
+    FakeSecureStoragePlatform().install();
     admitted = _Admitted();
     inventory = _MockInventory();
     when(() => inventory.readWallet(walletId)).thenAnswer(
@@ -117,6 +121,96 @@ void main() {
     );
     // The refusal happens before any secret is fetched.
     expect(admitted.admitted, 1);
+  });
+
+  test('a freeze during the key fetch refuses before signing', () async {
+    final authority = unlockedSessionAuthority();
+    final secrets = Secrets(
+      authority: authority,
+      scratchDirectory: () async => directory.path,
+    );
+    final secret = switch (await secrets.import(
+      words: const [
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'abandon',
+        'about',
+      ],
+      language: Language.english,
+    )) {
+      Ok(:final value) => value,
+      Err(:final failure) => fail('import: ${failure.runtimeType}'),
+    };
+    when(() => inventory.readWallet(walletId)).thenAnswer(
+      (_) async => Ok(
+        walletRegistrationForTesting(
+          id: walletId,
+          network: network,
+          signer: WalletSigner.local,
+          secretFingerprint: secret.id,
+        ),
+      ),
+    );
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    // The key fetch is the await between the first coin read and annotation:
+    // hold it open, freeze the PSBT's input, then let it finish.
+    // ignore: invalid_use_of_internal_member
+    authority.bindMemberships((_) async {
+      entered.complete();
+      await release.future;
+      return null;
+    });
+    final spender = _MockSpender();
+    when(() => spender.annotate(key, 0, _psbt))
+        .thenAnswer((_) async => const Ok(_psbt));
+    late Wallet wallet;
+    final adapter = PayjoinWalletAdapter(
+      secrets,
+      (_) async {
+        wallet = await testWallet(
+          key: key,
+          spender: spender,
+          coins: [
+            BitcoinCoin(
+              outpoint: frozen,
+              amountSat: BigInt.from(100000),
+              scriptPubkey: Uint8List.fromList([
+                0x00,
+                0x14,
+                ...List.filled(20, 1),
+              ]),
+              address: null,
+              keychain: Keychain.external,
+              confirmations: 1,
+            ),
+          ],
+        );
+        return Ok(wallet);
+      },
+      (_) async => BitcoinSpendStatus.ready,
+      inventory,
+      ArkFundingSigningGuard(authority: admitted),
+    );
+    final signing = adapter.signPsbt(
+      walletId: walletId,
+      network: network,
+      psbt: _psbt,
+    );
+    await entered.future;
+    expect(await wallet.coins.freeze(frozen), isA<Ok>());
+    release.complete();
+    // The annotation succeeded; the second read sees the freeze, so the key
+    // never reaches the signer.
+    await expectLater(signing, throwsA(isA<PayjoinSpendBlockedException>()));
   });
 
   test('an untracked coin is not refused by the freeze recheck', () async {
