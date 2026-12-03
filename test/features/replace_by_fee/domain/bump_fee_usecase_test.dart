@@ -9,6 +9,8 @@ import 'package:bb_mobile/core/wallet/data/repositories/bitcoin_wallet_repositor
 import 'package:bb_mobile/core/wallet/domain/manipulated_transaction_exception.dart';
 import 'package:bb_mobile/core/wallet/domain/transaction_signature_status.dart';
 import 'package:bb_mobile/core/wallet/domain/unverifiable_transaction_exception.dart';
+import 'package:primitives/primitives.dart' show Outpoint;
+import 'package:bb_mobile/core/wallet/domain/usecases/validate_bitcoin_selection_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,21 +22,30 @@ class MockBroadcastBitcoinTransactionUsecase extends Mock
 
 class MockGetNetworkFeesUsecase extends Mock implements GetNetworkFeesUsecase {}
 
+class MockSelection extends Mock implements ValidateBitcoinSelectionUsecase {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const RelativeFee(250));
+    registerFallbackValue(<Outpoint>{});
   });
 
   late MockBitcoinWalletRepository walletRepository;
   late MockBroadcastBitcoinTransactionUsecase broadcastUsecase;
   late MockGetNetworkFeesUsecase getNetworkFeesUsecase;
+  late MockSelection selection;
   late BumpFeeUsecase usecase;
 
   setUp(() {
     walletRepository = MockBitcoinWalletRepository();
     broadcastUsecase = MockBroadcastBitcoinTransactionUsecase();
     getNetworkFeesUsecase = MockGetNetworkFeesUsecase();
+    selection = MockSelection();
+    when(
+      () => selection.execute(walletId: any(named: 'walletId')),
+    ).thenAnswer((_) async => []);
     usecase = BumpFeeUsecase(
+      validateSelection: selection,
       bitcoinWalletRepository: walletRepository,
       broadcastBitcoinTransactionUsecase: broadcastUsecase,
       getNetworkFeesUsecase: getNetworkFeesUsecase,
@@ -42,27 +53,64 @@ void main() {
   });
 
   group('execute', () {
-    test('returns Ok with txid on success', () async {
-      when(
-        () => walletRepository.bumpFee(
-          walletId: any(named: 'walletId'),
-          txid: any(named: 'txid'),
-          newFeeRate: any(named: 'newFeeRate'),
-        ),
-      ).thenAnswer((_) async => 'signed-psbt');
-      when(
-        () => broadcastUsecase.execute('signed-psbt', isPsbt: true),
-      ).thenAnswer((_) async => 'new-txid');
+    test(
+      'passes the exact exclusions to the builder and broadcasts the result',
+      () async {
+        const protected = [
+          (txId: 'frozen', vout: 0),
+          (txId: 'reserved', vout: 1),
+        ];
+        when(
+          () => selection.execute(walletId: 'w1'),
+        ).thenAnswer((_) async => protected);
+        when(
+          () => walletRepository.bumpFee(
+            walletId: any(named: 'walletId'),
+            txid: any(named: 'txid'),
+            newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
+          ),
+        ).thenAnswer((_) async => 'signed-psbt');
+        when(
+          () => broadcastUsecase.execute('signed-psbt', isPsbt: true),
+        ).thenAnswer((_) async => 'new-txid');
 
-      final result = await usecase.execute(
-        walletId: 'w1',
-        txid: 'old-txid',
-        newFeeRate: const RelativeFee(1250),
-      );
+        final result = await usecase.execute(
+          walletId: 'w1',
+          txid: 'old-txid',
+          newFeeRate: const RelativeFee(1250),
+        );
 
-      expect(result, isA<Ok<String, ReplaceByFeeFailure>>());
-      expect((result as Ok).value, 'new-txid');
-    });
+        expect(result, isA<Ok<String, ReplaceByFeeFailure>>());
+        expect((result as Ok).value, 'new-txid');
+        final passed = verify(
+          () => walletRepository.bumpFee(
+            walletId: 'w1',
+            txid: 'old-txid',
+            newFeeRate: any(named: 'newFeeRate'),
+            excluded: captureAny(named: 'excluded'),
+          ),
+        ).captured.single;
+        expect(passed, protected.toSet());
+      },
+    );
+
+    test(
+      'an unreadable exclusion set prevents building and broadcasting',
+      () async {
+        when(
+          () => selection.execute(walletId: 'w1'),
+        ).thenThrow(Exception('read failed'));
+        final result = await usecase.execute(
+          walletId: 'w1',
+          txid: 'original',
+          newFeeRate: const RelativeFee(1250),
+        );
+        expect(result, isA<Err<String, ReplaceByFeeFailure>>());
+        verifyZeroInteractions(walletRepository);
+        verifyZeroInteractions(broadcastUsecase);
+      },
+    );
 
     test(
       'returns Err(ReplaceByFeeFeeRateTooLowFailure) on FeeRateTooLowCreateTxException — no raw leak',
@@ -72,6 +120,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(bdk.FeeRateTooLowCreateTxException('fee too low'));
 
@@ -97,6 +146,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(Exception('internal bdk error'));
 
@@ -125,6 +175,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(ManipulatedTransactionException('forged tx'));
 
@@ -150,6 +201,7 @@ void main() {
             walletId: any(named: 'walletId'),
             txid: any(named: 'txid'),
             newFeeRate: any(named: 'newFeeRate'),
+            excluded: any(named: 'excluded'),
           ),
         ).thenThrow(UnverifiableTransactionException('prevouts missing'));
 

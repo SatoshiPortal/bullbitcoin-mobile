@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:bb_mobile/core/seed/data/datasources/seed_datasource.dart';
 import 'package:bb_mobile/core/seed/data/models/seed_model.dart';
 import 'package:bb_mobile/core/wallet/data/datasources/bdk_wallet_datasource.dart';
+import 'package:bb_mobile/core/wallet/data/datasources/frozen_wallet_utxo_datasource.dart';
 import 'package:bb_mobile/core/wallet/data/datasources/wallet_metadata_datasource.dart';
 import 'package:bb_mobile/core/wallet/data/models/wallet_metadata_model.dart';
 import 'package:bb_mobile/core/wallet/data/models/wallet_model.dart';
@@ -15,7 +16,20 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
   final BdkWalletDatasource _wallet;
   final WalletMetadataDatasource _metadata;
 
-  const PayjoinWalletAdapter(this._seed, this._wallet, this._metadata);
+  final FrozenWalletUtxoDatasource _freezes;
+
+  const PayjoinWalletAdapter(
+    this._seed,
+    this._wallet,
+    this._metadata,
+    this._freezes,
+  );
+
+  @override
+  Future<Set<Outpoint>> frozenOutpoints() async => {
+    for (final row in await _freezes.getAllFrozen())
+      (txId: row.txId, vout: row.vout),
+  };
 
   @override
   Future<String> signPsbt({
