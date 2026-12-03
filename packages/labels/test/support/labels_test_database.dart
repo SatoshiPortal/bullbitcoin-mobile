@@ -11,5 +11,5 @@ class LabelsTestDatabase extends $LabelsTestDatabase {
   LabelsTestDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 1;
 }

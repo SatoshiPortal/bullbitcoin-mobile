@@ -8,255 +8,127 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labels/src/data/labels_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-import 'generated/schema.dart';
-import 'generated/schema_v1.dart' as v1;
-
+/// The Labels schema has never been published: `packages/labels` is absent
+/// from the last released `main` (v6.15.0). Its only version is therefore the
+/// one created here, and the app imports the legacy `frozen_utxos` rows into
+/// it instead of upgrading an earlier Labels database.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  late SchemaVerifier verifier;
-  setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
+  Future<int> userVersion(GeneratedDatabase database) async {
+    final row = await database.customSelect('PRAGMA user_version').getSingle();
+    return row.data.values.single! as int;
+  }
 
-  group('simple database migrations', () {
-    const versions = GeneratedHelper.versions;
-    for (final (i, fromVersion) in versions.indexed) {
-      group('from $fromVersion', () {
-        for (final toVersion in versions.skip(i + 1)) {
-          test('to $toVersion', () async {
-            final schema = await verifier.schemaAt(fromVersion);
-            final db = LabelsDatabase(schema.newConnection());
-            await verifier.migrateAndValidate(db, toVersion);
-            await db.close();
-          });
-        }
-      });
-    }
+  Future<Set<String>> tables(GeneratedDatabase database) async => {
+    for (final row
+        in await database
+            .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
+            .get())
+      row.read<String>('name'),
+  };
+
+  test('a fresh database is created at the current v1 schema', () async {
+    final database = LabelsDatabase(NativeDatabase.memory());
+    // The self-check opens the database, runs the create strategy and fails on
+    // any difference between the tables and the drift definitions.
+    await database.validateDatabaseSchema();
+
+    expect(await userVersion(database), 1);
+    final created = await tables(database);
+    expect(created, containsAll(['labels', 'legacy_import_receipts']));
+    // The freeze lives in the labels table; no earlier store survives.
+    expect(created, isNot(contains('frozen_utxos')));
+    await database.close();
   });
 
-  test('v1 freezes become BIP329 spendable:false output records', () async {
-    final schema = await verifier.schemaAt(1);
-    final old = v1.DatabaseAtV1(schema.newConnection());
-    await old.customStatement(
-      'INSERT INTO labels (id, label, reference, type, origin) VALUES '
-      "(1, 'exact', 'ref', 'tx', NULL),"
-      "(2, '', 'txB:1', 'output', 'w1'),"
-      "(7, 'other', 'same', 'unknown-future-type', 'wpkh([aabbccdd/84h/0h/0h])')",
+  test('a freeze keeps one row per attribution beside annotations', () async {
+    final database = LabelsDatabase(NativeDatabase.memory());
+    await database.validateDatabaseSchema();
+    await database.customStatement(
+      'INSERT INTO labels (label, reference, type, origin, spendable) VALUES '
+      "('', 'tx:0', 'output', 'w1', 0),"
+      "('memo', 'tx:0', 'output', 'w1', NULL),"
+      "('', 'tx:0', 'output', 'w2', 0),"
+      "('', 'tx:0', 'output', '', 0)",
     );
-    await old.customStatement(
-      'INSERT INTO frozen_utxos (wallet_id, tx_id, vout) VALUES '
-      "('w1', 'txA', 0),"
-      "('w2', 'txA', 0),"
-      "('w1', 'txB', 1),"
-      "('', 'txC', 2)",
+    // The import rewrites the textless row of the same attribution in place:
+    // the freeze replaces it instead of adding a second one.
+    await database.customStatement(
+      'INSERT OR REPLACE INTO labels '
+      '(label, reference, type, origin, spendable) '
+      "VALUES ('', 'tx:0', 'output', 'w1', 0)",
     );
-    // Deleted labels leave a high-water mark that must survive recreation.
-    await old.customStatement(
-      "UPDATE sqlite_sequence SET seq = 40 WHERE name = 'labels'",
-    );
-    await old.close();
 
-    final db = LabelsDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 2);
-
-    final rows = await db
+    final rows = await database
         .customSelect(
-          'SELECT id, label, reference, type, origin, spendable '
-          'FROM labels ORDER BY id',
+          'SELECT label, origin, spendable FROM labels ORDER BY origin, label',
         )
         .get();
-    final annotations = rows.where(
-      (row) => row.read<int?>('spendable') == null,
-    );
-    expect(annotations.map((row) => row.data), [
-      {
-        'id': 1,
-        'label': 'exact',
-        'reference': 'ref',
-        'type': 'tx',
-        'origin': null,
-        'spendable': null,
-      },
-      {
-        'id': 7,
-        'label': 'other',
-        'reference': 'same',
-        'type': 'unknown-future-type',
-        'origin': 'wpkh([aabbccdd/84h/0h/0h])',
-        'spendable': null,
-      },
+    expect(rows.map((row) => row.data), [
+      {'label': '', 'origin': '', 'spendable': 0},
+      {'label': '', 'origin': 'w1', 'spendable': 0},
+      {'label': 'memo', 'origin': 'w1', 'spendable': null},
+      {'label': '', 'origin': 'w2', 'spendable': 0},
     ]);
-    final freezes = rows.where((row) => row.read<int?>('spendable') == 0);
-    expect(
-      {
-        for (final row in freezes)
-          (row.read<String>('reference'), row.read<String?>('origin')),
-      },
-      {('txA:0', 'w1'), ('txA:0', 'w2'), ('txB:1', 'w1'), ('txC:2', '')},
-    );
-    // The textless row that already attributed the freeze takes the flag; no
-    // duplicate row is created for it.
-    expect(freezes, hasLength(4));
-    expect(freezes.singleWhere((row) => row.read<int>('id') == 2).data, {
-      'id': 2,
-      'label': '',
-      'reference': 'txB:1',
-      'type': 'output',
-      'origin': 'w1',
-      'spendable': 0,
-    });
-    expect(
-      await db
-          .customSelect(
-            "SELECT name FROM sqlite_master WHERE name = 'frozen_utxos'",
-          )
-          .get(),
-      isEmpty,
-    );
-
-    final sequence = await db
-        .customSelect("SELECT seq FROM sqlite_sequence WHERE name = 'labels'")
-        .getSingle();
-    final maxId = await db
-        .customSelect('SELECT MAX(id) AS id FROM labels')
-        .getSingle();
-    // The deleted high-water survives, and appended freeze ids never lower it.
-    expect(sequence.read<int>('seq'), greaterThanOrEqualTo(40));
-    expect(
-      sequence.read<int>('seq'),
-      greaterThanOrEqualTo(maxId.read<int>('id')),
-    );
-    await db.customStatement(
-      "INSERT INTO labels (label, reference, type) "
-      "VALUES ('next', 'next', 'tx')",
-    );
-    final after = await db
-        .customSelect("SELECT id FROM labels WHERE label = 'next'")
-        .getSingle();
-    expect(after.read<int>('id'), sequence.read<int>('seq') + 1);
-    await db.close();
-
-    // Reopening a v2 database does not run the upgrade again.
-    final again = LabelsDatabase(schema.newConnection());
-    expect(
-      await again.customSelect('SELECT id FROM labels ORDER BY id').get(),
-      hasLength(7),
-    );
-    final version = await again.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 2);
-    await again.close();
+    await database.close();
   });
 
-  test(
-    'appended freeze ids never lower the reconstruction high-water',
-    () async {
-      final schema = await verifier.schemaAt(1);
-      final old = v1.DatabaseAtV1(schema.newConnection());
-      await old.customStatement(
-        'INSERT INTO labels (id, label, reference, type, origin) VALUES '
-        "(1, 'exact', 'ref', 'tx', NULL),"
-        "(2, '', 'txB:1', 'output', 'w1')",
-      );
-      await old.customStatement(
-        'INSERT INTO frozen_utxos (wallet_id, tx_id, vout) VALUES '
-        "('w1', 'txA', 0),"
-        "('w2', 'txA', 0)",
-      );
-      // The old sequence sits below the ids the migrated freezes will take.
-      await old.customStatement(
-        "UPDATE sqlite_sequence SET seq = 2 WHERE name = 'labels'",
-      );
-      await old.close();
-      final db = LabelsDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 2);
-      final sequence = await db
-          .customSelect("SELECT seq FROM sqlite_sequence WHERE name = 'labels'")
-          .getSingle();
-      final maxId = await db
-          .customSelect('SELECT MAX(id) AS id FROM labels')
-          .getSingle();
-      expect(maxId.read<int>('id'), 4);
-      expect(sequence.read<int>('seq'), 4);
-      await db.customStatement(
-        "INSERT INTO labels (label, reference, type) "
-        "VALUES ('next', 'next', 'tx')",
-      );
-      final after = await db
-          .customSelect("SELECT id FROM labels WHERE label = 'next'")
-          .getSingle();
-      expect(after.read<int>('id'), 5);
-      await db.close();
-    },
-  );
-  test('an interrupted upgrade rolls back and a later open retries', () async {
-    final dir = Directory.systemTemp.createTempSync('labels-migration-');
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final file = File('${dir.path}/labels.sqlite');
+  test('reopening a created database keeps its schema and rows', () async {
+    final directory = Directory.systemTemp.createTempSync('labels-create-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final file = File('${directory.path}/labels.sqlite');
 
-    final old = v1.DatabaseAtV1(NativeDatabase(file));
-    await old.customStatement(
-      'INSERT INTO labels (id, label, reference, type, origin) VALUES '
-      "(3, 'kept', 'kept', 'tx', NULL),"
-      "(9223372036854775807, 'ceiling', 'ceiling', 'tx', NULL)",
+    final created = LabelsDatabase(NativeDatabase(file));
+    await created.validateDatabaseSchema();
+    await created.customStatement(
+      'INSERT INTO labels (label, reference, type, origin, spendable) '
+      "VALUES ('', 'kept:0', 'output', 'w', 0)",
     );
-    await old.customStatement(
-      'INSERT INTO frozen_utxos (wallet_id, tx_id, vout) '
-      "VALUES ('w1', 'frozen', 0)",
-    );
-    await old.close();
+    await created.close();
 
-    final failing = LabelsDatabase(NativeDatabase(file));
-    await expectLater(
-      failing.customSelect('SELECT * FROM labels').get(),
-      throwsA(isA<SqliteException>()),
+    final reopened = LabelsDatabase(NativeDatabase(file));
+    await reopened.validateDatabaseSchema();
+    expect(await userVersion(reopened), 1);
+    expect(
+      await reopened.customSelect('SELECT reference FROM labels').get(),
+      hasLength(1),
     );
-    await failing.close();
+    await reopened.close();
+  });
 
-    // The failing transaction left the published v1 database untouched.
+  test('a creation interrupted between tables is completed on open', () async {
+    final directory = Directory.systemTemp.createTempSync('labels-create-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final file = File('${directory.path}/labels.sqlite');
+
+    // A complete definitions source, for the exact labels DDL.
+    final reference = LabelsDatabase(NativeDatabase.memory());
+    await reference.validateDatabaseSchema();
+    final labelsSql =
+        (await reference
+                .customSelect(
+                  "SELECT sql FROM sqlite_master WHERE type = 'table' "
+                  "AND name = 'labels'",
+                )
+                .getSingle())
+            .read<String>('sql');
+    await reference.close();
+
+    // What a crash after the first table leaves behind: no user version, one
+    // table, no receipts yet.
     final raw = sqlite3.open(file.path);
     try {
-      expect(raw.userVersion, 1);
-      expect(
-        raw.select(
-          "SELECT name FROM sqlite_master WHERE name = 'frozen_utxos'",
-        ),
-        isNotEmpty,
-      );
-      expect(raw.select('SELECT COUNT(*) AS c FROM labels').first['c'], 2);
-      expect(
-        raw
-            .select("SELECT seq FROM sqlite_sequence WHERE name = 'labels'")
-            .first['seq'],
-        9223372036854775807,
-      );
-      raw.execute('DELETE FROM labels WHERE id = 9223372036854775807');
-      raw.execute("UPDATE sqlite_sequence SET seq = 12 WHERE name = 'labels'");
+      raw.execute(labelsSql);
+      raw.userVersion = 0;
     } finally {
       raw.close();
     }
 
-    final retried = LabelsDatabase(NativeDatabase(file));
-    final frozen = await retried
-        .customSelect(
-          'SELECT reference, origin, spendable FROM labels '
-          'WHERE spendable = 0',
-        )
-        .get();
-    expect(frozen.map((row) => row.data), [
-      {'reference': 'frozen:0', 'origin': 'w1', 'spendable': 0},
-    ]);
-    expect(
-      await retried
-          .customSelect(
-            "SELECT name FROM sqlite_master WHERE name = 'frozen_utxos'",
-          )
-          .get(),
-      isEmpty,
-    );
-    final retriedSequence = await retried
-        .customSelect("SELECT seq FROM sqlite_sequence WHERE name = 'labels'")
-        .getSingle();
-    // The old high-water is restored even though the freeze row got a low id.
-    expect(retriedSequence.read<int>('seq'), 12);
-    await retried.close();
+    final database = LabelsDatabase(NativeDatabase(file));
+    await database.validateDatabaseSchema();
+    expect(await userVersion(database), 1);
+    expect(await tables(database), contains('legacy_import_receipts'));
+    await database.close();
   });
 }
