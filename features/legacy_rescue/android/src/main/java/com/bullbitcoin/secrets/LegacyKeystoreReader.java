@@ -63,6 +63,7 @@ final class LegacyKeystoreReader {
     static final String LOCKED_UNTIL_KEY = "unlockLockedUntilKey";
 
     static final String LIBRARY_HINT = "flutter.seed_store_type";
+    static final String CURRENT_LIBRARY = "{\"storageLibrary\":\"fss10\"}";
     private static final Pattern HINTED_LIBRARY =
             Pattern.compile("\"storageLibrary\"\\s*:\\s*\"(fss9|fss10)\"");
     private static final String ESP_NULL = "__NULL__";
@@ -103,6 +104,21 @@ final class LegacyKeystoreReader {
                 && expectsPriorSecrets();
         return new LegacyInspection(layout.format,
                 snapshot.hasFile(LegacyPreferencesSnapshot.DATA), missing);
+    }
+
+    /**
+     * Whether no install has left anything here yet: no stored entry, no key,
+     * no recorded library and no application data. Only such a device may be
+     * recorded as owned by the current plugin.
+     */
+    boolean isUnclaimed() throws LegacyReadException {
+        LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
+        boolean untouched = snapshot.get(LegacyPreferencesSnapshot.DATA).isEmpty()
+                && snapshot.get(LegacyPreferencesSnapshot.KEYS).isEmpty();
+        snapshot.verifyUnchanged();
+        return untouched
+                && !LegacyPreferencesSnapshot.hint(directory).containsKey(LIBRARY_HINT)
+                && !hasPriorInstallData();
     }
 
     /** Opens only the PIN entry, the attempt counter and the deadline. */

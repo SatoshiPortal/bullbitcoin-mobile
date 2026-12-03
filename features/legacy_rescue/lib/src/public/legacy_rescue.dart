@@ -78,7 +78,7 @@ LegacyRescuePresence _presenceOf(_StoreKind kind) => switch (kind) {
 
 /// Answers, from any engine and without opening a historical seed, whether this device still holds a previous install's seeds.
 ///
-/// It is the background-safe probe, not a rescue: it calls the native inspection only.
+/// It is the background-safe probe, not a rescue: [backgroundMustDefer] calls the native inspection only, and only the foreground's [admit] adds the one record described there.
 /// Only [backgroundMustDefer] is part of the capability; [inspect] stays internal to the package, so another member cannot reach the inspection directly.
 /// It never prepares, never reads or compares the historical PIN, and never decrypts a historical seed.
 /// A store under only the current plugin's key is recognised from its files, without the keystore. Only a store holding both a historical and a current wrapped key is authenticated, and those temporary plaintext bytes are cleared without being converted to text or delivered to Dart.
@@ -107,6 +107,34 @@ final class LegacyRescueProbe {
       Err(:final failure) => Err(failure),
       Ok(:final value) => Ok(_presenceOf(_kindOf(value))),
     };
+  }
+
+  /// The foreground's classification: [inspect], then a record that the
+  /// current plugin owns a device no install has touched.
+  ///
+  /// The first launch creates the application database before it stores its
+  /// first secret. Without the record, a launch that stops in between would
+  /// read ever after as a previous install whose store went missing. The record
+  /// is best effort: failing to write it never changes the classification.
+  @internal
+  static Future<Result<LegacyRescuePresence, LegacyRescueFailure>> admit() =>
+      admitWith(const MethodChannelLegacyRescueTransport());
+
+  /// The seam the package's own tests use. Not part of the capability.
+  @internal
+  static Future<Result<LegacyRescuePresence, LegacyRescueFailure>> admitWith(
+    LegacyRescueTransport transport,
+  ) async {
+    final reader = LegacyRescueReader(transport);
+    final inspection = await reader.inspect();
+    switch (inspection) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        final kind = _kindOf(value);
+        if (kind == _StoreKind.freshInstall) await reader.claim();
+        return Ok(_presenceOf(kind));
+    }
   }
 
   /// Whether a headless engine must defer to the foreground rescue.

@@ -1,6 +1,7 @@
 package com.bullbitcoin.secrets;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -28,10 +29,14 @@ import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
 
 /**
- * The private, read-only channel the terminal legacy rescue uses.
+ * The private channel the terminal legacy rescue uses. It never writes a
+ * secure store.
  *
- * It exposes exactly four calls on `com.bullbitcoin.secrets/legacy_reader`:
- * `inspect` classifies the previous install's storage, `prepare` reports
+ * It exposes exactly five calls on `com.bullbitcoin.secrets/legacy_reader`:
+ * `inspect` classifies the previous install's storage, `claim` records the
+ * current plugin in the app's own preferences on a device no install has
+ * touched, so a first launch that stops half-way is not later mistaken for a
+ * previous install whose store went missing, `prepare` reports
  * whether a PIN is required and how many seeds exist and returns an opaque
  * preparation handle, `reveal` takes that handle and the submitted PIN and
  * returns the whitelisted seed values, and `lock` ends one preparation. No call
@@ -63,6 +68,7 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
     private LegacyKeystoreReader reader;
     private LegacyRevealFlow flow;
     private LegacyRevealSessions sessions;
+    private SharedPreferences hints;
 
     @Override
     public void onAttachedToEngine(FlutterPluginBinding binding) {
@@ -76,6 +82,7 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         // One registry and one flow per attachment: a handle issued here is
         // meaningless in another engine, and a detach revokes every one.
         sessions = new LegacyRevealSessions();
+        hints = context.getSharedPreferences(LegacyPreferencesSnapshot.HINT, Context.MODE_PRIVATE);
         flow = new LegacyRevealFlow(reader::readPinState, throttle, System::currentTimeMillis, sessions);
         channel = new MethodChannel(binding.getBinaryMessenger(), CHANNEL);
         channel.setMethodCallHandler(this);
@@ -92,6 +99,7 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         reader = null;
         flow = null;
         sessions = null;
+        hints = null;
     }
 
     @Override
@@ -99,7 +107,8 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         final LegacyKeystoreReader current = reader;
         final LegacyRevealFlow currentFlow = flow;
         final LegacyRevealSessions engine = sessions;
-        if (current == null || currentFlow == null || engine == null) {
+        final SharedPreferences currentHints = hints;
+        if (current == null || currentFlow == null || engine == null || currentHints == null) {
             result.error("unavailable", "Legacy store unavailable", null);
             return;
         }
@@ -111,6 +120,13 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                     return;
                 }
                 READER.execute(() -> deliver(result, () -> new Answer(inspect(current))));
+                return;
+            case "claim":
+                if (arguments != null) {
+                    result.error("invalid", "Invalid arguments", null);
+                    return;
+                }
+                READER.execute(() -> deliver(result, () -> new Answer(claim(current, currentHints))));
                 return;
             case "prepare":
                 if (arguments != null) {
@@ -218,6 +234,16 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         result.put("sourcePresent", inspection.sourcePresent);
         result.put("priorStoreHint", inspection.priorStoreHint);
         return result;
+    }
+
+    private boolean claim(LegacyKeystoreReader current, SharedPreferences hints)
+            throws LegacyReadException {
+        if (!current.isUnclaimed()) return false;
+        boolean recorded = hints.edit()
+                .putString(LegacyKeystoreReader.LIBRARY_HINT, LegacyKeystoreReader.CURRENT_LIBRARY)
+                .commit();
+        if (!recorded) throw new LegacyReadException("unreadable");
+        return true;
     }
 
     private Answer prepare(LegacyRevealFlow flow, LegacyRevealSessions engine)

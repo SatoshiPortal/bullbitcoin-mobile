@@ -676,6 +676,56 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
+    public void aFirstLaunchThatStoppedHalfWayIsNotAMissingStore() throws Exception {
+        assertTrue(reader().isUnclaimed());
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, LegacyKeystoreReader.CURRENT_LIBRARY));
+        fixture.writePriorDatabase();
+
+        LegacyInspection inspection = reader().inspect();
+        assertEquals(LegacyStoreFormat.EMPTY, inspection.format);
+        assertFalse(inspection.priorStoreHint);
+        assertFalse(reader().isUnclaimed());
+    }
+
+    @Test
+    public void unrelatedPreferencesLeaveADeviceUnclaimed() throws Exception {
+        fixture.write(LegacyPreferencesSnapshot.HINT, Map.of("flutter.wizard_version", 1));
+        assertTrue(reader().isUnclaimed());
+    }
+
+    @Test
+    public void anyTraceOfAnInstallIsNeverUnclaimed() throws Exception {
+        fixture.writePriorDatabase();
+        assertFalse(reader().isUnclaimed());
+        fixture.deletePriorFile("bullbitcoin_sqlite.sqlite");
+        assertTrue(reader().isUnclaimed());
+
+        fixture.writePriorFile("storage.hive");
+        assertFalse(reader().isUnclaimed());
+        fixture.deletePriorFile("storage.hive");
+
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "{\"storageLibrary\":\"fss9\"}"));
+        assertFalse(reader().isUnclaimed());
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "damaged"));
+        assertFalse(reader().isUnclaimed());
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.HINT));
+        assertTrue(reader().isUnclaimed());
+
+        fixture.writeGcm(Map.of(SEED, SEED_JSON));
+        assertFalse(reader().isUnclaimed());
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.DATA));
+        assertFalse(reader().isUnclaimed());
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.KEYS));
+        assertTrue(reader().isUnclaimed());
+
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        assertFalse(reader().isUnclaimed());
+    }
+
+    @Test
     public void snapshotDetectsChangeAndBackupAppearingLater() throws Exception {
         fixture.writeEsp(Map.of(SEED, SEED_JSON), false);
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(fixture.prefs);

@@ -22,6 +22,8 @@ final class LegacyChannelReply {
     );
   }
 
+  static bool claim(Object? reply) => _bool(reply);
+
   static LegacyPreparation preparation(Object? reply) {
     final record = _record(reply);
     return LegacyPreparation(
@@ -136,6 +138,10 @@ final class MethodChannelLegacyRescueTransport
   @override
   Future<LegacyInspection> inspect() async =>
       LegacyChannelReply.inspection(await _invoke('inspect'));
+
+  @override
+  Future<bool> claim() async =>
+      LegacyChannelReply.claim(await _invoke('claim'));
 
   @override
   Future<LegacyPreparation> prepare() async =>

@@ -75,6 +75,7 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// The native code the named method raises, when set. Tests script a failure
   /// by code: the exception type is internal, the fixed codes are the seam.
   String? inspectFailureCode;
+  String? claimFailureCode;
   String? prepareFailureCode;
   String? revealFailureCode;
   String? lockFailureCode;
@@ -109,6 +110,13 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
     if (pendingInspection case final pending?) await pending.future;
     if (inspectFailureCode case final code?) throw LegacyRescueException(code);
     return inspection;
+  }
+
+  @override
+  Future<bool> claim() async {
+    calls.add('claim');
+    if (claimFailureCode case final code?) throw LegacyRescueException(code);
+    return true;
   }
 
   @override

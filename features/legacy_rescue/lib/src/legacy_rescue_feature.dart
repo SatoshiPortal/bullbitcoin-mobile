@@ -27,7 +27,7 @@ final class LegacyRescueFeature {
   /// The rescue screen when this device must be rescued, or null when the
   /// ordinary startup owns it.
   ///
-  /// Only a read-only [LegacyRescueProbe.inspect] answering
+  /// Only a [LegacyRescueProbe.admit] answering
   /// [LegacyRescuePresence.normal] lets the ordinary startup continue, and a
   /// `legacyCandidate` or a `blocked` store mounts the rescue. An inspection
   /// that fails decides nothing: [present] shows a retry screen and the
@@ -48,7 +48,7 @@ final class LegacyRescueFeature {
     onContactSupport: onContactSupport,
     present: present,
     extraLocalizations: extraLocalizations,
-    inspect: LegacyRescueProbe.inspect,
+    inspect: LegacyRescueProbe.admit,
     isAndroid: Platform.isAndroid,
   );
 

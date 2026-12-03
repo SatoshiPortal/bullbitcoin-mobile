@@ -48,6 +48,9 @@ final class _StoreSessionTransport implements LegacyRescueTransport {
   );
 
   @override
+  Future<bool> claim() async => false;
+
+  @override
   Future<LegacyPreparation> prepare() async {
     final handle = ++nextPreparation;
     preparedStamps[handle] = currentStamp;

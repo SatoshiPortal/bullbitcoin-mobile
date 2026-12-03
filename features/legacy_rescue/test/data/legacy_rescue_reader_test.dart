@@ -16,6 +16,9 @@ final class _DecodeFailureTransport implements LegacyRescueTransport {
   Future<LegacyInspection> inspect() async => _throw();
 
   @override
+  Future<bool> claim() async => _throw();
+
+  @override
   Future<LegacyPreparation> prepare() async => _throw();
 
   @override

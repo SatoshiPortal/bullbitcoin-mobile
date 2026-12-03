@@ -29,6 +29,8 @@ final class LegacyRescueReader {
   Future<Result<LegacyInspection, LegacyRescueFailure>> inspect() =>
       _guard(_transport.inspect);
 
+  Future<Result<bool, LegacyRescueFailure>> claim() => _guard(_transport.claim);
+
   Future<Result<LegacyPreparation, LegacyRescueFailure>> prepare() async {
     final result = await _guard(_transport.prepare);
     if (result case Ok(:final value)) {
