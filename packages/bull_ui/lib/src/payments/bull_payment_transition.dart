@@ -218,9 +218,15 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                   // the illustration scales; text and controls stay native.
                   final width = math.min(constraints.maxWidth, 420.0);
                   final height = constraints.maxHeight;
+                  final textSize = type.display.fontSize;
+                  final textScale = textSize == null || textSize <= 0
+                      ? 1.0
+                      : MediaQuery.textScalerOf(context).scale(textSize) /
+                            textSize;
+                  // Give the caption and owner controls more room as text grows.
                   final sceneHeight = math.min(
                     width * (300 / 336),
-                    height * .44,
+                    height * .44 / math.max(1.0, textScale),
                   );
                   final top = math.min(40.0, height * .06);
                   final inset = math.min(22.0, width * .07);
