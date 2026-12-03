@@ -22,6 +22,8 @@ final class TransactionPaymentAnimation {
 
   /// Headline: the real status in words.
   final String status;
+
+  /// Value to show in the payment scene, not the wallet's balance delta.
   final int? amountSat;
 
   const TransactionPaymentAnimation({
@@ -30,8 +32,8 @@ final class TransactionPaymentAnimation {
     required this.phase,
     required this.progress,
     required this.status,
-    this.amountSat,
-  });
+    int? amountSat,
+  }) : amountSat = amountSat != null && amountSat > 0 ? amountSat : null;
 }
 
 /// Maps the transaction on screen to its payment animation, or null when it has
@@ -75,7 +77,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
       labels,
       confirmed: confirmed,
       observed: observed,
-      amountSat: amount != null && amount > 0 ? amount : null,
+      amountSat: amount,
     );
   }
   final payjoin = transaction.payjoin;
