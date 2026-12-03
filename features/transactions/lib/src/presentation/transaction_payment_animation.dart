@@ -22,6 +22,7 @@ final class TransactionPaymentAnimation {
 
   /// Headline: the real status in words.
   final String status;
+  final int? amountSat;
 
   const TransactionPaymentAnimation({
     required this.network,
@@ -29,6 +30,7 @@ final class TransactionPaymentAnimation {
     required this.phase,
     required this.progress,
     required this.status,
+    this.amountSat,
   });
 }
 
@@ -65,7 +67,16 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   final swap = transaction.swap;
   if (swap != null) {
-    return _boltzSwap(swap, labels, confirmed: confirmed, observed: observed);
+    final amount = swap.recovered
+        ? state.swapClaimedAmountSat
+        : transaction.swapDisplayAmountSat;
+    return _boltzSwap(
+      swap,
+      labels,
+      confirmed: confirmed,
+      observed: observed,
+      amountSat: amount != null && amount > 0 ? amount : null,
+    );
   }
   final payjoin = transaction.payjoin;
   if (payjoin != null) {
@@ -143,6 +154,7 @@ TransactionPaymentAnimation? _wallet(
       phase: phase,
       progress: progress,
       status: _status(progress, phase, labels, broadcastWording: true),
+      amountSat: transaction.amountSat,
     );
   }
   final steps = [
@@ -162,6 +174,7 @@ TransactionPaymentAnimation? _wallet(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels, broadcastWording: true),
+    amountSat: transaction.amountSat,
   );
 }
 
@@ -200,6 +213,7 @@ TransactionPaymentAnimation? _orderSwap(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
+    amountSat: record.order?.payoutAmountSat.toInt(),
   );
 }
 
@@ -208,6 +222,7 @@ TransactionPaymentAnimation _boltzSwap(
   TransactionsLocalizations labels, {
   required bool confirmed,
   required WalletTransaction? observed,
+  required int? amountSat,
 }) {
   switch (swap) {
     case LnReceiveSwap():
@@ -241,6 +256,7 @@ TransactionPaymentAnimation _boltzSwap(
         phase: phase,
         progress: progress,
         status: _status(progress, phase, labels),
+        amountSat: observed?.amountSat,
       );
     case LnSendSwap():
       final steps = [
@@ -249,7 +265,7 @@ TransactionPaymentAnimation _boltzSwap(
         labels.paymentStatusInvoicePaid,
         labels.paymentStatusCompleted,
       ];
-      return _boltzSend(swap, steps, labels);
+      return _boltzSend(swap, steps, labels, amountSat);
     case ChainSwap():
       if (swapReceiveObservable(swap)) {
         final steps = [
@@ -280,6 +296,7 @@ TransactionPaymentAnimation _boltzSwap(
           phase: phase,
           progress: progress,
           status: _status(progress, phase, labels),
+          amountSat: amountSat,
         );
       }
       final steps = [
@@ -288,7 +305,7 @@ TransactionPaymentAnimation _boltzSwap(
         labels.paymentStatusClaimable,
         labels.paymentStatusClaimBroadcast,
       ];
-      return _boltzSend(swap, steps, labels);
+      return _boltzSend(swap, steps, labels, amountSat);
   }
 }
 
@@ -296,6 +313,7 @@ TransactionPaymentAnimation _boltzSend(
   Swap swap,
   List<String> steps,
   TransactionsLocalizations labels,
+  int? amountSat,
 ) {
   final progress = boltzPaymentProgress(steps: steps, swap: swap);
   final phase = boltzPaymentPhase(swap) ?? BullPaymentPhase.sending;
@@ -305,6 +323,7 @@ TransactionPaymentAnimation _boltzSend(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
+    amountSat: amountSat,
   );
 }
 
@@ -336,6 +355,7 @@ TransactionPaymentAnimation _payjoin(
       phase: phase,
       progress: progress,
       status: _payjoinStatus(progress, phase, status, labels),
+      amountSat: payjoin.amountSat,
     );
   }
   final steps = [
@@ -352,6 +372,7 @@ TransactionPaymentAnimation _payjoin(
     phase: phase,
     progress: progress,
     status: _payjoinStatus(progress, phase, status, labels),
+    amountSat: payjoin.amountSat,
   );
 }
 
@@ -390,6 +411,7 @@ TransactionPaymentAnimation _buy(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
+    amountSat: _orderDisplaySats(order),
   );
 }
 
@@ -418,5 +440,11 @@ TransactionPaymentAnimation? _payinOrder(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
+    amountSat: _orderDisplaySats(order),
   );
+}
+
+int? _orderDisplaySats(Order order) {
+  final (value, unit) = order.amountAndCurrencyToDisplay();
+  return unit == 'sats' && value.isFinite && value > 0 ? value.toInt() : null;
 }

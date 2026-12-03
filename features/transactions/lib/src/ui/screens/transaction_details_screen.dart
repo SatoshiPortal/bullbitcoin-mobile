@@ -40,6 +40,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullPaymentNetwork,
         BullPaymentPhase,
         BullPaymentTransition,
+        BullAmount,
         BullPaymentViews,
         BullPaymentViewSwitch,
         BullShimmerLine,
@@ -304,6 +305,16 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           progress: animation.progress,
                           status: animation.status,
                           statusTag: animation.status,
+                          amount: switch ((
+                            animation.amountSat,
+                            animation.progress.refund,
+                          )) {
+                            (final sats?, null) => BullAmount.signedSats(
+                              sats,
+                              interactive: false,
+                            ),
+                            _ => null,
+                          },
                           bottom: waiting ? retry : payjoinRecoveryBottom,
                           onBack: closeScreen,
                           onDone: () {},

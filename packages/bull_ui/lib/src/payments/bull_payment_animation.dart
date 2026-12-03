@@ -35,6 +35,9 @@ class BullPaymentAnimation extends StatefulWidget {
   final VoidCallback? onImpact;
   final VoidCallback? onDone;
 
+  /// Draw only the illustration frame; the transition supplies the text.
+  final bool framed;
+
   const BullPaymentAnimation({
     super.key,
     required this.network,
@@ -45,6 +48,7 @@ class BullPaymentAnimation extends StatefulWidget {
     this.descriptor,
     this.onImpact,
     this.onDone,
+    this.framed = false,
   });
 
   @override
@@ -64,6 +68,9 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   Duration? _lastTick;
   double _targetRoll = 0;
   double _springVelocity = 0;
+
+  /// The uninterrupted frame time of broadcast or detection.
+  double? _sentAt;
 
   double? get _badgeAt => switch ((widget.network, widget.phase)) {
     (
@@ -93,6 +100,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     super.initState();
     _ticker = createTicker(_tick);
     _lifecycle = AppLifecycleListener(onStateChange: (_) => _updateActivity());
+    _updateSentTime();
   }
 
   @override
@@ -128,6 +136,22 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _impacted = false;
       _done = false;
       _updateActivity();
+    }
+    if (widget.network != oldWidget.network ||
+        widget.direction != oldWidget.direction ||
+        widget.phase == BullPaymentPhase.initiated) {
+      _sentAt = null;
+    }
+    _updateSentTime();
+  }
+
+  void _updateSentTime() {
+    if (widget.network != BullPaymentNetwork.bitcoin) return;
+    if (widget.phase == BullPaymentPhase.sending &&
+        widget.progress?.hasReachedSent == true) {
+      _sentAt ??= _frame.time;
+    } else if (widget.phase != BullPaymentPhase.success) {
+      _sentAt = null;
     }
   }
 
@@ -237,6 +261,8 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
               widget.progress,
               _text(context),
               _reduced,
+              widget.framed,
+              _sentAt,
               Theme.of(context).extension<PaymentAnimationPalette>() ??
                   PaymentAnimationPalette.standard,
             ),
@@ -272,6 +298,8 @@ class _PaymentPainter extends CustomPainter {
   final BullPaymentProgress? progress;
   final PaymentSceneText text;
   final bool reduced;
+  final bool framed;
+  final double? sentAt;
   final PaymentAnimationPalette palette;
 
   _PaymentPainter(
@@ -282,6 +310,8 @@ class _PaymentPainter extends CustomPainter {
     this.progress,
     this.text,
     this.reduced,
+    this.framed,
+    this.sentAt,
     this.palette,
   ) : super(repaint: frame);
 
@@ -313,8 +343,13 @@ class _PaymentPainter extends CustomPainter {
       currentFraction: progress?.currentFraction,
       setup: progress?.setup,
       previousSetup: frame.previousSetup,
-      text: text,
+      text: framed ? const PaymentSceneText() : text,
       reduced: settled,
+      framed: framed,
+      sentElapsed: switch (sentAt) {
+        final sent? => settled ? 2 : frame.time - sent,
+        null => null,
+      },
     );
   }
 
@@ -327,5 +362,7 @@ class _PaymentPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.text != text ||
       oldDelegate.reduced != reduced ||
+      oldDelegate.framed != framed ||
+      oldDelegate.sentAt != sentAt ||
       oldDelegate.palette != palette;
 }

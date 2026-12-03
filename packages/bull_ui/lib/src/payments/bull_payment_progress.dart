@@ -274,6 +274,10 @@ final class BullPaymentProgress {
   /// Real data only, never an estimate from the clock.
   final double? currentFraction;
 
+  /// Observed broadcast or detection milestone for a direct on-chain payment.
+  /// Omit this for flows which only borrow the on-chain diagram.
+  final int? sentStep;
+
   BullPaymentProgress({
     required List<String> steps,
     required this.completed,
@@ -283,8 +287,10 @@ final class BullPaymentProgress {
     this.skippedAt,
     this.refund,
     this.currentFraction,
+    this.sentStep,
   }) : steps = List.unmodifiable(steps),
        assert(steps.isNotEmpty),
+       assert(sentStep == null || (sentStep >= 0 && sentStep < steps.length)),
        assert(completed >= 0 && completed <= steps.length),
        assert(failedAt == null || (failedAt >= 0 && failedAt < steps.length)),
        assert(
@@ -304,6 +310,17 @@ final class BullPaymentProgress {
   /// The step currently awaited, or null when every step is complete.
   int? get current => isComplete ? null : completed;
 
+  bool get hasReachedSent {
+    final step = sentStep;
+    return step != null &&
+        failedAt == null &&
+        skippedAt == null &&
+        currentState != BullPaymentStepState.held &&
+        (completed > step ||
+            completed == step &&
+                currentState == BullPaymentStepState.broadcast);
+  }
+
   @override
   bool operator ==(Object other) =>
       other is BullPaymentProgress &&
@@ -314,6 +331,7 @@ final class BullPaymentProgress {
       other.skippedAt == skippedAt &&
       other.refund == refund &&
       other.currentFraction == currentFraction &&
+      other.sentStep == sentStep &&
       _sameSteps(other.steps, steps);
 
   @override
@@ -324,6 +342,7 @@ final class BullPaymentProgress {
     failedAt,
     skippedAt,
     refund,
+    sentStep,
     Object.hashAll(steps),
   );
 

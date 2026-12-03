@@ -82,6 +82,7 @@ BullPaymentProgress directPaymentProgress({
   return BullPaymentProgress(
     steps: steps,
     completed: broadcast ? 1 : 0,
+    sentStep: 1,
     currentState: broadcast
         ? BullPaymentStepState.broadcast
         : BullPaymentStepState.active,

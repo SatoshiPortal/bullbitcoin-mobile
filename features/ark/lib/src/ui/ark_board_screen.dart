@@ -396,13 +396,22 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
           l10n.operationCompleted,
         ],
       );
+      final amount = _confirmed?.fundingAmount;
       return _views(
         BullPaymentTransition(
           network: BullPaymentNetwork.ark,
           phase: phase,
           statusTag: operation?.status.toTranslated(context),
           progress: progress,
-          status: operation?.status.toTranslated(context) ?? l10n.loading,
+          status:
+              operation?.status.toTranslated(context) ??
+              l10n.operationSendingFunding,
+          amount: amount == null
+              ? null
+              : BullAmount(magnitude: amount, interactive: false),
+          fiat: amount == null
+              ? null
+              : arkFiatText(context, amount, widget.displayData?.price),
           onBackdropTap: dismiss,
           onDone: dismiss,
         ),
