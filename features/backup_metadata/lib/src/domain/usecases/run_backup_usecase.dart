@@ -15,7 +15,11 @@ final class _PendingRun {
   final Completer<_RunResult> result = Completer();
   Future<void> Function()? afterRun;
 
-  _PendingRun(this.session, this.afterRun);
+  /// Whether any caller joined this run with the automatic intent. One
+  /// automatic caller makes the whole coalesced run automatic.
+  bool automatic;
+
+  _PendingRun(this.session, this.afterRun, {required this.automatic});
 }
 
 final class RunBackupUsecase {
@@ -28,6 +32,7 @@ final class RunBackupUsecase {
 
   Future<Result<BackupRunStatus, BackupMetadataFailure>> execute({
     Future<void> Function()? afterRun,
+    bool automatic = false,
   }) async {
     final captured = await _secrets.session();
     if (captured case Err(:final failure)) return Err(failure);
@@ -42,13 +47,16 @@ final class RunBackupUsecase {
       if (_pending.isNotEmpty && _pending.last.session.isCurrent) {
         final pending = _pending.last;
         pending.afterRun ??= afterRun;
+        // Either join order keeps the automatic intent: a manual run that
+        // absorbs an automatic one must not silence a failure it reports.
+        pending.automatic = pending.automatic || automatic;
         return pending.result.future;
       }
-      final pending = _PendingRun(session, afterRun);
+      final pending = _PendingRun(session, afterRun, automatic: automatic);
       _pending.add(pending);
       return pending.result.future;
     }
-    final pending = _PendingRun(session, afterRun);
+    final pending = _PendingRun(session, afterRun, automatic: automatic);
     _running = true;
     unawaited(_start(pending));
     return pending.result.future;
@@ -59,7 +67,10 @@ final class RunBackupUsecase {
       if (!pending.session.isCurrent) {
         pending.result.complete(const Err(BackupMetadataScopeChangedFailure()));
       } else {
-        final result = await _repository.run(session: pending.session);
+        final result = await _repository.run(
+          session: pending.session,
+          automatic: pending.automatic,
+        );
         await pending.afterRun?.call();
         pending.result.complete(result);
       }

@@ -34,6 +34,7 @@ dependencies:
   secrets:
   silent:
   sqlite3: ^3.5.2
+  notifications:
 
 dev_dependencies:
   rust_bindings:
