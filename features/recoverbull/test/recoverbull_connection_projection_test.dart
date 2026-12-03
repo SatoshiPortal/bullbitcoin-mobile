@@ -101,6 +101,7 @@ void main() {
       const TorBootstrapFailure(null, TorDiagnostic.clockSkewed),
       RecoverBullConnectionMessage.clockSkewed,
     ),
+    (const TorBootstrapFailure(), RecoverBullConnectionMessage.bootstrap),
   ]) {
     test(
       'earlier filtering does not overwrite terminal ${failure.runtimeType}',
@@ -124,6 +125,7 @@ void main() {
         );
         expect(result.message, expected);
         expect(result.blockage, TorDiagnostic.filtering);
+        expect(result.filterPlate, isTrue);
         expect(result.tor, BullConnectionStepState.failed);
       },
     );
@@ -303,6 +305,8 @@ void main() {
       expect(failed.route, BullConnectionRoute.snowflake);
       expect(failed.tor, BullConnectionStepState.failed);
       expect(failed.filterPlate, diagnostic == .filtering);
+      expect(failed.message, RecoverBullConnectionMessage.bootstrap);
+      expect(failed.blockage, diagnostic);
     });
   }
 

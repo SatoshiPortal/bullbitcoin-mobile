@@ -999,6 +999,94 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('a new route rechecks the same ready external proxy', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final proxy = TorRoute(
+      source: .external,
+      endpoint: TorProxyEndpoint(host: '127.0.0.1', port: 9151),
+      evidence: .externalSocksHandshake,
+    );
+    tor.add(TorReady(proxy));
+    final failedServer = _HangingServer();
+    sessions.pending.complete(Ok(failedServer));
+    await tester.pump();
+    failedServer.answer.complete(
+      const Err(
+        KeyServerFailure(.unavailable, cause: .httpError, httpStatus: 503),
+      ),
+    );
+    await tester.pump();
+    expect(scene(tester).steps.first.state, BullConnectionStepState.done);
+    expect(scene(tester).steps.last.state, BullConnectionStepState.failed);
+    sessions.pending = Completer();
+    final retry = find.widgetWithText(BullButton, 'New route');
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await tester.pump();
+    expect(sessions.restarts, [false, false]);
+
+    // The Settings adapter publishes this while it rechecks the same SOCKS
+    // endpoint. Its former readiness is no longer the current observation.
+    tor.add(const TorConnecting(source: .external));
+    await tester.pump();
+    expect(presentation.cubit.state.tor, isA<TorConnecting>());
+    expect(scene(tester).route, BullConnectionRoute.neutral);
+    expect(scene(tester).steps.first.state, BullConnectionStepState.active);
+    expect(scene(tester).steps.last.state, BullConnectionStepState.waiting);
+    tor.add(TorReady(proxy));
+    await tester.pump();
+    expect(scene(tester).steps.first.state, BullConnectionStepState.done);
+    expect(scene(tester).steps.last.state, BullConnectionStepState.waiting);
+    await completeProbe(tester);
+    expect(scene(tester).pose, BullConnectionPose.connected);
+    await leave(tester);
+  });
+
+  testWidgets('retry drops the old Tor deadline and accepts a fresh one', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final now = DateTime.now();
+    final oldDeadline = now.add(const Duration(minutes: 4));
+    final nextDeadline = now.add(const Duration(minutes: 7));
+    final oldClock = find.textContaining(RegExp(r'^(3:5\d|4:00)$'));
+    final nextClock = find.textContaining(RegExp(r'^(6:5\d|7:00)$'));
+    tor.add(
+      TorConnecting(
+        source: .embedded,
+        transport: .direct,
+        deadline: oldDeadline,
+      ),
+    );
+    await tester.pump();
+    expect(oldClock, findsOneWidget);
+    sessions.pending.complete(const Err(KeyServerFailure(.unavailable)));
+    await tester.pump();
+    await tester.pump();
+    final retry = find.widgetWithText(BullButton, 'New route');
+    await tester.ensureVisible(retry);
+    sessions.pending = Completer();
+    await tester.tap(retry);
+    await tester.pump();
+    expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
+    expect(oldClock, findsNothing);
+    expect(nextClock, findsNothing);
+
+    tor.add(
+      TorConnecting(
+        source: .embedded,
+        transport: .snowflake,
+        deadline: nextDeadline,
+      ),
+    );
+    await tester.pump();
+    expect(oldClock, findsNothing);
+    expect(nextClock, findsOneWidget);
+    await leave(tester);
+  });
+
   test('a ready route survives a directory refresh without blockage', () async {
     build();
     final cubit = presentation.cubit;
