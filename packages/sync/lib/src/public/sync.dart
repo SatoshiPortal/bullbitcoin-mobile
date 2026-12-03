@@ -44,11 +44,10 @@ import '../domain/wallet_values.dart';
 final class Sync {
   final ForegroundStores _stores;
   final WalletProjections _projections;
-  final NativeFrameSource _source;
   final _Cell<bool> _recoveryPending;
   Future<void>? _closing;
 
-  Sync._(this._stores, this._projections, this._source)
+  Sync._(this._stores, this._projections)
     : _recoveryPending = _Cell(_stores.recoveredMetadata);
 
   /// Opens or creates the package stores, quarantining unreadable revision
@@ -85,18 +84,18 @@ final class Sync {
     stores.freezes.demand();
     final ownerCatalogue = catalog is SecretsWalletCatalog ? catalog : null;
     final source = NativeFrameSource(stores.reader, catalog);
-    return Sync._(
-      stores,
-      WalletProjections(
-        revisions: stores.revisions,
-        changes: stores.changes,
-        source: source,
-        freezes: stores.freezes,
-        catalogueSignal: ownerCatalogue?.walletCatalogue,
-        bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
-      ),
-      source,
+    final projections = WalletProjections(
+      revisions: stores.revisions,
+      changes: stores.changes,
+      source: source,
+      freezes: stores.freezes,
+      catalogueSignal: ownerCatalogue?.walletCatalogue,
+      bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
+      admitSyncFrame: stores.admitSyncFrame,
+      blocksPublishedFrame: stores.blocksPublishedFrame,
     );
+    stores.observePendingWrites(projections.discardBlockedFrame);
+    return Sync._(stores, projections);
   }
 
   /// Background access: refresh existing wallets, nothing else. Throws
@@ -176,35 +175,17 @@ final class Sync {
 extension SyncForegroundStores on Sync {
   ForegroundStores get stores => _stores;
 
-  BigInt? retainedTotal(WalletCatalogueStamp catalogue, WalletRevision stamp) =>
-      _projections.retainedTotal(catalogue, stamp);
-
-  Future<Result<WalletRevision, SyncFailure>> retainBalance(
-    WalletKey key,
-    WalletCatalogueStamp catalogue,
-    WalletCatalogPort bound, {
-    required bool Function() isCurrent,
-    Future<void> Function()? beforeHydration,
-    Future<void> Function()? beforePublication,
-  }) => _projections.retainBalance(
-    key,
-    catalogue,
-    isCurrent: isCurrent,
-    readCommitted: () => _stores.retainedRevision(key),
-    mapBalance: (stamp) => _source.loadBalance(
-      stamp,
-      bound,
-      isCurrent: isCurrent,
-      acquireExisting: _stores.acquireExistingRead,
-      beforeHydration: beforeHydration,
-    ),
-    beforePublication: beforePublication,
-  );
-
   Future<Result<WalletRevision, SyncFailure>> loadFromCatalogue(
     Wallet wallet,
     WalletCatalogueStamp catalogue,
-  ) => wallet._load(catalogue);
+  ) => identical(wallet._projections, _projections)
+      ? wallet._load(catalogue)
+      : Future.value(const Err(SyncClosedFailure()));
+
+  /// Repairs [key]'s published frame after a worker outcome, once the final
+  /// metadata has been read. Never throws.
+  Future<void> requestFrameRefresh(WalletKey key) =>
+      _projections.requestFrameRefresh(key);
 }
 
 /// `sync.changes.watch()`.

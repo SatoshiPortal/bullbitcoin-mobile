@@ -10,4 +10,4 @@
 - `mnemonic_entry` supplies the typed recovery input with explicit language selection.
 - `bull_recoverbull` supplies the public mainnet backup lookup used to decide whether Tor is required during startup.
 - `provisioning` repairs missing default wallets, and `secrets` exposes the inventory and recovery wallets.
-- `sync` supplies read-only retained balance demand and native revision events on the existing foreground owner; Startup does not provision or refresh native wallets.
+- `sync` supplies shared complete wallet frames, catalogue-bound local loads and native revision events on the existing foreground owner; Startup does not provision or refresh native wallets.

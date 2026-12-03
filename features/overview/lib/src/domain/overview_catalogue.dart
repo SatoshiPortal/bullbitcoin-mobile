@@ -5,7 +5,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart'
     show SecretFailure, WalletInventory, WalletSelection, WalletSigner;
 import 'package:startup/balances.dart';
-import 'package:sync/sync.dart' show WalletKey, WalletRevision;
+import 'package:sync/sync.dart' show WalletKey;
 
 enum OverviewCatalogueStatus {
   revoked,
@@ -42,21 +42,15 @@ final class OverviewCatalogueRow {
   final OverviewCatalogueEntry entry;
   final OverviewCatalogue _owner;
   final ForegroundBalanceContext _context;
-  final ForegroundBalanceReceipt? _receipt;
 
-  const OverviewCatalogueRow._(
-    this.entry,
-    this._owner,
-    this._context,
-    this._receipt,
-  );
+  const OverviewCatalogueRow._(this.entry, this._owner, this._context);
 
-  /// An old row can outlive an event. Neither accessor returns stale money.
+  /// Display only: the last total the shared balances published for this
+  /// wallet, re-read on every use. Null when no data is available yet; null
+  /// never means zero.
   BigInt? get balanceSat => _owner._read(this);
-  WalletRevision? get revision =>
-      balanceSat == null ? null : _receipt?.revision;
 
-  /// Membership is independent of whether a financial receipt is available.
+  /// Membership is independent of whether a balance is available.
   bool get isCurrent =>
       !_owner._closed &&
       identical(_owner._context, _context) &&
@@ -77,7 +71,7 @@ typedef OverviewCatalogueSnapshot = ({
   List<OverviewCatalogueRow> rows,
 });
 
-/// One join of admitted membership and already-produced financial receipts.
+/// One join of admitted membership and the balances already published for it.
 /// No native change can add or remove an inventory row.
 final class OverviewCatalogue {
   final ForegroundBalanceObservation _balances;
@@ -120,12 +114,7 @@ final class OverviewCatalogue {
       status: _status,
       rows: List.unmodifiable(
         _entries.values.map(
-          (entry) => OverviewCatalogueRow._(
-            entry,
-            this,
-            current,
-            _balances.receipt(current, entry.key),
-          ),
+          (entry) => OverviewCatalogueRow._(entry, this, current),
         ),
       ),
     );
@@ -138,20 +127,7 @@ final class OverviewCatalogue {
         _entries[row.entry.key] != row.entry) {
       return null;
     }
-    final receipt = row._receipt;
-    return receipt == null ? null : _balances.read(receipt);
-  }
-
-  /// Conservative handoff: require a live local receipt at the point of use.
-  /// The result is not a spend or detail-route authorization.
-  OverviewWalletSelection? selectLocal(OverviewCatalogueRow row) {
-    final entry = row.entry;
-    if (!identical(row._owner, this) ||
-        entry.signer != WalletSigner.local ||
-        _read(row) == null) {
-      return null;
-    }
-    return (key: entry.key, label: entry.label, isDefault: entry.isDefault);
+    return _balances.balance(row._context, row.entry.key);
   }
 
   void _woken() {

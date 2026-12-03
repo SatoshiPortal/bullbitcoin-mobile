@@ -39,6 +39,7 @@ import '../../../../packages/sync/test/support/connections.dart';
 import '../../../../packages/sync/test/support/regtest_wallet.dart'
     show regtestDescriptor;
 import '../../../support/preferences_database.dart';
+import '../support/balance_startup.dart';
 import '../support/overview_home_harness.dart';
 
 class _History extends Mock implements TransactionsCubit {}
@@ -137,22 +138,29 @@ void main() {
           documentsDirectory: () async => '${temp.path}/native',
           freezes: MemoryFreezeStore(),
           connections: connections,
-          beforeBalanceHydration:
-              scenario == 'bitcoin-pending' || scenario == 'bitcoin-syncing'
-              ? () => hydration.future
-              : scenario == 'bitcoin-failed'
-              ? () async {
-                  if (!hydrationAttempted.isCompleted) {
-                    hydrationAttempted.complete();
-                  }
-                  throw Exception('private-read-detail');
-                }
-              : null,
         );
         final balances = ForegroundBalanceStartup.mount(
           runtime: () => native,
           inventory: inventory,
           preferences: preferences,
+          open: (key) => openWalletWithLoad(
+            native,
+            key,
+            around: (load) async {
+              if (scenario == 'bitcoin-pending' ||
+                  scenario == 'bitcoin-syncing') {
+                await hydration.future;
+                return load();
+              }
+              if (scenario == 'bitcoin-failed') {
+                if (!hydrationAttempted.isCompleted) {
+                  hydrationAttempted.complete();
+                }
+                return const Err(SyncStorageFailure());
+              }
+              return load();
+            },
+          ),
         );
         final startup = ForegroundWalletStartup(
           initialize: native.initialize,

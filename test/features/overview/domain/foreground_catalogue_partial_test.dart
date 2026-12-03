@@ -21,7 +21,7 @@ void main() {
   setUpAll(BullSdk.init);
 
   test(
-    'malformed inventory row does not hide readable membership and receipts',
+    'malformed inventory row does not hide readable membership and balances',
     () async {
       final temp = await Directory.systemTemp.createTemp('partial-catalogue-');
       final storage = await openFreshInventory(temp);
@@ -107,7 +107,6 @@ void main() {
       expect(catalogue.snapshot.status, OverviewCatalogueStatus.partial);
       expect(catalogue.snapshot.rows.map((row) => row.entry.key.id), [good]);
       expect(catalogue.snapshot.rows.single.balanceSat, BigInt.zero);
-      expect(catalogue.snapshot.rows.single.revision, isNotNull);
       expect(connections.attempts, 0);
     },
   );

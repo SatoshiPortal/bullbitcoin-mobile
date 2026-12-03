@@ -25,6 +25,7 @@ import '../../../../packages/sync/test/support/regtest_wallet.dart'
     show regtestDescriptor;
 import '../../../../packages/sync/test/support/second_revision_connection.dart';
 import '../../../support/preferences_database.dart';
+import '../support/balance_startup.dart';
 import '../support/overview_home_harness.dart'
     show
         FakeAmountDisplayPreferences,
@@ -47,7 +48,7 @@ void main() {
   late BitcoinWalletDescriptor bitcoin;
   late WalletKey liquid;
   late Map<String, dynamic> fixture;
-  late Future<void> Function()? beforeHydration;
+  late Future<void> Function()? beforeLoad;
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('overview-races-');
@@ -59,7 +60,7 @@ void main() {
     valueOf(await preferences.setIsSuperuser(true));
     valueOf(await preferences.setIsDevMode(true));
     valueOf(await preferences.setEnvironment(Environment.regtest));
-    beforeHydration = null;
+    beforeLoad = null;
     final connections = FixtureConnections([]);
     native = WalletNativeRuntime.open(
       catalog: SecretsWalletCatalog.foreground(inventory),
@@ -74,14 +75,19 @@ void main() {
       documentsDirectory: () async => directory,
       freezes: MemoryFreezeStore(),
       connections: connections,
-      beforeBalanceHydration: () async {
-        await beforeHydration?.call();
-      },
     );
     final balances = ForegroundBalanceStartup.mount(
       runtime: () => native,
       inventory: inventory,
       preferences: preferences,
+      open: (key) => openWalletWithLoad(
+        native,
+        key,
+        around: (load) async {
+          await beforeLoad?.call();
+          return load();
+        },
+      ),
     );
     startup = ForegroundWalletStartup(
       initialize: native.initialize,
@@ -259,12 +265,82 @@ void main() {
   );
 
   test(
-    'a wallet removed while its receipt is still pending never returns',
+    'a same-stamp pending sync keeps its committed money in the Home total',
+    () async {
+      await registerBoth();
+      valueOf(await native.initialize());
+      final store = SecondRevisionConnection(revisionStorePath(directory));
+      try {
+        await funded(store);
+      } finally {
+        store.close();
+      }
+
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.length == 2 &&
+            overview.snapshot.rows.every((row) => row.balanceSat != null),
+      );
+
+      final sync = FakeHomeSync();
+      final swaps = FakeOngoingSwaps();
+      final server = FakeSwapServerCheck();
+      final silent = FakeSilent();
+      final amount = FakeAmountDisplayPreferences();
+      final started = StreamController<HomeSyncStart>.broadcast();
+      final finished = StreamController<WalletKey>.broadcast();
+      final electrum = StreamController<HomeElectrumOutcome>.broadcast();
+      final home = OverviewHomeController(
+        catalogue: CatalogueHomeSource(overview),
+        sync: sync,
+        amountDisplay: OverviewAmountDisplay(amount),
+        ongoingSwaps: swaps,
+        swapServerCheck: server,
+        readBackupWarning: () async => null,
+        readPhysicalBackup: (_) async => true,
+        proxyNeedsAttention: () async => false,
+        silentHome: SilentHomeObservation(silent),
+        syncStarted: started.stream,
+        syncFinished: finished.stream,
+        electrumResults: electrum.stream,
+      );
+      addTearDown(() async {
+        await home.close();
+        await started.close();
+        await finished.close();
+        await electrum.close();
+        await amount.close();
+        await sync.close();
+      });
+      await flushEvents();
+      expect(home.current.totalSat, 66666);
+
+      // A sync pending at the committed stamp never makes another connection's
+      // committed money unknown: both rows and their exact sum stay published.
+      final second = SecondRevisionConnection(revisionStorePath(directory));
+      addTearDown(second.close);
+      second.begin(bitcoin.key, WriteIntent.sync);
+      valueOf(await native.refresh(bitcoin.key));
+      await pumpEventQueue();
+
+      final rows = {
+        for (final row in home.current.rows) row.selection.key: row.balanceSat,
+      };
+      expect(rows.keys, [bitcoin.key, liquid]);
+      expect(rows[bitcoin.key], 54321);
+      expect(rows[liquid], 12345);
+      expect(home.current.totalSat, 66666);
+    },
+  );
+
+  test(
+    'a wallet removed while its balance load is still pending never returns',
     () async {
       await registerBoth();
       final entered = Completer<void>();
       final release = Completer<void>();
-      beforeHydration = () async {
+      beforeLoad = () async {
         if (!entered.isCompleted) entered.complete();
         await release.future;
       };
@@ -276,7 +352,7 @@ void main() {
               overview.snapshot.status == OverviewCatalogueStatus.ready &&
               overview.snapshot.rows.length == 2,
         );
-        // Membership is admitted before any receipt exists.
+        // Membership is admitted before any balance exists.
         expect(
           overview.snapshot.rows.every((row) => row.balanceSat == null),
           isTrue,
@@ -285,13 +361,13 @@ void main() {
         valueOf(await inventory.removeWallet(liquid.id));
         await flushEvents();
         // A removal retires the old context at once: the removed row is gone
-        // even though its receipt read is still pending.
+        // even though its balance load is still pending.
         expect(
           overview.snapshot.rows.any((row) => row.entry.key == liquid),
           isFalse,
         );
       } finally {
-        beforeHydration = null;
+        beforeLoad = null;
         release.complete();
       }
 
@@ -300,7 +376,7 @@ void main() {
       await until(() => overview.snapshot.rows.length == 1);
       expect(overview.snapshot.rows.single.entry.key, bitcoin.key);
       valueOf(await native.refresh(bitcoin.key));
-      await until(() => row(bitcoin.key).revision != null);
+      await until(() => row(bitcoin.key).balanceSat != null);
       for (var i = 0; i < 25; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(

@@ -161,11 +161,10 @@ void main() {
           readEnvironment: () async => primitives.NetworkEnv.regtest,
           select: (_) async => const primitives.Ok([]),
           revisions: () => const Stream.empty(),
-          capture: (_, _, {catalogue}) {
+          open: (_) async {
             syncRequests++;
-            return null;
+            throw StateError('Unexpected sync demand');
           },
-          demand: (_) => throw StateError('Unexpected sync demand'),
         );
         catalogue = OverviewCatalogue.mount(
           balances: balances.observation,

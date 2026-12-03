@@ -62,8 +62,7 @@ void main() {
         readEnvironment: () async => NetworkEnv.regtest,
         select: (_) async => const Ok([]),
         revisions: () => const Stream<WalletRevisionState>.empty(),
-        capture: (_, _, {catalogue}) => null,
-        demand: (_) async => const Err(SyncStorageFailure()),
+        open: (_) async => throw StateError('Unexpected open'),
       );
       final overview = OverviewCatalogue.mount(
         balances: startup.observation,
@@ -159,8 +158,7 @@ void main() {
         readEnvironment: () async => NetworkEnv.regtest,
         select: (_) async => const Ok([]),
         revisions: () => const Stream<WalletRevisionState>.empty(),
-        capture: (_, _, {catalogue}) => null,
-        demand: (_) async => const Err(SyncStorageFailure()),
+        open: (_) async => throw StateError('Unexpected open'),
       );
       final overview = OverviewCatalogue.mount(
         balances: startup.observation,

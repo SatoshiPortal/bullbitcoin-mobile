@@ -1,0 +1,427 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:legacy_storage/coordination.dart' show RuntimeAdmission;
+import 'package:primitives/primitives.dart';
+import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
+import 'package:secrets/storage.dart';
+import 'package:sync/inventory.dart';
+import 'package:sync/src/data/datasources/revision_store_datasource.dart';
+import 'package:sync/src/data/lease_diagnostics.dart';
+import 'package:sync/src/data/native_store_paths.dart';
+import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/data/write/native_write_session.dart';
+import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/src/data/write/writer_session.dart';
+import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
+import 'package:sync/write.dart';
+
+import '../../secrets/test/support/open_inventory.dart';
+import 'support/connections.dart';
+import 'support/native_funding.dart' show fundBitcoinNativeStore;
+import 'support/regtest_wallet.dart' show regtestDescriptor;
+
+/// A sync a real [WriterSession] runs: it completes [entered] only once the
+/// durable sync intent is recorded and the real writer lease is held, then
+/// stays suspended until [release]. It reports no native change, so a clean
+/// release commits no revision.
+final class _HeldSync implements WriterSyncOperation, WriterSyncChanges {
+  final entered = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  bool get hasChanges => false;
+
+  @override
+  Future<Result<void, SyncFailure>> execute(
+    PublicWalletDescriptor descriptor, {
+    required int? issuedReceiveIndex,
+  }) async {
+    if (!entered.isCompleted) entered.complete();
+    await release.future;
+    return const Ok(null);
+  }
+}
+
+LeaseDiagnostics _lease() => LeaseDiagnostics(
+  role: LeaseRole.writer,
+  intent: LeaseIntent.sync,
+  sink: (_, _) {},
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BullSdk.init);
+
+  late Directory temp;
+  late String directory;
+  late ({SecretsInventory inventory, RuntimeAdmission admission}) opened;
+  late FixtureConnections connections;
+  late WalletNativeRuntime runtime;
+  late SecretsWalletCatalog catalog;
+  late BitcoinWalletDescriptor bitcoin;
+  late WalletKey liquid;
+  late Map<String, dynamic> liquidFixture;
+  late ForegroundStores stores;
+  _HeldSync? held;
+  RevisionStoreDatasource? writerStore;
+  SqliteWalletRevisionReader? writerReader;
+  Future<Result<WriterOutcome, SyncFailure>>? pendingSync;
+
+  setUp(() async {
+    temp = await Directory.systemTemp.createTemp('frame-sync-continuity-');
+    directory = '${temp.path}/native';
+    final fixture = await openFreshInventory(temp);
+    opened = (inventory: fixture.inventory, admission: fixture.admission);
+    connections = FixtureConnections([]);
+    catalog = SecretsWalletCatalog.foreground(opened.inventory);
+    runtime = WalletNativeRuntime.open(
+      catalog: catalog,
+      reserved: const NoReservedAddresses(),
+      inputReservations: NoInputReservations(),
+      deleteCatalogEntry: SecretsWalletCatalog.removal(opened.inventory),
+      sync: ElectrumSync(
+        connections: connections,
+        documentsDirectory: () async => throw StateError('Unexpected sync'),
+        readRevision: (_) async => throw StateError('Unexpected sync'),
+      ),
+      documentsDirectory: () async => directory,
+      freezes: MemoryFreezeStore(),
+      connections: connections,
+      onStoresOpened: (opened) => stores = opened,
+    );
+    final vector = regtestDescriptor();
+    bitcoin = BitcoinWalletDescriptor(
+      key: WalletKey(
+        id: '${vector.origin}:regtest',
+        network: BitcoinNetwork.regtest,
+      ),
+      scriptType: vector.scriptType,
+      origin: vector.origin,
+      externalDescriptor: vector.externalDescriptor,
+      internalDescriptor: vector.internalDescriptor,
+    );
+    liquid = WalletKey(
+      id: 'elwpkh([73c5da0a/84h/1h/0h]):regtest',
+      network: LiquidNetwork.regtest,
+    );
+    liquidFixture = jsonDecode(
+      await File('test/fixtures/retained_liquid_deposit.json').readAsString(),
+    ) as Map<String, dynamic>;
+    valueOf(
+      await opened.inventory.registerWallet(
+        watchOnlyWallet(
+          bitcoin.key.id,
+          network: 'bitcoinRegtest',
+          external: bitcoin.externalDescriptor,
+          internal: bitcoin.internalDescriptor,
+        ),
+      ),
+    );
+    valueOf(
+      await opened.inventory.registerWallet(
+        watchOnlyWallet(
+          liquid.id,
+          network: 'liquidRegtest',
+          external: liquidFixture['descriptor'] as String,
+        ),
+      ),
+    );
+  });
+
+  tearDown(() async {
+    if (held case final suspended?) {
+      if (!suspended.release.isCompleted) suspended.release.complete();
+    }
+    if (pendingSync case final pending?) await pending;
+    await writerReader?.close();
+    writerStore?.close();
+    valueOf(await runtime.close());
+    await opened.inventory.close();
+    await opened.admission.close();
+    await temp.delete(recursive: true);
+    // No pass ever reached the fixture's connection port: no network.
+    expect(connections.attempts, 0);
+  });
+
+  /// Funds [key]'s real native store and commits the revision it wrote.
+  Future<WalletRevision> fund(
+    WalletKey key,
+    Future<void> Function() fundNative,
+  ) async {
+    valueOf(await runtime.initialize());
+    // A known receive address is part of the funded wallet's address book.
+    expect(valueOf(await runtime.receive(key)).address, isNotEmpty);
+    final store = RevisionStoreDatasource.openExisting(
+      revisionStorePath(directory),
+    );
+    writerStore = store;
+    writerReader = SqliteWalletRevisionReader(store);
+    store.begin(key, WriteIntent.sync);
+    await fundNative();
+    final stamp = store.finish(key).stamp;
+    valueOf(await runtime.refreshAll());
+    return stamp;
+  }
+
+  Future<void> continuity({
+    required WalletKey key,
+    required BigInt expectedTotal,
+    required Future<void> Function() fundNative,
+  }) async {
+    final stamp = await fund(key, fundNative);
+    final wallet = valueOf(await runtime.wallet(key));
+    expect(wallet.generation, stamp.generation);
+
+    // A complete frame is published from the funded native store first.
+    expect(valueOf(await wallet.load()), stamp);
+    final published = wallet.balances.now;
+    expect(published.status, ValueStatus.ready);
+    expect(published.revision, stamp);
+    expect(published.data?.totalSat, expectedTotal);
+    final publishedHistory = wallet.history.now;
+    expect(publishedHistory.status, ValueStatus.ready);
+    expect(publishedHistory.data?.length, greaterThan(0));
+    final publishedBook = wallet.addresses.book.now;
+    expect(publishedBook.status, ValueStatus.ready);
+    expect(publishedBook.data?.receive, isNotEmpty);
+    final publishedAddress = wallet.addresses.at(0).now;
+    expect(publishedAddress.status, ValueStatus.ready);
+    expect(publishedAddress.data?.index, 0);
+
+    // A real writer session takes the wallet for a sync and suspends inside
+    // the native step, after the durable intent and the writer lease.
+    final suspended = _HeldSync();
+    held = suspended;
+    final session = WriterSession.app(
+      documentsDirectory: directory,
+      revisions: writerStore ?? (throw StateError('No revision store')),
+      reader: writerReader ?? (throw StateError('No revision reader')),
+      sessions: SdkWriteSessions(directory),
+      catalog: catalog,
+      diagnostics: (_, _) {},
+      reportFailures: false,
+    );
+    final pending = session.sync(
+      key,
+      expectedGeneration: stamp.generation,
+      operation: suspended,
+    );
+    pendingSync = pending;
+    await suspended.entered.future;
+
+    // The intent is durable at the committed stamp and the lease is held.
+    final store = writerStore ?? (throw StateError('No revision store'));
+    final heldRecord = store.record(key);
+    expect(heldRecord?.intent, WriteIntent.sync);
+    expect(heldRecord?.state.lifecycle, WalletLifecycle.pendingWrite);
+    expect(heldRecord?.state.stamp, stamp);
+    expect(stores.admitSyncFrame(stamp), isTrue);
+    expect(
+      await WriterLock.acquireWriter(directory, key, diagnostics: _lease()),
+      isA<Err<WriterLock, SyncFailure>>().having(
+        (error) => error.failure,
+        'failure',
+        isA<SyncBusyFailure>(),
+      ),
+    );
+
+    // An ordinary load keeps the published frame: same data, same stamp,
+    // stale, while the writer is still suspended with the lease held.
+    expect(valueOf(await wallet.load()), stamp);
+    final balances = wallet.balances.now;
+    expect(balances.status, ValueStatus.stale);
+    expect(balances.revision, stamp);
+    expect(balances.data?.totalSat, expectedTotal);
+    expect(balances.data, same(published.data));
+    final history = wallet.history.now;
+    expect(history.status, ValueStatus.stale);
+    expect(history.revision, stamp);
+    expect(history.data?.length, greaterThan(0));
+    expect(history.data, same(publishedHistory.data));
+    final book = wallet.addresses.book.now;
+    expect(book.status, ValueStatus.stale);
+    expect(book.revision, stamp);
+    expect(book.data?.receive, isNotEmpty);
+    expect(book.data, same(publishedBook.data));
+    final address = wallet.addresses.at(0).now;
+    expect(address.status, ValueStatus.stale);
+    expect(address.revision, stamp);
+    expect(address.data?.index, 0);
+    expect(address.data, same(publishedAddress.data));
+    expect(suspended.release.isCompleted, isFalse);
+
+    // Exact ownership is not served from the retained frame.
+    expect(
+      await wallet.ownership(),
+      isA<Err<OwnershipIndex, SyncFailure>>().having(
+        (error) => error.failure,
+        'failure',
+        isA<SyncBusyFailure>(),
+      ),
+    );
+
+    // Observe before release: neither the worker's unchanged stamp nor a final
+    // metadata reread is a new public value. Runtime refresh must request the
+    // source reread that makes the held funded frame ready again.
+    final refreshed = wallet.balances.watch().firstWhere(
+      (value) => value.status == ValueStatus.ready && value.revision == stamp,
+    );
+    suspended.release.complete();
+    final outcome = valueOf(await pending);
+    expect(outcome, isA<WriterUnchanged>());
+    expect(outcome.revision, stamp);
+    final settledRecord = store.record(key);
+    expect(settledRecord?.intent, isNull);
+    expect(settledRecord?.state.lifecycle, WalletLifecycle.active);
+    expect(settledRecord?.state.stamp, stamp);
+    expect(settledRecord?.state.syncFailed, isFalse);
+    valueOf(
+      await WriterLock.acquireWriter(directory, key, diagnostics: _lease()),
+    ).release();
+
+    expect(await runtime.refresh(key), isA<Ok<void, SyncFailure>>());
+    await refreshed.timeout(const Duration(seconds: 5));
+    final settled = wallet.balances.now;
+    expect(settled.status, ValueStatus.ready);
+    expect(settled.revision, stamp);
+    expect(settled.data?.totalSat, expectedTotal);
+    final settledHistory = wallet.history.now;
+    expect(settledHistory.status, ValueStatus.ready);
+    expect(settledHistory.data?.length, greaterThan(0));
+    final settledBook = wallet.addresses.book.now;
+    expect(settledBook.status, ValueStatus.ready);
+    expect(settledBook.data?.receive, isNotEmpty);
+    final settledAddress = wallet.addresses.at(0).now;
+    expect(settledAddress.status, ValueStatus.ready);
+    expect(settledAddress.data?.index, 0);
+  }
+
+  test(
+    'bitcoin keeps a funded frame while a real writer holds a sync',
+    () async {
+      await continuity(
+        key: bitcoin.key,
+        expectedTotal: BigInt.from(54321),
+        fundNative: () async => fundBitcoinNativeStore(directory, bitcoin),
+      );
+    },
+  );
+
+  test(
+    'a handle opened before a busy pass never bypasses its admission',
+    () async {
+      valueOf(await runtime.initialize());
+      final wallet = valueOf(await runtime.wallet(bitcoin.key));
+      final catalogue = catalog.walletCatalogue?.capture();
+      if (catalogue == null) throw StateError('Expected an open catalogue');
+      // The handle loads while its key is available.
+      expect(
+        await runtime.loadWalletFromCatalogue(wallet, catalogue),
+        isA<Ok<WalletRevision, SyncFailure>>(),
+      );
+
+      // A pass that cannot take the writer lease records this key unavailable,
+      // even though the frame read before it stays published and readable.
+      final lease = valueOf(
+        await WriterLock.acquireWriter(
+          directory,
+          bitcoin.key,
+          diagnostics: _lease(),
+        ),
+      );
+      try {
+        valueOf(await runtime.resumeProvisioning());
+        expect(
+          await runtime.wallet(bitcoin.key),
+          isA<Err<Wallet, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(
+          await runtime.loadWalletFromCatalogue(wallet, catalogue),
+          isA<Err<WalletRevision, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+      } finally {
+        lease.release();
+      }
+
+      // The same handle loads again once a pass records the key available.
+      valueOf(await runtime.resumeProvisioning());
+      expect(
+        await runtime.loadWalletFromCatalogue(wallet, catalogue),
+        isA<Ok<WalletRevision, SyncFailure>>(),
+      );
+    },
+  );
+
+  test(
+    'catalogue loading refuses a handle from another native runtime',
+    () async {
+      valueOf(await runtime.initialize());
+      final foreign = WalletNativeRuntime.open(
+        catalog: catalog,
+        reserved: const NoReservedAddresses(),
+        inputReservations: NoInputReservations(),
+        deleteCatalogEntry: SecretsWalletCatalog.removal(opened.inventory),
+        sync: ElectrumSync(
+          connections: connections,
+          documentsDirectory: () async => throw StateError('Unexpected sync'),
+          readRevision: (_) async => throw StateError('Unexpected sync'),
+        ),
+        documentsDirectory: () async => '${temp.path}/foreign',
+        freezes: MemoryFreezeStore(),
+        connections: connections,
+      );
+      addTearDown(() => foreign.close());
+      valueOf(await foreign.initialize());
+      final handle = valueOf(await foreign.wallet(bitcoin.key));
+      final stamp = catalog.walletCatalogue?.capture();
+      if (stamp == null) throw StateError('Expected an open catalogue');
+
+      expect(
+        await runtime.loadWalletFromCatalogue(handle, stamp),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SyncClosedFailure>(),
+        ),
+      );
+      expect(handle.balances.now.status, ValueStatus.notLoaded);
+      expect(
+        await foreign.loadWalletFromCatalogue(handle, stamp),
+        isA<Ok<WalletRevision, SyncFailure>>(),
+      );
+    },
+  );
+
+  test(
+    'liquid keeps a funded frame while a real writer holds a sync',
+    () async {
+      await continuity(
+        key: liquid,
+        expectedTotal: BigInt.from(12345),
+        fundNative: () async {
+          final update = File(
+            '${nativeWalletStoragePath(directory, liquid)}/'
+            '${liquidFixture['path']}',
+          );
+          await update.parent.create(recursive: true);
+          await update.writeAsBytes(
+            base64Decode(liquidFixture['update'] as String),
+          );
+        },
+      );
+    },
+  );
+}
