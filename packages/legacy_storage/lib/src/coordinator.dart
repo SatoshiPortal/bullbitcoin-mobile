@@ -745,6 +745,17 @@ final class StorageCutover {
     } on Exception {
       return ['source_family'];
     }
+    // A quarantined wallet keeps the whole retirement closed before any owner
+    // destination is opened. The raw source is read independently of the
+    // shared Drift store; a partition this build cannot read fails closed
+    // rather than passing as an empty quarantine.
+    final LegacyWalletPartition partition;
+    try {
+      partition = _readWalletPartition(legacy.source.file);
+    } catch (_) {
+      return ['wallet_partition'];
+    }
+    if (partition.quarantinedIds.isNotEmpty) return ['wallet_quarantine'];
     for (final participant in participants) {
       final ownerId = participant.ownerId;
       final origin = marker.origins[ownerId];
@@ -790,6 +801,32 @@ final class StorageCutover {
     // Remain closed until the recovery journal has an independent verifier.
     blockers.add('recovery_provenance_unavailable');
     return blockers;
+  }
+
+  /// Classifies the raw source wallets without the shared Drift store.
+  ///
+  /// The read is immutable so it contributes no `-wal` or `-shm` sidecar of its
+  /// own: a retirement evaluation may not alter the source family it audits.
+  /// A non-empty write-ahead log or rollback journal still depends on frames an
+  /// immutable read would ignore, so it fails closed instead of classifying a
+  /// stale snapshot.
+  LegacyWalletPartition _readWalletPartition(File file) {
+    for (final suffix in const ['-wal', '-journal']) {
+      final pending = File('${file.path}$suffix');
+      if (pending.existsSync() && pending.lengthSync() > 0) {
+        throw const FormatException('unmerged source journal');
+      }
+    }
+    final native = sqlite.sqlite3.open(
+      '${Uri.file(file.path)}?immutable=1',
+      mode: sqlite.OpenMode.readOnly,
+      uri: true,
+    );
+    try {
+      return readLegacyWalletPartition(native);
+    } finally {
+      native.close();
+    }
   }
 
   Future<_CutoverMarker?> _read({bool recover = false}) async {

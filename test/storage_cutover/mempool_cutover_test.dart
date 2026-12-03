@@ -97,10 +97,21 @@ void main() {
           },
         );
         expect(
-          (await probe.customSelect('SELECT * FROM mempool_settings').get())
+          await probe
+              .customSelect(
+                "SELECT name FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'mempool_settings'",
+              )
+              .get(),
+          isEmpty,
+          reason: 'Mempool no longer owns a settings table',
+        );
+        expect(
+          (await legacy.customSelect('SELECT * FROM mempool_settings').get())
               .single
               .data,
           {'network': 'unknown-network', 'use_for_fee_estimation': 0},
+          reason: 'the unread legacy setting stays verbatim in the source',
         );
         await runtime.close();
       }

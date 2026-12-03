@@ -81,7 +81,7 @@ void main() {
         "INSERT INTO electrum_settings VALUES ('unknown-network',0,17,19,23,NULL),('bitcoinMainnet',1,20,5,5,'')",
       );
       db.execute(
-        "INSERT INTO transactions VALUES ('exact-cache',2,'00042','00021',123,' [ 1 ] ',' [] ',NULL,NULL,0,NULL,99)",
+        "INSERT INTO transactions VALUES ('exact-cache',2,'00042','00021',123,' [ 1 ] ',' [] ',NULL,NULL,0,NULL,99),('second-cache',1,'7','4',0,'[]','[]',NULL,12,3,1700000000,1700000000)",
       );
     }
     db.userVersion = 16;
@@ -99,18 +99,15 @@ void main() {
   }
 
   test(
-    'copies all raw fields including unknown network and cache nulls',
+    'quarantines seven-field legacy transactions and leaves them intact',
     () async {
       legacy();
+      final before = await source().file.readAsBytes();
       expect(await owner.importLegacy(source()), isA<Ok>());
       final current = await store();
       final old = sqlite3.open(source().file.path, mode: OpenMode.readOnly);
       try {
-        for (final table in [
-          'electrum_servers',
-          'electrum_settings',
-          'transactions',
-        ]) {
+        for (final table in ['electrum_servers', 'electrum_settings']) {
           final actual = await current.database
               .customSelect('SELECT * FROM $table ORDER BY 1')
               .get();
@@ -122,6 +119,52 @@ void main() {
                 .toList(),
           );
         }
+        // Legacy rows have no wallet or network identity, so none is activated
+        // in the owner. Electrum synchronization rebuilds the cache it needs.
+        expect(
+          await current.database
+              .customSelect('SELECT * FROM transactions')
+              .get(),
+          isEmpty,
+        );
+        const transactionColumns = 'txid,version,size,vsize,locktime,vin,vout';
+        expect(
+          (await current.database
+                  .customSelect(
+                    "SELECT name FROM pragma_table_info('transactions')",
+                  )
+                  .get())
+              .map((row) => row.read<String>('name'))
+              .toList(),
+          ['txid', 'version', 'size', 'vsize', 'locktime', 'vin', 'vout'],
+        );
+        // Every source row stays in the legacy source, unchanged.
+        expect(
+          old
+              .select(
+                'SELECT $transactionColumns FROM transactions '
+                'ORDER BY $transactionColumns',
+              )
+              .map((row) => row.values.toList())
+              .toList(),
+          [
+            ['exact-cache', 2, '00042', '00021', 123, ' [ 1 ] ', ' [] '],
+            ['second-cache', 1, '7', '4', 0, '[]', '[]'],
+          ],
+        );
+        // The legacy-only columns are neither required nor altered.
+        expect(
+          old
+              .select(
+                'SELECT blockhash,height,confirmations,time,blocktime '
+                "FROM transactions WHERE txid = 'exact-cache'",
+              )
+              .single
+              .values
+              .toList(),
+          [null, null, 0, null, 99],
+        );
+        expect(await source().file.readAsBytes(), before);
         expect(
           await owner.receipt(),
           isA<Ok<OwnerReadiness, LegacyImportFailure>>().having(
@@ -236,24 +279,27 @@ void main() {
     );
   }
 
-  test('owner replay needs no source and preserves changed cache', () async {
-    legacy();
-    expect(await owner.importLegacy(source()), isA<Ok>());
-    final current = await store();
-    await current.database.customStatement(
-      "UPDATE transactions SET size = 'new-live-value'",
-    );
-    await source().file.delete();
-    expect(await owner.importLegacy(source()), isA<Ok>());
-    expect(
-      (await current.database
-              .customSelect('SELECT size FROM transactions')
-              .getSingle())
-          .read<String>('size'),
-      'new-live-value',
-    );
-    await current.handle.close();
-  });
+  test(
+    'owner replay needs no source and preserves synchronized cache',
+    () async {
+      legacy();
+      expect(await owner.importLegacy(source()), isA<Ok>());
+      final current = await store();
+      await current.database.customStatement(
+        "INSERT INTO transactions VALUES ('synced',2,'1','1',0,'[]','[]')",
+      );
+      await source().file.delete();
+      expect(await owner.importLegacy(source()), isA<Ok>());
+      expect(
+        (await current.database
+                .customSelect('SELECT txid FROM transactions')
+                .getSingle())
+            .read<String>('txid'),
+        'synced',
+      );
+      await current.handle.close();
+    },
+  );
 
   test(
     'unreceipted destination content conflicts without overwriting',
@@ -281,7 +327,7 @@ void main() {
     },
   );
 
-  test('copy failure rolls back earlier tables and receipt', () async {
+  test('missing source table rolls back earlier tables and receipt', () async {
     legacy();
     final old = sqlite3.open(source().file.path);
     old.execute('DROP TABLE transactions');
@@ -291,6 +337,7 @@ void main() {
     for (final table in [
       'electrum_servers',
       'electrum_settings',
+      'transactions',
       'legacy_import_receipts',
     ]) {
       expect(

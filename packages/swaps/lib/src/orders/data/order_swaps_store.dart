@@ -15,6 +15,7 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:legacy_storage/owner_database.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import 'order_swaps_database.dart' show OrderSwapsDatabase;
 
@@ -39,7 +40,8 @@ const _orderSwapColumns =
 /// `environment`; the owning schema stores the chain-qualified
 /// `Network.persistenceCode`. The chain comes from the route's on-chain leg,
 /// and only the two values a published release could have written are
-/// translated. Anything else is copied unchanged, never guessed.
+/// translated. Anything else is projected unchanged so the row filter can
+/// quarantine it, never guessed.
 const _legacyNetworkExpression =
     "CASE WHEN environment IN ('mainnet', 'testnet') THEN "
     "(CASE WHEN (CASE WHEN in_network = 'lightning' THEN out_network "
@@ -55,6 +57,58 @@ String _orderSwapSourceQuery() {
   return 'SELECT ${columns.join(',')} FROM order_swaps ORDER BY local_id';
 }
 
+/// Selects the orders that belong to this mainnet installation.
+///
+/// The projected network and the wallet references are independent evidence.
+/// A row is copied only when it proves mainnet and every wallet reference it
+/// carries is either admitted or absent from the source partition. A reference
+/// to an excluded or quarantined wallet, or an unreadable reference, quarantines
+/// the order instead of promoting history this install cannot prove. Null
+/// references name no wallet and stay allowed.
+///
+/// The partition is read exactly once for the whole table, and an unreadable
+/// `wallet_metadatas` row fails verification instead of inferring a class.
+OwnerRowSelection _selectOrderSwaps(ResultSet projected, Database source) {
+  final partition = readLegacyWalletPartition(source);
+  final selected = <Row>[];
+  var excluded = 0;
+  var quarantined = 0;
+  for (final row in projected) {
+    final mainnet = switch (row['network']) {
+      'bitcoinMainnet' || 'liquidMainnet' => true,
+      'bitcoinTestnet' || 'liquidTestnet' => false,
+      _ => null,
+    };
+    if (mainnet == null) {
+      quarantined++;
+    } else if (!mainnet) {
+      excluded++;
+    } else if (_isOwnedWallet(row['source_wallet_id'], partition) &&
+        _isOwnedWallet(row['destination_wallet_id'], partition)) {
+      selected.add(row);
+    } else {
+      quarantined++;
+    }
+  }
+  return OwnerRowSelection(
+    selected,
+    excluded: excluded,
+    quarantined: quarantined,
+  );
+}
+
+/// Whether [reference] names a wallet this installation owns.
+///
+/// An id absent from the source partition was deleted by the legacy app or
+/// belongs to an external wallet; its order history is preserved. An id that
+/// the partition excluded or quarantined, or a non-string value, is not owned.
+bool _isOwnedWallet(Object? reference, LegacyWalletPartition partition) {
+  if (reference == null) return true;
+  if (reference is! String) return false;
+  return !partition.excludedIds.contains(reference) &&
+      !partition.quarantinedIds.contains(reference);
+}
+
 final class OrderSwapsStore {
   static LegacyImportParticipant participant(File file) => ProjectedOwner(
     ownerId: _owner,
@@ -65,6 +119,7 @@ final class OrderSwapsStore {
         _orderSwapColumns,
         orderBy: 'local_id',
         sourceQuery: _orderSwapSourceQuery(),
+        filter: _selectOrderSwaps,
       ),
     ],
     open: (admission, {required existing}) =>

@@ -67,26 +67,42 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  // Descriptor-origin wallet ids as published in `wallet_metadatas`, the same
+  // identity space labels and freezes attribute.
+  const mainnet = 'wpkh([00000001/84h/0h/0h])';
+  const testnet = 'wpkh([00000002/84h/1h/0h])';
+  const regtest = 'wpkh([00000003/84h/1h/0h]):regtest';
+  const contradictory = 'wpkh([00000004/84h/1h/0h])';
+  const absent = 'wpkh([0000000f/84h/0h/0h])';
+
   void legacy({
     bool empty = false,
     Object? sequence = 99,
     bool duplicateSequence = false,
+    void Function(Database db)? extend,
   }) {
     final db = sqlite3.open(source().file.path);
+    db.execute(
+      'CREATE TABLE wallet_metadatas(id TEXT PRIMARY KEY NOT NULL,network TEXT NOT NULL,xpub TEXT NOT NULL)',
+    );
     db.execute(
       'CREATE TABLE labels(id INTEGER PRIMARY KEY AUTOINCREMENT,label TEXT NOT NULL,reference TEXT NOT NULL,type TEXT NOT NULL,origin TEXT,UNIQUE(label,reference))',
     );
     db.execute(
       'CREATE TABLE frozen_utxos(wallet_id TEXT NOT NULL,tx_id TEXT NOT NULL,vout INTEGER NOT NULL,PRIMARY KEY(wallet_id,tx_id,vout))',
     );
+    db.execute(
+      "INSERT INTO wallet_metadatas VALUES ('$mainnet','bitcoinMainnet','xpub-main'),('$testnet','bitcoinTestnet','tpub-test'),('$regtest','bitcoinRegtest','tpub-reg'),('$contradictory','bitcoinMainnet','tpub-contradiction')",
+    );
     if (!empty) {
       db.execute(
-        "INSERT INTO labels VALUES (4,'exact label','same-reference','unknown-future-type',NULL),(7,'other label','same-reference','tx','')",
+        "INSERT INTO labels VALUES (4,'exact label','same-reference','unknown-future-type',NULL),(7,'other label','same-reference','tx','$mainnet')",
       );
       db.execute(
-        "INSERT INTO frozen_utxos VALUES ('orphan-wallet','frozen-tx',2),('other-origin','frozen-tx',2)",
+        "INSERT INTO frozen_utxos VALUES ('$mainnet','frozen-tx',2),('$absent','frozen-tx',2)",
       );
     }
+    extend?.call(db);
     db.execute("DELETE FROM sqlite_sequence WHERE name='labels'");
     if (sequence != null) {
       db.execute("INSERT INTO sqlite_sequence VALUES ('labels',?)", [sequence]);
@@ -110,7 +126,7 @@ void main() {
     return (opened as Ok<LabelsStore, DatabaseOpenFailure>).value;
   }
 
-  test('copies raw labels and global freezes with origins and deleted high-water', () async {
+  test('copies coherent labels and freezes with origins and deleted high-water', () async {
     legacy();
     expect(await owner.importLegacy(source()), isA<Ok>());
     final current = await store();
@@ -142,7 +158,7 @@ void main() {
         isA<Ok<List<FrozenOutpoint>, SyncFailure>>().having(
           (r) => r.value.map((row) => row.origin).toSet(),
           'both origins',
-          {'orphan-wallet', 'other-origin'},
+          {mainnet, absent},
         ),
       );
       expect(await freezes.unfreeze([(txId: 'frozen-tx', vout: 2)]), isA<Ok>());
@@ -163,6 +179,113 @@ void main() {
       );
     } finally {
       old.close();
+      await current.handle.close();
+    }
+  });
+
+  test('partitions labels and freezes through the shared wallet classification', () async {
+    legacy(
+      extend: (db) {
+        db.execute(
+          "INSERT INTO labels VALUES "
+          "(11,'testnet label','testnet-reference','tx','$testnet'),"
+          "(12,'regtest label','regtest-reference','tx','$regtest'),"
+          "(13,'quarantined label','quarantined-reference','tx','$contradictory'),"
+          "(14,'absent label','absent-reference','tx','$absent'),"
+          "(15,'unattributed label','unattributed-reference','tx','')",
+        );
+        db.execute(
+          "INSERT INTO frozen_utxos VALUES "
+          "('$testnet','frozen-testnet',0),"
+          "('$regtest','frozen-regtest',0),"
+          "('$contradictory','frozen-quarantined',0),"
+          "('','frozen-unattributed',0)",
+        );
+      },
+    );
+    final before = await source().file.readAsBytes();
+    expect(await owner.importLegacy(source()), isA<Ok>());
+    expect(await source().file.readAsBytes(), before);
+    final current = await store();
+    try {
+      // 7 source labels: 2 imported (global, admitted), 2 excluded
+      // (testnet, regtest), 3 quarantined (contradictory, absent, empty).
+      final importedLabels = await current.database
+          .customSelect('SELECT * FROM labels ORDER BY id')
+          .get();
+      expect(importedLabels.map((row) => row.data), [
+        {
+          'id': 4,
+          'label': 'exact label',
+          'reference': 'same-reference',
+          'type': 'unknown-future-type',
+          'origin': null,
+        },
+        {
+          'id': 7,
+          'label': 'other label',
+          'reference': 'same-reference',
+          'type': 'tx',
+          'origin': mainnet,
+        },
+      ]);
+      // 6 source freezes: 4 imported (admitted, quarantined, absent, empty),
+      // 2 excluded with their proven non-mainnet wallets.
+      final importedFreezes = await current.database
+          .customSelect(
+            'SELECT * FROM frozen_utxos ORDER BY wallet_id, tx_id, vout',
+          )
+          .get();
+      expect(importedFreezes.map((row) => row.data), [
+        {'wallet_id': '', 'tx_id': 'frozen-unattributed', 'vout': 0},
+        {'wallet_id': mainnet, 'tx_id': 'frozen-tx', 'vout': 2},
+        {'wallet_id': contradictory, 'tx_id': 'frozen-quarantined', 'vout': 0},
+        {'wallet_id': absent, 'tx_id': 'frozen-tx', 'vout': 2},
+      ]);
+
+      // The freeze store returns the unknown-wallet constraints even though
+      // this owner database holds no wallet row for any origin.
+      final frozen = await FrozenUtxosFreezeStore(database: current.database)
+          .readAll();
+      expect(
+        frozen,
+        isA<Ok<List<FrozenOutpoint>, SyncFailure>>().having(
+          (r) => r.value.map((row) => row.origin).toSet(),
+          'kept origins',
+          {'', mainnet, contradictory, absent},
+        ),
+      );
+      expect(
+        await current.database
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE name = 'wallet_metadatas'",
+            )
+            .get(),
+        isEmpty,
+      );
+
+      // The source high-water survives filtering; the next label is 100.
+      expect(await readLabelsSequence(current.database), 99);
+      expect(await owner.importLegacy(source()), isA<Ok>());
+      expect(
+        await current.database.customSelect('SELECT * FROM labels').get(),
+        hasLength(2),
+      );
+      expect(
+        await current.database.customSelect('SELECT * FROM frozen_utxos').get(),
+        hasLength(4),
+      );
+      await current.database.customStatement(
+        "INSERT INTO labels(label,reference,type) VALUES ('next','next','tx')",
+      );
+      expect(
+        (await current.database
+                .customSelect("SELECT id FROM labels WHERE reference='next'")
+                .getSingle())
+            .read<int>('id'),
+        100,
+      );
+    } finally {
       await current.handle.close();
     }
   });

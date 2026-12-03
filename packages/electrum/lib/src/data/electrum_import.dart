@@ -7,7 +7,7 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sqlite3/sqlite3.dart' show SqliteException;
+import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import '../domain/electrum_default_endpoints.dart';
 import 'electrum_database.dart';
@@ -112,11 +112,17 @@ Future<Result<OwnerReadiness, LegacyImportFailure>> readElectrumReadiness(
   }
 }
 
-const _columns = {
+const _copiedColumns = {
   'electrum_servers': 'url,network,priority,is_custom',
   'electrum_settings': 'network,validate_domain,stop_gap,timeout,retry,socks5',
-  'transactions': 'txid,version,size,vsize,locktime,vin,vout,blockhash,height,confirmations,time,blocktime',
 };
+
+// Legacy rows carry no wallet or network identity, so the owner cannot prove
+// which chain they belong to. They stay quarantined in the retained legacy
+// source, and normal Electrum synchronization rebuilds only the cache it needs.
+const _transactionColumns = 'txid,version,size,vsize,locktime,vin,vout';
+
+const _columns = {..._copiedColumns, 'transactions': _transactionColumns};
 
 final class _PreparedElectrum implements PreparedOwner {
   final ElectrumStore store;
@@ -149,7 +155,8 @@ final class _PreparedElectrum implements PreparedOwner {
           sourceSchemaVersion: source.schemaVersion,
           destination: store.database,
           copyAndVerify: (source) async {
-            for (final entry in _columns.entries) {
+            final sourceVersion = _sourceDataVersion(source);
+            for (final entry in _copiedColumns.entries) {
               final columns = entry.value;
               final rows = source.select(
                 'SELECT $columns FROM ${entry.key} ORDER BY $columns',
@@ -173,6 +180,8 @@ final class _PreparedElectrum implements PreparedOwner {
                 return false;
               }
             }
+            if (!await _verifyQuarantinedTransactions(source)) return false;
+            if (_sourceDataVersion(source) != sourceVersion) return false;
             await checkpoint?.call('import-verify');
             return true;
           },
@@ -200,6 +209,32 @@ final class _PreparedElectrum implements PreparedOwner {
         throw const _Conflict();
       }
     }
+  }
+
+  static int _sourceDataVersion(Database source) =>
+      source.select('PRAGMA data_version').single.values.single as int;
+
+  Future<bool> _verifyQuarantinedTransactions(Database source) async {
+    final rows = source
+        .select(
+          'SELECT $_transactionColumns FROM transactions '
+          'ORDER BY $_transactionColumns',
+        )
+        .toList();
+    final count = source
+        .select('SELECT COUNT(*) AS total FROM transactions')
+        .single;
+    final sourceTotal = count.values.single as int;
+    // Nothing is imported into the owner and nothing leaves the accounting, so
+    // the in-memory snapshot must account for every source row.
+    const imported = 0;
+    const excluded = 0;
+    final quarantined = rows.length;
+    if (sourceTotal != quarantined + imported + excluded) return false;
+    final cached = await store.database
+        .customSelect('SELECT 1 FROM transactions LIMIT 1')
+        .get();
+    return cached.isEmpty;
   }
 
   @override
