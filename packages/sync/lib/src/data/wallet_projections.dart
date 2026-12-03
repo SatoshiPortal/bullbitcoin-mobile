@@ -177,11 +177,12 @@ final class WalletProjections {
           stamp) {
         return const Err(SyncBusyFailure());
       }
-      _retain(slot, key, (
+      final financial = (
         catalogue: catalogue,
         stamp: stamp,
         totalSat: (balance as Ok<BigInt, SyncFailure>).value,
-      ));
+      );
+      _retain(slot, key, financial, pin: true);
       return Ok(stamp);
     });
     slot.tail = run.then<void>((_) {}, onError: (Object _, StackTrace _) {});
@@ -346,15 +347,24 @@ final class WalletProjections {
   }
 
   BigInt? retainedTotal(WalletCatalogueStamp catalogue, WalletRevision stamp) {
-    final value = _slots[stamp.key]?.financial;
-    if (_closed ||
-        catalogueSignal?.isCurrent(catalogue) != true ||
-        value == null ||
-        !_sameCatalogue(value.catalogue, catalogue) ||
-        value.stamp != stamp) {
-      return null;
+    if (_closed || catalogueSignal?.isCurrent(catalogue) != true) return null;
+    final slot = _slots[stamp.key];
+    if (slot == null) return null;
+    final exact = slot.financial;
+    if (exact != null &&
+        _sameCatalogue(exact.catalogue, catalogue) &&
+        exact.stamp == stamp) {
+      return exact.totalSat;
     }
-    return value.totalSat;
+    // The demand's own amount survives the frames mapped after it, still only
+    // at the stamp that demand proved.
+    final pinned = slot.financialPinned;
+    if (pinned != null &&
+        _sameCatalogue(pinned.catalogue, catalogue) &&
+        pinned.stamp == stamp) {
+      return pinned.totalSat;
+    }
+    return null;
   }
 
   /// Loads, then returns the frame only if the reader admitted it and it was
@@ -388,22 +398,42 @@ final class WalletProjections {
 
   /// Installs the displayable total and wakes display readers only when the
   /// catalogue, stamp or amount actually changed.
-  void _retain(_Slot slot, WalletKey key, _Financial value) {
+  ///
+  /// [pin] also adopts [value] as the amount the last admitted demand proved.
+  /// A pinned amount stays displayable at its own stamp while later exact
+  /// frames replace the current one, because the display admission the demand
+  /// proved outlives the frame that happened to carry it.
+  void _retain(
+    _Slot slot,
+    WalletKey key,
+    _Financial value, {
+    bool pin = false,
+  }) {
     final previous = slot.financial;
+    final pinned = slot.financialPinned;
     slot.financial = value;
+    if (pin) slot.financialPinned = value;
     final changed =
         previous == null ||
         previous.stamp != value.stamp ||
         previous.totalSat != value.totalSat ||
         !_sameCatalogue(previous.catalogue, value.catalogue);
-    if (changed) onFinancial?.call(key);
+    final repinned =
+        pin &&
+        (pinned == null ||
+            pinned.stamp != value.stamp ||
+            pinned.totalSat != value.totalSat ||
+            !_sameCatalogue(pinned.catalogue, value.catalogue));
+    if (changed || repinned) onFinancial?.call(key);
   }
 
-  /// Drops the displayable total, waking display readers when there was one:
-  /// they must stop offering an amount the projections no longer retain.
+  /// Drops the displayable and pinned totals, waking display readers when
+  /// either existed: they must stop offering an amount the projections no
+  /// longer retain.
   void _clearFinancial(_Slot slot, WalletKey key) {
-    if (slot.financial == null) return;
+    if (slot.financial == null && slot.financialPinned == null) return;
     slot.financial = null;
+    slot.financialPinned = null;
     onFinancial?.call(key);
   }
 
@@ -562,6 +592,12 @@ final class _Slot {
   WalletCatalogueStamp? frameCatalogue;
   ({WalletCatalogueStamp catalogue, WalletRevision stamp, BigInt totalSat})?
   financial;
+
+  /// The amount the last successful [WalletProjections.retainBalance] proved,
+  /// kept while later exact frames replace [financial]: display serves it at
+  /// its own stamp, and only the admission gates decide whether it still may
+  /// be shown.
+  _Financial? financialPinned;
 
   /// Advanced by every invalidation; a load publishes only if it is unchanged.
   int epoch = 0;
