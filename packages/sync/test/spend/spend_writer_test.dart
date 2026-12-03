@@ -95,6 +95,12 @@ final class _Bitcoin implements NativeBitcoinSpend {
 
   @override
   Set<Outpoint> unspent() => natives.coins.toSet();
+  @override
+  Set<Outpoint> reconcileFreezes(Set<Outpoint> frozen) {
+    natives.reconciled.add(frozen);
+    if (natives.freezeFailure case final failure?) throw failure;
+    return natives.managed;
+  }
 
   @override
   List<Outpoint>? transactionInputs(String txid) => natives.original;
@@ -211,6 +217,9 @@ final class _Natives implements NativeSpendSessions {
   bool paysAsRequested = true;
   bool ignoreExclusions = false;
   bool explicitConsolidation = false;
+  Object? freezeFailure;
+  Set<Outpoint> managed = {};
+  final List<Set<Outpoint>> reconciled = [];
   int builds = 0;
   int persisted = 0;
   int opened = 0;
@@ -1060,6 +1069,28 @@ void main() {
       expect(natives.builds, 1);
     });
 
+    test('a store that cannot confirm a freeze refuses the build', () async {
+      final key = bitcoin.key;
+      ok(await stores.freezes.freeze([FrozenOutpoint(_a, origin: 'x')]));
+      natives.freezeFailure = Exception('lock failed');
+      final failure = err(
+        await stores.spend.build(key, generation(key), pay()),
+      );
+      expect(failure, isA<SyncStorageFailure>());
+      expect(natives.builds, 0);
+      expect(natives.reconciled.single, {_a});
+    });
+    test('a claim the store still holds is excluded from selection', () async {
+      final key = bitcoin.key;
+      // An unfreeze that did not reach the store leaves this claim; it must
+      // still keep the coin out of the spend.
+      natives.managed = {_a};
+      final unsigned = ok(
+        await stores.spend.build(key, generation(key), pay()),
+      );
+      expect(unsigned.inputs, [_b]);
+      expect(natives.reconciled.single, isEmpty);
+    });
     test('the post-condition refuses a protected input the builder used, '
         'and still persists', () async {
       final key = bitcoin.key;
@@ -1235,6 +1266,21 @@ void main() {
       expect((failure as SyncProtectedInputsFailure).frozen, {_a});
     });
 
+    test('a claim the store still holds refuses the replacement', () async {
+      final key = bitcoin.key;
+      natives
+        ..original = [_a]
+        ..bumpInputs = [_a]
+        ..managed = {_a};
+      final failure = err(
+        await stores.spend.bump(
+          key,
+          generation(key),
+          BumpFeeRequest(txid: txid, fee: SpendFeeRate(2000)),
+        ),
+      );
+      expect(failure, isA<SyncSpendRefusedFailure>());
+    });
     test('the owner keeps its original inputs, never an added one', () async {
       final key = bitcoin.key;
       natives

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/freeze_authority.dart';
+import 'package:sync/src/domain/ports/freeze_mirror_port.dart';
 import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
@@ -20,8 +21,8 @@ void main() {
     authorities.clear();
   });
 
-  FreezeAuthority open(FreezeStorePort store) {
-    final authority = FreezeAuthority(store);
+  FreezeAuthority open(FreezeStorePort store, {FreezeMirrorPort? mirror}) {
+    final authority = FreezeAuthority(store, mirror: mirror);
     authorities.add(authority);
     return authority;
   }
@@ -40,6 +41,56 @@ void main() {
     Err(:final failure) => failure,
   };
 
+  group('mirror', () {
+    test('a freeze writes the labels before the native lock', () async {
+      final store = MemoryFreezeStore();
+      final mirror = _Mirror(store: store);
+      final authority = open(store, mirror: mirror);
+      expect(ok(await authority.freeze([row('a', 0, 'w')])).value, 1);
+      expect(mirror.applied, [
+        {outpoint('a', 0)},
+      ]);
+      expect(mirror.rowsWhenApplied.single, {row('a', 0, 'w')});
+      expect(store.rows, {row('a', 0, 'w')});
+    });
+    test('a failed native lock keeps the freeze and reports it', () async {
+      final store = MemoryFreezeStore();
+      final mirror = _Mirror(store: store)
+        ..applyFailure = const SyncBusyFailure();
+      final authority = open(store, mirror: mirror);
+      expect(
+        err(await authority.freeze([row('a', 0, 'w')])),
+        isA<SyncBusyFailure>(),
+      );
+      expect(store.rows, {row('a', 0, 'w')});
+      expect(authority.snapshot?.outpoints, {outpoint('a', 0)});
+    });
+    test('an unfreeze releases the native lock before the labels', () async {
+      final store = MemoryFreezeStore([row('a', 0, 'w')]);
+      final mirror = _Mirror(store: store);
+      final authority = open(store, mirror: mirror);
+      ok(await authority.unfreeze([outpoint('a', 0)]));
+      expect(mirror.released, [
+        {outpoint('a', 0)},
+      ]);
+      expect(mirror.rowsWhenReleased.single, {row('a', 0, 'w')});
+      expect(store.rows, isEmpty);
+      expect(authority.snapshot?.outpoints, isEmpty);
+    });
+    test('an unconfirmed unfreeze keeps the coin frozen', () async {
+      final store = MemoryFreezeStore([row('a', 0, 'w')]);
+      final mirror = _Mirror(store: store)
+        ..releaseFailure = const SyncBusyFailure();
+      final authority = open(store, mirror: mirror);
+      ok(await authority.read());
+      expect(
+        err(await authority.unfreeze([outpoint('a', 0)])),
+        isA<SyncBusyFailure>(),
+      );
+      expect(store.rows, {row('a', 0, 'w')});
+      expect(authority.snapshot?.outpoints, {outpoint('a', 0)});
+    });
+  });
   group('store', () {
     test('a failing store is never an empty one', () async {
       final store = MemoryFreezeStore([row('a', 0, 'w')])
@@ -378,4 +429,33 @@ final class _CoinSource implements FrameSource {
     Keychain keychain,
     int index,
   ) async => const Err(SyncNotFoundFailure());
+}
+
+final class _Mirror implements FreezeMirrorPort {
+  final MemoryFreezeStore store;
+  final List<Set<Outpoint>> applied = [];
+  final List<Set<Outpoint>> released = [];
+  final List<Set<FrozenOutpoint>> rowsWhenApplied = [];
+  final List<Set<FrozenOutpoint>> rowsWhenReleased = [];
+
+  SyncFailure? applyFailure;
+  SyncFailure? releaseFailure;
+
+  _Mirror({required this.store});
+
+  @override
+  Future<Result<void, SyncFailure>> apply(Set<Outpoint> frozen) async {
+    rowsWhenApplied.add(store.rows);
+    applied.add(frozen);
+    final failure = applyFailure;
+    return failure == null ? const Ok(null) : Err(failure);
+  }
+
+  @override
+  Future<Result<void, SyncFailure>> release(Set<Outpoint> outpoints) async {
+    rowsWhenReleased.add(store.rows);
+    released.add(outpoints);
+    final failure = releaseFailure;
+    return failure == null ? const Ok(null) : Err(failure);
+  }
 }

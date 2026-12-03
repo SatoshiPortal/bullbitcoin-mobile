@@ -61,6 +61,9 @@ final class _Verified implements NativeBitcoinSpend {
   @override
   Set<Outpoint> unspent() => _native.unspent();
   @override
+  Set<Outpoint> reconcileFreezes(Set<Outpoint> frozen) =>
+      _native.reconcileFreezes(frozen);
+  @override
   List<Outpoint>? transactionInputs(String txid) =>
       _native.transactionInputs(txid);
   @override
