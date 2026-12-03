@@ -86,7 +86,7 @@ final class Sync {
     final source = NativeFrameSource(stores.reader, catalog);
     final projections = WalletProjections(
       revisions: stores.revisions,
-      changes: stores.changes,
+      changes: stores.admissionChanges,
       source: source,
       freezes: stores.freezes,
       catalogueSignal: ownerCatalogue?.walletCatalogue,
@@ -133,7 +133,7 @@ final class Sync {
         Err(:final failure) => Err(failure),
       };
 
-  /// Revision states this isolate commits or reads, for every wallet.
+  /// Distinct revision stamps this isolate commits or reads, for every wallet.
   SyncChanges get changes => SyncChanges._(this);
 
   /// Adoption after quarantined revision metadata.
@@ -190,8 +190,9 @@ extension SyncForegroundStores on Sync {
 
 /// `sync.changes.watch()`.
 extension type const SyncChanges._(Sync _sync) {
-  /// Every state this isolate commits or reads. Re-read on resume: commits
-  /// made by another isolate surface only when read here.
+  /// The first and subsequent distinct non-pending stamps for each wallet.
+  /// Re-read on resume: commits made by another isolate surface only when
+  /// read here. Writer admission changes at the same stamp are not emitted.
   Stream<WalletRevisionState> watch() => _sync._stores.changes;
 }
 
