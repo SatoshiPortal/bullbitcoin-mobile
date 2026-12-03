@@ -259,6 +259,76 @@ void main() {
   );
 
   test(
+    'a same-stamp pending sync keeps its committed money in the Home total',
+    () async {
+      await registerBoth();
+      valueOf(await native.initialize());
+      final store = SecondRevisionConnection(revisionStorePath(directory));
+      try {
+        await funded(store);
+      } finally {
+        store.close();
+      }
+
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.length == 2 &&
+            overview.snapshot.rows.every((row) => row.balanceSat != null),
+      );
+
+      final sync = FakeHomeSync();
+      final swaps = FakeOngoingSwaps();
+      final server = FakeSwapServerCheck();
+      final silent = FakeSilent();
+      final amount = FakeAmountDisplayPreferences();
+      final started = StreamController<HomeSyncStart>.broadcast();
+      final finished = StreamController<WalletKey>.broadcast();
+      final electrum = StreamController<HomeElectrumOutcome>.broadcast();
+      final home = OverviewHomeController(
+        catalogue: CatalogueHomeSource(overview),
+        sync: sync,
+        amountDisplay: OverviewAmountDisplay(amount),
+        ongoingSwaps: swaps,
+        swapServerCheck: server,
+        readBackupWarning: () async => null,
+        readPhysicalBackup: (_) async => true,
+        proxyNeedsAttention: () async => false,
+        silentHome: SilentHomeObservation(silent),
+        syncStarted: started.stream,
+        syncFinished: finished.stream,
+        electrumResults: electrum.stream,
+      );
+      addTearDown(() async {
+        await home.close();
+        await started.close();
+        await finished.close();
+        await electrum.close();
+        await amount.close();
+        await sync.close();
+      });
+      await flushEvents();
+      expect(home.current.totalSat, 66666);
+
+      // A sync pending at the committed stamp never makes another connection's
+      // committed money unknown: both rows and their exact sum stay published.
+      final second = SecondRevisionConnection(revisionStorePath(directory));
+      addTearDown(second.close);
+      second.begin(bitcoin.key, WriteIntent.sync);
+      valueOf(await native.refresh(bitcoin.key));
+      await pumpEventQueue();
+
+      final rows = {
+        for (final row in home.current.rows) row.selection.key: row.balanceSat,
+      };
+      expect(rows.keys, [bitcoin.key, liquid]);
+      expect(rows[bitcoin.key], 54321);
+      expect(rows[liquid], 12345);
+      expect(home.current.totalSat, 66666);
+    },
+  );
+
+  test(
     'a wallet removed while its receipt is still pending never returns',
     () async {
       await registerBoth();

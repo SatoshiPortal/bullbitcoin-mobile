@@ -38,12 +38,21 @@ void main() {
   late Directory directory;
   late SecretsInventory inventory;
   late WalletNativeRuntime native;
+  late ForegroundBalanceStartup balances;
   late ForegroundWalletStartup startup;
   late Completer<Result<void, SyncFailure>> initializing;
   late StreamController<bool> transitions;
   late StreamController<WalletRevisionState> revisions;
+  late StreamController<void> wakeups;
   late List<RetainedBalanceDemand> requested;
   late List<WalletCatalogueStamp> selections;
+  late Map<WalletKey, WalletRevision> committed;
+  late Map<WalletKey, ({WalletRevision stamp, BigInt total})> retained;
+  late Map<WalletKey, BigInt> totals;
+  late Map<WalletKey, WalletRevision> advances;
+  late Set<WalletKey> syncPending;
+  late Set<WalletKey> deleted;
+  late SyncFailure? nextDemandFailure;
   late NetworkEnv? network;
   late bool changing;
   late Future<void> Function()? beforeSelection;
@@ -66,8 +75,16 @@ void main() {
     inventory = fixture.inventory;
     transitions = StreamController<bool>.broadcast(sync: true);
     revisions = StreamController<WalletRevisionState>.broadcast(sync: true);
+    wakeups = StreamController<void>.broadcast(sync: true);
     requested = [];
     selections = [];
+    committed = {};
+    retained = {};
+    totals = {};
+    advances = {};
+    syncPending = {};
+    deleted = {};
+    nextDemandFailure = null;
     changing = false;
     network = NetworkEnv.regtest;
     beforeSelection = null;
@@ -96,41 +113,86 @@ void main() {
       connections: connections,
       onStoresOpened: (_) => nativeOpens++,
     );
+    balances = ForegroundBalanceStartup.testing(
+      catalogue: inventory.walletCatalogue,
+      session: inventory.foregroundSession,
+      transitions: transitions.stream,
+      environmentChanging: () => changing,
+      isUnprotected: () async =>
+          (await inventory.isProtected()).fold((value) => !value, (_) => false),
+      readEnvironment: () async => network,
+      select: (catalogue) async {
+        selections.add(catalogue);
+        await beforeSelection?.call();
+        return Ok([btc, liquid, testnet]);
+      },
+      revisions: () => revisions.stream,
+      capture: native.captureBalanceDemand,
+      demand: (demand) async {
+        requested.add(demand);
+        await beforeResult?.call();
+        if (nextDemandFailure case final failure?) {
+          nextDemandFailure = null;
+          return Err(failure);
+        }
+        final revision = committed[demand.key] ?? stamp(demand.key);
+        retained[demand.key] = (
+          stamp: revision,
+          total: totals[demand.key] ?? BigInt.zero,
+        );
+        return Ok(revision);
+      },
+      // Both reads answer from the last mapped scalar, at its own stamp only.
+      // A sync pending at that stamp, or a proven sync advance past it, keeps
+      // the display answer; nothing else does.
+      readRetained: (_, revision) {
+        if (deleted.contains(revision.key)) {
+          return const Err(SyncNotFoundFailure());
+        }
+        if (syncPending.contains(revision.key) ||
+            (committed[revision.key] ?? stamp(revision.key)) != revision) {
+          return const Err(SyncBusyFailure());
+        }
+        final value = retained[revision.key];
+        return value != null && value.stamp == revision
+            ? Ok(value.total)
+            : const Err(SyncNotFoundFailure());
+      },
+      readForDisplay: (_, revision) {
+        if (deleted.contains(revision.key)) {
+          return const Err(SyncNotFoundFailure());
+        }
+        final value = retained[revision.key];
+        if (value == null || value.stamp != revision) {
+          return const Err(SyncNotFoundFailure());
+        }
+        final latest = committed[revision.key] ?? stamp(revision.key);
+        if (latest == revision) return Ok(value.total);
+        final advance = advances[revision.key];
+        if (advance != null &&
+            advance == latest &&
+            advance.generation == revision.generation &&
+            advance.revision > revision.revision) {
+          return Ok(value.total);
+        }
+        return const Err(SyncNotFoundFailure());
+      },
+      wakeups: wakeups.stream,
+    );
     startup = ForegroundWalletStartup(
       initialize: () {
         initializations++;
         return initializing.future;
       },
       startWatchers: () => started++,
-      balances: ForegroundBalanceStartup.testing(
-        catalogue: inventory.walletCatalogue,
-        session: inventory.foregroundSession,
-        transitions: transitions.stream,
-        environmentChanging: () => changing,
-        isUnprotected: () async => (await inventory.isProtected()).fold(
-          (value) => !value,
-          (_) => false,
-        ),
-        readEnvironment: () async => network,
-        select: (catalogue) async {
-          selections.add(catalogue);
-          await beforeSelection?.call();
-          return Ok([btc, liquid, testnet]);
-        },
-        revisions: () => revisions.stream,
-        capture: native.captureBalanceDemand,
-        demand: (demand) async {
-          requested.add(demand);
-          await beforeResult?.call();
-          return Ok(stamp(demand.key));
-        },
-      ),
+      balances: balances,
     );
     addTearDown(() async {
       await startup.dispose();
       valueOf(await native.close());
       await transitions.close();
       await revisions.close();
+      await wakeups.close();
       await inventory.close();
       await fixture.admission.close();
       await directory.delete(recursive: true);
@@ -287,6 +349,148 @@ void main() {
       expect(selections, hasLength(1));
     },
   );
+
+  test(
+    'a pending or proven sync advance keeps the old receipt for display only',
+    () async {
+      totals[btc] = BigInt.from(54321);
+      retained[btc] = (stamp: stamp(btc), total: BigInt.from(54321));
+      initializing.complete(const Ok(null));
+      await startup.start();
+      await pumpEventQueue();
+      expect(requested.map((value) => value.key), [btc, liquid]);
+      final observation = balances.observation;
+      final context = observation.current;
+      if (context == null) throw StateError('Expected an admitted catalogue');
+      final initial = observation.receipt(context, btc);
+      if (initial == null) throw StateError('Expected an admitted receipt');
+      expect(initial.revision, stamp(btc));
+      expect(observation.read(initial), BigInt.from(54321));
+      expect(observation.readCommitted(initial), BigInt.from(54321));
+
+      // A sync pending at the same stamp keeps the committed amount readable
+      // for display, and admits it for nothing else.
+      syncPending.add(btc);
+      revisions.add(
+        WalletRevisionState(
+          stamp: stamp(btc),
+          lifecycle: WalletLifecycle.pendingWrite,
+        ),
+      );
+      await pumpEventQueue();
+      expect(identical(observation.receipt(context, btc), initial), isTrue);
+      expect(observation.read(initial), BigInt.from(54321));
+      expect(observation.readCommitted(initial), isNull);
+
+      // The same sync commits a newer revision while its exact total is not
+      // readable yet: the receipt stays, and stays at its own old stamp.
+      syncPending.remove(btc);
+      committed[btc] = stamp(btc, 2);
+      advances[btc] = stamp(btc, 2);
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      beforeResult = () async {
+        entered.complete();
+        await release.future;
+      };
+      try {
+        revisions.add(
+          WalletRevisionState(
+            stamp: stamp(btc, 2),
+            lifecycle: WalletLifecycle.active,
+          ),
+        );
+        await entered.future;
+        expect(identical(observation.receipt(context, btc), initial), isTrue);
+        expect(observation.read(initial), BigInt.from(54321));
+        expect(observation.readCommitted(initial), isNull);
+      } finally {
+        beforeResult = null;
+        release.complete();
+      }
+      await pumpEventQueue();
+      // The demand now proves the new exact total and promotes the receipt.
+      final promoted = observation.receipt(context, btc);
+      if (promoted == null) throw StateError('Expected a promoted receipt');
+      expect(promoted.revision, stamp(btc, 2));
+      expect(observation.read(initial), isNull);
+      expect(observation.read(promoted), BigInt.from(54321));
+      expect(observation.readCommitted(promoted), BigInt.from(54321));
+      expect(identical(promoted, initial), isFalse);
+
+      // A later revision no sync pass proved advances nothing: the amount is
+      // only readable again from a fresh, strictly committed receipt.
+      committed[btc] = stamp(btc, 3);
+      revisions.add(
+        WalletRevisionState(
+          stamp: stamp(btc, 3),
+          lifecycle: WalletLifecycle.active,
+        ),
+      );
+      await pumpEventQueue();
+      final advanced = observation.receipt(context, btc);
+      if (advanced == null) throw StateError('Expected an advanced receipt');
+      expect(advanced.revision, stamp(btc, 3));
+      expect(observation.read(promoted), isNull);
+      expect(observation.readCommitted(promoted), isNull);
+      expect(observation.read(advanced), BigInt.from(54321));
+
+      // A deletion invalidates the display path as well.
+      deleted.add(btc);
+      revisions.add(
+        WalletRevisionState(
+          stamp: stamp(btc, 3),
+          lifecycle: WalletLifecycle.deleted,
+        ),
+      );
+      await pumpEventQueue();
+      expect(observation.receipt(context, btc), isNull);
+      expect(observation.read(advanced), isNull);
+      expect(observation.readCommitted(advanced), isNull);
+    },
+  );
+
+  test('an exact financial frame wakes display to promote the newer total', () async {
+    totals[btc] = BigInt.from(54321);
+    retained[btc] = (stamp: stamp(btc), total: BigInt.from(54321));
+    initializing.complete(const Ok(null));
+    await startup.start();
+    await pumpEventQueue();
+    final observation = balances.observation;
+    final context = observation.current;
+    if (context == null) throw StateError('Expected an admitted catalogue');
+    final initial = observation.receipt(context, btc);
+    if (initial == null) throw StateError('Expected an admitted receipt');
+
+    // The sync commits, but the follow-up demand cannot map the new total yet.
+    committed[btc] = stamp(btc, 2);
+    advances[btc] = stamp(btc, 2);
+    nextDemandFailure = const SyncBusyFailure();
+    revisions.add(
+      WalletRevisionState(
+        stamp: stamp(btc, 2),
+        lifecycle: WalletLifecycle.active,
+      ),
+    );
+    await pumpEventQueue();
+    expect(identical(observation.receipt(context, btc), initial), isTrue);
+    expect(observation.read(initial), BigInt.from(54321));
+    expect(observation.readCommitted(initial), isNull);
+
+    // The exact frame maps the newer total and wakes display without any
+    // revision event: the receipt follows the amount it can now prove.
+    totals[btc] = BigInt.from(54322);
+    retained[btc] = (stamp: stamp(btc, 2), total: BigInt.from(54322));
+    wakeups.add(null);
+    await pumpEventQueue();
+    final promoted = observation.receipt(context, btc);
+    if (promoted == null) throw StateError('Expected a promoted receipt');
+    expect(promoted.revision, stamp(btc, 2));
+    expect(observation.read(initial), isNull);
+    expect(observation.read(promoted), BigInt.from(54322));
+    expect(observation.readCommitted(promoted), BigInt.from(54322));
+    expect(identical(promoted, initial), isFalse);
+  });
 
   test(
     'replacement captured during a drain never follows the next grant',

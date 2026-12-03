@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullReceiveSendButtons;
+import 'package:bull_ui/bull_ui.dart'
+    show BullPullableBody, BullReceiveSendButtons;
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/catalogue.dart';
 import 'package:overview/detail.dart';
@@ -669,6 +670,90 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a same-stamp pending sync keeps the detail body and history mounted',
+    (tester) async {
+      await tester.runAsync(() async {
+        await registerBoth();
+        valueOf(await native.initialize());
+        final store = SecondRevisionConnection(revisionStorePath(directory));
+        try {
+          await funded(store);
+        } finally {
+          store.close();
+        }
+        await startup.start();
+        await until(
+          () =>
+              overview.snapshot.rows.length == 2 &&
+              row(bitcoin.key).balanceSat == BigInt.from(54321),
+        );
+      });
+      final controller = OverviewDetailController(
+        catalogue: overview,
+        key: bitcoin.key,
+      );
+      addTearDown(controller.dispose);
+      const historySlot = SliverToBoxAdapter(child: SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.values.first),
+          home: OverviewSelectedWalletDetail(
+            controller: controller,
+            defaultBitcoinLabel: 'Default Bitcoin',
+            defaultLiquidLabel: 'Default Liquid',
+            unavailableMessage: 'Unavailable',
+            settings: const SizedBox(),
+            scopeWalletHistory: (_, child) => child,
+            refreshPrice: (_) async {},
+            refreshWalletHistory: (_) async {},
+            balanceCard: (_, wallet) => Text('balance ${wallet.balanceSat}'),
+            consolidation: (_, _) => const SizedBox(),
+            coinsEntry: (_, _) => const SizedBox(),
+            liquidDisclosure: (_, _) => const SizedBox(),
+            history: (_, _) => historySlot,
+            receiveLabel: 'Receive',
+            sendLabel: 'Send',
+            onReceive: (_) {},
+            onSend: (_) {},
+          ),
+        ),
+      );
+      expect(find.text('balance 54321'), findsOneWidget);
+      expect(find.byType(BullPullableBody), findsOneWidget);
+      expect(
+        tester
+            .widget<BullPullableBody>(find.byType(BullPullableBody))
+            .slivers
+            .last,
+        same(historySlot),
+      );
+
+      await tester.runAsync(() async {
+        final second = SecondRevisionConnection(revisionStorePath(directory));
+        addTearDown(second.close);
+        second.begin(bitcoin.key, WriteIntent.sync);
+        valueOf(await native.refresh(bitcoin.key));
+        await pumpEventQueue();
+      });
+      await tester.pump();
+
+      // A pending sync at the committed stamp does not turn admitted money
+      // into an unavailable wallet: the committed body and history stay.
+      expect(find.text('balance 54321'), findsOneWidget);
+      expect(find.text('Unavailable'), findsNothing);
+      expect(find.byType(BullPullableBody), findsOneWidget);
+      expect(
+        tester
+            .widget<BullPullableBody>(find.byType(BullPullableBody))
+            .slivers
+            .last,
+        same(historySlot),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   for (final signer in ['remote', 'none']) {
     testWidgets('imported $signer detail exposes the original receive target', (
       tester,
@@ -800,7 +885,7 @@ void main() {
     );
   }
 
-  test('same-stamp pending on another connection refuses old money and tap before wakeup', () async {
+  test('same-stamp sync on another connection keeps old money but refuses tap before wakeup', () async {
     await registerBoth();
     await startup.start();
     await until(
@@ -822,8 +907,11 @@ void main() {
     final raw = sqlite3.open(path, mode: OpenMode.readWrite);
     addTearDown(raw.close);
     second.begin(bitcoin.key, WriteIntent.sync);
+    // The stamp is unchanged, so the committed zero stays displayable; it is
+    // not a fabricated default, and no strict read admits it any more.
     expect(second.stamp(bitcoin.key), witness);
-    expect(old.balanceSat, isNull);
+    expect(old.balanceSat, BigInt.zero);
+    expect(old.revision, isNull);
     expect(overview.selectLocal(old), isNull);
     expect(overview.snapshot.rows, hasLength(2));
     valueOf(await native.refresh(bitcoin.key));
@@ -836,6 +924,8 @@ void main() {
     expect(second.stamp(bitcoin.key), witness);
     valueOf(await native.refresh(bitcoin.key));
     await until(() => row(bitcoin.key).revision != null);
+    expect(row(bitcoin.key).revision, witness);
+    expect(row(bitcoin.key).balanceSat, BigInt.zero);
     expect(overview.selectLocal(old), isNull);
     expect(overview.selectLocal(row(bitcoin.key)), isNotNull);
     final beforeDelete = row(bitcoin.key);

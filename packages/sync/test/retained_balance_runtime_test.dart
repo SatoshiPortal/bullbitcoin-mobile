@@ -18,6 +18,7 @@ import 'package:sync/write.dart';
 
 import '../../secrets/test/support/open_inventory.dart';
 import 'support/connections.dart';
+import 'support/native_funding.dart' show fundBitcoinNativeStore;
 import 'support/regtest_wallet.dart' show regtestDescriptor;
 
 void main() {
@@ -137,6 +138,32 @@ void main() {
 
   Future<WalletRevision> retain(WalletKey key) async =>
       valueOf(await runtime.demandRetainedBalance(demand(key)));
+
+  Matcher busy<T extends Object>() => isA<Err<T, SyncFailure>>().having(
+    (error) => error.failure,
+    'failure',
+    isA<SyncBusyFailure>(),
+  );
+
+  Result<BigInt, SyncFailure> display(
+    WalletCatalogueStamp catalogue,
+    WalletRevision stamp,
+  ) => runtime.readRetainedBalanceForDisplay(catalogue, stamp);
+
+  /// Initializes, then persists the 54321-sat fixture in the native Bitcoin
+  /// store and commits the revision it was written under. No frame is loaded.
+  Future<({WalletRevision stamp, RevisionStoreDatasource store})> fund() async {
+    valueOf(await runtime.initialize());
+    final store = RevisionStoreDatasource.openExisting(
+      revisionStorePath(directory),
+    );
+    addTearDown(store.close);
+    store.begin(bitcoin.key, WriteIntent.sync);
+    fundBitcoinNativeStore(directory, bitcoin);
+    final stamp = store.finish(bitcoin.key).stamp;
+    valueOf(await runtime.refreshAll());
+    return (stamp: stamp, store: store);
+  }
 
   test(
     'a request before the first await cannot publish under a replacement grant',
@@ -320,6 +347,7 @@ void main() {
       store.finish(bitcoin.key);
       store.begin(bitcoin.key, WriteIntent.delete);
       expect(runtime.readRetainedBalance(catalogue, stamp), isA<Err>());
+      expect(display(catalogue, stamp), isA<Err<BigInt, SyncFailure>>());
       store.finish(bitcoin.key);
       expect(
         await runtime.demandRetainedBalance(demand(bitcoin.key)),
@@ -333,6 +361,7 @@ void main() {
       final recreated = store.finish(bitcoin.key).stamp;
       expect(recreated.generation, isNot(stamp.generation));
       expect(runtime.readRetainedBalance(catalogue, recreated), isA<Err>());
+      expect(display(catalogue, recreated), isA<Err<BigInt, SyncFailure>>());
       await pumpEventQueue();
       expect(emitted, isEmpty);
     },
@@ -448,7 +477,9 @@ void main() {
       expect(valueOf(await replacement), stamp);
       await pumpEventQueue();
       expect(mappings, 2);
-      expect(notifications, 2);
+      // The replacement demand republished the same committed tuple, which is
+      // not a financial change: display readers are woken only by a change.
+      expect(notifications, 1);
       expect(opens, 1);
     },
   );
@@ -610,4 +641,177 @@ void main() {
       expect(signalled, isFalse);
     },
   );
+
+  test(
+    'display read keeps the retained total while a same-stamp sync is pending',
+    () async {
+      final catalogue = capture();
+      final funded = await fund();
+      final stamp = funded.stamp;
+      expect(await retain(bitcoin.key), stamp);
+      expect(valueOf(display(catalogue, stamp)), BigInt.from(54321));
+      funded.store.begin(bitcoin.key, WriteIntent.sync);
+      expect(funded.store.record(bitcoin.key)?.state.stamp, stamp);
+      expect(valueOf(display(catalogue, stamp)), BigInt.from(54321));
+      // Strict reads, spend admission and exact reads stay busy.
+      expect(runtime.readRetainedBalance(catalogue, stamp), busy<BigInt>());
+      expect(
+        await runtime.demandRetainedBalance(demand(bitcoin.key)),
+        busy<WalletRevision>(),
+      );
+    },
+  );
+
+  test('a cached frame keeps the display total when a same-stamp load is not exact', () async {
+    final catalogue = capture();
+    final funded = await fund();
+    final stamp = funded.stamp;
+    final wallet = valueOf(await runtime.wallet(bitcoin.key));
+    expect(valueOf(await wallet.load()), stamp);
+    expect(valueOf(display(catalogue, stamp)), BigInt.from(54321));
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    // The writer holds the stamp: the reader can only serve its cache, so
+    // the load is not admitted and ownership must stay busy.
+    await expectLater(wallet.load(), completes);
+    expect(valueOf(display(catalogue, stamp)), BigInt.from(54321));
+    expect(await wallet.ownership(), busy<OwnershipIndex>());
+  });
+
+  test('a busy load without a cached frame keeps the display total', () async {
+    final catalogue = capture();
+    final funded = await fund();
+    final stamp = funded.stamp;
+    final wallet = valueOf(await runtime.wallet(bitcoin.key));
+    expect(await retain(bitcoin.key), stamp);
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    expect(valueOf(display(catalogue, stamp)), BigInt.from(54321));
+    // Nothing is cached: the load itself may answer busy. Only the display
+    // value is asserted, before and after it.
+    await expectLater(wallet.load(), completes);
+    expect(valueOf(display(catalogue, stamp)), BigInt.from(54321));
+  });
+
+  test(
+    'display read refuses a load, a repair intent and a changed stamp',
+    () async {
+      final catalogue = capture();
+      final funded = await fund();
+      final stamp = funded.stamp;
+      expect(await retain(bitcoin.key), stamp);
+      funded.store.begin(bitcoin.key, WriteIntent.load);
+      expect(display(catalogue, stamp), busy<BigInt>());
+      final advanced = funded.store.finish(bitcoin.key).stamp;
+      expect(advanced, isNot(stamp));
+      expect(display(catalogue, stamp), isA<Err<BigInt, SyncFailure>>());
+      expect(display(catalogue, advanced), isA<Err<BigInt, SyncFailure>>());
+      expect(await retain(bitcoin.key), advanced);
+      funded.store.requireRepair(bitcoin.key);
+      expect(display(catalogue, advanced), busy<BigInt>());
+      funded.store.finish(bitcoin.key);
+      expect(display(catalogue, advanced), isA<Err<BigInt, SyncFailure>>());
+    },
+  );
+
+  test('display read refuses a replaced catalogue grant', () async {
+    final catalogue = capture();
+    final funded = await fund();
+    final stamp = funded.stamp;
+    expect(await retain(bitcoin.key), stamp);
+    final views = inventory.openedViews;
+    if (views == null) throw StateError('Expected an opened view');
+    valueOf(await views.activate(views.views.single.id));
+    final replaced = capture();
+    expect(replaced.grant, isNot(same(catalogue.grant)));
+    expect(display(replaced, stamp), isA<Err<BigInt, SyncFailure>>());
+    expect(runtime.readRetainedBalance(replaced, stamp), isA<Err>());
+  });
+
+  test('display serves the retained total at its own stamp across a proven advance', () async {
+    final catalogue = capture();
+    final funded = await fund();
+    final first = funded.stamp;
+    expect(await retain(bitcoin.key), first);
+    expect(valueOf(display(catalogue, first)), BigInt.from(54321));
+
+    // The sync commits a newer revision, then a second pass holds the
+    // writer, so no exact total for it can be mapped yet.
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    funded.store.finish(bitcoin.key);
+    final second = funded.store.record(bitcoin.key)?.state.stamp;
+    if (second == null) throw StateError('Expected a committed revision');
+    expect(second.revision, greaterThan(first.revision));
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    valueOf(await runtime.refresh(bitcoin.key, syncAdvance: second));
+
+    // The old amount stays readable at its own stamp, and nowhere else.
+    expect(valueOf(display(catalogue, first)), BigInt.from(54321));
+    expect(display(catalogue, second), isA<Err<BigInt, SyncFailure>>());
+    expect(
+      runtime.readRetainedBalance(catalogue, first),
+      isA<Err<BigInt, SyncFailure>>(),
+    );
+    expect(
+      await runtime.demandRetainedBalance(demand(bitcoin.key)),
+      busy<WalletRevision>(),
+    );
+
+    // A later revision the runtime did not prove ends the admission.
+    funded.store.finish(bitcoin.key);
+    expect(display(catalogue, first), isA<Err<BigInt, SyncFailure>>());
+  });
+
+  test('a commit no sync pass proved never keeps the display total', () async {
+    final catalogue = capture();
+    final funded = await fund();
+    final first = funded.stamp;
+    expect(await retain(bitcoin.key), first);
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    funded.store.finish(bitcoin.key);
+    final second = funded.store.record(bitcoin.key)?.state.stamp;
+    expect(second, isNot(first));
+    // A plain refresh republishes the commit and proves no advance.
+    valueOf(await runtime.refresh(bitcoin.key));
+    expect(display(catalogue, first), isA<Err<BigInt, SyncFailure>>());
+  });
+
+  test('a stale proven advance cannot qualify for display', () async {
+    final catalogue = capture();
+    final funded = await fund();
+    final first = funded.stamp;
+    expect(await retain(bitcoin.key), first);
+    // Two commits happen, but only the first is reported as proven: the
+    // committed state is already past it.
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    funded.store.finish(bitcoin.key);
+    final stale = funded.store.record(bitcoin.key)?.state.stamp;
+    if (stale == null) throw StateError('Expected a committed revision');
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    funded.store.finish(bitcoin.key);
+    final ahead = funded.store.record(bitcoin.key)?.state.stamp;
+    if (ahead == null) throw StateError('Expected a committed revision');
+    expect(ahead.revision, greaterThan(stale.revision));
+    valueOf(await runtime.refresh(bitcoin.key, syncAdvance: stale));
+    expect(display(catalogue, first), isA<Err<BigInt, SyncFailure>>());
+  });
+
+  test('an exact financial change wakes display readers once', () async {
+    valueOf(await runtime.initialize());
+    final stamp = await retain(bitcoin.key);
+    var notifications = 0;
+    final subscription = runtime.retainedBalanceChanges.listen(
+      (_) => notifications++,
+    );
+    addTearDown(subscription.cancel);
+    expect(await retain(bitcoin.key), stamp);
+    // The tuple did not change: no display reader is woken.
+    await pumpEventQueue();
+    expect(notifications, 0);
+    final funded = await fund();
+    expect(await retain(bitcoin.key), funded.stamp);
+    await pumpEventQueue();
+    expect(notifications, 1);
+    expect(await retain(bitcoin.key), funded.stamp);
+    await pumpEventQueue();
+    expect(notifications, 1);
+  });
 }
