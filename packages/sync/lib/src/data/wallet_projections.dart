@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart'
     show WalletCatalogueSignal, WalletCatalogueStamp;
@@ -233,6 +234,119 @@ final class WalletProjections {
     Ok(:final value) => Ok(value.frame.revision),
     Err(:final failure) => Err(failure),
   };
+
+  /// Repairs [key]'s published frame after work that may have moved the
+  /// committed revision without publishing it — typically a sync worker
+  /// returning.
+  ///
+  /// A same-stamp resolution reproduces the state already published, so the
+  /// revision stream stays silent, and a load that published the frame it held
+  /// as stale leaves nothing to ask again. Only a source read can restore
+  /// `ready`: this pass never promotes a frame from metadata alone, and never
+  /// invalidates the one already published.
+  ///
+  /// The pass runs after the work already queued for [key]. Requests made while
+  /// it runs coalesce into one further pass of the same drain; every caller's
+  /// future completes when the drain stops. A refresh is best effort: it never
+  /// reports a failure.
+  @internal
+  Future<void> requestFrameRefresh(WalletKey key) {
+    if (_closed) return Future.value();
+    final slot = _slots[key];
+    // Nothing was ever published for this wallet here: a frame is only created
+    // by a load, so there is nothing to repair and no slot to create.
+    if (slot == null) return Future.value();
+    final settled = slot.refreshSettled ??= Completer<void>();
+    if (slot.refreshing) {
+      // The pass in flight may have read metadata before this request: ask for
+      // one more pass of it rather than queueing a second drain behind it.
+      slot.refreshAgain = true;
+      return settled.future;
+    }
+    slot.refreshing = true;
+    final run = slot.tail.then((_) => _refreshFrames(key, slot));
+    slot.tail = run.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return run;
+  }
+
+  Future<void> _refreshFrames(WalletKey key, _Slot slot) async {
+    try {
+      do {
+        slot.refreshAgain = false;
+        await _refreshFrame(key, slot);
+      } while (!_closed && slot.refreshAgain);
+    } on Object {
+      // A refresh serves a worker outcome after the fact: a failure here says
+      // nothing about the commit and must leave the published frame as it is.
+    } finally {
+      slot.refreshing = false;
+      slot.refreshAgain = false;
+      final settled = slot.refreshSettled;
+      slot.refreshSettled = null;
+      settled?.complete();
+    }
+  }
+
+  Future<void> _refreshFrame(WalletKey key, _Slot slot) async {
+    if (_closed) return;
+    final frame = slot.frame;
+    // As on the revision stream: no frame and no one watching means no work.
+    if (frame == null && slot.listeners.isEmpty) return;
+    final WalletRevisionState initial;
+    switch (await _revisions.read(key)) {
+      case Err():
+        // An unreadable or missing record proves nothing about the frame.
+        return;
+      case Ok(:final value):
+        initial = value;
+    }
+    if (_closed) return;
+    // Only an active wallet has a committed revision to publish: a pending
+    // write, a delete or a quarantine keeps the last complete frame untouched.
+    if (initial.lifecycle != WalletLifecycle.active) return;
+    // The committed state is the one already published: nothing to repair.
+    // Same predicate as the revision stream.
+    if (frame != null &&
+        frame.revision == initial.stamp &&
+        frame.stale == initial.syncFailed) {
+      return;
+    }
+    final epoch = slot.epoch;
+    final LoadedFrame loaded;
+    switch (await _source.load(key, frame)) {
+      case Err():
+        // Busy or failed reads are not evidence that the commit changed, and
+        // never invalidate or clear the frame already published.
+        return;
+      case Ok(:final value):
+        loaded = value;
+    }
+    if (_closed) return;
+    // A cache served while a writer held the wallet proves nothing, and a
+    // frame for another generation is not this wallet's revision.
+    if (!loaded.admitted ||
+        loaded.frame.revision.key != key ||
+        loaded.frame.revision.generation != initial.stamp.generation) {
+      return;
+    }
+    final next = loaded.frame;
+    final WalletRevisionState committed;
+    switch (await _revisions.read(key)) {
+      case Err():
+        return;
+      case Ok(:final value):
+        committed = value;
+    }
+    if (_closed) return;
+    // Publishing claims this is the committed revision, so it must still be
+    // that revision, active, and not deleted or re-imported meanwhile.
+    if (committed.lifecycle != WalletLifecycle.active ||
+        committed.stamp != next.revision ||
+        slot.epoch != epoch) {
+      return;
+    }
+    if (!identical(next, slot.frame)) _publish(key, slot, next);
+  }
 
   Future<Result<({WalletFrame frame, bool exact}), SyncFailure>> _enqueue(
     WalletKey key,
@@ -650,6 +764,12 @@ final class _Slot {
   int epoch = 0;
   SyncFailure? failure;
   Future<void> tail = Future.value();
+
+  /// A frame refresh in flight for this wallet, and whether a request arrived
+  /// while it ran. [refreshSettled] is the pending drain every waiter shares.
+  bool refreshing = false;
+  bool refreshAgain = false;
+  Completer<void>? refreshSettled;
   final derived = <(Keychain, int), DerivedAddress>{};
   final deriveFailures = <(Keychain, int), SyncFailure>{};
   final deriving = <(Keychain, int)>{};

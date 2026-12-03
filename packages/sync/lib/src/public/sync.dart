@@ -208,6 +208,11 @@ extension SyncForegroundStores on Sync {
     Wallet wallet,
     WalletCatalogueStamp catalogue,
   ) => wallet._load(catalogue);
+
+  /// Repairs [key]'s published frame after a worker outcome, once the final
+  /// metadata has been read. Never throws.
+  Future<void> requestFrameRefresh(WalletKey key) =>
+      _projections.requestFrameRefresh(key);
 }
 
 /// `sync.changes.watch()`.

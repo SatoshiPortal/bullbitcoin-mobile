@@ -1072,6 +1072,11 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     if (state case Ok(value: final value)
         when value.lifecycle == WalletLifecycle.active) {
       _unavailable.remove(key);
+      // A worker may have resolved the wallet at the revision already
+      // published: that state re-emits nothing, and a load that started before
+      // the resolution kept the frame it held. Only the projections can ask
+      // the reader for that revision again, and only a read restores it.
+      unawaited(services.sync.requestFrameRefresh(key));
     }
   }
 
