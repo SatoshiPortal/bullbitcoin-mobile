@@ -128,10 +128,52 @@ void main() {
       expect(records, hasLength(2));
       expect(records[0]['label'], 'rent');
       expect(records[0]['origin'], bip329Origin);
-      expect(records[0]['spendable'], false);
+      // Another wallet's freeze does not mark this label's output frozen.
+      expect(records[0]['spendable'], isNull);
       expect(records[1]['label'], '');
       expect(records[1]['origin'], '[11111111/84h/1h/0h]');
       expect(records[1]['spendable'], false);
+      // The text stays on the wallet that annotated it; only the other
+      // wallet's freeze comes back.
+      final decoded = codec.decode(jsonl);
+      expect(decoded.labels.single.origin, bip329Origin);
+      expect(decoded.frozen, [
+        (walletId: 'wpkh([11111111/84h/1h/0h])', txId: txId, vout: 0),
+      ]);
+    });
+    test('two labelled attributions keep their own freeze state', () {
+      const otherOrigin = '[11111111/84h/1h/0h]';
+      const otherWallet = 'wpkh([11111111/84h/1h/0h])';
+      final jsonl = codec.encode(
+        [
+          LabelEntity(
+            id: 1,
+            type: LabelType.output,
+            reference: ref,
+            label: 'rent',
+            origin: bip329Origin,
+          ),
+          LabelEntity(
+            id: 2,
+            type: LabelType.output,
+            reference: ref,
+            label: 'rent',
+            origin: otherOrigin,
+          ),
+        ],
+        frozen: [(walletId: otherWallet, txId: txId, vout: 0)],
+      );
+      final records = lines(jsonl);
+      expect(records, hasLength(2));
+      expect(records[0]['spendable'], isNull);
+      expect(records[1]['spendable'], false);
+      final decoded = codec.decode(jsonl);
+      expect(decoded.labels, hasLength(2));
+      expect(decoded.labels.map((label) => label.origin).toSet(), {
+        bip329Origin,
+        otherOrigin,
+      });
+      expect(decoded.frozen, [(walletId: otherWallet, txId: txId, vout: 0)]);
     });
     test('origin is omitted when it would not round-trip (Liquid-testnet)', () {
       // [fp/84h/1h/0h] can't disambiguate Liquid-testnet from Bitcoin-testnet,
