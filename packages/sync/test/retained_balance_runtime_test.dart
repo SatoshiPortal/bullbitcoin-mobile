@@ -814,4 +814,71 @@ void main() {
     await pumpEventQueue();
     expect(notifications, 1);
   });
+
+  test(
+    'a load that drops the retained total wakes display readers once',
+    () async {
+      final catalogue = capture();
+      final funded = await fund();
+      final wallet = valueOf(await runtime.wallet(bitcoin.key));
+      expect(valueOf(await wallet.load()), funded.stamp);
+      expect(valueOf(display(catalogue, funded.stamp)), BigInt.from(54321));
+      var notifications = 0;
+      final subscription = runtime.retainedBalanceChanges.listen(
+        (_) => notifications++,
+      );
+      addTearDown(subscription.cancel);
+
+      // The next revision cannot be mapped: the invalidating failure removes
+      // the retained tuple, and display readers must hear about it even
+      // though no receipt can be served for that stamp any more.
+      funded.store.begin(bitcoin.key, WriteIntent.sync);
+      final advanced = funded.store.finish(bitcoin.key).stamp;
+      final native = File(nativeWalletStoragePath(directory, bitcoin.key));
+      final moved = await native.rename('${native.path}.fixture');
+      addTearDown(() => moved.rename(native.path));
+      expect(await wallet.load(), isA<Err<WalletRevision, SyncFailure>>());
+      await pumpEventQueue();
+      expect(notifications, 1);
+      expect(display(catalogue, advanced), isA<Err<BigInt, SyncFailure>>());
+
+      // Nothing is retained any more: a second invalidating failure is not a
+      // financial change and wakes no reader.
+      expect(await wallet.load(), isA<Err<WalletRevision, SyncFailure>>());
+      await pumpEventQueue();
+      expect(notifications, 1);
+    },
+  );
+
+  test('a frame load finishing during close never adds to the closed display '
+      'stream', () async {
+    final funded = await fund();
+    final wallet = valueOf(await runtime.wallet(bitcoin.key));
+    expect(valueOf(await wallet.load()), funded.stamp);
+
+    // A liquid demand holds close at its in-flight scoped request, so the
+    // runtime is closing while its projections are still open.
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    beforeHydration = () async {
+      if (!entered.isCompleted) entered.complete();
+      await release.future;
+    };
+    final held = runtime.demandRetainedBalance(demand(liquid));
+    await entered.future;
+
+    // A newer commit is mapped by a load started while closing: its tuple
+    // is a financial change, so the mapping publishes a wake-up.
+    funded.store.begin(bitcoin.key, WriteIntent.sync);
+    final advanced = funded.store.finish(bitcoin.key).stamp;
+    final closing = runtime.close();
+    await pumpEventQueue();
+
+    final loading = wallet.load();
+    expect(valueOf(await loading), advanced);
+    beforeHydration = null;
+    release.complete();
+    expect(await held, isA<Err>());
+    valueOf(await closing);
+  });
 }

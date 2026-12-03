@@ -493,6 +493,39 @@ void main() {
   });
 
   test(
+    'a financial wakeup retires a same-stamp receipt nothing can read',
+    () async {
+      totals[btc] = BigInt.from(54321);
+      retained[btc] = (stamp: stamp(btc), total: BigInt.from(54321));
+      initializing.complete(const Ok(null));
+      await startup.start();
+      await pumpEventQueue();
+      final observation = balances.observation;
+      final context = observation.current;
+      if (context == null) throw StateError('Expected an admitted catalogue');
+      final initial = observation.receipt(context, btc);
+      if (initial == null) throw StateError('Expected an admitted receipt');
+      expect(observation.read(initial), BigInt.from(54321));
+
+      var changes = 0;
+      final subscription = observation.changes.listen((_) => changes++);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+
+      // The retained tuple is dropped without any revision event: the stamp is
+      // unchanged, but nothing can be read for it any more.
+      retained.remove(btc);
+      nextDemandFailure = const SyncStorageFailure();
+      wakeups.add(null);
+      await pumpEventQueue();
+
+      expect(changes, 1);
+      expect(observation.receipt(context, btc), isNull);
+      expect(observation.read(initial), isNull);
+    },
+  );
+
+  test(
     'replacement captured during a drain never follows the next grant',
     () async {
       final entered = Completer<void>();
