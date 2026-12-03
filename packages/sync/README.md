@@ -84,7 +84,7 @@ Each asynchronous `Future<Result<T, SyncFailure>>` is shown as `T`. Other return
 
 ```text
 Sync
-|-- static foreground(documentsDirectory:, catalog:, reservedAddresses:, freezes:, inputReservations:, [fundingReservations:], connections:) -> Sync
+|-- static foreground(documentsDirectory:, catalog:, reservedAddresses:, freezes:, inputReservations:, [fundingReservations:], connections:, [onFinancial:]) -> Sync
 |-- static background(documentsDirectory:, catalog:, connections:) -> BackgroundSync
 |-- wallet(key) -> Wallet
 |-- changes
