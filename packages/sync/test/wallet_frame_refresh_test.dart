@@ -382,8 +382,13 @@ final class _Fixture {
   Wallet walletOf(WalletKey walletKey) =>
       walletOver(projections, walletKey, stampOf(walletKey).generation);
 
-  WalletRevision stampOf(WalletKey walletKey) =>
-      store.record(walletKey)!.state.stamp;
+  WalletRevision stampOf(WalletKey walletKey) {
+    final record = store.record(walletKey);
+    if (record == null) {
+      throw StateError('Missing revision for ${walletKey.id}');
+    }
+    return record.state.stamp;
+  }
 
   /// Publishes the committed frame once, through an ordinary load.
   Future<void> fund([WalletKey? walletKey]) async {
@@ -488,9 +493,17 @@ final class _RecordSource implements CatalogueFrameSource {
   /// Suspends the next load of [key] until [release].
   void holdNext(WalletKey key) => _holds[key] = _Hold();
 
-  Future<void> suspended(WalletKey key) => _holds[key]!.entered.future;
+  Future<void> suspended(WalletKey key) {
+    final hold = _holds[key];
+    if (hold == null) throw StateError('No suspended load for ${key.id}');
+    return hold.entered.future;
+  }
 
-  void release(WalletKey key) => _holds.remove(key)!.release.complete();
+  void release(WalletKey key) {
+    final hold = _holds.remove(key);
+    if (hold == null) throw StateError('No suspended load for ${key.id}');
+    hold.release.complete();
+  }
 
   @override
   Future<Result<LoadedFrame, SyncFailure>> load(
