@@ -158,9 +158,11 @@ final class _Source implements FrameSource {
 /// An in-memory [FreezeStorePort]. For tests only.
 ///
 /// [failure], while set, fails every operation, as an unreadable store does.
+/// [unfreezeFailure] fails only the delete, as a commit that cannot land.
 final class MemoryFreezeStore implements FreezeStorePort {
   final _rows = <FrozenOutpoint>{};
   SyncFailure? failure;
+  SyncFailure? unfreezeFailure;
 
   MemoryFreezeStore([Iterable<FrozenOutpoint> rows = const []]) {
     _rows.addAll(rows);
@@ -178,10 +180,13 @@ final class MemoryFreezeStore implements FreezeStorePort {
       _answer(() => _rows.addAll(rows));
 
   @override
-  Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) =>
-      _answer(
-        () => _rows.removeWhere((row) => outpoints.contains(row.outpoint)),
-      );
+  Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) {
+    final failure = unfreezeFailure;
+    if (failure != null) return Future.value(Err(failure));
+    return _answer(
+      () => _rows.removeWhere((row) => outpoints.contains(row.outpoint)),
+    );
+  }
 
   Future<Result<T, SyncFailure>> _answer<T>(T Function() body) async {
     final failure = this.failure;

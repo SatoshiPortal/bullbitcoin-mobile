@@ -74,8 +74,75 @@ void main() {
         {outpoint('a', 0)},
       ]);
       expect(mirror.rowsWhenReleased.single, {row('a', 0, 'w')});
+      // The confirmed release needs no compensation.
+      expect(mirror.applied, isEmpty);
       expect(store.rows, isEmpty);
       expect(authority.snapshot?.outpoints, isEmpty);
+    });
+    test('a failed labels delete replays the native locks', () async {
+      final store = MemoryFreezeStore([row('a', 0, 'w')])
+        ..unfreezeFailure = const SyncStorageFailure();
+      final mirror = _Mirror(store: store);
+      final authority = open(store, mirror: mirror);
+      ok(await authority.read());
+
+      expect(
+        err(await authority.unfreeze([outpoint('a', 0)])),
+        isA<SyncStorageFailure>(),
+      );
+
+      expect(mirror.released, [
+        {outpoint('a', 0)},
+      ]);
+      // The labels were not deleted: the freezes they still hold are replayed
+      // so the completed release does not survive on its own.
+      expect(mirror.applied, [
+        {outpoint('a', 0)},
+      ]);
+      expect(store.rows, {row('a', 0, 'w')});
+      expect(ok(await authority.forbiddenInputs()), {outpoint('a', 0)});
+    });
+    test(
+      'a release that stops early is reconciled before the failure',
+      () async {
+        final store = MemoryFreezeStore([row('a', 0, 'w')]);
+        final mirror = _Mirror(store: store)
+          ..releaseFailure = const SyncBusyFailure();
+        final authority = open(store, mirror: mirror);
+        ok(await authority.read());
+
+        expect(
+          err(await authority.unfreeze([outpoint('a', 0)])),
+          isA<SyncBusyFailure>(),
+        );
+        // The stores released before the one that failed are locked again.
+        expect(mirror.applied, [
+          {outpoint('a', 0)},
+        ]);
+        expect(store.rows, {row('a', 0, 'w')});
+        expect(ok(await authority.forbiddenInputs()), {outpoint('a', 0)});
+      },
+    );
+    test('an unconfirmed replay still keeps the coin frozen', () async {
+      final store = MemoryFreezeStore([row('a', 0, 'w')]);
+      final mirror = _Mirror(store: store)
+        ..releaseFailure = const SyncBusyFailure()
+        ..applyFailure = const SyncStorageFailure();
+      final authority = open(store, mirror: mirror);
+      ok(await authority.read());
+
+      expect(
+        err(await authority.unfreeze([outpoint('a', 0)])),
+        isA<SyncBusyFailure>(),
+      );
+      expect(mirror.applied, [
+        {outpoint('a', 0)},
+      ]);
+      // The labels still say frozen; the spend policy keeps refusing until a
+      // reconcile can replay them.
+      expect(store.rows, {row('a', 0, 'w')});
+      expect(authority.snapshot?.outpoints, {outpoint('a', 0)});
+      expect(ok(await authority.forbiddenInputs()), {outpoint('a', 0)});
     });
     test('an unconfirmed unfreeze keeps the coin frozen', () async {
       final store = MemoryFreezeStore([row('a', 0, 'w')]);
@@ -298,6 +365,30 @@ void main() {
       expect(wallet.coins.now.failure, isA<SyncStorageFailure>());
     });
 
+    test(
+      'a committed unfreeze with failed readback invalidates coins',
+      () async {
+        final store = _UnreadableAfterChange([row('b', 1, 'w')]);
+        final authority = open(store);
+        final wallet = walletOver(projectionsOver(authority), key, 0);
+        ok(await wallet.load());
+        ok(await authority.read());
+        final subscription = wallet.coins.watch().listen((_) {});
+        addTearDown(subscription.cancel);
+        await pumpEventQueue();
+        expect(wallet.coins.now.status, ValueStatus.ready);
+
+        expect(await wallet.coins.unfreeze(outpoint('b', 1)), isA<Ok>());
+
+        await pumpEventQueue();
+        // The labels are gone but cannot be read back: no coin list may claim
+        // what was read before.
+        expect(store.rows, isEmpty);
+        expect(authority.snapshot, isNull);
+        expect(wallet.coins.now.status, ValueStatus.unavailable);
+        expect(wallet.coins.now.failure, isA<SyncStorageFailure>());
+      },
+    );
     test('freeze and unfreeze republish the coins without a reload', () async {
       final authority = open(MemoryFreezeStore());
       final source = _CoinSource([coin('a', 0), coin('b', 1)]);
@@ -389,6 +480,35 @@ final class _FailedReadbackStore implements FreezeStorePort {
   @override
   Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) async =>
       fail('Unexpected unfreeze');
+}
+
+final class _UnreadableAfterChange implements FreezeStorePort {
+  final _rows = <FrozenOutpoint>[];
+  var unreadable = false;
+
+  _UnreadableAfterChange(Iterable<FrozenOutpoint> rows) {
+    _rows.addAll(rows);
+  }
+
+  Set<FrozenOutpoint> get rows => Set.unmodifiable(_rows);
+
+  @override
+  Future<Result<List<FrozenOutpoint>, SyncFailure>> readAll() async =>
+      unreadable ? const Err(SyncStorageFailure()) : Ok(_rows.toList());
+
+  @override
+  Future<Result<void, SyncFailure>> freeze(List<FrozenOutpoint> rows) async {
+    _rows.addAll(rows);
+    unreadable = true;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) async {
+    _rows.removeWhere((row) => outpoints.contains(row.outpoint));
+    unreadable = true;
+    return const Ok(null);
+  }
 }
 
 final class _CoinSource implements FrameSource {
