@@ -69,7 +69,14 @@ final class ForegroundBalanceStartup {
   var _ready = false;
   var _settled = false;
   var _disabled = false;
-  Future<void>? _work;
+
+  /// The one catalogue/context pass. Selection stays ordered and single; it
+  /// never waits for a wallet load.
+  Future<void>? _selection;
+
+  /// One in-flight open-and-load per key. A held wallet only delays its own
+  /// task: every other selected key runs independently.
+  final _running = <WalletKey, Future<void>>{};
   Future<void>? _checkingUnprotected;
   Future<void>? _disposing;
 
@@ -322,72 +329,88 @@ final class ForegroundBalanceStartup {
 
   void _wake() {
     final candidate = _candidate;
-    if (candidate == null ||
-        !_current(candidate) ||
-        !_settled ||
-        _work != null ||
-        (!_selecting && _due.isEmpty && _stale.isEmpty)) {
+    if (candidate == null || !_current(candidate) || !_settled) return;
+    if (_selection != null) return;
+    if (_selecting) {
+      _selection = Future<void>.microtask(() async {
+        try {
+          await _selectContext(candidate);
+        } finally {
+          _selection = null;
+          _wake();
+        }
+      });
       return;
     }
-    _work = Future<void>.microtask(() async {
+    if (_due.isEmpty && _stale.isEmpty) return;
+    // Independent keys run in parallel; a key already running coalesces its
+    // next turn into that task's completion.
+    for (final key in <WalletKey>{..._due, ..._stale}) {
+      _start(key);
+    }
+  }
+
+  /// Reads the environment and the catalogue in order for [candidate]. Never
+  /// opens or loads a wallet, so it cannot be held behind one.
+  Future<void> _selectContext(_Candidate candidate) async {
+    _selecting = false;
+    // The epoch was captured in the notification, before an older candidate
+    // could select. Never adopt a read spanning a transition.
+    final environment = await _readEnvironment();
+    if (!_current(candidate)) return;
+    _context = ForegroundBalanceContext._(environment, candidate);
+    _changes.add(null);
+    if (environment == null || !_ready) return;
+    final selection = await _select(candidate.catalogue);
+    if (!_current(candidate)) return;
+    if (selection case Ok(:final value)) {
+      _keys.addAll(value.where((key) => key.network.env == environment));
+      _due.addAll(_keys);
+    }
+  }
+
+  void _start(WalletKey key) {
+    if (_disabled || _running.containsKey(key)) return;
+    late final Future<void> task;
+    task = Future<void>.microtask(() async {
       try {
-        await _drain();
+        await _process(key);
       } finally {
-        _work = null;
+        if (identical(_running[key], task)) _running.remove(key);
         _wake();
       }
     });
+    _running[key] = task;
   }
 
-  Future<void> _drain() async {
-    while (true) {
-      final candidate = _candidate;
-      if (candidate == null || !_current(candidate)) return;
-      if (_selecting) {
-        _selecting = false;
-        // The epoch was captured in the notification, before an older
-        // candidate could drain. Never adopt a read spanning a transition.
-        final environment = await _readEnvironment();
-        if (!_current(candidate)) continue;
-        _context = ForegroundBalanceContext._(environment, candidate);
-        _changes.add(null);
-        if (environment == null || !_ready) continue;
-        final selection = await _select(candidate.catalogue);
-        if (!_current(candidate)) continue;
-        if (selection case Ok(:final value)) {
-          _keys.addAll(value.where((key) => key.network.env == environment));
-          _due.addAll(_keys);
-        }
-      }
-      final key = _nextKey();
-      if (key == null) return;
-      final stale = _stale.remove(key);
-      if (!_keys.contains(key)) continue;
-      if (stale) {
-        // A delete or a re-import ends the generation: only a handle of
-        // another generation is rebuilt and loaded again.
-        if (!await _reopen(candidate, key)) continue;
-      } else if (_handles[key] == null) {
-        if (!await _openMissing(candidate, key)) continue;
-      }
-      final handle = _handles[key];
-      if (handle == null) continue;
-      if (_probe case final probe?) await probe.beforeDemand();
-      if (!_current(candidate) || !identical(_handles[key], handle)) continue;
-      _probe?.attempt();
-      final result = await handle.load(candidate.catalogue);
-      if (!_current(candidate)) continue;
-      _probe?.completed(result is Ok, liquid: key.network is LiquidNetwork);
+  /// Opens [key] if needed and loads it at [WalletKey]'s own pace. Every await
+  /// rechecks the candidate and the handle it started with, so a retire, a
+  /// generation change or a replacement catalogue ends the task instead of
+  /// publishing under a stale context.
+  Future<void> _process(WalletKey key) async {
+    final candidate = _candidate;
+    if (candidate == null || !_current(candidate)) return;
+    // One task consumes both flags: a key queued as due and stale is reopened
+    // and loaded once, never twice.
+    final stale = _stale.remove(key);
+    final due = _due.remove(key);
+    if (!stale && !due) return;
+    if (!_keys.contains(key)) return;
+    if (stale) {
+      // A delete or a re-import ends the generation: only a handle of another
+      // generation is rebuilt and loaded again.
+      if (!await _reopen(candidate, key)) return;
+    } else if (_handles[key] == null) {
+      if (!await _openMissing(candidate, key)) return;
     }
-  }
-
-  WalletKey? _nextKey() {
-    if (_due.isNotEmpty) {
-      final key = _due.first;
-      _due.remove(key);
-      return key;
-    }
-    return _stale.isEmpty ? null : _stale.first;
+    final handle = _handles[key];
+    if (handle == null || !_current(candidate)) return;
+    if (_probe case final probe?) await probe.beforeDemand();
+    if (!_current(candidate) || !identical(_handles[key], handle)) return;
+    _probe?.attempt();
+    final result = await handle.load(candidate.catalogue);
+    if (!_current(candidate)) return;
+    _probe?.completed(result is Ok, liquid: key.network is LiquidNetwork);
   }
 
   /// Opens [key] for the first time and starts observing it before anything is
@@ -454,7 +477,10 @@ final class ForegroundBalanceStartup {
       ...watchers.map((subscription) => subscription.cancel()),
     ]);
     await _checkingUnprotected;
-    await _work;
+    await _selection;
+    // Every started open-and-load finishes or observes retirement; nothing new
+    // can start once [_disabled] is set.
+    await Future.wait(_running.values.toList());
     unawaited(_changes.close());
   }
 }

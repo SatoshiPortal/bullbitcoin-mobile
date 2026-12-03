@@ -87,6 +87,7 @@ void main() {
   late Future<void> Function(WalletKey key)? beforeLoad;
   late Future<void> Function()? beforeSelection;
   late SyncFailure? nextOpenFailure;
+  late Map<WalletKey, SyncFailure> loadFailures;
   late NetworkEnv? network;
   late bool changing;
   late int initializations;
@@ -152,6 +153,7 @@ void main() {
       load: (catalogue) async {
         loads.add((key: key, catalogue: catalogue, generation: generation));
         await beforeLoad?.call(key);
+        if (loadFailures.remove(key) case final failure?) return Err(failure);
         return Ok(
           WalletRevision(key: key, generation: generation, revision: 1),
         );
@@ -172,6 +174,7 @@ void main() {
     beforeLoad = null;
     beforeSelection = null;
     nextOpenFailure = null;
+    loadFailures = {};
     changing = false;
     network = NetworkEnv.regtest;
     initializations = 0;
@@ -367,8 +370,10 @@ void main() {
       await startup.start();
       await entered.future;
       // The first load has not returned, yet its publication was observed: the
-      // subscription exists before the load starts.
-      expect(loads.map((value) => value.key), [btc]);
+      // subscription exists before the load starts. The other wallet may
+      // already be open and loading; this test only pins Bitcoin's ordering.
+      expect(loads.first.key, btc);
+      expect(loads.where((value) => value.key == btc), hasLength(1));
       expect(balancesOf(btc).listens, 1);
       final observation = balances.observation;
       final context = observation.current;
@@ -376,11 +381,54 @@ void main() {
       expect(observation.balance(context, btc), BigInt.from(100));
       beforeLoad = null;
       release.complete();
+      await until(() => loads.length == 2);
       await pumpEventQueue();
       expect(observation.balance(context, btc), BigInt.from(100));
-      expect(loads.map((value) => value.key), [btc, liquid]);
+      expect(loads.map((value) => value.key), unorderedEquals([btc, liquid]));
     },
   );
+
+  test('a held wallet load never serializes the other wallet', () async {
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    beforeLoad = (key) async {
+      if (key != btc) return;
+      entered.complete();
+      await release.future;
+    };
+    initializing.complete(const Ok(null));
+    await startup.start();
+    await entered.future;
+    final observation = balances.observation;
+    final context = observation.current;
+    if (context == null) throw StateError('Expected an admitted catalogue');
+    // Hold Bitcoin's load, then let Liquid open, subscribe and load on its own.
+    await until(() => loads.any((value) => value.key == liquid));
+    expect(loads.where((value) => value.key == btc), hasLength(1));
+    expect(loads.where((value) => value.key == liquid), hasLength(1));
+    expect(balancesOf(liquid).listens, 1);
+    balancesOf(liquid).publish(published(liquid, 21));
+    await pumpEventQueue();
+    expect(observation.balance(context, liquid), BigInt.from(21));
+    // Bitcoin has still published nothing: releasing Liquid completed only
+    // Liquid, and a held Bitcoin load never reads as zero.
+    expect(observation.balance(context, btc), isNull);
+
+    // A publish while Bitcoin's own load is in flight never starts a second
+    // concurrent task for the same key.
+    balancesOf(btc).publish(published(btc, 7));
+    await pumpEventQueue();
+    expect(loads.where((value) => value.key == btc), hasLength(1));
+
+    beforeLoad = null;
+    release.complete();
+    await until(
+      () => balances.observation.balance(context, btc) == BigInt.from(7),
+    );
+    await pumpEventQueue();
+    expect(loads.where((value) => value.key == btc), hasLength(1));
+    expect(loads.where((value) => value.key == liquid), hasLength(1));
+  });
 
   test(
     'a published frame keeps the observation current without another load',
@@ -404,6 +452,41 @@ void main() {
       expect(changes, 1);
       expect(observation.balance(context, btc), BigInt.from(54321));
       expect(loads, hasLength(2));
+    },
+  );
+
+  test(
+    'a failed load keeps no value and is not retried at the same revision',
+    () async {
+      loadFailures[btc] = const SyncStorageFailure();
+      initializing.complete(const Ok(null));
+      await startup.start();
+      await until(() => loads.length == 2);
+      final observation = balances.observation;
+      final context = observation.current;
+      if (context == null) throw StateError('Expected an admitted catalogue');
+      // The other wallet loaded normally; the failed one never became a zero.
+      expect(loads.where((value) => value.key == btc), hasLength(1));
+      expect(observation.balance(context, btc), isNull);
+      expect(observation.isCurrent(context), isTrue);
+
+      // Nothing restarts the failed load on its own: no retry loop, and a
+      // same-stamp revision event does not reset the wallet.
+      await pumpEventQueue();
+      revisions.add(
+        WalletRevisionState(
+          stamp: stamp(btc),
+          lifecycle: WalletLifecycle.active,
+        ),
+      );
+      await pumpEventQueue();
+      expect(loads.where((value) => value.key == btc), hasLength(1));
+
+      // A later frame is still observed: the subscription outlived the failure.
+      balancesOf(btc).publish(published(btc, 9));
+      await pumpEventQueue();
+      expect(observation.balance(context, btc), BigInt.from(9));
+      expect(loads.where((value) => value.key == btc), hasLength(1));
     },
   );
 
@@ -548,9 +631,10 @@ void main() {
     () async {
       final entered = Completer<void>();
       final release = Completer<void>();
+      var started = 0;
       beforeLoad = (key) async {
-        if (key != btc) return;
-        entered.complete();
+        started++;
+        if (started == 2) entered.complete();
         await release.future;
       };
       initializing.complete(const Ok(null));
@@ -559,7 +643,11 @@ void main() {
       final observation = balances.observation;
       final context = observation.current;
       if (context == null) throw StateError('Expected an admitted catalogue');
-      final original = loads.single;
+      // Both selected wallets are in flight under the grant about to be
+      // replaced; neither may continue under the next one.
+      final retired = loads.toList();
+      expect(retired.map((value) => value.key), unorderedEquals([btc, liquid]));
+      final original = retired.first;
       try {
         expect(await inventory.lock(), isTrue);
         valueOf(await inventory.resumeUnprotected());
@@ -572,10 +660,13 @@ void main() {
       }
       await pumpEventQueue();
       expect(observation.isCurrent(context), isFalse);
-      expect(loads, [original]);
+      expect(loads, retired);
       startup.confirmUnlock();
       await pumpEventQueue();
-      expect(loads.skip(1).map((value) => value.key), [btc, liquid]);
+      expect(loads.skip(retired.length).map((value) => value.key), [
+        btc,
+        liquid,
+      ]);
       expect(loads.last.catalogue.grant, isNot(same(original.catalogue.grant)));
     },
   );
@@ -643,6 +734,8 @@ void main() {
   });
 
   test('dispose retires then drains without closing Sync', () async {
+    // Proving Sync still answers after dispose needs its real owner open.
+    allowNativeOpen = true;
     final entered = Completer<void>();
     final release = Completer<void>();
     beforeLoad = (key) async {
@@ -655,26 +748,46 @@ void main() {
     await entered.future;
     final context = balances.observation.current;
     if (context == null) throw StateError('Expected an admitted catalogue');
+    var changes = 0;
+    final subscription = balances.observation.changes.listen((_) => changes++);
+    addTearDown(subscription.cancel);
     var drained = false;
     final disposing = startup.dispose();
     expect(startup.dispose(), same(disposing));
     final observed = disposing.then((_) => drained = true);
     try {
       await pumpEventQueue();
+      // Liquid already finished on its own; disposal waits for the held
+      // Bitcoin load instead of cancelling it midway.
       expect(drained, isFalse);
       expect(balances.observation.isCurrent(context), isFalse);
+      expect(loads.where((value) => value.key == btc), hasLength(1));
     } finally {
       release.complete();
     }
     await observed;
-    expect(loads, hasLength(1));
-    expect(
-      native.captureBalanceDemand(
-        btc,
-        () => (environment: NetworkEnv.regtest, epoch: 0),
-      ),
-      isNotNull,
-    );
+    // Disposal waited for every in-flight task, and started none after retire.
+    expect(loads, hasLength(2));
+    expect(loads.where((value) => value.key == btc), hasLength(1));
+    expect(loads.where((value) => value.key == liquid), hasLength(1));
+    final retiredChanges = changes;
+    balancesOf(btc).publish(published(btc, 5));
+    balancesOf(liquid).publish(published(liquid, 6));
+    await pumpEventQueue();
+    // A retired observation never publishes or loads again.
+    expect(changes, retiredChanges);
+    expect(loads, hasLength(2));
+    // Sync stays open: the runtime still resolves a handle instead of
+    // reporting a closed owner. No such wallet is registered, so the metadata
+    // read is the expected not-found, not [SyncClosedFailure].
+    switch (await native.wallet(btc)) {
+      case Err(failure: SyncClosedFailure()):
+        fail('dispose must not close the shared Sync owner');
+      case Err(failure: final failure):
+        expect(failure, isA<SyncNotFoundFailure>());
+      case Ok():
+        break;
+    }
   });
 
   testWidgets('real PIN gate then warm unlock returns to a non-Home URI', (
