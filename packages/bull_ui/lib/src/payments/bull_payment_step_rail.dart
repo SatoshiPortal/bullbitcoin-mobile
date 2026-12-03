@@ -62,7 +62,7 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     return current ?? widget.progress.total - 1;
   }
 
-  int get _presentationCurrent {
+  int get _visualCurrent {
     final progress = widget.progress;
     final sent = progress.sentStep;
     if (widget.phase == BullPaymentPhase.sending &&
@@ -79,7 +79,7 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
       widget.progress.setup == null &&
       _failedIndex == null &&
       widget.phase != BullPaymentPhase.success &&
-      _presentationCurrent < widget.progress.total &&
+      _visualCurrent < widget.progress.total &&
       widget.progress.currentState != BullPaymentStepState.held;
 
   void _syncPulse() {
@@ -104,10 +104,11 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     final l10n = BullUiLocalizations.of(context);
     final failed = _failedIndex;
     final success = widget.phase == BullPaymentPhase.success;
-    final current = _presentationCurrent;
+    final visualCurrent = _visualCurrent;
+    // Lighting the next segment does not mean the chain has reached it.
     final shown = success
         ? progress.total - 1
-        : failed ?? math.min(current, progress.total - 1);
+        : failed ?? progress.current ?? progress.total - 1;
     final label = progress.steps[shown];
     final stepText = progress.setup != null && failed != null
         ? label
@@ -141,7 +142,7 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
                     child: SizedBox(
                       height: 12,
                       child: Center(
-                        child: _segment(i, current, failed, palette),
+                        child: _segment(i, visualCurrent, failed, palette),
                       ),
                     ),
                   ),

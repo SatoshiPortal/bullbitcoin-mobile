@@ -328,7 +328,10 @@ class _ArkExitsScreenState extends State<ArkExitsScreen> {
       ),
       status: label,
       statusTag: label,
-      amount: BullAmount(magnitude: exit.amount, interactive: false),
+      // Claimed VTXOs without individual observations contribute no known value.
+      amount: exit.amount == Sats.zero
+          ? null
+          : BullAmount(magnitude: exit.amount, interactive: false),
       explanation: _steps(context, exit)
           ?.where((step) => step.state == ArkExitStepState.current)
           .firstOrNull

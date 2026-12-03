@@ -74,7 +74,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   /// The uninterrupted frame time of broadcast or detection.
   double? _sentAt;
 
-  double? get _badgeAt => switch ((widget.network, widget.phase)) {
+  double? get _terminalAt => switch ((widget.network, widget.phase)) {
     (
       BullPaymentNetwork.bitcoin ||
           BullPaymentNetwork.ark ||
@@ -91,11 +91,17 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       .4,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
-    (BullPaymentNetwork.bitcoin, BullPaymentPhase.failed) => 1.5,
+    (BullPaymentNetwork.bitcoin, BullPaymentPhase.failed) =>
+      bitcoinFailureBadgeAt,
     (BullPaymentNetwork.lightning, BullPaymentPhase.failed) => 1.4,
     (_, BullPaymentPhase.failed) => 1.6,
     _ => null,
   };
+
+  bool get _hasTerminalImpact =>
+      widget.network != BullPaymentNetwork.bitcoin ||
+      (widget.phase == BullPaymentPhase.failed &&
+          widget.progress?.refund != BullPaymentRefund.available);
 
   @override
   void initState() {
@@ -173,11 +179,14 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       unawaited(_motion?.cancel());
       _motion = null;
       _targetRoll = 0;
-      if (active && (_reduced || _setupFailure) && !_done && _badgeAt != null) {
+      if (active &&
+          (_reduced || _setupFailure) &&
+          !_done &&
+          _terminalAt != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted &&
               (_reduced || _setupFailure) &&
-              _badgeAt != null &&
+              _terminalAt != null &&
               !_done) {
             _finish();
           }
@@ -208,13 +217,13 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
         ((-_frame.roll - _frame.springRoll) * 40 - _springVelocity * 9) * dt;
     _frame.springRoll += _springVelocity * dt;
     _frame.repaint();
-    final badgeAt = _badgeAt;
-    if (badgeAt == null) return;
-    if (!_impacted && _frame.elapsed >= badgeAt) {
+    final terminalAt = _terminalAt;
+    if (terminalAt == null) return;
+    if (_hasTerminalImpact && !_impacted && _frame.elapsed >= terminalAt) {
       _impacted = true;
       widget.onImpact?.call();
     }
-    if (_frame.elapsed >= badgeAt + 0.5) _finish();
+    if (_frame.elapsed >= terminalAt + 0.5) _finish();
   }
 
   void _finish() {

@@ -949,10 +949,12 @@ void _directionSignal(
   );
 }
 
+const bitcoinFailureBadgeAt = 1.5;
+
 /// Bitcoin, cube V2 (reference `sceneBitcoinV2`, HTML l. 1771): white only; the
 /// block breathes while broadcasting, echoes itself along the direction of
 /// travel, snaps and flashes when the value is sent, then keeps a light green
-/// front face that fills and locks at confirmation. No badge, no particles.
+/// front face that fills and locks at confirmation, without a success badge.
 ///
 /// [sentElapsed] is the time since the observed "sent" moment, kept across
 /// the success phase so the flash plays once.
@@ -969,6 +971,9 @@ void _bitcoin(
   double? sentElapsed,
 ) {
   final success = phase == BullPaymentPhase.success;
+  final failed = phase == BullPaymentPhase.failed;
+  final grey = failed ? _progress(e, 0, .6) : 0.0;
+  final edgeColor = _mix(p.foreground, p.gray, grey);
   final held = s.currentState == BullPaymentStepState.held;
   final sent =
       success || (phase == BullPaymentPhase.sending && sentElapsed != null);
@@ -1071,13 +1076,13 @@ void _bitcoin(
       _line(
         c,
         [Offset.lerp(va, vb, t) ?? va, Offset.lerp(vd, cc, t) ?? vd],
-        _alpha(p.foreground, .45),
+        _alpha(p.foreground, .45 * (1 - grey * .5)),
         1,
       );
       _line(
         c,
         [Offset.lerp(va, vd, t) ?? va, Offset.lerp(vb, cc, t) ?? vb],
-        _alpha(p.foreground, .45),
+        _alpha(p.foreground, .45 * (1 - grey * .5)),
         1,
       );
     }
@@ -1088,7 +1093,7 @@ void _bitcoin(
   final draw = phase == BullPaymentPhase.initiated ? _ease(e / 1.4) : 1.0;
   final breathe = phase == BullPaymentPhase.sending && !sent && !_still
       ? .55 + .3 * (.5 + .5 * math.sin(time * 4))
-      : .85;
+      : .85 - grey * .5;
   for (var i = 0; i < edges.length; i++) {
     final (a, b) = edges[i];
     final t = (draw * edges.length - i).clamp(0.0, 1.0);
@@ -1097,7 +1102,7 @@ void _bitcoin(
     _line(
       c,
       [va, Offset.lerp(va, vb, t) ?? va],
-      _alpha(p.foreground, breathe),
+      _alpha(edgeColor, breathe),
       1.5,
     );
   }
@@ -1145,6 +1150,24 @@ void _bitcoin(
       p,
       p.bitcoin,
       .55 + .45 * math.sin(time * 5),
+    );
+  }
+  if (failed) {
+    _badge(
+      c,
+      phase,
+      e,
+      bitcoinFailureBadgeAt,
+      p,
+      s,
+      key: 'btc|$n|$incoming|${s.labels.join(',')}',
+      ink: () => [
+        for (final node in layout.nodes)
+          Rect.fromCenter(center: node, width: 14, height: 14),
+        for (final label in layout.labels)
+          if (!label.isEmpty) label,
+      ],
+      preferred: const Offset(centerX, y),
     );
   }
 }
