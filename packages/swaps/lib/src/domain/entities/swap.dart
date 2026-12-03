@@ -437,15 +437,15 @@ sealed class Swap with _$Swap {
   };
 
   int get amountSat => switch (this) {
-    LnReceiveSwap(:final invoice) => _invoiceAmountSat(invoice),
-    LnSendSwap(:final invoice) => _invoiceAmountSat(invoice),
+    LnReceiveSwap(:final invoice) => invoiceAmountSat(invoice),
+    LnSendSwap(:final invoice) => invoiceAmountSat(invoice),
     ChainSwap(:final paymentAmount) => paymentAmount,
   };
 
   // Restored/rescued LN swaps can carry an empty invoice (Boltz's restore
   // response doesn't return it), so parse defensively instead of crashing the
   // bolt11 bech32 decoder ("separator '1' at invalid position: -1").
-  static int _invoiceAmountSat(String invoice) {
+  static int invoiceAmountSat(String invoice) {
     if (invoice.isEmpty) return 0;
     try {
       // Exact conversion without package:decimal — the BTC amount as a
@@ -555,7 +555,7 @@ sealed class Swap with _$Swap {
         if (expectedOnchainAmount != null) {
           return expectedOnchainAmount - (fees.claimFee ?? 0);
         }
-        final invoiceAmount = _invoiceAmountSat(invoice);
+        final invoiceAmount = invoiceAmountSat(invoice);
         final totalFees = fees.totalFees(invoiceAmount);
         return invoiceAmount - totalFees;
       }(),
@@ -570,7 +570,7 @@ sealed class Swap with _$Swap {
       if (fees == null) return null;
       return paymentAmount;
     }(),
-    LnReceiveSwap(:final invoice) => _invoiceAmountSat(invoice),
+    LnReceiveSwap(:final invoice) => invoiceAmountSat(invoice),
   };
 }
 
@@ -578,9 +578,14 @@ extension SwapFeePercent on Swap {
   static const double highTotalFeePercent = 5.0;
   static const int highProviderFeePercent = 1;
 
-  /// Everything the swap costs: what the provider keeps, judged by the amount
-  /// it committed to deliver when that is known, plus our own transaction
-  /// fees.
+  static bool isHighTotalFee({required int amountSat, required int feeSat}) =>
+      feeSat * 100 > amountSat * highTotalFeePercent;
+
+  static bool isHighProviderFee({
+    required int amountSat,
+    required int feeSat,
+  }) => feeSat > (amountSat * highProviderFeePercent / 100).ceil();
+
   int? get totalFeesSat {
     final fees = this.fees;
     if (fees == null) return null;
@@ -605,11 +610,9 @@ extension SwapFeePercent on Swap {
   bool showFeeWarning() {
     final totalFees = totalFeesSat;
     if (totalFees == null) return false;
-    return totalFees * 100 > amountSat * highTotalFeePercent;
+    return isHighTotalFee(amountSat: amountSat, feeSat: totalFees);
   }
 
-  /// The provider's own fee, apart from network fees, as a share of the
-  /// amount.
   double get providerFeePercent {
     final fee = fees?.boltzFee;
     final amount = amountSat;
@@ -620,7 +623,7 @@ extension SwapFeePercent on Swap {
   bool get isProviderFeeHigh {
     final fee = fees?.boltzFee;
     if (fee == null) return false;
-    return fee > (amountSat * highProviderFeePercent / 100).ceil();
+    return isHighProviderFee(amountSat: amountSat, feeSat: fee);
   }
 }
 

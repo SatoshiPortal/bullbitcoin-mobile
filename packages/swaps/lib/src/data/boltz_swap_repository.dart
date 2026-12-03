@@ -1311,35 +1311,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         : restored.status.name;
     final id = restored.id;
     final isLiquid = _lnSwapIsLiquid(restored);
-    final rescuedType = switch (restored.kind) {
-      RestoredSwapKind.lightningReceive =>
-        isLiquid ? SwapType.lightningToLiquid : SwapType.lightningToBitcoin,
-      RestoredSwapKind.lightningSend =>
-        isLiquid ? SwapType.liquidToLightning : SwapType.bitcoinToLightning,
-      RestoredSwapKind.crossChain =>
-        restored.fromAsset == 'BTC'
-            ? SwapType.bitcoinToLiquid
-            : SwapType.liquidToBitcoin,
-    };
-    final local = await _boltz.storage.fetchAll(networks: _networks);
-    for (final stored in local) {
-      if (stored.swapId == id && stored.type != rescuedType.name) {
-        throw SwapsException(
-          'restored swap $id does not match the swap stored on this device',
-        );
-      }
-    }
-    void refuseSharedKeys(Set<SwapKeyRef> keys) {
-      for (final stored in local) {
-        if (stored.swapId != id &&
-            swapKeysOf(stored).intersection(keys).isNotEmpty) {
-          throw SwapsException(
-            'restored swap $id reuses the key of another swap on this device',
-          );
-        }
-      }
-    }
-
     final SwapModel model;
     switch (restored.kind) {
       case RestoredSwapKind.lightningReceive:
@@ -1353,8 +1324,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          refuseSharedKeys({(liquid: true, index: obj.keyIndex.toInt())});
-          await _keepOrStoreRescued(
+          await _storeRescued(
             _network(isLiquid: true),
             id,
             await obj.toJson(),
@@ -1389,8 +1359,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          refuseSharedKeys({(liquid: false, index: obj.keyIndex.toInt())});
-          await _keepOrStoreRescued(
+          await _storeRescued(
             _network(isLiquid: false),
             id,
             await obj.toJson(),
@@ -1427,8 +1396,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          refuseSharedKeys({(liquid: true, index: obj.keyIndex.toInt())});
-          await _keepOrStoreRescued(
+          await _storeRescued(
             _network(isLiquid: true),
             id,
             await obj.toJson(),
@@ -1464,8 +1432,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (s) => s.id == id,
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
-          refuseSharedKeys({(liquid: false, index: obj.keyIndex.toInt())});
-          await _keepOrStoreRescued(
+          await _storeRescued(
             _network(isLiquid: false),
             id,
             await obj.toJson(),
@@ -1503,12 +1470,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           (s) => s.id == id,
           orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
         );
-        final userLocksLiquid = rescuedType == SwapType.liquidToBitcoin;
-        refuseSharedKeys({
-          (liquid: userLocksLiquid, index: obj.refundIndex.toInt()),
-          (liquid: !userLocksLiquid, index: obj.claimIndex.toInt()),
-        });
-        await _keepOrStoreRescued(
+        await _storeRescued(
           swapNetworkForType(
             restored.fromAsset == 'BTC'
                 ? SwapType.bitcoinToLiquid
@@ -1567,21 +1529,22 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     return stored.toEntity();
   }
 
-  Future<void> _keepOrStoreRescued(
+  Future<void> _storeRescued(
     Network network,
     String swapId,
     String restoredBlob,
     int? confirmedLockupSat,
   ) async {
     final stored = await _boltz.storage.storedSwapBlob(network, swapId);
-    final blob = rescuedSwapBlob(
-      stored: stored,
-      restored: restoredBlob,
-      confirmedLockupSat: confirmedLockupSat,
+    await _boltz.storage.storeSwapBlob(
+      network,
+      swapId,
+      rescuedSwapBlob(
+        stored: stored,
+        restored: restoredBlob,
+        confirmedLockupSat: confirmedLockupSat,
+      ),
     );
-    if (blob != stored) {
-      await _boltz.storage.storeSwapBlob(network, swapId, blob);
-    }
   }
 
   Future<RescueLockupAmounts> _rescueLockupAmounts(
@@ -1668,7 +1631,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   Future<T?> _storedOrNull<T>(Future<T> Function() read) async {
     try {
       return await read();
-    } catch (_) {
+    } on SwapsException {
       return null;
     }
   }
@@ -3470,10 +3433,6 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
 )) {
   (final ChainSwapModel e, final ChainSwapModel r) => r.copyWith(
     status: e.receiveTxid != null || e.refundTxid != null ? e.status : r.status,
-    keyIndex: e.keyIndex,
-    creationTime: e.creationTime,
-    paymentAddress: e.paymentAddress,
-    paymentAmount: e.paymentAmount,
     sendTxid: e.sendTxid ?? r.sendTxid,
     receiveTxid: e.receiveTxid,
     refundTxid: e.refundTxid,
@@ -3486,11 +3445,6 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
   ),
   (final LnSendSwapModel e, final LnSendSwapModel r) => r.copyWith(
     status: e.refundTxid != null ? e.status : r.status,
-    keyIndex: e.keyIndex,
-    creationTime: e.creationTime,
-    invoice: e.invoice,
-    paymentAddress: e.paymentAddress,
-    paymentAmount: e.paymentAmount,
     sendTxid: e.sendTxid ?? r.sendTxid,
     refundTxid: e.refundTxid,
     refundAddress: e.refundAddress ?? r.refundAddress,
@@ -3501,9 +3455,6 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
   ),
   (final LnReceiveSwapModel e, final LnReceiveSwapModel r) => r.copyWith(
     status: e.receiveTxid != null ? e.status : r.status,
-    keyIndex: e.keyIndex,
-    creationTime: e.creationTime,
-    invoice: e.invoice,
     receiveTxid: e.receiveTxid,
     receiveAddress: e.receiveAddress ?? r.receiveAddress,
     wasDirectPayment: e.wasDirectPayment,
@@ -3513,39 +3464,27 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
   _ => rescued,
 };
 
-/// One derived swap key: its index on the Bitcoin or the Liquid derivation.
-typedef SwapKeyRef = ({bool liquid, int index});
-
-/// The swap keys a stored swap holds. A Lightning swap holds one on its own
-/// chain; a chain swap holds the refund key on the chain we lock on and the
-/// claim key, one index later, on the other.
-@visibleForTesting
-Set<SwapKeyRef> swapKeysOf(SwapModel model) => switch (model) {
-  LnReceiveSwapModel(:final type, :final keyIndex) => {
-    (liquid: type == SwapType.lightningToLiquid.name, index: keyIndex),
-  },
-  LnSendSwapModel(:final type, :final keyIndex) => {
-    (liquid: type == SwapType.liquidToLightning.name, index: keyIndex),
-  },
-  ChainSwapModel(:final type, :final keyIndex) => {
-    (liquid: type == SwapType.liquidToBitcoin.name, index: keyIndex),
-    (liquid: type != SwapType.liquidToBitcoin.name, index: keyIndex + 1),
-  },
-};
-
-/// The swap data a rescue leaves stored. What is already [stored] is kept and
-/// the [restored] copy is used only when nothing is; either way an expected
-/// lockup amount already present is never replaced, and a missing one is
-/// filled with the amount the user confirmed.
 @visibleForTesting
 String rescuedSwapBlob({
   required String? stored,
   required String restored,
   required int? confirmedLockupSat,
 }) {
-  if (confirmedLockupSat == null) return stored ?? restored;
-  final swap = jsonDecode(stored ?? restored) as Map<String, dynamic>;
-  if (swap['expected_onchain_amount'] != null) return stored ?? restored;
-  swap['expected_onchain_amount'] = confirmedLockupSat;
+  final amount = _expectedAmountOf(stored) ?? confirmedLockupSat;
+  if (amount == null) return restored;
+  final swap = jsonDecode(restored) as Map<String, dynamic>;
+  swap['expected_onchain_amount'] = amount;
   return jsonEncode(swap);
+}
+
+int? _expectedAmountOf(String? blob) {
+  if (blob == null) return null;
+  try {
+    if (jsonDecode(blob) case {'expected_onchain_amount': final int amount}) {
+      return amount;
+    }
+  } on FormatException {
+    return null;
+  }
+  return null;
 }

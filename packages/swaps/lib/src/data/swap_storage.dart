@@ -480,8 +480,6 @@ class SwapStorage {
     );
   }
 
-  /// The stored blob for [network] exactly as written, or null when the swap
-  /// has none.
   Future<String?> storedSwapBlob(Network network, String swapId) async {
     try {
       return await readSwapBlob(network, swapId, onLoad: (blob) => blob);

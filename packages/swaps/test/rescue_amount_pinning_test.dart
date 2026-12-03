@@ -25,7 +25,7 @@ void main() {
       expect(decode(blob)['expected_onchain_amount'], 950);
     });
 
-    test('a swap created on this device keeps its data and its amount', () {
+    test('the amount approved at creation survives the restored copy', () {
       const stored =
           '{"id":"swap","keys":"local","expected_onchain_amount":99000}';
 
@@ -35,38 +35,40 @@ void main() {
         confirmedLockupSat: 1000,
       );
 
-      expect(blob, stored);
+      expect(decode(blob)['keys'], 'restored');
+      expect(decode(blob)['expected_onchain_amount'], 99000);
     });
 
-    test('stored data with no amount is kept and gains the confirmed one', () {
-      const stored = '{"id":"swap","keys":"local"}';
-
+    test('stored data with no amount takes the confirmed one', () {
       final blob = rescuedSwapBlob(
-        stored: stored,
+        stored: '{"id":"swap","keys":"local"}',
         restored: restored,
         confirmedLockupSat: 950,
       );
 
-      expect(decode(blob)['keys'], 'local');
+      expect(decode(blob)['keys'], 'restored');
       expect(decode(blob)['expected_onchain_amount'], 950);
     });
 
-    test('without a confirmed amount nothing is pinned', () {
-      expect(
-        rescuedSwapBlob(
-          stored: null,
-          restored: restored,
-          confirmedLockupSat: null,
-        ),
-        restored,
+    test('stored data that cannot be read is replaced', () {
+      final blob = rescuedSwapBlob(
+        stored: 'not json',
+        restored: restored,
+        confirmedLockupSat: 950,
       );
+
+      expect(decode(blob)['keys'], 'restored');
+      expect(decode(blob)['expected_onchain_amount'], 950);
+    });
+
+    test('without any amount the restored copy is stored as it is', () {
       expect(
         rescuedSwapBlob(
           stored: '{"id":"swap","keys":"local"}',
           restored: restored,
           confirmedLockupSat: null,
         ),
-        '{"id":"swap","keys":"local"}',
+        restored,
       );
     });
   });
@@ -92,27 +94,6 @@ void main() {
       ) as ChainSwapModel;
 
       expect(merged.expectedOnchainAmount, 99000);
-    });
-
-    test('the key index, lockup address and amount stay the local ones', () {
-      final provider = SwapModel.chain(
-        id: 'swap',
-        type: 'liquidToBitcoin',
-        status: 'claimable',
-        network: 'liquidMainnet',
-        keyIndex: 900,
-        creationTime: 99,
-        sendWalletId: 'w',
-        paymentAddress: 'lq1other',
-        paymentAmount: 5,
-      );
-
-      final merged = mergeRescuedSwap(row(), provider) as ChainSwapModel;
-
-      expect(merged.keyIndex, 1);
-      expect(merged.creationTime, 0);
-      expect(merged.paymentAddress, 'lq1lockup');
-      expect(merged.paymentAmount, 100000);
     });
 
     test('a row without one takes the confirmed amount', () {
@@ -240,53 +221,6 @@ void main() {
 
     test('with no amount at all there is nothing to judge', () {
       expect(chain(const RescueLockupAmounts()), RescueAmountCheck.ok);
-    });
-  });
-
-  group('swap keys', () {
-    SwapModel chainRow(String type, int keyIndex) => SwapModel.chain(
-      id: 'chain',
-      type: type,
-      status: 'pending',
-      network: 'liquidMainnet',
-      keyIndex: keyIndex,
-      creationTime: 0,
-      sendWalletId: 'w',
-      paymentAddress: 'lockup',
-      paymentAmount: 1000,
-    );
-
-    test('a Lightning swap holds one key on its own chain', () {
-      const receive = SwapModel.lnReceive(
-        id: 'r',
-        type: 'lightningToLiquid',
-        status: 'pending',
-        network: 'liquidMainnet',
-        keyIndex: 7,
-        creationTime: 0,
-        receiveWalletId: 'w',
-        invoice: '',
-      );
-
-      expect(swapKeysOf(receive), {(liquid: true, index: 7)});
-    });
-
-    test('a chain swap holds its refund key and the next key on the other '
-        'chain', () {
-      expect(swapKeysOf(chainRow('liquidToBitcoin', 4)), {
-        (liquid: true, index: 4),
-        (liquid: false, index: 5),
-      });
-      expect(swapKeysOf(chainRow('bitcoinToLiquid', 4)), {
-        (liquid: false, index: 4),
-        (liquid: true, index: 5),
-      });
-    });
-
-    test('a decoy on the claim key of a live chain swap shares a key', () {
-      const decoy = (liquid: false, index: 5);
-
-      expect(swapKeysOf(chainRow('liquidToBitcoin', 4)), contains(decoy));
     });
   });
 }

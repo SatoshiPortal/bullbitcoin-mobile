@@ -65,15 +65,9 @@ class RestoredSwap {
       status == SwapStatus.expired ||
       status == SwapStatus.refunded;
 
-  /// Whether rescuing this swap claims the provider's lockup, which needs an
-  /// amount the user confirmed.
   bool get claimsProviderLockup =>
       kind != RestoredSwapKind.lightningSend && !isRefundAction;
 
-  /// The provider lockup a rescue claims against: the amount seen on the
-  /// user's own chain server when one was read, or else the amount the
-  /// provider reported. Null when the rescue claims nothing or neither is
-  /// known.
   int? expectedLockupSat({required int? seenOnChainSat}) {
     if (!claimsProviderLockup) return null;
     return seenOnChainSat ?? (amountSat > 0 ? amountSat : null);
@@ -82,20 +76,13 @@ class RestoredSwap {
 
 enum RescueAmountCheck { ok, short, unverified }
 
-/// What the user's own chain server shows locked for a swap being rescued.
 class RescueLockupAmounts {
-  /// The provider's lockup, the output the rescue would claim.
   final int? providerLockupSat;
 
-  /// Our own lockup of a chain swap.
   final int? ownLockupSat;
 
   const RescueLockupAmounts({this.providerLockupSat, this.ownLockupSat});
 
-  /// Judges the amount a rescue would claim against: the provider lockup
-  /// seen on chain, or else [statedSat], what the provider reported. A chain
-  /// swap is compared with our own lockup and cannot be judged without it; a
-  /// Lightning receive has only [statedSat] to compare with.
   RescueAmountCheck check({required int statedSat, required bool isChainSwap}) {
     final claimed = providerLockupSat ?? (statedSat > 0 ? statedSat : null);
     if (claimed == null) return RescueAmountCheck.ok;

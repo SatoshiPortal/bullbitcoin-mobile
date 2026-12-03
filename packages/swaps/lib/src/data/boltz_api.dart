@@ -1978,6 +1978,7 @@ class BoltzDatasource {
       fees: fees,
       mismatchFor: (fees) => reverseQuoteMismatch(
         invoiceSat: invoiceSat,
+        shownSat: swap_entity.Swap.invoiceAmountSat(invoice),
         onchainAmount: onchainAmount,
         outAmount: outAmount,
         percentage: fees.percentage,
@@ -2360,12 +2361,13 @@ Future<void> requireQuote<F>({
 @visibleForTesting
 String? reverseQuoteMismatch({
   required int invoiceSat,
+  required int shownSat,
   required int? onchainAmount,
   required int outAmount,
   required double percentage,
   required int lockupFee,
 }) {
-  if (invoiceSat != outAmount) return 'invoice amount';
+  if (invoiceSat != outAmount || shownSat != outAmount) return 'invoice amount';
   final minimum = outAmount - _percentOf(outAmount, percentage) - lockupFee - 1;
   if (onchainAmount == null || onchainAmount < minimum) return 'lockup amount';
   return null;
