@@ -79,10 +79,12 @@ class _ReceiveQRDetailsState extends State<ReceiveQRDetails> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ReceiveBloc>().state;
-    final swap = state.isLightning ? state.getSwap : null;
-    if (swap != null &&
-        swap.id != _acceptedSwapId &&
-        (swap.showFeeWarning() || swap.isProviderFeeHigh)) {
+    final swap = state.isLightning && state.orderSwap == null
+        ? state.lightningSwap
+        : null;
+    final warned =
+        swap != null && (swap.showFeeWarning() || swap.isProviderFeeHigh);
+    if (warned && swap.id != _acceptedSwapId) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
@@ -113,6 +115,7 @@ class _ReceiveQRDetailsState extends State<ReceiveQRDetails> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (warned) ...[_ReceiveSwapFeeWarnings(swap), const Gap(16)],
         Center(
           child: Semantics(
             button: true,
@@ -279,7 +282,6 @@ class ReceiveLnInfoDetails extends StatelessWidget {
     final amount = state.lightningAmountSat ?? state.confirmedAmountSat;
     final fees = state.lightningFeeSat;
     final showsLiquidDisclosure = state.wallet?.isLiquid ?? false;
-    final swap = state.getSwap;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -339,11 +341,6 @@ class ReceiveLnInfoDetails extends StatelessWidget {
             label: context.loc.receiveMessage,
             value: Text(state.confirmedNote, textAlign: TextAlign.end),
           ),
-        if (swap != null &&
-            (swap.showFeeWarning() || swap.isProviderFeeHigh)) ...[
-          const SizedBox(height: 16),
-          _ReceiveSwapFeeWarnings(swap),
-        ],
         if (showsLiquidDisclosure) ...[
           Container(color: context.appColors.surface, height: 1),
           BullDisclosureLink(

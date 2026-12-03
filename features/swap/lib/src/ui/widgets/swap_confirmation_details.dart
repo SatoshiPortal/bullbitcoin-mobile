@@ -145,11 +145,13 @@ class SwapConfirmationDetails extends StatelessWidget {
     required this.formattedBitcoinAmount,
     required this.swap,
     required this.fiatOf,
+    this.showFeeWarnings = true,
   });
   final String sendWalletLabel;
   final String? receiveWalletLabel;
   final String formattedBitcoinAmount;
   final Swap swap;
+  final bool showFeeWarnings;
 
   /// The fiat equivalent of an amount of sats, or null without a price.
   final String? Function(int sats) fiatOf;
@@ -302,7 +304,7 @@ class SwapConfirmationDetails extends StatelessWidget {
           _SwapFeeBreakdown(fees: swap.fees, fiatOf: fiatOf),
 
           _divider(context),
-          if (swap.showFeeWarning()) ...[
+          if (showFeeWarnings && swap.showFeeWarning()) ...[
             const SizedBox(height: 16),
             BullInfoCard(
               title: context.swapCopyForLocale.swapHighFeeWarning,
@@ -314,7 +316,7 @@ class SwapConfirmationDetails extends StatelessWidget {
               bgColor: context.appColors.errorContainer,
             ),
           ],
-          if (swap.isProviderFeeHigh) ...[
+          if (showFeeWarnings && swap.isProviderFeeHigh) ...[
             const SizedBox(height: 16),
             BullInfoCard(
               title: context.swapCopyForLocale.swapHighProviderFeeWarning,

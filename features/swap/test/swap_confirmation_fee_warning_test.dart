@@ -28,7 +28,11 @@ void main() {
         ),
       );
 
-  Future<void> pump(WidgetTester tester, Swap swap) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Swap swap, {
+    bool showFeeWarnings = true,
+  }) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -43,6 +47,7 @@ void main() {
               receiveWalletLabel: 'Secure',
               formattedBitcoinAmount: '0.001 BTC',
               swap: swap,
+              showFeeWarnings: showFeeWarnings,
               fiatOf: (_) => null,
             ),
           ),
@@ -69,6 +74,17 @@ void main() {
       find.text('Total fee is 99.43% of the amount you are sending'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('an exchange order shows neither warning', (tester) async {
+    await pump(
+      tester,
+      chain(expectedOnchainAmount: 1000, boltzFee: 1500),
+      showFeeWarnings: false,
+    );
+
+    expect(find.text('High fee warning'), findsNothing);
+    expect(find.text('Swap provider fee is high'), findsNothing);
   });
 
   testWidgets('a provider fee above 1% warns', (tester) async {
