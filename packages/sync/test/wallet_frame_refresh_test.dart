@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/inventory.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -11,6 +12,8 @@ import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
+
+import '../../secrets/test/support/open_inventory.dart';
 
 /// The coordination these tests pin is the one between a writer's outcome and
 /// the frame a reader may publish, so the fixture stays at the projection
@@ -234,13 +237,12 @@ void main() {
     },
   );
 
-  test('a non-sync pending write neither reloads nor destroys the committed '
-      'frame, and exact reads stay busy', () async {
+  test('a non-sync pending write hides the committed frame without '
+      'reloading, and exact reads stay busy', () async {
     final key = fixture.key;
     final wallet = fixture.wallet;
     await fixture.fund();
-    final frame = fixture.projections.frameOf(key);
-    final data = wallet.balances.now.data;
+    expect(wallet.balances.now.status, ValueStatus.ready);
     final loads = fixture.source.loads(key);
 
     fixture.store.begin(key, WriteIntent.receive, candidate: 4);
@@ -251,11 +253,8 @@ void main() {
       loads,
       reason: 'a writer holds the wallet: the refresh is not a read',
     );
-    expect(identical(fixture.projections.frameOf(key), frame), isTrue);
-    final kept = wallet.balances.now;
-    expect(kept.status, ValueStatus.ready);
-    expect(kept.revision, fixture.stampOf(key));
-    expect(identical(kept.data, data), isTrue);
+    expect(wallet.balances.now.status, ValueStatus.unavailable);
+    expect(wallet.balances.now.data, isNull);
 
     // Strictness is unchanged for protocol reads: an exact query still
     // refuses a wallet under another writer's intent.
@@ -269,6 +268,95 @@ void main() {
     );
     expect(fixture.source.maps(key), 1);
   });
+
+  test(
+    'a repair replacing a pending sync hides its same-stamp frame',
+    () async {
+      final key = fixture.key;
+      final wallet = fixture.wallet;
+      await fixture.fund();
+      fixture.store.begin(key, WriteIntent.sync);
+      expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
+      expect(wallet.balances.now.status, ValueStatus.stale);
+
+      fixture.store.requireRepair(key);
+      await _requestFrameRefresh(fixture.projections, key);
+
+      expect(wallet.balances.now.status, ValueStatus.unavailable);
+      expect(wallet.balances.now.data, isNull);
+    },
+  );
+
+  test(
+    'a second sync cannot reuse a frame older than its admitted stamp',
+    () async {
+      final key = fixture.key;
+      final wallet = fixture.wallet;
+      await fixture.fund();
+      final first = fixture.stampOf(key);
+      final second = fixture.commitSync();
+      fixture.store.begin(key, WriteIntent.sync);
+      expect(second.revision, greaterThan(first.revision));
+
+      expect(
+        await wallet.load(),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      expect(wallet.balances.now.status, ValueStatus.unavailable);
+      expect(wallet.balances.now.data, isNull);
+    },
+  );
+
+  for (final lock in [false, true]) {
+    test(
+      'refresh cannot publish after ${lock ? 'lock' : 'grant replacement'}',
+      () async {
+        final directory = Directory.systemTemp.createTempSync(
+          'refresh-catalogue-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final opened = await openFreshInventory(directory);
+        final inventory = opened.inventory;
+        addTearDown(() async {
+          await inventory.close();
+          await opened.admission.close();
+        });
+        final scoped = _Fixture.open(
+          catalogue: SecretsWalletCatalog.foreground(inventory),
+        );
+        addTearDown(scoped.close);
+        final key = scoped.key;
+        await scoped.fund();
+        await scoped.resolveSyncDuringLoad();
+        final held = scoped.projections.frameOf(key);
+        expect(held?.stale, isTrue);
+
+        scoped.source.holdNext(key);
+        final refreshing = _requestFrameRefresh(scoped.projections, key);
+        try {
+          await scoped.source
+              .suspended(key)
+              .timeout(const Duration(seconds: 5));
+          if (lock) {
+            expect(await inventory.lock(), isTrue);
+          } else {
+            final views = inventory.openedViews;
+            if (views == null) throw StateError('Expected an opened view');
+            expect(await views.activate(views.views.single.id), isA<Ok>());
+          }
+        } finally {
+          scoped.source.release(key);
+          await refreshing;
+        }
+
+        expect(scoped.projections.frameOf(key), same(held));
+      },
+    );
+  }
 
   test(
     'a refresh after a committed revision publishes the new frame at its own '
@@ -331,7 +419,7 @@ final class _Fixture {
     this.projections,
   );
 
-  factory _Fixture.open() {
+  factory _Fixture.open({SecretsWalletCatalog? catalogue}) {
     final key = WalletKey(id: 'frame-refresh', network: BitcoinNetwork.testnet);
     final sibling = WalletKey(
       id: 'frame-refresh-sibling',
@@ -353,12 +441,21 @@ final class _Fixture {
         revisions: revisions,
         changes: revisions.changes,
         source: source,
+        catalogueSignal: catalogue?.walletCatalogue,
+        bindCatalogue: catalogue?.bindWalletCatalogue,
         admitSyncFrame: (revision) {
           final record = store.record(revision.key);
           return record != null &&
               record.intent == WriteIntent.sync &&
               record.state.lifecycle == WalletLifecycle.pendingWrite &&
               record.state.stamp == revision;
+        },
+        blocksPublishedFrame: (revision) {
+          final record = store.record(revision.key);
+          return record != null &&
+              record.intent != null &&
+              (record.intent != WriteIntent.sync ||
+                  record.state.stamp != revision);
         },
       );
       return _Fixture._(

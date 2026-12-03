@@ -84,18 +84,18 @@ final class Sync {
     stores.freezes.demand();
     final ownerCatalogue = catalog is SecretsWalletCatalog ? catalog : null;
     final source = NativeFrameSource(stores.reader, catalog);
-    return Sync._(
-      stores,
-      WalletProjections(
-        revisions: stores.revisions,
-        changes: stores.changes,
-        source: source,
-        freezes: stores.freezes,
-        catalogueSignal: ownerCatalogue?.walletCatalogue,
-        bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
-        admitSyncFrame: stores.admitSyncFrame,
-      ),
+    final projections = WalletProjections(
+      revisions: stores.revisions,
+      changes: stores.changes,
+      source: source,
+      freezes: stores.freezes,
+      catalogueSignal: ownerCatalogue?.walletCatalogue,
+      bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
+      admitSyncFrame: stores.admitSyncFrame,
+      blocksPublishedFrame: stores.blocksPublishedFrame,
     );
+    stores.observePendingWrites(projections.discardBlockedFrame);
+    return Sync._(stores, projections);
   }
 
   /// Background access: refresh existing wallets, nothing else. Throws
@@ -178,7 +178,9 @@ extension SyncForegroundStores on Sync {
   Future<Result<WalletRevision, SyncFailure>> loadFromCatalogue(
     Wallet wallet,
     WalletCatalogueStamp catalogue,
-  ) => wallet._load(catalogue);
+  ) => identical(wallet._projections, _projections)
+      ? wallet._load(catalogue)
+      : Future.value(const Err(SyncClosedFailure()));
 
   /// Repairs [key]'s published frame after a worker outcome, once the final
   /// metadata has been read. Never throws.

@@ -37,6 +37,8 @@ Every `WalletCatalogPort` read must complete, with either a value or a failure. 
 
 For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.balances.watch()` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the complete frame from local stores without synchronization and publishes its balances, history and known addresses together at their own revision. A busy writer can leave the previous frame `stale` exactly when the sync admission permits it; `now` is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
 
+A pending non-sync write or tombstone retires the published frame as soon as the foreground reserves the write or observes it in metadata. `now` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume. If a second sync takes the wallet before the first sync's new revision is mapped, the older frame cannot prove the second sync's exact stamp. The display can be temporarily unavailable rather than carrying a frame across an unproven write.
+
 ## Transactions
 
 `transactions.dart` publishes wallet-independent Bitcoin and Liquid transaction values used by signed-transaction review. These provide review projections, while the history types in `sync.dart` describe a wallet’s view of its activity. Import the library for the view you need; neither exposes native handles.

@@ -110,6 +110,9 @@ final class WalletProjections {
   /// foreground revision store can answer this without exposing writer intents
   /// through the public revision reader port.
   final bool Function(WalletRevision)? admitSyncFrame;
+
+  /// Rechecks whether a pending notification blocks an existing publication.
+  final bool Function(WalletRevision)? blocksPublishedFrame;
   final _pendingReads = <Future<void>>{};
   late final StreamSubscription<WalletRevisionState> _subscription;
   late final StreamSubscription<void> _freezeSubscription;
@@ -124,6 +127,7 @@ final class WalletProjections {
     this.catalogueSignal,
     this.bindCatalogue,
     this.admitSyncFrame,
+    this.blocksPublishedFrame,
   }) {
     _subscription = changes.listen(_changed);
     // A freeze change republishes coins without reloading any wallet.
@@ -199,11 +203,13 @@ final class WalletProjections {
     // Nothing was ever published for this wallet here: a frame is only created
     // by a load, so there is nothing to repair and no slot to create.
     if (slot == null) return Future.value();
+    final catalogue = catalogueSignal?.capture();
+    if (catalogueSignal != null && catalogue == null) return Future.value();
+    slot.refreshRequest = (catalogue: catalogue);
     final settled = slot.refreshSettled ??= Completer<void>();
     if (slot.refreshing) {
       // The pass in flight may have read metadata before this request: ask for
       // one more pass of it rather than queueing a second drain behind it.
-      slot.refreshAgain = true;
       return settled.future;
     }
     slot.refreshing = true;
@@ -214,24 +220,35 @@ final class WalletProjections {
 
   Future<void> _refreshFrames(WalletKey key, _Slot slot) async {
     try {
-      do {
-        slot.refreshAgain = false;
-        await _refreshFrame(key, slot);
-      } while (!_closed && slot.refreshAgain);
+      while (!_closed) {
+        final request = slot.refreshRequest;
+        if (request == null) break;
+        slot.refreshRequest = null;
+        await _refreshFrame(key, slot, request.catalogue);
+      }
     } on Object {
       // A refresh serves a worker outcome after the fact: a failure here says
       // nothing about the commit and must leave the published frame as it is.
     } finally {
       slot.refreshing = false;
-      slot.refreshAgain = false;
+      slot.refreshRequest = null;
       final settled = slot.refreshSettled;
       slot.refreshSettled = null;
       settled?.complete();
     }
   }
 
-  Future<void> _refreshFrame(WalletKey key, _Slot slot) async {
-    if (_closed) return;
+  Future<void> _refreshFrame(
+    WalletKey key,
+    _Slot slot,
+    WalletCatalogueStamp? catalogue,
+  ) async {
+    bool currentCatalogue() =>
+        !_closed &&
+        (catalogue == null || catalogueSignal?.isCurrent(catalogue) == true);
+    if (!currentCatalogue()) return;
+    final bound = catalogue == null ? null : bindCatalogue?.call(catalogue);
+    if (catalogue != null && bound == null) return;
     final frame = slot.frame;
     // As on the revision stream: no frame and no one watching means no work.
     if (frame == null && slot.listeners.isEmpty) return;
@@ -243,9 +260,12 @@ final class WalletProjections {
       case Ok(:final value):
         initial = value;
     }
-    if (_closed) return;
-    // Only an active wallet has a committed revision to publish: a pending
-    // write, a delete or a quarantine keeps the last complete frame untouched.
+    if (!currentCatalogue()) return;
+    if (initial.lifecycle == WalletLifecycle.pendingWrite) {
+      discardBlockedFrame(key);
+      return;
+    }
+    // Only an active wallet has a committed revision to publish.
     if (initial.lifecycle != WalletLifecycle.active) return;
     // The committed state is the one already published: nothing to repair.
     // Same predicate as the revision stream.
@@ -256,7 +276,14 @@ final class WalletProjections {
     }
     final epoch = slot.epoch;
     final LoadedFrame loaded;
-    switch (await _source.load(key, frame)) {
+    final current =
+        catalogue == null || _sameCatalogue(slot.frameCatalogue, catalogue)
+        ? frame
+        : null;
+    final source = _source;
+    switch (bound != null && source is CatalogueFrameSource
+        ? await source.loadFrom(key, current, bound)
+        : await source.load(key, current)) {
       case Err():
         // Busy or failed reads are not evidence that the commit changed, and
         // never invalidate or clear the frame already published.
@@ -264,7 +291,7 @@ final class WalletProjections {
       case Ok(:final value):
         loaded = value;
     }
-    if (_closed) return;
+    if (!currentCatalogue()) return;
     // A cache served while a writer held the wallet proves nothing, and a
     // frame for another generation is not this wallet's revision.
     if (!loaded.admitted ||
@@ -280,7 +307,7 @@ final class WalletProjections {
       case Ok(:final value):
         committed = value;
     }
-    if (_closed) return;
+    if (!currentCatalogue()) return;
     // Publishing claims this is the committed revision, so it must still be
     // that revision, active, and not deleted or re-imported meanwhile.
     if (committed.lifecycle != WalletLifecycle.active ||
@@ -288,6 +315,7 @@ final class WalletProjections {
         slot.epoch != epoch) {
       return;
     }
+    slot.frameCatalogue = catalogue;
     if (!identical(next, slot.frame)) _publish(key, slot, next);
   }
 
@@ -385,9 +413,11 @@ final class WalletProjections {
         // load would accept a cache the writer has since moved past.
         final settled = await _revisions.read(key);
         if (!currentCatalogue()) return const Err(SyncClosedFailure());
-        // Nothing is published for a generation a delete or a re-import has
-        // ended, even when the mapping started before it.
-        if (slot.epoch != epoch) return const Err(SyncNotFoundFailure());
+        // A write barrier, delete or re-import may have retired the frame
+        // after this mapping started.
+        if (slot.epoch != epoch) {
+          return Err(slot.failure ?? const SyncNotFoundFailure());
+        }
         final WalletRevisionState committed;
         switch (settled) {
           case Err(:final failure):
@@ -468,8 +498,6 @@ final class WalletProjections {
     SyncFailure failure, {
     bool invalidating = true,
   }) {
-    // A busy answer proves nothing about the commit: it keeps the total
-    // retained for its stamp.
     if (invalidating) slot.epoch++;
     slot.frame = null;
     slot.frameCatalogue = null;
@@ -477,6 +505,19 @@ final class WalletProjections {
     slot.derived.clear();
     slot.deriveFailures.clear();
     slot.notify();
+  }
+
+  /// Retires blocked display after a local intent or an external metadata read.
+  @internal
+  bool discardBlockedFrame(WalletKey key) {
+    final slot = _slots[key];
+    if (_closed || slot == null) return false;
+    final frame = slot.frame;
+    if (frame != null && blocksPublishedFrame?.call(frame.revision) == true) {
+      _fail(key, slot, const SyncBusyFailure());
+      return true;
+    }
+    return false;
   }
 
   void _changed(WalletRevisionState state) {
@@ -487,6 +528,10 @@ final class WalletProjections {
       _fail(key, slot, const SyncNotFoundFailure());
       return;
     }
+    if (state.lifecycle == WalletLifecycle.pendingWrite) {
+      discardBlockedFrame(key);
+      return;
+    }
     final frame = slot.frame;
     if (frame == null && slot.listeners.isEmpty) return;
     if (frame != null &&
@@ -494,7 +539,6 @@ final class WalletProjections {
         frame.stale == state.syncFailed) {
       return;
     }
-    if (state.lifecycle != WalletLifecycle.active) return;
     unawaited(load(key, state.stamp.generation));
   }
 
@@ -620,10 +664,10 @@ final class _Slot {
   SyncFailure? failure;
   Future<void> tail = Future.value();
 
-  /// A frame refresh in flight for this wallet, and whether a request arrived
-  /// while it ran. [refreshSettled] is the pending drain every waiter shares.
+  /// A frame refresh in flight for this wallet and its latest queued request.
+  /// [refreshSettled] is the pending drain every waiter shares.
   bool refreshing = false;
-  bool refreshAgain = false;
+  ({WalletCatalogueStamp? catalogue})? refreshRequest;
   Completer<void>? refreshSettled;
   final derived = <(Keychain, int), DerivedAddress>{};
   final deriveFailures = <(Keychain, int), SyncFailure>{};

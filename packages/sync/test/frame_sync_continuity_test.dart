@@ -366,6 +366,46 @@ void main() {
   );
 
   test(
+    'catalogue loading refuses a handle from another native runtime',
+    () async {
+      valueOf(await runtime.initialize());
+      final foreign = WalletNativeRuntime.open(
+        catalog: catalog,
+        reserved: const NoReservedAddresses(),
+        inputReservations: NoInputReservations(),
+        deleteCatalogEntry: SecretsWalletCatalog.removal(opened.inventory),
+        sync: ElectrumSync(
+          connections: connections,
+          documentsDirectory: () async => throw StateError('Unexpected sync'),
+          readRevision: (_) async => throw StateError('Unexpected sync'),
+        ),
+        documentsDirectory: () async => '${temp.path}/foreign',
+        freezes: MemoryFreezeStore(),
+        connections: connections,
+      );
+      addTearDown(() => foreign.close());
+      valueOf(await foreign.initialize());
+      final handle = valueOf(await foreign.wallet(bitcoin.key));
+      final stamp = catalog.walletCatalogue?.capture();
+      if (stamp == null) throw StateError('Expected an open catalogue');
+
+      expect(
+        await runtime.loadWalletFromCatalogue(handle, stamp),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SyncClosedFailure>(),
+        ),
+      );
+      expect(handle.balances.now.status, ValueStatus.notLoaded);
+      expect(
+        await foreign.loadWalletFromCatalogue(handle, stamp),
+        isA<Ok<WalletRevision, SyncFailure>>(),
+      );
+    },
+  );
+
+  test(
     'liquid keeps a funded frame while a real writer holds a sync',
     () async {
       await continuity(

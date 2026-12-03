@@ -51,6 +51,19 @@ final class _Membership extends Fake implements WalletInventory {
   }
 }
 
+final class _ReservedAddresses implements ReservedAddressPort {
+  Future<void> Function()? beforeCheck;
+
+  @override
+  Future<Result<bool, SyncFailure>> isReserved(
+    WalletKey key,
+    String address,
+  ) async {
+    await beforeCheck?.call();
+    return const Ok(false);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(BullSdk.init);
@@ -69,6 +82,7 @@ void main() {
   late int loads;
   late bool refuseInitialization;
   late _Membership membership;
+  late _ReservedAddresses reserved;
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('overview-receipts-');
@@ -86,9 +100,10 @@ void main() {
     loads = 0;
     refuseInitialization = false;
     final connections = FixtureConnections([]);
+    reserved = _ReservedAddresses();
     native = WalletNativeRuntime.open(
       catalog: SecretsWalletCatalog.foreground(inventory),
-      reserved: const NoReservedAddresses(),
+      reserved: reserved,
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
       sync: ElectrumSync(
@@ -960,6 +975,75 @@ void main() {
       ]);
       expect(beforeHomonym.balanceSat, BigInt.zero);
       expect(loads, count);
+    },
+  );
+
+  test(
+    'a local receive writer hides the Home balance while it holds the wallet',
+    () async {
+      await registerBoth();
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.length == 2 &&
+            row(bitcoin.key).balanceSat != null,
+      );
+      final held = row(bitcoin.key);
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      reserved.beforeCheck = () async {
+        if (!entered.isCompleted) entered.complete();
+        await release.future;
+      };
+      final receiving = native.receive(bitcoin.key, advance: true);
+      try {
+        await entered.future.timeout(const Duration(seconds: 5));
+        await pumpEventQueue();
+        expect(held.balanceSat, isNull);
+      } finally {
+        release.complete();
+        valueOf(await receiving);
+      }
+      await until(() => held.balanceSat != null);
+
+      final stamp = valueOf(await native.readRevision(bitcoin.key)).stamp;
+      valueOf(await native.resumeProvisioning());
+      await pumpEventQueue();
+      expect(
+        held.balanceSat,
+        BigInt.zero,
+        reason: 'a no-op restores the frame',
+      );
+      expect(valueOf(await native.readRevision(bitcoin.key)).stamp, stamp);
+    },
+  );
+
+  test(
+    'observed destructive intents hide Home balances before the write finishes',
+    () async {
+      await registerBoth();
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.length == 2 &&
+            row(bitcoin.key).balanceSat != null,
+      );
+      final held = row(bitcoin.key);
+      final second = SecondRevisionConnection(revisionStorePath(directory));
+      addTearDown(second.close);
+
+      second.begin(bitcoin.key, WriteIntent.repair);
+      valueOf(await native.refresh(bitcoin.key));
+      await pumpEventQueue();
+      expect(held.balanceSat, isNull, reason: 'repair is still pending');
+      second.finish(bitcoin.key);
+      valueOf(await native.refresh(bitcoin.key));
+      await until(() => held.balanceSat != null);
+
+      second.begin(bitcoin.key, WriteIntent.delete);
+      valueOf(await native.refresh(bitcoin.key));
+      await pumpEventQueue();
+      expect(held.balanceSat, isNull, reason: 'the tombstone precedes unlink');
     },
   );
 

@@ -13,6 +13,7 @@ import '../../domain/ports/wallet_catalog_port.dart';
 import '../../domain/ports/wallet_connection_port.dart';
 import '../../domain/ports/wallet_revision_reader_port.dart';
 import '../../domain/repositories/wallet_writer_repository.dart';
+import '../../domain/wallet_key.dart';
 import '../../domain/wallet_revision.dart';
 import '../read/persisted_wallet_readiness.dart';
 import '../read/wallet_snapshot_reader.dart';
@@ -70,6 +71,13 @@ final class ForegroundStores {
   WalletRevisionReaderPort get revisions => _revisions;
   WalletWriterRepository get writer => _writer;
 
+  @internal
+  void observePendingWrites(bool Function(WalletKey) discardBlockedFrame) {
+    _store.onPendingWrite = (key) {
+      if (discardBlockedFrame(key)) _revisions.invalidatePublication(key);
+    };
+  }
+
   /// Whether ordinary projections may reuse one complete frame while its exact
   /// committed stamp is held by a sync. Every other intent remains a read
   /// barrier, and recovery or an unready schema never gets this admission.
@@ -78,17 +86,32 @@ final class ForegroundStores {
     if (_closed || _recovering) return false;
     try {
       final record = _store.record(stamp.key);
-      if (record == null || record.state.lifecycle == WalletLifecycle.deleted) {
-        return false;
-      }
-      return record.intent == WriteIntent.sync &&
-          record.state.lifecycle == WalletLifecycle.pendingWrite &&
-          record.state.initializedSchema == writerSchemaVersion &&
-          record.state.stamp == stamp;
+      return record != null && _syncHoldsFrame(record, stamp);
     } on SqliteException {
       return false;
     }
   }
+
+  /// Recheck a pending notification against the live record before retiring
+  /// a publication: the write may already have settled by delivery time.
+  @internal
+  bool blocksPublishedFrame(WalletRevision stamp) {
+    if (_closed || _recovering) return true;
+    try {
+      final record = _store.record(stamp.key);
+      return record == null ||
+          record.state.lifecycle == WalletLifecycle.deleted ||
+          (record.intent != null && !_syncHoldsFrame(record, stamp));
+    } on SqliteException {
+      return true;
+    }
+  }
+
+  bool _syncHoldsFrame(RevisionRecord record, WalletRevision stamp) =>
+      record.intent == WriteIntent.sync &&
+      record.state.lifecycle == WalletLifecycle.pendingWrite &&
+      record.state.initializedSchema == writerSchemaVersion &&
+      record.state.stamp == stamp;
 
   /// Every state this isolate commits or reads, for all wallets.
   Stream<WalletRevisionState> get changes => _revisions.changes;
