@@ -20,6 +20,24 @@ TorUnavailable _unavailable(TorFailure failure) =>
 VaultFlowState _watch(TorConnectionState tor) =>
     VaultFlowState(keyServer: .connecting, tor: tor);
 
+RecoverBullConnectionProjection _finishTor(
+  TorUnavailable failure, {
+  VaultFlowState? before,
+  RecoverBullConnectionEvidence evidence = noConnectionEvidence,
+}) {
+  final pending = _watch(failure);
+  final observed = observeRecoverBullConnection(evidence, before, pending);
+  return _project(
+    VaultFlowState(
+      keyServer: .offline,
+      tor: failure,
+      failure: const KeyServerFailure(.unavailable),
+    ),
+    before: pending,
+    evidence: observed,
+  );
+}
+
 RecoverBullConnectionProjection _project(
   VaultFlowState state, {
   VaultFlowState? before,
@@ -42,6 +60,74 @@ void main() {
       transport: .direct,
     ),
   );
+
+  test('observer failure can recover to readiness and a successful probe', () {
+    final statusError = _watch(_unavailable(const TorUnexpectedFailure()));
+    var evidence = observeRecoverBullConnection(
+      noConnectionEvidence,
+      null,
+      statusError,
+    );
+    final live = _project(statusError);
+    expect(live.pose, BullConnectionPose.searching);
+    expect(live.route, BullConnectionRoute.neutral);
+    expect(live.tor, BullConnectionStepState.active);
+    expect(live.showActions, isFalse);
+    final resumed = _watch(ready);
+    evidence = observeRecoverBullConnection(evidence, statusError, resumed);
+    expect(evidence.torFailure, isNull);
+    final probing = VaultFlowState(
+      keyServer: .connecting,
+      tor: ready,
+      keyServerDeadline: DateTime(2026),
+    );
+    expect(
+      _project(probing, before: resumed, evidence: evidence).pose,
+      BullConnectionPose.probing,
+    );
+    expect(
+      _project(const VaultFlowState(keyServer: .online)).pose,
+      BullConnectionPose.connected,
+    );
+  });
+
+  for (final (failure, expected) in [
+    (const TorStorageFailure(), RecoverBullConnectionMessage.torStorage),
+    (
+      const TorBootstrapTimeoutFailure(),
+      RecoverBullConnectionMessage.torTimeout,
+    ),
+    (
+      const TorBootstrapFailure(null, TorDiagnostic.clockSkewed),
+      RecoverBullConnectionMessage.clockSkewed,
+    ),
+  ]) {
+    test(
+      'earlier filtering does not overwrite terminal ${failure.runtimeType}',
+      () {
+        final blocked = _watch(_diagnostic(.filtering));
+        final pending = _watch(_unavailable(failure));
+        var evidence = observeRecoverBullConnection(
+          noConnectionEvidence,
+          null,
+          blocked,
+        );
+        evidence = observeRecoverBullConnection(evidence, blocked, pending);
+        final result = _project(
+          VaultFlowState(
+            keyServer: .offline,
+            tor: pending.tor,
+            failure: const KeyServerFailure(.unavailable),
+          ),
+          before: pending,
+          evidence: evidence,
+        );
+        expect(result.message, expected);
+        expect(result.blockage, TorDiagnostic.filtering);
+        expect(result.tor, BullConnectionStepState.failed);
+      },
+    );
+  }
 
   test(
     'idle, stopped, starting, direct progress and ready precede the probe',
@@ -132,8 +218,8 @@ void main() {
       expect(resumed.pose, BullConnectionPose.searching);
       expect(resumed.blockage, isNull);
       expect(resumed.filterPlate, isFalse);
-      final failed = _project(
-        _watch(_unavailable(TorBootstrapFailure(null, diagnostic))),
+      final failed = _finishTor(
+        _unavailable(TorBootstrapFailure(null, diagnostic)),
       );
       expect(failed.tor, BullConnectionStepState.failed);
       expect(failed.server, BullConnectionStepState.waiting);
@@ -209,8 +295,8 @@ void main() {
         original,
         switched,
       );
-      final failed = _project(
-        _watch(_unavailable(const TorBootstrapFailure())),
+      final failed = _finishTor(
+        _unavailable(const TorBootstrapFailure()),
         before: switched,
         evidence: retained,
       );
@@ -237,12 +323,20 @@ void main() {
     expect(proxy.server, isNull);
     expect(proxy.offerSnowflake, isFalse);
     expect(proxy.offerSettings, isTrue);
-    final externalFailure = _project(
+    final externalPending = _project(
       _watch(
         const TorUnavailable(
           source: .external,
           failure: TorExternalProxyUnavailableFailure(),
         ),
+      ),
+    );
+    expect(externalPending.pose, BullConnectionPose.searching);
+    expect(externalPending.tor, BullConnectionStepState.active);
+    final externalFailure = _finishTor(
+      const TorUnavailable(
+        source: .external,
+        failure: TorExternalProxyUnavailableFailure(),
       ),
     );
     expect(externalFailure.message, RecoverBullConnectionMessage.proxy);

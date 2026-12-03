@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageByteFormat;
 
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
@@ -28,6 +29,7 @@ import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/ui/pages/connecting_page.dart';
 import 'package:bull_recoverbull/src/ui/pages/password_input_page.dart';
+import 'package:bull_recoverbull/src/ui/pages/server_confirmation_page.dart';
 import 'package:bull_recoverbull/src/ui/pages/vault_provider_selection_page.dart';
 import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
 import 'package:bull_tor/tor.dart';
@@ -39,12 +41,11 @@ import 'package:bull_ui/bull_ui.dart'
         BullConnectionStepState,
         BullRecoverBullConnection;
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _filtered = 'Connection appears filtered';
-const _censored =
-    'Tor could not reach the network. This often means the connection is being filtered.';
 
 void main() {
   late StreamController<TorConnectionState> tor;
@@ -55,7 +56,7 @@ void main() {
 
   // Built inside each test: a cubit created in setUp would deliver its
   // states outside the widget test's fake async zone.
-  void build({bool consent = true}) {
+  void build({bool consent = true, RecoverBullFailure? settingsFailure}) {
     tor = StreamController<TorConnectionState>.broadcast(sync: true);
     sessions = _Sessions();
     torSettingsOpened = 0;
@@ -70,9 +71,9 @@ void main() {
     final fetch = FetchVaultKeyUsecase(monitoring);
     presentation = VaultFlowPresentation(
       VaultFlowCubit(
-        const ManageBackupSettingsUsecase(
-          null,
-          RecoverBullStorageFullFailure(),
+        ManageBackupSettingsUsecase(
+          settingsFailure == null ? metadata : null,
+          settingsFailure ?? const RecoverBullStorageFullFailure(),
         ),
         (
           pick: PickVaultUsecase(_Files()),
@@ -111,12 +112,15 @@ void main() {
     bool consent = true,
     bool alreadyOnline = false,
     bool viaNestedPush = false,
+    bool throughFlowNavigator = false,
+    bool muteTicker = false,
+    RecoverBullFailure? settingsFailure,
     TextScaler? textScaler,
     Locale? locale,
     Size size = const Size(1080, 2340),
     double pixelRatio = 2.75,
   }) async {
-    build(consent: consent);
+    build(consent: consent, settingsFailure: settingsFailure);
     if (alreadyOnline) {
       final server = _HangingServer();
       sessions.pending.complete(Ok(server));
@@ -136,34 +140,45 @@ void main() {
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(disableAnimations: reduced, textScaler: textScaler),
-          child: child ?? const SizedBox.shrink(),
+          child: TickerMode(
+            enabled: !muteTicker,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
         home: Builder(
-          builder: (context) => RecoverBullFlowHost(
-            flow: flow,
-            presentation: presentation,
-            page: viaNestedPush
-                ? Builder(
-                    builder: (context) => Scaffold(
-                      body: TextButton(
-                        onPressed: () => unawaited(
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const ConnectingPage(),
+          builder: (context) => throughFlowNavigator
+              ? RecoverBullFlowNavigator(
+                  flow: flow,
+                  presentation: () async => presentation,
+                  copiedMessage: 'Copied',
+                  onTestVault: () {},
+                  onFinished: () {},
+                )
+              : RecoverBullFlowHost(
+                  flow: flow,
+                  presentation: presentation,
+                  page: viaNestedPush
+                      ? Builder(
+                          builder: (context) => Scaffold(
+                            body: TextButton(
+                              onPressed: () => unawaited(
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const ConnectingPage(),
+                                  ),
+                                ),
+                              ),
+                              child: const Text('Start connection'),
                             ),
                           ),
-                        ),
-                        child: const Text('Start connection'),
-                      ),
-                    ),
-                  )
-                : const ConnectingPage(),
-            copiedMessage: 'Copied',
-            onTestVault: () {},
-            onFinished: () {},
-            routeIsCurrent: ModalRoute.isCurrentOf(context) ?? true,
-            onOpenTorSettings: () => torSettingsOpened++,
-          ),
+                        )
+                      : const ConnectingPage(),
+                  copiedMessage: 'Copied',
+                  onTestVault: () {},
+                  onFinished: () {},
+                  routeIsCurrent: ModalRoute.isCurrentOf(context) ?? true,
+                  onOpenTorSettings: () => torSettingsOpened++,
+                ),
         ),
       ),
     );
@@ -274,7 +289,7 @@ void main() {
   });
 
   testWidgets(
-    'a failure after filtering explains it, offers Tor settings and restarts Tor',
+    'a typed failure after filtering keeps the context and restarts Tor',
     (tester) async {
       await pumpPage(tester);
       tor
@@ -305,7 +320,11 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text(_censored), findsOneWidget);
+      expect(find.text(_filtered), findsOneWidget);
+      expect(
+        find.text('Tor could not connect right now. Please try again.'),
+        findsOneWidget,
+      );
       await tester.ensureVisible(
         find.widgetWithText(BullButton, 'Tor Settings'),
       );
@@ -610,7 +629,32 @@ void main() {
     await completeProbe(tester);
     expect(scene(tester).pose, BullConnectionPose.connected);
     expect(scene(tester).route, BullConnectionRoute.neutral);
-    await tester.pump(const Duration(milliseconds: 2499));
+    await tester.pump(const Duration(milliseconds: 2450));
+    expect(find.byType(PasswordInputPage), findsNothing);
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.descendant(
+        of: find.byType(BullRecoverBullConnection),
+        matching: find.byType(RepaintBoundary),
+      ),
+    );
+    final keyPixel = await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      try {
+        final data = await image.toByteData(format: ImageByteFormat.rawRgba);
+        final scale = boundary.size.width / 336;
+        final x = (227 * scale).floor();
+        final y = (165 * scale).floor();
+        return data?.getUint8((y * image.width + x) * 4) ?? 0;
+      } finally {
+        image.dispose();
+      }
+    });
+    expect(
+      keyPixel,
+      greaterThan(200),
+      reason: 'the key has reached the centre',
+    );
+    await tester.pump(const Duration(milliseconds: 49));
     expect(find.byType(PasswordInputPage), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pumpAndSettle();
@@ -621,6 +665,110 @@ void main() {
     expect(sessions.restarts, [false]);
     await leave(tester);
   });
+
+  testWidgets('handoff is bounded and unique even with a muted ticker', (
+    tester,
+  ) async {
+    await pumpPage(tester, muteTicker: true);
+    await completeProbe(tester);
+    await tester.pump();
+    expect(scene(tester).pose, BullConnectionPose.connected);
+    await tester.pump(const Duration(milliseconds: 2499));
+    expect(find.byType(PasswordInputPage), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
+    expect(find.byType(PasswordInputPage), findsOneWidget);
+    tor.add(const TorStopped(.embedded));
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.byType(PasswordInputPage), findsOneWidget);
+    expect(sessions.restarts, [false]);
+    await leave(tester);
+  });
+
+  testWidgets('the configured proxy observation advances only its own stages', (
+    tester,
+  ) async {
+    await pumpPage(tester, throughFlowNavigator: true);
+    await tester.pump();
+    tor.add(const TorConnecting(source: .external));
+    await tester.pump();
+    expect(scene(tester).route, BullConnectionRoute.neutral);
+    expect(scene(tester).steps.first.state, BullConnectionStepState.active);
+    expect(scene(tester).steps.last.state, BullConnectionStepState.waiting);
+    tor.add(
+      TorReady(
+        TorRoute(
+          source: .external,
+          endpoint: TorProxyEndpoint(host: '127.0.0.1', port: 9151),
+          evidence: .externalSocksHandshake,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(scene(tester).steps.first.state, BullConnectionStepState.done);
+    expect(scene(tester).steps.last.state, BullConnectionStepState.waiting);
+    await completeProbe(tester);
+    expect(scene(tester).pose, BullConnectionPose.connected);
+    await leave(tester);
+  });
+
+  testWidgets(
+    'a Tor observer error does not flash an error before a successful probe',
+    (tester) async {
+      await pumpPage(tester);
+      tor.add(
+        const TorUnavailable(
+          source: .embedded,
+          failure: TorUnexpectedFailure(),
+        ),
+      );
+      await tester.pump();
+      expect(scene(tester).pose, BullConnectionPose.searching);
+      expect(scene(tester).steps.map((step) => step.state), [
+        BullConnectionStepState.active,
+        BullConnectionStepState.waiting,
+      ]);
+      tor.add(
+        TorReady(
+          TorRoute(
+            source: .embedded,
+            endpoint: TorProxyEndpoint(host: '127.0.0.1', port: 9050),
+            evidence: .embeddedBootstrap,
+            transport: .direct,
+          ),
+        ),
+      );
+      await tester.pump();
+      await completeProbe(tester);
+      expect(scene(tester).pose, BullConnectionPose.connected);
+      await leave(tester);
+    },
+  );
+
+  for (final storageFailure in const [
+    RecoverBullStorageFullFailure(),
+    RecoverBullStorageDamagedFailure(),
+    RecoverBullJournalFailure(),
+  ]) {
+    testWidgets('${storageFailure.runtimeType} at startup stays on consent', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        throughFlowNavigator: true,
+        settingsFailure: storageFailure,
+        flow: .recoverVault,
+        size: const Size(1100, 850),
+        pixelRatio: 1,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ServerConfirmationPage), findsOneWidget);
+      expect(find.byType(BullRecoverBullConnection), findsNothing);
+      expect(presentation.cubit.state.failure, same(storageFailure));
+      expect(sessions.restarts, isEmpty);
+      await leave(tester);
+    });
+  }
 
   testWidgets(
     'reduced motion hands off after a frame, without bootstrap replay',

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageByteFormat;
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart'
@@ -141,6 +143,69 @@ void main() {
     await tester.pump(BullRecoverBullConnection.finaleDuration);
     expect(tester.binding.transientCallbackCount, 0);
   });
+
+  testWidgets('the completed device outline fits inside the nominal frame', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(336, 696);
+    addTearDown(tester.view.reset);
+    await mount(tester, pose: .searching, disable: true);
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.descendant(
+        of: find.byType(BullRecoverBullConnection),
+        matching: find.byType(RepaintBoundary),
+      ),
+    );
+    expect(boundary.size, const Size(336, 302));
+    final bottomEdge = await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      try {
+        final data = await image.toByteData(format: ImageByteFormat.rawRgba);
+        return data?.getUint8((299 * image.width + 224) * 4);
+      } finally {
+        image.dispose();
+      }
+    });
+    expect(bottomEdge, greaterThan(165));
+  });
+
+  testWidgets(
+    'normal motion paints the resolved pose before the handoff deadline',
+    (tester) async {
+      Future<List<int>?> pixels() {
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.descendant(
+            of: find.byType(BullRecoverBullConnection),
+            matching: find.byType(RepaintBoundary),
+          ),
+        );
+        return tester.runAsync(() async {
+          final image = await boundary.toImage();
+          try {
+            final data = await image.toByteData();
+            if (data == null) {
+              throw StateError('Connection frame has no pixels');
+            }
+            return data.buffer.asUint8List();
+          } finally {
+            image.dispose();
+          }
+        });
+      }
+
+      await mount(tester, pose: .connected);
+      // The first tick has no elapsed time. Reserve headroom so even a late
+      // first tick leaves an actual frame at the resolved pose before handoff.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 2360));
+      expect(tester.binding.transientCallbackCount, 0);
+      final visiblePose = await pixels();
+      expect(visiblePose, isNotNull);
+      await mount(tester, pose: .connected, disable: true);
+      expect(await pixels(), orderedEquals(visiblePose ?? const <int>[]));
+    },
+  );
 
   for (final size in [const Size(390, 844), const Size(320, 568)]) {
     for (final scale in [1.2, 2.0]) {
