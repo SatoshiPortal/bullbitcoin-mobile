@@ -13,11 +13,13 @@ class Bip329LabelsCodec {
   static const maxImportBytes = 1024 * 1024;
 
   /// Serializes [labels] to BIP329 JSONL, projecting freeze state onto output
-  /// records: an output whose `txid:vout` is in [frozen] is emitted with
-  /// `spendable: false` and `origin` = the freezing wallet (BIP380 key origin),
-  /// so freeze round-trips. Frozen outpoints without a label get a bare
-  /// freeze-only record (empty label). `walletId` in [frozen] is the wallet
-  /// identifier, such as `wpkh([0f36572d/84h/1h/0h])` or its regtest variant.
+  /// records: a labelled output whose `txid:vout` is in [frozen] is emitted
+  /// with `spendable: false` and keeps its text and its own `origin`, so a
+  /// frozen annotation round-trips as both a label and a freeze. Every frozen
+  /// attribution not carried by a label gets a bare freeze-only record (empty
+  /// label) with `origin` = the freezing wallet (BIP380 key origin).
+  /// `walletId` in [frozen] is the wallet identifier, such as
+  /// `wpkh([0f36572d/84h/1h/0h])` or its regtest variant.
   String encode(
     List<LabelEntity> labels, {
     List<({String walletId, String txId, int vout})> frozen = const [],
@@ -25,9 +27,12 @@ class Bip329LabelsCodec {
     // Freeze policy is global, but export must retain every attribution.
     final frozenByRef = <String, List<String>>{};
     for (final row in frozen) {
-      (frozenByRef['${row.txId}:${row.vout}'] ??= []).add(row.walletId);
+      final origins = frozenByRef['${row.txId}:${row.vout}'] ??= [];
+      if (!origins.contains(row.walletId)) origins.add(row.walletId);
     }
-    final coveredRefs = <String>{};
+    // Key origins already carried by a labelled output record, per outpoint:
+    // the freeze rides on that record instead of needing a bare one below.
+    final covered = <String, Set<String>>{};
 
     final bip329Labels = labels.map((label) {
       switch (label.type) {
@@ -40,34 +45,38 @@ class Bip329LabelsCodec {
         case LabelType.input:
           return bip329.InputLabel(ref: label.reference, label: label.label);
         case LabelType.output:
-          final frozenWalletId = frozenByRef[label.reference]?.last;
-          final isFrozen = frozenWalletId != null;
-          if (isFrozen) coveredRefs.add(label.reference);
+          final origins = frozenByRef[label.reference];
+          final isFrozen = origins != null;
+          final origin = label.origin;
+          // The label keeps its own attribution: a freeze of the same wallet
+          // rides on this record, and every other attribution is emitted
+          // below. Rewriting the origin here would move the label to another
+          // wallet on re-import.
+          if (isFrozen && origin != null) {
+            (covered[label.reference] ??= {}).add(origin);
+          }
           return bip329.OutputLabel(
             ref: label.reference,
             label: label.label,
             // Only assert spendability when frozen (`false`); otherwise leave it
-            // absent (null) per BIP329 "omitted ⇒ don't alter". The `origin`
-            // carries the wallet attribution: the freezing wallet's origin when
-            // frozen, else any origin the label already had.
+            // absent (null) per BIP329 "omitted ⇒ don't alter".
             spendable: isFrozen ? false : null,
-            origin: isFrozen
-                ? bip329OriginFromWalletId(frozenWalletId)
-                : label.origin,
+            origin: origin,
           );
         case LabelType.extendedPublicKey:
           return bip329.XpubLabel(ref: label.reference, label: label.label);
       }
     }).toList();
 
-    // Emit any attributions not already represented by a labelled record.
-    // The importer treats the blank label as "freeze only".
+    // One bare record per attribution not already carried by a labelled
+    // output. The importer treats the blank label as "freeze only".
     for (final entry in frozenByRef.entries) {
-      final origins = entry.value;
-      final count = coveredRefs.contains(entry.key)
-          ? origins.length - 1
-          : origins.length;
-      for (final origin in origins.take(count)) {
+      final represented = covered[entry.key] ?? const <String>{};
+      for (final origin in entry.value) {
+        // Wallet ids and BIP329 key origins name the same attribution; compare
+        // them through the exported form the label record already carries.
+        final keyOrigin = bip329OriginFromWalletId(origin);
+        if (keyOrigin != null && represented.contains(keyOrigin)) continue;
         bip329Labels.add(
           bip329.OutputLabel(
             ref: entry.key,

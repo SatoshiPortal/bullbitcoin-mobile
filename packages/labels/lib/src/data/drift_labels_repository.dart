@@ -116,7 +116,8 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
   List<LabelEntity> _mapRowsTolerantly(List<LabelRow> rows) {
     final entities = <LabelEntity>[];
     for (final row in rows) {
-      // A textless `spendable: false` row is a freeze, not an annotation.
+      // A textless `spendable: false` row is a freeze marker, not an
+      // annotation. A frozen row that carries text stays a visible label.
       if (row.spendable == false && row.label.isEmpty) continue;
       try {
         entities.add(LabelRowMapper.toLabelEntity(row));

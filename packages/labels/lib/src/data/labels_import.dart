@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:legacy_storage/coordination.dart';
 import 'package:legacy_storage/legacy_storage.dart';
@@ -318,17 +319,25 @@ final class _PreparedLabels implements PreparedOwner {
     }
   }
 
-  /// Legacy `frozen_utxos` rows become textless BIP329 output records with
-  /// `spendable: false`, in the same labels table. `OR REPLACE` keeps the
-  /// freeze when an empty label with the same attribution already exists: the
-  /// replaced row carries no text.
+  /// Legacy `frozen_utxos` rows become the BIP329 `spendable: false` flag in
+  /// the same labels table. The flag goes on the first output record of the
+  /// same attribution, which keeps its text; a textless record is added only
+  /// when that attribution has no output record for the outpoint.
   Future<void> _insertFreezes(List<List<Object?>> rows) async {
     for (final row in rows) {
+      final reference = '${row[1]}:${row[2]}';
+      final flagged = await store.database.customUpdate(
+        'UPDATE labels SET spendable = 0 WHERE id = ('
+        'SELECT MIN(id) FROM labels '
+        'WHERE reference = ? AND type = ? AND origin = ?)',
+        variables: [Variable(reference), Variable('output'), Variable(row[0])],
+      );
+      if (flagged > 0) continue;
       await store.database.customStatement(
         'INSERT OR REPLACE INTO labels '
         '(label, reference, type, origin, spendable) '
         "VALUES ('', ?, 'output', ?, 0)",
-        ['${row[1]}:${row[2]}', row[0]],
+        [reference, row[0]],
       );
     }
   }

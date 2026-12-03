@@ -21,9 +21,10 @@ class LabelsTable extends Table {
   TextColumn get type => textEnum<LabelTypeColumn>()();
   TextColumn get origin => text().nullable()();
 
-  /// `false` marks a user freeze (BIP329 `spendable: false`). It is only set on
-  /// the textless output record that keeps the freeze; annotations stay on
-  /// their own row. `null` means the record says nothing about spendability.
+  /// `false` marks a user freeze (BIP329 `spendable: false`) on an output
+  /// record, whatever its label text: a labelled output can be frozen, and it
+  /// stays visible both as a label and as a freeze. `null` means the record
+  /// says nothing about spendability.
   BoolColumn get spendable => boolean().nullable()();
 
   /// Attribution is part of the identity so one outpoint can keep the
