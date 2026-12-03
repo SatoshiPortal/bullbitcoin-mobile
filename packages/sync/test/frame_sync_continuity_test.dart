@@ -313,6 +313,59 @@ void main() {
   );
 
   test(
+    'a handle opened before a busy pass never bypasses its admission',
+    () async {
+      valueOf(await runtime.initialize());
+      final wallet = valueOf(await runtime.wallet(bitcoin.key));
+      final catalogue = catalog.walletCatalogue?.capture();
+      if (catalogue == null) throw StateError('Expected an open catalogue');
+      // The handle loads while its key is available.
+      expect(
+        await runtime.loadWalletFromCatalogue(wallet, catalogue),
+        isA<Ok<WalletRevision, SyncFailure>>(),
+      );
+
+      // A pass that cannot take the writer lease records this key unavailable,
+      // even though the frame read before it stays published and readable.
+      final lease = valueOf(
+        await WriterLock.acquireWriter(
+          directory,
+          bitcoin.key,
+          diagnostics: _lease(),
+        ),
+      );
+      try {
+        valueOf(await runtime.resumeProvisioning());
+        expect(
+          await runtime.wallet(bitcoin.key),
+          isA<Err<Wallet, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(
+          await runtime.loadWalletFromCatalogue(wallet, catalogue),
+          isA<Err<WalletRevision, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+      } finally {
+        lease.release();
+      }
+
+      // The same handle loads again once a pass records the key available.
+      valueOf(await runtime.resumeProvisioning());
+      expect(
+        await runtime.loadWalletFromCatalogue(wallet, catalogue),
+        isA<Ok<WalletRevision, SyncFailure>>(),
+      );
+    },
+  );
+
+  test(
     'liquid keeps a funded frame while a real writer holds a sync',
     () async {
       await continuity(

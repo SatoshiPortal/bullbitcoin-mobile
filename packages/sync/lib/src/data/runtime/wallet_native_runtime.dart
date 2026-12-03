@@ -247,12 +247,16 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   /// local stores only. [wallet] was already opened by [wallet], so opening
   /// stays separate from this load: an observer can subscribe to the handle's
   /// values before the first frame is published.
+  ///
+  /// A handle opened earlier still goes through the admission of a fresh load:
+  /// it never reads a key the last global pass recorded as unavailable.
   Future<Result<WalletRevision, SyncFailure>> loadWalletFromCatalogue(
     sync.Wallet wallet,
     WalletCatalogueStamp catalogue,
   ) async {
     final Sync owner;
     try {
+      await _admitLoad(wallet.key);
       owner = (await _services).sync;
     } on WalletSnapshotException catch (error) {
       return Err(error.failure);
@@ -1044,15 +1048,22 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     }
   }
 
+  /// The admission every load applies before reading a wallet: attempt the
+  /// global pass without blocking a known wallet on it, then refuse a key that
+  /// pass recorded as unavailable. Throws [WalletSnapshotException].
+  Future<void> _admitLoad(WalletKey key) async {
+    await _initializeBestEffort();
+    final failure = _unavailable[key];
+    if (failure != null) throw WalletSnapshotException(failure);
+  }
+
   /// A wallet whose values are loaded at its latest committed revision, from
   /// local stores only. Throws [WalletSnapshotException] with the failure.
   Future<sync.Wallet> _loadWallet(
     WalletKey key,
     WalletCatalogueStamp? catalogue,
   ) async {
-    await _initializeBestEffort();
-    final failure = _unavailable[key];
-    if (failure != null) throw WalletSnapshotException(failure);
+    await _admitLoad(key);
     final owner = (await _services).sync;
     final wallet = _value(await owner.wallet(key));
     _value(
