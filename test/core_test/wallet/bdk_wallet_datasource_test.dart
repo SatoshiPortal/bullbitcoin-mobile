@@ -39,6 +39,9 @@ import 'package:bb_mobile/core/wallet/domain/insufficient_funds_exception.dart';
 import 'package:bull_sdk/bdk.dart' as bdk;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart' show Outpoint;
+
+import 'support/electrum_fixture.dart';
 
 // The canonical BIP39 test mnemonic ("abandon" x11 + "about"). Public
 // knowledge, no funds, safe to hardcode.
@@ -194,6 +197,109 @@ void main() {
       await tempDir.delete(recursive: true);
     }
   });
+
+  test(
+    'fee bumps exclude protected additional inputs before selection',
+    () async {
+      final wallet = await BdkFacade.createWallet(walletModel);
+      String script(bdk.KeychainKind kind, int index) => wallet
+          .peekAddress(keychain: kind, index: index)
+          .address
+          .scriptPubkey()
+          .toBytes()
+          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+          .join();
+      final fixture = await ElectrumFixture.start({
+        for (var i = 0; i < 6; i++)
+          'ext$i': script(bdk.KeychainKind.external_, i),
+        for (var i = 0; i < 3; i++)
+          'int$i': script(bdk.KeychainKind.internal, i),
+      });
+      addTearDown(fixture.close);
+      final phase = await fixture.load('S5-incoming-older-revealed', 1);
+      final client = bdk.ElectrumClient(
+        url: fixture.url,
+        socks5: null,
+        timeout: 5,
+        retry: 0,
+        validateDomain: false,
+      );
+      addTearDown(client.dispose);
+      wallet.applyUpdate(
+        update: client.fullScan(
+          request: wallet.startFullScan().build(),
+          stopGap: 20,
+          batchSize: 50,
+          fetchPrevTxouts: true,
+        ),
+      );
+      await BdkFacade.saveWallet(wallet, walletModel.hexId);
+
+      // Spend the original unconfirmed coin without change. The two confirmed
+      // fixture outputs are the only eligible additional inputs for a bump.
+      final original = (txId: utxoLargeTxId, vout: utxoLargeVout);
+      final destination = bdk.Address(
+        address: _externalTestnetAddress,
+        network: bdk.Network.testnet,
+      );
+      final tx = bdk.TxBuilder()
+          .addUtxos(
+            outpoints: [
+              bdk.OutPoint(
+                txid: bdk.Txid.fromString(hex: original.txId),
+                vout: original.vout,
+              ),
+            ],
+          )
+          .manuallySelectedOnly()
+          .drainTo(script: destination.scriptPubkey())
+          .feeAbsolute(feeAmount: bdk.Amount.fromSat(satoshi: 500))
+          .finish(wallet: wallet)
+          .extractTx();
+      wallet.applyUnconfirmedTxs(
+        unconfirmedTxs: [
+          bdk.UnconfirmedTx(
+            tx: tx,
+            lastSeen: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          ),
+        ],
+      );
+      await BdkFacade.saveWallet(wallet, walletModel.hexId);
+      final candidates = {
+        (txId: phase.ids['T1']!, vout: 0),
+        (txId: phase.ids['T2']!, vout: 0),
+      };
+      Future<Set<Outpoint>> bump(Set<Outpoint> excluded) async {
+        final psbt = await BdkWalletDatasource().createUnsignedReplaceByFeePsbt(
+          excluded: excluded,
+          txid: tx.computeTxid().toString(),
+          feeRate: const RelativeFee(3000),
+          wallet: walletModel,
+        );
+        return {
+          for (final input in bdk.Psbt(psbtBase64: psbt).extractTx().input())
+            (
+              txId: input.previousOutput.txid.toString(),
+              vout: input.previousOutput.vout,
+            ),
+        };
+      }
+
+      // Test both candidates independently of the native coin-selection order.
+      for (final blocked in candidates) {
+        expect(await bump({original, blocked}), {
+          original,
+          ...candidates.difference({blocked}),
+        });
+      }
+      await expectLater(
+        bump(candidates),
+        throwsA(isA<bdk.CoinSelectionCreateTxException>()),
+      );
+      final reopened = await BdkFacade.createWallet(walletModel);
+      expect(reopened.listLockedOutpoints(), isEmpty);
+    },
+  );
 
   test(
     'buildPsbt honors manual UTXO selection: a manually selected UTXO must '

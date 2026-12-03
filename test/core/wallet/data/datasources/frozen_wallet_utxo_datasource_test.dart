@@ -40,6 +40,46 @@ void main() {
       expect(after, [b]);
     });
 
+    test(
+      'failed native persistence restores the previous freeze state',
+      () async {
+        var failNext = false;
+        final native = <({String txId, int vout})>{};
+        datasource = FrozenWalletUtxoDatasource(
+          db: db,
+          reconcile: (rows, {walletId}) async {
+            native
+              ..clear()
+              ..addAll(rows.map((row) => (txId: row.txId, vout: row.vout)));
+            if (failNext) {
+              failNext = false;
+              throw StateError('simulated failure after changing the mirror');
+            }
+          },
+        );
+
+        failNext = true;
+        await expectLater(
+          datasource.freezeOutpoints(walletId: walletId, outpoints: [a]),
+          throwsStateError,
+        );
+        expect(
+          await datasource.getFrozenOutpoints(walletId: walletId),
+          isEmpty,
+        );
+        expect(native, isEmpty);
+
+        await datasource.freezeOutpoints(walletId: walletId, outpoints: [a]);
+        failNext = true;
+        await expectLater(
+          datasource.unfreezeOutpoints(walletId: walletId, outpoints: [a]),
+          throwsStateError,
+        );
+        expect(await datasource.getFrozenOutpoints(walletId: walletId), [a]);
+        expect(native, {a});
+      },
+    );
+
     test('freeze is idempotent (upsert, no duplicate rows)', () async {
       await datasource.freezeOutpoints(
         walletId: walletId,
