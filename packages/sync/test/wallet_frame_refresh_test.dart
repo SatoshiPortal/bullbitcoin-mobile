@@ -29,8 +29,8 @@ void main() {
     addTearDown(fixture.close);
   });
 
-  test('a same-stamp sync resolution during an in-flight load leaves ordinary '
-      'values ready', () async {
+  test('a background same-stamp sync resolution refreshes an in-flight '
+      'fallback without a worker refresh request', () async {
     final key = fixture.key;
     final wallet = fixture.wallet;
     await fixture.fund();
@@ -42,37 +42,42 @@ void main() {
     final loads = fixture.source.loads(key);
     final maps = fixture.source.maps(key);
 
-    await fixture.resolveSyncDuringLoad();
+    final ready = Completer<WalletBalances>();
+    var sawStale = false;
+    final subscription = wallet.balances.watch().listen((value) {
+      if (value.status == ValueStatus.stale) sawStale = true;
+      if (sawStale && value.status == ValueStatus.ready && !ready.isCompleted) {
+        ready.complete(value);
+      }
+    });
+    addTearDown(subscription.cancel);
+    fixture.source.holdNext(key);
+    try {
+      await fixture.resolveSyncDuringLoad();
+      final held = wallet.balances.now;
+      expect(held.status, ValueStatus.stale);
+      expect(held.revision, stamp);
+      expect(held.data, same(balances.data));
+      final record = fixture.store.record(key);
+      expect(record?.intent, isNull);
+      expect(record?.state.lifecycle, WalletLifecycle.active);
+      expect(record?.state.stamp, stamp);
+      expect(record?.state.syncFailed, isFalse);
 
-    // The race this test exists for: the resolution reached the reader while
-    // this load still held a ready frame, so `_changed` saw nothing to do; the
-    // settled read published that resolution, and every later read of the same
-    // state is deduplicated; the load then published the held frame as stale.
-    // Metadata now reports an active, healthy wallet at the same stamp and the
-    // revision stream will never emit that state again.
-    final held = wallet.balances.now;
-    expect(held.status, ValueStatus.stale);
-    expect(held.revision, stamp);
-    expect(identical(held.data, balances.data), isTrue);
-    final record = fixture.store.record(key);
-    expect(record, isNotNull);
-    expect(record?.intent, isNull);
-    expect(record?.state.lifecycle, WalletLifecycle.active);
-    expect(record?.state.stamp, stamp);
-    expect(record?.state.syncFailed, isFalse);
-    // Metadata alone restored nothing: the frame is still stale.
-    expect(fixture.source.loads(key), loads);
+      // The revision stream saw the resolution before fallback publication.
+      // Without a foreground worker return, the load must ask the source itself.
+      await fixture.source.suspended(key).timeout(const Duration(seconds: 2));
+      expect(fixture.source.loads(key), loads + 1);
+      expect(wallet.balances.now.status, ValueStatus.stale);
+      expect(ready.isCompleted, isFalse);
+    } finally {
+      fixture.source.release(key);
+    }
 
-    // The worker has returned and the final metadata has been reread: from
-    // here only an internal reload request can bring the frame back, and
-    // only a source read may restore it.
-    await _requestFrameRefresh(fixture.projections, key);
-
-    final ready = wallet.balances.now;
-    expect(ready.status, ValueStatus.ready);
-    expect(ready.revision, stamp);
+    final restored = await ready.future.timeout(const Duration(seconds: 2));
+    expect(restored.revision, stamp);
     expect(
-      identical(ready.data, balances.data),
+      identical(restored.data, balances.data),
       isTrue,
       reason: 'the same mapped data is republished, never remapped',
     );
@@ -93,6 +98,34 @@ void main() {
     );
   });
 
+  test('a sync starting after source admission makes the held frame stale '
+      'and refuses exact ownership', () async {
+    final key = fixture.key;
+    final wallet = fixture.wallet;
+    await fixture.fund();
+    final before = wallet.balances.now;
+    final loads = fixture.source.loads(key);
+    fixture.revisions.beforeSecondRead(key, () {
+      fixture.store.begin(key, WriteIntent.sync);
+    });
+
+    expect(
+      await wallet.ownership(),
+      isA<Err<OwnershipIndex, SyncFailure>>().having(
+        (error) => error.failure,
+        'failure',
+        isA<SyncBusyFailure>(),
+      ),
+    );
+    expect(fixture.source.loads(key), loads + 1);
+    expect(fixture.store.record(key)?.intent, WriteIntent.sync);
+    final held = wallet.balances.now;
+    expect(held.status, ValueStatus.stale);
+    expect(held.revision, before.revision);
+    expect(held.data, same(before.data));
+    expect(fixture.source.maps(key), 1);
+  });
+
   test(
     'an active stamp whose source answers busy or fails cannot restore ready, '
     'and never destroys the held frame',
@@ -102,7 +135,7 @@ void main() {
       await fixture.fund();
       final stamp = fixture.stampOf(key);
       final data = wallet.balances.now.data;
-      await fixture.resolveSyncDuringLoad();
+      await fixture.prepareStaleForExplicitRefresh();
       expect(wallet.balances.now.status, ValueStatus.stale);
       final loads = fixture.source.loads(key);
 
@@ -147,8 +180,8 @@ void main() {
 
       await fixture.fund();
       await fixture.fund(sibling);
-      await fixture.resolveSyncDuringLoad();
-      await fixture.resolveSyncDuringLoad(sibling);
+      await fixture.prepareStaleForExplicitRefresh();
+      await fixture.prepareStaleForExplicitRefresh(sibling);
       expect(fixture.wallet.balances.now.status, ValueStatus.stale);
       expect(fixture.walletOf(sibling).balances.now.status, ValueStatus.stale);
       final loads = fixture.source.loads(key);
@@ -331,7 +364,7 @@ void main() {
         addTearDown(scoped.close);
         final key = scoped.key;
         await scoped.fund();
-        await scoped.resolveSyncDuringLoad();
+        await scoped.prepareStaleForExplicitRefresh();
         final held = scoped.projections.frameOf(key);
         expect(held?.stale, isTrue);
 
@@ -495,7 +528,7 @@ final class _Fixture {
 
   /// Holds [walletKey] for a sync, then resolves it as a successful no-op
   /// between the load's initial witness and its settled read: the load keeps
-  /// the frame it held, publishes it stale, and nothing is left to ask again.
+  /// the frame it held and publishes it stale before any source reread.
   Future<void> resolveSyncDuringLoad([WalletKey? walletKey]) async {
     final target = walletKey ?? key;
     final previous = store.record(target);
@@ -505,6 +538,19 @@ final class _Fixture {
     });
     final loaded = await walletOf(target).load();
     expect(loaded, isA<Ok<WalletRevision, SyncFailure>>());
+  }
+
+  /// Leaves a healthy stamp visually stale for the explicit refresh tests.
+  Future<void> prepareStaleForExplicitRefresh([WalletKey? walletKey]) async {
+    source.failure = const SyncBusyFailure();
+    try {
+      await resolveSyncDuringLoad(walletKey);
+      // The fixture's reads settle in microtasks. Let any automatic pass see
+      // the refusal before testing an explicit request.
+      await Future<void>.delayed(Duration.zero);
+    } finally {
+      source.failure = null;
+    }
   }
 
   /// Records a sync that failed at the current stamp without committing one.
