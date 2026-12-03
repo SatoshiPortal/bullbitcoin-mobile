@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 
 import '../generated/l10n/scanning_localizations.dart';
+import 'qr_viewfinder.dart';
 
 class QrScannerWidget extends StatefulWidget {
   final void Function(String data) onScanned;
@@ -25,10 +26,13 @@ class QrScannerWidget extends StatefulWidget {
 
 class _ScannerState extends State<QrScannerWidget> {
   final UrQrReader _urReader = UrQrReader();
+  CameraController? _camera;
+  double _previewAspectRatio = kQrAssumedPreviewAspectRatio;
   String _progressText = '';
 
   @override
   void dispose() {
+    _camera?.removeListener(_syncPreviewAspectRatio);
     super.dispose();
     zx.stopCameraProcessing();
   }
@@ -36,6 +40,7 @@ class _ScannerState extends State<QrScannerWidget> {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      fit: StackFit.expand,
       children: [
         ReaderWidget(
           scanDelay: widget.scanDelay,
@@ -49,19 +54,17 @@ class _ScannerState extends State<QrScannerWidget> {
             }
           },
           resolution: widget.resolution,
+          cropPercent: kQrCropPercent,
+          onControllerCreated: _onControllerCreated,
           showScannerOverlay: false,
           showGallery: true,
           tryInverted: true,
         ),
 
         Positioned.fill(
-          child: IgnorePointer(
-            child: Image.asset(
-              'assets/qr_viewfinder.png',
-              package: 'scanning',
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-            ),
+          child: QrViewfinder(
+            cropPercent: kQrCropPercent,
+            previewAspectRatio: _previewAspectRatio,
           ),
         ),
 
@@ -89,6 +92,31 @@ class _ScannerState extends State<QrScannerWidget> {
           ),
       ],
     );
+  }
+
+  void _onControllerCreated(CameraController? controller, Exception? error) {
+    if (!mounted) return;
+    _camera?.removeListener(_syncPreviewAspectRatio);
+    _camera = controller;
+    controller?.addListener(_syncPreviewAspectRatio);
+    _syncPreviewAspectRatio();
+  }
+
+  /// Follows the preview shape `ReaderWidget` lays out, so the viewfinder keeps
+  /// marking the square that is decoded after a rotation or a camera switch.
+  void _syncPreviewAspectRatio() {
+    final value = _camera?.value;
+    if (!mounted || value == null || value.previewSize == null) return;
+    final ratio = qrPreviewAspectRatio(
+      sensorAspectRatio: value.aspectRatio,
+      orientation:
+          value.previewPauseOrientation ??
+          value.lockedCaptureOrientation ??
+          value.deviceOrientation,
+    );
+    if (ratio.isFinite && ratio > 0 && ratio != _previewAspectRatio) {
+      setState(() => _previewAspectRatio = ratio);
+    }
   }
 
   void _processQrData(String data) {
