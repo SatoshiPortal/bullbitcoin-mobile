@@ -139,14 +139,20 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     if (widget.network == BullPaymentNetwork.walletSetup) {
       return l10n.setupWalletChip;
     }
-    final text = PaymentSceneText.resolve(
+    final parts = widget.descriptor?.split('//');
+    final override =
+        parts != null &&
+            parts.length == 2 &&
+            parts.every((part) => part.trim().isNotEmpty)
+        ? parts.first
+        : null;
+    final descriptor = PaymentSceneText.resolve(
       l10n,
       network: widget.network,
       phase: widget.phase,
       direction: widget.direction,
-      descriptor: widget.descriptor,
-    );
-    return text.descriptor.split('//').first.trim().toUpperCase();
+    ).descriptor;
+    return (override ?? descriptor.split('//').first).trim().toUpperCase();
   }
 
   Color _networkColor(PaymentAnimationPalette p) => switch (widget.network) {
@@ -355,7 +361,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                           height: 1,
                                           letterSpacing: .4,
                                           fontWeight: FontWeight.w400,
-                                          color: successful || sent
+                                          color: successful
                                               ? palette.success
                                               : failed
                                               ? Color.alphaBlend(
