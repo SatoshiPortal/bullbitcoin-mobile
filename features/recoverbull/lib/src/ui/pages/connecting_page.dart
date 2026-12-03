@@ -292,7 +292,7 @@ class _ConnectionBody extends StatelessWidget {
         ),
       if (projection.server case final step?)
         (
-          label: loc.recoverbullRecoverBullServer,
+          label: loc.recoverbullServerStep,
           state: step,
           status: switch (step) {
             BullConnectionStepState.waiting ||

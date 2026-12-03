@@ -651,5 +651,6 @@
   "recoverbullTorReady": "तैयार",
   "recoverbullDiscardPendingBackup": "छोड़ें और फिर से शुरू करें",
   "recoverbullRecoveryIncompleteTitle": "वॉलेट अभी तक नहीं बने",
-  "recoverbullRecoveryIncompleteDescription": "आपका बैकअप इंपोर्ट हो गया, लेकिन उसके वॉलेट नहीं बन सके। रिकवरी पूरी करने के लिए फिर से कोशिश करें।"
+  "recoverbullRecoveryIncompleteDescription": "आपका बैकअप इंपोर्ट हो गया, लेकिन उसके वॉलेट नहीं बन सके। रिकवरी पूरी करने के लिए फिर से कोशिश करें।",
+  "recoverbullServerStep": "सर्वर"
 }
