@@ -24,6 +24,7 @@ All notable changes to Bull Bitcoin Mobile will be documented in this file.
 - **Order times in local time**: transaction details show exchange order creation and completion times in the device's time zone instead of UTC. ([#3093](https://github.com/SatoshiPortal/bullbitcoin-mobile/pull/3093), included through [#3098](https://github.com/SatoshiPortal/bullbitcoin-mobile/pull/3098))
 - **Email Money Transfer wording**: the Canadian email transfer option in Sell, Pay, Withdraw, and recipients is now called “Email Money Transfer” in every language. ([#3094](https://github.com/SatoshiPortal/bullbitcoin-mobile/pull/3094), included through [#3098](https://github.com/SatoshiPortal/bullbitcoin-mobile/pull/3098))
 - **Missing singular counts in translations**: affected labels now show the number when the count is one, including in languages that use non-Latin digits. ([#3278](https://github.com/SatoshiPortal/bullbitcoin-mobile/pull/3278))
+- **Frozen and reserved coins in Payjoin and fee bumps**: a Payjoin receiver no longer offers, and a replacement transaction built to speed up a payment no longer selects, coins the user froze or that an active Payjoin session reserved.
 
 ### Diagnostics
 
