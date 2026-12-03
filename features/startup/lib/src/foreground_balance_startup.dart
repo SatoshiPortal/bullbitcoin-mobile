@@ -43,6 +43,15 @@ final class ForegroundBalanceStartup {
     WalletRevision,
   )?
   _readRetained;
+  final Result<BigInt, SyncFailure> Function(
+    WalletCatalogueStamp,
+    WalletRevision,
+  )?
+  _readForDisplay;
+
+  /// Wake-up only, no value: an exact catalogue frame published a newer
+  /// committed total, so receipts may be promotable now.
+  final Stream<void>? _wakeups;
 
   final _changes = StreamController<void>.broadcast();
   late final observation = ForegroundBalanceObservation._(this);
@@ -53,6 +62,10 @@ final class ForegroundBalanceStartup {
   final _seen = <WalletKey, _Revision>{};
   final _versions = <WalletKey, int>{};
   final _receipts = <WalletKey, ForegroundBalanceReceipt>{};
+
+  /// The receipts still admitted for strict reads. Display keeps a receipt
+  /// after [WalletLifecycle.pendingWrite]; this map does not.
+  final _strictReceipts = <WalletKey, ForegroundBalanceReceipt>{};
   final _probe = BalanceStartupProbe.enabled ? BalanceStartupProbe() : null;
   _Candidate? _candidate;
   BalanceEnvironment? _environment;
@@ -96,6 +109,9 @@ final class ForegroundBalanceStartup {
       demand: (request) => runtime().demandRetainedBalance(request),
       readRetained: (catalogue, revision) =>
           runtime().readRetainedBalance(catalogue, revision),
+      readForDisplay: (catalogue, revision) =>
+          runtime().readRetainedBalanceForDisplay(catalogue, revision),
+      wakeups: runtime().retainedBalanceChanges,
     );
   }
 
@@ -112,6 +128,8 @@ final class ForegroundBalanceStartup {
     required this._capture,
     required this._demand,
     this._readRetained,
+    this._readForDisplay,
+    this._wakeups,
   });
 
   /// Called by the accepted PIN continuation (or the explicit no-PIN path).
@@ -142,6 +160,7 @@ final class ForegroundBalanceStartup {
           }
         }),
         _revisions().listen(_onRevision),
+        if (_wakeups case final wakeups?) wakeups.listen((_) => _onFinancial()),
       ]);
     }
     if (_session.capture() == null) {
@@ -219,6 +238,7 @@ final class ForegroundBalanceStartup {
     _seen.clear();
     _versions.clear();
     _receipts.clear();
+    _strictReceipts.clear();
     if (hadContext) _changes.add(null);
   }
 
@@ -274,13 +294,44 @@ final class ForegroundBalanceStartup {
       return;
     }
     _versions.update(key, (version) => version + 1, ifAbsent: () => 1);
-    if (_receipts.remove(key) != null) _changes.add(null);
+    // The runtime owns display admission. A receipt survives an event only
+    // while it still proves that amount at the receipt's own stamp: a sync
+    // pending at the same stamp, or a proven sync advance whose newer total is
+    // not mapped yet. Every other event retires it, and every event that moves
+    // the writer revokes its strict admission: only a fresh receipt from a
+    // later demand admits those numbers again.
+    final receipt = _receipts[key];
+    if (receipt != null) {
+      if (observation.read(receipt) == null) {
+        _receipts.remove(key);
+        _strictReceipts.remove(key);
+        _changes.add(null);
+      } else if (_strictReceipts.remove(key) != null) {
+        _changes.add(null);
+      }
+    }
     if (state.lifecycle == WalletLifecycle.active) {
       _queued.add(key);
       _wake();
     } else {
       _queued.remove(key);
     }
+  }
+
+  /// An exact catalogue frame published a newer committed total. Promote the
+  /// receipts that are still held at an older stamp by demanding the newly
+  /// proved one; display keeps the old amount until that demand succeeds.
+  void _onFinancial() {
+    final candidate = _candidate;
+    if (candidate == null || !_current(candidate) || !_settled) return;
+    var queued = false;
+    for (final MapEntry(key: key, value: seen) in _seen.entries) {
+      if (!_keys.contains(key) || seen.$2 != WalletLifecycle.active) continue;
+      if (_receipts[key]?.revision == seen.$1) continue;
+      _queued.add(key);
+      queued = true;
+    }
+    if (queued) _wake();
   }
 
   void _wake() {
@@ -344,7 +395,9 @@ final class ForegroundBalanceStartup {
       if (result case Ok(:final value) when value.key == key) {
         final context = _context;
         if (context != null) {
-          _receipts[key] = ForegroundBalanceReceipt._(context, value);
+          final receipt = ForegroundBalanceReceipt._(context, value);
+          _receipts[key] = receipt;
+          _strictReceipts[key] = receipt;
           _changes.add(null);
         }
       }

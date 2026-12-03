@@ -72,6 +72,7 @@ final class Sync {
     required InputReservationPort inputReservations,
     FundingReservationPort? fundingReservations,
     required WalletConnectionPort connections,
+    void Function(WalletKey)? onFinancial,
   }) {
     final stores = stores_.openForeground(
       documentsDirectory: documentsDirectory,
@@ -94,6 +95,7 @@ final class Sync {
         freezes: stores.freezes,
         catalogueSignal: ownerCatalogue?.walletCatalogue,
         bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
+        onFinancial: onFinancial,
       ),
       source,
     );

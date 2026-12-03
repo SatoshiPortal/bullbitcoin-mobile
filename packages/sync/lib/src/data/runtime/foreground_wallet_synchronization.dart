@@ -82,7 +82,15 @@ final class ForegroundWalletSynchronization {
       );
     }
     if (native != null) {
-      if (await native.refresh(descriptor.key) case Err(:final failure)) {
+      // A successful pass names the revision it committed; an unchanged or
+      // failed pass names none, so it can never prove an advance.
+      final advance = switch (result) {
+        Ok(:final value) => value.revision,
+        Err() => null,
+      };
+      if (await native.refresh(descriptor.key, syncAdvance: advance) case Err(
+        :final failure,
+      )) {
         return Err(failure);
       }
     }

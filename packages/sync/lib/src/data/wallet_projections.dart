@@ -87,6 +87,13 @@ abstract interface class CatalogueFrameSource implements FrameSource {
 bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp b) =>
     a != null && identical(a.grant, b.grant) && a.generation == b.generation;
 
+/// The last committed total mapped under one catalogue, at its own stamp.
+typedef _Financial = ({
+  WalletCatalogueStamp catalogue,
+  WalletRevision stamp,
+  BigInt totalSat,
+});
+
 /// The published values of every wallet in this isolate.
 ///
 /// A slot holds one immutable frame. Publication builds the whole frame, then
@@ -104,6 +111,10 @@ final class WalletProjections {
   final _slots = <WalletKey, _Slot>{};
   final WalletCatalogueSignal? catalogueSignal;
   final WalletCatalogPort? Function(WalletCatalogueStamp)? bindCatalogue;
+
+  /// Called when an exact catalogue frame installs a different financial
+  /// tuple. Wake-ups carry no value: readers recheck currency themselves.
+  final void Function(WalletKey)? onFinancial;
   final _pendingReads = <Future<void>>{};
   late final StreamSubscription<WalletRevisionState> _subscription;
   late final StreamSubscription<void> _freezeSubscription;
@@ -117,6 +128,7 @@ final class WalletProjections {
     required this.freezes,
     this.catalogueSignal,
     this.bindCatalogue,
+    this.onFinancial,
   }) {
     _subscription = changes.listen(_changed);
     // A freeze change republishes coins without reloading any wallet.
@@ -165,11 +177,11 @@ final class WalletProjections {
           stamp) {
         return const Err(SyncBusyFailure());
       }
-      slot.financial = (
+      _retain(slot, key, (
         catalogue: catalogue,
         stamp: stamp,
         totalSat: (balance as Ok<BigInt, SyncFailure>).value,
-      );
+      ));
       return Ok(stamp);
     });
     slot.tail = run.then<void>((_) {}, onError: (Object _, StackTrace _) {});
@@ -277,7 +289,7 @@ final class WalletProjections {
     if (!currentCatalogue()) return const Err(SyncClosedFailure());
     switch (result) {
       case Err(:final failure):
-        _fail(slot, failure);
+        _fail(slot, failure, invalidating: failure is! SyncBusyFailure);
         return Err(failure);
       case Ok(value: (:final frame, :final admitted)):
         // Exact only when the reader admitted this revision and it is still
@@ -312,12 +324,17 @@ final class WalletProjections {
             catalogue != null &&
             bound != null &&
             source is CatalogueFrameSource) {
-          slot.financial = (
+          _retain(slot, key, (
             catalogue: catalogue,
             stamp: frame.revision,
             totalSat: frame.balances.totalSat,
-          );
-        } else {
+          ));
+        } else if (catalogue != null &&
+            !_sameCatalogue(slot.financial?.catalogue, catalogue)) {
+          // Only a frame mapped under a different catalogue proves this total
+          // wrong. A frame the reader could not admit, or one mapped for
+          // another revision, still leaves the committed total displayable at
+          // its own stamp until a proven frame replaces it.
           slot.financial = null;
         }
         if (!identical(frame, slot.frame)) _publish(key, slot, frame);
@@ -369,11 +386,26 @@ final class WalletProjections {
     }
   }
 
-  void _fail(_Slot slot, SyncFailure failure) {
-    slot.epoch++;
+  /// Installs the displayable total and wakes display readers only when the
+  /// catalogue, stamp or amount actually changed.
+  void _retain(_Slot slot, WalletKey key, _Financial value) {
+    final previous = slot.financial;
+    slot.financial = value;
+    final changed =
+        previous == null ||
+        previous.stamp != value.stamp ||
+        previous.totalSat != value.totalSat ||
+        !_sameCatalogue(previous.catalogue, value.catalogue);
+    if (changed) onFinancial?.call(key);
+  }
+
+  void _fail(_Slot slot, SyncFailure failure, {bool invalidating = true}) {
+    // A busy answer proves nothing about the commit: it keeps the total
+    // retained for its stamp.
+    if (invalidating) slot.epoch++;
     slot.frame = null;
     slot.frameCatalogue = null;
-    slot.financial = null;
+    if (invalidating) slot.financial = null;
     slot.failure = failure;
     slot.derived.clear();
     slot.deriveFailures.clear();

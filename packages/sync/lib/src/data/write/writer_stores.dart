@@ -105,6 +105,37 @@ final class ForegroundStores {
   /// Every state this isolate commits or reads, for all wallets.
   Stream<WalletRevisionState> get changes => _revisions.changes;
 
+  /// The last committed state, also while only a sync is pending at that
+  /// stamp. For display only: it never admits a spend, ownership or exact
+  /// revision read. Every other intent, a tombstone and a deleted state are
+  /// refused exactly as [retainedRevision] refuses them.
+  @internal
+  Result<WalletRevisionState, SyncFailure> retainedDisplayRevision(
+    WalletKey key,
+  ) {
+    if (_closed || _recovering) return const Err(SyncClosedFailure());
+    try {
+      final record = _store.record(key);
+      if (record == null || record.state.lifecycle == WalletLifecycle.deleted) {
+        return const Err(SyncNotFoundFailure());
+      }
+      final intent = record.intent;
+      if (intent != null && intent != WriteIntent.sync) {
+        return const Err(SyncBusyFailure());
+      }
+      if (intent == null && record.state.lifecycle != WalletLifecycle.active) {
+        return const Err(SyncBusyFailure());
+      }
+      return Ok(record.state);
+    } on SqliteException catch (error) {
+      return Err(
+        error.resultCode == 5
+            ? const SyncBusyFailure()
+            : const SyncStorageFailure(),
+      );
+    }
+  }
+
   /// Revision metadata was quarantined: adopt existing native stores only,
   /// then call [completeRecovery] once every catalog wallet has an outcome.
   /// No Bitcoin spend is admitted meanwhile.

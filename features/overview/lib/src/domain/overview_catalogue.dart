@@ -51,10 +51,14 @@ final class OverviewCatalogueRow {
     this._receipt,
   );
 
-  /// An old row can outlive an event. Neither accessor returns stale money.
+  /// Display only: the last committed amount, which stays readable while a
+  /// sync is pending at this row's own stamp.
   BigInt? get balanceSat => _owner._read(this);
+
+  /// Strict: an exact committed receipt. Null while its amount is only
+  /// displayable, so nothing hands an unproven revision to a caller.
   WalletRevision? get revision =>
-      balanceSat == null ? null : _receipt?.revision;
+      _owner._readCommitted(this) == null ? null : _receipt?.revision;
 
   /// Membership is independent of whether a financial receipt is available.
   bool get isCurrent =>
@@ -131,7 +135,15 @@ final class OverviewCatalogue {
     );
   }
 
-  BigInt? _read(OverviewCatalogueRow row) {
+  BigInt? _read(OverviewCatalogueRow row) => _readWith(row, _balances.read);
+
+  BigInt? _readCommitted(OverviewCatalogueRow row) =>
+      _readWith(row, _balances.readCommitted);
+
+  BigInt? _readWith(
+    OverviewCatalogueRow row,
+    BigInt? Function(ForegroundBalanceReceipt) read,
+  ) {
     if (_closed ||
         !identical(_context, row._context) ||
         !_balances.isCurrent(row._context) ||
@@ -139,16 +151,16 @@ final class OverviewCatalogue {
       return null;
     }
     final receipt = row._receipt;
-    return receipt == null ? null : _balances.read(receipt);
+    return receipt == null ? null : read(receipt);
   }
 
-  /// Conservative handoff: require a live local receipt at the point of use.
-  /// The result is not a spend or detail-route authorization.
+  /// Conservative handoff: require a strictly committed local receipt at the
+  /// point of use. The result is not a spend or detail-route authorization.
   OverviewWalletSelection? selectLocal(OverviewCatalogueRow row) {
     final entry = row.entry;
     if (!identical(row._owner, this) ||
         entry.signer != WalletSigner.local ||
-        _read(row) == null) {
+        _readCommitted(row) == null) {
       return null;
     }
     return (key: entry.key, label: entry.label, isDefault: entry.isDefault);

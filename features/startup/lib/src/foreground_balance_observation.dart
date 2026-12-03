@@ -39,16 +39,30 @@ final class ForegroundBalanceObservation {
     WalletKey key,
   ) => isCurrent(context) ? _owner._receipts[key] : null;
 
+  /// Display only: the last committed total, also while a sync is pending at
+  /// the receipt's own stamp. Never permission to spend, own or read exactly.
   /// Re-read on every use; a second SQLite connection can invalidate a stamp
   /// without the current isolate receiving an event.
-  BigInt? read(ForegroundBalanceReceipt receipt) {
+  BigInt? read(ForegroundBalanceReceipt receipt) =>
+      _read(receipt, _owner._readForDisplay);
+
+  /// Strict: only a steadily committed receipt, installed by the latest
+  /// demand. Any event that moves the writer, a changed stamp, deletion,
+  /// repair or lock answers null until a fresh receipt is admitted.
+  BigInt? readCommitted(ForegroundBalanceReceipt receipt) =>
+      identical(_owner._strictReceipts[receipt.revision.key], receipt)
+      ? _read(receipt, _owner._readRetained)
+      : null;
+
+  BigInt? _read(
+    ForegroundBalanceReceipt receipt,
+    Result<BigInt, SyncFailure> Function(WalletCatalogueStamp, WalletRevision)?
+    read,
+  ) {
     final context = receipt._context;
     final key = receipt.revision.key;
     if (!identical(this.receipt(context, key), receipt)) return null;
-    final result = _owner._readRetained?.call(
-      context._candidate.catalogue,
-      receipt.revision,
-    );
+    final result = read?.call(context._candidate.catalogue, receipt.revision);
     return switch (result) {
       Ok(:final value) when identical(this.receipt(context, key), receipt) =>
         value,
