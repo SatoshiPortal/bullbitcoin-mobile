@@ -553,23 +553,26 @@ void main() {
     expect(find.text('EXCHANGE'), findsOneWidget);
   });
 
-  testWidgets('an unstructured descriptor does not replace the network chip', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        BullPaymentTransition(
-          network: BullPaymentNetwork.lightning,
-          phase: BullPaymentPhase.sending,
-          descriptor: 'Order pending',
-          status: 'Sending',
-          onDone: () {},
+  for (final descriptor in ['Order pending', ' // ORDER', 'EXCHANGE // ']) {
+    testWidgets('descriptor "$descriptor" does not replace the network chip', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          BullPaymentTransition(
+            network: BullPaymentNetwork.lightning,
+            phase: BullPaymentPhase.sending,
+            descriptor: descriptor,
+            status: 'Sending',
+            onDone: () {},
+          ),
         ),
-      ),
-    );
-    expect(find.text('LIGHTNING'), findsOneWidget);
-    expect(find.text('ORDER PENDING'), findsNothing);
-  });
+      );
+      expect(find.text('LIGHTNING'), findsOneWidget);
+      expect(find.text('ORDER PENDING'), findsNothing);
+      expect(find.text('EXCHANGE'), findsNothing);
+    });
+  }
 
   for (final network in [
     BullPaymentNetwork.appSetup,
