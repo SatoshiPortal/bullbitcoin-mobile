@@ -535,6 +535,60 @@ void main() {
       }
     },
   );
+  test('a source without labels keeps its freeze above the new id', () async {
+    legacy(
+      empty: true,
+      sequence: null,
+      extend: (db) {
+        db.execute(
+          "INSERT INTO frozen_utxos VALUES ('$mainnet','frozen-tx',2)",
+        );
+      },
+    );
+    expect(await owner.importLegacy(source()), isA<Ok>());
+    final current = await store();
+    try {
+      final rows = await current.database
+          .customSelect('SELECT id, label, reference, spendable FROM labels')
+          .get();
+      expect(rows.single.data, {
+        'id': 1,
+        'label': '',
+        'reference': 'frozen-tx:2',
+        'spendable': 0,
+      });
+      // The freeze allocated an id the source never had: the high-water mark
+      // must cover it, or the next label would reuse id 1.
+      expect(await readLabelsSequence(current.database), 1);
+      await current.database.customStatement(
+        "INSERT INTO labels (label, reference, type) VALUES ('next','ref','tx')",
+      );
+      final next = await current.database
+          .customSelect('SELECT MAX(id) AS id FROM labels')
+          .getSingle();
+      expect(next.read<int>('id'), 2);
+    } finally {
+      await current.handle.close();
+    }
+  });
+  test('a source sequence above the imported rows is kept', () async {
+    legacy(
+      empty: true,
+      sequence: 5,
+      extend: (db) {
+        db.execute(
+          "INSERT INTO frozen_utxos VALUES ('$mainnet','frozen-tx',2)",
+        );
+      },
+    );
+    expect(await owner.importLegacy(source()), isA<Ok>());
+    final current = await store();
+    try {
+      expect(await readLabelsSequence(current.database), 5);
+    } finally {
+      await current.handle.close();
+    }
+  });
   test('valid receipt plus unknown receipt never permits replay', () async {
     legacy();
     expect(await owner.importLegacy(source()), isA<Ok>());

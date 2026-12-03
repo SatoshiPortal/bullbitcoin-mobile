@@ -194,17 +194,24 @@ final class _PreparedLabels implements PreparedOwner {
             await checkpoint?.call('import-rows');
             if (!await _freezesCopied(freezes.rows)) return false;
 
+            // A freeze can allocate ids the source never had, so the restored
+            // high-water mark covers both what the source allocated and what
+            // the destination holds: no id is ever handed out twice.
+            final allocated = await _destinationMaximum();
+            final restored = sequence == null
+                ? (allocated == 0 ? null : allocated)
+                : (sequence > allocated ? sequence : allocated);
             await store.database.customStatement(
               "DELETE FROM sqlite_sequence WHERE name = 'labels'",
             );
-            if (sequence case final value?) {
+            if (restored case final value?) {
               await store.database.customStatement(
                 "INSERT INTO sqlite_sequence (name,seq) VALUES ('labels',?)",
                 [value],
               );
             }
             await checkpoint?.call('import-sequence');
-            if (await readLabelsSequence(store.database) != sequence) {
+            if (await readLabelsSequence(store.database) != restored) {
               return false;
             }
             // A read transaction over an unchanged source is the whole proof
@@ -304,6 +311,10 @@ final class _PreparedLabels implements PreparedOwner {
 
   static int _sourceDataVersion(Database source) =>
       source.select('PRAGMA data_version').single.values.single as int;
+  Future<int> _destinationMaximum() async {
+    final row = (await store.database.customSelect(_maximumSql).get()).single;
+    return row.read<int>('maximum');
+  }
 
   Future<void> _insertRows(
     String table,
