@@ -550,6 +550,25 @@ void main() {
       find.byType(BullPaymentAnimation),
     );
     expect(animation.descriptor, 'EXCHANGE // ORDER');
+    expect(find.text('EXCHANGE'), findsOneWidget);
+  });
+
+  testWidgets('an unstructured descriptor does not replace the network chip', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        BullPaymentTransition(
+          network: BullPaymentNetwork.lightning,
+          phase: BullPaymentPhase.sending,
+          descriptor: 'Order pending',
+          status: 'Sending',
+          onDone: () {},
+        ),
+      ),
+    );
+    expect(find.text('LIGHTNING'), findsOneWidget);
+    expect(find.text('ORDER PENDING'), findsNothing);
   });
 
   for (final network in [
@@ -888,17 +907,17 @@ void main() {
       BullPaymentDirection.outgoing,
       ['Signing', 'Broadcasted', 'Confirmed'],
       1,
-      'Step 3 of 3 · Confirmed. 1 step left',
+      'Step 2 of 3 · Broadcasted. 1 step left',
     ),
     (
       const Locale('fr'),
       BullPaymentDirection.incoming,
       ['Paiement détecté', 'Confirmé'],
       0,
-      'Étape 2 sur 2 · Confirmé. 1 étape restante',
+      'Étape 1 sur 2 · Paiement détecté. 1 étape restante',
     ),
   ]) {
-    testWidgets('the $locale $direction rail announces the highlighted step', (
+    testWidgets('the $locale $direction rail announces the observed step', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
@@ -1005,20 +1024,19 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('only a proven sent milestone makes the pending headline green', (
-    tester,
-  ) async {
+  testWidgets('only success makes the on-chain headline green', (tester) async {
     const palette = PaymentAnimationPalette.standard;
-    Future<Color?> headline(BullPaymentStepState state, String title) async {
+    Future<Color?> headline(BullPaymentPhase phase, String title) async {
       await tester.pumpWidget(
         host(
           transition(
             network: BullPaymentNetwork.bitcoin,
+            phase: phase,
             status: 'Pending in the mempool',
             progress: BullPaymentProgress(
               steps: const ['Signing', 'Broadcasted', 'Confirmed'],
               completed: 1,
-              currentState: state,
+              currentState: BullPaymentStepState.broadcast,
               sentStep: 1,
             ),
           ),
@@ -1030,14 +1048,51 @@ void main() {
     }
 
     expect(
-      await headline(BullPaymentStepState.broadcast, 'PENDING IN THE MEMPOOL'),
-      palette.success,
-    );
-    expect(
-      await headline(BullPaymentStepState.active, 'PENDING IN THE MEMPOOL'),
+      await headline(BullPaymentPhase.sending, 'PENDING IN THE MEMPOOL'),
       palette.foreground,
     );
+    expect(
+      await headline(BullPaymentPhase.success, 'CONFIRMED'),
+      palette.success,
+    );
   });
+
+  for (final (phase, refund, expectedImpacts) in [
+    (BullPaymentPhase.success, null, 0),
+    (BullPaymentPhase.failed, null, 1),
+    (BullPaymentPhase.failed, BullPaymentRefund.done, 1),
+    (BullPaymentPhase.failed, BullPaymentRefund.available, 0),
+  ]) {
+    testWidgets('Bitcoin $phase/$refund impacts only with a visible badge', (
+      tester,
+    ) async {
+      var impacts = 0;
+      var done = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BullPaymentAnimation(
+            network: BullPaymentNetwork.bitcoin,
+            phase: phase,
+            progress: BullPaymentProgress(
+              steps: const ['Signing', 'Broadcasted', 'Confirmed'],
+              completed: 1,
+              refund: refund,
+            ),
+            onImpact: () => impacts++,
+            onDone: () => done++,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1499));
+      if (phase == BullPaymentPhase.failed) expect(impacts, 0);
+      await tester.pump(const Duration(milliseconds: 2));
+      expect(impacts, expectedImpacts);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(impacts, expectedImpacts);
+      expect(done, 1);
+    });
+  }
 
   testWidgets('the last status turns green only with the success phase', (
     tester,

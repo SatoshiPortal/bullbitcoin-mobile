@@ -150,7 +150,57 @@ void main() {
     }
   });
 
-  test('cube V2 fills its front face without a terminal badge', () async {
+  test(
+    'Bitcoin failure and refund draw distinct terminal cues after fading',
+    () async {
+      Future<Uint8List> failure(double t, [BullPaymentRefund? refund]) => paint(
+        BullPaymentNetwork.bitcoin,
+        BullPaymentDirection.incoming,
+        BullPaymentPhase.failed,
+        framed: true,
+        reduced: false,
+        elapsed: t,
+        refund: refund,
+      );
+      final initial = await failure(0);
+      final beforeBadge = await failure(1.5);
+      final failed = await failure(2);
+      final refunded = await failure(2, BullPaymentRefund.done);
+      final available = await failure(2, BullPaymentRefund.available);
+      int pixels(Uint8List bytes, bool Function(int, int, int) matches) {
+        var count = 0;
+        for (var y = 50; y < 245; y++) {
+          for (var x = 95; x < 305; x++) {
+            final i = (y * 336 + x) * 4;
+            if (matches(bytes[i], bytes[i + 1], bytes[i + 2])) count++;
+          }
+        }
+        return count;
+      }
+
+      bool red(int r, int g, int b) => r > 120 && r > g + 90 && r > b + 90;
+      bool white(int r, int g, int b) => r > 210 && g > 210 && b > 210;
+      bool bright(int r, int g, int b) => r > 115 && g > 115 && b > 115;
+      expect(
+        pixels(initial, bright),
+        greaterThan(pixels(beforeBadge, bright) + 100),
+      );
+      expect(pixels(beforeBadge, red), 0);
+      expect(pixels(failed, red), greaterThan(250));
+      expect(
+        pixels(failed, white),
+        greaterThan(20),
+      ); // Cross inside the red field.
+      expect(pixels(refunded, red), 0);
+      expect(
+        pixels(refunded, white),
+        greaterThan(pixels(available, white) + 250),
+      );
+      expect(pixels(available, red), 0);
+    },
+  );
+
+  test('cube V2 fills its front face without a success badge', () async {
     int greenPixels(Uint8List bytes, {bool opaque = false}) {
       final success = PaymentAnimationPalette.standard.success.toARGB32();
       var count = 0;
