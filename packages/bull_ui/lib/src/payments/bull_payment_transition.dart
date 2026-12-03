@@ -24,7 +24,8 @@ class BullPaymentTransition extends StatefulWidget {
   /// Additional translated status, shown only when it adds to the headline.
   final String? statusTag;
 
-  /// Translated descriptor supplying the network chip instead of the default.
+  /// Translated chip override in the form `NETWORK // DETAIL` (both parts nonempty).
+  /// Only the network part is shown; otherwise the chip uses the default network descriptor.
   final String? descriptor;
   final String status;
 
