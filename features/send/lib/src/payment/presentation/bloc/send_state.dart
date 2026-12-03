@@ -838,7 +838,9 @@ extension SendStateFeePercent on SendState {
 
   bool get showFeeWarning {
     final payout = lightningPayoutAmountSat;
-    if (lightningPayinAmountSat != null && payout != null) {
+    if (lightningSwap != null &&
+        lightningPayinAmountSat != null &&
+        payout != null) {
       return SwapFeePercent.isHighTotalFee(
         amountSat: payout,
         feeSat: totalSwapFees ?? 0,
