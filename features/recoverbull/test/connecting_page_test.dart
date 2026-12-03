@@ -41,7 +41,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullConnectionStepState,
         BullRecoverBullConnection;
 import 'package:bull_ui/testing.dart';
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/rendering.dart'
+    show RenderParagraph, RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1086,6 +1087,60 @@ void main() {
     expect(nextClock, findsOneWidget);
     await leave(tester);
   });
+
+  for (final (locale, label, headline) in [
+    (const Locale('en'), 'Server', 'RecoverBull Server'),
+    (const Locale('fr'), 'Serveur', 'Serveur RecoverBull'),
+  ]) {
+    testWidgets(
+      '$locale keeps the server step short without changing the probe headline',
+      (tester) async {
+        await pumpPage(
+          tester,
+          locale: locale,
+          size: const Size(320, 568),
+          pixelRatio: 1,
+          textScaler: TextScaler.linear(1.2),
+          reduced: true,
+        );
+        final semantics = tester.ensureSemantics();
+        await tester.pump();
+        expect(scene(tester).steps, hasLength(2));
+        expect(scene(tester).steps.last.label, label);
+        expect(find.text(headline), findsNothing);
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+        final text = find.text(label);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: text, matching: find.byType(RichText)),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+        final end = paragraph.getBoxesForSelection(
+          TextSelection(
+            baseOffset: label.length - 1,
+            extentOffset: label.length,
+          ),
+        );
+        expect(end.single.right, lessThanOrEqualTo(paragraph.size.width));
+        expect(tester.takeException(), isNull);
+
+        final server = _HangingServer();
+        sessions.pending.complete(Ok(server));
+        await tester.pump();
+        await tester.pump();
+        expect(scene(tester).status, headline);
+        expect(scene(tester).steps.last.label, label);
+        expect(
+          find.text(headline),
+          findsOneWidget,
+          reason: 'headline only, not a step label',
+        );
+        server.answer.complete(const Ok(null));
+        await tester.pump();
+        semantics.dispose();
+        await leave(tester);
+      },
+    );
+  }
 
   test('a ready route survives a directory refresh without blockage', () async {
     build();

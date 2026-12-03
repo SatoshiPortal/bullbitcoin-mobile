@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _steps = <BullConnectionStep>[
   (label: 'Tor Network', status: 'Ready', state: .done),
-  (label: 'RecoverBull Server', status: 'Connecting', state: .active),
+  (label: 'Server', status: 'Connecting', state: .active),
 ];
 
 const _instructions =
@@ -67,7 +67,8 @@ void main() {
         await mount(tester, route: route);
         expect(find.byType(BullRecoverBullConnection), findsOneWidget);
         expect(find.bySemanticsLabel('Tor Network'), findsOneWidget);
-        expect(find.bySemanticsLabel('RecoverBull Server'), findsOneWidget);
+        expect(find.bySemanticsLabel('Server'), findsOneWidget);
+        expect(find.bySemanticsLabel('RecoverBull Server'), findsNothing);
         expect(find.textContaining('countdown'), findsNothing);
         expect(find.textContaining('payment'), findsNothing);
         expect(find.textContaining(RegExp(r'BTC|USD|sat\b')), findsNothing);
