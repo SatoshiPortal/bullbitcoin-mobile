@@ -173,7 +173,7 @@ void _recoverBullOnion(
   final live = phase == BullPaymentPhase.sending;
   final serverFailure = steps.failed == 1;
   final torFailure = steps.failed == 0;
-  const cy = 334.0, serverY = 204.0, deviceY = 452.0, hub = 8.0;
+  const cy = 334.0, serverY = 204.0, deviceY = 448.0, hub = 8.0;
   const run = .5, band = 2.5, tooth = 2.5, gap = 12.0;
   const x = 224.0;
   const center = Offset(x, cy);
@@ -506,7 +506,7 @@ void _recoverBullOnion(
   square(led, 8, _stroke(serverColor, 1.4));
 
   if (success) {
-    final key = ((terminal - run - 1.4) / .6).clamp(0.0, 1.0);
+    final key = ((terminal - run - 1.4) / .44).clamp(0.0, 1.0);
     if (key > 0) {
       final at = key == 1
           ? center

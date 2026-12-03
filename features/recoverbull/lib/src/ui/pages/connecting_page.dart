@@ -142,7 +142,9 @@ class _ConnectingPageState extends State<ConnectingPage> {
     }
     _finale ??= Timer(BullRecoverBullConnection.finaleDuration, () {
       _finale = null;
-      _finaleReady = true;
+      // Paint the resolved pose in the handoff frame even if the ticker was
+      // muted or missed frames. The navigation never waits for the painter.
+      setState(() => _finaleReady = true);
       _syncHandoff();
     });
   }
@@ -215,6 +217,7 @@ class _ConnectingPageState extends State<ConnectingPage> {
                           ),
                         _ConnectionBody(
                           attempt: _attempt,
+                          settleFinale: _finaleReady,
                           state: state,
                           evidence: _evidence,
                           diagnosticSettled: _diagnosticSettled,
@@ -236,6 +239,7 @@ class _ConnectingPageState extends State<ConnectingPage> {
 
 class _ConnectionBody extends StatelessWidget {
   final int attempt;
+  final bool settleFinale;
   final VaultFlowState state;
   final RecoverBullConnectionEvidence evidence;
   final bool diagnosticSettled;
@@ -244,6 +248,7 @@ class _ConnectionBody extends StatelessWidget {
 
   const _ConnectionBody({
     required this.attempt,
+    required this.settleFinale,
     required this.state,
     required this.evidence,
     required this.diagnosticSettled,
@@ -311,6 +316,7 @@ class _ConnectionBody extends StatelessWidget {
           child: BullRecoverBullConnection(
             key: ValueKey(attempt),
             pose: projection.pose,
+            settleFinale: settleFinale,
             route: projection.route,
             steps: labels,
             status: status,

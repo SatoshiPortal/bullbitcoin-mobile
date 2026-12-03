@@ -16,6 +16,9 @@ export 'payment_scenes.dart'
 /// connection, measure its deadline, or control navigation.
 class BullRecoverBullConnection extends StatefulWidget {
   static const finaleDuration = Duration(milliseconds: 2500);
+  // Leave time to paint the resolved pose before the owner's wall deadline,
+  // even though the first ticker callback need not advance the animation.
+  static const _finaleSeconds = 2.35;
 
   final BullConnectionPose pose;
   final BullConnectionRoute route;
@@ -28,6 +31,7 @@ class BullRecoverBullConnection extends StatefulWidget {
   final String? detail;
   final String? progressLabel;
   final String? time;
+  final bool settleFinale;
 
   const BullRecoverBullConnection({
     super.key,
@@ -42,6 +46,7 @@ class BullRecoverBullConnection extends StatefulWidget {
     this.detail,
     this.progressLabel,
     this.time,
+    this.settleFinale = false,
   });
 
   @override
@@ -92,7 +97,9 @@ class _BullRecoverBullConnectionState extends State<BullRecoverBullConnection>
     final moves = switch (widget.pose) {
       BullConnectionPose.searching => widget.route != .neutral,
       BullConnectionPose.probing => true,
-      BullConnectionPose.connected => _frame.terminal < _finaleSeconds,
+      BullConnectionPose.connected =>
+        !widget.settleFinale &&
+            _frame.terminal < BullRecoverBullConnection._finaleSeconds,
       BullConnectionPose.idle ||
       BullConnectionPose.held ||
       BullConnectionPose.failed => false,
@@ -108,19 +115,17 @@ class _BullRecoverBullConnectionState extends State<BullRecoverBullConnection>
     }
   }
 
-  static final _finaleSeconds =
-      BullRecoverBullConnection.finaleDuration.inMilliseconds / 1000;
-
   void _tick(Duration now) {
+    const finaleSeconds = BullRecoverBullConnection._finaleSeconds;
     final seconds = (now - (_lastTick ?? now)).inMicroseconds / 1e6;
     _lastTick = now;
     if (widget.pose == .connected) {
-      _frame.terminal = (_frame.terminal + seconds).clamp(0.0, _finaleSeconds);
+      _frame.terminal = (_frame.terminal + seconds).clamp(0.0, finaleSeconds);
     } else {
       _frame.search += seconds;
     }
     _frame.repaint();
-    if (_frame.terminal >= _finaleSeconds) _syncTicker();
+    if (_frame.terminal >= finaleSeconds) _syncTicker();
   }
 
   @override
@@ -158,6 +163,7 @@ class _BullRecoverBullConnectionState extends State<BullRecoverBullConnection>
                       filterPlate: widget.filterPlate,
                       still:
                           _reduced ||
+                          widget.pose == .connected && widget.settleFinale ||
                           widget.pose == .idle ||
                           widget.pose == .searching &&
                               widget.route == .neutral ||
@@ -287,20 +293,24 @@ class _ConnectionPainter extends CustomPainter {
   }) : super(repaint: frame);
 
   @override
-  void paint(Canvas canvas, Size size) => paintRecoverBullConnection(
-    canvas,
-    size,
-    pose: pose,
-    route: route,
-    steps: steps,
-    filterPlate: filterPlate,
-    still: still,
-    search: still && (pose == .searching || pose == .probing)
-        ? 0
-        : frame.search,
-    terminal: still && pose == .connected ? 3 : frame.terminal,
-    palette: palette,
-  );
+  void paint(Canvas canvas, Size size) {
+    const end = BullRecoverBullConnection._finaleSeconds;
+    final resolved = pose == .connected && (still || frame.terminal >= end);
+    paintRecoverBullConnection(
+      canvas,
+      size,
+      pose: pose,
+      route: route,
+      steps: steps,
+      filterPlate: filterPlate,
+      still: still || resolved,
+      search: still && (pose == .searching || pose == .probing)
+          ? 0
+          : frame.search,
+      terminal: resolved ? end : frame.terminal,
+      palette: palette,
+    );
+  }
 
   @override
   bool shouldRepaint(_ConnectionPainter oldDelegate) =>
