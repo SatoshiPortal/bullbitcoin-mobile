@@ -21,7 +21,10 @@ class BdkFacade {
     }
   }
 
-  static Future<bdk.Wallet> createPublicWallet(WalletModel walletModel) async {
+  static Future<bdk.Wallet> createPublicWallet(
+    WalletModel walletModel, {
+    bool recreateOnError = true,
+  }) async {
     if (walletModel is! PublicBdkWalletModel) {
       throw ArgumentError('Wallet must be of type PublicBdkWalletModel');
     }
@@ -44,14 +47,15 @@ class BdkFacade {
 
     // Get the database path based on the wallet's id for uniqueness and in hex
     // to ensure it's a valid filename
-    final dbPath = await _getDbPath(walletModel.hexId);
+    final dbPath = await walletDatabasePath(walletModel.hexId);
     final dbFile = File(dbPath);
 
+    final exists = await dbFile.exists();
     try {
       final dbPersister = bdk.Persister.newSqlite(path: dbPath);
 
       // Use load if database (wallet) exists, otherwise create new
-      final wallet = await dbFile.exists()
+      final wallet = exists
           ? bdk.Wallet.load(
               descriptor: external,
               changeDescriptor: internal,
@@ -68,6 +72,7 @@ class BdkFacade {
 
       return wallet;
     } catch (e) {
+      if (!recreateOnError) rethrow;
       // If there's any error (corrupted db, etc.), delete and recreate
       if (await dbFile.exists()) {
         await dbFile.delete();
@@ -142,7 +147,7 @@ class BdkFacade {
     }
 
     // Get the database path
-    final dbPath = await _getDbPath(walletModel.hexId);
+    final dbPath = await walletDatabasePath(walletModel.hexId);
     final dbFile = File(dbPath);
 
     try {
@@ -186,7 +191,7 @@ class BdkFacade {
     bdk.Wallet bdkWallet,
     String walletIdHex,
   ) async {
-    final dbPath = await _getDbPath(walletIdHex);
+    final dbPath = await walletDatabasePath(walletIdHex);
     final persister = bdk.Persister.newSqlite(path: dbPath);
     try {
       bdkWallet.persist(persister: persister);
@@ -195,7 +200,7 @@ class BdkFacade {
     }
   }
 
-  static Future<String> _getDbPath(String walletIdHex) async {
+  static Future<String> walletDatabasePath(String walletIdHex) async {
     final dir = await getApplicationDocumentsDirectory();
     // Add since bdk_dart might not migrate old bdk_flutter db we suffix the db name with `_bdk_dart` to avoid conflicts
     return '${dir.path}/${'${walletIdHex}_bdk_dart'}';
@@ -203,14 +208,14 @@ class BdkFacade {
 
   static Future<BdkElectrumCache?> openElectrumCache(String walletIdHex) async {
     try {
-      return BdkElectrumCache.open(await _getDbPath(walletIdHex));
+      return BdkElectrumCache.open(await walletDatabasePath(walletIdHex));
     } on Exception {
       return null;
     }
   }
 
   static Future<void> delete(WalletModel walletModel) async {
-    final dbPath = await _getDbPath(walletModel.hexId);
+    final dbPath = await walletDatabasePath(walletModel.hexId);
     final dbFile = File(dbPath);
 
     if (!await dbFile.exists()) {

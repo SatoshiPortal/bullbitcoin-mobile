@@ -815,12 +815,41 @@ class BdkWalletDatasource {
     return allOutputs.whereType<BitcoinTransactionOutputModel>().toList();
   }
 
+  Future<Set<Outpoint>> transactionInputs(
+    String txid, {
+    required WalletModel wallet,
+  }) async {
+    final native = await BdkFacade.createWallet(wallet);
+    try {
+      final original = native.getTx(txid: bdk.Txid.fromString(hex: txid));
+      if (original == null) throw StateError('Missing original transaction');
+      return {
+        for (final input in original.transaction.input())
+          (
+            txId: input.previousOutput.txid.toString(),
+            vout: input.previousOutput.vout,
+          ),
+      };
+    } finally {
+      native.dispose();
+    }
+  }
+
   Future<String> createUnsignedReplaceByFeePsbt({
+    required Set<Outpoint> excluded,
     required String txid,
     required RelativeFee feeRate,
     required WalletModel wallet,
   }) async {
     final bdkWallet = await BdkFacade.createWallet(wallet);
+    for (final input in excluded) {
+      bdkWallet.lockOutpoint(
+        outpoint: bdk.OutPoint(
+          txid: bdk.Txid.fromString(hex: input.txId),
+          vout: input.vout,
+        ),
+      );
+    }
     // BumpFeeTxBuilder is rate-only by BDK design (BIP-125 requires a
     // higher rate, not absolute, to replace). We hit it with sat/kwu so
     // sub-1 sat/vByte bumps survive without precision loss.

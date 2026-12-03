@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:primitives/primitives.dart' show Outpoint;
+
 import 'package:bb_mobile/core/fees/domain/fees_entity.dart';
 import 'package:bb_mobile/core/seed/data/datasources/seed_datasource.dart';
 import 'package:bb_mobile/core/seed/data/models/seed_model.dart';
@@ -130,7 +132,10 @@ class BitcoinWalletRepository implements BitcoinSendPort {
 
   Future<String> signPsbt(String psbt, {required String walletId}) async {
     final wallet = await getPrivateWallet(walletId: walletId);
-    final signedPsbt = await _bdkWallet.signPsbt(wallet: wallet, psbt);
+    final signedPsbt = await _frozenUtxos.signIfSpendable(
+      psbt,
+      () => _bdkWallet.signPsbt(wallet: wallet, psbt),
+    );
     return signedPsbt;
   }
 
@@ -294,6 +299,7 @@ class BitcoinWalletRepository implements BitcoinSendPort {
     required String walletId,
     required String txid,
     required RelativeFee newFeeRate,
+    required Set<Outpoint> excluded,
   }) async {
     final signatureStatus = await getTransactionSignatureStatus(
       walletId: walletId,
@@ -313,11 +319,19 @@ class BitcoinWalletRepository implements BitcoinSendPort {
     }
     final wallet = await getPrivateWallet(walletId: walletId);
     final psbt = await _bdkWallet.createUnsignedReplaceByFeePsbt(
+      excluded: excluded,
       wallet: wallet,
       txid: txid,
       feeRate: newFeeRate,
     );
-    final signedPsbt = await signPsbt(psbt, walletId: walletId);
-    return signedPsbt;
+    final originalInputs = await _bdkWallet.transactionInputs(
+      txid,
+      wallet: wallet,
+    );
+    return _frozenUtxos.signIfSpendable(
+      psbt,
+      () => _bdkWallet.signPsbt(psbt, wallet: wallet),
+      originalInputs: originalInputs,
+    );
   }
 }

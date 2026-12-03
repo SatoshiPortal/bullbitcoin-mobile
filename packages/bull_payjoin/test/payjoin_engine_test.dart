@@ -191,6 +191,7 @@ void main() {
     transactions = _MockTransactionPort();
     labels = _MockLabelsPort();
     wallet = _MockWalletPort();
+    when(() => wallet.frozenOutpoints()).thenAnswer((_) async => {});
     requests = StreamController<PayjoinReceiverModel>.broadcast();
     when(() => pdk.requestsForReceivers).thenAnswer((_) => requests.stream);
     when(() => pdk.proposalsForSenders).thenAnswer((_) => const Stream.empty());
@@ -611,6 +612,7 @@ void main() {
           ),
         ).thenAnswer((_) async {});
         final wallet = _MockWalletPort();
+        when(() => wallet.frozenOutpoints()).thenAnswer((_) async => {});
         when(
           () => wallet.spendableUtxos(
             walletId: any(named: 'walletId'),
@@ -789,7 +791,7 @@ void main() {
   });
 
   test(
-    'publishing a proposal gates manual fallback across fresh reads',
+    'receiver proposes available inputs and gates manual fallback',
     () async {
       final model = receiver(
         originalTransaction: Uint8List.fromList([1, 2, 3]),
@@ -804,7 +806,11 @@ void main() {
       registerFallbackValue(<PayjoinInputPairModel>[]);
       registerFallbackValue((Outpoint _) => true);
       registerFallbackValue((Uint8List _) => true);
-      registerFallbackValue((String psbt) => psbt);
+      registerFallbackValue((String psbt) async => psbt);
+      when(
+        () => wallet.frozenOutpoints(),
+      ).thenAnswer((_) async => {(txId: 'frozen-wallet-utxo', vout: 1)});
+      await local.storeSender(expiredSender());
       when(
         () => wallet.spendableUtxos(
           walletId: model.walletId,
@@ -812,12 +818,17 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => [
-          PayjoinUtxo(
-            outpoint: (txId: 'wallet-utxo', vout: 0),
-            value: Sats.fromInt(100000),
-            scriptPubkey: Uint8List.fromList([0, 20]),
-            confirmed: true,
-          ),
+          for (final outpoint in [
+            (txId: 'wallet-utxo', vout: 0),
+            (txId: 'frozen-wallet-utxo', vout: 1),
+            (txId: '11' * 32, vout: 0),
+          ])
+            PayjoinUtxo(
+              outpoint: outpoint,
+              value: Sats.fromInt(100000),
+              scriptPubkey: Uint8List.fromList([0, 20]),
+              confirmed: true,
+            ),
         ],
       );
       when(
@@ -845,8 +856,9 @@ void main() {
         ),
       ).thenAnswer(
         (_) async =>
-            (String psbt) => psbt,
+            (String psbt) async => psbt,
       );
+      final passed = <Outpoint>[];
       when(
         () => pdk.proposePayjoin(
           receiverModel: any(named: 'receiverModel'),
@@ -855,12 +867,20 @@ void main() {
           inputPairs: any(named: 'inputPairs'),
           processPsbt: any(named: 'processPsbt'),
         ),
-      ).thenAnswer((_) async => proposal);
+      ).thenAnswer((call) async {
+        final candidates =
+            call.namedArguments[#inputPairs] as List<PayjoinInputPairModel>;
+        passed.addAll(
+          candidates.map((input) => (txId: input.txId, vout: input.vout)),
+        );
+        return proposal;
+      });
       final proposed = engine.payjoinStream.firstWhere(
         (session) => session.status == internal.PayjoinStatus.proposed,
       );
       requests.add(model);
       await proposed.timeout(const Duration(seconds: 5));
+      expect(passed, [(txId: 'wallet-utxo', vout: 0)]);
       final until = engine.receiverFallbackAvailableAt(model.id);
       if (until == null) fail('no sender wait recorded for the session');
       expect(
@@ -880,6 +900,60 @@ void main() {
         () => blockchain.broadcastTransaction(
           network: any(named: 'network'),
           transaction: any(named: 'transaction'),
+        ),
+      );
+    },
+  );
+
+  test(
+    'when every receiver input is frozen only the original transaction is broadcast',
+    () async {
+      final original = Uint8List.fromList([1, 2, 3]);
+      final model = receiver(
+        originalTransaction: original,
+        originalTransactionId: 'original-tx',
+      );
+      await local.storeReceiver(model);
+      const coin = (txId: 'receiver-coin', vout: 1);
+      when(() => wallet.frozenOutpoints()).thenAnswer((_) async => {coin});
+      when(
+        () => wallet.spendableUtxos(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer(
+        (_) async => [
+          PayjoinUtxo(
+            outpoint: coin,
+            value: Sats.fromInt(100000),
+            scriptPubkey: Uint8List.fromList([0, 20]),
+            confirmed: true,
+          ),
+        ],
+      );
+      when(
+        () => blockchain.broadcastTransaction(
+          network: BitcoinNetwork.testnet,
+          transaction: any(named: 'transaction'),
+        ),
+      ).thenAnswer((_) async {});
+      final fallback = engine.payjoinStream.firstWhere(
+        (session) => session.status == internal.PayjoinStatus.aborted,
+      );
+      requests.add(model);
+      await fallback.timeout(const Duration(seconds: 5));
+      final broadcast = verify(
+        () => blockchain.broadcastTransaction(
+          network: BitcoinNetwork.testnet,
+          transaction: captureAny(named: 'transaction'),
+        ),
+      ).captured.single;
+      expect(broadcast, original);
+      expect((await local.fetchReceiver(model.id))?.proposalPsbt, isNull);
+      verifyNever(
+        () => wallet.createPsbtProcessor(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
         ),
       );
     },

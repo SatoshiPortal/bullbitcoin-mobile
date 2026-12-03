@@ -1724,10 +1724,13 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     List<api.PayjoinUtxo> unspentUtxos,
   ) {
     return _utxoSelectionLock.synchronized(() async {
-      final lockedUtxos = await getUtxosFrozenByOngoingPayjoins();
+      final excluded = <primitives.Outpoint>{
+        ...await getUtxosFrozenByOngoingPayjoins(),
+        ...await _wallet.frozenOutpoints(),
+      };
       final inputPairs = _filterAvailableUtxos(
         unspentUtxos,
-        lockedUtxos,
+        excluded,
         requestedAmountSat: payjoin.amountSat,
       );
 
@@ -1853,15 +1856,11 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// detect, while the RBF argument still holds.
   List<PayjoinInputPairModel> _filterAvailableUtxos(
     List<api.PayjoinUtxo> unspent,
-    List<({String txId, int vout})> locked, {
+    Set<primitives.Outpoint> excluded, {
     required int? requestedAmountSat,
   }) {
     final candidates = unspent
-        .where(
-          (u) => !locked.any(
-            (l) => l.txId == u.outpoint.txId && l.vout == u.outpoint.vout,
-          ),
-        )
+        .where((u) => !excluded.contains(u.outpoint))
         .toList();
     final confirmed = candidates.where((u) => u.confirmed).toList();
     final preferConfirmed = requestedAmountSat == null
