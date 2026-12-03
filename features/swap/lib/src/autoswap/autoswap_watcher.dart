@@ -84,6 +84,9 @@ class AutoswapWatcher {
     ) =>
       'fee ${feePercent.toStringAsFixed(2)}% is above the '
           '${thresholdPercent.toStringAsFixed(2)}% ceiling',
+    AutoswapProviderFeeTooHighFailure(:final feePercent) =>
+      'swap provider fee ${feePercent.toStringAsFixed(2)}% is above the '
+          '${SwapFeePercent.highProviderFeePercent}% ceiling',
     AutoswapInsufficientBalanceFailure(:final requiredThresholdSats?) =>
       'balance is below the trigger of $requiredThresholdSats sats',
     // Raised without a threshold when fees eat the whole excess.

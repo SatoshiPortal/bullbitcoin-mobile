@@ -789,5 +789,75 @@
   "swapHomeBitcoinToLightning": "BTC → Lightning",
   "@swapHomeBitcoinToLightning": {
     "description": "Swap type on the home notice for a swap in progress, naming what is swapped into what"
+  },
+  "swapHighProviderFeeWarning": "Swap provider fee is high",
+  "@swapHighProviderFeeWarning": {
+    "description": "Warning title when the swap provider's own fee is above 1%"
+  },
+  "swapHighProviderFeeWarningDescription": "The swap provider charges {feePercent}% of the amount, more than usual.",
+  "@swapHighProviderFeeWarningDescription": {
+    "description": "Warning message showing the swap provider fee as a percentage of the amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "swapHighFeeWarning": "High fee warning",
+  "@swapHighFeeWarning": {
+    "description": "Warning title for high total swap fees"
+  },
+  "swapHighFeeWarningDescription": "Total fee is {feePercent}% of the amount you are sending",
+  "@swapHighFeeWarningDescription": {
+    "description": "Warning message showing the total fee as a percentage of the amount sent",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "swapRescueProviderLockupLabel": "Locked for you",
+  "@swapRescueProviderLockupLabel": {
+    "description": "Rescue details row: the amount the swap provider locked on chain for the user"
+  },
+  "swapRescueOwnLockupLabel": "You locked",
+  "@swapRescueOwnLockupLabel": {
+    "description": "Rescue details row: the amount the user locked on chain"
+  },
+  "swapRescueLockupNotVisible": "Not visible yet",
+  "@swapRescueLockupNotVisible": {
+    "description": "Rescue details value when no lockup is visible on chain yet"
+  },
+  "swapRescueLockupUnavailable": "Could not be read",
+  "@swapRescueLockupUnavailable": {
+    "description": "Rescue details value when the lockup amount could not be read"
+  },
+  "swapRescueAmountUnknown": "Unknown",
+  "@swapRescueAmountUnknown": {
+    "description": "Rescue details value when the swap amount is not known"
+  },
+  "swapRescueRetryLockup": "Check the amount again",
+  "@swapRescueRetryLockup": {
+    "description": "Button that reads the lockup amount again on the rescue details screen"
+  },
+  "swapRescueShortLockupWarning": "Amount is lower than expected",
+  "@swapRescueShortLockupWarning": {
+    "description": "Warning title when the swap provider locked less than expected"
+  },
+  "swapRescueShortLockupWarningDescription": "The swap provider locked less than expected. Restore only if you accept receiving the amount shown.",
+  "@swapRescueShortLockupWarningDescription": {
+    "description": "Warning message on the rescue details screen when the swap provider locked less than expected"
+  },
+  "swapRescueAnywayButton": "Restore anyway",
+  "@swapRescueAnywayButton": {
+    "description": "Restore button label when the user must accept a lower amount"
+  },
+  "swapRescueUnverifiedLockupWarning": "Amount could not be checked",
+  "@swapRescueUnverifiedLockupWarning": {
+    "description": "Warning title on the rescue details screen when the user's own lockup could not be read, so the amount cannot be checked"
+  },
+  "swapRescueUnverifiedLockupWarningDescription": "Your own lockup could not be read, so the amount to receive cannot be compared with it. Restore only if the amount shown is what you expect.",
+  "@swapRescueUnverifiedLockupWarningDescription": {
+    "description": "Warning message on the rescue details screen when the amount to receive cannot be compared with what the user locked"
   }
 }

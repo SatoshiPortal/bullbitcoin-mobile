@@ -219,9 +219,32 @@ class ChainSwap {
     lbtcElectrumSettings: lbtcElectrumSettings,
   );
 
+  /// Sats in Boltz's lockup output, the one this swap claims, as the user's
+  /// own Electrum server reports it, or `None` while none is visible. Never
+  /// asks Boltz.
+  Future<BigInt?> serverLockupAmount({
+    ElectrumSettings? btcElectrumSettings,
+    ElectrumSettings? lbtcElectrumSettings,
+  }) => BullSdk.instance.api.boltzApiChainSwapChainSwapServerLockupAmount(
+    that: this,
+    btcElectrumSettings: btcElectrumSettings,
+    lbtcElectrumSettings: lbtcElectrumSettings,
+  );
+
   /// Convert instance to a JSON string.
   Future<String> toJson() =>
       BullSdk.instance.api.boltzApiChainSwapChainSwapToJson(that: this);
+
+  /// Sats in the user's own lockup output as the user's own Electrum server
+  /// reports it, or `None` while none is visible. Never asks Boltz.
+  Future<BigInt?> userLockupAmount({
+    ElectrumSettings? btcElectrumSettings,
+    ElectrumSettings? lbtcElectrumSettings,
+  }) => BullSdk.instance.api.boltzApiChainSwapChainSwapUserLockupAmount(
+    that: this,
+    btcElectrumSettings: btcElectrumSettings,
+    lbtcElectrumSettings: lbtcElectrumSettings,
+  );
 
   @override
   int get hashCode =>

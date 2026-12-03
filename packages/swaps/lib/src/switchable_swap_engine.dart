@@ -210,10 +210,22 @@ class SwitchableSwapEngine implements SwapStore, SwapResolver, BoltzSwaps {
       _boltz.restore();
 
   @override
+  Future<Result<RescueLockupAmounts, SwapsFailure>> rescueLockupAmounts(
+    RestoredSwap restored,
+  ) => _boltz.rescueLockupAmounts(restored);
+
+  @override
   Future<Result<Swap, SwapsFailure>> rescue(
     RestoredSwap restored, {
     required String walletId,
-  }) => _effect(() => _boltz.rescue(restored, walletId: walletId));
+    int? confirmedLockupSat,
+  }) => _effect(
+    () => _boltz.rescue(
+      restored,
+      walletId: walletId,
+      confirmedLockupSat: confirmedLockupSat,
+    ),
+  );
 
   // BoltzSwaps
 

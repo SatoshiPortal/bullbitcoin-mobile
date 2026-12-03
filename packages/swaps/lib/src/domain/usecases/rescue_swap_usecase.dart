@@ -19,10 +19,12 @@ class RescueSwapUsecase {
   Future<Result<Swap, SwapsFailure>> execute({
     required RestoredSwap restored,
     required String selectedWalletId,
+    int? confirmedLockupSat,
   }) async {
     final rescued = await _resolver.rescue(
       restored,
       walletId: selectedWalletId,
+      confirmedLockupSat: confirmedLockupSat,
     );
     final Swap swap;
     switch (rescued) {

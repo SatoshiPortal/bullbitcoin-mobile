@@ -238,9 +238,9 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: f5deec21fb0ac2ee507de1f683344b03f8cc92a3
-      resolved-ref: f5deec21fb0ac2ee507de1f683344b03f8cc92a3
-      url: "https://github.com/fusion44/dart_bolt11_decoder"
+      ref: "109aefa203909b9b9274020f4b7b7e368eb7c3d0"
+      resolved-ref: "109aefa203909b9b9274020f4b7b7e368eb7c3d0"
+      url: "https://github.com/SatoshiPortal/dart_bolt11_decoder"
     source: git
     version: "1.0.2"
   boolean_selector:

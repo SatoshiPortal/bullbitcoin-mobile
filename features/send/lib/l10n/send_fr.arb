@@ -303,6 +303,8 @@
   "sendRemoveRecipient": "Supprimer le destinataire",
   "sendSelectedCoinsLabel": "Pièces sélectionnées",
   "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez.",
+  "sendHighProviderFeeWarning": "Les frais du fournisseur de swaps sont élevés",
+  "sendHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude.",
   "sendClearAmountRequest": "Effacer cette demande de paiement ?",
   "sendClearAmountRequestMessage": "Plusieurs destinataires ne peuvent pas garder un montant fixé par la demande. L'adresse et le montant seront effacés."
 }
