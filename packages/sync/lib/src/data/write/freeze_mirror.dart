@@ -18,6 +18,10 @@ import 'writer_lock.dart';
 /// before coin selection; this keeps BDK's own locks in step for the wallet's
 /// other readers and for code that selects coins without the policy. Each
 /// store is opened under its writer lease, so no sync or spend can interleave.
+///
+/// A release stops at the first store it cannot open, after unlocking the
+/// stores before it. The authority replays the freezes the labels still hold,
+/// so a partial release is never accepted as an unfreeze.
 final class BdkFreezeMirror implements FreezeMirrorPort {
   final String documentsDirectory;
   final WalletCatalogPort catalog;

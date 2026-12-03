@@ -161,18 +161,33 @@ final class FreezeAuthority implements FreezePolicy {
 
   /// Releases the native locks first, then removes the labels.
   ///
-  /// An interruption or failure in between leaves the coin frozen and
-  /// excluded everywhere, never spendable on one side only.
+  /// The labels are deleted last, so a failure before that point leaves the
+  /// freeze committed there. A release that stopped after some stores, or a
+  /// labels delete that failed after a complete release, is compensated by
+  /// replaying the freezes the labels still hold: the native stores that were
+  /// released are locked again and the caller sees a failure, never a partial
+  /// unfreeze. A replay that cannot be confirmed is left to the next
+  /// reconcile, which runs before every Bitcoin spend; the labels were never
+  /// deleted, so the spend policy keeps excluding those outpoints meanwhile.
   @override
   Future<Result<PolicyRevision, SyncFailure>> unfreeze(
     List<Outpoint> outpoints,
   ) => _serial(() async {
-    if (mirror case final native?) {
-      if (await native.release(outpoints.toSet()) case Err(:final failure)) {
+    final native = mirror;
+    if (native != null) {
+      final released = await native.release(outpoints.toSet());
+      if (released case Err(:final failure)) {
+        // The release stops at the first store it cannot reach, after
+        // unlocking the stores before it. The labels still hold every
+        // freeze, so replaying them re-locks what was released.
+        await _restore(native);
         return Err(failure);
       }
     }
     if (await _store.unfreeze(outpoints) case Err(:final failure)) {
+      // The labels are unchanged and still frozen while the native locks
+      // were already released: put the freezes back before reporting.
+      if (native != null) await _restore(native);
       return Err(failure);
     }
     final revision = PolicyRevision(++_revision);
@@ -186,6 +201,23 @@ final class FreezeAuthority implements FreezePolicy {
     }
     return Ok(revision);
   });
+
+  /// Re-applies the freezes the labels still hold after a failed release.
+  ///
+  /// The labels are authoritative and untouched in this path, so replaying
+  /// them can only re-lock an outpoint that is still frozen there; it never
+  /// freezes one that was not. A replay that cannot be confirmed is retried
+  /// by the next reconcile.
+  Future<void> _restore(FreezeMirrorPort native) async {
+    final frozen = switch (await _store.readAll()) {
+      Ok(:final value) => {for (final row in value) row.outpoint},
+      // An unreadable store keeps the spend closed on its own; the last
+      // committed set is the only exact set left to replay.
+      Err() => _snapshot?.outpoints,
+    };
+    if (frozen == null || frozen.isEmpty) return;
+    await native.apply(frozen);
+  }
 
   void _publish(PolicyRevision revision, Iterable<Outpoint> outpoints) {
     _snapshot = FreezeSnapshot(revision, outpoints);
