@@ -540,7 +540,12 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
               : BullAmount(magnitude: amount, interactive: false),
           fiat: amount == null
               ? null
-              : arkFiatText(context, amount, widget.displayData?.price),
+              : arkFiatText(
+                  context,
+                  amount,
+                  widget.displayData?.price,
+                  approximate: true,
+                ),
           onBackdropTap: dismiss,
           onDone: dismiss,
         ),
