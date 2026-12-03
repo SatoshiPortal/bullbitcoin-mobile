@@ -6,6 +6,7 @@ import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/ui/ark_payment_screen.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmount,
         BullButton,
         BullInputText,
         BullPaymentTransition,
@@ -195,6 +196,18 @@ void main() {
     expect(find.byType(BullPaymentTransition), findsOneWidget);
     // The transition is the status view; the bar opens the facts beside it,
     // and never a second button detour.
+    final presentation = tester.widget<BullPaymentTransition>(
+      find.byType(BullPaymentTransition),
+    );
+    expect(
+      presentation.amount,
+      isA<BullAmount>().having(
+        (amount) => amount.magnitude,
+        'quoted net amount',
+        Sats.fromInt(900),
+      ),
+    );
+    expect(presentation.fiat, isNull);
     expect(find.text('Status'), findsOneWidget);
     expect(find.text('Details'), findsOneWidget);
     expect(find.text('View status'), findsNothing);

@@ -280,7 +280,14 @@ void main() {
         animated ? findsOneWidget : findsNothing,
       );
       expect(find.byType(AppBar), animated ? findsNothing : findsOneWidget);
-      expect(find.text('Waiting for the transaction'), findsOneWidget);
+      expect(
+        find.text(
+          animated
+              ? 'WAITING FOR THE TRANSACTION'
+              : 'Waiting for the transaction',
+        ),
+        findsOneWidget,
+      );
       status.emit(TransactionStatusState(animationsEnabled: animated));
       await tester.pump();
       expect(
@@ -321,7 +328,7 @@ void main() {
       ),
     );
     expect(polls, ['w1']);
-    expect(find.text('Waiting for the transaction'), findsOneWidget);
+    expect(find.text('WAITING FOR THE TRANSACTION'), findsOneWidget);
     expect(find.text('Could not load transaction'), findsNothing);
   });
 

@@ -18,6 +18,7 @@ import 'package:bull_ark/src/ui/ark_board_screen.dart';
 import 'package:bull_ark/src/ui/ark_review.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmount,
         BullButton,
         BullDetailsTable,
         BullFadingLinearProgress,
@@ -492,8 +493,18 @@ void main() {
     expect(rig.cubit.state, isA<ArkBoardBusy>());
     expect(find.byType(BullPaymentTransition), findsOneWidget);
     // No operation yet: the funding is being sent, not sent.
-    expect(find.textContaining('Sending funding'), findsWidgets);
+    expect(find.text('SENDING FUNDING'), findsOneWidget);
     expect(find.textContaining('Funding sent'), findsNothing);
+    expect(
+      tester
+          .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
+          .amount,
+      isA<BullAmount>().having(
+        (amount) => amount.magnitude,
+        'funding amount',
+        Sats.fromInt(1000),
+      ),
+    );
     expect(find.text('Confirm board'), findsNothing);
     // A backdrop tap only hides the presentation; the review stays locked.
     await tester.tapAt(const Offset(100, 100));

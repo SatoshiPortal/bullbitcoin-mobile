@@ -5,6 +5,7 @@ import 'package:bull_ark/src/ui/ark_exit_steps.dart';
 import 'package:bull_ark/src/ui/ark_exits_screen.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmount,
         BullButton,
         BullDetailsTable,
         BullDetailsTableItem,
@@ -611,6 +612,16 @@ void main() {
       await tester.pump();
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
+      expect(
+        tester
+            .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
+            .amount,
+        isA<BullAmount>().having(
+          (amount) => amount.magnitude,
+          'exit amount',
+          Sats.fromInt(1234),
+        ),
+      );
       expect(find.byType(BullPaymentViewSwitch), findsOneWidget);
       expect(find.byType(ArkExitSteps), findsNothing);
       expect(find.text('Done'), findsNothing);

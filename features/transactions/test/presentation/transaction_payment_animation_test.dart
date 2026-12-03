@@ -63,6 +63,9 @@ void main() {
       expect(pending.progress.steps, ['Signing', 'Broadcasted', 'Confirmed']);
       expect(pending.progress.completed, 1);
       expect(pending.progress.currentState, BullPaymentStepState.broadcast);
+      expect(pending.progress.sentStep, 1);
+      expect(pending.progress.hasReachedSent, isTrue);
+      expect(pending.amountSat, 1000);
       expect(pending.status, 'Pending in the mempool');
 
       final confirmed = transactionPaymentAnimation(
@@ -87,6 +90,9 @@ void main() {
       )!;
       expect(fr.progress.steps, ['Paiement détecté', 'Confirmé']);
       expect(pending.progress.completed, 0);
+      expect(pending.progress.sentStep, 0);
+      expect(pending.progress.hasReachedSent, isTrue);
+      expect(pending.amountSat, 1000);
       expect(pending.phase, BullPaymentPhase.sending);
       final confirmed = transactionPaymentAnimation(
         state(
@@ -144,6 +150,8 @@ void main() {
         labels,
       )!;
       expect(animation.network, BullPaymentNetwork.boltz);
+      expect(animation.progress.sentStep, isNull);
+      expect(animation.amountSat, isNull); // No amount in the invoice fixture.
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
         'Sending lockup',
@@ -160,6 +168,7 @@ void main() {
       final waiting = transactionPaymentAnimation(state(transaction), labels)!;
       expect(waiting.progress.steps.last, 'Confirmed');
       expect(waiting.phase, BullPaymentPhase.sending);
+      expect(waiting.amountSat, 1000);
       final done = transactionPaymentAnimation(
         state(transaction),
         labels,
@@ -207,6 +216,7 @@ void main() {
         labels,
       )!;
       expect(broadcast.network, BullPaymentNetwork.payjoin);
+      expect(broadcast.amountSat, 50000);
       expect(broadcast.direction, BullPaymentDirection.outgoing);
       expect(broadcast.progress.completed, 2);
       expect(broadcast.phase, BullPaymentPhase.sending);
@@ -378,6 +388,8 @@ void main() {
       )!;
       expect(animation.network, BullPaymentNetwork.bitcoin);
       expect(animation.direction, BullPaymentDirection.incoming);
+      expect(animation.progress.sentStep, isNull);
+      expect(animation.amountSat, 100000);
       expect(animation.progress.steps, [
         'Order placed',
         'Payout in progress',

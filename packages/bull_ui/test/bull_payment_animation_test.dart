@@ -3,7 +3,7 @@ import 'package:bull_ui/generated/l10n/bull_ui_localizations_fr.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/payments/payment_scenes.dart' show PaymentSceneText;
-import 'package:flutter/widgets.dart' show TickerMode;
+import 'package:flutter/widgets.dart' show Size, TextScaler, TickerMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show Locale, MaterialApp, MediaQueryData, Text;
@@ -71,9 +71,9 @@ void main() {
               ),
             ),
           );
-          expect(find.text('Diffusée'), findsOneWidget);
+          expect(find.text('DIFFUSÉE'), findsOneWidget);
           expect(find.text('En attente de confirmation'), findsOneWidget);
-          final headline = tester.widget<Text>(find.text('Diffusée'));
+          final headline = tester.widget<Text>(find.text('DIFFUSÉE'));
           expect(
             headline.style?.color,
             PaymentAnimationPalette.standard.success,
@@ -105,7 +105,7 @@ void main() {
         ),
       ),
     );
-    final headline = tester.widget<Text>(find.text('Refunded'));
+    final headline = tester.widget<Text>(find.text('REFUNDED'));
     expect(
       headline.style?.color,
       isNot(PaymentAnimationPalette.standard.success),
@@ -173,6 +173,66 @@ void main() {
     expect(find.text('View status'), findsNothing);
   });
 
+  testWidgets(
+    'short viewports keep text scaling and the owner action reachable',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 320));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final semantics = tester.ensureSemantics();
+      var retries = 0;
+      var back = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.dark),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(2),
+            ),
+            child: BullPaymentTransition(
+              network: BullPaymentNetwork.payjoin,
+              phase: BullPaymentPhase.failed,
+              status:
+                  'The original transaction is still available to broadcast',
+              progress: BullPaymentProgress(
+                steps: const ['Requested', 'Proposed', 'Broadcasted'],
+                completed: 1,
+                failedAt: 1,
+              ),
+              onBack: () => back++,
+              onDone: () {},
+              bottom: BullButton.secondary(
+                label: 'Retry original',
+                onPressed: () => retries++,
+              ),
+            ),
+          ),
+        ),
+      );
+      final headline = find.text(
+        'THE ORIGINAL TRANSACTION IS STILL AVAILABLE TO BROADCAST',
+      );
+      expect(MediaQuery.textScalerOf(tester.element(headline)).scale(10), 20);
+      final backButton = find.byTooltip('Back');
+      expect(tester.getSize(backButton).shortestSide, greaterThanOrEqualTo(48));
+      expect(
+        tester.getRect(find.byType(BullPaymentAnimation)).bottom,
+        lessThan(tester.getRect(find.byType(BullPaymentStepRail)).top),
+      );
+      await tester.ensureVisible(find.text('Retry original'));
+      await tester.pump();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.tap(find.bySemanticsLabel('Retry original'));
+      expect(retries, 1);
+      await tester.tap(backButton);
+      expect(back, 1);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    },
+  );
+
   testWidgets('fast completion keeps the intro then plays one terminal phase', (
     tester,
   ) async {
@@ -191,10 +251,10 @@ void main() {
     await tester.pump();
     await tester.pumpWidget(screen(BullPaymentPhase.success));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Sending'), findsOneWidget);
+    expect(find.text('SENDING'), findsOneWidget);
     expect(done, 0);
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Sent'), findsOneWidget);
+    expect(find.text('SENT'), findsOneWidget);
     for (var frame = 0; frame < 50; frame++) {
       await tester.pump(const Duration(milliseconds: 40));
     }
@@ -527,6 +587,7 @@ void main() {
   testWidgets('a refundable swap stays in progress and shows no result', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     var done = 0;
     await tester.pumpWidget(
       host(
@@ -547,10 +608,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(
-      find.text('Stopped before step 2 of 3 · Boltz locked'),
+      find.bySemanticsLabel('Stopped before step 2 of 3 · Boltz locked'),
       findsOneWidget,
     );
     expect(done, 0);
+    semantics.dispose();
   });
 
   testWidgets('a refunded swap plays one terminal result', (tester) async {
@@ -704,8 +766,8 @@ void main() {
         transition(progress: BullPaymentProgress(steps: steps, completed: 1)),
       ),
     );
-    expect(find.text('Step 2 of 3 · Boltz locked'), findsOneWidget);
-    expect(find.text('1 step left'), findsOneWidget);
+    expect(find.text('Step 2 of 3 · Boltz locked'), findsNothing);
+    expect(find.text('1 step left'), findsNothing);
     expect(
       find.bySemanticsLabel('Step 2 of 3 · Boltz locked. 1 step left'),
       findsOneWidget,
@@ -720,29 +782,38 @@ void main() {
   testWidgets('rail announces one step left in the plural form', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(progress: BullPaymentProgress(steps: steps, completed: 2)),
       ),
     );
-    expect(find.text('Step 3 of 3 · Claimed'), findsOneWidget);
-    expect(find.text('1 step left'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Step 3 of 3 · Claimed. 1 step left'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('rail is localized', (tester) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(progress: BullPaymentProgress(steps: steps, completed: 2)),
         locale: const Locale('fr'),
       ),
     );
-    expect(find.text('Étape 3 sur 3 · Claimed'), findsOneWidget);
-    expect(find.text('1 étape restante'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Étape 3 sur 3 · Claimed. 1 étape restante'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('rail reports the failed step without a remaining count', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(
@@ -756,14 +827,17 @@ void main() {
       ),
     );
     expect(
-      find.text('Stopped before step 2 of 3 · Boltz locked'),
+      find.bySemanticsLabel('Stopped before step 2 of 3 · Boltz locked'),
       findsOneWidget,
     );
-    expect(find.textContaining('left'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('left')), findsNothing);
+    semantics.dispose();
   });
 
   for (final refund in BullPaymentRefund.values) {
-    testWidgets('rail never paints a $refund refund red', (tester) async {
+    testWidgets('rail distinguishes a $refund refund from a loss', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         host(
           transition(
@@ -785,7 +859,10 @@ void main() {
             widget.color == PaymentAnimationPalette.standard.failure,
       );
       expect(find.byType(BullPaymentStepRail), findsOneWidget);
-      expect(red, findsNothing);
+      expect(
+        red,
+        refund == BullPaymentRefund.available ? findsOneWidget : findsNothing,
+      );
     });
   }
 
@@ -801,6 +878,7 @@ void main() {
   testWidgets('complete progress never plays a result before the phase', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     var done = 0;
     await tester.pumpWidget(
       host(
@@ -812,11 +890,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Complete'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Step 3 of 3 · Claimed. Complete'),
+      findsOneWidget,
+    );
     expect(done, 0);
+    semantics.dispose();
   });
 
-  testWidgets('a broadcast status is orange and never the completion', (
+  testWidgets('a broadcast without a sent milestone is live, not confirmed', (
     tester,
   ) async {
     const palette = PaymentAnimationPalette.standard;
@@ -832,17 +914,30 @@ void main() {
         ),
       ),
     );
-    final label = tester.widget<Text>(find.text('Step 2 of 3 · Broadcasted'));
-    expect(label.style?.color, palette.broadcast);
-    expect(find.text('1 step left'), findsOneWidget);
-    expect(find.text('Complete'), findsNothing);
+    final rail = find.byType(BullPaymentStepRail);
+    expect(
+      find.descendant(
+        of: rail,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Container && widget.color == palette.foreground,
+        ),
+      ),
+      findsOneWidget,
+    );
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(
+      find.bySemanticsLabel('Step 2 of 3 · Broadcasted. 1 step left'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
-  testWidgets('the headline takes the broadcast colour with the rail text', (
+  testWidgets('only a proven sent milestone makes the pending headline green', (
     tester,
   ) async {
     const palette = PaymentAnimationPalette.standard;
-    Future<Color?> headline(BullPaymentStepState state) async {
+    Future<Color?> headline(BullPaymentStepState state, String title) async {
       await tester.pumpWidget(
         host(
           transition(
@@ -851,22 +946,30 @@ void main() {
               steps: const ['Signing', 'Broadcasted', 'Confirmed'],
               completed: 1,
               currentState: state,
+              sentStep: 1,
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      return tester.widget<Text>(find.text('Sending')).style?.color;
+      return tester.widget<Text>(find.text(title)).style?.color;
     }
 
-    expect(await headline(BullPaymentStepState.broadcast), palette.broadcast);
-    expect(await headline(BullPaymentStepState.active), palette.foreground);
+    expect(
+      await headline(BullPaymentStepState.broadcast, 'BROADCASTED'),
+      palette.success,
+    );
+    expect(
+      await headline(BullPaymentStepState.active, 'SENDING'),
+      palette.foreground,
+    );
   });
 
   testWidgets('the last status turns green only with the success phase', (
     tester,
   ) async {
     const palette = PaymentAnimationPalette.standard;
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(
@@ -880,9 +983,13 @@ void main() {
         ),
       ),
     );
-    final label = tester.widget<Text>(find.text('Step 3 of 3 · Confirmed'));
+    final label = tester.widget<Text>(find.text('CONFIRMED'));
     expect(label.style?.color, palette.success);
-    expect(find.text('Complete'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Step 3 of 3 · Confirmed. Complete'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('the success phase still plays its single result', (
