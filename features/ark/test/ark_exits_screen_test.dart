@@ -10,6 +10,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTable,
         BullDetailsTableItem,
         BullBadge,
+        BullPaymentPhase,
         BullPaymentTransition,
         BullPaymentViewSwitch,
         BullRefreshIndicator,
@@ -603,6 +604,91 @@ void main() {
           view(rows: [exitRow(status: status)]),
           readAnimations: read,
         );
+
+    for (final amountsKnown in [false, true]) {
+      testWidgets(
+        'a claimed VTXO group shows only an observed amount ($amountsKnown)',
+        (tester) async {
+          const ids = ['first', 'second'];
+          final harness = Harness(
+            ArkSnapshot(
+              account: account(),
+              revision: 2,
+              observedAt: DateTime.utc(2026, 11, 16),
+              exits: ArkExitStatus.none,
+              vtxos: [
+                if (amountsKnown)
+                  for (final id in ids)
+                    ArkVtxo(
+                      id: id,
+                      amount: Sats.fromInt(1000),
+                      expiryHeight: 500,
+                      state: ArkVtxoState.exited,
+                    ),
+              ],
+              operations: [
+                ArkOperation(
+                  id: 'start',
+                  kind: ArkOperationKind.emergencyExit,
+                  status: ArkOperationStatus.pending,
+                  chainSource: Uri.parse('http://localhost:3000'),
+                  configGeneration: 1,
+                  actualIds: ids,
+                ),
+                ArkOperation(
+                  id: 'claim',
+                  kind: ArkOperationKind.claim,
+                  status: ArkOperationStatus.succeeded,
+                  chainSource: Uri.parse('http://localhost:3000'),
+                  configGeneration: 1,
+                  actualIds: ids,
+                  claimRecovery: ArkClaimRecovery(
+                    txid: 'c' * 64,
+                    destination: 'bcrt1qdestination',
+                    net: Sats.fromInt(1900),
+                    fee: Sats.fromInt(100),
+                  ),
+                ),
+              ],
+            ),
+            readAnimations: () async => true,
+          );
+          await tester.pumpWidget(app(harness.screen));
+          await tester.pumpAndSettle();
+          expect(exitRows(), findsOneWidget);
+          expect(find.text('2 VTXOs'), findsOneWidget);
+          expect(find.text('Claimed'), findsOneWidget);
+          await openDetail(tester);
+          await tester.pumpAndSettle();
+          final scene = find.byType(BullPaymentTransition);
+          final transition = tester.widget<BullPaymentTransition>(scene);
+          expect(transition.phase, BullPaymentPhase.success);
+          expect(transition.fiat, isNull);
+          expect(
+            find.descendant(of: scene, matching: find.text('0 sats')),
+            findsNothing,
+          );
+          expect(
+            find.descendant(of: scene, matching: find.text('1,900 sats')),
+            findsNothing,
+          );
+          expect(
+            find.descendant(of: scene, matching: find.text('2,000 sats')),
+            amountsKnown ? findsOneWidget : findsNothing,
+          );
+          expect(
+            transition.amount,
+            amountsKnown
+                ? isA<BullAmount>().having(
+                    (amount) => amount.magnitude,
+                    'observed total',
+                    Sats.fromInt(2000),
+                  )
+                : isNull,
+          );
+        },
+      );
+    }
 
     testWidgets('opens on the full-screen status, details one tap away', (
       tester,
