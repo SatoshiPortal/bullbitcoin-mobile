@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
+
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinLabelsPort;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -453,6 +455,86 @@ void main() {
     },
   );
 
+  test(
+    'a legacy freeze replaces its textless row and keeps annotations',
+    () async {
+      const tx = 'merged-tx';
+      legacy(
+        empty: true,
+        extend: (db) {
+          db.execute(
+            'INSERT INTO labels VALUES '
+            "(1,'','$tx:0','output','$mainnet'),"
+            "(2,'memo','$tx:0','output','$mainnet')",
+          );
+          db.execute("INSERT INTO frozen_utxos VALUES ('$mainnet','$tx',0)");
+        },
+      );
+      expect(await owner.importLegacy(source()), isA<Ok>());
+      final current = await store();
+      try {
+        final rows = await current.database
+            .customSelect(
+              'SELECT label, reference, type, origin, spendable FROM labels '
+              'ORDER BY label',
+            )
+            .get();
+        expect(rows.map((row) => row.data), [
+          {
+            'label': '',
+            'reference': '$tx:0',
+            'type': 'output',
+            'origin': mainnet,
+            'spendable': 0,
+          },
+          {
+            'label': 'memo',
+            'reference': '$tx:0',
+            'type': 'output',
+            'origin': mainnet,
+            'spendable': null,
+          },
+        ]);
+        // One freeze row, and the annotation kept its own row.
+        expect(
+          rows.where((row) => row.read<int?>('spendable') == 0),
+          hasLength(1),
+        );
+      } finally {
+        await current.handle.close();
+      }
+    },
+  );
+  test(
+    'a legacy freeze flags its annotated label and keeps the text',
+    () async {
+      const tx = 'annotated-tx';
+      legacy(
+        empty: true,
+        extend: (db) {
+          db.execute(
+            'INSERT INTO labels VALUES '
+            "(1,'rent','$tx:0','output','$mainnet')",
+          );
+          db.execute("INSERT INTO frozen_utxos VALUES ('$mainnet','$tx',0)");
+        },
+      );
+      expect(await owner.importLegacy(source()), isA<Ok>());
+      final current = await store();
+      try {
+        final rows = await current.database
+            .customSelect(
+              'SELECT label, spendable FROM labels WHERE reference = ?',
+              variables: [Variable('$tx:0')],
+            )
+            .get();
+        // The flag marks the label itself: its text and identity are kept.
+        expect(rows.single.data, {'label': 'rent', 'spendable': 0});
+      } finally {
+        await current.handle.close();
+      }
+    },
+  );
   test('valid receipt plus unknown receipt never permits replay', () async {
     legacy();
     expect(await owner.importLegacy(source()), isA<Ok>());
