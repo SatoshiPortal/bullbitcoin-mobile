@@ -202,8 +202,8 @@ dependencies:
   share_plus: ^13.3.1
   bolt11_decoder:
     git:
-      url: https://github.com/fusion44/dart_bolt11_decoder
-      ref: f5deec21fb0ac2ee507de1f683344b03f8cc92a3
+      url: https://github.com/SatoshiPortal/dart_bolt11_decoder
+      ref: 109aefa203909b9b9274020f4b7b7e368eb7c3d0
   satoshifier:
   flutter_nfc_kit: ^3.6.1
   ndef: ^0.4.0

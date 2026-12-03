@@ -17,6 +17,7 @@ import '../domain/entities/backup_inventory.dart';
 import '../domain/entities/backup_status.dart';
 import '../domain/entities/backup_summary.dart';
 import '../domain/entities/discovered_backup.dart';
+import '../domain/ports/backup_attention_port.dart';
 import '../domain/ports/backup_inventory_port.dart';
 import '../domain/ports/backup_labels_port.dart';
 import '../domain/ports/backup_secrets_port.dart';
@@ -37,6 +38,10 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   final BackupSecretsPort _secrets;
   final BackupMetadataCodec _codec;
   final Map<BackupDestination, BackupStorage> _storages;
+
+  /// Announces a claimed incident outside the journal guard. Null when the
+  /// composition shows no alert.
+  final BackupAttentionPort? _attention;
 
   /// The failures of the last automatic run, per view: a failure is logged
   /// when it first appears, not on every run that repeats it.
@@ -67,6 +72,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required this._secrets,
     required this._codec,
     required Iterable<BackupStorage> storages,
+    this._attention,
     DateTime Function()? now,
   }) : _storages = {
          for (final storage in storages) storage.destination: storage,
@@ -76,11 +82,23 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
-  }) => _serializeInspection(() {
+    bool automatic = false,
+  }) => _serializeInspection(() async {
     if (session != null && !session.isCurrent) {
-      return Future.value(const Err(BackupMetadataScopeChangedFailure()));
+      return const Err(BackupMetadataScopeChangedFailure());
     }
-    return _inspect(write: true, opened: session);
+    BackupSessionRef? claimed;
+    final result = await _inspect(
+      write: true,
+      opened: session,
+      automatic: automatic,
+      onAttentionClaimed: (live) => claimed = live,
+    );
+    final live = claimed;
+    // The claim is committed; the alert is announced outside the guard and
+    // never changes the result of the run.
+    if (live != null) await _announceAttention(live);
+    return result;
   });
 
   @override
@@ -102,7 +120,27 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   Future<Result<BackupRunStatus, BackupMetadataFailure>> _inspect({
     required bool write,
     BackupSessionRef? opened,
+    bool automatic = false,
+    void Function(BackupSessionRef live)? onAttentionClaimed,
   }) => _lockedInspection(opened, write, (state, live) async {
+    final status = await _inspectStatus(state, live, write);
+    if (write) {
+      _settleAttention(
+        state,
+        live,
+        status,
+        automatic: automatic,
+        onClaimed: onAttentionClaimed,
+      );
+    }
+    return status;
+  });
+
+  Future<BackupRunStatus> _inspectStatus(
+    BackupMetadataState state,
+    BackupSessionRef live,
+    bool write,
+  ) async {
     _admit(live);
     final seen = <String>{};
     // Whatever an interruption left, settled against what the journal says.
@@ -339,7 +377,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       authorized?.dispose();
       if (write) _settleFailures(live.view, seen);
     }
-  });
+  }
 
   Future<Result<BackupRunStatus, BackupMetadataFailure>> _lockedInspection(
     BackupSessionRef? opened,
@@ -1416,6 +1454,57 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       _failing.remove(view);
     } else {
       _failing[view] = seen;
+    }
+  }
+
+  /// A completed write run either rearmed the announcement latch (every
+  /// included wallet was saved) or, for an automatic run, claimed it once for
+  /// one incident. A manual failure never announces, and a run with no
+  /// destination or nothing selected changes nothing.
+  void _settleAttention(
+    BackupMetadataState state,
+    BackupSessionRef live,
+    BackupRunStatus status, {
+    required bool automatic,
+    void Function(BackupSessionRef live)? onClaimed,
+  }) {
+    final included = status.groups.where((group) => group.included).toList();
+    if (status.destination == null || included.isEmpty) return;
+    if (!included.any((group) => group.failure != null)) {
+      // Every selected wallet of the view was saved and proven durable. A
+      // selected group the inventory no longer lists is not a success, so the
+      // latch stays until a run accounts for it.
+      final selected = state.selection.groups;
+      final saved =
+          included.every((group) => !group.pendingChanges) &&
+          included.length == selected.length;
+      if (saved) {
+        // The session may have ended while the run settled its journals: a
+        // stale one must not rearm the latch any more than claim it.
+        _admit(live);
+        state.clearAttention();
+      }
+      return;
+    }
+    if (!automatic) return;
+    // The session may have ended while the run settled its journals: the latch
+    // is only written for a live one.
+    _admit(live);
+    if (state.claimAttention()) onClaimed?.call(live);
+  }
+
+  /// Announces a claimed incident outside the journal guard. The durable
+  /// transition is already committed: a failed alert never changes the run's
+  /// result, and nothing of the platform's answer reaches the logs.
+  Future<void> _announceAttention(BackupSessionRef live) async {
+    log.warning('backup_metadata.run.attention');
+    final attention = _attention;
+    if (attention == null || !live.isCurrent) return;
+    try {
+      await attention.announce(live);
+    } on Exception {
+      // Best effort: an alert that cannot be shown never fails the backup.
+      log.warning('backup_metadata.alert.failed');
     }
   }
 

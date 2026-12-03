@@ -36,6 +36,21 @@ public class LegacyPinGateTest {
     }
 
     @Test
+    public void anyPinTheStoreHoldsOpensItAndAWrongGuessIsCountedOnce() throws Exception {
+        LegacyPinGate gate = gate();
+        gate.seed(0, 0);
+        java.util.List<String> stored = java.util.List.of(PIN, "9999");
+
+        assertEquals(LegacyPinGate.Status.REJECTED, gate.authorizeAny(stored, "0000"));
+        assertEquals(1, gate.failedAttempts());
+        assertEquals(LegacyPinGate.Status.AUTHORIZED, gate.authorizeAny(stored, "9999"));
+        assertEquals(0, gate.failedAttempts());
+        assertEquals(LegacyPinGate.Status.AUTHORIZED, gate.authorizeAny(stored, PIN));
+        assertEquals(LegacyPinGate.Status.NOT_REQUIRED,
+                gate.authorizeAny(java.util.List.of(), "0000"));
+    }
+
+    @Test
     public void aCorrectPinAfterFailuresResetsTheCounter() throws Exception {
         LegacyPinGate gate = gate();
         gate.seed(0, 0);

@@ -43,7 +43,8 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   ///
   /// A store the shell did not route away but that answers as blocked is
   /// terminal here: the two safety sentences and support, never a restore or an
-  /// uninstall instruction.
+  /// uninstall instruction. A read that failed is not that: it shows the same
+  /// sentences with a retry, because the store behind it may be intact.
   ///
   /// An admission only runs in the foreground. A lock that lands while this
   /// attempt is suspended in the native classification ends it; [resume]
@@ -70,7 +71,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
         }
         switch (result) {
           case Err():
-            await _enterTerminal();
+            await _enterUnavailable();
           case Ok(:final value):
             switch (value) {
               case LegacyRescueReady(:final pinRequired, :final pinLockout):
@@ -129,9 +130,10 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   /// one is revealed again. A first admission still running ends here too.
   Future<void> lock() async {
     if (isClosed) return;
-    // The terminal state holds nothing secret and has no session to end; a
-    // resume must not turn a support-only screen back into a retry.
-    if (state.stage == LegacyRescueStage.terminal) return;
+    if (state.stage == LegacyRescueStage.terminal ||
+        state.stage == LegacyRescueStage.unavailable) {
+      return;
+    }
     _sessionEpoch++;
     if (state.stage == LegacyRescueStage.admitting) {
       _admissionInvalidated = true;
@@ -162,6 +164,15 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     await start();
   }
 
+  /// Reads the store again after a failed attempt, at the user's request.
+  Future<void> retry() async {
+    if (isClosed || state.stage != LegacyRescueStage.unavailable) return;
+    _admissionInvalidated = false;
+    _resumePending = false;
+    emit(state.locked(++_sessionEpoch));
+    await start();
+  }
+
   /// Closes the native rescue without emitting. Used while the screen is
   /// disposed.
   Future<void> revoke() async {
@@ -174,19 +185,23 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
   /// Reveals the phrases for [pin] in the session [epoch].
   ///
   /// A PIN failure stays on the gate with its localized reason, including the
-  /// reader's remaining cooldown. Anything else is terminal: a store or a seed
-  /// that cannot be honoured must never show a partial list as a whole backup.
+  /// reader's remaining cooldown. Anything else is a read that failed, which the
+  /// user may retry.
   Future<void> _revealWith(String pin, int epoch) async {
     final result = await _reveal.execute(pin);
     if (isClosed || epoch != _sessionEpoch) return;
     switch (result) {
       case Ok(:final value):
+        if (value.isEmpty) {
+          await _enterUnavailable();
+          return;
+        }
         emit(
           state.copyWith(
             stage: LegacyRescueStage.backup,
             pinChecking: false,
             pinFailure: null,
-            phrases: value,
+            backup: value,
           ),
         );
       case Err(:final failure):
@@ -200,7 +215,7 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
           );
           return;
         }
-        await _enterTerminal();
+        await _enterUnavailable();
     }
   }
 
@@ -209,6 +224,22 @@ final class LegacyRescueCubit extends Cubit<LegacyRescueState> {
     return failure is LegacyRescuePinRejectedFailure ||
         failure is LegacyRescuePinLockedFailure ||
         failure is LegacyRescuePinUnavailableFailure;
+  }
+
+  /// Ends the session on the retryable state.
+  ///
+  /// The retry is offered only once the failed session is closed, so a retry
+  /// never lands while the attempt that failed is still running.
+  Future<void> _enterUnavailable() async {
+    _sessionEpoch++;
+    final _ = await _release.execute();
+    if (isClosed) return;
+    emit(
+      LegacyRescueState(
+        stage: LegacyRescueStage.unavailable,
+        sessionEpoch: ++_sessionEpoch,
+      ),
+    );
   }
 
   /// Ends the session in the terminal state. A terminal screen is the only

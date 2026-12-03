@@ -42,7 +42,5 @@
   "notificationsTitle": "Thông báo",
   "wizardBackgroundTasksDescription": "Kiểm tra thanh toán khi ứng dụng đóng.",
   "wizardNotificationsDescription": "Biết khi có khoản thanh toán đến.",
-  "wizardSavingPreferences": "Đang lưu tùy chọn…",
-  "wizardStartingWallet": "Đang khởi động ví…",
   "wizardSaveFailed": "Không thể lưu tùy chọn."
 }

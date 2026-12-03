@@ -20,8 +20,8 @@ dependencies:
   boltz_stream:
   bolt11_decoder:
     git:
-      url: https://github.com/fusion44/dart_bolt11_decoder
-      ref: f5deec21fb0ac2ee507de1f683344b03f8cc92a3
+      url: https://github.com/SatoshiPortal/dart_bolt11_decoder
+      ref: 109aefa203909b9b9274020f4b7b7e368eb7c3d0
   bull_logger:
   crypto: ^3.0.7
   decimal: ^3.2.4

@@ -28,6 +28,7 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
   late final Future<void> _privacyFuture = enableScreenPrivacy();
   bool _scanning = false;
   bool _dialogOpen = false;
+  bool _startingSetup = false;
   int _attempt = 0;
 
   @override
@@ -51,6 +52,7 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
   Future<void> _submit(Mnemonic mnemonic) async {
     if (_scanning) return;
     if (mnemonic.passphrase.isEmpty) {
+      setState(() => _startingSetup = true);
       context.read<OnboardingBloc>().add(
         OnboardingRecoverWalletClicked(mnemonic: mnemonic),
       );
@@ -125,6 +127,7 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
       }
       break;
     }
+    setState(() => _startingSetup = true);
     context.read<OnboardingBloc>().add(
       OnboardingRecoverWalletClicked(mnemonic: mnemonic),
     );
@@ -146,9 +149,13 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
           listenWhen: (previous, current) =>
               previous.onboardingStepStatus != OnboardingStepStatus.loading &&
               current.onboardingStepStatus == OnboardingStepStatus.loading,
-          listener: (context, state) => FocusScope.of(context).unfocus(),
+          listener: (context, state) {
+            _startingSetup = false;
+            FocusScope.of(context).unfocus();
+          },
           builder: (context, state) {
             final provisioning =
+                _startingSetup ||
                 state.onboardingStepStatus == OnboardingStepStatus.loading ||
                 state.onboardingStepStatus == OnboardingStepStatus.success ||
                 state.onboardingStepStatus == OnboardingStepStatus.failed;

@@ -2,6 +2,8 @@ import 'package:sync/sync.dart'
     show
         SignedPsbt,
         SpendOwner,
+        SpendReceipt,
+        SyncFailure,
         WalletConnectionPort,
         broadcastBitcoinTransaction,
         SyncBusyFailure,
@@ -22,8 +24,15 @@ import 'package:primitives/primitives.dart' hide Network;
 final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
   final WalletConnectionPort _connections;
   final BroadcastSpend _broadcast;
+  // Pacing between two attempts on a busy wallet; tests shorten it.
+  final Duration busyRetryDelay;
+  static const _busyAttempts = 5;
 
-  const AppPayjoinBlockchainAdapter(this._connections, this._broadcast);
+  const AppPayjoinBlockchainAdapter(
+    this._connections,
+    this._broadcast, {
+    this.busyRetryDelay = const Duration(milliseconds: 250),
+  });
 
   @override
   Future<void> broadcastTransaction({
@@ -50,7 +59,7 @@ final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
     required BitcoinNetwork network,
     required String psbt,
   }) async {
-    final result = await _broadcast(
+    final result = await _broadcastWhenFree(
       walletId,
       SignedPsbt(psbt),
       network: network,
@@ -77,6 +86,32 @@ final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
       // A server may have relayed it: the outcome stays unknown.
       case Err(:final failure):
         throw StateError('Payjoin broadcast outcome: ${failure.logCode}');
+    }
+  }
+
+  /// A busy refusal is answered before any server is contacted: the writer
+  /// lock held by a sync, which the attempt already waited a second for, or a
+  /// read that refused at once. A few paced attempts outlast a routine sync
+  /// instead of pausing a signed proposal.
+  Future<Result<SpendReceipt, SyncFailure>> _broadcastWhenFree(
+    String walletId,
+    SignedPsbt psbt, {
+    required BitcoinNetwork network,
+    required SpendOwner owner,
+  }) async {
+    for (var attempt = 1; ; attempt++) {
+      final result = await _broadcast(
+        walletId,
+        psbt,
+        network: network,
+        owner: owner,
+      );
+      if (result case Err(failure: SyncBusyFailure())
+          when attempt < _busyAttempts) {
+        await Future<void>.delayed(busyRetryDelay * attempt);
+        continue;
+      }
+      return result;
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:primitives/primitives.dart';
 
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
 import 'package:legacy_rescue/src/domain/usecases/open_legacy_rescue_usecase.dart';
@@ -40,6 +41,10 @@ final class FakeLegacyRescueRepository implements LegacyRescueRepository {
 
   RescueOpenHandler onOpen;
   RescueRevealHandler onReveal;
+
+  /// What the scripted reveal could not read, beside the phrases it returns.
+  int unreadableWallets = 0;
+  bool mayMissWallets = false;
   Future<Result<void, LegacyRescueFailure>> Function() onClose;
 
   int openCalls = 0;
@@ -56,12 +61,18 @@ final class FakeLegacyRescueRepository implements LegacyRescueRepository {
   }
 
   @override
-  Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> reveal(
+  Future<Result<LegacyRescueBackup, LegacyRescueFailure>> reveal(
     String pin,
-  ) {
+  ) async {
     revealCalls++;
     pins.add(pin);
-    return onReveal(pin);
+    return (await onReveal(pin)).map(
+      (phrases) => LegacyRescueBackup(
+        phrases: phrases,
+        unreadableWallets: unreadableWallets,
+        mayMissWallets: mayMissWallets,
+      ),
+    );
   }
 
   @override

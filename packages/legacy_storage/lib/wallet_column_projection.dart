@@ -184,24 +184,60 @@ final class _PreparedProjection<T extends GeneratedDatabase>
         if (fresh is! Ok<bool, LegacyImportFailure> || fresh.value) {
           return false;
         }
-        final before = legacy.select(
+        final LegacyWalletPartition partition;
+        try {
+          // One shared classification decides every source wallet; unreadable
+          // evidence fails closed instead of inferring a network.
+          partition = readLegacyWalletPartition(legacy);
+        } on FormatException {
+          return false;
+        }
+        final admitted = <List<Object?>>[];
+        var excluded = 0;
+        var quarantined = 0;
+        for (final row in legacy.select(
           'SELECT id, $column FROM wallet_metadatas ORDER BY id',
-        );
-        for (final row in before) {
+        )) {
+          final id = row['id'];
+          final wallet = id is String ? partition.classes[id] : null;
+          switch (wallet) {
+            case LegacyWalletClass.admittedMainnet:
+              // The admitted value is copied verbatim, including null.
+              admitted.add([id, row[column]]);
+            case LegacyWalletClass.excludedNonMainnet:
+              excluded++;
+            case LegacyWalletClass.quarantinedUnknown:
+              quarantined++;
+            case null:
+              // A source wallet without a disposition cannot be projected.
+              return false;
+          }
+        }
+        // Every source wallet has exactly one disposition.
+        final total = legacy
+            .select('SELECT COUNT(*) AS total FROM wallet_metadatas')
+            .single['total'];
+        if (total is! int ||
+            total != admitted.length + excluded + quarantined) {
+          return false;
+        }
+        for (final values in admitted) {
           await database.customStatement(
             'INSERT INTO $table (wallet_id, $column) VALUES (?, ?)',
-            [row['id'], row[column]],
+            values,
           );
         }
-        final after = await database
+        // Exact filtered equality: the destination holds the admitted rows and
+        // nothing else, so an excluded or quarantined wallet stays absent.
+        final copied = await database
             .customSelect(
               'SELECT wallet_id, $column FROM $table ORDER BY wallet_id',
             )
             .get();
-        if (before.length != after.length) return false;
-        for (var index = 0; index < before.length; index++) {
-          if (before[index]['id'] != after[index].data['wallet_id'] ||
-              before[index][column] != after[index].data[column]) {
+        if (copied.length != admitted.length) return false;
+        for (var index = 0; index < admitted.length; index++) {
+          if (copied[index].data['wallet_id'] != admitted[index][0] ||
+              copied[index].data[column] != admitted[index][1]) {
             return false;
           }
         }

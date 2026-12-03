@@ -42,6 +42,9 @@ void main() {
     );
     when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
     when(() => cubit.close()).thenAnswer((_) async {});
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
@@ -54,6 +57,126 @@ void main() {
     await tester.pump();
     return tester.widget<BullButton>(find.byType(BullButton));
   }
+
+  Future<void> pumpState(WidgetTester tester, SwapRescueState state) async {
+    final cubit = _RescueCubit();
+    when(() => cubit.state).thenReturn(state);
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => cubit.close()).thenAnswer((_) async {});
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        home: BlocProvider<SwapRescueCubit>.value(
+          value: cubit,
+          child: SwapRescueDetailsScreen(
+            restorable: _restorable(existsLocally: false),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  BullButton button(WidgetTester tester, String label) =>
+      tester.widget<BullButton>(find.widgetWithText(BullButton, label));
+
+  testWidgets('the amounts locked on chain are shown before the rescue', (
+    tester,
+  ) async {
+    await pumpState(
+      tester,
+      const SwapRescueState(
+        status: SwapRescueStatus.ready,
+        selectedWalletId: 'wallet',
+        lockupStatus: SwapRescueLockupStatus.loaded,
+        lockup: RescueLockupAmounts(
+          providerLockupSat: 99000,
+          ownLockupSat: 100000,
+        ),
+      ),
+    );
+
+    expect(find.text('Locked for you'), findsOneWidget);
+    expect(find.text('You locked'), findsOneWidget);
+    expect(find.textContaining('99'), findsWidgets);
+    expect(find.text('Amount is lower than expected'), findsNothing);
+    expect(button(tester, 'Restore').disabled, isFalse);
+  });
+
+  testWidgets('a short lockup warns and asks for an explicit rescue', (
+    tester,
+  ) async {
+    await pumpState(
+      tester,
+      const SwapRescueState(
+        status: SwapRescueStatus.ready,
+        selectedWalletId: 'wallet',
+        lockupStatus: SwapRescueLockupStatus.loaded,
+        lockup: RescueLockupAmounts(
+          providerLockupSat: 1000,
+          ownLockupSat: 100000,
+        ),
+        lockupCheck: RescueAmountCheck.short,
+      ),
+    );
+
+    expect(find.text('Amount is lower than expected'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'Restore'), findsNothing);
+    expect(button(tester, 'Restore anyway').disabled, isFalse);
+  });
+
+  testWidgets('a chain swap that cannot be compared asks for an explicit '
+      'rescue', (tester) async {
+    await pumpState(
+      tester,
+      const SwapRescueState(
+        status: SwapRescueStatus.ready,
+        selectedWalletId: 'wallet',
+        lockupStatus: SwapRescueLockupStatus.loaded,
+        lockup: RescueLockupAmounts(providerLockupSat: 1000),
+        lockupCheck: RescueAmountCheck.unverified,
+      ),
+    );
+
+    expect(find.text('Amount could not be checked'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'Restore'), findsNothing);
+    expect(button(tester, 'Restore anyway').disabled, isFalse);
+  });
+
+  testWidgets('an unread lockup offers a retry and still allows the rescue', (
+    tester,
+  ) async {
+    await pumpState(
+      tester,
+      const SwapRescueState(
+        status: SwapRescueStatus.ready,
+        selectedWalletId: 'wallet',
+        lockupStatus: SwapRescueLockupStatus.unavailable,
+      ),
+    );
+
+    expect(find.text('Could not be read'), findsWidgets);
+    expect(button(tester, 'Restore').disabled, isFalse);
+    expect(button(tester, 'Check the amount again').disabled, isFalse);
+  });
+
+  testWidgets('the rescue waits while the lockup is being read', (
+    tester,
+  ) async {
+    await pumpState(
+      tester,
+      const SwapRescueState(
+        status: SwapRescueStatus.ready,
+        selectedWalletId: 'wallet',
+        lockupStatus: SwapRescueLockupStatus.loading,
+      ),
+    );
+
+    expect(button(tester, 'Restore').disabled, isTrue);
+  });
 
   testWidgets('a swap already resolved locally cannot be rescued', (
     tester,

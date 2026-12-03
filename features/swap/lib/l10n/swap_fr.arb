@@ -241,5 +241,20 @@
   "swapHomeLightningToLiquid": "Lightning → L-BTC",
   "swapHomeLightningToBitcoin": "Lightning → BTC",
   "swapHomeLiquidToLightning": "L-BTC → Lightning",
-  "swapHomeBitcoinToLightning": "BTC → Lightning"
+  "swapHomeBitcoinToLightning": "BTC → Lightning",
+  "swapHighProviderFeeWarning": "Les frais du fournisseur de swaps sont élevés",
+  "swapHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude.",
+  "swapHighFeeWarning": "Avertissement de frais élevés",
+  "swapHighFeeWarningDescription": "Les frais totaux représentent {feePercent} % du montant envoyé",
+  "swapRescueProviderLockupLabel": "Verrouillé pour vous",
+  "swapRescueOwnLockupLabel": "Vous avez verrouillé",
+  "swapRescueLockupNotVisible": "Pas encore visible",
+  "swapRescueLockupUnavailable": "Lecture impossible",
+  "swapRescueAmountUnknown": "Inconnu",
+  "swapRescueRetryLockup": "Vérifier à nouveau le montant",
+  "swapRescueShortLockupWarning": "Le montant est inférieur à celui attendu",
+  "swapRescueShortLockupWarningDescription": "Le fournisseur de swaps a verrouillé moins que prévu. Ne restaurez que si vous acceptez de recevoir le montant affiché.",
+  "swapRescueAnywayButton": "Restaurer quand même",
+  "swapRescueUnverifiedLockupWarning": "Le montant n’a pas pu être vérifié",
+  "swapRescueUnverifiedLockupWarningDescription": "Votre propre verrouillage n’a pas pu être lu, le montant à recevoir ne peut donc pas lui être comparé. Ne restaurez que si le montant affiché est celui que vous attendez."
 }

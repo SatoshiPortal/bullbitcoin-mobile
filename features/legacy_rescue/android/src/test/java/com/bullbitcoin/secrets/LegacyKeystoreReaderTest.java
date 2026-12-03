@@ -11,7 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
+import java.security.KeyPair;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.After;
@@ -56,9 +58,16 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
-    public void emptyPreferenceFileIsNotAFreshInstall() throws Exception {
+    public void anEmptyStoreFileIsFreshUnlessAnOlderBuildLeftEvidence() throws Exception {
+        // The 6.10+ first-launch probe writes and deletes one entry, which
+        // leaves exactly this file behind on an install with no wallet yet.
         fixture.write(LegacyPreferencesSnapshot.DATA, Map.of());
-        assertEquals(LegacyStoreFormat.UNKNOWN, reader().inspect().format);
+        LegacyInspection fresh = reader().inspect();
+        assertEquals(LegacyStoreFormat.EMPTY, fresh.format);
+        assertFalse(fresh.priorStoreHint);
+
+        fixture.writePriorFile("wallets.hive");
+        assertTrue(reader().inspect().priorStoreHint);
     }
 
     @Test
@@ -143,13 +152,12 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
-    public void nonTextualPinStateStillRejectsTheWholeRead() throws Exception {
-        // Deferring the value-type check must not loosen the PIN budget: the
-        // PIN, the counter and the deadline stay store-wide failures.
+    public void nonTextualPinStateRejectsThePreparation() throws Exception {
+        // The PIN, the counter and the deadline are the store's budget: one
+        // that cannot be read refuses the preparation every reveal goes through.
         for (String pinState : new String[] {LegacyKeystoreReader.PIN_KEY,
                 LegacyKeystoreReader.ATTEMPTS_KEY, LegacyKeystoreReader.LOCKED_UNTIL_KEY}) {
             fixture.writeEspTyped(pinState, Map.of(SEED, SEED_JSON, pinState, "1234"));
-            fails("unreadable", () -> readSeeds());
             fails("unreadable", () -> reader().readPinState());
         }
     }
@@ -276,40 +284,319 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
-    public void aCbcStoreIsClassifiedAndRefusedWithoutWriting() throws Exception {
-        // The historical layout is a support state: classified, never opened,
-        // never repaired. The seeds stay encrypted and every source byte keeps
-        // its value, so support can still act on the device.
-        fixture.writeCbc(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234"));
+    public void aCbcStoreIsReadWithoutWriting() throws Exception {
+        // 5.0.0 to 5.3.1: the plugin's default RSA-wrapped AES-CBC layout.
+        fixture.writeCbc(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234",
+                LegacyKeystoreReader.ATTEMPTS_KEY, "2", "exchange_api_key", "synthetic"));
         byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
         byte[] keys = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
+        // Neither the current key nor the encrypted-preferences master exists.
+        fixture.rsa = null;
+        fixture.master = null;
 
         assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
-        fails("unsupported", () -> reader().readPinState());
-        fails("unsupported", () -> readSeeds());
+        LegacyPinState state = reader().readPinState();
+        assertEquals(LegacyStoreFormat.CBC, state.format);
+        assertEquals(List.of("1234"), state.storedPins);
+        assertEquals(2, state.failedAttempts);
+        assertEquals(1, state.seedCount);
+        LegacyKeystoreReader.SeedInventory inventory = reader().readSeeds(state.stamp);
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertTrue(inventory.unreadable.isEmpty());
+        assertFalse(inventory.incomplete);
 
         assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
         assertArrayEquals(keys, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
-        assertFalse(Files.exists(fixture.file(LegacyPreferencesSnapshot.NAMED_CONFIG)));
+        try (var paths = Files.list(fixture.prefs)) {
+            assertEquals(2, paths.count());
+        }
     }
 
     @Test
-    public void mixedAndRewrittenMarkersAreNotFreshStores() throws Exception {
+    public void theOldestWalletRecordsAreServedUnderTheirOwnNames() throws Exception {
+        // 0.1.9 to 0.4.4 kept one record under the bare fingerprint; before
+        // that the whole wallet record sat under `<fingerprint>_<type>`.
+        String record = "{\"mnemonic\":\"synthetic words\",\"mnemonicFingerprint\":\"00112233\","
+                + "\"network\":\"Mainnet\",\"passphrases\":[]}";
+        Map<String, String> stored = new LinkedHashMap<>();
+        stored.put("00112233", record);
+        stored.put("aabbccdd_bip84", record);
+        stored.put("tn::aabbccdd_bip84", record);
+        stored.put("seeds", "{\"seeds\":[\"00112233\"]}");
+        stored.put("hiveEncryptionKey", "synthetic");
+        stored.put("version", "0.4.4");
+        fixture.writeCbc(stored);
+
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        assertEquals(3, reader().readPinState().seedCount);
+        assertEquals(Map.of("00112233", record, "aabbccdd_bip84", record,
+                "tn::aabbccdd_bip84", record), readSeeds());
+    }
+
+    @Test
+    public void aCbcSeedThatCannotBeOpenedIsReportedBesideItsSibling() throws Exception {
+        fixture.writeCbc(Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON));
+        Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
+        raw.put(LegacyKeystoreReader.PREFIX + "seed_44556677", "AAAA");
+        fixture.write(LegacyPreferencesSnapshot.DATA, raw);
+
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertEquals(Set.of("seed_44556677"), inventory.unreadable);
+    }
+
+    @Test
+    public void aLockedKeystoreStopsTheReadInsteadOfReportingUnreadableSeeds() throws Exception {
+        fixture.writeCbc(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234"));
+        String authorized = stamp();
+        fixture.cbcLocked = true;
+
+        fails("locked", () -> reader().readPinState());
+        fails("locked", () -> reader().readSeeds(authorized));
+    }
+
+    @Test
+    public void aCbcStoreWhoseWrappingKeyIsGoneReportsEverySeedUnreadable() throws Exception {
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        fixture.cbcRsa = LegacyStoreFixture.newRsa();
+
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertTrue(inventory.seeds.isEmpty());
+        assertEquals(Set.of(SEED), inventory.unreadable);
+    }
+
+    @Test
+    public void anInterruptedMoveToEncryptedPreferencesServesBothLayouts() throws Exception {
+        // The historical plugin moved CBC entries one by one and stopped at the
+        // first failure, leaving both layouts in the same file.
+        fixture.writeCbc(Map.of("seed_44556677", SEED_JSON, SEED, "stale",
+                LegacyKeystoreReader.PIN_KEY, "0000", LegacyKeystoreReader.ATTEMPTS_KEY, "3"));
+        fixture.append = true;
+        fixture.writeEsp(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234",
+                LegacyKeystoreReader.ATTEMPTS_KEY, "1"), false);
+        byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
+
+        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
+        LegacyPinState state = reader().readPinState();
+        assertEquals(LegacyStoreFormat.MIXED, state.format);
+        // Either PIN opens the rescue, and the larger spent budget is honoured.
+        assertEquals(List.of("1234", "0000"), state.storedPins);
+        assertEquals(3, state.failedAttempts);
+        assertEquals(2, state.seedCount);
+        LegacyKeystoreReader.SeedInventory inventory = reader().readSeeds(state.stamp);
+        // The copy in the layout the old build was moving to wins.
+        assertEquals(Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON), inventory.seeds);
+        assertTrue(inventory.unreadable.isEmpty());
+        assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
+    }
+
+    @Test
+    public void aDeadLayoutNeverHidesTheWalletsOfTheOther() throws Exception {
+        fixture.writeCbc(Map.of("seed_44556677", SEED_JSON, LegacyKeystoreReader.PIN_KEY, "0000"));
+        fixture.append = true;
+        fixture.writeEsp(Map.of(SEED, SEED_JSON), false);
+
+        // The CBC wrapping key is gone: the encrypted-preferences wallet is
+        // served, and the PIN that can no longer be read refuses the rest.
+        KeyPair cbc = fixture.cbcRsa;
+        fixture.cbcRsa = LegacyStoreFixture.newRsa();
+        fails("unreadable", () -> reader().readPinState());
+        LegacyKeystoreReader.SeedInventory withoutCbc = readInventory();
+        assertEquals(Map.of(SEED, SEED_JSON), withoutCbc.seeds);
+        assertEquals(Set.of("seed_44556677"), withoutCbc.unreadable);
+
+        // The keysets cannot be opened: the CBC wallet is served under its own
+        // PIN, and the inventory says it may be missing entries.
+        fixture.cbcRsa = cbc;
+        fixture.master = fixture.newMaster();
+        assertEquals(List.of("0000"), reader().readPinState().storedPins);
+        LegacyKeystoreReader.SeedInventory withoutEsp = readInventory();
+        assertEquals(Map.of("seed_44556677", SEED_JSON), withoutEsp.seeds);
+        assertTrue(withoutEsp.incomplete);
+    }
+
+    @Test
+    public void entriesNoKeyCanOpenNeverHideAReadableWallet() throws Exception {
         fixture.writeEsp(Map.of(SEED, SEED_JSON), false);
         String xml = fixture.readText(fixture.file(LegacyPreferencesSnapshot.DATA));
         fixture.writeText(fixture.file(LegacyPreferencesSnapshot.DATA), xml.replace("</map>",
-                "<string name=\"" + LegacyKeystoreReader.PREFIX + "other\">unreadable</string></map>"));
-        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
-        fails("unsupported", () -> readSeeds());
+                "<string name=\"" + LegacyKeystoreReader.PREFIX + "seed_44556677\">unreadable</string></map>"));
 
+        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertEquals(Set.of("seed_44556677"), inventory.unreadable);
+    }
+
+    @Test
+    public void currentEntriesBesideAHistoricalLayoutAreServedToo() throws Exception {
+        // A build on the current plugin could not see the encrypted-preferences
+        // wallets and let the user create another one beside them.
+        fixture.markers = false;
+        fixture.writeGcm(Map.of("seed_44556677", SEED_JSON, "database_key_main", "synthetic",
+                LegacyKeystoreReader.PIN_KEY, "9999"));
+        fixture.append = true;
+        fixture.writeEsp(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234"), false);
+
+        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
+        LegacyPinState state = reader().readPinState();
+        assertEquals(List.of("1234", "9999"), state.storedPins);
+        assertEquals(Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON),
+                reader().readSeeds(state.stamp).seeds);
+    }
+
+    @Test
+    public void bothWrappedKeysAreDecidedByWhatTheCurrentKeyAuthenticates() throws Exception {
+        // An upgraded install keeps the historical wrapped key beside the
+        // current one, so the keys alone decide nothing.
+        fixture.writeCbc(Map.of("unused", "synthetic"));
+        Map<String, String> bothKeys = fixture.strings(LegacyPreferencesSnapshot.KEYS);
+        fixture.markers = false;
+        fixture.writeGcm(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234"));
+        bothKeys.putAll(fixture.strings(LegacyPreferencesSnapshot.KEYS));
+        fixture.write(LegacyPreferencesSnapshot.KEYS, bothKeys);
+        byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
+
+        // Every value authenticates under the current key: a modern store.
+        assertEquals(LegacyStoreFormat.GCM, reader().inspect().format);
+        fails("unsupported", () -> readSeeds());
+        assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
+
+        // One historical value beside them: an interrupted migration.
+        fixture.append = true;
+        fixture.writeCbc(Map.of("seed_44556677", SEED_JSON));
+        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
+        assertEquals(Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON), readSeeds());
+    }
+
+    @Test
+    public void rewrittenMarkersNeverTurnAHistoricalStoreIntoACurrentOne() throws Exception {
         fixture.writeCbc(Map.of(SEED, SEED_JSON));
         fixture.write(LegacyPreferencesSnapshot.NAMED_CONFIG, Map.of(
                 LegacyKeystoreReader.KEY_ALGORITHM, "RSA_ECB_OAEPwithSHA_256andMGF1Padding",
                 LegacyKeystoreReader.STORAGE_ALGORITHM, "AES_GCM_NoPadding"));
-        // Rewritten markers do not turn the historical layout into a readable
-        // one: it is still classified as CBC and refused.
         assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
-        fails("unsupported", () -> readSeeds());
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
+    }
+
+    @Test
+    public void aCopySetAsideByAMigrationIsReadWhenTheEntryIsGone() throws Exception {
+        // The 6.9 builds copied every entry and wrapped key to `<name>_BACKUP`
+        // before migrating. A migration that stopped can leave only the copy.
+        fixture.writeCbc(Map.of(SEED + "_BACKUP", SEED_JSON, "seed_44556677_BACKUP", SEED_JSON));
+        Map<String, String> keys = fixture.strings(LegacyPreferencesSnapshot.KEYS);
+        fixture.write(LegacyPreferencesSnapshot.KEYS, Map.of(
+                LegacyKeystoreReader.CBC_KEY + "_BACKUP", keys.get(LegacyKeystoreReader.CBC_KEY)));
+        Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
+        raw.put(LegacyKeystoreReader.PREFIX + "seed_44556677_BACKUP", "AAAA");
+        fixture.write(LegacyPreferencesSnapshot.DATA, raw);
+
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        assertEquals(2, reader().readPinState().seedCount);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(Map.of(SEED, SEED_JSON), inventory.seeds);
+        assertEquals(Set.of("seed_44556677"), inventory.unreadable);
+    }
+
+    @Test
+    public void aPinThatSurvivesOnlyAsAMigrationCopyStillGuardsTheSeeds() throws Exception {
+        fixture.writeCbc(Map.of(
+                SEED + "_BACKUP", SEED_JSON,
+                LegacyKeystoreReader.PIN_KEY + "_BACKUP", "1234",
+                LegacyKeystoreReader.ATTEMPTS_KEY + "_BACKUP", "9",
+                LegacyKeystoreReader.LOCKED_UNTIL_KEY + "_BACKUP", "77"));
+        Map<String, String> keys = fixture.strings(LegacyPreferencesSnapshot.KEYS);
+        fixture.write(LegacyPreferencesSnapshot.KEYS, Map.of(
+                LegacyKeystoreReader.CBC_KEY + "_BACKUP", keys.get(LegacyKeystoreReader.CBC_KEY)));
+
+        LegacyPinState state = reader().readPinState();
+        assertTrue(state.pinRequired);
+        assertEquals(List.of("1234"), state.storedPins);
+        assertEquals(9, state.failedAttempts);
+        assertEquals(77, state.lockedUntilMillis);
+        assertEquals(1, state.seedCount);
+
+        fixture.append = true;
+        fixture.writeGcm(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "4321"));
+        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
+        assertEquals(List.of("4321", "1234"), reader().readPinState().storedPins);
+    }
+
+    @Test
+    public void aMigrationCopyOfThePinThatCannotBeOpenedIsNeverNoPin() throws Exception {
+        fixture.writeCbc(Map.of(SEED + "_BACKUP", SEED_JSON));
+        Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
+        raw.put(LegacyKeystoreReader.PREFIX + LegacyKeystoreReader.PIN_KEY + "_BACKUP", "AAAA");
+        fixture.write(LegacyPreferencesSnapshot.DATA, raw);
+
+        fails("unreadable", () -> reader().readPinState());
+    }
+
+    @Test
+    public void aCurrentKeyThatFailsToUnwrapNeverTurnsAModernStoreIntoALegacyOne() throws Exception {
+        fixture.writeCbc(Map.of("unused", "synthetic"));
+        Map<String, String> bothKeys = fixture.strings(LegacyPreferencesSnapshot.KEYS);
+        fixture.writeGcm(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234"));
+        bothKeys.putAll(fixture.strings(LegacyPreferencesSnapshot.KEYS));
+        fixture.write(LegacyPreferencesSnapshot.KEYS, bothKeys);
+        assertEquals(LegacyStoreFormat.GCM, reader().inspect().format);
+
+        KeyPair working = fixture.rsa;
+        fixture.rsa = LegacyStoreFixture.newRsa();
+        fails("unreadable", () -> reader().inspect());
+        fails("unreadable", () -> reader().readPinState());
+
+        fixture.rsa = working;
+        assertEquals(LegacyStoreFormat.GCM, reader().inspect().format);
+    }
+
+    @Test
+    public void undecidedEntriesBesideHistoricalOnesAreReadOnceTheCurrentKeyAnswers() throws Exception {
+        fixture.writeCbc(Map.of("seed_44556677", SEED_JSON));
+        fixture.append = true;
+        fixture.writeGcm(Map.of(SEED, SEED_JSON));
+
+        KeyPair working = fixture.rsa;
+        fixture.rsa = LegacyStoreFixture.newRsa();
+        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertEquals(Map.of("seed_44556677", SEED_JSON), inventory.seeds);
+        assertEquals(Set.of(SEED), inventory.unreadable);
+
+        fixture.rsa = working;
+        assertEquals(LegacyStoreFormat.MIXED, reader().inspect().format);
+        assertEquals(Map.of(SEED, SEED_JSON, "seed_44556677", SEED_JSON), readSeeds());
+    }
+
+    @Test
+    public void aKeyGeneratedOverTheOneAMigrationSetAsideDoesNotHideTheSeeds() throws Exception {
+        fixture.writeCbc(Map.of(SEED + "_BACKUP", SEED_JSON, LegacyKeystoreReader.PIN_KEY + "_BACKUP", "1234"));
+        byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
+        String original = fixture.strings(LegacyPreferencesSnapshot.KEYS).get(LegacyKeystoreReader.CBC_KEY);
+        fixture.writeCbc(Map.of("unused", "synthetic"));
+        String regenerated = fixture.strings(LegacyPreferencesSnapshot.KEYS).get(LegacyKeystoreReader.CBC_KEY);
+        fixture.write(LegacyPreferencesSnapshot.KEYS, Map.of(
+                LegacyKeystoreReader.CBC_KEY, regenerated,
+                LegacyKeystoreReader.CBC_KEY + "_BACKUP", original));
+        Files.write(fixture.file(LegacyPreferencesSnapshot.DATA), data);
+
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        assertEquals(List.of("1234"), reader().readPinState().storedPins);
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
+    }
+
+    @Test
+    public void damagedConfigurationFilesNeverStopAClassification() throws Exception {
+        fixture.writeGcm(Map.of(SEED, SEED_JSON));
+        Files.write(fixture.file(LegacyPreferencesSnapshot.CONFIG), new byte[0]);
+        fixture.writeText(fixture.file(LegacyPreferencesSnapshot.NAMED_CONFIG), "<map><unknown/>");
+        assertEquals(LegacyStoreFormat.GCM, reader().inspect().format);
+
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
     }
 
     @Test
@@ -323,14 +610,31 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
-    public void backupAndCorruptXmlAreRefusedWithoutRepair() throws Exception {
+    public void aPendingBackupFileIsTheStoreAndNothingIsRepaired() throws Exception {
+        // Android keeps the last committed version as `.xml.bak` while it
+        // rewrites a file, and restores it on the next load. A process killed
+        // in between leaves both: the backup is what every reader would see.
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
         Path file = fixture.file(LegacyPreferencesSnapshot.DATA);
-        fixture.writeText(file, "<map/>");
-        Path backup = fixture.prefs.resolve(LegacyPreferencesSnapshot.DATA + ".xml.bak");
-        fixture.writeText(backup, "<map/>");
-        fails("inconsistent", () -> reader().inspect());
-        assertTrue(Files.exists(backup));
-        Files.delete(backup);
+        Path backup = LegacyStoreFixture.backup(file);
+        Files.copy(file, backup);
+        fixture.writeText(file, "<map>");
+        byte[] committed = fixture.read(backup);
+
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
+        assertArrayEquals(committed, fixture.read(backup));
+        assertEquals("<map>", fixture.readText(file));
+
+        // The backup alone, with the file already gone, is the same store.
+        Files.delete(file);
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
+        assertFalse(Files.exists(file));
+    }
+
+    @Test
+    public void corruptXmlIsRefusedWithoutRepair() throws Exception {
+        Path file = fixture.file(LegacyPreferencesSnapshot.DATA);
         for (String malformed : new String[] {"", "<map>", "<map/><map/>",
                 "<map><string name=\"same\">a</string><string name=\"same\">b</string></map>",
                 "<!DOCTYPE map [<!ENTITY x SYSTEM \"file:///unreadable\">]><map><string name=\"x\">&x;</string></map>"}) {
@@ -341,14 +645,120 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
+    public void theAppsOwnPreferenceFileNeverStopsTheClassification() throws Exception {
+        // The running app rewrites this file at any time. It only carries a
+        // hint, so one that is mid-write or damaged is simply no hint.
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        Path hint = fixture.file(LegacyPreferencesSnapshot.HINT);
+        fixture.writeText(hint, "<map>");
+        fixture.writeText(LegacyStoreFixture.backup(hint), "");
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
+
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.DATA));
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.KEYS));
+        assertFalse(reader().inspect().priorStoreHint);
+    }
+
+    @Test
+    public void aBuildThatSelectedTheCurrentPluginOwnsItsEmptyStore() throws Exception {
+        // 6.10 to 6.15 created the application database on every install. With
+        // the current plugin recorded and no entry stored, that is an install
+        // with no wallet, not a store that went missing.
+        fixture.writePriorDatabase();
+        assertTrue(reader().inspect().priorStoreHint);
+
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of("flutter.seed_store_type", "{\"storageLibrary\":\"fss10\"}"));
+        LegacyInspection inspection = reader().inspect();
+        assertEquals(LegacyStoreFormat.EMPTY, inspection.format);
+        assertFalse(inspection.priorStoreHint);
+    }
+
+    @Test
+    public void aFirstLaunchThatStoppedHalfWayIsNotAMissingStore() throws Exception {
+        assertTrue(reader().isUnclaimed());
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "{\"storageLibrary\":\"fss10\"}"));
+        fixture.writePriorDatabase();
+
+        LegacyInspection inspection = reader().inspect();
+        assertEquals(LegacyStoreFormat.EMPTY, inspection.format);
+        assertFalse(inspection.priorStoreHint);
+        assertFalse(reader().isUnclaimed());
+    }
+
+    @Test
+    public void aRecordThatCannotBeReadIsNeverAbsent() throws Exception {
+        Path hint = fixture.file(LegacyPreferencesSnapshot.HINT);
+        for (String damaged : new String[] {"<map>", ""}) {
+            fixture.writeText(hint, damaged);
+            assertFalse(reader().isUnclaimed());
+            assertFalse(reader().inspect().priorStoreHint);
+        }
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "{\"storageLibrary\":\"fss10\"}"));
+        fixture.writeText(LegacyStoreFixture.backup(hint), "");
+        assertFalse(reader().isUnclaimed());
+
+        fixture.writePriorDatabase();
+        fails("unreadable", () -> reader().inspect());
+        Files.delete(LegacyStoreFixture.backup(hint));
+        assertFalse(reader().inspect().priorStoreHint);
+        fixture.writeText(hint, "<map>");
+        fails("unreadable", () -> reader().inspect());
+
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+    }
+
+    @Test
+    public void unrelatedPreferencesLeaveADeviceUnclaimed() throws Exception {
+        fixture.write(LegacyPreferencesSnapshot.HINT, Map.of("flutter.wizard_version", 1));
+        assertTrue(reader().isUnclaimed());
+    }
+
+    @Test
+    public void anyTraceOfAnInstallIsNeverUnclaimed() throws Exception {
+        fixture.writePriorDatabase();
+        assertFalse(reader().isUnclaimed());
+        fixture.deletePriorFile("bullbitcoin_sqlite.sqlite");
+        assertTrue(reader().isUnclaimed());
+
+        fixture.writePriorFile("storage.hive");
+        assertFalse(reader().isUnclaimed());
+        fixture.deletePriorFile("storage.hive");
+
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "{\"storageLibrary\":\"fss9\"}"));
+        assertFalse(reader().isUnclaimed());
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of(LegacyKeystoreReader.LIBRARY_HINT, "damaged"));
+        assertFalse(reader().isUnclaimed());
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.HINT));
+        assertTrue(reader().isUnclaimed());
+
+        fixture.writeGcm(Map.of(SEED, SEED_JSON));
+        assertFalse(reader().isUnclaimed());
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.DATA));
+        assertFalse(reader().isUnclaimed());
+        Files.delete(fixture.file(LegacyPreferencesSnapshot.KEYS));
+        assertTrue(reader().isUnclaimed());
+
+        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+        assertFalse(reader().isUnclaimed());
+    }
+
+    @Test
     public void snapshotDetectsChangeAndBackupAppearingLater() throws Exception {
         fixture.writeEsp(Map.of(SEED, SEED_JSON), false);
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(fixture.prefs);
         fixture.writeText(fixture.file(LegacyPreferencesSnapshot.DATA), "<map/>");
         fails("changed", snapshot::verifyUnchanged);
         snapshot = new LegacyPreferencesSnapshot(fixture.prefs);
-        fixture.writeText(fixture.prefs.resolve(LegacyPreferencesSnapshot.DATA + ".xml.bak"), "<map/>");
-        fails("inconsistent", snapshot::verifyUnchanged);
+        fixture.writeText(fixture.prefs.resolve(LegacyPreferencesSnapshot.DATA + ".xml.bak"),
+                "<map><string name=\"other\">value</string></map>");
+        fails("changed", snapshot::verifyUnchanged);
     }
 
     @Test
@@ -381,47 +791,35 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
-    public void residualEspKeysetsBesideCurrentGcmEvidenceAreNotAModernStore() throws Exception {
-        // A current GCM writer records no ESP keysets. Keysets beside current
-        // markers and the canonical key, with no value for GCM to authenticate,
-        // are an interrupted or rewritten ESP store: the GCM path authenticates
-        // zero entries there, so nothing proves a current store and ordinary
-        // startup must not claim one.
+    public void leftoverEspKeysetsWithoutAnyEntryHoldNothingToRescue() throws Exception {
+        // Every entry of an encrypted-preferences store lives in this one file.
+        // Keysets with no entry beside them are a store that was emptied, and
+        // that is conclusive even when an older database is still on disk.
         fixture.writeGcm(Map.of());
         Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
         raw.put(LegacyKeystoreReader.KEYSET, "unused-keyset");
         raw.put(LegacyKeystoreReader.VALUESET, "unused-keyset");
         fixture.write(LegacyPreferencesSnapshot.DATA, raw);
+        fixture.writePriorDatabase();
         byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
         byte[] keys = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
-        byte[] config = fixture.read(fixture.file(LegacyPreferencesSnapshot.CONFIG));
+        fixture.rsa = null;
+        fixture.master = null;
 
-        assertEquals(LegacyStoreFormat.UNKNOWN, reader().inspect().format);
-        fails("unsupported", () -> readSeeds());
-        // Nothing is repaired or rewritten to decide that.
+        LegacyInspection inspection = reader().inspect();
+
+        assertEquals(LegacyStoreFormat.EMPTY, inspection.format);
+        assertFalse(inspection.priorStoreHint);
         assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
         assertArrayEquals(keys, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
-        assertArrayEquals(config, fixture.read(fixture.file(LegacyPreferencesSnapshot.CONFIG)));
-
-        // The refusal is decided from the layout: no GCM key is unwrapped, so
-        // an unusable key cannot turn the same mixture into a modern store.
-        fixture.rsa = LegacyStoreFixture.newRsa();
-        assertEquals(LegacyStoreFormat.UNKNOWN, reader().inspect().format);
     }
 
     @Test
-    public void rewrittenCbcMarkersAndNewGcmKeyDoNotAuthorizeStandard() throws Exception {
-        fixture.writeCbc(Map.of(SEED, SEED_JSON));
-        byte[] cbcData = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
-        fixture.writeGcm(Map.of("placeholder", "synthetic"));
-        Files.write(fixture.file(LegacyPreferencesSnapshot.DATA), cbcData);
-        fails("unreadable", () -> reader().inspect());
-        assertArrayEquals(cbcData, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
-    }
-
-    @Test
-    public void developProbeCbcMarkersAreClassifiedButNeverRead() throws Exception {
-        fixture.writeCbc(Map.of(SEED, SEED_JSON));
+    public void aCbcStoreTheCurrentPluginProbedIsStillReadAsCbc() throws Exception {
+        // The current plugin creates its key and can write its markers before
+        // it refuses a CBC store, so both keys and current markers sit over
+        // values only the historical key opens.
+        fixture.writeCbc(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234"));
         byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
         Map<String, String> legacyKeys = fixture.strings(LegacyPreferencesSnapshot.KEYS);
         fixture.writeGcm(Map.of("placeholder", "synthetic"));
@@ -431,43 +829,38 @@ public class LegacyKeystoreReaderTest {
         Files.write(fixture.file(LegacyPreferencesSnapshot.DATA), data);
         byte[] keysBefore = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
         byte[] configBefore = fixture.read(fixture.file(LegacyPreferencesSnapshot.CONFIG));
-        // develop's probe left CBC data under GCM markers. The layout is
-        // reported, and this build reads nothing out of it.
+
         assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
-        fails("unsupported", () -> readSeeds());
+        assertEquals(List.of("1234"), reader().readPinState().storedPins);
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
+
+        // The current wrapping key was never created in the keystore: no
+        // current reader can own these values either.
+        fixture.rsa = LegacyStoreFixture.newRsa();
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        assertEquals(Map.of(SEED, SEED_JSON), readSeeds());
+
         assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
         assertArrayEquals(keysBefore, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
         assertArrayEquals(configBefore, fixture.read(fixture.file(LegacyPreferencesSnapshot.CONFIG)));
     }
 
     @Test
-    public void cbcValuesBehindRewrittenGcmMarkersAreNeverDecrypted() throws Exception {
-        // develop's probe wrote GCM markers and a key, then refused CBC: the
-        // data is CBC. Classification is a candidate, and the value here is not
-        // even a well-formed ciphertext, so an inspection that tried to open it
-        // would fail. This build classifies and stops there.
-        fixture.writeCbc(Map.of(SEED, SEED_JSON));
-        Map<String, String> legacyKeys = fixture.strings(LegacyPreferencesSnapshot.KEYS);
-        fixture.writeGcm(Map.of("placeholder", "synthetic"));
-        Map<String, String> bothKeys = fixture.strings(LegacyPreferencesSnapshot.KEYS);
-        bothKeys.putAll(legacyKeys);
-        fixture.write(LegacyPreferencesSnapshot.KEYS, bothKeys);
-        Map<String, String> broken = new LinkedHashMap<>();
-        broken.put(LegacyKeystoreReader.PREFIX + SEED, "AAAA");
-        fixture.write(LegacyPreferencesSnapshot.DATA, broken);
-
-        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
-        fails("unsupported", () -> readInventory());
-    }
-
-    @Test
-    public void gcmMarkersAndKeyWithoutTheDataFileAreNeverAModernStore() throws Exception {
+    public void aWrappedKeyWithoutAnyEntryIsAFreshCurrentStore() throws Exception {
+        // The current plugin creates its key on first use, before anything is
+        // written. That alone is an install with no wallet, not a lost store.
         fixture.writeGcm(Map.of(SEED, SEED_JSON));
         Files.delete(fixture.file(LegacyPreferencesSnapshot.DATA));
+        fixture.rsa = null;
 
-        // No data file means no current store was ever written: never let the
-        // surviving markers classify the rescue as not applicable.
-        assertEquals(LegacyStoreFormat.UNKNOWN, reader().inspect().format);
+        LegacyInspection inspection = reader().inspect();
+        assertEquals(LegacyStoreFormat.EMPTY, inspection.format);
+        assertFalse(inspection.priorStoreHint);
+
+        // A build that recorded the historical library expected secrets here.
+        fixture.write(LegacyPreferencesSnapshot.HINT,
+                Map.of("flutter.seed_store_type", "{\"storageLibrary\":\"fss9\"}"));
+        assertTrue(reader().inspect().priorStoreHint);
     }
 
     @Test
@@ -482,40 +875,46 @@ public class LegacyKeystoreReaderTest {
     }
 
     @Test
-    public void oneUnauthenticatedGcmEntryRejectsTheWholeInventory() throws Exception {
-        fixture.writeGcm(Map.of("first", "synthetic-a", "second", "synthetic-b"));
-        Map<String, String> raw = fixture.strings(LegacyPreferencesSnapshot.DATA);
-        String name = LegacyKeystoreReader.PREFIX + "second";
-        byte[] ciphertext = Base64.getDecoder().decode(raw.get(name));
-        ciphertext[ciphertext.length - 1] ^= 1;
-        raw.put(name, Base64.getEncoder().encodeToString(ciphertext));
-        fixture.write(LegacyPreferencesSnapshot.DATA, raw);
-        fails("unreadable", () -> reader().inspect());
+    public void aStoreUnderOnlyTheCurrentKeyIsModernWithoutTouchingTheKeystore() throws Exception {
+        // Every install created on the current plugin is this store. The
+        // wrapped keys decide, with or without the algorithm markers, and
+        // nothing is unwrapped or opened.
+        for (boolean markers : new boolean[] {false, true}) {
+            fixture.markers = markers;
+            fixture.writeGcm(Map.of(SEED, SEED_JSON, "database_key_main", "synthetic",
+                    LegacyKeystoreReader.PIN_KEY, "1234"));
+            if (!markers) Files.deleteIfExists(fixture.file(LegacyPreferencesSnapshot.CONFIG));
+            byte[] data = fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA));
+            byte[] keys = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
+            KeyPair usable = fixture.rsa;
+            fixture.rsa = null;
+            fixture.cbcRsa = null;
+            fixture.master = null;
+
+            LegacyInspection inspection = reader().inspect();
+
+            assertEquals(LegacyStoreFormat.GCM, inspection.format);
+            assertFalse(inspection.priorStoreHint);
+            fails("unsupported", () -> readSeeds());
+            assertNull(reader().readPinState().stamp);
+            assertArrayEquals(data, fixture.read(fixture.file(LegacyPreferencesSnapshot.DATA)));
+            assertArrayEquals(keys, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
+            fixture.rsa = usable;
+        }
     }
 
     @Test
-    public void emptyCurrentStoreStillRequiresItsExistingOaepKey() throws Exception {
-        fixture.writeGcm(Map.of());
-        assertEquals(LegacyStoreFormat.GCM, reader().inspect().format);
-        fixture.rsa = LegacyStoreFixture.newRsa();
-        fails("unreadable", () -> reader().inspect());
-    }
-
-    @Test
-    public void missingCanonicalGcmKeyIsUnknownAndNotGenerated() throws Exception {
+    public void entriesWithoutAnyWrappedKeyAreReportedUnreadableAndNoKeyIsGenerated() throws Exception {
+        // No reader, current or historical, can open these values. That is a
+        // store to take to support, never a modern one to start normally on.
         fixture.writeGcm(Map.of(SEED, SEED_JSON));
         fixture.write(LegacyPreferencesSnapshot.KEYS, Map.of());
         byte[] before = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
-        assertEquals(LegacyStoreFormat.UNKNOWN, reader().inspect().format);
-        assertArrayEquals(before, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
-    }
 
-    @Test
-    public void wrongOaepPrivateKeyCannotAuthorizeCurrentGcm() throws Exception {
-        fixture.writeGcm(Map.of(SEED, SEED_JSON));
-        byte[] before = fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS));
-        fixture.rsa = LegacyStoreFixture.newRsa();
-        fails("unreadable", () -> reader().inspect());
+        assertEquals(LegacyStoreFormat.CBC, reader().inspect().format);
+        LegacyKeystoreReader.SeedInventory inventory = readInventory();
+        assertTrue(inventory.seeds.isEmpty());
+        assertEquals(Set.of(SEED), inventory.unreadable);
         assertArrayEquals(before, fixture.read(fixture.file(LegacyPreferencesSnapshot.KEYS)));
     }
 
@@ -592,9 +991,10 @@ public class LegacyKeystoreReaderTest {
 
     @Test
     public void unresolvablePinStateIsNeverReportedAsNoPin() throws Exception {
-        fixture.writeEsp(Map.of(LegacyKeystoreReader.PIN_KEY, "1234"), false);
+        fixture.writeEsp(Map.of(SEED, SEED_JSON, LegacyKeystoreReader.PIN_KEY, "1234"), false);
         fixture.master = fixture.newMaster();
         fails("unreadable", () -> reader().readPinState());
+        fails("unreadable", () -> readSeeds());
     }
 
     @Test

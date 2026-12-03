@@ -20,6 +20,19 @@ void main() {
     fail('expected a LegacyRescueException');
   }
 
+  group('unclaimed', () {
+    test('only a boolean answers', () {
+      expect(LegacyChannelReply.unclaimed(true), isTrue);
+      expect(LegacyChannelReply.unclaimed(false), isFalse);
+      for (final reply in <Object?>[null, 1, 'true', <String, Object?>{}]) {
+        expect(
+          failureOf(() => LegacyChannelReply.unclaimed(reply)).code,
+          'unreadable',
+        );
+      }
+    });
+  });
+
   group('inspection', () {
     test('a complete reply is accepted', () {
       final inspection = LegacyChannelReply.inspection({
@@ -33,7 +46,7 @@ void main() {
       expect(inspection.priorStoreHint, isFalse);
     });
 
-    for (final format in ['empty', 'gcm', 'esp', 'cbc', 'mixed', 'unknown']) {
+    for (final format in ['empty', 'gcm', 'esp', 'cbc', 'mixed']) {
       test('$format is a known classification', () {
         final inspection = LegacyChannelReply.inspection({
           'format': format,
@@ -48,7 +61,7 @@ void main() {
     test('an unknown format is refused, never treated as empty', () {
       final failure = failureOf(
         () => LegacyChannelReply.inspection({
-          'format': 'aes',
+          'format': 'unknown',
           'sourcePresent': false,
           'priorStoreHint': false,
         }),

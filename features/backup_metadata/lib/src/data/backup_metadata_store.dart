@@ -264,6 +264,9 @@ final class BackupMetadataStore {
       'picking_destination': 'TEXT',
       'picking_by': 'TEXT',
       'picking_until': 'INTEGER',
+      // A journal written before the attention latch existed opens with it
+      // unclaimed.
+      'attention_claimed': 'INTEGER',
     }.entries) {
       if (!columns.contains(column.key)) {
         state.execute(
@@ -349,7 +352,8 @@ final class BackupMetadataStore {
         picking_destination TEXT, picking_by TEXT, picking_until INTEGER,
         generation INTEGER NOT NULL, lineage TEXT NOT NULL,
         pending_destination TEXT, pending_account TEXT,
-        pending_token TEXT, pending_groups TEXT, pending_pick TEXT
+        pending_token TEXT, pending_groups TEXT, pending_pick TEXT,
+        attention_claimed INTEGER
       );
       CREATE TABLE included_groups (
         view TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (view, id)
@@ -521,6 +525,36 @@ final class BackupMetadataState {
 
   void clearStaged() => _db.execute(
     'UPDATE selection SET pending_destination = NULL, pending_account = NULL, pending_account_name = NULL, pending_token = NULL, pending_groups = NULL, pending_pick = NULL WHERE view = ?',
+    [_view],
+  );
+
+  /// Whether an automatic failure was already announced in this view and no
+  /// later fully successful run cleared it. A journal written before the latch
+  /// existed has no value and reads as unclaimed.
+  bool get attentionClaimed {
+    final row = _db.select(
+      'SELECT attention_claimed FROM selection WHERE view = ?',
+      [_view],
+    ).single;
+    return row['attention_claimed'] == 1;
+  }
+
+  /// Claims the latch, so one incident announces once whatever the number of
+  /// runs that repeat it. Returns whether this call claimed it: a latch
+  /// already claimed stays claimed until [clearAttention].
+  bool claimAttention() {
+    _db.execute(
+      'UPDATE selection SET attention_claimed = 1'
+      ' WHERE view = ? AND coalesce(attention_claimed, 0) = 0',
+      [_view],
+    );
+    return _db.updatedRows == 1;
+  }
+
+  /// Rearms the latch: the next incident may announce again.
+  void clearAttention() => _db.execute(
+    'UPDATE selection SET attention_claimed = 0'
+    ' WHERE view = ? AND coalesce(attention_claimed, 0) = 1',
     [_view],
   );
 

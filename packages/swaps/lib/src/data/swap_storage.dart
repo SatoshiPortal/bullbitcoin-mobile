@@ -480,6 +480,17 @@ class SwapStorage {
     );
   }
 
+  Future<String?> storedSwapBlob(Network network, String swapId) async {
+    try {
+      return await readSwapBlob(network, swapId, onLoad: (blob) => blob);
+    } on SwapsException {
+      return null;
+    }
+  }
+
+  Future<void> storeSwapBlob(Network network, String swapId, String blob) =>
+      _writeSecret(_swapBlobKey(network, swapId), blob);
+
   Future<BtcLnSwap> fetchBtcLnSwap(
     Network network,
     String swapId, {

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/legacy_rescue_feature.dart';
 import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
@@ -278,27 +279,38 @@ void main() {
     );
   });
 
-  testWidgets('a store that cannot be reserved is the support-only state', (
+  const unavailableTexts = {
+    'Your wallets could not be read',
+    'Try again. If this keeps happening, contact support. Do not uninstall '
+        'the app, erase its data or reset your phone.',
+    'Try again',
+    'Contact support',
+  };
+
+  testWidgets('a store that could not be read offers a retry, never the app', (
     tester,
   ) async {
+    var readable = false;
     final port = FakeLegacyRescueRepository(
-      onOpen: () async => const Err(LegacyRescueStoreUnreadableFailure()),
+      onOpen: () async => readable
+          ? Ok(legacyRescueReady(pinRequired: true))
+          : const Err(LegacyRescueStoreUnreadableFailure()),
     );
 
     await _pump(tester, _screen(rescue: port));
 
-    expect(_visibleTexts(tester), {
-      'Do not uninstall this app',
-      'Contact support. Do not uninstall the app, erase its data or reset '
-          'your phone.',
-      'Contact support',
-    });
+    expect(_visibleTexts(tester), unavailableTexts);
     expect(find.text('Show recovery phrase'), findsNothing);
     expect(find.text('Wallet 1'), findsNothing);
-    expect(find.text('Check storage again'), findsNothing);
+
+    readable = true;
+    await _tap(tester, find.text('Try again'));
+
+    expect(port.openCalls, 2);
+    expect(find.text('Enter your PIN'), findsOneWidget);
   });
 
-  testWidgets('a reveal that cannot be honoured is the support-only state', (
+  testWidgets('a reveal that failed offers a retry and shows no phrase', (
     tester,
   ) async {
     final port = FakeLegacyRescueRepository(
@@ -308,27 +320,171 @@ void main() {
 
     await _pump(tester, _screen(rescue: port));
 
+    expect(_visibleTexts(tester), unavailableTexts);
+    expect(find.text('SEED WORDS'), findsNothing);
+  });
+
+  testWidgets('evidence of wallets without any store is support only', (
+    tester,
+  ) async {
+    final port = FakeLegacyRescueRepository(
+      onOpen: () async => const Ok(LegacyRescueBlocked()),
+    );
+
+    await _pump(tester, _screen(rescue: port));
+
     expect(_visibleTexts(tester), {
       'Do not uninstall this app',
       'Contact support. Do not uninstall the app, erase its data or reset '
           'your phone.',
       'Contact support',
     });
-    expect(find.text('SEED WORDS'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
   });
 
-  testWidgets('the terminal screen has no way back into the app', (
+  testWidgets(
+    'the reinstall step appears only once every phrase has been shown',
+    (tester) async {
+      _grantCaptureProtection();
+      final port = FakeLegacyRescueRepository(
+        onOpen: () async => Ok(legacyRescueReady(seedCount: 2)),
+        onReveal: (_) async => Ok(<LegacyRescuePhrase>[
+          FakeLegacyRescuePhrase(),
+          FakeLegacyRescuePhrase(),
+        ]),
+      );
+      await _pump(tester, _screen(rescue: port));
+      final step = find.byKey(const Key('legacyRescueReinstallStep'));
+
+      expect(find.text('Do not uninstall yet'), findsOneWidget);
+      expect(step, findsNothing);
+
+      await _tap(tester, find.text('Show recovery phrase').first);
+      expect(step, findsNothing);
+      expect(find.text('Do not uninstall yet'), findsOneWidget);
+
+      await _tap(tester, find.text('Show recovery phrase').first);
+      expect(step, findsOneWidget);
+      expect(find.text('Reinstall the app to continue'), findsOneWidget);
+      expect(find.text('Do not uninstall yet'), findsNothing);
+    },
+  );
+
+  testWidgets('a phrase hidden behind refused protection was never shown', (
     tester,
   ) async {
+    _refuseCaptureProtection();
     final port = FakeLegacyRescueRepository(
-      onOpen: () async => const Err(LegacyRescueStoreUnreadableFailure()),
+      onOpen: () async => Ok(legacyRescueReady(seedCount: 1)),
     );
     await _pump(tester, _screen(rescue: port));
 
+    await _tap(tester, find.text('Show recovery phrase'));
+
+    expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
+    expect(find.text('Do not uninstall yet'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a wallet that could not be read forbids the reinstall and asks for '
+    'support',
+    (tester) async {
+      _grantCaptureProtection();
+      final port = FakeLegacyRescueRepository(
+        onOpen: () async => Ok(legacyRescueReady(seedCount: 2)),
+        onReveal: (_) async =>
+            Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]),
+      )..unreadableWallets = 1;
+      await _pump(tester, _screen(rescue: port));
+
+      await _tap(tester, find.text('Show recovery phrase'));
+
+      expect(find.text('SEED WORDS'), findsOneWidget);
+      expect(find.text('Wallet 2'), findsOneWidget);
+      expect(
+        find.text('The recovery phrase of this wallet could not be read.'),
+        findsOneWidget,
+      );
+      expect(find.text('Do not uninstall this app'), findsOneWidget);
+      expect(find.text('Contact support'), findsOneWidget);
+      expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
+      expect(find.text('Do not uninstall yet'), findsNothing);
+    },
+  );
+
+  testWidgets('a store that may hold more wallets forbids the reinstall', (
+    tester,
+  ) async {
+    _grantCaptureProtection();
+    final port = FakeLegacyRescueRepository(
+      onOpen: () async => Ok(legacyRescueReady(seedCount: 1)),
+      onReveal: (_) async => Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]),
+    )..mayMissWallets = true;
+    await _pump(tester, _screen(rescue: port));
+
+    await _tap(tester, find.text('Show recovery phrase'));
+
+    expect(find.text('SEED WORDS'), findsOneWidget);
+    expect(find.text('Do not uninstall this app'), findsOneWidget);
+    expect(find.text('Contact support'), findsOneWidget);
+    expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
+  });
+
+  testWidgets('wallets that could not be read are listed without any phrase', (
+    tester,
+  ) async {
+    final port = FakeLegacyRescueRepository(
+      onReveal: (_) async => const Ok(<LegacyRescuePhrase>[]),
+    )..unreadableWallets = 2;
+    await _pump(tester, _screen(rescue: port));
+
+    expect(find.text('Wallet 1'), findsOneWidget);
+    expect(find.text('Wallet 2'), findsOneWidget);
+    expect(find.text('Show recovery phrase'), findsNothing);
+    expect(find.text('Do not uninstall this app'), findsOneWidget);
+    expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
+  });
+
+  testWidgets('the startup retry screen asks once and then waits', (
+    tester,
+  ) async {
+    var retries = 0;
+    await _pump(
+      tester,
+      LegacyRescueRetryScreen(
+        onRetry: () => retries++,
+        onContactSupport: (_, {String? message}) {},
+      ),
+    );
+
+    expect(_visibleTexts(tester), unavailableTexts);
     final scope = tester.widget<PopScope>(
       find.byKey(const Key('legacyRescuePopScope')),
     );
     expect(scope.canPop, isFalse);
+
+    await _tap(tester, find.text('Try again'));
+
+    expect(retries, 1);
+    expect(find.text('Try again'), findsNothing);
+  });
+
+  testWidgets('neither the retry nor the terminal state has a way back into '
+      'the app', (tester) async {
+    for (final admission
+        in <Result<LegacyRescueAdmission, LegacyRescueFailure>>[
+          const Err(LegacyRescueStoreUnreadableFailure()),
+          const Ok(LegacyRescueBlocked()),
+        ]) {
+      final port = FakeLegacyRescueRepository(onOpen: () async => admission);
+      await _pump(tester, _screen(rescue: port));
+
+      final scope = tester.widget<PopScope>(
+        find.byKey(const Key('legacyRescuePopScope')),
+      );
+      expect(scope.canPop, isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   testWidgets('no removed control exists on the backup screen', (tester) async {
@@ -351,7 +507,6 @@ void main() {
       'attest',
       'next step',
       'check storage again',
-      'reinstall',
       'hex',
       'raw seed',
       'cbc',
@@ -545,17 +700,15 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });
 
-  testWidgets('the support-only title is a heading', (tester) async {
+  testWidgets('the retry title is a heading', (tester) async {
     final semantics = tester.ensureSemantics();
     final port = FakeLegacyRescueRepository(
       onOpen: () async => const Err(LegacyRescueStoreUnreadableFailure()),
     );
     await _pump(tester, _screen(rescue: port));
 
-    // Without a top bar this panel title is the only heading: a screen reader
-    // user must be able to navigate to it.
     expect(
-      tester.getSemantics(find.text('Do not uninstall this app')),
+      tester.getSemantics(find.text('Your wallets could not be read')),
       isSemantics(isHeader: true),
     );
     semantics.dispose();
@@ -576,7 +729,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the support-only screen meets the accessibility guidelines', (
+  testWidgets('the retry state meets the accessibility guidelines', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -584,7 +737,66 @@ void main() {
       onOpen: () async => const Err(LegacyRescueStoreUnreadableFailure()),
     );
     await _pump(tester, _screen(rescue: port));
+    expect(find.text('Try again'), findsOneWidget);
 
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
+  });
+
+  testWidgets('the support-only screen has a heading and meets the '
+      'accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final port = FakeLegacyRescueRepository(
+      onOpen: () async => const Ok(LegacyRescueBlocked()),
+    );
+    await _pump(tester, _screen(rescue: port));
+
+    expect(
+      tester.getSemantics(find.text('Do not uninstall this app')),
+      isSemantics(isHeader: true),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
+  });
+
+  testWidgets('the startup retry screen has a heading and meets the '
+      'accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      LegacyRescueRetryScreen(
+        onRetry: () {},
+        onContactSupport: (_, {String? message}) {},
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.text('Your wallets could not be read')),
+      isSemantics(isHeader: true),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
+  });
+
+  testWidgets('a backup with an unreadable wallet meets the accessibility '
+      'guidelines', (tester) async {
+    _grantCaptureProtection();
+    final semantics = tester.ensureSemantics();
+    final port = FakeLegacyRescueRepository(
+      onOpen: () async => Ok(legacyRescueReady(seedCount: 2)),
+      onReveal: (_) async => Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]),
+    )..unreadableWallets = 1;
+    await _pump(tester, _screen(rescue: port));
+
+    expect(
+      find.bySemanticsLabel(
+        'The recovery phrase of this wallet could not be read.',
+      ),
+      findsOneWidget,
+    );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     semantics.dispose();

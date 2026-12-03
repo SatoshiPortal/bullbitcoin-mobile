@@ -231,56 +231,6 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
-          },
-          {
-            "name": "blockhash",
-            "getter_name": "blockhash",
-            "moor_type": "string",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "height",
-            "getter_name": "height",
-            "moor_type": "int",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "confirmations",
-            "getter_name": "confirmations",
-            "moor_type": "int",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "time",
-            "getter_name": "time",
-            "moor_type": "int",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "blocktime",
-            "getter_name": "blocktime",
-            "moor_type": "int",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -343,7 +293,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"transactions\" (\"txid\" TEXT NOT NULL, \"version\" INTEGER NOT NULL, \"size\" TEXT NOT NULL, \"vsize\" TEXT NOT NULL, \"locktime\" INTEGER NOT NULL, \"vin\" TEXT NOT NULL, \"vout\" TEXT NOT NULL, \"blockhash\" TEXT NULL, \"height\" INTEGER NULL, \"confirmations\" INTEGER NULL, \"time\" INTEGER NULL, \"blocktime\" INTEGER NULL, PRIMARY KEY (\"txid\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"transactions\" (\"txid\" TEXT NOT NULL, \"version\" INTEGER NOT NULL, \"size\" TEXT NOT NULL, \"vsize\" TEXT NOT NULL, \"locktime\" INTEGER NOT NULL, \"vin\" TEXT NOT NULL, \"vout\" TEXT NOT NULL, PRIMARY KEY (\"txid\"));"
         }
       ]
     },

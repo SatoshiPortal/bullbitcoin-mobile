@@ -42,7 +42,5 @@
   "notificationsTitle": "Benachrichtigungen",
   "wizardBackgroundTasksDescription": "Prüft Zahlungen bei geschlossener App.",
   "wizardNotificationsDescription": "Erfahren Sie, wann eine Zahlung eingeht.",
-  "wizardSavingPreferences": "Einstellungen werden gespeichert…",
-  "wizardStartingWallet": "Wallet wird gestartet…",
   "wizardSaveFailed": "Die Einstellungen konnten nicht gespeichert werden."
 }

@@ -1093,6 +1093,19 @@
   "paymentStepPayoutInProgress": "Payout in progress",
   "paymentPendingMempool": "Pending in the mempool",
   "paymentExchangeDescriptor": "EXCHANGE // ORDER",
+  "sendHighProviderFeeWarning": "Swap provider fee is high",
+  "@sendHighProviderFeeWarning": {
+    "description": "Warning title when the swap provider's own fee is above 1%"
+  },
+  "sendHighProviderFeeWarningDescription": "The swap provider charges {feePercent}% of the amount, more than usual.",
+  "@sendHighProviderFeeWarningDescription": {
+    "description": "Warning message showing the swap provider fee as a percentage of the amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
   "sendClearAmountRequest": "Clear this payment request?",
   "@sendClearAmountRequest": {
     "description": "Title of the dialog shown when the user turns on Multiple recipients while the pasted or scanned payment request sets its own amount"

@@ -78,47 +78,6 @@
       "references": [],
       "type": "table",
       "data": {
-        "name": "mempool_settings",
-        "was_declared_in_moor": false,
-        "columns": [
-          {
-            "name": "network",
-            "getter_name": "network",
-            "moor_type": "string",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "use_for_fee_estimation",
-            "getter_name": "useForFeeEstimation",
-            "moor_type": "bool",
-            "nullable": false,
-            "customConstraints": null,
-            "defaultConstraints": "CHECK (\"use_for_fee_estimation\" IN (0, 1))",
-            "dialectAwareDefaultConstraints": {
-              "sqlite": "CHECK (\"use_for_fee_estimation\" IN (0, 1))"
-            },
-            "default_dart": "const CustomExpression('1')",
-            "default_client_dart": null,
-            "dsl_features": []
-          }
-        ],
-        "is_virtual": false,
-        "without_rowid": false,
-        "constraints": [],
-        "explicit_pk": [
-          "network"
-        ]
-      }
-    },
-    {
-      "id": 2,
-      "references": [],
-      "type": "table",
-      "data": {
         "name": "legacy_import_receipts",
         "was_declared_in_moor": false,
         "columns": [
@@ -149,15 +108,6 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"mempool_servers\" (\"url\" TEXT NOT NULL, \"network\" TEXT NOT NULL, \"is_custom\" INTEGER NOT NULL CHECK (\"is_custom\" IN (0, 1)), \"enable_ssl\" INTEGER NOT NULL DEFAULT 1 CHECK (\"enable_ssl\" IN (0, 1)), PRIMARY KEY (\"url\", \"network\"));"
-        }
-      ]
-    },
-    {
-      "name": "mempool_settings",
-      "sql": [
-        {
-          "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"mempool_settings\" (\"network\" TEXT NOT NULL, \"use_for_fee_estimation\" INTEGER NOT NULL DEFAULT 1 CHECK (\"use_for_fee_estimation\" IN (0, 1)), PRIMARY KEY (\"network\"));"
         }
       ]
     },

@@ -836,7 +836,23 @@ extension SendStateFeePercent on SendState {
     return calculatePercentage(amount, fee);
   }
 
-  bool get showFeeWarning => getFeeAsPercentOfAmount() > 5.0;
+  bool get showFeeWarning {
+    final payout = lightningPayoutAmountSat;
+    if (lightningSwap != null &&
+        lightningPayinAmountSat != null &&
+        payout != null) {
+      return SwapFeePercent.isHighTotalFee(
+        amountSat: payout,
+        feeSat: totalSwapFees ?? 0,
+      );
+    }
+    if (chainSwap case final swap?) return swap.showFeeWarning();
+    return getFeeAsPercentOfAmount() > SwapFeePercent.highTotalFeePercent;
+  }
+
+  double get providerFeePercent => boltzSendSwap?.providerFeePercent ?? 0.0;
+
+  bool get showProviderFeeWarning => boltzSendSwap?.isProviderFeeHigh ?? false;
 
   /// The wallet entity behind [selectedWallet], for the paths that sign, select
   /// coins or quote a swap. Null on the silent payments path, where none of

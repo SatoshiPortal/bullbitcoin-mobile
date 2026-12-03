@@ -302,6 +302,8 @@
   "sendLnurlNoPayableAmount": "Esta solicitud de Lightning no admite un monto en satoshis enteros.",
   "sendLnurlAmountRange": "Este destinatario acepta entre {minimumSat} y {maximumSat} sats.",
   "networkRelaunchRequiredError": "La red cambió desde que abriste la app. Ciérrala, vuelve a abrirla e inténtalo de nuevo.",
+  "sendHighProviderFeeWarning": "La comisión del proveedor de intercambio es alta",
+  "sendHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
   "sendClearAmountRequest": "¿Borrar esta solicitud de pago?",
   "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe."
 }

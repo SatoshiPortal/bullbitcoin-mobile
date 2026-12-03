@@ -12,12 +12,6 @@ class Transactions extends Table {
   TextColumn get vin => text()();
   TextColumn get vout => text()();
 
-  TextColumn? get blockhash => text().nullable()();
-  IntColumn? get height => integer().nullable()();
-  IntColumn? get confirmations => integer().nullable()();
-  IntColumn? get time => integer().nullable()();
-  IntColumn? get blocktime => integer().nullable()();
-
   @override
   Set<Column> get primaryKey => {txid};
 }

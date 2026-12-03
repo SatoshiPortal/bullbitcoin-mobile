@@ -15,6 +15,10 @@ const _xpub =
     'xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8';
 const _fingerprint = '3442193e';
 
+// A coherent BTC mainnet descriptor origin, so the wallet the fixture writes
+// is admitted by the shared partition instead of silently quarantined.
+const _walletId = 'wpkh([3442193e/84h/0h/0h])xpubRoot/0/*';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -60,10 +64,10 @@ void main() {
       legacy.execute(
         'INSERT INTO wallet_metadatas VALUES (?,?,?,?,?,?,?,?,?,?,?)',
         [
-          'w',
+          _walletId,
           'owner',
           'local',
-          'bitcoin',
+          'bitcoinMainnet',
           _xpub,
           fingerprint,
           'external',
@@ -130,10 +134,35 @@ void main() {
     }
   }
 
+  Future<List<String>> importedWalletIds() async {
+    final admission = await exclusive();
+    try {
+      final opened = await InventoryStore.open(
+        destination,
+        admission,
+        existing: true,
+      );
+      final store = (opened as Ok<InventoryStore, DatabaseOpenFailure>).value;
+      try {
+        final rows = await store.database
+            .customSelect('SELECT id FROM wallets ORDER BY id')
+            .get();
+        return [for (final row in rows) row.read<String>('id')];
+      } finally {
+        await store.close();
+      }
+    } finally {
+      await admission.close();
+    }
+  }
+
   group('proof', () {
     test('a verified import with matching fingerprints is retirable', () async {
       createSource(_fingerprint);
       await importOwner(OwnerOrigin.legacy);
+      // Without this the proof could pass over an empty inventory when the
+      // fixture row is quarantined instead of admitted.
+      expect(await importedWalletIds(), [_walletId]);
       expect(await verify(OwnerOrigin.legacy), isA<Ok>());
     });
 

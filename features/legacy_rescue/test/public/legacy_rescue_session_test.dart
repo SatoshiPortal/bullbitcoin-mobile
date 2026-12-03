@@ -7,6 +7,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language, Mnemonic;
 import 'package:convert/convert.dart' show hex;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:legacy_rescue/src/domain/legacy_seed_inventory.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/legacy_seed.dart';
@@ -45,6 +46,9 @@ final class _StoreSessionTransport implements LegacyRescueTransport {
     sourcePresent: true,
     priorStoreHint: true,
   );
+
+  @override
+  Future<bool> unclaimed() async => false;
 
   @override
   Future<LegacyPreparation> prepare() async {
@@ -130,12 +134,16 @@ void main() {
         (failure) => failure,
       );
 
-  List<LegacySeed> seedsOf(
-    Result<List<LegacySeed>, LegacyRescueFailure> result,
+  LegacySeedInventory inventoryOf(
+    Result<LegacySeedInventory, LegacyRescueFailure> result,
   ) => result.fold(
     (value) => value,
     (failure) => fail('unexpected failure ${failure.runtimeType}'),
   );
+
+  List<LegacySeed> seedsOf(
+    Result<LegacySeedInventory, LegacyRescueFailure> result,
+  ) => inventoryOf(result).seeds;
 
   test('a correct PIN reveals the phrases as live handles', () async {
     final withPassphrase = fingerprintOfWords(
@@ -371,7 +379,8 @@ void main() {
   });
 
   test(
-    'a value that is not a BIP39 mnemonic refuses the whole reveal',
+    'a value that is not a BIP39 mnemonic is a wallet that could not be read, '
+    'never a phrase',
     () async {
       final fake = transport();
       final fingerprint = fingerprintOfWords(words);
@@ -388,35 +397,39 @@ void main() {
         fake.seeds = {'seed_$fingerprint': value};
         final rescue = await open(fake);
 
-        expect(
-          failureOf(await rescue.reveal('1234')),
-          isA<LegacySeedUnreadableFailure>(),
-          reason: value,
-        );
+        final inventory = inventoryOf(await rescue.reveal('1234'));
+
+        expect(inventory.seeds, isEmpty, reason: value);
+        expect(inventory.unreadableWallets, 1, reason: value);
         final _ = await rescue.close();
       }
     },
   );
 
-  test('one unreadable value never presents a partial backup', () async {
-    final fake = transport();
-    final good = fingerprintOfWords(words);
-    // Both entries belong to the prepared inventory; the second is stored
-    // under words that derive another fingerprint.
-    fake.seeds = {
-      'seed_$good': mnemonicValue(words),
-      'seed_00112233': mnemonicValue(words),
-    };
-    final rescue = await open(fake);
+  test(
+    'a wallet that cannot be read is counted beside the readable one',
+    () async {
+      final fake = transport();
+      final good = fingerprintOfWords(words);
+      // Both entries belong to the prepared inventory; the second is stored
+      // under words that derive another fingerprint.
+      fake.seeds = {
+        'seed_$good': mnemonicValue(words),
+        'seed_00112233': mnemonicValue(words),
+      };
+      final rescue = await open(fake);
 
-    expect(
-      failureOf(await rescue.reveal('1234')),
-      isA<LegacySeedUnreadableFailure>(),
-    );
-  });
+      final inventory = inventoryOf(await rescue.reveal('1234'));
+
+      expect(inventory.seeds.single.fingerprint, good);
+      expect(inventory.seeds.single.sealedWords, words);
+      expect(inventory.unreadableWallets, 1);
+      expect(inventory.mayMissWallets, isFalse);
+    },
+  );
 
   test(
-    'a seed the native read could not open refuses the whole reveal',
+    'a seed the native read could not open is counted as unreadable',
     () async {
       final fake = transport();
       final good = fingerprintOfWords(words);
@@ -432,12 +445,175 @@ void main() {
         );
       final rescue = await open(fake);
 
-      expect(
-        failureOf(await rescue.reveal('1234')),
-        isA<LegacySeedUnreadableFailure>(),
-      );
+      final inventory = inventoryOf(await rescue.reveal('1234'));
+
+      expect(inventory.seeds.single.fingerprint, good);
+      expect(inventory.unreadableWallets, 1);
     },
   );
+
+  test(
+    'a layout the native read could not open marks the inventory partial',
+    () async {
+      final fake = transport();
+      final good = fingerprintOfWords(words);
+      fake
+        ..incomplete = true
+        ..seeds = {'seed_$good': mnemonicValue(words)};
+      final rescue = await open(fake);
+
+      final inventory = inventoryOf(await rescue.reveal('1234'));
+
+      expect(inventory.seeds, hasLength(1));
+      expect(inventory.unreadableWallets, 0);
+      expect(inventory.mayMissWallets, isTrue);
+    },
+  );
+
+  group('the records of the oldest versions', () {
+    final fingerprint = fingerprintOfWords(words);
+    String seedRecord({List<Map<String, String>> passphrases = const []}) =>
+        jsonEncode({
+          'mnemonic': words.join(' '),
+          'mnemonicFingerprint': fingerprint,
+          'network': 'Mainnet',
+          'passphrases': passphrases,
+        });
+
+    test('a bare fingerprint record is served', () async {
+      final rescue = await open(
+        transport(),
+        seeds: {fingerprint: seedRecord()},
+      );
+
+      final seed = seedsOf(await rescue.reveal('1234')).single;
+
+      expect(seed.hasPassphrase, isFalse);
+      expect(seed.sealedWords, words);
+    });
+
+    test('its passphrases are a requirement flag, never a value', () async {
+      final rescue = await open(
+        transport(),
+        seeds: {
+          fingerprint: seedRecord(
+            passphrases: [
+              {'passphrase': 'correct horse', 'sourceFingerprint': 'aabbccdd'},
+            ],
+          ),
+        },
+      );
+
+      expect(seedsOf(await rescue.reveal('1234')).single.hasPassphrase, isTrue);
+    });
+
+    test('a wallet record is served whatever fingerprint files it', () async {
+      final rescue = await open(
+        transport(),
+        seeds: {
+          'tn::aabbccdd_bip84': jsonEncode({
+            'mnemonic': words.join(' '),
+            'password': 'correct horse',
+            'fingerprint': 'aabbccdd',
+          }),
+        },
+      );
+
+      final seed = seedsOf(await rescue.reveal('1234')).single;
+
+      expect(seed.sealedWords, words);
+      expect(seed.hasPassphrase, isTrue);
+    });
+
+    test('a wallet record without a phrase is not a missing wallet', () async {
+      final rescue = await open(
+        transport(),
+        seeds: {
+          fingerprint: seedRecord(),
+          'aabbccdd_bip84': jsonEncode({'mnemonic': '', 'xpub': 'synthetic'}),
+          'aabbccdd_other': 'not a wallet record',
+        },
+      );
+
+      final seeds = seedsOf(await rescue.reveal('1234'));
+
+      expect(seeds.single.sealedWords, words);
+    });
+
+    test('records holding no phrase at all are not a backup', () async {
+      final rescue = await open(
+        transport(),
+        seeds: {
+          'aabbccdd_bip84': jsonEncode({'mnemonic': ''}),
+        },
+      );
+
+      expect(
+        failureOf(await rescue.reveal('1234')),
+        isA<LegacyStoreUnavailableFailure>(),
+      );
+    });
+
+    test(
+      'words that are not a mnemonic are a wallet that could not be read',
+      () async {
+        for (final name in [fingerprint, 'aabbccdd_bip84']) {
+          final rescue = await open(
+            transport(),
+            seeds: {
+              name: jsonEncode({'mnemonic': 'not a real phrase'}),
+            },
+          );
+
+          final inventory = inventoryOf(await rescue.reveal('1234'));
+
+          expect(inventory.seeds, isEmpty, reason: name);
+          expect(inventory.unreadableWallets, 1, reason: name);
+          final _ = await rescue.close();
+        }
+      },
+    );
+
+    test(
+      'a damaged wallet record is never dropped from the inventory',
+      () async {
+        for (final value in ['{"mnemonic":"abandon aban', '[]', '"text"']) {
+          final rescue = await open(
+            transport(),
+            seeds: {
+              'seed_$fingerprint': mnemonicValue(words),
+              'aabbccdd_bip84': value,
+              'tn::11223344_bip84': value,
+            },
+          );
+
+          final inventory = inventoryOf(await rescue.reveal('1234'));
+
+          expect(inventory.seeds.single.fingerprint, fingerprint);
+          expect(inventory.unreadableWallets, 2, reason: value);
+          final _ = await rescue.close();
+        }
+      },
+    );
+
+    test(
+      'the copy a later version filed under seed_ is the same card',
+      () async {
+        final rescue = await open(
+          transport(),
+          seeds: {
+            fingerprint: seedRecord(),
+            'seed_$fingerprint': mnemonicValue(words),
+            '${fingerprint}_bip84': jsonEncode({'mnemonic': words.join(' ')}),
+          },
+        );
+
+        final seeds = seedsOf(await rescue.reveal('1234'));
+
+        expect(seeds.single.fingerprint, fingerprint);
+      },
+    );
+  });
 
   test('a store that changed since prepare returns nothing', () async {
     final fake = transport();

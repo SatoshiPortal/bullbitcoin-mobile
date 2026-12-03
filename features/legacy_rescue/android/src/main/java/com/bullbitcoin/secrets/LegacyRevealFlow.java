@@ -215,7 +215,7 @@ final class LegacyRevealFlow {
             // reset a budget: a lock that landed during the adoption stops it.
             throw new LegacyReadException("denied");
         }
-        LegacyPinGate.Status status = gate.authorize(state.storedPin, candidate);
+        LegacyPinGate.Status status = gate.authorizeAny(state.storedPins, candidate);
         if (status != LegacyPinGate.Status.AUTHORIZED
                 && status != LegacyPinGate.Status.NOT_REQUIRED) {
             return new Revealed(status, gate.remainingMillis(), null);

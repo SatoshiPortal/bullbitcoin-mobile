@@ -54,7 +54,5 @@
   "notificationsTitle": "الإشعارات",
   "wizardBackgroundTasksDescription": "يتحقق من المدفوعات والتطبيق مغلق.",
   "wizardNotificationsDescription": "اعرف عند وصول دفعة.",
-  "wizardSavingPreferences": "جارٍ حفظ تفضيلاتك…",
-  "wizardStartingWallet": "جارٍ تشغيل محفظتك…",
   "wizardSaveFailed": "تعذر حفظ تفضيلاتك."
 }

@@ -11,6 +11,7 @@ import 'package:mempool/migration.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
+import 'package:sqlite3/sqlite3.dart' show OpenMode, sqlite3;
 
 import '../../packages/legacy_storage/test/migrations_test/bull_database/generated/schema_v15.dart'
     as v15;
@@ -122,21 +123,35 @@ void main() {
           );
           expect(
             (await probe
-                    .customSelect(
-                      "SELECT size,vin,height FROM transactions WHERE txid='cache-later'",
-                    )
-                    .getSingle())
-                .data,
-            {'size': '00042', 'vin': ' [ ] ', 'height': null},
-          );
-          expect(
-            (await probe
                     .customSelect('SELECT id FROM legacy_import_receipts')
                     .getSingle())
                 .read<String>('id'),
             'split-v1/electrum',
           );
+          // Legacy rows have no provable network and stay quarantined.
+          expect(
+            await probe.customSelect('SELECT * FROM transactions').get(),
+            isEmpty,
+          );
           await runtime.close();
+        }
+        final retainedSource = sqlite3.open(
+          source.path,
+          mode: OpenMode.readOnly,
+        );
+        try {
+          expect(
+            retainedSource
+                .select(
+                  "SELECT size, vin FROM transactions WHERE txid = 'cache-later'",
+                )
+                .single
+                .values
+                .toList(),
+            ['00042', ' [ ] '],
+          );
+        } finally {
+          retainedSource.close();
         }
         expect(source.existsSync(), isTrue);
         final retained = await source.rename('${source.path}.retained');

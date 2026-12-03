@@ -1,5 +1,6 @@
 import 'package:primitives/primitives.dart';
 
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_serial_queue.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
@@ -48,9 +49,7 @@ final class LegacyRescueRepositoryImpl implements LegacyRescueRepository {
   }
 
   @override
-  Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> reveal(
-    String pin,
-  ) {
+  Future<Result<LegacyRescueBackup, LegacyRescueFailure>> reveal(String pin) {
     final generation = _generation;
     return _queue.run(() => _reveal(pin, generation));
   }
@@ -136,7 +135,7 @@ final class LegacyRescueRepositoryImpl implements LegacyRescueRepository {
     );
   }
 
-  Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> _reveal(
+  Future<Result<LegacyRescueBackup, LegacyRescueFailure>> _reveal(
     String pin,
     int generation,
   ) async {
@@ -153,9 +152,13 @@ final class LegacyRescueRepositoryImpl implements LegacyRescueRepository {
     return switch (result) {
       Err(:final failure) => Err(_revealFailure(failure)),
       Ok(:final value) => Ok(
-        List<LegacyRescuePhrase>.unmodifiable([
-          for (final seed in value) LegacyRescuedPhrase(seed),
-        ]),
+        LegacyRescueBackup(
+          phrases: List.unmodifiable([
+            for (final seed in value.seeds) LegacyRescuedPhrase(seed),
+          ]),
+          unreadableWallets: value.unreadableWallets,
+          mayMissWallets: value.mayMissWallets,
+        ),
       ),
     };
   }
@@ -179,8 +182,6 @@ final class LegacyRescueRepositoryImpl implements LegacyRescueRepository {
   LegacyRescueFailure _admissionFailure(LegacyRescueFailure failure) {
     return switch (failure) {
       LegacyStoreUnavailableFailure(:final problem) => _storeFailure(problem),
-      // A stored seed the reader could not open is a wallet the user held: it
-      // is the support state, not a partial list.
       LegacySeedUnreadableFailure() ||
       LegacyPinRejectedFailure() ||
       LegacyPinLockedFailure() ||
