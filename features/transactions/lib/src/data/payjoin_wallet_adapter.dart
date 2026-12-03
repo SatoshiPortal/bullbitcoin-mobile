@@ -57,14 +57,33 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
         case Err()) {
       throw const PayjoinSpendBlockedException(busy: false);
     }
-    final secret = _unwrap(await _secrets.fetch(fingerprint));
-    if (!secret.info.isMnemonic) {
-      throw StateError('Payjoin requires a local mnemonic wallet');
-    }
     // The receiver's own input in a payjoin proposal carries no derivation
     // path, and the package signs only what it can derive: sync adds the
     // paths first, from the public descriptors.
     final handle = await _openWallet(key);
+    // A coin frozen after the proposal was put together must not be signed.
+    // The freezes are read exactly here and matched against this PSBT's
+    // inputs, so a freeze committed meanwhile blocks the signature before the
+    // key is even fetched.
+    final frozen = {
+      for (final coin in _syncValue(await handle.readExactUnspent()))
+        if (coin.frozen) coin.outpoint,
+    };
+    if (frozen.isNotEmpty) {
+      final List<Outpoint> inputs;
+      try {
+        inputs = sync.decodeBitcoinPsbt(psbt).inputs;
+      } on FormatException {
+        throw const PayjoinSpendBlockedException(busy: false);
+      }
+      if (inputs.any(frozen.contains)) {
+        throw const PayjoinSpendBlockedException(busy: false);
+      }
+    }
+    final secret = _unwrap(await _secrets.fetch(fingerprint));
+    if (!secret.info.isMnemonic) {
+      throw StateError('Payjoin requires a local mnemonic wallet');
+    }
     final annotated = switch (await handle.tx.annotate(psbt)) {
       Ok(:final value) => value,
       Err(:final failure) => throw StateError('sync: ${failure.logCode}'),
@@ -104,14 +123,20 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     await _loadMetadata(walletId, network);
     final handle = await _openWallet(key);
     final utxos = _syncValue(await handle.readExactUnspent());
-    return utxos.whereType<sync.BitcoinCoin>().map((utxo) {
-      return PayjoinUtxo(
-        outpoint: utxo.outpoint,
-        value: Sats(utxo.amountSat),
-        scriptPubkey: utxo.scriptPubkey,
-        confirmed: utxo.confirmations > 0,
-      );
-    }).toList();
+    // PDK must choose only among coins the user did not freeze: the policy is
+    // applied to this exact read, before any input is proposed.
+    return utxos
+        .whereType<sync.BitcoinCoin>()
+        .where((utxo) => !utxo.frozen)
+        .map((utxo) {
+          return PayjoinUtxo(
+            outpoint: utxo.outpoint,
+            value: Sats(utxo.amountSat),
+            scriptPubkey: utxo.scriptPubkey,
+            confirmed: utxo.confirmations > 0,
+          );
+        })
+        .toList();
   }
 
   Future<sync.Wallet> _openWallet(WalletKey key) async =>
