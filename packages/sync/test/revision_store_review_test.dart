@@ -8,6 +8,73 @@ import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 
 void main() {
+  test('revision watch stays silent until a new stamp is committed', () async {
+    final directory = Directory.systemTemp.createTempSync('revision-watch-');
+    final store = RevisionStoreDatasource.openForeground(
+      '${directory.path}/revisions.sqlite',
+    );
+    final reader = SqliteWalletRevisionReader(store);
+    final key = WalletKey(id: 'fixture', network: BitcoinNetwork.testnet);
+    final stamps = <WalletRevision>[];
+    final subscription = reader.watch(key).listen((state) {
+      stamps.add(state.stamp);
+    });
+    addTearDown(() async {
+      await subscription.cancel();
+      await reader.close();
+      store.close();
+      directory.deleteSync(recursive: true);
+    });
+
+    store.begin(key, WriteIntent.create);
+    final initial = store.finish(key).stamp;
+    expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
+    await Future<void>.delayed(Duration.zero);
+    expect(stamps, [initial]);
+    stamps.clear();
+
+    final previous = store.record(key);
+    store.onPendingWrite = reader.invalidatePublication;
+    store.begin(key, WriteIntent.load);
+    expect(
+      (await reader.read(
+        key,
+      ) as Ok<WalletRevisionState, SyncFailure>).value.lifecycle,
+      WalletLifecycle.pendingWrite,
+    );
+    final restored = store.cancelUnchanged(key, previous);
+    if (restored == null) throw StateError('Expected the active revision');
+    expect(restored.stamp, initial);
+    reader.publish(restored);
+    await Future<void>.delayed(Duration.zero);
+    final noOp = stamps.toList();
+
+    store.onPendingWrite = null;
+    store.begin(key, WriteIntent.sync);
+    expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
+    await Future<void>.delayed(Duration.zero);
+    stamps.clear();
+    store.requireRepair(key);
+    expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
+    await Future<void>.delayed(Duration.zero);
+    final intentOnly = stamps.toList();
+    stamps.clear();
+
+    final committed = store.finish(key);
+    expect(committed.stamp.revision, greaterThan(initial.revision));
+    expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
+    await Future<void>.delayed(Duration.zero);
+    expect(stamps, [committed.stamp]);
+    // Both assertions are evaluated even on the unchanged implementation.
+    expect(
+      [noOp, intentOnly],
+      [isEmpty, isEmpty],
+      reason:
+          'neither a no-op writer nor a sync-to-repair escalation '
+          'commits a revision',
+    );
+  });
+
   test(
     'opening current metadata does not acquire a writer transaction',
     () async {
