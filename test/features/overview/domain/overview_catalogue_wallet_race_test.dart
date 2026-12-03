@@ -25,6 +25,7 @@ import '../../../../packages/sync/test/support/regtest_wallet.dart'
     show regtestDescriptor;
 import '../../../../packages/sync/test/support/second_revision_connection.dart';
 import '../../../support/preferences_database.dart';
+import '../support/balance_startup.dart';
 import '../support/overview_home_harness.dart'
     show
         FakeAmountDisplayPreferences,
@@ -47,7 +48,7 @@ void main() {
   late BitcoinWalletDescriptor bitcoin;
   late WalletKey liquid;
   late Map<String, dynamic> fixture;
-  late Future<void> Function()? beforeHydration;
+  late Future<void> Function()? beforeLoad;
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('overview-races-');
@@ -59,7 +60,7 @@ void main() {
     valueOf(await preferences.setIsSuperuser(true));
     valueOf(await preferences.setIsDevMode(true));
     valueOf(await preferences.setEnvironment(Environment.regtest));
-    beforeHydration = null;
+    beforeLoad = null;
     final connections = FixtureConnections([]);
     native = WalletNativeRuntime.open(
       catalog: SecretsWalletCatalog.foreground(inventory),
@@ -74,14 +75,19 @@ void main() {
       documentsDirectory: () async => directory,
       freezes: MemoryFreezeStore(),
       connections: connections,
-      beforeBalanceHydration: () async {
-        await beforeHydration?.call();
-      },
     );
     final balances = ForegroundBalanceStartup.mount(
       runtime: () => native,
       inventory: inventory,
       preferences: preferences,
+      open: (key) => openWalletWithLoad(
+        native,
+        key,
+        around: (load) async {
+          await beforeLoad?.call();
+          return load();
+        },
+      ),
     );
     startup = ForegroundWalletStartup(
       initialize: native.initialize,
@@ -329,12 +335,12 @@ void main() {
   );
 
   test(
-    'a wallet removed while its receipt is still pending never returns',
+    'a wallet removed while its balance load is still pending never returns',
     () async {
       await registerBoth();
       final entered = Completer<void>();
       final release = Completer<void>();
-      beforeHydration = () async {
+      beforeLoad = () async {
         if (!entered.isCompleted) entered.complete();
         await release.future;
       };
@@ -346,7 +352,7 @@ void main() {
               overview.snapshot.status == OverviewCatalogueStatus.ready &&
               overview.snapshot.rows.length == 2,
         );
-        // Membership is admitted before any receipt exists.
+        // Membership is admitted before any balance exists.
         expect(
           overview.snapshot.rows.every((row) => row.balanceSat == null),
           isTrue,
@@ -355,13 +361,13 @@ void main() {
         valueOf(await inventory.removeWallet(liquid.id));
         await flushEvents();
         // A removal retires the old context at once: the removed row is gone
-        // even though its receipt read is still pending.
+        // even though its balance load is still pending.
         expect(
           overview.snapshot.rows.any((row) => row.entry.key == liquid),
           isFalse,
         );
       } finally {
-        beforeHydration = null;
+        beforeLoad = null;
         release.complete();
       }
 
@@ -370,7 +376,7 @@ void main() {
       await until(() => overview.snapshot.rows.length == 1);
       expect(overview.snapshot.rows.single.entry.key, bitcoin.key);
       valueOf(await native.refresh(bitcoin.key));
-      await until(() => row(bitcoin.key).revision != null);
+      await until(() => row(bitcoin.key).balanceSat != null);
       for (var i = 0; i < 25; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(

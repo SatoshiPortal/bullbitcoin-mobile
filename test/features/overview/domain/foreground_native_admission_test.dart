@@ -22,6 +22,7 @@ import '../../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../../packages/sync/test/support/regtest_wallet.dart'
     show regtestDescriptor;
 import '../../../support/preferences_database.dart';
+import '../support/balance_startup.dart';
 import '../support/overview_home_harness.dart';
 
 final class _GatedConnection implements WalletConnectionPort {
@@ -174,17 +175,22 @@ void main() {
           documentsDirectory: () async => '${temp.path}/native',
           freezes: MemoryFreezeStore(),
           connections: connections,
-          beforeBalanceHydration: () async {
-            hydrations++;
-            if (refuseFirst && hydrations == 1) {
-              throw const FileSystemException('fixture unavailable');
-            }
-          },
         );
         final balances = ForegroundBalanceStartup.mount(
           runtime: () => native,
           inventory: inventory,
           preferences: preferences,
+          open: (key) => openWalletWithLoad(
+            native,
+            key,
+            around: (load) async {
+              hydrations++;
+              if (refuseFirst && hydrations == 1) {
+                return const Err(SyncStorageFailure());
+              }
+              return load();
+            },
+          ),
         );
         final startup = ForegroundWalletStartup(
           initialize: native.initialize,
@@ -242,11 +248,9 @@ void main() {
         final rows = catalogue.snapshot.rows;
         expect(rows.map((row) => row.entry.key.id).toSet(), ids.toSet());
         if (refuseFirst) {
-          final unavailable = rows.singleWhere((row) => row.balanceSat == null);
           final available = rows.singleWhere((row) => row.balanceSat != null);
-          expect(unavailable.revision, isNull);
+          expect(rows.where((row) => row.balanceSat == null), hasLength(1));
           expect(available.balanceSat, BigInt.zero);
-          expect(available.revision, isNotNull);
           expect(controller.current.rows, hasLength(2));
           expect(controller.current.totalSat, isNull);
         } else {
