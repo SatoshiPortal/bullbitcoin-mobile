@@ -1,7 +1,7 @@
 {
   "backupSettingsMoneySection": "Sauvegarde des fonds",
   "backupSettingsDataSection": "Sauvegarde des données",
-  "backupSettingsAutomaticBackup": "Sauvegarde automatique",
+  "backupSettingsAutomaticBackup": "Sauvegarde des métadonnées",
   "globalDefaultBitcoinWalletLabel": "Bitcoin sécurisé",
   "@@locale": "fr",
   "walletDetailsUnnamedWalletFallback": "Portefeuille sans nom",

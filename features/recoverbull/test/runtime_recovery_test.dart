@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
+import 'support/inventory.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   FilePickerPlatform.instance = _Picker();
@@ -21,8 +23,9 @@ void main() {
       await file.writeAsString('damaged local metadata');
       final original = await file.readAsBytes();
       final secure = FakeSecureStoragePlatform().install();
+      final inventory = await VaultInventoryFixture.open();
       final secrets = custody.Secrets(
-        authority: unlockedSessionAuthority(),
+        authority: inventory.authority,
         scratchDirectory: () async => directory.path,
       );
       expect(
@@ -36,8 +39,10 @@ void main() {
         fingerprint: Fingerprint('73c5da0a'),
         network: BitcoinNetwork.testnet,
       );
+      await inventory.add(context.fingerprint);
       final backup = (await SecretsVaultRepository(
         secrets,
+        inventory.inventory,
       ).create(context) as Ok<VaultBackup, RecoverBullFailure>).value;
       secure.entries.clear();
       final routes = _Routes();
@@ -45,6 +50,7 @@ void main() {
       final runtime = await RecoverBullRuntime.openWithStorage(
         storage: recoverBullStorageForTesting(file.path),
         secrets: secrets,
+        inventory: inventory.inventory,
         wallets: owners,
         environment: owners,
         permission: owners,

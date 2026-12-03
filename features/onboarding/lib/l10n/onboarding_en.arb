@@ -175,5 +175,32 @@
   "walletLoadFailed": "Your wallets could not be loaded. Check your connection and try again.",
   "@walletLoadFailed": {
     "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
+  },
+  "setupSettingUpWallet": "Setting up wallet",
+  "setupReady": "Ready",
+  "setupSecretPaused": "Secret setup paused",
+  "setupBitcoinPaused": "Bitcoin setup paused",
+  "setupLiquidPaused": "Liquid setup paused",
+  "setupBackupPaused": "Backup check paused",
+  "setupBack": "Back",
+  "setupSecret": "Secret",
+  "@setupSecret": {
+    "description": "Wallet setup: Secret."
+  },
+  "setupBitcoin": "Bitcoin",
+  "@setupBitcoin": {
+    "description": "Wallet setup: Bitcoin."
+  },
+  "setupLiquid": "Liquid",
+  "@setupLiquid": {
+    "description": "Wallet setup: Liquid."
+  },
+  "setupBackup": "Backup check",
+  "@setupBackup": {
+    "description": "Wallet setup: Backup check."
+  },
+  "setupWallet": "Wallet",
+  "@setupWallet": {
+    "description": "Wallet setup: Wallet."
   }
 }

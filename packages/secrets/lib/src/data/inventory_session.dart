@@ -11,6 +11,7 @@ Future<Result<T, SecretFailure>> runInventorySession<T>(
   required bool Function() isCurrent,
   bool preserveCommittedCommand = false,
   void Function()? onCatalogueCommit,
+  void Function()? onDerivationsCommit,
 }) async {
   var committed = false;
   final result = await Zone.current
@@ -19,6 +20,7 @@ Future<Result<T, SecretFailure>> runInventorySession<T>(
           inventorySessionCheck: isCurrent,
           inventoryCommitConfirmed: () => committed = true,
           inventoryCatalogueCommitConfirmed: onCatalogueCommit,
+          inventoryDerivationsCommitConfirmed: onDerivationsCommit,
         },
       )
       .run(run);

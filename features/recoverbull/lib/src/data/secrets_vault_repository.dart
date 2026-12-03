@@ -1,6 +1,7 @@
 import 'package:primitives/primitives.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:secrets/secrets.dart' as custody;
+import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../domain/entities/encrypted_vault.dart';
 import '../domain/entities/vault_backup.dart';
@@ -11,8 +12,9 @@ import 'mappers/encrypted_vault_mapper.dart';
 
 final class SecretsVaultRepository implements VaultRepository {
   final custody.Secrets _secrets;
+  final SecretsInventory _inventory;
 
-  const SecretsVaultRepository(this._secrets);
+  const SecretsVaultRepository(this._secrets, this._inventory);
 
   @override
   Result<EncryptedVault, RecoverBullFailure> parse(String document) {
@@ -44,7 +46,8 @@ final class SecretsVaultRepository implements VaultRepository {
     if (!secret.info.isMnemonic) {
       return const Err(VaultUnsupportedSecretFailure());
     }
-    final result = await secret.backup.recoverbull(
+    final result = await _inventory.createRecoverbullBackup(
+      secret: secret,
       metadata: {
         'masterFingerprint': context.fingerprint.hex,
         'isEncryptedVaultTested': false,

@@ -1,18 +1,18 @@
-import 'package:intl/intl.dart';
-
 import '../../generated/l10n/backup_metadata_localizations.dart';
 import '../domain/entities/backup_summary.dart';
+import 'backup_metadata_format.dart';
 
-/// The entry's status line: off, or on with the last durable backup.
+/// The entry's status line: off, or on with where the backups go and the last
+/// durable backup.
 String backupSummaryLabel(
   BackupMetadataLocalizations l10n,
   BackupSummary summary,
   String locale,
 ) {
+  final destination = summary.destination;
+  if (!summary.enabled || destination == null) return l10n.off;
+  final place = backupPlaceLabel(l10n, destination, summary.accountName);
   final at = summary.lastDurableBackup;
-  if (!summary.enabled) return l10n.off;
-  if (at == null) return l10n.statusOn;
-  return l10n.recentStatus(
-    DateFormat.yMMMd(locale).add_jm().format(at.toLocal()),
-  );
+  if (at == null) return l10n.summaryOnNoBackup(place);
+  return l10n.summaryOn(place, formatBackupMoment(locale, at));
 }

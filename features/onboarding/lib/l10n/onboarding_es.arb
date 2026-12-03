@@ -48,5 +48,17 @@
   "receiveLiquid": "Líquido",
   "walletDeletionErrorWalletNotFound": "La Billetera que está intentando borrar no existe.",
   "walletDetailsWalletFingerprintLabel": "Huella digital de la billetera",
-  "walletLoadFailed": "No se pudieron cargar sus billeteras. Compruebe su conexión e inténtelo de nuevo."
+  "walletLoadFailed": "No se pudieron cargar sus billeteras. Compruebe su conexión e inténtelo de nuevo.",
+  "setupSettingUpWallet": "Configurando la cartera",
+  "setupReady": "Listo",
+  "setupSecretPaused": "Configuración del secreto en pausa",
+  "setupBitcoinPaused": "Configuración de Bitcoin en pausa",
+  "setupLiquidPaused": "Configuración de Liquid en pausa",
+  "setupBackupPaused": "Verificación de respaldo en pausa",
+  "setupBack": "Volver",
+  "setupSecret": "Secreto",
+  "setupBitcoin": "Bitcoin",
+  "setupLiquid": "Liquid",
+  "setupBackup": "Verificación de respaldo",
+  "setupWallet": "Cartera"
 }

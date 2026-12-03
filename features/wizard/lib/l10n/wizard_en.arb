@@ -128,10 +128,6 @@
   "@wizardNotificationsDescription": {
     "description": "Short line under the notifications switch of the wizard."
   },
-  "wizardSavingPreferences": "Saving your preferences…",
-  "@wizardSavingPreferences": {},
-  "wizardStartingWallet": "Starting your wallet…",
-  "@wizardStartingWallet": {},
   "wizardSaveFailed": "Couldn’t save your preferences.",
   "@wizardSaveFailed": {}
 }

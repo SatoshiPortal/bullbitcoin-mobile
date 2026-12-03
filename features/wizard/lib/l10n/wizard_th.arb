@@ -54,7 +54,5 @@
   "notificationsTitle": "การแจ้งเตือน",
   "wizardBackgroundTasksDescription": "ตรวจสอบการชำระเงินขณะปิดแอป",
   "wizardNotificationsDescription": "รู้ทันทีเมื่อมีการชำระเงินเข้า",
-  "wizardSavingPreferences": "กำลังบันทึกการตั้งค่าของคุณ…",
-  "wizardStartingWallet": "กำลังเริ่มกระเป๋าเงินของคุณ…",
   "wizardSaveFailed": "บันทึกการตั้งค่าของคุณไม่ได้"
 }

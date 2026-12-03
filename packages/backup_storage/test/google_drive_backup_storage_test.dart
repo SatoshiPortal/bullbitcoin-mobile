@@ -45,6 +45,15 @@ void main() {
     storageContract(() => storage);
   });
 
+  test(
+    'the session names its account by the email it signed in with',
+    () async {
+      final account = (await authorize()).account;
+      expect(account.id, 'first@example.invalid');
+      expect(account.displayName, 'first@example.invalid');
+    },
+  );
+
   test('pages exhaust internally, metadata includes size and MD5', () async {
     final queries = <Map<String, String>>[];
     client.respond = (request) {
@@ -67,6 +76,27 @@ void main() {
     expect(queries.first['orderBy'], 'createdTime desc');
     expect(queries.first['q'], "mimeType='application/json' and trashed=false");
     expect(queries.last['pageToken'], 'two');
+  });
+
+  test('discovery caps Drive pages before applying the name prefix', () async {
+    final queries = <Map<String, String>>[];
+    client.respond = (request) {
+      queries.add(request.url.queryParameters);
+      return _json({
+        'files': [_metadata('unrelated')],
+        'nextPageToken': 'more-${queries.length}',
+      });
+    };
+    final page = ok(
+      await (await authorize()).listBounded(
+        mimeType: 'application/json',
+        namePrefix: 'none',
+        maxObjects: 2,
+      ),
+    );
+    expect(page.objects, isEmpty);
+    expect(page.truncated, isTrue);
+    expect(queries.map((item) => item['pageSize']), ['2', '1']);
   });
 
   test('repeated page token is a modeled failure', () async {
@@ -381,7 +411,7 @@ void main() {
     expect(
       ok(
         await view.list(
-          mimeType: 'application/vnd.bull.backup+bip138',
+          mimeType: 'application/vnd.bull.metadata+json',
           namePrefix: 'bull-data-',
         ),
       ),

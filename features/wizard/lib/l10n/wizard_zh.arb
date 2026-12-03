@@ -42,7 +42,5 @@
   "notificationsTitle": "通知",
   "wizardBackgroundTasksDescription": "在应用关闭时检查付款。",
   "wizardNotificationsDescription": "收到付款时通知您。",
-  "wizardSavingPreferences": "正在保存偏好设置…",
-  "wizardStartingWallet": "正在启动钱包…",
   "wizardSaveFailed": "无法保存偏好设置。"
 }

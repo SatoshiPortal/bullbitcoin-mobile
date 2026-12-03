@@ -67,7 +67,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "pick" -> respond(result) { pick(result) }
-            "inspect", "list", "create", "read", "delete", "release" ->
+            "inspect", "list", "listBounded", "create", "read", "delete", "release" ->
                 io.execute { respond(result) { result.success(operate(call)) } }
             else -> result.notImplemented()
         }
@@ -152,10 +152,16 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         return when (call.method) {
             "inspect" -> mapOf("id" to accountId, "name" to name)
             "list" -> children(tree)
+            "listBounded" -> {
+                val limit = call.required<Int>("maxObjects")
+                if (limit <= 0) throw FolderError("unexpected")
+                val (entries, truncated) = childrenPage(tree, limit)
+                mapOf("objects" to entries, "truncated" to truncated)
+            }
             "create" -> create(tree, root, call)
             "read" -> {
                 val maxBytes = call.required<Number>("maxBytes").toLong()
-                val target = child(tree, call.required("id"), maxBytes)
+                val target = child(tree, call.required("id"), maxBytes, call.argument<Int>("maxObjects"))
                 read(target, maxBytes)
             }
             "delete" -> {
@@ -205,12 +211,21 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         }
     }
 
-    private fun children(tree: Uri): List<Map<String, Any?>> {
+    private fun children(tree: Uri): List<Map<String, Any?>> = childrenPage(tree, null).first
+
+    private fun childrenPage(tree: Uri, limit: Int?): Pair<List<Map<String, Any?>>, Boolean> {
         val parent = DocumentsContract.getTreeDocumentId(tree)
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent)
         return resolver.query(uri, columns, null, null, null)?.use { cursor ->
-            buildList {
+            var examined = 0
+            var truncated = false
+            val entries = buildList<Map<String, Any?>> {
                 while (cursor.moveToNext()) {
+                    if (limit != null && examined >= limit) {
+                        truncated = true
+                        break
+                    }
+                    examined++
                     if (cursor.getString(2) != Document.MIME_TYPE_DIR) {
                         add(
                             mapOf(
@@ -223,11 +238,14 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
                     }
                 }
             }
+            entries to truncated
         } ?: throw FolderError("unavailable")
     }
 
-    private fun child(tree: Uri, id: String, maxBytes: Long? = null): Uri {
-        val entry = children(tree).firstOrNull { it["id"] == id } ?: throw FolderError("notFound")
+    private fun child(tree: Uri, id: String, maxBytes: Long? = null, limit: Int? = null): Uri {
+        val (entries, truncated) = childrenPage(tree, limit)
+        val entry = entries.firstOrNull { it["id"] == id }
+            ?: throw FolderError(if (truncated) "unavailable" else "notFound")
         val size = entry["size"] as? Long
         if (maxBytes != null && size != null && size > maxBytes) throw FolderError("tooLarge")
         return DocumentsContract.buildDocumentUriUsingTree(tree, id)

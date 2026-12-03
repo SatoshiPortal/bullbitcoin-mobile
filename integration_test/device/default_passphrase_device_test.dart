@@ -51,8 +51,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 
 import '../secrets_derivation_vectors_test.dart' as vectors;
-
-import 'package:secrets/testing.dart' show unlockedSessionAuthority;
+import '../../features/recoverbull/test/support/inventory.dart';
 
 T custodyValue<T>(Result<T, SecretFailure> result) => switch (result) {
   Ok(:final value) => value,
@@ -156,8 +155,9 @@ void main({bool isInitialized = false}) {
     tester,
   ) async {
     final scratch = await getTemporaryDirectory();
+    final fixture = await VaultInventoryFixture.open(parent: scratch);
     final secrets = Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: fixture.authority,
       scratchDirectory: () async => scratch.path,
     );
     final random = Random.secure();
@@ -192,7 +192,10 @@ void main({bool isInitialized = false}) {
       expect(custodyValue(await secret.verify.passphrase('wrong')), isFalse);
       expect(custodyValue(await secret.verify.passphrase(phrase)), isTrue);
 
-      final backup = custodyValue(await secret.backup.recoverbull());
+      await fixture.add(secret.id);
+      final backup = custodyValue(
+        await fixture.inventory.createRecoverbullBackup(secret: secret),
+      );
       expect(
         (await secrets.recoverbull.fingerprint(
           vault: backup.vault,
@@ -254,8 +257,9 @@ void main({bool isInitialized = false}) {
     tester,
   ) async {
     final scratch = await getTemporaryDirectory();
+    final fixture = await VaultInventoryFixture.open(parent: scratch);
     final secrets = Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: fixture.authority,
       scratchDirectory: () async => scratch.path,
     );
     final random = Random.secure();
@@ -274,7 +278,8 @@ void main({bool isInitialized = false}) {
         ),
       );
       owned = secret.id;
-      final vaults = SecretsVaultRepository(secrets);
+      await fixture.add(secret.id);
+      final vaults = SecretsVaultRepository(secrets, fixture.inventory);
       final context = rb.VaultContext(
         fingerprint: secret.id,
         network: BitcoinNetwork.mainnet,

@@ -13,6 +13,10 @@ final class BackupRunStatus {
   /// confirmation only; never logged.
   final String? account;
 
+  /// The folder's name, or the account's, as the storage gave it when the user
+  /// confirmed. Display only; null in a journal that predates it.
+  final String? accountName;
+
   /// Fields left out across the groups; the count only.
   int get excluded => groups.fold(0, (sum, group) => sum + group.excluded);
 
@@ -22,6 +26,7 @@ final class BackupRunStatus {
     required this.unsupported,
     required this.unattributedCount,
     this.account,
+    this.accountName,
   });
 }
 

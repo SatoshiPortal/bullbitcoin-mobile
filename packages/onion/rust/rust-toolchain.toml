@@ -8,7 +8,7 @@
 #
 # Kept equal to rust_bindings' pin for now so both halves of the app are built by
 # the same compiler; they can diverge without harm if a future arti bumps its
-# MSRV (arti-client 0.47 requires 1.92).
+# MSRV (arti-client 0.49 requires 1.92).
 [toolchain]
 channel = "1.100.0"
 # Native Assets validates the requested target against this list.

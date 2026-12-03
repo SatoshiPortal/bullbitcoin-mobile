@@ -1,3 +1,5 @@
+import 'public/silent_metadata.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -89,6 +91,8 @@ final class SilentFeature {
     SilentGraph.startForegroundWatchers(_services);
     _foregroundWatchers = true;
   }
+
+  SilentMetadata get metadata => _services<SilentMetadata>();
 
   Silent get silent => _services<SilentCapability>();
 

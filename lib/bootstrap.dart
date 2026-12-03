@@ -1,4 +1,4 @@
-import 'package:primitives/primitives.dart' show Err;
+import 'package:primitives/primitives.dart' show Err, Ok;
 
 import 'dart:async';
 import 'dart:io';
@@ -9,7 +9,8 @@ import 'package:startup/startup.dart'
     show
         AppInitErrorScreen,
         InventoryRecoveryRequired,
-        InventoryUnreadableScreen;
+        InventoryUnreadableScreen,
+        StartupProgressController;
 import 'package:settings/settings.dart';
 import 'package:bb_mobile/init.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -26,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wizard/wizard.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// The read-only classification of the previous install's storage. Production
+/// The classification of the previous install's storage. Production
 /// asks [LegacyRescueFeature], which owns the probe and the fail-closed
 /// decision; the focused test scripts the answer, exactly as the background
 /// admission does.
@@ -151,6 +152,7 @@ Future<void> _initializeLegacyRescueLogs(Directory documents) =>
 /// support action and the localization delegates the pre-router mount needs.
 Future<Widget?> _admitLegacyRescue() => LegacyRescueFeature.admit(
   onContactSupport: Support.contactSupport,
+  present: runApp,
   extraLocalizations: const [SettingsLocalizations.delegate],
 );
 
@@ -186,19 +188,29 @@ Future<bool> _prepareStartup() async {
     _showInitError(failure);
     return false;
   }
-  if (await Bull.init(
-        retryStorage: _retryStorage,
-        blockedInventory: _blockedInventory,
-        wizard: wizard,
-      )
-      case Err(:final failure)) {
-    log.severe(
-      message: 'App Init Error',
-      error: failure,
-      trace: StackTrace.current,
-    );
-    _showInitError(failure);
-    return false;
+  final controller = StartupProgressController();
+  try {
+    if (startup case Ok(value: WizardRun.completed)) {
+      controller.showPreparing();
+    }
+    if (await Bull.init(
+          retryStorage: _retryStorage,
+          blockedInventory: _blockedInventory,
+          progress: controller,
+          wizard: wizard,
+        )
+        case Err(:final failure)) {
+      log.severe(
+        message: 'App Init Error',
+        error: failure,
+        trace: StackTrace.current,
+      );
+      _showInitError(failure);
+      return false;
+    }
+    await controller.finish();
+  } finally {
+    controller.close();
   }
   return true;
 }

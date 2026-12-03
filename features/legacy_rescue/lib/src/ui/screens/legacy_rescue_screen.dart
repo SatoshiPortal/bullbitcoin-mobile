@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/generated/l10n/legacy_rescue_localizations.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/repositories/legacy_rescue_repository.dart';
@@ -153,11 +154,15 @@ class _LegacyRescueScreenState extends State<LegacyRescueScreen>
                       protectionChanges: screenPrivacyChanges,
                     ),
                     LegacyRescueStage.backup => _BackupView(
+                      key: ValueKey('backup-${state.sessionEpoch}'),
                       state: state,
                       phraseViewer: widget.phraseViewer,
                       ensureProtection: enableScreenPrivacy,
                       protectionGranted: () => screenPrivacyPermitted,
                       protectionChanges: screenPrivacyChanges,
+                    ),
+                    LegacyRescueStage.unavailable => _UnavailableView(
+                      onRetry: () => unawaited(_cubit.retry()),
                     ),
                     LegacyRescueStage.terminal => const _TerminalView(),
                   },
@@ -461,8 +466,9 @@ class _PinGateViewState extends State<_PinGateView> {
   }
 }
 
-class _BackupView extends StatelessWidget {
+class _BackupView extends StatefulWidget {
   const _BackupView({
+    super.key,
     required this.state,
     required this.phraseViewer,
     required this.ensureProtection,
@@ -477,9 +483,21 @@ class _BackupView extends StatelessWidget {
   final Stream<bool> protectionChanges;
 
   @override
+  State<_BackupView> createState() => _BackupViewState();
+}
+
+class _BackupViewState extends State<_BackupView> {
+  /// The cards whose phrase has been on screen at least once.
+  final Set<int> _shown = {};
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.bull;
     final loc = context.loc;
+    final backup = widget.state.backup;
+    final phrases = backup.phrases;
+    final complete = backup.isComplete;
+    final mayReinstall = backup.allowsReinstall(phrasesShown: _shown.length);
     return BullScaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -503,29 +521,101 @@ class _BackupView extends StatelessWidget {
                 color: colors.textMuted,
               ),
               const Gap(16),
-              _WarningPanel(
-                title: loc.rescueDoNotUninstallYetTitle,
-                message: loc.rescueDoNotUninstallYetMessage,
-              ),
+              if (!complete) ...[
+                _WarningPanel(
+                  title: loc.rescueDoNotUninstallWarningTitle,
+                  message: loc.rescueDoNotUninstallWarningMessage,
+                ),
+                const Gap(12),
+                BullSupportButton.big(
+                  label: loc.rescueContactSupport,
+                  icon: Icons.open_in_new,
+                  bgColor: colors.primary,
+                  textColor: colors.onPrimary,
+                ),
+              ] else if (!mayReinstall)
+                _WarningPanel(
+                  title: loc.rescueDoNotUninstallYetTitle,
+                  message: loc.rescueDoNotUninstallYetMessage,
+                ),
               const Gap(20),
-              for (var index = 0; index < state.phrases.length; index++) ...[
+              for (var index = 0; index < phrases.length; index++) ...[
+                if (index > 0) const Gap(12),
                 _WalletPhraseCard(
                   // The session epoch is part of the identity: a card rebuilt
                   // after a lock is a new card, so no phrase and no "shown"
                   // state survives the session that revealed it.
-                  key: ValueKey('wallet-${index + 1}-${state.sessionEpoch}'),
+                  key: ValueKey(
+                    'wallet-${index + 1}-${widget.state.sessionEpoch}',
+                  ),
                   number: index + 1,
-                  phrase: state.phrases[index],
-                  viewer: phraseViewer,
-                  ensureProtection: ensureProtection,
-                  protectionGranted: protectionGranted,
-                  protectionChanges: protectionChanges,
+                  phrase: phrases[index],
+                  viewer: widget.phraseViewer,
+                  ensureProtection: widget.ensureProtection,
+                  protectionGranted: widget.protectionGranted,
+                  protectionChanges: widget.protectionChanges,
+                  onShown: () => setState(() => _shown.add(index)),
                 ),
-                if (index < state.phrases.length - 1) const Gap(12),
+              ],
+              for (
+                var number = phrases.length + 1;
+                number <= phrases.length + backup.unreadableWallets;
+                number++
+              ) ...[
+                if (number > 1) const Gap(12),
+                _UnreadableWalletCard(
+                  key: ValueKey('unreadable-wallet-$number'),
+                  number: number,
+                ),
+              ],
+              if (mayReinstall) ...[
+                const Gap(20),
+                _WarningPanel(
+                  key: const Key('legacyRescueReinstallStep'),
+                  title: loc.rescueReinstallTitle,
+                  message: loc.rescueReinstallMessage,
+                ),
               ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A wallet the store holds whose recovery phrase could not be read.
+class _UnreadableWalletCard extends StatelessWidget {
+  const _UnreadableWalletCard({super.key, required this.number});
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final loc = context.loc;
+    return _Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              BullIcon(BullIcons.warningAmber, size: 18, color: colors.error),
+              const Gap(8),
+              BullText(
+                loc.rescueWalletNumber(number),
+                role: BullTextRole.label,
+                fontWeight: FontWeight.w700,
+              ),
+            ],
+          ),
+          const Gap(12),
+          BullText(
+            loc.rescueUnreadableWallet,
+            role: BullTextRole.caption,
+            color: colors.error,
+          ),
+        ],
       ),
     );
   }
@@ -545,10 +635,14 @@ class _WalletPhraseCard extends StatefulWidget {
     required this.ensureProtection,
     required this.protectionGranted,
     required this.protectionChanges,
+    required this.onShown,
   });
 
   /// 1-based display ordinal. Never an identity.
   final int number;
+
+  /// Reports that the phrase was painted behind confirmed capture protection.
+  final VoidCallback onShown;
 
   final LegacyRescuePhrase phrase;
   final LegacyRescuePhraseViewer viewer;
@@ -582,13 +676,15 @@ class _WalletPhraseCardState extends State<_WalletPhraseCard> {
       _revealed = true;
       _protection = protection;
     });
+    final bool granted;
     try {
-      await protection;
+      granted = await protection;
     } on Exception {
       // The gate renders its unavailable message; the phrase stays hidden.
       return;
     }
     if (!mounted) return;
+    if (granted && _revealed && widget.phrase.isCurrent) widget.onShown();
     // Rebuild so the gate reads the permission that just settled: it is
     // captured when the gate is built, and the first build happened before the
     // confirmation arrived.
@@ -712,6 +808,83 @@ class _PassphraseWarning extends StatelessWidget {
   }
 }
 
+/// A read of the previous install's storage that failed: the safety sentences,
+/// a retry and the support action. Never a way into the normal app.
+class _UnavailableView extends StatelessWidget {
+  const _UnavailableView({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final loc = context.loc;
+    return BullScaffold(
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Gap(24),
+              _WarningPanel(
+                title: loc.rescueUnavailableTitle,
+                message: loc.rescueUnavailableMessage,
+                header: true,
+              ),
+              const Gap(24),
+              BullButton.primary(label: loc.rescueRetry, onPressed: onRetry),
+              const Gap(12),
+              BullSupportButton.text(label: loc.rescueContactSupport),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown by the startup admission when the previous install's storage could not
+/// be classified. Nothing has been read; [onRetry] classifies it again.
+class LegacyRescueRetryScreen extends StatefulWidget {
+  const LegacyRescueRetryScreen({
+    super.key,
+    required this.onRetry,
+    required this.onContactSupport,
+    this.extraLocalizations = const [],
+  });
+
+  final VoidCallback onRetry;
+  final BullContactSupport onContactSupport;
+  final List<LocalizationsDelegate<dynamic>> extraLocalizations;
+
+  @override
+  State<LegacyRescueRetryScreen> createState() =>
+      _LegacyRescueRetryScreenState();
+}
+
+class _LegacyRescueRetryScreenState extends State<LegacyRescueRetryScreen> {
+  bool _retrying = false;
+
+  void _retry() {
+    if (_retrying) return;
+    setState(() => _retrying = true);
+    widget.onRetry();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _RescueAppShell(
+      onContactSupport: widget.onContactSupport,
+      extraLocalizations: widget.extraLocalizations,
+      child: _retrying
+          ? const _LoadingView()
+          : _UnavailableView(onRetry: _retry),
+    );
+  }
+}
+
 /// The terminal support-only state: the two approved sentences and the support
 /// action, nothing else. No wallet, phrase, retry or removed control.
 class _TerminalView extends StatelessWidget {
@@ -772,6 +945,7 @@ class _Panel extends StatelessWidget {
 
 class _WarningPanel extends StatelessWidget {
   const _WarningPanel({
+    super.key,
     required this.title,
     required this.message,
     this.header = false,

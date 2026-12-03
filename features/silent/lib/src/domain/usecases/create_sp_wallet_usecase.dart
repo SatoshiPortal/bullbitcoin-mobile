@@ -1,3 +1,6 @@
+import '../sp_session_guard.dart';
+import '../sp_config.dart';
+
 import 'package:preferences/preferences.dart';
 import 'package:silent/src/domain/ports/sp_account_files_port.dart';
 import 'package:silent/src/domain/repositories/sp_account_repository.dart';
@@ -22,14 +25,17 @@ class CreateSpWalletUsecase {
   final SpBackendConfigRepository _configRepository;
   final ScanSpWalletUsecase _scanSpWalletUsecase;
 
+  final SpSessionGuard _guard;
+
   CreateSpWalletUsecase({
+    SpSessionGuard? guard,
     required this._getSpSecretUsecase,
     required this._settingsRepository,
     required this._repository,
     required this._files,
     required this._configRepository,
     required this._scanSpWalletUsecase,
-  });
+  }) : _guard = guard ?? SpSessionGuard();
 
   /// [scanFromNow] seeds the scan cursor at the current tip so the wallet skips
   /// its history. Leave it false to let the user pick a start height instead.
@@ -39,6 +45,23 @@ class CreateSpWalletUsecase {
     required String blindbitUrl,
     required String electrumUrl,
     required bool scanFromNow,
+    ({Fingerprint parent, bool Function() current})? recovery,
+  }) => _guard.exclusive(
+    () => _create(
+      network: network,
+      blindbitUrl: blindbitUrl,
+      electrumUrl: electrumUrl,
+      scanFromNow: scanFromNow,
+      recovery: recovery,
+    ),
+  );
+
+  Future<Result<void, SilentFailure>> _create({
+    required BitcoinNetwork network,
+    required String blindbitUrl,
+    required String electrumUrl,
+    required bool scanFromNow,
+    required ({Fingerprint parent, bool Function() current})? recovery,
   }) async {
     // Outer boundary: any Exception from the settings/secret/sentinel/save reads
     // becomes an Err so execute() is total.
@@ -89,6 +112,23 @@ class CreateSpWalletUsecase {
       if (storedConfig != null && storedConfig.network != network) {
         return const Err(SilentUnsupportedNetwork());
       }
+      if (recovery != null) {
+        if (!recovery.current() || hasSentinel || _repository.hasSession) {
+          return const Err(
+            SilentUnexpected('Silent recovery scope unavailable'),
+          );
+        }
+        switch (await _files.accountDirExists()) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(value: true):
+            return const Err(
+              SilentAlreadySetUp('Silent account directory exists'),
+            );
+          case Ok():
+            break;
+        }
+      }
       if (!hasSentinel && storedConfig != null) {
         return const Err(SilentAlreadySetUp('SP wallet already set up'));
       }
@@ -105,6 +145,10 @@ class CreateSpWalletUsecase {
           return Err(failure);
       }
 
+      if (recovery != null &&
+          (secret.id != recovery.parent || !recovery.current())) {
+        return const Err(SilentUnexpected('Silent recovery scope unavailable'));
+      }
       if (!await _hasConfig(storedConfig)) {
         return const Err(SilentUnsupportedNetwork());
       }
@@ -130,6 +174,11 @@ class CreateSpWalletUsecase {
         network: network,
         blindbitUrl: blindbitUrl,
         electrumUrl: electrumUrl,
+        // Discover all historical amounts even if the old installation used
+        // a smaller threshold than the current setup default.
+        minScanAmountSat: recovery == null
+            ? SpConfig.defaultMinScanAmountSat
+            : 0,
       )) {
         case Err(:final failure):
           return Err(failure);
@@ -139,8 +188,16 @@ class CreateSpWalletUsecase {
       // Persist the backend config BEFORE the FFI create so a successful create
       // always implies a matching saved config (the FFI create path writes no
       // reloadable config file). Mirrors recreate.
+      if (recovery != null && !recovery.current()) {
+        return const Err(SilentUnexpected('Silent recovery scope unavailable'));
+      }
       if (await _configRepository.save(config) case Err(:final failure)) {
         return Err(failure);
+      }
+      if (recovery != null && !recovery.current()) {
+        final rollback = await _configRepository.delete();
+        if (rollback case Err(:final failure)) return Err(failure);
+        return const Err(SilentUnexpected('Silent recovery scope unavailable'));
       }
       final created = await _repository.createFromSecret(
         network: config.network,

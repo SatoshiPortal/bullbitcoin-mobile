@@ -1,6 +1,6 @@
 part of 'onboarding_bloc.dart';
 
-enum OnboardingStepStatus { none, loading, success }
+enum OnboardingStepStatus { none, loading, success, failed }
 
 enum OnboardingStep { splash, create, recover }
 
@@ -12,6 +12,7 @@ sealed class OnboardingState with _$OnboardingState {
     OnboardingStepStatus onboardingStepStatus,
     OnboardingFailure? failure,
     @Default(false) bool transitioning,
+    @Default(OnboardingSetupProgress()) OnboardingSetupProgress setupProgress,
   }) = _OnboardingState;
   const OnboardingState._();
 

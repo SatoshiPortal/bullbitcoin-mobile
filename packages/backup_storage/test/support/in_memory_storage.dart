@@ -10,7 +10,33 @@ final class InMemoryStorage implements BackupStorage {
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) async => Ok(_Session());
+
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(null);
+
+  @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(true);
+
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(null);
+
+  @override
+  Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
+    String scope = '',
+    String? selectedAccount,
+    Set<String> keepPicks = const {},
+  }) async => const Ok(null);
 
   @override
   Future<Result<StorageReadSession, BackupStorageFailure>>
@@ -67,6 +93,23 @@ final class _Session implements StorageSession {
           .map((item) => item.object)
           .toList(),
     ),
+  );
+
+  @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _run(
+    () => Ok((
+      objects: [
+        for (final entry in _objects.values.take(maxObjects))
+          if (entry.mime == mimeType &&
+              (namePrefix == null || entry.object.name.startsWith(namePrefix)))
+            entry.object,
+      ],
+      truncated: _objects.length > maxObjects,
+    )),
   );
 
   @override

@@ -27,6 +27,12 @@ import org.xmlpull.v1.XmlPullParserFactory;
 /**
  * Reads fixed source files without SharedPreferences, whose load can restore a .bak.
  * A snapshot never repairs a file. Unexpected state is unavailable, not empty.
+ *
+ * A `.xml.bak` beside a file is the last committed version: Android writes it
+ * before replacing the file and, on the next load, deletes the file and renames
+ * the backup over it. The snapshot therefore reads the backup when one exists,
+ * which is what every SharedPreferences reader would see, and leaves both
+ * files as they are.
  */
 final class LegacyPreferencesSnapshot {
     static final String DATA = "FlutterSecureStorage";
@@ -34,15 +40,15 @@ final class LegacyPreferencesSnapshot {
     static final String CONFIG = "FlutterSecureStorageConfiguration";
     static final String NAMED_CONFIG = CONFIG + ":" + DATA;
     static final String HINT = "FlutterSharedPreferences";
-    private static final String[] NAMES = {DATA, KEYS, CONFIG, NAMED_CONFIG, HINT};
     /**
-     * The encrypted store's files, in the fixed order a stamp hashes them.
+     * The files that hold the entries and their wrapped keys, in the fixed
+     * order a stamp hashes them.
      *
-     * [HINT] is deliberately absent: it is the app's own preference file, not
-     * part of the secure store, and it authenticates no seed. Stamping it would
-     * let an unrelated write invalidate an authorized read.
+     * Nothing else decides what a store is or what it yields. The plugin's
+     * configuration files and the app's own preference file are neither parsed
+     * nor stamped, so damage to a file no read depends on never blocks one.
      */
-    private static final String[] STAMPED = {DATA, KEYS, CONFIG, NAMED_CONFIG};
+    private static final String[] NAMES = {DATA, KEYS};
     // A limit is a safe refusal, never a truncated inventory.
     private static final int MAX_FILE_BYTES = 16 * 1024 * 1024;
 
@@ -53,7 +59,7 @@ final class LegacyPreferencesSnapshot {
     LegacyPreferencesSnapshot(Path directory) throws LegacyReadException {
         this.directory = directory;
         for (String name : NAMES) {
-            byte[] content = readFile(name);
+            byte[] content = readFile(directory, name);
             bytes.put(name, content);
             values.put(name, content == null ? Collections.emptyMap() : parse(content));
         }
@@ -81,7 +87,7 @@ final class LegacyPreferencesSnapshot {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             digest.update("bullbitcoin-legacy-store-v1".getBytes(StandardCharsets.US_ASCII));
-            for (String name : STAMPED) {
+            for (String name : NAMES) {
                 byte[] nameBytes = name.getBytes(StandardCharsets.US_ASCII);
                 digest.update((byte) nameBytes.length);
                 digest.update(nameBytes);
@@ -109,19 +115,34 @@ final class LegacyPreferencesSnapshot {
 
     void verifyUnchanged() throws LegacyReadException {
         for (String name : NAMES) {
-            if (!Arrays.equals(bytes.get(name), readFile(name))) {
+            if (!Arrays.equals(bytes.get(name), readFile(directory, name))) {
                 throw new LegacyReadException("changed");
             }
         }
     }
 
-    private byte[] readFile(String name) throws LegacyReadException {
-        Path file = directory.resolve(name + ".xml");
+    /**
+     * The app's own preference file, empty when there is none.
+     *
+     * It only ever supplies a hint about which library a previous build
+     * selected, and it is consulted only for a store that holds no entry, so a
+     * file that is mid-write or malformed never stops a store with entries
+     * from being classified. Such a file fails here: unreadable is not absent.
+     */
+    static Map<String, Object> hint(Path directory) throws LegacyReadException {
+        byte[] content = readFile(directory, HINT);
+        return content == null ? Collections.emptyMap() : parse(content);
+    }
+
+    private static byte[] readFile(Path directory, String name) throws LegacyReadException {
+        Path current = directory.resolve(name + ".xml");
         Path backup = directory.resolve(name + ".xml.bak");
         try {
-            if (Files.isSymbolicLink(directory) || exists(backup)) {
+            if (Files.isSymbolicLink(directory)) {
                 throw new LegacyReadException("inconsistent");
             }
+            boolean restored = exists(backup);
+            Path file = restored ? backup : current;
             if (!exists(file)) return null;
             if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
                 throw new LegacyReadException("inconsistent");
@@ -138,8 +159,8 @@ final class LegacyPreferencesSnapshot {
                 if (input.read(ByteBuffer.allocate(1)) != -1) throw new LegacyReadException("changed");
                 result = buffer.array();
             }
-            if (exists(backup)) {
-                throw new LegacyReadException("inconsistent");
+            if (exists(backup) != restored) {
+                throw new LegacyReadException("changed");
             }
             return result;
         } catch (IOException | SecurityException e) {

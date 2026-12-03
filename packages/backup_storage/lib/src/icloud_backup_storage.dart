@@ -32,7 +32,7 @@ final class ICloudBackupStorage implements BackupStorage {
     'com.bullbitcoin.backup_storage/icloud',
   );
   static const _timeout = Duration(seconds: 20);
-  static const _extension = '.bip138';
+  static const _extension = '.bullmeta';
 
   final String containerId;
   final ICloudConnectionStore _connections;
@@ -42,9 +42,39 @@ final class ICloudBackupStorage implements BackupStorage {
   @override
   BackupDestination get destination => BackupDestination.iCloud;
 
+  /// Signing in applies at once: there is no pending choice to commit.
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(null);
+
+  /// Signing in applies at once: there is no pending choice.
+  @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(true);
+
+  /// Signing in applies at once: there is no pending choice to drop.
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(null);
+
+  /// Signing in keeps no state to settle.
+  @override
+  Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
+    String scope = '',
+    String? selectedAccount,
+    Set<String> keepPicks = const {},
+  }) async => const Ok(null);
+
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) => _run((remaining) async {
     final revision = await _connections.readRevision(containerId);
     if (revision.isOdd && !interactive) {
@@ -194,6 +224,28 @@ abstract base class _ICloudView implements StorageReadSession {
       for (final object in values.map(ICloudBackupStorage._object))
         if (namePrefix == null || object.name.startsWith(namePrefix)) object,
     ];
+  });
+
+  @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _operate((remaining) async {
+    RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
+    final page = await _invoke<Map<Object?, Object?>>('list', remaining, {
+      'prefix': ?namePrefix,
+      'maxObjects': maxObjects,
+    });
+    final values = page['objects'] as List<Object?>;
+    if (values.length > maxObjects) throw const FormatException();
+    return (
+      objects: [
+        for (final object in values.map(ICloudBackupStorage._object))
+          if (namePrefix == null || object.name.startsWith(namePrefix)) object,
+      ],
+      truncated: page['truncated'] as bool,
+    );
   });
 
   @override

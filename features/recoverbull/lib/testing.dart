@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show Secrets, VaultKey;
+import 'package:secrets/storage.dart' show SecretsInventory;
 
 import 'src/data/database/recoverbull_cutover.dart';
 import 'src/data/database/recoverbull_database.dart';
@@ -27,6 +28,7 @@ export 'src/data/database/recoverbull_wallet_backups.dart'
 Future<RecoverBullRuntime> openRecoverBullRuntimeForTesting({
   required String databasePath,
   required Secrets secrets,
+  required SecretsInventory inventory,
   required RecoverBullWalletPort wallets,
   required RecoverBullEnvironmentPort environment,
   required RecoverBullPermissionPort permission,
@@ -34,6 +36,7 @@ Future<RecoverBullRuntime> openRecoverBullRuntimeForTesting({
 }) => RecoverBullRuntime.openWithStorage(
   storage: recoverBullStorageForTesting(databasePath),
   secrets: secrets,
+  inventory: inventory,
   wallets: wallets,
   environment: environment,
   permission: permission,

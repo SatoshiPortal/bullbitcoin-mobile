@@ -308,5 +308,35 @@
   "receiveFeeDetails": "Fee details",
   "@receiveFeeDetails": {
     "description": "Accessible label for the filled action opening the Lightning fee breakdown."
+  },
+  "receiveHighProviderFeeWarning": "Swap provider fee is high",
+  "@receiveHighProviderFeeWarning": {
+    "description": "Warning title when the swap provider's own fee is above 1%"
+  },
+  "receiveHighProviderFeeWarningDescription": "The swap provider charges {feePercent}% of the amount, more than usual.",
+  "@receiveHighProviderFeeWarningDescription": {
+    "description": "Warning message showing the swap provider fee as a percentage of the amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveHighFeeWarning": "High fee warning",
+  "@receiveHighFeeWarning": {
+    "description": "Warning title for high total swap fees"
+  },
+  "receiveHighFeeWarningDescription": "Total fee is {feePercent}% of the amount you are receiving",
+  "@receiveHighFeeWarningDescription": {
+    "description": "Warning message showing the total fee as a percentage of the invoice amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveShowInvoiceAnyway": "Show invoice anyway",
+  "@receiveShowInvoiceAnyway": {
+    "description": "Button that reveals the Lightning invoice after a high swap fee warning"
   }
 }

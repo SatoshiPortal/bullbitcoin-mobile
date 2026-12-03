@@ -12,3 +12,4 @@ export 'src/ui/screens/inventory_unreadable_screen.dart'
     show InventoryUnreadableScreen;
 export 'src/inventory_recovery_for.dart' show inventoryRecoveryFor;
 export 'src/inventory_admission.dart' show AdmittedInventory, admitInventory;
+export 'src/setup_progress.dart' show StartupProgressController;

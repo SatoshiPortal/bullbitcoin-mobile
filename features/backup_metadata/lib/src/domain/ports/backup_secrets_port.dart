@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
@@ -43,21 +45,58 @@ abstract interface class BackupSessionRef {
   bool get isCurrent;
 }
 
+typedef OpenedBackup = ({Uint8List plaintext, String parent});
+
 /// The Secrets owner's side of a metadata backup: the BIP85 registry, the
-/// public wallet match and the session. It never reaches a seed.
+/// public wallet match and the session. Secrets owns all seed access.
 abstract interface class BackupSecretsPort {
   /// The live session; an error while the inventory is locked.
   @useResult
   Future<Result<BackupSessionRef, BackupMetadataFailure>> session();
 
-  /// The Bitcoin wallets of [network] visible in the session's view, each with
-  /// Secrets' verdict of exclusivity (true: its BIP138 recipient keys are its
-  /// own in every view). A wallet absent from the answer is not trusted.
-  /// Nothing of another view is returned.
+  /// Reserves the `backup_data` path the next envelope of [group] is sealed
+  /// under.
+  ///
+  /// The reservation is recorded before it is used, so the serialized registry
+  /// can name it and a retry keeps sealing the same plaintext under the same
+  /// path instead of reserving another. Fresh random index every call; a
+  /// watch-only group, a parent outside the view or a locked inventory refuses.
   @useResult
-  Future<Result<Map<String, bool>, BackupMetadataFailure>> exclusivity(
+  Future<Result<BackupDerivation, BackupMetadataFailure>> reserveMetadataPath(
     BackupSessionRef session,
-    BitcoinNetwork network,
+    BackupGroup group,
+  );
+
+  /// Encrypts once for a seed held by this exact live view, under the
+  /// [reservation] the caller serialized in [plaintext].
+  ///
+  /// Secrets refuses a path it did not record for this group's seed, so an
+  /// envelope never carries a key path its own registry does not name.
+  @useResult
+  Future<Result<Uint8List, BackupMetadataFailure>> seal(
+    BackupSessionRef session,
+    BackupGroup group,
+    Uint8List plaintext,
+    BackupDerivation reservation,
+  );
+
+  @useResult
+  Future<
+    Result<
+      ({List<OpenedBackup?> entries, bool incomplete}),
+      BackupMetadataFailure
+    >
+  >
+  open(
+    BackupSessionRef session,
+    List<Uint8List> envelopes,
+    Set<String> parents,
+  );
+
+  @useResult
+  Future<Result<BackupSilentAccount?, BackupMetadataFailure>> silentAccount(
+    BackupSessionRef session,
+    BackupGroup group,
   );
 
   /// The recorded BIP85 children of the group's seed; empty for watch-only.

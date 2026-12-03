@@ -7,13 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
+import 'support/inventory.dart';
+
 void main() {
   test(
     'selection and fetch delays cannot change the wallet certified by a flow',
     () async {
       FakeSecureStoragePlatform().install();
+      final fixture = await VaultInventoryFixture.open();
       final secrets = custody.Secrets(
-        authority: unlockedSessionAuthority(),
+        authority: fixture.authority,
         scratchDirectory: () async => '.',
       );
       expect(
@@ -23,7 +26,8 @@ void main() {
         ),
         isA<Ok>(),
       );
-      final vaults = SecretsVaultRepository(secrets);
+      await fixture.add(Fingerprint('73c5da0a'));
+      final vaults = SecretsVaultRepository(secrets, fixture.inventory);
       final initial = VaultContext(
         fingerprint: Fingerprint('73c5da0a'),
         network: BitcoinNetwork.testnet,

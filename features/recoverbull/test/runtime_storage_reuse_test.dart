@@ -17,6 +17,8 @@ import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import 'support/inventory.dart';
+
 const _fingerprint = '73c5da0a';
 
 /// The runtime reuses the connection the wallet inventory already holds on
@@ -108,11 +110,14 @@ void main() {
     'runtime reads the inventory writes and leaves it open on dispose',
     () async {
       final owners = _Owners();
+      FakeSecureStoragePlatform().install();
+      final fixture = await VaultInventoryFixture.open();
       final runtime = await RecoverBullRuntime.open(
         secrets: custody.Secrets(
-          authority: unlockedSessionAuthority(),
+          authority: fixture.authority,
           scratchDirectory: () async => directory.path,
         ),
+        inventory: fixture.inventory,
         wallets: owners,
         environment: owners,
         permission: owners,

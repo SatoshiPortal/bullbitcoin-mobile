@@ -227,6 +227,9 @@ abstract interface class SwapFeature implements SwapActivity {
             inventory: inventory,
             environment: preferences,
           ),
+          getLockupAmountsUsecase: GetRescueLockupAmountsUsecase(
+            swaps.resolver,
+          ),
           restored: restorable.swap,
         ),
       ),

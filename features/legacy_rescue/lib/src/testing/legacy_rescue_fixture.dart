@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 
 import 'package:legacy_rescue/src/data/legacy_rescue_channel.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
+import 'package:legacy_rescue/src/data/legacy_store_claim.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/public/legacy_rescue.dart';
 
@@ -69,9 +70,16 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
   /// sets [preparation] to the matching `seedCount`.
   List<String> unreadableSeeds = const [];
 
+  /// Whether a whole layout of the scripted store could not be opened.
+  bool incomplete = false;
+
   /// The native code the named method raises, when set. Tests script a failure
   /// by code: the exception type is internal, the fixed codes are the seam.
   String? inspectFailureCode;
+  String? unclaimedFailureCode;
+
+  /// Returned by [unclaimed].
+  bool untouched = true;
   String? prepareFailureCode;
   String? revealFailureCode;
   String? lockFailureCode;
@@ -106,6 +114,15 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
     if (pendingInspection case final pending?) await pending.future;
     if (inspectFailureCode case final code?) throw LegacyRescueException(code);
     return inspection;
+  }
+
+  @override
+  Future<bool> unclaimed() async {
+    calls.add('unclaimed');
+    if (unclaimedFailureCode case final code?) {
+      throw LegacyRescueException(code);
+    }
+    return untouched;
   }
 
   @override
@@ -147,6 +164,7 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
       status: revealStatus,
       seeds: seeds,
       unreadable: unreadableSeeds,
+      incomplete: incomplete,
     );
   }
 
@@ -159,6 +177,22 @@ final class FakeLegacyRescueTransport implements LegacyRescueTransport {
       throw const LegacyRescueException('denied');
     }
     lockedPreparations.add(preparation);
+  }
+}
+
+/// A scripted stand-in for the app's preference record.
+final class FakeLegacyStoreClaim implements LegacyStoreClaim {
+  /// How many times the record was written.
+  int records = 0;
+
+  /// Thrown by [record], when set.
+  Exception? failure;
+
+  @override
+  Future<bool> record() async {
+    if (failure case final error?) throw error;
+    records++;
+    return true;
   }
 }
 

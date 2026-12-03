@@ -1,11 +1,13 @@
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:legacy_rescue/src/domain/legacy_rescue_backup.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 
 /// What the previous install's storage means for this screen.
 ///
 /// Exclusive, like the admission it stands for: only [LegacyRescueReady] shows
-/// a PIN gate or a wallet card. Everything else is terminal on this screen.
+/// a PIN gate or a wallet card, and [LegacyRescueBlocked] is terminal. A read
+/// that failed is neither: it is a failure, which the user may retry.
 sealed class LegacyRescueAdmission {
   const LegacyRescueAdmission();
 }
@@ -30,27 +32,11 @@ final class LegacyRescueReady extends LegacyRescueAdmission {
   });
 }
 
-/// The store cannot be read or cannot be interpreted. Terminal: the two
-/// safety sentences and the support action, never a restore or a delete offer.
+/// The store was read and holds nothing this rescue can show. Terminal: the
+/// two safety sentences and the support action, never a restore or a delete
+/// offer.
 final class LegacyRescueBlocked extends LegacyRescueAdmission {
   const LegacyRescueBlocked();
-}
-
-/// One recovery phrase of the previous install, held by the adapter.
-///
-/// There is no getter for the words. The composition paints the handle through
-/// the sealed view the member that owns it supplies, and the host can place
-/// that view but cannot read its text. [hasPassphrase] says the words alone are
-/// not enough without carrying the passphrase or any part of it.
-///
-/// A handle belongs to the rescue that produced it and stops being current as
-/// soon as that rescue closes, so a card rebuilt after the lock renders nothing.
-abstract interface class LegacyRescuePhrase {
-  /// Whether restoring this wallet also needs a passphrase.
-  bool get hasPassphrase;
-
-  /// Whether the rescue that produced this handle is still open.
-  bool get isCurrent;
 }
 
 /// Reads the previous install's recovery phrases behind the historical PIN.
@@ -74,9 +60,7 @@ abstract interface class LegacyRescueRepository {
   /// locked PIN is a failure, never stored state, and a store without a PIN is
   /// revealed with an empty one. The entered value is ephemeral.
   @useResult
-  Future<Result<List<LegacyRescuePhrase>, LegacyRescueFailure>> reveal(
-    String pin,
-  );
+  Future<Result<LegacyRescueBackup, LegacyRescueFailure>> reveal(String pin);
 
   /// Ends the rescue session. Idempotent; handles stop being current on the
   /// first call, whether or not the native side answers.

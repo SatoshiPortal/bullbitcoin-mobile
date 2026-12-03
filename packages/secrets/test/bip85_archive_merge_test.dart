@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_storage/coordination.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/metadata_backup.dart';
+import 'package:secrets/secrets.dart' show SecretFailure;
 import 'package:secrets/storage.dart';
 
 import 'support/open_inventory.dart';
@@ -49,6 +50,65 @@ void main() {
 
   Future<List<RecordedDerivation>> stored() async =>
       valueOf(await inventory.listDerivations());
+
+  test('backup application paths merge independently', () async {
+    final records = [
+      for (final (application, branch, index) in [
+        ('backup_money', 0, 3),
+        ('backup_data', 1, 7),
+      ])
+        RecordedDerivation(
+          path: "1608'/$branch'/$index'",
+          parentFingerprint: _parent.hex,
+          application: application,
+          status: 'active',
+          alias: null,
+        ),
+    ];
+    final report = valueOf(
+      await inventory.mergeDerivationArchive(
+        session: session,
+        parent: _parent,
+        records: records,
+      ),
+    );
+    expect(report.added, 2);
+    expect((await stored()).map((record) => record.path), [
+      "1608'/0'/3'",
+      "1608'/1'/7'",
+    ]);
+    final reserved = await Future.wait([
+      for (var i = 0; i < 8; i++)
+        inventory.reserveBackupDerivation(
+          session: session,
+          parent: _parent,
+          metadata: false,
+        ),
+      for (var i = 0; i < 8; i++)
+        inventory.reserveBackupDerivation(
+          session: session,
+          parent: _parent,
+          metadata: true,
+        ),
+    ]);
+    final rows = reserved.map(valueOf).toList();
+    final money = rows.take(8).map((r) => r.index).toSet();
+    final data = rows.skip(8).map((r) => r.index).toSet();
+    expect(money, hasLength(8));
+    expect(data, hasLength(8));
+    expect(money, isNot(contains(3)));
+    expect(data, isNot(contains(7)));
+  });
+
+  test('backup reservation refuses a parent outside the live view', () async {
+    final result = await inventory.reserveBackupDerivation(
+      session: session,
+      parent: Fingerprint('89abcdef'),
+      metadata: true,
+    );
+    expect(result, isA<Err<RecordedDerivation, SecretFailure>>());
+    expect(await stored(), isEmpty);
+  });
 
   test(
     'gaps and revocations survive and the next index stays above them',

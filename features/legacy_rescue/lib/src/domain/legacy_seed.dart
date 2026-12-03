@@ -17,7 +17,7 @@ final class LegacySeedScope {
   void revoke() => _live = false;
 }
 
-/// One recovery phrase of the previous install, held by this package.
+/// One wallet of the previous install, held by this package.
 ///
 /// Only a BIP39 mnemonic is carried: the words and whether the wallet also
 /// needs a passphrase. The passphrase itself is not kept — a wallet that has

@@ -8,6 +8,42 @@ import 'package:preferences/preferences.dart' show ActiveEnvironmentReader;
 import 'provisioning_failure.dart';
 import 'src/wallet_provisioning.dart';
 
+enum DefaultWalletChain { bitcoin, liquid }
+
+/// Receives synchronous, best-effort observations for one invocation.
+/// Observers must not reenter provisioning.
+typedef DefaultWalletObserver = void Function(DefaultWalletProgress progress);
+
+/// Secret-free progress observations, not durable receipts.
+sealed class DefaultWalletProgress {
+  const DefaultWalletProgress();
+}
+
+final class DefaultWalletExisting extends DefaultWalletProgress {
+  final DefaultWalletChain chain;
+  const DefaultWalletExisting(this.chain);
+}
+
+final class DefaultWalletCreating extends DefaultWalletProgress {
+  final DefaultWalletChain chain;
+  const DefaultWalletCreating(this.chain);
+}
+
+final class DefaultWalletReady extends DefaultWalletProgress {
+  final DefaultWalletChain chain;
+  const DefaultWalletReady(this.chain);
+}
+
+final class DefaultWalletSecretReady extends DefaultWalletProgress {
+  const DefaultWalletSecretReady();
+}
+
+void _notify(DefaultWalletObserver? observer, DefaultWalletProgress progress) {
+  try {
+    observer?.call(progress);
+  } catch (_) {}
+}
+
 /// Creates or resumes the default pair and returns its committed identities.
 class DefaultWalletProvisioning {
   final Secrets _secrets;
@@ -29,6 +65,7 @@ class DefaultWalletProvisioning {
     Secret? secret,
     String passphrase = '',
     NetworkEnv? expectedNetwork,
+    DefaultWalletObserver? observer,
   }) async {
     if (secret != null && mnemonicWords != null) {
       throw ArgumentError('Provide either a secret or mnemonic words');
@@ -95,6 +132,14 @@ class DefaultWalletProvisioning {
           if (secret != null || mnemonicWords != null) {
             return const Err(DefaultWalletAlreadyExistsFailure());
           }
+          _notify(
+            observer,
+            const DefaultWalletExisting(DefaultWalletChain.bitcoin),
+          );
+          _notify(
+            observer,
+            const DefaultWalletExisting(DefaultWalletChain.liquid),
+          );
           return Ok(existing);
         }
         resumedSecret =
@@ -120,6 +165,18 @@ class DefaultWalletProvisioning {
           }
         }
       }
+      if (hasBitcoin) {
+        _notify(
+          observer,
+          const DefaultWalletExisting(DefaultWalletChain.bitcoin),
+        );
+      }
+      if (hasLiquid) {
+        _notify(
+          observer,
+          const DefaultWalletExisting(DefaultWalletChain.liquid),
+        );
+      }
       final generated =
           resumedSecret == null && secret == null && mnemonicWords == null;
       final birthday = generated ? DateTime.now().toUtc() : null;
@@ -134,11 +191,16 @@ class DefaultWalletProvisioning {
       if (!current.info.isMnemonic) {
         return const Err(DefaultWalletMnemonicRequiredFailure());
       }
+      _notify(observer, const DefaultWalletSecretReady());
       try {
         for (final network in <Network>[
           if (!hasBitcoin) bitcoin,
           if (!hasLiquid) liquid,
         ]) {
+          final chain = network == bitcoin
+              ? DefaultWalletChain.bitcoin
+              : DefaultWalletChain.liquid;
+          _notify(observer, DefaultWalletCreating(chain));
           final String id;
           switch (await _accounts.createDefault(
             current,
@@ -167,6 +229,7 @@ class DefaultWalletProvisioning {
             return const Err(DefaultWalletStorageFailure());
           }
           existing.add(wallet);
+          _notify(observer, DefaultWalletReady(chain));
         }
         return Ok(existing);
       } on Object catch (error) {

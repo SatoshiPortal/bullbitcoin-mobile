@@ -8,6 +8,8 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
+import 'support/inventory.dart';
+
 void main() {
   // Published BIP39 vector, never a user's wallet.
   final words = '${'abandon ' * 11}about'.split(' ');
@@ -16,6 +18,7 @@ void main() {
   late SecretsVaultRepository repository;
   late _Wallets wallets;
   late RecoverBullFacade facade;
+  late VaultInventoryFixture fixture;
   final context = VaultContext(
     fingerprint: Fingerprint('73c5da0a'),
     network: BitcoinNetwork.testnet,
@@ -23,16 +26,19 @@ void main() {
 
   setUp(() async {
     storage = FakeSecureStoragePlatform().install();
+    fixture = await VaultInventoryFixture.open();
     secrets = custody.Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: fixture.authority,
       scratchDirectory: () async => '.',
     );
     _ok(await secrets.import(words: words, language: custody.Language.english));
-    repository = SecretsVaultRepository(secrets);
+    await fixture.add(context.fingerprint);
+    repository = SecretsVaultRepository(secrets, fixture.inventory);
     wallets = _Wallets(context);
     facade = RecoverBullFeature.create(
       secrets: secrets,
       wallets: wallets,
+      inventory: fixture.inventory,
     ).facade;
   });
 
@@ -73,6 +79,7 @@ void main() {
         fingerprint: protected.id,
         network: context.network,
       );
+      await fixture.add(protected.id);
       final backup = _ok(await repository.create(protectedContext));
       expect(
         repository.encode(backup.vault),
@@ -84,7 +91,8 @@ void main() {
   test('untrusted metadata cannot certify a different wallet', () async {
     final secret = _ok(await secrets.fetch(context.fingerprint));
     final sealed = _ok(
-      await secret.backup.recoverbull(
+      await fixture.inventory.createRecoverbullBackup(
+        secret: secret,
         metadata: {
           'masterFingerprint': 'ffffffff',
           'isEncryptedVaultTested': true,

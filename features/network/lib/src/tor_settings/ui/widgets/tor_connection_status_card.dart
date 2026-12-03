@@ -59,6 +59,55 @@ class TorConnectionStatusCard extends StatelessWidget {
       onRetry != null &&
       (_status == _VisualStatus.offline || _status == _VisualStatus.unknown);
 
+  /// The one reason both lines below come from, so the title and the
+  /// explanation can never disagree.
+  ///
+  /// Order matters: Tor's own verdict on the device's network outranks what
+  /// the failure type says, which in turn says more than a bare "disconnected".
+  _Cause get _cause {
+    if (_looksCensored) return const _FixedCause(_Reason.censored);
+    if (_noInternetOrBlocked) {
+      return const _FixedCause(_Reason.noInternetOrBlocked);
+    }
+    final diagnostic = switch (connection) {
+      TorConnecting(:final diagnostic) => diagnostic,
+      TorUnavailable(failure: TorBootstrapFailure(:final diagnostic)) =>
+        diagnostic,
+      _ => null,
+    };
+    if (diagnostic == TorDiagnostic.offline) {
+      return const _FixedCause(_Reason.offline);
+    }
+    if (diagnostic == TorDiagnostic.clockSkewed) {
+      return const _FixedCause(_Reason.clockSkewed);
+    }
+    final failure = switch (connection) {
+      TorUnavailable(:final failure) => failure,
+      _ => null,
+    };
+    final byFailure = switch (failure) {
+      TorBootstrapTimeoutFailure() => const _FixedCause(_Reason.timedOut),
+      TorStorageFailure() => const _FixedCause(_Reason.couldNotStart),
+      TorUnexpectedFailure() ||
+      TorBootstrapFailure() ||
+      TorExternalProxyUnavailableFailure() => const _FixedCause(
+        _Reason.notConnected,
+      ),
+      null => null,
+    };
+    if (byFailure != null) return byFailure;
+    if (connection case TorConnecting(:final progress?) when progress > 0) {
+      return _ProgressCause((progress * 100).round());
+    }
+    return switch (connection) {
+      TorReady() => const _FixedCause(_Reason.connected),
+      TorConnecting() => const _FixedCause(_Reason.connecting),
+      TorUninitialized() || TorStopped() => const _FixedCause(_Reason.unknown),
+      // Unreachable: every `TorUnavailable` carries a failure matched above.
+      TorUnavailable() => const _FixedCause(_Reason.notConnected),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -150,27 +199,30 @@ class TorConnectionStatusCard extends StatelessWidget {
         _VisualStatus.unknown => context.loc.torSettingsExternalProxyNotChecked,
       };
     }
-    if (_looksCensored) return context.loc.torSettingsStatusCensored;
-    if (_noInternetOrBlocked) {
-      return context.loc.torSettingsStatusNoInternetOrBlocked;
-    }
-    final progress = switch (connection) {
-      TorConnecting(:final progress) => progress,
-      _ => null,
+    return switch (_cause) {
+      _ProgressCause(:final percent) =>
+        context.loc.torSettingsBootstrapProgress(percent),
+      _FixedCause(reason: _Reason.censored) =>
+        context.loc.torSettingsStatusCensored,
+      _FixedCause(reason: _Reason.noInternetOrBlocked) =>
+        context.loc.torSettingsStatusNoInternetOrBlocked,
+      _FixedCause(reason: _Reason.offline) =>
+        context.loc.torSettingsStatusNoInternet,
+      _FixedCause(reason: _Reason.clockSkewed) =>
+        context.loc.torSettingsStatusClockWrong,
+      _FixedCause(reason: _Reason.timedOut) =>
+        context.loc.torSettingsStatusTorTimedOut,
+      _FixedCause(reason: _Reason.couldNotStart) =>
+        context.loc.torSettingsStatusTorCantStart,
+      _FixedCause(reason: _Reason.notConnected) =>
+        context.loc.torSettingsStatusTorNotConnected,
+      _FixedCause(reason: _Reason.connected) =>
+        context.loc.torSettingsStatusConnected,
+      _FixedCause(reason: _Reason.connecting) =>
+        context.loc.torSettingsStatusConnecting,
+      _FixedCause(reason: _Reason.unknown) =>
+        context.loc.torSettingsStatusUnknown,
     };
-    if (progress != null && progress > 0) {
-      return context.loc.torSettingsBootstrapProgress((progress * 100).round());
-    }
-    switch (_status) {
-      case _VisualStatus.online:
-        return context.loc.torSettingsStatusConnected;
-      case _VisualStatus.connecting:
-        return context.loc.torSettingsStatusConnecting;
-      case _VisualStatus.offline:
-        return context.loc.torSettingsStatusDisconnected;
-      case _VisualStatus.unknown:
-        return context.loc.torSettingsStatusUnknown;
-    }
   }
 
   String _getStatusDescription(BuildContext context) {
@@ -186,20 +238,29 @@ class TorConnectionStatusCard extends StatelessWidget {
           context.loc.torSettingsExternalProxyNotCheckedDescription,
       };
     }
-    if (_looksCensored) return context.loc.torSettingsDescCensored;
-    if (_noInternetOrBlocked) {
-      return context.loc.torSettingsDescNoInternetOrBlocked;
-    }
-    switch (_status) {
-      case _VisualStatus.online:
-        return context.loc.torSettingsDescConnected;
-      case _VisualStatus.connecting:
-        return context.loc.torSettingsDescConnecting;
-      case _VisualStatus.offline:
-        return context.loc.torSettingsDescDisconnected;
-      case _VisualStatus.unknown:
-        return context.loc.torSettingsEmbeddedStatusUnknownDescription;
-    }
+    return switch (_cause) {
+      _ProgressCause() => context.loc.torSettingsDescConnecting,
+      _FixedCause(reason: _Reason.censored) =>
+        context.loc.torSettingsDescCensored,
+      _FixedCause(reason: _Reason.noInternetOrBlocked) =>
+        context.loc.torSettingsDescNoInternetOrBlocked,
+      _FixedCause(reason: _Reason.offline) =>
+        context.loc.torSettingsDescNoInternet,
+      _FixedCause(reason: _Reason.clockSkewed) =>
+        context.loc.torSettingsDescClockWrong,
+      _FixedCause(reason: _Reason.timedOut) =>
+        context.loc.torSettingsDescTorTimedOut,
+      _FixedCause(reason: _Reason.couldNotStart) =>
+        context.loc.torSettingsDescTorCantStart,
+      _FixedCause(reason: _Reason.notConnected) =>
+        context.loc.torSettingsDescTorNotConnected,
+      _FixedCause(reason: _Reason.connected) =>
+        context.loc.torSettingsDescConnected,
+      _FixedCause(reason: _Reason.connecting) =>
+        context.loc.torSettingsDescConnecting,
+      _FixedCause(reason: _Reason.unknown) =>
+        context.loc.torSettingsEmbeddedStatusUnknownDescription,
+    };
   }
 }
 
@@ -253,3 +314,36 @@ class _StatusIndicator extends StatelessWidget {
 }
 
 enum _VisualStatus { online, connecting, offline, unknown }
+
+/// Why the card says what it says. Both the title and the description are
+/// derived from one instance, so the two lines stay consistent by construction.
+sealed class _Cause {
+  const _Cause();
+}
+
+/// A cause that carries no progress value.
+final class _FixedCause extends _Cause {
+  final _Reason reason;
+
+  const _FixedCause(this.reason);
+}
+
+/// Tor is connecting and has reported how far it got.
+final class _ProgressCause extends _Cause {
+  final int percent;
+
+  const _ProgressCause(this.percent);
+}
+
+enum _Reason {
+  censored,
+  noInternetOrBlocked,
+  offline,
+  clockSkewed,
+  timedOut,
+  couldNotStart,
+  notConnected,
+  connected,
+  connecting,
+  unknown,
+}

@@ -42,7 +42,5 @@
   "notificationsTitle": "Уведомления",
   "wizardBackgroundTasksDescription": "Проверяет платежи, когда приложение закрыто.",
   "wizardNotificationsDescription": "Узнавайте о поступлении платежей.",
-  "wizardSavingPreferences": "Сохранение настроек…",
-  "wizardStartingWallet": "Запуск кошелька…",
   "wizardSaveFailed": "Не удалось сохранить настройки."
 }

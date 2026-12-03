@@ -233,6 +233,7 @@ Rules:
 - Use cases and entities with business rules **must** have unit tests. A use case that calls another member's capability API is tested with a fake of that API.
 - **Layout:** tests live in `test/` mirroring `lib/` (`test/features/<feature>/…`, core under `test/core_test/`); files end `_test.dart`.
 - **Tooling:** `bloc_test` for blocs/cubits, `mocktail`/`mockito` for collaborators; prefer **fakes** for repositories/datasources — the abstract interfaces exist precisely so you can swap a real implementation for a test double.
+- **No golden tests.** Do not commit reference images or `matchesGoldenFile` comparisons (removed in `d9797a9b98`). Assert behaviour, semantics, layout geometry and state instead; render screenshots for review outside the repository.
 - `make unit-test` for the test you wrote. Don't claim done until it's green.
 - Integration tests live in `integration_test/` and need device/.env fixtures.
 

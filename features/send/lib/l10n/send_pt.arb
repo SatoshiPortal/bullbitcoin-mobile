@@ -69,15 +69,11 @@
   "transactionNetworkLightning": "Luz",
   "sendBroadcastingTransaction": "Transmitir a transação.",
   "globalDefaultBitcoinWalletLabel": "Bitcoin seguro",
-  "sendAddress": "Endereço: ",
-  "sendAmountRequested": "Montante solicitado: ",
   "sendTransferFeeDescription": "Esta é a taxa total deduzida do montante enviado",
   "sendShowPsbt": "Mostrar PSBT",
-  "sendSelectAmount": "Selecione o valor",
   "sendSendAmount": "Enviar valor",
   "sendSelectedUtxosInsufficient": "Utxos selecionados não cobre a quantidade necessária",
   "sendErrorInsufficientFundsForFees": "Não há fundos suficientes para cobrir o montante e as taxas",
-  "sendChange": "Variação",
   "sendSwapWillTakeTime": "Levará algum tempo para confirmar",
   "appStartupErrorMessage": "Falha ao iniciar a aplicação. Tente fechá-la completamente e reiniciá-la. Se o erro persistir, contacte o suporte e partilhe os seus registos.",
   "sendOpenTheCamera": "Abra a câmera",
@@ -115,7 +111,6 @@
     }
   },
   "sendRefundProcessed": "O seu reembolso foi processado.",
-  "sendUnconfirmed": "Sem confirmação",
   "sendTransferFee": "Taxa de swap",
   "sendContinue": "Continue",
   "sendErrorSwapCreationFailed": "Falhado para criar swap.",
@@ -136,16 +131,7 @@
       }
     }
   },
-  "sendCoinConfirmations": "{count} confirmações",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "Para",
-  "sendSelectCoinsManually": "Selecione moedas manualmente",
   "sendReceiveNetworkFee": "Receber Taxas de Rede",
   "transactionNetworkBitcoin": "Bitcoin",
   "sendBroadcastTransaction": "Transação de transmissão",
@@ -153,7 +139,6 @@
   "sendTransactionSignedLedger": "Transação assinada com sucesso com Ledger",
   "sendEconomyFee": "Economia",
   "sendEstimatedDelivery10to30Minutes": "10-30 minutos",
-  "sendReceive": "Receber",
   "sendSatsPerVB": "sat/vB",
   "sendTitle": "Enviar",
   "sendSlowPaymentWarningDescription": "Bitcoin swaps levará tempo para confirmar.",
@@ -176,7 +161,6 @@
   "sendErrorAmountBelowSwapLimits": "O valor está abaixo dos limites de swap",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Considere financiar Pagamentos Instantâneos para fazer pagamentos menores.",
   "sendCoinControl": "Controle de moeda",
-  "sendAdvancedOptions": "Opções avançadas",
   "transactionNetworkLiquid": "Líquido",
   "coreWalletTransactionStatusConfirmed": "Confirmado",
   "sendErrorBuildFailed": "Não foi possível preparar este pagamento. Tente novamente.",

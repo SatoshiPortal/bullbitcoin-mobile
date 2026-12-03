@@ -2,10 +2,10 @@ import 'package:meta/meta.dart';
 
 /// What the native rescue found on disk.
 ///
-/// [empty] is the only value that means "no store": the current cipher, the
-/// historical ones, and the two ambiguous classifications are all evidence of
-/// something that must not be read as a fresh install.
-enum LegacyStoreFormat { empty, gcm, esp, cbc, mixed, unknown }
+/// [empty] holds no entry and [gcm] only entries of the current plugin. [esp]
+/// and [cbc] are the layouts only previous builds wrote, and [mixed] is a store
+/// holding one of them beside another layout: all three are rescued.
+enum LegacyStoreFormat { empty, gcm, esp, cbc, mixed }
 
 enum LegacyRevealStatus { authorized, rejected, locked }
 
@@ -45,24 +45,30 @@ final class LegacyPreparation {
 
 /// The outcome of one reveal.
 ///
-/// [seeds] are present only when the historical PIN was accepted (or was not
-/// required): the stored `seed_<fingerprint>` values, and the seed names the
-/// native read found but could not open. Both together are the inventory the
-/// store holds, which is what a count check must compare against.
+/// [seeds] and [unreadable] are present only when the historical PIN was
+/// accepted or was not required: the stored wallet records by the name the
+/// previous install filed them under, and the names of those the native read
+/// found but could not open. Both together are the inventory the store holds,
+/// which is what a count check must compare against.
 final class LegacyRevealReply {
   final LegacyRevealStatus status;
   final Duration retryAfter;
   final Map<String, String> seeds;
   final List<String> unreadable;
 
+  /// A whole layout of the store could not be opened, so the inventory may be
+  /// missing wallets that are not even named.
+  final bool incomplete;
+
   const LegacyRevealReply({
     required this.status,
     this.retryAfter = Duration.zero,
     this.seeds = const {},
     this.unreadable = const [],
+    this.incomplete = false,
   });
 
-  /// Every `seed_` entry the read found, readable or not.
+  /// Every wallet record the read found, readable or not.
   int get length => seeds.length + unreadable.length;
 }
 
@@ -74,6 +80,10 @@ final class LegacyRevealReply {
 /// carries a stored value or a foreign message into an exception.
 abstract interface class LegacyRescueTransport {
   Future<LegacyInspection> inspect();
+
+  /// Whether no install has left anything on this device yet: no stored
+  /// entry, no key, no recorded library and no application data.
+  Future<bool> unclaimed();
 
   Future<LegacyPreparation> prepare();
 

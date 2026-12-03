@@ -167,6 +167,7 @@ final class _Storage extends Fake implements BackupStorage {
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) {
     interactiveRequests.add(interactive);
     return authorizeNext();
