@@ -79,16 +79,20 @@ void main() {
       presenceOf(await LegacyRescueProbe.inspectWith(fake)),
       LegacyRescuePresence.blocked,
     );
+  });
 
-    for (final format in [LegacyStoreFormat.mixed, LegacyStoreFormat.unknown]) {
-      inspection(fake, format: format);
+  test(
+    'a store holding a historical layout beside another is a candidate',
+    () async {
+      final fake = transport();
+      inspection(fake, format: LegacyStoreFormat.mixed);
       expect(
         presenceOf(await LegacyRescueProbe.inspectWith(fake)),
-        LegacyRescuePresence.blocked,
-        reason: format.name,
+        LegacyRescuePresence.legacyCandidate,
       );
-    }
-  });
+      expect(fake.calls, ['inspect']);
+    },
+  );
 
   test('a failed inspection is a failure, never "normal"', () async {
     final fake = transport()..inspectFailureCode = 'unavailable';
@@ -139,6 +143,143 @@ void main() {
 
     // Opening prepared the store; it did not compare a PIN or read a value.
     expect(fake.pins, isEmpty);
+  });
+
+  group('the foreground admission', () {
+    const fresh = LegacyInspection(
+      format: LegacyStoreFormat.empty,
+      sourcePresent: false,
+      priorStoreHint: false,
+    );
+
+    test('an untouched device is claimed for the current plugin', () async {
+      final fake = transport()..inspection = fresh;
+      final claim = FakeLegacyStoreClaim();
+
+      expect(
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+        LegacyRescuePresence.normal,
+      );
+      expect(fake.calls, ['inspect', 'unclaimed']);
+      expect(claim.records, 1);
+    });
+
+    test('a device the native check calls touched is not claimed', () async {
+      final fake = transport()
+        ..inspection = fresh
+        ..untouched = false;
+      final claim = FakeLegacyStoreClaim();
+
+      expect(
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+        LegacyRescuePresence.normal,
+      );
+      expect(fake.calls, ['inspect', 'unclaimed']);
+      expect(claim.records, 0);
+    });
+
+    test('a check that fails writes nothing and starts normally', () async {
+      final fake = transport()
+        ..inspection = fresh
+        ..unclaimedFailureCode = 'unreadable';
+      final claim = FakeLegacyStoreClaim();
+
+      expect(
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+        LegacyRescuePresence.normal,
+      );
+      expect(claim.records, 0);
+    });
+
+    test('a record that cannot be written still starts normally', () async {
+      final fake = transport()..inspection = fresh;
+      final claim = FakeLegacyStoreClaim()
+        ..failure = const FormatException('preferences unavailable');
+
+      expect(
+        presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+        LegacyRescuePresence.normal,
+      );
+      expect(claim.records, 0);
+    });
+
+    for (final (label, inspection, presence)
+        in <(String, LegacyInspection, LegacyRescuePresence)>[
+          (
+            'a current store',
+            const LegacyInspection(
+              format: LegacyStoreFormat.gcm,
+              sourcePresent: true,
+              priorStoreHint: false,
+            ),
+            LegacyRescuePresence.normal,
+          ),
+          (
+            'a legacy store',
+            const LegacyInspection(
+              format: LegacyStoreFormat.cbc,
+              sourcePresent: true,
+              priorStoreHint: false,
+            ),
+            LegacyRescuePresence.legacyCandidate,
+          ),
+          (
+            'a mixed store',
+            const LegacyInspection(
+              format: LegacyStoreFormat.mixed,
+              sourcePresent: true,
+              priorStoreHint: false,
+            ),
+            LegacyRescuePresence.legacyCandidate,
+          ),
+          (
+            'a missing store',
+            const LegacyInspection(
+              format: LegacyStoreFormat.empty,
+              sourcePresent: false,
+              priorStoreHint: true,
+            ),
+            LegacyRescuePresence.blocked,
+          ),
+        ]) {
+      test('$label is never claimed', () async {
+        final fake = transport()..inspection = inspection;
+        final claim = FakeLegacyStoreClaim();
+
+        expect(
+          presenceOf(await admitLegacyStore(transport: fake, claim: claim)),
+          presence,
+        );
+        expect(fake.calls, ['inspect']);
+        expect(claim.records, 0);
+      });
+    }
+
+    test('a failed inspection claims nothing', () async {
+      final fake = transport()..inspectFailureCode = 'unreadable';
+      final claim = FakeLegacyStoreClaim();
+
+      expect(
+        failureOf(await admitLegacyStore(transport: fake, claim: claim)),
+        isA<LegacyStoreUnavailableFailure>(),
+      );
+      expect(fake.calls, ['inspect']);
+      expect(claim.records, 0);
+    });
+
+    test('the background probe never claims', () async {
+      final fake = transport()..inspection = fresh;
+
+      await LegacyRescueProbe.inspectWith(fake);
+      expect(
+        await defersBackgroundStorage(
+          inspect: () => LegacyRescueProbe.inspectWith(fake),
+          isAndroid: true,
+        ),
+        isFalse,
+      );
+      expect(fake.calls, ['inspect', 'inspect']);
+    });
   });
 
   group('the background deferral policy', () {

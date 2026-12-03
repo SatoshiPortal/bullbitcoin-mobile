@@ -6,8 +6,8 @@ import 'package:legacy_rescue/src/l10n.dart';
 extension LegacyRescueFailureL10n on LegacyRescueFailure {
   /// The only place a rescue failure reaches user copy.
   ///
-  /// The terminal failures never render here: that state has its own fixed copy
-  /// and no retry. The catch-all returns a generic localized message, never the
+  /// The store failures never render here: the retry state has its own fixed
+  /// copy. The catch-all returns a generic localized message, never the
   /// adapter's `logMessage`: the end user never sees a developer detail.
   ///
   /// The reader variants never reach this screen — the adapter maps them at its

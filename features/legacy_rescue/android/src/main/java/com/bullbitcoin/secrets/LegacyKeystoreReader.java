@@ -11,6 +11,9 @@ import com.google.crypto.tink.daead.DeterministicAeadConfig;
 import com.google.crypto.tink.subtle.Hex;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -20,28 +23,30 @@ import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.Key;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.IvParameterSpec;
 
 /**
- * Reads the previous install's flutter_secure_storage files, and nothing else.
+ * Reads the previous installs' flutter_secure_storage files, and nothing else.
  *
  * No writer or initializer is reachable from this reader, it never repairs a
- * file, and every returned value belongs to a fixed whitelist. Inspection
- * authenticates what it reports; a store that cannot be authenticated is a
- * failure, never an empty store.
- *
- * Only the electrical secrets package (ESP) layout is decrypted. A store under
- * the older CBC layout is still classified as such, so a caller can say the
- * device holds seeds this build cannot read; it is never opened, decrypted or
- * repaired here.
+ * file and never creates a key. A store is legacy only on positive evidence:
+ * entries under the EncryptedSharedPreferences layout, or raw entries that the
+ * current GCM key does not authenticate. A store the current plugin owns is
+ * recognised without opening it whenever the wrapped keys alone decide.
  */
 final class LegacyKeystoreReader {
     static final String PREFIX = "VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIHNlY3VyZSBzdG9yYWdlCg_";
@@ -51,19 +56,29 @@ final class LegacyKeystoreReader {
     static final String GCM_KEY = "AES" + CBC_KEY;
     static final String KEY_ALGORITHM = "FlutterSecureSAlgorithmKey";
     static final String STORAGE_ALGORITHM = "FlutterSecureSAlgorithmStorage";
+    static final String BACKUP_SUFFIX = "_BACKUP";
 
-    /** The historical PIN entry. Only its presence and value-in-memory matter. */
     static final String PIN_KEY = "securityKey";
-    /** The historical failed-attempt counter, written as the attempt count. */
     static final String ATTEMPTS_KEY = "failedUnlockAttemptsKey";
-    /** An absolute deadline that later builds wrote; the 6.5.x build did not. */
     static final String LOCKED_UNTIL_KEY = "unlockLockedUntilKey";
-    private static final Set<String> PIN_STATE_KEYS =
-            Set.of(PIN_KEY, ATTEMPTS_KEY, LOCKED_UNTIL_KEY);
+
+    static final String LIBRARY_HINT = "flutter.seed_store_type";
+    private static final Pattern HINTED_LIBRARY =
+            Pattern.compile("\"storageLibrary\"\\s*:\\s*\"(fss9|fss10)\"");
+    private static final String ESP_NULL = "__NULL__";
 
     interface ExistingKeys {
         Aead espMaster() throws GeneralSecurityException;
         Key unwrapGcm(byte[] wrapped) throws GeneralSecurityException;
+        Key unwrapCbc(byte[] wrapped) throws GeneralSecurityException;
+    }
+
+    /** Precedence among copies of one entry: the layouts only old builds wrote come first. */
+    private enum Generation { ESP, CBC, GCM }
+
+    /** One stored value, or null when this value alone cannot be opened. */
+    private interface Opener {
+        String open() throws LegacyReadException;
     }
 
     private final Path directory;
@@ -75,93 +90,114 @@ final class LegacyKeystoreReader {
     }
 
     /**
-     * Classification only; no historical value is decrypted.
-     *
-     * A current GCM store is authenticated value by value, with each temporary plaintext byte buffer cleared without conversion to text or delivery to Flutter.
-     * A historical CBC store hidden under rewritten GCM markers is reported as its candidate format, not proven by opening a value: that proof belongs to the authorized preparation and read.
+     * Classification only. No stored value leaves this call, and the keystore
+     * is used only when both a CBC and a GCM wrapped key exist, which is the
+     * one layout the files alone cannot decide.
      */
     LegacyInspection inspect() throws LegacyReadException {
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
-        LegacyStoreFormat format = resolveFormat(snapshot);
+        Layout layout = survey(snapshot);
         snapshot.verifyUnchanged();
-        return new LegacyInspection(format, snapshot.hasFile(LegacyPreferencesSnapshot.DATA),
-                priorStoreHint(snapshot));
+        boolean missing = layout.format == LegacyStoreFormat.EMPTY
+                && !layout.espKeysets
+                && expectsPriorSecrets();
+        return new LegacyInspection(layout.format,
+                snapshot.hasFile(LegacyPreferencesSnapshot.DATA), missing);
     }
 
     /**
-     * Decrypts only the PIN entry, the attempt counter and the deadline.
-     *
-     * Seed values are deliberately left encrypted: knowing whether a PIN
-     * exists must not require unwrapping every recovery phrase.
+     * Whether no install has left anything here yet: no stored entry, no key,
+     * no recorded library and no application data. Only such a device may be
+     * recorded as owned by the current plugin, so a preference file that cannot
+     * be read is never one.
      */
+    boolean isUnclaimed() throws LegacyReadException {
+        LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
+        boolean untouched = snapshot.get(LegacyPreferencesSnapshot.DATA).isEmpty()
+                && snapshot.get(LegacyPreferencesSnapshot.KEYS).isEmpty();
+        snapshot.verifyUnchanged();
+        if (!untouched) return false;
+        Map<String, Object> hints;
+        try {
+            hints = LegacyPreferencesSnapshot.hint(directory);
+        } catch (LegacyReadException e) {
+            return false;
+        }
+        return !hints.containsKey(LIBRARY_HINT) && !hasPriorInstallData();
+    }
+
+    /** Opens only the PIN entry, the attempt counter and the deadline. */
     LegacyPinState readPinState() throws LegacyReadException {
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
-        LegacyStoreFormat format = resolveFormat(snapshot);
-        if (format == LegacyStoreFormat.CBC) {
+        Layout layout = survey(snapshot);
+        if (!layout.format.isLegacy()) {
             snapshot.verifyUnchanged();
-            // Classified, never opened: this build does not decrypt the old
-            // layout. Saying so is a support state, not an empty store.
-            throw new LegacyReadException("unsupported");
+            return new LegacyPinState(layout.format, 0, null, 0, 0, null);
         }
-        if (format != LegacyStoreFormat.ESP) {
-            snapshot.verifyUnchanged();
-            // Nothing decryptable, so nothing to report and nothing to bind a
-            // read to.
-            return new LegacyPinState(format, 0, null, 0, 0, null);
-        }
-        Selection selection;
         try {
-            selection = selectEsp(snapshot.get(LegacyPreferencesSnapshot.DATA), PIN_STATE_KEYS);
+            Catalog catalog = catalog(snapshot, layout);
+            List<String> pins = new ArrayList<>(new LinkedHashSet<>(texts(catalog, PIN_KEY)));
+            if (pins.isEmpty() && catalog.incomplete) {
+                throw new LegacyReadException("unreadable");
+            }
+            int attempts = 0;
+            for (String value : texts(catalog, ATTEMPTS_KEY)) {
+                attempts = Math.max(attempts, attempts(value));
+            }
+            long lockedUntil = 0;
+            for (String value : texts(catalog, LOCKED_UNTIL_KEY)) {
+                lockedUntil = Math.max(lockedUntil, lockedUntil(value));
+            }
+            int seedCount = catalog.seeds().size();
             snapshot.verifyUnchanged();
+            return LegacyPinState.ofPins(layout.format, seedCount, pins, attempts, lockedUntil,
+                    snapshot.stamp());
         } catch (LegacyReadException e) {
             throw e;
         } catch (Exception e) {
             throw failure(e);
         }
-        return new LegacyPinState(format, selection.seedCount,
-                selection.values.get(PIN_KEY), attempts(selection.values.get(ATTEMPTS_KEY)),
-                lockedUntil(selection.values.get(LOCKED_UNTIL_KEY)), snapshot.stamp());
     }
 
     /**
-     * The whitelisted seed entries, keyed by their logical name, opened only
-     * against the exact store the PIN was compared on.
+     * The whitelisted seed entries of the exact store the PIN was compared on.
      *
-     * [authorizedStamp] is the stamp of the store the PIN was authenticated
-     * against. This re-reads the files and compares before decrypting: a store
-     * replaced after the comparison is refused even when it holds the same
-     * number of seeds.
-     *
-     * Only seed values are decrypted: a historical PIN, an attempt counter or
-     * any other stored preference is recognised by its name and skipped
-     * without touching its ciphertext. A seed-named entry whose own value
-     * cannot be authenticated or decoded is reported as unreadable instead of
-     * aborting the read, so a readable wallet beside it is still served. The
-     * store-wide refusals stay global: a replaced store, an unusable key or
-     * keyset, a mixed format, an undecryptable or duplicate entry name, and an
-     * inventory with no seed entry at all.
+     * Only seed values are opened. A seed whose every copy fails is reported as
+     * unreadable, and a layout that cannot be opened at all marks the inventory
+     * incomplete, so one damaged part never hides the wallets beside it.
      */
     SeedInventory readSeeds(String authorizedStamp) throws LegacyReadException {
         if (authorizedStamp == null || authorizedStamp.isEmpty()) {
-            // No store was authenticated for this read: never serve one.
             throw new LegacyReadException("inconsistent");
         }
         LegacyPreferencesSnapshot snapshot = new LegacyPreferencesSnapshot(directory);
         if (!sameStamp(authorizedStamp, snapshot.stamp())) {
             throw new LegacyReadException("changed");
         }
-        LegacyStoreFormat format = resolveFormat(snapshot);
-        if (format != LegacyStoreFormat.ESP) {
-            // The old CBC layout and every ambiguous classification are a
-            // support state; this build decodes no seed from them.
+        Layout layout = survey(snapshot);
+        if (!layout.format.isLegacy()) {
             throw new LegacyReadException("unsupported");
         }
         try {
-            SeedInventory inventory = readEsp(snapshot.get(LegacyPreferencesSnapshot.DATA));
+            Catalog catalog = catalog(snapshot, layout);
+            SeedInventory inventory = new SeedInventory();
+            inventory.incomplete = catalog.incomplete;
+            for (Map.Entry<String, List<Opener>> seed : catalog.seeds().entrySet()) {
+                String value = null;
+                for (Opener opener : seed.getValue()) {
+                    value = opener.open();
+                    if (ESP_NULL.equals(value)) value = null;
+                    if (value != null) break;
+                }
+                if (value == null) {
+                    inventory.unreadable.add(seed.getKey());
+                } else {
+                    inventory.seeds.put(seed.getKey(), value);
+                }
+            }
             snapshot.verifyUnchanged();
             if (inventory.isEmpty()) {
-                // A historical store with no seed is ambiguous, never an empty success.
-                throw new LegacyReadException("inconsistent");
+                throw new LegacyReadException(inventory.incomplete ? "unreadable" : "inconsistent");
             }
             return inventory;
         } catch (LegacyReadException e) {
@@ -171,38 +207,49 @@ final class LegacyKeystoreReader {
         }
     }
 
-    /** The seeds this read could serve, and the seed entries it could not. */
+    /** The seeds this read could serve, and what it could not. */
     static final class SeedInventory {
         final Map<String, String> seeds = new LinkedHashMap<>();
         final Set<String> unreadable = new LinkedHashSet<>();
+        /** A whole layout of the store could not be opened, so entries may be missing. */
+        boolean incomplete;
 
         boolean isEmpty() {
             return seeds.isEmpty() && unreadable.isEmpty();
         }
     }
 
-    /** Constant-time-enough for two digests; neither is secret. */
     private static boolean sameStamp(String expected, String actual) {
         return MessageDigest.isEqual(expected.getBytes(StandardCharsets.US_ASCII),
                 actual.getBytes(StandardCharsets.US_ASCII));
     }
 
-    private boolean priorStoreHint(LegacyPreferencesSnapshot snapshot) throws LegacyReadException {
-        return snapshot.get(LegacyPreferencesSnapshot.HINT).containsKey("flutter.seed_store_type")
-                || hasPriorInstallData();
+    /**
+     * Whether an earlier build left evidence that this device held secrets.
+     *
+     * A build that selected the current plugin recorded it, and that record
+     * outranks leftover files: such a device owns an empty current store. A
+     * record that cannot be read beside leftover files decides nothing, and the
+     * inspection fails so it can be retried.
+     */
+    private boolean expectsPriorSecrets() throws LegacyReadException {
+        Map<String, Object> hints;
+        try {
+            hints = LegacyPreferencesSnapshot.hint(directory);
+        } catch (LegacyReadException e) {
+            if (hasPriorInstallData()) throw new LegacyReadException("unreadable");
+            return false;
+        }
+        Object hint = hints.get(LIBRARY_HINT);
+        if (hint instanceof String) {
+            Matcher library = HINTED_LIBRARY.matcher((String) hint);
+            if (library.find()) return "fss9".equals(library.group(1));
+        }
+        return hasPriorInstallData();
     }
 
-    /** The previous install's application database, and the family it leaves. */
     private static final String PRIOR_DATABASE = "bullbitcoin_sqlite.sqlite";
 
-    /**
-     * The members of the historical application's SQLite family.
-     *
-     * A surviving sidecar, retirement marker or quarantined copy is evidence
-     * of a previous install even when the main database is gone. The admission
-     * runs before any import could own that data, so this probe must not call
-     * such a device a fresh install.
-     */
     private static final String[] PRIOR_DATABASE_FAMILY = {
             PRIOR_DATABASE,
             PRIOR_DATABASE + "-wal",
@@ -226,265 +273,348 @@ final class LegacyKeystoreReader {
         }
     }
 
-    /** A member of the historical database's family, or a quarantined copy of one. */
     private static boolean isPriorDatabaseFamily(String name) {
         for (String member : PRIOR_DATABASE_FAMILY) {
-            // The owner repair path renames what it cannot read to
-            // `<name>.unreadable-N`, so the copy may be the only witness left.
             if (name.equals(member) || name.startsWith(member + ".unreadable-")) return true;
         }
         return false;
     }
 
-    private LegacyStoreFormat resolveFormat(LegacyPreferencesSnapshot snapshot)
-            throws LegacyReadException {
-        LegacyStoreFormat format = classify(snapshot);
-        if (format == LegacyStoreFormat.GCM) {
-            try {
-                authenticateGcm(snapshot);
-            } catch (Exception e) {
-                // develop's markerless probe can create a GCM key and markers
-                // before refusing CBC. Never permit normal storage on that
-                // evidence. A CBC key beside unauthenticated GCM markers makes
-                // the store a CBC candidate only: decrypting a value here would
-                // be an unauthorized read, so the authorized preparation and
-                // read own the actual values.
-                if (!snapshot.get(LegacyPreferencesSnapshot.KEYS).containsKey(CBC_KEY)) throw failure(e);
-                return LegacyStoreFormat.CBC;
-            }
-        }
-        return format;
-    }
-
     private static LegacyReadException failure(Exception error) {
         if (error instanceof LegacyReadException) return (LegacyReadException) error;
-        // A temporarily locked existing key is never evidence of absence.
+        return new LegacyReadException(isLocked(error) ? "locked" : "unreadable");
+    }
+
+    /** A temporarily locked existing key is never evidence of absence. */
+    private static boolean isLocked(Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause.getClass().getName().equals("android.security.keystore.UserNotAuthenticatedException")) {
-                return new LegacyReadException("locked");
+                return true;
             }
         }
-        return new LegacyReadException("unreadable");
+        return false;
     }
 
-    private static LegacyStoreFormat classify(LegacyPreferencesSnapshot snapshot)
-            throws LegacyReadException {
+    /** What the files hold, and which cipher each raw entry belongs to. */
+    private static final class Layout {
+        final LegacyStoreFormat format;
+        final boolean espKeysets;
+        final boolean esp;
+        final Set<String> gcm;
+        final Set<String> cbc;
+        /** Raw entries of a legacy store that neither key could place. */
+        final Set<String> either;
+
+        Layout(LegacyStoreFormat format, boolean espKeysets, boolean esp, Set<String> gcm, Set<String> cbc,
+                Set<String> either) {
+            this.format = format;
+            this.espKeysets = espKeysets;
+            this.esp = esp;
+            this.gcm = gcm;
+            this.cbc = cbc;
+            this.either = either;
+        }
+    }
+
+    private static boolean isStructural(String name) {
+        return name.equals(KEYSET) || name.equals(VALUESET)
+                || name.equals(KEY_ALGORITHM) || name.equals(STORAGE_ALGORITHM);
+    }
+
+    private static boolean hasKey(Map<String, Object> wrapped, String name) {
+        return wrapped.containsKey(name) || wrapped.containsKey(name + BACKUP_SUFFIX);
+    }
+
+    /**
+     * Algorithm markers are deliberately ignored: the current plugin writes its
+     * own the first time it initialises, whatever the stored values are, so
+     * current markers sit over historical values after one launch of a newer
+     * build. Only the entries and the keys decide.
+     */
+    private Layout survey(LegacyPreferencesSnapshot snapshot) throws LegacyReadException {
         Map<String, Object> data = snapshot.get(LegacyPreferencesSnapshot.DATA);
-        int raw = 0;
+        Map<String, Object> wrapped = snapshot.get(LegacyPreferencesSnapshot.KEYS);
+        List<String> raw = new ArrayList<>();
         int encrypted = 0;
-        for (Map.Entry<String, Object> entry : data.entrySet()) {
-            String name = entry.getKey();
-            if (name.equals(KEYSET) || name.equals(VALUESET)
-                    || name.equals(KEY_ALGORITHM) || name.equals(STORAGE_ALGORITHM)) continue;
-            // A value's XML type is not classified here: in ESP the name is
-            // encrypted, so the entry's role is only known after decryption.
-            // Value-type control belongs there, where a seed-named entry is one
-            // unreadable wallet rather than a store-wide refusal. Keysets and
-            // wrapped keys fail when they are used, and PIN state fails in the
-            // reader wherever its name is resolved.
-            if (name.startsWith(PREFIX)) raw++; else encrypted++;
+        for (String name : data.keySet()) {
+            if (isStructural(name)) continue;
+            if (name.startsWith(PREFIX)) raw.add(name); else encrypted++;
         }
-        boolean keyset = data.containsKey(KEYSET);
-        boolean valueset = data.containsKey(VALUESET);
-        if (keyset != valueset) return LegacyStoreFormat.UNKNOWN;
-        if (raw > 0 && encrypted > 0) return LegacyStoreFormat.MIXED;
-        if (encrypted > 0) return keyset ? LegacyStoreFormat.ESP : LegacyStoreFormat.UNKNOWN;
-        Object keyAlgorithm = marker(snapshot, KEY_ALGORITHM);
-        Object storageAlgorithm = marker(snapshot, STORAGE_ALGORITHM);
-        boolean currentMarkers = "RSA_ECB_OAEPwithSHA_256andMGF1Padding".equals(keyAlgorithm)
-                && "AES_GCM_NoPadding".equals(storageAlgorithm);
-        if (currentMarkers
-                && snapshot.hasFile(LegacyPreferencesSnapshot.DATA)
-                && snapshot.get(LegacyPreferencesSnapshot.KEYS).containsKey(GCM_KEY)) {
-            if (keyset && raw == 0) {
-                // An ESP keyset beside current markers, with no current value
-                // to authenticate, is an interrupted or rewritten ESP store:
-                // the GCM pass would skip the keysets and authenticate nothing,
-                // so no evidence supports a modern store. It stays ambiguous
-                // instead of admitting ordinary startup.
-                return LegacyStoreFormat.UNKNOWN;
+        boolean keyset = data.containsKey(KEYSET) && data.containsKey(VALUESET);
+        boolean cbcKey = hasKey(wrapped, CBC_KEY);
+        boolean gcmKey = hasKey(wrapped, GCM_KEY);
+        Set<String> gcm = new LinkedHashSet<>();
+        Set<String> cbc = new LinkedHashSet<>();
+        Set<String> either = new LinkedHashSet<>();
+        boolean esp = encrypted > 0;
+        if (!raw.isEmpty()) {
+            if (gcmKey && !cbcKey) {
+                gcm.addAll(raw);
+            } else if (cbcKey && !gcmKey) {
+                cbc.addAll(raw);
+            } else if (cbcKey) {
+                split(data, wrapped, raw, gcm, cbc, either);
+                if (!either.isEmpty() && !esp && cbc.isEmpty()) {
+                    throw new LegacyReadException("unreadable");
+                }
+            } else {
+                cbc.addAll(raw);
             }
-            // Only inspect(), after authenticating every entry, may publish this format.
-            // Markers and a wrapped key without the data file are not a current
-            // store: no value was ever written under them, so they can never be
-            // classified as one.
-            return LegacyStoreFormat.GCM;
         }
-        if (raw == 0) {
-            // Existing keysets/config/keys are evidence, not proof of a fresh installation.
-            return !snapshot.hasFile(LegacyPreferencesSnapshot.DATA)
-                    && !snapshot.hasFile(LegacyPreferencesSnapshot.KEYS)
-                    && !snapshot.hasFile(LegacyPreferencesSnapshot.CONFIG)
-                    && !snapshot.hasFile(LegacyPreferencesSnapshot.NAMED_CONFIG)
-                    ? LegacyStoreFormat.EMPTY
-                    : LegacyStoreFormat.UNKNOWN;
+        boolean rawOnlyCbc = gcm.isEmpty() && either.isEmpty();
+        LegacyStoreFormat format;
+        if (esp) {
+            format = rawOnlyCbc && cbc.isEmpty() ? LegacyStoreFormat.ESP : LegacyStoreFormat.MIXED;
+        } else if (!cbc.isEmpty()) {
+            format = rawOnlyCbc ? LegacyStoreFormat.CBC : LegacyStoreFormat.MIXED;
+        } else {
+            format = gcm.isEmpty() ? LegacyStoreFormat.EMPTY : LegacyStoreFormat.GCM;
         }
-        boolean legacyMarkers = (keyAlgorithm == null && storageAlgorithm == null)
-                || ("RSA_ECB_PKCS1Padding".equals(keyAlgorithm) && "AES_CBC_PKCS7Padding".equals(storageAlgorithm));
-        if ((legacyMarkers || currentMarkers) && snapshot.get(LegacyPreferencesSnapshot.KEYS).containsKey(CBC_KEY)) {
-            return LegacyStoreFormat.CBC;
-        }
-        // Rewritten markers and mixed historical cipher states require a separate recovery decision.
-        return LegacyStoreFormat.UNKNOWN;
+        return new Layout(format, keyset, esp, gcm, cbc, either);
     }
 
-    private static Object marker(LegacyPreferencesSnapshot snapshot, String name) {
-        for (String source : new String[] {LegacyPreferencesSnapshot.NAMED_CONFIG,
-                LegacyPreferencesSnapshot.CONFIG, LegacyPreferencesSnapshot.DATA}) {
-            Map<String, Object> values = snapshot.get(source);
-            if (values.containsKey(name)) return values.get(name);
+    /**
+     * With both wrapped keys present, only the GCM tag tells a current value
+     * from a historical one.
+     *
+     * A current key that cannot be used right now proves nothing about the
+     * values: only one the historical key opens is then historical, and the
+     * rest stay undecided, so a keystore failure never turns a store the
+     * current plugin owns into a legacy one.
+     */
+    private void split(Map<String, Object> data, Map<String, Object> wrapped, List<String> raw,
+            Set<String> gcm, Set<String> cbc, Set<String> either) throws LegacyReadException {
+        RawKeys rawKeys = new RawKeys(wrapped);
+        List<Key> current = rawKeys.gcm();
+        for (String name : raw) {
+            Object stored = data.get(name);
+            if (!current.isEmpty()) {
+                (authenticates(current, stored) ? gcm : cbc).add(name);
+            } else if (opensAsText(rawKeys.cbc(), stored)) {
+                cbc.add(name);
+            } else {
+                either.add(name);
+            }
         }
-        return null;
     }
 
-    /** The entries this selection decrypted, plus how many seed keys exist. */
-    private static final class Selection {
-        final Map<String, String> values = new LinkedHashMap<>();
-        int seedCount;
+    private static boolean authenticates(List<Key> keys, Object stored) {
+        for (Key key : keys) {
+            byte[] clear = gcmOpen(key, stored);
+            if (clear == null) continue;
+            Arrays.fill(clear, (byte) 0);
+            return true;
+        }
+        return false;
     }
 
-    private Selection selectEsp(Map<String, Object> data, Set<String> wanted) throws Exception {
-        AeadConfig.register();
-        DeterministicAeadConfig.register();
-        Aead master = null;
-        GeneralSecurityException masterFailure = null;
-        try {
-            master = keys.espMaster();
-        } catch (GeneralSecurityException e) {
-            masterFailure = e;
-        }
-        DeterministicAead names = keyset(stringValue(data, KEYSET), master, masterFailure)
-                .getPrimitive(RegistryConfiguration.get(), DeterministicAead.class);
-        Aead values = keyset(stringValue(data, VALUESET), master, masterFailure)
-                .getPrimitive(RegistryConfiguration.get(), Aead.class);
-        Selection selection = new Selection();
-        Set<String> seen = new HashSet<>();
-        for (Map.Entry<String, Object> entry : data.entrySet()) {
-            String encryptedName = entry.getKey();
-            if (encryptedName.equals(KEYSET) || encryptedName.equals(VALUESET)) continue;
-            byte[] nameBytes = names.decryptDeterministically(
-                    base64(encryptedName), LegacyPreferencesSnapshot.DATA.getBytes(StandardCharsets.UTF_8));
+    private static boolean opensAsText(List<Key> keys, Object stored) {
+        for (Key key : keys) {
+            byte[] clear = cbcOpen(key, stored);
+            if (clear == null) continue;
             try {
-                String name = logicalName(utf8(nameBytes));
-                if (!seen.add(name)) throw new LegacyReadException("unreadable");
-                countSeed(name, selection);
-                if (!wanted.contains(name)) continue;
-                byte[] clear = values.decrypt(base64(stringValue(data, encryptedName)),
-                        encryptedName.getBytes(StandardCharsets.UTF_8));
+                CharBuffer chars = strictUtf8().decode(ByteBuffer.wrap(clear));
+                Arrays.fill(chars.array(), '\0');
+                return true;
+            } catch (CharacterCodingException e) {
+                continue;
+            } finally {
+                Arrays.fill(clear, (byte) 0);
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The wrapped AES keys, unwrapped once and only when a value needs them.
+     *
+     * A migration of the current plugin sets the previous key aside under a
+     * backup name, and an older build can have generated a new key over a
+     * missing one, so every stored candidate is kept and tried per value. A
+     * locked keystore stops the read so a retry can serve it.
+     */
+    private final class RawKeys {
+        private final Map<String, Object> wrapped;
+        private List<Key> cbc;
+        private List<Key> gcm;
+
+        RawKeys(Map<String, Object> wrapped) {
+            this.wrapped = wrapped;
+        }
+
+        List<Key> cbc() throws LegacyReadException {
+            if (cbc == null) cbc = unwrap(CBC_KEY, false);
+            return cbc;
+        }
+
+        List<Key> gcm() throws LegacyReadException {
+            if (gcm == null) gcm = unwrap(GCM_KEY, true);
+            return gcm;
+        }
+
+        private List<Key> unwrap(String name, boolean current) throws LegacyReadException {
+            List<Key> usable = new ArrayList<>();
+            for (String candidate : new String[] {name, name + BACKUP_SUFFIX}) {
+                Object value = wrapped.get(candidate);
+                if (!(value instanceof String)) continue;
                 try {
-                    selection.values.put(name, decodeEnvelope(clear));
-                } finally {
-                    Arrays.fill(clear, (byte) 0);
+                    byte[] bytes = base64((String) value);
+                    Key key = current ? keys.unwrapGcm(bytes) : keys.unwrapCbc(bytes);
+                    if (key != null) usable.add(key);
+                } catch (Exception e) {
+                    if (isLocked(e)) throw new LegacyReadException("locked");
                 }
-            } finally {
-                Arrays.fill(nameBytes, (byte) 0);
             }
+            return usable;
         }
-        return selection;
     }
 
-    private static void countSeed(String name, Selection selection) throws LegacyReadException {
-        if (!LegacySeedWhitelist.isSeedKey(name)) return;
-        if (!LegacySeedWhitelist.isWellFormedSeedKey(name)) throw new LegacyReadException("unreadable");
-        selection.seedCount++;
+    /** Every entry by logical name, with one opener per layout that holds a copy. */
+    private static final class Catalog {
+        final Map<String, EnumMap<Generation, Opener>> entries = new LinkedHashMap<>();
+        boolean incomplete;
+
+        void add(String name, Generation generation, Opener opener) throws LegacyReadException {
+            EnumMap<Generation, Opener> copies = entries.get(name);
+            if (copies == null) {
+                copies = new EnumMap<>(Generation.class);
+                entries.put(name, copies);
+            }
+            if (copies.put(generation, opener) != null) {
+                throw new LegacyReadException("unreadable");
+            }
+        }
+
+        /**
+         * Seed entries by the name they are reported under. A copy the current
+         * plugin's migration set aside is tried after the entry itself.
+         */
+        Map<String, List<Opener>> seeds() throws LegacyReadException {
+            Map<String, List<Opener>> seeds = new LinkedHashMap<>();
+            for (boolean backups : new boolean[] {false, true}) {
+                for (Map.Entry<String, EnumMap<Generation, Opener>> entry : entries.entrySet()) {
+                    String name = entry.getKey();
+                    String seed = LegacySeedWhitelist.seedName(name);
+                    if (seed == null || seed.equals(name) == backups) continue;
+                    List<Opener> openers = seeds.get(seed);
+                    if (openers == null) {
+                        openers = new ArrayList<>();
+                        seeds.put(seed, openers);
+                    }
+                    openers.addAll(entry.getValue().values());
+                }
+            }
+            return seeds;
+        }
+    }
+
+    private Catalog catalog(LegacyPreferencesSnapshot snapshot, Layout layout) throws LegacyReadException {
+        Map<String, Object> data = snapshot.get(LegacyPreferencesSnapshot.DATA);
+        Catalog catalog = new Catalog();
+        if (layout.esp) addEsp(catalog, data);
+        RawKeys rawKeys = new RawKeys(snapshot.get(LegacyPreferencesSnapshot.KEYS));
+        for (String name : layout.cbc) addRaw(catalog, rawKeys, data, name, true, false);
+        for (String name : layout.gcm) addRaw(catalog, rawKeys, data, name, false, true);
+        for (String name : layout.either) addRaw(catalog, rawKeys, data, name, true, true);
+        return catalog;
+    }
+
+    private void addRaw(Catalog catalog, RawKeys rawKeys, Map<String, Object> data, String name,
+            boolean cbc, boolean gcm) throws LegacyReadException {
+        if (name.length() == PREFIX.length()) return;
+        String logical = name.substring(PREFIX.length());
+        Object stored = data.get(name);
+        if (cbc) {
+            catalog.add(logical, Generation.CBC, () -> {
+                for (Key key : rawKeys.cbc()) {
+                    String value = text(cbcOpen(key, stored));
+                    if (value != null) return value;
+                }
+                return null;
+            });
+        }
+        if (gcm) {
+            catalog.add(logical, Generation.GCM, () -> {
+                for (Key key : rawKeys.gcm()) {
+                    String value = text(gcmOpen(key, stored));
+                    if (value != null) return value;
+                }
+                return null;
+            });
+        }
     }
 
     /**
-     * A PIN-state entry whose stored XML value is not text is store-wide damage.
-     *
-     * The PIN, the attempt counter and the deadline govern the attempt budget,
-     * so they keep the global refusal that a seed value no longer triggers.
-     * Only the XML type is inspected: the ciphertext is never opened here.
+     * Names are decrypted to place every entry; a value only when it is asked
+     * for. Keysets that cannot be opened leave the rest of the store readable
+     * and mark the catalog incomplete.
      */
-    private static void requireTextValue(String name, Object value) throws LegacyReadException {
-        if (PIN_STATE_KEYS.contains(name) && !(value instanceof String)) {
-            throw new LegacyReadException("unreadable");
-        }
-    }
-
-    private SeedInventory readEsp(Map<String, Object> data) throws Exception {
-        AeadConfig.register();
-        DeterministicAeadConfig.register();
-        Aead master = null;
-        GeneralSecurityException masterFailure = null;
+    private void addEsp(Catalog catalog, Map<String, Object> data) throws LegacyReadException {
+        DeterministicAead names;
+        Aead values;
         try {
-            master = keys.espMaster();
-        } catch (GeneralSecurityException e) {
-            masterFailure = e;
-        }
-        DeterministicAead names = keyset(stringValue(data, KEYSET), master, masterFailure)
-                .getPrimitive(RegistryConfiguration.get(), DeterministicAead.class);
-        Aead values = keyset(stringValue(data, VALUESET), master, masterFailure)
-                .getPrimitive(RegistryConfiguration.get(), Aead.class);
-        SeedInventory inventory = new SeedInventory();
-        Set<String> seen = new HashSet<>();
-        for (Map.Entry<String, Object> entry : data.entrySet()) {
-            String encryptedName = entry.getKey();
-            if (encryptedName.equals(KEYSET) || encryptedName.equals(VALUESET)) continue;
-            // A name that cannot be decrypted is the store's identity failing,
-            // not one wallet's value: the read stops here.
-            byte[] nameBytes = names.decryptDeterministically(
-                    base64(encryptedName), LegacyPreferencesSnapshot.DATA.getBytes(StandardCharsets.UTF_8));
+            AeadConfig.register();
+            DeterministicAeadConfig.register();
+            Aead master = null;
+            GeneralSecurityException masterFailure = null;
             try {
-                String name = logicalName(utf8(nameBytes));
-                if (!seen.add(name)) throw new LegacyReadException("unreadable");
-                // The PIN state is the store's budget, not one wallet: a
-                // non-string value there is damage the whole read refuses.
-                // Its ciphertext is never opened to learn that.
-                requireTextValue(name, entry.getValue());
-                // Names are decrypted to classify every entry; only a seed's
-                // value is. The historical PIN and every other preference stay
-                // encrypted and never enter this inventory.
-                if (!seedValueWanted(name)) continue;
-                String value = espValue(values, data, encryptedName);
-                if (value == null) {
-                    // This entry's ciphertext or envelope failed: one wallet is
-                    // unreadable, and a readable sibling is still served.
-                    inventory.unreadable.add(name);
-                    continue;
-                }
-                put(inventory.seeds, name, value);
-            } finally {
-                Arrays.fill(nameBytes, (byte) 0);
+                master = keys.espMaster();
+            } catch (GeneralSecurityException e) {
+                if (isLocked(e)) throw new LegacyReadException("locked");
+                masterFailure = e;
             }
+            names = keyset(stringValue(data, KEYSET), master, masterFailure)
+                    .getPrimitive(RegistryConfiguration.get(), DeterministicAead.class);
+            values = keyset(stringValue(data, VALUESET), master, masterFailure)
+                    .getPrimitive(RegistryConfiguration.get(), Aead.class);
+        } catch (LegacyReadException e) {
+            if ("locked".equals(e.code)) throw e;
+            catalog.incomplete = true;
+            return;
+        } catch (Exception e) {
+            if (isLocked(e)) throw new LegacyReadException("locked");
+            catalog.incomplete = true;
+            return;
         }
-        return inventory;
+        Set<String> seen = new HashSet<>();
+        for (String encryptedName : data.keySet()) {
+            if (isStructural(encryptedName) || encryptedName.startsWith(PREFIX)) continue;
+            String name;
+            try {
+                byte[] nameBytes = names.decryptDeterministically(base64(encryptedName),
+                        LegacyPreferencesSnapshot.DATA.getBytes(StandardCharsets.UTF_8));
+                try {
+                    name = utf8(nameBytes);
+                } finally {
+                    Arrays.fill(nameBytes, (byte) 0);
+                }
+            } catch (LegacyReadException | GeneralSecurityException | IllegalArgumentException e) {
+                catalog.incomplete = true;
+                continue;
+            }
+            if (!name.startsWith(PREFIX) || name.length() == PREFIX.length()) {
+                catalog.incomplete = true;
+                continue;
+            }
+            if (!seen.add(name)) throw new LegacyReadException("unreadable");
+            catalog.add(name.substring(PREFIX.length()), Generation.ESP,
+                    () -> espOpen(values, data.get(encryptedName), encryptedName));
+        }
     }
 
-    /**
-     * One ESP seed value, or null when this entry alone cannot be opened.
-     *
-     * Authentication and envelope decoding are per value. An unusable keyset
-     * or key is not: those are read before the loop and fail it there.
-     */
-    private static String espValue(Aead values, Map<String, Object> data, String encryptedName) {
+    private static String espOpen(Aead values, Object stored, String encryptedName) {
+        if (!(stored instanceof String)) return null;
         try {
-            byte[] clear = values.decrypt(base64(stringValue(data, encryptedName)),
+            byte[] clear = values.decrypt(base64((String) stored),
                     encryptedName.getBytes(StandardCharsets.UTF_8));
             try {
-                String text = decodeEnvelope(clear);
-                return "__NULL__".equals(text) ? null : text;
+                return decodeEnvelope(clear);
             } finally {
                 Arrays.fill(clear, (byte) 0);
             }
         } catch (LegacyReadException | GeneralSecurityException | IllegalArgumentException e) {
             return null;
         }
-    }
-
-    /**
-     * Whether this entry's value is one the rescue decrypts.
-     *
-     * A `seed_` name the whitelist cannot represent aborts the read here, with
-     * the ciphertext untouched: a seed-shaped entry that is skipped would make
-     * a partial inventory look complete.
-     */
-    private static boolean seedValueWanted(String name) throws LegacyReadException {
-        if (!LegacySeedWhitelist.isSeedKey(name)) return false;
-        if (!LegacySeedWhitelist.isWellFormedSeedKey(name)) {
-            throw new LegacyReadException("unreadable");
-        }
-        return true;
     }
 
     private static KeysetHandle keyset(String hex, Aead master, GeneralSecurityException masterFailure)
@@ -510,30 +640,69 @@ final class LegacyKeystoreReader {
         }
     }
 
-    private void authenticateGcm(LegacyPreferencesSnapshot snapshot) throws Exception {
-        Key aes = keys.unwrapGcm(base64(stringValue(snapshot.get(LegacyPreferencesSnapshot.KEYS), GCM_KEY)));
-        // Even an empty current store must have a usable existing wrapped key.
-        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE, aes, new GCMParameterSpec(128, new byte[12]));
-        for (Map.Entry<String, Object> entry : snapshot.get(LegacyPreferencesSnapshot.DATA).entrySet()) {
-            String name = entry.getKey();
-            if (name.equals(KEYSET) || name.equals(VALUESET)
-                    || name.equals(KEY_ALGORITHM) || name.equals(STORAGE_ALGORITHM)) continue;
-            if (!name.startsWith(PREFIX) || name.length() == PREFIX.length()) {
-                throw new LegacyReadException("unsupported");
-            }
-            byte[] ciphertext = base64(stringValue(snapshot.get(LegacyPreferencesSnapshot.DATA), name));
-            if (ciphertext.length < 28) throw new LegacyReadException("unreadable");
+    /** The plaintext of one current-layout value, or null when it does not authenticate. */
+    private static byte[] gcmOpen(Key aes, Object stored) {
+        if (!(stored instanceof String)) return null;
+        try {
+            byte[] ciphertext = base64((String) stored);
+            if (ciphertext.length < 28) return null;
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, aes, new GCMParameterSpec(128, ciphertext, 0, 12));
-            byte[] clear = cipher.doFinal(ciphertext, 12, ciphertext.length - 12);
-            try {
-                // Authentication is the whole check: inspection never reads,
-                // converts or retains a value, so it makes no String from this
-                // plaintext. Only an authorized preparation or read does.
-            } finally {
-                Arrays.fill(clear, (byte) 0);
+            return cipher.doFinal(ciphertext, 12, ciphertext.length - 12);
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** The plaintext of one historical CBC value, or null when it cannot be opened. */
+    private static byte[] cbcOpen(Key aes, Object stored) {
+        if (!(stored instanceof String)) return null;
+        try {
+            byte[] ciphertext = base64((String) stored);
+            if (ciphertext.length < 32 || ciphertext.length % 16 != 0) return null;
+            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            cipher.init(Cipher.DECRYPT_MODE, aes, new IvParameterSpec(ciphertext, 0, 16));
+            return cipher.doFinal(ciphertext, 16, ciphertext.length - 16);
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static String text(byte[] clear) {
+        if (clear == null) return null;
+        try {
+            return utf8(clear);
+        } catch (LegacyReadException e) {
+            return null;
+        } finally {
+            Arrays.fill(clear, (byte) 0);
+        }
+    }
+
+    /**
+     * Every readable copy of one PIN-state entry, including the copy a
+     * migration of the current plugin set aside.
+     *
+     * An entry that exists but has no readable copy is store-wide damage: the
+     * PIN and its budget must never be read as absent.
+     */
+    private static List<String> texts(Catalog catalog, String name) throws LegacyReadException {
+        List<String> result = new ArrayList<>();
+        boolean present = false;
+        boolean readable = false;
+        for (String candidate : new String[] {name, name + BACKUP_SUFFIX}) {
+            EnumMap<Generation, Opener> copies = catalog.entries.get(candidate);
+            if (copies == null) continue;
+            present = true;
+            for (Opener opener : copies.values()) {
+                String value = opener.open();
+                if (value == null) continue;
+                readable = true;
+                if (!ESP_NULL.equals(value)) result.add(value);
             }
         }
+        if (present && !readable) throw new LegacyReadException("unreadable");
+        return result;
     }
 
     /** Unwraps the encrypted-prefs value envelope and returns its UTF-8 text. */
@@ -552,34 +721,14 @@ final class LegacyKeystoreReader {
         }
     }
 
-    private static void put(Map<String, String> entries, String name, String value)
-            throws LegacyReadException {
-        if (entries.putIfAbsent(name, value) != null) {
-            // Two entries resolved to one seed: that is the store's identity
-            // failing, never a value to skip.
-            throw new LegacyReadException("unreadable");
-        }
-    }
-
-    private static String logicalName(String prefixed) throws LegacyReadException {
-        if (!prefixed.startsWith(PREFIX) || prefixed.length() == PREFIX.length()) {
-            throw new LegacyReadException("unreadable");
-        }
-        return prefixed.substring(PREFIX.length());
-    }
-
     /**
-     * The historical counter, or an unreadable store.
-     *
-     * A description without a counter is a store from before the rate limit
-     * and means zero. Anything present but unparseable, negative or outside
-     * `int` is damage, not a budget: reading it as zero would hand the user
-     * more guesses than the previous app would have.
+     * Absent means zero. Present but unparseable or negative is damage, never
+     * a budget: reading it as zero would hand out more guesses than the
+     * previous app allowed.
      */
-    private static int attempts(Object value) throws LegacyReadException {
-        if (value == null) return 0;
+    private static int attempts(String value) throws LegacyReadException {
         try {
-            int attempts = Integer.parseInt(value.toString().trim());
+            int attempts = Integer.parseInt(value.trim());
             if (attempts < 0) throw new LegacyReadException("unreadable");
             return attempts;
         } catch (NumberFormatException e) {
@@ -587,18 +736,9 @@ final class LegacyKeystoreReader {
         }
     }
 
-    /**
-     * The historical deadline, or an unreadable store.
-     *
-     * Absent means no deadline of its own (the previous app persisted none on
-     * some versions); present but malformed, negative or outside `long` is a
-     * damaged clock record, and ignoring it would clear a wait the old build
-     * still owed.
-     */
-    private static long lockedUntil(Object value) throws LegacyReadException {
-        if (value == null) return 0;
+    private static long lockedUntil(String value) throws LegacyReadException {
         try {
-            long millis = Long.parseLong(value.toString().trim());
+            long millis = Long.parseLong(value.trim());
             if (millis < 0) throw new LegacyReadException("unreadable");
             return millis;
         } catch (NumberFormatException e) {
@@ -618,13 +758,16 @@ final class LegacyKeystoreReader {
         return Base64.getDecoder().decode(value.replaceAll("[\\t\\n\\r ]", ""));
     }
 
+    private static CharsetDecoder strictUtf8() {
+        return StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT);
+    }
+
     private static String utf8(byte[] value) throws LegacyReadException {
         try {
-            return StandardCharsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(value)).toString();
-        } catch (java.nio.charset.CharacterCodingException e) {
+            return strictUtf8().decode(ByteBuffer.wrap(value)).toString();
+        } catch (CharacterCodingException e) {
             throw new LegacyReadException("unreadable");
         }
     }

@@ -2,6 +2,8 @@ package com.bullbitcoin.secrets;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Compares a submitted PIN against the stored one under the historical attempt
@@ -73,10 +75,21 @@ final class LegacyPinGate {
      * returning null when it cannot decrypt the entry.
      */
     Status authorize(String storedPin, String candidate) {
-        if (storedPin == null) return Status.NOT_REQUIRED;
+        return authorizeAny(
+                storedPin == null ? Collections.<String>emptyList() : Collections.singletonList(storedPin),
+                candidate);
+    }
+
+    /** One guess against every PIN the store holds; it is counted once. */
+    Status authorizeAny(List<String> storedPins, String candidate) {
+        if (storedPins.isEmpty()) return Status.NOT_REQUIRED;
         try {
             if (throttle.isLocked()) return Status.LOCKED;
-            if (matcher.matches(storedPin, candidate)) {
+            boolean matched = false;
+            for (String storedPin : storedPins) {
+                matched |= matcher.matches(storedPin, candidate);
+            }
+            if (matched) {
                 throttle.recordSuccess();
                 return Status.AUTHORIZED;
             }

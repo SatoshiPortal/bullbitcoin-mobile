@@ -54,11 +54,9 @@ final class LegacyStoreUnavailableFailure extends LegacyRescueFailure {
     : super('legacy store unavailable');
 }
 
-/// A stored seed entry could not be honoured: its value is not a BIP39
-/// mnemonic, or it does not derive the fingerprint it is filed under.
-///
-/// The whole reveal is refused rather than dropping that wallet: a list that
-/// silently omitted a seed would look like a complete backup.
+/// The reply named an entry that is not a wallet record, so none of it is
+/// served. A wallet whose own record cannot be read is not this failure: it is
+/// counted as an unreadable wallet beside the ones that were read.
 final class LegacySeedUnreadableFailure extends LegacyRescueFailure {
   const LegacySeedUnreadableFailure() : super('legacy seed unreadable');
 }
@@ -97,15 +95,16 @@ final class LegacyRescueUnavailableFailure extends LegacyRescueFailure {
 
 // ------------------------------------------------------------------- screen
 
-/// The saved legacy store could not be read at all. Terminal: the two safety
-/// sentences and support, never a first-install or restore offer.
+/// The saved legacy store could not be read this time. The screen shows the
+/// safety sentences, support and a retry, never a first-install or restore
+/// offer.
 final class LegacyRescueStoreUnreadableFailure extends LegacyRescueFailure {
   const LegacyRescueStoreUnreadableFailure() : super('legacy store unreadable');
 }
 
-/// The store was read but is not in a state this build can interpret safely: a
-/// cipher layout it does not read, a mixed format, a changed snapshot or a
-/// recovery phrase that is not one this rescue may serve. Terminal, like
+/// The store was read but not in a state this rescue can serve safely: a
+/// snapshot that changed, an inventory that does not match the prepared one,
+/// or a session that ended. Retryable, like
 /// [LegacyRescueStoreUnreadableFailure].
 final class LegacyRescueStoreAmbiguousFailure extends LegacyRescueFailure {
   const LegacyRescueStoreAmbiguousFailure() : super('legacy store ambiguous');

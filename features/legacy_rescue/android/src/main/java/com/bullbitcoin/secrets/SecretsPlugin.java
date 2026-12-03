@@ -30,8 +30,9 @@ import io.flutter.plugin.common.MethodChannel;
 /**
  * The private, read-only channel the terminal legacy rescue uses.
  *
- * It exposes exactly four calls on `com.bullbitcoin.secrets/legacy_reader`:
- * `inspect` classifies the previous install's storage, `prepare` reports
+ * It exposes exactly five calls on `com.bullbitcoin.secrets/legacy_reader`:
+ * `inspect` classifies the previous install's storage, `unclaimed` answers
+ * whether any install has left anything on this device yet, `prepare` reports
  * whether a PIN is required and how many seeds exist and returns an opaque
  * preparation handle, `reveal` takes that handle and the submitted PIN and
  * returns the whitelisted seed values, and `lock` ends one preparation. No call
@@ -111,6 +112,13 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                     return;
                 }
                 READER.execute(() -> deliver(result, () -> new Answer(inspect(current))));
+                return;
+            case "unclaimed":
+                if (arguments != null) {
+                    result.error("invalid", "Invalid arguments", null);
+                    return;
+                }
+                READER.execute(() -> deliver(result, () -> new Answer(current.isUnclaimed())));
                 return;
             case "prepare":
                 if (arguments != null) {
@@ -250,6 +258,7 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
                 // dropped or turned into a store-wide refusal that would hide
                 // its readable siblings.
                 result.put("unreadable", new ArrayList<>(revealed.inventory.unreadable));
+                result.put("incomplete", revealed.inventory.incomplete);
                 return new Answer(result, engine, request.preparation);
             case LOCKED:
                 result.put("status", "locked");
@@ -298,6 +307,11 @@ public final class SecretsPlugin implements FlutterPlugin, MethodChannel.MethodC
         public Key unwrapGcm(byte[] wrapped) throws GeneralSecurityException {
             return unwrap(wrapped, ".FlutterSecureStoragePluginKeyOAEP", "RSA/ECB/OAEPPadding",
                     new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA1, PSource.PSpecified.DEFAULT));
+        }
+
+        @Override
+        public Key unwrapCbc(byte[] wrapped) throws GeneralSecurityException {
+            return unwrap(wrapped, ".FlutterSecureStoragePluginKey", "RSA/ECB/PKCS1Padding", null);
         }
 
         private Key unwrap(byte[] wrapped, String aliasSuffix, String transformation,
