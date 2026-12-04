@@ -1100,6 +1100,33 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
     }
   }
 
+  /// Settles the staged native graph and captures evidence before persistence.
+  /// Only a final whole-wallet reply can evict absences. Targeted and full-scan-only passes use staged deltas; neither has a whole-wallet reply to settle against.
+  SyncSpendEvidence? _settleBitcoinSpendEvidence(
+    bdk.Wallet wallet,
+    _UpdateRejection? finalRejection, {
+    required bool cleanStage,
+    required bool targeted,
+  }) {
+    _applyAbsences(wallet, finalRejection?.rejectedInputs ?? const {});
+    if (cleanStage) {
+      return _spendEvidence(
+        wallet,
+        trackedSpends,
+        _finalObservations,
+        finalRejection?.rejectedTxids ?? const {},
+      );
+    }
+    // A dirty stage does not distinguish this fetch from older work. Whole-wallet admission already withdrew all observations; targeted admission must withdraw them explicitly.
+    if (!targeted) return null;
+    return (
+      observed: const {},
+      inputs: const {},
+      settled: const {},
+      absent: trackedSpends.keys.toSet(),
+    );
+  }
+
   @override
   Future<SyncPassOutcome> commit(
     PublicWalletDescriptor descriptor,
@@ -1170,29 +1197,15 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         needsRefetch = true;
         return SyncPassOutcome.failed(const SyncBusyFailure());
       }
-      _applyAbsences(wallet, finalRejection?.rejectedInputs ?? const {});
-      final evidence = cleanStage
-          ? _spendEvidence(
-              wallet,
-              trackedSpends,
-              _finalObservations,
-              finalRejection?.rejectedTxids ?? const {},
-            )
-          : null;
+      final evidence = _settleBitcoinSpendEvidence(
+        wallet,
+        finalRejection,
+        cleanStage: cleanStage,
+        targeted: observations != null,
+      );
       reportChanges(fresh.persist());
+      if (evidence != null) reportSpendEvidence(evidence);
       if (observations != null) {
-        // A dirty stage does not distinguish this fetch from older work.
-        // Whole-wallet commits already withdrew every observation on
-        // admission; targeted commits must explicitly do so in this case.
-        reportSpendEvidence(
-          evidence ??
-              (
-                observed: const {},
-                inputs: const {},
-                settled: const {},
-                absent: trackedSpends.keys.toSet(),
-              ),
-        );
         final presence = _targetPresence(wallet, coveredTargets, observations);
         return SyncPassOutcome(
           Ok(
@@ -1206,7 +1219,6 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
           retryable: false,
         );
       }
-      if (evidence != null) reportSpendEvidence(evidence);
       if (cache != null) {
         try {
           committedTransactions = wallet.transactions();

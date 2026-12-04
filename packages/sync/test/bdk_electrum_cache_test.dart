@@ -3343,6 +3343,85 @@ void main() {
     });
 
     test(
+      'detached persist failure does not publish staged spend evidence',
+      () async {
+        await fixture.load('S10-no-change', 0);
+        final before =
+            completed(await sync.execute(descriptor)).revision ??
+            fail('Missing baseline revision');
+        await fixture.advanceTip();
+        final diagnostics = ReceivePort();
+        addTearDown(diagnostics.close);
+        WriterLock acquire() =>
+            switch (WriterLock.acquire(dir.path, descriptor.key)) {
+              Ok(:final value) => value,
+              Err(:final failure) => fail('Unexpected ${failure.logCode}'),
+            };
+        final preparing = acquire();
+        final pass = (() {
+          try {
+            return prepareBitcoinSync(
+              SyncParams(
+                descriptor,
+                dir.path,
+                WalletConnection(
+                  url: fixture.url,
+                  timeout: const Duration(seconds: 5),
+                  retry: 0,
+                  stopGap: 20,
+                  validateDomain: false,
+                ),
+                false,
+                before.generation,
+                diagnostics.sendPort,
+                false,
+                true,
+                false,
+                1,
+              ),
+              descriptor,
+            );
+          } finally {
+            preparing.release();
+          }
+        })();
+        addTearDown(pass.close);
+        pass.trackSpendTransactions({'ab' * 32: {}});
+        expect(await pass.fetch(), isA<Ok<void, SyncFailure>>());
+
+        final committing = acquire();
+        final native = sqlite3.open(path);
+        try {
+          native.execute(
+            "CREATE TRIGGER fail_persist BEFORE INSERT ON bdk_blocks "
+            "BEGIN SELECT RAISE(ABORT, 'fixture persist failure'); END",
+          );
+          var staged = false;
+          final outcome = await pass.commit(
+            descriptor,
+            null,
+            markMutation: () => staged = true,
+            reportChanges: (_) => fail('Persist did not return changes'),
+            reportSpendEvidence: (_) =>
+                fail('Unpersisted evidence was published'),
+          );
+          expect(staged, isTrue);
+          expect(
+            outcome.result,
+            isA<Err<SyncCompletion, SyncFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<SyncStorageFailure>(),
+            ),
+          );
+        } finally {
+          native.close();
+          committing.release();
+        }
+      },
+    );
+
+    test(
       'Liquid warns about SOCKS and still checks the native store',
       () async {
         final liquid = LiquidWalletDescriptor(
