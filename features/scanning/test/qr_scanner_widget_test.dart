@@ -100,7 +100,7 @@ void main() {
     );
     expect(find.byType(Image), findsNothing);
 
-    // One painter, in a repaint boundary, sized like the reader.
+    // Two layers, each in its own repaint boundary, sized like the reader.
     final painters = tester
         .widgetList<CustomPaint>(
           find.descendant(
@@ -108,20 +108,92 @@ void main() {
             matching: find.byType(CustomPaint),
           ),
         )
-        .map((paint) => paint.painter)
-        .whereType<QrViewfinderPainter>();
-    expect(painters, hasLength(1));
-    expect(
-      find.descendant(
+        .map((paint) => paint.painter);
+    expect(painters.whereType<QrViewfinderStaticPainter>(), hasLength(1));
+    expect(painters.whereType<QrViewfinderPainter>(), hasLength(1));
+    for (final type in [CustomPaint]) {
+      final layers = find.descendant(
         of: find.byType(QrViewfinder),
-        matching: find.byType(RepaintBoundary),
-      ),
-      findsWidgets,
+        matching: find.byType(type),
+      );
+      for (final layer in layers.evaluate()) {
+        expect(
+          find.ancestor(
+            of: find.byWidget(layer.widget),
+            matching: find.byType(RepaintBoundary),
+          ),
+          findsWidgets,
+        );
+      }
+    }
+    final readerSize = tester.getSize(find.byType(ReaderWidget));
+    expect(
+      painters.whereType<QrViewfinderPainter>().single.geometry.size,
+      readerSize,
     );
     expect(
-      painters.single.geometry.size,
-      tester.getSize(find.byType(ReaderWidget)),
+      painters.whereType<QrViewfinderStaticPainter>().single.geometry.size,
+      readerSize,
     );
+  });
+
+  group('frame cost', () {
+    testWidgets('searching repaints only the animated layer', (tester) async {
+      await _pump(tester);
+      final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
+      await tester.pump();
+      final staticBefore = QrViewfinderStaticPainter.paintCount;
+      final animatedBefore = QrViewfinderPainter.paintCount;
+
+      await _play(tester, const Duration(seconds: 2));
+
+      // About 40 frames of 50 ms: the animated layer paints, the rest rests.
+      expect(QrViewfinderPainter.paintCount - animatedBefore, greaterThan(30));
+      expect(QrViewfinderStaticPainter.paintCount, staticBefore);
+      // The Stack and the camera widget are never rebuilt by the clock.
+      expect(
+        identical(
+          tester.widget<ReaderWidget>(find.byType(ReaderWidget)),
+          reader,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('locking repaints the static layer once, then rests', (
+      tester,
+    ) async {
+      final scans = await _pump(tester);
+      final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
+      await tester.pump();
+      final staticBefore = QrViewfinderStaticPainter.paintCount;
+
+      _scan(tester, 'bitcoin:abc');
+      await _play(tester, const Duration(milliseconds: 350));
+      expect(scans, isEmpty);
+      // One repaint for the frame going from 65% to full.
+      expect(QrViewfinderStaticPainter.paintCount - staticBefore, 1);
+      expect(
+        identical(
+          tester.widget<ReaderWidget>(find.byType(ReaderWidget)),
+          reader,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('a settled viewfinder paints nothing', (tester) async {
+      await _pump(tester, reducedMotion: true);
+      await tester.pump();
+      final staticBefore = QrViewfinderStaticPainter.paintCount;
+      final animatedBefore = QrViewfinderPainter.paintCount;
+
+      await _play(tester, const Duration(seconds: 1));
+
+      expect(QrViewfinderStaticPainter.paintCount, staticBefore);
+      expect(QrViewfinderPainter.paintCount, animatedBefore);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
   });
 
   group('simple QR', () {
