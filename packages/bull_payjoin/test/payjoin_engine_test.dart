@@ -1117,6 +1117,71 @@ void main() {
     });
   });
 
+  test(
+    'a blocked below-minimum fallback does not escape the receiver listener',
+    () async {
+      await engine.dispose();
+      final model = receiver(id: 'blocked-fallback').copyWith(amountSat: 9999);
+      await local.storeReceiver(model);
+      when(() => pdk.declineReceiverSession(any())).thenReturn('[]');
+      var deniedBroadcasts = 0;
+      final zoneErrors = <Object>[];
+      final attempted = Completer<void>();
+      when(
+        () => blockchain.broadcastTransaction(
+          network: model.network,
+          transaction: any(named: 'transaction'),
+        ),
+      ).thenAnswer((_) async {
+        deniedBroadcasts++;
+        if (!attempted.isCompleted) attempted.complete();
+        throw const PayjoinSpendBlockedException(busy: false);
+      });
+      runZonedGuarded(
+        () {
+          engine = PayjoinRepositoryImpl(
+            codec: const TestPayjoinCodec(),
+            localPayjoinDatasource: local,
+            pdkPayjoinDatasource: pdk,
+            log: PayjoinLogger(logs),
+            wallet: wallet,
+            blockchain: blockchain,
+            transactions: transactions,
+            policy: policy,
+            labels: labels,
+          );
+          requests.add(
+            model.copyWith(
+              originalTxBytes: originalBody,
+              originalTxId: bodyTxId(originalBody),
+            ),
+          );
+        },
+        (error, stack) {
+          zoneErrors.add(error);
+        },
+      );
+      // A local refusal is settled while handling the very first attempt: let
+      // that attempt happen, then drain a bounded number of event-loop turns so
+      // a second broadcast or an escaped error would surface before asserting.
+      await attempted.future;
+      for (var turn = 0; turn < 200; turn++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(logs.withCode(PayjoinLogCode.requestBelowMinimum), hasLength(1));
+      final stored = await local.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
+      expect(stored, isNotNull);
+      expect(stored?.isCompleted, isFalse);
+      expect(stored?.isAborted, isFalse);
+      expect(logs.withCode(PayjoinLogCode.fallbackBroadcast), isEmpty);
+      expect(zoneErrors, isEmpty);
+      expect(deniedBroadcasts, 1);
+    },
+  );
+
   test('cancel removes an idle receiver without broadcasting', () async {
     final model = receiver();
     await local.storeReceiver(model);
