@@ -298,9 +298,9 @@ final class Wallet {
         Err(:final failure) => Err(failure),
       };
 
-  /// The unspent coins at the latest committed revision, with the freezes
-  /// read from the store. Busy when only an older revision or a cache is
-  /// available.
+  /// The unspent coins at the latest committed revision, with the union of
+  /// the durable freeze labels and native freeze locks. Busy when only an
+  /// older revision or a cache is available.
   @useResult
   Future<Result<CoinList, SyncFailure>> unspent() async {
     final exact = await _projections.exact(key, generation);
@@ -308,7 +308,7 @@ final class Wallet {
     final frozen = await _projections.freezes.forbiddenInputs();
     if (frozen case Err(:final failure)) return Err(failure);
     return Ok(
-      (exact as Ok<WalletFrame, SyncFailure>).value.coins.withFrozen(
+      (exact as Ok<WalletFrame, SyncFailure>).value.data.coinsWithFreezes(
         (frozen as Ok<Set<Outpoint>, SyncFailure>).value,
       ),
     );
@@ -318,11 +318,6 @@ final class Wallet {
   @useResult
   Future<Result<OwnershipIndex, SyncFailure>> readExactOwnership() =>
       _retryBusyRead(ownership);
-
-  /// Reads exact unspent coins, retrying briefly while the writer is busy.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> readExactUnspent() =>
-      _retryBusyRead(unspent);
 
   static Future<Result<T, SyncFailure>> _retryBusyRead<T>(
     Future<Result<T, SyncFailure>> Function() query,
@@ -357,6 +352,32 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
   WalletCoins get now => _coins.now;
 
   Stream<WalletCoins> watch() => _coins.watch();
+
+  /// Coins that may be offered to a spending protocol at the latest
+  /// committed revision. User-frozen coins are never returned. Transient
+  /// reservations are enforced separately when the spend is admitted.
+  @useResult
+  Future<Result<CoinList, SyncFailure>> spendable() =>
+      _matching((coin) => !coin.frozen);
+
+  /// The user-frozen coins at the latest committed revision, whether the
+  /// freeze is recorded in Labels, the native store, or both. Transient
+  /// reservations do not count as freezes.
+  @useResult
+  Future<Result<CoinList, SyncFailure>> frozen() =>
+      _matching((coin) => coin.frozen);
+
+  Future<Result<CoinList, SyncFailure>> _matching(
+    bool Function(Coin) include,
+  ) async => switch (await Wallet._retryBusyRead(_wallet.unspent)) {
+    Ok(:final value) => Ok(
+      CoinList([
+        for (final coin in value)
+          if (include(coin)) coin,
+      ]),
+    ),
+    Err(:final failure) => Err(failure),
+  };
 
   /// Freezes [outpoint] for every wallet, attributed to this one. Returns
   /// once committed; the coins are then republished.

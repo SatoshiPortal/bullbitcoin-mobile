@@ -89,6 +89,7 @@ abstract interface class WalletSpender {
 
 /// The protections a spend's inputs are checked against.
 final class _Policy {
+  /// The freezes read for this command, then those its reconcile restored.
   final Set<Outpoint> frozen;
 
   /// Reserved by a session other than the spend's owner, or for another
@@ -98,9 +99,12 @@ final class _Policy {
   /// Reserved by the attested owner for this wallet only.
   final Set<Outpoint> owned;
 
-  _Policy(this.frozen, this.reserved, Set<Outpoint> owned)
-    : owned = owned.difference(reserved);
+  _Policy(Set<Outpoint> frozen, this.reserved, Set<Outpoint> owned)
+    : frozen = {...frozen},
+      owned = owned.difference(reserved);
 
+  /// What a Liquid build leaves out: LWK has no lock to carry a freeze.
+  /// Bitcoin builds leave out only [reserved]: the freezes are native locks.
   Set<Outpoint> get excluded => {...frozen, ...reserved};
 
   /// Null when [inputs] may be spent; otherwise the protected ones. Owned
@@ -230,6 +234,7 @@ final class SpendWriter implements WalletSpender {
     Future<T> Function(N native) operation, {
     required bool Function(N native) persist,
     required void Function(N native) close,
+    Future<void> Function(N native)? prepare,
   }) async {
     _revisions.begin(key, WriteIntent.load);
     late final T result;
@@ -239,6 +244,7 @@ final class SpendWriter implements WalletSpender {
       final native = await open();
       try {
         try {
+          await prepare?.call(native);
           result = await operation(native);
         } on SpendRefusal catch (error) {
           refusal = error.failure;
@@ -276,6 +282,44 @@ final class SpendWriter implements WalletSpender {
       }
       return operation(record, await _session.descriptor(key));
     }, spend: true);
+  }
+
+  /// Makes the native user-freeze locks of [native], held under its wallet's
+  /// lease, match the freezes, and adds to [policy] any freeze the labels had
+  /// lost. Fail-closed: a freeze that cannot be read refuses the command. The
+  /// lock changes are staged; the command persists them.
+  Future<void> _syncLocks(
+    WalletKey key,
+    NativeBitcoinSpend native,
+    _Policy policy,
+  ) async {
+    switch (await _freezes.syncNativeFreezeLocks(native, walletId: key.id)) {
+      case Ok(:final value):
+        policy.frozen.addAll(value);
+      case Err(:final failure):
+        throw SpendRefusal(failure);
+    }
+  }
+
+  /// [_syncLocks] on a native wallet of its own, for commands that run
+  /// inside the freeze queue and so cannot reconcile there. Returns the
+  /// record of the store after it.
+  Future<RevisionRecord> _syncLocksBeforeGuard(
+    WalletKey key,
+    int generation,
+    BitcoinWalletDescriptor descriptor,
+  ) async {
+    final record = _session.active(key, generation);
+    final policy = _Policy(const {}, const {}, const {});
+    await _command<void, NativeBitcoinSpend>(
+      key,
+      record,
+      () => _natives.bitcoin(descriptor),
+      (native) => _syncLocks(key, native, policy),
+      persist: (native) => native.persist(),
+      close: (native) => native.close(),
+    );
+    return _session.active(key, generation);
   }
 
   WalletRevision _committed(WalletKey key) =>
@@ -367,7 +411,10 @@ final class SpendWriter implements WalletSpender {
         throw WriterRefusal(hit);
       }
     }
-    final excluded = {...policy.excluded, ...request.exclude};
+    // Transient protections only. A user freeze is a native lock, which the
+    // builder honours for its optional inputs; the checks around the build
+    // cover the inputs a lock does not, the selected ones.
+    final excluded = {...policy.reserved, ...request.exclude};
     final built = await _command(
       key,
       record,
@@ -399,6 +446,11 @@ final class SpendWriter implements WalletSpender {
       },
       persist: (native) => native.persist(),
       close: (native) => native.close(),
+      // A funding build runs inside the freeze queue, where its caller has
+      // already reconciled.
+      prepare: funding
+          ? null
+          : (NativeBitcoinSpend native) => _syncLocks(key, native, policy),
     );
     return UnsignedSpend(
       revision: _committed(key),
@@ -478,7 +530,6 @@ final class SpendWriter implements WalletSpender {
       if (lease.revision.generation != generation) {
         return const Err(SyncNotFoundFailure());
       }
-      final record = _session.active(key, generation);
       final descriptor = await _session.descriptor(key);
       if (descriptor is! BitcoinWalletDescriptor ||
           descriptor.scriptType != ScriptType.bip84 ||
@@ -486,6 +537,8 @@ final class SpendWriter implements WalletSpender {
           !descriptor.internalDescriptor.startsWith('wpkh(')) {
         return const Err(SyncSpendRefusedFailure());
       }
+      // Under the lease, before the queue: the build below runs inside it.
+      final record = await _syncLocksBeforeGuard(key, generation, descriptor);
       // Same lock order as broadcast. Never call _policy(), build(),
       // WriterSession.run() or another freeze read inside this callback.
       return await _freezes.guard((frozen) async {
@@ -577,6 +630,8 @@ final class SpendWriter implements WalletSpender {
       if (descriptor is! BitcoinWalletDescriptor) {
         return const Err(SyncSpendRefusedFailure());
       }
+      // Under the lease, before the queue the reservation is written in.
+      await _syncLocksBeforeGuard(key, generation, descriptor);
       return await _freezes.guard<void>((frozen) async {
         final policy = await _policyWith(key, null, frozen);
         if (policy.check(inputs) case final failure?) {
@@ -631,6 +686,7 @@ final class SpendWriter implements WalletSpender {
     }
     await _admitBitcoin(key, replacing: request.txid);
     final policy = await _policy(key, request.owner);
+    var original = const <Outpoint>{};
     final built = await _command(
       key,
       record,
@@ -640,16 +696,19 @@ final class SpendWriter implements WalletSpender {
         if (check != SignatureCheck.valid) {
           throw SpendRefusal(SyncOriginalSignaturesFailure(check));
         }
-        final original = native.transactionInputs(request.txid);
-        if (original == null) {
+        final inputs = native.transactionInputs(request.txid);
+        if (inputs == null) {
           throw const SpendRefusal(SyncSpendRefusedFailure());
         }
+        original = inputs.toSet();
         final built = native.bumpFee(request.txid, request.fee);
-        // Only the original's inputs may keep its owner's reservations; an
-        // input the builder added faces every protection.
+        // The bump builder cannot exclude a reservation, and a native lock
+        // never covers an input it must keep: the inputs it picked are
+        // checked. Only the original's inputs may keep its owner's
+        // reservations; an input the builder added faces every protection.
         if (policy.check(
               built.inputs,
-              exempt: policy.owned.intersection(original.toSet()),
+              exempt: policy.owned.intersection(original),
             )
             case final hit?) {
           throw SpendRefusal(hit);
@@ -661,7 +720,18 @@ final class SpendWriter implements WalletSpender {
       },
       persist: (native) => native.persist(),
       close: (native) => native.close(),
+      prepare: (native) => _syncLocks(key, native, policy),
     );
+    // A protocol can reserve an input without taking this lease: read the
+    // reservations again right before the hand-out.
+    final refreshed = await _policyWith(key, request.owner, policy.frozen);
+    if (refreshed.check(
+          built.inputs,
+          exempt: refreshed.owned.intersection(original),
+        )
+        case final hit?) {
+      throw WriterRefusal(hit);
+    }
     return UnsignedSpend(
       revision: _committed(key),
       encoded: built.encoded,
@@ -953,6 +1023,18 @@ final class SpendWriter implements WalletSpender {
     try {
       if (lease.revision.generation != spend.generation) {
         return const Err(SyncNotFoundFailure());
+      }
+      // Reconcile the admitted wallet under its lease, before entering the
+      // queue. The effective inputs may include spent or non-wallet outputs;
+      // admission checks protections, not ownership.
+      try {
+        final descriptor = await _session.descriptor(key);
+        if (descriptor is! BitcoinWalletDescriptor) {
+          return const Err(SyncInvalidCatalogFailure());
+        }
+        await _syncLocksBeforeGuard(key, spend.generation, descriptor);
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
       }
       final guarded = await _freezes.guard((frozen) async {
         final _Policy policy;

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
+import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore, NoConnections;
@@ -172,6 +173,11 @@ void main() {
   test(
     'attributed writes stop on the first refusal and unfreeze every origin',
     () async {
+      // An initialized catalogued wallet needs its native store for unfreeze.
+      BdkWalletStoreDatasource.create(
+        nativeWalletStoragePath(directory.path, descriptor.key),
+        descriptor,
+      );
       const first = (txId: 'first', vout: 0);
       const second = (txId: 'second', vout: 0);
       const third = (txId: 'third', vout: 0);

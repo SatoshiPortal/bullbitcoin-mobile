@@ -649,7 +649,8 @@ Future<void> _expectMixedDestinations({
   expect(
     await _rows(
       labels,
-      'SELECT id,label,reference,type,origin FROM labels ORDER BY id',
+      'SELECT id,label,reference,type,origin FROM labels '
+      'WHERE spendable IS NULL ORDER BY id',
     ),
     [
       {
@@ -657,7 +658,7 @@ Future<void> _expectMixedDestinations({
         'label': 'global',
         'reference': 'global-reference',
         'type': 'tx',
-        'origin': null,
+        'origin': '',
       },
       {
         'id': 2,
@@ -678,19 +679,15 @@ Future<void> _expectMixedDestinations({
   expect(
     await _rows(
       labels,
-      'SELECT wallet_id,tx_id,vout FROM frozen_utxos '
-      'ORDER BY wallet_id,tx_id,vout',
+      'SELECT origin AS wallet_id,reference FROM labels '
+      'WHERE spendable = 0 ORDER BY origin,reference',
     ),
     [
-      {'wallet_id': _liquidWallet, 'tx_id': 'tx-liquid', 'vout': 1},
-      {'wallet_id': _originlessWallet, 'tx_id': 'tx-unknown', 'vout': 2},
-      {
-        'wallet_id': _contradictoryWallet,
-        'tx_id': 'tx-contradiction',
-        'vout': 3,
-      },
-      {'wallet_id': _absentWallet, 'tx_id': 'tx-absent', 'vout': 4},
-      {'wallet_id': _bitcoinWallet, 'tx_id': 'tx-btc', 'vout': 0},
+      {'wallet_id': _liquidWallet, 'reference': 'tx-liquid:1'},
+      {'wallet_id': _originlessWallet, 'reference': 'tx-unknown:2'},
+      {'wallet_id': _contradictoryWallet, 'reference': 'tx-contradiction:3'},
+      {'wallet_id': _absentWallet, 'reference': 'tx-absent:4'},
+      {'wallet_id': _bitcoinWallet, 'reference': 'tx-btc:0'},
     ],
   );
   expect(
