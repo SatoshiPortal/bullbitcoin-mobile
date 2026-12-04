@@ -609,5 +609,6 @@
   "recoverbullTorReady": "준비됨",
   "recoverbullDiscardPendingBackup": "취소하고 다시 시작",
   "recoverbullRecoveryIncompleteTitle": "지갑이 아직 생성되지 않았습니다",
-  "recoverbullRecoveryIncompleteDescription": "백업을 가져왔지만 지갑을 생성하지 못했습니다. 복구를 마치려면 다시 시도하세요."
+  "recoverbullRecoveryIncompleteDescription": "백업을 가져왔지만 지갑을 생성하지 못했습니다. 복구를 마치려면 다시 시도하세요.",
+  "recoverbullServerStep": "서버"
 }

@@ -23,6 +23,7 @@ class PaymentAnimationPalette extends ThemeExtension<PaymentAnimationPalette> {
   Color get ark => const Color(0xff6d9bff);
   Color get boltz => const Color(0xffb38cff);
   Color get payjoin => const Color(0xffe86bd8);
+  Color get tor => const Color(0xffa07ccc);
   Color get failure => const Color(0xffb7000b);
   Color get success => AppColors.dark.success;
 

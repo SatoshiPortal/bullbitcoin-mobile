@@ -16,8 +16,12 @@ import 'package:bull_ark/src/ui/ark_board_amount_screen.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/ui/ark_board_screen.dart';
 import 'package:bull_ark/src/ui/ark_review.dart';
+import 'package:bull_pricer/bull_pricer.dart'
+    show BitcoinPrice, SupportedCurrency;
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmount,
+        BullAmountSnapshot,
         BullButton,
         BullDetailsTable,
         BullFadingLinearProgress,
@@ -58,8 +62,10 @@ class Rig {
     );
     addTearDown(cubit.close);
   }
+  ArkDisplayData? displayData;
   ArkBoardScreen get screen => ArkBoardScreen(
     cubit: cubit,
+    displayData: displayData,
     readPaymentAnimations: readAnimations,
     onReconcile: () => refreshes++,
     onClose: () => closes++,
@@ -69,8 +75,21 @@ class Rig {
 BullButton button(WidgetTester tester, String label) =>
     tester.widget<BullButton>(find.widgetWithText(BullButton, label));
 
-Future<void> review(WidgetTester tester, Rig rig) async {
-  await tester.pumpWidget(app(rig.screen));
+Future<void> review(
+  WidgetTester tester,
+  Rig rig, {
+  bool hideAmounts = false,
+}) async {
+  await tester.pumpWidget(
+    app(
+      rig.screen,
+      amountPreferences: BullAmountSnapshot(
+        unit: BitcoinUnit.sats,
+        hideAmounts: hideAmounts,
+        isReady: true,
+      ),
+    ),
+  );
   await tester.pumpAndSettle();
   tester
       .widget<ArkBoardAmountScreen>(find.byType(ArkBoardAmountScreen))
@@ -322,6 +341,68 @@ void main() {
     expect(rig.closes, 0);
   });
 
+  for (final (status, label) in [
+    (ArkOperationStatus.pending, 'Funding sent'),
+    (ArkOperationStatus.outcomeUnknown, 'Funding outcome unknown'),
+  ]) {
+    testWidgets('the Board status shows $label without changing navigation', (
+      tester,
+    ) async {
+      final rig = Rig()
+        ..funding.confirmed = Ok(submitted(status, id: 'original-operation'));
+      await review(tester, rig);
+      button(tester, 'Confirm').onPressed();
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(BullPaymentTransition),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        rig.refreshes,
+        status == ArkOperationStatus.outcomeUnknown ? 1 : 0,
+      );
+      await tester.pump(const Duration(seconds: 4));
+    });
+  }
+
+  for (final (hasPrice, hideAmounts) in [
+    (true, false),
+    (true, true),
+    (false, false),
+  ]) {
+    testWidgets('Board transition fiat: price=$hasPrice hidden=$hideAmounts', (
+      tester,
+    ) async {
+      final rig = Rig()
+        ..funding.confirmed = Ok(
+          submitted(ArkOperationStatus.pending, id: 'original-operation'),
+        );
+      rig.displayData = ArkDisplayData(
+        account: rig.cubit.config.id,
+        walletId: 'source',
+        available: null,
+        price: hasPrice
+            ? BitcoinPrice(
+                currency: SupportedCurrency.cad,
+                fiatAmount: 100000,
+                fetchedAt: DateTime.utc(2026),
+              )
+            : null,
+      );
+      await review(tester, rig, hideAmounts: hideAmounts);
+      button(tester, 'Confirm').onPressed();
+      await tester.pump();
+      final transition = tester.widget<BullPaymentTransition>(
+        find.byType(BullPaymentTransition),
+      );
+      expect(transition.fiat, hasPrice && !hideAmounts ? '~1.00 CAD' : null);
+    });
+  }
+
   for (final status in [
     ArkOperationStatus.failed,
     ArkOperationStatus.outcomeUnknown,
@@ -492,8 +573,18 @@ void main() {
     expect(rig.cubit.state, isA<ArkBoardBusy>());
     expect(find.byType(BullPaymentTransition), findsOneWidget);
     // No operation yet: the funding is being sent, not sent.
-    expect(find.textContaining('Sending funding'), findsWidgets);
+    expect(find.text('SENDING FUNDING'), findsOneWidget);
     expect(find.textContaining('Funding sent'), findsNothing);
+    expect(
+      tester
+          .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
+          .amount,
+      isA<BullAmount>().having(
+        (amount) => amount.magnitude,
+        'funding amount',
+        Sats.fromInt(1000),
+      ),
+    );
     expect(find.text('Confirm board'), findsNothing);
     // A backdrop tap only hides the presentation; the review stays locked.
     await tester.tapAt(const Offset(100, 100));

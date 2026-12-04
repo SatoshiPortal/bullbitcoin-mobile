@@ -354,5 +354,6 @@
   "recoverbullDiscardPendingBackup": "Descartar y empezar de nuevo",
   "recoverbullRecoveryIncompleteTitle": "Billeteras aún no creadas",
   "recoverbullRecoveryIncompleteDescription": "Tu copia de seguridad se importó, pero no se pudieron crear sus billeteras. Reintenta para terminar la recuperación.",
-  "recoverbullScrambleKeypadHint": "Mezclar los dígitos en cada toque"
+  "recoverbullScrambleKeypadHint": "Mezclar los dígitos en cada toque",
+  "recoverbullServerStep": "Servidor"
 }

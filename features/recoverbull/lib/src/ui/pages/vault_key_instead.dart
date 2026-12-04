@@ -29,6 +29,7 @@ class VaultKeyInsteadButton extends StatelessWidget {
     return BullButton.secondary(
       label: context.loc.recoverbullEnterVaultKeyInstead,
       textStyle: context.bullType.label,
+      wrapLabel: onLeave != null,
       onPressed: () {
         onLeave?.call();
         final vault = context.read<VaultFlowCubit>().state.vault;

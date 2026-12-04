@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:signers/signers.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullShapesX, BullThemeX, BullTypographyX;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_zxing/flutter_zxing.dart';
 
 import '../generated/l10n/scanning_localizations.dart';
+import 'qr_viewfinder.dart';
 
 class QrScannerWidget extends StatefulWidget {
   final void Function(String data) onScanned;
@@ -25,10 +29,23 @@ class QrScannerWidget extends StatefulWidget {
 
 class _ScannerState extends State<QrScannerWidget> {
   final UrQrReader _urReader = UrQrReader();
+  CameraController? _camera;
+  double _previewAspectRatio = kQrAssumedPreviewAspectRatio;
+  late final QrViewfinderController _viewfinder = QrViewfinderController(
+    onGreen: _haptic,
+  );
+  Timer? _deliveryTimer;
+
+  /// True from the moment a code is accepted until it has been handed over.
+  /// Scans that arrive in between are ignored.
+  bool _acquiring = false;
   String _progressText = '';
 
   @override
   void dispose() {
+    _deliveryTimer?.cancel();
+    _viewfinder.dispose();
+    _camera?.removeListener(_syncPreviewAspectRatio);
     super.dispose();
     zx.stopCameraProcessing();
   }
@@ -36,6 +53,7 @@ class _ScannerState extends State<QrScannerWidget> {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      fit: StackFit.expand,
       children: [
         ReaderWidget(
           scanDelay: widget.scanDelay,
@@ -49,8 +67,19 @@ class _ScannerState extends State<QrScannerWidget> {
             }
           },
           resolution: widget.resolution,
+          cropPercent: kQrCropPercent,
+          onControllerCreated: _onControllerCreated,
+          showScannerOverlay: false,
           showGallery: true,
           tryInverted: true,
+        ),
+
+        Positioned.fill(
+          child: QrViewfinder(
+            controller: _viewfinder,
+            cropPercent: kQrCropPercent,
+            previewAspectRatio: _previewAspectRatio,
+          ),
         ),
 
         // UR Progress Display
@@ -79,12 +108,64 @@ class _ScannerState extends State<QrScannerWidget> {
     );
   }
 
+  void _onControllerCreated(CameraController? controller, Exception? error) {
+    if (!mounted) return;
+    _camera?.removeListener(_syncPreviewAspectRatio);
+    _camera = controller;
+    controller?.addListener(_syncPreviewAspectRatio);
+    _syncPreviewAspectRatio();
+  }
+
+  /// Follows the preview shape `ReaderWidget` lays out, so the viewfinder keeps
+  /// marking the square that is decoded after a rotation or a camera switch.
+  void _syncPreviewAspectRatio() {
+    final value = _camera?.value;
+    if (!mounted || value == null || value.previewSize == null) return;
+    final ratio = qrPreviewAspectRatio(
+      sensorAspectRatio: value.aspectRatio,
+      orientation:
+          value.previewPauseOrientation ??
+          value.lockedCaptureOrientation ??
+          value.deviceOrientation,
+    );
+    if (ratio.isFinite && ratio > 0 && ratio != _previewAspectRatio) {
+      setState(() => _previewAspectRatio = ratio);
+    }
+  }
+
   void _processQrData(String data) {
+    if (_acquiring) return;
     if (data.toLowerCase().startsWith('ur:')) {
       _processUrData(data);
     } else {
-      widget.onScanned(data);
+      _acquire(data);
     }
+  }
+
+  void _haptic() {
+    unawaited(HapticFeedback.lightImpact().catchError((_) {}));
+  }
+
+  /// Plays the acquisition, then hands [data] over once. With reduced motion
+  /// the hand-over is immediate.
+  void _acquire(String data) {
+    if (_acquiring) return;
+    _acquiring = true;
+    _viewfinder.lock();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _deliver(data);
+      return;
+    }
+    _deliveryTimer = Timer(kQrAcquireDuration, () => _deliver(data));
+  }
+
+  void _deliver(String data) {
+    _deliveryTimer = null;
+    if (!mounted) return;
+    widget.onScanned(data);
+    if (!mounted) return;
+    _acquiring = false;
+    _viewfinder.reset();
   }
 
   void _processUrData(String data) {
@@ -101,12 +182,14 @@ class _ScannerState extends State<QrScannerWidget> {
         }
       });
 
+      if (!_urReader.isComplete) _viewfinder.flash();
+
       if (_urReader.isComplete) {
         if (_urReader.decoded case final result?) {
           setState(() => _progressText = labels.scanningCompletedMessage);
           final decoded = result.toString();
           _urReader.reset();
-          widget.onScanned(decoded);
+          _acquire(decoded);
         } else {
           setState(() => _progressText = labels.urDecodingFailedMessage);
         }

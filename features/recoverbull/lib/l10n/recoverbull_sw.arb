@@ -174,5 +174,6 @@
   "recoverbullTorReady": "Tayari",
   "recoverbullDiscardPendingBackup": "Acha na uanze upya",
   "recoverbullRecoveryIncompleteTitle": "Pochi bado hazijaundwa",
-  "recoverbullRecoveryIncompleteDescription": "Nakala yako imeingizwa, lakini pochi zake hazikuweza kuundwa. Jaribu tena kukamilisha urejeshaji."
+  "recoverbullRecoveryIncompleteDescription": "Nakala yako imeingizwa, lakini pochi zake hazikuweza kuundwa. Jaribu tena kukamilisha urejeshaji.",
+  "recoverbullServerStep": "Seva"
 }
