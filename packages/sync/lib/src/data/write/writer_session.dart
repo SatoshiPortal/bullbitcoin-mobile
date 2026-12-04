@@ -116,12 +116,13 @@ final class WriterSession {
         if (old?.issued case final issued? when rebuilt) {
           await session.revealAndPersist(issued);
         }
-        await syncFreezeLocks(key, session);
+        final persistedFreezeLocks = await syncFreezeLocks(key, session);
         final issued = highestIndex(
           old?.issued,
           await session.lastIssuedIndex(),
         );
         if (!rebuilt &&
+            !persistedFreezeLocks &&
             old != null &&
             old.state.lifecycle == WalletLifecycle.active &&
             old.state.initializedSchema == writerSchemaVersion &&
@@ -551,22 +552,22 @@ final class WriterSession {
   /// Makes the native user-freeze locks of a Bitcoin [session] match the
   /// freezes, under the wallet's lease. Opening a wallet never fails on it: a
   /// spend runs the same reconcile first and refuses when it cannot.
-  Future<void> syncFreezeLocks(
+  Future<bool> syncFreezeLocks(
     WalletKey key,
     NativeWriteSession session,
   ) async {
     final freezes = _freezes;
     final locks = session.freezeLocks;
-    if (freezes == null || locks == null) return;
+    if (freezes == null || locks == null) return false;
     final synced = await freezes.syncNativeFreezeLocks(locks, walletId: key.id);
     if (synced case Err(:final failure)) {
       diagnostics(
         WriterLogLevel.warning,
         'Wallet writer freeze locks not synchronized network=${key.network} category=${failure.logCode}',
       );
-      return;
+      return false;
     }
-    locks.persist();
+    return locks.persist();
   }
 
   /// Erases and recreates the store, replaying [issued]. Call under [run].

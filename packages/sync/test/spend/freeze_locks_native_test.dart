@@ -416,6 +416,60 @@ void main() {
     expect(locked(first), {big});
   });
 
+  test('adopting an initialized store invalidates a frame when it persists a freeze', () async {
+    await open();
+    // Attest the fixture's commonly revealed indices before warming a frame.
+    ok(
+      await stores.writer.create(
+        first.key,
+        expectedGeneration: await generation(first),
+        existingOnly: true,
+      ),
+    );
+    final sync = Sync.foreground(
+      documentsDirectory: dir.path,
+      catalog: _Catalog([first]),
+      reservedAddresses: NoReservedAddresses(),
+      freezes: labels,
+      inputReservations: NoInputReservations(),
+      connections: FixtureConnections(const []),
+    );
+    addTearDown(sync.close);
+    final wallet = ok(await sync.wallet(first.key));
+    final before = ok(await stores.revisions.read(first.key)).stamp;
+    expect(
+      ok(await wallet.coins.spendable()).map((coin) => coin.outpoint),
+      unorderedEquals([big, small]),
+    );
+    ok(await labels.inner.freeze([frozen(big, first)]));
+    expect(locked(first), isEmpty);
+
+    ok(
+      await stores.writer.create(
+        first.key,
+        expectedGeneration: before.generation,
+        existingOnly: true,
+      ),
+    );
+
+    expect(locked(first), {big});
+    ok(await labels.inner.unfreeze([big]));
+    expect(labels.inner.rows, isEmpty);
+    final after = ok(await stores.revisions.read(first.key)).stamp;
+    final candidates = ok(await wallet.coins.spendable())
+        .map((coin) => coin.outpoint)
+        .toSet();
+    expect(
+      (
+        after.revision,
+        candidates.contains(big),
+        candidates.contains(small),
+        candidates.length,
+      ),
+      (before.revision + 1, false, true, 1),
+    );
+  });
+
   test('a busy wallet lease refuses a freeze with nothing written', () async {
     await open();
     final lease = ok(WriterLock.acquire(dir.path, first.key));
