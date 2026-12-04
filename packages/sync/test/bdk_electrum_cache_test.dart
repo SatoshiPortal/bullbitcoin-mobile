@@ -418,9 +418,11 @@ void _disposeWalletEvents(List<bdk.WalletEvent> events) {
 
 const _walletFiles = ['', '-wal', '-shm', '-journal'];
 
-Set<String> _openWalletFiles(String path) {
-  if (!Platform.isLinux) return {};
-  final open = <String>{};
+Set<String> _openWalletFiles(String path) => _walletFileHandles(path).toSet();
+
+List<String> _walletFileHandles(String path) {
+  if (!Platform.isLinux) return [];
+  final open = <String>[];
   for (final fd in Directory(
     '/proc/self/fd',
   ).listSync(followLinks: false).whereType<Link>()) {
@@ -1998,6 +2000,87 @@ void main() {
         await fixture.failHistoriesAfter(null);
       }
     });
+
+    test(
+      'failed post-preparation revision read closes the detached sidecar',
+      () async {
+        await fixture.load('S10-no-change', 0);
+        completed(await sync.execute(descriptor));
+        final cachePath = ElectrumCacheDatasource.pathFor(path);
+        expect(_walletFileHandles(cachePath), isEmpty);
+        final blocker = sqlite3.open(cachePath);
+        blocker.execute('BEGIN EXCLUSIVE');
+        final baseline = _walletFileHandles(cachePath).length;
+        final metadata = sqlite3.open(revisionStorePath(dir.path));
+        addTearDown(metadata.close);
+        await fixture.requests();
+        final syncing = sync.execute(descriptor);
+        var renamed = false;
+        try {
+          // The waiting sidecar connection proves the worker has already
+          // passed all admission reads and is inside native preparation.
+          final watch = Stopwatch()..start();
+          while (_walletFileHandles(cachePath).length <= baseline) {
+            if (watch.elapsed >= const Duration(seconds: 3)) {
+              fail('Worker did not open the blocked sidecar');
+            }
+            await Future<void>.delayed(const Duration(milliseconds: 2));
+          }
+          metadata.execute(
+            'ALTER TABLE revisions RENAME TO withheld_revisions',
+          );
+          renamed = true;
+        } finally {
+          blocker.execute('ROLLBACK');
+          blocker.close();
+        }
+
+        final lockPath = switch (writerLockPath(dir.path, descriptor.key)) {
+          Ok(:final value) => value,
+          Err() => fail('Missing writer lease path'),
+        };
+        // Hold the acknowledgement on this isolate and wait for the worker
+        // to release its lease. Allow the finally block to run before counting
+        // descriptors, without giving isolate shutdown a chance to sweep them.
+        final finishing = Stopwatch()..start();
+        while (_openWalletFiles(lockPath).isNotEmpty) {
+          if (finishing.elapsed >= const Duration(seconds: 2)) {
+            fail('Worker did not release its preparation lease');
+          }
+          sleep(const Duration(milliseconds: 2));
+        }
+        sleep(const Duration(milliseconds: 30));
+        final sidecarHandles = _walletFileHandles(cachePath).length;
+        try {
+          expect(
+            await syncing,
+            isA<Err<SyncCompletion, SyncFailure>>().having(
+              (failure) => failure.failure,
+              'failure',
+              isA<SyncStorageFailure>(),
+            ),
+          );
+          expect(
+            (await fixture.requests()).counts['blockchain.headers.subscribe'],
+            isNull,
+          );
+          expect(_openWalletFiles(path), isEmpty);
+          expect(
+            sidecarHandles,
+            0,
+            reason:
+                'The worker still owns a sidecar handle before isolate exit.',
+          );
+        } finally {
+          if (renamed) {
+            metadata.execute(
+              'ALTER TABLE withheld_revisions RENAME TO revisions',
+            );
+          }
+        }
+      },
+      skip: Platform.isLinux ? false : 'Requires /proc/self/fd',
+    );
 
     test(
       'a same-revision broadcast during fetch forces fresh spend evidence',

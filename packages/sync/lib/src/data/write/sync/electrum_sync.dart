@@ -524,6 +524,8 @@ Future<SyncPassOutcome> _performDetachedSync(
               rethrow;
             }
           }
+          // Own the pass before the writer's post-operation bookkeeping.
+          prepared = pass;
           return pass;
         },
       );
