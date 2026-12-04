@@ -1280,14 +1280,12 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// proposal while the wallet reports contention.
   static const _spendReadAttempts = 3;
 
-  /// Reads the receiver's spendable outputs before proposing, retrying only
-  /// the read and only while the wallet reports busy.
+  /// Receiver recovery rules (these paths deliberately do not share a retry):
   ///
-  /// A busy wallet is another write holding the same storage; the read has no
-  /// effect of its own, so it is the one step worth repeating. The request
-  /// handler, the proposal and its POST are never replayed. Any other refusal
-  /// is a settled answer and is rethrown. Returns null when the session was
-  /// disposed or expired while waiting: then nothing may be proposed or sent.
+  /// - Spendable outputs: up to three reads, only on busy. Disposal or expiry before a read or while it completes stops the request; any other wallet refusal is final for this attempt.
+  /// - Ownership capture: a busy refusal reaches the request handler once and leaves the original watch in place. No capture retry in the engine, proposal, signing, POST, or fallback. See `busy ownership capture stops a live request without retry or fallback`.
+  /// - Request recovery: a typed refusal from the original fallback exits its retry loop. A committed proposal stays watched while live; disposal never rearms a watch. See `a committed proposal stays watched when the recovery fallback is refused` and `a recovery fallback refused after disposal does not rearm watches`.
+  /// - Expiry and startup: a refusal does not settle the receiver. Expiry can arm just the original watch if no proposal exists; a committed proposal can require both watches. Startup restores these according to the stored session, including an already-expired row. See `startup watches a stored expired receiver after original fallback refusal` and `startup watches and reconciles a finalized proposal after expiry fallback refusal`.
   Future<List<api.PayjoinUtxo>?> _spendableUtxosForProposal(
     PayjoinReceiverModel model,
   ) async {
