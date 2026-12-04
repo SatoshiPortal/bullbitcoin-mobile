@@ -22,7 +22,7 @@ import 'label_row_mapper.dart';
 import 'labels_freeze_store.dart';
 
 typedef _LabelKey = (BackupLabelChain, BackupLabelType, String);
-typedef _SqlKey = (String, String);
+typedef _SqlKey = (String, String, String, String);
 
 final class LabelBackupRepository {
   final GeneratedDatabase _database;
@@ -290,7 +290,14 @@ final class LabelBackupRepository {
         reject(LabelRejection.invalid);
         continue;
       }
-      final key = (label, record.ref);
+      // Type and origin are part of the row identity, as they are in the SQL
+      // unique key: the same text on one reference may belong to two wallets.
+      final key = (
+        label,
+        record.ref,
+        LabelRowMapper.columnTypeOf(type).name,
+        walletId,
+      );
       final proposal = NewLabel(
         type: type,
         reference: record.ref,
@@ -445,7 +452,7 @@ final class _StoredLabel {
     this.origin,
   );
 
-  _SqlKey get key => (label, reference);
+  _SqlKey get key => (label, reference, type, origin ?? '');
 
   LabelEntity? labelEntity() {
     final category = LabelTypeColumn.values
