@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -68,6 +70,7 @@ void main() {
   late _Labels labels;
   late Outpoint big;
   late Outpoint small;
+  final sent = <SignedTransaction>[];
 
   T ok<T>(Result<T, SyncFailure> result) => switch (result) {
     Ok(:final value) => value,
@@ -111,6 +114,15 @@ void main() {
       inputReservations: NoInputReservations(),
       connections: FixtureConnections(const []),
       spendSessions: VerifiedSpendSessions(dir.path),
+      spendTransport: (transaction, _) async {
+        sent.add(transaction);
+        return switch (transaction) {
+          SignedBitcoinTransaction(:final bytes) => Ok(
+            decodeBitcoinTransaction(bytes).txid,
+          ),
+          _ => const Err(SyncInvalidTransactionFailure()),
+        };
+      },
     );
     for (final wallet in all) {
       ok(await stores.writer.create(wallet.key, expectedGeneration: 0));
@@ -144,6 +156,7 @@ void main() {
   }
 
   setUp(() {
+    sent.clear();
     dir = Directory.systemTemp.createTempSync('freeze-locks-');
     first = regtestDescriptor();
     second = regtestDescriptor(suffix: '-second');
@@ -196,6 +209,125 @@ void main() {
     expect(locked(first), isEmpty);
     expect(labels.inner.rows, isEmpty);
   });
+
+  test(
+    'a native lock still excludes a spendable coin after label loss',
+    () async {
+      await open();
+      final sync = Sync.foreground(
+        documentsDirectory: dir.path,
+        catalog: _Catalog([first]),
+        reservedAddresses: NoReservedAddresses(),
+        freezes: labels,
+        inputReservations: NoInputReservations(),
+        connections: FixtureConnections(const []),
+      );
+      try {
+        final wallet = ok(await sync.wallet(first.key));
+        ok(await wallet.coins.freeze(big));
+        expect(locked(first), {big});
+        expect(ok(await wallet.coins.frozen()).map((coin) => coin.outpoint), [
+          big,
+        ]);
+
+        ok(await labels.inner.unfreeze([big]));
+        expect(labels.inner.rows, isEmpty);
+
+        expect(
+          ok(await wallet.coins.spendable()).map((coin) => coin.outpoint),
+          [small],
+        );
+        expect(ok(await wallet.coins.frozen()).map((coin) => coin.outpoint), [
+          big,
+        ]);
+      } finally {
+        await sync.close();
+      }
+    },
+  );
+
+  test(
+    'broadcast refuses a signed input whose native lock lost its label',
+    () async {
+      await open();
+      Future<SignedSpend> signed(Outpoint input) async {
+        final spend = ok(await build(first, pay(selected: [input])));
+        return spend.signed(SignedPsbt(signWithVector(spend.encoded)));
+      }
+
+      final toRefuse = await signed(big);
+      final toSend = await signed(small);
+      ok(await stores.freezes.freeze([frozen(big, first)]));
+      expect(locked(first), {big});
+      ok(await labels.inner.unfreeze([big]));
+      expect(labels.inner.rows, isEmpty);
+
+      expect(
+        await stores.spend.broadcast(toRefuse),
+        isA<Err<SpendReceipt, SyncFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SyncProtectedInputsFailure>().having(
+            (failure) => failure.frozen,
+            'frozen inputs',
+            {big},
+          ),
+        ),
+      );
+      expect(sent, isEmpty);
+      expect(labels.inner.rows, {frozen(big, first)});
+
+      ok(await stores.spend.broadcast(toSend));
+      expect(sent, hasLength(1));
+    },
+  );
+
+  test(
+    'unfreeze cannot skip a catalogued wallet with a pending sync',
+    () async {
+      await open();
+      ok(await stores.freezes.freeze([frozen(big, first)]));
+      final revisions =
+          (stores.writer as NativeWalletWriterRepository).revisions;
+      final lease = ok(WriterLock.acquire(dir.path, first.key));
+      try {
+        // The durable intent and writer lease a sync holds during native work.
+        revisions.begin(first.key, WriteIntent.sync);
+        expect(
+          revisions.record(first.key)?.state.lifecycle,
+          WalletLifecycle.pendingWrite,
+        );
+
+        final result = await stores.freezes.unfreeze([big]);
+
+        expect(labels.inner.rows, {frozen(big, first)});
+        expect(err(result), isA<SyncBusyFailure>());
+      } finally {
+        revisions.finish(first.key);
+        lease.release();
+      }
+      expect(locked(first), {big});
+    },
+  );
+
+  test(
+    'unfreeze keeps labels when a required native store is missing',
+    () async {
+      await open();
+      ok(await stores.freezes.freeze([frozen(big, first)]));
+      final file = File(nativeWalletStoragePath(dir.path, first.key));
+      final displaced = file.renameSync('${file.path}.displaced');
+      try {
+        final result = await stores.freezes.unfreeze([big]);
+
+        expect(labels.inner.rows, {frozen(big, first)});
+        expect(err(result), isA<SyncNotFoundFailure>());
+      } finally {
+        displaced.renameSync(file.path);
+      }
+      expect(locked(first), {big});
+    },
+  );
 
   test('a refused build leaves exactly the user freezes locked', () async {
     await open();
