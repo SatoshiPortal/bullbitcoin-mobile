@@ -1,9 +1,10 @@
+import 'dart:io';
+
 import 'package:primitives/primitives.dart';
 
 import '../../domain/ports/wallet_catalog_port.dart';
 import '../../domain/public_wallet_descriptor.dart';
 import '../../domain/sync_failure.dart';
-import '../../domain/wallet_key.dart';
 import '../../domain/wallet_revision.dart';
 import '../datasources/revision_store_datasource.dart';
 import '../freeze_authority.dart';
@@ -76,7 +77,9 @@ final class NativeFreezeLeases implements FreezeLeases {
         previous = path;
         final key = descriptor.key;
         final required = exhaustive || origins.contains(key.id);
-        if (!_active(key)) continue;
+        // A pending write can belong to a store with durable locks. Only
+        // optional stores may be skipped before taking the lease.
+        if (!required && !_active(_revisions.record(key))) continue;
         final trace = LeaseDiagnostics(
           role: LeaseRole.writer,
           intent: LeaseIntent.spend,
@@ -100,14 +103,28 @@ final class NativeFreezeLeases implements FreezeLeases {
         }
         leases.add((acquired as Ok<WriterLock, SyncFailure>).value);
         // Under the lease the record is authoritative.
-        if (!_active(key)) continue;
         final record = _revisions.record(key);
-        if (record == null || record.intent != null) {
+        if (record?.intent != null) {
           // An interrupted write is resumed by the wallet's own next command.
           if (required) return const Err(SyncBusyFailure());
           continue;
         }
-        held.add(_Held(key, descriptor));
+        if (record == null) {
+          // A catalog entry may not have a store yet. An existing store with
+          // no revision, however, must be adopted before changing its freezes.
+          if (required &&
+              File(nativeWalletStoragePath(_session.documentsDirectory, key))
+                  .existsSync()) {
+            return const Err(SyncNeedsRepairFailure());
+          }
+          continue;
+        }
+        if (record.state.lifecycle == WalletLifecycle.deleted) continue;
+        if (!_active(record)) {
+          if (required) return Err(SyncNeedsRepairFailure(record.state.stamp));
+          continue;
+        }
+        held.add(_Held(descriptor, record, required: required));
       }
       return await body(_HeldStores(held, _session, _revisions, _natives));
     } finally {
@@ -117,19 +134,18 @@ final class NativeFreezeLeases implements FreezeLeases {
     }
   }
 
-  bool _active(WalletKey key) {
-    final record = _revisions.record(key);
-    return record != null &&
-        record.state.lifecycle == WalletLifecycle.active &&
-        record.state.initializedSchema == writerSchemaVersion;
-  }
+  bool _active(RevisionRecord? record) =>
+      record != null &&
+      record.state.lifecycle == WalletLifecycle.active &&
+      record.state.initializedSchema == writerSchemaVersion;
 }
 
 final class _Held {
-  final WalletKey key;
   final BitcoinWalletDescriptor descriptor;
+  final RevisionRecord record;
+  final bool required;
 
-  const _Held(this.key, this.descriptor);
+  const _Held(this.descriptor, this.record, {required this.required});
 }
 
 final class _HeldStores implements HeldFreezeStores {
@@ -155,9 +171,7 @@ final class _HeldStores implements HeldFreezeStores {
     required bool lock,
   }) async {
     for (final store in _stores) {
-      final key = store.key;
-      final record = _revisions.record(key);
-      if (record == null) continue;
+      final key = store.descriptor.key;
       _revisions.begin(key, WriteIntent.load);
       var persisted = false;
       try {
@@ -165,6 +179,7 @@ final class _HeldStores implements HeldFreezeStores {
         try {
           native = await _natives.bitcoin(store.descriptor);
         } on NativeStoreMissing {
+          if (store.required) return const Err(SyncNotFoundFailure());
           continue;
         }
         try {
@@ -189,7 +204,7 @@ final class _HeldStores implements HeldFreezeStores {
         if (persisted) {
           _session.finish(key);
         } else {
-          _session.cancelUnchanged(key, record);
+          _session.cancelUnchanged(key, store.record);
         }
       }
     }

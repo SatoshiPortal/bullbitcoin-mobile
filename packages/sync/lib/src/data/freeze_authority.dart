@@ -51,9 +51,10 @@ abstract interface class HeldFreezeStores {
 /// the queue, then a short Labels transaction.
 abstract interface class FreezeLeases {
   /// Holds the leases of the Bitcoin wallets in [origins] (required: busy is
-  /// an [Err] with nothing written) and, with [exhaustive], of every active
-  /// Bitcoin wallet. Without it the others are taken only when free: a lock
-  /// they miss is made by the reconcile before their next build.
+  /// an [Err] with nothing written) and, with [exhaustive], of every
+  /// catalogued Bitcoin wallet, including a wallet with a pending write.
+  /// Without it the others are taken only when free: a lock they miss is
+  /// made by the reconcile before their next build.
   Future<Result<T, SyncFailure>> hold<T>({
     required Set<String> origins,
     required bool exhaustive,

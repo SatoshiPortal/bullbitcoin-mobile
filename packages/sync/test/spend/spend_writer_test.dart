@@ -662,9 +662,10 @@ void main() {
             ),
           ),
         );
+        final opensAfterBroadcast = natives.opened;
         final failure = err(await prepare()) as SyncSpendBlockedFailure;
         expect(failure.status, BitcoinSpendStatus.pending);
-        expect(natives.opened, 0);
+        expect(natives.opened, opensAfterBroadcast);
         expect(funding.calls, 0);
       },
     );

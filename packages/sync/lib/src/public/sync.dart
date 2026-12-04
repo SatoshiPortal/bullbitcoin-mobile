@@ -298,9 +298,9 @@ final class Wallet {
         Err(:final failure) => Err(failure),
       };
 
-  /// The unspent coins at the latest committed revision, with the freezes
-  /// read from the store. Busy when only an older revision or a cache is
-  /// available.
+  /// The unspent coins at the latest committed revision, with the union of
+  /// the durable freeze labels and native freeze locks. Busy when only an
+  /// older revision or a cache is available.
   @useResult
   Future<Result<CoinList, SyncFailure>> unspent() async {
     final exact = await _projections.exact(key, generation);
@@ -308,7 +308,7 @@ final class Wallet {
     final frozen = await _projections.freezes.forbiddenInputs();
     if (frozen case Err(:final failure)) return Err(failure);
     return Ok(
-      (exact as Ok<WalletFrame, SyncFailure>).value.coins.withFrozen(
+      (exact as Ok<WalletFrame, SyncFailure>).value.data.coinsWithFreezes(
         (frozen as Ok<Set<Outpoint>, SyncFailure>).value,
       ),
     );
@@ -360,9 +360,9 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
   Future<Result<CoinList, SyncFailure>> spendable() =>
       _matching((coin) => !coin.frozen);
 
-  /// The user-frozen coins at the latest committed revision. Unlike
-  /// [spendable], this is only the user's durable freeze decision, not a
-  /// transient reservation or the BDK locking mechanism behind it.
+  /// The user-frozen coins at the latest committed revision, whether the
+  /// freeze is recorded in Labels, the native store, or both. Transient
+  /// reservations do not count as freezes.
   @useResult
   Future<Result<CoinList, SyncFailure>> frozen() =>
       _matching((coin) => coin.frozen);

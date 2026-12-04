@@ -301,9 +301,9 @@ final class SpendWriter implements WalletSpender {
     }
   }
 
-  /// [_syncLocks] on a native wallet of its own, for the commands that build
-  /// inside the freeze queue and so cannot run it there. Returns the record
-  /// of the store after it.
+  /// [_syncLocks] on a native wallet of its own, for commands that run
+  /// inside the freeze queue and so cannot reconcile there. Returns the
+  /// record of the store after it.
   Future<RevisionRecord> _syncLocksBeforeGuard(
     WalletKey key,
     int generation,
@@ -1023,6 +1023,18 @@ final class SpendWriter implements WalletSpender {
     try {
       if (lease.revision.generation != spend.generation) {
         return const Err(SyncNotFoundFailure());
+      }
+      // Reconcile the admitted wallet under its lease, before entering the
+      // queue. The effective inputs may include spent or non-wallet outputs;
+      // admission checks protections, not ownership.
+      try {
+        final descriptor = await _session.descriptor(key);
+        if (descriptor is! BitcoinWalletDescriptor) {
+          return const Err(SyncInvalidCatalogFailure());
+        }
+        await _syncLocksBeforeGuard(key, spend.generation, descriptor);
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
       }
       final guarded = await _freezes.guard((frozen) async {
         final _Policy policy;
