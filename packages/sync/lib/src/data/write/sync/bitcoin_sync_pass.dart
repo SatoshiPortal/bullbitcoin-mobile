@@ -18,10 +18,8 @@ import 'payment_observation.dart';
 import 'prepared_sync_pass.dart';
 import 'sync_pass.dart';
 
-/// One Bitcoin pass: choose the mode, prefill the client from the cache,
-/// apply the revealed-script update and, when scanning, the full scan, then
-/// persist once and report spend evidence. Only connection establishment,
-/// before the store is opened, may be retried on another server.
+/// The synchronous Bitcoin pass for foreground adoption. Admitted wallets
+/// use [prepareBitcoinSync] instead.
 Future<SyncPassOutcome> bitcoinSyncPass(
   SyncParams params,
   BitcoinWalletDescriptor descriptor, {
@@ -73,10 +71,8 @@ Future<SyncPassOutcome> bitcoinSyncPass(
         ? null
         : prefillFromCache(cache, electrum, wallet);
     final batchSize = (connection.stopGap ~/ 4).clamp(50, 1000);
-    // Every non-targeted pass covers the revealed scripts: the pinned
-    // bdk_chain full scan counts the stop gap from index 0 and can miss a
-    // revealed script beyond last-used + stop gap. Scan passes then add the
-    // unrevealed gap window.
+    // Keep the existing adoption sequence: revealed-script observations,
+    // then discovery past the revealed range when requested.
     final before = wallet.staged();
     final cleanStage = before == null;
     before?.dispose();
@@ -727,8 +723,10 @@ _TargetCoverage _coveredIndices(
 
 PreparedSyncPass prepareBitcoinSync(
   SyncParams params,
-  BitcoinWalletDescriptor descriptor,
-) {
+  BitcoinWalletDescriptor descriptor, {
+  // Internal seam for testing a failed read from an otherwise readable store.
+  List<bdk.CanonicalTx> Function(bdk.Wallet)? readCanonicalTransactions,
+}) {
   final watch = Stopwatch()..start();
   final path = nativeWalletStoragePath(params.root, descriptor.key);
   if (BdkWalletStoreDatasource.network(descriptor.key.network) == null) {
@@ -759,6 +757,8 @@ PreparedSyncPass prepareBitcoinSync(
           : height == 0
           ? SyncMode.initialScan
           : SyncMode.revealedScripts;
+      final fullScan =
+          mode == SyncMode.initialScan || mode == SyncMode.discovery;
       var coveredTargets = const <String>{};
       if (targeted) {
         final coverage = _coveredIndices(wallet, params.targets);
@@ -774,38 +774,45 @@ PreparedSyncPass prepareBitcoinSync(
             builder.dispose();
           }
         }
-      } else {
+      }
+      if (!targeted || coveredTargets.isNotEmpty) {
+        // Open while the wallet still exists under admission: a detached fetch
+        // must never recreate a sidecar after a concurrent wallet deletion.
+        cache = ElectrumCacheDatasource.open(path);
+      }
+      var canonicallyEmpty = false;
+      if (fullScan || cache != null) {
+        try {
+          canonical =
+              readCanonicalTransactions?.call(wallet) ?? wallet.transactions();
+          canonicallyEmpty = canonical.isEmpty;
+        } on Exception {
+          // A failed canonical read is not evidence of an empty wallet.
+        }
+      }
+      if (!targeted) {
         final startTime =
             DateTime.now().millisecondsSinceEpoch ~/
             Duration.millisecondsPerSecond;
-        final builder = wallet.startSyncWithRevealedSpksAt(
-          startTime: startTime,
-        );
-        try {
-          scripts = builder.build();
-        } finally {
-          builder.dispose();
+        // Pinned BDK scans through the last revealed index before counting
+        // the stop gap. A canonically empty wallet has no expected txids to
+        // evict, so it does not also need a revealed pass.
+        if (!fullScan || !canonicallyEmpty) {
+          final builder = wallet.startSyncWithRevealedSpksAt(
+            startTime: startTime,
+          );
+          try {
+            scripts = builder.build();
+          } finally {
+            builder.dispose();
+          }
         }
-        // Full scans can stop before an already revealed script. Preserve the
-        // whole revealed-script update as well as discovery past those scripts.
-        if (mode != SyncMode.revealedScripts) {
+        if (fullScan) {
           final builder = wallet.startFullScanAt(startTime: startTime);
           try {
             discovery = builder.build();
           } finally {
             builder.dispose();
-          }
-        }
-      }
-      if (scripts != null) {
-        // Open while the wallet still exists under admission: a detached fetch
-        // must never recreate a sidecar after a concurrent wallet deletion.
-        cache = ElectrumCacheDatasource.open(path);
-        if (cache != null) {
-          try {
-            canonical = wallet.transactions();
-          } on Exception {
-            // A prefill is optional; fetch still works without these entries.
           }
         }
       }
@@ -876,10 +883,12 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
     required this.revealed,
   });
 
+  bool get _noOwnedTarget =>
+      mode == SyncMode.targeted && coveredTargets.isEmpty;
+
   @override
   Future<Result<void, SyncFailure>> fetch() async {
-    final request = scripts;
-    if (request == null) return const Ok(null);
+    if (_noOwnedTarget) return const Ok(null);
     try {
       final client = BdkElectrumDatasource.connect(params.connection);
       electrum = client;
@@ -905,14 +914,14 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
           ),
         );
       }
-      final scriptsUpdate = client.syncRequest(
-        request,
-        batchSize: batchSize,
-        fetchPrevTxouts: !targeted,
-      );
-      updates.add(scriptsUpdate);
-      if (targeted) {
-        targetedObservations = scriptsUpdate.transactionObservations();
+      if (scripts case final request?) {
+        final update = client.syncRequest(
+          request,
+          batchSize: batchSize,
+          fetchPrevTxouts: !targeted,
+        );
+        updates.add(update);
+        if (targeted) targetedObservations = update.transactionObservations();
       }
       return const Ok(null);
     } on bdk.SpkIndexException {
@@ -944,7 +953,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
           return SyncPassOutcome.failed(const SyncBusyFailure());
         }
       }
-      if (scripts == null) {
+      if (_noOwnedTarget) {
         // No owned target. No request, sidecar or update was created.
         reportChanges(false);
         return SyncPassOutcome(
