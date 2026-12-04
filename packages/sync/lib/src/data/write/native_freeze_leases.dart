@@ -250,7 +250,7 @@ final class _HeldStores implements HeldFreezeStores {
     for (final store in _stores) {
       final key = store.descriptor.key;
       _revisions.begin(key, WriteIntent.load);
-      var persisted = false;
+      bool? persisted = false;
       try {
         final NativeBitcoinSpend native;
         try {
@@ -271,6 +271,8 @@ final class _HeldStores implements HeldFreezeStores {
               native.unlock(outpoint);
             }
           }
+          // The native commit may succeed even if persist does not return.
+          persisted = null;
           persisted = native.persist();
         } finally {
           native.close();
@@ -278,9 +280,9 @@ final class _HeldStores implements HeldFreezeStores {
       } on Exception {
         return const Err(SyncStorageFailure());
       } finally {
-        if (persisted) {
+        if (persisted == true) {
           _session.finish(key);
-        } else {
+        } else if (persisted == false) {
           _session.cancelUnchanged(key, store.record);
         }
       }

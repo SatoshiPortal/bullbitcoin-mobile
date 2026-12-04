@@ -155,6 +155,11 @@ final class _Bitcoin implements NativeBitcoinSpend {
 
   @override
   bool persist() {
+    if (natives.failAfterPersist) {
+      natives.persisted++;
+      natives.durableLocks = {...natives.locked};
+      throw const FormatException('failure after native commit');
+    }
     final failure = natives.persistFailure;
     if (failure != null) throw failure;
     natives.persisted++;
@@ -228,6 +233,8 @@ final class _Natives implements NativeSpendSessions {
   SignatureCheck signatures = SignatureCheck.valid;
   SyncFailure? refusal;
   Exception? persistFailure;
+  bool failAfterPersist = false;
+  Set<Outpoint> durableLocks = {};
   bool persistWrites = false;
   bool paysAsRequested = true;
   bool ignoreExclusions = false;
@@ -413,6 +420,39 @@ void main() {
     funding.close();
     dir.deleteSync(recursive: true);
   });
+
+  for (final freezeCommand in [true, false]) {
+    test(
+      '${freezeCommand ? 'freeze lease' : 'spend command'} retains intent when persist commits then throws',
+      () async {
+        final key = bitcoin.key;
+        final before = revisions.record(key)?.state.stamp;
+        expect(before, isNotNull);
+        final row = FrozenOutpoint(_a, origin: key.id);
+        natives.failAfterPersist = true;
+        if (freezeCommand) {
+          expect(
+            err(await stores.freezes.freeze([row])),
+            isA<SyncStorageFailure>(),
+          );
+        } else {
+          ok(await freezes.freeze([row]));
+          expect(
+            err(await stores.spend.build(key, generation(key), pay())),
+            isA<SyncStorageFailure>(),
+          );
+        }
+        expect(natives.persisted, 1);
+        expect(natives.durableLocks, {_a});
+        final after = revisions.record(key);
+        expect(
+          after?.intent,
+          WriteIntent.load,
+          reason: 'Persist threw after the native lock was durable; the old stamp must not be admitted cleanly.',
+        );
+      },
+    );
+  }
 
   test(
     'sender and receiver cannot reserve the same input concurrently',
@@ -919,48 +959,44 @@ void main() {
       },
     );
 
-    test(
-      'native persistence and policy read failures never reach reserve',
-      () async {
-        natives.persistFailure = const FormatException('fixture persist');
-        expect(err(await prepare()), isA<SyncStorageFailure>());
-        expect(funding.calls, 0);
-        natives.persistFailure = null;
-        funding.readFailure = const SyncStorageFailure();
-        expect(err(await prepare()), isA<SyncStorageFailure>());
-        expect(funding.calls, 0);
-        expect(
-          err(
-            await stores.spend.build(
+    test('native persistence failure never reaches reserve', () async {
+      natives.persistFailure = const FormatException('fixture persist');
+      expect(err(await prepare()), isA<SyncStorageFailure>());
+      expect(funding.calls, 0);
+      expect(revisions.record(bitcoin.key)?.intent, WriteIntent.load);
+    });
+
+    test('policy read failures never reach reserve', () async {
+      funding.readFailure = const SyncStorageFailure();
+      expect(err(await prepare()), isA<SyncStorageFailure>());
+      expect(funding.calls, 0);
+      expect(
+        err(
+          await stores.spend.build(bitcoin.key, generation(bitcoin.key), pay()),
+        ),
+        isA<SyncStorageFailure>(),
+      );
+      expect(
+        err(
+          await stores.spend.broadcast(
+            signedForGenerationForTest(
               bitcoin.key,
               generation(bitcoin.key),
-              pay(),
+              _transaction([_a]),
+              null,
             ),
           ),
-          isA<SyncStorageFailure>(),
-        );
-        expect(
-          err(
-            await stores.spend.broadcast(
-              signedForGenerationForTest(
-                bitcoin.key,
-                generation(bitcoin.key),
-                _transaction([_a]),
-                null,
-              ),
-            ),
-          ),
-          isA<SyncStorageFailure>(),
-        );
-        expect(transport.sent, isEmpty);
-        funding.readFailure = null;
-        funding.beforeReserve = () async {
-          throw const FormatException('fixture reserve');
-        };
-        expect(err(await prepare()), isA<SyncStorageFailure>());
-        expect(ok(await funding.reservations()), isEmpty);
-      },
-    );
+        ),
+        isA<SyncStorageFailure>(),
+      );
+      expect(transport.sent, isEmpty);
+      funding.readFailure = null;
+      funding.beforeReserve = () async {
+        throw const FormatException('fixture reserve');
+      };
+      expect(err(await prepare()), isA<SyncStorageFailure>());
+      expect(ok(await funding.reservations()), isEmpty);
+    });
 
     test(
       'effective inputs, owner scope and freezes remain authoritative',

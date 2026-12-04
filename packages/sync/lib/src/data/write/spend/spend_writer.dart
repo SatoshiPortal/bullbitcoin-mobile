@@ -239,7 +239,7 @@ final class SpendWriter implements WalletSpender {
     _revisions.begin(key, WriteIntent.load);
     late final T result;
     SyncFailure? refusal;
-    var persisted = false;
+    bool? persisted = false;
     try {
       final native = await open();
       try {
@@ -250,17 +250,17 @@ final class SpendWriter implements WalletSpender {
           refusal = error.failure;
         }
         // Native changes are kept, a refused build's included; a failure
-        // here propagates and nothing is handed out.
+        // here propagates, keeping the intent for reconciliation, since the
+        // native commit may have succeeded even if persist did not return.
+        persisted = null;
         persisted = persist(native);
       } finally {
         close(native);
       }
     } finally {
-      // Only a persisted change commits a revision; otherwise the store is
-      // as it was, whatever ended the command.
-      if (persisted) {
+      if (persisted == true) {
         _session.finish(key);
-      } else {
+      } else if (persisted == false) {
         _session.cancelUnchanged(key, record);
       }
     }
