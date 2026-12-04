@@ -877,7 +877,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   ElectrumCacheParents? parents;
   List<bdk.CanonicalTx>? committedTransactions;
   Map<String, Set<String>> trackedSpends = const {};
-  Set<String> _missingExpected = const {};
+  Set<String>? _revealedListed;
 
   _PreparedBitcoinSync({
     required this.params,
@@ -900,14 +900,10 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   Future<Result<void, SyncFailure>> fetch() async {
     if (_noOwnedTarget) return const Ok(null);
     bdk.SyncRequest? followUp;
-    Set<String>? expected;
     try {
       final client = BdkElectrumDatasource.connect(params.connection);
       electrum = client;
       try {
-        if (_scratch != null) {
-          expected = {for (final tx in canonical) _txid(tx.transaction)};
-        }
         if (cache case final sidecar?) {
           prefill = _prefillFromTransactions(sidecar, client, canonical);
         }
@@ -930,7 +926,6 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
             // be used later under commit admission. No persistence here.
             wallet.applyUpdate(update: update);
             followUp = _revealedRequest(wallet, startTime);
-            expected?.addAll(update.transactionObservations().listed);
           } on Exception {
             return const Err(SyncStorageFailure());
           } finally {
@@ -947,9 +942,8 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         updates.add(update);
         if (targeted) {
           targetedObservations = update.transactionObservations();
-        } else if (expected != null) {
-          expected.removeAll(update.transactionObservations().listed);
-          _missingExpected = expected;
+        } else if (followUp != null) {
+          _revealedListed = update.transactionObservations().listed.toSet();
         }
       }
       return const Ok(null);
@@ -970,29 +964,32 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   }
 
   void _applyRevealedAbsences(bdk.Wallet wallet) {
-    // The native request only expects transactions that are canonical on
-    // the scratch basis. A FULL sighting can temporarily hide an original
-    // via RBF, which can then reappear after REVEALED evicts the replacement.
-    // Include prior confirmed transactions: a reorg can turn one into a
-    // mempool candidate. Only the final history can prove absence, and a
-    // transaction that remains confirmed is never evicted here.
-    final missing = _missingExpected;
-    while (missing.isNotEmpty) {
+    final listed = _revealedListed;
+    if (listed == null) return;
+    // The follow-up queries both keychains through all revealed indices,
+    // including those discovered by FULL. Wallet transactions touch these
+    // scripts through an output or a spent prevout. `listed` includes all
+    // history transactions, even when their bodies came from the cache.
+    // Recheck the canonical graph after evictions: a previously hidden
+    // conflict can surface even if neither request knew to expect it.
+    final attempted = <String>{};
+    while (true) {
       final canonical = wallet.transactions();
       final evicted = <bdk.EvictedTx>[];
       try {
         for (final tx in canonical) {
           if (tx.chainPosition is! bdk.UnconfirmedChainPosition) continue;
           final id = tx.transaction.computeTxid();
-          if (missing.remove(id.toString())) {
+          final txid = id.toString();
+          if (!listed.contains(txid) && attempted.add(txid)) {
             evicted.add(bdk.EvictedTx(txid: id, evictedAt: startTime));
           } else {
             id.dispose();
           }
         }
         if (evicted.isEmpty) break;
-        // Removing at least one candidate per iteration bounds the work even
-        // when evicting a conflict exposes another candidate.
+        // An eviction can be ineffective if the saved sighting is newer
+        // than startTime. Try each txid once to bound the loop.
         wallet.applyEvictedTxs(evictedTxs: evicted);
       } finally {
         for (final eviction in evicted) {
