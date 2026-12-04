@@ -775,7 +775,12 @@ PreparedSyncPass prepareBitcoinSync(
           }
         }
       } else {
-        final builder = wallet.startSyncWithRevealedSpks();
+        final startTime =
+            DateTime.now().millisecondsSinceEpoch ~/
+            Duration.millisecondsPerSecond;
+        final builder = wallet.startSyncWithRevealedSpksAt(
+          startTime: startTime,
+        );
         try {
           scripts = builder.build();
         } finally {
@@ -784,7 +789,7 @@ PreparedSyncPass prepareBitcoinSync(
         // Full scans can stop before an already revealed script. Preserve the
         // whole revealed-script update as well as discovery past those scripts.
         if (mode != SyncMode.revealedScripts) {
-          final builder = wallet.startFullScan();
+          final builder = wallet.startFullScanAt(startTime: startTime);
           try {
             discovery = builder.build();
           } finally {
@@ -888,15 +893,9 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
       }
       final batchSize = (params.connection.stopGap ~/ 4).clamp(50, 1000);
       final targeted = mode == SyncMode.targeted;
-      final scriptsUpdate = client.syncRequest(
-        request,
-        batchSize: batchSize,
-        fetchPrevTxouts: !targeted,
-      );
-      updates.add(scriptsUpdate);
-      if (targeted) {
-        targetedObservations = scriptsUpdate.transactionObservations();
-      }
+      // Only the revealed request has expected mempool txids. Run it last so
+      // its evictions reflect the latest view: BDK treats an eviction and a
+      // sighting at the same timestamp as evicted, regardless of apply order.
       if (discovery case final full?) {
         updates.add(
           client.fullScanRequest(
@@ -905,6 +904,15 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
             batchSize: batchSize,
           ),
         );
+      }
+      final scriptsUpdate = client.syncRequest(
+        request,
+        batchSize: batchSize,
+        fetchPrevTxouts: !targeted,
+      );
+      updates.add(scriptsUpdate);
+      if (targeted) {
+        targetedObservations = scriptsUpdate.transactionObservations();
       }
       return const Ok(null);
     } on bdk.SpkIndexException {
@@ -954,18 +962,19 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
       before?.dispose();
       markMutation();
       try {
-        int? revealedTip;
-        for (final update in updates) {
+        int? fullScanTip;
+        for (final (index, update) in updates.indexed) {
           wallet.applyUpdate(update: update);
           if (discovery != null) {
             final height = _checkpointHeight(wallet);
-            if (revealedTip != null && height < revealedTip) {
-              // The second detached request was based on the pre-fetch tip.
-              // The legacy full scan would not lower the now-applied tip.
+            if (index == 0) {
+              fullScanTip = height;
+            } else if (fullScanTip != null && height < fullScanTip) {
+              // The revealed request was built against the pre-fetch tip.
+              // Do not persist a tip below the just-applied full scan.
               needsRefetch = true;
               return SyncPassOutcome.failed(const SyncBusyFailure());
             }
-            revealedTip = height;
           }
         }
       } on bdk.CannotConnectException {
