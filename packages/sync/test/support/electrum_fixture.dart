@@ -114,6 +114,11 @@ final class ElectrumFixture {
     await _call(['advanceTip']);
   }
 
+  /// Omits one transaction from histories without changing its anchor.
+  Future<void> hideFromHistory(String txid) async {
+    await _call(['hideFromHistory', txid]);
+  }
+
   /// Installs [txids] at the next scan boundary, after [scans] more tip reads.
   Future<void> replaceMempoolAfterScans(int scans, List<String> txids) async {
     await _call(['replaceMempoolAfterScans', scans, txids]);
@@ -233,6 +238,7 @@ final class ElectrumFixture {
           'requests' => chain.takeRequests(),
           'broadcastVisibility' => chain.exposeBroadcasts(command[1] as bool),
           'advanceTip' => chain.advanceTip(),
+          'hideFromHistory' => chain.hiddenHistories.add(command[1] as String),
           'replaceMempoolAfterScans' => chain.replaceMempoolAfterScans(
             command[1] as int,
             (command[2] as List).cast<String>(),
@@ -283,6 +289,7 @@ final class _Chain {
   }
 
   int _histories = 0;
+  final hiddenHistories = <String>{};
   int? _exposeAfter;
   bool _exposeTo = false;
   int? _failAfter;
@@ -448,6 +455,7 @@ final class _Chain {
   }
 
   List<Object> load(String scenario, int phase) {
+    hiddenHistories.clear();
     _mempoolChange = null;
     broadcasts.clear();
     broadcastsVisible = false;
@@ -603,6 +611,7 @@ final class _Chain {
   List<Map<String, Object>> _history(String script) {
     final entries = <({String txid, int height})>[];
     for (final MapEntry(key: txid, value: raw) in txs.entries) {
+      if (hiddenHistories.contains(txid)) continue;
       final height = _heightOf(txid);
       if (height == null && !mempool.contains(txid)) continue;
       if (_touches(raw, script)) entries.add((txid: txid, height: height ?? 0));
