@@ -383,7 +383,6 @@ class QrScanGeometry {
 /// Timings, in seconds.
 abstract final class QrViewfinderTiming {
   static const breath = 2.4;
-  static const rotation = 16.0;
   static const snap = 0.11;
   static const blinkEnd = 0.35;
   static const blinks = 3;
@@ -413,7 +412,6 @@ class QrViewfinderController extends ChangeNotifier {
   /// static layer listens to.
   final ValueNotifier<bool> lockState = ValueNotifier<bool>(false);
 
-  double _rotationAtLock = 0;
   bool _greenSent = false;
 
   QrViewfinderController({this.onGreen});
@@ -426,10 +424,6 @@ class QrViewfinderController extends ChangeNotifier {
 
   bool get isLocked => lockTime != null;
 
-  double get lockedRotation => _rotationAtLock;
-
-  double get rotation => searchTime * 2 * math.pi / QrViewfinderTiming.rotation;
-
   /// Nothing left to animate: the ticker can rest.
   bool get isSettled {
     final locked = lockTime;
@@ -440,7 +434,6 @@ class QrViewfinderController extends ChangeNotifier {
   /// A valid code was decoded: tighten, blink, then stay green.
   void lock() {
     if (isLocked) return;
-    _rotationAtLock = rotation;
     flashTime = null;
     if (reduced) {
       lockTime = QrViewfinderTiming.total;
@@ -596,6 +589,8 @@ class _QrViewfinderState extends State<QrViewfinder>
                       scrim: colors.onSurfaceFixed.withValues(alpha: 0.55),
                       lineColor: colors.surfaceFixed,
                       haloColor: halo,
+                      searchColor: colors.primaryFixed,
+                      lockedColor: colors.success,
                     ),
                   ),
                 ),
@@ -606,7 +601,6 @@ class _QrViewfinderState extends State<QrViewfinder>
                     painter: QrViewfinderPainter(
                       controller: widget.controller,
                       geometry: geometry,
-                      lineColor: colors.surfaceFixed,
                       haloColor: halo,
                       searchColor: colors.primaryFixed,
                       lockedColor: colors.success,
@@ -630,8 +624,9 @@ Paint _stroke(Color color, double width) => Paint()
   ..color = color;
 
 /// What never moves: the scrim around the scan area, the outer frame with its
-/// ruler, the rails and the marks. Repainted only when its inputs change, and
-/// the frame brightens once when a code is locked.
+/// ruler, the rails, the marks and the reticle. Repainted only when its inputs
+/// change, and once when a code is locked: the frame brightens and the centre
+/// dot turns green.
 class QrViewfinderStaticPainter extends CustomPainter {
   /// Counts paints, to prove the layer rests while searching.
   @visibleForTesting
@@ -642,6 +637,8 @@ class QrViewfinderStaticPainter extends CustomPainter {
   final Color scrim;
   final Color lineColor;
   final Color haloColor;
+  final Color searchColor;
+  final Color lockedColor;
 
   late final Paint _scrim = Paint()..color = scrim;
   late final Paint _halo = _stroke(haloColor, geometry.hairWidth + 1);
@@ -653,6 +650,8 @@ class QrViewfinderStaticPainter extends CustomPainter {
     required this.scrim,
     required this.lineColor,
     required this.haloColor,
+    required this.searchColor,
+    required this.lockedColor,
   }) : super(repaint: lockState);
 
   @override
@@ -684,7 +683,18 @@ class QrViewfinderStaticPainter extends CustomPainter {
       ..drawPath(g.finePath, _halo)
       ..drawPath(g.finePath, _stroke(lineColor, g.hairWidth))
       ..drawPath(g.railsPath(0), _halo)
-      ..drawPath(g.railsPath(0), _stroke(lineColor, g.hairWidth));
+      ..drawPath(g.railsPath(0), _stroke(lineColor, g.hairWidth))
+      ..save()
+      ..translate(g.center.dx, g.center.dy)
+      ..drawPath(g.reticlePath, _halo)
+      ..drawPath(g.reticlePath, _stroke(lineColor, g.hairWidth))
+      ..restore()
+      ..drawCircle(g.center, g.dotRadius + 0.75, Paint()..color = haloColor)
+      ..drawCircle(
+        g.center,
+        g.dotRadius,
+        Paint()..color = lockState.value ? lockedColor : searchColor,
+      );
   }
 
   @override
@@ -696,11 +706,13 @@ class QrViewfinderStaticPainter extends CustomPainter {
       old.geometry.frame != geometry.frame ||
       old.scrim != scrim ||
       old.lineColor != lineColor ||
-      old.haloColor != haloColor;
+      old.haloColor != haloColor ||
+      old.searchColor != searchColor ||
+      old.lockedColor != lockedColor;
 }
 
-/// What moves: the brackets and the reticle with its dot. A frame costs a
-/// handful of short strokes, with no layer, shader or path operation.
+/// What moves: the four brackets only. A frame costs eight short strokes, with
+/// no layer, shader or path operation.
 class QrViewfinderPainter extends CustomPainter {
   /// Counts paints, for tests.
   @visibleForTesting
@@ -708,7 +720,6 @@ class QrViewfinderPainter extends CustomPainter {
 
   final QrViewfinderController controller;
   final QrScanGeometry geometry;
-  final Color lineColor;
   final Color haloColor;
   final Color searchColor;
   final Color lockedColor;
@@ -717,20 +728,15 @@ class QrViewfinderPainter extends CustomPainter {
     ..moveTo(0, geometry.bracketArm)
     ..lineTo(0, 0)
     ..lineTo(geometry.bracketArm, 0);
-  late final Paint _halo = _stroke(haloColor, geometry.hairWidth + 1);
-  late final Paint _line = _stroke(lineColor, geometry.hairWidth);
   late final Paint _bracketHalo = _stroke(
     haloColor,
     geometry.bracketThickness + 1.5,
   );
   late final Paint _bracket = _stroke(searchColor, geometry.bracketThickness);
-  late final Paint _dotHalo = Paint()..color = haloColor;
-  late final Paint _dot = Paint()..color = searchColor;
 
   QrViewfinderPainter({
     required this.controller,
     required this.geometry,
-    required this.lineColor,
     required this.haloColor,
     required this.searchColor,
     required this.lockedColor,
@@ -746,22 +752,19 @@ class QrViewfinderPainter extends CustomPainter {
     final u = g.unit;
     final reduced = controller.reduced;
     final lockTime = controller.lockTime;
-    final searchTime = controller.searchTime;
     final breath =
-        (1 + math.sin(searchTime * 2 * math.pi / QrViewfinderTiming.breath)) *
+        (1 +
+            math.sin(
+              controller.searchTime * 2 * math.pi / QrViewfinderTiming.breath,
+            )) *
         1.5 *
         u;
 
     var spread = 0.0;
-    var rotation = 0.0;
     var bracketColor = searchColor;
     var bracketAlpha = 1.0;
-    var greenDot = false;
     if (lockTime == null) {
-      if (!reduced) {
-        spread = breath;
-        rotation = controller.rotation;
-      }
+      if (!reduced) spread = breath;
       final flash = controller.flashTime;
       if (flash != null) {
         bracketColor =
@@ -774,13 +777,9 @@ class QrViewfinderPainter extends CustomPainter {
       }
     } else if (reduced) {
       bracketColor = lockedColor;
-      greenDot = true;
     } else {
       final snap = _easeOut(lockTime / QrViewfinderTiming.snap);
       spread = (breath + 8 * u) * (1 - snap);
-      final from = controller.lockedRotation;
-      final target = (from / (math.pi / 2)).round() * math.pi / 2;
-      rotation = from + (target - from) * snap;
       if (lockTime >= QrViewfinderTiming.snap &&
           lockTime < QrViewfinderTiming.blinkEnd) {
         final per =
@@ -790,7 +789,6 @@ class QrViewfinderPainter extends CustomPainter {
         bracketAlpha = phase < 0.5 ? 1.0 : 0.2;
       } else if (lockTime >= QrViewfinderTiming.blinkEnd) {
         bracketColor = lockedColor;
-        greenDot = true;
       }
     }
 
@@ -811,19 +809,6 @@ class QrViewfinderPainter extends CustomPainter {
           ..restore();
       }
     }
-
-    canvas
-      ..save()
-      ..translate(g.center.dx, g.center.dy)
-      ..rotate(rotation)
-      ..drawPath(g.reticlePath, _halo)
-      ..drawPath(g.reticlePath, _line)
-      ..restore();
-
-    _dot.color = greenDot ? lockedColor : searchColor;
-    canvas
-      ..drawCircle(g.center, g.dotRadius + 0.75, _dotHalo)
-      ..drawCircle(g.center, g.dotRadius, _dot);
   }
 
   @override
@@ -831,7 +816,6 @@ class QrViewfinderPainter extends CustomPainter {
       old.controller != controller ||
       old.geometry.size != geometry.size ||
       old.geometry.scanArea != geometry.scanArea ||
-      old.lineColor != lineColor ||
       old.haloColor != haloColor ||
       old.searchColor != searchColor ||
       old.lockedColor != lockedColor;
