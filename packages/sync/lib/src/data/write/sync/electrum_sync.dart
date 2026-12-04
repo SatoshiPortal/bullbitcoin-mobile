@@ -7,6 +7,8 @@ import 'dart:isolate';
 import '../../writer_diagnostics.dart';
 
 import 'package:bull_logger/bull_logger.dart';
+import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:flutter/foundation.dart';
 import 'package:meta/meta.dart';
@@ -28,12 +30,14 @@ import '../../../domain/public_wallet_descriptor.dart';
 import '../../../domain/ports/wallet_connection_port.dart';
 import '../../../domain/wallet_key.dart';
 import '../datasources/bdk_electrum_datasource.dart';
+import '../datasources/native_store_errors.dart';
 import 'bitcoin_sync_pass.dart';
 import 'liquid_sync_pass.dart';
 import 'sync_pass.dart';
 import 'payment_observation.dart';
+import 'prepared_sync_pass.dart';
 
-/// One Electrum operation inside the writer lease. Headless callers cannot provision or reconcile.
+/// Electrum sync with writer admission. Headless callers cannot provision or reconcile.
 final class ElectrumSync {
   final WalletConnectionPort _connections;
   final Future<Result<WalletRevisionState, SyncFailure>> Function(WalletKey)
@@ -423,6 +427,9 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
         );
       }
     }
+    if (!adopt) {
+      return await _performDetachedSync(params, writer);
+    }
     final operation = _NativeSyncOperation(params);
     // The foreground adopts, then syncs, under one writer lock acquisition.
     final result = await writer.sync(
@@ -461,6 +468,141 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
   }
 }
 
+Future<SyncPassOutcome> _performDetachedSync(
+  SyncParams params,
+  WriterSession writer,
+) async {
+  final key = params.descriptor.key;
+  for (var attempt = 0; attempt < 2; attempt++) {
+    final operation = _NativeSyncOperation(params);
+    PreparedSyncPass? prepared;
+    WalletRevision? preparedStamp;
+    Map<String, Set<String>>? preparedSpends;
+    var nativePreparationFailed = false;
+    try {
+      final admission = await writer.prepareSync<PreparedSyncPass>(
+        key,
+        expectedGeneration: params.generation,
+        reconcile: !params.headless,
+        prepare: (descriptor, record) async {
+          preparedStamp = record.state.stamp;
+          final PreparedSyncPass pass;
+          try {
+            pass = switch (descriptor) {
+              final BitcoinWalletDescriptor bitcoin => prepareBitcoinSync(
+                params,
+                bitcoin,
+              ),
+              final LiquidWalletDescriptor liquid => await prepareLiquidSync(
+                params,
+                liquid,
+                record.issued,
+              ),
+            };
+          } on Exception catch (error) {
+            // Record provenance before WriterSession maps the exception.
+            // Refusals, spend-gate errors and Liquid replay/repair never use
+            // the generic failed-sync admission below.
+            nativePreparationFailed =
+                error is bdk.PersistenceException ||
+                error is bdk.LoadWithPersistException ||
+                (error is lwk.LwkError && !isLiquidStatusConflict(error));
+            rethrow;
+          }
+          if (descriptor is BitcoinWalletDescriptor) {
+            try {
+              final gate = writer.openSpendGate();
+              try {
+                preparedSpends = gate.trackedInputs(descriptor);
+              } finally {
+                gate.close();
+              }
+            } on Object {
+              pass.close();
+              rethrow;
+            }
+          }
+          return pass;
+        },
+      );
+      switch (admission) {
+        case Err(:final failure):
+          if (!nativePreparationFailed || failure is! SyncStorageFailure) {
+            return SyncPassOutcome.failed(failure);
+          }
+          operation.failureBeforeApply = failure;
+        case Ok(:final value):
+          prepared = operation.prepared = value;
+          if (await value.fetch() case Err(:final failure)) {
+            operation.failureBeforeApply = failure;
+          }
+      }
+      var refetchAllowed = false;
+      final expectedSpends = preparedSpends;
+      final committed = await writer.sync(
+        key,
+        expectedGeneration: params.generation,
+        operation: operation,
+        reconcile: !params.headless,
+        preflight:
+            operation.failureBeforeApply == null || expectedSpends != null
+            ? null
+            : () async =>
+                  writer.active(key, params.generation).state.stamp ==
+                      preparedStamp
+                  ? const Ok(null)
+                  : const Err(SyncBusyFailure()),
+        acceptsBitcoinBasis: expectedSpends == null
+            ? null
+            : (stamp, tracked) {
+                // A broadcast can add an obligation without advancing the
+                // revision. Neither a newer graph nor a new obligation may
+                // rely on network evidence from the older request.
+                return preparedStamp == stamp &&
+                    _sameTrackedSpends(expectedSpends, tracked);
+              },
+        rejectedFetchedUpdate: () => operation.rejectedFetchedUpdate,
+        onRefetchAllowed: () => refetchAllowed = true,
+      );
+      if (committed case Ok(:final value)) {
+        await prepared?.finishCache();
+        return SyncPassOutcome(
+          operation.result?.map(
+                (completion) => completion.committed(value.revision),
+              ) ??
+              const Err(SyncStorageFailure()),
+          retryable: false,
+          cacheDiagnostics: prepared?.cacheDiagnostics,
+        );
+      }
+      if (refetchAllowed &&
+          operation.failureBeforeApply == null &&
+          attempt == 0) {
+        continue;
+      }
+      return SyncPassOutcome.failed(
+        (committed as Err<WriterOutcome, SyncFailure>).failure,
+      );
+    } finally {
+      operation.prepared = null;
+      prepared?.close();
+    }
+  }
+  return SyncPassOutcome.failed(const SyncBusyFailure());
+}
+
+bool _sameTrackedSpends(
+  Map<String, Set<String>> before,
+  Map<String, Set<String>> after,
+) =>
+    before.length == after.length &&
+    before.entries.every((entry) {
+      final inputs = after[entry.key];
+      return inputs != null &&
+          inputs.length == entry.value.length &&
+          inputs.containsAll(entry.value);
+    });
+
 final class _NativeSyncOperation
     implements
         WriterSyncOperation,
@@ -476,8 +618,11 @@ final class _NativeSyncOperation
   @override
   Set<String> settledSpendTransactions = {};
   @override
-  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) =>
-      _trackedSpends = inputsByTxid;
+  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) {
+    _trackedSpends = inputsByTxid;
+    prepared?.trackSpendTransactions(inputsByTxid);
+  }
+
   @override
   bool mayHaveMutated = false;
   @override
@@ -487,21 +632,47 @@ final class _NativeSyncOperation
   @override
   Set<String> absentSpendTransactions = {};
   final SyncParams params;
+  PreparedSyncPass? prepared;
+  SyncFailure? failureBeforeApply;
   Result<SyncCompletion, SyncFailure>? result;
   String? cacheDiagnostics;
   _NativeSyncOperation(this.params);
+
+  bool get rejectedFetchedUpdate =>
+      result is Err<SyncCompletion, SyncFailure> &&
+      (prepared?.needsRefetch ?? false);
+
+  void reportSpendEvidence(SyncSpendEvidence evidence) {
+    observedSpendTransactions = evidence.observed;
+    spendTransactionInputs = evidence.inputs;
+    settledSpendTransactions = evidence.settled;
+    absentSpendTransactions = evidence.absent;
+  }
+
   @override
   Future<Result<void, SyncFailure>> execute(
     PublicWalletDescriptor descriptor, {
     required int? issuedReceiveIndex,
   }) async {
-    void reportSpendEvidence(SpendEvidence evidence) {
-      observedSpendTransactions = evidence.observed;
-      spendTransactionInputs = evidence.inputs;
-      settledSpendTransactions = evidence.settled;
-      absentSpendTransactions = evidence.absent;
+    // A failed native preparation or fetch still goes through the writer
+    // gates, but must not enter native apply or retry the failed operation.
+    if (failureBeforeApply case final failure?) return Err(failure);
+    final detached = prepared;
+    if (detached != null) {
+      final outcome = await detached.commit(
+        descriptor,
+        issuedReceiveIndex,
+        markMutation: () => mayHaveMutated = true,
+        reportChanges: (changed) => hasChanges = changed,
+        reportSpendEvidence: reportSpendEvidence,
+      );
+      result = outcome.result;
+      cacheDiagnostics = outcome.cacheDiagnostics;
+      return switch (outcome.result) {
+        Ok() => const Ok(null),
+        Err(:final failure) => Err(failure),
+      };
     }
-
     final attempt = switch (descriptor) {
       LiquidWalletDescriptor() => await liquidSyncPass(
         params,

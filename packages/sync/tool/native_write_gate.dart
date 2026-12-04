@@ -363,6 +363,7 @@ class _NativeWriteVisitor extends RecursiveAstVisitor<void> {
       if (node is SimpleIdentifier &&
           {
             'persist',
+            'applyScan',
             'applyUpdate',
             'applyUpdateEvents',
             'revealNextAddress',
@@ -389,7 +390,8 @@ class _NativeWriteVisitor extends RecursiveAstVisitor<void> {
           element.name == 'PersisterInterface' ||
           ({'Persister', 'PersisterInterface'}.contains(owner) &&
               {'newSqlite', 'dispose'}.contains(element.name)) ||
-          (owner == 'Wallet' && {'load', 'init'}.contains(element.name))) {
+          (owner == 'Wallet' &&
+              {'load', 'init', 'openExisting'}.contains(element.name))) {
         return;
       }
     }
@@ -835,7 +837,9 @@ String? nativeWriteSymbol(Element element) {
                 element is ConstructorElement));
   }
   if (uri.startsWith('package:rust_bindings/src/rust/third_party/lwk/')) {
-    forbidden = owner == 'Wallet' && {'init', 'sync_'}.contains(name);
+    forbidden =
+        owner == 'Wallet' &&
+        {'init', 'openExisting', 'sync_', 'applyScan'}.contains(name);
   }
   // Calls to legacy deletion wrappers are forbidden as well as direct IO.
   if ({

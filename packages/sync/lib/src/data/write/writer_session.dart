@@ -24,7 +24,8 @@ import 'writer_sync_operation.dart';
 /// The single safety sequence of every native write, read here in order:
 /// lock → generation and descriptor (hash against the store) → resume of an
 /// interrupted intent → durable intent → native mutation → spend evidence →
-/// revision → release, never by timeout. No retry follows a mutation.
+/// revision → release, never by timeout. No retry follows a durable or
+/// uncertain persist.
 ///
 /// Two entries share it: the app resolves descriptors from its catalog
 /// ([WriterSession.app]); the sync worker supplies the descriptor it was given
@@ -152,8 +153,50 @@ final class WriterSession {
     }
   }
 
+  /// Captures an immutable chain-scan request under writer admission, without
+  /// recording a write intent. The caller fetches after this method returns,
+  /// then applies the fetched update through [sync]. Native stores opened by
+  /// [prepare] must only be read; every mutation belongs to the commit pass.
+  Future<Result<T, SyncFailure>> prepareSync<T>(
+    WalletKey key, {
+    required int expectedGeneration,
+    required bool reconcile,
+    required Future<T> Function(
+      PublicWalletDescriptor descriptor,
+      RevisionRecord record,
+    )
+    prepare,
+  }) => run(
+    key,
+    expectedGeneration,
+    WriteIntent.sync,
+    () async {
+      final record = active(key, expectedGeneration);
+      final descriptor = await this.descriptor(key);
+      try {
+        return await prepare(descriptor, record);
+      } on Object catch (error) {
+        // A conflict opening/replaying an existing cache requires durable
+        // repair. Live apply conflicts are returned as non-mutating outcomes.
+        if (isLiquidStatusConflict(error)) {
+          // Unlike commit, preparation has no existing pending intent.
+          // Publish a repair intent (not a sync intent) in one durable write.
+          revisions.begin(key, WriteIntent.repair);
+          revisions.requireRepair(key);
+        }
+        rethrow;
+      }
+    },
+    reconcile: reconcile,
+    syncPreparation: true,
+  );
+
   /// With [adopt], first adopts the existing native store as
   /// `create(existingOnly: true)` would, under the same lock acquisition.
+  /// [rejectedFetchedUpdate] identifies a stale result from the native
+  /// operation, which must have discarded the update without persisting it.
+  /// [onRefetchAllowed] runs only after a stale basis was refused before
+  /// intent, or after the writer closed the rejected update's intent.
   Future<Result<WriterOutcome, SyncFailure>> sync(
     WalletKey key, {
     required int expectedGeneration,
@@ -161,6 +204,10 @@ final class WriterSession {
     bool reconcile = true,
     bool adopt = false,
     Future<Result<void, SyncFailure>> Function()? preflight,
+    bool Function(WalletRevision stamp, Map<String, Set<String>> trackedSpends)?
+    acceptsBitcoinBasis,
+    bool Function()? rejectedFetchedUpdate,
+    void Function()? onRefetchAllowed,
   }) => run(key, expectedGeneration, WriteIntent.sync, () async {
     if (adopt) {
       // Adoption may mutate the native store: invalidate first, as create does.
@@ -173,23 +220,31 @@ final class WriterSession {
     SpendGateStoreDatasource? gates;
     if (key.network is BitcoinNetwork) {
       gates = openSpendGate();
+      bool staleBasis;
       try {
         final tracked = gates.trackedInputs(descriptor);
-        if (operation case final WriterSyncSpendObservation observer) {
-          observer.trackSpendTransactions(tracked);
+        staleBasis =
+            acceptsBitcoinBasis?.call(record.state.stamp, tracked) == false;
+        if (!staleBasis) {
+          if (operation case final WriterSyncSpendObservation observer) {
+            observer.trackSpendTransactions(tracked);
+          }
+          // Only a whole-wallet pass may ask every tracked spend to be seen again.
+          final partial = switch (operation) {
+            WriterSyncCoverage(:final coversPartOfWallet) => coversPartOfWallet,
+            _ => false,
+          };
+          if (!partial) gates.requireValidation(key);
         }
-        // A pass over part of the wallet proves nothing about the rest: only
-        // a whole-wallet pass may ask every tracked spend to be seen again.
-        final partial = switch (operation) {
-          WriterSyncCoverage(:final coversPartOfWallet) => coversPartOfWallet,
-          _ => false,
-        };
-        if (!partial) gates.requireValidation(key);
       } finally {
         gates.close();
       }
+      if (staleBasis) {
+        onRefetchAllowed?.call();
+        throw const WriterRefusal(SyncBusyFailure());
+      }
     }
-    revisions.begin(key, WriteIntent.sync);
+    await revisions.beginSync(key);
     late Result<void, SyncFailure> result;
     try {
       result = await operation.execute(
@@ -202,18 +257,23 @@ final class WriterSession {
     }
     if (result case Err(failure: SyncNeedsRepairFailure())) {
       revisions.requireRepair(key);
-    } else if (result is Err) {
+    } else if (result case Err(:final failure)) {
+      final stale =
+          failure is SyncBusyFailure && rejectedFetchedUpdate?.call() == true;
       if (operation case WriterSyncMutation(mayHaveMutated: false)) {
-        cancelUnchanged(key, record);
+        // The cancellation flag suppresses a *new* failure bit. It does not
+        // clear or upgrade the previous state, nor publish a sync receipt.
+        cancelUnchanged(key, record, syncSucceeded: stale);
       } else {
         // Native work completed with an uncertain mutation: invalidate readers,
         // but never claim a successful sync or clear a prior repair barrier.
         final stamp = finish(key, syncFailed: true);
         diagnostics(
           WriterLogLevel.fine,
-          'Writer revision invalidated generation=${stamp.generation} revision=${stamp.revision} reason=${(result as Err<void, SyncFailure>).failure.logCode}',
+          'Writer revision invalidated generation=${stamp.generation} revision=${stamp.revision} reason=${failure.logCode}',
         );
       }
+      if (stale) onRefetchAllowed?.call();
     }
     value(result);
     if (operation
@@ -267,6 +327,7 @@ final class WriterSession {
     bool preparing = false,
     bool reconcile = true,
     bool spend = false,
+    bool syncPreparation = false,
   }) async {
     final failure = nativeKeyFailure(key);
     if (failure != null) {
@@ -340,7 +401,7 @@ final class WriterSession {
       _failures.remove(key);
       diagnostics(
         WriterLogLevel.fine,
-        'Wallet writer finished intent=${intent.name} outcome=${preparing
+        'Wallet writer finished intent=${intent.name} outcome=${preparing || syncPreparation
             ? 'prepared'
             : value is WriterUnchanged
             ? 'unchanged'

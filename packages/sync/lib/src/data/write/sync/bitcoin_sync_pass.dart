@@ -13,7 +13,9 @@ import '../datasources/bdk_electrum_datasource.dart';
 import '../datasources/bdk_wallet_store_datasource.dart';
 import '../datasources/electrum_cache_datasource.dart';
 import '../datasources/native_store_errors.dart';
+import '../writer_session.dart' show WriterRefusal;
 import 'payment_observation.dart';
+import 'prepared_sync_pass.dart';
 import 'sync_pass.dart';
 
 /// One Bitcoin pass: choose the mode, prefill the client from the cache,
@@ -26,7 +28,7 @@ Future<SyncPassOutcome> bitcoinSyncPass(
   required Map<String, Set<String>> trackedSpends,
   required void Function() markMutation,
   required void Function(bool) reportChanges,
-  required void Function(SpendEvidence) reportSpendEvidence,
+  required void Function(SyncSpendEvidence) reportSpendEvidence,
 }) async {
   final watch = Stopwatch()..start();
   final connection = params.connection;
@@ -224,14 +226,9 @@ Future<Result<void, SyncFailure>> checkInitialScan(SyncParams params) async {
   BdkWalletStoreDatasource? store;
   try {
     store = BdkWalletStoreDatasource.load(path, descriptor);
-    final checkpoint = store.wallet.latestCheckpoint();
-    try {
-      return checkpoint.height == 0
-          ? const Err(SyncInitialScanRequiredFailure())
-          : const Ok(null);
-    } finally {
-      checkpoint.hash.dispose();
-    }
+    return _checkpointHeight(store.wallet) == 0
+        ? const Err(SyncInitialScanRequiredFailure())
+        : const Ok(null);
   } on NativeStoreMissing {
     return const Err(SyncNotFoundFailure());
   } on NativeNetworkUnsupported {
@@ -254,8 +251,29 @@ ElectrumCachePrefill prefillFromCache(
   BdkElectrumDatasource electrum,
   bdk.Wallet wallet,
 ) {
-  final parents = <bdk.Transaction>[];
   var canonical = <bdk.CanonicalTx>[];
+  try {
+    canonical = wallet.transactions();
+    return _prefillFromTransactions(cache, electrum, canonical);
+  } on Exception {
+    return (
+      transactions: 0,
+      parents: 0,
+      anchors: 0,
+      droppedParents: 0,
+      failed: true,
+    );
+  } finally {
+    _disposeCanonical(canonical);
+  }
+}
+
+ElectrumCachePrefill _prefillFromTransactions(
+  ElectrumCacheDatasource cache,
+  BdkElectrumDatasource electrum,
+  List<bdk.CanonicalTx> canonical,
+) {
+  final parents = <bdk.Transaction>[];
   final anchors = <bdk.TxAnchor>[];
   var transactions = 0;
   var anchorCount = 0;
@@ -280,7 +298,6 @@ ElectrumCachePrefill prefillFromCache(
     }
     cache.dropParents(corrupt);
     dropped = corrupt.length;
-    canonical = wallet.transactions();
     transactions = canonical.length;
     electrum.populateTxCache([
       for (final tx in canonical) tx.transaction,
@@ -321,7 +338,6 @@ ElectrumCachePrefill prefillFromCache(
     for (final anchor in anchors) {
       anchor.txid.dispose();
     }
-    _disposeCanonical(canonical);
     for (final parent in parents) {
       parent.dispose();
     }
@@ -336,13 +352,30 @@ ElectrumCacheParents rememberParents(
   BdkElectrumDatasource electrum,
   bdk.Wallet wallet,
 ) {
-  var canonicalTransactions = <bdk.CanonicalTx>[];
+  final ids = _walletParentIds(wallet);
+  return ids == null
+      ? (stored: 0, failed: true)
+      : _rememberParentIds(cache, electrum, ids);
+}
+
+Set<String>? _walletParentIds(bdk.Wallet wallet) {
+  var canonical = <bdk.CanonicalTx>[];
+  try {
+    canonical = wallet.transactions();
+    return _parentIds(canonical);
+  } on Exception {
+    return null;
+  } finally {
+    _disposeCanonical(canonical);
+  }
+}
+
+Set<String>? _parentIds(List<bdk.CanonicalTx> canonical) {
   try {
     final own = <String>{};
     final spent = <String>{};
-    canonicalTransactions = wallet.transactions();
-    for (final canonical in canonicalTransactions) {
-      final tx = canonical.transaction;
+    for (final entry in canonical) {
+      final tx = entry.transaction;
       own.add(_txid(tx));
       if (tx.isCoinbase()) continue;
       for (final input in tx.input()) {
@@ -354,7 +387,19 @@ ElectrumCacheParents rememberParents(
         }
       }
     }
-    final missing = spent.difference(own).difference(cache.knownParents());
+    return spent.difference(own);
+  } on Exception {
+    return null;
+  }
+}
+
+ElectrumCacheParents _rememberParentIds(
+  ElectrumCacheDatasource cache,
+  BdkElectrumDatasource electrum,
+  Set<String> ids,
+) {
+  try {
+    final missing = ids.difference(cache.knownParents());
     if (missing.isEmpty) return (stored: 0, failed: false);
     final fetched = <String, Uint8List>{};
     for (final txid in missing) {
@@ -376,15 +421,14 @@ ElectrumCacheParents rememberParents(
   } catch (_) {
     // The next scan downloads the parents again and retries.
     return (stored: 0, failed: true);
-  } finally {
-    _disposeCanonical(canonicalTransactions);
   }
 }
 
 Set<String> _bitcoinIncoming(bdk.Wallet wallet) {
   final incoming = <String>{};
-  for (final tx in wallet.transactions()) {
-    try {
+  final canonical = wallet.transactions();
+  try {
+    for (final tx in canonical) {
       final amounts = wallet.sentAndReceived(tx: tx.transaction);
       try {
         if (amounts.received.toSat() > amounts.sent.toSat()) {
@@ -399,28 +443,12 @@ Set<String> _bitcoinIncoming(bdk.Wallet wallet) {
         amounts.received.dispose();
         amounts.sent.dispose();
       }
-    } finally {
-      tx.transaction.dispose();
-      if (tx.chainPosition case bdk.ConfirmedChainPosition(
-        :final confirmationBlockTime,
-        :final transitively,
-      )) {
-        confirmationBlockTime.blockId.hash.dispose();
-        transitively?.dispose();
-      }
     }
+  } finally {
+    _disposeCanonical(canonical);
   }
   return incoming;
 }
-
-typedef SpendEvidence = ({
-  Set<String> observed,
-  Map<String, Set<String>> inputs,
-  Set<String> settled,
-
-  /// Tracked spends missing from the canonical wallet and not settled.
-  Set<String> absent,
-});
 
 String _outpoint(bdk.OutPoint outpoint) => '${outpoint.txid}:${outpoint.vout}';
 
@@ -449,7 +477,7 @@ Set<String> _takeInputs(bdk.CanonicalTx tx) {
 /// only, when a canonical transaction spends one of its recorded inputs and
 /// is confirmed. An unconfirmed replacement, tracked or foreign, and an
 /// eviction are insufficient: like any absence, they settle nothing.
-SpendEvidence _spendEvidence(
+SyncSpendEvidence _spendEvidence(
   bdk.Wallet wallet,
   Map<String, Set<String>> tracked,
 ) {
@@ -695,4 +723,357 @@ _TargetCoverage _coveredIndices(
     }
   }
   return (visible: visible, conclusive: conclusive);
+}
+
+PreparedSyncPass prepareBitcoinSync(
+  SyncParams params,
+  BitcoinWalletDescriptor descriptor,
+) {
+  final watch = Stopwatch()..start();
+  final path = nativeWalletStoragePath(params.root, descriptor.key);
+  if (BdkWalletStoreDatasource.network(descriptor.key.network) == null) {
+    throw const NativeNetworkUnsupported();
+  }
+  ElectrumCacheDatasource? cache;
+  bdk.SyncRequest? scripts;
+  bdk.FullScanRequest? discovery;
+  var canonical = <bdk.CanonicalTx>[];
+  try {
+    final BdkWalletStoreDatasource store;
+    try {
+      store = BdkWalletStoreDatasource.load(path, descriptor);
+    } on NativeNetworkUnsupported {
+      throw const WriterRefusal(SyncInvalidCatalogFailure());
+    }
+    try {
+      final wallet = store.wallet;
+      final height = _checkpointHeight(wallet);
+      if (!params.allowInitialScan && height == 0) {
+        throw const WriterRefusal(SyncInitialScanRequiredFailure());
+      }
+      final targeted = params.targets.isNotEmpty;
+      final mode = targeted
+          ? SyncMode.targeted
+          : params.discover
+          ? SyncMode.discovery
+          : height == 0
+          ? SyncMode.initialScan
+          : SyncMode.revealedScripts;
+      var coveredTargets = const <String>{};
+      if (targeted) {
+        final coverage = _coveredIndices(wallet, params.targets);
+        coveredTargets = coverage.targets;
+        if (coveredTargets.isNotEmpty) {
+          final builder = wallet.startSyncWithSpkIndices(
+            externalIndices: coverage.indices.external,
+            internalIndices: coverage.indices.internal,
+          );
+          try {
+            scripts = builder.build();
+          } finally {
+            builder.dispose();
+          }
+        }
+      } else {
+        final builder = wallet.startSyncWithRevealedSpks();
+        try {
+          scripts = builder.build();
+        } finally {
+          builder.dispose();
+        }
+        // Full scans can stop before an already revealed script. Preserve the
+        // whole revealed-script update as well as discovery past those scripts.
+        if (mode != SyncMode.revealedScripts) {
+          final builder = wallet.startFullScan();
+          try {
+            discovery = builder.build();
+          } finally {
+            builder.dispose();
+          }
+        }
+      }
+      if (scripts != null) {
+        // Open while the wallet still exists under admission: a detached fetch
+        // must never recreate a sidecar after a concurrent wallet deletion.
+        cache = ElectrumCacheDatasource.open(path);
+        if (cache != null) {
+          try {
+            canonical = wallet.transactions();
+          } on Exception {
+            // A prefill is optional; fetch still works without these entries.
+          }
+        }
+      }
+      return _PreparedBitcoinSync(
+        params: params,
+        cache: cache,
+        scripts: scripts,
+        discovery: discovery,
+        coveredTargets: coveredTargets,
+        canonical: canonical,
+        mode: mode,
+        watch: watch,
+        revealed: {
+          for (final keychain in bdk.KeychainKind.values)
+            keychain: wallet.derivationIndex(keychain: keychain),
+        },
+      );
+    } finally {
+      store.close();
+    }
+  } on Object {
+    scripts?.dispose();
+    discovery?.dispose();
+    _disposeCanonical(canonical);
+    cache?.close();
+    rethrow;
+  }
+}
+
+int _checkpointHeight(bdk.Wallet wallet) {
+  final checkpoint = wallet.latestCheckpoint();
+  try {
+    return checkpoint.height;
+  } finally {
+    checkpoint.hash.dispose();
+  }
+}
+
+final class _PreparedBitcoinSync implements PreparedSyncPass {
+  final SyncParams params;
+  final ElectrumCacheDatasource? cache;
+  final bdk.SyncRequest? scripts;
+  final bdk.FullScanRequest? discovery;
+  final Set<String> coveredTargets;
+  final SyncMode mode;
+  final Stopwatch watch;
+  final Map<bdk.KeychainKind, int?> revealed;
+  List<bdk.CanonicalTx> canonical;
+  BdkElectrumDatasource? electrum;
+  final updates = <bdk.Update>[];
+  bdk.UpdateTransactionObservations? targetedObservations;
+  @override
+  bool needsRefetch = false;
+  ElectrumCachePrefill? prefill;
+  ElectrumCacheParents? parents;
+  List<bdk.CanonicalTx>? committedTransactions;
+  Map<String, Set<String>> trackedSpends = const {};
+
+  _PreparedBitcoinSync({
+    required this.params,
+    required this.cache,
+    required this.scripts,
+    required this.discovery,
+    required this.coveredTargets,
+    required this.canonical,
+    required this.mode,
+    required this.watch,
+    required this.revealed,
+  });
+
+  @override
+  Future<Result<void, SyncFailure>> fetch() async {
+    final request = scripts;
+    if (request == null) return const Ok(null);
+    try {
+      final client = BdkElectrumDatasource.connect(params.connection);
+      electrum = client;
+      try {
+        if (cache case final sidecar?) {
+          prefill = _prefillFromTransactions(sidecar, client, canonical);
+        }
+      } finally {
+        _disposeCanonical(canonical);
+        canonical = [];
+      }
+      final batchSize = (params.connection.stopGap ~/ 4).clamp(50, 1000);
+      final targeted = mode == SyncMode.targeted;
+      final scriptsUpdate = client.syncRequest(
+        request,
+        batchSize: batchSize,
+        fetchPrevTxouts: !targeted,
+      );
+      updates.add(scriptsUpdate);
+      if (targeted) {
+        targetedObservations = scriptsUpdate.transactionObservations();
+      }
+      if (discovery case final full?) {
+        updates.add(
+          client.fullScanRequest(
+            full,
+            stopGap: params.connection.stopGap,
+            batchSize: batchSize,
+          ),
+        );
+      }
+      return const Ok(null);
+    } on bdk.SpkIndexException {
+      return const Err(SyncStorageFailure());
+    } on Exception {
+      return const Err(SyncConnectionFailure());
+    }
+  }
+
+  @override
+  Future<SyncPassOutcome> commit(
+    PublicWalletDescriptor descriptor,
+    int? issuedReceiveIndex, {
+    required void Function() markMutation,
+    required void Function(bool) reportChanges,
+    required void Function(SyncSpendEvidence) reportSpendEvidence,
+  }) async {
+    if (descriptor is! BitcoinWalletDescriptor) {
+      return SyncPassOutcome.failed(const SyncInvalidCatalogFailure());
+    }
+    BdkWalletStoreDatasource? fresh;
+    try {
+      final path = nativeWalletStoragePath(params.root, descriptor.key);
+      fresh = BdkWalletStoreDatasource.load(path, descriptor);
+      final wallet = fresh.wallet;
+      for (final keychain in bdk.KeychainKind.values) {
+        if (revealed[keychain] != wallet.derivationIndex(keychain: keychain)) {
+          needsRefetch = true;
+          return SyncPassOutcome.failed(const SyncBusyFailure());
+        }
+      }
+      if (scripts == null) {
+        // No owned target. No request, sidecar or update was created.
+        reportChanges(false);
+        return SyncPassOutcome(
+          Ok(SyncCompletion(mode, watch.elapsed)),
+          retryable: false,
+        );
+      }
+      final observations = targetedObservations;
+      if (updates.isEmpty ||
+          (mode == SyncMode.targeted && observations == null)) {
+        return SyncPassOutcome.failed(const SyncStorageFailure());
+      }
+      final before = wallet.staged();
+      final cleanStage = before == null;
+      before?.dispose();
+      markMutation();
+      try {
+        int? revealedTip;
+        for (final update in updates) {
+          wallet.applyUpdate(update: update);
+          if (discovery != null) {
+            final height = _checkpointHeight(wallet);
+            if (revealedTip != null && height < revealedTip) {
+              // The second detached request was based on the pre-fetch tip.
+              // The legacy full scan would not lower the now-applied tip.
+              needsRefetch = true;
+              return SyncPassOutcome.failed(const SyncBusyFailure());
+            }
+            revealedTip = height;
+          }
+        }
+      } on bdk.CannotConnectException {
+        // The earlier update may already have staged work. Discard the
+        // entire wallet without persisting, but invalidate the revision like
+        // any failed native mutation. Never publish evidence from this try.
+        needsRefetch = true;
+        return SyncPassOutcome.failed(const SyncBusyFailure());
+      }
+      final evidence = cleanStage
+          ? _spendEvidence(wallet, trackedSpends)
+          : null;
+      reportChanges(fresh.persist());
+      if (observations != null) {
+        // A dirty stage does not distinguish this fetch from older work.
+        // Whole-wallet commits already withdrew every observation on
+        // admission; targeted commits must explicitly do so in this case.
+        reportSpendEvidence(
+          evidence ??
+              (
+                observed: const {},
+                inputs: const {},
+                settled: const {},
+                absent: trackedSpends.keys.toSet(),
+              ),
+        );
+        final presence = _targetPresence(wallet, coveredTargets, observations);
+        return SyncPassOutcome(
+          Ok(
+            SyncCompletion(
+              mode,
+              watch.elapsed,
+              visibleTransactionIds: presence.visible,
+              coveredTransactionIds: presence.conclusive,
+            ),
+          ),
+          retryable: false,
+        );
+      }
+      if (evidence != null) reportSpendEvidence(evidence);
+      if (cache != null) {
+        try {
+          committedTransactions = wallet.transactions();
+        } on Exception {
+          parents = (stored: 0, failed: true);
+        }
+      }
+      final incoming = params.collectIncoming
+          ? await collectPaymentObservation(
+              () => _bitcoinIncoming(wallet),
+              warning: params.observationWarning,
+            )
+          : null;
+      return SyncPassOutcome(
+        Ok(SyncCompletion(mode, watch.elapsed, incomingTxids: incoming)),
+        retryable: false,
+      );
+    } on NativeStoreMissing {
+      return SyncPassOutcome.failed(const SyncNotFoundFailure());
+    } on NativeNetworkUnsupported {
+      return SyncPassOutcome.failed(const SyncInvalidCatalogFailure());
+    } on Exception {
+      return SyncPassOutcome.failed(const SyncStorageFailure());
+    } finally {
+      fresh?.close();
+    }
+  }
+
+  @override
+  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) {
+    trackedSpends = inputsByTxid;
+  }
+
+  @override
+  Future<void> finishCache() async {
+    if ((cache, electrum, committedTransactions) case (
+      final sidecar?,
+      final client?,
+      final transactions?,
+    )) {
+      final ids = _parentIds(transactions);
+      parents = ids == null
+          ? (stored: 0, failed: true)
+          : _rememberParentIds(sidecar, client, ids);
+    }
+  }
+
+  @override
+  String? get cacheDiagnostics => ElectrumCacheDatasource.describe(
+    opened: cache != null,
+    rebuilt: cache?.rebuilt ?? false,
+    prefill: prefill,
+    parents: parents,
+  );
+
+  @override
+  void close() {
+    watch.stop();
+    for (final update in updates) {
+      update.dispose();
+    }
+    _disposeCanonical(canonical);
+    if (committedTransactions case final transactions?) {
+      _disposeCanonical(transactions);
+    }
+    scripts?.dispose();
+    discovery?.dispose();
+    cache?.close();
+    electrum?.dispose();
+  }
 }
