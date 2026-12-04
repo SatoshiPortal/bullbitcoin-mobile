@@ -319,11 +319,6 @@ final class Wallet {
   Future<Result<OwnershipIndex, SyncFailure>> readExactOwnership() =>
       _retryBusyRead(ownership);
 
-  /// Reads exact unspent coins, retrying briefly while the writer is busy.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> readExactUnspent() =>
-      _retryBusyRead(unspent);
-
   static Future<Result<T, SyncFailure>> _retryBusyRead<T>(
     Future<Result<T, SyncFailure>> Function() query,
   ) async {
@@ -357,6 +352,32 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
   WalletCoins get now => _coins.now;
 
   Stream<WalletCoins> watch() => _coins.watch();
+
+  /// Coins that may be offered to a spending protocol at the latest
+  /// committed revision. User-frozen coins are never returned. Transient
+  /// reservations are enforced separately when the spend is admitted.
+  @useResult
+  Future<Result<CoinList, SyncFailure>> spendable() =>
+      _matching((coin) => !coin.frozen);
+
+  /// The user-frozen coins at the latest committed revision. Unlike
+  /// [spendable], this is only the user's durable freeze decision, not a
+  /// transient reservation or the BDK locking mechanism behind it.
+  @useResult
+  Future<Result<CoinList, SyncFailure>> frozen() =>
+      _matching((coin) => coin.frozen);
+
+  Future<Result<CoinList, SyncFailure>> _matching(
+    bool Function(Coin) include,
+  ) async => switch (await Wallet._retryBusyRead(_wallet.unspent)) {
+    Ok(:final value) => Ok(
+      CoinList([
+        for (final coin in value)
+          if (include(coin)) coin,
+      ]),
+    ),
+    Err(:final failure) => Err(failure),
+  };
 
   /// Freezes [outpoint] for every wallet, attributed to this one. Returns
   /// once committed; the coins are then republished.
