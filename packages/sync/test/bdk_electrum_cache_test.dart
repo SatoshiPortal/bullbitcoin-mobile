@@ -286,6 +286,66 @@ Map<String, String> _observe(bdk.Wallet wallet, Map<String, String> ids) => {
   }
 }
 
+/// The outpoints [txid] spends in [wallet], freed from their native handles.
+Set<String> _walletInputs(bdk.Wallet wallet, String txid) {
+  final id = bdk.Txid.fromString(hex: txid);
+  try {
+    final tx = wallet.getTx(txid: id);
+    if (tx == null) return <String>{};
+    try {
+      final inputs = <String>{};
+      for (final input in tx.transaction.input()) {
+        inputs.add('${input.previousOutput.txid}:${input.previousOutput.vout}');
+        input.previousOutput.txid.dispose();
+        input.scriptSig.dispose();
+      }
+      return inputs;
+    } finally {
+      tx.transaction.dispose();
+      if (tx.chainPosition case bdk.ConfirmedChainPosition(
+        :final confirmationBlockTime,
+        :final transitively,
+      )) {
+        confirmationBlockTime.blockId.hash.dispose();
+        transitively?.dispose();
+      }
+    }
+  } finally {
+    id.dispose();
+  }
+}
+
+/// Releases every handle carried by wallet events returned from an update.
+void _disposeWalletEvents(List<bdk.WalletEvent> events) {
+  for (final event in events) {
+    if (event is bdk.ChainTipChangedWalletEvent) {
+      event.oldTip.hash.dispose();
+      event.newTip.hash.dispose();
+    } else if (event is bdk.TxConfirmedWalletEvent) {
+      event.txid.dispose();
+      event.tx.dispose();
+      event.blockTime.blockId.hash.dispose();
+      event.oldBlockTime?.blockId.hash.dispose();
+    } else if (event is bdk.TxUnconfirmedWalletEvent) {
+      event.txid.dispose();
+      event.tx.dispose();
+      event.oldBlockTime?.blockId.hash.dispose();
+    } else if (event is bdk.TxReplacedWalletEvent) {
+      event.txid.dispose();
+      event.tx.dispose();
+      for (final conflict in event.conflicts) {
+        conflict.txid.dispose();
+      }
+    } else if (event is bdk.TxDroppedWalletEvent) {
+      event.txid.dispose();
+      event.tx.dispose();
+    } else if (event is bdk.TxRejectedWalletEvent) {
+      event.txid.dispose();
+      event.tx.dispose();
+    }
+  }
+}
+
 const _walletFiles = ['', '-wal', '-shm', '-journal'];
 
 Set<String> _openWalletFiles(String path) {
@@ -778,85 +838,334 @@ void main() {
       );
     }
 
-    test('successive discoveries do not resurrect an orphaned spend', () async {
-      final phase = await fixture.load('S10-no-change', 0);
-      final funding = phase.ids['T1'] ?? fail('Missing funding transaction');
-      completed(await sync.execute(descriptor));
-      final input = (txId: funding, vout: 0);
-      final aBytes = _replacementSpend(path, input, 90000);
-      final bBytes = _replacementSpend(path, input, 89000);
-      final client = bdk.ElectrumClient(
-        url: fixture.url,
-        socks5: null,
-        timeout: 5,
-        retry: 0,
-        validateDomain: false,
-      );
-      addTearDown(client.dispose);
-      String send(Uint8List bytes) {
-        final tx = bdk.Transaction(transactionBytes: bytes);
-        try {
-          final id = client.transactionBroadcast(tx: tx);
+    for (final discoverAgain in [true, false]) {
+      test(
+        'successive scans do not resurrect an orphaned spend (discovery=$discoverAgain)',
+        () async {
+          final phase = await fixture.load('S10-no-change', 0);
+          final funding =
+              phase.ids['T1'] ?? fail('Missing funding transaction');
+          completed(await sync.execute(descriptor));
+          final input = (txId: funding, vout: 0);
+          final aBytes = _replacementSpend(path, input, 90000);
+          final bBytes = _replacementSpend(path, input, 89000);
+          final client = bdk.ElectrumClient(
+            url: fixture.url,
+            socks5: null,
+            timeout: 5,
+            retry: 0,
+            validateDomain: false,
+          );
+          addTearDown(client.dispose);
+          String send(Uint8List bytes) {
+            final tx = bdk.Transaction(transactionBytes: bytes);
+            try {
+              final id = client.transactionBroadcast(tx: tx);
+              try {
+                return id.toString();
+              } finally {
+                id.dispose();
+              }
+            } finally {
+              tx.dispose();
+            }
+          }
+
+          final a = send(aBytes);
+          await fixture.confirmBroadcast(a);
+          completed(await sync.execute(descriptor));
+          final ids = {'A': a, 'B': send(bBytes)};
+          final confirmed = _Wallet.open(path);
           try {
-            return id.toString();
+            expect(
+              _observe(confirmed.wallet, ids)['A'],
+              startsWith('confirmed@'),
+            );
           } finally {
-            id.dispose();
+            confirmed.close();
+          }
+          await fixture.reorgTip();
+          await fixture.replaceMempoolAfterScans(0, [
+            ids['B'] ?? fail('Missing B'),
+          ]);
+          await fixture.requests();
+          completed(await sync.execute(descriptor, discover: true));
+          expect(
+            (await fixture.requests()).counts['blockchain.headers.subscribe'],
+            2,
+          );
+          final replaced = _Wallet.open(path);
+          try {
+            expect(_observe(replaced.wallet, ids), {'B': 'mempool'});
+          } finally {
+            replaced.close();
+          }
+          await fixture.replaceMempoolAfterScans(0, []);
+          final result = completed(
+            await sync.execute(
+              descriptor,
+              discover: discoverAgain,
+              collectIncoming: true,
+            ),
+          );
+          expect(
+            result.mode,
+            discoverAgain ? SyncMode.discovery : SyncMode.revealedScripts,
+          );
+          expect(
+            (await fixture.requests()).counts['blockchain.headers.subscribe'],
+            discoverAgain ? 2 : 1,
+          );
+          final reopened = _Wallet.open(path);
+          try {
+            final unspent = reopened.wallet.listUnspent();
+            expect(
+              [
+                _observe(reopened.wallet, ids),
+                unspent
+                    .map(
+                      (coin) =>
+                          (coin.outpoint.txid.toString(), coin.outpoint.vout),
+                    )
+                    .toList(),
+                reopened.wallet.balance().total.toSat(),
+                result.incomingTxids,
+              ],
+              [
+                <String, String>{},
+                [(funding, 0)],
+                100000,
+                {funding},
+              ],
+            );
+          } finally {
+            reopened.close();
+          }
+        },
+      );
+    }
+
+    test(
+      'a detached discovery cannot settle an anchor lost between scans',
+      () async {
+        final phase = await fixture.load('S10-no-change', 0);
+        final funding = phase.ids['T1'] ?? fail('Missing funding');
+        completed(await sync.execute(descriptor));
+        final revisions = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        final gate = BitcoinSpendGate(
+          documentsDirectory: dir.path,
+          revisions: revisions,
+          catalog: SingleWalletCatalog(descriptor),
+        );
+        final client = bdk.ElectrumClient(
+          url: fixture.url,
+          socks5: null,
+          timeout: 5,
+          retry: 0,
+          validateDomain: false,
+        );
+        addTearDown(client.dispose);
+        final input = (txId: funding, vout: 0);
+        final spend = bdk.Transaction(
+          transactionBytes: _replacementSpend(path, input, 99000),
+        );
+        addTearDown(spend.dispose);
+        final id = client.transactionBroadcast(tx: spend);
+        addTearDown(id.dispose);
+        final txid = id.toString();
+        final admission = await gate.acquire(descriptor.key);
+        expect(admission, isA<BitcoinSpendAdmission>());
+        final lease = admission as BitcoinSpendAdmission;
+        try {
+          expect(lease.accepted(txid, inputs: [input]).durable, isTrue);
+        } finally {
+          lease.close();
+        }
+        final installed = _Wallet.open(path);
+        final seen =
+            DateTime.now()
+                .add(const Duration(days: 1))
+                .millisecondsSinceEpoch ~/
+            1000;
+        try {
+          installed.wallet.applyUnconfirmedTxs(
+            unconfirmedTxs: [bdk.UnconfirmedTx(tx: spend, lastSeen: seen)],
+          );
+          installed.wallet.persist(persister: installed.persister);
+        } finally {
+          installed.close();
+        }
+        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
+        await fixture.confirmBroadcast(txid);
+        await fixture.reorgTipAfterScans(1);
+        await fixture.requests();
+        completed(await sync.execute(descriptor, discover: true));
+        final requests = await fixture.requests();
+        expect(requests.counts['blockchain.headers.subscribe'], 2);
+        expect(
+          requests.counts['blockchain.transaction.get_merkle'],
+          greaterThanOrEqualTo(1),
+        );
+        final times = _mempoolTimes(path, txid);
+        expect(times.seen, seen);
+        // The absence check runs at the pass start, which is older than this
+        // sighting: the eviction is recorded but cannot unseat the transaction.
+        expect(times.evicted, lessThan(seen));
+        final read = _Wallet.open(path);
+        try {
+          // The stale anchor left by the reorg keeps the transaction canonical,
+          // but no block of the final chain confirms it.
+          expect(_observe(read.wallet, {'A': txid}), {'A': 'mempool'});
+          // Canonicality is not fresh evidence. The final REVEALED response
+          // neither confirmed the spend nor listed it in its mempool, so this
+          // pass observed nothing and must not release the spend gate.
+          expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
+        } finally {
+          read.close();
+        }
+      },
+    );
+
+    test(
+      'discovery preserves native rejection of an invalid conflict',
+      () async {
+        final phase = await fixture.load('S10-no-change', 0);
+        final funding = phase.ids['T1'] ?? fail('Missing funding');
+        final forged = phase.ids['T5'] ?? fail('Missing invalid fixture spend');
+        completed(await sync.execute(descriptor));
+        final client = bdk.ElectrumClient(
+          url: fixture.url,
+          socks5: null,
+          timeout: 5,
+          retry: 0,
+          validateDomain: false,
+        );
+        addTearDown(client.dispose);
+        final raw = _replacementSpend(path, (txId: funding, vout: 0), 99000);
+        final spend = bdk.Transaction(transactionBytes: raw);
+        addTearDown(spend.dispose);
+        final id = client.transactionBroadcast(tx: spend);
+        addTearDown(id.dispose);
+        final original = id.toString();
+        final installed = _Wallet.open(path);
+        try {
+          installed.wallet.applyUnconfirmedTxs(
+            unconfirmedTxs: [bdk.UnconfirmedTx(tx: spend, lastSeen: 1)],
+          );
+          installed.wallet.persist(persister: installed.persister);
+          expect(_observe(installed.wallet, {'A': original}), {'A': 'mempool'});
+        } finally {
+          installed.close();
+        }
+        final ids = {'A': original, 'forged': forged};
+        final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+        // The discovery pass runs after the server's mempool change, so its
+        // full scan already carries the forged conflict.
+        await fixture.replaceMempoolAfterScans(0, [forged]);
+        final reference = _Wallet.open(path);
+        bdk.Update? fullUpdate;
+        try {
+          // Production applies both requests of a discovery pass to one staged
+          // graph: replay the same FULL update here before the REVEALED one.
+          final full = reference.wallet.startFullScanAt(startTime: timestamp);
+          final fullRequest = full.build();
+          try {
+            fullUpdate = BdkElectrumDatasource(client)
+                .fullScanRequest(fullRequest, stopGap: 20, batchSize: 50);
+            final events = reference.wallet.applyUpdateEvents(
+              update: fullUpdate,
+            );
+            try {
+              final rejected = events.whereType<bdk.TxRejectedWalletEvent>();
+              expect(
+                rejected.map((event) => event.txid.toString()),
+                contains(forged),
+              );
+              expect(
+                rejected.map((event) => event.reason),
+                contains(isA<bdk.InvalidInputTxRejectedReason>()),
+              );
+              // The forged spend is rejected, so the spend it conflicts with
+              // stays canonical and keeps the wallet's only coin unavailable.
+              expect(_observe(reference.wallet, ids), {'A': 'mempool'});
+              expect(reference.wallet.listUnspent(), isEmpty);
+            } finally {
+              _disposeWalletEvents(events);
+            }
+          } finally {
+            fullRequest.dispose();
+            full.dispose();
+          }
+          final requestBuilder = reference.wallet.startSyncWithRevealedSpks();
+          final request = requestBuilder.build();
+          try {
+            final update = BdkElectrumDatasource(client)
+                .syncRequest(request, fetchPrevTxouts: true, batchSize: 50);
+            try {
+              expect(update.transactionObservations().listed, contains(forged));
+              expect(
+                update.transactionObservations().listed,
+                isNot(contains(original)),
+              );
+              final events = reference.wallet.applyUpdateEvents(update: update);
+              try {
+                final rejected = events.whereType<bdk.TxRejectedWalletEvent>();
+                expect(
+                  rejected.map((event) => event.txid.toString()),
+                  contains(forged),
+                );
+                expect(
+                  rejected.map((event) => event.reason),
+                  contains(isA<bdk.InvalidInputTxRejectedReason>()),
+                );
+                // The forged conflict is rejected again, so the spend it
+                // conflicts with stays canonical and keeps spending the
+                // funded outpoint.
+                expect(_observe(reference.wallet, ids), {'A': 'mempool'});
+                expect(_walletInputs(reference.wallet, original), {
+                  '$funding:0',
+                });
+                expect(reference.wallet.listUnspent(), isEmpty);
+              } finally {
+                _disposeWalletEvents(events);
+              }
+            } finally {
+              update.dispose();
+            }
+          } finally {
+            request.dispose();
+            requestBuilder.dispose();
           }
         } finally {
-          tx.dispose();
+          reference.close();
+          fullUpdate?.dispose();
         }
-      }
-
-      final a = send(aBytes);
-      await fixture.confirmBroadcast(a);
-      completed(await sync.execute(descriptor));
-      final ids = {'A': a, 'B': send(bBytes)};
-      final confirmed = _Wallet.open(path);
-      try {
-        expect(_observe(confirmed.wallet, ids)['A'], startsWith('confirmed@'));
-      } finally {
-        confirmed.close();
-      }
-      await fixture.reorgTip();
-      await fixture.replaceMempoolAfterScans(0, [
-        ids['B'] ?? fail('Missing B'),
-      ]);
-      await fixture.requests();
-      completed(await sync.execute(descriptor, discover: true));
-      expect(
-        (await fixture.requests()).counts['blockchain.headers.subscribe'],
-        2,
-      );
-      final replaced = _Wallet.open(path);
-      try {
-        expect(_observe(replaced.wallet, ids), {'B': 'mempool'});
-      } finally {
-        replaced.close();
-      }
-      await fixture.replaceMempoolAfterScans(0, []);
-      final result = completed(
-        await sync.execute(descriptor, discover: true, collectIncoming: true),
-      );
-      expect(
-        (await fixture.requests()).counts['blockchain.headers.subscribe'],
-        2,
-      );
-      final reopened = _Wallet.open(path);
-      try {
-        expect(_observe(reopened.wallet, ids), isEmpty);
-        final unspent = reopened.wallet.listUnspent();
+        await fixture.requests();
+        completed(await sync.execute(descriptor, discover: true));
         expect(
-          unspent.map(
-            (coin) => (coin.outpoint.txid.toString(), coin.outpoint.vout),
-          ),
-          [(funding, 0)],
+          (await fixture.requests()).counts['blockchain.headers.subscribe'],
+          2,
         );
-        expect(reopened.wallet.balance().total.toSat(), 100000);
-      } finally {
-        reopened.close();
-      }
-      expect(result.incomingTxids, {funding});
-    });
+        final persisted = _Wallet.open(path);
+        try {
+          expect(
+            [
+              _observe(persisted.wallet, ids),
+              persisted.wallet.listUnspent().length,
+            ],
+            [
+              {'A': 'mempool'},
+              0,
+            ],
+          );
+        } finally {
+          persisted.close();
+        }
+      },
+    );
 
     test(
       'discovery preserves a cached outgoing spend listed by its prevout',

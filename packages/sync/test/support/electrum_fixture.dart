@@ -145,6 +145,10 @@ final class ElectrumFixture {
     await _call(['reorgTip']);
   }
 
+  Future<void> reorgTipAfterScans(int scans) async {
+    await _call(['reorgTipAfterScans', scans]);
+  }
+
   /// Mines one broadcast; the others leave the mempool as its conflicts would.
   Future<void> confirmBroadcast(String txid, {bool validAnchor = true}) async {
     await _call(['confirmBroadcast', txid, validAnchor]);
@@ -250,6 +254,7 @@ final class ElectrumFixture {
           'failHistoriesAfter' => chain.failHistoriesAfter(command[1] as int?),
           'dropBroadcasts' => chain.dropBroadcasts(),
           'reorgTip' => chain.reorgTip(),
+          'reorgTipAfterScans' => chain.reorgAfterScans = command[1] as int,
           'confirmBroadcast' => chain.confirmBroadcast(
             command[1] as String,
             validAnchor: command[2] as bool,
@@ -290,6 +295,7 @@ final class _Chain {
 
   int _histories = 0;
   final hiddenHistories = <String>{};
+  int? reorgAfterScans;
   int? _exposeAfter;
   bool _exposeTo = false;
   int? _failAfter;
@@ -373,7 +379,6 @@ final class _Chain {
       'id': id,
       'error': {'code': code, 'message': message},
     };
-    final tip = headers.length - 1;
     final Object? result;
     switch (method) {
       case 'server.version':
@@ -381,6 +386,10 @@ final class _Chain {
       case 'server.ping':
         result = null;
       case 'blockchain.headers.subscribe':
+        if (reorgAfterScans case final remaining?) {
+          reorgAfterScans = remaining == 0 ? null : remaining - 1;
+          if (remaining == 0) reorgTip();
+        }
         if (_mempoolChange case (:final remaining, :final txids)) {
           if (remaining == 0) {
             mempool = [...txids];
@@ -389,7 +398,7 @@ final class _Chain {
             _mempoolChange = (remaining: remaining - 1, txids: txids);
           }
         }
-        final height = snapshot ?? tip;
+        final height = snapshot ?? (headers.length - 1);
         snapshot = null;
         result = {'height': height, 'hex': _hex(headers[height])};
       case 'blockchain.block.header':
@@ -455,6 +464,7 @@ final class _Chain {
   }
 
   List<Object> load(String scenario, int phase) {
+    reorgAfterScans = null;
     hiddenHistories.clear();
     _mempoolChange = null;
     broadcasts.clear();
