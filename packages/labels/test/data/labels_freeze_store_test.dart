@@ -239,6 +239,25 @@ void main() {
     expect(labels.map((row) => row.label), ['keep me']);
   });
 
+  test('a silently ignored freeze rolls back the batch', () async {
+    await db.customStatement('''
+      CREATE TRIGGER ignore_second_freeze
+      BEFORE INSERT ON labels
+      WHEN NEW.reference = '$b:0'
+      BEGIN SELECT RAISE(IGNORE); END
+    ''');
+
+    expect(
+      await store.freeze([row(a, 0, 'one'), row(b, 0, 'one')]),
+      isA<Err<void, SyncFailure>>().having(
+        (result) => result.failure,
+        'failure',
+        isA<SyncStorageFailure>(),
+      ),
+    );
+    expect(await rows(), isEmpty);
+  });
+
   test('an unreadable database is a failure, never an empty table', () async {
     final file = File('${dir.path}/corrupt.sqlite')
       ..writeAsStringSync('not a database ' * 100);
