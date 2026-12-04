@@ -15,6 +15,10 @@ import 'support/regtest_wallet.dart';
 import 'package:sync/write.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/src/data/write/writer_session.dart';
+import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/src/data/write/native_write_session.dart';
+import 'package:sync/src/data/lease_diagnostics.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
@@ -103,6 +107,45 @@ List<int> _bytes(String hex) => [
 /// The Electrum script hash of a script, as a server names it.
 String _scripthash(String scriptHex) =>
     _hex(sha256.convert(_bytes(scriptHex)).bytes.reversed.toList());
+
+final class _PausedFixtureConnection implements WalletConnectionPort {
+  final String url;
+
+  _PausedFixtureConnection(this.url);
+
+  @override
+  Future<Result<T, SyncFailure>> run<T>({
+    required Network network,
+    required Future<Result<T, SyncFailure>> Function(WalletConnection)
+    operation,
+    required bool Function(SyncFailure) mayRetry,
+  }) => operation(
+    WalletConnection(
+      url: url,
+      // A contended writer must exhaust its 1 s admission wait before the
+      // deliberate pause can end through an Electrum timeout.
+      timeout: const Duration(seconds: 8),
+      retry: 0,
+      stopGap: 20,
+      validateDomain: false,
+    ),
+  );
+}
+
+final class _ApplyFixtureUpdate implements WriterSyncOperation {
+  final void Function() apply;
+
+  _ApplyFixtureUpdate(this.apply);
+
+  @override
+  Future<Result<void, SyncFailure>> execute(
+    PublicWalletDescriptor descriptor, {
+    required int? issuedReceiveIndex,
+  }) async {
+    apply();
+    return const Ok(null);
+  }
+}
 
 /// A validly signed spend of [input] from the wallet stored at [path], paying
 /// [sats] to a foreign script. BDK drops an unconfirmed transaction whose
@@ -346,6 +389,675 @@ void main() {
             'Unexpected ${failure.runtimeType}',
           ),
         };
+
+    test(
+      'receive commits during paused Electrum fetch and refetch covers it',
+      () async {
+        sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
+        await fixture.load('S7-incoming-unrevealed-in-gap', 0);
+        final initial = completed(await sync.execute(descriptor));
+        final generation =
+            initial.revision?.generation ?? fail('no generation');
+        final revisions = RevisionStoreDatasource.openForeground(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        final reader = SqliteWalletRevisionReader(revisions);
+        addTearDown(reader.close);
+        final writer = NativeWalletWriterRepository(
+          revisions: revisions,
+          reader: reader,
+          documentsDirectory: dir.path,
+          catalog: SingleWalletCatalog(descriptor),
+          reservedAddresses: NoReservedAddresses(),
+        );
+        Future<Result<ReceiveAddressIssued, SyncFailure>> receive() =>
+            writer.receive(
+              descriptor.key,
+              expectedGeneration: generation,
+              advance: true,
+            );
+        for (final index in [3, 4]) {
+          expect(
+            await receive(),
+            isA<Ok<ReceiveAddressIssued, SyncFailure>>().having(
+              (result) => result.value.index,
+              'index',
+              index,
+            ),
+          );
+        }
+        final before = revisions.record(descriptor.key)?.state.stamp;
+        final phase = await fixture.load('S7-incoming-unrevealed-in-gap', 1);
+        await fixture.requests();
+        final pause = await fixture.pauseNextHistory();
+        var finished = false;
+        final syncWatch = Stopwatch()..start();
+        final syncing = sync
+            .execute(descriptor)
+            .whenComplete(() => finished = true);
+        final Result<ReceiveAddressIssued, SyncFailure> received;
+        RevisionRecord? during;
+        final bool stillFetching;
+        final Duration receiveLatency;
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          during = revisions.record(descriptor.key);
+          final receiveWatch = Stopwatch()..start();
+          received = await receive();
+          receiveLatency = receiveWatch.elapsed;
+          stillFetching = !finished;
+        } finally {
+          await pause.resume();
+        }
+        final result = await syncing;
+        final receiveOutcome = switch (received) {
+          Ok() => 'issued',
+          Err(:final failure) => failure.logCode,
+        };
+        print(
+          'Paused BDK fetch: receive ${receiveLatency.inMicroseconds} µs '
+          '($receiveOutcome), sync ${syncWatch.elapsedMicroseconds} µs',
+        );
+        expect(
+          received,
+          isA<Ok<ReceiveAddressIssued, SyncFailure>>().having(
+            (result) => result.value.index,
+            'index',
+            5,
+          ),
+        );
+        expect(during?.state.lifecycle, WalletLifecycle.active);
+        expect(during?.state.stamp, before);
+        expect(during?.intent, isNull);
+        expect(stillFetching, isTrue);
+        expect(receiveLatency, lessThan(const Duration(seconds: 1)));
+        expect(receiveLatency, lessThan(syncWatch.elapsed));
+        final completion = completed(result);
+        expect(completion.mode, SyncMode.revealedScripts);
+        final reopened = _Wallet.open(path);
+        try {
+          expect(
+            reopened.wallet.derivationIndex(
+              keychain: bdk.KeychainKind.external_,
+            ),
+            5,
+          );
+          expect(_observe(reopened.wallet, phase.ids), phase.truth);
+        } finally {
+          reopened.close();
+        }
+        final requests = await fixture.requests();
+        // First request covered 5 external and 1 internal scripts; the refetch
+        // covers all of them plus the newly issued external script.
+        expect(requests.counts['blockchain.scripthash.get_history'], 13);
+      },
+    );
+
+    test(
+      'a same-revision broadcast during fetch forces fresh spend evidence',
+      () async {
+        sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
+        final phase = await fixture.load('S1-reorg-reconfirmed', 0);
+        final initial = completed(await sync.execute(descriptor));
+        final before = initial.revision ?? fail('missing revision');
+        final input = (txId: phase.ids['T1'] ?? fail('missing T1'), vout: 0);
+        final signed = SignedBitcoinTransaction(
+          _replacementSpend(path, input, 5000),
+        );
+        final stores = openForeground(
+          documentsDirectory: dir.path,
+          catalog: SingleWalletCatalog(descriptor),
+          reservedAddresses: NoReservedAddresses(),
+          freezes: MemoryFreezeStore(),
+          inputReservations: _NoInputReservations(),
+          connections: connections,
+        );
+        addTearDown(stores.close);
+        final revisions = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        await fixture.requests();
+        final pause = await fixture.pauseNextHistory();
+        final syncing = sync.execute(descriptor);
+        String? txid;
+        WalletRevision? afterBroadcast;
+        BitcoinSpendStatus? afterAcceptance;
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          final receipt = await stores.spend.broadcast(
+            signedForGeneration(
+              key: descriptor.key,
+              generation: before.generation,
+              transaction: signed,
+            ),
+          );
+          txid = switch (receipt) {
+            Ok(:final value) => value.txid,
+            Err(:final failure) => fail('broadcast: ${failure.logCode}'),
+          };
+          afterBroadcast = revisions.record(descriptor.key)?.state.stamp;
+          afterAcceptance = await stores.spendGate.check(descriptor.key);
+          // Snapshot the first request's reply before allowing the server to
+          // expose the broadcast to the refetch.
+          await fixture.exposeBroadcastsAfterHistories(4, true);
+        } finally {
+          await pause.resume();
+        }
+        completed(await syncing);
+        expect(
+          afterBroadcast,
+          before,
+          reason: 'revision alone cannot detect acceptance',
+        );
+        expect(afterAcceptance, BitcoinSpendStatus.pending);
+        expect(
+          await stores.spendGate.check(descriptor.key),
+          BitcoinSpendStatus.ready,
+        );
+        expect((await fixture.requests()).fetchedTxids, contains(txid));
+      },
+    );
+
+    test(
+      'two wallets refetch after receive and preserve durable spend gates',
+      () async {
+        final other = BitcoinWalletDescriptor(
+          key: WalletKey(id: 'second-wallet', network: descriptor.key.network),
+          scriptType: descriptor.scriptType,
+          origin: descriptor.origin,
+          externalDescriptor: descriptor.externalDescriptor,
+          internalDescriptor: descriptor.internalDescriptor,
+        );
+        final secondFixture = await ElectrumFixture.start(_walletScripts());
+        addTearDown(secondFixture.close);
+        final revisions = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        final reader = SqliteWalletRevisionReader(revisions);
+        addTearDown(reader.close);
+
+        final lanes = await Future.wait([
+          for (final (wallet, server) in [
+            (descriptor, fixture),
+            (other, secondFixture),
+          ])
+            (() async {
+              final catalog = SingleWalletCatalog(wallet);
+              final writer = NativeWalletWriterRepository(
+                documentsDirectory: dir.path,
+                revisions: revisions,
+                reader: reader,
+                catalog: catalog,
+                reservedAddresses: NoReservedAddresses(),
+              );
+              final engine = foregroundSync(
+                dir.path,
+                _PausedFixtureConnection(server.url),
+              );
+              final walletPath = nativeWalletStoragePath(dir.path, wallet.key);
+              final installed = _Wallet.open(walletPath);
+              try {
+                final addresses = installed.wallet.revealAddressesTo(
+                  keychain: bdk.KeychainKind.external_,
+                  index: 2,
+                );
+                for (final address in addresses) {
+                  address.address.dispose();
+                }
+                installed.wallet.persist(persister: installed.persister);
+              } finally {
+                installed.close();
+              }
+              await server.load('S6-incoming-last-revealed', 0);
+              return (
+                wallet: wallet,
+                server: server,
+                path: walletPath,
+                catalog: catalog,
+                writer: writer,
+                engine: engine,
+              );
+            })(),
+        ]);
+        final prepares =
+            <({WalletRevision stamp, FixturePhase phase, String spend})>[];
+        for (final lane in lanes) {
+          final initial = completed(await lane.engine.execute(lane.wallet));
+          final stamp = initial.revision ?? fail('missing revision');
+          final phase = await lane.server.load('S6-incoming-last-revealed', 1);
+          final signed = _replacementSpend(lane.path, (
+            txId: phase.ids['T1'] ?? fail('missing funding transaction'),
+            vout: 0,
+          ), 5000);
+          final stores = openForeground(
+            documentsDirectory: dir.path,
+            catalog: lane.catalog,
+            reservedAddresses: NoReservedAddresses(),
+            freezes: MemoryFreezeStore(),
+            inputReservations: _NoInputReservations(),
+            connections: _PausedFixtureConnection(lane.server.url),
+          );
+          try {
+            final accepted = await stores.spend.broadcast(
+              signedForGeneration(
+                key: lane.wallet.key,
+                generation: stamp.generation,
+                transaction: SignedBitcoinTransaction(signed),
+              ),
+            );
+            final spend = switch (accepted) {
+              Ok(:final value) => value.txid,
+              Err(:final failure) => fail('broadcast: ${failure.logCode}'),
+            };
+            expect(
+              await stores.spendGate.check(lane.wallet.key),
+              BitcoinSpendStatus.pending,
+            );
+            prepares.add((stamp: stamp, phase: phase, spend: spend));
+          } finally {
+            await stores.close();
+          }
+          await lane.server.requests();
+        }
+        final pauses = await Future.wait([
+          for (final lane in lanes) lane.server.pauseNextHistory(),
+        ]);
+        final passes = Future.wait([
+          for (final lane in lanes) lane.engine.execute(lane.wallet),
+        ]);
+        try {
+          await Future.wait([for (final pause in pauses) pause.reached])
+              .timeout(const Duration(seconds: 5));
+          final received = await Future.wait([
+            for (final (index, lane) in lanes.indexed)
+              lane.writer.receive(
+                lane.wallet.key,
+                expectedGeneration: prepares[index].stamp.generation,
+                advance: true,
+              ),
+          ]);
+          for (final result in received) {
+            expect(
+              result,
+              isA<Ok<ReceiveAddressIssued, SyncFailure>>().having(
+                (result) => result.value.index,
+                'index',
+                3,
+              ),
+            );
+          }
+        } finally {
+          await Future.wait([for (final pause in pauses) pause.resume()]);
+        }
+        final results = await passes;
+        final durable = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(durable.close);
+        final obligations = SpendGateStoreDatasource.openExisting(
+          spendGateStorePath(dir.path),
+        );
+        addTearDown(obligations.close);
+        for (final (index, lane) in lanes.indexed) {
+          final completion = completed(results[index]);
+          final expected = prepares[index];
+          final record = durable.record(lane.wallet.key);
+          expect(record?.state.stamp, completion.revision);
+          expect(record?.state.stamp.revision, expected.stamp.revision + 2);
+          expect(record?.issued, 3);
+          expect(record?.intent, isNull);
+          expect(obligations.tracked(lane.wallet), [expected.spend]);
+          expect(
+            obligations.isObserved(lane.wallet.key, expected.spend),
+            isFalse,
+          );
+          final gate = BitcoinSpendGate(
+            documentsDirectory: dir.path,
+            revisions: durable,
+            catalog: lane.catalog,
+          );
+          expect(await gate.check(lane.wallet.key), BitcoinSpendStatus.pending);
+          final stored = _Wallet.open(lane.path);
+          try {
+            expect(
+              stored.wallet.derivationIndex(
+                keychain: bdk.KeychainKind.external_,
+              ),
+              3,
+            );
+            expect(
+              _observe(stored.wallet, expected.phase.ids),
+              expected.phase.truth,
+            );
+          } finally {
+            stored.close();
+          }
+          expect(
+            (await lane.server.requests())
+                .counts['blockchain.headers.subscribe'],
+            2,
+          );
+        }
+      },
+    );
+
+    for (final cancelFails in [false, true]) {
+      test('same-revision change reveal with cancellation failure=$cancelFails', () async {
+        sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
+        await fixture.load('S10-no-change', 0);
+        final initial = completed(await sync.execute(descriptor));
+        final revisions = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        final gate = BitcoinSpendGate(
+          documentsDirectory: dir.path,
+          revisions: revisions,
+          catalog: SingleWalletCatalog(descriptor),
+        );
+        await fixture.requests();
+        final pause = await fixture.pauseNextHistory();
+        final syncing = sync.execute(descriptor);
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          if (cancelFails) {
+            final db = sqlite3.open(revisionStorePath(dir.path));
+            try {
+              // Fail the same-stamp cancellation but permit reconciliation to
+              // increment the stamp. An unauthorized retry can reach Electrum.
+              db.execute('''
+              CREATE TRIGGER fail_stale_cancel BEFORE UPDATE ON revisions
+              WHEN OLD.intent = 'sync' AND NEW.intent IS NULL
+                AND OLD.revision = NEW.revision
+              BEGIN SELECT RAISE(ABORT, 'fixture cancellation failure'); END
+            ''');
+            } finally {
+              db.close();
+            }
+          }
+          final admitted = await gate.acquire(descriptor.key);
+          if (admitted is! BitcoinSpendAdmission) {
+            fail('could not acquire spend lease');
+          }
+          try {
+            // Model only the durable index side effect of a refused build using
+            // the actual spend lease and native SQLite wallet, no revision bump.
+            final store = _Wallet.open(path);
+            try {
+              final revealed = store.wallet.revealAddressesTo(
+                keychain: bdk.KeychainKind.internal,
+                index: 1,
+              );
+              for (final entry in revealed) {
+                entry.address.dispose();
+              }
+              expect(store.wallet.persist(persister: store.persister), isTrue);
+            } finally {
+              store.close();
+            }
+            expect(
+              revisions.record(descriptor.key)?.state.stamp,
+              initial.revision,
+            );
+          } finally {
+            admitted.close();
+          }
+        } finally {
+          await pause.resume();
+        }
+        final result = await syncing;
+        final requests = await fixture.requests();
+        if (cancelFails) {
+          final pending = revisions.record(descriptor.key);
+          expect(requests.counts['blockchain.headers.subscribe'], 1);
+          expect(pending?.intent, WriteIntent.sync);
+          expect(pending?.state.stamp, initial.revision);
+          expect(
+            result,
+            isA<Err<SyncCompletion, SyncFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<SyncStorageFailure>(),
+            ),
+          );
+          return;
+        }
+        completed(result);
+        expect(requests.counts['blockchain.scripthash.get_history'], 9);
+        final script =
+            _walletScripts()['int1'] ?? fail('missing change script');
+        expect(requests.scriptHashes, contains(_scripthash(script)));
+        final reopened = _Wallet.open(path);
+        try {
+          expect(
+            reopened.wallet.derivationIndex(
+              keychain: bdk.KeychainKind.internal,
+            ),
+            1,
+          );
+        } finally {
+          reopened.close();
+        }
+      });
+    }
+
+    for (final blockedPhase in ['begin', 'finish', 'stale cancellation']) {
+      test('metadata BUSY in $blockedPhase never refetches', () async {
+        final blocksBegin = blockedPhase == 'begin';
+        sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
+        await fixture.load('S10-no-change', 0);
+        final before =
+            completed(await sync.execute(descriptor)).revision ??
+            fail('missing revision');
+        final metadata = revisionStorePath(dir.path);
+        final revisions = RevisionStoreDatasource.openExisting(metadata);
+        addTearDown(revisions.close);
+        final metadataBlocker = sqlite3.open(metadata);
+        addTearDown(metadataBlocker.close);
+        final walletBlocker = sqlite3.open(path);
+        addTearDown(walletBlocker.close);
+        int height() {
+          final store = _Wallet.open(path);
+          final tip = store.wallet.latestCheckpoint();
+          try {
+            return tip.height;
+          } finally {
+            tip.hash.dispose();
+            store.close();
+          }
+        }
+
+        final oldHeight = height();
+        await fixture.advanceTip();
+        await fixture.requests();
+        final pause = await fixture.pauseNextHistory();
+        final syncing = sync.execute(descriptor);
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          if (blocksBegin) {
+            metadataBlocker.execute('BEGIN IMMEDIATE');
+          } else {
+            if (blockedPhase == 'stale cancellation') {
+              final store = _Wallet.open(path);
+              try {
+                final revealed = store.wallet.revealAddressesTo(
+                  keychain: bdk.KeychainKind.internal,
+                  index: 1,
+                );
+                for (final entry in revealed) {
+                  entry.address.dispose();
+                }
+                expect(
+                  store.wallet.persist(persister: store.persister),
+                  isTrue,
+                );
+              } finally {
+                store.close();
+              }
+            }
+            expect(
+              walletBlocker.select('PRAGMA journal_mode').single.values.single,
+              'delete',
+            );
+            walletBlocker.execute('BEGIN EXCLUSIVE');
+          }
+        } finally {
+          await pause.resume();
+        }
+        if (!blocksBegin) {
+          try {
+            // Fresh native load cannot pass the exclusive lock. Take the
+            // metadata write lock only after the durable intent is visible.
+            final watch = Stopwatch()..start();
+            while (revisions.record(descriptor.key)?.intent !=
+                WriteIntent.sync) {
+              if (watch.elapsed > const Duration(seconds: 3)) {
+                fail('missing sync intent');
+              }
+              await Future<void>.delayed(const Duration(milliseconds: 2));
+            }
+            metadataBlocker.execute('BEGIN IMMEDIATE');
+          } finally {
+            walletBlocker.execute('ROLLBACK');
+          }
+        }
+        try {
+          expect(
+            await syncing,
+            isA<Err<SyncCompletion, SyncFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<SyncBusyFailure>(),
+            ),
+          );
+          expect(
+            (await fixture.requests()).counts['blockchain.headers.subscribe'],
+            1,
+          );
+          final record = revisions.record(descriptor.key);
+          expect(record?.state.stamp, before);
+          expect(record?.intent, blocksBegin ? isNull : WriteIntent.sync);
+          expect(
+            height(),
+            blockedPhase == 'finish' ? oldHeight + 1 : oldHeight,
+          );
+        } finally {
+          metadataBlocker.execute('ROLLBACK');
+        }
+      });
+    }
+
+    for (final fails in [false, true]) {
+      test(
+        'deleting during fetch fences the result and sidecar (fetch fails=$fails)',
+        () async {
+          sync = foregroundSync(
+            dir.path,
+            _PausedFixtureConnection(fixture.url),
+          );
+          await fixture.load('S1-reorg-reconfirmed', 0);
+          final initial = completed(await sync.execute(descriptor));
+          final before = initial.revision ?? fail('missing revision');
+          final revisions = RevisionStoreDatasource.openExisting(
+            revisionStorePath(dir.path),
+          );
+          addTearDown(revisions.close);
+          final reader = SqliteWalletRevisionReader(revisions);
+          addTearDown(reader.close);
+          final writer = NativeWalletWriterRepository(
+            revisions: revisions,
+            reader: reader,
+            documentsDirectory: dir.path,
+            catalog: SingleWalletCatalog(descriptor),
+            reservedAddresses: NoReservedAddresses(),
+          );
+          await fixture.load('S1-reorg-reconfirmed', 1);
+          final pause = await fixture.pauseNextHistory();
+          final syncing = sync.execute(descriptor);
+          try {
+            await pause.reached.timeout(const Duration(seconds: 5));
+            if (fails) await fixture.failHistoriesAfter(0);
+            expect(
+              await writer.delete(
+                descriptor.key,
+                expectedGeneration: before.generation,
+              ),
+              isA<Ok<WriterOutcome, SyncFailure>>(),
+            );
+          } finally {
+            await pause.resume();
+          }
+          try {
+            expect(
+              await syncing,
+              isA<Err<SyncCompletion, SyncFailure>>().having(
+                (result) => result.failure,
+                'failure',
+                isA<SyncNotFoundFailure>(),
+              ),
+            );
+          } finally {
+            if (fails) await fixture.failHistoriesAfter(null);
+          }
+          expect(
+            revisions.record(descriptor.key)?.state.lifecycle,
+            WalletLifecycle.deleted,
+          );
+          expect(File(path).existsSync(), isFalse);
+          expect(
+            File(ElectrumCacheDatasource.pathFor(path)).existsSync(),
+            isFalse,
+          );
+        },
+      );
+    }
+
+    test(
+      'disconnected BDK updates invalidate the revision and refetch once',
+      () async {
+        sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
+        await fixture.load('S10-no-change', 0);
+        final initial = completed(await sync.execute(descriptor));
+        final before = initial.revision ?? fail('missing revision');
+        final revisions = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        await fixture.advanceTip();
+        await fixture.requests();
+        final pause = await fixture.pauseNextHistory();
+        final syncing = sync.execute(descriptor, discover: true);
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          // The script scan already fixed its tip. Move the full scan's eight
+          // block suffix entirely past it; both requests share the older
+          // checkpoint, but the full update cannot connect to the staged tip.
+          for (var i = 0; i < 9; i++) {
+            await fixture.advanceTip();
+          }
+        } finally {
+          await pause.resume();
+        }
+        final completion = completed(await syncing);
+        expect(
+          completion.revision?.revision,
+          before.revision + 2,
+          reason:
+              'one invalidation, then exactly one successful native persist',
+        );
+        final after = revisions.record(descriptor.key);
+        expect(after?.state.stamp, completion.revision);
+        expect(after?.state.syncFailed, isFalse);
+        expect(after?.intent, isNull);
+        expect(
+          (await fixture.requests()).counts['blockchain.headers.subscribe'],
+          4,
+        );
+      },
+    );
 
     for (final scenario in electrumFixtureScenarios) {
       test('first scan then routine/discovery parity: $scenario', () async {
@@ -683,6 +1395,18 @@ void main() {
 
     test('a failed persist does not fallback or report success', () async {
       await fixture.load('S10-no-change', 0);
+      final initial = completed(await sync.execute(descriptor));
+      final before = initial.revision ?? fail('missing revision');
+      final revisions = RevisionStoreDatasource.openExisting(
+        revisionStorePath(dir.path),
+      );
+      addTearDown(revisions.close);
+      final original = _Wallet.open(path);
+      final checkpoint = original.wallet.latestCheckpoint();
+      final height = checkpoint.height;
+      checkpoint.hash.dispose();
+      original.close();
+      await fixture.advanceTip();
       await fixture.requests();
       final blocker = sqlite3.open(path);
       blocker.execute(
@@ -698,6 +1422,10 @@ void main() {
           expect(failure, isA<SyncStorageFailure>());
         }
         expect(connections.attempts, 1);
+        final failed = revisions.record(descriptor.key);
+        expect(failed?.intent, isNull);
+        expect(failed?.state.syncFailed, isTrue);
+        expect(failed?.state.stamp.revision, before.revision + 1);
         expect(
           (await fixture.requests())
               .counts['blockchain.scripthash.get_history'],
@@ -708,9 +1436,15 @@ void main() {
         blocker.close();
       }
       final reopened = _Wallet.open(path);
-      expect(reopened.wallet.latestCheckpoint().height, 0);
-      reopened.close();
+      final after = reopened.wallet.latestCheckpoint();
+      try {
+        expect(after.height, height);
+      } finally {
+        after.hash.dispose();
+        reopened.close();
+      }
       completed(await sync.execute(descriptor));
+      expect(revisions.record(descriptor.key)?.state.syncFailed, isFalse);
     });
 
     test(
@@ -1382,15 +2116,16 @@ void main() {
         final result = await sync.execute(descriptor, discover: true);
         if (scenario == 'scanFails') {
           expect(result, isA<Err<SyncCompletion, SyncFailure>>());
-          // The failed pass publishes no success: the writer conservatively
-          // invalidates the revision, and nothing it fetched was persisted.
+          // The second fetch failed before any native mutation. Writer
+          // admission records the failure, but there is no new native stamp.
           final after = await read();
           expect(after.stale, isTrue);
+          expect(after.revision, before.revision);
           expect(
             after.wallet.getTx(txid: bdk.Txid.fromString(hex: aId)),
             isNull,
           );
-          // The gate stays closed after the failed pass.
+          // No evidence from the first update leaked through the failed pass.
           expect(
             await gate.check(descriptor.key),
             BitcoinSpendStatus.unavailable,
@@ -1473,12 +2208,32 @@ void main() {
       }
     });
 
-    test('missing native store is not created', () async {
-      File(path).deleteSync();
-      final result = await sync.execute(descriptor);
-      expect(result, isA<Err<SyncCompletion, SyncFailure>>());
-      expect(File(path).existsSync(), isFalse);
-    });
+    test(
+      'missing native store is not created or recorded as a failed sync',
+      () async {
+        await fixture.load('S10-no-change', 0);
+        final before = completed(await sync.execute(descriptor));
+        final revisions = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        File(path).deleteSync();
+        final result = await sync.execute(descriptor);
+        expect(
+          result,
+          isA<Err<SyncCompletion, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncNotFoundFailure>(),
+          ),
+        );
+        expect(File(path).existsSync(), isFalse);
+        final after = revisions.record(descriptor.key);
+        expect(after?.state.stamp, before.revision);
+        expect(after?.state.syncFailed, isFalse);
+        expect(after?.intent, isNull);
+      },
+    );
 
     test('corrupted prefill sidecar does not change sync outcome', () async {
       await fixture.load('S1-reorg-reconfirmed', 0);
@@ -1713,6 +2468,221 @@ void main() {
         test('a pass that sees the tracked spend admits spending', () async {
           await targetedPass(own());
           expect(await status(), BitcoinSpendStatus.ready);
+        });
+
+        test(
+          'a failed whole-wallet fetch withdraws prior spend evidence',
+          () async {
+            final before = completed(await sync.execute(descriptor));
+            expect(await status(), BitcoinSpendStatus.ready);
+            final revisions = RevisionStoreDatasource.openExisting(
+              revisionStorePath(dir.path),
+            );
+            addTearDown(revisions.close);
+            final gate = SpendGateStoreDatasource.openExisting(
+              spendGateStorePath(dir.path),
+            );
+            addTearDown(gate.close);
+            expect(gate.isObserved(descriptor.key, txid), isTrue);
+            await fixture.failHistoriesAfter(0);
+            try {
+              expect(
+                await sync.execute(descriptor),
+                isA<Err<SyncCompletion, SyncFailure>>().having(
+                  (result) => result.failure,
+                  'failure',
+                  isA<SyncConnectionFailure>(),
+                ),
+              );
+              final failed = revisions.record(descriptor.key);
+              expect(failed?.intent, isNull);
+              expect(failed?.state.stamp, before.revision);
+              expect(failed?.state.syncFailed, isTrue);
+              expect(gate.isObserved(descriptor.key, txid), isFalse);
+              expect(await status(), BitcoinSpendStatus.unavailable);
+            } finally {
+              await fixture.failHistoriesAfter(null);
+            }
+            await fixture.confirmBroadcast(txid);
+            completed(await sync.execute(descriptor));
+            expect(await status(), BitcoinSpendStatus.ready);
+          },
+        );
+
+        for (final scenario in ['released', 'exhausted', 'finish']) {
+          test(
+            'revision contention during $scenario does not replay native apply',
+            () async {
+              final before =
+                  completed(await sync.execute(descriptor)).revision ??
+                  fail('missing revision');
+              expect(await status(), BitcoinSpendStatus.ready);
+              final metadata = revisionStorePath(dir.path);
+              final revisions = RevisionStoreDatasource.openExisting(metadata);
+              addTearDown(revisions.close);
+              final reader = SqliteWalletRevisionReader(revisions);
+              addTearDown(reader.close);
+              final writer = WriterSession.worker(
+                documentsDirectory: dir.path,
+                revisions: revisions,
+                reader: reader,
+                sessions: SdkWriteSessions(dir.path),
+                descriptor: descriptor,
+                diagnostics: (_, _) {},
+                leaseScope: LeaseScope.compute,
+              );
+              final gate = SpendGateStoreDatasource.openExisting(
+                spendGateStorePath(dir.path),
+              );
+              addTearDown(gate.close);
+              expect(gate.isObserved(descriptor.key, txid), isTrue);
+              await fixture.advanceTip();
+              final client = BdkElectrumDatasource.connect(
+                WalletConnection(
+                  url: fixture.url,
+                  timeout: const Duration(seconds: 5),
+                  retry: 0,
+                  stopGap: 20,
+                  validateDomain: false,
+                ),
+              );
+              addTearDown(client.dispose);
+              final source = _Wallet.open(path);
+              final bdk.Update update;
+              try {
+                update = client.syncRevealedScripts(
+                  source.wallet,
+                  batchSize: 50,
+                );
+              } finally {
+                source.close();
+              }
+              addTearDown(update.dispose);
+              final blocker = sqlite3.open(metadata);
+              addTearDown(blocker.close);
+              var persists = 0;
+              var intents = 0;
+              revisions.onPendingWrite = (_) => intents++;
+              if (scenario != 'finish') blocker.execute('BEGIN IMMEDIATE');
+              final passing = writer.sync(
+                descriptor.key,
+                expectedGeneration: before.generation,
+                operation: _ApplyFixtureUpdate(() {
+                  expect(
+                    revisions.record(descriptor.key)?.intent,
+                    WriteIntent.sync,
+                  );
+                  final store = _Wallet.open(path);
+                  try {
+                    store.wallet.applyUpdate(update: update);
+                    expect(
+                      store.wallet.persist(persister: store.persister),
+                      isTrue,
+                    );
+                    persists++;
+                  } finally {
+                    store.close();
+                  }
+                  if (scenario == 'finish') blocker.execute('BEGIN IMMEDIATE');
+                }),
+              );
+              if (scenario == 'released') {
+                // The same isolate cannot release this holder until the writer
+                // yields after the first busy INSERT.
+                await Future<void>.delayed(const Duration(milliseconds: 100));
+                expect(persists, 0);
+                expect(intents, 0);
+                expect(revisions.record(descriptor.key)?.intent, isNull);
+                blocker.execute('ROLLBACK');
+              }
+              final result = await passing;
+              if (scenario != 'released') blocker.execute('ROLLBACK');
+              expect(gate.tracked(descriptor), [txid]);
+              expect(gate.isObserved(descriptor.key, txid), isFalse);
+              final after = revisions.record(descriptor.key);
+              if (scenario == 'released') {
+                expect(result, isA<Ok<WriterOutcome, SyncFailure>>());
+                expect(after?.state.stamp.revision, before.revision + 1);
+                expect(after?.intent, isNull);
+                expect(intents, 1);
+                expect(persists, 1);
+                return;
+              }
+              expect(
+                result,
+                isA<Err<WriterOutcome, SyncFailure>>().having(
+                  (result) => result.failure,
+                  'failure',
+                  isA<SyncBusyFailure>(),
+                ),
+              );
+              expect(after?.state.stamp, before);
+              if (scenario == 'exhausted') {
+                expect(after?.intent, isNull);
+                expect(intents, 0);
+                expect(persists, 0);
+                return;
+              }
+              expect(after?.intent, WriteIntent.sync);
+              expect(persists, 1);
+              expect(await status(), isNot(BitcoinSpendStatus.ready));
+              final recovered = await writer.prepareSync(
+                descriptor.key,
+                expectedGeneration: before.generation,
+                reconcile: true,
+                prepare: (_, record) async => record,
+              );
+              expect(recovered, isA<Ok<RevisionRecord, SyncFailure>>());
+              expect(revisions.record(descriptor.key)?.intent, isNull);
+              expect(
+                revisions.record(descriptor.key)?.state.stamp.revision,
+                before.revision + 1,
+              );
+              expect(persists, 1);
+              expect(gate.isObserved(descriptor.key, txid), isFalse);
+            },
+          );
+        }
+
+        test('a failed native open invalidates prior spend evidence', () async {
+          final before = completed(await sync.execute(descriptor));
+          expect(await status(), BitcoinSpendStatus.ready);
+          final revisions = RevisionStoreDatasource.openExisting(
+            revisionStorePath(dir.path),
+          );
+          addTearDown(revisions.close);
+          final gate = SpendGateStoreDatasource.openExisting(
+            spendGateStorePath(dir.path),
+          );
+          addTearDown(gate.close);
+          expect(gate.isObserved(descriptor.key, txid), isTrue);
+          await fixture.requests();
+
+          // Keep the installed wallet path and revision intact, but make the
+          // BDK persister fail to load its SQLite database.
+          const corrupt = 'not a SQLite wallet';
+          File(path).writeAsStringSync(corrupt, flush: true);
+          expect(
+            await sync.execute(descriptor),
+            isA<Err<SyncCompletion, SyncFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<SyncStorageFailure>(),
+            ),
+          );
+          final failed = revisions.record(descriptor.key);
+          expect(failed?.intent, isNull);
+          expect(failed?.state.lifecycle, WalletLifecycle.active);
+          expect(failed?.state.stamp, before.revision);
+          expect(failed?.state.syncFailed, isTrue);
+          expect(gate.tracked(descriptor), contains(txid));
+          expect(gate.isObserved(descriptor.key, txid), isFalse);
+          expect(await status(), isNot(BitcoinSpendStatus.ready));
+          expect(File(path).readAsStringSync(), corrupt);
+          expect(
+            (await fixture.requests()).counts,
+            isNot(contains('blockchain.scripthash.get_history')),
+          );
         });
 
         test('a pass over other scripts keeps the spend observed', () async {
@@ -1992,7 +2962,7 @@ void main() {
       );
 
       test(
-        'a wallet that never scanned is deferred, never initialized',
+        'a targeted pass defers an installed wallet without marking it stale',
         () async {
           final phase = await fixture.load('S1-reorg-reconfirmed', 0);
           await fixture.requests();
@@ -2006,6 +2976,26 @@ void main() {
             installed.close();
           }
 
+          final revisions = RevisionStoreDatasource.openExisting(
+            revisionStorePath(dir.path),
+          );
+          addTearDown(revisions.close);
+          final reader = SqliteWalletRevisionReader(revisions);
+          addTearDown(reader.close);
+          final writer = NativeWalletWriterRepository(
+            documentsDirectory: dir.path,
+            revisions: revisions,
+            reader: reader,
+            catalog: SingleWalletCatalog(descriptor),
+            reservedAddresses: NoReservedAddresses(),
+          );
+          final adopted = await writer.create(
+            descriptor.key,
+            expectedGeneration: 0,
+            existingOnly: true,
+          );
+          expect(adopted, isA<Ok<WriterOutcome, SyncFailure>>());
+          final before = revisions.record(descriptor.key)?.state.stamp;
           final result = await sync.execute(
             descriptor,
             targets: [
@@ -2020,6 +3010,10 @@ void main() {
             (result as Err<SyncCompletion, SyncFailure>).failure,
             isA<SyncInitialScanRequiredFailure>(),
           );
+          final after = revisions.record(descriptor.key);
+          expect(after?.state.stamp, before);
+          expect(after?.state.syncFailed, isFalse);
+          expect(after?.intent, isNull);
           final requests = await fixture.requests();
           expect(
             requests.counts.containsKey('blockchain.scripthash.get_history'),

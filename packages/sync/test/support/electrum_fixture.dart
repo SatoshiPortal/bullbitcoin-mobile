@@ -62,6 +62,30 @@ final class ElectrumFixture {
     );
   }
 
+  /// Pauses exactly one history response, after the client sent the request.
+  /// Probe pings and other sockets (e.g. broadcast) are never paused.
+  Future<({Future<void> reached, Future<void> Function() resume})>
+  pauseNextHistory() async {
+    final reached = ReceivePort();
+    final waiting = reached.isEmpty.then<void>((_) {});
+    try {
+      await _call(['pauseNextHistory', reached.sendPort]);
+    } on Object {
+      reached.close();
+      rethrow;
+    }
+    return (
+      reached: waiting,
+      resume: () async {
+        try {
+          await _call(['resumeHistory']);
+        } finally {
+          reached.close();
+        }
+      },
+    );
+  }
+
   Future<FixtureRequests> requests() async {
     final reply = await _call(['requests']) as List;
     return (
@@ -119,24 +143,57 @@ final class ElectrumFixture {
   static Future<void> _serve(List<Object?> args) async {
     final ready = args[0] as SendPort;
     final chain = _Chain((args[1] as Map).cast<String, String>());
+    SendPort? historyReached;
+    Completer<void>? historyRelease;
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((socket) {
       // A client may drop the connection after an error reply; that must not
       // kill the fixture isolate.
       socket.done.catchError((_) {});
-      utf8.decoder.bind(socket).transform(const LineSplitter()).listen((line) {
-        final request = jsonDecode(line);
-        final response = request is List
-            ? request.map((r) => chain.answer(r as Map)).toList()
-            : chain.answer(request as Map);
-        socket.write('${jsonEncode(response)}\n');
-      }, onError: (_) => socket.destroy());
+      utf8.decoder
+          .bind(socket)
+          .transform(const LineSplitter())
+          .asyncMap((line) async {
+            final request = jsonDecode(line);
+            final requests = request is List ? request : [request];
+            if (historyReached case final reached?) {
+              if (requests.any(
+                (request) =>
+                    (request as Map)['method'] ==
+                    'blockchain.scripthash.get_history',
+              )) {
+                historyReached = null;
+                final release = historyRelease;
+                reached.send(null);
+                await release?.future;
+              }
+            }
+            final response = request is List
+                ? request.map((r) => chain.answer(r as Map)).toList()
+                : chain.answer(request as Map);
+            socket.write('${jsonEncode(response)}\n');
+          })
+          .listen((_) {}, onError: (_) => socket.destroy());
     });
     final commands = ReceivePort();
     commands.listen((message) {
       final command = message as List;
       final reply = command.last as SendPort;
       try {
+        if (command[0] == 'pauseNextHistory') {
+          if (historyRelease != null) throw StateError('already paused');
+          historyReached = command[1] as SendPort;
+          historyRelease = Completer<void>();
+          reply.send(null);
+          return;
+        }
+        if (command[0] == 'resumeHistory') {
+          historyReached = null;
+          historyRelease?.complete();
+          historyRelease = null;
+          reply.send(null);
+          return;
+        }
         reply.send(switch (command[0]) {
           'load' => chain.load(command[1] as String, command[2] as int),
           'requests' => chain.takeRequests(),

@@ -204,6 +204,48 @@ Object sync(lwk.Wallet wallet) => wallet.sync_;
     },
   );
 
+  group('detached Liquid scan', () {
+    for (final (kind, expression) in [
+      ('direct_call', 'wallet.applyScan(state: state)'),
+      ('tear_off', 'wallet.applyScan'),
+    ]) {
+      test('applyScan $kind is restricted to the writer', () async {
+        const writer = 'packages/sync/lib/src/data/write/sync/liquid_sync.dart';
+        final source =
+            '''
+import 'package:rust_bindings/lwk.dart' as lwk;
+Object apply(lwk.Wallet wallet, lwk.LiquidScanState state) => $expression;
+''';
+        for (final path in ['lib/consumer.dart', snapshotModule]) {
+          expect(
+            await inspect('apply_scan_$kind', source, path: path),
+            contains(endsWith('#Wallet.applyScan')),
+            reason: path,
+          );
+        }
+        expect(
+          await inspect('apply_scan_$kind', source, path: writer),
+          isEmpty,
+        );
+      });
+    }
+
+    test('openExisting has the same hydration scope as init', () async {
+      const source = '''
+import 'package:rust_bindings/lwk.dart' as lwk;
+final reopen = lwk.Wallet.openExisting;
+''';
+      expect(
+        await inspect('open_existing', source),
+        contains(endsWith('#Wallet.openExisting')),
+      );
+      expect(
+        await inspect('open_existing', source, path: snapshotModule),
+        isEmpty,
+      );
+    });
+  });
+
   test('the writer is privileged, other package code is not', () async {
     const source =
         "import 'package:rust_bindings/lwk.dart' as lwk; final init = lwk.Wallet.init;";
