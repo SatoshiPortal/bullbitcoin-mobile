@@ -128,6 +128,8 @@ Wallet
 |-- coins
 |   |-- now -> WalletCoins
 |   |-- watch() -> Stream<WalletValue<CoinList>>
+|   |-- spendable() -> CoinList
+|   |-- frozen() -> CoinList
 |   |-- freeze(outpoint) -> PolicyRevision
 |   `-- unfreeze(outpoint) -> PolicyRevision
 |-- history -> Observed<WalletValue<ChainTransactionList>>
@@ -141,8 +143,7 @@ Wallet
 |-- load() -> WalletRevision
 |-- ownership() -> OwnershipIndex
 |-- unspent() -> CoinList
-|-- readExactOwnership() -> OwnershipIndex
-`-- readExactUnspent() -> CoinList
+`-- readExactOwnership() -> OwnershipIndex
 ```
 
 ```text
