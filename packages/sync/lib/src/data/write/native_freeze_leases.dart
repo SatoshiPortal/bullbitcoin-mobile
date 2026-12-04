@@ -62,7 +62,7 @@ final class NativeFreezeLeases implements FreezeLeases {
     required FreezeAuthority authority,
     required Future<Result<T, SyncFailure>> Function(Set<Outpoint>) relay,
   }) async {
-    var admitted = false;
+    var relayStarted = false;
     try {
       return await _hold(
         origins: const {},
@@ -74,9 +74,10 @@ final class NativeFreezeLeases implements FreezeLeases {
           ) async {
             final locks = await held.readLocks();
             release();
+            // The held stores are no longer usable after releasing their leases.
             if (locks case Err(:final failure)) return Err(failure);
             final native = (locks as Ok<Set<Outpoint>, SyncFailure>).value;
-            admitted = true;
+            relayStarted = true;
             return relay({...labels, ...native});
           });
           return switch (guarded) {
@@ -86,7 +87,8 @@ final class NativeFreezeLeases implements FreezeLeases {
         },
       );
     } on Exception {
-      if (admitted) rethrow;
+      // Admission exceptions are storage failures. Once the relay starts, propagate its exceptions without claiming the send was refused.
+      if (relayStarted) rethrow;
       return const Err(SyncStorageFailure());
     }
   }

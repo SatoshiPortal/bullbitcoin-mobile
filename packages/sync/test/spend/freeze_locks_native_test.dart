@@ -521,6 +521,47 @@ void main() {
     expect(followingGuardRan, isTrue);
   });
 
+  test('raw relay exceptions propagate after leases are released', () async {
+    await open(wallets: [first, second]);
+    final failure = Exception('relay outcome unknown');
+    await expectLater(
+      stores.guardRawBitcoinRelay<void>(BitcoinNetwork.regtest, (_) async {
+        for (final wallet in [first, second]) {
+          ok(WriterLock.acquire(dir.path, wallet.key)).release();
+        }
+        throw failure;
+      }),
+      throwsA(same(failure)),
+    );
+    ok(await stores.freezes.guard((_) {}));
+  });
+
+  test('raw relay refuses a busy later lease and releases the first', () async {
+    await open(wallets: [first, second]);
+    final ordered = [first, second]
+      ..sort(
+        (a, b) => nativeWalletStoragePath(
+          dir.path,
+          a.key,
+        ).compareTo(nativeWalletStoragePath(dir.path, b.key)),
+      );
+    final later = ok(WriterLock.acquire(dir.path, ordered.last.key));
+    try {
+      expect(
+        err(
+          await stores.guardRawBitcoinRelay<void>(
+            BitcoinNetwork.regtest,
+            (_) async => fail('A required writer lease was busy'),
+          ),
+        ),
+        isA<SyncBusyFailure>(),
+      );
+      ok(WriterLock.acquire(dir.path, ordered.first.key)).release();
+    } finally {
+      later.release();
+    }
+  });
+
   test(
     'raw relay guard fails closed if either freeze store is unreadable',
     () async {
