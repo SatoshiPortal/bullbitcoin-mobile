@@ -13,6 +13,7 @@ import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/write.dart';
 import 'package:transactions/testing.dart';
@@ -142,9 +143,10 @@ void main() {
   late PayjoinWalletPort walletPort;
   late BitcoinCoin frozen;
   late BitcoinCoin free;
+  late Directory root;
 
   setUp(() async {
-    final root = await Directory.systemTemp.createTemp('payjoin-sync-freeze-');
+    root = await Directory.systemTemp.createTemp('payjoin-sync-freeze-');
     addTearDown(() => root.delete(recursive: true));
     final vector = regtestDescriptor();
     descriptor = BitcoinWalletDescriptor(
@@ -289,54 +291,87 @@ void main() {
     expect(reservations.held.single.outpoint, free.outpoint);
   });
 
-  test(
-    'mounted Payjoin receiver raw fallback never relays a frozen outpoint',
-    () async {
-      final locator = GetIt.asNewInstance();
-      addTearDown(locator.reset);
-      locator.registerSingleton(runtime);
-      locator.registerSingleton(
-        BroadcastObservationFollowUp(
-          spendStatus: (_) => fail('Unexpected PSBT spend check'),
-          pollWallet: (_, {required isActive}) => fail('Unexpected PSBT poll'),
-        ),
-        dispose: (followUp) => followUp.dispose(),
+  Future<void> checkMountedFallback({required bool loseLabel}) async {
+    final locator = GetIt.asNewInstance();
+    addTearDown(locator.reset);
+    locator.registerSingleton(runtime);
+    locator.registerSingleton(
+      BroadcastObservationFollowUp(
+        spendStatus: (_) => fail('Unexpected PSBT spend check'),
+        pollWallet: (_, {required isActive}) => fail('Unexpected PSBT poll'),
+      ),
+      dispose: (followUp) => followUp.dispose(),
+    );
+    locator.registerLazySingleton<RuntimeAdmission>(
+      () => throw StateError('Payjoin storage is outside this fixture'),
+    );
+    PayjoinBlockchainPort? composed;
+    mountPayjoin(
+      locator,
+      startRecovery: false,
+      onBlockchainComposed: (port) => composed = port,
+    );
+    expect(
+      await locator<PayjoinLifecycle>().resume(),
+      isA<Err<void, PayjoinFailure>>(),
+    );
+    final port = composed ?? fail('Mount did not compose its blockchain port');
+    if (loseLabel) {
+      // The coin is now known to BDK, so the freeze persists an actual
+      // native lock. Remove only the label and do not reopen the wallet
+      // before relaying: wallet adoption could restore the missing label.
+      _value(await runtime.freezeWalletOutpoints(_key, [frozen.outpoint]));
+      final db = sqlite3.open(
+        nativeWalletStoragePath(root.path, _key),
+        mode: OpenMode.readOnly,
       );
-      locator.registerLazySingleton<RuntimeAdmission>(
-        () => throw StateError('Payjoin storage is outside this fixture'),
-      );
-      PayjoinBlockchainPort? composed;
-      mountPayjoin(
-        locator,
-        startRecovery: false,
-        onBlockchainComposed: (port) => composed = port,
-      );
-      expect(
-        await locator<PayjoinLifecycle>().resume(),
-        isA<Err<void, PayjoinFailure>>(),
-      );
-      final port =
-          composed ?? fail('Mount did not compose its blockchain port');
-      await server.requests();
-      await expectLater(
-        port.broadcastTransaction(
-          network: _network,
-          transaction: _fallbackBytes(frozen.outpoint),
-        ),
-        throwsA(isA<PayjoinSpendBlockedException>()),
-      );
-      expect(
-        (await server.requests()).counts['blockchain.transaction.broadcast'],
-        isNull,
-      );
+      try {
+        expect(
+          db.select('SELECT * FROM bdk_wallet_locked_outpoints'),
+          hasLength(1),
+        );
+      } finally {
+        db.close();
+      }
+      _value(await freezes.unfreeze([frozen.outpoint]));
+      expect(_value(await freezes.readAll()), isEmpty);
+    }
+    await server.requests();
+    Exception? refusal;
+    try {
       await port.broadcastTransaction(
         network: _network,
-        transaction: _fallbackBytes(free.outpoint),
+        transaction: _fallbackBytes(frozen.outpoint),
       );
-      expect(
-        (await server.requests()).counts['blockchain.transaction.broadcast'],
-        1,
-      );
-    },
+    } on Exception catch (error) {
+      refusal = error;
+    }
+    final blockedRelays =
+        (await server.requests()).counts['blockchain.transaction.broadcast'] ??
+        0;
+    await port.broadcastTransaction(
+      network: _network,
+      transaction: _fallbackBytes(free.outpoint),
+    );
+    expect(
+      (await server.requests()).counts['blockchain.transaction.broadcast'],
+      1,
+    );
+    expect(
+      (
+        refusal is PayjoinSpendBlockedException ? refusal.busy : null,
+        blockedRelays,
+      ),
+      (false, 0),
+    );
+  }
+
+  test(
+    'mounted Payjoin receiver raw fallback never relays a frozen outpoint',
+    () => checkMountedFallback(loseLabel: false),
+  );
+  test(
+    'mounted Payjoin receiver raw fallback refuses a native-only frozen outpoint',
+    () => checkMountedFallback(loseLabel: true),
   );
 }

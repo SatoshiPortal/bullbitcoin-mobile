@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:transactions/testing.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,35 @@ void main() {
     List<int> bytes, {
     required BitcoinNetwork network,
   }) => fail('Unexpected raw relay');
+
+  test(
+    'a busy raw relay admission is a typed refusal without adapter retry',
+    () async {
+      var attempts = 0;
+      final adapter = AppPayjoinBlockchainAdapter(
+        (_, _, {required network, built, owner, replacing}) =>
+            fail('Unexpected signed spend'),
+        broadcastImportedBitcoin: (_, {required network}) async {
+          attempts++;
+          return const Err(SyncBusyFailure());
+        },
+      );
+      await expectLater(
+        adapter.broadcastTransaction(
+          network: BitcoinNetwork.testnet,
+          transaction: Uint8List(0),
+        ),
+        throwsA(
+          isA<PayjoinSpendBlockedException>().having(
+            (refusal) => refusal.busy,
+            'busy',
+            isTrue,
+          ),
+        ),
+      );
+      expect(attempts, 1);
+    },
+  );
 
   Future<void> broadcast(Result<SpendReceipt, SyncFailure> outcome) =>
       AppPayjoinBlockchainAdapter(

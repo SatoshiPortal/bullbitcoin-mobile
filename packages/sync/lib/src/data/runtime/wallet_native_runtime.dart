@@ -12,7 +12,6 @@ import '../../../inventory.dart';
 import '../../../sync.dart' hide Wallet;
 import '../../../sync.dart' as sync show Wallet;
 import '../../../write.dart';
-import '../freeze_authority.dart';
 import '../input_reservations.dart';
 import '../../public/sync.dart' show SyncForegroundStores;
 import 'foreground_lifetime.dart';
@@ -423,30 +422,19 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     } on FormatException {
       return const Err(SyncInvalidTransactionFailure());
     }
-    final opened = await _result(() async => (await _services).stores.freezes);
-    final FreezeAuthority freezes;
-    switch (opened) {
-      case Ok(:final value):
-        freezes = value;
-      case Err(:final failure):
-        return Err(failure);
-    }
-    return switch (await freezes.guard((frozen) async {
-      final blocked = transaction.inputs.where(frozen.contains).toSet();
-      if (blocked.isNotEmpty) {
-        return Err<String, SyncFailure>(
-          SyncProtectedInputsFailure(frozen: blocked),
+    return _withScopedServices(
+      (services) => services.stores.guardRawBitcoinRelay(network, (frozen) {
+        final blocked = transaction.inputs.where(frozen.contains).toSet();
+        if (blocked.isNotEmpty) {
+          return Future.value(Err(SyncProtectedInputsFailure(frozen: blocked)));
+        }
+        return broadcastBitcoinTransaction(
+          transaction.bytes,
+          network: network,
+          connections: _connections,
         );
-      }
-      return broadcastBitcoinTransaction(
-        transaction.bytes,
-        network: network,
-        connections: _connections,
-      );
-    })) {
-      Ok(:final value) => value,
-      Err(:final failure) => Err(failure),
-    };
+      }),
+    );
   }
 
   /// Broadcasts a spend that already carries its original wallet generation.

@@ -50,6 +50,9 @@ final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
     if (result case Err(failure: SyncProtectedInputsFailure())) {
       throw const PayjoinSpendBlockedException(busy: false);
     }
+    if (result case Err(failure: SyncBusyFailure())) {
+      throw const PayjoinSpendBlockedException(busy: true);
+    }
     if (result case Err(:final failure)) {
       throw Exception('Payjoin raw broadcast failed: ${failure.logCode}');
     }

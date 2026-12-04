@@ -48,6 +48,58 @@ final class NativeFreezeLeases implements FreezeLeases {
     required bool exhaustive,
     required Future<Result<T, SyncFailure>> Function(HeldFreezeStores held)
     body,
+  }) => _hold(
+    origins: origins,
+    exhaustive: exhaustive,
+    body: (held, _) => body(held),
+  );
+
+  /// Raw Bitcoin relay has no source wallet. Read every authorized store on
+  /// its network, under ordered leases and the freeze queue. Drop the leases
+  /// before relay, while the queue still excludes any freeze change.
+  Future<Result<T, SyncFailure>> guardRelay<T>({
+    required BitcoinNetwork network,
+    required FreezeAuthority authority,
+    required Future<Result<T, SyncFailure>> Function(Set<Outpoint>) relay,
+  }) async {
+    var admitted = false;
+    try {
+      return await _hold(
+        origins: const {},
+        exhaustive: true,
+        network: network,
+        body: (held, release) async {
+          final guarded = await authority.guard<Result<T, SyncFailure>>((
+            labels,
+          ) async {
+            final locks = await held.readLocks();
+            release();
+            if (locks case Err(:final failure)) return Err(failure);
+            final native = (locks as Ok<Set<Outpoint>, SyncFailure>).value;
+            admitted = true;
+            return relay({...labels, ...native});
+          });
+          return switch (guarded) {
+            Ok(:final value) => value,
+            Err(:final failure) => Err(failure),
+          };
+        },
+      );
+    } on Exception {
+      if (admitted) rethrow;
+      return const Err(SyncStorageFailure());
+    }
+  }
+
+  Future<Result<T, SyncFailure>> _hold<T>({
+    required Set<String> origins,
+    required bool exhaustive,
+    BitcoinNetwork? network,
+    required Future<Result<T, SyncFailure>> Function(
+      _HeldStores held,
+      void Function() release,
+    )
+    body,
   }) async {
     if (_closed()) return const Err(SyncClosedFailure());
     final listed = await _catalog.list();
@@ -56,20 +108,27 @@ final class NativeFreezeLeases implements FreezeLeases {
     for (final descriptor
         in (listed as Ok<List<PublicWalletDescriptor>, SyncFailure>).value) {
       if (descriptor is! BitcoinWalletDescriptor ||
-          descriptor.key.network is! BitcoinNetwork) {
+          descriptor.key.network is! BitcoinNetwork ||
+          (network != null && descriptor.key.network != network)) {
         continue;
       }
       switch (writerLockPath(_session.documentsDirectory, descriptor.key)) {
         case Ok(:final value):
           wallets.add((value, descriptor));
-        case Err():
-          continue;
+        case Err(:final failure):
+          if (network != null) return Err(failure);
       }
     }
     // One lease per physical store, in a single global order.
     wallets.sort((a, b) => a.$1.compareTo(b.$1));
     final held = <_Held>[];
     final leases = <WriterLock>[];
+    void release() {
+      while (leases.isNotEmpty) {
+        leases.removeLast().release();
+      }
+    }
+
     try {
       String? previous;
       for (final (path, descriptor) in wallets) {
@@ -126,11 +185,12 @@ final class NativeFreezeLeases implements FreezeLeases {
         }
         held.add(_Held(descriptor, record, required: required));
       }
-      return await body(_HeldStores(held, _session, _revisions, _natives));
+      return await body(
+        _HeldStores(held, _session, _revisions, _natives),
+        release,
+      );
     } finally {
-      for (final lease in leases.reversed) {
-        lease.release();
-      }
+      release();
     }
   }
 
@@ -155,6 +215,23 @@ final class _HeldStores implements HeldFreezeStores {
   final NativeSpendSessions _natives;
 
   _HeldStores(this._stores, this._session, this._revisions, this._natives);
+
+  Future<Result<Set<Outpoint>, SyncFailure>> readLocks() async {
+    final locks = <Outpoint>{};
+    for (final store in _stores) {
+      try {
+        final native = await _natives.bitcoin(store.descriptor);
+        try {
+          locks.addAll(native.lockedOutpoints());
+        } finally {
+          native.close();
+        }
+      } on NativeStoreMissing {
+        return const Err(SyncNotFoundFailure());
+      }
+    }
+    return Ok(locks);
+  }
 
   @override
   Future<Result<void, SyncFailure>> lock(Set<Outpoint> outpoints) =>
