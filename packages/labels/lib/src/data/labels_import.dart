@@ -263,7 +263,7 @@ final class _PreparedLabels implements PreparedOwner {
       'SELECT $_labelColumns FROM labels ORDER BY $_labelColumns',
     )) {
       final origin = row['origin'];
-      if (origin == null || origin == '' || _isAdmitted(partition, origin)) {
+      if (origin == null || _isAdmitted(partition, origin)) {
         // The destination stores an unattributed origin as '' (never NULL).
         selection.rows.add([
           for (final entry in row.entries)
