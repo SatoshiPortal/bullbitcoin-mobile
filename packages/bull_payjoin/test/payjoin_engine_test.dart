@@ -15,6 +15,7 @@ import 'package:bull_payjoin/src/engine/payjoin_engine.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:payjoin/payjoin.dart' show OhttpKeys;
@@ -2619,6 +2620,95 @@ void main() {
     await engine.resumePayjoinsOnStartup();
 
     verify(() => pdk.startListeningForProposal(model)).called(1);
+  });
+
+  test('startup watches and reconciles a finalized proposal after fallback refusal', () async {
+    final txId = psbtTxId(oneInputPsbt);
+    final journal = InMemoryJsonReceiverSessionPersister()
+      ..save(jsonEncode({'FinalizedProposal': oneInputPsbt}));
+    final model = receiver(
+      id: 'resume-finalized-refusal',
+      originalTransaction: originalBody,
+      originalTransactionId: bodyTxId(originalBody),
+      proposalPsbt: oneInputPsbt,
+      transactionId: txId,
+    ).copyWith(receiver: journal.toJson());
+    await local.storeReceiver(model);
+    expect(model.isExpiryTimePassed, isFalse);
+    await engine.dispose();
+
+    final dio = Dio();
+    addTearDown(() => dio.close(force: true));
+    final datasource = PdkPayjoinDatasource(
+      dio: dio,
+      codec: const TestPayjoinCodec(),
+      log: PayjoinLogger(logs),
+    );
+    engine = PayjoinRepositoryImpl(
+      codec: const TestPayjoinCodec(),
+      localPayjoinDatasource: local,
+      pdkPayjoinDatasource: datasource,
+      log: PayjoinLogger(logs),
+      wallet: wallet,
+      blockchain: blockchain,
+      transactions: transactions,
+      policy: policy,
+      labels: labels,
+    );
+    expect(datasource.receiverProposalNeedsFallback(model), isTrue);
+    when(
+      () => blockchain.broadcastTransaction(
+        network: model.network,
+        transaction: any(named: 'transaction'),
+      ),
+    ).thenThrow(const PayjoinSpendBlockedException(busy: false));
+    when(
+      () => labels.labelTransaction(
+        walletId: model.walletId,
+        transactionId: txId,
+      ),
+    ).thenAnswer((_) async {});
+    final walletEvents = StreamController<void>.broadcast();
+    addTearDown(walletEvents.close);
+    when(() => transactions.watchWallet(model.walletId))
+        .thenAnswer((_) => walletEvents.stream);
+    var proposalPresent = false;
+    stubPresence((observed) => proposalPresent && observed == txId);
+
+    await engine.resumePayjoinsOnStartup();
+
+    verify(
+      () => blockchain.broadcastTransaction(
+        network: model.network,
+        transaction: any(named: 'transaction'),
+      ),
+    ).called(1);
+    final pending = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
+    expect(pending?.proposalPsbt, oneInputPsbt);
+    expect(pending?.isCompleted, isFalse);
+    expect(pending?.isAborted, isFalse);
+    expect(logs.withCode(PayjoinLogCode.fallbackBroadcast), isEmpty);
+    verify(() => transactions.watchWallet(model.walletId)).called(2);
+    expect(logs.withCode(PayjoinLogCode.storageFailure), isEmpty);
+
+    final completed = engine.payjoinStream.firstWhere(
+      (session) =>
+          session.id == model.id &&
+          session.status == internal.PayjoinStatus.completed,
+    );
+    proposalPresent = true;
+    walletEvents.add(null);
+    await completed.timeout(const Duration(seconds: 5));
+    final settled = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
+    expect(settled?.isCompleted, isTrue);
+    expect(settled?.isAborted, isFalse);
+    expect(settled?.txId, txId);
   });
 
   test('startup removes idle receivers while policy is disabled', () async {

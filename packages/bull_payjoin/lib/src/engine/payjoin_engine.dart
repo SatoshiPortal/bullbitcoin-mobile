@@ -2564,7 +2564,13 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
                 !_pdkPayjoinDatasource.receiverProposalNeedsFallback(fresh)) {
               return;
             }
-            final result = await _broadcastOriginalWithRetry(fresh.toEntity());
+            final Payjoin? result;
+            try {
+              result = await _broadcastOriginalWithRetry(fresh.toEntity());
+            } on api.PayjoinSpendBlockedException {
+              if (!_disposed) _watchCommittedReceiver(fresh);
+              return;
+            }
             if (result != null) {
               _payjoinStreamController.add(result);
             } else {
