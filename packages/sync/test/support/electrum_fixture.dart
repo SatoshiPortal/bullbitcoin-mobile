@@ -104,6 +104,11 @@ final class ElectrumFixture {
     await _call(['advanceTip']);
   }
 
+  /// Installs [txids] at the next scan boundary, after [scans] more tip reads.
+  Future<void> replaceMempoolAfterScans(int scans, List<String> txids) async {
+    await _call(['replaceMempoolAfterScans', scans, txids]);
+  }
+
   /// Sets broadcast visibility to [visible] once [histories] further
   /// script-history requests were answered, so one sync pass can see the
   /// broadcasts in its first requests only, or in its last ones only.
@@ -199,6 +204,10 @@ final class ElectrumFixture {
           'requests' => chain.takeRequests(),
           'broadcastVisibility' => chain.exposeBroadcasts(command[1] as bool),
           'advanceTip' => chain.advanceTip(),
+          'replaceMempoolAfterScans' => chain.replaceMempoolAfterScans(
+            command[1] as int,
+            (command[2] as List).cast<String>(),
+          ),
           'exposeAfterHistories' => chain.exposeAfterHistories(
             command[1] as int,
             command[2] as bool,
@@ -248,6 +257,12 @@ final class _Chain {
   int? _exposeAfter;
   bool _exposeTo = false;
   int? _failAfter;
+  ({int remaining, List<String> txids})? _mempoolChange;
+
+  bool replaceMempoolAfterScans(int scans, List<String> txids) {
+    _mempoolChange = (remaining: scans, txids: txids);
+    return true;
+  }
 
   bool exposeAfterHistories(int histories, bool visible) {
     _histories = 0;
@@ -330,6 +345,14 @@ final class _Chain {
       case 'server.ping':
         result = null;
       case 'blockchain.headers.subscribe':
+        if (_mempoolChange case (:final remaining, :final txids)) {
+          if (remaining == 0) {
+            mempool = [...txids];
+            _mempoolChange = null;
+          } else {
+            _mempoolChange = (remaining: remaining - 1, txids: txids);
+          }
+        }
         final height = snapshot ?? tip;
         snapshot = null;
         result = {'height': height, 'hex': _hex(headers[height])};
@@ -396,6 +419,7 @@ final class _Chain {
   }
 
   List<Object> load(String scenario, int phase) {
+    _mempoolChange = null;
     broadcasts.clear();
     broadcastsVisible = false;
     final s = scripts;
@@ -484,10 +508,10 @@ final class _Chain {
             ...base,
             [id('T3')],
           ], '0${'A' * 10}');
-        case 'S7-incoming-unrevealed-in-gap':
+        case 'S7-incoming-unrevealed-in-gap' || 'revealed-and-unrevealed':
           _build([
             ...base,
-            [id('T4')],
+            [if (scenario == 'revealed-and-unrevealed') id('T2'), id('T4')],
           ], '0${'A' * 10}');
         case 'S8-outgoing-spend':
           _build([

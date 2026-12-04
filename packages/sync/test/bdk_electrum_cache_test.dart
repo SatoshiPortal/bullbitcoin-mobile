@@ -1,5 +1,6 @@
 import 'package:sync/src/data/write/datasources/bdk_electrum_datasource.dart';
 import 'package:sync/src/data/write/sync/bitcoin_sync_pass.dart';
+import 'package:sync/src/data/write/sync/sync_pass.dart';
 import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
 import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
@@ -25,6 +26,7 @@ import 'package:sync/sync.dart';
 import 'package:sync/src/data/write/datasources/electrum_cache_datasource.dart';
 
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:rust_bindings/bdk.dart' as bdk;
@@ -224,6 +226,16 @@ final class _NoInputReservations implements InputReservationPort {
       const Ok([]);
 }
 
+final class _ReservedAddresses implements ReservedAddressPort {
+  final Set<String> addresses = {};
+
+  @override
+  Future<Result<bool, SyncFailure>> isReserved(
+    WalletKey key,
+    String address,
+  ) async => Ok(addresses.contains(address));
+}
+
 Map<String, String> _walletScripts() {
   final dir = Directory.systemTemp.createTempSync('wts_cache_scripts_');
   final open = _Wallet.open('${dir.path}/w.sqlite');
@@ -257,6 +269,22 @@ Map<String, String> _observe(bdk.Wallet wallet, Map<String, String> ids) => {
         _ => 'mempool',
       },
 };
+
+({int? seen, int? evicted}) _mempoolTimes(String path, String txid) {
+  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  try {
+    final row = db.select(
+      'SELECT last_seen, last_evicted FROM bdk_txs WHERE txid = ?',
+      [txid],
+    ).single;
+    return (
+      seen: row['last_seen'] as int?,
+      evicted: row['last_evicted'] as int?,
+    );
+  } finally {
+    db.close();
+  }
+}
 
 /// One full scan with a fresh client, the way the app syncs, optionally
 /// through the cache.
@@ -389,6 +417,291 @@ void main() {
             'Unexpected ${failure.runtimeType}',
           ),
         };
+
+    for (final finalPresent in [true, false]) {
+      test('detached scan uses the final mempool observation: '
+          'present=$finalPresent', () async {
+        final phase = await fixture.load('S9-mempool-then-confirmed', 0);
+        final txid = phase.ids['T2'] ?? fail('Missing mempool payment');
+        completed(await sync.execute(descriptor));
+        final first = _Wallet.open(path);
+        try {
+          expect(_observe(first.wallet, {'T2': txid}), {'T2': 'mempool'});
+        } finally {
+          first.close();
+        }
+        await fixture.replaceMempoolAfterScans(0, finalPresent ? [] : [txid]);
+        await fixture.requests();
+        // Freeze the first mempool view before scheduling the second one.
+        final pause = await fixture.pauseNextHistory();
+        final syncing = foregroundSync(
+          dir.path,
+          _PausedFixtureConnection(fixture.url),
+        ).execute(descriptor, discover: true);
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          await fixture.replaceMempoolAfterScans(0, finalPresent ? [txid] : []);
+        } finally {
+          await pause.resume();
+          await syncing;
+        }
+        completed(await syncing);
+        final times = _mempoolTimes(path, txid);
+        expect(times.seen, isNotNull);
+        expect(times.evicted, finalPresent ? isNull : times.seen);
+        expect(
+          (await fixture.requests()).counts['blockchain.headers.subscribe'],
+          2,
+          reason: 'A nonempty wallet must still perform both scans',
+        );
+        final reopened = _Wallet.open(path);
+        try {
+          expect(
+            _observe(reopened.wallet, {'T2': txid}),
+            finalPresent ? {'T2': 'mempool'} : isEmpty,
+          );
+          expect(
+            reopened.wallet.balance().total.toSat(),
+            finalPresent ? 150000 : 100000,
+          );
+        } finally {
+          reopened.close();
+        }
+      });
+    }
+
+    test(
+      'detached scan uses the final replacement seen between scans',
+      () async {
+        final phase = await fixture.load('S10-no-change', 0);
+        final funding = phase.ids['T1'] ?? fail('Missing funding transaction');
+        completed(await sync.execute(descriptor));
+        final client = bdk.ElectrumClient(
+          url: fixture.url,
+          socks5: null,
+          timeout: 5,
+          retry: 0,
+          validateDomain: false,
+        );
+        addTearDown(client.dispose);
+        final input = (txId: funding, vout: 0);
+        final first = _replacementSpend(path, input, 90000);
+        final second = _replacementSpend(path, input, 89000);
+        String send(Uint8List raw) {
+          final tx = bdk.Transaction(transactionBytes: raw);
+          try {
+            final id = client.transactionBroadcast(tx: tx);
+            try {
+              return id.toString();
+            } finally {
+              id.dispose();
+            }
+          } finally {
+            tx.dispose();
+          }
+        }
+
+        await fixture.exposeBroadcasts(true);
+        final original = send(first);
+        completed(await sync.execute(descriptor));
+        await fixture.exposeBroadcasts(false);
+        final replacement = send(second);
+        await fixture.replaceMempoolAfterScans(0, [original]);
+        final pause = await fixture.pauseNextHistory();
+        final syncing = foregroundSync(
+          dir.path,
+          _PausedFixtureConnection(fixture.url),
+        ).execute(descriptor, discover: true);
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          await fixture.replaceMempoolAfterScans(0, [replacement]);
+        } finally {
+          await pause.resume();
+          await syncing;
+        }
+        completed(await syncing);
+        expect(_mempoolTimes(path, original).evicted, isNotNull);
+        expect(
+          _mempoolTimes(path, original).evicted,
+          _mempoolTimes(path, replacement).seen,
+          reason: 'The two requests use the same observation epoch',
+        );
+        final reopened = _Wallet.open(path);
+        try {
+          expect(
+            _observe(reopened.wallet, {
+              'original': original,
+              'replacement': replacement,
+            }),
+            {'replacement': 'mempool'},
+          );
+        } finally {
+          reopened.close();
+        }
+      },
+    );
+
+    test(
+      'same receive during fetch preserves the stamp and skips refetch',
+      () async {
+        File(path).deleteSync();
+        _Wallet.open(path).close();
+        final server = await ElectrumFixture.start({
+          for (final name in _walletScripts().keys) name: '0014${'cd' * 20}',
+        });
+        addTearDown(server.close);
+        await server.load('S10-no-change', 0);
+        final scanning = foregroundSync(
+          dir.path,
+          _PausedFixtureConnection(server.url),
+        );
+        final before =
+            completed(await scanning.execute(descriptor)).revision ??
+            fail('Missing revision');
+        final revisions = RevisionStoreDatasource.openExisting(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+        final reader = SqliteWalletRevisionReader(revisions);
+        addTearDown(reader.close);
+        final writer = NativeWalletWriterRepository(
+          revisions: revisions,
+          reader: reader,
+          documentsDirectory: dir.path,
+          catalog: SingleWalletCatalog(descriptor),
+          reservedAddresses: NoReservedAddresses(),
+        );
+        final initial = await writer.receive(
+          descriptor.key,
+          expectedGeneration: before.generation,
+        );
+        final issued = switch (initial) {
+          Ok(:final value) => value,
+          Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
+        };
+        final nativeBefore = File(path).readAsBytesSync();
+        final db = sqlite3.open(revisionStorePath(dir.path));
+        addTearDown(db.close);
+        Map<String, Object?> row() =>
+            Map.of(db.select('SELECT * FROM revisions').single);
+        final rowBefore = row();
+        var pending = 0;
+        revisions.onPendingWrite = (_) => pending++;
+        await server.requests();
+        final pause = await server.pauseNextHistory();
+        final syncing = scanning.execute(descriptor);
+        try {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          final received = await writer.receive(
+            descriptor.key,
+            expectedGeneration: before.generation,
+          );
+          expect(
+            received,
+            isA<Ok<ReceiveAddressIssued, SyncFailure>>().having(
+              (result) => (
+                result.value.index,
+                result.value.address,
+                result.value.revision,
+              ),
+              'unchanged address and stamp',
+              (issued.index, issued.address, issued.revision),
+            ),
+          );
+          expect(pending, 1);
+          expect(row(), rowBefore);
+          expect(File(path).readAsBytesSync(), nativeBefore);
+        } finally {
+          await pause.resume();
+          await syncing;
+        }
+        expect(completed(await syncing).revision, issued.revision);
+        final requests = await server.requests();
+        expect(requests.counts['blockchain.headers.subscribe'], 1);
+        expect(requests.counts['blockchain.scripthash.get_history'], 1);
+      },
+    );
+
+    test('receive still commits for used, reserved, advanced and reconciled indices', () async {
+      await fixture.load('S6-incoming-last-revealed', 1);
+      final baseline =
+          completed(await sync.execute(descriptor)).revision ??
+          fail('Missing baseline');
+      final revisions = RevisionStoreDatasource.openExisting(
+        revisionStorePath(dir.path),
+      );
+      addTearDown(revisions.close);
+      final reader = SqliteWalletRevisionReader(revisions);
+      addTearDown(reader.close);
+      final reserved = _ReservedAddresses();
+      final writer = NativeWalletWriterRepository(
+        revisions: revisions,
+        reader: reader,
+        documentsDirectory: dir.path,
+        catalog: SingleWalletCatalog(descriptor),
+        reservedAddresses: reserved,
+      );
+      Future<WalletRevision> receive(
+        WalletRevision previous,
+        int index, {
+        bool advance = false,
+      }) async {
+        final result = await writer.receive(
+          descriptor.key,
+          expectedGeneration: previous.generation,
+          advance: advance,
+        );
+        final issued = switch (result) {
+          Ok(:final value) => value,
+          Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
+        };
+        expect(issued.index, index);
+        expect(issued.revision.revision, greaterThan(previous.revision));
+        expect(revisions.record(descriptor.key)?.issued, index);
+        expect(revisions.record(descriptor.key)?.candidate, isNull);
+        return issued.revision;
+      }
+
+      final afterUsed = await receive(baseline, 3);
+      final native = _Wallet.open(path);
+      final third = native.wallet.peekAddress(
+        keychain: bdk.KeychainKind.external_,
+        index: 3,
+      );
+      reserved.addresses.add(third.address.toString());
+      third.address.dispose();
+      native.close();
+      final afterReserved = await receive(afterUsed, 4);
+      final afterAdvance = await receive(afterReserved, 5, advance: true);
+      final advanced = _Wallet.open(path);
+      for (final result in advanced.wallet.revealAddressesTo(
+        keychain: bdk.KeychainKind.external_,
+        index: 7,
+      )) {
+        result.address.dispose();
+      }
+      advanced.wallet.persist(persister: advanced.persister);
+      advanced.close();
+      final afterNativeChange = await receive(afterAdvance, 7);
+
+      revisions.begin(descriptor.key, WriteIntent.receive);
+      revisions.reserveReceive(descriptor.key, 8);
+      final afterRecovery = await receive(afterNativeChange, 8);
+      expect(revisions.record(descriptor.key)?.intent, isNull);
+      revisions.begin(descriptor.key, WriteIntent.sync);
+      revisions.finish(descriptor.key, needsSync: true);
+      expect(
+        await writer.receive(
+          descriptor.key,
+          expectedGeneration: afterRecovery.generation,
+        ),
+        isA<Err<ReceiveAddressIssued, SyncFailure>>().having(
+          (result) => result.failure,
+          'needs sync',
+          isA<SyncNeedsRepairFailure>(),
+        ),
+      );
+    });
 
     test(
       'receive commits during paused Electrum fetch and refetch covers it',
@@ -1016,6 +1329,30 @@ void main() {
     }
 
     test(
+      'detached discovery preserves the reconfirmed payment after a reorg',
+      () async {
+        await fixture.load('S1-reorg-reconfirmed', 0);
+        final before =
+            completed(await sync.execute(descriptor)).revision ??
+            fail('Missing baseline revision');
+        final phase = await fixture.load('S1-reorg-reconfirmed', 1);
+        await fixture.requests();
+        final after = completed(await sync.execute(descriptor, discover: true));
+        expect(after.revision?.revision, before.revision + 1);
+        expect(
+          (await fixture.requests()).counts['blockchain.headers.subscribe'],
+          2,
+        );
+        final reopened = _Wallet.open(path);
+        try {
+          expect(_observe(reopened.wallet, phase.ids), phase.truth);
+        } finally {
+          reopened.close();
+        }
+      },
+    );
+
+    test(
       'disconnected BDK updates invalidate the revision and refetch once',
       () async {
         sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
@@ -1032,9 +1369,9 @@ void main() {
         final syncing = sync.execute(descriptor, discover: true);
         try {
           await pause.reached.timeout(const Duration(seconds: 5));
-          // The script scan already fixed its tip. Move the full scan's eight
-          // block suffix entirely past it; both requests share the older
-          // checkpoint, but the full update cannot connect to the staged tip.
+          // The first scan already fixed its tip. Move the second scan's
+          // eight-block suffix entirely past it: both requests share the
+          // older checkpoint, but the second cannot connect to the staged tip.
           for (var i = 0; i < 9; i++) {
             await fixture.advanceTip();
           }
@@ -1189,7 +1526,161 @@ void main() {
       },
     );
 
-    // Pinned bdk_chain 0.23.3 discovery misses this payment; revealed scripts must cover it.
+    for (final discover in [false, true]) {
+      test(
+        'empty wallet needs only one full scan (discovery=$discover)',
+        () async {
+          File(path).deleteSync();
+          final installed = _Wallet.open(path);
+          String scriptAt(int index) => _hex(
+            installed.wallet
+                .peekAddress(keychain: bdk.KeychainKind.external_, index: index)
+                .address
+                .scriptPubkey()
+                .toBytes(),
+          );
+          final near = scriptAt(30);
+          final far = scriptAt(45);
+          installed.wallet.revealAddressesTo(
+            keychain: bdk.KeychainKind.external_,
+            index: 30,
+          );
+          installed.wallet.persist(persister: installed.persister);
+          installed.close();
+          final server = await ElectrumFixture.start({
+            for (final name in _walletScripts().keys) name: '0014${'cd' * 20}',
+            'ext1': near,
+            'ext5': far,
+          });
+          addTearDown(server.close);
+          final scanning = foregroundSync(
+            dir.path,
+            FixtureConnections([server.url]),
+          );
+          final revisions = RevisionStoreDatasource.openExisting(
+            revisionStorePath(dir.path),
+          );
+          addTearDown(revisions.close);
+          final reader = SqliteWalletRevisionReader(revisions);
+          addTearDown(reader.close);
+          final writer = NativeWalletWriterRepository(
+            revisions: revisions,
+            reader: reader,
+            documentsDirectory: dir.path,
+            catalog: SingleWalletCatalog(descriptor),
+            reservedAddresses: NoReservedAddresses(),
+          );
+          expect(
+            await writer.create(
+              descriptor.key,
+              expectedGeneration: 0,
+              existingOnly: true,
+            ),
+            isA<Ok<WriterOutcome, SyncFailure>>(),
+          );
+          await server.load('S7-incoming-unrevealed-in-gap', 0);
+          if (discover) {
+            completed(await scanning.execute(descriptor));
+            ElectrumCacheDatasource.delete(path);
+            // sqlite cannot open a directory as a sidecar.
+            Directory(ElectrumCacheDatasource.pathFor(path)).createSync();
+            expect(ElectrumCacheDatasource.open(path), isNull);
+          }
+          // T2 and T4 pay the revealed and unrevealed addresses, respectively.
+          final phase = await server.load('revealed-and-unrevealed', 1);
+          await server.requests();
+          expect(
+            completed(await scanning.execute(descriptor, discover: discover))
+                .mode,
+            discover ? SyncMode.discovery : SyncMode.initialScan,
+          );
+          final reopened = _Wallet.open(path);
+          try {
+            expect(_observe(reopened.wallet, phase.ids), {
+              'T2': phase.truth['T2'],
+              'T4': phase.truth['T4'],
+            });
+          } finally {
+            reopened.close();
+          }
+          final requests = await server.requests();
+          expect(
+            requests.scriptHashes,
+            containsAll([_scripthash(near), _scripthash(far)]),
+          );
+          expect(requests.counts['blockchain.headers.subscribe'], 1);
+          expect(requests.counts['blockchain.scripthash.get_history'], 150);
+        },
+      );
+    }
+
+    test(
+      'a failed canonical read without a sidecar still fetches both scans',
+      () async {
+        File(path).deleteSync();
+        final installed = _Wallet.open(path);
+        try {
+          for (final address in installed.wallet.revealAddressesTo(
+            keychain: bdk.KeychainKind.external_,
+            index: 30,
+          )) {
+            address.address.dispose();
+          }
+          installed.wallet.persist(persister: installed.persister);
+        } finally {
+          installed.close();
+        }
+        await fixture.load('S10-no-change', 0);
+        await fixture.requests();
+        Directory(ElectrumCacheDatasource.pathFor(path)).createSync();
+        final diagnostics = ReceivePort();
+        addTearDown(diagnostics.close);
+        final lock = switch (WriterLock.acquire(dir.path, descriptor.key)) {
+          Ok(:final value) => value,
+          Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
+        };
+        var reads = 0;
+        final pass = (() {
+          try {
+            return prepareBitcoinSync(
+              SyncParams(
+                descriptor,
+                dir.path,
+                WalletConnection(
+                  url: fixture.url,
+                  timeout: const Duration(seconds: 5),
+                  retry: 0,
+                  stopGap: 20,
+                  validateDomain: false,
+                ),
+                false,
+                0,
+                diagnostics.sendPort,
+                false,
+                true,
+                false,
+                1,
+              ),
+              descriptor,
+              readCanonicalTransactions: (_) {
+                reads++;
+                throw const FormatException('fixture canonical read failure');
+              },
+            );
+          } finally {
+            lock.release();
+          }
+        })();
+        addTearDown(pass.close);
+        expect(reads, 1);
+        expect(await pass.fetch(), isA<Ok<void, SyncFailure>>());
+        final requests = await fixture.requests();
+        expect(requests.counts['blockchain.headers.subscribe'], 2);
+        expect(requests.counts['blockchain.scripthash.get_history'], 181);
+      },
+    );
+
+    // Routine scans still cover the revealed range without querying a gap.
     test(
       'revealed scripts find a payment at index 30 beyond stop gap 20',
       () async {
