@@ -107,7 +107,9 @@ abstract interface class NativeBitcoinSpend implements NativeFreezeLockStore {
   /// The inputs of this wallet's transaction [txid], or null when unknown.
   List<Outpoint>? transactionInputs(String txid);
 
-  /// One build. Throws [SpendRefusal] for a request the builder refuses.
+  /// One build. [excluded] holds only transient exclusions (reservations and
+  /// the request's own); user freezes are the native locks of the store.
+  /// Throws [SpendRefusal] for a request the builder refuses.
   BuiltTransaction build(BitcoinSpendRequest request, Set<Outpoint> excluded);
 
   /// One replacement of [txid]. The pinned builder cannot exclude inputs: the
@@ -299,10 +301,13 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
         feeRate: bdk.FeeRate.fromSatPerKwu(satKwu: satPerKwu),
       ),
     };
+    // Freezes are native locks the builder already honours; they only count
+    // here, to say that every coin is protected.
+    final protected = {...excluded, ...lockedOutpoints()};
+    if (protected.isNotEmpty && unspent().difference(protected).isEmpty) {
+      throw const SpendRefusal(SyncNoSpendableInputsFailure());
+    }
     if (excluded.isNotEmpty) {
-      if (unspent().difference(excluded).isEmpty) {
-        throw const SpendRefusal(SyncNoSpendableInputsFailure());
-      }
       builder = builder.unspendable(
         unspendable: [for (final input in excluded) _native(input)],
       );

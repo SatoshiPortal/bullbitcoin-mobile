@@ -103,6 +103,8 @@ final class _Policy {
     : frozen = {...frozen},
       owned = owned.difference(reserved);
 
+  /// What a Liquid build leaves out: LWK has no lock to carry a freeze.
+  /// Bitcoin builds leave out only [reserved]: the freezes are native locks.
   Set<Outpoint> get excluded => {...frozen, ...reserved};
 
   /// Null when [inputs] may be spent; otherwise the protected ones. Owned
@@ -409,7 +411,10 @@ final class SpendWriter implements WalletSpender {
         throw WriterRefusal(hit);
       }
     }
-    final excluded = {...policy.excluded, ...request.exclude};
+    // Transient protections only. A user freeze is a native lock, which the
+    // builder honours for its optional inputs; the checks around the build
+    // cover the inputs a lock does not, the selected ones.
+    final excluded = {...policy.reserved, ...request.exclude};
     final built = await _command(
       key,
       record,
@@ -681,6 +686,7 @@ final class SpendWriter implements WalletSpender {
     }
     await _admitBitcoin(key, replacing: request.txid);
     final policy = await _policy(key, request.owner);
+    var original = const <Outpoint>{};
     final built = await _command(
       key,
       record,
@@ -690,16 +696,19 @@ final class SpendWriter implements WalletSpender {
         if (check != SignatureCheck.valid) {
           throw SpendRefusal(SyncOriginalSignaturesFailure(check));
         }
-        final original = native.transactionInputs(request.txid);
-        if (original == null) {
+        final inputs = native.transactionInputs(request.txid);
+        if (inputs == null) {
           throw const SpendRefusal(SyncSpendRefusedFailure());
         }
+        original = inputs.toSet();
         final built = native.bumpFee(request.txid, request.fee);
-        // Only the original's inputs may keep its owner's reservations; an
-        // input the builder added faces every protection.
+        // The bump builder cannot exclude a reservation, and a native lock
+        // never covers an input it must keep: the inputs it picked are
+        // checked. Only the original's inputs may keep its owner's
+        // reservations; an input the builder added faces every protection.
         if (policy.check(
               built.inputs,
-              exempt: policy.owned.intersection(original.toSet()),
+              exempt: policy.owned.intersection(original),
             )
             case final hit?) {
           throw SpendRefusal(hit);
@@ -713,6 +722,16 @@ final class SpendWriter implements WalletSpender {
       close: (native) => native.close(),
       prepare: (native) => _syncLocks(key, native, policy),
     );
+    // A protocol can reserve an input without taking this lease: read the
+    // reservations again right before the hand-out.
+    final refreshed = await _policyWith(key, request.owner, policy.frozen);
+    if (refreshed.check(
+          built.inputs,
+          exempt: refreshed.owned.intersection(original),
+        )
+        case final hit?) {
+      throw WriterRefusal(hit);
+    }
     return UnsignedSpend(
       revision: _committed(key),
       encoded: built.encoded,
