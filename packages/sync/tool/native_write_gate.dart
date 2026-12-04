@@ -366,6 +366,8 @@ class _NativeWriteVisitor extends RecursiveAstVisitor<void> {
             'applyScan',
             'applyUpdate',
             'applyUpdateEvents',
+            'applyEvictedTxs',
+            'applyEvictedTxsEvents',
             'revealNextAddress',
             'revealAddressesTo',
             'sync_',
@@ -831,6 +833,8 @@ String? nativeWriteSymbol(Element element) {
                   'persist',
                   'applyUpdate',
                   'applyUpdateEvents',
+                  'applyEvictedTxs',
+                  'applyEvictedTxsEvents',
                   'revealNextAddress',
                   'revealAddressesTo',
                 }.contains(name) ||

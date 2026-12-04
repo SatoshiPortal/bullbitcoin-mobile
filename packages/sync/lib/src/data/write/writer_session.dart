@@ -155,8 +155,8 @@ final class WriterSession {
 
   /// Captures an immutable chain-scan request under writer admission, without
   /// recording a write intent. The caller fetches after this method returns,
-  /// then applies the fetched update through [sync]. Native stores opened by
-  /// [prepare] must only be read; every mutation belongs to the commit pass.
+  /// then applies the fetched update through [sync]. Preparation may open the
+  /// native store, but only commit may persist wallet graph changes.
   Future<Result<T, SyncFailure>> prepareSync<T>(
     WalletKey key, {
     required int expectedGeneration,

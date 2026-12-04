@@ -735,7 +735,10 @@ PreparedSyncPass prepareBitcoinSync(
   ElectrumCacheDatasource? cache;
   bdk.SyncRequest? scripts;
   bdk.FullScanRequest? discovery;
+  bdk.Wallet? scratch;
   var canonical = <bdk.CanonicalTx>[];
+  final startTime =
+      DateTime.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
   try {
     final BdkWalletStoreDatasource store;
     try {
@@ -791,22 +794,7 @@ PreparedSyncPass prepareBitcoinSync(
         }
       }
       if (!targeted) {
-        final startTime =
-            DateTime.now().millisecondsSinceEpoch ~/
-            Duration.millisecondsPerSecond;
-        // Pinned BDK scans through the last revealed index before counting
-        // the stop gap. A canonically empty wallet has no expected txids to
-        // evict, so it does not also need a revealed pass.
-        if (!fullScan || !canonicallyEmpty) {
-          final builder = wallet.startSyncWithRevealedSpksAt(
-            startTime: startTime,
-          );
-          try {
-            scripts = builder.build();
-          } finally {
-            builder.dispose();
-          }
-        }
+        if (!fullScan) scripts = _revealedRequest(wallet, startTime);
         if (fullScan) {
           final builder = wallet.startFullScanAt(startTime: startTime);
           try {
@@ -816,6 +804,14 @@ PreparedSyncPass prepareBitcoinSync(
           }
         }
       }
+      final revealed = {
+        for (final keychain in bdk.KeychainKind.values)
+          keychain: wallet.derivationIndex(keychain: keychain),
+      };
+      // The full scan covers the existing revealed range even if the wallet
+      // is empty. Only the two-scan path needs a scratch graph to carry newly
+      // revealed scripts and expected txids into the second request.
+      if (fullScan && !canonicallyEmpty) scratch = store.detach();
       return _PreparedBitcoinSync(
         params: params,
         cache: cache,
@@ -825,10 +821,9 @@ PreparedSyncPass prepareBitcoinSync(
         canonical: canonical,
         mode: mode,
         watch: watch,
-        revealed: {
-          for (final keychain in bdk.KeychainKind.values)
-            keychain: wallet.derivationIndex(keychain: keychain),
-        },
+        revealed: revealed,
+        scratch: scratch,
+        startTime: startTime,
       );
     } finally {
       store.close();
@@ -836,9 +831,19 @@ PreparedSyncPass prepareBitcoinSync(
   } on Object {
     scripts?.dispose();
     discovery?.dispose();
+    scratch?.dispose();
     _disposeCanonical(canonical);
     cache?.close();
     rethrow;
+  }
+}
+
+bdk.SyncRequest _revealedRequest(bdk.Wallet wallet, int startTime) {
+  final builder = wallet.startSyncWithRevealedSpksAt(startTime: startTime);
+  try {
+    return builder.build();
+  } finally {
+    builder.dispose();
   }
 }
 
@@ -860,6 +865,8 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   final SyncMode mode;
   final Stopwatch watch;
   final Map<bdk.KeychainKind, int?> revealed;
+  final int startTime;
+  bdk.Wallet? _scratch;
   List<bdk.CanonicalTx> canonical;
   BdkElectrumDatasource? electrum;
   final updates = <bdk.Update>[];
@@ -870,6 +877,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   ElectrumCacheParents? parents;
   List<bdk.CanonicalTx>? committedTransactions;
   Map<String, Set<String>> trackedSpends = const {};
+  Set<String> _missingMempool = const {};
 
   _PreparedBitcoinSync({
     required this.params,
@@ -881,6 +889,8 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
     required this.mode,
     required this.watch,
     required this.revealed,
+    required this.startTime,
+    required this._scratch,
   });
 
   bool get _noOwnedTarget =>
@@ -889,10 +899,19 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   @override
   Future<Result<void, SyncFailure>> fetch() async {
     if (_noOwnedTarget) return const Ok(null);
+    bdk.SyncRequest? followUp;
+    Set<String>? expectedMempool;
     try {
       final client = BdkElectrumDatasource.connect(params.connection);
       electrum = client;
       try {
+        if (_scratch != null) {
+          expectedMempool = {
+            for (final tx in canonical)
+              if (tx.chainPosition is bdk.UnconfirmedChainPosition)
+                _txid(tx.transaction),
+          };
+        }
         if (cache case final sidecar?) {
           prefill = _prefillFromTransactions(sidecar, client, canonical);
         }
@@ -902,32 +921,90 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
       }
       final batchSize = (params.connection.stopGap ~/ 4).clamp(50, 1000);
       final targeted = mode == SyncMode.targeted;
-      // Only the revealed request has expected mempool txids. Run it last so
-      // its evictions reflect the latest view: BDK treats an eviction and a
-      // sighting at the same timestamp as evicted, regardless of apply order.
       if (discovery case final full?) {
-        updates.add(
-          client.fullScanRequest(
-            full,
-            stopGap: params.connection.stopGap,
-            batchSize: batchSize,
-          ),
+        final update = client.fullScanRequest(
+          full,
+          stopGap: params.connection.stopGap,
+          batchSize: batchSize,
         );
+        updates.add(update);
+        if (_scratch case final wallet?) {
+          try {
+            // BDK clones the update while applying it; the same handle can
+            // be used later under commit admission. No persistence here.
+            wallet.applyUpdate(update: update);
+            followUp = _revealedRequest(wallet, startTime);
+            expectedMempool?.addAll(
+              update.transactionObservations().unconfirmed,
+            );
+          } on Exception {
+            return const Err(SyncStorageFailure());
+          } finally {
+            _closeScratch();
+          }
+        }
       }
-      if (scripts case final request?) {
+      if ((followUp ?? scripts) case final request?) {
         final update = client.syncRequest(
           request,
           batchSize: batchSize,
           fetchPrevTxouts: !targeted,
         );
         updates.add(update);
-        if (targeted) targetedObservations = update.transactionObservations();
+        if (targeted) {
+          targetedObservations = update.transactionObservations();
+        } else if (expectedMempool != null) {
+          expectedMempool.removeAll(update.transactionObservations().listed);
+          _missingMempool = expectedMempool;
+        }
       }
       return const Ok(null);
     } on bdk.SpkIndexException {
       return const Err(SyncStorageFailure());
     } on Exception {
       return const Err(SyncConnectionFailure());
+    } finally {
+      followUp?.dispose();
+      _closeScratch();
+    }
+  }
+
+  void _closeScratch() {
+    final scratch = _scratch;
+    _scratch = null;
+    scratch?.dispose();
+  }
+
+  void _applyRevealedAbsences(bdk.Wallet wallet) {
+    // The native request only expects transactions that are canonical on
+    // the scratch basis. A FULL sighting can temporarily hide an original
+    // via RBF, which can then reappear after REVEALED evicts the replacement.
+    // Only the final history can prove absence, and only previously observed
+    // mempool transactions that it did not list are eligible here.
+    final missing = _missingMempool;
+    while (missing.isNotEmpty) {
+      final canonical = wallet.transactions();
+      final evicted = <bdk.EvictedTx>[];
+      try {
+        for (final tx in canonical) {
+          if (tx.chainPosition is! bdk.UnconfirmedChainPosition) continue;
+          final id = tx.transaction.computeTxid();
+          if (missing.remove(id.toString())) {
+            evicted.add(bdk.EvictedTx(txid: id, evictedAt: startTime));
+          } else {
+            id.dispose();
+          }
+        }
+        if (evicted.isEmpty) break;
+        // Removing at least one candidate per iteration bounds the work even
+        // when evicting a conflict exposes another candidate.
+        wallet.applyEvictedTxs(evictedTxs: evicted);
+      } finally {
+        for (final eviction in evicted) {
+          eviction.txid.dispose();
+        }
+        _disposeCanonical(canonical);
+      }
     }
   }
 
@@ -979,7 +1056,6 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
             if (index == 0) {
               fullScanTip = height;
             } else if (fullScanTip != null && height < fullScanTip) {
-              // The revealed request was built against the pre-fetch tip.
               // Do not persist a tip below the just-applied full scan.
               needsRefetch = true;
               return SyncPassOutcome.failed(const SyncBusyFailure());
@@ -993,6 +1069,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         needsRefetch = true;
         return SyncPassOutcome.failed(const SyncBusyFailure());
       }
+      _applyRevealedAbsences(wallet);
       final evidence = cleanStage
           ? _spendEvidence(wallet, trackedSpends)
           : null;
@@ -1082,6 +1159,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   @override
   void close() {
     watch.stop();
+    _closeScratch();
     for (final update in updates) {
       update.dispose();
     }
