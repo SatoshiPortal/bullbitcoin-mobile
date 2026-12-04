@@ -2751,6 +2751,130 @@ void main() {
     );
   }
 
+  for (final alreadyMarkedExpired in [false, true]) {
+    test(
+      alreadyMarkedExpired
+          ? 'startup watches a stored expired receiver after original fallback refusal'
+          : 'startup watches a receiver expired while closed after original fallback refusal',
+      () async {
+        final txId = bodyTxId(originalBody);
+        final model = receiver(
+          id: 'resume-original-refusal',
+          originalTransaction: originalBody,
+          originalTransactionId: txId,
+        ).copyWith(createdAt: 0, isExpired: alreadyMarkedExpired);
+        await local.storeReceiver(model);
+        final stored = await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        );
+        expect(stored?.isExpiryTimePassed, isTrue);
+        expect(stored?.isExpired, alreadyMarkedExpired);
+        expect(stored?.proposalPsbt, isNull);
+
+        await engine.dispose();
+        final dio = Dio();
+        addTearDown(() => dio.close(force: true));
+        final datasource = PdkPayjoinDatasource(
+          dio: dio,
+          codec: const TestPayjoinCodec(),
+          log: PayjoinLogger(logs),
+        );
+        expect(datasource.receiverProposalNeedsFallback(model), isFalse);
+        engine = PayjoinRepositoryImpl(
+          codec: const TestPayjoinCodec(),
+          localPayjoinDatasource: local,
+          pdkPayjoinDatasource: datasource,
+          log: PayjoinLogger(logs),
+          wallet: wallet,
+          blockchain: blockchain,
+          transactions: transactions,
+          policy: policy,
+          labels: labels,
+        );
+        when(
+          () => blockchain.broadcastTransaction(
+            network: model.network,
+            transaction: any(named: 'transaction'),
+          ),
+        ).thenThrow(const PayjoinSpendBlockedException(busy: false));
+        final walletEvents = StreamController<void>.broadcast();
+        addTearDown(walletEvents.close);
+        var watches = 0;
+        when(() => transactions.watchWallet(model.walletId)).thenAnswer((_) {
+          watches++;
+          return walletEvents.stream;
+        });
+        var originalPresent = false;
+        final observed = <String>[];
+        stubPresence((candidate) {
+          if (originalPresent) observed.add(candidate);
+          return originalPresent && candidate == txId;
+        });
+        final statuses = <internal.PayjoinStatus>[];
+        final aborted = Completer<void>();
+        final subscription = engine.payjoinStream.listen((session) {
+          statuses.add(session.status);
+          if (session.id == model.id &&
+              session.status == internal.PayjoinStatus.aborted) {
+            aborted.complete();
+          }
+        });
+        addTearDown(subscription.cancel);
+
+        expect(watches, 0);
+        await engine.resumePayjoinsOnStartup();
+        await pumpEventQueue();
+
+        verify(
+          () => blockchain.broadcastTransaction(
+            network: model.network,
+            transaction: originalBody,
+          ),
+        ).called(1);
+        final pending = await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        );
+        expect(pending?.proposalPsbt, isNull);
+        expect(pending?.isCompleted, isFalse);
+        expect(pending?.isAborted, isFalse);
+        expect(pending?.isExpired, alreadyMarkedExpired);
+        expect(statuses, isEmpty);
+        expect(logs.withCode(PayjoinLogCode.fallbackBroadcast), isEmpty);
+        expect(
+          watches,
+          1,
+          reason:
+              'Original watch after typed refusal; storageFailure count: '
+              '${logs.withCode(PayjoinLogCode.storageFailure).length}',
+        );
+        expect(logs.withCode(PayjoinLogCode.storageFailure), isEmpty);
+
+        originalPresent = true;
+        walletEvents.add(null);
+        await aborted.future.timeout(const Duration(seconds: 5));
+        final settled = await local.fetchReceiver(
+          network: model.network,
+          id: model.id,
+        );
+        expect(settled?.isCompleted, isFalse);
+        expect(settled?.isAborted, isTrue);
+        expect(settled?.isExpired, isFalse);
+        expect(settled?.originalTxId, txId);
+        expect(observed, [txId]);
+        expect(statuses, [internal.PayjoinStatus.aborted]);
+        expect(watches, 1);
+        verifyNever(
+          () => blockchain.broadcastTransaction(
+            network: any(named: 'network'),
+            transaction: any(named: 'transaction'),
+          ),
+        );
+      },
+    );
+  }
+
   test('startup removes idle receivers while policy is disabled', () async {
     final model = receiver();
     await local.storeReceiver(model);

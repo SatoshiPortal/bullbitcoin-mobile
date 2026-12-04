@@ -2213,13 +2213,19 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       try {
         result = await _broadcastOriginalTransaction(payjoin);
       } on api.PayjoinSpendBlockedException {
-        if (freshModel is! PayjoinReceiverModel ||
-            freshModel.proposalPsbt == null) {
-          rethrow;
+        if (_disposed) return;
+        // A refusal does not settle the session. On cold startup even the
+        // original is not yet watched, and a committed proposal can land too.
+        if (freshModel is PayjoinReceiverModel &&
+            freshModel.proposalPsbt != null) {
+          _watchCommittedReceiver(freshModel);
+        } else if (payjoin.originalTxId case final originalTxId?) {
+          _watchForFallback(
+            ref: _refOf(freshModel),
+            walletId: freshModel.walletId,
+            originalTxId: originalTxId,
+          );
         }
-        // The write-ahead proposal may have reached the sender without a
-        // recorded acknowledgement. On cold startup neither tx is watched.
-        if (!_disposed) _watchCommittedReceiver(freshModel);
         return;
       }
       _payjoinStreamController.add(result ?? payjoin);
@@ -2394,7 +2400,19 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             return;
           }
 
-          await _broadcastOriginalTransaction(fresh.toEntity());
+          try {
+            await _broadcastOriginalTransaction(fresh.toEntity());
+          } on api.PayjoinSpendBlockedException {
+            final originalTxId = fresh.originalTxId;
+            if (!_disposed && originalTxId != null) {
+              _watchForFallback(
+                ref: _refOf(fresh),
+                walletId: fresh.walletId,
+                originalTxId: originalTxId,
+              );
+            }
+            return;
+          }
           // A broadcast error can mean the other side already put this same
           // transaction on-chain. Keep watching so the row converges instead
           // of logging the same failed retry on every startup.
