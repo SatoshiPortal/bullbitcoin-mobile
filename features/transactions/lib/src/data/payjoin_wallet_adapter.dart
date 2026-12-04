@@ -122,6 +122,8 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
   static T _syncValue<T>(Result<T, sync.SyncFailure> result) =>
       switch (result) {
         Ok(:final value) => value,
+        Err(failure: sync.SyncBusyFailure()) =>
+          throw const PayjoinSpendBlockedException(busy: true),
         Err(:final failure) => throw sync.WalletSnapshotException(failure),
       };
 
