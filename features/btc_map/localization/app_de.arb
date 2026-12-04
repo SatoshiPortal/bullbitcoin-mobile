@@ -18,7 +18,7 @@
   "merchantMapListTruncated": "{shown} von {total} angezeigt",
   "merchantMapLoading": "Händler werden geladen…",
   "merchantMapNearbyCount": "Orte in der Nähe: {count}",
-  "merchantMapNetworkFailure": "Händler konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "merchantMapNetworkFailure": "Händler konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
   "merchantMapNeverVerified": "Noch nicht verifiziert",
   "merchantMapNoPlacesInView": "Hier gibt es keine Orte. Verschiebe die Karte oder zoome heraus.",
   "merchantMapNoResults": "Keine Händler gefunden",

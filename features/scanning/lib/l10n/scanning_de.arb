@@ -20,9 +20,9 @@
   "urDecodingFailedMessage": "UR-Dekodierung fehlgeschlagen",
   "urProcessingFailedMessage": "UR-Verarbeitung fehlgeschlagen",
   "scanNfcButton": "NFC scannen",
-  "nfcConnectionLost": "NFC-Verbindung unterbrochen. Halten Sie Ihr Gerät in die Nähe des NFC-Tags und versuchen Sie es erneut.",
-  "nfcWriteFailed": "NFC-Übertragung fehlgeschlagen. Bitte versuchen Sie es erneut.",
-  "nfcDisabled": "NFC ist deaktiviert. Aktivieren Sie es in den Einstellungen.",
+  "nfcConnectionLost": "NFC-Verbindung unterbrochen. Halte dein Gerät in die Nähe des NFC-Tags und versuche es erneut.",
+  "nfcWriteFailed": "NFC-Übertragung fehlgeschlagen. Bitte versuche es erneut.",
+  "nfcDisabled": "NFC ist deaktiviert. Aktiviere es in den Einstellungen.",
   "nfcNotAvailable": "NFC wird auf diesem Gerät nicht unterstützt",
   "nfcFailed": "Ups! Etwas ist schief gelaufen",
   "nfcInvalidData": "Es wurden keine unterstützten NFC-Daten gefunden"
