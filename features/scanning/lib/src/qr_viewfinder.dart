@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bull_ui/bull_ui.dart' show BullThemeX;
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
 
@@ -16,13 +17,23 @@ const double kQrCropPercent = 0.5;
 /// decoded before the camera is ready, so this only shapes the first frames.
 const double kQrAssumedPreviewAspectRatio = 9 / 16;
 
-/// Height kept free under the frame, measured from the bottom safe area.
-///
-/// It clears the 68 dp strip of `ReaderWidget` action buttons (48 dp buttons
-/// with 10 dp of padding), the 64 dp close icon that hosts place 2% of the
-/// screen height above the bottom edge, and the UR progress card that sits
-/// 100 dp above the bottom edge.
-const double kQrBottomReserve = 168;
+/// How long the acquisition plays before a decoded code is handed over.
+const Duration kQrAcquireDuration = Duration(milliseconds: 400);
+
+/// The zxing action row: 48 dp buttons with 10 dp of padding, above the safe
+/// area.
+const double kQrActionRowHeight = 10 + 48;
+
+/// The top of the host's close glyph above `height * 0.02`: a 64 dp icon with
+/// 8 dp of padding.
+const double kQrCloseGlyphTop = 72;
+
+/// Distance from the bottom edge of the screen to the top of the tallest real
+/// control: the zxing buttons or the host's close button.
+double qrControlsTop(Size size, EdgeInsets safeArea) => math.max(
+  safeArea.bottom + kQrActionRowHeight,
+  size.height * 0.02 + kQrCloseGlyphTop,
+);
 
 /// The preview aspect ratio (width / height) `ReaderWidget` lays out for a
 /// camera whose sensor ratio is [sensorAspectRatio] in [orientation]: the sensor
@@ -47,6 +58,11 @@ double qrPreviewAspectRatio({
 /// the camera's aspect ratio, so that square lands on the screen with side
 /// `min(preview.shortestSide * cropPercent, size.shortestSide)`, centred. The
 /// stock overlay cut-out uses the same formula.
+///
+/// The outer frame follows the screen, not the square: its side inset comes
+/// from the screen width, its bottom clears the real controls and its top
+/// mirrors the bottom, so it stays centred on the (screen-centred) square. Any
+/// motif without room is left out rather than overlapping another.
 @immutable
 class QrScanGeometry {
   /// 48 dp buttons, three of them at most, as `ReaderWidget` lays them out.
@@ -59,12 +75,17 @@ class QrScanGeometry {
   /// The area the decoder reads, in the coordinates of the widget.
   final Rect scanArea;
 
-  /// The broken outer frame, or null when it cannot fit around the scan area
-  /// without entering the space reserved at the bottom.
+  /// The broken outer frame, or null when it does not fit around the scan area
+  /// between the controls and the top of the screen.
   final Rect? frame;
 
   /// A dp-like scale of 1 at 360 dp, kept within 0.85 to 1.4.
   final double unit;
+
+  final double hairWidth;
+  final double bracketThickness;
+  final double bracketArm;
+  final double dotRadius;
 
   QrScanGeometry._({
     required this.size,
@@ -72,6 +93,10 @@ class QrScanGeometry {
     required this.scanArea,
     required this.frame,
     required this.unit,
+    required this.hairWidth,
+    required this.bracketThickness,
+    required this.bracketArm,
+    required this.dotRadius,
   });
 
   factory QrScanGeometry.resolve({
@@ -79,7 +104,6 @@ class QrScanGeometry {
     required EdgeInsets safeArea,
     required double cropPercent,
     required double previewAspectRatio,
-    double bottomReserve = kQrBottomReserve,
   }) {
     final preview = size.width / size.height > previewAspectRatio
         ? Size(size.width, size.width / previewAspectRatio)
@@ -94,36 +118,38 @@ class QrScanGeometry {
       height: side,
     );
     final unit = (size.shortestSide / 360).clamp(0.85, 1.4);
-    final margin = 16 * unit;
-    final candidate = Rect.fromLTRB(
-      safeArea.left + margin,
-      safeArea.top + margin,
-      size.width - safeArea.right - margin,
-      size.height - safeArea.bottom - bottomReserve,
+    final inset = math.max(
+      (size.width * 0.05).clamp(12.0, 28.0),
+      math.max(safeArea.left, safeArea.right) + 8,
     );
+    final vertical = math.max(
+      qrControlsTop(size, safeArea) + 8 * unit,
+      safeArea.top + 12 * unit,
+    );
+    final candidate = Rect.fromLTRB(
+      inset,
+      vertical,
+      size.width - inset,
+      size.height - vertical,
+    );
+    final room = scanArea.inflate(28 * unit);
     final fits =
         candidate.width > 0 &&
         candidate.height > 0 &&
-        candidate.contains(scanArea.inflate(28 * unit).topLeft) &&
-        candidate.contains(scanArea.inflate(28 * unit).bottomRight);
+        candidate.contains(room.topLeft) &&
+        candidate.contains(room.bottomRight);
     return QrScanGeometry._(
       size: size,
       safeArea: safeArea,
       scanArea: scanArea,
       frame: fits ? candidate : null,
       unit: unit,
+      hairWidth: (size.shortestSide / 360).clamp(1.0, 1.5),
+      bracketThickness: (side * 0.025).clamp(3.0, 5.0),
+      bracketArm: (side * 0.2).clamp(20.0, 48.0),
+      dotRadius: (side * 0.016).clamp(2.5, 4.5),
     );
   }
-
-  /// Hairline width, bounded so it never fattens on a tablet.
-  double get hairWidth => (size.shortestSide / 360).clamp(1.0, 1.5);
-
-  /// Thickness of the red brackets, drawn outside [scanArea].
-  double get bracketThickness => (scanArea.shortestSide * 0.025).clamp(3, 5);
-
-  double get bracketArm => (scanArea.shortestSide * 0.2).clamp(20, 48);
-
-  double get dotRadius => (scanArea.shortestSide * 0.016).clamp(2.5, 4.5);
 
   Offset get center => scanArea.center;
 
@@ -135,194 +161,77 @@ class QrScanGeometry {
     actionStripSize.height,
   );
 
-  /// Width of the notch in the horizontal sides of the frame.
-  double get frameNotch => rulerWidth + 28 * unit;
+  /// The lowest y that decorations around the square may reach.
+  double get floor => size.height - qrControlsTop(size, safeArea) - 8 * unit;
 
-  double get rulerWidth =>
-      ((frame?.width ?? 0) * 0.22).clamp(50 * unit, 120 * unit);
-}
+  /// The brackets' centre line, outside the scan area so that the inner edge of
+  /// the stroke is the edge of the decoded square. [spread] pushes it outwards.
+  Rect bracketRect(double spread) =>
+      scanArea.inflate(bracketThickness / 2 + spread);
 
-/// The viewfinder: an interpretation of the Bull madex reticle that follows the
-/// scan area. Static, so reduced motion needs no special case.
-class QrViewfinder extends StatelessWidget {
-  final double cropPercent;
-  final double previewAspectRatio;
+  /// Double broken frame with cut corners, and the ruler in its top opening.
+  /// Empty when there is no [frame].
+  late final Path framePath = _buildFrame();
 
-  const QrViewfinder({
-    super.key,
-    this.cropPercent = kQrCropPercent,
-    this.previewAspectRatio = kQrAssumedPreviewAspectRatio,
-  });
+  /// Parts that never move: double marks above and below the square, and a
+  /// ruler above the square when there is no outer frame to hold it.
+  late final Path finePath = _buildFine();
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    final safeArea = MediaQuery.paddingOf(context);
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: RepaintBoundary(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final size = constraints.biggest;
-              if (!size.isFinite || size.isEmpty) return const SizedBox();
-              return CustomPaint(
-                size: size,
-                painter: QrViewfinderPainter(
-                  geometry: QrScanGeometry.resolve(
-                    size: size,
-                    safeArea: safeArea,
-                    cropPercent: cropPercent,
-                    previewAspectRatio: previewAspectRatio,
-                  ),
-                  lineColor: colors.surfaceFixed,
-                  accentColor: colors.primaryFixed,
-                  haloColor: colors.onSurfaceFixed.withValues(alpha: 0.5),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
+  /// A fine cross around the centre dot, around the origin, unrotated.
+  late final Path reticlePath = _buildReticle();
 
-class QrViewfinderPainter extends CustomPainter {
-  final QrScanGeometry geometry;
-  final Color lineColor;
-  final Color accentColor;
-  final Color haloColor;
-
-  const QrViewfinderPainter({
-    required this.geometry,
-    required this.lineColor,
-    required this.accentColor,
-    required this.haloColor,
-  });
-
-  /// Everything drawn as a hairline: frame, ruler, rails, ticks and reticle.
-  static Path finePath(QrScanGeometry g) {
-    final path = Path();
-    final frame = g.frame;
-    if (frame != null) _frame(path, g, frame);
-    _rails(path, g);
-    _edgeTicks(path, g);
-    _reticle(path, g);
-    return path;
-  }
-
-  /// The four red corner brackets, as a centre line.
-  ///
-  /// The stroke is [QrScanGeometry.bracketThickness] wide and lies outside the
-  /// scan area, so the inner edge of each bracket is the edge of the decoded
-  /// square.
-  static Path bracketPath(QrScanGeometry g) {
-    final r = g.scanArea.inflate(g.bracketThickness / 2);
-    final a = g.bracketArm;
-    return Path()
-      ..moveTo(r.left, r.top + a)
-      ..lineTo(r.left, r.top)
-      ..lineTo(r.left + a, r.top)
-      ..moveTo(r.right - a, r.top)
-      ..lineTo(r.right, r.top)
-      ..lineTo(r.right, r.top + a)
-      ..moveTo(r.right, r.bottom - a)
-      ..lineTo(r.right, r.bottom)
-      ..lineTo(r.right - a, r.bottom)
-      ..moveTo(r.left + a, r.bottom)
-      ..lineTo(r.left, r.bottom)
-      ..lineTo(r.left, r.bottom - a);
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final fine = finePath(geometry);
-    final brackets = bracketPath(geometry);
-    final hair = geometry.hairWidth;
-    final t = geometry.bracketThickness;
-    Paint stroke(Color color, double width) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeJoin = StrokeJoin.miter
-      ..strokeCap = StrokeCap.butt
-      ..color = color;
-
-    canvas
-      ..drawPath(fine, stroke(haloColor, hair + 1))
-      ..drawPath(fine, stroke(lineColor, hair))
-      ..drawPath(brackets, stroke(haloColor, t + 1.5))
-      ..drawPath(brackets, stroke(accentColor, t))
-      ..drawCircle(
-        geometry.center,
-        geometry.dotRadius + 0.75,
-        Paint()..color = haloColor,
-      )
-      ..drawCircle(
-        geometry.center,
-        geometry.dotRadius,
-        Paint()..color = accentColor,
-      );
-  }
-
-  @override
-  bool shouldRepaint(QrViewfinderPainter old) =>
-      old.geometry.size != geometry.size ||
-      old.geometry.safeArea != geometry.safeArea ||
-      old.geometry.scanArea != geometry.scanArea ||
-      old.geometry.frame != geometry.frame ||
-      old.lineColor != lineColor ||
-      old.accentColor != accentColor ||
-      old.haloColor != haloColor;
-
-  static void _double(Path p, QrScanGeometry g, Offset a, Offset b) {
+  static void _double(Path p, double unit, Offset a, Offset b) {
     final delta = b - a;
     if (delta.distance == 0) return;
-    final normal = Offset(-delta.dy, delta.dx) / delta.distance * 2 * g.unit;
+    final n = Offset(-delta.dy, delta.dx) / delta.distance * 2 * unit;
     p
-      ..moveTo(a.dx + normal.dx, a.dy + normal.dy)
-      ..lineTo(b.dx + normal.dx, b.dy + normal.dy)
-      ..moveTo(a.dx - normal.dx, a.dy - normal.dy)
-      ..lineTo(b.dx - normal.dx, b.dy - normal.dy);
+      ..moveTo(a.dx + n.dx, a.dy + n.dy)
+      ..lineTo(b.dx + n.dx, b.dy + n.dy)
+      ..moveTo(a.dx - n.dx, a.dy - n.dy)
+      ..lineTo(b.dx - n.dx, b.dy - n.dy);
   }
 
-  /// Double broken frame with cut corners: the long sides open in the middle,
-  /// the top opening holding the ruler.
-  static void _frame(Path p, QrScanGeometry g, Rect frame) {
-    final u = g.unit;
-    final armX = (frame.width - g.frameNotch) / 2;
-    final centerY = g.center.dy;
-    // The side openings stay centred on the scan area so the rails cross them.
+  Path _buildFrame() {
+    final p = Path();
+    final rect = frame;
+    if (rect == null) return p;
+    final u = unit;
+    // Opening wide enough for the close button, ruler a bit narrower.
+    final opening = (rect.width * 0.34).clamp(96.0, 220.0);
+    final rulerWidth = opening * 0.7;
+    final armX = math.max(0.0, (rect.width - opening) / 2);
+    final cy = scanArea.center.dy;
     final armY = math.max(
       0.0,
       math.min(
-        frame.height * 0.26,
-        math.min(centerY - frame.top, frame.bottom - centerY) - 24 * u,
+        rect.height * 0.26,
+        math.min(cy - rect.top, rect.bottom - cy) - 24 * u,
       ),
     );
     final gap = 4 * u;
-    final cut = 10 * u;
-    _corners(p, frame, cut, armX, armY);
-    _corners(p, frame.deflate(gap), cut - gap * (2 - math.sqrt2), armX, armY);
+    final cut = (rect.shortestSide * 0.03).clamp(8.0, 16.0);
+    _corners(p, rect, cut, armX, armY);
+    _corners(p, rect.deflate(gap), cut - gap * (2 - math.sqrt2), armX, armY);
 
     // Ruler centred in the top opening, ticks rising from the frame's top line.
-    final cx = frame.center.dx;
-    final width = g.rulerWidth;
-    final x0 = cx - width / 2;
+    final cx = rect.center.dx;
+    final x0 = cx - rulerWidth / 2;
     p
-      ..moveTo(x0, frame.top)
-      ..lineTo(x0 + width, frame.top);
+      ..moveTo(x0, rect.top)
+      ..lineTo(x0 + rulerWidth, rect.top);
     for (var i = 0; i < 7; i++) {
-      final x = x0 + width * i / 6;
+      final x = x0 + rulerWidth * i / 6;
       final h = i == 3 ? 9 * u : (i.isEven ? 6 * u : 3.5 * u);
       p
-        ..moveTo(x, frame.top)
-        ..lineTo(x, frame.top - h);
+        ..moveTo(x, rect.top)
+        ..lineTo(x, rect.top - h);
     }
     p
-      ..moveTo(cx, frame.top + 3 * u)
-      ..lineTo(cx - 3.5 * u, frame.top + 9 * u)
-      ..lineTo(cx + 3.5 * u, frame.top + 9 * u)
+      ..moveTo(cx, rect.top + 3 * u)
+      ..lineTo(cx - 3.5 * u, rect.top + 9 * u)
+      ..lineTo(cx + 3.5 * u, rect.top + 9 * u)
       ..close();
+    return p;
   }
 
   static void _corners(Path p, Rect r, double cut, double armX, double armY) {
@@ -349,71 +258,518 @@ class QrViewfinderPainter extends CustomPainter {
       ..lineTo(r.left, yb);
   }
 
-  /// A rail on each side of the scan area: triangle, double line and dashes
-  /// pointing at the centre. Skipped when the side is too narrow to hold one.
-  static void _rails(Path p, QrScanGeometry g) {
-    final u = g.unit;
-    final y = g.center.dy;
-    final scan = g.scanArea;
+  Path _buildFine() {
+    final p = Path();
+    final u = unit;
+    final scan = scanArea;
+    final off = bracketThickness + 5 * u;
+    final len = (scan.shortestSide * 0.07).clamp(8.0, 16.0);
+    final x = scan.center.dx;
+    if (frame != null) {
+      if (scan.top - off - len >= safeArea.top) {
+        _double(
+          p,
+          u,
+          Offset(x, scan.top - off - len),
+          Offset(x, scan.top - off),
+        );
+      }
+    } else {
+      final base = scan.top - bracketThickness - 15 * u;
+      final width = (scan.width * 0.55).clamp(50 * u, 150 * u);
+      final x0 = x - width / 2;
+      if (base - 12 * u > safeArea.top) {
+        p
+          ..moveTo(x0, base)
+          ..lineTo(x0 + width, base);
+        for (var i = 0; i <= 8; i++) {
+          final tx = x0 + width * i / 8;
+          final h = i == 4 ? 10 * u : (i.isEven ? 6.5 * u : 3.5 * u);
+          p
+            ..moveTo(tx, base)
+            ..lineTo(tx, base - h);
+        }
+        p
+          ..moveTo(x - 4 * u, base + 3 * u)
+          ..lineTo(x + 4 * u, base + 3 * u)
+          ..lineTo(x, base + 9 * u)
+          ..close();
+      }
+    }
+    if (scan.bottom + off + len <= floor) {
+      _double(
+        p,
+        u,
+        Offset(x, scan.bottom + off),
+        Offset(x, scan.bottom + off + len),
+      );
+    }
+    return p;
+  }
+
+  Path _buildReticle() {
+    final p = Path();
+    final inner = dotRadius + 2.5 * unit;
+    final outer = (scanArea.shortestSide * 0.085).clamp(10.0, 22.0);
+    for (final s in [-1.0, 1.0]) {
+      _double(p, unit, Offset(s * inner, 0), Offset(s * outer, 0));
+      _double(p, unit, Offset(0, s * inner), Offset(0, s * outer));
+    }
+    return p;
+  }
+
+  /// A rail on each side, from the screen edge towards the square: hollow
+  /// triangle, double line and dashes. Skipped when the side is too narrow.
+  /// [spread] pushes the inner end away from the square.
+  Path railsPath(double spread) {
+    final p = Path();
+    final y = scanArea.center.dy;
     for (final left in [true, false]) {
-      final sign = left ? 1.0 : -1.0;
+      final sign = left ? 1.0 : -1.0; // towards the square
       final x0 = left
-          ? g.safeArea.left + 4 * u
-          : g.size.width - g.safeArea.right - 4 * u;
-      final stop = (left ? scan.left : scan.right) - sign * 12 * u;
-      final length = (stop - x0) * sign;
-      if (length < 32 * u) continue;
-      final head = 8 * u;
+          ? safeArea.left + 4 * unit
+          : size.width - safeArea.right - 4 * unit;
+      final stop =
+          (left ? scanArea.left : scanArea.right) -
+          sign * (bracketThickness + 10 * unit + spread);
+      if ((stop - x0) * sign < 32 * unit) continue;
+      final head = 8 * unit;
       p
-        ..moveTo(x0, y - 5 * u)
+        ..moveTo(x0, y - 5 * unit)
         ..lineTo(x0 + sign * head, y)
-        ..lineTo(x0, y + 5 * u)
+        ..lineTo(x0, y + 5 * unit)
         ..close();
-      final start = x0 + sign * (head + 3 * u);
+      final start = x0 + sign * (head + 3 * unit);
       final run = (stop - start) * sign;
       Offset at(double t) => Offset(start + sign * run * t, y);
-      final dash = (run * 0.14).clamp(4 * u, 12 * u) / run;
-      _double(p, g, at(0), at(0.45));
-      _double(p, g, at(0.62), at(0.62 + dash));
-      _double(p, g, at(1 - dash), at(1));
+      final dash = (run * 0.14).clamp(4 * unit, 12 * unit) / run;
+      _double(p, unit, at(0), at(0.45));
+      _double(p, unit, at(0.62), at(0.62 + dash));
+      _double(p, unit, at(1 - dash), at(1));
+    }
+    return p;
+  }
+
+  /// The four corner brackets, as a centre line.
+  Path bracketsPath(double spread) {
+    final r = bracketRect(spread);
+    final a = bracketArm;
+    return Path()
+      ..moveTo(r.left, r.top + a)
+      ..lineTo(r.left, r.top)
+      ..lineTo(r.left + a, r.top)
+      ..moveTo(r.right - a, r.top)
+      ..lineTo(r.right, r.top)
+      ..lineTo(r.right, r.top + a)
+      ..moveTo(r.right, r.bottom - a)
+      ..lineTo(r.right, r.bottom)
+      ..lineTo(r.right - a, r.bottom)
+      ..moveTo(r.left + a, r.bottom)
+      ..lineTo(r.left, r.bottom)
+      ..lineTo(r.left, r.bottom - a);
+  }
+
+  /// Everything that stays still while searching, as one path: the frame, the
+  /// fixed marks, the rails and the reticle, for geometry checks.
+  Path get restingPath => Path()
+    ..addPath(framePath, Offset.zero)
+    ..addPath(finePath, Offset.zero)
+    ..addPath(railsPath(0), Offset.zero)
+    ..addPath(reticlePath, center);
+}
+
+/// Timings, in seconds.
+abstract final class QrViewfinderTiming {
+  static const sweep = 2.0;
+  static const breath = 2.4;
+  static const rotation = 16.0;
+  static const snap = 0.11;
+  static const blinkEnd = 0.35;
+  static const blinks = 3;
+  static const total = 0.4;
+  static const flash = 0.2;
+}
+
+/// The animation state of a [QrViewfinder], advanced by its single ticker.
+/// Listeners repaint the painter only.
+class QrViewfinderController extends ChangeNotifier {
+  /// Called once per acquisition, when the brackets turn green.
+  final VoidCallback? onGreen;
+
+  /// Reduced motion: no sweep, rotation or blinking; green at once.
+  bool reduced = false;
+
+  /// Seconds spent searching; frozen once locked.
+  double searchTime = 0;
+
+  /// Seconds since acquisition, or null while searching.
+  double? lockTime;
+
+  /// Seconds since a partial code was received, or null.
+  double? flashTime;
+
+  double _rotationAtLock = 0;
+  bool _greenSent = false;
+
+  QrViewfinderController({this.onGreen});
+
+  bool get isLocked => lockTime != null;
+
+  double get lockedRotation => _rotationAtLock;
+
+  double get rotation => searchTime * 2 * math.pi / QrViewfinderTiming.rotation;
+
+  /// Nothing left to animate: the ticker can rest.
+  bool get isSettled {
+    final locked = lockTime;
+    if (locked != null) return locked >= QrViewfinderTiming.total;
+    return reduced;
+  }
+
+  /// A valid code was decoded: tighten, blink, then stay green.
+  void lock() {
+    if (isLocked) return;
+    _rotationAtLock = rotation;
+    flashTime = null;
+    if (reduced) {
+      lockTime = QrViewfinderTiming.total;
+      _sendGreen();
+    } else {
+      lockTime = 0;
+    }
+    notifyListeners();
+  }
+
+  /// A part of a longer code was received: a brief green flash, still searching.
+  void flash() {
+    if (reduced || isLocked) return;
+    flashTime = 0;
+    notifyListeners();
+  }
+
+  void reset() {
+    searchTime = 0;
+    lockTime = null;
+    flashTime = null;
+    _greenSent = false;
+    notifyListeners();
+  }
+
+  void advance(double dt) {
+    final locked = lockTime;
+    if (locked != null) {
+      if (locked >= QrViewfinderTiming.total) return;
+      final next = locked + dt;
+      lockTime = next;
+      if (next >= QrViewfinderTiming.blinkEnd) _sendGreen();
+    } else if (reduced) {
+      return;
+    } else {
+      searchTime += dt;
+      final flashing = flashTime;
+      if (flashing != null) {
+        final next = flashing + dt;
+        flashTime = next >= QrViewfinderTiming.flash ? null : next;
+      }
+    }
+    notifyListeners();
+  }
+
+  void _sendGreen() {
+    if (_greenSent) return;
+    _greenSent = true;
+    onGreen?.call();
+  }
+}
+
+/// The viewfinder: an interpretation of the Bull madex reticle that follows the
+/// scan area. It searches until [controller] locks, then acquires. One ticker
+/// drives it, resting when hidden (`TickerMode`), settled or in reduced motion.
+class QrViewfinder extends StatefulWidget {
+  final QrViewfinderController controller;
+  final double cropPercent;
+  final double previewAspectRatio;
+
+  const QrViewfinder({
+    super.key,
+    required this.controller,
+    this.cropPercent = kQrCropPercent,
+    this.previewAspectRatio = kQrAssumedPreviewAspectRatio,
+  });
+
+  @override
+  State<QrViewfinder> createState() => _QrViewfinderState();
+}
+
+class _QrViewfinderState extends State<QrViewfinder>
+    with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker(_tick);
+  Duration _last = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_ensureTicking);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    widget.controller.reduced = MediaQuery.disableAnimationsOf(context);
+    _ensureTicking();
+  }
+
+  @override
+  void didUpdateWidget(QrViewfinder old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_ensureTicking);
+      widget.controller.addListener(_ensureTicking);
+      widget.controller.reduced = MediaQuery.disableAnimationsOf(context);
+      _ensureTicking();
     }
   }
 
-  /// Short double ticks above and below the middle of the scan area.
-  static void _edgeTicks(Path p, QrScanGeometry g) {
-    final scan = g.scanArea;
-    final length = (scan.shortestSide * 0.07).clamp(8.0, 16.0);
-    final offset = 5 * g.unit;
-    final x = scan.center.dx;
-    final top = scan.top - offset;
-    final bottom = scan.bottom + offset;
-    if (top - length >= 0) {
-      _double(p, g, Offset(x, top - length), Offset(x, top));
-    }
-    final floor = g.size.height - g.safeArea.bottom - kQrBottomReserve;
-    if (bottom + length <= floor) {
-      _double(p, g, Offset(x, bottom), Offset(x, bottom + length));
+  void _ensureTicking() {
+    if (!_ticker.isActive && !widget.controller.isSettled) {
+      _last = Duration.zero;
+      _ticker.start();
     }
   }
 
-  /// A fine cross around the centre dot.
-  static void _reticle(Path p, QrScanGeometry g) {
-    final c = g.center;
-    final inner = g.dotRadius + 2.5 * g.unit;
-    final outer = (g.scanArea.shortestSide * 0.085).clamp(10.0, 22.0);
-    for (final s in [-1.0, 1.0]) {
-      _double(
-        p,
-        g,
-        Offset(c.dx + s * inner, c.dy),
-        Offset(c.dx + s * outer, c.dy),
-      );
-      _double(
-        p,
-        g,
-        Offset(c.dx, c.dy + s * inner),
-        Offset(c.dx, c.dy + s * outer),
-      );
-    }
+  void _tick(Duration elapsed) {
+    final controller = widget.controller;
+    controller.advance((elapsed - _last).inMicroseconds / 1e6);
+    _last = elapsed;
+    if (controller.isSettled && _ticker.isActive) _ticker.stop();
   }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_ensureTicking);
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final safeArea = MediaQuery.paddingOf(context);
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: RepaintBoundary(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final size = constraints.biggest;
+              if (!size.isFinite || size.isEmpty) return const SizedBox();
+              return CustomPaint(
+                size: size,
+                painter: QrViewfinderPainter(
+                  controller: widget.controller,
+                  geometry: QrScanGeometry.resolve(
+                    size: size,
+                    safeArea: safeArea,
+                    cropPercent: widget.cropPercent,
+                    previewAspectRatio: widget.previewAspectRatio,
+                  ),
+                  scrim: colors.onSurfaceFixed.withValues(alpha: 0.55),
+                  lineColor: colors.surfaceFixed,
+                  haloColor: colors.onSurfaceFixed.withValues(alpha: 0.65),
+                  searchColor: colors.primaryFixed,
+                  lockedColor: colors.success,
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class QrViewfinderPainter extends CustomPainter {
+  final QrViewfinderController controller;
+  final QrScanGeometry geometry;
+  final Color scrim;
+  final Color lineColor;
+  final Color haloColor;
+  final Color searchColor;
+  final Color lockedColor;
+
+  QrViewfinderPainter({
+    required this.controller,
+    required this.geometry,
+    required this.scrim,
+    required this.lineColor,
+    required this.haloColor,
+    required this.searchColor,
+    required this.lockedColor,
+  }) : super(repaint: controller);
+
+  static double _easeOut(double t) =>
+      1 - math.pow(1 - t.clamp(0.0, 1.0), 3).toDouble();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = geometry;
+    final u = g.unit;
+    final reduced = controller.reduced;
+    final lockTime = controller.lockTime;
+    final searchTime = controller.searchTime;
+    final breath =
+        (1 + math.sin(searchTime * 2 * math.pi / QrViewfinderTiming.breath)) *
+        1.5 *
+        u;
+
+    var spread = 0.0;
+    var rotation = 0.0;
+    var bracketColor = searchColor;
+    var bracketAlpha = 1.0;
+    var greenDot = false;
+    var frameLevel = 0.0;
+    if (lockTime == null) {
+      if (!reduced) {
+        spread = breath;
+        rotation = controller.rotation;
+      }
+      final flash = controller.flashTime;
+      if (flash != null) {
+        bracketColor =
+            Color.lerp(
+              searchColor,
+              lockedColor,
+              1 - flash / QrViewfinderTiming.flash,
+            ) ??
+            searchColor;
+      }
+    } else if (reduced) {
+      bracketColor = lockedColor;
+      greenDot = true;
+      frameLevel = 1;
+    } else {
+      final snap = _easeOut(lockTime / QrViewfinderTiming.snap);
+      spread = (breath + 8 * u) * (1 - snap);
+      final from = controller.lockedRotation;
+      final target = (from / (math.pi / 2)).round() * math.pi / 2;
+      rotation = from + (target - from) * snap;
+      frameLevel = snap;
+      if (lockTime >= QrViewfinderTiming.snap &&
+          lockTime < QrViewfinderTiming.blinkEnd) {
+        final per =
+            (QrViewfinderTiming.blinkEnd - QrViewfinderTiming.snap) /
+            QrViewfinderTiming.blinks;
+        final phase = ((lockTime - QrViewfinderTiming.snap) / per) % 1;
+        bracketAlpha = phase < 0.5 ? 1.0 : 0.2;
+      } else if (lockTime >= QrViewfinderTiming.blinkEnd) {
+        bracketColor = lockedColor;
+        greenDot = true;
+      }
+    }
+    final dotColor = greenDot ? lockedColor : searchColor;
+    // The outer frame is dim while searching and lights up as the brackets snap.
+    final frameAlpha = 0.65 + 0.35 * frameLevel;
+
+    Paint stroke(Color color, double width) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeJoin = StrokeJoin.miter
+      ..strokeCap = StrokeCap.butt
+      ..color = color;
+
+    // Scrim: everything outside the scan square.
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(Offset.zero & size)
+        ..addRect(g.scanArea),
+      Paint()..color = scrim,
+    );
+
+    // Sweep line with a short stepped trail, clipped to the square.
+    if (lockTime == null && !reduced) {
+      final phase = (searchTime / QrViewfinderTiming.sweep) % 1;
+      final y = g.scanArea.top + g.scanArea.height * phase;
+      final fade = math.min(1.0, math.min(phase, 1 - phase) * 8);
+      canvas.save();
+      canvas.clipRect(g.scanArea);
+      const bands = 5;
+      final bandHeight = 5 * u;
+      for (var i = 0; i < bands; i++) {
+        canvas.drawRect(
+          Rect.fromLTWH(
+            g.scanArea.left,
+            y - bandHeight * (i + 1),
+            g.scanArea.width,
+            bandHeight,
+          ),
+          Paint()
+            ..color = searchColor.withValues(
+              alpha: 0.16 * (1 - i / bands) * fade,
+            ),
+        );
+      }
+      canvas.drawRect(
+        Rect.fromLTWH(
+          g.scanArea.left,
+          y - g.hairWidth,
+          g.scanArea.width,
+          2 * g.hairWidth,
+        ),
+        Paint()..color = searchColor.withValues(alpha: 0.95 * fade),
+      );
+      canvas.restore();
+    }
+
+    if (g.frame != null) {
+      canvas
+        ..drawPath(g.framePath, stroke(haloColor, g.hairWidth + 1))
+        ..drawPath(
+          g.framePath,
+          stroke(lineColor.withValues(alpha: frameAlpha), g.hairWidth),
+        );
+    }
+
+    final rails = g.railsPath(spread);
+    canvas
+      ..drawPath(g.finePath, stroke(haloColor, g.hairWidth + 1))
+      ..drawPath(g.finePath, stroke(lineColor, g.hairWidth))
+      ..drawPath(rails, stroke(haloColor, g.hairWidth + 1))
+      ..drawPath(rails, stroke(lineColor, g.hairWidth))
+      ..save()
+      ..translate(g.center.dx, g.center.dy)
+      ..rotate(rotation)
+      ..drawPath(g.reticlePath, stroke(haloColor, g.hairWidth + 1))
+      ..drawPath(g.reticlePath, stroke(lineColor, g.hairWidth))
+      ..restore();
+
+    final brackets = g.bracketsPath(spread);
+    final t = g.bracketThickness;
+    canvas
+      ..drawPath(
+        brackets,
+        stroke(
+          haloColor.withValues(alpha: haloColor.a * bracketAlpha),
+          t + 1.5,
+        ),
+      )
+      ..drawPath(
+        brackets,
+        stroke(bracketColor.withValues(alpha: bracketAlpha), t),
+      )
+      ..drawCircle(g.center, g.dotRadius + 0.75, Paint()..color = haloColor)
+      ..drawCircle(g.center, g.dotRadius, Paint()..color = dotColor);
+  }
+
+  @override
+  bool shouldRepaint(QrViewfinderPainter old) =>
+      old.controller != controller ||
+      old.geometry.size != geometry.size ||
+      old.geometry.safeArea != geometry.safeArea ||
+      old.geometry.scanArea != geometry.scanArea ||
+      old.geometry.frame != geometry.frame ||
+      old.scrim != scrim ||
+      old.lineColor != lineColor ||
+      old.haloColor != haloColor ||
+      old.searchColor != searchColor ||
+      old.lockedColor != lockedColor;
 }
