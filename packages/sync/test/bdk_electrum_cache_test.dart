@@ -1934,6 +1934,71 @@ void main() {
       },
     );
 
+    test('a failed detached fetch keeps its connection failure when receive moves the basis', () async {
+      await fixture.load('S10-no-change', 0);
+      final before =
+          completed(await sync.execute(descriptor)).revision ??
+          fail('Missing baseline revision');
+      final revisions = RevisionStoreDatasource.openExisting(
+        revisionStorePath(dir.path),
+      );
+      addTearDown(revisions.close);
+      final reader = SqliteWalletRevisionReader(revisions);
+      addTearDown(reader.close);
+      final writer = NativeWalletWriterRepository(
+        revisions: revisions,
+        reader: reader,
+        documentsDirectory: dir.path,
+        catalog: SingleWalletCatalog(descriptor),
+        reservedAddresses: NoReservedAddresses(),
+      );
+      await fixture.advanceTip();
+      await fixture.requests();
+      final pause = await fixture.pauseNextHistory();
+      final syncing = foregroundSync(
+        dir.path,
+        _PausedFixtureConnection(fixture.url),
+      ).execute(descriptor);
+      late Uint8List receivedStore;
+      try {
+        await pause.reached.timeout(const Duration(seconds: 5));
+        expect(
+          await writer.receive(
+            descriptor.key,
+            expectedGeneration: before.generation,
+            advance: true,
+          ),
+          isA<Ok<ReceiveAddressIssued, SyncFailure>>(),
+        );
+        receivedStore = File(path).readAsBytesSync();
+        await fixture.failHistoriesAfter(0);
+      } finally {
+        await pause.resume();
+      }
+      try {
+        final result = await syncing;
+        final record = revisions.record(descriptor.key);
+        expect(record?.state.stamp.revision, before.revision + 1);
+        expect(record?.state.syncFailed, isFalse);
+        expect(record?.intent, isNull);
+        expect(File(path).readAsBytesSync(), receivedStore);
+        expect(
+          (await fixture.requests()).counts['blockchain.headers.subscribe'],
+          1,
+        );
+        expect(
+          result,
+          isA<Err<SyncCompletion, SyncFailure>>().having(
+            (failure) => failure.failure,
+            'failure',
+            isA<SyncConnectionFailure>(),
+          ),
+        );
+      } finally {
+        await fixture.failHistoriesAfter(null);
+      }
+    });
+
     test(
       'a same-revision broadcast during fetch forces fresh spend evidence',
       () async {

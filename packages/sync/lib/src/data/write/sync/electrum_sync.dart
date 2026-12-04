@@ -585,7 +585,10 @@ Future<SyncPassOutcome> _performDetachedSync(
         continue;
       }
       return SyncPassOutcome.failed(
-        (committed as Err<WriterOutcome, SyncFailure>).failure,
+        // A stale basis did not prevent an apply here: fetch already failed.
+        // Keep genuine admission or write failures when no refetch was allowed.
+        (refetchAllowed ? operation.failureBeforeApply : null) ??
+            (committed as Err<WriterOutcome, SyncFailure>).failure,
       );
     } finally {
       operation.prepared = null;
