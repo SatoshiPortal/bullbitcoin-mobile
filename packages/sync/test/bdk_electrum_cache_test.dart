@@ -2756,13 +2756,13 @@ void main() {
       });
     }
 
-    // A discovery pass applies the revealed-script update, then a full scan;
-    // spend evidence is computed once from the final canonical state.
+    // Discovery reports spend evidence from the complete final observation,
+    // not from FULL's transient view.
     for (final scenario in [
       'revealedOnly',
-      'scanOnly',
+      'fullOnly',
       'neither',
-      'scanFails',
+      'revealedFails',
     ]) {
       test('discovery spend evidence: broadcast seen $scenario', () async {
         await fixture.load('S10-no-change', 0);
@@ -2815,15 +2815,6 @@ void main() {
           addTearDown(signer.dispose);
         }
         final before = await read();
-        // The revealed-script step asks one history per revealed script.
-        var revealedScripts = 0;
-        for (final keychain in [
-          bdk.KeychainKind.external_,
-          bdk.KeychainKind.internal,
-        ]) {
-          final index = before.wallet.derivationIndex(keychain: keychain);
-          revealedScripts += index == null ? 0 : index + 1;
-        }
         final recipient = bdk.Script(
           rawOutputScript: Uint8List.fromList([
             0,
@@ -2852,7 +2843,7 @@ void main() {
         addTearDown(a.dispose);
         final aId = a.computeTxid().toString();
         await fixture.exposeBroadcasts(
-          scenario == 'revealedOnly' || scenario == 'scanFails',
+          scenario == 'fullOnly' || scenario == 'revealedFails',
         );
         final client = bdk.ElectrumClient(
           url: fixture.url,
@@ -2878,17 +2869,27 @@ void main() {
         await fixture.advanceTip();
         switch (scenario) {
           case 'revealedOnly':
-            await fixture.exposeBroadcastsAfterHistories(
-              revealedScripts,
-              false,
-            );
-          case 'scanOnly':
-            await fixture.exposeBroadcastsAfterHistories(revealedScripts, true);
-          case 'scanFails':
-            await fixture.failHistoriesAfter(revealedScripts);
+            await fixture.replaceMempoolAfterScans(1, [aId]);
+          case 'fullOnly':
+            await fixture.replaceMempoolAfterScans(1, []);
         }
-        final result = await sync.execute(descriptor, discover: true);
-        if (scenario == 'scanFails') {
+        final failRevealed = scenario == 'revealedFails';
+        final connection = _PausedFixtureConnection(fixture.url);
+        final engine = foregroundSync(dir.path, connection);
+        final pause = failRevealed
+            ? await fixture.pauseNextHistory(scan: 2)
+            : null;
+        final fetching = engine.execute(descriptor, discover: true);
+        if (pause != null) {
+          try {
+            await pause.reached.timeout(const Duration(seconds: 5));
+            await fixture.failHistoriesAfter(0);
+          } finally {
+            await pause.resume();
+          }
+        }
+        final result = await fetching;
+        if (failRevealed) {
           expect(result, isA<Err<SyncCompletion, SyncFailure>>());
           // The second fetch failed before any native mutation. Writer
           // admission records the failure, but there is no new native stamp.
@@ -2914,15 +2915,21 @@ void main() {
         final after = await read();
         final canonical =
             after.wallet.getTx(txid: bdk.Txid.fromString(hex: aId)) != null;
-        // An observation by either step alone must survive the other's omission.
-        expect(canonical, scenario != 'neither');
-        // Ready only when the final canonical state holds the payment.
+        final expected = scenario == 'revealedOnly';
+        expect(canonical, expected);
+        if (scenario == 'fullOnly') {
+          final transient = _mempoolTimes(path, aId);
+          expect(
+            transient.seen,
+            isNotNull,
+            reason: 'FULL must actually see it',
+          );
+          expect(transient.evicted, transient.seen);
+        }
         expect(
           await gate.check(descriptor.key),
-          canonical ? BitcoinSpendStatus.ready : BitcoinSpendStatus.pending,
+          expected ? BitcoinSpendStatus.ready : BitcoinSpendStatus.pending,
         );
-        // Only synthetic booleans: no production wallet data.
-        print('DISCOVERY-EVIDENCE seen=$scenario canonical=$canonical');
       });
     }
 
