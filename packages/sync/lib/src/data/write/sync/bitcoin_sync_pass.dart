@@ -877,7 +877,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   ElectrumCacheParents? parents;
   List<bdk.CanonicalTx>? committedTransactions;
   Map<String, Set<String>> trackedSpends = const {};
-  Set<String> _missingMempool = const {};
+  Set<String> _missingExpected = const {};
 
   _PreparedBitcoinSync({
     required this.params,
@@ -900,17 +900,13 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   Future<Result<void, SyncFailure>> fetch() async {
     if (_noOwnedTarget) return const Ok(null);
     bdk.SyncRequest? followUp;
-    Set<String>? expectedMempool;
+    Set<String>? expected;
     try {
       final client = BdkElectrumDatasource.connect(params.connection);
       electrum = client;
       try {
         if (_scratch != null) {
-          expectedMempool = {
-            for (final tx in canonical)
-              if (tx.chainPosition is bdk.UnconfirmedChainPosition)
-                _txid(tx.transaction),
-          };
+          expected = {for (final tx in canonical) _txid(tx.transaction)};
         }
         if (cache case final sidecar?) {
           prefill = _prefillFromTransactions(sidecar, client, canonical);
@@ -934,9 +930,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
             // be used later under commit admission. No persistence here.
             wallet.applyUpdate(update: update);
             followUp = _revealedRequest(wallet, startTime);
-            expectedMempool?.addAll(
-              update.transactionObservations().unconfirmed,
-            );
+            expected?.addAll(update.transactionObservations().listed);
           } on Exception {
             return const Err(SyncStorageFailure());
           } finally {
@@ -953,9 +947,9 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         updates.add(update);
         if (targeted) {
           targetedObservations = update.transactionObservations();
-        } else if (expectedMempool != null) {
-          expectedMempool.removeAll(update.transactionObservations().listed);
-          _missingMempool = expectedMempool;
+        } else if (expected != null) {
+          expected.removeAll(update.transactionObservations().listed);
+          _missingExpected = expected;
         }
       }
       return const Ok(null);
@@ -979,9 +973,10 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
     // The native request only expects transactions that are canonical on
     // the scratch basis. A FULL sighting can temporarily hide an original
     // via RBF, which can then reappear after REVEALED evicts the replacement.
-    // Only the final history can prove absence, and only previously observed
-    // mempool transactions that it did not list are eligible here.
-    final missing = _missingMempool;
+    // Include prior confirmed transactions: a reorg can turn one into a
+    // mempool candidate. Only the final history can prove absence, and a
+    // transaction that remains confirmed is never evicted here.
+    final missing = _missingExpected;
     while (missing.isNotEmpty) {
       final canonical = wallet.transactions();
       final evicted = <bdk.EvictedTx>[];
