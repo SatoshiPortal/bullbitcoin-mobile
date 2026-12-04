@@ -77,6 +77,14 @@ final class _Verified implements NativeBitcoinSpend {
   @override
   String annotate(String psbt) => _native.annotate(psbt);
   @override
+  Set<Outpoint> lockedOutpoints() => _native.lockedOutpoints();
+  @override
+  Set<Outpoint> ownedOutputs() => _native.ownedOutputs();
+  @override
+  void lock(Outpoint outpoint) => _native.lock(outpoint);
+  @override
+  void unlock(Outpoint outpoint) => _native.unlock(outpoint);
+  @override
   bool persist() => _native.persist();
   @override
   void close() => _native.close();

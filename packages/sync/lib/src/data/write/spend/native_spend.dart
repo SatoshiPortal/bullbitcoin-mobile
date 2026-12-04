@@ -13,6 +13,7 @@ import '../../codec/liquid_codec.dart';
 import '../../codec/liquid_codec.dart' as codec show liquidAddressNetwork;
 import '../../codec/native_bitcoin_transaction.dart';
 import '../../native_store_paths.dart';
+import '../../freeze_authority.dart' show NativeFreezeLockStore;
 import '../datasources/bdk_wallet_store_datasource.dart';
 import '../datasources/native_store_errors.dart';
 import '../native_write_session.dart';
@@ -99,7 +100,7 @@ abstract interface class NativeSpendSessions {
   );
 }
 
-abstract interface class NativeBitcoinSpend {
+abstract interface class NativeBitcoinSpend implements NativeFreezeLockStore {
   /// The unspent outpoints the wallet holds.
   Set<Outpoint> unspent();
 
@@ -128,6 +129,7 @@ abstract interface class NativeBitcoinSpend {
   String annotate(String psbt);
 
   /// Persists staged native changes. True when something was written.
+  @override
   bool persist();
 
   void close();
@@ -538,6 +540,18 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
 
   @override
   bool persist() => _store.persist();
+
+  @override
+  Set<Outpoint> lockedOutpoints() => _store.lockedOutpoints();
+
+  @override
+  Set<Outpoint> ownedOutputs() => _store.ownedOutputs();
+
+  @override
+  void lock(Outpoint outpoint) => _store.lock(outpoint);
+
+  @override
+  void unlock(Outpoint outpoint) => _store.unlock(outpoint);
 
   @override
   void close() => _store.close();

@@ -20,6 +20,7 @@ import '../read/wallet_snapshot_reader.dart';
 import 'bitcoin_spend_gate.dart';
 import '../datasources/spend_gate_store_datasource.dart';
 import '../native_store_paths.dart';
+import 'native_freeze_leases.dart';
 import 'native_wallet_writer_repository.dart';
 import 'native_write_session.dart';
 import '../datasources/revision_store_datasource.dart';
@@ -201,24 +202,41 @@ ForegroundStores openForeground({
       log.warning('Bitcoin spend gate unavailable category=storage');
     }
     final revisions = SqliteWalletRevisionReader(store);
+    final authority = FreezeAuthority(freezes);
     final writer = NativeWalletWriterRepository(
       documentsDirectory: documentsDirectory,
       revisions: store,
       reader: revisions,
       catalog: catalog,
       reservedAddresses: reservedAddresses,
+      freezes: authority,
     );
     final gate = BitcoinSpendGate(
       revisions: store,
       documentsDirectory: documentsDirectory,
       catalog: catalog,
     );
-    final authority = FreezeAuthority(freezes);
     final reservations = CombinedInputReservations(
       inputReservations,
       fundingReservations,
     );
+    final natives = spendSessions ?? SdkSpendSessions(documentsDirectory);
+    final spendSession = WriterSession.app(
+      documentsDirectory: documentsDirectory,
+      revisions: store,
+      reader: revisions,
+      sessions: SdkWriteSessions(documentsDirectory),
+      catalog: catalog,
+    );
     late final ForegroundStores stores;
+    authority.attach(
+      NativeFreezeLeases(
+        session: spendSession,
+        catalog: catalog,
+        natives: natives,
+        closed: () => stores._closed,
+      ),
+    );
     stores = ForegroundStores._(
       documentsDirectory,
       writer,
@@ -234,18 +252,12 @@ ForegroundStores openForeground({
       authority,
       reservations,
       SpendWriter(
-        session: WriterSession.app(
-          documentsDirectory: documentsDirectory,
-          revisions: store,
-          reader: revisions,
-          sessions: SdkWriteSessions(documentsDirectory),
-          catalog: catalog,
-        ),
+        session: spendSession,
         gate: gate,
         freezes: authority,
         reservations: reservations,
         fundingReservations: fundingReservations,
-        natives: spendSessions ?? SdkSpendSessions(documentsDirectory),
+        natives: natives,
         send: spendTransport ?? SpendWriter.transport(connections),
         closed: () => stores._closed,
       ),
