@@ -20,6 +20,7 @@ import '../public/sync.dart';
 
 /// A wallet that publishes the given values at revision 0. Set [load] to false
 /// to exercise the first load. [frozen] seeds its [MemoryFreezeStore].
+/// [frameFailure] can refuse a source read even after the wallet was loaded.
 Future<Wallet> testWallet({
   required WalletKey key,
   Balances? balances,
@@ -33,42 +34,50 @@ Future<Wallet> testWallet({
   bool load = true,
   WalletSpender? spender,
   Future<void> Function()? beforeFirstFrame,
+  SyncFailure? Function()? frameFailure,
 }) {
   final revision = WalletRevision(key: key, generation: 0, revision: 0);
-  return _wallet(key, frozen: frozen, load: load, spender: spender, (_) async {
-    if (beforeFirstFrame != null) await beforeFirstFrame();
-    return WalletFrame(
-      WalletFrameData(
-        revision: revision,
-        balances:
-            balances ??
-            Balances(
-              confirmedSat: BigInt.zero,
-              immatureSat: BigInt.zero,
-              trustedPendingSat: BigInt.zero,
-              untrustedPendingSat: BigInt.zero,
-              spendableSat: BigInt.zero,
-              totalSat: BigInt.zero,
-            ),
-        coins: CoinList(coins),
-        transactions: ChainTransactionList(transactions),
-        addresses:
-            addresses ??
-            AddressBook(
-              receiveIndex: -1,
-              changeIndex: -1,
-              receive: const [],
-              change: const [],
-            ),
-        ownership: OwnershipIndex(
+  return _wallet(
+    key,
+    frozen: frozen,
+    load: load,
+    spender: spender,
+    frameFailure: frameFailure,
+    (_) async {
+      if (beforeFirstFrame != null) await beforeFirstFrame();
+      return WalletFrame(
+        WalletFrameData(
           revision: revision,
-          scripts: ownedScripts,
-          outpoints: ownedOutpoints,
+          balances:
+              balances ??
+              Balances(
+                confirmedSat: BigInt.zero,
+                immatureSat: BigInt.zero,
+                trustedPendingSat: BigInt.zero,
+                untrustedPendingSat: BigInt.zero,
+                spendableSat: BigInt.zero,
+                totalSat: BigInt.zero,
+              ),
+          coins: CoinList(coins),
+          transactions: ChainTransactionList(transactions),
+          addresses:
+              addresses ??
+              AddressBook(
+                receiveIndex: -1,
+                changeIndex: -1,
+                receive: const [],
+                change: const [],
+              ),
+          ownership: OwnershipIndex(
+            revision: revision,
+            scripts: ownedScripts,
+            outpoints: ownedOutpoints,
+          ),
         ),
-      ),
-      stale: stale,
-    );
-  });
+        stale: stale,
+      );
+    },
+  );
 }
 
 /// A loaded wallet mapped from a `bdk.Wallet` or `lwk.Wallet` the test built,
@@ -92,11 +101,12 @@ Future<Wallet> _wallet(
   Set<Outpoint> frozen = const {},
   bool load = true,
   WalletSpender? spender,
+  SyncFailure? Function()? frameFailure,
 }) async {
   final projections = WalletProjections(
     revisions: _Revisions(key),
     changes: const Stream.empty(),
-    source: _Source(frame, derive),
+    source: _Source(frame, derive, frameFailure),
     freezes: FreezeAuthority(
       MemoryFreezeStore(frozen.map((o) => FrozenOutpoint(o, origin: key.id))),
     ),
@@ -134,14 +144,18 @@ final class _Revisions implements WalletRevisionReaderPort {
 final class _Source implements FrameSource {
   final Future<WalletFrame> Function(WalletKey) _frame;
   final Object? _native;
+  final SyncFailure? Function()? _failure;
 
-  _Source(this._frame, this._native);
+  _Source(this._frame, this._native, this._failure);
 
   @override
   Future<Result<LoadedFrame, SyncFailure>> load(
     WalletKey key,
     WalletFrame? current,
-  ) async => Ok((frame: current ?? await _frame(key), admitted: true));
+  ) async {
+    if (_failure?.call() case final failure?) return Err(failure);
+    return Ok((frame: current ?? await _frame(key), admitted: true));
+  }
 
   @override
   Future<Result<DerivedAddress, SyncFailure>> derive(

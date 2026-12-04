@@ -143,4 +143,47 @@ void main() {
       expect(checks, 2);
     },
   );
+
+  test('a resolved wallet with busy exact coin reads does not cause adapter retries', () async {
+    final key = sync.WalletKey(id: 'wallet', network: BitcoinNetwork.mainnet);
+    when(() => metadata.readWallet(key.id)).thenAnswer(
+      (_) async =>
+          Ok(walletRegistrationForTesting(id: key.id, network: key.network)),
+    );
+    var busy = false;
+    var reads = 0;
+    final handle = await testWallet(
+      key: key,
+      frameFailure: () {
+        if (!busy) return null;
+        reads++;
+        return const sync.SyncBusyFailure();
+      },
+    );
+    var resolutions = 0;
+    final wallet = adapter(
+      (_) => sync.BitcoinSpendStatus.ready,
+      loadWallet: (requested) async {
+        expect(requested, key);
+        resolutions++;
+        busy = true;
+        return Ok(handle);
+      },
+    );
+
+    await expectLater(
+      utxos(wallet),
+      throwsA(
+        isA<PayjoinSpendBlockedException>().having(
+          (error) => error.busy,
+          'busy',
+          isTrue,
+        ),
+      ),
+    );
+    expect(reads, 5);
+    expect(resolutions, 1);
+    expect(checks, 1);
+    verify(() => metadata.readWallet(key.id)).called(1);
+  });
 }

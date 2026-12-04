@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -485,6 +486,60 @@ void main() {
     expect(labels.inner.rows, isEmpty);
     expect(locked(first), isEmpty);
   });
+
+  test('raw relay guard releases leases but keeps the freeze queue', () async {
+    await open(wallets: [first, second]);
+    ok(await stores.freezes.freeze([frozen(big, first)]));
+    ok(await labels.inner.unfreeze([big]));
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    final guarded = stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, (
+      locks,
+    ) async {
+      entered.complete();
+      expect(locks, {big});
+      await release.future;
+      return const Ok<void, SyncFailure>(null);
+    });
+    var followingGuardRan = false;
+    Future<Result<void, SyncFailure>>? followingGuard;
+    try {
+      await entered.future.timeout(const Duration(seconds: 5));
+      for (final descriptor in [first, second]) {
+        ok(WriterLock.acquire(dir.path, descriptor.key)).release();
+      }
+      followingGuard = stores.freezes.guard((_) {
+        followingGuardRan = true;
+      });
+      await pumpEventQueue();
+      expect(followingGuardRan, isFalse);
+    } finally {
+      release.complete();
+      ok(await guarded);
+      if (followingGuard != null) ok(await followingGuard);
+    }
+    expect(followingGuardRan, isTrue);
+  });
+
+  test(
+    'raw relay guard fails closed if either freeze store is unreadable',
+    () async {
+      await open();
+      Future<Result<void, SyncFailure>> relay(Set<Outpoint> _) async =>
+          fail('Unexpected raw relay');
+      labels.inner.failure = const SyncStorageFailure();
+      expect(
+        err(await stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, relay)),
+        isA<SyncStorageFailure>(),
+      );
+      labels.inner.failure = null;
+      File(nativeWalletStoragePath(dir.path, first.key)).deleteSync();
+      expect(
+        err(await stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, relay)),
+        isA<SyncNotFoundFailure>(),
+      );
+    },
+  );
 
   test(
     'a busy wallet lease refuses an unfreeze with nothing written',

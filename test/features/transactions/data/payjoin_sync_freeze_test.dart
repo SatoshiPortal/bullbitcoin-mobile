@@ -145,6 +145,23 @@ void main() {
   late BitcoinCoin free;
   late Directory root;
 
+  Set<Outpoint> persistedLocks() {
+    final db = sqlite3.open(
+      nativeWalletStoragePath(root.path, _key),
+      mode: OpenMode.readOnly,
+    );
+    try {
+      return {
+        for (final row in db.select(
+          'SELECT txid, vout FROM bdk_wallet_locked_outpoints',
+        ))
+          (txId: row['txid'] as String, vout: row['vout'] as int),
+      };
+    } finally {
+      db.close();
+    }
+  }
+
   setUp(() async {
     root = await Directory.systemTemp.createTemp('payjoin-sync-freeze-');
     addTearDown(() => root.delete(recursive: true));
@@ -289,7 +306,59 @@ void main() {
       ),
     );
     expect(reservations.held.single.outpoint, free.outpoint);
+    expect(persistedLocks(), {frozen.outpoint});
   });
+
+  for (final freezing in [true, false]) {
+    test(
+      '${freezing ? 'freeze' : 'unfreeze'} of a known coin during detached fetch forces one refetch',
+      () async {
+        await server.advanceTip();
+        expect(
+          _value(await engine.execute(descriptor)).mode,
+          SyncMode.revealedScripts,
+        );
+        expect(persistedLocks(), {frozen.outpoint});
+        final before = _value(await runtime.readRevision(_key)).stamp;
+        final changed = freezing ? free.outpoint : frozen.outpoint;
+        final locked = freezing
+            ? {frozen.outpoint, free.outpoint}
+            : <Outpoint>{};
+        await server.requests();
+        final paused = await server.pauseNextHistory();
+        final discovery = engine.execute(descriptor, discover: true);
+        try {
+          await paused.reached.timeout(const Duration(seconds: 5));
+          if (freezing) {
+            _value(await runtime.freezeWalletOutpoints(_key, [changed]));
+          } else {
+            _value(await runtime.unfreezeOutpoints([changed]));
+          }
+          expect(
+            _value(await runtime.readRevision(_key)).stamp.revision,
+            before.revision + 1,
+          );
+          expect(persistedLocks(), locked);
+        } finally {
+          await paused.resume();
+          await discovery;
+        }
+        expect(_value(await discovery).mode, SyncMode.discovery);
+        // The initial and follow-up scan each have a header request; both
+        // are fetched again once after the old basis is rejected.
+        expect(
+          (await server.requests()).counts['blockchain.headers.subscribe'],
+          4,
+        );
+        expect(persistedLocks(), locked);
+        final wallet = _value(await runtime.wallet(_key));
+        expect(
+          _value(await wallet.coins.frozen()).map((coin) => coin.outpoint),
+          unorderedEquals(locked),
+        );
+      },
+    );
+  }
 
   Future<void> checkMountedFallback({required bool loseLabel}) async {
     final locator = GetIt.asNewInstance();
