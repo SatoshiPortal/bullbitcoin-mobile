@@ -308,6 +308,43 @@ void main() {
       expect([for (final c in unspent) c.frozen], [true, false]);
     });
 
+    test('spendable and frozen are exact and move with the freeze', () async {
+      final authority = open(MemoryFreezeStore());
+      final wallet = walletOver(projectionsOver(authority), key, 0);
+      ok(await wallet.load());
+
+      expect(ok(await wallet.coins.spendable()).length, 2);
+      expect(ok(await wallet.coins.frozen()), isEmpty);
+
+      ok(await wallet.coins.freeze(outpoint('a', 0)));
+
+      final spendable = ok(await wallet.coins.spendable());
+      expect([for (final coin in spendable) coin.outpoint], [outpoint('b', 1)]);
+      final frozen = ok(await wallet.coins.frozen());
+      expect([for (final coin in frozen) coin.outpoint], [outpoint('a', 0)]);
+      // The complete projection remains available to the coins UI.
+      expect(
+        [for (final coin in ok(await wallet.unspent())) coin.frozen],
+        [true, false],
+      );
+
+      ok(await wallet.coins.unfreeze(outpoint('a', 0)));
+
+      expect(ok(await wallet.coins.spendable()).length, 2);
+      expect(ok(await wallet.coins.frozen()), isEmpty);
+    });
+
+    test('an unreadable freeze policy never yields spendable coins', () async {
+      final authority = open(
+        MemoryFreezeStore()..failure = const SyncStorageFailure(),
+      );
+      final wallet = walletOver(projectionsOver(authority), key, 0);
+      ok(await wallet.load());
+
+      expect(err(await wallet.coins.spendable()), isA<SyncStorageFailure>());
+      expect(err(await wallet.coins.frozen()), isA<SyncStorageFailure>());
+    });
+
     test('a handle ended by a re-import cannot freeze', () async {
       final authority = open(MemoryFreezeStore());
       final wallet = walletOver(projectionsOver(authority), key, 0);
