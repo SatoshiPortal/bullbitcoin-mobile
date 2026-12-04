@@ -2705,6 +2705,9 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           network: network,
         ),
       );
+      // PDK has not started the proposal yet; do not admit it after teardown
+      // or after the session's deadline elapsed during the wallet reads.
+      if (_disposed || freshModel.isExpiryTimePassed) return null;
       final updatedModel = await _pdkPayjoinDatasource.proposePayjoin(
         receiverModel: freshModel,
         ownsOutpoint: ownership.ownsOutpoint,

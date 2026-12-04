@@ -1498,6 +1498,138 @@ void main() {
     },
   );
 
+  test('a busy wallet retry does not propose after disposal during ownership capture', () async {
+    await engine.dispose();
+    final model = receiver(
+      id: 'disposed-during-ownership',
+      originalTransaction: originalBody,
+      originalTransactionId: bodyTxId(originalBody),
+    );
+    await local.storeReceiver(model);
+    registerFallbackValue(<PayjoinInputPairModel>[]);
+    registerFallbackValue((Outpoint _) => true);
+    registerFallbackValue((Uint8List _) => true);
+    registerFallbackValue((String psbt) async => psbt);
+    var reads = 0;
+    when(
+      () => wallet.spendableUtxos(
+        walletId: model.walletId,
+        network: model.network,
+      ),
+    ).thenAnswer((_) async {
+      if (++reads == 1) throw const PayjoinSpendBlockedException(busy: true);
+      return [
+        PayjoinUtxo(
+          outpoint: (txId: '11' * 32, vout: 0),
+          value: Sats.fromInt(100000),
+          scriptPubkey: Uint8List.fromList([0, 20]),
+          confirmed: true,
+        ),
+      ];
+    });
+    final captureEntered = Completer<void>();
+    final releaseCapture = Completer<PayjoinWalletOwnership>();
+    when(
+      () => wallet.captureOwnership(
+        walletId: model.walletId,
+        network: model.network,
+      ),
+    ).thenAnswer((_) {
+      captureEntered.complete();
+      return releaseCapture.future;
+    });
+    when(
+      () => wallet.signPsbt(
+        walletId: model.walletId,
+        network: model.network,
+        psbt: oneInputPsbt,
+      ),
+    ).thenAnswer((_) async => oneInputPsbt);
+    when(
+      () => pdk.proposePayjoin(
+        receiverModel: any(named: 'receiverModel'),
+        ownsOutpoint: any(named: 'ownsOutpoint'),
+        hasReceiverOutput: any(named: 'hasReceiverOutput'),
+        inputPairs: any(named: 'inputPairs'),
+        signPsbt: any(named: 'signPsbt'),
+        persistBeforePost: any(named: 'persistBeforePost'),
+      ),
+    ).thenAnswer((invocation) async {
+      final sign =
+          invocation.namedArguments[#signPsbt]
+              as Future<String> Function(String);
+      await sign(oneInputPsbt);
+      return model.copyWith(
+        proposalPsbt: oneInputPsbt,
+        txId: psbtTxId(oneInputPsbt),
+      );
+    });
+    final zoneErrors = <Object>[];
+    runZonedGuarded(() {
+      engine = PayjoinRepositoryImpl(
+        codec: const TestPayjoinCodec(),
+        localPayjoinDatasource: local,
+        pdkPayjoinDatasource: pdk,
+        log: PayjoinLogger(logs),
+        wallet: wallet,
+        blockchain: blockchain,
+        transactions: transactions,
+        policy: policy,
+        labels: labels,
+      )..fallbackRetryDelay = Duration.zero;
+      requests.add(model);
+    }, (error, stack) => zoneErrors.add(error));
+
+    try {
+      await captureEntered.future.timeout(const Duration(seconds: 5));
+      await engine.dispose();
+      clearInteractions(transactions);
+    } finally {
+      releaseCapture.complete(
+        PayjoinWalletOwnership(
+          ownsScript: (_) => true,
+          ownsOutpoint: (_) => true,
+        ),
+      );
+    }
+    await pumpEventQueue(times: 100);
+
+    expect(reads, 2);
+    verifyNever(
+      () => pdk.proposePayjoin(
+        receiverModel: any(named: 'receiverModel'),
+        ownsOutpoint: any(named: 'ownsOutpoint'),
+        hasReceiverOutput: any(named: 'hasReceiverOutput'),
+        inputPairs: any(named: 'inputPairs'),
+        signPsbt: any(named: 'signPsbt'),
+        persistBeforePost: any(named: 'persistBeforePost'),
+      ),
+    );
+    verifyNever(
+      () => wallet.signPsbt(
+        walletId: any(named: 'walletId'),
+        network: any(named: 'network'),
+        psbt: any(named: 'psbt'),
+      ),
+    );
+    verifyNever(
+      () => blockchain.broadcastTransaction(
+        network: any(named: 'network'),
+        transaction: any(named: 'transaction'),
+      ),
+    );
+    verifyNever(() => transactions.watchWallet(any()));
+    expect(zoneErrors, isEmpty);
+    final stored = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
+    expect(stored?.proposalPsbt, isNull);
+    expect(stored?.isCompleted, isFalse);
+    expect(stored?.isAborted, isFalse);
+    expect(stored?.isExpired, isFalse);
+  });
+
   test(
     'a failed wallet retry does not start recovery after disposal',
     () async {
