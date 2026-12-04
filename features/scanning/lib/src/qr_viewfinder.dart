@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:bull_ui/bull_ui.dart' show BullThemeX;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, visibleForTesting;
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
@@ -380,7 +382,6 @@ class QrScanGeometry {
 
 /// Timings, in seconds.
 abstract final class QrViewfinderTiming {
-  static const sweep = 2.0;
   static const breath = 2.4;
   static const rotation = 16.0;
   static const snap = 0.11;
@@ -408,10 +409,20 @@ class QrViewfinderController extends ChangeNotifier {
   /// Seconds since a partial code was received, or null.
   double? flashTime;
 
+  /// Flips once when a code is locked and back on [reset]: the only thing the
+  /// static layer listens to.
+  final ValueNotifier<bool> lockState = ValueNotifier<bool>(false);
+
   double _rotationAtLock = 0;
   bool _greenSent = false;
 
   QrViewfinderController({this.onGreen});
+
+  @override
+  void dispose() {
+    lockState.dispose();
+    super.dispose();
+  }
 
   bool get isLocked => lockTime != null;
 
@@ -437,6 +448,7 @@ class QrViewfinderController extends ChangeNotifier {
     } else {
       lockTime = 0;
     }
+    lockState.value = true;
     notifyListeners();
   }
 
@@ -452,6 +464,7 @@ class QrViewfinderController extends ChangeNotifier {
     lockTime = null;
     flashTime = null;
     _greenSent = false;
+    lockState.value = false;
     notifyListeners();
   }
 
@@ -557,49 +570,166 @@ class _QrViewfinderState extends State<QrViewfinder>
     final safeArea = MediaQuery.paddingOf(context);
     return IgnorePointer(
       child: ExcludeSemantics(
-        child: RepaintBoundary(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final size = constraints.biggest;
-              if (!size.isFinite || size.isEmpty) return const SizedBox();
-              return CustomPaint(
-                size: size,
-                painter: QrViewfinderPainter(
-                  controller: widget.controller,
-                  geometry: QrScanGeometry.resolve(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final size = constraints.biggest;
+            if (!size.isFinite || size.isEmpty) return const SizedBox();
+            final geometry = QrScanGeometry.resolve(
+              size: size,
+              safeArea: safeArea,
+              cropPercent: widget.cropPercent,
+              previewAspectRatio: widget.previewAspectRatio,
+            );
+            final halo = colors.onSurfaceFixed.withValues(alpha: 0.65);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // Painted again only on a new size, theme or lock state.
+                RepaintBoundary(
+                  child: CustomPaint(
                     size: size,
-                    safeArea: safeArea,
-                    cropPercent: widget.cropPercent,
-                    previewAspectRatio: widget.previewAspectRatio,
+                    isComplex: true,
+                    willChange: false,
+                    painter: QrViewfinderStaticPainter(
+                      lockState: widget.controller.lockState,
+                      geometry: geometry,
+                      scrim: colors.onSurfaceFixed.withValues(alpha: 0.55),
+                      lineColor: colors.surfaceFixed,
+                      haloColor: halo,
+                    ),
                   ),
-                  scrim: colors.onSurfaceFixed.withValues(alpha: 0.55),
-                  lineColor: colors.surfaceFixed,
-                  haloColor: colors.onSurfaceFixed.withValues(alpha: 0.65),
-                  searchColor: colors.primaryFixed,
-                  lockedColor: colors.success,
                 ),
-              );
-            },
-          ),
+                // The only layer that follows the animation clock.
+                RepaintBoundary(
+                  child: CustomPaint(
+                    size: size,
+                    painter: QrViewfinderPainter(
+                      controller: widget.controller,
+                      geometry: geometry,
+                      lineColor: colors.surfaceFixed,
+                      haloColor: halo,
+                      searchColor: colors.primaryFixed,
+                      lockedColor: colors.success,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class QrViewfinderPainter extends CustomPainter {
-  final QrViewfinderController controller;
+Paint _stroke(Color color, double width) => Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = width
+  ..strokeJoin = StrokeJoin.miter
+  ..strokeCap = StrokeCap.butt
+  ..color = color;
+
+/// What never moves: the scrim around the scan area, the outer frame with its
+/// ruler, the rails and the marks. Repainted only when its inputs change, and
+/// the frame brightens once when a code is locked.
+class QrViewfinderStaticPainter extends CustomPainter {
+  /// Counts paints, to prove the layer rests while searching.
+  @visibleForTesting
+  static int paintCount = 0;
+
+  final ValueListenable<bool> lockState;
   final QrScanGeometry geometry;
   final Color scrim;
+  final Color lineColor;
+  final Color haloColor;
+
+  late final Paint _scrim = Paint()..color = scrim;
+  late final Paint _halo = _stroke(haloColor, geometry.hairWidth + 1);
+  late final Paint _line = _stroke(lineColor, geometry.hairWidth);
+
+  QrViewfinderStaticPainter({
+    required this.lockState,
+    required this.geometry,
+    required this.scrim,
+    required this.lineColor,
+    required this.haloColor,
+  }) : super(repaint: lockState);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintCount++;
+    final g = geometry;
+    final scan = g.scanArea;
+    // Four rectangles around the square: no path operation, no layer.
+    canvas
+      ..drawRect(Rect.fromLTRB(0, 0, size.width, scan.top), _scrim)
+      ..drawRect(Rect.fromLTRB(0, scan.bottom, size.width, size.height), _scrim)
+      ..drawRect(Rect.fromLTRB(0, scan.top, scan.left, scan.bottom), _scrim)
+      ..drawRect(
+        Rect.fromLTRB(scan.right, scan.top, size.width, scan.bottom),
+        _scrim,
+      );
+
+    // The outer frame is dim while searching and full once locked.
+    if (g.frame != null) {
+      canvas
+        ..drawPath(g.framePath, _halo)
+        ..drawPath(
+          g.framePath,
+          _line
+            ..color = lineColor.withValues(alpha: lockState.value ? 1 : 0.65),
+        );
+    }
+    canvas
+      ..drawPath(g.finePath, _halo)
+      ..drawPath(g.finePath, _stroke(lineColor, g.hairWidth))
+      ..drawPath(g.railsPath(0), _halo)
+      ..drawPath(g.railsPath(0), _stroke(lineColor, g.hairWidth));
+  }
+
+  @override
+  bool shouldRepaint(QrViewfinderStaticPainter old) =>
+      old.lockState != lockState ||
+      old.geometry.size != geometry.size ||
+      old.geometry.safeArea != geometry.safeArea ||
+      old.geometry.scanArea != geometry.scanArea ||
+      old.geometry.frame != geometry.frame ||
+      old.scrim != scrim ||
+      old.lineColor != lineColor ||
+      old.haloColor != haloColor;
+}
+
+/// What moves: the brackets and the reticle with its dot. A frame costs a
+/// handful of short strokes, with no layer, shader or path operation.
+class QrViewfinderPainter extends CustomPainter {
+  /// Counts paints, for tests.
+  @visibleForTesting
+  static int paintCount = 0;
+
+  final QrViewfinderController controller;
+  final QrScanGeometry geometry;
   final Color lineColor;
   final Color haloColor;
   final Color searchColor;
   final Color lockedColor;
 
+  late final Path _corner = Path()
+    ..moveTo(0, geometry.bracketArm)
+    ..lineTo(0, 0)
+    ..lineTo(geometry.bracketArm, 0);
+  late final Paint _halo = _stroke(haloColor, geometry.hairWidth + 1);
+  late final Paint _line = _stroke(lineColor, geometry.hairWidth);
+  late final Paint _bracketHalo = _stroke(
+    haloColor,
+    geometry.bracketThickness + 1.5,
+  );
+  late final Paint _bracket = _stroke(searchColor, geometry.bracketThickness);
+  late final Paint _dotHalo = Paint()..color = haloColor;
+  late final Paint _dot = Paint()..color = searchColor;
+
   QrViewfinderPainter({
     required this.controller,
     required this.geometry,
-    required this.scrim,
     required this.lineColor,
     required this.haloColor,
     required this.searchColor,
@@ -611,6 +741,7 @@ class QrViewfinderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    paintCount++;
     final g = geometry;
     final u = g.unit;
     final reduced = controller.reduced;
@@ -626,7 +757,6 @@ class QrViewfinderPainter extends CustomPainter {
     var bracketColor = searchColor;
     var bracketAlpha = 1.0;
     var greenDot = false;
-    var frameLevel = 0.0;
     if (lockTime == null) {
       if (!reduced) {
         spread = breath;
@@ -645,14 +775,12 @@ class QrViewfinderPainter extends CustomPainter {
     } else if (reduced) {
       bracketColor = lockedColor;
       greenDot = true;
-      frameLevel = 1;
     } else {
       final snap = _easeOut(lockTime / QrViewfinderTiming.snap);
       spread = (breath + 8 * u) * (1 - snap);
       final from = controller.lockedRotation;
       final target = (from / (math.pi / 2)).round() * math.pi / 2;
       rotation = from + (target - from) * snap;
-      frameLevel = snap;
       if (lockTime >= QrViewfinderTiming.snap &&
           lockTime < QrViewfinderTiming.blinkEnd) {
         final per =
@@ -665,109 +793,44 @@ class QrViewfinderPainter extends CustomPainter {
         greenDot = true;
       }
     }
-    final dotColor = greenDot ? lockedColor : searchColor;
-    // The outer frame is dim while searching and lights up as the brackets snap.
-    final frameAlpha = 0.65 + 0.35 * frameLevel;
 
-    Paint stroke(Color color, double width) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeJoin = StrokeJoin.miter
-      ..strokeCap = StrokeCap.butt
-      ..color = color;
-
-    // Scrim: everything outside the scan square.
-    canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(Offset.zero & size)
-        ..addRect(g.scanArea),
-      Paint()..color = scrim,
+    // Brackets: one corner path drawn four times, mirrored into place.
+    _bracketHalo.color = haloColor.withValues(
+      alpha: haloColor.a * bracketAlpha,
     );
-
-    // Sweep line with a short stepped trail, clipped to the square.
-    if (lockTime == null && !reduced) {
-      final phase = (searchTime / QrViewfinderTiming.sweep) % 1;
-      final y = g.scanArea.top + g.scanArea.height * phase;
-      final fade = math.min(1.0, math.min(phase, 1 - phase) * 8);
-      canvas.save();
-      canvas.clipRect(g.scanArea);
-      const bands = 5;
-      final bandHeight = 5 * u;
-      for (var i = 0; i < bands; i++) {
-        canvas.drawRect(
-          Rect.fromLTWH(
-            g.scanArea.left,
-            y - bandHeight * (i + 1),
-            g.scanArea.width,
-            bandHeight,
-          ),
-          Paint()
-            ..color = searchColor.withValues(
-              alpha: 0.16 * (1 - i / bands) * fade,
-            ),
-        );
+    _bracket.color = bracketColor.withValues(alpha: bracketAlpha);
+    final half = g.scanArea.width / 2 + g.bracketThickness / 2 + spread;
+    for (final sx in const [-1.0, 1.0]) {
+      for (final sy in const [-1.0, 1.0]) {
+        canvas
+          ..save()
+          ..translate(g.center.dx + sx * half, g.center.dy + sy * half)
+          ..scale(sx, sy)
+          ..drawPath(_corner, _bracketHalo)
+          ..drawPath(_corner, _bracket)
+          ..restore();
       }
-      canvas.drawRect(
-        Rect.fromLTWH(
-          g.scanArea.left,
-          y - g.hairWidth,
-          g.scanArea.width,
-          2 * g.hairWidth,
-        ),
-        Paint()..color = searchColor.withValues(alpha: 0.95 * fade),
-      );
-      canvas.restore();
     }
 
-    if (g.frame != null) {
-      canvas
-        ..drawPath(g.framePath, stroke(haloColor, g.hairWidth + 1))
-        ..drawPath(
-          g.framePath,
-          stroke(lineColor.withValues(alpha: frameAlpha), g.hairWidth),
-        );
-    }
-
-    final rails = g.railsPath(spread);
     canvas
-      ..drawPath(g.finePath, stroke(haloColor, g.hairWidth + 1))
-      ..drawPath(g.finePath, stroke(lineColor, g.hairWidth))
-      ..drawPath(rails, stroke(haloColor, g.hairWidth + 1))
-      ..drawPath(rails, stroke(lineColor, g.hairWidth))
       ..save()
       ..translate(g.center.dx, g.center.dy)
       ..rotate(rotation)
-      ..drawPath(g.reticlePath, stroke(haloColor, g.hairWidth + 1))
-      ..drawPath(g.reticlePath, stroke(lineColor, g.hairWidth))
+      ..drawPath(g.reticlePath, _halo)
+      ..drawPath(g.reticlePath, _line)
       ..restore();
 
-    final brackets = g.bracketsPath(spread);
-    final t = g.bracketThickness;
+    _dot.color = greenDot ? lockedColor : searchColor;
     canvas
-      ..drawPath(
-        brackets,
-        stroke(
-          haloColor.withValues(alpha: haloColor.a * bracketAlpha),
-          t + 1.5,
-        ),
-      )
-      ..drawPath(
-        brackets,
-        stroke(bracketColor.withValues(alpha: bracketAlpha), t),
-      )
-      ..drawCircle(g.center, g.dotRadius + 0.75, Paint()..color = haloColor)
-      ..drawCircle(g.center, g.dotRadius, Paint()..color = dotColor);
+      ..drawCircle(g.center, g.dotRadius + 0.75, _dotHalo)
+      ..drawCircle(g.center, g.dotRadius, _dot);
   }
 
   @override
   bool shouldRepaint(QrViewfinderPainter old) =>
       old.controller != controller ||
       old.geometry.size != geometry.size ||
-      old.geometry.safeArea != geometry.safeArea ||
       old.geometry.scanArea != geometry.scanArea ||
-      old.geometry.frame != geometry.frame ||
-      old.scrim != scrim ||
       old.lineColor != lineColor ||
       old.haloColor != haloColor ||
       old.searchColor != searchColor ||
