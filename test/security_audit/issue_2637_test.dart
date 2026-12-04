@@ -27,11 +27,10 @@ void main() {
       ).readAsStringSync();
 
       expect(readerSource, contains('void reset()'));
+      // Acquisition owns delivery, including the immediate reduced-motion path.
       expect(
         widgetSource,
-        matches(
-          RegExp(r'_urReader\.reset\(\);\s+widget\.onScanned\(decoded\);'),
-        ),
+        matches(RegExp(r'_urReader\.reset\(\);\s+_acquire\(decoded\);')),
       );
     });
   });
