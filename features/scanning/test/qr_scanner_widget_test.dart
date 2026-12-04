@@ -6,32 +6,75 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scanning/scanning.dart';
 import 'package:scanning/src/qr_viewfinder.dart';
 
+const _acquire = Duration(milliseconds: 400);
+
+Future<List<String>> _pump(
+  WidgetTester tester, {
+  bool reducedMotion = false,
+  List<String>? haptics,
+}) async {
+  const cameraChannel = MethodChannel('plugins.flutter.io/camera');
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(
+    cameraChannel,
+    (call) async => call.method == 'availableCameras' ? [] : null,
+  );
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'HapticFeedback.vibrate') {
+      haptics?.add(call.arguments as String);
+    }
+    return null;
+  });
+  addTearDown(() {
+    messenger.setMockMethodCallHandler(cameraChannel, null);
+    messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+  });
+  final scans = <String>[];
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: ScanningLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        ScanningLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      theme: ThemeData(extensions: testBullExtensions),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: reducedMotion),
+        child: child ?? const SizedBox(),
+      ),
+      home: Scaffold(body: QrScannerWidget(onScanned: scans.add)),
+    ),
+  );
+  await tester.pump();
+  return scans;
+}
+
+void _scan(WidgetTester tester, String text) {
+  final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
+  reader.onScan!(Code(text: text, isValid: true));
+}
+
+QrViewfinderController _viewfinder(WidgetTester tester) =>
+    tester.widget<QrViewfinder>(find.byType(QrViewfinder)).controller;
+
+/// Pumps [total] in 50 ms frames so the ticker advances like on a device.
+Future<void> _play(WidgetTester tester, Duration total) async {
+  var left = total;
+  while (left > Duration.zero) {
+    final step = left < const Duration(milliseconds: 50)
+        ? left
+        : const Duration(milliseconds: 50);
+    await tester.pump(step);
+    left -= step;
+  }
+}
+
 void main() {
   testWidgets('draws the viewfinder over a camera that decodes the same area', (
     tester,
   ) async {
-    const cameraChannel = MethodChannel('plugins.flutter.io/camera');
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(
-      cameraChannel,
-      (call) async => call.method == 'availableCameras' ? [] : null,
-    );
-    addTearDown(() => messenger.setMockMethodCallHandler(cameraChannel, null));
-    final semantics = tester.ensureSemantics();
-
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        supportedLocales: ScanningLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          ScanningLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(extensions: testBullExtensions),
-        home: Scaffold(body: QrScannerWidget(onScanned: (_) {})),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pump(tester);
 
     final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
     final viewfinder = tester.widget<QrViewfinder>(find.byType(QrViewfinder));
@@ -57,7 +100,7 @@ void main() {
     );
     expect(find.byType(Image), findsNothing);
 
-    // Painter sized like the reader.
+    // One painter, in a repaint boundary, sized like the reader.
     final painters = tester
         .widgetList<CustomPaint>(
           find.descendant(
@@ -68,8 +111,92 @@ void main() {
         .map((paint) => paint.painter)
         .whereType<QrViewfinderPainter>();
     expect(painters, hasLength(1));
-    final readerSize = tester.getSize(find.byType(ReaderWidget));
-    expect(painters.single.geometry.size, readerSize);
-    semantics.dispose();
+    expect(
+      find.descendant(
+        of: find.byType(QrViewfinder),
+        matching: find.byType(RepaintBoundary),
+      ),
+      findsWidgets,
+    );
+    expect(
+      painters.single.geometry.size,
+      tester.getSize(find.byType(ReaderWidget)),
+    );
+  });
+
+  group('simple QR', () {
+    testWidgets('is handed over once, only after the acquisition', (
+      tester,
+    ) async {
+      final scans = await _pump(tester);
+
+      _scan(tester, 'bitcoin:abc');
+      expect(_viewfinder(tester).isLocked, isTrue);
+      await _play(tester, const Duration(milliseconds: 350));
+      expect(scans, isEmpty);
+      await _play(tester, const Duration(milliseconds: 49));
+      expect(scans, isEmpty);
+      await _play(tester, const Duration(milliseconds: 1));
+      expect(scans, ['bitcoin:abc']);
+
+      // Back to searching once handed over.
+      expect(_viewfinder(tester).isLocked, isFalse);
+      await _play(tester, const Duration(seconds: 1));
+      expect(scans, hasLength(1));
+    });
+
+    testWidgets('ignores repeated scans during the acquisition', (
+      tester,
+    ) async {
+      final scans = await _pump(tester);
+
+      _scan(tester, 'first');
+      await _play(tester, const Duration(milliseconds: 100));
+      _scan(tester, 'first');
+      _scan(tester, 'second');
+      await _play(tester, _acquire);
+      expect(scans, ['first']);
+
+      // A later code is accepted again.
+      _scan(tester, 'second');
+      await _play(tester, _acquire);
+      expect(scans, ['first', 'second']);
+    });
+
+    testWidgets('is handed over at once with reduced motion', (tester) async {
+      final haptics = <String>[];
+      final scans = await _pump(tester, reducedMotion: true, haptics: haptics);
+
+      _scan(tester, 'bitcoin:abc');
+      expect(scans, ['bitcoin:abc']);
+      await tester.pump();
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('vibrates once, when the brackets turn green', (tester) async {
+      final haptics = <String>[];
+      await _pump(tester, haptics: haptics);
+
+      _scan(tester, 'bitcoin:abc');
+      await _play(tester, const Duration(milliseconds: 300));
+      expect(haptics, isEmpty);
+      await _play(tester, const Duration(milliseconds: 100));
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+    });
+
+    testWidgets('does nothing when disposed during the acquisition', (
+      tester,
+    ) async {
+      final scans = await _pump(tester);
+
+      _scan(tester, 'bitcoin:abc');
+      await _play(tester, const Duration(milliseconds: 100));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(scans, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
