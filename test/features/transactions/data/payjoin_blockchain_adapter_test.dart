@@ -1,5 +1,3 @@
-import '../../../scripted_wallet_connections.dart';
-
 import 'package:transactions/testing.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,26 +17,31 @@ import 'package:sync/sync.dart'
         SyncSpendBlockedFailure;
 
 void main() {
-  late ScriptedWalletConnections servers;
-
-  setUp(() => servers = ScriptedWalletConnections());
+  Future<Result<String, SyncFailure>> unexpectedRaw(
+    List<int> bytes, {
+    required BitcoinNetwork network,
+  }) => fail('Unexpected raw relay');
 
   Future<void> broadcast(Result<SpendReceipt, SyncFailure> outcome) =>
-      AppPayjoinBlockchainAdapter(servers, (
-        walletId,
-        transaction, {
-        required network,
-        built,
-        owner,
-        replacing,
-      }) async {
-        expect(walletId, 'wallet-1');
-        expect((transaction as SignedPsbt).psbt, 'psbt');
-        expect(network, BitcoinNetwork.testnet);
-        // The session alone may spend the inputs it reserved.
-        expect(owner, SpendOwner(protocol: 'payjoin', session: 'session-1'));
-        return outcome;
-      }, busyRetryDelay: Duration.zero).broadcastPsbt(
+      AppPayjoinBlockchainAdapter(
+        (
+          walletId,
+          transaction, {
+          required network,
+          built,
+          owner,
+          replacing,
+        }) async {
+          expect(walletId, 'wallet-1');
+          expect((transaction as SignedPsbt).psbt, 'psbt');
+          expect(network, BitcoinNetwork.testnet);
+          // The session alone may spend the inputs it reserved.
+          expect(owner, SpendOwner(protocol: 'payjoin', session: 'session-1'));
+          return outcome;
+        },
+        broadcastImportedBitcoin: unexpectedRaw,
+        busyRetryDelay: Duration.zero,
+      ).broadcastPsbt(
         walletId: 'wallet-1',
         sessionId: 'session-1',
         network: BitcoinNetwork.testnet,
@@ -49,7 +52,6 @@ void main() {
     await broadcast(
       const Ok(SpendReceipt('txid', durable: false, guarded: true)),
     );
-    expect(servers.networks, isEmpty);
   });
 
   for (final failure in <SyncFailure>[
@@ -88,17 +90,21 @@ void main() {
       List<Result<SpendReceipt, SyncFailure>> outcomes,
     ) {
       var attempt = 0;
-      return AppPayjoinBlockchainAdapter(servers, (
-        walletId,
-        transaction, {
-        required network,
-        built,
-        owner,
-        replacing,
-      }) async {
-        expect(owner, SpendOwner(protocol: 'payjoin', session: 'session-1'));
-        return outcomes[attempt++];
-      }, busyRetryDelay: Duration.zero).broadcastPsbt(
+      return AppPayjoinBlockchainAdapter(
+        (
+          walletId,
+          transaction, {
+          required network,
+          built,
+          owner,
+          replacing,
+        }) async {
+          expect(owner, SpendOwner(protocol: 'payjoin', session: 'session-1'));
+          return outcomes[attempt++];
+        },
+        broadcastImportedBitcoin: unexpectedRaw,
+        busyRetryDelay: Duration.zero,
+      ).broadcastPsbt(
         walletId: 'wallet-1',
         sessionId: 'session-1',
         network: BitcoinNetwork.testnet,

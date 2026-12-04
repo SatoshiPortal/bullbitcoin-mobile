@@ -1,0 +1,320 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:ark/funding.dart';
+import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:labels/setup.dart' show LabelsSetup;
+import 'package:labels/testing.dart';
+import 'package:primitives/primitives.dart';
+import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:secrets/secrets.dart';
+import 'package:secrets/testing.dart';
+import 'package:sync/sync.dart';
+import 'package:sync/write.dart';
+import 'package:transactions/testing.dart';
+
+import '../../../../packages/sync/test/support/connections.dart';
+import '../../../../packages/sync/test/support/electrum_fixture.dart';
+import '../../../../packages/sync/test/support/regtest_wallet.dart';
+
+const _network = BitcoinNetwork.testnet;
+final _key = WalletKey(id: 'payjoin-freeze-fixture', network: _network);
+
+final class _Inventory extends Fake implements WalletInventory {
+  @override
+  Future<Result<WalletRegistration, SecretFailure>> readWallet(
+    String id,
+  ) async => Ok(walletRegistrationForTesting(id: id, network: _network));
+}
+
+final class _Reservations implements InputReservationPort {
+  final held = <InputReservation>[];
+
+  @override
+  Future<Result<List<InputReservation>, SyncFailure>> reservations() async =>
+      Ok(List.of(held));
+}
+
+T _value<T>(Result<T, SyncFailure> result) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => fail('Unexpected ${failure.logCode}'),
+};
+
+Map<String, String> _scripts(BitcoinWalletDescriptor descriptor) {
+  final external = bdk.Descriptor(
+    descriptor: descriptor.externalDescriptor,
+    networkKind: bdk.NetworkKind.test,
+  );
+  final internal = bdk.Descriptor(
+    descriptor: descriptor.internalDescriptor,
+    networkKind: bdk.NetworkKind.test,
+  );
+  final persister = bdk.Persister.newInMemory();
+  final wallet = bdk.Wallet(
+    descriptor: external,
+    changeDescriptor: internal,
+    network: bdk.Network.testnet,
+    persister: persister,
+    lookahead: 25,
+  );
+  String scriptAt(bdk.KeychainKind keychain, int index) {
+    final addr = wallet.peekAddress(keychain: keychain, index: index).address;
+    final script = addr.scriptPubkey();
+    try {
+      return script
+          .toBytes()
+          .map((b) => b.toRadixString(16).padLeft(2, '0'))
+          .join();
+    } finally {
+      script.dispose();
+      addr.dispose();
+    }
+  }
+
+  try {
+    return {
+      for (var i = 0; i < 6; i++)
+        'ext$i': scriptAt(bdk.KeychainKind.external_, i),
+      for (var i = 0; i < 3; i++)
+        'int$i': scriptAt(bdk.KeychainKind.internal, i),
+    };
+  } finally {
+    wallet.dispose();
+    persister.dispose();
+    external.dispose();
+    internal.dispose();
+  }
+}
+
+// Structurally valid fixture transaction spending the given outpoint. The
+// loopback server records every relay attempt, without validating signatures.
+Uint8List _fallbackBytes(Outpoint input) {
+  final txid = [
+    for (var i = 0; i < input.txId.length; i += 2)
+      int.parse(input.txId.substring(i, i + 2), radix: 16),
+  ];
+  final vout = ByteData(4)..setUint32(0, input.vout, Endian.little);
+  return Uint8List.fromList([
+    2,
+    0,
+    0,
+    0,
+    1,
+    ...txid.reversed,
+    ...vout.buffer.asUint8List(),
+    0,
+    255,
+    255,
+    255,
+    255,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0x51,
+    0,
+    0,
+    0,
+    0,
+  ]);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late ElectrumFixture server;
+  late FixtureConnections connections;
+  late BitcoinWalletDescriptor descriptor;
+  late WalletNativeRuntime runtime;
+  late ElectrumSync engine;
+  late FreezeStorePort freezes;
+  late _Reservations reservations;
+  late PayjoinWalletPort walletPort;
+  late BitcoinCoin frozen;
+  late BitcoinCoin free;
+
+  setUp(() async {
+    final root = await Directory.systemTemp.createTemp('payjoin-sync-freeze-');
+    addTearDown(() => root.delete(recursive: true));
+    final vector = regtestDescriptor();
+    descriptor = BitcoinWalletDescriptor(
+      key: _key,
+      scriptType: vector.scriptType,
+      origin: vector.origin,
+      externalDescriptor: vector.externalDescriptor,
+      internalDescriptor: vector.internalDescriptor,
+    );
+    server = await ElectrumFixture.start(_scripts(descriptor));
+    addTearDown(server.close);
+    connections = FixtureConnections([server.url]);
+    final database = LabelsDatabase(
+      NativeDatabase(File('${root.path}/labels.sqlite')),
+    );
+    addTearDown(database.close);
+    freezes = createLabelsForTesting(
+      database: database,
+      listAttributedFreezes: () => fail('Unexpected backup read'),
+      freezeAttributedOutpoints: (_) => fail('Unexpected backup write'),
+      openWallet: (_) => fail('Unexpected backup wallet'),
+    ).freezes;
+    reservations = _Reservations();
+    engine = ElectrumSync(
+      connections: connections,
+      documentsDirectory: () async => root.path,
+      readRevision: (key) => runtime.readRevision(key),
+    );
+    runtime = WalletNativeRuntime.open(
+      catalog: SingleWalletCatalog(descriptor),
+      reserved: NoReservedAddresses(),
+      inputReservations: reservations,
+      deleteCatalogEntry: (_) => fail('Unexpected delete'),
+      sync: engine,
+      documentsDirectory: () async => root.path,
+      freezes: freezes,
+      connections: connections,
+    );
+    addTearDown(() async => _value(await runtime.close()));
+    _value(await runtime.create(_key));
+    final phase = await server.load('S5-incoming-older-revealed', 1);
+    final frozenTxid = phase.ids['T1'] ?? fail('Missing fixture payment');
+    _value(
+      await runtime.freezeWalletOutpoints(_key, [(txId: frozenTxid, vout: 0)]),
+    );
+    expect(_value(await engine.execute(descriptor)).mode, SyncMode.initialScan);
+    final wallet = _value(await runtime.wallet(_key));
+    final coins = _value(await wallet.readExactUnspent())
+        .whereType<BitcoinCoin>();
+    frozen = coins.singleWhere((coin) => coin.outpoint.txId == frozenTxid);
+    free = coins.singleWhere((coin) => coin.outpoint.txId == phase.ids['T2']);
+    expect(frozen.frozen, isTrue);
+    expect(free.frozen, isFalse);
+    walletPort = PayjoinWalletAdapter(
+      Secrets(
+        authority: unlockedSessionAuthority(),
+        scratchDirectory: () async => root.path,
+      ),
+      runtime.wallet,
+      (key) async => _value(await runtime.spendStatus(key)),
+      _Inventory(),
+      const ArkFundingSigningGuard(authority: null),
+    );
+  });
+
+  test('Payjoin proposals cannot select a frozen input after detached sync and refetch', () async {
+    await server.advanceTip();
+    expect(
+      _value(await engine.execute(descriptor)).mode,
+      SyncMode.revealedScripts,
+    );
+    await server.requests();
+    final paused = await server.pauseNextHistory();
+    final discovery = engine.execute(descriptor, discover: true);
+    try {
+      await paused.reached.timeout(const Duration(seconds: 5));
+      _value(await runtime.receive(_key, advance: true));
+    } finally {
+      await paused.resume();
+      await discovery;
+    }
+    expect(_value(await discovery).mode, SyncMode.discovery);
+    expect((await server.requests()).counts['blockchain.headers.subscribe'], 4);
+    final targeted = _value(
+      await engine.execute(
+        descriptor,
+        targets: [
+          SyncTransactionTarget(
+            txid: frozen.outpoint.txId,
+            outputScripts: [frozen.scriptPubkey],
+          ),
+        ],
+      ),
+    );
+    expect(targeted.mode, SyncMode.targeted);
+    expect(targeted.visibleTransactionIds, contains(frozen.outpoint.txId));
+    expect(_value(await freezes.readAll()).map((row) => row.outpoint), [
+      frozen.outpoint,
+    ]);
+
+    final blocked = await runtime.reservePayjoinInputs(
+      _key,
+      inputs: {frozen.outpoint},
+      sessionId: 'proposal',
+      persist: () => fail('A frozen input must not reach proposal storage'),
+    );
+    expect(
+      blocked,
+      isA<Err<void, SyncFailure>>().having(
+        (result) => result.failure,
+        'protection',
+        isA<SyncProtectedInputsFailure>().having(
+          (failure) => failure.frozen,
+          'frozen',
+          {frozen.outpoint},
+        ),
+      ),
+    );
+
+    final candidates = await walletPort.spendableUtxos(
+      walletId: _key.id,
+      network: _network,
+    );
+    expect(candidates.map((coin) => coin.outpoint), [free.outpoint]);
+    final selected = candidates.single.outpoint;
+    _value(
+      await runtime.reservePayjoinInputs(
+        _key,
+        inputs: {selected},
+        sessionId: 'proposal',
+        persist: () async => reservations.held.add(
+          InputReservation(
+            outpoint: selected,
+            protocol: 'payjoin',
+            session: 'proposal',
+            walletId: _key.id,
+            network: _network,
+            state: 'proposed',
+          ),
+        ),
+      ),
+    );
+    expect(reservations.held.single.outpoint, free.outpoint);
+  });
+
+  test(
+    'Payjoin receiver raw fallback never relays a frozen outpoint',
+    () async {
+      final port = AppPayjoinBlockchainAdapter(
+        (walletId, transaction, {required network, built, owner, replacing}) =>
+            fail('Unexpected wallet PSBT broadcast'),
+        broadcastImportedBitcoin: runtime.broadcastImportedBitcoin,
+      );
+      await server.requests();
+      await expectLater(
+        port.broadcastTransaction(
+          network: _network,
+          transaction: _fallbackBytes(frozen.outpoint),
+        ),
+        throwsA(isA<PayjoinSpendBlockedException>()),
+      );
+      expect(
+        (await server.requests()).counts['blockchain.transaction.broadcast'],
+        isNull,
+      );
+      await port.broadcastTransaction(
+        network: _network,
+        transaction: _fallbackBytes(free.outpoint),
+      );
+      expect(
+        (await server.requests()).counts['blockchain.transaction.broadcast'],
+        1,
+      );
+    },
+  );
+}
