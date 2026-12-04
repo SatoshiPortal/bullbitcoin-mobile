@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:legacy_storage/coordination.dart';
 import 'package:legacy_storage/legacy_storage.dart';
@@ -111,7 +112,7 @@ Future<Result<OwnerReadiness, LegacyImportFailure>> readLabelsReadiness(
 
 const _labelColumns = 'id,label,reference,type,origin';
 const _freezeColumns = 'wallet_id,tx_id,vout';
-const _tables = {'labels': _labelColumns, 'frozen_utxos': _freezeColumns};
+const _tables = {'labels': _labelColumns};
 
 /// The rows of one source table that are copied, split by the shared wallet
 /// partition. Every source row has exactly one disposition, so the three
@@ -189,27 +190,28 @@ final class _PreparedLabels implements PreparedOwner {
             if (!freezes.accountsFor(_sourceCount(source, 'frozen_utxos'))) {
               return false;
             }
-            await _insertRows('frozen_utxos', _freezeColumns, freezes.rows);
+            await _insertFreezes(freezes.rows);
             await checkpoint?.call('import-rows');
-            if (!await _exactlyCopied(
-              'frozen_utxos',
-              _freezeColumns,
-              freezes.rows,
-            )) {
-              return false;
-            }
+            if (!await _freezesCopied(freezes.rows)) return false;
 
+            // A freeze can allocate ids the source never had, so the restored
+            // high-water mark covers both what the source allocated and what
+            // the destination holds: no id is ever handed out twice.
+            final allocated = await _destinationMaximum();
+            final restored = sequence == null
+                ? (allocated == 0 ? null : allocated)
+                : (sequence > allocated ? sequence : allocated);
             await store.database.customStatement(
               "DELETE FROM sqlite_sequence WHERE name = 'labels'",
             );
-            if (sequence case final value?) {
+            if (restored case final value?) {
               await store.database.customStatement(
                 "INSERT INTO sqlite_sequence (name,seq) VALUES ('labels',?)",
                 [value],
               );
             }
             await checkpoint?.call('import-sequence');
-            if (await readLabelsSequence(store.database) != sequence) {
+            if (await readLabelsSequence(store.database) != restored) {
               return false;
             }
             // A read transaction over an unchanged source is the whole proof
@@ -246,7 +248,8 @@ final class _PreparedLabels implements PreparedOwner {
     if (sequence != null && sequence != 0) throw const _Conflict();
   }
 
-  /// Configuration and global labels have no origin and are copied verbatim.
+  /// Configuration and global labels have no origin and are copied with the
+  /// empty-string origin the destination uses for them.
   /// An admitted origin is copied verbatim; an excluded one is dropped. A
   /// quarantined origin, or one absent from the source partition, quarantines
   /// the label: a label carries no independent network proof, so it is never
@@ -261,7 +264,11 @@ final class _PreparedLabels implements PreparedOwner {
     )) {
       final origin = row['origin'];
       if (origin == null || _isAdmitted(partition, origin)) {
-        selection.rows.add(row.values.toList());
+        // The destination stores an unattributed origin as '' (never NULL).
+        selection.rows.add([
+          for (final entry in row.entries)
+            entry.key == 'origin' && origin == null ? '' : entry.value,
+        ]);
         selection.imported++;
       } else if (_isExcluded(partition, origin)) {
         selection.excluded++;
@@ -309,6 +316,10 @@ final class _PreparedLabels implements PreparedOwner {
 
   static int _sourceDataVersion(Database source) =>
       source.select('PRAGMA data_version').single.values.single as int;
+  Future<int> _destinationMaximum() async {
+    final row = (await store.database.customSelect(_maximumSql).get()).single;
+    return row.read<int>('maximum');
+  }
 
   Future<void> _insertRows(
     String table,
@@ -322,6 +333,48 @@ final class _PreparedLabels implements PreparedOwner {
         values,
       );
     }
+  }
+
+  /// Legacy `frozen_utxos` rows become the BIP329 `spendable: false` flag in
+  /// the same labels table. The flag goes on the first output record of the
+  /// same attribution, which keeps its text; a textless record is added only
+  /// when that attribution has no output record for the outpoint.
+  Future<void> _insertFreezes(List<List<Object?>> rows) async {
+    for (final row in rows) {
+      final reference = '${row[1]}:${row[2]}';
+      final flagged = await store.database.customUpdate(
+        'UPDATE labels SET spendable = 0 WHERE id = ('
+        'SELECT MIN(id) FROM labels '
+        'WHERE reference = ? AND type = ? AND origin = ?)',
+        variables: [Variable(reference), Variable('output'), Variable(row[0])],
+      );
+      if (flagged > 0) continue;
+      await store.database.customStatement(
+        'INSERT OR REPLACE INTO labels '
+        '(label, reference, type, origin, spendable) '
+        "VALUES ('', ?, 'output', ?, 0)",
+        [reference, row[0]],
+      );
+    }
+  }
+
+  /// Exact filtered equality: the destination holds one freeze record per
+  /// selected legacy row, and no other `spendable: false` record.
+  Future<bool> _freezesCopied(List<List<Object?>> rows) async {
+    final expected = [
+      for (final row in rows) jsonEncode([row[0], '${row[1]}:${row[2]}']),
+    ]..sort();
+    final copied = [
+      for (final row
+          in await store.database
+              .customSelect(
+                'SELECT origin, reference FROM labels '
+                'WHERE spendable = 0 ORDER BY origin, reference',
+              )
+              .get())
+        jsonEncode([row.read<String>('origin'), row.read<String>('reference')]),
+    ]..sort();
+    return jsonEncode(expected) == jsonEncode(copied);
   }
 
   /// Exact filtered equality: the destination holds the selected rows and

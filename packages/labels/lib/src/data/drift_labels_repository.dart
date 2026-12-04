@@ -45,7 +45,12 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
       companion,
       onConflict: DoUpdate(
         (old) => companion,
-        target: [labelsTable.label, labelsTable.reference],
+        target: [
+          labelsTable.label,
+          labelsTable.reference,
+          labelsTable.type,
+          labelsTable.origin,
+        ],
       ),
     );
 
@@ -88,13 +93,45 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
     final row = await (select(
       labelsTable,
     )..where((row) => row.id.equals(id))).getSingleOrNull();
-    return row != null ? LabelRowMapper.toLabelEntity(row) : null;
+    if (row == null || (row.spendable == false && row.label.isEmpty)) {
+      return null;
+    }
+    return LabelRowMapper.toLabelEntity(row);
   }
 
   @override
-  Future<void> trash(int id) async {
+  Future<void> trash(int id) => transaction(() async {
+    final row = await (select(
+      labelsTable,
+    )..where((row) => row.id.equals(id))).getSingleOrNull();
+    if (row == null) return;
+    // A textless freeze marker is not a user label: trashing it is a no-op.
+    if (row.spendable == false && row.label.isEmpty) return;
+    if (row.spendable == false) {
+      // The flag is a user freeze, which a label deletion must never lift:
+      // the text goes, the freeze stays as a blank marker of the same
+      // attribution.
+      await into(labelsTable).insert(
+        LabelsTableCompanion.insert(
+          label: '',
+          reference: row.reference,
+          type: row.type,
+          origin: Value(row.origin),
+          spendable: const Value(false),
+        ),
+        onConflict: DoUpdate(
+          (old) => const LabelsTableCompanion(spendable: Value(false)),
+          target: [
+            labelsTable.label,
+            labelsTable.reference,
+            labelsTable.type,
+            labelsTable.origin,
+          ],
+        ),
+      );
+    }
     await (delete(labelsTable)..where((row) => row.id.equals(id))).go();
-  }
+  });
 
   @override
   Future<List<LabelEntity>> fetchAll() async {
@@ -112,6 +149,9 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
   List<LabelEntity> _mapRowsTolerantly(List<LabelRow> rows) {
     final entities = <LabelEntity>[];
     for (final row in rows) {
+      // A textless `spendable: false` row is a freeze marker, not an
+      // annotation. A frozen row that carries text stays a visible label.
+      if (row.spendable == false && row.label.isEmpty) continue;
       try {
         entities.add(LabelRowMapper.toLabelEntity(row));
       } catch (e) {

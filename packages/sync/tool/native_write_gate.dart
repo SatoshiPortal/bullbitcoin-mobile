@@ -128,11 +128,52 @@ List<String> productionDartFiles(String root) {
 List<String> checkUnit(CompilationUnit unit, String relativePath) {
   final backup = _BackupBoundaryVisitor(relativePath);
   unit.accept(backup);
+  // BDK's lockOutpoint is reserved for user freezes, and only the wallet
+  // store datasource may call it, the writer's own modules included.
+  final locks = _FreezeLockVisitor(relativePath);
+  if (relativePath != freezeLockDatasource) unit.accept(locks);
   // Native store mutations are confined to the writer, sync passes included.
-  if (relativePath.startsWith(writerModules)) return backup.violations.toList();
+  if (relativePath.startsWith(writerModules)) {
+    return {...backup.violations, ...locks.violations}.toList()..sort();
+  }
   final visitor = _NativeWriteVisitor(relativePath, unit);
   unit.accept(visitor);
-  return {...visitor.violations, ...backup.violations}.toList()..sort();
+  return {
+    ...visitor.violations,
+    ...backup.violations,
+    ...locks.violations,
+  }.toList()..sort();
+}
+
+/// The one file that may call BDK's `lockOutpoint` and `unlockOutpoint`.
+/// Invariant: a native lock is a user freeze, never a transient reservation.
+const freezeLockDatasource =
+    'packages/sync/lib/src/data/write/datasources/bdk_wallet_store_datasource.dart';
+
+class _FreezeLockVisitor extends RecursiveAstVisitor<void> {
+  static const _names = {'lockOutpoint', 'unlockOutpoint'};
+  final String path;
+  final Set<String> violations = {};
+
+  _FreezeLockVisitor(this.path);
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (!node.inDeclarationContext() && _names.contains(node.name)) {
+      final element = node.element;
+      final owner = element?.enclosingElement?.name;
+      final uri = element?.library?.uri.toString() ?? '';
+      if (element == null ||
+          (uri.startsWith('package:bdk_dart/') &&
+              {'Wallet', 'WalletInterface'}.contains(owner))) {
+        violations.add(
+          '$path: ${node.name} is reserved for user freezes in '
+          'bdk_wallet_store_datasource.dart',
+        );
+      }
+    }
+    super.visitSimpleIdentifier(node);
+  }
 }
 
 /// RecoverBull backup preparation is a privileged inventory operation. This

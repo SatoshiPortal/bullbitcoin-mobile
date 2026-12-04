@@ -192,8 +192,7 @@ void main() {
     );
     expect(_value(await engine.execute(descriptor)).mode, SyncMode.initialScan);
     final wallet = _value(await runtime.wallet(_key));
-    final coins = _value(await wallet.readExactUnspent())
-        .whereType<BitcoinCoin>();
+    final coins = _value(await wallet.unspent()).whereType<BitcoinCoin>();
     frozen = coins.singleWhere((coin) => coin.outpoint.txId == frozenTxid);
     free = coins.singleWhere((coin) => coin.outpoint.txId == phase.ids['T2']);
     expect(frozen.frozen, isTrue);

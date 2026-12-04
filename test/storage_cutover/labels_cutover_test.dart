@@ -86,7 +86,7 @@ void main() {
           .get();
       expect(
         tables.map((row) => row.read<String>('name')),
-        containsAll(['labels', 'frozen_utxos', 'legacy_import_receipts']),
+        containsAll(['labels', 'legacy_import_receipts']),
       );
       expect(
         await probe.customSelect('SELECT id FROM legacy_import_receipts').get(),
@@ -264,19 +264,36 @@ void main() {
           );
           runtime.track(probe.close);
           expect(
-            (await probe.customSelect('SELECT * FROM labels').getSingle()).data,
+            (await probe
+                    .customSelect(
+                      'SELECT id,label,reference,type,origin FROM labels '
+                      'WHERE spendable IS NULL',
+                    )
+                    .getSingle())
+                .data,
             {
               'id': 71,
               'label': 'later',
               'reference': 'reference',
               'type': 'unknown',
-              'origin': null,
+              'origin': '',
             },
           );
+          // The legacy freeze became a spendable:false output record.
           expect(
-            (await probe.customSelect('SELECT * FROM frozen_utxos').getSingle())
+            (await probe
+                    .customSelect(
+                      'SELECT label,reference,type,origin FROM labels '
+                      'WHERE spendable = 0',
+                    )
+                    .getSingle())
                 .data,
-            {'wallet_id': 'orphan-origin', 'tx_id': 'frozen-tx', 'vout': 3},
+            {
+              'label': '',
+              'reference': 'frozen-tx:3',
+              'type': 'output',
+              'origin': 'orphan-origin',
+            },
           );
           expect(
             (await probe

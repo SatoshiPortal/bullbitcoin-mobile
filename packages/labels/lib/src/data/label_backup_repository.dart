@@ -1,15 +1,11 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:drift/drift.dart'
-    show
-        GeneratedDatabase,
-        BooleanExpressionOperators,
-        OrderingTerm,
-        TableUpdateQuery;
+import 'package:drift/drift.dart' show GeneratedDatabase, TableUpdateQuery;
 import 'package:labels/labels_table.dart';
 import 'package:labels/labels_table.drift.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/sync.dart' show FrozenOutpoint, SyncFailure;
 
 import '../domain/bip329_wallet_origin.dart';
 import '../domain/label_backup_scope.dart';
@@ -22,32 +18,27 @@ import '../domain/primitive/label_system.dart';
 import '../domain/primitive/label_type.dart';
 import '../domain/wallet_freeze_port.dart';
 import 'drift_labels_repository.dart';
-import 'frozen_utxos_freeze_store.dart';
 import 'label_row_mapper.dart';
+import 'labels_freeze_store.dart';
 
 typedef _LabelKey = (BackupLabelChain, BackupLabelType, String);
-typedef _SqlKey = (String, String);
+typedef _SqlKey = (String, String, String, String);
 
 final class LabelBackupRepository {
   final GeneratedDatabase _database;
   final WalletFreezePort _walletFreeze;
   final DriftLabelsRepository _labels;
-  final FrozenUtxosFreezeStore _freezes;
+  final LabelsFreezeStore _freezes;
 
   LabelBackupRepository({
     required GeneratedDatabase database,
     required this._walletFreeze,
   }) : _database = database,
        _labels = DriftLabelsRepository(database: database),
-       _freezes = FrozenUtxosFreezeStore(database: database);
+       _freezes = LabelsFreezeStore(database: database);
 
   Stream<void> get changes => _database
-      .tableUpdates(
-        TableUpdateQuery.onAllTables([
-          _labels.labelsTable,
-          _freezes.frozenUtxos,
-        ]),
-      )
+      .tableUpdates(TableUpdateQuery.onAllTables([_labels.labelsTable]))
       .map((_) {});
 
   Future<Result<LabelsSnapshot, LabelFailure>> capture(
@@ -56,16 +47,13 @@ final class LabelBackupRepository {
     return _run(
       () => _database.transaction(() async {
         final rows = await _readRows();
-        final freezes = _database.select(_freezes.frozenUtxos)
-          ..orderBy([
-            (row) => OrderingTerm.asc(row.walletId),
-            (row) => OrderingTerm.asc(row.txId),
-            (row) => OrderingTerm.asc(row.vout),
-          ]);
+        // A freeze read that failed is not an empty freeze set: exporting
+        // anyway would produce a backup that silently unfreezes coins.
+        final storedFreezes = await _readFreezes();
         final frozen = <(String, String)>{
-          for (final row in await freezes.get())
-            if (scope.wallets.containsKey(row.walletId))
-              (row.walletId, '${row.txId}:${row.vout}'),
+          for (final row in storedFreezes)
+            if (scope.wallets.containsKey(row.origin))
+              (row.origin, LabelsFreezeStore.referenceOf(row.outpoint)),
         };
         final records = <BackupLabelRecord>[];
         var unattributed = 0;
@@ -220,10 +208,13 @@ final class LabelBackupRepository {
         return written;
       });
       final freezes = <FreezeRequest, FreezeOutcome>{};
+      Set<FrozenOutpoint>? stored;
+      Future<Set<FrozenOutpoint>> storedFreezes() async =>
+          stored ??= (await _readFreezes()).toSet();
       for (final request in plan.freezes) {
         // Each freeze is its own effect after the transaction: asked again.
         freezes[request] = scope.authority()
-            ? await _applyFreeze(scope, request)
+            ? await _applyFreeze(scope, request, storedFreezes)
             : FreezeOutcome.failed;
       }
       return ApplyReport(
@@ -299,7 +290,14 @@ final class LabelBackupRepository {
         reject(LabelRejection.invalid);
         continue;
       }
-      final key = (label, record.ref);
+      // Type and origin are part of the row identity, as they are in the SQL
+      // unique key: the same text on one reference may belong to two wallets.
+      final key = (
+        label,
+        record.ref,
+        LabelRowMapper.columnTypeOf(type).name,
+        walletId,
+      );
       final proposal = NewLabel(
         type: type,
         reference: record.ref,
@@ -352,6 +350,7 @@ final class LabelBackupRepository {
   Future<FreezeOutcome> _applyFreeze(
     LabelBackupScope scope,
     FreezeRequest request,
+    Future<Set<FrozenOutpoint>> Function() storedFreezes,
   ) async {
     if (!scope.wallets.containsKey(request.walletId)) {
       return FreezeOutcome.notOwned;
@@ -364,17 +363,11 @@ final class LabelBackupRepository {
       return FreezeOutcome.notOwned;
     }
     final outpoint = (txId: parts.first, vout: vout);
+    // A storage read failure fails the restore, not just one freeze request.
+    final stored = await storedFreezes();
+    final frozen = FrozenOutpoint(outpoint, origin: request.walletId);
+    if (stored.contains(frozen)) return FreezeOutcome.applied;
     try {
-      final frozen =
-          await (_database.select(_freezes.frozenUtxos)..where(
-                (row) =>
-                    row.walletId.equals(request.walletId) &
-                    row.txId.equals(outpoint.txId) &
-                    row.vout.equals(outpoint.vout),
-              ))
-              .getSingleOrNull();
-      if (frozen != null) return FreezeOutcome.applied;
-
       final verified = await _walletFreeze.ownedImportedFreezes(
         request.walletId,
         [
@@ -391,11 +384,18 @@ final class LabelBackupRepository {
       if (!scope.authority()) return FreezeOutcome.failed;
       // Sync uses an insert-if-absent for durable freezes.
       await _walletFreeze.freeze(verified);
+      stored.add(frozen);
       return FreezeOutcome.applied;
     } on Exception {
       return FreezeOutcome.failed;
     }
   }
+
+  Future<List<FrozenOutpoint>> _readFreezes() async =>
+      switch (await _freezes.readAll()) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw _FreezesUnreadable(failure),
+      };
 
   Future<Result<T, LabelFailure>> _run<T>(
     Future<T> Function() operation,
@@ -406,6 +406,10 @@ final class LabelBackupRepository {
       return const Err(LabelBackupStalePlanFailure());
     } on _Revoked {
       return const Err(LabelBackupRevokedFailure());
+    } on _FreezesUnreadable catch (unreadable) {
+      return Err(
+        LabelUnexpectedFailure('labels freezes: ${unreadable.failure.logCode}'),
+      );
     } on Exception {
       return const Err(LabelUnexpectedFailure());
     }
@@ -416,6 +420,7 @@ final class LabelBackupRepository {
         .customSelect(
           '''
       SELECT id, label, reference, type, origin FROM labels
+      WHERE NOT (spendable = 0 AND label = '')
       ORDER BY label, reference
     ''',
           readsFrom: {_labels.labelsTable},
@@ -428,7 +433,7 @@ final class LabelBackupRepository {
           row.read<String>('label'),
           row.read<String>('reference'),
           row.read<String>('type'),
-          row.readNullable<String>('origin'),
+          _unattributed(row.read<String>('origin')),
         ),
     ];
   }
@@ -449,7 +454,7 @@ final class _StoredLabel {
     this.origin,
   );
 
-  _SqlKey get key => (label, reference);
+  _SqlKey get key => (label, reference, type, origin ?? '');
 
   LabelEntity? labelEntity() {
     final category = LabelTypeColumn.values
@@ -463,7 +468,8 @@ final class _StoredLabel {
           label: label,
           reference: reference,
           type: category,
-          origin: origin,
+          origin: origin ?? '',
+          spendable: null,
         ),
       );
     } on LabelValidationException {
@@ -494,6 +500,15 @@ final class _StalePlan implements Exception {
 final class _Revoked implements Exception {
   const _Revoked();
 }
+
+final class _FreezesUnreadable implements Exception {
+  final SyncFailure failure;
+  const _FreezesUnreadable(this.failure);
+}
+
+/// The labels column stores an unattributed origin as ''; backups and the
+/// public entities carry it as absent.
+String? _unattributed(String origin) => origin.isEmpty ? null : origin;
 
 String? _resolveOrigin(String? origin, Set<String> wallets) {
   if (origin == null) return null;

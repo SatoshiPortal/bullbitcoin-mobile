@@ -16,6 +16,7 @@ import 'datasources/native_store_errors.dart';
 import 'native_write_session.dart';
 import '../datasources/revision_store_datasource.dart';
 import '../sqlite_wallet_revision_reader.dart';
+import '../freeze_authority.dart';
 import '../store_identity.dart';
 import '../writer_diagnostics.dart';
 import 'writer_lock.dart';
@@ -42,6 +43,9 @@ final class WriterSession {
   final LeaseScope leaseScope;
   final Map<WalletKey, Type> _failures = {};
 
+  /// Only the foreground reads the freezes: a worker never touches labels.
+  final FreezeAuthority? _freezes;
+
   WriterSession.app({
     required this.documentsDirectory,
     required this.revisions,
@@ -51,6 +55,7 @@ final class WriterSession {
     this.diagnostics = persistWriterDiagnostic,
     this.reportFailures = true,
     this.leaseScope = LeaseScope.foreground,
+    this._freezes,
   }) : _resolve = catalog.find;
 
   WriterSession.worker({
@@ -62,6 +67,7 @@ final class WriterSession {
     required this.diagnostics,
     required this.leaseScope,
   }) : reportFailures = false,
+       _freezes = null,
        _resolve = ((key) async => key == descriptor.key
            ? Ok(descriptor)
            : const Err(SyncNotFoundFailure()));
@@ -110,6 +116,7 @@ final class WriterSession {
         if (old?.issued case final issued? when rebuilt) {
           await session.revealAndPersist(issued);
         }
+        await syncFreezeLocks(key, session);
         final issued = highestIndex(
           old?.issued,
           await session.lastIssuedIndex(),
@@ -140,6 +147,7 @@ final class WriterSession {
     revisions.begin(key, WriteIntent.create);
     final session = await sessions.open(descriptor, create: true);
     try {
+      await syncFreezeLocks(key, session);
       return WriterCommitted(
         finish(
           key,
@@ -528,6 +536,7 @@ final class WriterSession {
     }
     try {
       if (issued != null) await session.revealAndPersist(issued);
+      await syncFreezeLocks(descriptor.key, session);
       finish(
         descriptor.key,
         needsSync: true,
@@ -537,6 +546,27 @@ final class WriterSession {
     } finally {
       session.close();
     }
+  }
+
+  /// Makes the native user-freeze locks of a Bitcoin [session] match the
+  /// freezes, under the wallet's lease. Opening a wallet never fails on it: a
+  /// spend runs the same reconcile first and refuses when it cannot.
+  Future<void> syncFreezeLocks(
+    WalletKey key,
+    NativeWriteSession session,
+  ) async {
+    final freezes = _freezes;
+    final locks = session.freezeLocks;
+    if (freezes == null || locks == null) return;
+    final synced = await freezes.syncNativeFreezeLocks(locks, walletId: key.id);
+    if (synced case Err(:final failure)) {
+      diagnostics(
+        WriterLogLevel.warning,
+        'Wallet writer freeze locks not synchronized network=${key.network} category=${failure.logCode}',
+      );
+      return;
+    }
+    locks.persist();
   }
 
   /// Erases and recreates the store, replaying [issued]. Call under [run].

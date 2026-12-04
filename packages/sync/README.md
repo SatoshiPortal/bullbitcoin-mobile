@@ -51,7 +51,7 @@ A pending non-sync write or tombstone retires the published frame as soon as the
 
 Signing stays with the caller, through `secrets` or a hardware signer, with no lock held. `wallet.tx.broadcast(SignedSpend)` checks the generation again, reads the freezes and reservations again in the freeze queue, refuses a protected input, then sends through the owner's `WalletConnectionPort`. Bitcoin keeps the guard from admission to the receipt; `SpendReceipt.durable` says whether the guard recorded it, and a non-durable receipt keeps refusing spends in this process. Build a `SignedSpend` with `unsigned.signed(...)`, or with `wallet.tx.signed(...)` for a transaction signed in an earlier run (a Payjoin proposal, a saved payment), which takes the handle's generation. `readiness` publishes the guard's last verdict without IO: the first demand schedules it, and it is asked again, outside `now`, after every revision of the wallet committed or read in this isolate, so a sync that observes a pending spend makes it `ready` without a `check()`. It is never a permission: build and broadcast check again. `check()` asks the guard now. `originalSignatures(txid)`, `annotate(psbt)` and `liquidEffect(pset)` are the read-only commands builders and Payjoin need.
 
-⚠️ Exclusions only narrow what sync may spend. Freezes and other sessions' reservations are always excluded, and the effective inputs of every build, bump and consolidation batch are checked against them; a `SpendOwner` may spend the inputs its own session reserved for this wallet, and a bump only its original's. A freeze is never exempted. Liquid has no spend guard: its receipts say `guarded: false`, and only freezes are checked at its broadcast.
+⚠️ Exclusions only narrow what sync may spend. A Bitcoin builder's `unspendable` carries only the transient protections, other sessions' reservations and the request's own exclusions, and never persists them; user freezes are native locks the builder honours for its optional inputs, so a manually selected input or an input a fee bump must keep is not covered by them. Liquid has no lock and excludes its freezes in the build. The effective inputs of every build, bump and consolidation batch are checked against them; a `SpendOwner` may spend the inputs its own session reserved for this wallet, and a bump only its original's. A freeze is never exempted. Liquid has no spend guard: its receipts say `guarded: false`, and only freezes are checked at its broadcast.
 
 ⚠️ Consolidation batches drain to successive unused addresses with no durable reservation: two rounds before a sync can reuse an address, and a partial broadcast of more batches than the gap limit is not proven recoverable.
 
@@ -61,9 +61,15 @@ Signing stays with the caller, through `secrets` or a hardware signer, with no l
 
 ## Coin freezes
 
-Sync reads and changes user freezes; the app keeps them in its published `frozen_utxos` table (schema v15) and serves it through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the table's only writer, from the foreground; the background never reads it. `wallet.coins.now` and `.watch()` publish each coin with its `frozen` state, republished after every change without remapping the wallet; until a first read succeeds the coins read unavailable with the store's failure, never unfrozen. `wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze is global by outpoint: its origin only attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `listFrozen()` returns every attribution. `wallet.unspent()` reads the freezes from the store.
+Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. `wallet.coins.now` and `.watch()` publish each coin with its `frozen` state, republished after every change without remapping the wallet; until a first read succeeds the coins read unavailable with the store's failure, never unfrozen. `wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `listFrozen()` returns every attribution. `wallet.unspent()` reads the freezes from the store.
 
 ⚠️ A store that cannot answer is an `Err`, never an empty list. Spend construction checks its effective inputs against `FreezeAuthority.forbiddenInputs()`, or `guard()`, which reads the freezes and runs the check in the queue every freeze and unfreeze goes through, so none commits meanwhile: sync is the table's only writer, from the foreground, so that queue suffices. A failed read never runs the check.
+
+⚠️ A freeze is stored twice. The Labels fact (`spendable: false`) is the durable copy: it travels with the metadata backup and the BIP329 export. The enforcement is BDK's own persisted outpoint lock (`lockOutpoint`, kept in the wallet store's `bdk_wallet_locked_outpoints` table), which excludes the outpoint from the optional inputs of every build and fee bump. **`lockOutpoint` is reserved for user freezes**: only `BdkWalletStoreDatasource` calls it and `make native-write-check` rejects every other caller. Nothing transient (a reservation, a Payjoin candidate, a request's exclusions) is ever locked, even for one build, because a command persists what it staged, a refused build included.
+
+The lock order is one everywhere: the wallet writer lease(s), then the `FreezeAuthority` queue, then a short Labels transaction. A freeze or an unfreeze takes the leases before entering the queue, in the order of the wallets' physical lock paths, and never takes one inside it; a required lease that stays busy is an `Err(SyncBusyFailure)` with nothing written. `freeze` requires the leases of the wallets named by the origins and takes the other Bitcoin wallets' leases only when free, since the reconcile locks what they miss before their next build. `unfreeze` requires every active Bitcoin wallet's lease, because a lock cannot be found without opening its store. A freeze commits and verifies the label, then locks and persists in each held store that owns the output; if a lock cannot be written the label stays and the retry is idempotent. An unfreeze unlocks and persists in every held store first, then clears the labels of every attribution; if it fails, or stops in between, the label stays and the next reconcile locks the coin again.
+
+`FreezeAuthority.syncNativeFreezeLocks` is that reconcile, a union that never unlocks: it locks every frozen outpoint the store owns (spent outputs included, for a replacement's original inputs), and writes back, attributed to the wallet, the label of a lock that has no freeze at all. It runs under the wallet's lease before every Bitcoin build, bump, funding build and Payjoin input reservation, and when the foreground creates, opens or recreates a Bitcoin store, which also restores the locks after a rebuild, a restore or a reinstall. A freeze it cannot read refuses the spend. Headless workers never read the labels. Known limit: a wallet outside the catalog the app currently authorizes keeps its own locks until it is next opened and reconciled, and an unfreeze made without it does not lift them.
 
 Library functions open no wallet and create no store:
 
@@ -122,6 +128,8 @@ Wallet
 |-- coins
 |   |-- now -> WalletCoins
 |   |-- watch() -> Stream<WalletValue<CoinList>>
+|   |-- spendable() -> CoinList
+|   |-- frozen() -> CoinList
 |   |-- freeze(outpoint) -> PolicyRevision
 |   `-- unfreeze(outpoint) -> PolicyRevision
 |-- history -> Observed<WalletValue<ChainTransactionList>>
@@ -135,8 +143,7 @@ Wallet
 |-- load() -> WalletRevision
 |-- ownership() -> OwnershipIndex
 |-- unspent() -> CoinList
-|-- readExactOwnership() -> OwnershipIndex
-`-- readExactUnspent() -> CoinList
+`-- readExactOwnership() -> OwnershipIndex
 ```
 
 ```text
@@ -160,6 +167,7 @@ lib/src/data/chain/        Electrum broadcasts, lookups, probes and fee estimate
 lib/src/data/datasources/  SQLite revision store and spend gate, shared by read and write
 lib/src/data/freeze_authority.dart  freezes through the app's port: reads, commands, forbidden inputs, guard
 lib/src/data/write/        every native store mutation: writer session, lock, spend gate
+lib/src/data/write/native_freeze_leases.dart  the leases and native locks of a freeze change
 lib/src/data/write/spend/  native spends: one fresh wallet per command, input checks, broadcast
 lib/src/data/write/datasources/  BDK wallet store, LWK wallet store, BDK Electrum client, parents cache
 lib/src/data/write/sync/   Electrum engine and its Bitcoin and Liquid passes

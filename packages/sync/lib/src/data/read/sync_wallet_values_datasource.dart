@@ -19,11 +19,11 @@ class SyncWalletValuesDatasource {
   Future<sync.Balances> getBalance({required sync.WalletKey key}) async =>
       _value((await _load(key)).balances.now.latest);
 
-  /// The unspent coins exactly at the latest committed revision, for a
+  /// The spendable coins exactly at the latest committed revision, for a
   /// protocol decision. Retries briefly while the writer is busy.
   Future<sync.CoinList> getExactUtxos({required sync.WalletKey key}) async {
     final handle = await _load(key);
-    return _value(await handle.readExactUnspent());
+    return _value(await handle.coins.spendable());
   }
 
   /// Exact ownership at the latest committed revision: scripts the index

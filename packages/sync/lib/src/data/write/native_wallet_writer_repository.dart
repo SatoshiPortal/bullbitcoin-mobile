@@ -18,6 +18,7 @@ import '../native_store_paths.dart';
 import 'datasources/native_store_errors.dart';
 import 'native_write_session.dart';
 import '../datasources/revision_store_datasource.dart';
+import '../freeze_authority.dart';
 import '../sqlite_wallet_revision_reader.dart';
 import 'writer_lock.dart';
 import 'writer_session.dart';
@@ -39,6 +40,7 @@ final class NativeWalletWriterRepository
     required WalletCatalogPort catalog,
     required ReservedAddressPort reservedAddresses,
     LeaseScope leaseScope = LeaseScope.foreground,
+    FreezeAuthority? freezes,
   }) : this.withSessions(
          documentsDirectory: documentsDirectory,
          revisions: revisions,
@@ -47,6 +49,7 @@ final class NativeWalletWriterRepository
          reservedAddresses: reservedAddresses,
          sessions: SdkWriteSessions(documentsDirectory),
          leaseScope: leaseScope,
+         freezes: freezes,
        );
 
   @visibleForTesting
@@ -58,6 +61,7 @@ final class NativeWalletWriterRepository
     required ReservedAddressPort reservedAddresses,
     required NativeWriteSessions sessions,
     LeaseScope leaseScope = LeaseScope.foreground,
+    FreezeAuthority? freezes,
   }) : _catalog = catalog,
        _reserved = reservedAddresses,
        _session = WriterSession.app(
@@ -67,6 +71,7 @@ final class NativeWalletWriterRepository
          sessions: sessions,
          catalog: catalog,
          leaseScope: leaseScope,
+         freezes: freezes,
        );
 
   RevisionStoreDatasource get revisions => _session.revisions;
