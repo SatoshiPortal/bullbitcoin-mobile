@@ -468,6 +468,11 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
   }
 }
 
+typedef _PreparedScan = ({
+  PreparedSyncPass pass,
+  Map<String, Set<String>>? trackedSpends,
+});
+
 Future<SyncPassOutcome> _performDetachedSync(
   SyncParams params,
   WriterSession writer,
@@ -475,9 +480,8 @@ Future<SyncPassOutcome> _performDetachedSync(
   final key = params.descriptor.key;
   for (var attempt = 0; attempt < 2; attempt++) {
     final operation = _NativeSyncOperation(params);
-    PreparedSyncPass? prepared;
+    _PreparedScan? prepared;
     WalletRevision? preparedStamp;
-    Map<String, Set<String>>? preparedSpends;
     var nativePreparationFailed = false;
     try {
       final admission = await writer.prepareSync<PreparedSyncPass>(
@@ -503,19 +507,18 @@ Future<SyncPassOutcome> _performDetachedSync(
             // Record provenance before WriterSession maps the exception.
             // Refusals, spend-gate errors and Liquid replay/repair never use
             // the generic failed-sync admission below.
-            nativePreparationFailed =
-                error is bdk.PersistenceException ||
-                error is bdk.LoadWithPersistException ||
-                (descriptor is LiquidWalletDescriptor &&
-                    error is NativeStoreMissing) ||
-                (error is lwk.LwkError && !isLiquidStatusConflict(error));
+            nativePreparationFailed = _isNativePreparationFailure(
+              descriptor,
+              error,
+            );
             rethrow;
           }
+          Map<String, Set<String>>? trackedSpends;
           if (descriptor is BitcoinWalletDescriptor) {
             try {
               final gate = writer.openSpendGate();
               try {
-                preparedSpends = gate.trackedInputs(descriptor);
+                trackedSpends = gate.trackedInputs(descriptor);
               } finally {
                 gate.close();
               }
@@ -525,12 +528,14 @@ Future<SyncPassOutcome> _performDetachedSync(
             }
           }
           // Own the pass before the writer's post-operation bookkeeping.
-          prepared = pass;
+          prepared = (pass: pass, trackedSpends: trackedSpends);
           return pass;
         },
       );
       switch (admission) {
         case Err(:final failure):
+          // The writer's mapped result must still be a store failure before
+          // we enter failed-sync admission.
           if (!nativePreparationFailed ||
               (failure is! SyncStorageFailure &&
                   failure is! SyncNotFoundFailure)) {
@@ -538,13 +543,13 @@ Future<SyncPassOutcome> _performDetachedSync(
           }
           operation.failureBeforeApply = failure;
         case Ok(:final value):
-          prepared = operation.prepared = value;
+          operation.prepared = value;
           if (await value.fetch() case Err(:final failure)) {
             operation.failureBeforeApply = failure;
           }
       }
       var refetchAllowed = false;
-      final expectedSpends = preparedSpends;
+      final expectedSpends = prepared?.trackedSpends;
       final committed = await writer.sync(
         key,
         expectedGeneration: params.generation,
@@ -571,14 +576,14 @@ Future<SyncPassOutcome> _performDetachedSync(
         onRefetchAllowed: () => refetchAllowed = true,
       );
       if (committed case Ok(:final value)) {
-        await prepared?.finishCache();
+        await prepared?.pass.finishCache();
         return SyncPassOutcome(
           operation.result?.map(
                 (completion) => completion.committed(value.revision),
               ) ??
               const Err(SyncStorageFailure()),
           retryable: false,
-          cacheDiagnostics: prepared?.cacheDiagnostics,
+          cacheDiagnostics: prepared?.pass.cacheDiagnostics,
         );
       }
       if (refetchAllowed &&
@@ -594,11 +599,20 @@ Future<SyncPassOutcome> _performDetachedSync(
       );
     } finally {
       operation.prepared = null;
-      prepared?.close();
+      prepared?.pass.close();
     }
   }
   return SyncPassOutcome.failed(const SyncBusyFailure());
 }
+
+bool _isNativePreparationFailure(
+  PublicWalletDescriptor descriptor,
+  Exception error,
+) =>
+    error is bdk.PersistenceException ||
+    error is bdk.LoadWithPersistException ||
+    (descriptor is LiquidWalletDescriptor && error is NativeStoreMissing) ||
+    (error is lwk.LwkError && !isLiquidStatusConflict(error));
 
 bool _sameTrackedSpends(
   Map<String, Set<String>> before,

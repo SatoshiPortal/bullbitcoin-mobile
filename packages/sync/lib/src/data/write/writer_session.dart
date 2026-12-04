@@ -189,7 +189,7 @@ final class WriterSession {
         // repair. Live apply conflicts are returned as non-mutating outcomes.
         if (isLiquidStatusConflict(error)) {
           // Unlike commit, preparation has no existing pending intent.
-          // Publish a repair intent (not a sync intent) in one durable write.
+          // Record a repair intent, then mark the store as needing repair.
           revisions.begin(key, WriteIntent.repair);
           revisions.requireRepair(key);
         }
