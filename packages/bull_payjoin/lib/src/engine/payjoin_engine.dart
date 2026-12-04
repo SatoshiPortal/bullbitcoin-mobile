@@ -1276,6 +1276,41 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   Future<void> _processPayjoinRequest(PayjoinReceiverModel model) =>
       _withSessionLock(_refOf(model), () => _processPayjoinRequestInner(model));
 
+  /// The number of reads of the wallet's spendable outputs allowed for one
+  /// proposal while the wallet reports contention.
+  static const _spendReadAttempts = 3;
+
+  /// Reads the receiver's spendable outputs before proposing, retrying only
+  /// the read and only while the wallet reports busy.
+  ///
+  /// A busy wallet is another write holding the same storage; the read has no
+  /// effect of its own, so it is the one step worth repeating. The request
+  /// handler, the proposal and its POST are never replayed. Any other refusal
+  /// is a settled answer and is rethrown. Returns null when the session was
+  /// disposed or expired while waiting: then nothing may be proposed or sent.
+  Future<List<api.PayjoinUtxo>?> _spendableUtxosForProposal(
+    PayjoinReceiverModel model,
+  ) async {
+    for (var attempt = 1; ; attempt++) {
+      if (_disposed || model.isExpiryTimePassed) return null;
+      try {
+        final utxos = await _io(
+          () => _wallet.spendableUtxos(
+            walletId: model.walletId,
+            network: model.network,
+          ),
+        );
+        // The read may have completed after the session stopped being able
+        // to propose: a late success is not a reason to send one.
+        if (_disposed || model.isExpiryTimePassed) return null;
+        return utxos;
+      } on api.PayjoinSpendBlockedException catch (error) {
+        if (!error.busy || attempt >= _spendReadAttempts) rethrow;
+      }
+      await Future<void>.delayed(fallbackRetryDelay);
+    }
+  }
+
   Future<void> _processPayjoinRequestInner(PayjoinReceiverModel model) async {
     // The whole handler is inside this try/catch, including the initial DB
     // update and stream emit below: a fallible await left outside a try (as
@@ -1339,21 +1374,15 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         );
         result = await _settleReceiverAfterDisable(model);
       } else {
-        final network = model.network;
-        final unspentUtxos = await _io(
-          () => _wallet.spendableUtxos(
-            walletId: model.walletId,
-            network: network,
-          ),
-        );
+        final unspentUtxos = await _spendableUtxosForProposal(model);
+        if (unspentUtxos == null) return;
         result = await _proposePayjoin(model, unspentUtxos);
       }
     } on api.PayjoinSpendBlockedException {
-      // A local refusal is a settled outcome: the wallet protected an input
-      // this fallback spends, so there is nothing to broadcast and retrying
-      // the same bytes cannot change that. Replaying it here is what escaped
-      // the listener as an unhandled async error. The session stays
-      // unfinished: neither completed nor aborted, with its reservations.
+      // A wallet refusal is a settled answer for this request: nothing is
+      // proposed, sent or marked terminal, and the session keeps its
+      // reservations. A busy refusal may only have been contention, so this
+      // says nothing about the inputs being frozen or about a later request.
       return;
     } catch (e) {
       _log.severe(
@@ -1379,9 +1408,19 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (latest.proposalPsbt != null && !postFailed) {
         result = latest.toEntity() as PayjoinReceiver;
       } else if (latest.originalTxBytes != null) {
-        result = (await _broadcastOriginalWithRetry(
-          latest.toEntity(),
-        )) as PayjoinReceiver?;
+        try {
+          result = (await _broadcastOriginalWithRetry(
+            latest.toEntity(),
+          )) as PayjoinReceiver?;
+        } on api.PayjoinSpendBlockedException {
+          // The fallback itself met a local refusal. That is a settled answer
+          // for this path too, and it is raised inside this recovery handler,
+          // so it would otherwise escape the receiver listener as an
+          // unhandled async error. Keep the session unfinished, and keep
+          // watching a proposal that may already be committed.
+          if (latest.proposalPsbt != null) _watchCommittedReceiver(latest);
+          return;
+        }
         if (result == null && latest.proposalPsbt != null) {
           _watchCommittedReceiver(latest);
         }

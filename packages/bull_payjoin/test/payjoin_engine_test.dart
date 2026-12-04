@@ -1182,6 +1182,532 @@ void main() {
     },
   );
 
+  test('a refused recovery fallback after an empty input set does not escape '
+      'the receiver listener', () async {
+    await engine.dispose();
+    // Above the anti-probing minimum, so the request reaches input selection
+    // instead of the below-minimum decline.
+    final model = receiver(
+      id: 'empty-inputs',
+      originalTransaction: originalBody,
+      originalTransactionId: bodyTxId(originalBody),
+    );
+    await local.storeReceiver(model);
+    when(
+      () => wallet.spendableUtxos(
+        walletId: model.walletId,
+        network: BitcoinNetwork.testnet,
+      ),
+    ).thenAnswer((_) async => const <PayjoinUtxo>[]);
+    var refusedBroadcasts = 0;
+    final zoneErrors = <Object>[];
+    final attempted = Completer<void>();
+    when(
+      () => blockchain.broadcastTransaction(
+        network: model.network,
+        transaction: any(named: 'transaction'),
+      ),
+    ).thenAnswer((_) async {
+      refusedBroadcasts++;
+      if (!attempted.isCompleted) attempted.complete();
+      throw const PayjoinSpendBlockedException(busy: false);
+    });
+    runZonedGuarded(
+      () {
+        engine = PayjoinRepositoryImpl(
+          codec: const TestPayjoinCodec(),
+          localPayjoinDatasource: local,
+          pdkPayjoinDatasource: pdk,
+          log: PayjoinLogger(logs),
+          wallet: wallet,
+          blockchain: blockchain,
+          transactions: transactions,
+          policy: policy,
+          labels: labels,
+        );
+        requests.add(model);
+      },
+      (error, stack) {
+        zoneErrors.add(error);
+      },
+    );
+    // The empty input set is refused first; the recovery fallback that runs
+    // inside that handler then meets the wallet's own refusal.
+    await attempted.future;
+    for (var turn = 0; turn < 200; turn++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(logs.withCode(PayjoinLogCode.walletFailure), isNotEmpty);
+    expect(refusedBroadcasts, 1);
+    expect(logs.withCode(PayjoinLogCode.fallbackBroadcast), isEmpty);
+    // A local refusal is a settled answer, not a crash: it must stay inside
+    // this handler, whatever branch of it the fallback ran from.
+    expect(zoneErrors, isEmpty);
+    final stored = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
+    expect(stored, isNotNull);
+    expect(stored?.isCompleted, isFalse);
+    expect(stored?.isAborted, isFalse);
+  });
+
+  test(
+    'a committed proposal stays watched when the recovery fallback is refused',
+    () async {
+      await engine.dispose();
+      final model = receiver(
+        id: 'committed-refused',
+        originalTransaction: originalBody,
+        originalTransactionId: bodyTxId(originalBody),
+      );
+      await local.storeReceiver(model);
+      final proposal = model.copyWith(
+        proposalPsbt: oneInputPsbt,
+        txId: psbtTxId(oneInputPsbt),
+      );
+      registerFallbackValue(model);
+      registerFallbackValue(<PayjoinInputPairModel>[]);
+      registerFallbackValue((Outpoint _) => true);
+      registerFallbackValue((Uint8List _) => true);
+      registerFallbackValue((String psbt) => psbt);
+      when(
+        () => wallet.spendableUtxos(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer(
+        (_) async => [
+          PayjoinUtxo(
+            outpoint: (txId: '11' * 32, vout: 0),
+            value: Sats.fromInt(100000),
+            scriptPubkey: Uint8List.fromList([0, 20]),
+            confirmed: true,
+          ),
+        ],
+      );
+      when(
+        () => wallet.captureOwnership(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer(
+        (_) async => PayjoinWalletOwnership(
+          ownsScript: (_) => true,
+          ownsOutpoint: (_) => true,
+        ),
+      );
+      when(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      ).thenAnswer((invocation) async {
+        final persist =
+            invocation.namedArguments[#persistBeforePost]
+                as Future<void> Function(PayjoinReceiverModel);
+        await persist(proposal);
+        // The POST failed after the proposal was committed locally: the
+        // handler falls back, and that fallback is refused below.
+        throw PayjoinNotFoundException('Proposal relay rejected the POST');
+      });
+      var refusedBroadcasts = 0;
+      when(
+        () => blockchain.broadcastTransaction(
+          network: model.network,
+          transaction: any(named: 'transaction'),
+        ),
+      ).thenAnswer((_) async {
+        refusedBroadcasts++;
+        throw const PayjoinSpendBlockedException(busy: false);
+      });
+      final zoneErrors = <Object>[];
+      runZonedGuarded(() {
+        engine = PayjoinRepositoryImpl(
+          codec: const TestPayjoinCodec(),
+          localPayjoinDatasource: local,
+          pdkPayjoinDatasource: pdk,
+          log: PayjoinLogger(logs),
+          wallet: wallet,
+          blockchain: blockchain,
+          transactions: transactions,
+          policy: policy,
+          labels: labels,
+        );
+        requests.add(model);
+      }, (error, stack) => zoneErrors.add(error));
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (refusedBroadcasts == 0 && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      for (var turn = 0; turn < 100; turn++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(refusedBroadcasts, 1);
+      expect(zoneErrors, isEmpty);
+      // The committed proposal keeps its row and both watches: the fallback
+      // refusal must not drop the watch on the proposal transaction.
+      final stored = await local.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
+      expect(stored?.proposalPsbt, oneInputPsbt);
+      expect(stored?.isCompleted, isFalse);
+      expect(stored?.isAborted, isFalse);
+      verify(() => transactions.watchWallet(model.walletId)).called(2);
+    },
+  );
+
+  test(
+    'a busy wallet read resumes the proposal once the wallet is available',
+    () async {
+      final model = receiver(
+        id: 'busy-wallet',
+        originalTransaction: originalBody,
+        originalTransactionId: bodyTxId(originalBody),
+      );
+      final proposal = model.copyWith(
+        proposalPsbt: oneInputPsbt,
+        txId: psbtTxId(oneInputPsbt),
+      );
+      await local.storeReceiver(model);
+      registerFallbackValue(model);
+      registerFallbackValue(<PayjoinInputPairModel>[]);
+      registerFallbackValue((Outpoint _) => true);
+      registerFallbackValue((Uint8List _) => true);
+      registerFallbackValue((String psbt) => psbt);
+      // The retry waits on the injected delay, not the production second.
+      engine.fallbackRetryDelay = const Duration(milliseconds: 1);
+      var reads = 0;
+      when(
+        () => wallet.spendableUtxos(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer((_) async {
+        reads++;
+        // The wallet is busy with another operation first, then free: the
+        // read itself is transient, the request is not.
+        if (reads == 1) throw const PayjoinSpendBlockedException(busy: true);
+        return [
+          PayjoinUtxo(
+            outpoint: (txId: '11' * 32, vout: 0),
+            value: Sats.fromInt(100000),
+            scriptPubkey: Uint8List.fromList([0, 20]),
+            confirmed: true,
+          ),
+        ];
+      });
+      when(
+        () => wallet.captureOwnership(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer(
+        (_) async => PayjoinWalletOwnership(
+          ownsScript: (_) => true,
+          ownsOutpoint: (_) => true,
+        ),
+      );
+      when(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      ).thenAnswer((invocation) async {
+        final persist =
+            invocation.namedArguments[#persistBeforePost]
+                as Future<void> Function(PayjoinReceiverModel);
+        await persist(proposal);
+        return proposal;
+      });
+      final statuses = <internal.PayjoinStatus>[];
+      final subscription = engine.payjoinStream.listen(
+        (session) => statuses.add(session.status),
+      );
+      addTearDown(subscription.cancel);
+      requests.add(model);
+      // Bounded wait, not a fixed pause: the resumed read may be delayed.
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (!statuses.contains(internal.PayjoinStatus.proposed) &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      // Only the read was retried: one request, one negotiation, two reads.
+      expect(statuses, contains(internal.PayjoinStatus.proposed));
+      expect(reads, 2);
+      expect(logs.withCode(PayjoinLogCode.requestReceived), hasLength(1));
+      verify(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      ).called(1);
+      // Nothing fell back: the wallet never refused the payment itself.
+      verifyNever(
+        () => blockchain.broadcastTransaction(
+          network: any(named: 'network'),
+          transaction: any(named: 'transaction'),
+        ),
+      );
+      final stored = await local.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
+      expect(stored?.proposalPsbt, oneInputPsbt);
+      expect(stored?.isAborted, isFalse);
+    },
+  );
+
+  test(
+    'a wallet busy for every read is given up after the bounded budget',
+    () async {
+      final model = receiver(
+        id: 'busy-budget',
+        originalTransaction: originalBody,
+        originalTransactionId: bodyTxId(originalBody),
+      );
+      await local.storeReceiver(model);
+      engine.fallbackRetryDelay = const Duration(milliseconds: 1);
+      var reads = 0;
+      when(
+        () => wallet.spendableUtxos(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer((_) async {
+        reads++;
+        throw const PayjoinSpendBlockedException(busy: true);
+      });
+      final statuses = <internal.PayjoinStatus>[];
+      final subscription = engine.payjoinStream.listen(
+        (session) => statuses.add(session.status),
+      );
+      addTearDown(subscription.cancel);
+      requests.add(model);
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (reads < 3 && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      for (var turn = 0; turn < 100; turn++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      // Exactly the budget, never a fourth read: the exhausted retry is
+      // contained by the existing typed handler, not retried further.
+      expect(reads, 3);
+      expect(statuses, isNot(contains(internal.PayjoinStatus.proposed)));
+      verifyNever(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      );
+      verifyNever(
+        () => blockchain.broadcastTransaction(
+          network: any(named: 'network'),
+          transaction: any(named: 'transaction'),
+        ),
+      );
+      final stored = await local.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
+      expect(stored?.isCompleted, isFalse);
+      expect(stored?.isAborted, isFalse);
+    },
+  );
+
+  test(
+    'a receiver already expired never reads the wallet or proposes',
+    () async {
+      final model =
+          receiver(
+            id: 'expired-before-read',
+            originalTransaction: originalBody,
+            originalTransactionId: bodyTxId(originalBody),
+          ).copyWith(
+            createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000 - 60,
+            expireAfterSec: 0,
+          );
+      await local.storeReceiver(model);
+      engine.fallbackRetryDelay = const Duration(milliseconds: 1);
+      var reads = 0;
+      when(
+        () => wallet.spendableUtxos(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer((_) async {
+        reads++;
+        return const <PayjoinUtxo>[];
+      });
+      final statuses = <internal.PayjoinStatus>[];
+      final subscription = engine.payjoinStream.listen(
+        (session) => statuses.add(session.status),
+      );
+      addTearDown(subscription.cancel);
+      requests.add(model);
+      // Negative path: the handler has nothing to emit, so give it a bounded
+      // window in which any read or proposal would be observed.
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(reads, 0);
+      expect(statuses, isNot(contains(internal.PayjoinStatus.proposed)));
+      verifyNever(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      );
+      verifyNever(
+        () => blockchain.broadcastTransaction(
+          network: any(named: 'network'),
+          transaction: any(named: 'transaction'),
+        ),
+      );
+      final stored = await local.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
+      expect(stored?.isCompleted, isFalse);
+      expect(stored?.isAborted, isFalse);
+    },
+  );
+
+  test(
+    'a disposed engine proposes nothing after a refused busy read',
+    () async {
+      final model = receiver(
+        id: 'disposed-while-waiting',
+        originalTransaction: originalBody,
+        originalTransactionId: bodyTxId(originalBody),
+      );
+      await local.storeReceiver(model);
+      engine.fallbackRetryDelay = const Duration(milliseconds: 100);
+      final readStarted = Completer<void>();
+      final readRefused = Completer<void>();
+      var reads = 0;
+      when(
+        () => wallet.spendableUtxos(
+          walletId: model.walletId,
+          network: BitcoinNetwork.testnet,
+        ),
+      ).thenAnswer((_) async {
+        reads++;
+        readStarted.complete();
+        await readRefused.future;
+        throw const PayjoinSpendBlockedException(busy: true);
+      });
+      requests.add(model);
+      await readStarted.future;
+      readRefused.complete();
+      await engine.dispose();
+      // Past the retry delay: a session that was disposed while waiting must
+      // not read again, propose, or broadcast.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(reads, 1);
+      verifyNever(
+        () => pdk.proposePayjoin(
+          receiverModel: any(named: 'receiverModel'),
+          ownsOutpoint: any(named: 'ownsOutpoint'),
+          hasReceiverOutput: any(named: 'hasReceiverOutput'),
+          inputPairs: any(named: 'inputPairs'),
+          signPsbt: any(named: 'signPsbt'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      );
+      verifyNever(
+        () => blockchain.broadcastTransaction(
+          network: any(named: 'network'),
+          transaction: any(named: 'transaction'),
+        ),
+      );
+      final stored = await local.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
+      expect(stored?.isCompleted, isFalse);
+      expect(stored?.isAborted, isFalse);
+    },
+  );
+
+  test('a definitive wallet refusal is not retried as a busy read', () async {
+    final model = receiver(
+      id: 'refused-read',
+      originalTransaction: originalBody,
+      originalTransactionId: bodyTxId(originalBody),
+    );
+    await local.storeReceiver(model);
+    var reads = 0;
+    when(
+      () => wallet.spendableUtxos(
+        walletId: model.walletId,
+        network: BitcoinNetwork.testnet,
+      ),
+    ).thenAnswer((_) async {
+      reads++;
+      // Not contention: the wallet refused this spend, and reading again
+      // cannot change its answer.
+      throw const PayjoinSpendBlockedException(busy: false);
+    });
+    final statuses = <internal.PayjoinStatus>[];
+    final subscription = engine.payjoinStream.listen(
+      (session) => statuses.add(session.status),
+    );
+    addTearDown(subscription.cancel);
+    requests.add(model);
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (reads == 0 && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    for (var turn = 0; turn < 100; turn++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(reads, 1);
+    expect(statuses, isNot(contains(internal.PayjoinStatus.proposed)));
+    verifyNever(
+      () => pdk.proposePayjoin(
+        receiverModel: any(named: 'receiverModel'),
+        ownsOutpoint: any(named: 'ownsOutpoint'),
+        hasReceiverOutput: any(named: 'hasReceiverOutput'),
+        inputPairs: any(named: 'inputPairs'),
+        signPsbt: any(named: 'signPsbt'),
+        persistBeforePost: any(named: 'persistBeforePost'),
+      ),
+    );
+    verifyNever(
+      () => blockchain.broadcastTransaction(
+        network: any(named: 'network'),
+        transaction: any(named: 'transaction'),
+      ),
+    );
+    final stored = await local.fetchReceiver(
+      network: model.network,
+      id: model.id,
+    );
+    expect(stored?.isCompleted, isFalse);
+    expect(stored?.isAborted, isFalse);
+  });
+
   test('cancel removes an idle receiver without broadcasting', () async {
     final model = receiver();
     await local.storeReceiver(model);
