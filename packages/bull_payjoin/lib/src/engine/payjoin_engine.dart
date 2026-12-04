@@ -1348,6 +1348,13 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         );
         result = await _proposePayjoin(model, unspentUtxos);
       }
+    } on api.PayjoinSpendBlockedException {
+      // A local refusal is a settled outcome: the wallet protected an input
+      // this fallback spends, so there is nothing to broadcast and retrying
+      // the same bytes cannot change that. Replaying it here is what escaped
+      // the listener as an unhandled async error. The session stays
+      // unfinished: neither completed nor aborted, with its reservations.
+      return;
     } catch (e) {
       _log.severe(
         code: api.PayjoinLogCode.walletFailure,
