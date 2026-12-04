@@ -506,6 +506,8 @@ Future<SyncPassOutcome> _performDetachedSync(
             nativePreparationFailed =
                 error is bdk.PersistenceException ||
                 error is bdk.LoadWithPersistException ||
+                (descriptor is LiquidWalletDescriptor &&
+                    error is NativeStoreMissing) ||
                 (error is lwk.LwkError && !isLiquidStatusConflict(error));
             rethrow;
           }
@@ -527,7 +529,9 @@ Future<SyncPassOutcome> _performDetachedSync(
       );
       switch (admission) {
         case Err(:final failure):
-          if (!nativePreparationFailed || failure is! SyncStorageFailure) {
+          if (!nativePreparationFailed ||
+              (failure is! SyncStorageFailure &&
+                  failure is! SyncNotFoundFailure)) {
             return SyncPassOutcome.failed(failure);
           }
           operation.failureBeforeApply = failure;
