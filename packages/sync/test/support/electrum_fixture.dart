@@ -154,6 +154,25 @@ final class ElectrumFixture {
     await _call(['confirmBroadcast', txid, validAnchor]);
   }
 
+  /// Replaces the tip block with an empty one on a new header while still
+  /// answering that height's block header and merkle proof with the replaced
+  /// block, as a server that did not follow the reorg would.
+  Future<void> staleTipConfirmation() async {
+    await _call(['staleTipConfirmation']);
+  }
+
+  /// Serves [raw] for every request of [txid], for a server whose body does
+  /// not match the transaction the wallet already holds under that id.
+  Future<void> replaceTxBody(String txid, String raw) async {
+    await _call(['replaceTxBody', txid, raw]);
+  }
+
+  /// Forgets [txids] once [tips] further tip reads were answered, so a pass
+  /// that reads the tip once per request sees them in its first response only.
+  Future<void> forgetAfterTips(int tips, List<String> txids) async {
+    await _call(['forgetAfterTips', tips, txids]);
+  }
+
   void close() => _isolate.kill(priority: Isolate.immediate);
 
   Future<Object?> _call(List<Object?> command) async {
@@ -259,6 +278,15 @@ final class ElectrumFixture {
             command[1] as String,
             validAnchor: command[2] as bool,
           ),
+          'staleTipConfirmation' => chain.staleTipConfirmation(),
+          'replaceTxBody' => chain.replaceTxBody(
+            command[1] as String,
+            command[2] as String,
+          ),
+          'forgetAfterTips' => chain.forgetAfterTips(
+            command[1] as int,
+            (command[2] as List).cast<String>(),
+          ),
           _ => StateError('unknown command ${command[0]}'),
         });
       } catch (error) {
@@ -296,6 +324,13 @@ final class _Chain {
   int _histories = 0;
   final hiddenHistories = <String>{};
   int? reorgAfterScans;
+
+  /// Blocks replaced by [staleTipConfirmation], still served for their height's
+  /// header and merkle proof while [headers] carries the new chain.
+  final Map<int, ({List<String> txids, Uint8List header})> staleBlocks = {};
+
+  /// Transactions that disappear once [remaining] more tip reads were answered.
+  ({int remaining, List<String> txids})? _forgetAfterTips;
   int? _exposeAfter;
   bool _exposeTo = false;
   int? _failAfter;
@@ -353,6 +388,50 @@ final class _Chain {
     return advanceTip();
   }
 
+  /// Empties the tip block and rebuilds its header, so the wallet's chain no
+  /// longer carries what that block confirmed, while the replaced block's
+  /// header and transaction list stay answerable for the height a lagging
+  /// server still claims. The tip height is unchanged.
+  bool staleTipConfirmation() {
+    final height = headers.length - 1;
+    if (height <= 0 || blocks[height].isEmpty) {
+      throw StateError('no confirmation at the tip');
+    }
+    staleBlocks[height] = (txids: [...blocks[height]], header: headers[height]);
+    blocks[height] = [];
+    headers[height] = _header(
+      _sha256d(headers[height - 1]),
+      _sha256(utf8.encode('stale-tip-$height')),
+      1296688602 + height * 600,
+      height * 100 + 7,
+    );
+    return true;
+  }
+
+  /// Drops [txids] from the server entirely once [tips] more tip reads were
+  /// answered: no body, no history entry and no mempool presence.
+  bool forgetAfterTips(int tips, List<String> txids) {
+    if (tips < 1) throw StateError('forget after at least one tip read');
+    _forgetAfterTips = (remaining: tips, txids: txids);
+    return true;
+  }
+
+  /// A vanished transaction stays unknown through both requests of a pass.
+  void _forget(List<String> txids) {
+    for (final txid in txids) {
+      txs.remove(txid);
+      mempool.remove(txid);
+      broadcasts.remove(txid);
+      hiddenHistories.add(txid);
+    }
+  }
+
+  bool replaceTxBody(String txid, String raw) {
+    if (!txs.containsKey(txid)) throw StateError('unknown transaction $txid');
+    txs[txid] = _bytes(raw);
+    return true;
+  }
+
   bool confirmBroadcast(String txid, {required bool validAnchor}) {
     broadcastsVisible = false;
     mempool.removeWhere(broadcasts.contains);
@@ -398,11 +477,20 @@ final class _Chain {
             _mempoolChange = (remaining: remaining - 1, txids: txids);
           }
         }
+        if (_forgetAfterTips case (:final remaining, :final txids)) {
+          if (remaining <= 1) {
+            _forgetAfterTips = null;
+            _forget(txids);
+          } else {
+            _forgetAfterTips = (remaining: remaining - 1, txids: txids);
+          }
+        }
         final height = snapshot ?? (headers.length - 1);
         snapshot = null;
         result = {'height': height, 'hex': _hex(headers[height])};
       case 'blockchain.block.header':
-        result = _hex(headers[params[0] as int]);
+        final height = params[0] as int;
+        result = _hex(staleBlocks[height]?.header ?? headers[height]);
       case 'blockchain.block.headers':
         final start = params[0] as int;
         final selected = headers.skip(start).take(params[1] as int).toList();
@@ -449,8 +537,15 @@ final class _Chain {
       case 'blockchain.transaction.get_merkle':
         final txid = params[0] as String;
         final height = params[1] as int;
-        final ids = height < blocks.length ? blocks[height] : const <String>[];
-        final index = ids.indexOf(txid);
+        final current = height < blocks.length
+            ? blocks[height]
+            : const <String>[];
+        final stale = staleBlocks[height]?.txids ?? const <String>[];
+        // A lagging server proves a replaced block's transaction against the
+        // block it still claims to have at that height.
+        final (ids, index) = current.contains(txid)
+            ? (current, current.indexOf(txid))
+            : (stale, stale.indexOf(txid));
         if (index < 0) return error(1, 'tx not in block');
         result = {
           'block_height': height,
@@ -466,6 +561,8 @@ final class _Chain {
   List<Object> load(String scenario, int phase) {
     reorgAfterScans = null;
     hiddenHistories.clear();
+    staleBlocks.clear();
+    _forgetAfterTips = null;
     _mempoolChange = null;
     broadcasts.clear();
     broadcastsVisible = false;
@@ -614,6 +711,11 @@ final class _Chain {
   int? _heightOf(String txid) {
     for (var h = 0; h < blocks.length; h++) {
       if (blocks[h].contains(txid)) return h;
+    }
+    // A replaced block keeps confirming its transactions to a server that did
+    // not follow the reorg.
+    for (final MapEntry(key: height, value: stale) in staleBlocks.entries) {
+      if (stale.txids.contains(txid)) return height;
     }
     return null;
   }

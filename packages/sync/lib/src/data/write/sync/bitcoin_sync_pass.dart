@@ -461,15 +461,25 @@ Set<String> _spentOutpoints(bdk.Transaction tx) {
   return inputs;
 }
 
-/// Frees every native handle carried by [events] and returns the outpoints
-/// spent by the transactions the update rejected.
+/// What one applied update rejected: the transactions themselves and the
+/// outpoints they spent.
+typedef _UpdateRejection = ({
+  Set<String> rejectedTxids,
+  Set<String> rejectedInputs,
+});
+
+/// Frees every native handle carried by [events] and returns what the update
+/// rejected.
 ///
 /// BDK removes a rejected transaction from the update and filters out the
 /// evictions of the transactions it conflicts with. The absence check must
 /// therefore leave those winners alone: the server's silence about them is the
-/// invalid conflict's, not this pass's evidence.
-Set<String> _releaseWalletEvents(List<bdk.WalletEvent> events) {
-  final rejected = <String>{};
+/// invalid conflict's, not this pass's evidence. A rejected transaction is
+/// also not an observation, even when the wallet still holds a valid body of
+/// its own under that id.
+_UpdateRejection _releaseWalletEvents(List<bdk.WalletEvent> events) {
+  final rejectedTxids = <String>{};
+  final rejectedInputs = <String>{};
   for (final event in events) {
     switch (event) {
       case bdk.ChainTipChangedWalletEvent():
@@ -494,12 +504,13 @@ Set<String> _releaseWalletEvents(List<bdk.WalletEvent> events) {
         event.txid.dispose();
         event.tx.dispose();
       case bdk.TxRejectedWalletEvent():
-        rejected.addAll(_spentOutpoints(event.tx));
+        rejectedTxids.add(event.txid.toString());
+        rejectedInputs.addAll(_spentOutpoints(event.tx));
         event.txid.dispose();
         event.tx.dispose();
     }
   }
-  return rejected;
+  return (rejectedTxids: rejectedTxids, rejectedInputs: rejectedInputs);
 }
 
 /// Returns the outpoints [tx] spends and frees its native handles.
@@ -527,14 +538,18 @@ Set<String> _takeInputs(bdk.CanonicalTx tx) {
 /// It is then the only source of positive unconfirmed evidence: a transaction
 /// the wallet still holds as canonical, because a lost anchor or an
 /// ineffective eviction keeps it there, proves nothing about this pass. A
-/// body listed only as a prevout is not an observation either. Pass null when
+/// raw anchor is never evidence by itself, and a listed body the native layer
+/// rejected is not one either. [finalRejectedTxids] carries those rejections;
+/// a canonically confirmed transaction is observed regardless. Pass null when
 /// the pass has no final whole-wallet response (targeted or full-scan-only);
-/// its evidence keeps reading the staged deltas.
+/// its evidence keeps reading the staged deltas, and the rejected ids have no
+/// effect.
 SyncSpendEvidence _spendEvidence(
   bdk.Wallet wallet,
   Map<String, Set<String>> tracked,
-  bdk.UpdateTransactionObservations? finalObservations,
-) {
+  bdk.UpdateTransactionObservations? finalObservations, [
+  Set<String> finalRejectedTxids = const {},
+]) {
   final observed = <String>{};
   final inputs = <String, Set<String>>{};
   final settled = <String>{};
@@ -577,8 +592,14 @@ SyncSpendEvidence _spendEvidence(
         }
       }
     } else {
-      positive.addAll(finalObservations.unconfirmed);
-      positive.addAll(finalObservations.anchored);
+      // Only the final response proves unconfirmed visibility, and only for a
+      // transaction it still lists and the native layer did not reject: the
+      // wallet can keep a transaction the server's invalid body failed to
+      // replace, and that is not an observation. Anchors are not evidence
+      // here either; confirmation comes from the canonical chain below.
+      for (final id in finalObservations.unconfirmed) {
+        if (!finalRejectedTxids.contains(id)) positive.add(id);
+      }
     }
     final displaced = <String>{};
     for (final id in tracked.keys) {
@@ -1039,8 +1060,9 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   /// transaction absent from its bodies is one the server no longer holds. A
   /// transaction kept by a stale anchor is settled the same way. One the native
   /// layer protected is not: [rejectedInputs] holds the outpoints spent by the
-  /// transactions this pass rejected, and a candidate spending one of them is
-  /// what BDK chose to keep against an invalid conflict.
+  /// transactions that response rejected, and a candidate spending one of them
+  /// is what BDK chose to keep against an invalid conflict. An earlier
+  /// update's rejection does not protect it.
   ///
   /// Recheck the canonical graph after evictions: a previously hidden conflict
   /// can surface even if neither request knew to expect it. An eviction older
@@ -1117,16 +1139,18 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
       final cleanStage = before == null;
       before?.dispose();
       markMutation();
-      final rejectedInputs = <String>{};
+      _UpdateRejection? finalRejection;
       try {
         int? fullScanTip;
         for (final (index, update) in updates.indexed) {
           // Native rejection is part of applying an update: BDK drops an
           // invalid transaction and keeps the transactions it conflicts with.
-          // Collect what it rejected so the absence check never evicts a spend
-          // the server only failed to list because of that invalid conflict.
-          rejectedInputs.addAll(
-            _releaseWalletEvents(wallet.applyUpdateEvents(update: update)),
+          // Only the last update is the response this pass settles against,
+          // so only its rejection may protect a shared input or disqualify an
+          // observation: an earlier scan's rejection says nothing about what
+          // the final response listed or held.
+          finalRejection = _releaseWalletEvents(
+            wallet.applyUpdateEvents(update: update),
           );
           if (discovery != null) {
             final height = _checkpointHeight(wallet);
@@ -1146,9 +1170,14 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         needsRefetch = true;
         return SyncPassOutcome.failed(const SyncBusyFailure());
       }
-      _applyAbsences(wallet, rejectedInputs);
+      _applyAbsences(wallet, finalRejection?.rejectedInputs ?? const {});
       final evidence = cleanStage
-          ? _spendEvidence(wallet, trackedSpends, _finalObservations)
+          ? _spendEvidence(
+              wallet,
+              trackedSpends,
+              _finalObservations,
+              finalRejection?.rejectedTxids ?? const {},
+            )
           : null;
       reportChanges(fresh.persist());
       if (observations != null) {
