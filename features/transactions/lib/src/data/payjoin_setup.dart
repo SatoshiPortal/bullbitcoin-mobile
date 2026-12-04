@@ -24,6 +24,7 @@ void mountPayjoin(
   GetIt locator, {
   bool startRecovery = true,
   @visibleForTesting RegtestHostProfile? Function()? regtestHostProfileResolver,
+  @visibleForTesting void Function(PayjoinBlockchainPort)? onBlockchainComposed,
 }) {
   final runtime = RecoverablePayjoin(() async {
     // One engine serves every network and the ordinary and the targeted pass
@@ -53,6 +54,32 @@ void mountPayjoin(
     Future<Result<PublicWalletDescriptor, SyncFailure>> descriptorOf(
       WalletKey key,
     ) async => locator<WalletCatalogPort>().find(key);
+    late final blockchain = AppPayjoinBlockchainAdapter(
+      locator<BroadcastObservationFollowUp>().wrap(
+        (id, transaction, {required network, built, owner, replacing}) async =>
+            switch (payjoinBroadcastWallet(
+              await locator<SecretsInventory>().readWallet(id),
+            )) {
+              Ok(:final value) => locator<WalletNativeRuntime>().broadcast(
+                value,
+                transaction,
+                network: network,
+                built: built,
+                owner: owner,
+                replacing: replacing,
+              ),
+              Err(:final failure) => Err(failure),
+            },
+      ),
+      broadcastImportedBitcoin: (transaction, {required network}) =>
+          locator<WalletNativeRuntime>().broadcastImportedBitcoin(
+            transaction,
+            network: network,
+          ),
+    );
+    // Test the actual composition even when Payjoin database opening is not
+    // part of the fixture. Normal mounting still resolves this port lazily.
+    onBlockchainComposed?.call(blockchain);
     return openPayjoin(
       regtestHostProfile: regtestHostProfile,
       admission: locator<RuntimeAdmission>(),
@@ -66,35 +93,7 @@ void mountPayjoin(
         locator<SecretsInventory>(),
         locator<ArkFundingSigningGuard>(),
       ),
-      blockchain: AppPayjoinBlockchainAdapter(
-        locator<BroadcastObservationFollowUp>().wrap(
-          (
-            id,
-            transaction, {
-            required network,
-            built,
-            owner,
-            replacing,
-          }) async => switch (payjoinBroadcastWallet(
-            await locator<SecretsInventory>().readWallet(id),
-          )) {
-            Ok(:final value) => locator<WalletNativeRuntime>().broadcast(
-              value,
-              transaction,
-              network: network,
-              built: built,
-              owner: owner,
-              replacing: replacing,
-            ),
-            Err(:final failure) => Err(failure),
-          },
-        ),
-        broadcastImportedBitcoin: (transaction, {required network}) =>
-            locator<WalletNativeRuntime>().broadcastImportedBitcoin(
-              transaction,
-              network: network,
-            ),
-      ),
+      blockchain: blockchain,
       fees: locator<Fees>().payjoin,
       transactions: AppPayjoinTransactionAdapter(
         locator<SecretsInventory>(),

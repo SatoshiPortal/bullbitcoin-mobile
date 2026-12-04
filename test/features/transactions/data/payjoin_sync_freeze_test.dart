@@ -5,8 +5,10 @@ import 'package:ark/funding.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:labels/setup.dart' show LabelsSetup;
 import 'package:labels/testing.dart';
+import 'package:legacy_storage/coordination.dart' show RuntimeAdmission;
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:secrets/secrets.dart';
@@ -14,6 +16,7 @@ import 'package:secrets/testing.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/write.dart';
 import 'package:transactions/testing.dart';
+import 'package:transactions/setup.dart' show mountPayjoin;
 
 import '../../../../packages/sync/test/support/connections.dart';
 import '../../../../packages/sync/test/support/electrum_fixture.dart';
@@ -288,13 +291,33 @@ void main() {
   });
 
   test(
-    'Payjoin receiver raw fallback never relays a frozen outpoint',
+    'mounted Payjoin receiver raw fallback never relays a frozen outpoint',
     () async {
-      final port = AppPayjoinBlockchainAdapter(
-        (walletId, transaction, {required network, built, owner, replacing}) =>
-            fail('Unexpected wallet PSBT broadcast'),
-        broadcastImportedBitcoin: runtime.broadcastImportedBitcoin,
+      final locator = GetIt.asNewInstance();
+      addTearDown(locator.reset);
+      locator.registerSingleton(runtime);
+      locator.registerSingleton(
+        BroadcastObservationFollowUp(
+          spendStatus: (_) => fail('Unexpected PSBT spend check'),
+          pollWallet: (_, {required isActive}) => fail('Unexpected PSBT poll'),
+        ),
+        dispose: (followUp) => followUp.dispose(),
       );
+      locator.registerLazySingleton<RuntimeAdmission>(
+        () => throw StateError('Payjoin storage is outside this fixture'),
+      );
+      PayjoinBlockchainPort? composed;
+      mountPayjoin(
+        locator,
+        startRecovery: false,
+        onBlockchainComposed: (port) => composed = port,
+      );
+      expect(
+        await locator<PayjoinLifecycle>().resume(),
+        isA<Err<void, PayjoinFailure>>(),
+      );
+      final port =
+          composed ?? fail('Mount did not compose its blockchain port');
       await server.requests();
       await expectLater(
         port.broadcastTransaction(
