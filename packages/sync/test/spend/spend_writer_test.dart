@@ -1356,9 +1356,8 @@ void main() {
     for (final asPsbt in [false, true]) {
       test('acceptance persists the actual broadcast inputs before observation '
           '(PSBT=$asPsbt)', () async {
-        // A Payjoin fallback can broadcast without any wallet inputs. The
-        // obligation still describes the bytes actually sent.
-        natives.coins = [_a];
+        // Saved/signed bytes may contain inputs that differ from an earlier
+        // build. The obligation must describe the bytes actually sent.
         final transaction = asPsbt
             ? SignedPsbt(_fundingPsbt([_b, _c], finalised: true))
             : SignedBitcoinTransaction(_transaction([_b, _c]));
