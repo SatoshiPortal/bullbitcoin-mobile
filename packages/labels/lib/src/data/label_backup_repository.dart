@@ -5,7 +5,7 @@ import 'package:drift/drift.dart' show GeneratedDatabase, TableUpdateQuery;
 import 'package:labels/labels_table.dart';
 import 'package:labels/labels_table.drift.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show SyncFailure;
+import 'package:sync/sync.dart' show FrozenOutpoint, SyncFailure;
 
 import '../domain/bip329_wallet_origin.dart';
 import '../domain/label_backup_scope.dart';
@@ -49,10 +49,7 @@ final class LabelBackupRepository {
         final rows = await _readRows();
         // A freeze read that failed is not an empty freeze set: exporting
         // anyway would produce a backup that silently unfreezes coins.
-        final storedFreezes = switch (await _freezes.readAll()) {
-          Ok(:final value) => value,
-          Err(:final failure) => throw _FreezesUnreadable(failure),
-        };
+        final storedFreezes = await _readFreezes();
         final frozen = <(String, String)>{
           for (final row in storedFreezes)
             if (scope.wallets.containsKey(row.origin))
@@ -211,10 +208,13 @@ final class LabelBackupRepository {
         return written;
       });
       final freezes = <FreezeRequest, FreezeOutcome>{};
+      Set<FrozenOutpoint>? stored;
+      Future<Set<FrozenOutpoint>> storedFreezes() async =>
+          stored ??= (await _readFreezes()).toSet();
       for (final request in plan.freezes) {
         // Each freeze is its own effect after the transaction: asked again.
         freezes[request] = scope.authority()
-            ? await _applyFreeze(scope, request)
+            ? await _applyFreeze(scope, request, storedFreezes)
             : FreezeOutcome.failed;
       }
       return ApplyReport(
@@ -350,6 +350,7 @@ final class LabelBackupRepository {
   Future<FreezeOutcome> _applyFreeze(
     LabelBackupScope scope,
     FreezeRequest request,
+    Future<Set<FrozenOutpoint>> Function() storedFreezes,
   ) async {
     if (!scope.wallets.containsKey(request.walletId)) {
       return FreezeOutcome.notOwned;
@@ -362,17 +363,11 @@ final class LabelBackupRepository {
       return FreezeOutcome.notOwned;
     }
     final outpoint = (txId: parts.first, vout: vout);
+    // A storage read failure fails the restore, not just one freeze request.
+    final stored = await storedFreezes();
+    final frozen = FrozenOutpoint(outpoint, origin: request.walletId);
+    if (stored.contains(frozen)) return FreezeOutcome.applied;
     try {
-      final stored = await _freezes.readAll();
-      if (stored case Ok(:final value)) {
-        final frozen = value.any(
-          (row) => row.origin == request.walletId && row.outpoint == outpoint,
-        );
-        if (frozen) return FreezeOutcome.applied;
-      } else {
-        return FreezeOutcome.failed;
-      }
-
       final verified = await _walletFreeze.ownedImportedFreezes(
         request.walletId,
         [
@@ -389,11 +384,18 @@ final class LabelBackupRepository {
       if (!scope.authority()) return FreezeOutcome.failed;
       // Sync uses an insert-if-absent for durable freezes.
       await _walletFreeze.freeze(verified);
+      stored.add(frozen);
       return FreezeOutcome.applied;
     } on Exception {
       return FreezeOutcome.failed;
     }
   }
+
+  Future<List<FrozenOutpoint>> _readFreezes() async =>
+      switch (await _freezes.readAll()) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw _FreezesUnreadable(failure),
+      };
 
   Future<Result<T, LabelFailure>> _run<T>(
     Future<T> Function() operation,
