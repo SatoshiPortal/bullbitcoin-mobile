@@ -1936,6 +1936,68 @@ void main() {
       },
     );
 
+    test('two stale detached bases consume only one refetch', () async {
+      await fixture.load('S10-no-change', 0);
+      final before =
+          completed(await sync.execute(descriptor)).revision ??
+          fail('Missing baseline revision');
+      final revisions = RevisionStoreDatasource.openExisting(
+        revisionStorePath(dir.path),
+      );
+      addTearDown(revisions.close);
+      final reader = SqliteWalletRevisionReader(revisions);
+      addTearDown(reader.close);
+      final writer = NativeWalletWriterRepository(
+        revisions: revisions,
+        reader: reader,
+        documentsDirectory: dir.path,
+        catalog: SingleWalletCatalog(descriptor),
+        reservedAddresses: NoReservedAddresses(),
+      );
+      await fixture.advanceTip();
+      await fixture.requests();
+      var pause = await fixture.pauseNextHistory();
+      final syncing = foregroundSync(
+        dir.path,
+        _PausedFixtureConnection(fixture.url),
+      ).execute(descriptor);
+      try {
+        for (var attempt = 0; attempt < 2; attempt++) {
+          await pause.reached.timeout(const Duration(seconds: 5));
+          expect(
+            await writer.receive(
+              descriptor.key,
+              expectedGeneration: before.generation,
+              advance: true,
+            ),
+            isA<Ok<ReceiveAddressIssued, SyncFailure>>(),
+          );
+          if (attempt == 0) {
+            pause = await fixture.pauseNextHistory(resumePrevious: true);
+          }
+        }
+      } finally {
+        await pause.resume();
+        await syncing;
+      }
+      expect(
+        await syncing,
+        isA<Err<SyncCompletion, SyncFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      expect(
+        (await fixture.requests()).counts['blockchain.headers.subscribe'],
+        2,
+      );
+      final record = revisions.record(descriptor.key);
+      expect(record?.state.stamp.revision, before.revision + 2);
+      expect(record?.intent, isNull);
+      expect(record?.state.syncFailed, isFalse);
+    });
+
     test('a failed detached fetch keeps its connection failure when receive moves the basis', () async {
       await fixture.load('S10-no-change', 0);
       final before =

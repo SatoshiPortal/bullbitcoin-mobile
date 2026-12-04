@@ -64,11 +64,14 @@ final class ElectrumFixture {
 
   /// Pauses the first history response of the [scan]th next tip subscription.
   /// With [afterAnswer], freezes the computed response before waiting.
+  /// [resumePrevious] arms this pause and releases an already reached pause
+  /// in the same fixture turn, so a refetch cannot run between them.
   Future<({Future<void> reached, Future<void> Function() resume})>
   pauseNextHistory({
     int scan = 1,
     bool afterAnswer = false,
     String? scriptHash,
+    bool resumePrevious = false,
   }) async {
     final reached = ReceivePort();
     final waiting = reached.isEmpty.then<void>((_) {});
@@ -79,6 +82,7 @@ final class ElectrumFixture {
         scan,
         afterAnswer,
         scriptHash,
+        resumePrevious,
       ]);
     } on Object {
       reached.close();
@@ -240,7 +244,14 @@ final class ElectrumFixture {
       final reply = command.last as SendPort;
       try {
         if (command[0] == 'pauseNextHistory') {
-          if (historyRelease != null) throw StateError('already paused');
+          if (historyRelease case final previous?) {
+            if (command[5] != true || historyReached != null) {
+              throw StateError('already paused');
+            }
+            previous.complete();
+          } else if (command[5] == true) {
+            throw StateError('no pause to release');
+          }
           historyReached = command[1] as SendPort;
           historyRelease = Completer<void>();
           pauseAtScan = scan + (command[2] as int);

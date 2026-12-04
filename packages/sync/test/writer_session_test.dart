@@ -32,10 +32,16 @@ final class _HeldSync implements WriterSyncOperation {
 }
 
 final class _NonMutatingSync
-    implements WriterSyncOperation, WriterSyncMutation, WriterSyncChanges {
+    implements
+        WriterDetachedSyncOperation,
+        WriterSyncMutation,
+        WriterSyncChanges {
   final Result<void, SyncFailure> result;
 
-  _NonMutatingSync(this.result);
+  @override
+  final bool rejectedFetchedUpdate;
+
+  _NonMutatingSync(this.result, {this.rejectedFetchedUpdate = false});
 
   @override
   bool get mayHaveMutated => false;
@@ -47,6 +53,27 @@ final class _NonMutatingSync
     PublicWalletDescriptor descriptor, {
     required int? issuedReceiveIndex,
   }) async => result;
+}
+
+final class _StagedSync
+    implements WriterDetachedSyncOperation, WriterSyncMutation {
+  final bool uncertainPersist;
+  _StagedSync({required this.uncertainPersist});
+
+  @override
+  bool get mayHaveMutated => true;
+
+  @override
+  bool get rejectedFetchedUpdate => !uncertainPersist;
+
+  @override
+  Future<Result<void, SyncFailure>> execute(
+    PublicWalletDescriptor descriptor, {
+    required int? issuedReceiveIndex,
+  }) async {
+    if (uncertainPersist) throw const WriterRefusal(SyncBusyFailure());
+    return const Err(SyncBusyFailure());
+  }
 }
 
 /// Tries the reader admission from a separate isolate and connection.
@@ -178,36 +205,41 @@ void main() {
       expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
       final writer = worker();
       final before = store.record(key)?.state.stamp;
-      var refetches = 0;
       if (wasStale) {
         // An ordinary non-mutating failure (even Busy) is still a failure.
         expect(
-          await writer.sync(
+          await writer.commitDetached(
             key,
             expectedGeneration: 1,
             operation: _NonMutatingSync(const Err(SyncBusyFailure())),
-            onRefetchAllowed: () => refetches++,
+            reconcile: true,
           ),
-          isA<Err<WriterOutcome, SyncFailure>>(),
+          isA<DetachedSyncFailed>().having(
+            (verdict) => verdict.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
         );
         expect(store.record(key)?.state.syncFailed, isTrue);
-        expect(refetches, 0);
       }
       expect(
-        await writer.sync(
+        await writer.commitDetached(
           key,
           expectedGeneration: 1,
-          operation: _NonMutatingSync(const Err(SyncBusyFailure())),
-          rejectedFetchedUpdate: () => true,
-          onRefetchAllowed: () {
-            expect(store.record(key)?.intent, isNull);
-            refetches++;
-          },
+          operation: _NonMutatingSync(
+            const Err(SyncBusyFailure()),
+            rejectedFetchedUpdate: true,
+          ),
+          reconcile: true,
         ),
-        isA<Err<WriterOutcome, SyncFailure>>(),
+        isA<DetachedSyncRefetchAllowed>().having(
+          (verdict) => verdict.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
       );
+      expect(await _admittedElsewhere(dir.path, key), isTrue);
       final record = store.record(key);
-      expect(refetches, 1);
       expect(record?.intent, isNull);
       expect(record?.state.lifecycle, WalletLifecycle.active);
       expect(record?.state.stamp, before);
@@ -229,6 +261,45 @@ void main() {
         expect(store.record(key)?.state.stamp, before);
       }
     });
+  }
+
+  for (final uncertainPersist in [false, true]) {
+    test(
+      'staged detached apply after lease release (uncertain persist=$uncertainPersist)',
+      () async {
+        expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+        final before = store.record(key)?.state.stamp.revision;
+        expect(before, isNotNull);
+        final verdict = await worker().commitDetached(
+          key,
+          expectedGeneration: 1,
+          operation: _StagedSync(uncertainPersist: uncertainPersist),
+          reconcile: true,
+        );
+        expect(await _admittedElsewhere(dir.path, key), isTrue);
+        final record = store.record(key);
+        if (uncertainPersist) {
+          expect(
+            verdict,
+            isA<DetachedSyncFailed>().having(
+              (verdict) => verdict.failure,
+              'failure',
+              isA<SyncBusyFailure>(),
+            ),
+          );
+          expect(record?.intent, WriteIntent.sync);
+          expect(record?.state.stamp.revision, before);
+        } else {
+          expect(verdict, isA<DetachedSyncRefetchAllowed>());
+          expect(record?.intent, isNull);
+          expect(
+            record?.state.stamp.revision,
+            (before ?? fail('Missing revision')) + 1,
+          );
+          expect(record?.state.syncFailed, isTrue);
+        }
+      },
+    );
   }
 
   test('the worker adopts and syncs under one lock acquisition', () async {

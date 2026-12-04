@@ -470,7 +470,7 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
 
 typedef _PreparedScan = ({
   PreparedSyncPass pass,
-  Map<String, Set<String>>? trackedSpends,
+  BitcoinSyncBasis? bitcoinBasis,
 });
 
 Future<SyncPassOutcome> _performDetachedSync(
@@ -513,12 +513,15 @@ Future<SyncPassOutcome> _performDetachedSync(
             );
             rethrow;
           }
-          Map<String, Set<String>>? trackedSpends;
+          BitcoinSyncBasis? bitcoinBasis;
           if (descriptor is BitcoinWalletDescriptor) {
             try {
               final gate = writer.openSpendGate();
               try {
-                trackedSpends = gate.trackedInputs(descriptor);
+                bitcoinBasis = BitcoinSyncBasis(
+                  record.state.stamp,
+                  gate.trackedInputs(descriptor),
+                );
               } finally {
                 gate.close();
               }
@@ -528,7 +531,7 @@ Future<SyncPassOutcome> _performDetachedSync(
             }
           }
           // Own the pass before the writer's post-operation bookkeeping.
-          prepared = (pass: pass, trackedSpends: trackedSpends);
+          prepared = (pass: pass, bitcoinBasis: bitcoinBasis);
           return pass;
         },
       );
@@ -548,55 +551,44 @@ Future<SyncPassOutcome> _performDetachedSync(
             operation.failureBeforeApply = failure;
           }
       }
-      var refetchAllowed = false;
-      final expectedSpends = prepared?.trackedSpends;
-      final committed = await writer.sync(
+      final bitcoinBasis = prepared?.bitcoinBasis;
+      final verdict = await writer.commitDetached(
         key,
         expectedGeneration: params.generation,
         operation: operation,
         reconcile: !params.headless,
-        preflight:
-            operation.failureBeforeApply == null || expectedSpends != null
+        bitcoinBasis: bitcoinBasis,
+        // A failed pass without a Bitcoin basis uses the existing stamp-only
+        // preflight. Successful Liquid applies check their own cache basis.
+        preflight: operation.failureBeforeApply == null || bitcoinBasis != null
             ? null
             : () async =>
                   writer.active(key, params.generation).state.stamp ==
                       preparedStamp
                   ? const Ok(null)
                   : const Err(SyncBusyFailure()),
-        acceptsBitcoinBasis: expectedSpends == null
-            ? null
-            : (stamp, tracked) {
-                // A broadcast can add an obligation without advancing the
-                // revision. Neither a newer graph nor a new obligation may
-                // rely on network evidence from the older request.
-                return preparedStamp == stamp &&
-                    _sameTrackedSpends(expectedSpends, tracked);
-              },
-        rejectedFetchedUpdate: () => operation.rejectedFetchedUpdate,
-        onRefetchAllowed: () => refetchAllowed = true,
       );
-      if (committed case Ok(:final value)) {
-        await prepared?.pass.finishCache();
-        return SyncPassOutcome(
-          operation.result?.map(
-                (completion) => completion.committed(value.revision),
-              ) ??
-              const Err(SyncStorageFailure()),
-          retryable: false,
-          cacheDiagnostics: prepared?.pass.cacheDiagnostics,
-        );
+      switch (verdict) {
+        case DetachedSyncCommitted(:final outcome):
+          await prepared?.pass.finishCache();
+          return SyncPassOutcome(
+            operation.result?.map(
+                  (completion) => completion.committed(outcome.revision),
+                ) ??
+                const Err(SyncStorageFailure()),
+            retryable: false,
+            cacheDiagnostics: prepared?.pass.cacheDiagnostics,
+          );
+        case DetachedSyncRefetchAllowed(:final failure):
+          // A stale basis did not prevent an apply if fetch already failed.
+          if (operation.failureBeforeApply case final fetchFailure?) {
+            return SyncPassOutcome.failed(fetchFailure);
+          }
+          if (attempt == 0) continue;
+          return SyncPassOutcome.failed(failure);
+        case DetachedSyncFailed(:final failure):
+          return SyncPassOutcome.failed(failure);
       }
-      if (refetchAllowed &&
-          operation.failureBeforeApply == null &&
-          attempt == 0) {
-        continue;
-      }
-      return SyncPassOutcome.failed(
-        // A stale basis did not prevent an apply here: fetch already failed.
-        // Keep genuine admission or write failures when no refetch was allowed.
-        (refetchAllowed ? operation.failureBeforeApply : null) ??
-            (committed as Err<WriterOutcome, SyncFailure>).failure,
-      );
     } finally {
       operation.prepared = null;
       prepared?.pass.close();
@@ -614,21 +606,9 @@ bool _isNativePreparationFailure(
     (descriptor is LiquidWalletDescriptor && error is NativeStoreMissing) ||
     (error is lwk.LwkError && !isLiquidStatusConflict(error));
 
-bool _sameTrackedSpends(
-  Map<String, Set<String>> before,
-  Map<String, Set<String>> after,
-) =>
-    before.length == after.length &&
-    before.entries.every((entry) {
-      final inputs = after[entry.key];
-      return inputs != null &&
-          inputs.length == entry.value.length &&
-          inputs.containsAll(entry.value);
-    });
-
 final class _NativeSyncOperation
     implements
-        WriterSyncOperation,
+        WriterDetachedSyncOperation,
         WriterSyncMutation,
         WriterSyncChanges,
         WriterSyncSpendObservation,
@@ -661,6 +641,7 @@ final class _NativeSyncOperation
   String? cacheDiagnostics;
   _NativeSyncOperation(this.params);
 
+  @override
   bool get rejectedFetchedUpdate =>
       result is Err<SyncCompletion, SyncFailure> &&
       (prepared?.needsRefetch ?? false);
