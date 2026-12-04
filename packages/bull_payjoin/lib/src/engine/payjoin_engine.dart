@@ -1389,6 +1389,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // says nothing about the inputs being frozen or about a later request.
       return;
     } catch (e) {
+      // A late error cannot start recovery for a disposed or expired request.
+      if (_disposed || model.isExpiryTimePassed) return;
       _log.severe(
         code: api.PayjoinLogCode.walletFailure,
         sessionRef: model.toEntity().logRef,

@@ -21,7 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:payjoin/payjoin.dart' show OhttpKeys;
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart'
-    show SyncStorageFailure, WalletSnapshotException;
+    show SyncClosedFailure, SyncStorageFailure, WalletSnapshotException;
 import 'package:test/test.dart';
 
 import 'support/test_codec.dart';
@@ -1498,7 +1498,9 @@ void main() {
     },
   );
 
-  test('a busy wallet retry does not propose after disposal during ownership capture', () async {
+  Future<void> checkDisposedDuringOwnershipCapture({
+    required bool captureFails,
+  }) async {
     await engine.dispose();
     final model = receiver(
       id: 'disposed-during-ownership',
@@ -1528,7 +1530,7 @@ void main() {
       ];
     });
     final captureEntered = Completer<void>();
-    final releaseCapture = Completer<PayjoinWalletOwnership>();
+    late Completer<PayjoinWalletOwnership> releaseCapture;
     when(
       () => wallet.captureOwnership(
         walletId: model.walletId,
@@ -1545,6 +1547,12 @@ void main() {
         psbt: oneInputPsbt,
       ),
     ).thenAnswer((_) async => oneInputPsbt);
+    when(
+      () => blockchain.broadcastTransaction(
+        network: model.network,
+        transaction: any(named: 'transaction'),
+      ),
+    ).thenAnswer((_) async {});
     when(
       () => pdk.proposePayjoin(
         receiverModel: any(named: 'receiverModel'),
@@ -1565,7 +1573,10 @@ void main() {
       );
     });
     final zoneErrors = <Object>[];
+    final statuses = <internal.PayjoinStatus>[];
     runZonedGuarded(() {
+      // Keep the injected error in the same error zone as the request handler.
+      releaseCapture = Completer<PayjoinWalletOwnership>();
       engine = PayjoinRepositoryImpl(
         codec: const TestPayjoinCodec(),
         localPayjoinDatasource: local,
@@ -1577,20 +1588,32 @@ void main() {
         policy: policy,
         labels: labels,
       )..fallbackRetryDelay = Duration.zero;
+      final subscription = engine.payjoinStream.listen(
+        (session) => statuses.add(session.status),
+      );
+      addTearDown(subscription.cancel);
       requests.add(model);
     }, (error, stack) => zoneErrors.add(error));
 
     try {
       await captureEntered.future.timeout(const Duration(seconds: 5));
+      clearInteractions(pdk);
       await engine.dispose();
+      verify(() => pdk.dispose()).called(1);
       clearInteractions(transactions);
     } finally {
-      releaseCapture.complete(
-        PayjoinWalletOwnership(
-          ownsScript: (_) => true,
-          ownsOutpoint: (_) => true,
-        ),
-      );
+      if (captureFails && captureEntered.isCompleted) {
+        releaseCapture.completeError(
+          const WalletSnapshotException(SyncClosedFailure()),
+        );
+      } else {
+        releaseCapture.complete(
+          PayjoinWalletOwnership(
+            ownsScript: (_) => true,
+            ownsOutpoint: (_) => true,
+          ),
+        );
+      }
     }
     await pumpEventQueue(times: 100);
 
@@ -1619,6 +1642,7 @@ void main() {
       ),
     );
     verifyNever(() => transactions.watchWallet(any()));
+    expect(statuses, [internal.PayjoinStatus.requested]);
     expect(zoneErrors, isEmpty);
     final stored = await local.fetchReceiver(
       network: model.network,
@@ -1628,7 +1652,17 @@ void main() {
     expect(stored?.isCompleted, isFalse);
     expect(stored?.isAborted, isFalse);
     expect(stored?.isExpired, isFalse);
-  });
+  }
+
+  test(
+    'a busy wallet retry does not propose after disposal during ownership capture',
+    () => checkDisposedDuringOwnershipCapture(captureFails: false),
+  );
+
+  test(
+    'a busy wallet retry does not recover after an ownership capture error after disposal',
+    () => checkDisposedDuringOwnershipCapture(captureFails: true),
+  );
 
   test(
     'a failed wallet retry does not start recovery after disposal',
