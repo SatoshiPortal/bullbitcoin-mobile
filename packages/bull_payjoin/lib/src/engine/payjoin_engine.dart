@@ -1306,6 +1306,10 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         return utxos;
       } on api.PayjoinSpendBlockedException catch (error) {
         if (!error.busy || attempt >= _spendReadAttempts) rethrow;
+      } catch (_) {
+        // A late read failure must not start recovery for a revoked request.
+        if (_disposed || model.isExpiryTimePassed) return null;
+        rethrow;
       }
       await Future<void>.delayed(fallbackRetryDelay);
     }
@@ -1418,7 +1422,9 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           // so it would otherwise escape the receiver listener as an
           // unhandled async error. Keep the session unfinished, and keep
           // watching a proposal that may already be committed.
-          if (latest.proposalPsbt != null) _watchCommittedReceiver(latest);
+          if (!_disposed && latest.proposalPsbt != null) {
+            _watchCommittedReceiver(latest);
+          }
           return;
         }
         if (result == null && latest.proposalPsbt != null) {
