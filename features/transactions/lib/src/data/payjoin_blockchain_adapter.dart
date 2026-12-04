@@ -4,8 +4,6 @@ import 'package:sync/sync.dart'
         SpendOwner,
         SpendReceipt,
         SyncFailure,
-        WalletConnectionPort,
-        broadcastBitcoinTransaction,
         SyncBusyFailure,
         SyncClosedFailure,
         SyncConnectionFailure,
@@ -22,15 +20,19 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart' hide Network;
 
 final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
-  final WalletConnectionPort _connections;
   final BroadcastSpend _broadcast;
+  final Future<Result<String, SyncFailure>> Function(
+    List<int> transaction, {
+    required BitcoinNetwork network,
+  })
+  _broadcastImportedBitcoin;
   // Pacing between two attempts on a busy wallet; tests shorten it.
   final Duration busyRetryDelay;
   static const _busyAttempts = 5;
 
   const AppPayjoinBlockchainAdapter(
-    this._connections,
     this._broadcast, {
+    required this._broadcastImportedBitcoin,
     this.busyRetryDelay = const Duration(milliseconds: 250),
   });
 
@@ -39,11 +41,15 @@ final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
     required BitcoinNetwork network,
     required Uint8List transaction,
   }) async {
-    final result = await broadcastBitcoinTransaction(
+    // A receiver fallback comes from its counterparty. It has no local
+    // wallet generation, but still goes through the global freeze authority.
+    final result = await _broadcastImportedBitcoin(
       transaction,
       network: network,
-      connections: _connections,
     );
+    if (result case Err(failure: SyncProtectedInputsFailure())) {
+      throw const PayjoinSpendBlockedException(busy: false);
+    }
     if (result case Err(:final failure)) {
       throw Exception('Payjoin raw broadcast failed: ${failure.logCode}');
     }

@@ -67,7 +67,6 @@ void mountPayjoin(
         locator<ArkFundingSigningGuard>(),
       ),
       blockchain: AppPayjoinBlockchainAdapter(
-        locator<WalletConnectionPort>(),
         locator<BroadcastObservationFollowUp>().wrap(
           (
             id,
@@ -90,6 +89,11 @@ void mountPayjoin(
             Err(:final failure) => Err(failure),
           },
         ),
+        broadcastImportedBitcoin: (transaction, {required network}) =>
+            locator<WalletNativeRuntime>().broadcastImportedBitcoin(
+              transaction,
+              network: network,
+            ),
       ),
       fees: locator<Fees>().payjoin,
       transactions: AppPayjoinTransactionAdapter(

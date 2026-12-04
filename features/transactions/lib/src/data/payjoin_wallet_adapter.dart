@@ -104,14 +104,16 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     await _loadMetadata(walletId, network);
     final handle = await _openWallet(key);
     final utxos = _syncValue(await handle.readExactUnspent());
-    return utxos.whereType<sync.BitcoinCoin>().map((utxo) {
-      return PayjoinUtxo(
-        outpoint: utxo.outpoint,
-        value: Sats(utxo.amountSat),
-        scriptPubkey: utxo.scriptPubkey,
-        confirmed: utxo.confirmations > 0,
-      );
-    }).toList();
+    return [
+      for (final utxo in utxos.whereType<sync.BitcoinCoin>())
+        if (!utxo.frozen)
+          PayjoinUtxo(
+            outpoint: utxo.outpoint,
+            value: Sats(utxo.amountSat),
+            scriptPubkey: utxo.scriptPubkey,
+            confirmed: utxo.confirmations > 0,
+          ),
+    ];
   }
 
   Future<sync.Wallet> _openWallet(WalletKey key) async =>
