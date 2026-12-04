@@ -5,7 +5,8 @@ import 'package:labels/labels_table.drift.dart';
 import 'package:labels/src/data/label_backup_repository.dart';
 import 'package:labels/src/data/labels_database.dart';
 import 'package:labels/src/domain/wallet_freeze_port.dart';
-import 'package:drift/drift.dart' show InsertMode, Value;
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, InsertMode, QueryExecutor, QueryInterceptor, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -20,6 +21,7 @@ void main() {
   late LabelsDatabase db;
   late LabelBackupRepository adapter;
   late _FreezeStore freezes;
+  late _FreezeReads freezeReads;
 
   Future<List<({String walletId, String txId, int vout})>> frozen() async => [
     for (final row in await (db.select(
@@ -40,7 +42,8 @@ void main() {
   );
   final choices = MergeChoices({});
   setUp(() {
-    db = LabelsDatabase(NativeDatabase.memory());
+    freezeReads = _FreezeReads();
+    db = LabelsDatabase(NativeDatabase.memory().interceptWith(freezeReads));
     freezes = _FreezeStore(db);
     adapter = LabelBackupRepository(database: db, walletFreeze: freezes);
   });
@@ -138,6 +141,51 @@ void main() {
       isA<Err<LabelsSnapshot, LabelFailure>>(),
     );
   });
+
+  test(
+    'reads stored freezes only once when restoring several outputs',
+    () async {
+      final thirdTx = '3' * 64;
+      await freezes.freeze([(walletId: _bitcoin, txId: _tx, vout: 0)]);
+      freezes.owned[_bitcoin] = {
+        (txId: _otherTx, vout: 0),
+        (txId: thirdTx, vout: 0),
+      };
+      final preview = await plan([
+        for (final tx in [_tx, _otherTx, thirdTx]) _freeze(_bitcoin, tx),
+      ]);
+
+      final report = _ok(await adapter.apply(group, preview, choices));
+
+      expect(report.freezes.values, List.filled(3, FreezeOutcome.applied));
+      expect(freezes.checked, [_bitcoin, _bitcoin]);
+      expect(freezeReads.count, 1);
+    },
+  );
+
+  test(
+    'a failed freeze read fails the restore before applying freezes',
+    () async {
+      freezes.owned[_bitcoin] = {
+        (txId: _tx, vout: 0),
+        (txId: _otherTx, vout: 0),
+      };
+      final preview = await plan([
+        _freeze(_bitcoin, _tx),
+        _freeze(_bitcoin, _otherTx),
+      ]);
+      freezeReads.fail = true;
+
+      expect(
+        await adapter.apply(group, preview, choices),
+        isA<Err<ApplyReport, LabelFailure>>(),
+      );
+      expect(freezes.checked, isEmpty);
+      expect(await frozen(), isEmpty);
+      expect(freezeReads.count, 1);
+    },
+  );
+
   test('restores the same label for two origins', () async {
     final restore = LabelBackupScope(
       groupId: 'group',
@@ -478,6 +526,25 @@ T _ok<T>(Result<T, LabelFailure> result) => switch (result) {
   Ok(:final value) => value,
   Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
 };
+
+final class _FreezeReads extends QueryInterceptor {
+  int count = 0;
+  bool fail = false;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    if (statement.contains('FROM "labels" WHERE "spendable" = ?') &&
+        statement.contains('ORDER BY')) {
+      count++;
+      if (fail) throw const FormatException('Injected freeze read failure');
+    }
+    return executor.runSelect(statement, args);
+  }
+}
 
 final class _FreezeStore implements WalletFreezePort {
   final LabelsDatabase _db;
