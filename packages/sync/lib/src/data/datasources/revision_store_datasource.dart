@@ -299,9 +299,19 @@ final class RevisionStoreDatasource {
     bool syncSucceeded = false,
   }) {
     final pending = record(key);
-    if (pending?.intent != WriteIntent.load &&
-        pending?.intent != WriteIntent.sync) {
-      throw StateError('Only a non-mutating load or sync may be cancelled');
+    final intent = pending?.intent;
+    final unusedReceive =
+        intent == WriteIntent.receive &&
+        pending?.candidate == null &&
+        previous != null &&
+        previous.intent == null &&
+        previous.candidate == null &&
+        previous.state.lifecycle == WalletLifecycle.active &&
+        previous.state.stamp == pending?.state.stamp;
+    if (intent != WriteIntent.load &&
+        intent != WriteIntent.sync &&
+        !unusedReceive) {
+      throw StateError('Only a non-mutating intent may be cancelled');
     }
     if (previous == null) {
       _db.execute('DELETE FROM revisions WHERE wallet=? AND network=?', [

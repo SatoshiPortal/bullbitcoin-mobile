@@ -398,12 +398,16 @@ final class WriterSession {
       }
       final value = await trace.run(operation);
       final stamp = revisions.record(key)?.state.stamp;
+      final unchanged =
+          value is WriterUnchanged ||
+          (value is ReceiveAddressIssued &&
+              value.revision == admitted?.state.stamp);
       _failures.remove(key);
       diagnostics(
         WriterLogLevel.fine,
         'Wallet writer finished intent=${intent.name} outcome=${preparing || syncPreparation
             ? 'prepared'
-            : value is WriterUnchanged
+            : unchanged
             ? 'unchanged'
             : 'committed'} network=${key.network} generation=${stamp?.generation} revision=${stamp?.revision} duration_ms=${watch.elapsedMilliseconds}',
       );
