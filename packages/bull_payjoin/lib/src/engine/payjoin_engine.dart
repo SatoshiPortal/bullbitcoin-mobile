@@ -2209,7 +2209,19 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       //  true and retries the fallback — persisting isExpired here would
       //  instead permanently exclude it from onlyUnfinished and drop the
       //  retry.
-      final result = await _broadcastOriginalTransaction(payjoin);
+      final Payjoin? result;
+      try {
+        result = await _broadcastOriginalTransaction(payjoin);
+      } on api.PayjoinSpendBlockedException {
+        if (freshModel is! PayjoinReceiverModel ||
+            freshModel.proposalPsbt == null) {
+          rethrow;
+        }
+        // The write-ahead proposal may have reached the sender without a
+        // recorded acknowledgement. On cold startup neither tx is watched.
+        if (!_disposed) _watchCommittedReceiver(freshModel);
+        return;
+      }
       _payjoinStreamController.add(result ?? payjoin);
     } else if (payjoin is PayjoinSender && payjoin.proposalPsbt == null) {
       // The sender never received a proposal before expiry (the receiver
