@@ -603,5 +603,6 @@
   "recoverbullTorReady": "সাজু",
   "recoverbullDiscardPendingBackup": "বাতিল কৰি পুনৰ আৰম্ভ কৰক",
   "recoverbullRecoveryIncompleteTitle": "ৱালেট এতিয়াও সৃষ্টি হোৱা নাই",
-  "recoverbullRecoveryIncompleteDescription": "আপোনাৰ বেকআপ ইমপৰ্ট হ'ল, কিন্তু ইয়াৰ ৱালেট সৃষ্টি কৰিব পৰা নগ'ল। পুনৰুদ্ধাৰ সম্পূৰ্ণ কৰিবলৈ পুনৰ চেষ্টা কৰক।"
+  "recoverbullRecoveryIncompleteDescription": "আপোনাৰ বেকআপ ইমপৰ্ট হ'ল, কিন্তু ইয়াৰ ৱালেট সৃষ্টি কৰিব পৰা নগ'ল। পুনৰুদ্ধাৰ সম্পূৰ্ণ কৰিবলৈ পুনৰ চেষ্টা কৰক।",
+  "recoverbullServerStep": "চাৰ্ভাৰ"
 }

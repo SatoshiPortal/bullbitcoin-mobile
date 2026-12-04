@@ -379,30 +379,40 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
       }
 
       final l10n = arkLocalizationsOf(context);
+      // An unknown outcome is not evidence of a broadcast.
+      final fundingStatus = switch (operation?.status) {
+        ArkOperationStatus.pending ||
+        ArkOperationStatus.succeeded ||
+        ArkOperationStatus.failed ||
+        ArkOperationStatus.conflicted => l10n.operationFundingSent,
+        ArkOperationStatus.outcomeUnknown => l10n.operationFundingUnknown,
+        _ => l10n.operationSendingFunding,
+      };
       final progress = arkPaymentProgress(
         operation?.status,
         pendingState: BullPaymentStepState.broadcast,
-        // Until an operation exists the funding is still being sent, and an
-        // unknown outcome is not evidence of a broadcast.
-        steps: [
-          switch (operation?.status) {
-            ArkOperationStatus.pending ||
-            ArkOperationStatus.succeeded ||
-            ArkOperationStatus.failed ||
-            ArkOperationStatus.conflicted => l10n.operationFundingSent,
-            ArkOperationStatus.outcomeUnknown => l10n.operationFundingUnknown,
-            _ => l10n.operationSendingFunding,
-          },
-          l10n.operationCompleted,
-        ],
+        steps: [fundingStatus, l10n.operationCompleted],
       );
+      final amount = _confirmed?.fundingAmount;
       return _views(
         BullPaymentTransition(
           network: BullPaymentNetwork.ark,
           phase: phase,
           statusTag: operation?.status.toTranslated(context),
           progress: progress,
-          status: operation?.status.toTranslated(context) ?? l10n.loading,
+          status: operation?.status.toTranslated(context) ?? fundingStatus,
+          explanation: fundingStatus,
+          amount: amount == null
+              ? null
+              : BullAmount(magnitude: amount, interactive: false),
+          fiat: amount == null
+              ? null
+              : arkFiatText(
+                  context,
+                  amount,
+                  widget.displayData?.price,
+                  approximate: true,
+                ),
           onBackdropTap: dismiss,
           onDone: dismiss,
         ),

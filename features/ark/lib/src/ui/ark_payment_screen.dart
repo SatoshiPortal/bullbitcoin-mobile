@@ -527,6 +527,7 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
         operation?.status,
         steps: [l10n.operationPending, l10n.operationCompleted],
       );
+      final amount = _confirmed?.net;
       return _views(
         BullPaymentTransition(
           network: BullPaymentNetwork.ark,
@@ -534,6 +535,17 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
           statusTag: operation?.status.toTranslated(context),
           progress: progress,
           status: operation?.status.toTranslated(context) ?? l10n.loading,
+          amount: amount == null
+              ? null
+              : BullAmount(magnitude: amount, interactive: false),
+          fiat: amount == null
+              ? null
+              : arkFiatText(
+                  context,
+                  amount,
+                  widget.displayData?.price,
+                  approximate: true,
+                ),
           onBackdropTap: dismiss,
           onDone: dismiss,
         ),

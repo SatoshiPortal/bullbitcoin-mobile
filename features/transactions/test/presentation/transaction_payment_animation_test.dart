@@ -52,6 +52,16 @@ void main() {
   final labels = TransactionsLocalizationsEn();
 
   group('direct wallet transaction', () {
+    test('an unresolved wallet amount is omitted from the payment scene', () {
+      final wallet = walletTx('tx').copyWith(amountSat: 0);
+      final animation = transactionPaymentAnimation(
+        state(Transaction(walletTransaction: wallet)),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
+      expect(wallet.amountSat, 0);
+    });
+
     test('send waits for its confirmation, then succeeds', () {
       final pending = transactionPaymentAnimation(
         state(Transaction(walletTransaction: walletTx('tx'))),
@@ -63,6 +73,9 @@ void main() {
       expect(pending.progress.steps, ['Signing', 'Broadcasted', 'Confirmed']);
       expect(pending.progress.completed, 1);
       expect(pending.progress.currentState, BullPaymentStepState.broadcast);
+      expect(pending.progress.sentStep, 1);
+      expect(pending.progress.hasReachedSent, isTrue);
+      expect(pending.amountSat, 1000);
       expect(pending.status, 'Pending in the mempool');
 
       final confirmed = transactionPaymentAnimation(
@@ -87,6 +100,9 @@ void main() {
       )!;
       expect(fr.progress.steps, ['Paiement détecté', 'Confirmé']);
       expect(pending.progress.completed, 0);
+      expect(pending.progress.sentStep, 0);
+      expect(pending.progress.hasReachedSent, isTrue);
+      expect(pending.amountSat, 1000);
       expect(pending.phase, BullPaymentPhase.sending);
       final confirmed = transactionPaymentAnimation(
         state(
@@ -144,6 +160,8 @@ void main() {
         labels,
       )!;
       expect(animation.network, BullPaymentNetwork.boltz);
+      expect(animation.progress.sentStep, isNull);
+      expect(animation.amountSat, isNull); // No amount in the invoice fixture.
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
         'Sending lockup',
@@ -160,6 +178,7 @@ void main() {
       final waiting = transactionPaymentAnimation(state(transaction), labels)!;
       expect(waiting.progress.steps.last, 'Confirmed');
       expect(waiting.phase, BullPaymentPhase.sending);
+      expect(waiting.amountSat, 1000);
       final done = transactionPaymentAnimation(
         state(transaction),
         labels,
@@ -198,6 +217,18 @@ void main() {
   });
 
   group('Payjoin', () {
+    test('a zero Payjoin amount does not show a payment value', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            payjoin: receiverSession(PayjoinStatus.requested, amountSat: 0),
+          ),
+        ),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
+    });
+
     test('a completed send is confirmed by its observed transaction', () {
       final transaction = Transaction(
         payjoin: senderSession(PayjoinStatus.completed, txId: 'pj'),
@@ -207,6 +238,7 @@ void main() {
         labels,
       )!;
       expect(broadcast.network, BullPaymentNetwork.payjoin);
+      expect(broadcast.amountSat, 50000);
       expect(broadcast.direction, BullPaymentDirection.outgoing);
       expect(broadcast.progress.completed, 2);
       expect(broadcast.phase, BullPaymentPhase.sending);
@@ -367,6 +399,7 @@ void main() {
         labels,
       )!;
       expect(animation.progress.steps.first, 'Sending payin');
+      expect(animation.amountSat, 990);
     });
   });
 
@@ -378,6 +411,8 @@ void main() {
       )!;
       expect(animation.network, BullPaymentNetwork.bitcoin);
       expect(animation.direction, BullPaymentDirection.incoming);
+      expect(animation.progress.sentStep, isNull);
+      expect(animation.amountSat, 100000);
       expect(animation.progress.steps, [
         'Order placed',
         'Payout in progress',

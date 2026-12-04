@@ -6,6 +6,8 @@ import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
 import 'payment_node_layout.dart';
 
+part 'recoverbull_onion_scene.dart';
+
 /// The diagram played for a payment. [boltz] stages a swap through Boltz
 /// (lockup, counter-lockup, claim); [payjoin] merges both parties' inputs.
 ///
@@ -250,6 +252,8 @@ class PaymentScenes {
     BullSetupScene? previousSetup,
     PaymentSceneText text = const PaymentSceneText(),
     bool reduced = false,
+    bool framed = false,
+    double? sentElapsed,
   }) {
     if (size.isEmpty) return;
     _still = reduced;
@@ -267,10 +271,11 @@ class PaymentScenes {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.drawColor(palette.background, BlendMode.srcOver);
-    final scale = math.min(size.width / 336, size.height / 696);
+    final sceneHeight = framed ? 302.0 : 696.0;
+    final scale = math.min(size.width / 336, size.height / sceneHeight);
     canvas.translate(
       (size.width - 336 * scale) / 2,
-      (size.height - 696 * scale) / 2,
+      (size.height - sceneHeight * scale) / 2 - (framed ? 169 * scale : 0),
     );
     canvas.scale(scale);
     final gx = math.sin(roll);
@@ -281,7 +286,8 @@ class PaymentScenes {
       gx,
       palette,
       text,
-      showLabels: !network.isSetup,
+      showLabels: !framed && !network.isSetup,
+      framed: framed,
       alert:
           setup?.fault == true ||
           phase == BullPaymentPhase.failed &&
@@ -346,6 +352,7 @@ class PaymentScenes {
           palette,
           steps,
           incoming,
+          sentElapsed,
         );
       case BullPaymentNetwork.lightning:
         _lightning(canvas, phase, elapsed, gx, palette, steps, incoming);
@@ -575,6 +582,7 @@ void _chrome(
   PaymentSceneText text, {
   required bool alert,
   bool showLabels = true,
+  bool framed = false,
 }) {
   final grid = Path();
   for (var x = gx * 10; x < 336; x += 24) {
@@ -586,11 +594,13 @@ void _chrome(
     grid.lineTo(336, y + .5);
   }
   c.drawPath(grid, _stroke(_alpha(p.foreground, .045), 1));
+  final left = framed ? 22.0 : 34.0;
+  final right = 336 - left;
   final corners = [
-    (34.0, 170.0, 1.0, 1.0),
-    (302.0, 170.0, -1.0, 1.0),
-    (34.0, 470.0, 1.0, -1.0),
-    (302.0, 470.0, -1.0, -1.0),
+    (left, 170.0, 1.0, 1.0),
+    (right, 170.0, -1.0, 1.0),
+    (left, 470.0, 1.0, -1.0),
+    (right, 470.0, -1.0, -1.0),
   ];
   for (var i = 0; i < corners.length; i++) {
     final (x, y, sx, sy) = corners[i];
@@ -939,9 +949,15 @@ void _directionSignal(
   );
 }
 
-/// Bitcoin: the same wireframe block for both directions, with a vertical
-/// signal indicating whether value is sent or received.
-/// The steps sit in a column at the left.
+const bitcoinFailureBadgeAt = 1.5;
+
+/// Bitcoin, cube V2 (reference `sceneBitcoinV2`, HTML l. 1771): white only; the
+/// block breathes while broadcasting, echoes itself along the direction of
+/// travel, snaps and flashes when the value is sent, then keeps a light green
+/// front face that fills and locks at confirmation, without a success badge.
+///
+/// [sentElapsed] is the time since the observed "sent" moment, kept across
+/// the success phase so the flash plays once.
 void _bitcoin(
   Canvas c,
   BullPaymentPhase phase,
@@ -952,58 +968,282 @@ void _bitcoin(
   PaymentAnimationPalette p,
   _Steps s,
   bool incoming,
+  double? sentElapsed,
 ) {
-  final failed = phase == BullPaymentPhase.failed,
-      success = phase == BullPaymentPhase.success;
+  final success = phase == BullPaymentPhase.success;
+  final failed = phase == BullPaymentPhase.failed;
+  final grey = failed ? _progress(e, 0, .6) : 0.0;
+  final edgeColor = _mix(p.foreground, p.gray, grey);
+  final held = s.currentState == BullPaymentStepState.held;
+  final sent =
+      success || (phase == BullPaymentPhase.sending && sentElapsed != null);
   final n = s.count;
   const centerX = bitcoinCubeCenterX, y = 320.0, rot = .6;
+  // Bounded so the block never leaves the frame; the reference lets it travel
+  // ±50 px with the device roll (HTML l. 1773: gx * 2600 / 18).
   final x =
       centerX +
       (gx * 30).clamp(-bitcoinCubeTravel, bitcoinCubeTravel).toDouble();
   _directionSignal(c, p, p.bitcoin, e, incoming);
   final rx = -.55 + spring * .3;
-  Offset project(int i) {
+  Offset at(int i, double size, {double dy = 0}) {
     final vx = i < 4 ? -1.0 : 1.0,
         vy = i % 4 < 2 ? -1.0 : 1.0,
         vz = i.isEven ? -1.0 : 1.0;
     final xx = vx * math.cos(rot) + vz * math.sin(rot),
         z = -vx * math.sin(rot) + vz * math.cos(rot);
-    return Offset(x + xx * 52, y + (vy * math.cos(rx) - z * math.sin(rx)) * 52);
+    return Offset(
+      x + xx * size,
+      y + dy + (vy * math.cos(rx) - z * math.sin(rx)) * size,
+    );
   }
 
-  final grey = failed ? _progress(e, 0, .6) : 0.0, lineAlpha = .85 - grey * .5;
-  final fill = success
-      ? _ease(_progress(e, .2, 1.1)) * .92
-      : phase == BullPaymentPhase.sending && s.tracked
-      ? s.fraction * .3
+  final se = sent ? sentElapsed : null;
+  // The snap right after the flash, then a gentle confirming pulse; otherwise
+  // the block only breathes while broadcasting (HTML l. 1778). A settled pose
+  // (reduced motion) keeps the block at rest.
+  final bump = _still
+      ? 1.0
+      : se == null
+      ? (phase == BullPaymentPhase.sending && !held
+            ? 1 + .03 * math.sin(time * 4)
+            : 1.0)
+      : 1 +
+            .05 * math.sin(((se - .5) / .35).clamp(0.0, 1.0) * math.pi) +
+            (phase == BullPaymentPhase.sending
+                ? .02 * math.sin(time * 3) * ((se - .9) / .5).clamp(0.0, 1.0)
+                : 0.0);
+  final size = 52 * bump;
+  // White flash from .06 s, decaying over 1.24 s (HTML l. 1785).
+  final ff = se != null && !_still && se < 1.3
+      ? (se < .06 ? se / .06 : math.max(0.0, 1 - (se - .06) / 1.24))
       : 0.0;
-  for (final face in [(1, 3, 5, 1.0), (4, 5, 6, .75), (0, 1, 4, .55)]) {
-    final a = project(face.$1),
-        b = project(face.$2),
-        d = project(face.$3),
-        cc = b + d - a;
-    final path = Path()
-      ..moveTo(a.dx, a.dy)
-      ..lineTo(b.dx, b.dy)
+  if (ff > 0 && se != null) _cubeFlash(c, p, x, y, size, rx, se, ff);
+
+  const edges = [
+    (0, 1),
+    (0, 2),
+    (0, 4),
+    (1, 3),
+    (1, 5),
+    (2, 3),
+    (2, 6),
+    (3, 7),
+    (4, 5),
+    (4, 6),
+    (5, 7),
+    (6, 7),
+  ];
+
+  // Broadcasting: echoes of the block itself, drifting the way value travels.
+  if (phase == BullPaymentPhase.sending && !sent && !held && !_still) {
+    final up = incoming ? 1.0 : -1.0;
+    for (var k = 0; k < 3; k++) {
+      final ph = (time * .55 + k / 3) % 1;
+      final echo = size * (1 + ph * .5);
+      for (final (a, b) in edges) {
+        _line(
+          c,
+          [at(a, echo, dy: up * ph * 24), at(b, echo, dy: up * ph * 24)],
+          _alpha(p.foreground, (1 - ph) * .3),
+          1,
+        );
+      }
+    }
+  }
+
+  // Faces: wire grid only; the flash washes them white, and at confirmation
+  // they fill one after another (HTML l. 1832).
+  double fill(int k) => math.max(
+    success && !(sent && k == 0)
+        ? _ease(_progress(e, .1 + k * .3, .5 + k * .3)) * .45
+        : 0.0,
+    ff * .85,
+  );
+  for (final (a, b, d, k) in [(1, 3, 5, 0), (4, 5, 6, 1), (0, 1, 4, 2)]) {
+    final va = at(a, size), vb = at(b, size), vd = at(d, size);
+    final cc = vb + vd - va;
+    final face = Path()
+      ..moveTo(va.dx, va.dy)
+      ..lineTo(vb.dx, vb.dy)
       ..lineTo(cc.dx, cc.dy)
-      ..lineTo(d.dx, d.dy)
+      ..lineTo(vd.dx, vd.dy)
       ..close();
-    if (fill > 0) c.drawPath(path, _fill(_alpha(p.foreground, fill * face.$4)));
-    for (var k = 1; k < 3; k++) {
-      final t = k / 3;
+    final alpha = fill(k);
+    if (alpha > 0) c.drawPath(face, _fill(_alpha(p.foreground, alpha)));
+    for (var g = 1; g < 3; g++) {
+      final t = g / 3;
       _line(
         c,
-        [Offset.lerp(a, b, t) ?? a, Offset.lerp(d, cc, t) ?? d],
-        _alpha(p.foreground, lineAlpha * .55),
+        [Offset.lerp(va, vb, t) ?? va, Offset.lerp(vd, cc, t) ?? vd],
+        _alpha(p.foreground, .45 * (1 - grey * .5)),
         1,
       );
       _line(
         c,
-        [Offset.lerp(a, d, t) ?? a, Offset.lerp(b, cc, t) ?? b],
-        _alpha(p.foreground, lineAlpha * .55),
+        [Offset.lerp(va, vd, t) ?? va, Offset.lerp(vb, cc, t) ?? vb],
+        _alpha(p.foreground, .45 * (1 - grey * .5)),
         1,
       );
     }
+  }
+
+  // Edges: drawn in one sweep on entry, breathing while broadcasting, solid
+  // and heavier from Sent on (HTML l. 1834).
+  final draw = phase == BullPaymentPhase.initiated ? _ease(e / 1.4) : 1.0;
+  final breathe = phase == BullPaymentPhase.sending && !sent && !_still
+      ? .55 + .3 * (.5 + .5 * math.sin(time * 4))
+      : .85 - grey * .5;
+  for (var i = 0; i < edges.length; i++) {
+    final (a, b) = edges[i];
+    final t = (draw * edges.length - i).clamp(0.0, 1.0);
+    if (t <= 0) continue;
+    final va = at(a, size), vb = at(b, size);
+    _line(
+      c,
+      [va, Offset.lerp(va, vb, t) ?? va],
+      _alpha(edgeColor, breathe),
+      1.5,
+    );
+  }
+  if (sent) {
+    for (var i = 0; i < edges.length; i++) {
+      final (a, b) = edges[i];
+      final t = se == null
+          ? 1.0
+          : (((se - .5) / .6) * edges.length - i).clamp(0.0, 1.0);
+      if (t <= 0) continue;
+      final va = at(a, size), vb = at(b, size);
+      _line(
+        c,
+        [va, Offset.lerp(va, vb, t) ?? va],
+        _alpha(p.foreground, .95),
+        2.5,
+      );
+    }
+    // Light green front face at Sent, greener and more solid at Confirmed;
+    // no check mark (HTML l. 1844).
+    final q = success ? 1.0 : ((se ?? 0) - 1) / .4;
+    if (q > 0) {
+      final alpha =
+          (success ? _lerp(.14, .6, _ease(_progress(e, .1, .5))) : .14) *
+          q.clamp(0.0, 1.0);
+      final a = at(1, size), b = at(3, size), d = at(5, size);
+      final cc = b + d - a;
+      final face = Path()
+        ..moveTo(a.dx, a.dy)
+        ..lineTo(b.dx, b.dy)
+        ..lineTo(cc.dx, cc.dy)
+        ..lineTo(d.dx, d.dy)
+        ..close();
+      c.drawPath(face, _fill(_alpha(p.success, alpha)));
+    }
+  }
+
+  final layout = layoutBitcoin(count: n, labels: s.labels);
+  if (s.tracked) {
+    _drawColumn(
+      c,
+      layout,
+      s,
+      phase,
+      p,
+      p.bitcoin,
+      .55 + .45 * math.sin(time * 5),
+    );
+  }
+  if (failed) {
+    _badge(
+      c,
+      phase,
+      e,
+      bitcoinFailureBadgeAt,
+      p,
+      s,
+      key: 'btc|$n|$incoming|${s.labels.join(',')}',
+      ink: () => [
+        for (final node in layout.nodes)
+          Rect.fromCenter(center: node, width: 14, height: 14),
+        for (final label in layout.labels)
+          if (!label.isEmpty) label,
+      ],
+      preferred: const Offset(centerX, y),
+    );
+  }
+}
+
+/// The block's own white flash (reference `cubeFlash`, HTML l. 850, and its
+/// inline copy l. 1789): a burst whose wave, grid, echo outlines and green
+/// corner marks follow the block's hexagonal silhouette as it flies outward.
+void _cubeFlash(
+  Canvas c,
+  PaymentAnimationPalette p,
+  double cx,
+  double cy,
+  double size,
+  double rx,
+  double e,
+  double ff, {
+  Color? accent,
+}) {
+  final signal = accent ?? p.success;
+  final ph = (e / 1.2).clamp(0.0, 1.0), fade = 1 - ph;
+  const radius = 380.0, rot = .6;
+  c.drawRect(
+    const Rect.fromLTRB(0, -200, 336, 896),
+    _fill(_alpha(p.foreground, .4 * ff)),
+  );
+  c.drawRect(
+    Rect.fromCircle(center: Offset(cx, cy), radius: radius),
+    Paint()
+      ..shader = Gradient.radial(
+        Offset(cx, cy),
+        radius,
+        [
+          _alpha(p.foreground, ff),
+          _alpha(p.foreground, .75 * ff),
+          _alpha(p.foreground, 0),
+        ],
+        const [0, .3, 1],
+      ),
+  );
+  Offset vertex(int i, double k) {
+    final vx = i < 4 ? -1.0 : 1.0,
+        vy = i % 4 < 2 ? -1.0 : 1.0,
+        vz = i.isEven ? -1.0 : 1.0;
+    final xx = vx * math.cos(rot) + vz * math.sin(rot),
+        z = -vx * math.sin(rot) + vz * math.cos(rot);
+    return Offset(
+      cx + xx * size * k,
+      cy + (vy * math.cos(rx) - z * math.sin(rx)) * size * k,
+    );
+  }
+
+  List<Offset> outline(double k) =>
+      _hull([for (var i = 0; i < 8; i++) vertex(i, k)]);
+  final wave = Path()..addPolygon(outline(1 + ph * 3.4), true);
+  c.save();
+  c.clipPath(wave);
+  final grid = _stroke(_alpha(p.foreground, .55 * fade), 1);
+  for (var x = cx - 384; x <= cx + 384; x += 24) {
+    c.drawLine(Offset(x, cy - 400), Offset(x, cy + 400), grid);
+  }
+  for (var y = cy - 384; y <= cy + 384; y += 24) {
+    c.drawLine(Offset(cx - 400, y), Offset(cx + 400, y), grid);
+  }
+  c.restore();
+  c.drawPath(wave, _stroke(_alpha(p.foreground, .95 * fade), 2));
+  c.drawPath(
+    Path()..addPolygon(outline(1 + ph * 3.4 * .72), true),
+    _stroke(_alpha(signal, .55 * fade), 1.5),
+  );
+  for (final (i, (k, alpha)) in [(1.5, 1.0), (2.4, .6)].indexed) {
+    final echo = Path()..addPolygon(outline(1 + ph * k), true);
+    if (i == 0) c.drawPath(echo, _fill(_alpha(p.foreground, .3 * ff)));
+    c.drawPath(
+      echo,
+      _stroke(_alpha(p.foreground, alpha * fade), i == 0 ? 2.5 : 1),
+    );
   }
   const edges = [
     (0, 1),
@@ -1019,51 +1259,54 @@ void _bitcoin(
     (5, 7),
     (6, 7),
   ];
-  final draw = phase == BullPaymentPhase.initiated ? _ease(e / 1.4) : 1.0;
-  for (var i = 0; i < edges.length; i++) {
-    final a = project(edges[i].$1),
-        b = project(edges[i].$2),
-        t = (draw * 12 - i).clamp(0.0, 1.0);
-    if (t > 0) {
-      _line(
-        c,
-        [a, Offset.lerp(a, b, t) ?? a],
-        _alpha(
-          Color.lerp(p.foreground, p.gray, grey) ?? p.foreground,
-          lineAlpha,
-        ),
-        1.5,
-      );
-    }
-  }
-  final layout = layoutBitcoin(count: n, labels: s.labels);
-  if (s.tracked) {
-    _drawColumn(
-      c,
-      layout,
-      s,
-      phase,
-      p,
-      p.bitcoin,
-      .55 + .45 * math.sin(time * 5),
+  for (final (a, b) in edges) {
+    c.drawLine(
+      vertex(a, 1 + ph * 1.1),
+      vertex(b, 1 + ph * 1.1),
+      _stroke(_alpha(p.foreground, .8 * fade), 1.5),
     );
   }
-  _badge(
-    c,
-    phase,
-    e,
-    success ? 1.1 : 1.5,
-    p,
-    s,
-    key: 'btc|$n|$incoming|${s.labels.join(',')}',
-    ink: () => [
-      for (final nd in layout.nodes)
-        Rect.fromCenter(center: nd, width: 14, height: 14),
-      for (final l in layout.labels)
-        if (!l.isEmpty) l,
-    ],
-    preferred: const Offset(centerX, 320),
-  );
+  // Green corner marks hug each corner of the outline as it flies out.
+  final box = outline(1.3 + ph * 2.2), blade = 14 + ph * 10;
+  for (var i = 0; i < box.length; i++) {
+    final q = box[i],
+        before = box[(i + box.length - 1) % box.length],
+        after = box[(i + 1) % box.length];
+    Offset to(Offset from) {
+      final d = (from - q).distance;
+      if (d == 0) return q;
+      return q + (from - q) / d * blade;
+    }
+
+    _line(c, [to(before), q, to(after)], _alpha(signal, .75 * fade), 2);
+  }
+}
+
+/// Convex hull of [points] (monotone chain, as in the reference flash).
+List<Offset> _hull(List<Offset> points) {
+  if (points.length < 3) return points;
+  final sorted = [
+    ...points,
+  ]..sort((a, b) => a.dx == b.dx ? a.dy.compareTo(b.dy) : a.dx.compareTo(b.dx));
+  double cross(Offset o, Offset a, Offset b) =>
+      (a.dx - o.dx) * (b.dy - o.dy) - (a.dy - o.dy) * (b.dx - o.dx);
+  final lower = <Offset>[];
+  for (final q in sorted) {
+    while (lower.length > 1 &&
+        cross(lower[lower.length - 2], lower.last, q) <= 0) {
+      lower.removeLast();
+    }
+    lower.add(q);
+  }
+  final upper = <Offset>[];
+  for (final q in sorted.reversed) {
+    while (upper.length > 1 &&
+        cross(upper[upper.length - 2], upper.last, q) <= 0) {
+      upper.removeLast();
+    }
+    upper.add(q);
+  }
+  return [...lower.take(lower.length - 1), ...upper.take(upper.length - 1)];
 }
 
 void _ark(
@@ -1336,7 +1579,8 @@ void _lightning(
   if ((phase == BullPaymentPhase.sending ||
           phase == BullPaymentPhase.initiated) &&
       remaining > 1 &&
-      s.failed == null) {
+      s.failed == null &&
+      s.currentState != BullPaymentStepState.held) {
     final n = phase == BullPaymentPhase.sending ? 3 : 1,
         speed = n == 3 ? .55 : .3;
     for (var k = 0; k < n; k++) {
@@ -1431,7 +1675,8 @@ void _boltz(
       (phase == BullPaymentPhase.initiated ||
           phase == BullPaymentPhase.sending) &&
       s.skipped == null &&
-      s.failed == null;
+      s.failed == null &&
+      s.currentState != BullPaymentStepState.held;
   if (sailing) {
     final target = s.tracked ? (s.done < n ? at(s.done) : lit) : length * base;
     final limit = math.min(target, length * base);
@@ -1574,7 +1819,8 @@ void _payjoin(
   if ((phase == BullPaymentPhase.initiated ||
           phase == BullPaymentPhase.sending) &&
       s.failed == null &&
-      s.skipped == null) {
+      s.skipped == null &&
+      s.currentState != BullPaymentStepState.held) {
     final live = [
       (sender, p.payjoin, a0),
       (receiver, p.gray, a1),

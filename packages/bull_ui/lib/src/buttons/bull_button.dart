@@ -31,6 +31,7 @@ class BullButton extends StatelessWidget {
     this.height,
     this.textStyle,
     this.loading = false,
+    this.wrapLabel = false,
   }) : _role = _BullButtonRole.primary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -51,6 +52,7 @@ class BullButton extends StatelessWidget {
     this.height,
     this.textStyle,
     this.loading = false,
+    this.wrapLabel = false,
   }) : _role = _BullButtonRole.secondary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -76,6 +78,7 @@ class BullButton extends StatelessWidget {
     this.compact = false,
   }) : size = BullButtonSize.large,
        loading = false,
+       wrapLabel = false,
        _role = null;
 
   const BullButton.small({
@@ -95,6 +98,7 @@ class BullButton extends StatelessWidget {
     this.compact = false,
   }) : size = BullButtonSize.small,
        loading = false,
+       wrapLabel = false,
        _role = null;
 
   /// Optional leading/trailing icon glyph.
@@ -145,6 +149,9 @@ class BullButton extends StatelessWidget {
   /// action that sits in a row or a wrap with others.
   final bool compact;
 
+  /// Lets the label wrap and the button grow vertically at large text sizes.
+  final bool wrapLabel;
+
   final _BullButtonRole? _role;
 
   static void _ignorePress() {}
@@ -172,7 +179,13 @@ class BullButton extends StatelessWidget {
         textStyle ??
         context.bullType.subtitle.copyWith(fontWeight: FontWeight.w700);
     final labelText = Flexible(
-      child: compact && _role != null
+      child: wrapLabel
+          ? Text(
+              label,
+              textAlign: TextAlign.center,
+              style: labelStyle.copyWith(color: foreground),
+            )
+          : compact && _role != null
           // Dialog actions measure intrinsic widths before laying out.
           ? Text(
               label,
@@ -201,16 +214,25 @@ class BullButton extends StatelessWidget {
             onTap: disabled ? null : onPressed,
             borderRadius: radius,
             child: Container(
-              height: _role == null
+              height: wrapLabel
+                  ? null
+                  : _role == null
                   ? height ?? (compact ? 36 : 52)
                   : (height ?? (compact ? 48 : 52)).clamp(48, double.infinity),
               constraints: _role == null
                   ? null
-                  : const BoxConstraints(minWidth: 48),
+                  : BoxConstraints(
+                      minWidth: 48,
+                      minHeight: wrapLabel
+                          ? (height ?? 52).clamp(48, double.infinity)
+                          : 0,
+                    ),
               width:
                   width ??
                   (size == BullButtonSize.large || compact ? null : 160),
-              padding: compact
+              padding: wrapLabel
+                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+                  : compact
                   ? const EdgeInsets.symmetric(horizontal: 16)
                   : height != null
                   ? null

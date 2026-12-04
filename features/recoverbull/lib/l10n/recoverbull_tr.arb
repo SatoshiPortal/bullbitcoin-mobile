@@ -609,5 +609,6 @@
   "recoverbullTorReady": "Hazır",
   "recoverbullDiscardPendingBackup": "Vazgeç ve baştan başla",
   "recoverbullRecoveryIncompleteTitle": "Cüzdanlar henüz oluşturulmadı",
-  "recoverbullRecoveryIncompleteDescription": "Yedeğiniz içe aktarıldı ancak cüzdanları oluşturulamadı. Kurtarmayı tamamlamak için yeniden deneyin."
+  "recoverbullRecoveryIncompleteDescription": "Yedeğiniz içe aktarıldı ancak cüzdanları oluşturulamadı. Kurtarmayı tamamlamak için yeniden deneyin.",
+  "recoverbullServerStep": "Sunucu"
 }

@@ -15,6 +15,8 @@ import 'payment_scenes.dart';
 
 export 'payment_scenes.dart' show BullPaymentNetwork, BullPaymentPhase;
 
+const _settledSentElapsed = 2.0;
+
 /// Decorative payment scene. Only the caller decides the payment outcome.
 class BullPaymentAnimation extends StatefulWidget {
   final BullPaymentNetwork network;
@@ -35,6 +37,9 @@ class BullPaymentAnimation extends StatefulWidget {
   final VoidCallback? onImpact;
   final VoidCallback? onDone;
 
+  /// Draw only the illustration frame; the transition supplies the text.
+  final bool framed;
+
   const BullPaymentAnimation({
     super.key,
     required this.network,
@@ -45,6 +50,7 @@ class BullPaymentAnimation extends StatefulWidget {
     this.descriptor,
     this.onImpact,
     this.onDone,
+    this.framed = false,
   });
 
   @override
@@ -65,7 +71,10 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   double _targetRoll = 0;
   double _springVelocity = 0;
 
-  double? get _badgeAt => switch ((widget.network, widget.phase)) {
+  /// The uninterrupted frame time of broadcast or detection.
+  double? _sentAt;
+
+  double? get _terminalAt => switch ((widget.network, widget.phase)) {
     (
       BullPaymentNetwork.bitcoin ||
           BullPaymentNetwork.ark ||
@@ -82,11 +91,17 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       .4,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
-    (BullPaymentNetwork.bitcoin, BullPaymentPhase.failed) => 1.5,
+    (BullPaymentNetwork.bitcoin, BullPaymentPhase.failed) =>
+      bitcoinFailureBadgeAt,
     (BullPaymentNetwork.lightning, BullPaymentPhase.failed) => 1.4,
     (_, BullPaymentPhase.failed) => 1.6,
     _ => null,
   };
+
+  bool get _hasTerminalImpact =>
+      widget.network != BullPaymentNetwork.bitcoin ||
+      (widget.phase == BullPaymentPhase.failed &&
+          widget.progress?.refund != BullPaymentRefund.available);
 
   @override
   void initState() {
@@ -129,6 +144,25 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _done = false;
       _updateActivity();
     }
+    if (widget.network != oldWidget.network ||
+        widget.direction != oldWidget.direction ||
+        widget.phase == BullPaymentPhase.initiated) {
+      _sentAt = null;
+    }
+  }
+
+  void _updateSentTime() {
+    if (widget.network != BullPaymentNetwork.bitcoin) return;
+    if (widget.phase == BullPaymentPhase.sending &&
+        widget.progress?.hasReachedSent == true) {
+      _sentAt ??= _frame.time;
+    } else if (widget.phase != BullPaymentPhase.success) {
+      _sentAt = null;
+    }
+    if (_reduced && _sentAt != null) {
+      // Once shown in its settled pose, this observation must not flash on resume.
+      _sentAt = _frame.time - _settledSentElapsed;
+    }
   }
 
   bool get _setupFailure =>
@@ -145,11 +179,14 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       unawaited(_motion?.cancel());
       _motion = null;
       _targetRoll = 0;
-      if (active && (_reduced || _setupFailure) && !_done && _badgeAt != null) {
+      if (active &&
+          (_reduced || _setupFailure) &&
+          !_done &&
+          _terminalAt != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted &&
               (_reduced || _setupFailure) &&
-              _badgeAt != null &&
+              _terminalAt != null &&
               !_done) {
             _finish();
           }
@@ -180,13 +217,13 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
         ((-_frame.roll - _frame.springRoll) * 40 - _springVelocity * 9) * dt;
     _frame.springRoll += _springVelocity * dt;
     _frame.repaint();
-    final badgeAt = _badgeAt;
-    if (badgeAt == null) return;
-    if (!_impacted && _frame.elapsed >= badgeAt) {
+    final terminalAt = _terminalAt;
+    if (terminalAt == null) return;
+    if (_hasTerminalImpact && !_impacted && _frame.elapsed >= terminalAt) {
       _impacted = true;
       widget.onImpact?.call();
     }
-    if (_frame.elapsed >= badgeAt + 0.5) _finish();
+    if (_frame.elapsed >= terminalAt + 0.5) _finish();
   }
 
   void _finish() {
@@ -221,6 +258,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
 
   @override
   Widget build(BuildContext context) {
+    _updateSentTime();
     assert(
       widget.network.isSetup == (widget.progress?.setup != null),
       'Only setup networks take setup details.',
@@ -237,6 +275,8 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
               widget.progress,
               _text(context),
               _reduced,
+              widget.framed,
+              _sentAt,
               Theme.of(context).extension<PaymentAnimationPalette>() ??
                   PaymentAnimationPalette.standard,
             ),
@@ -272,6 +312,8 @@ class _PaymentPainter extends CustomPainter {
   final BullPaymentProgress? progress;
   final PaymentSceneText text;
   final bool reduced;
+  final bool framed;
+  final double? sentAt;
   final PaymentAnimationPalette palette;
 
   _PaymentPainter(
@@ -282,6 +324,8 @@ class _PaymentPainter extends CustomPainter {
     this.progress,
     this.text,
     this.reduced,
+    this.framed,
+    this.sentAt,
     this.palette,
   ) : super(repaint: frame);
 
@@ -313,8 +357,13 @@ class _PaymentPainter extends CustomPainter {
       currentFraction: progress?.currentFraction,
       setup: progress?.setup,
       previousSetup: frame.previousSetup,
-      text: text,
+      text: framed ? const PaymentSceneText() : text,
       reduced: settled,
+      framed: framed,
+      sentElapsed: switch (sentAt) {
+        final sent? => settled ? _settledSentElapsed : frame.time - sent,
+        null => null,
+      },
     );
   }
 
@@ -327,5 +376,7 @@ class _PaymentPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.text != text ||
       oldDelegate.reduced != reduced ||
+      oldDelegate.framed != framed ||
+      oldDelegate.sentAt != sentAt ||
       oldDelegate.palette != palette;
 }

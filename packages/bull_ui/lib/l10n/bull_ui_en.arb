@@ -189,6 +189,18 @@
   "@amountLeaveMax": {
     "description": "Why fiat currency choices are disabled while sending the whole balance"
   },
+  "paymentTitleSend": "Send",
+  "@paymentTitleSend": {
+    "description": "Payment status heading for an outgoing payment."
+  },
+  "paymentTitleReceive": "Receive",
+  "@paymentTitleReceive": {
+    "description": "Payment status heading for an incoming payment."
+  },
+  "paymentTitleExit": "Exit",
+  "@paymentTitleExit": {
+    "description": "Payment status heading for an Ark unilateral exit."
+  },
   "setupHeader": "Set up",
   "setupStorageChip": "STORAGE",
   "setupWalletChip": "WALLET"
