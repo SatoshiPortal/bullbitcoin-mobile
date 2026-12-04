@@ -1234,9 +1234,7 @@ void main() {
     // The empty input set is refused first; the recovery fallback that runs
     // inside that handler then meets the wallet's own refusal.
     await attempted.future;
-    for (var turn = 0; turn < 200; turn++) {
-      await Future<void>.delayed(Duration.zero);
-    }
+    await pumpEventQueue(times: 100);
     expect(logs.withCode(PayjoinLogCode.walletFailure), isNotEmpty);
     expect(refusedBroadcasts, 1);
     expect(logs.withCode(PayjoinLogCode.fallbackBroadcast), isEmpty);
@@ -1316,6 +1314,7 @@ void main() {
         throw PayjoinNotFoundException('Proposal relay rejected the POST');
       });
       var refusedBroadcasts = 0;
+      final refused = Completer<void>();
       when(
         () => blockchain.broadcastTransaction(
           network: model.network,
@@ -1323,6 +1322,7 @@ void main() {
         ),
       ).thenAnswer((_) async {
         refusedBroadcasts++;
+        if (!refused.isCompleted) refused.complete();
         throw const PayjoinSpendBlockedException(busy: false);
       });
       final zoneErrors = <Object>[];
@@ -1340,13 +1340,10 @@ void main() {
         );
         requests.add(model);
       }, (error, stack) => zoneErrors.add(error));
-      final deadline = DateTime.now().add(const Duration(seconds: 5));
-      while (refusedBroadcasts == 0 && DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
-      for (var turn = 0; turn < 100; turn++) {
-        await Future<void>.delayed(Duration.zero);
-      }
+      // The refused broadcast itself is the signal; the timeout only fails the
+      // test instead of hanging it.
+      await refused.future.timeout(const Duration(seconds: 5));
+      await pumpEventQueue(times: 100);
       expect(refusedBroadcasts, 1);
       expect(zoneErrors, isEmpty);
       // The committed proposal keeps its row and both watches: the fallback
@@ -1380,8 +1377,9 @@ void main() {
       registerFallbackValue((Outpoint _) => true);
       registerFallbackValue((Uint8List _) => true);
       registerFallbackValue((String psbt) => psbt);
-      // The retry waits on the injected delay, not the production second.
-      engine.fallbackRetryDelay = const Duration(milliseconds: 1);
+      // The injected delay is the retry window itself; tests zero it out so
+      // the waiting is driven by event-loop turns instead of wall time.
+      engine.fallbackRetryDelay = Duration.zero;
       var reads = 0;
       when(
         () => wallet.spendableUtxos(
@@ -1430,17 +1428,20 @@ void main() {
         return proposal;
       });
       final statuses = <internal.PayjoinStatus>[];
-      final subscription = engine.payjoinStream.listen(
-        (session) => statuses.add(session.status),
-      );
+      final proposed = Completer<void>();
+      final subscription = engine.payjoinStream.listen((session) {
+        statuses.add(session.status);
+        if (session.status == internal.PayjoinStatus.proposed &&
+            !proposed.isCompleted) {
+          proposed.complete();
+        }
+      });
       addTearDown(subscription.cancel);
       requests.add(model);
-      // Bounded wait, not a fixed pause: the resumed read may be delayed.
-      final deadline = DateTime.now().add(const Duration(seconds: 5));
-      while (!statuses.contains(internal.PayjoinStatus.proposed) &&
-          DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
+      // The resumed proposal is the signal; the timeout only fails the test
+      // instead of hanging it.
+      await proposed.future.timeout(const Duration(seconds: 5));
+      await pumpEventQueue(times: 100);
       // Only the read was retried: one request, one negotiation, two reads.
       expect(statuses, contains(internal.PayjoinStatus.proposed));
       expect(reads, 2);
@@ -1480,8 +1481,9 @@ void main() {
         originalTransactionId: bodyTxId(originalBody),
       );
       await local.storeReceiver(model);
-      engine.fallbackRetryDelay = const Duration(milliseconds: 1);
+      engine.fallbackRetryDelay = Duration.zero;
       var reads = 0;
+      final budgetSpent = Completer<void>();
       when(
         () => wallet.spendableUtxos(
           walletId: model.walletId,
@@ -1489,6 +1491,7 @@ void main() {
         ),
       ).thenAnswer((_) async {
         reads++;
+        if (reads == 3 && !budgetSpent.isCompleted) budgetSpent.complete();
         throw const PayjoinSpendBlockedException(busy: true);
       });
       final statuses = <internal.PayjoinStatus>[];
@@ -1497,13 +1500,12 @@ void main() {
       );
       addTearDown(subscription.cancel);
       requests.add(model);
-      final deadline = DateTime.now().add(const Duration(seconds: 5));
-      while (reads < 3 && DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
-      for (var turn = 0; turn < 100; turn++) {
-        await Future<void>.delayed(Duration.zero);
-      }
+      // The last budgeted read is the signal; the timeout only fails the test
+      // instead of hanging it.
+      await budgetSpent.future.timeout(const Duration(seconds: 5));
+      // Drain the typed containment: a fourth read, a proposal or a broadcast
+      // would land in this window.
+      await pumpEventQueue(times: 100);
       // Exactly the budget, never a fourth read: the exhausted retry is
       // contained by the existing typed handler, not retried further.
       expect(reads, 3);
@@ -1546,7 +1548,6 @@ void main() {
             expireAfterSec: 0,
           );
       await local.storeReceiver(model);
-      engine.fallbackRetryDelay = const Duration(milliseconds: 1);
       var reads = 0;
       when(
         () => wallet.spendableUtxos(
@@ -1563,9 +1564,13 @@ void main() {
       );
       addTearDown(subscription.cancel);
       requests.add(model);
-      // Negative path: the handler has nothing to emit, so give it a bounded
-      // window in which any read or proposal would be observed.
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // The handler has no timer on this path: it records the request, emits
+      // it and returns before any read. Drain those turns, then assert.
+      await pumpEventQueue(times: 100);
+      expect(logs.withCode(PayjoinLogCode.requestReceived), hasLength(1));
+      // The emit proves the handler passed its recording step and reached the
+      // proposal decision with nothing left to await but the expiry check.
+      expect(statuses, isNotEmpty);
       expect(reads, 0);
       expect(statuses, isNot(contains(internal.PayjoinStatus.proposed)));
       verifyNever(
@@ -1602,7 +1607,9 @@ void main() {
         originalTransactionId: bodyTxId(originalBody),
       );
       await local.storeReceiver(model);
-      engine.fallbackRetryDelay = const Duration(milliseconds: 100);
+      // The retry window itself, driven by event-loop turns instead of wall
+      // time: the disposal check after it is what the test proves.
+      engine.fallbackRetryDelay = Duration.zero;
       final readStarted = Completer<void>();
       final readRefused = Completer<void>();
       var reads = 0;
@@ -1621,9 +1628,9 @@ void main() {
       await readStarted.future;
       readRefused.complete();
       await engine.dispose();
-      // Past the retry delay: a session that was disposed while waiting must
-      // not read again, propose, or broadcast.
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      // Flush the retry the refusal scheduled: a session disposed while
+      // waiting must not read again, propose, or broadcast.
+      await pumpEventQueue(times: 100);
       expect(reads, 1);
       verifyNever(
         () => pdk.proposePayjoin(
@@ -1657,7 +1664,11 @@ void main() {
       originalTransactionId: bodyTxId(originalBody),
     );
     await local.storeReceiver(model);
+    // A refusal is settled on the first read; zero the delay so an erroneous
+    // retry would land in the drain below instead of a second later.
+    engine.fallbackRetryDelay = Duration.zero;
     var reads = 0;
+    final firstRead = Completer<void>();
     when(
       () => wallet.spendableUtxos(
         walletId: model.walletId,
@@ -1665,6 +1676,7 @@ void main() {
       ),
     ).thenAnswer((_) async {
       reads++;
+      if (!firstRead.isCompleted) firstRead.complete();
       // Not contention: the wallet refused this spend, and reading again
       // cannot change its answer.
       throw const PayjoinSpendBlockedException(busy: false);
@@ -1675,13 +1687,10 @@ void main() {
     );
     addTearDown(subscription.cancel);
     requests.add(model);
-    final deadline = DateTime.now().add(const Duration(seconds: 5));
-    while (reads == 0 && DateTime.now().isBefore(deadline)) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-    for (var turn = 0; turn < 100; turn++) {
-      await Future<void>.delayed(Duration.zero);
-    }
+    // The first read is the signal; the timeout only fails the test instead of
+    // hanging it.
+    await firstRead.future.timeout(const Duration(seconds: 5));
+    await pumpEventQueue(times: 100);
     expect(reads, 1);
     expect(statuses, isNot(contains(internal.PayjoinStatus.proposed)));
     verifyNever(
