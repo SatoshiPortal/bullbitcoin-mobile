@@ -62,14 +62,24 @@ final class ElectrumFixture {
     );
   }
 
-  /// Pauses exactly one history response, after the client sent the request.
-  /// Probe pings and other sockets (e.g. broadcast) are never paused.
+  /// Pauses the first history response of the [scan]th next tip subscription.
+  /// With [afterAnswer], freezes the computed response before waiting.
   Future<({Future<void> reached, Future<void> Function() resume})>
-  pauseNextHistory() async {
+  pauseNextHistory({
+    int scan = 1,
+    bool afterAnswer = false,
+    String? scriptHash,
+  }) async {
     final reached = ReceivePort();
     final waiting = reached.isEmpty.then<void>((_) {});
     try {
-      await _call(['pauseNextHistory', reached.sendPort]);
+      await _call([
+        'pauseNextHistory',
+        reached.sendPort,
+        scan,
+        afterAnswer,
+        scriptHash,
+      ]);
     } on Object {
       reached.close();
       rethrow;
@@ -150,6 +160,10 @@ final class ElectrumFixture {
     final chain = _Chain((args[1] as Map).cast<String, String>());
     SendPort? historyReached;
     Completer<void>? historyRelease;
+    var scan = 0;
+    var pauseAtScan = 0;
+    var pauseAfterAnswer = false;
+    String? pausedScript;
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((socket) {
       // A client may drop the connection after an error reply; that must not
@@ -161,22 +175,34 @@ final class ElectrumFixture {
           .asyncMap((line) async {
             final request = jsonDecode(line);
             final requests = request is List ? request : [request];
-            if (historyReached case final reached?) {
-              if (requests.any(
-                (request) =>
-                    (request as Map)['method'] ==
-                    'blockchain.scripthash.get_history',
-              )) {
-                historyReached = null;
-                final release = historyRelease;
-                reached.send(null);
-                await release?.future;
-              }
-            }
-            final response = request is List
+            scan += requests
+                .where(
+                  (request) =>
+                      (request as Map)['method'] ==
+                      'blockchain.headers.subscribe',
+                )
+                .length;
+            Object answer() => request is List
                 ? request.map((r) => chain.answer(r as Map)).toList()
                 : chain.answer(request as Map);
-            socket.write('${jsonEncode(response)}\n');
+            Object? captured;
+            if (historyReached case final reached?
+                when scan >= pauseAtScan &&
+                    requests.any(
+                      (request) =>
+                          (request as Map)['method'] ==
+                              'blockchain.scripthash.get_history' &&
+                          (pausedScript == null ||
+                              (request['params'] as List).first ==
+                                  pausedScript),
+                    )) {
+              historyReached = null;
+              final release = historyRelease;
+              if (pauseAfterAnswer) captured = answer();
+              reached.send(null);
+              await release?.future;
+            }
+            socket.write('${jsonEncode(captured ?? answer())}\n');
           })
           .listen((_) {}, onError: (_) => socket.destroy());
     });
@@ -189,6 +215,9 @@ final class ElectrumFixture {
           if (historyRelease != null) throw StateError('already paused');
           historyReached = command[1] as SendPort;
           historyRelease = Completer<void>();
+          pauseAtScan = scan + (command[2] as int);
+          pauseAfterAnswer = command[3] as bool;
+          pausedScript = command[4] as String?;
           reply.send(null);
           return;
         }
@@ -477,6 +506,7 @@ final class _Chain {
         ];
       }
       if (scenario == 'S9-mempool-then-confirmed') mempool = [id('T2')];
+      if (scenario == 'unrevealed-mempool-payment') mempool = [id('T4')];
       _build(base, '0${'A' * 10}');
     } else {
       switch (scenario) {

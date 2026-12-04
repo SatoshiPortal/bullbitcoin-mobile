@@ -286,6 +286,29 @@ Map<String, String> _observe(bdk.Wallet wallet, Map<String, String> ids) => {
   }
 }
 
+const _walletFiles = ['', '-wal', '-shm', '-journal'];
+
+Set<String> _openWalletFiles(String path) {
+  if (!Platform.isLinux) return {};
+  final open = <String>{};
+  for (final fd in Directory(
+    '/proc/self/fd',
+  ).listSync(followLinks: false).whereType<Link>()) {
+    try {
+      final target = fd.targetSync();
+      if (_walletFiles.any(
+        (suffix) =>
+            target == '$path$suffix' || target == '$path$suffix (deleted)',
+      )) {
+        open.add(target);
+      }
+    } on PathNotFoundException {
+      // The descriptor used to enumerate /proc/self/fd is already closed.
+    }
+  }
+  return open;
+}
+
 /// One full scan with a fresh client, the way the app syncs, optionally
 /// through the cache.
 void _scan(ElectrumFixture fixture, String path, {required bool cached}) {
@@ -418,6 +441,62 @@ void main() {
           ),
         };
 
+    test('discovery does not retain a payment first seen by FULL and absent in REVEALED', () async {
+      final phase = await fixture.load('S10-no-change', 0);
+      final txid = phase.ids['T2'] ?? fail('Missing fixture payment');
+      final priorIncome = phase.ids['T1'] ?? fail('Missing confirmed funding');
+      completed(await sync.execute(descriptor));
+      final initial = _Wallet.open(path);
+      try {
+        expect(_observe(initial.wallet, {'T2': txid}), isEmpty);
+        expect(initial.wallet.balance().total.toSat(), 100000);
+      } finally {
+        initial.close();
+      }
+      Map<String, String> disk() => {
+        for (final suffix in _walletFiles)
+          if (File('$path$suffix').existsSync())
+            suffix: sha256
+                .convert(File('$path$suffix').readAsBytesSync())
+                .toString(),
+      };
+      final before = disk();
+      await fixture.requests();
+      await fixture.replaceMempoolAfterScans(0, [txid]);
+      final full = await fixture.pauseNextHistory();
+      final syncing = foregroundSync(
+        dir.path,
+        _PausedFixtureConnection(fixture.url),
+      ).execute(descriptor, discover: true, collectIncoming: true);
+      try {
+        await full.reached.timeout(const Duration(seconds: 5));
+        expect(_openWalletFiles(path), isEmpty);
+        expect(disk(), before);
+        await fixture.replaceMempoolAfterScans(0, []);
+      } finally {
+        await full.resume();
+        await syncing;
+      }
+      final result = completed(await syncing);
+      final reopened = _Wallet.open(path);
+      try {
+        expect(_observe(reopened.wallet, {'T2': txid}), isEmpty);
+        expect(reopened.wallet.balance().total.toSat(), 100000);
+      } finally {
+        reopened.close();
+      }
+      final incoming =
+          result.incomingTxids ?? fail('Missing incoming observation');
+      expect(incoming, {priorIncome});
+      final times = _mempoolTimes(path, txid);
+      expect(times.seen, isNotNull);
+      expect(times.evicted, times.seen);
+      expect(
+        (await fixture.requests()).counts['blockchain.headers.subscribe'],
+        2,
+      );
+    });
+
     for (final finalPresent in [true, false]) {
       test('detached scan uses the final mempool observation: '
           'present=$finalPresent', () async {
@@ -471,75 +550,212 @@ void main() {
     }
 
     test(
-      'detached scan uses the final replacement seen between scans',
+      'the second discovery request covers an index revealed by FULL',
       () async {
-        final phase = await fixture.load('S10-no-change', 0);
-        final funding = phase.ids['T1'] ?? fail('Missing funding transaction');
+        await fixture.load('S10-no-change', 0);
         completed(await sync.execute(descriptor));
-        final client = bdk.ElectrumClient(
-          url: fixture.url,
-          socks5: null,
-          timeout: 5,
-          retry: 0,
-          validateDomain: false,
-        );
-        addTearDown(client.dispose);
-        final input = (txId: funding, vout: 0);
-        final first = _replacementSpend(path, input, 90000);
-        final second = _replacementSpend(path, input, 89000);
-        String send(Uint8List raw) {
-          final tx = bdk.Transaction(transactionBytes: raw);
-          try {
-            final id = client.transactionBroadcast(tx: tx);
-            try {
-              return id.toString();
-            } finally {
-              id.dispose();
-            }
-          } finally {
-            tx.dispose();
-          }
+        final before = File(path).readAsBytesSync();
+        final original = _Wallet.open(path);
+        try {
+          if (Platform.isLinux) expect(_openWalletFiles(path), contains(path));
+          expect(
+            original.wallet.derivationIndex(
+              keychain: bdk.KeychainKind.external_,
+            ),
+            2,
+          );
+        } finally {
+          original.close();
         }
-
-        await fixture.exposeBroadcasts(true);
-        final original = send(first);
-        completed(await sync.execute(descriptor));
-        await fixture.exposeBroadcasts(false);
-        final replacement = send(second);
-        await fixture.replaceMempoolAfterScans(0, [original]);
-        final pause = await fixture.pauseNextHistory();
-        final syncing = foregroundSync(
+        await fixture.requests();
+        final phase = await fixture.load('unrevealed-mempool-payment', 0);
+        final txid = phase.ids['T4'] ?? fail('Missing payment to index five');
+        await fixture.replaceMempoolAfterScans(1, []);
+        final revealed = await fixture.pauseNextHistory(scan: 2);
+        final scanning = foregroundSync(
           dir.path,
           _PausedFixtureConnection(fixture.url),
         ).execute(descriptor, discover: true);
         try {
-          await pause.reached.timeout(const Duration(seconds: 5));
-          await fixture.replaceMempoolAfterScans(0, [replacement]);
+          await revealed.reached.timeout(const Duration(seconds: 5));
+          expect(_openWalletFiles(path), isEmpty);
+          expect(File(path).readAsBytesSync(), before);
         } finally {
-          await pause.resume();
-          await syncing;
+          await revealed.resume();
+          await scanning;
         }
-        completed(await syncing);
-        expect(_mempoolTimes(path, original).evicted, isNotNull);
-        expect(
-          _mempoolTimes(path, original).evicted,
-          _mempoolTimes(path, replacement).seen,
-          reason: 'The two requests use the same observation epoch',
-        );
-        final reopened = _Wallet.open(path);
+        completed(await scanning);
+        final read = _Wallet.open(path);
         try {
           expect(
-            _observe(reopened.wallet, {
-              'original': original,
-              'replacement': replacement,
-            }),
-            {'replacement': 'mempool'},
+            read.wallet.derivationIndex(keychain: bdk.KeychainKind.external_),
+            5,
           );
+          expect(_observe(read.wallet, {'T4': txid}), isEmpty);
         } finally {
-          reopened.close();
+          read.close();
         }
+        expect(File(path).readAsBytesSync(), isNot(before));
+        final times = _mempoolTimes(path, txid);
+        expect(times.seen, isNotNull);
+        expect(times.evicted, times.seen);
+        final requests = await fixture.requests();
+        expect(requests.counts['blockchain.headers.subscribe'], 2);
+        expect(requests.counts['blockchain.scripthash.get_history'], 107);
       },
     );
+
+    for (final delta in [false, true]) {
+      test(
+        'two engines with a delayed computed history response (delta=$delta)',
+        () async {
+          final phase = await fixture.load('S10-no-change', 0);
+          final txid = phase.ids['T2'] ?? fail('Missing mempool payment');
+          final basis =
+              completed(await sync.execute(descriptor)).revision ??
+              fail('Missing baseline revision');
+          final a = foregroundSync(
+            dir.path,
+            _PausedFixtureConnection(fixture.url),
+          );
+          final b = foregroundSync(
+            dir.path,
+            _PausedFixtureConnection(fixture.url),
+          );
+          await fixture.requests();
+          await fixture.replaceMempoolAfterScans(0, [txid]);
+          final script =
+              _walletScripts()['ext1'] ?? fail('Missing payment script');
+          final pause = await fixture.pauseNextHistory(
+            afterAnswer: true,
+            scriptHash: _scripthash(script),
+          );
+          final staleResponse = a.execute(descriptor);
+          late SyncCompletion intervening;
+          late FixturePhase finalPhase;
+          try {
+            await pause.reached.timeout(const Duration(seconds: 5));
+            finalPhase = await fixture.load(
+              delta ? 'S5-incoming-older-revealed' : 'S10-no-change',
+              delta ? 1 : 0,
+            );
+            intervening = completed(await b.execute(descriptor));
+            expect(
+              intervening.revision?.revision,
+              basis.revision + (delta ? 1 : 0),
+            );
+          } finally {
+            await pause.resume();
+            await staleResponse;
+          }
+          final result = completed(await staleResponse);
+          expect(result.revision?.revision, basis.revision + 1);
+          expect(
+            (await fixture.requests()).counts['blockchain.headers.subscribe'],
+            delta ? 3 : 2,
+          );
+          final read = _Wallet.open(path);
+          try {
+            expect(_observe(read.wallet, {'T2': txid}), {
+              'T2': delta ? finalPhase.truth['T2'] : 'mempool',
+            });
+          } finally {
+            read.close();
+          }
+        },
+      );
+    }
+
+    for (final finalPresent in [true, false]) {
+      test(
+        'detached scan uses the final replacement seen between scans (present=$finalPresent)',
+        () async {
+          final phase = await fixture.load('S10-no-change', 0);
+          final funding =
+              phase.ids['T1'] ?? fail('Missing funding transaction');
+          completed(await sync.execute(descriptor));
+          final client = bdk.ElectrumClient(
+            url: fixture.url,
+            socks5: null,
+            timeout: 5,
+            retry: 0,
+            validateDomain: false,
+          );
+          addTearDown(client.dispose);
+          final input = (txId: funding, vout: 0);
+          final first = _replacementSpend(path, input, 90000);
+          final second = _replacementSpend(path, input, 89000);
+          String send(Uint8List raw) {
+            final tx = bdk.Transaction(transactionBytes: raw);
+            try {
+              final id = client.transactionBroadcast(tx: tx);
+              try {
+                return id.toString();
+              } finally {
+                id.dispose();
+              }
+            } finally {
+              tx.dispose();
+            }
+          }
+
+          await fixture.exposeBroadcasts(true);
+          final original = send(first);
+          // Give the original an earlier real observation epoch without a
+          // sleep or reliance on how quickly the worker reaches the fixture.
+          final seeded = _Wallet.open(path);
+          final originalTx = bdk.Transaction(transactionBytes: first);
+          try {
+            seeded.wallet.applyUnconfirmedTxs(
+              unconfirmedTxs: [bdk.UnconfirmedTx(tx: originalTx, lastSeen: 1)],
+            );
+            seeded.wallet.persist(persister: seeded.persister);
+          } finally {
+            originalTx.dispose();
+            seeded.close();
+          }
+          await fixture.exposeBroadcasts(false);
+          final replacement = send(second);
+          await fixture.replaceMempoolAfterScans(0, [
+            finalPresent ? original : replacement,
+          ]);
+          final pause = await fixture.pauseNextHistory();
+          final syncing = foregroundSync(
+            dir.path,
+            _PausedFixtureConnection(fixture.url),
+          ).execute(descriptor, discover: true);
+          try {
+            await pause.reached.timeout(const Duration(seconds: 5));
+            await fixture.replaceMempoolAfterScans(
+              0,
+              finalPresent ? [replacement] : [],
+            );
+          } finally {
+            await pause.resume();
+            await syncing;
+          }
+          completed(await syncing);
+          expect(_mempoolTimes(path, original).evicted, isNotNull);
+          expect(
+            _mempoolTimes(path, original).evicted,
+            _mempoolTimes(path, replacement).seen,
+            reason: 'The two requests use the same observation epoch',
+          );
+          final reopened = _Wallet.open(path);
+          try {
+            expect(
+              _observe(reopened.wallet, {
+                'original': original,
+                'replacement': replacement,
+              }),
+              finalPresent ? {'replacement': 'mempool'} : isEmpty,
+            );
+          } finally {
+            reopened.close();
+          }
+        },
+      );
+    }
 
     test(
       'same receive during fetch preserves the stamp and skips refetch',
@@ -1353,7 +1569,7 @@ void main() {
     );
 
     test(
-      'disconnected BDK updates invalidate the revision and refetch once',
+      'the revealed request connects after a large tip advance during FULL',
       () async {
         sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
         await fixture.load('S10-no-change', 0);
@@ -1369,9 +1585,8 @@ void main() {
         final syncing = sync.execute(descriptor, discover: true);
         try {
           await pause.reached.timeout(const Duration(seconds: 5));
-          // The first scan already fixed its tip. Move the second scan's
-          // eight-block suffix entirely past it: both requests share the
-          // older checkpoint, but the second cannot connect to the staged tip.
+          // The second scan is based on the first scan's checkpoint, even
+          // when the server's eight-block suffix no longer contains it.
           for (var i = 0; i < 9; i++) {
             await fixture.advanceTip();
           }
@@ -1381,9 +1596,8 @@ void main() {
         final completion = completed(await syncing);
         expect(
           completion.revision?.revision,
-          before.revision + 2,
-          reason:
-              'one invalidation, then exactly one successful native persist',
+          before.revision + 1,
+          reason: 'one persist with no rejected update or refetch',
         );
         final after = revisions.record(descriptor.key);
         expect(after?.state.stamp, completion.revision);
@@ -1391,10 +1605,79 @@ void main() {
         expect(after?.intent, isNull);
         expect(
           (await fixture.requests()).counts['blockchain.headers.subscribe'],
-          4,
+          2,
         );
       },
     );
+
+    for (final refetchFails in [false, true]) {
+      test(
+        'native checkpoint divergence rejects commit before bounded refetch (failure=$refetchFails)',
+        () async {
+          await fixture.load('S10-no-change', 0);
+          final before =
+              completed(await sync.execute(descriptor)).revision ??
+              fail('Missing baseline revision');
+          final revisions = RevisionStoreDatasource.openExisting(
+            revisionStorePath(dir.path),
+          );
+          addTearDown(revisions.close);
+          final other = await ElectrumFixture.start(_walletScripts());
+          addTearDown(other.close);
+          await other.load('S10-no-change', 0);
+          await other.advanceTip();
+          for (var i = 0; i < 10; i++) {
+            await fixture.advanceTip();
+          }
+          await fixture.requests();
+          final pause = await fixture.pauseNextHistory();
+          final syncing = foregroundSync(
+            dir.path,
+            _PausedFixtureConnection(fixture.url),
+          ).execute(descriptor, discover: true);
+          late Uint8List externallyCommitted;
+          try {
+            await pause.reached.timeout(const Duration(seconds: 5));
+            // Deliberate fault injection: change the native checkpoint without
+            // updating the app revision, as an out-of-band store write would.
+            final lock = switch (WriterLock.acquire(dir.path, descriptor.key)) {
+              Ok(:final value) => value,
+              Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
+            };
+            try {
+              _scan(other, path, cached: false);
+            } finally {
+              lock.release();
+            }
+            externallyCommitted = File(path).readAsBytesSync();
+            expect(revisions.record(descriptor.key)?.state.stamp, before);
+            if (refetchFails) await fixture.failHistoriesAfter(104);
+          } finally {
+            await pause.resume();
+            await syncing;
+            if (refetchFails) await fixture.failHistoriesAfter(null);
+          }
+          final after =
+              revisions.record(descriptor.key) ?? fail('Missing revision');
+          if (refetchFails) {
+            expect(await syncing, isA<Err<SyncCompletion, SyncFailure>>());
+            expect(after.state.stamp.revision, before.revision + 1);
+            expect(after.state.syncFailed, isTrue);
+            expect(File(path).readAsBytesSync(), externallyCommitted);
+          } else {
+            final completion = completed(await syncing);
+            expect(after.state.stamp, completion.revision);
+            expect(after.state.stamp.revision, before.revision + 2);
+            expect(after.state.syncFailed, isFalse);
+          }
+          expect(after.intent, isNull);
+          expect(
+            (await fixture.requests()).counts['blockchain.headers.subscribe'],
+            refetchFails ? 3 : 4,
+          );
+        },
+      );
+    }
 
     for (final scenario in electrumFixtureScenarios) {
       test('first scan then routine/discovery parity: $scenario', () async {

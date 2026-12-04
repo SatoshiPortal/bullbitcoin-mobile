@@ -188,6 +188,7 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/lwk.dart' as lwk;
 Object persist(bdk.Wallet wallet) => wallet.persist;
 Object update(bdk.WalletInterface wallet) => wallet.applyUpdate;
+Object evict(bdk.WalletInterface wallet) => wallet.applyEvictedTxs;
 final load = bdk.Wallet.load;
 final init = lwk.Wallet.init;
 Object sync(lwk.Wallet wallet) => wallet.sync_;
@@ -195,6 +196,7 @@ Object sync(lwk.Wallet wallet) => wallet.sync_;
       for (final symbol in [
         'Wallet.persist',
         'WalletInterface.applyUpdate',
+        'WalletInterface.applyEvictedTxs',
         'Wallet.load',
         'Wallet.init',
         'Wallet.sync_',
