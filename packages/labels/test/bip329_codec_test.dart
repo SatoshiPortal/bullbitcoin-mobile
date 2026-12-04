@@ -88,6 +88,93 @@ void main() {
       },
     );
 
+    test('a frozen labelled output keeps its text and its own origin', () {
+      final jsonl = codec.encode(
+        [
+          LabelEntity(
+            id: 1,
+            type: LabelType.output,
+            reference: ref,
+            label: 'rent',
+            origin: bip329Origin,
+          ),
+        ],
+        frozen: [(walletId: walletId, txId: txId, vout: 0)],
+      );
+      final record = lines(jsonl).single;
+      expect(record['label'], 'rent');
+      expect(record['spendable'], false);
+      expect(record['origin'], bip329Origin);
+      // The freeze rides on the labelled record: no duplicate marker.
+      expect(codec.decode(jsonl).frozen, [
+        (walletId: walletId, txId: txId, vout: 0),
+      ]);
+    });
+    test('a freeze of another wallet never moves the label', () {
+      const other = 'wpkh([11111111/84h/1h/0h])';
+      final jsonl = codec.encode(
+        [
+          LabelEntity(
+            id: 1,
+            type: LabelType.output,
+            reference: ref,
+            label: 'rent',
+            origin: bip329Origin,
+          ),
+        ],
+        frozen: [(walletId: other, txId: txId, vout: 0)],
+      );
+      final records = lines(jsonl);
+      expect(records, hasLength(2));
+      expect(records[0]['label'], 'rent');
+      expect(records[0]['origin'], bip329Origin);
+      // Another wallet's freeze does not mark this label's output frozen.
+      expect(records[0]['spendable'], isNull);
+      expect(records[1]['label'], '');
+      expect(records[1]['origin'], '[11111111/84h/1h/0h]');
+      expect(records[1]['spendable'], false);
+      // The text stays on the wallet that annotated it; only the other
+      // wallet's freeze comes back.
+      final decoded = codec.decode(jsonl);
+      expect(decoded.labels.single.origin, bip329Origin);
+      expect(decoded.frozen, [
+        (walletId: 'wpkh([11111111/84h/1h/0h])', txId: txId, vout: 0),
+      ]);
+    });
+    test('two labelled attributions keep their own freeze state', () {
+      const otherOrigin = '[11111111/84h/1h/0h]';
+      const otherWallet = 'wpkh([11111111/84h/1h/0h])';
+      final jsonl = codec.encode(
+        [
+          LabelEntity(
+            id: 1,
+            type: LabelType.output,
+            reference: ref,
+            label: 'rent',
+            origin: bip329Origin,
+          ),
+          LabelEntity(
+            id: 2,
+            type: LabelType.output,
+            reference: ref,
+            label: 'rent',
+            origin: otherOrigin,
+          ),
+        ],
+        frozen: [(walletId: otherWallet, txId: txId, vout: 0)],
+      );
+      final records = lines(jsonl);
+      expect(records, hasLength(2));
+      expect(records[0]['spendable'], isNull);
+      expect(records[1]['spendable'], false);
+      final decoded = codec.decode(jsonl);
+      expect(decoded.labels, hasLength(2));
+      expect(decoded.labels.map((label) => label.origin).toSet(), {
+        bip329Origin,
+        otherOrigin,
+      });
+      expect(decoded.frozen, [(walletId: otherWallet, txId: txId, vout: 0)]);
+    });
     test('origin is omitted when it would not round-trip (Liquid-testnet)', () {
       // [fp/84h/1h/0h] can't disambiguate Liquid-testnet from Bitcoin-testnet,
       // so emitting it would re-import as the wrong wallet. Emit none instead.

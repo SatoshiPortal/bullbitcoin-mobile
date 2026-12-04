@@ -138,6 +138,45 @@ void main() {
       isA<Err<LabelsSnapshot, LabelFailure>>(),
     );
   });
+  test('restores the same label for two origins', () async {
+    final restore = LabelBackupScope(
+      groupId: 'group',
+      bitcoinWalletIds: [_bitcoin, _other],
+      liquidWalletIds: const [],
+      allWalletIds: [_bitcoin, _other],
+    );
+    final snapshot = LabelsSnapshot(
+      records: [
+        for (final wallet in [_bitcoin, _other])
+          BackupLabelRecord(
+            chain: BackupLabelChain.bitcoin,
+            type: BackupLabelType.output,
+            ref: '$_tx:0',
+            label: 'rent',
+            walletId: wallet,
+          ),
+      ],
+      unattributedCount: 0,
+      skippedCount: 0,
+    );
+    final backup = _ok(await adapter.preview(restore, snapshot));
+    final first = _ok(await adapter.apply(restore, backup, choices));
+    expect(first.labelsApplied, 2);
+    expect(
+      (await db.select(db.labelsTable).get()).map(
+        (row) => (row.label, row.reference, row.origin),
+      ),
+      unorderedEquals([
+        ('rent', '$_tx:0', _bitcoin),
+        ('rent', '$_tx:0', _other),
+      ]),
+    );
+    // The same plan again finds both rows and writes nothing.
+    final replay = _ok(await adapter.apply(restore, backup, choices));
+    expect(replay.labelsApplied, 0);
+    expect(replay.labelsUnchanged, 2);
+    expect(await db.select(db.labelsTable).get(), hasLength(2));
+  });
   test('emits change hints for label and freeze writes', () async {
     await db.select(db.labelsTable).get();
     final labelChange = adapter.changes.first;
@@ -165,6 +204,30 @@ void main() {
     expect(await db.select(db.labelsTable).get(), hasLength(1));
     expect(freezes.checked, isEmpty);
     expect(await frozen(), isEmpty);
+  });
+
+  test('rejects reserved labels after sanitizing and leaves foreign SQL rows intact', () async {
+    await addLabel('existing', _tx, wallet: _other);
+    final preview = await plan([
+      _label(' s\u0000waps ', _tx),
+      _label('existing', _tx),
+      _label('unknown wallet', _tx, wallet: _other),
+    ]);
+
+    final report = _ok(await adapter.apply(group, preview, choices));
+    // The same text and reference under another attribution is a distinct
+    // row: the backup adds its own and leaves the foreign one untouched.
+    expect(report.labelsApplied, 1);
+    expect(report.labelsRejected, {
+      LabelRejection.reservedLabel: 1,
+      LabelRejection.notOwned: 1,
+    });
+    expect(
+      (await db.select(db.labelsTable).get()).map(
+        (row) => (row.label, row.origin),
+      ),
+      unorderedEquals([('existing', _other), ('existing', _bitcoin)]),
+    );
   });
 
   test(
