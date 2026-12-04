@@ -91,13 +91,11 @@ class LabelsFreezeStore extends DatabaseAccessor<GeneratedDatabase>
                         label.spendable.equals(false),
                   ))
                   .get();
-          if (stored.isEmpty) throw StateError('Freeze not stored');
+          if (stored.isEmpty) throw const _FreezeNotStored();
         }
       });
       return const Ok(null);
     } on Exception {
-      return const Err(SyncStorageFailure());
-    } on StateError {
       return const Err(SyncStorageFailure());
     }
   }
@@ -173,4 +171,8 @@ class LabelsFreezeStore extends DatabaseAccessor<GeneratedDatabase>
     if (vout < 0) throw const FormatException('Negative frozen output index');
     return (txId: parts[0], vout: vout);
   }
+}
+
+final class _FreezeNotStored implements Exception {
+  const _FreezeNotStored();
 }
