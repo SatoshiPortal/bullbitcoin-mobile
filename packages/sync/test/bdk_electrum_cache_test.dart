@@ -666,9 +666,13 @@ void main() {
       );
     }
 
-    for (final finalPresent in [true, false]) {
+    for (final (finalPresent, initiallyConfirmed) in [
+      (true, false),
+      (false, false),
+      (false, true),
+    ]) {
       test(
-        'detached scan uses the final replacement seen between scans (present=$finalPresent)',
+        'detached scan uses the final replacement seen between scans (present=$finalPresent, confirmed=$initiallyConfirmed)',
         () async {
           final phase = await fixture.load('S10-no-change', 0);
           final funding =
@@ -701,18 +705,35 @@ void main() {
 
           await fixture.exposeBroadcasts(true);
           final original = send(first);
-          // Give the original an earlier real observation epoch without a
-          // sleep or reliance on how quickly the worker reaches the fixture.
-          final seeded = _Wallet.open(path);
-          final originalTx = bdk.Transaction(transactionBytes: first);
-          try {
-            seeded.wallet.applyUnconfirmedTxs(
-              unconfirmedTxs: [bdk.UnconfirmedTx(tx: originalTx, lastSeen: 1)],
-            );
-            seeded.wallet.persist(persister: seeded.persister);
-          } finally {
-            originalTx.dispose();
-            seeded.close();
+          if (initiallyConfirmed) {
+            await fixture.confirmBroadcast(original);
+            completed(await sync.execute(descriptor));
+            final stored = _Wallet.open(path);
+            try {
+              expect(
+                _observe(stored.wallet, {'original': original})['original'],
+                startsWith('confirmed@'),
+              );
+            } finally {
+              stored.close();
+            }
+            await fixture.reorgTip();
+          } else {
+            // Seed an earlier observation epoch without relying on clock
+            // movement between fixture calls.
+            final seeded = _Wallet.open(path);
+            final originalTx = bdk.Transaction(transactionBytes: first);
+            try {
+              seeded.wallet.applyUnconfirmedTxs(
+                unconfirmedTxs: [
+                  bdk.UnconfirmedTx(tx: originalTx, lastSeen: 1),
+                ],
+              );
+              seeded.wallet.persist(persister: seeded.persister);
+            } finally {
+              originalTx.dispose();
+              seeded.close();
+            }
           }
           await fixture.exposeBroadcasts(false);
           final replacement = send(second);
