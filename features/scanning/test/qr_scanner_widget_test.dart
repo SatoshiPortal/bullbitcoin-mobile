@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
@@ -7,6 +10,30 @@ import 'package:scanning/scanning.dart';
 import 'package:scanning/src/qr_viewfinder.dart';
 
 const _acquire = Duration(milliseconds: 400);
+final _captureKey = GlobalKey();
+
+/// The pixels (RGBA) in a square of [half] px around the screen centre.
+Future<List<int>> _centrePixels(WidgetTester tester, {int half = 24}) async {
+  late List<int> out;
+  await tester.runAsync(() async {
+    final boundary =
+        _captureKey.currentContext?.findRenderObject() as RenderRepaintBoundary;
+    final image = await boundary.toImage();
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final bytes = data?.buffer.asUint8List() ?? Uint8List(0);
+    final cx = image.width ~/ 2;
+    final cy = image.height ~/ 2;
+    out = [
+      for (var y = cy - half; y < cy + half; y++)
+        for (var x = cx - half; x < cx + half; x++)
+          ...bytes.sublist(
+            (y * image.width + x) * 4,
+            (y * image.width + x) * 4 + 4,
+          ),
+    ];
+  });
+  return out;
+}
 
 Future<List<String>> _pump(
   WidgetTester tester, {
@@ -43,7 +70,12 @@ Future<List<String>> _pump(
         data: MediaQuery.of(context).copyWith(disableAnimations: reducedMotion),
         child: child ?? const SizedBox(),
       ),
-      home: Scaffold(body: QrScannerWidget(onScanned: scans.add)),
+      home: Scaffold(
+        body: RepaintBoundary(
+          key: _captureKey,
+          child: QrScannerWidget(onScanned: scans.add),
+        ),
+      ),
     ),
   );
   await tester.pump();
@@ -180,6 +212,29 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    testWidgets('the reticle does not move while searching', (tester) async {
+      await _pump(tester);
+      await tester.pump();
+      final first = await _centrePixels(tester);
+      await _play(tester, const Duration(seconds: 1));
+      final second = await _centrePixels(tester);
+      expect(second, first);
+      // And it is really drawn: the area is not a flat colour.
+      expect(first.toSet().length, greaterThan(8));
+    });
+
+    testWidgets('the centre dot turns green at once on lock', (tester) async {
+      await _pump(tester);
+      await tester.pump();
+      final before = await _centrePixels(tester, half: 1);
+      expect(before[0], greaterThan(before[1]));
+
+      _scan(tester, 'bitcoin:abc');
+      await tester.pump(const Duration(milliseconds: 16));
+      final after = await _centrePixels(tester, half: 1);
+      expect(after[1], greaterThan(after[0]));
     });
 
     testWidgets('a settled viewfinder paints nothing', (tester) async {
