@@ -738,12 +738,13 @@ SpendOptionsNext _ready(SpendOptionsReady state, SpendOptionsEvent event) {
       return SpendOptionsNext(state.copyWith(payjoin: enabled));
     case SpendCoinsRequested():
       return switch (state.coins) {
-        SpendCoinsNotLoaded() || SpendCoinsUnavailable() => SpendOptionsNext(
+        SpendCoinsNotLoaded() ||
+        SpendCoinsUnavailable() ||
+        SpendCoinsLoaded() => SpendOptionsNext(
           state.copyWith(coins: const SpendCoinsLoading()),
           [SpendLoadCoins(state.walletId)],
         ),
-        SpendCoinsLoading() ||
-        SpendCoinsLoaded() => SpendOptionsNext.stay(state),
+        SpendCoinsLoading() => SpendOptionsNext.stay(state),
       };
     case SpendCoinsRead(:final coins):
       if (state.coins is! SpendCoinsLoading) {

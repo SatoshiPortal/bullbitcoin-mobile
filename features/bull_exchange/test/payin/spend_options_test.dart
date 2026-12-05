@@ -34,6 +34,14 @@ final _frozen = BitcoinCoin(
   confirmations: 3,
   frozen: true,
 );
+final _replacementCoin = BitcoinCoin(
+  outpoint: (txId: 'c3', vout: 0),
+  amountSat: BigInt.from(60000),
+  scriptPubkey: Uint8List(0),
+  address: 'bc1qreplacement',
+  keychain: Keychain.external,
+  confirmations: 3,
+);
 
 const _ready = SpendOptionsReady(walletId: 'w1', fees: _fees);
 const _targeted = SpendOptionsReady(
@@ -361,19 +369,51 @@ void main() {
   });
 
   group('coins', () {
-    test(
-      'opening the selection reads the coins once; frozen ones are hidden',
-      () {
-        final next = transitionSpendOptions(
-          _ready,
-          const SpendCoinsRequested(),
-        );
-        expect(next.effects, [const SpendLoadCoins('w1')]);
-        final loaded = _apply(next.state, SpendCoinsRead([_coin, _frozen]));
-        expect((loaded as SpendOptionsReady).coins, SpendCoinsLoaded([_coin]));
-        expect(_apply(loaded, const SpendCoinsRequested()), loaded);
-      },
-    );
+    test('reopening the selection reads fresh candidates and reprices the new pick', () {
+      final next = transitionSpendOptions(
+        _targeted,
+        const SpendCoinsRequested(),
+      );
+      expect(next.effects, [const SpendLoadCoins('w1')]);
+      final loaded = _apply(next.state, SpendCoinsRead([_coin, _frozen]));
+      expect((loaded as SpendOptionsReady).coins, SpendCoinsLoaded([_coin]));
+      final selected = _apply(loaded, SpendCoinsPicked([_coin]));
+
+      final reopened = transitionSpendOptions(
+        selected,
+        const SpendCoinsRequested(),
+      );
+      expect(reopened.effects, [const SpendLoadCoins('w1')]);
+      final loading = reopened.state as SpendOptionsReady;
+      expect(loading.coins, const SpendCoinsLoading());
+      final duplicate = transitionSpendOptions(
+        loading,
+        const SpendCoinsRequested(),
+      );
+      expect(duplicate.state, same(loading));
+      expect(duplicate.effects, isEmpty);
+
+      final refreshed = _apply(
+        loading,
+        SpendCoinsRead([_replacementCoin, _frozen]),
+      );
+      expect(
+        (refreshed as SpendOptionsReady).coins,
+        SpendCoinsLoaded([_replacementCoin]),
+      );
+      final picked = transitionSpendOptions(
+        refreshed,
+        SpendCoinsPicked([_replacementCoin]),
+      );
+      expect(
+        picked.effects.single,
+        isA<SpendPreviewPresets>().having(
+          (effect) => effect.shape.coins,
+          'coins',
+          {_replacementCoin.outpoint},
+        ),
+      );
+    });
 
     test('a failed read is its own state and can be asked again', () {
       final failed = _apply(_coinsLoading, const SpendCoinsRead(null));
