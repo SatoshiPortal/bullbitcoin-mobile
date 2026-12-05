@@ -156,7 +156,6 @@ final class SyncAddressRepository implements WalletAddressRepository {
     // Read all three from the same publication before attaching labels.
     final history = wallet.history.now;
     final book = wallet.addresses.book.now;
-    final coins = wallet.coins.all.now;
     final ChainTransactionList transactions;
     switch (history) {
       case WalletTransactions(
@@ -176,8 +175,13 @@ final class SyncAddressRepository implements WalletAddressRepository {
       case WalletAddresses(:final failure):
         return Err(_unavailable(failure ?? const SyncBusyFailure()));
     }
+    // Address usage historically reports an incomplete history before a
+    // coin read failure. Keep that priority when unwrapping the inputs.
+    if (transactions.any((transaction) => transaction.feeSat == null)) {
+      return Err(_unavailable(const SyncNeedsRepairFailure()));
+    }
     final CoinList allCoins;
-    switch (coins) {
+    switch (wallet.coins.all.now) {
       case WalletCoins(
         status: ValueStatus.ready || ValueStatus.stale,
         data: final data?,

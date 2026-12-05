@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:address_view/address_view.dart';
@@ -9,7 +10,19 @@ import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 
+import '../../../packages/sync/test/support/native_funding.dart'
+    show fundBitcoinNativeStore;
+import '../../../test/core_test/wallet/support/sync_spend_fixture.dart';
+import '../../../test/core_test/wallet/support/wallet_model.dart';
+
 class _Labels extends Mock implements Labels {}
+
+class _Catalog extends Mock implements WalletCatalogPort {}
+
+// Published BIP84 account xpub, with no private fixture material.
+const _xpub =
+    'tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39y'
+    'BA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M';
 
 void main() {
   const network = BitcoinNetwork.testnet;
@@ -90,6 +103,57 @@ void main() {
     );
     expect(wallet.addresses.book.now.status, ValueStatus.unavailable);
   });
+
+  test(
+    'an unknown history fee takes priority over unavailable coins',
+    () async {
+      const model = PublicBdkWalletModel(
+        id: 'address-view-fee:regtest',
+        network: BitcoinNetwork.regtest,
+        externalDescriptor: 'wpkh($_xpub/0/*)',
+        internalDescriptor: 'wpkh($_xpub/1/*)',
+      );
+      final directory = await Directory.systemTemp.createTemp('address-fee-');
+      addTearDown(() => directory.delete(recursive: true));
+      final fixture = await SyncSpendFixture.open(directory.path, model);
+      addTearDown(fixture.close);
+      expect(
+        await fixture.runtime.receive(fixture.key),
+        isA<Ok<({String address, int index}), SyncFailure>>(),
+      );
+      await fixture.close();
+      fundBitcoinNativeStore(directory.path, fixture.descriptor);
+
+      final catalog = _Catalog();
+      when(() => catalog.find(fixture.key))
+          .thenAnswer((_) async => Ok(fixture.descriptor));
+      when(catalog.list).thenAnswer((_) async => Ok([fixture.descriptor]));
+      final owner = Sync.foreground(
+        documentsDirectory: directory.path,
+        catalog: catalog,
+        reservedAddresses: const NoReservedAddresses(),
+        freezes: MemoryFreezeStore()..failure = const SyncStorageFailure(),
+        inputReservations: NoInputReservations(),
+        connections: const NoConnections(),
+      );
+      addTearDown(owner.close);
+      final wallet = switch (await owner.wallet(fixture.key)) {
+        Ok(:final value) => value,
+        Err(:final failure) => fail(failure.logCode),
+      };
+      expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
+      expect(wallet.history.now.status, ValueStatus.ready);
+      expect(wallet.history.now.data?.single.feeSat, isNull);
+      expect(wallet.history.now.data, hasLength(1));
+      expect(wallet.addresses.book.now.data?.receive, isNotEmpty);
+      expect(wallet.coins.all.now.status, ValueStatus.unavailable);
+      expect(wallet.coins.all.now.failure, isA<SyncStorageFailure>());
+      expect(
+        await repository(wallet).list(fixture.key, change: false),
+        _unavailable<List<WalletAddress>>(const SyncNeedsRepairFailure()),
+      );
+    },
+  );
 }
 
 Matcher _unavailable<T>(SyncFailure failure) =>
