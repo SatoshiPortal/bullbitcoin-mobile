@@ -660,10 +660,17 @@ final class WalletProjections {
     unawaited(
       _trackRead(_source.derive(key, keychain, index)).then((result) {
         slot.deriving.remove(id);
-        if (_closed ||
-            slot.epoch != epoch ||
-            !_grantIsCurrent(slot) ||
-            slot.snapshot?.revision.generation != generation) {
+        if (_closed || !_grantIsCurrent(slot)) return;
+        final current = slot.snapshot;
+        if (current == null) return;
+        final currentGeneration = current.revision.generation;
+        if (slot.epoch != epoch || currentGeneration != generation) {
+          // The current publication may have requested this address while
+          // the old derivation still held its deduplication entry.
+          if (slot.requested.contains((currentGeneration, keychain, index)) &&
+              current.addresses.at(index, keychain) == null) {
+            _derive(key, currentGeneration, keychain, index);
+          }
           return;
         }
         switch (result) {
