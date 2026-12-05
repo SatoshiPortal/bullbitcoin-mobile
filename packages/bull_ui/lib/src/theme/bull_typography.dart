@@ -93,6 +93,58 @@ class BullTypography extends ThemeExtension<BullTypography> {
     ),
   );
 
+  /// The "Field Manual" redesign preset (marketing prototype, Dec 2026).
+  ///
+  /// Bebas Neue carries the three largest roles as condensed display type, and
+  /// Golos Text carries the rest. `height` is the line-height multiplier. The
+  /// prototype's 9.5–11 px labels are raised to the scale's 12 px floor, which
+  /// the design system keeps over the prototype.
+  static const fieldManual = BullTypography(
+    display: TextStyle(
+      fontFamily: brandFamily,
+      fontSize: 60,
+      height: 0.95,
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0.5,
+    ),
+    headline: TextStyle(
+      fontFamily: brandFamily,
+      fontSize: 40,
+      height: 0.95,
+      fontWeight: FontWeight.w400,
+    ),
+    title: TextStyle(
+      fontFamily: brandFamily,
+      fontSize: 30,
+      height: 1.0,
+      fontWeight: FontWeight.w400,
+    ),
+    subtitle: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 16,
+      height: 1.4,
+      fontWeight: FontWeight.w500,
+    ),
+    body: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 15,
+      height: 1.4,
+      fontWeight: FontWeight.w400,
+    ),
+    label: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      height: 1.4,
+      fontWeight: FontWeight.w500,
+    ),
+    caption: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 12,
+      height: 1.4,
+      fontWeight: FontWeight.w400,
+    ),
+  );
+
   /// Resolves the scale once at the theme boundary, before projecting it.
   ///
   /// Material must not fill missing properties from slot-specific defaults:

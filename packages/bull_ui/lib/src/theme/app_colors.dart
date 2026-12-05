@@ -241,4 +241,118 @@ class AppColors {
     shimmerBase: Color(0xFF3C3C3E),
     shimmerHighlight: Color(0xFF48484A),
   );
+
+  /// The "Field Manual" redesign preset (marketing prototype, Dec 2026).
+  ///
+  /// An opt-in palette: the app keeps [light] and [dark] as its live palettes.
+  /// Every field the prototype does not name is interpolated or contrast-adjusted
+  /// from the preset's core roles and marked `// derived`.
+  static const fieldManualLight = AppColors(
+    primary: Color(0xFFC50909),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryFixed: Color(0xFFC50909),
+    onPrimaryFixed: Color(0xFFFFFFFF),
+    secondary: Color(0xFF15171C),
+    onSecondary: Color(0xFFF5F4F0),
+    secondaryFixed: Color(0xFF15171C),
+    secondaryFixedDim: Color(0xFFBDB9AE),
+    onSecondaryFixed: Color(0xFFF5F4F0),
+    tertiary: Color(0xFFFFCC00),
+    onTertiary: Color(0xFFFF9500),
+    tertiaryContainer: Color(0xFFFFF4E6),
+    bitcoinOrange: Color(0xFFF7931A),
+    actionButton: Color(0xFF15171C),
+    onActionButton: Color(0xFFF5F4F0),
+    banner: Color(0xFF15171C),
+    onBanner: Color(0xFFF5F4F0),
+    bannerBorder: Color(0x00000000),
+    cardBorder: Color(0x00000000),
+    homeHeaderBackground: Color(0xFF15171C),
+    walletCardBackground: Color(0xFFEBE9E3),
+    background: Color(0xFFF5F4F0),
+    surface: Color(0xFFEBE9E3),
+    surfaceContainer: Color(0xFFEBE9E3),
+    surfaceContainerHighest: Color(0xFFDDD9D0), // derived
+    surfaceBright: Color(0xFFFFFFFF),
+    onSurface: Color(0xFF15171C),
+    onSurfaceVariant: Color(0xFF6B6C70),
+    inverseSurface: Color(0xFF15171C),
+    cardBackground: Color(0xFFEBE9E3),
+    text: Color(0xFF15171C),
+    textMuted: Color(0xFF6B6C70),
+    border: Color(0xFFBDB9AE),
+    outline: Color(0xFFBDB9AE),
+    outlineVariant: Color(0xFFD8D5CC),
+    error: Color(0xFFC50909),
+    onError: Color(0xFFFFFFFF),
+    errorContainer: Color(0xFFF6E2DF),
+    success: Color(0xFF1D7A45),
+    onSuccess: Color(0xFFFFFFFF),
+    warning: Color(0xFFA65F00),
+    warningContainer: Color(0xFFF8ECD6),
+    info: Color(0xFF1F4FB8),
+    scrim: Color(0x260E0F12),
+    overlay: Color(0x800E0F12),
+    transparent: Color(0x00000000),
+    surfaceFixed: Color(0xFFF5F4F0),
+    onSurfaceFixed: Color(0xFF15171C),
+    shimmerBase: Color(0xFFE0DDD5), // derived
+    shimmerHighlight: Color(0xFFF5F4F0),
+  );
+
+  /// The dark side of the "Field Manual" preset (marketing prototype, Dec 2026).
+  ///
+  /// See [fieldManualLight] for how the prototype's missing roles are derived.
+  static const fieldManualDark = AppColors(
+    primary: Color(0xFFC50909),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryFixed: Color(0xFFC50909),
+    onPrimaryFixed: Color(0xFFFFFFFF),
+    secondary: Color(0xFFF5F4F0),
+    onSecondary: Color(0xFF15171C),
+    secondaryFixed: Color(0xFF15171C),
+    secondaryFixedDim: Color(0xFF44464D),
+    onSecondaryFixed: Color(0xFFF5F4F0),
+    tertiary: Color(0xFFFFCC00),
+    onTertiary: Color(0xFFFF9F0A),
+    tertiaryContainer: Color(0xFF3D2D00),
+    bitcoinOrange: Color(0xFFF7931A),
+    actionButton: Color(0xFFF5F4F0),
+    onActionButton: Color(0xFF15171C),
+    banner: Color(0xFFF5F4F0),
+    onBanner: Color(0xFF15171C),
+    bannerBorder: Color(0x00000000),
+    cardBorder: Color(0x00000000),
+    homeHeaderBackground: Color(0xFF15171C),
+    walletCardBackground: Color(0xFF1B1D22),
+    background: Color(0xFF0E0F12),
+    surface: Color(0xFF1B1D22),
+    surfaceContainer: Color(0xFF1B1D22),
+    surfaceContainerHighest: Color(0xFF25272D), // derived
+    surfaceBright: Color(0xFF15171C),
+    onSurface: Color(0xFFF5F4F0),
+    onSurfaceVariant: Color(0xFF95958F),
+    inverseSurface: Color(0xFFF5F4F0),
+    cardBackground: Color(0xFF1B1D22),
+    text: Color(0xFFF5F4F0),
+    textMuted: Color(0xFF95958F),
+    border: Color(0xFF44464D),
+    outline: Color(0xFF44464D),
+    outlineVariant: Color(0xFF2B2D33),
+    error: Color(0xFFE0302A),
+    onError: Color(0xFFFFFFFF),
+    errorContainer: Color(0xFF3A1212),
+    success: Color(0xFF4CC27A),
+    onSuccess: Color(0xFF15171C),
+    warning: Color(0xFFE39B2E),
+    warningContainer: Color(0xFF33270F),
+    info: Color(0xFF5B8DEF), // derived for contrast
+    scrim: Color(0x260E0F12),
+    overlay: Color(0x80000000),
+    transparent: Color(0x00000000),
+    surfaceFixed: Color(0xFFFFFFFF),
+    onSurfaceFixed: Color(0xFF15171C),
+    shimmerBase: Color(0xFF25272D), // derived
+    shimmerHighlight: Color(0xFF2E3037), // derived
+  );
 }

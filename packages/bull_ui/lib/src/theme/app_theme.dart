@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controls/bull_switch.dart';
 import 'app_colors.dart';
 import 'bull_header_style.dart';
+import 'bull_palette.dart';
 import 'bull_shapes.dart';
 import 'bull_theme.dart';
 import 'bull_typography.dart';
@@ -66,16 +67,29 @@ class AppTheme {
   static const typography = BullTypography.standard;
   static const headerStyle = BullHeaderStyle.standard;
 
-  static ThemeData themeData(AppThemeType themeType) {
-    final colors = themeType == AppThemeType.dark
-        ? AppColors.dark
-        : AppColors.light;
+  /// [themeType]'s Material theme.
+  ///
+  /// Every token defaults to Bull's live values, so `themeData(type)` is the app's theme; pass [palette], [typography], [shapes] or [headerStyle] to build a preset instead.
+  static ThemeData themeData(
+    AppThemeType themeType, {
+    AppColors? palette,
+    BullTypography? typography,
+    BullShapes? shapes,
+    BullHeaderStyle? headerStyle,
+  }) {
+    final colors =
+        palette ??
+        (themeType == AppThemeType.dark ? AppColors.dark : AppColors.light);
     final brightness = themeType == AppThemeType.dark
         ? Brightness.dark
         : Brightness.light;
 
     final bullTheme = _bullThemeFrom(colors);
-    final typography = AppTheme.typography.resolved(colors.text);
+    final resolvedTypography = (typography ?? AppTheme.typography).resolved(
+      colors.text,
+    );
+    final resolvedShapes = shapes ?? AppTheme.shapes;
+    final resolvedHeaderStyle = headerStyle ?? AppTheme.headerStyle;
 
     return ThemeData(
       useMaterial3: true,
@@ -98,7 +112,7 @@ class AppTheme {
         constraints: const BoxConstraints(minWidth: double.infinity),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(shapes.sheet),
+            top: Radius.circular(resolvedShapes.sheet),
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -115,7 +129,7 @@ class AppTheme {
         fillColor: colors.surface,
         border: WidgetStateInputBorder.resolveWith(
           (states) => OutlineInputBorder(
-            borderRadius: BorderRadius.circular(shapes.input),
+            borderRadius: BorderRadius.circular(resolvedShapes.input),
             borderSide: BorderSide(
               color: states.contains(WidgetState.error)
                   ? colors.error
@@ -127,9 +141,10 @@ class AppTheme {
       extensions: bullUiExtensions(
         colors: bullTheme,
         brightness: brightness,
-        shapes: shapes,
-        typography: typography,
-        headerStyle: headerStyle,
+        palette: colors,
+        shapes: resolvedShapes,
+        typography: resolvedTypography,
+        headerStyle: resolvedHeaderStyle,
       ),
       // Material widgets read Bull's colours, so nothing is derived from the red seed. Roles without a Bull colour use the nearest one.
       colorScheme: ColorScheme.fromSeed(
@@ -176,8 +191,8 @@ class AppTheme {
       ),
       canvasColor: colors.cardBackground,
       scaffoldBackgroundColor: colors.background,
-      fontFamily: typography.body.fontFamily,
-      textTheme: typography.toTextTheme(),
+      fontFamily: resolvedTypography.body.fontFamily,
+      textTheme: resolvedTypography.toTextTheme(),
       appBarTheme: AppBarTheme(
         backgroundColor: colors.transparent,
         // A transparent status bar shows each page's own colour behind it;
@@ -189,7 +204,9 @@ class AppTheme {
                 .copyWith(statusBarColor: colors.transparent),
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: typography.subtitle.copyWith(color: colors.text),
+        titleTextStyle: resolvedTypography.subtitle.copyWith(
+          color: colors.text,
+        ),
         centerTitle: true,
         iconTheme: IconThemeData(color: colors.text),
         actionsIconTheme: IconThemeData(color: colors.text),
@@ -209,7 +226,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: colors.cardBackground,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(shapes.card),
+          borderRadius: BorderRadius.circular(resolvedShapes.card),
           side: BorderSide(color: colors.border),
         ),
         elevation: 0,
@@ -220,13 +237,15 @@ class AppTheme {
       listTileTheme: ListTileThemeData(
         tileColor: colors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(shapes.card),
+          borderRadius: BorderRadius.circular(resolvedShapes.card),
           side: BorderSide(color: colors.border),
         ),
         textColor: colors.text,
-        titleTextStyle: typography.subtitle.copyWith(fontWeight: .w400),
-        subtitleTextStyle: typography.caption.copyWith(color: colors.textMuted),
-        leadingAndTrailingTextStyle: typography.label.copyWith(
+        titleTextStyle: resolvedTypography.subtitle.copyWith(fontWeight: .w400),
+        subtitleTextStyle: resolvedTypography.caption.copyWith(
+          color: colors.textMuted,
+        ),
+        leadingAndTrailingTextStyle: resolvedTypography.label.copyWith(
           color: colors.text,
         ),
       ),
@@ -238,12 +257,25 @@ class AppTheme {
       ),
     );
   }
+
+  /// The "Field Manual" redesign preset (marketing prototype, Dec 2026).
+  ///
+  /// [themeData] for [themeType] with the preset palette, type scale and corner radii; [themeData] alone keeps Bull's live theme.
+  static ThemeData fieldManual(AppThemeType themeType) => themeData(
+    themeType,
+    palette: themeType == AppThemeType.dark
+        ? AppColors.fieldManualDark
+        : AppColors.fieldManualLight,
+    typography: BullTypography.fieldManual,
+    shapes: BullShapes.fieldManual,
+  );
 }
 
 extension ThemeEx on BuildContext {
   ThemeData get theme => Theme.of(this);
-  AppColors get appColors =>
-      theme.brightness == .dark ? AppColors.dark : AppColors.light;
+
+  /// The active app palette: the theme's [BullPalette], or the brightness default when it registers none.
+  AppColors get appColors => bullPalette.colors;
 }
 
 class WidgetStyles {

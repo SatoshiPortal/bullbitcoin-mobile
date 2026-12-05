@@ -61,6 +61,19 @@ class BullShapes extends ThemeExtension<BullShapes> {
     dot: 999,
   );
 
+  /// The "Field Manual" redesign preset (marketing prototype, Dec 2026): squared corners and flat sheets.
+  static const fieldManual = BullShapes(
+    button: 2,
+    key: 6,
+    card: 2,
+    input: 2,
+    checkbox: 2,
+    badge: 2,
+    chip: 2,
+    sheet: 2,
+    dot: 999,
+  );
+
   @override
   BullShapes copyWith({
     double? button,
