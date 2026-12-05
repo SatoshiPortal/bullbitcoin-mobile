@@ -6,7 +6,7 @@ import 'package:sync/sync.dart' as sync;
 
 import 'wallet_native_runtime.dart';
 
-/// Resolves an authorized inventory row before opening its native wallet.
+/// Resolves an authorized inventory row before loading its local publication.
 ///
 /// Inventory membership is the permission boundary. A native row that is not
 /// visible in the active inventory is never opened, and missing native state is
@@ -37,13 +37,15 @@ final class AuthorizedWalletAccess {
         sync.SyncUnsupportedNetworkFailure(),
       );
     }
-    return _value(
+    final wallet = _value(
       (await runtime().wallet(key)).mapErr(
         (failure) => failure is sync.SyncNotFoundFailure
             ? const sync.SyncInvalidCatalogFailure()
             : failure,
       ),
     );
+    _value(await wallet.load());
+    return wallet;
   }
 
   static T _value<T>(Result<T, sync.SyncFailure> result) => switch (result) {

@@ -65,18 +65,13 @@ class WalletFreezeAdapter implements WalletFreezePort {
   // This guards publication of the read, not the caller's later freeze write.
   Future<List<Outpoint>> _readOwnedOutpoints(String walletId) async {
     final wallet = await _openWallet(walletId);
-    if (await wallet.load() case Err(:final failure)) {
-      throw WalletSnapshotException(failure);
+    if (wallet.key.id != walletId) {
+      throw const WalletSnapshotException(SyncInvalidCatalogFailure());
     }
-    return switch (wallet.coins.all.now) {
-      WalletCoins(
-        status: ValueStatus.ready || ValueStatus.stale,
-        data: final coins?,
-      ) =>
-        [for (final coin in coins) coin.outpoint],
-      WalletCoins(:final failure) => throw WalletSnapshotException(
-        failure ?? const SyncBusyFailure(),
-      ),
-    };
+    final snapshot = wallet.snapshot;
+    if (snapshot == null) {
+      throw const WalletSnapshotException(SyncBusyFailure());
+    }
+    return [for (final output in snapshot.utxos) output.outpoint];
   }
 }
