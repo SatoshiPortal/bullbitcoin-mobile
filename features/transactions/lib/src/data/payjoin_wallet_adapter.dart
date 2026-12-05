@@ -88,9 +88,13 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     return stamp;
   }
 
-  void _requireCatalogue(WalletCatalogueStamp? stamp) {
+  bool _isCatalogueCurrent(WalletCatalogueStamp? stamp) {
     final catalogue = _catalogue;
-    if (catalogue != null && (stamp == null || !catalogue.isCurrent(stamp))) {
+    return catalogue == null || (stamp != null && catalogue.isCurrent(stamp));
+  }
+
+  void _requireCatalogue(WalletCatalogueStamp? stamp) {
+    if (!_isCatalogueCurrent(stamp)) {
       throw const PayjoinSpendBlockedException(busy: false);
     }
   }
@@ -195,13 +199,23 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
         throw const PayjoinSpendBlockedException(busy: false),
       Err(:final failure) => throw StateError('sync: ${failure.logCode}'),
     };
-    if (capture != null) _requireCatalogue(capture.catalogue);
+    Future<Result<String, SecretFailure>> sign({
+      bool Function()? remainsAuthorized,
+    }) => secret.sign.psbt(
+      annotated,
+      network: network,
+      scriptType: metadata.scriptType,
+      remainsAuthorized: remainsAuthorized,
+    );
     return _unwrap(
-      await secret.sign.psbt(
-        annotated,
-        network: network,
-        scriptType: metadata.scriptType,
-      ),
+      capture == null
+          ? await sign()
+          : await _underCatalogue(
+              capture.catalogue,
+              () => sign(
+                remainsAuthorized: () => _isCatalogueCurrent(capture.catalogue),
+              ),
+            ),
     );
   }
 
