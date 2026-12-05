@@ -378,6 +378,70 @@ m.Widget bullStepsUseCase(m.BuildContext context) {
   );
 }
 
+@widgetbook.UseCase(name: 'Default', type: BullPatternHeader)
+m.Widget bullPatternHeaderUseCase(m.BuildContext context) {
+  final scheme = context.knobs.object.dropdown<BullPatternScheme>(
+    label: 'scheme',
+    options: BullPatternScheme.values,
+    labelBuilder: (value) => value.name,
+  );
+  final dark = context.knobs.boolean(label: 'dark backdrop');
+  return m.ColoredBox(
+    color: dark ? context.bull.secondary : context.bull.surface,
+    child: m.Center(
+      child: m.SizedBox(
+        width: 390,
+        child: BullPatternHeader(
+          scheme: scheme,
+          child: m.Column(
+            crossAxisAlignment: m.CrossAxisAlignment.start,
+            children: [
+              m.SizedBox(
+                height: 52,
+                child: m.Row(
+                  children: [
+                    const BullIcon(
+                      BullIcons.currencyBitcoin,
+                      color: BullPatternInk.text,
+                    ),
+                    const m.SizedBox(width: 10),
+                    BullText(
+                      'Wallet',
+                      style: context.bullType.title.copyWith(
+                        color: BullPatternInk.text,
+                      ),
+                    ),
+                    const m.Spacer(),
+                    const BullIcon(
+                      BullIcons.moreHoriz,
+                      color: BullPatternInk.text,
+                    ),
+                  ],
+                ),
+              ),
+              const m.SizedBox(height: 44),
+              const BullAmountHero(
+                amount: '50,949,246',
+                unit: 'SATS',
+                fiat: r'$30,759.07',
+                label: 'Available balance',
+                tone: BullSurfaceTone.ink,
+              ),
+              const m.SizedBox(height: 14),
+              const BullStatusLine(
+                message: 'Last update 9:32',
+                detail: 'mainnet',
+                tone: BullStatusTone.success,
+                surface: BullSurfaceTone.ink,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Controls
 // ---------------------------------------------------------------------------
@@ -885,6 +949,78 @@ m.Widget bullStatusLineUseCase(m.BuildContext context) {
         action: withAction
             ? m.TextButton(onPressed: () {}, child: const m.Text('Back up'))
             : null,
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Paper', type: BullAmountHero)
+m.Widget bullAmountHeroPaperUseCase(m.BuildContext context) {
+  final flip = context.knobs.boolean(label: 'flip');
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 320,
+      child: BullAmountHero(
+        amount: context.knobs.string(
+          label: 'amount',
+          initialValue: '50,949,246',
+        ),
+        unit: 'SATS',
+        fiat: r'$30,759.07',
+        fiatUnit: 'USD',
+        label: 'Available balance',
+        onUnitTap: () {},
+        onFiatTap: () {},
+        onFlip: flip ? () {} : null,
+        flipSemanticsLabel: flip ? 'Switch input' : null,
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'On pattern', type: BullAmountHero)
+m.Widget bullAmountHeroOnPatternUseCase(m.BuildContext context) {
+  final flip = context.knobs.boolean(label: 'flip');
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 390,
+      child: BullPatternHeader(
+        padding: const m.EdgeInsets.fromLTRB(20, 28, 20, 28),
+        child: BullAmountHero(
+          amount: context.knobs.string(
+            label: 'amount',
+            initialValue: '50,949,246',
+          ),
+          unit: 'SATS',
+          fiat: r'$30,759.07',
+          fiatUnit: 'USD',
+          label: 'Available balance',
+          tone: BullSurfaceTone.ink,
+          onUnitTap: () {},
+          onFiatTap: () {},
+          onFlip: flip ? () {} : null,
+          flipSemanticsLabel: flip ? 'Switch input' : null,
+        ),
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Placeholder', type: BullAmountHero)
+m.Widget bullAmountHeroPlaceholderUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 320,
+      child: BullAmountHero(
+        amount: '0',
+        unit: 'SATS',
+        fiat: r'$0.00',
+        fiatUnit: 'USD',
+        label: 'Available balance',
+        placeholder: true,
       ),
     ),
   );

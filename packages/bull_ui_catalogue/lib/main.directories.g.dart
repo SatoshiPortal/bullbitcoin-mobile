@@ -159,6 +159,16 @@ final directories = <_widgetbook.WidgetbookNode>[
     name: 'chrome',
     children: [
       _widgetbook.WidgetbookComponent(
+        name: 'BullPatternHeader',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullPatternHeaderUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'BullScaffold',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -270,6 +280,26 @@ final directories = <_widgetbook.WidgetbookNode>[
           _widgetbook.WidgetbookUseCase(
             name: 'Bitcoin denominations',
             builder: _bull_ui_catalogue_amount_use_cases.bitcoinAmounts,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullAmountHero',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'On pattern',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullAmountHeroOnPatternUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Paper',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullAmountHeroPaperUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Placeholder',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullAmountHeroPlaceholderUseCase,
           ),
         ],
       ),
