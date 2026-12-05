@@ -79,11 +79,14 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
       throw const WalletSnapshotException(SyncInvalidCatalogFailure());
     }
     // An unavailable freeze policy must never publish apparently spendable coins.
-    final coins = wallet.snapshot?.coins?.all;
-    if (coins == null) throw const WalletSnapshotException(SyncBusyFailure());
+    final snapshot = wallet.snapshot;
+    final partition = snapshot?.coins;
+    if (partition == null) {
+      throw const WalletSnapshotException(SyncBusyFailure());
+    }
 
     final utxos = await Future.wait(
-      coins.map((coin) async {
+      partition.all.map((coin) async {
         final (txId: txId, vout: vout) = coin.outpoint;
         final labelModels = await _fetchLabels('$txId:$vout');
         final txLabels = await _fetchLabels(txId);
@@ -114,6 +117,10 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
       }).toList(),
     );
 
+    // Label lookups can overlap a withdrawal or replacement of the publication.
+    if (!identical(wallet.snapshot, snapshot)) {
+      throw const WalletSnapshotException(SyncBusyFailure());
+    }
     return utxos;
   }
 
