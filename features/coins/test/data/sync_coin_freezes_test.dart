@@ -100,6 +100,21 @@ void main() {
     );
   });
 
+  test('unknown Labels cannot present a raw UTXO as unfrozen', () async {
+    final wallet = await testWallet(
+      key: key,
+      coins: [coin(kept)],
+      freezeFailure: const sync.SyncStorageFailure(),
+    );
+    expect(wallet.snapshot?.utxos.single.outpoint, kept);
+    expect(wallet.snapshot?.coins, isNull);
+    expect(
+      await repository(wallet).getWalletUtxos(walletId: walletId),
+      isA<Err<List<WalletUtxo>, CoinsFailure>>(),
+    );
+    verifyNever(() => labels.fetch(reference: any(named: 'reference')));
+  });
+
   test('unfreeze lifts a freeze attributed to another origin', () async {
     expect(await owner.coins.freeze(frozen, origin: ''), isA<Ok>());
     expect(
