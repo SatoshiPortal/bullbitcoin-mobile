@@ -32,14 +32,11 @@ final class _Spend extends _SpendPreviews {
     Set<Outpoint>? selected,
   ) async {
     if (selected == null || selected.isEmpty) return const Ok(null);
-    switch (await wallet.unspent()) {
+    switch (await committedSpendable(wallet)) {
       case Err(:final failure):
         return Err(_syncFailure(failure));
       case Ok(:final value):
-        final eligible = {
-          for (final coin in value)
-            if (!coin.frozen) coin.outpoint,
-        };
+        final eligible = {for (final coin in value) coin.outpoint};
         if (!eligible.containsAll(selected)) {
           return const Err(SpendSelectedInputsUnavailableFailure());
         }
@@ -141,7 +138,7 @@ final class _Spend extends _SpendPreviews {
               scripts.add(value);
           }
         }
-        final ownership = await wallet.ownership();
+        final ownership = await committedOwnership(wallet);
         if (ownership case Err(:final failure)) {
           return Err(_syncFailure(failure));
         }
@@ -530,7 +527,7 @@ final class _Spend extends _SpendPreviews {
             if (paid != amount.value) {
               return const Err(SpendSignedTransactionMismatchFailure());
             }
-            switch (await value.ownership()) {
+            switch (await committedOwnership(value)) {
               case Err(:final failure):
                 return Err(_syncFailure(failure));
               case Ok(value: final owned):
@@ -695,7 +692,7 @@ final class _Spend extends _SpendPreviews {
       switch (await _wallet(walletId)) {
         Err(:final failure) => Err(failure),
         Ok(value: final wallet) when wallet.key.network is LiquidNetwork =>
-          (await wallet.unspent())
+          (await committedCoins(wallet))
               .map((coins) => coins.length)
               .mapErr(_syncFailure),
         Ok() => const Err(SpendNetworkMismatchFailure()),
@@ -714,7 +711,7 @@ final class _Spend extends _SpendPreviews {
         if (wallet.key.network is! LiquidNetwork) {
           return const Err(SpendNetworkMismatchFailure());
         }
-        return (await wallet.unspent())
+        return (await committedCoins(wallet))
             .map(
               (coins) =>
                   coins

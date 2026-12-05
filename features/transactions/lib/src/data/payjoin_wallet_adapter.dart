@@ -4,6 +4,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:sync/sync.dart' show BitcoinSpendStatus, WalletKey;
 import 'package:sync/sync.dart' as sync;
+import 'package:sync/write.dart' show committedOwnership, committedSpendable;
 
 final class PayjoinWalletAdapter implements PayjoinWalletPort {
   final Secrets _secrets;
@@ -87,11 +88,25 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     // Outputs already spent are included, so one we owned and spent still answers as ours.
     await _loadMetadata(walletId, network);
     final handle = await _openWallet(WalletKey(id: walletId, network: network));
-    final ownership = _syncValue(await handle.readExactOwnership());
+    final ownership = await _captureCommittedOwnership(handle);
     return PayjoinWalletOwnership(
       ownsScript: ownership.ownsScript,
       ownsOutpoint: ownership.ownsOutpoint,
     );
+  }
+
+  // The engine captures ownership once; only this local read retries Busy.
+  Future<sync.OwnershipIndex> _captureCommittedOwnership(
+    sync.Wallet handle,
+  ) async {
+    for (var attempt = 1; ; attempt++) {
+      final result = await committedOwnership(handle);
+      if (result case Err(failure: sync.SyncBusyFailure()) when attempt < 5) {
+        await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
+        continue;
+      }
+      return _syncValue(result);
+    }
   }
 
   @override
@@ -103,7 +118,8 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     await _requireSpend(key);
     await _loadMetadata(walletId, network);
     final handle = await _openWallet(key);
-    final utxos = _syncValue(await handle.coins.spendable());
+    // The engine owns the retry budget for this read.
+    final utxos = _syncValue(await committedSpendable(handle));
     return utxos.whereType<sync.BitcoinCoin>().map((utxo) {
       return PayjoinUtxo(
         outpoint: utxo.outpoint,

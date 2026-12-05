@@ -12,6 +12,7 @@ import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
+import 'package:sync/write.dart' show committedOwnership;
 
 import '../../secrets/test/support/open_inventory.dart';
 
@@ -110,7 +111,7 @@ void main() {
     });
 
     expect(
-      await wallet.ownership(),
+      await committedOwnership(wallet),
       isA<Err<OwnershipIndex, SyncFailure>>().having(
         (error) => error.failure,
         'failure',
@@ -289,7 +290,7 @@ void main() {
     // Strictness is unchanged for protocol reads: an exact query still
     // refuses a wallet under another writer's intent.
     expect(
-      await wallet.ownership(),
+      await committedOwnership(wallet),
       isA<Err<OwnershipIndex, SyncFailure>>().having(
         (err) => err.failure,
         'failure',

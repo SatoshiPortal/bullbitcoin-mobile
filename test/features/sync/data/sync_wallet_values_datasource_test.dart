@@ -183,4 +183,29 @@ void main() {
     expect(coin.keychain, sync.Keychain.internal);
     expect(coin.confirmations, 3);
   });
+
+  test('exact ownership and spendable reads fail fast on Busy', () async {
+    var reads = 0;
+    final handle = await testWallet(
+      key: key,
+      load: false,
+      frameFailure: () {
+        reads++;
+        return const sync.SyncBusyFailure();
+      },
+    );
+    final values = SyncWalletValuesDatasource(load: (_) async => handle);
+    final busy = throwsA(
+      isA<WalletSnapshotException>().having(
+        (error) => error.failure,
+        'failure',
+        isA<sync.SyncBusyFailure>(),
+      ),
+    );
+
+    await expectLater(values.getOwnership(key: key), busy);
+    expect(reads, 1);
+    await expectLater(values.getExactUtxos(key: key), busy);
+    expect(reads, 2);
+  });
 }

@@ -257,7 +257,7 @@ void main() {
 
     // Exact ownership is not served from the retained frame.
     expect(
-      await wallet.ownership(),
+      await committedOwnership(wallet),
       isA<Err<OwnershipIndex, SyncFailure>>().having(
         (error) => error.failure,
         'failure',

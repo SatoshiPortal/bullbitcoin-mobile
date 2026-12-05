@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:ark/funding.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -181,9 +183,91 @@ void main() {
         ),
       ),
     );
-    expect(reads, 5);
+    expect(reads, 1);
     expect(resolutions, 1);
     expect(checks, 1);
     verify(() => metadata.readWallet(key.id)).called(1);
   });
+
+  for (final recovers in [false, true]) {
+    test(
+      'ownership capture ${recovers ? 'recovers on' : 'stops after'} the fifth read',
+      () async {
+        final key = sync.WalletKey(
+          id: 'wallet',
+          network: BitcoinNetwork.mainnet,
+        );
+        when(() => metadata.readWallet(key.id)).thenAnswer(
+          (_) async => Ok(
+            walletRegistrationForTesting(id: key.id, network: key.network),
+          ),
+        );
+        final outpoint = (txId: '11' * 32, vout: 0);
+        final script = Uint8List.fromList([0, 20, ...List.filled(20, 1)]);
+        late FakeAsync time;
+        final readTimes = <int>[];
+        final handle = await testWallet(
+          key: key,
+          load: false,
+          ownedScripts: [script],
+          ownedOutpoints: [outpoint],
+          frameFailure: () {
+            readTimes.add(time.elapsed.inMilliseconds);
+            return recovers && readTimes.length == 5
+                ? null
+                : const sync.SyncBusyFailure();
+          },
+        );
+        var resolutions = 0;
+        final wallet = adapter(
+          (_) => fail('Ownership does not check spend status'),
+          loadWallet: (requested) async {
+            expect(requested, key);
+            resolutions++;
+            return Ok(handle);
+          },
+        );
+        PayjoinWalletOwnership? ownership;
+        Object? refusal;
+        fakeAsync((async) {
+          time = async;
+          unawaited(
+            wallet
+                .captureOwnership(
+                  walletId: key.id,
+                  network: BitcoinNetwork.mainnet,
+                )
+                .then<void>(
+                  (value) {
+                    ownership = value;
+                  },
+                  onError: (Object error) {
+                    refusal = error;
+                  },
+                ),
+          );
+          async.elapse(const Duration(seconds: 10));
+          expect(readTimes, [0, 250, 750, 1500, 2500]);
+          expect(resolutions, 1);
+          expect(async.pendingTimers, isEmpty);
+        });
+        if (recovers) {
+          expect(refusal, isNull);
+          expect(ownership?.ownsScript(script), isTrue);
+          expect(ownership?.ownsOutpoint(outpoint), isTrue);
+        } else {
+          expect(ownership, isNull);
+          expect(
+            refusal,
+            isA<PayjoinSpendBlockedException>().having(
+              (error) => error.busy,
+              'busy',
+              isTrue,
+            ),
+          );
+        }
+        verify(() => metadata.readWallet(key.id)).called(1);
+      },
+    );
+  }
 }

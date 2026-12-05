@@ -11,6 +11,7 @@ import 'package:sync/src/public/sync.dart'
     show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
+import 'package:sync/write.dart' show committedOwnership;
 
 import 'support/connections.dart';
 import 'support/projection_fakes.dart';
@@ -128,7 +129,7 @@ void main() {
     expect(balances.status, ValueStatus.unavailable);
     expect(balances.failure, isA<SyncNotFoundFailure>());
     expect(result, notFound<WalletRevision>());
-    expect(await wallet.ownership(), notFound<OwnershipIndex>());
+    expect(await committedOwnership(wallet), notFound<OwnershipIndex>());
   });
 }
 

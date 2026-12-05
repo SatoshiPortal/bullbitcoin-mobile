@@ -1500,6 +1500,7 @@ void main() {
 
   Future<void> checkOwnershipCaptureRefusal({
     required bool disposeDuringCapture,
+    bool expireDuringCapture = false,
     Exception? captureError,
   }) async {
     await engine.dispose();
@@ -1507,7 +1508,7 @@ void main() {
       id: 'disposed-during-ownership',
       originalTransaction: originalBody,
       originalTransactionId: bodyTxId(originalBody),
-    );
+    ).copyWith(expireAfterSec: expireDuringCapture ? 2 : 3600);
     await local.storeReceiver(model);
     registerFallbackValue(<PayjoinInputPairModel>[]);
     registerFallbackValue((Outpoint _) => true);
@@ -1605,6 +1606,14 @@ void main() {
         verify(() => pdk.dispose()).called(1);
         clearInteractions(transactions);
       }
+      if (expireDuringCapture) {
+        expect(model.isExpiryTimePassed, isFalse);
+        final expiredAt = DateTime.fromMillisecondsSinceEpoch(
+          (model.expiresAt + 1) * 1000,
+        );
+        await Future<void>.delayed(expiredAt.difference(DateTime.now()));
+        expect(model.isExpiryTimePassed, isTrue);
+      }
     } finally {
       if (captureError != null && captureEntered.isCompleted) {
         releaseCapture.completeError(captureError);
@@ -1680,6 +1689,14 @@ void main() {
     () => checkOwnershipCaptureRefusal(
       disposeDuringCapture: false,
       captureError: const PayjoinSpendBlockedException(busy: true),
+    ),
+  );
+
+  test(
+    'a receiver expiring during ownership capture never proposes or falls back',
+    () => checkOwnershipCaptureRefusal(
+      disposeDuringCapture: false,
+      expireDuringCapture: true,
     ),
   );
 
@@ -1768,6 +1785,8 @@ void main() {
         originalTransactionId: bodyTxId(originalBody),
       );
       await local.storeReceiver(model);
+      final held = sender(originalPsbt: secondInputPsbt);
+      await local.storeSender(held);
       engine.fallbackRetryDelay = Duration.zero;
       var reads = 0;
       final budgetSpent = Completer<void>();
@@ -1798,6 +1817,12 @@ void main() {
       expect(reads, 3);
       expect(statuses, isNot(contains(internal.PayjoinStatus.proposed)));
       verifyNever(
+        () => wallet.captureOwnership(
+          walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
+        ),
+      );
+      verifyNever(
         () => pdk.proposePayjoin(
           receiverModel: any(named: 'receiverModel'),
           ownsOutpoint: any(named: 'ownsOutpoint'),
@@ -1805,6 +1830,13 @@ void main() {
           inputPairs: any(named: 'inputPairs'),
           signPsbt: any(named: 'signPsbt'),
           persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      );
+      verifyNever(
+        () => wallet.signPsbt(
+          walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
+          psbt: any(named: 'psbt'),
         ),
       );
       verifyNever(
@@ -1817,8 +1849,14 @@ void main() {
         network: model.network,
         id: model.id,
       );
+      expect(stored?.proposalPsbt, isNull);
       expect(stored?.isCompleted, isFalse);
       expect(stored?.isAborted, isFalse);
+      expect(stored?.isExpired, isFalse);
+      final reserved = (await engine.getInputReservations()).single;
+      expect(reserved.sessionId, held.id);
+      expect(reserved.outpoint, (txId: '22' * 32, vout: 0));
+      expect(reserved.status, PayjoinStatus.requested);
     },
   );
 

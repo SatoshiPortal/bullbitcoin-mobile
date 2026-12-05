@@ -227,20 +227,26 @@ void main() {
         final wallet = ok(await sync.wallet(first.key));
         ok(await wallet.coins.freeze(big));
         expect(locked(first), {big});
-        expect(ok(await wallet.coins.frozen()).map((coin) => coin.outpoint), [
-          big,
-        ]);
+        expect(
+          ok(await committedCoins(wallet))
+              .where((coin) => coin.frozen)
+              .map((coin) => coin.outpoint),
+          [big],
+        );
 
         ok(await labels.inner.unfreeze([big]));
         expect(labels.inner.rows, isEmpty);
 
         expect(
-          ok(await wallet.coins.spendable()).map((coin) => coin.outpoint),
+          ok(await committedSpendable(wallet)).map((coin) => coin.outpoint),
           [small],
         );
-        expect(ok(await wallet.coins.frozen()).map((coin) => coin.outpoint), [
-          big,
-        ]);
+        expect(
+          ok(await committedCoins(wallet))
+              .where((coin) => coin.frozen)
+              .map((coin) => coin.outpoint),
+          [big],
+        );
       } finally {
         await sync.close();
       }
@@ -439,7 +445,7 @@ void main() {
     final wallet = ok(await sync.wallet(first.key));
     final before = ok(await stores.revisions.read(first.key)).stamp;
     expect(
-      ok(await wallet.coins.spendable()).map((coin) => coin.outpoint),
+      ok(await committedSpendable(wallet)).map((coin) => coin.outpoint),
       unorderedEquals([big, small]),
     );
     ok(await labels.inner.freeze([frozen(big, first)]));
@@ -457,7 +463,7 @@ void main() {
     ok(await labels.inner.unfreeze([big]));
     expect(labels.inner.rows, isEmpty);
     final after = ok(await stores.revisions.read(first.key)).stamp;
-    final candidates = ok(await wallet.coins.spendable())
+    final candidates = ok(await committedSpendable(wallet))
         .map((coin) => coin.outpoint)
         .toSet();
     expect(

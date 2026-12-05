@@ -12,6 +12,7 @@ import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore, testWallet;
 import 'package:sync/src/data/freeze_authority.dart';
+import 'package:sync/write.dart' show committedCoins, committedOwnership;
 
 import '../../secrets/test/support/open_inventory.dart';
 
@@ -270,20 +271,23 @@ void main() {
     'protocol queries refuse a revision older than the committed one',
     () async {
       final handle = wallet();
-      expect(await handle.ownership(), isA<Ok<OwnershipIndex, SyncFailure>>());
+      expect(
+        await committedOwnership(handle),
+        isA<Ok<OwnershipIndex, SyncFailure>>(),
+      );
       revisions.commit(balance: 1);
       source.lagging = true;
       expect(
-        await handle.ownership(),
+        await committedOwnership(handle),
         isA<Err<OwnershipIndex, SyncFailure>>().having(
           (err) => err.failure,
           'failure',
           isA<SyncBusyFailure>(),
         ),
       );
-      expect(await handle.unspent(), isA<Err<CoinList, SyncFailure>>());
+      expect(await committedCoins(handle), isA<Err<CoinList, SyncFailure>>());
       source.lagging = false;
-      final index = await handle.ownership();
+      final index = await committedOwnership(handle);
       expect(index, isA<Ok<OwnershipIndex, SyncFailure>>());
       final ownership = (index as Ok<OwnershipIndex, SyncFailure>).value;
       expect(ownership.ownsScript(Uint8List.fromList([1, 2])), isTrue);
@@ -419,7 +423,7 @@ void main() {
       fixture.source.busy = true;
 
       expect(
-        await handle.ownership(),
+        await committedOwnership(handle),
         isA<Err<OwnershipIndex, SyncFailure>>().having(
           (err) => err.failure,
           'failure',
