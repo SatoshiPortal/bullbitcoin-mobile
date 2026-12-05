@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
@@ -138,8 +137,8 @@ bool _samePolicy(_Policy a, _Policy b) =>
     identical(a.snapshot, b.snapshot) &&
     a.failure.runtimeType == b.failure.runtimeType;
 
-/// The only installed pointer. The public value and legacy projections share
-/// its facts and partition; the remaining fields are not consumer evidence.
+/// The only installed pointer. History reconciliation and passive reads share
+/// its native facts; the public value includes the matching coin partition.
 final class _Publication {
   final MappedWalletSnapshot native;
   final WalletSnapshot value;
@@ -811,11 +810,7 @@ final class WalletProjections {
     if (result is Ok) {
       final valid = currentCatalogue() && slot.epoch == epoch;
       if (valid && changed) {
-        if (policyOnly) {
-          slot.notify();
-        } else {
-          _notifyPublished(key, slot, generation);
-        }
+        slot.notify();
       }
       complete(
         valid ? result : Err(slot.failure ?? const SyncClosedFailure()),
@@ -940,15 +935,6 @@ final class WalletProjections {
     Err(:final failure) => Err(failure),
   };
 
-  void _notifyPublished(WalletKey key, _Slot slot, int generation) {
-    slot.notify();
-    // Serve the addresses requested before this generation had a snapshot.
-    slot.requested.removeWhere((request) => request.$1 < generation);
-    for (final (requested, keychain, index) in slot.requested.toList()) {
-      if (requested == generation) _derive(key, generation, keychain, index);
-    }
-  }
-
   void _invalidate(_Slot slot, SyncFailure failure) {
     slot.cancelPublicationWake();
     slot.coldPublication = null;
@@ -956,8 +942,6 @@ final class WalletProjections {
     slot.publication = null;
     slot.heldStale = false;
     slot.failure = failure;
-    slot.derived.clear();
-    slot.deriveFailures.clear();
     slot.notify();
   }
 
@@ -1036,45 +1020,6 @@ final class WalletProjections {
     }
   }
 
-  void _derive(WalletKey key, int generation, Keychain keychain, int index) {
-    final slot = _slot(key);
-    final id = (keychain, index);
-    final epoch = slot.epoch;
-    if (_closed ||
-        !_grantIsCurrent(slot) ||
-        slot.derived.containsKey(id) ||
-        slot.deriving.contains(id) ||
-        slot.snapshot?.revision.generation != generation) {
-      return;
-    }
-    slot.deriving.add(id);
-    unawaited(
-      _trackRead(_source.derive(key, keychain, index)).then((result) {
-        slot.deriving.remove(id);
-        if (_closed || !_grantIsCurrent(slot)) return;
-        final current = slot.snapshot;
-        if (current == null) return;
-        final currentGeneration = current.revision.generation;
-        if (slot.epoch != epoch || currentGeneration != generation) {
-          // The current publication may have requested this address while
-          // the old derivation still held its deduplication entry.
-          if (slot.requested.contains((currentGeneration, keychain, index)) &&
-              current.addresses.at(index, keychain) == null) {
-            _derive(key, currentGeneration, keychain, index);
-          }
-          return;
-        }
-        switch (result) {
-          case Ok(:final value):
-            slot.derived[id] = value;
-          case Err(:final failure):
-            slot.deriveFailures[id] = failure;
-        }
-        slot.notify();
-      }),
-    );
-  }
-
   /// Explicit local derivation; it does not register demand or publish data.
   Future<Result<DerivedAddress, SyncFailure>> deriveAddress(
     WalletKey key,
@@ -1108,78 +1053,8 @@ final class WalletProjections {
     };
   }
 
-  /// A projection of [key]'s snapshot for a handle of [generation].
-  Observed<WalletValue<D>> observe<D extends Object>(
-    WalletKey key,
-    int generation,
-    D? Function(MappedWalletSnapshot) select, {
-    SyncFailure absent = const SyncUnsupportedNetworkFailure(),
-  }) => _Projection<D>(this, _slot(key), generation, (snapshot, slot) {
-    final data = select(snapshot);
-    return data == null ? Err(absent) : Ok(data);
-  });
-
-  /// [key]'s coins with the freezes applied. Unavailable, never unfrozen,
-  /// while the freezes are not known. Listening requests freezes, not the wallet.
-  Observed<WalletCoins> coins(WalletKey key, int generation, CoinView view) =>
-      _Projection<CoinList>(this, _slot(key), generation, (snapshot, slot) {
-        final publication = slot.publication;
-        final partition = publication?.value.coins;
-        if (partition == null) {
-          final failure = publication?.policy.failure;
-          return failure == null ? null : Err(failure);
-        }
-        return Ok(switch (view) {
-          CoinView.all => partition.all,
-          CoinView.spendable => partition.spendable,
-          CoinView.frozen => partition.frozen,
-        });
-      }, onDemand: freezes.demand);
-
-  Observed<WalletAddressAt> addressAt(
-    WalletKey key,
-    int generation,
-    int index,
-    Keychain keychain,
-  ) {
-    void schedule() {
-      // Remembered, so a request made before the first load is served once
-      // a snapshot is published, without a hydration per subscriber.
-      _slot(key).requested.add((generation, keychain, index));
-      _derive(key, generation, keychain, index);
-    }
-
-    final projection = _Projection<DerivedAddress>(
-      this,
-      _slot(key),
-      generation,
-      (snapshot, slot) {
-        final known =
-            snapshot.addresses.at(index, keychain) ??
-            slot.derived[(keychain, index)];
-        if (known != null) return Ok(known);
-        final failure = slot.deriveFailures[(keychain, index)];
-        return failure == null ? null : Err(failure);
-      },
-      onDemand: schedule,
-    );
-    schedule();
-    return projection;
-  }
-
-  Observed<WalletOwnership> owns(
-    WalletKey key,
-    int generation, {
-    Uint8List? script,
-    Outpoint? outpoint,
-  }) => observe<Ownership>(key, generation, (snapshot) {
-    final index = snapshot.ownership;
-    if (index == null) return null;
-    return Ownership(
-      (script != null && index.ownsScript(script)) ||
-          (outpoint != null && index.ownsOutpoint(outpoint)),
-    );
-  });
+  Observed<WalletTransactions> history(WalletKey key, int generation) =>
+      _HistoryProjection(this, _slot(key), generation);
 
   MappedWalletSnapshot? snapshotOf(WalletKey key) {
     final slot = _slots[key];
@@ -1248,8 +1123,6 @@ final class WalletProjections {
   }
 }
 
-enum CoinView { all, spendable, frozen }
-
 final class _ColdPublication {
   final WalletCatalogueStamp? catalogue;
   final int generation;
@@ -1283,13 +1156,6 @@ final class _Slot {
   _PublicationWake? publicationWake;
   _ColdPublication? coldPublication;
   final loads = <_LoadRequest>[];
-  final derived = <(Keychain, int), DerivedAddress>{};
-  final deriveFailures = <(Keychain, int), SyncFailure>{};
-  final deriving = <(Keychain, int)>{};
-
-  /// Addresses requested by generation, derived once that generation has a
-  /// published snapshot.
-  final requested = <(int, Keychain, int)>{};
   final listeners = <_Listener>{};
 
   void cancelPublicationWake() {
@@ -1354,67 +1220,50 @@ final class _SnapshotSubscriber implements _Listener {
 
 /// Reads a slot's current snapshot. `now` is a pure projection; [onDemand] runs
 /// when a value is requested and only schedules work, never inline.
-final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
+final class _HistoryProjection implements Observed<WalletTransactions> {
   final WalletProjections _owner;
   final _Slot _slot;
   final int _generation;
-  final Result<D, SyncFailure>? Function(MappedWalletSnapshot, _Slot) _select;
-  final void Function()? _onDemand;
 
-  _Projection(
-    this._owner,
-    this._slot,
-    this._generation,
-    this._select, {
-    this._onDemand,
-  });
+  _HistoryProjection(this._owner, this._slot, this._generation);
 
   @override
-  WalletValue<D> get now {
-    if (_owner.isClosed) return WalletValue<D>.closed();
+  WalletTransactions get now {
+    if (_owner.isClosed) return const WalletTransactions.closed();
     final snapshot = _slot.snapshot;
     if (snapshot == null) {
       final failure = _slot.failure;
       return failure == null
-          ? WalletValue<D>.notLoaded()
-          : WalletValue<D>.unavailable(failure);
+          ? const WalletTransactions.notLoaded()
+          : WalletTransactions.unavailable(failure);
     }
     if (!_owner._grantIsCurrent(_slot)) {
-      return WalletValue<D>.unavailable(const SyncClosedFailure());
+      return const WalletTransactions.unavailable(SyncClosedFailure());
     }
     if (snapshot.revision.generation != _generation) {
       // A handle never follows a delete or a re-import.
-      return WalletValue<D>.unavailable(
+      return WalletTransactions.unavailable(
         const SyncNotFoundFailure(),
         snapshot.revision,
       );
     }
-    return switch (_select(snapshot, _slot)) {
-      null => WalletValue<D>.notLoaded(),
-      Err(:final failure) => WalletValue<D>.unavailable(
-        failure,
-        snapshot.revision,
-      ),
-      Ok(:final value) when snapshot.stale || _slot.heldStale =>
-        WalletValue<D>.stale(value, snapshot.revision),
-      Ok(:final value) => WalletValue<D>.ready(value, snapshot.revision),
-    };
+    return snapshot.stale || _slot.heldStale
+        ? WalletTransactions.stale(snapshot.transactions, snapshot.revision)
+        : WalletTransactions.ready(snapshot.transactions, snapshot.revision);
   }
 
   @override
-  Stream<WalletValue<D>> get stream {
-    late final StreamController<WalletValue<D>> controller;
-    late final _Subscriber<D> subscriber;
-    controller = StreamController<WalletValue<D>>(
+  Stream<WalletTransactions> get stream {
+    late final StreamController<WalletTransactions> controller;
+    late final _HistorySubscriber subscriber;
+    controller = StreamController<WalletTransactions>(
       onListen: () {
         // Register before reading, so no publication falls in between.
-        subscriber = _Subscriber<D>(this, controller);
+        subscriber = _HistorySubscriber(this, controller);
         _slot.listeners.add(subscriber);
         subscriber.emit(now);
         if (_owner.isClosed) {
           subscriber.close();
-        } else {
-          _onDemand?.call();
         }
       },
       onCancel: () => _slot.listeners.remove(subscriber),
@@ -1423,17 +1272,17 @@ final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
   }
 }
 
-final class _Subscriber<D extends Object> implements _Listener {
-  final _Projection<D> _projection;
-  final StreamController<WalletValue<D>> _controller;
-  WalletValue<D>? _last;
+final class _HistorySubscriber implements _Listener {
+  final _HistoryProjection _projection;
+  final StreamController<WalletTransactions> _controller;
+  WalletTransactions? _last;
 
-  _Subscriber(this._projection, this._controller);
+  _HistorySubscriber(this._projection, this._controller);
 
   @override
   int get generation => _projection._generation;
 
-  void emit(WalletValue<D> value) {
+  void emit(WalletTransactions value) {
     final last = _last;
     if (last != null && last.samePublication(value)) return;
     _last = value;
@@ -1446,7 +1295,7 @@ final class _Subscriber<D extends Object> implements _Listener {
   @override
   void close() {
     _projection._slot.listeners.remove(this);
-    emit(WalletValue<D>.closed());
+    emit(const WalletTransactions.closed());
     unawaited(_controller.close());
   }
 }

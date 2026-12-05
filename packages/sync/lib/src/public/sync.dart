@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
@@ -237,13 +236,12 @@ extension type const SyncCoins._(FreezePolicy _freezes) {
 
 /// A wallet of one key and generation. Holds no native object.
 ///
-/// Reads are [Observed] values: `now` is the last published value of this
-/// isolate, `stream` emits it then each change. Call [load] to populate a
-/// cold snapshot; neither reading `now` nor subscribing loads it.
+/// Read [snapshot] or listen to [snapshots] for passive wallet information.
+/// Call [load] explicitly to populate a cold snapshot from local stores.
 /// Commands are awaited and return a [Result].
 ///
 /// ⚠️ A protocol decision uses an attested local revision from `write.dart`,
-/// never `now`: `committedOwnership` for Payjoin input ownership,
+/// never the passive snapshot: `committedOwnership` for Payjoin input ownership,
 /// `committedSpendable` for coin selection, or `committedCoins` when all
 /// unspent coins are needed.
 final class Wallet {
@@ -258,9 +256,6 @@ final class Wallet {
   /// signed.
   WalletTxGroup get tx => WalletTxGroup._(this);
 
-  Observed<WalletBalances> get balances =>
-      _projections.observe(key, generation, (snapshot) => snapshot.balances);
-
   /// The current local publication, or null when none is available. No I/O.
   WalletSnapshot? get snapshot => _projections.published(key, generation);
 
@@ -269,23 +264,19 @@ final class Wallet {
   Stream<WalletSnapshot?> get snapshots =>
       _projections.snapshots(key, generation);
 
-  /// Coins with their frozen state; freeze and unfreeze them.
+  /// Freeze and unfreeze coins.
   WalletCoinsGroup get coins => WalletCoinsGroup._(this);
 
-  /// The wallet's transaction history.
-  Observed<WalletTransactions> get history => _projections.observe(
-    key,
-    generation,
-    (snapshot) => snapshot.transactions,
-  );
+  /// Revision-tagged history for protocol reconciliation.
+  Observed<WalletTransactions> get history =>
+      _projections.history(key, generation);
 
   WalletAddressGroup get addresses => WalletAddressGroup._(this);
 
   /// Loads every value at the latest committed revision, from local stores
   /// only (no network; see sync for that), and returns the revision
-  /// published. A busy writer can leave it stale: the values then say so.
-  /// The freezes are read too when none are known yet, so coins are ready,
-  /// or unavailable with the reason, once this returns.
+  /// published. If a writer is busy, an older publication can be retained.
+  /// The coin partition is absent if freeze policy is not known.
   @useResult
   Future<Result<WalletRevision, SyncFailure>> load() => _load();
 
@@ -387,24 +378,8 @@ CoinList _coinsMatching(CoinList coins, bool frozen) => CoinList([
     if (coin.frozen == frozen) coin,
 ]);
 
-/// `wallet.coins`: three views of one published coin partition and the
-/// freeze commands. Read all three `now` values synchronously for a coherent
-/// partition. Independent streams are not atomic: derive a coherent
-/// partition from one [all] event if needed.
+/// `wallet.coins`: freeze commands. Read the partition from [Wallet.snapshot].
 extension type const WalletCoinsGroup._(Wallet _wallet) {
-  Observed<WalletCoins> _observe(CoinView view) =>
-      _wallet._projections.coins(_wallet.key, _wallet.generation, view);
-
-  /// Every published coin, with its frozen flag. Never assumes unknown
-  /// freezes mean unfrozen.
-  Observed<WalletCoins> get all => _observe(CoinView.all);
-
-  /// Published unfrozen candidates only, possibly stale. Not spend admission.
-  Observed<WalletCoins> get spendable => _observe(CoinView.spendable);
-
-  /// Published coins frozen by Labels, native locks, or both.
-  Observed<WalletCoins> get frozen => _observe(CoinView.frozen);
-
   /// Freezes [outpoint] for every wallet, attributed to this one. Returns
   /// once committed; the coins are then republished.
   @useResult
@@ -555,39 +530,6 @@ extension type const WalletAddressGroup._(Wallet _wallet) {
     keychain,
     index,
   );
-
-  /// The address book: the receive and change indexes reached, with their
-  /// addresses.
-  Observed<WalletAddresses> get book => _wallet._projections.observe(
-    _wallet.key,
-    _wallet.generation,
-    (snapshot) => snapshot.addresses,
-  );
-
-  /// The address at [index], derived without revealing anything. Beyond the
-  /// indexes reached it is derived on request, then published.
-  Observed<WalletAddressAt> at(
-    int index, {
-    Keychain keychain = Keychain.external,
-  }) => _wallet._projections.addressAt(
-    _wallet.key,
-    _wallet.generation,
-    index,
-    keychain,
-  );
-
-  /// Ownership for display. Protocol decisions use `committedOwnership`
-  /// from `package:sync/write.dart`.
-  WalletOwnsGroup get owns => WalletOwnsGroup._(_wallet);
-}
-
-/// `wallet.addresses.owns`.
-extension type const WalletOwnsGroup._(Wallet _wallet) {
-  Observed<WalletOwnership> script(Uint8List script) => _wallet._projections
-      .owns(_wallet.key, _wallet.generation, script: script);
-
-  Observed<WalletOwnership> outpoint(Outpoint outpoint) => _wallet._projections
-      .owns(_wallet.key, _wallet.generation, outpoint: outpoint);
 }
 
 /// What background code may do: refresh an existing wallet, read the

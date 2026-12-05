@@ -58,12 +58,7 @@ final class WalletValue<D extends Object> {
       data == other.data;
 }
 
-typedef WalletBalances = WalletValue<Balances>;
-typedef WalletCoins = WalletValue<CoinList>;
 typedef WalletTransactions = WalletValue<ChainTransactionList>;
-typedef WalletAddresses = WalletValue<AddressBook>;
-typedef WalletAddressAt = WalletValue<DerivedAddress>;
-typedef WalletOwnership = WalletValue<Ownership>;
 
 /// Satoshi amounts. Liquid reports its L-BTC balance as confirmed, spendable
 /// and total; its pending categories are zero.
@@ -496,20 +491,6 @@ final class AddressBook {
 
   @override
   int get hashCode => Object.hash(receiveIndex, changeIndex, receive.length);
-}
-
-/// Answer of an ownership query, from the wallet's index (revealed scripts
-/// plus the lookahead; outputs already spent included).
-final class Ownership {
-  final bool owned;
-
-  const Ownership(this.owned);
-
-  @override
-  bool operator ==(Object other) => other is Ownership && other.owned == owned;
-
-  @override
-  int get hashCode => owned.hashCode;
 }
 
 abstract base class _ValueList<T> extends Iterable<T> {
