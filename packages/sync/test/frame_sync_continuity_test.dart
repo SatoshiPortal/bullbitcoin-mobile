@@ -82,6 +82,49 @@ final class _DelayedUnfreeze implements FreezeStorePort {
   }
 }
 
+final class _HeldReceive implements ReservedAddressPort {
+  final entered = Completer<void>();
+  final release = Completer<void>();
+  bool armed = false;
+
+  @override
+  Future<Result<bool, SyncFailure>> isReserved(
+    WalletKey key,
+    String address,
+  ) async {
+    if (armed) {
+      armed = false;
+      entered.complete();
+      await release.future;
+    }
+    return const Ok(false);
+  }
+}
+
+final class _GatedRevisionReader implements WalletRevisionReaderPort {
+  final WalletRevisionReaderPort _delegate;
+  Future<void> Function()? beforeRead;
+  SyncFailure? nextFailure;
+  int reads = 0;
+
+  _GatedRevisionReader(this._delegate);
+
+  @override
+  Future<Result<WalletRevisionState, SyncFailure>> read(WalletKey key) async {
+    reads++;
+    final gate = beforeRead;
+    beforeRead = null;
+    if (gate != null) await gate();
+    final failure = nextFailure;
+    nextFailure = null;
+    if (failure != null) return Err(failure);
+    return _delegate.read(key);
+  }
+
+  @override
+  Stream<WalletRevisionState> watch(WalletKey key) => _delegate.watch(key);
+}
+
 final class _CountedAdmission implements ReadAdmissionPort {
   final ReadAdmissionPort delegate;
   int attempts = 0;
@@ -179,6 +222,7 @@ void main() {
   late Map<String, dynamic> liquidFixture;
   late ForegroundStores stores;
   late _DelayedUnfreeze labels;
+  late _HeldReceive heldReceive;
   _HeldSync? held;
   RevisionStoreDatasource? writerStore;
   SqliteWalletRevisionReader? writerReader;
@@ -194,7 +238,7 @@ void main() {
     labels = _DelayedUnfreeze();
     runtime = WalletNativeRuntime.open(
       catalog: catalog,
-      reserved: const NoReservedAddresses(),
+      reserved: heldReceive = _HeldReceive(),
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(opened.inventory),
       sync: ElectrumSync(
@@ -251,6 +295,7 @@ void main() {
       if (!suspended.release.isCompleted) suspended.release.complete();
     }
     if (pendingSync case final pending?) await pending;
+    if (!heldReceive.release.isCompleted) heldReceive.release.complete();
     await writerReader?.close();
     writerStore?.close();
     valueOf(await runtime.close());
@@ -1068,6 +1113,254 @@ void main() {
       expect(wallet.snapshot, isNull);
     });
   }
+
+  for (final mode in [
+    'explicit catalogue restore',
+    'resumed wake',
+    'busy metadata read',
+    'same-stamp release before the refusal returns',
+    'revoked in-flight restore',
+    'revoked restore',
+    'superseded catalogue restore',
+    'closed restore',
+  ]) {
+    test('cold $mode handles a pending receive until writer release', () async {
+      final resume = mode == 'resumed wake';
+      final metadataBusy = mode == 'busy metadata read';
+      final revokeInFlight = mode == 'revoked in-flight restore';
+      final earlyRelease =
+          mode == 'same-stamp release before the refusal returns' ||
+          revokeInFlight;
+      final revoked = mode == 'revoked restore' || revokeInFlight;
+      final catalogueChanged = mode == 'superseded catalogue restore';
+      final retired = revoked || catalogueChanged || mode == 'closed restore';
+      final key = bitcoin.key;
+      final funded = await fund(
+        key,
+        () async => fundBitcoinNativeStore(directory, bitcoin),
+      );
+      // The funded address is used. Issue a fresh, unused address first so
+      // the early-release case can finish its receive without a new revision.
+      if (earlyRelease) valueOf(await runtime.receive(key, advance: true));
+      final initial = earlyRelease
+          ? valueOf(await stores.revisions.read(key)).stamp
+          : funded;
+      final revisionReader = _GatedRevisionReader(stores.revisions);
+      final counted = _CountedCatalog(catalog);
+      final admission = _CountedAdmission(stores.reader.liquidAdmission);
+      final reader = WalletSnapshotReader(
+        documentsDirectory: directory,
+        readiness: stores.reader.readiness,
+        requiredSchemaVersion: stores.reader.requiredSchemaVersion,
+        revisions: stores.revisions,
+        liquidAdmission: admission,
+      );
+      final signal = catalog.walletCatalogue;
+      final grant = signal?.capture();
+      if (signal == null || grant == null) fail('Expected an open catalogue');
+      final projections = WalletProjections(
+        revisions: revisionReader,
+        // Isolate the real post-release callback from revision stream delivery.
+        changes: const Stream.empty(),
+        source: NativeSnapshotSource(reader, counted),
+        freezes: stores.freezes,
+        catalogueSignal: signal,
+        bindCatalogue: (stamp) {
+          final binding = catalog.bindWalletCatalogue(stamp);
+          return binding == null ? null : _CountedCatalog(binding, counted);
+        },
+      );
+      addTearDown(projections.close);
+      var releases = 0;
+      Future<void>? releaseRefresh;
+      stores.observeWrites(projections.markPendingWrite, (key) {
+        releases++;
+        return releaseRefresh = projections.requestFrameRefresh(key);
+      });
+      final wallet = walletOver(projections, key, initial.generation);
+      Future<Result<WalletRevision, SyncFailure>> restore() =>
+          projections.load(key, wallet.generation, catalogue: grant);
+      expect(wallet.snapshot, isNull);
+      expect(revisionReader.reads, 0);
+      expect(counted.hydrationRequests, 0);
+
+      final resumed = Completer<void>();
+      final resumeRead = Completer<void>();
+      if (resume) {
+        final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+        addTearDown(lease.release);
+        expect(await restore(), _busyLoad);
+        await projections.settlePublication(key);
+        expect(admission.refusals, 1);
+        revisionReader.beforeRead = () async {
+          resumed.complete();
+          await resumeRead.future;
+        };
+        addTearDown(() {
+          if (!resumeRead.isCompleted) resumeRead.complete();
+        });
+        await lease.release();
+        await resumed.future;
+      }
+
+      heldReceive.armed = true;
+      final writing = runtime.receive(key, advance: !earlyRelease);
+      addTearDown(() async {
+        if (!heldReceive.release.isCompleted) heldReceive.release.complete();
+        await writing;
+      });
+      await Future.any([
+        heldReceive.entered.future,
+        writing.then((_) => fail('Receive did not pause inside the write')),
+      ]);
+      final pending = writerStore?.record(key);
+      expect(pending?.state.lifecycle, WalletLifecycle.pendingWrite);
+      expect(pending?.state.stamp, initial);
+      expect(pending?.intent, WriteIntent.receive);
+      Future<Result<WalletRevision, SyncFailure>>? inFlight;
+      final returnRefusal = Completer<void>();
+      if (resume) {
+        resumeRead.complete();
+      } else if (earlyRelease) {
+        final refused = Completer<void>();
+        revisionReader.beforeRead = () async {
+          revisionReader.beforeRead = () async {
+            // The reader has declined the pending intent; the drain has not returned Busy.
+            refused.complete();
+            await returnRefusal.future;
+          };
+        };
+        addTearDown(() {
+          if (!returnRefusal.isCompleted) returnRefusal.complete();
+        });
+        inFlight = restore();
+        await refused.future;
+      } else {
+        if (metadataBusy) revisionReader.nextFailure = const SyncBusyFailure();
+        expect(await restore(), _busyLoad);
+      }
+      if (!earlyRelease) await projections.settlePublication(key);
+      await _flushPublication();
+      expect(wallet.snapshot, isNull);
+      final attemptsBeforeRelease = metadataBusy ? 0 : 1;
+      expect(counted.hydrationRequests, attemptsBeforeRelease);
+      expect(admission.attempts, resume ? 1 : 0);
+      expect(releases, 0);
+
+      if (revoked) {
+        expect(await opened.inventory.lock(), isTrue);
+        valueOf(await opened.inventory.resumeUnprotected());
+        expect(signal.isCurrent(grant), isFalse);
+      } else if (catalogueChanged) {
+        valueOf(
+          await opened.inventory.registerWallet(watchOnlyWallet('other')),
+        );
+        expect(signal.capture()?.grant, same(grant.grant));
+        expect(signal.isCurrent(grant), isFalse);
+      } else if (mode == 'closed restore') {
+        await projections.close();
+      }
+      await _flushPublication();
+      final readsBeforeRelease = revisionReader.reads;
+      heldReceive.release.complete();
+      final issued = valueOf(await writing);
+      if (inFlight != null) {
+        returnRefusal.complete();
+        if (revokeInFlight) {
+          expect(
+            await inFlight,
+            isA<Err<WalletRevision, SyncFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<SyncClosedFailure>(),
+            ),
+          );
+        } else {
+          expect(await inFlight, _busyLoad);
+        }
+      }
+      await releaseRefresh;
+      await _flushPublication();
+      expect(releases, 1);
+      if (retired) {
+        expect(revisionReader.reads, readsBeforeRelease);
+        expect(counted.hydrationRequests, attemptsBeforeRelease);
+        expect(wallet.snapshot, isNull);
+        return;
+      }
+      expect(counted.hydrationRequests, attemptsBeforeRelease + 1);
+      expect(revisionReader.reads, readsBeforeRelease + 1);
+      final committed = valueOf(await stores.revisions.read(key)).stamp;
+      expect(
+        committed.revision,
+        earlyRelease ? initial.revision : greaterThan(initial.revision),
+      );
+      expect(wallet.balances.now.revision, committed);
+      expect(wallet.snapshot?.balances.totalSat, BigInt.from(54321));
+      expect(wallet.snapshot?.addresses.receiveIndex, issued.index);
+      expect(wallet.snapshot?.addresses.receive.last.address, issued.address);
+      expect(admission.admittedStamps, [committed, committed]);
+    });
+  }
+
+  test(
+    'writer refresh does not resume the cold demand of an old generation',
+    () async {
+      final fixture = await policyFixture(cold: true);
+      final key = fixture.wallet.key;
+      final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+      addTearDown(lease.release);
+      expect(await fixture.wallet.load(), _busyLoad);
+      await fixture.projections.settlePublication(key);
+      fixture.revisions.reimport();
+      expect(
+        valueOf(await fixture.projections.generation(key)),
+        greaterThan(fixture.wallet.generation),
+      );
+      await lease.release();
+      await fixture.projections.requestFrameRefresh(key);
+      await _flushPublication();
+      expect(fixture.catalog.hydrationRequests, 1);
+      expect(fixture.wallet.snapshot, isNull);
+    },
+  );
+
+  test('runtime catalogue restore publishes after receive with no observer at release', () async {
+    final key = bitcoin.key;
+    final initial = await fund(
+      key,
+      () async => fundBitcoinNativeStore(directory, bitcoin),
+    );
+    final wallet = valueOf(await runtime.wallet(key));
+    final grant = catalog.walletCatalogue?.capture();
+    if (grant == null) fail('Expected an open catalogue');
+    expect(wallet.snapshot, isNull);
+    heldReceive.armed = true;
+    final writing = runtime.receive(key, advance: true);
+    addTearDown(() async {
+      if (!heldReceive.release.isCompleted) heldReceive.release.complete();
+      await writing;
+    });
+    await Future.any([
+      heldReceive.entered.future,
+      writing.then((_) => fail('Receive did not pause inside the write')),
+    ]);
+    expect(await runtime.loadWalletFromCatalogue(wallet, grant), _busyLoad);
+    expect(wallet.snapshot, isNull);
+    heldReceive.release.complete();
+    final issued = valueOf(await writing);
+    // Observe only after release and metadata notifications have been delivered.
+    await _flushPublication();
+    final snapshot = await wallet.snapshots.firstWhere(
+      (value) => value != null,
+    );
+    expect(snapshot?.addresses.receive.last.address, issued.address);
+    expect(snapshot?.balances.totalSat, BigInt.from(54321));
+    expect(
+      wallet.balances.now.revision?.revision,
+      greaterThan(initial.revision),
+    );
+  });
 
   Future<void> continuity({
     required WalletKey key,
