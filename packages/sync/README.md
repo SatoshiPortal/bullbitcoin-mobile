@@ -40,6 +40,8 @@ Address lists read the published address book, history and all coins after loadi
 
 `package:sync/write.dart` publishes `WalletNativeRuntime.open` for composition. It owns provisioning, recovery and native lifecycle operations on `WalletKey`, returning `Result` values. The catalog remains external through `WalletCatalogPort`; its owner supplies the deletion callback, invoked only after native deletion succeeds. A failed global provisioning pass does not prevent a known wallet from attempting its own read or receive operation.
 
+Startup provisions, adopts and repairs local stores without contacting Electrum. A rebuilt Liquid store remains unavailable to readers until a successful foreground synchronization clears its persisted repair barrier. Home and foreground resume still drive network catch-up through `ForegroundWalletSynchronization`.
+
 `refreshLocalState(key)` and `refreshAllLocalStates()` re-read local revision metadata and request a local publication check for wallets already being observed or loaded. They do not wait for the snapshot to be republished and do not synchronize with the network. `BackgroundSync.refresh(key)` still performs network synchronization.
 
 Every `WalletCatalogPort` read must complete, with either a value or a failure. Catalog reads must never call `Sync.close()` because closing waits for in-flight reads to finish.

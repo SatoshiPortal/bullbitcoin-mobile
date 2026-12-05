@@ -39,7 +39,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   final FundingReservationPort? _fundingReservations;
   final Future<Result<void, SyncFailure>> Function(WalletKey)
   _deleteCatalogEntry;
-  final ElectrumSync _sync;
   final Future<String> Function() _documentsDirectory;
   final _changes = StreamController<WalletRevisionState>.broadcast();
   final _unavailable = <WalletKey, SyncFailure>{};
@@ -55,13 +54,15 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   final _scopedRequests = <Future<void>>{};
   Future<Result<void, SyncFailure>>? _closing;
 
+  /// Opens the local runtime. [sync] remains a composition argument for
+  /// compatibility; foreground synchronization drives it separately.
   WalletNativeRuntime.open({
     required this._catalog,
     required this._reserved,
     required this._inputReservations,
     this._fundingReservations,
     required this._deleteCatalogEntry,
-    required this._sync,
+    required ElectrumSync sync,
     required this._documentsDirectory,
     required this._freezes,
     required this._connections,
@@ -641,13 +642,9 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
             descriptor.key,
             expectedGeneration: state?.stamp.generation ?? 0,
           );
-          if (result is Ok) {
-            final synced = await _sync.execute(descriptor);
-            if (synced case Err(:final failure)) {
-              _unavailable[descriptor.key] = failure;
-            }
-            await _refreshLocalState(descriptor.key);
-          }
+          // The writer publishes its local outcome. Even after a successful
+          // rebuild, persisted readiness refuses reads until a foreground
+          // sync clears needsSync.
         }
         if (result case Err(:final failure)) {
           _unavailable[descriptor.key] = failure;
