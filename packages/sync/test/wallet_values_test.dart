@@ -139,7 +139,7 @@ void main() {
           isExplicitlyRbf: false,
         ),
       ]),
-      coins: CoinList([
+      utxos: [
         BitcoinCoin(
           outpoint: (txId: 'received', vout: 0),
           amountSat: BigInt.from(20),
@@ -149,7 +149,7 @@ void main() {
           confirmations: 1,
           frozen: true,
         ),
-      ]),
+      ].map(NativeUtxo.fromCoin),
     );
 
     expect(usage.fold((usage) => usage, (_) => null), {
@@ -188,7 +188,7 @@ void main() {
             ],
           ),
         ]),
-        coins: CoinList([
+        utxos: [
           LiquidCoin(
             outpoint: outpoint,
             amountSat: amount,
@@ -197,7 +197,7 @@ void main() {
             confidentialAddress: confidential,
             blockHeight: null,
           ),
-        ]),
+        ].map(NativeUtxo.fromCoin),
       );
 
       expect(usage.fold((usage) => usage, (_) => null), {
@@ -224,7 +224,7 @@ void main() {
               isExplicitlyRbf: false,
             ),
           ]),
-          coins: CoinList([]),
+          utxos: const [],
         ).fold((_) => null, (failure) => failure),
         isA<SyncNeedsRepairFailure>(),
       );

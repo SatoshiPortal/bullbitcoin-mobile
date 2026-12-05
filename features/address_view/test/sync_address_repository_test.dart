@@ -50,7 +50,7 @@ void main() {
     );
   }
 
-  test('list loads a cold wallet and includes frozen balances', () async {
+  test('list includes all raw balances even when Labels is unknown', () async {
     final wallet = await testWallet(
       key: key,
       load: false,
@@ -68,11 +68,13 @@ void main() {
         ),
       ],
       frozen: const {(txId: 'funding', vout: 0)},
+      freezeFailure: const SyncStorageFailure(),
     );
     expect(wallet.addresses.book.now.status, ValueStatus.notLoaded);
     expect(wallet.coins.all.now.status, ValueStatus.notLoaded);
     final listed = await repository(wallet).list(key, change: false);
-    expect(wallet.coins.all.now.status, ValueStatus.stale);
+    expect(wallet.snapshot?.coins, isNull);
+    expect(wallet.snapshot?.utxos, hasLength(1));
     expect(
       listed,
       isA<Ok<List<WalletAddress>, AddressViewFailure>>()
@@ -81,7 +83,7 @@ void main() {
     );
   });
 
-  test('at skips notLoaded and reports the first derived failure', () async {
+  test('at reports a failed explicit derivation outside the book', () async {
     final wallet = await testWallet(key: key, load: false, addresses: book);
     expect(wallet.addresses.book.now.status, ValueStatus.notLoaded);
     expect(

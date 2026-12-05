@@ -32,6 +32,50 @@ void main() {
   });
   tearDown(() => projections.close());
 
+  test('explicit derivation refuses a grant revoked while deriving', () async {
+    final directory = Directory.systemTemp.createTempSync('derive-explicit-');
+    final opened = await openFreshInventory(directory);
+    final inventory = opened.inventory;
+    addTearDown(() async {
+      await inventory.close();
+      await opened.admission.close();
+      directory.deleteSync(recursive: true);
+    });
+    final catalogue = SecretsWalletCatalog.foreground(inventory);
+    final deferred = _DeferredAddresses(source);
+    final scoped = WalletProjections(
+      freezes: FreezeAuthority(MemoryFreezeStore()),
+      revisions: revisions,
+      changes: revisions.changes.stream,
+      source: deferred,
+      catalogueSignal: catalogue.walletCatalogue,
+      bindCatalogue: catalogue.bindWalletCatalogue,
+    );
+    addTearDown(scoped.close);
+    addTearDown(deferred.release);
+    final wallet = walletOver(scoped, key, 0);
+    expect(await wallet.load(), isA<Ok>());
+    expect(await wallet.snapshots.first, same(wallet.snapshot));
+    expect(deferred.calls, 0);
+
+    final deriving = wallet.addresses.derive(40);
+    await deferred.firstEntered.future;
+    final views = inventory.openedViews;
+    if (views == null) fail('Expected an opened view');
+    expect(await views.activate(views.views.single.id), isA<Ok>());
+    expect(await wallet.load(), isA<Ok>());
+    deferred.first.complete('revoked');
+    expect(
+      await deriving,
+      isA<Err<DerivedAddress, SyncFailure>>().having(
+        (result) => result.failure,
+        'failure',
+        isA<SyncClosedFailure>(),
+      ),
+    );
+    expect(deferred.calls, 1);
+  });
+
   test('an address watched before the first load is served once it is '
       'published, without hydrating per subscriber', () async {
     final wallet = walletOver(projections, key, 0);

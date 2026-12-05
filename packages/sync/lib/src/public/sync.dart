@@ -510,6 +510,18 @@ extension type const WalletTxGroup._(Wallet _wallet) {
 
 /// `wallet.addresses`.
 extension type const WalletAddressGroup._(Wallet _wallet) {
+  /// Explicitly derives an address locally without issuing it or syncing.
+  @useResult
+  Future<Result<DerivedAddress, SyncFailure>> derive(
+    int index, {
+    Keychain keychain = Keychain.external,
+  }) => _wallet._projections.deriveAddress(
+    _wallet.key,
+    _wallet.generation,
+    keychain,
+    index,
+  );
+
   /// The address book: the receive and change indexes reached, with their
   /// addresses.
   Observed<WalletAddresses> get book => _wallet._projections.observe(

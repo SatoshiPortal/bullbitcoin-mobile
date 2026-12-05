@@ -51,6 +51,7 @@ Future<Wallet> testWallet({
   WalletSpender? spender,
   Future<void> Function()? beforeFirstFrame,
   SyncFailure? Function()? frameFailure,
+  SyncFailure? freezeFailure,
 }) {
   final revision = WalletRevision(key: key, generation: 0, revision: 0);
   return _wallet(
@@ -59,6 +60,7 @@ Future<Wallet> testWallet({
     load: load,
     spender: spender,
     frameFailure: frameFailure,
+    freezeFailure: freezeFailure,
     (_) async {
       if (beforeFirstFrame != null) await beforeFirstFrame();
       return MappedWalletSnapshot(
@@ -118,13 +120,15 @@ Future<Wallet> _wallet(
   bool load = true,
   WalletSpender? spender,
   SyncFailure? Function()? frameFailure,
+  SyncFailure? freezeFailure,
 }) async {
   final projections = WalletProjections(
     revisions: _Revisions(key),
     changes: const Stream.empty(),
     source: _Source(snapshot, derive, frameFailure),
     freezes: FreezeAuthority(
-      MemoryFreezeStore(frozen.map((o) => FrozenOutpoint(o, origin: key.id))),
+      MemoryFreezeStore(frozen.map((o) => FrozenOutpoint(o, origin: key.id)))
+        ..failure = freezeFailure,
     ),
   );
   // Test-support library (`package:sync/testing.dart`), imported from test/ only.

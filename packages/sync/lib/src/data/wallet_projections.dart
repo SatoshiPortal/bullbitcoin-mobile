@@ -1075,6 +1075,39 @@ final class WalletProjections {
     );
   }
 
+  /// Explicit local derivation; it does not register demand or publish data.
+  Future<Result<DerivedAddress, SyncFailure>> deriveAddress(
+    WalletKey key,
+    int generation,
+    Keychain keychain,
+    int index,
+  ) async {
+    if (_closed) return const Err(SyncClosedFailure());
+    if (index < 0) return const Err(SyncInvalidAddressFailure());
+    final slot = _slots[key];
+    if (slot == null || published(key, generation) == null) {
+      return const Err(SyncNotFoundFailure());
+    }
+    final epoch = slot.epoch;
+    final catalogue = catalogueSignal?.capture();
+    final result = await _trackRead(_source.derive(key, keychain, index));
+    final current = await this.generation(key);
+    if (_closed ||
+        (catalogue != null &&
+            !identical(catalogue.grant, catalogueSignal?.capture()?.grant))) {
+      return const Err(SyncClosedFailure());
+    }
+    return switch (current) {
+      Err(:final failure) => Err(failure),
+      Ok(:final value)
+          when value == generation &&
+              slot.epoch == epoch &&
+              published(key, generation) != null =>
+        result,
+      Ok() => const Err(SyncNotFoundFailure()),
+    };
+  }
+
   /// A projection of [key]'s snapshot for a handle of [generation].
   Observed<WalletValue<D>> observe<D extends Object>(
     WalletKey key,

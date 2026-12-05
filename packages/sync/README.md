@@ -29,6 +29,8 @@ wallet.snapshots.listen(render);
 
 `wallet.snapshot` returns the current immutable local publication. `wallet.snapshots` replays it at subscription time, then emits replacements and withdrawals. Neither reads a store, requests freezes, nor starts a load. A null snapshot means no admitted publication, not an empty wallet. The snapshot contains balances, history, the address book and raw UTXOs in native order. Bitcoin ownership includes revealed and lookahead scripts and spent outputs. Liquid ownership queries return null, and its UTXOs cover L-BTC.
 
+Use the snapshot's address book first. An index outside it needs the explicit local `wallet.addresses.derive(index)` query; this does not issue an address, publish data or synchronize, and refuses results from a retired handle.
+
 Each wallet has one local publication drain, shared by explicit loads, Labels changes and invalidations. It hydrates under brief native read admission, maps without the lease, then takes a nonblocking read lease to recheck readiness, the revision and the captured freeze policy before installing one immutable snapshot. If an explicit first load returns busy, the publication request stays bound to its wallet generation and catalogue grant, even without observers. A lease release or writer refresh resumes publication, not the original call; no polling is involved. A policy-only update reuses the native facts without reopening or remapping the wallet; a newer revision needs its own native admission. Several legacy `now` reads without an `await` between them share the same publication. Writer release, worker outcomes and revision notifications carry no mapped data: they ask the drain to reconstruct from current local stores. A request received during reconstruction remains pending for the next pass.
 
 `sync.changes.stream` and `WalletNativeRuntime.changes.stream` publish live revision events without replay. These events are distinct from the projected values on a wallet.
@@ -165,6 +167,7 @@ Wallet
 |   `-- unfreeze(outpoint) -> PolicyRevision
 |-- history -> Observed<WalletValue<ChainTransactionList>>
 |-- addresses
+|   |-- derive(index, [keychain: Keychain.external]) -> DerivedAddress
 |   |-- book -> Observed<WalletValue<AddressBook>>
 |   |-- at(index, [keychain: Keychain.external]) -> Observed<WalletValue<DerivedAddress>>
 |   `-- owns
