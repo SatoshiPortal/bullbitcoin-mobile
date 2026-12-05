@@ -241,6 +241,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     required primitives.BitcoinNetwork network,
     required Set<primitives.Outpoint> Function() readInputs,
     required Future<void> Function() persist,
+    Object? witness,
   }) async {
     final admission = _admitInputs;
     if (admission == null) {
@@ -249,11 +250,15 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       await persist();
       return;
     }
+    if (witness == null) {
+      throw const api.PayjoinSpendBlockedException(busy: false);
+    }
     switch (await admission(
       walletId: walletId,
       network: network,
       inputs: readInputs(),
       sessionId: sessionId,
+      witness: witness,
       persist: persist,
     )) {
       case Ok():
@@ -1286,7 +1291,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// - Ownership capture: a busy refusal reaches the request handler once and leaves the original watch in place. No capture retry in the engine, proposal, signing, POST, or fallback. See `busy ownership capture stops a live request without retry or fallback`.
   /// - Request recovery: a typed refusal from the original fallback exits its retry loop. A committed proposal stays watched while live; disposal never rearms a watch. See `a committed proposal stays watched when the recovery fallback is refused` and `a recovery fallback refused after disposal does not rearm watches`.
   /// - Expiry and startup: a refusal does not settle the receiver. Expiry can arm just the original watch if no proposal exists; a committed proposal can require both watches. Startup restores these according to the stored session, including an already-expired row. See `startup watches a stored expired receiver after original fallback refusal` and `startup watches and reconciles a finalized proposal after expiry fallback refusal`.
-  Future<List<api.PayjoinUtxo>?> _spendableUtxosForProposal(
+  Future<api.PayjoinWalletCandidates?> _spendableUtxosForProposal(
     PayjoinReceiverModel model,
   ) async {
     for (var attempt = 1; ; attempt++) {
@@ -2657,14 +2662,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
 
   Future<PayjoinReceiver?> _proposePayjoin(
     PayjoinReceiverModel payjoin,
-    List<api.PayjoinUtxo> unspentUtxos,
+    api.PayjoinWalletCandidates captured,
   ) {
     return _utxoSelectionLock.synchronized(() async {
       final lockedUtxos = await getUtxosFrozenByOngoingPayjoins(
         network: payjoin.network,
       );
       final inputPairs = _filterAvailableUtxos(
-        unspentUtxos,
+        captured.coins,
         lockedUtxos,
         requestedAmountSat: payjoin.amountSat,
       );
@@ -2708,6 +2713,9 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // PDK has not started the proposal yet; do not admit it after teardown
       // or after the session's deadline elapsed during the wallet reads.
       if (_disposed || freshModel.isExpiryTimePassed) return null;
+      if (ownership.witness != captured.witness) {
+        throw const api.PayjoinSpendBlockedException(busy: false);
+      }
       final updatedModel = await _pdkPayjoinDatasource.proposePayjoin(
         receiverModel: freshModel,
         ownsOutpoint: ownership.ownsOutpoint,
@@ -2718,6 +2726,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             walletId: payjoin.walletId,
             network: network,
             psbt: psbt,
+            witness: ownership.witness,
           ),
         ),
         persistBeforePost: (proposal) async {
@@ -2739,6 +2748,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             sessionId: proposal.id,
             network: network,
             readInputs: () => inputs,
+            witness: ownership.witness,
             persist: () async {
               if (!await _localPayjoinDatasource.recordReceiverProposal(
                 proposal,

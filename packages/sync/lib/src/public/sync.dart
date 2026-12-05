@@ -331,14 +331,23 @@ Future<Result<OwnershipIndex, SyncFailure>> committedOwnership(
 /// Busy. Applies native locks from that snapshot and a separate Labels read;
 /// the two reads are not atomic. This is not network freshness.
 @useResult
-Future<Result<CoinList, SyncFailure>> committedCoins(Wallet wallet) async {
+Future<Result<CoinList, SyncFailure>> committedCoins(Wallet wallet) async =>
+    (await _committedCoinCapture(wallet)).map((capture) => capture.coins);
+
+Future<Result<({CoinList coins, WalletRevision revision}), SyncFailure>>
+_committedCoinCapture(Wallet wallet) async {
   final exact = await wallet._projections.exact(wallet.key, wallet.generation);
   switch (exact) {
     case Err(:final failure):
       return Err(failure);
     case Ok(value: final snapshot):
       final frozen = await wallet._projections.freezes.forbiddenInputs();
-      return frozen.map(snapshot.data.coinsWithFreezes);
+      return frozen.map(
+        (value) => (
+          coins: snapshot.data.coinsWithFreezes(value),
+          revision: snapshot.revision,
+        ),
+      );
   }
 }
 
@@ -347,6 +356,31 @@ Future<Result<CoinList, SyncFailure>> committedCoins(Wallet wallet) async {
 @useResult
 Future<Result<CoinList, SyncFailure>> committedSpendable(Wallet wallet) async =>
     (await committedCoins(wallet)).map((coins) => _coinsMatching(coins, false));
+
+/// Unfrozen candidates and the native revision of the same exact read.
+/// Writer admission still checks the revision and protections.
+@useResult
+Future<Result<({CoinList coins, WalletRevision revision}), SyncFailure>>
+committedSpendableCapture(Wallet wallet) async =>
+    (await _committedCoinCapture(wallet)).map(
+      (capture) => (
+        coins: _coinsMatching(capture.coins, false),
+        revision: capture.revision,
+      ),
+    );
+
+/// Annotates a receiver proposal only at the revision of its committed facts.
+@useResult
+Future<Result<String, SyncFailure>> annotatePayjoinProposal(
+  Wallet wallet,
+  String psbt, {
+  required WalletRevision expectedRevision,
+}) => wallet._spender.annotate(
+  wallet.key,
+  wallet.generation,
+  psbt,
+  expectedRevision: expectedRevision,
+);
 
 CoinList _coinsMatching(CoinList coins, bool frozen) => CoinList([
   for (final coin in coins)
@@ -752,8 +786,9 @@ final class _NoSpender implements WalletSpender {
   Future<Result<String, SyncFailure>> annotate(
     WalletKey key,
     int generation,
-    String psbt,
-  ) => _refused();
+    String psbt, {
+    WalletRevision? expectedRevision,
+  }) => _refused();
 
   @override
   Future<Result<BigInt, SyncFailure>> liquidAmountToAddress(

@@ -474,6 +474,8 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
 
   /// Serializes local Payjoin reservation writes with ordinary Bitcoin
   /// broadcasts and user freezes. [persist] must not call Sync or the relay.
+  /// A receiver binds the generation, revision and catalogue of its captures;
+  /// the native writer checks the revision under its lease.
   @useResult
   Future<Result<void, SyncFailure>> reservePayjoinInputs(
     WalletKey key, {
@@ -481,19 +483,37 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     required String sessionId,
     required Future<void> Function() persist,
     int? expectedGeneration,
+    WalletRevision? expectedRevision,
+    WalletCatalogueStamp? expectedCatalogue,
   }) async {
+    final capturedGeneration =
+        expectedGeneration ?? expectedRevision?.generation;
+    if (expectedRevision != null &&
+        (expectedRevision.key != key ||
+            expectedRevision.generation != capturedGeneration)) {
+      return const Err(SyncNotFoundFailure());
+    }
+    bool catalogueIsCurrent() => expectedCatalogue == null
+        ? expectedRevision == null || _walletCatalogue == null
+        : _walletCatalogue?.isCurrent(expectedCatalogue) == true;
+    if (!catalogueIsCurrent()) return const Err(SyncClosedFailure());
     final current = await wallet(key);
+    if (!catalogueIsCurrent()) return const Err(SyncClosedFailure());
     return switch (current) {
       Err(:final failure) => Err(failure),
       Ok(:final value)
-          when expectedGeneration == null ||
-              value.generation == expectedGeneration =>
+          when capturedGeneration == null ||
+              value.generation == capturedGeneration =>
         (await _services).stores.spend.reservePayjoinInputs(
           key,
-          value.generation,
+          capturedGeneration ?? value.generation,
           inputs,
           sessionId,
           persist,
+          expectedRevision: expectedRevision,
+          catalogueIsCurrent: expectedCatalogue == null
+              ? null
+              : catalogueIsCurrent,
         ),
       Ok() => const Err(SyncNotFoundFailure()),
     };

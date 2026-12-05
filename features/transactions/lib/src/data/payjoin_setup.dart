@@ -122,25 +122,7 @@ void mountPayjoin(
             },
       ),
       labels: locator<PayjoinLabelsPort>(),
-      admitInputs:
-          ({
-            required walletId,
-            required network,
-            required inputs,
-            required sessionId,
-            required persist,
-          }) async =>
-              switch (await locator<WalletNativeRuntime>().reservePayjoinInputs(
-                WalletKey(id: walletId, network: network),
-                inputs: inputs,
-                sessionId: sessionId,
-                persist: persist,
-              )) {
-                Ok() => const Ok(null),
-                Err(:final failure) => Err(
-                  PayjoinSpendBlockedFailure(busy: failure is SyncBusyFailure),
-                ),
-              },
+      admitInputs: payjoinInputAdmission(locator<WalletNativeRuntime>()),
       log: const AppPayjoinLogAdapter(),
       codec: const AppPayjoinCodecAdapter(),
     );

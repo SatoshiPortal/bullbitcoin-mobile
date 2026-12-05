@@ -6,20 +6,24 @@ import 'payjoin_failure.dart';
 
 /// Holds native spend admission while the protocol commits its local row.
 /// The callback must not perform network operations or re-enter the wallet.
+/// The host must reject a witness that no longer describes the admitted wallet.
 typedef PayjoinInputAdmission = Future<Result<void, PayjoinFailure>> Function({
   required String walletId,
   required BitcoinNetwork network,
   required Set<Outpoint> inputs,
   required String sessionId,
+  required Object witness,
   required Future<void> Function() persist,
 });
 
 abstract interface class PayjoinWalletPort {
   /// Signs this wallet's inputs of [psbt]. Serves the sender's original PSBT and the receiver's contribution to a proposal alike: the engine computes the PSBT the PDK will ask for, signs it here, and hands the result back — no signing capability outlives the call.
+  /// A receiver passes the witness shared by its ownership and candidate reads.
   Future<String> signPsbt({
     required String walletId,
     required BitcoinNetwork network,
     required String psbt,
+    Object? witness,
   });
 
   /// One exact capture of what this wallet owns, at a single committed state:
@@ -29,13 +33,20 @@ abstract interface class PayjoinWalletPort {
     required BitcoinNetwork network,
   });
 
-  Future<List<PayjoinUtxo>> spendableUtxos({
+  Future<PayjoinWalletCandidates> spendableUtxos({
     required String walletId,
     required BitcoinNetwork network,
   });
 }
 
+/// Candidates and the opaque wallet state that produced them. The host gives
+/// captures of the same committed wallet and catalogue equal witnesses.
+typedef PayjoinWalletCandidates = ({List<PayjoinUtxo> coins, Object witness});
+
 final class PayjoinWalletOwnership {
+  /// Host-owned identity of this capture, compared with the candidates' witness.
+  final Object witness;
+
   /// Whether an output script belongs to this wallet: the receiver's own output.
   final bool Function(Uint8List script) ownsScript;
 
@@ -52,6 +63,7 @@ final class PayjoinWalletOwnership {
   final bool Function(Outpoint outpoint) ownsOutpoint;
 
   const PayjoinWalletOwnership({
+    required this.witness,
     required this.ownsScript,
     required this.ownsOutpoint,
   });
