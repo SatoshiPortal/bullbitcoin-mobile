@@ -14,9 +14,22 @@ import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/write.dart' show WalletNativeRuntime;
 
+/// Explicit local hydration for the host composition. A warm display uses
+/// the existing publication without trying to acquire a native read lease.
+Future<Result<Wallet, SyncFailure>> openArkDisplayWallet(
+  WalletNativeRuntime runtime,
+  WalletKey key,
+) async => switch (await runtime.wallet(key)) {
+  Ok(:final value) when value.snapshot == null => (await value.load()).map(
+    (_) => value,
+  ),
+  final result => result,
+};
+
 /// Observations only: no coin selection, address allocation or funding writes.
 final class WalletArkDisplayData implements ArkDisplayDataPort {
   final WalletNativeRuntime _runtime;
+  final Future<Result<Wallet, SyncFailure>> Function(WalletKey) _openWallet;
   final ArkAccountId _account;
   final Future<Result<String, ArkFailure>> Function(ArkAccountId)
   _selectedSource;
@@ -33,6 +46,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
 
   WalletArkDisplayData({
     required this._runtime,
+    required this._openWallet,
     required this._account,
     required Stream<String> currencyChanges,
     required this._selectedSource,
@@ -87,25 +101,22 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
       if (selected case Err(:final failure)) return Err(failure);
       final id = (selected as Ok<String, ArkFailure>).value;
       _walletId = id;
-      final result = await _runtime.wallet(
-        WalletKey(id: id, network: account.network),
-      );
+      final key = WalletKey(id: id, network: account.network);
+      final result = await _openWallet(key);
+      if (!_live) return const Err(ArkServiceUnavailableFailure());
       if (result case Err()) return const Err(ArkFeatureStorageFailure());
       final handle = (result as Ok<Wallet, SyncFailure>).value;
-      if (!_live) return const Err(ArkServiceUnavailableFailure());
-      if (handle.key.network != account.network) {
+      if (handle.key != key) {
         return const Err(ArkFeatureStorageFailure());
       }
-      final loaded = await handle.load();
+      // Metadata can invalidate this display read while a refresh is still
+      // pending. It does not attest the publication or authorize spending.
+      final before = await _runtime.readRevision(key);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
-      if (loaded case Err()) return const Err(ArkFeatureStorageFailure());
-      final stamp = (loaded as Ok<WalletRevision, SyncFailure>).value;
-      // Include frozen coins so the display can subtract them from the
-      // native balance, and do not mix their revision with another balance.
-      final coins = handle.coins.all.now;
+      final snapshot = handle.snapshot;
       final reservations = await _runtime.readReservedOutpointsForDisplay();
-      if (reservations case Err()) return const Err(ArkFeatureStorageFailure());
       if (!_live) return const Err(ArkServiceUnavailableFailure());
+      if (reservations case Err()) return const Err(ArkFeatureStorageFailure());
       final code = await _currency();
       if (!_live) return const Err(ArkServiceUnavailableFailure());
       final currency = SupportedCurrency.tryFromCode(code);
@@ -120,7 +131,12 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
         }
       }
       if (!_live) return const Err(ArkServiceUnavailableFailure());
-      final current = await _runtime.readRevision(handle.key);
+      // A missing name only falls back to a generic label in the review.
+      final name = await _walletName(id);
+      if (!_live) return const Err(ArkServiceUnavailableFailure());
+      if (price != null && await _currency() != code) price = null;
+      if (!_live) return const Err(ArkServiceUnavailableFailure());
+      final current = await _runtime.readRevision(key);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
       final stillSelected = await _selectedSource(account);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
@@ -128,29 +144,23 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
       if ((stillSelected as Ok<String, ArkFailure>).value != id) {
         return const Err(ArkFeatureStorageFailure());
       }
-      if (price != null && await _currency() != code) price = null;
-      // A missing name only falls back to a generic label in the review.
-      final name = await _walletName(id);
-      if (!_live) return const Err(ArkServiceUnavailableFailure());
       Sats? available;
-      if (coins
-          case WalletCoins(
-            status: ValueStatus.ready,
-            revision: final coinStamp,
-            data: final value?,
+      if ((before, current, reservations)
+          case (
+            Ok(value: final start),
+            Ok(value: final end),
+            Ok(value: final held?),
           )
-          when coinStamp == stamp) {
-        if (reservations case Ok(value: final held?)) {
-          if (current case Ok(value: final revision)) {
-            available = availableArkSourceBalance(
-              stamp: stamp,
-              balance: handle.balances.now,
-              revision: revision,
-              coins: value,
-              reservations: held,
-            );
-          }
-        }
+          when start.stamp.generation == handle.generation &&
+              start.lifecycle == WalletLifecycle.active &&
+              !start.syncFailed &&
+              identical(snapshot, handle.snapshot)) {
+        available = availableArkSourceBalance(
+          snapshot: snapshot,
+          stamp: start.stamp,
+          revision: end,
+          reservations: held,
+        );
       }
       return Ok(
         ArkDisplayData(
@@ -176,16 +186,15 @@ Future<Result<BitcoinPrice, PricerFailure>> _readIndexPrice({
 /// coins are left out of the amount rather than hiding it.
 @visibleForTesting
 Sats? availableArkSourceBalance({
+  required WalletSnapshot? snapshot,
   required WalletRevision stamp,
-  required WalletBalances balance,
   required WalletRevisionState revision,
-  required CoinList coins,
   required Set<Outpoint> reservations,
 }) {
-  final value = balance.data;
-  if (balance.status != ValueStatus.ready ||
+  final coins = snapshot?.coins;
+  final value = snapshot?.balances;
+  if (coins == null ||
       value == null ||
-      balance.revision != stamp ||
       revision.stamp != stamp ||
       revision.lifecycle != WalletLifecycle.active ||
       revision.syncFailed ||
@@ -197,7 +206,7 @@ Sats? availableArkSourceBalance({
   // so they come off it. A held coin outside the trusted balance only makes
   // the amount shown smaller, never larger.
   var protected = BigInt.zero;
-  for (final coin in coins) {
+  for (final coin in coins.all) {
     if (coin.frozen || reservations.contains(coin.outpoint)) {
       protected += coin.amountSat;
     }
