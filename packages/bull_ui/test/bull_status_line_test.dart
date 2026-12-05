@@ -82,6 +82,58 @@ void main() {
     expect((dot.decoration as BoxDecoration).color, context.bull.textMuted);
   });
 
+  for (final surface in BullSurfaceTone.values) {
+    testWidgets(
+      '${surface.name} surface resolves its tokens on paper and ink',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.fieldManual(AppThemeType.dark),
+            home: Scaffold(
+              body: BullStatusLine(
+                message: 'Synced just now',
+                detail: '3 peers',
+                tone: BullStatusTone.warning,
+                surface: surface,
+              ),
+            ),
+          ),
+        );
+        final context = tester.element(find.byType(BullStatusLine));
+        final ink = surface == BullSurfaceTone.ink;
+        final dot = tester.widget<Container>(
+          find
+              .descendant(
+                of: find.byType(BullStatusLine),
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        expect(
+          (dot.decoration as BoxDecoration).color,
+          ink ? BullPatternInk.warning : context.bull.warning,
+        );
+        final text = tester.widget<Text>(
+          find.descendant(
+            of: find.byType(BullStatusLine),
+            matching: find.byType(Text),
+          ),
+        );
+        final children =
+            (text.textSpan as TextSpan).children ?? const <InlineSpan>[];
+        final spans = children.cast<TextSpan>();
+        expect(
+          spans.first.style?.color,
+          ink ? BullPatternInk.text : context.bull.text,
+        );
+        expect(
+          spans.last.style?.color,
+          ink ? BullPatternInk.muted : context.bull.textMuted,
+        );
+      },
+    );
+  }
+
   testWidgets('wraps without overflow at 3x text scale', (tester) async {
     await tester.pumpWidget(
       wrapWithTheme(

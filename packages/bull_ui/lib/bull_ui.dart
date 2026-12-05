@@ -139,7 +139,9 @@ export 'src/theme/bull_header_style.dart';
 export 'src/theme/bull_icon.dart';
 export 'src/theme/bull_keypad_colors.dart';
 export 'src/theme/bull_palette.dart';
+export 'src/theme/bull_pattern_colors.dart';
 export 'src/theme/bull_shapes.dart';
+export 'src/theme/bull_surface_tone.dart';
 export 'src/theme/bull_theme.dart';
 export 'src/theme/bull_tokens.dart';
 export 'src/theme/payment_animation_palette.dart';
@@ -147,6 +149,7 @@ export 'src/theme/bull_typography.dart';
 export 'src/theme/bull_ui_extensions.dart';
 
 // Chrome.
+export 'src/chrome/bull_pattern_header.dart';
 export 'src/chrome/bull_scaffold.dart';
 export 'src/chrome/bull_selection_action_bar.dart';
 export 'src/chrome/bull_steps.dart';
@@ -223,6 +226,7 @@ export 'src/layout/bull_stacked_page.dart';
 // Data display.
 export 'src/data_display/bull_alert_card.dart';
 export 'src/data_display/bull_amount.dart';
+export 'src/data_display/bull_amount_hero.dart';
 export 'src/data_display/bull_amount_scope.dart';
 export 'src/data_display/bull_fiat_equivalent.dart';
 export 'generated/l10n/bull_ui_localizations.dart';
