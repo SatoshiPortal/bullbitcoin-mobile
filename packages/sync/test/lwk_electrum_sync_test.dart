@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -5,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:rust_bindings/rust_bindings.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 import 'package:sync/write.dart';
 
 import 'support/connections.dart';
@@ -37,14 +40,16 @@ void main() {
 
   String nativeRoot() => nativeWalletStoragePath(root.path, descriptor.key);
 
-  List<String> updateFiles() {
+  Directory canonicalCache() {
     final cache = record().liquidCachePath ?? fail('Missing Liquid cache path');
-    return Directory('${nativeRoot()}/$cache')
-        .listSync()
-        .whereType<File>()
-        .map((file) => file.path)
-        .toList();
+    return Directory('${nativeRoot()}/$cache');
   }
+
+  List<String> updateFiles() => canonicalCache()
+      .listSync()
+      .whereType<File>()
+      .map((file) => file.path)
+      .toList();
 
   Future<lwk.Wallet> reopen() async =>
       await lwk.Wallet.openExisting(
@@ -116,6 +121,181 @@ void main() {
     expectActive(created, issued: 0);
     expect(updateFiles(), isEmpty);
   });
+
+  WalletNativeRuntime openRuntime() {
+    final native = WalletNativeRuntime.open(
+      catalog: catalog,
+      reserved: reserved,
+      inputReservations: NoInputReservations(),
+      deleteCatalogEntry: (_) => fail('Unexpected catalogue deletion'),
+      sync: sync,
+      documentsDirectory: () async => root.path,
+      freezes: MemoryFreezeStore(),
+      connections: electrum,
+    );
+    addTearDown(native.close);
+    return native;
+  }
+
+  for (final intent in [WriteIntent.receive, WriteIntent.sync]) {
+    test(
+      'reconciles Liquid ${intent.name} when only its cache is missing',
+      () async {
+        final issued = await receive(created);
+        expect(issued.index, greaterThan(0));
+        final candidate = intent == WriteIntent.receive ? 43 : null;
+        final highWater = candidate ?? issued.index;
+        final before = await reopen();
+        final scriptHash = _electrumScriptHash(
+          (await before.address(index: highWater)).standard,
+        );
+        before.dispose();
+        final cache = canonicalCache();
+        revisions.begin(descriptor.key, intent, candidate: candidate);
+        cache.deleteSync(recursive: true);
+        expect(Directory(nativeRoot()).existsSync(), isTrue);
+        expect(cache.existsSync(), isFalse);
+
+        final rebuilt = await writer.create(
+          descriptor.key,
+          expectedGeneration: created.generation,
+          existingOnly: true,
+        );
+        final outcome = rebuilt.fold(
+          (_) => 'committed',
+          (failure) => failure.logCode,
+        );
+        expect((outcome, record().needsSync), ('committed', true));
+        expect(cache.existsSync(), isTrue);
+        expect(record().intent, isNull);
+        expect(record().issued, highWater);
+        expect(record().state.stamp.generation, issued.revision.generation);
+
+        final native = openRuntime();
+        _ok(await native.initialize());
+        final wallet = _ok(await native.wallet(descriptor.key));
+        expect(
+          await wallet.load(),
+          isA<Err<WalletRevision, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncNeedsRepairFailure>(),
+          ),
+        );
+        expect(wallet.balances.now.data, isNull);
+        expect(wallet.history.now.data, isNull);
+        expect(electrum.histories, isEmpty);
+
+        final restored = Completer<WalletBalances>();
+        final subscription = wallet.balances.stream.listen((value) {
+          if (value.status == ValueStatus.ready && !restored.isCompleted) {
+            restored.complete(value);
+          }
+        });
+        addTearDown(subscription.cancel);
+        _ok(
+          await ForegroundWalletSynchronization(
+            sync,
+            native: native,
+          ).executeKey(descriptor.key, catalog),
+        );
+        final ready = await restored.future.timeout(_barrierTimeout);
+        expect(ready.revision, record().state.stamp);
+        expect(ready.data?.totalSat, BigInt.zero);
+        expect(wallet.history.now.data, isEmpty);
+        expect(record().issued, highWater);
+        expect(record().needsSync, isFalse);
+        expect(electrum.histories, hasLength(1));
+        expect(electrum.histories.single, contains(scriptHash));
+        expect(updateFiles(), isNotEmpty);
+      },
+    );
+
+    test(
+      'still refuses Liquid ${intent.name} when the entire root is missing',
+      () async {
+        final issued = await receive(created);
+        revisions.begin(descriptor.key, intent);
+        final nativeDirectory = Directory(nativeRoot())
+          ..deleteSync(recursive: true);
+        final outcome = await writer.create(
+          descriptor.key,
+          expectedGeneration: created.generation,
+          existingOnly: true,
+        );
+        expect(
+          outcome.fold((_) => null, (failure) => failure),
+          isA<SyncNotFoundFailure>(),
+        );
+        expect(record().intent, intent);
+        expect(record().state.stamp, issued.revision);
+        expect(record().issued, issued.index);
+        expect(record().needsSync, isFalse);
+
+        final native = openRuntime();
+        _ok(await native.initialize());
+        expect(
+          (await native.loadWallet(descriptor.key))
+              .fold((_) => null, (failure) => failure),
+          isA<SyncNotFoundFailure>(),
+        );
+        expect(
+          (await ForegroundWalletSynchronization(
+            sync,
+            native: native,
+          ).executeKey(descriptor.key, catalog)).fold(
+            (_) => null,
+            (failure) => failure,
+          ),
+          isA<SyncNotFoundFailure>(),
+        );
+        expect(nativeDirectory.existsSync(), isFalse);
+        expect(record().intent, intent);
+        expect(record().needsSync, isFalse);
+        expect(electrum.histories, isEmpty);
+      },
+    );
+  }
+
+  test(
+    'preserves a reserved Liquid receive index across interrupted rebuild',
+    () async {
+      final issued = await receive(created);
+      final candidate = issued.index + 2;
+      final cache = canonicalCache();
+      revisions.begin(
+        descriptor.key,
+        WriteIntent.receive,
+        candidate: candidate,
+      );
+      cache.deleteSync(recursive: true);
+      final database = sqlite3.open(revisionStorePath(root.path));
+      addTearDown(database.close);
+      database.execute('''
+      CREATE TRIGGER interrupt_rebuild BEFORE UPDATE ON revisions
+      WHEN OLD.intent = 'rebuild' AND NEW.intent IS NULL
+      BEGIN SELECT RAISE(ABORT, 'injected rebuild interruption'); END
+    ''');
+      Future<Result<WriterOutcome, SyncFailure>> adopt() => writer.create(
+        descriptor.key,
+        expectedGeneration: created.generation,
+        existingOnly: true,
+      );
+      final interrupted = await adopt();
+      expect(
+        interrupted.fold((_) => null, (failure) => failure),
+        isA<SyncStorageFailure>(),
+      );
+      expect(record().intent, WriteIntent.rebuild);
+      expect(record().needsSync, isTrue);
+      expect(cache.existsSync(), isTrue);
+      database.execute('DROP TRIGGER interrupt_rebuild');
+      _ok(await adopt());
+      expect(record().intent, isNull);
+      expect(record().issued, candidate);
+      expect(record().needsSync, isTrue);
+    },
+  );
 
   test(
     'receive commits during a paused Liquid fetch and refetch covers it',
