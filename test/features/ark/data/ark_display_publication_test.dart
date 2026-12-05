@@ -291,4 +291,43 @@ void main() {
     expect(signals, 1);
     expect(opens, 3);
   });
+
+  test(
+    'a revision committed during the last selection lookup masks the amount',
+    () async {
+      final checkingSelection = Completer<void>();
+      final releaseSelection = Completer<void>();
+      addTearDown(() {
+        if (!releaseSelection.isCompleted) releaseSelection.complete();
+      });
+      var selections = 0;
+      final display = adapter(
+        selectedSource: (_) async {
+          if (++selections == 2) {
+            checkingSelection.complete();
+            await releaseSelection.future;
+          }
+          return Ok(wallet.key.id);
+        },
+      );
+      final before = _value(
+        await revisions.runtime.readRevision(revisions.key),
+      );
+      final snapshot = wallet.snapshot;
+      final reading = read(display);
+      try {
+        await checkingSelection.future.timeout(_deadline);
+        _value(await revisions.runtime.receive(revisions.key, advance: true));
+        final after = _value(
+          await revisions.runtime.readRevision(revisions.key),
+        );
+        expect(after.stamp.generation, before.stamp.generation);
+        expect(after.stamp.revision, greaterThan(before.stamp.revision));
+        expect(wallet.snapshot, same(snapshot));
+      } finally {
+        releaseSelection.complete();
+      }
+      expect((await reading).available, isNull);
+    },
+  );
 }
