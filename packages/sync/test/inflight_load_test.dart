@@ -42,7 +42,7 @@ void main() {
     revisions.begin(key, WriteIntent.create);
     revisions.finish(key, initializedDescriptor: descriptor);
     final wallet = (await sync.wallet(key) as Ok<Wallet, SyncFailure>).value;
-    final observation = wallet.balances.stream.listen((_) {});
+    final observation = wallet.snapshots.listen((_) {});
     addTearDown(observation.cancel);
 
     // A worker committed a newer revision. The foreground read publishes it
@@ -61,7 +61,7 @@ void main() {
     catalog.release.complete();
     await Future.wait([first, second]);
     expect(completedBeforeRelease, 0);
-    expect(wallet.balances.now.status, ValueStatus.closed);
+    expect(wallet.snapshot, isNull);
   });
 
   final key = WalletKey(id: 'inflight', network: BitcoinNetwork.testnet);
@@ -103,20 +103,15 @@ void main() {
 
   test('a delete observed during the mapping dominates', () async {
     final loading = await suspendedLoad();
-    final unavailable = wallet.balances.stream.firstWhere(
-      (value) => value.failure is SyncNotFoundFailure,
-    );
+    final unavailable = wallet.snapshots.firstWhere((value) => value == null);
     revisions
       ..delete()
       ..emit();
-    expect((await unavailable).data, isNull);
+    expect(await unavailable, isNull);
 
     source.mapping?.complete();
     final result = await loading;
-    final balances = wallet.balances.now;
-    expect(balances.status, ValueStatus.unavailable);
-    expect(balances.failure, isA<SyncNotFoundFailure>());
-    expect(balances.data, isNull);
+    expect(wallet.snapshot, isNull);
     expect(result, notFound<WalletRevision>());
   });
 
@@ -127,9 +122,7 @@ void main() {
 
     source.mapping?.complete();
     final result = await loading;
-    final balances = wallet.balances.now;
-    expect(balances.status, ValueStatus.unavailable);
-    expect(balances.failure, isA<SyncNotFoundFailure>());
+    expect(wallet.snapshot, isNull);
     expect(result, notFound<WalletRevision>());
     expect(await committedOwnership(wallet), notFound<OwnershipIndex>());
   });
@@ -146,13 +139,15 @@ void main() {
       );
       addTearDown(cold.close);
       final reader = walletOver(cold, key, 0);
-      final obsolete = revisions.state.stamp;
-      final emitted = <WalletRevision?>[];
+      final obsolete = BigInt.from(revisions.state.stamp.revision);
+      final emitted = <BigInt?>[];
       final latest = Completer<void>();
-      final subscription = reader.balances.stream.listen((value) {
-        emitted.add(value.revision);
-        if (value.revision == revisions.state.stamp &&
-            value.revision != obsolete) {
+      final subscription = reader.snapshots.listen((value) {
+        final total = value?.balances.totalSat;
+        emitted.add(total);
+        if (total == BigInt.from(revisions.state.stamp.revision) &&
+            total != obsolete &&
+            !latest.isCompleted) {
           latest.complete();
         }
       });
@@ -189,33 +184,22 @@ void main() {
     source.busy = true;
     final reader = walletOver(cold, key, 0);
     final result = await reader.load();
-    expect(reader.balances.now.data, isNull);
+    expect(reader.snapshot, isNull);
     expect(result, isA<Err<WalletRevision, SyncFailure>>());
   });
 
   test('close fences and drains a suspended publication', () async {
     final before = wallet.snapshot;
     expect(before, isNotNull);
-    final seen = <WalletRevision?>[];
-    final closed = Completer<void>();
-    final observation = wallet.balances.stream.listen(
-      (value) => seen.add(value.revision),
-      onDone: closed.complete,
-    );
-    addTearDown(observation.cancel);
     final snapshots = wallet.snapshots.toList();
     final loading = await suspendedLoad();
-    final candidate = revisions.state.stamp;
     final closing = projections.close();
-    await closed.future;
+    expect(await snapshots, [before, null]);
     expect(projections.snapshotOf(key), isNull);
     source.mapping?.complete();
     expect(await loading, isA<Err<WalletRevision, SyncFailure>>());
     await closing;
-    expect(seen, isNot(contains(candidate)));
-    expect(await snapshots, [before, null]);
     expect(wallet.snapshot, isNull);
-    expect(wallet.balances.now.status, ValueStatus.closed);
   });
 
   test(
@@ -226,9 +210,10 @@ void main() {
       revisions.beforeRead = () => metadataReads++;
       source.onLoad = () => sourceLoads++;
 
-      final before = wallet.balances.now;
-      expect((await wallet.balances.stream.first).data, same(before.data));
-      expect(wallet.history.now.revision, before.revision);
+      final before = wallet.snapshot;
+      expect(before, isNotNull);
+      expect(await wallet.snapshots.first, same(before));
+      expect(wallet.history.now.data, same(before?.history));
       expect(metadataReads, 0);
       expect(sourceLoads, 0);
     },

@@ -41,20 +41,23 @@ void main() {
     'nothing is published before a load; unavailable is never zero',
     () async {
       final handle = wallet();
-      expect(handle.balances.now.status, ValueStatus.notLoaded);
+      expect(handle.snapshot, isNull);
       source.failure = const SyncBusyFailure();
-      expect(await handle.load(), isA<Err<WalletRevision, SyncFailure>>());
-      final balances = handle.balances.now;
-      expect(balances.status, ValueStatus.unavailable);
-      expect(balances.failure, isA<SyncBusyFailure>());
-      expect(balances.data, isNull);
+      expect(
+        await handle.load(),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      expect(handle.snapshot, isNull);
     },
   );
 
   test('a failed load leaves the same published values in place', () async {
     final handle = wallet();
     await loaded(handle);
-    final before = handle.balances.now;
     final publication = handle.snapshot;
     final maps = source.maps;
 
@@ -68,45 +71,41 @@ void main() {
         isA<SyncStorageFailure>(),
       ),
     );
-    final balances = handle.balances.now;
-    expect(balances.status, ValueStatus.ready);
-    expect(balances.data, same(before.data));
     expect(handle.history.now.status, ValueStatus.ready);
-    expect(handle.addresses.book.now.status, ValueStatus.ready);
     expect(handle.snapshot, same(publication));
 
     // Nothing changed at the revision: no failure starts a retry of its own.
     await pump();
     await pump();
     expect(source.maps, maps);
-    expect(handle.balances.now.status, ValueStatus.ready);
+    expect(handle.snapshot, same(publication));
   });
 
-  test('every now read without an await sees one revision', () async {
-    final handle = wallet();
-    await loaded(handle);
-    final seen = <(WalletRevision?, WalletRevision?, WalletRevision?)>[];
-    // Whenever a watcher runs, the three values come from one snapshot.
-    final subscription = handle.balances.stream.listen((_) {
-      seen.add((
-        handle.balances.now.revision,
-        handle.coins.all.now.revision,
-        handle.history.now.revision,
-      ));
-    });
-    await pump();
-    revisions.commit(balance: 5, coins: 1);
-    await loaded(handle);
-    await pump();
-    await subscription.cancel();
-    expect(seen, hasLength(2));
-    for (final (balances, coins, transactions) in seen) {
-      expect(coins, balances);
-      expect(transactions, balances);
-    }
-    expect(seen.last.$1?.revision, 1);
-    expect(handle.coins.all.now.data, hasLength(1));
-  });
+  test(
+    'each publication contains a coherent balance and coin partition',
+    () async {
+      final handle = wallet();
+      await loaded(handle);
+      final seen = <WalletSnapshot?>[];
+      final subscription = handle.snapshots.listen(seen.add);
+      await pump();
+      revisions.commit(balance: 5, coins: 1);
+      await loaded(handle);
+      await pump();
+      await subscription.cancel();
+      expect(seen, hasLength(2));
+      expect(
+        seen.map(
+          (value) =>
+              (value?.balances.totalSat.toInt(), value?.coins?.all.length),
+        ),
+        [(0, 0), (5, 1)],
+      );
+      expect(seen.last, same(handle.snapshot));
+      expect(seen.last?.history, same(handle.history.now.data));
+      expect(projections.snapshotOf(key)?.revision.revision, 1);
+    },
+  );
 
   test('address usage counts each paying transaction once', () {
     const address = 'first-address';
@@ -235,9 +234,9 @@ void main() {
     final first = wallet();
     final second = wallet();
     final events = [
-      first.balances.stream.listen((_) {}),
-      second.coins.all.stream.listen((_) {}),
-      first.addresses.book.stream.listen((_) {}),
+      first.snapshots.listen((_) {}),
+      second.snapshots.listen((_) {}),
+      first.snapshots.listen((_) {}),
     ];
     await loaded(first);
     await loaded(second);
@@ -253,60 +252,59 @@ void main() {
 
   test('stream access is cold and replays the value at listen time', () async {
     final handle = wallet();
-    final balances = handle.balances;
-    final stream = balances.stream;
+    final stream = handle.snapshots;
     expect(stream.isBroadcast, isFalse);
     await pump();
     expect(source.maps, 0);
     await loaded(handle);
-    expect((await stream.first).status, ValueStatus.ready);
+    expect(handle.snapshot, isNotNull);
+    expect(await stream.first, same(handle.snapshot));
     expect(() => stream.listen((_) {}), throwsStateError);
-    expect((await balances.stream.first).revision, balances.now.revision);
+    expect(await handle.snapshots.first, same(handle.snapshot));
     expect(source.maps, 1);
   });
 
   test('stream emits the current value, then distinct changes only', () async {
     final handle = wallet();
-    final balances = <WalletBalances>[];
-    final coins = <WalletCoins>[];
-    final a = handle.balances.stream.listen(balances.add);
-    final b = handle.coins.all.stream.listen(coins.add);
+    final seen = <WalletSnapshot?>[];
+    final observer = handle.snapshots.listen(seen.add);
     await pump();
-    expect(balances.single.status, ValueStatus.notLoaded);
+    expect(seen, [null]);
     await loaded(handle);
-    // Same balance, new coins: only coins emit.
+    // Same balance, new coins: emit the whole coherent value.
     revisions.commit(balance: 0, coins: 2);
     await loaded(handle);
     await pump();
-    expect(handle.balances.now.revision, revisions.state.stamp);
-    expect(balances, hasLength(2));
-    // Same data, now stale: a staleness change is never suppressed.
+    expect(projections.snapshotOf(key)?.revision, revisions.state.stamp);
+    expect(seen.map((value) => value?.coins?.all.length), [null, null, 0, 2]);
+    // New native facts at a new revision can compare equal.
     revisions.commit(balance: 0, coins: 2, stale: true);
     await loaded(handle);
     await pump();
-    expect(balances.map((value) => value.status), [
-      ValueStatus.notLoaded,
-      ValueStatus.ready,
-      ValueStatus.stale,
+    expect(seen.map((value) => value?.coins?.all.length), [
+      null,
+      null,
+      0,
+      2,
+      2,
     ]);
-    expect(coins.map((value) => value.data?.length), [null, 0, 2, 2]);
-    expect(coins.last.status, ValueStatus.stale);
-    await a.cancel();
-    await b.cancel();
+    expect(seen.last, isNot(same(seen[3])));
+    expect(projections.snapshotOf(key)?.stale, isTrue);
+    await observer.cancel();
   });
 
   test('a commit read in this isolate republishes without a load', () async {
     final handle = wallet();
     await loaded(handle);
-    final values = <WalletBalances>[];
-    final subscription = handle.balances.stream.listen(values.add);
+    final values = <WalletSnapshot?>[];
+    final subscription = handle.snapshots.listen(values.add);
     await pump();
     // A worker committed; the foreground's revision read emits the change.
     revisions.commit(balance: 7);
     revisions.changes.add(revisions.state);
     await pump();
     await pump();
-    expect(values.last.data?.totalSat, BigInt.from(7));
+    expect(values.last?.balances.totalSat, BigInt.from(7));
     await subscription.cancel();
   });
 
@@ -320,15 +318,18 @@ void main() {
     revisions.delete();
     revisions.changes.add(revisions.state);
     await pump();
-    expect(old.balances.now.failure, isA<SyncNotFoundFailure>());
     expect(old.snapshot, isNull);
     revisions.reimport();
     final fresh = wallet(1);
     expect(await fresh.load(), isA<Ok<WalletRevision, SyncFailure>>());
-    expect(fresh.balances.now.status, ValueStatus.ready);
-    expect(old.balances.now.status, ValueStatus.unavailable);
-    expect(old.balances.now.failure, isA<SyncNotFoundFailure>());
-    expect(await old.load(), isA<Err<WalletRevision, SyncFailure>>());
+    expect(
+      await old.load(),
+      isA<Err<WalletRevision, SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<SyncNotFoundFailure>(),
+      ),
+    );
     expect(fresh.snapshot, isNotNull);
     expect(old.snapshot, isNull);
     expect(snapshots, [publication, null]);
@@ -390,17 +391,21 @@ void main() {
   test('an address beyond the book is derived on request', () async {
     final handle = wallet();
     await loaded(handle);
-    final at = handle.addresses.at(40);
-    expect(at.now.status, ValueStatus.notLoaded);
+    final publication = handle.snapshot;
+    expect(publication?.addresses.at(40, Keychain.external), isNull);
     expect(
-      await at.stream.firstWhere((value) => value.status == ValueStatus.ready),
-      isA<WalletAddressAt>().having(
-        (value) => value.data?.address,
+      await handle.addresses.derive(40),
+      isA<Ok<DerivedAddress, SyncFailure>>().having(
+        (value) => value.value.address,
         'address',
         'addr-external-40',
       ),
     );
-    expect(handle.addresses.at(0).now.data?.address, 'addr-external-0');
+    expect(handle.snapshot, same(publication));
+    expect(
+      publication?.addresses.at(0, Keychain.external)?.address,
+      'addr-external-0',
+    );
   });
 
   test('close publishes closed, ends streams and refuses commands', () async {
@@ -408,16 +413,11 @@ void main() {
     await loaded(handle);
     final before = handle.snapshot;
     final snapshots = handle.snapshots.toList();
-    final values = <WalletBalances>[];
-    final done = Completer<void>();
-    handle.balances.stream.listen(values.add, onDone: done.complete);
     await pump();
     await projections.close();
-    await done.future;
     expect(await snapshots, [before, null]);
     expect(await handle.snapshots.toList(), [null]);
-    expect(values.last.status, ValueStatus.closed);
-    expect(handle.balances.now.status, ValueStatus.closed);
+    expect(handle.snapshot, isNull);
     expect(
       await handle.load(),
       isA<Err<WalletRevision, SyncFailure>>().having(
@@ -426,13 +426,6 @@ void main() {
         isA<SyncClosedFailure>(),
       ),
     );
-    expect(await handle.balances.stream.toList(), [
-      isA<WalletBalances>().having(
-        (v) => v.status,
-        'status',
-        ValueStatus.closed,
-      ),
-    ]);
   });
 
   // The display contract of a pending sync: every ordinary value keeps the
@@ -469,15 +462,12 @@ void main() {
       final handle = fixture.wallet;
       final revision = fixture.stamp;
       await fixture.fund();
-      final balances = handle.balances.now;
       final history = handle.history.now;
-      final book = handle.addresses.book.now;
       final publication = handle.snapshot;
-      expect(balances.status, ValueStatus.ready);
-      expect(balances.data?.totalSat, BigInt.from(54321));
+      expect(publication?.balances.totalSat, BigInt.from(54321));
       expect(history.data, hasLength(1));
       expect(history.data?.single.txid, 'funding-tx');
-      expect(book.data?.receive.single.address, 'addr-external-0');
+      expect(publication?.addresses.receive.single.address, 'addr-external-0');
       final maps = fixture.source.maps;
 
       fixture.beginSync();
@@ -489,24 +479,17 @@ void main() {
       expect(loaded, isA<Ok<WalletRevision, SyncFailure>>());
       expect((loaded as Ok<WalletRevision, SyncFailure>).value, revision);
 
-      final afterBalances = handle.balances.now;
       final afterHistory = handle.history.now;
-      final afterBook = handle.addresses.book.now;
       // A held writer makes the published snapshot stale, never newer and never
       // zero: the data and its own revision survive, the freshness does not.
-      expect(afterBalances.status, ValueStatus.stale);
-      expect(afterBalances.revision, revision);
-      expect(afterBalances.data, balances.data);
+      expect(handle.snapshot, same(publication));
       expect(afterHistory.status, ValueStatus.stale);
       expect(afterHistory.revision, revision);
       expect(afterHistory.data, history.data);
-      expect(afterBook.status, ValueStatus.stale);
-      expect(afterBook.revision, revision);
-      expect(afterBook.data, book.data);
-      final afterAddress = handle.addresses.at(0).now;
-      expect(afterAddress.status, ValueStatus.stale);
-      expect(afterAddress.revision, revision);
-      expect(afterAddress.data?.address, 'addr-external-0');
+      expect(
+        handle.snapshot?.addresses.at(0, Keychain.external)?.address,
+        'addr-external-0',
+      );
       // No snapshot was mapped for the busy answer.
       expect(fixture.source.maps, maps);
     });
@@ -527,11 +510,9 @@ void main() {
           isA<SyncBusyFailure>(),
         ),
       );
-      expect(handle.balances.now.status, ValueStatus.stale);
-      expect(handle.balances.now.revision, revision);
-      expect(handle.balances.now.data?.totalSat, BigInt.from(54321));
+      expect(handle.history.now.revision, revision);
+      expect(handle.snapshot?.balances.totalSat, BigInt.from(54321));
       expect(handle.history.now.status, ValueStatus.stale);
-      expect(handle.addresses.book.now.status, ValueStatus.stale);
     });
 
     test(
@@ -540,7 +521,7 @@ void main() {
         final handle = fixture.wallet;
         final revision = fixture.stamp;
         await fixture.fund();
-        final before = handle.balances.now;
+        final before = handle.snapshot;
         fixture.store.begin(fixture.key, WriteIntent.receive, candidate: 4);
         expect(fixture.admitSyncFrame(revision), isFalse);
         fixture.source.busy = true;
@@ -554,11 +535,8 @@ void main() {
             isA<SyncBusyFailure>(),
           ),
         );
-        final balances = handle.balances.now;
-        expect(balances.status, ValueStatus.stale);
-        expect(balances.data, same(before.data));
+        expect(handle.snapshot, same(before));
         expect(handle.history.now.status, ValueStatus.stale);
-        expect(handle.addresses.book.now.status, ValueStatus.stale);
       },
     );
 
@@ -568,7 +546,7 @@ void main() {
         final handle = fixture.wallet;
         final revision = fixture.stamp;
         await fixture.fund();
-        final before = handle.balances.now;
+        final before = handle.snapshot;
         fixture.beginSync();
         expect(fixture.admitSyncFrame(revision), isTrue);
 
@@ -590,11 +568,8 @@ void main() {
         // The transition kept the stamp; only the intent made it ineligible.
         expect(fixture.store.record(fixture.key)?.state.stamp, revision);
         expect(fixture.admitSyncFrame(revision), isFalse);
-        final balances = handle.balances.now;
-        expect(balances.status, ValueStatus.stale);
-        expect(balances.data, same(before.data));
+        expect(handle.snapshot, same(before));
         expect(handle.history.now.status, ValueStatus.stale);
-        expect(handle.addresses.book.now.status, ValueStatus.stale);
       },
     );
   });

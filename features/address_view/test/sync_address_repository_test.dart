@@ -70,8 +70,7 @@ void main() {
       frozen: const {(txId: 'funding', vout: 0)},
       freezeFailure: const SyncStorageFailure(),
     );
-    expect(wallet.addresses.book.now.status, ValueStatus.notLoaded);
-    expect(wallet.coins.all.now.status, ValueStatus.notLoaded);
+    expect(wallet.snapshot, isNull);
     final listed = await repository(wallet).list(key, change: false);
     expect(wallet.snapshot?.coins, isNull);
     expect(wallet.snapshot?.utxos, hasLength(1));
@@ -85,12 +84,12 @@ void main() {
 
   test('at reports a failed explicit derivation outside the book', () async {
     final wallet = await testWallet(key: key, load: false, addresses: book);
-    expect(wallet.addresses.book.now.status, ValueStatus.notLoaded);
+    expect(wallet.snapshot, isNull);
     expect(
       await repository(wallet).at(key, 1),
       _unavailable<WalletAddress>(const SyncNotFoundFailure()),
     );
-    expect(wallet.addresses.book.now.status, ValueStatus.ready);
+    expect(wallet.snapshot?.addresses, book);
   });
 
   test('a failed cold load is not an empty address list', () async {
@@ -103,7 +102,7 @@ void main() {
       await repository(wallet).list(key, change: false),
       _unavailable<List<WalletAddress>>(const SyncStorageFailure()),
     );
-    expect(wallet.addresses.book.now.status, ValueStatus.unavailable);
+    expect(wallet.snapshot, isNull);
   });
 
   test(
@@ -147,9 +146,8 @@ void main() {
       expect(wallet.history.now.status, ValueStatus.ready);
       expect(wallet.history.now.data?.single.feeSat, isNull);
       expect(wallet.history.now.data, hasLength(1));
-      expect(wallet.addresses.book.now.data?.receive, isNotEmpty);
-      expect(wallet.coins.all.now.status, ValueStatus.unavailable);
-      expect(wallet.coins.all.now.failure, isA<SyncStorageFailure>());
+      expect(wallet.snapshot?.addresses.receive, isNotEmpty);
+      expect(wallet.snapshot?.coins, isNull);
       expect(
         await repository(wallet).list(fixture.key, change: false),
         _unavailable<List<WalletAddress>>(const SyncNeedsRepairFailure()),

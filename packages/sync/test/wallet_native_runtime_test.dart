@@ -280,7 +280,7 @@ void main() {
       _value(await runtime.initialize());
       var address = _value(await runtime.receive(row.key));
       final wallet = await loaded(row);
-      expect(wallet.balances.now.data?.totalSat, BigInt.zero);
+      expect(wallet.snapshot?.balances.totalSat, BigInt.zero);
 
       // A failed global enumeration does not hide a known wallet whose own
       // catalog entry and native stores remain available.
@@ -376,7 +376,7 @@ void main() {
       expect(await loaded(missing), isA<sync.Wallet>());
       rows.remove(missing.key.id);
       final adopted = await loaded(row);
-      expect(adopted.balances.now.data?.totalSat, BigInt.zero);
+      expect(adopted.snapshot?.balances.totalSat, BigInt.zero);
       expect(
         metadataFile.parent.listSync().where(
           (file) => file.path.contains('.corrupt-'),

@@ -91,7 +91,8 @@ void main() {
     expect(result, isA<Ok<OwnershipIndex, SyncFailure>>());
     expect(await committedCoins(wallet), isA<Ok<CoinList, SyncFailure>>());
     expect(await committedSpendable(wallet), isA<Ok<CoinList, SyncFailure>>());
-    expect(wallet.balances.now.status, ValueStatus.stale);
+    expect(wallet.snapshot, isNotNull);
+    expect(projections.snapshotOf(key)?.stale, isTrue);
   });
 
   test('committed reads refuse an obsolete handle generation', () async {

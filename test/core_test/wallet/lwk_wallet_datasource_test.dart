@@ -93,7 +93,7 @@ void main() {
     );
 
     final handle = await testWalletFromNative(lwkWallet, key: key);
-    final coins = handle.coins.all.now.data;
+    final coins = handle.snapshot?.coins?.all;
 
     expect(coins?.map((coin) => coin.outpoint.txId), ['lbtc']);
     expect((coins?.single as LiquidCoin).blockHeight, 100);

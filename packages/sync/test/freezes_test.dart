@@ -199,21 +199,11 @@ void main() {
       );
     }
 
-    List<Observed<WalletCoins>> views(Wallet wallet) => [
-      wallet.coins.all,
-      wallet.coins.spendable,
-      wallet.coins.frozen,
-    ];
-
-    List<CoinList> lists(Wallet wallet) => [
-      for (final view in views(wallet))
-        switch (view.now) {
-          WalletCoins(data: final coins?) => coins,
-          final value => fail(
-            'Expected coins: ${value.status} ${value.failure}',
-          ),
-        },
-    ];
+    List<CoinList> lists(Wallet wallet) {
+      final partition =
+          wallet.snapshot?.coins ?? fail('Expected coin partition');
+      return [partition.all, partition.spendable, partition.frozen];
+    }
 
     tearDown(() => projections.close());
 
@@ -311,42 +301,34 @@ void main() {
         expect(publication?.balances.totalSat, BigInt.one);
         expect(publication?.coins?.spendable, isEmpty);
         expect(publication?.coins?.frozen.single.outpoint, point);
-        expect(wallet.balances.now.data, same(publication?.balances));
         expect(wallet.history.now.data, same(publication?.history));
-        expect(wallet.addresses.book.now.data, same(publication?.addresses));
-        expect(wallet.coins.all.now.data, same(publication?.coins?.all));
         expect(source.loads, 2);
       },
     );
 
-    for (final (i, name) in ['all', 'spendable', 'frozen'].indexed) {
-      test('$name requests cold freezes only when listened to', () async {
-        final point = outpoint('a', 0);
-        final authority = open(MemoryFreezeStore([row('a', 0, 'coins')]));
-        final wallet = walletOver(projectionsOver(authority), key, 0);
-        final view = views(wallet)[i];
+    test('replaying a cold publication never reads freezes', () async {
+      final point = outpoint('a', 0);
+      final authority = open(MemoryFreezeStore([row('a', 0, 'coins')]));
+      final wallet = walletOver(projectionsOver(authority), key, 0);
+      expect(wallet.snapshot, isNull);
+      final stream = wallet.snapshots;
+      await pumpEventQueue();
+      expect(authority.snapshot, isNull);
 
-        expect(view.now.status, ValueStatus.notLoaded);
-        final stream = view.stream;
-        await pumpEventQueue();
-        expect(authority.snapshot, isNull);
+      final seen = <WalletSnapshot?>[];
+      addTearDown(stream.listen(seen.add).cancel);
+      await pumpEventQueue();
+      expect(authority.snapshot, isNull);
+      expect(wallet.snapshot, isNull);
+      expect(seen, [null]);
 
-        final seen = <WalletCoins>[];
-        addTearDown(stream.listen(seen.add).cancel);
-        await pumpEventQueue();
-        expect(authority.snapshot?.outpoints, {point});
-        expect(view.now.status, ValueStatus.notLoaded);
-        expect(seen.single.status, ValueStatus.notLoaded);
-
-        final stamp = ok(await wallet.load());
-        await pumpEventQueue();
-        expect(view.now.status, ValueStatus.ready);
-        expect(view.now.revision, stamp);
-        expect(seen.last.status, ValueStatus.ready);
-        expect(seen.last.revision, stamp);
-        expect(seen.last.data, same(view.now.data));
-      });
-    }
+      final stamp = ok(await wallet.load());
+      await pumpEventQueue();
+      expect(authority.snapshot?.outpoints, {point});
+      expect(projections.snapshotOf(key)?.revision, stamp);
+      expect(seen.last, same(wallet.snapshot));
+      expect(seen.last?.coins?.frozen.single.outpoint, point);
+    });
 
     test('coins are unavailable, never unfrozen, until a read', () async {
       final store = MemoryFreezeStore([row('a', 0, 'coins')])
@@ -354,16 +336,14 @@ void main() {
       final authority = open(store);
       final wallet = walletOver(projectionsOver(authority), key, 0);
       ok(await wallet.load());
-      final seen = <WalletCoins>[];
-      final subscription = wallet.coins.all.stream.listen(seen.add);
+      final seen = <WalletSnapshot?>[];
+      final subscription = wallet.snapshots.listen(seen.add);
       await pumpEventQueue();
 
-      for (final view in views(wallet)) {
-        expect(view.now.status, ValueStatus.unavailable);
-        expect(view.now.data, isNull);
-        expect(view.now.failure, isA<SyncStorageFailure>());
-        expect(view.now.revision, revisions.state.stamp);
-      }
+      expect(seen.single?.coins, isNull);
+      expect(seen.single?.utxos, hasLength(2));
+      expect(projections.snapshotOf(key)?.revision, revisions.state.stamp);
+      expect(err(await authority.read()), isA<SyncStorageFailure>());
       expect(
         err(await wallet.coins.freeze(outpoint('b', 1))),
         isA<SyncStorageFailure>(),
@@ -373,13 +353,9 @@ void main() {
       ok(await authority.read());
       await pumpEventQueue();
 
-      final coins = wallet.coins.all.now.data;
-      expect(wallet.coins.all.now.status, ValueStatus.ready);
-      expect(
-        [for (final c in coins ?? CoinList(const [])) c.frozen],
-        [false, true],
-      );
-      expect(seen.last.data, coins);
+      final coins = lists(wallet).first;
+      expect([for (final c in coins) c.frozen], [false, true]);
+      expect(seen.last?.coins?.all, same(coins));
       await subscription.cancel();
     });
 
@@ -389,12 +365,9 @@ void main() {
       final wallet = walletOver(projectionsOver(authority), key, 0);
       ok(await wallet.load());
       final known = wallet.snapshot;
-      final viewsBefore = views(wallet);
-      final events = [for (final _ in viewsBefore) <WalletCoins>[]];
-      for (final (i, view) in viewsBefore.indexed) {
-        addTearDown(view.stream.listen(events[i].add).cancel);
-        expect(view.now.status, ValueStatus.ready);
-      }
+      final events = <WalletSnapshot?>[];
+      addTearDown(wallet.snapshots.listen(events.add).cancel);
+      expect(known?.coins, isNotNull);
 
       final point = outpoint('b', 1);
       expect(await wallet.coins.freeze(point), isA<Ok>());
@@ -402,12 +375,9 @@ void main() {
       expect(wallet.snapshot?.coins, isNull);
       expect(wallet.snapshot?.utxos, same(known?.utxos));
       await pumpEventQueue();
-      for (final (i, view) in viewsBefore.indexed) {
-        expect(view.now.status, ValueStatus.unavailable);
-        expect(view.now.failure, isA<SyncStorageFailure>());
-        expect(view.now.data, isNull);
-        expect(events[i].last.samePublication(view.now), isTrue);
-      }
+      expect(events.last, same(wallet.snapshot));
+      expect(events.last?.coins, isNull);
+      expect(err(await authority.read()), isA<SyncStorageFailure>());
       store.canReadCommitted = true;
       ok(await authority.read());
       await projections.settlePublication(key);
@@ -429,9 +399,10 @@ void main() {
       );
       ok(await wallet.load());
       final seen = <List<bool>>[];
-      final subscription = wallet.coins.all.stream.listen(
+      final subscription = wallet.snapshots.listen(
         (value) => seen.add([
-          for (final c in value.data ?? CoinList(const [])) c.frozen,
+          for (final c in value?.coins?.all ?? fail('Expected partition'))
+            c.frozen,
         ]),
       );
       await pumpEventQueue();
@@ -467,20 +438,14 @@ void main() {
           key,
           0,
         );
-        final events = views(wallet).map((view) => <WalletCoins>[]).toList();
-        for (final (i, view) in views(wallet).indexed) {
-          addTearDown(view.stream.listen(events[i].add).cancel);
-        }
-        final alternate = <WalletCoins>[];
-        addTearDown(wallet.coins.frozen.stream.listen(alternate.add).cancel);
+        final events = <WalletSnapshot?>[];
+        addTearDown(wallet.snapshots.listen(events.add).cancel);
         await pumpEventQueue();
-        expect(
-          events.map((events) => events.single.status),
-          everyElement(ValueStatus.notLoaded),
-        );
+        expect(events, [null]);
         expect(source.loads, 0);
 
         final revision = ok(await wallet.load());
+        final publication = wallet.snapshot;
         final ready = lists(wallet);
         final [all, spendable, frozen] = ready;
         expect(all.map((coin) => (coin.outpoint, coin.frozen)), [
@@ -491,42 +456,29 @@ void main() {
         expect(spendable.single, same(all[0]));
         expect(frozen[0], same(all[1]));
         expect(frozen[1], same(all[2]));
-        expect(wallet.coins.all.now.data, same(all));
+        expect(wallet.snapshot?.coins?.all, same(all));
 
         for (final stale in [true, false]) {
           revisions.state = revisions.at(0, 0, syncFailed: stale);
           expect(ok(await wallet.load()), revision);
-          for (final (i, view) in views(wallet).indexed) {
-            expect(
-              view.now.status,
-              stale ? ValueStatus.stale : ValueStatus.ready,
-            );
-            expect(view.now.revision, revision);
-            expect(view.now.data, same(ready[i]));
-          }
+          expect(wallet.snapshot, same(publication));
+          expect(projections.snapshotOf(key)?.stale, stale);
+          expect(projections.snapshotOf(key)?.revision, revision);
         }
         await pumpEventQueue();
-        for (final (i, publications) in events.indexed) {
-          expect(publications.map((value) => value.status), [
-            ValueStatus.notLoaded,
-            ValueStatus.ready,
-            ValueStatus.stale,
-            ValueStatus.ready,
-          ]);
-          expect(
-            publications.skip(1).map((value) => value.data),
-            everyElement(same(ready[i])),
-          );
-        }
-        expect(alternate.last.data, same(frozen));
-        expect((await wallet.coins.all.stream.first).data, same(all));
+        expect(events, hasLength(3));
+        expect(events.first, isNull);
+        expect(events[1]?.coins, isNull);
+        expect(events[1]?.utxos, same(publication?.utxos));
+        expect(events.last, same(publication));
+        expect(await wallet.snapshots.first, same(publication));
 
         // A policy change at the same wallet revision rebuilds the partition.
         ok(await wallet.coins.unfreeze(outpoint('a', 0)));
         await projections.settlePublication(key);
         final policyChange = lists(wallet);
-        for (final (i, view) in views(wallet).indexed) {
-          expect(view.now.revision, revision);
+        expect(projections.snapshotOf(key)?.revision, revision);
+        for (final i in [0, 1, 2]) {
           expect(policyChange[i], isNot(same(ready[i])));
         }
         expect(policyChange[1].map((coin) => coin.outpoint), [
@@ -535,10 +487,10 @@ void main() {
         ]);
         expect(policyChange[2].single.outpoint, nativeLock);
 
-        // Replacing snapshot data rebuilds even equal lists, without emitting
-        // a duplicate publication merely because the wallet revision moved.
+        // Replacing native facts publishes one coherent replacement even
+        // when the individual lists compare equal.
         await pumpEventQueue();
-        final counts = events.map((events) => events.length).toList();
+        final count = events.length;
         revisions.commit();
         expect(ok(await wallet.load()), isNot(revision));
         for (final (i, data) in lists(wallet).indexed) {
@@ -546,7 +498,8 @@ void main() {
           expect(data, isNot(same(policyChange[i])));
         }
         await pumpEventQueue();
-        expect(events.map((events) => events.length), counts);
+        expect(events, hasLength(count + 1));
+        expect(events.last, same(wallet.snapshot));
       },
     );
 
@@ -556,14 +509,7 @@ void main() {
 
       ok(await wallet.load());
 
-      expect(wallet.coins.all.now.status, ValueStatus.ready);
-      expect(
-        [
-          for (final c in wallet.coins.all.now.data ?? CoinList(const []))
-            c.frozen,
-        ],
-        [false, true],
-      );
+      expect([for (final c in lists(wallet).first) c.frozen], [false, true]);
     });
 
     test('a wallet freeze is attributed to the wallet', () async {
@@ -641,7 +587,7 @@ void main() {
             .map((coin) => (coin.outpoint, coin.frozen)),
         [(a, true), (b, true), (c, false)],
       );
-      expect(wallet.coins.all.now.revision, revision);
+      expect(projections.snapshotOf(key)?.revision, revision);
 
       ok(await store.unfreeze([a]));
       expect(
@@ -656,9 +602,8 @@ void main() {
       expect(err(await committedSpendable(wallet)), isA<SyncStorageFailure>());
       expect(wallet.snapshot, same(publication));
       // A plain failed reread does not invalidate a valid observed policy.
-      for (final (i, view) in views(wallet).indexed) {
-        expect(view.now.status, ValueStatus.ready);
-        expect(view.now.data, same(known[i]));
+      for (final (i, coins) in lists(wallet).indexed) {
+        expect(coins, same(known[i]));
       }
     });
 

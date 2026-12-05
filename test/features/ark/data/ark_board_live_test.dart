@@ -33,7 +33,7 @@ import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:fees/fees.dart';
 import 'package:sync/sync.dart'
-    show Balances, SyncReason, WalletBalances, WalletCatalogPort, WalletKey;
+    show Balances, SyncReason, WalletCatalogPort, WalletKey;
 import 'package:sync/write.dart'
     show ForegroundWalletSynchronization, WalletNativeRuntime;
 import 'package:secrets/storage.dart' show SecretsInventory, SessionAuthority;
@@ -181,10 +181,7 @@ Future<Balances> _sourceBalances(String walletId) async {
     'open source wallet',
   );
   _ok(await wallet.load(), 'load source balances');
-  return switch (wallet.balances.now) {
-    WalletBalances(data: final balances?) => balances,
-    final value => fail('Source balances: ${value.status} ${value.failure}'),
-  };
+  return wallet.snapshot?.balances ?? fail('Source balances not published');
 }
 
 void main() {

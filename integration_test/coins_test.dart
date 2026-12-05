@@ -235,10 +235,8 @@ Future<void> main({bool isInitialized = false}) async {
         wallet = await syncFundedTestnetWallet(key);
       });
 
-      sync.CoinList readCoins() => switch (wallet.coins.all.now) {
-        sync.WalletCoins(data: final coins?) => coins,
-        final value => fail('Fixture coins: ${value.status} ${value.failure}'),
-      };
+      sync.CoinList readCoins() =>
+          wallet.snapshot?.coins?.all ?? fail('Fixture coins not published');
 
       Future<void> freezeForTest(Outpoint outpoint) async {
         requireValue(

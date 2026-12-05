@@ -182,13 +182,13 @@ void main() {
             isA<SyncNeedsRepairFailure>(),
           ),
         );
-        expect(wallet.balances.now.data, isNull);
+        expect(wallet.snapshot, isNull);
         expect(wallet.history.now.data, isNull);
         expect(electrum.histories, isEmpty);
 
-        final restored = Completer<WalletBalances>();
-        final subscription = wallet.balances.stream.listen((value) {
-          if (value.status == ValueStatus.ready && !restored.isCompleted) {
+        final restored = Completer<WalletSnapshot>();
+        final subscription = wallet.snapshots.listen((value) {
+          if (value != null && !restored.isCompleted) {
             restored.complete(value);
           }
         });
@@ -200,8 +200,8 @@ void main() {
           ).executeKey(descriptor.key, catalog),
         );
         final ready = await restored.future.timeout(_barrierTimeout);
-        expect(ready.revision, record().state.stamp);
-        expect(ready.data?.totalSat, BigInt.zero);
+        expect(wallet.history.now.revision, record().state.stamp);
+        expect(ready.balances.totalSat, BigInt.zero);
         expect(wallet.history.now.data, isEmpty);
         expect(record().issued, highWater);
         expect(record().needsSync, isFalse);

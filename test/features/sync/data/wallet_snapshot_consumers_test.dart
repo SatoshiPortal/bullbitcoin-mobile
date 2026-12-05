@@ -2,12 +2,11 @@ import 'package:transactions/testing.dart';
 
 import 'dart:typed_data';
 
-import 'package:sync/storage.dart' show SyncWalletValuesDatasource;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok;
-import 'package:sync/sync.dart' show WalletSnapshotException;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, Err, Ok;
 import 'package:sync/sync.dart' as sync;
 import 'package:sync/testing.dart';
+import 'package:sync/write.dart' show committedOwnership;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -71,21 +70,22 @@ void main() {
     ownedScripts: ownedScripts,
   );
 
-  SyncWalletValuesDatasource over({List<Uint8List> ownedScripts = const []}) =>
-      SyncWalletValuesDatasource(
-        load: (key) => load(key, ownedScripts: ownedScripts),
-      );
-
   test('a wallet that cannot load never reads as a zero balance', () async {
-    final values = SyncWalletValuesDatasource(
-      load: (_) async =>
-          throw const WalletSnapshotException(sync.SyncBusyFailure()),
+    final cold = await testWallet(
+      key: key,
+      load: false,
+      frameFailure: () => const sync.SyncBusyFailure(),
     );
-    await expectLater(
-      values.getBalance(key: key),
-      throwsA(isA<WalletSnapshotException>()),
+    expect(
+      await cold.load(),
+      isA<Err<sync.WalletRevision, sync.SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<sync.SyncBusyFailure>(),
+      ),
     );
-    expect((await over().getBalance(key: key)).totalSat, BigInt.from(7));
+    expect(cold.snapshot?.balances, isNull);
+    expect((await load(key)).snapshot?.balances.totalSat, BigInt.from(7));
   });
 
   test('history shapes direction, ownership and the paid amount', () async {
@@ -143,20 +143,25 @@ void main() {
     final history = WalletHistoryDatasource(
       load: (key) async => Ok(await withUnknownFee(key)),
     );
-    final values = SyncWalletValuesDatasource(load: withUnknownFee);
     final result = await history.getTransactions(key: key);
     expect(
       result.fold((_) => null, (failure) => failure),
       isA<sync.SyncNeedsRepairFailure>(),
     );
-    expect((await values.getBalance(key: key)).totalSat, BigInt.from(7));
+    expect(
+      (await withUnknownFee(key)).snapshot?.balances.totalSat,
+      BigInt.from(7),
+    );
   });
 
   test('address ownership comes from the exact index', () async {
-    final values = over(ownedScripts: [script]);
-    expect(await values.areAddressesMine([address], key: key), isTrue);
-    expect(await values.isMine(script, key: key), isTrue);
-    expect(await over().areAddressesMine([address], key: key), isFalse);
+    final owned = await load(key, ownedScripts: [script]);
+    final foreign = await load(key);
+    for (final (wallet, expected) in [(owned, true), (foreign, false)]) {
+      final index = (await committedOwnership(wallet))
+          .fold((value) => value, (failure) => fail(failure.logCode));
+      expect(index.ownsScript(script), expected);
+    }
   });
 
   test('exact ownership fails fast on Busy', () async {
@@ -169,16 +174,14 @@ void main() {
         return const sync.SyncBusyFailure();
       },
     );
-    final values = SyncWalletValuesDatasource(load: (_) async => handle);
-    final busy = throwsA(
-      isA<WalletSnapshotException>().having(
-        (error) => error.failure,
+    expect(
+      await committedOwnership(handle),
+      isA<Err<sync.OwnershipIndex, sync.SyncFailure>>().having(
+        (err) => err.failure,
         'failure',
         isA<sync.SyncBusyFailure>(),
       ),
     );
-
-    await expectLater(values.getOwnership(key: key), busy);
     expect(reads, 1);
   });
 }

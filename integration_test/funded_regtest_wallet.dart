@@ -106,12 +106,9 @@ Future<Wallet> fundedRegtestWallet() async {
       await native.loadWallet(key),
       'load fixture wallet',
     );
-    final coins = switch (wallet.coins.all.now) {
-      WalletCoins(data: final coins?) => coins,
-      final value => throw StateError(
-        'Fixture coins: ${value.status} ${value.failure}',
-      ),
-    };
+    final coins =
+        wallet.snapshot?.coins?.all ??
+        (throw StateError('Fixture coins not published'));
     if (coins
             .whereType<BitcoinCoin>()
             .where((coin) => coin.confirmations > 0)

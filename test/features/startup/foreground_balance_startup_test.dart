@@ -408,7 +408,8 @@ void main() {
       final context = observation.current ?? fail('Missing startup context');
       expect(observation.balance(context, liquid), isNull);
       final btcWallet = valueOf(await native.wallet(bitcoin.key));
-      expect(btcWallet.balances.now.revision, stamp);
+      expect(btcWallet.snapshot, isNotNull);
+      expect(btcWallet.history.now.revision, stamp);
       expect(btcWallet.history.now.data, hasLength(1));
       final liquidWallet = valueOf(await native.wallet(liquid));
       expect(
@@ -419,7 +420,7 @@ void main() {
           isA<SyncNeedsRepairFailure>(),
         ),
       );
-      expect(liquidWallet.balances.now.data, isNull);
+      expect(liquidWallet.snapshot, isNull);
       expect(liquidWallet.history.now.data, isNull);
       expect(storedStartupReadiness(root, liquid), (
         needsSync: true,

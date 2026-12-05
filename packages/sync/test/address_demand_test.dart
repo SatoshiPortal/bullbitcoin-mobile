@@ -76,32 +76,42 @@ void main() {
     expect(deferred.calls, 1);
   });
 
-  test('an address watched before the first load is served once it is '
-      'published, without hydrating per subscriber', () async {
+  test('snapshot subscribers share the publication without deriving', () async {
     final wallet = walletOver(projections, key, 0);
-    final first = wallet.addresses.at(40).stream;
-    final second = wallet.addresses.at(40).stream;
-    final firstReady = first.firstWhere(
-      (value) => value.status == ValueStatus.ready,
+    final firstReady = wallet.snapshots.firstWhere(
+      (value) => value?.coins != null,
     );
-    final secondReady = second.firstWhere(
-      (value) => value.status == ValueStatus.ready,
+    final secondReady = wallet.snapshots.firstWhere(
+      (value) => value?.coins != null,
     );
     await Future<void>.delayed(Duration.zero);
-    // Subscribing records the demand; it neither loads nor derives.
     expect(source.maps, 0);
     expect(source.derives, 0);
 
     expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
     for (final ready in [firstReady, secondReady]) {
       final value = await ready.timeout(const Duration(seconds: 2));
-      expect(value.data?.address, 'addr-external-40');
+      expect(value, same(wallet.snapshot));
+      expect(
+        value?.addresses.at(0, Keychain.external)?.address,
+        'addr-external-0',
+      );
+      expect(value?.addresses.at(40, Keychain.external), isNull);
     }
     expect(source.maps, 1);
+    expect(source.derives, 0);
+    expect(
+      await wallet.addresses.derive(40),
+      isA<Ok<DerivedAddress, SyncFailure>>().having(
+        (ok) => ok.value.address,
+        'address',
+        'addr-external-40',
+      ),
+    );
     expect(source.derives, 1);
   });
 
-  test('a late address result from a revoked grant restarts current demand', () async {
+  test('explicit derivations on either side of revocation stay isolated', () async {
     final directory = Directory.systemTemp.createTempSync('derive-grant-');
     final opened = await openFreshInventory(directory);
     final inventory = opened.inventory;
@@ -122,34 +132,41 @@ void main() {
     );
     addTearDown(scoped.close);
     final wallet = walletOver(scoped, key, 0);
-    final address = wallet.addresses.at(40);
-    final seen = <String>[];
-    final ready = Completer<String>();
-    final subscription = address.stream.listen((value) {
-      if (value.data?.address case final data?) seen.add(data);
-      if (value.data?.address == 'current' && !ready.isCompleted) {
-        ready.complete('current');
-      }
-    });
-    addTearDown(subscription.cancel);
     addTearDown(deferred.release);
 
     expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
+    final retired = wallet.addresses.derive(40);
     await deferred.firstEntered.future;
     final views = inventory.openedViews;
     if (views == null) fail('Expected an opened view');
     expect(await views.activate(views.views.single.id), isA<Ok>());
     // A new grant publishes the same wallet generation while G0 still derives.
     expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
-    expect(address.now.status, ValueStatus.notLoaded);
     expect(deferred.calls, 1);
 
+    final published = wallet.snapshot;
+    final current = wallet.addresses.derive(40);
     deferred.first.complete('revoked');
     await deferred.secondEntered.future.timeout(const Duration(seconds: 3));
-    expect(address.now.status, ValueStatus.notLoaded);
+    expect(
+      await retired,
+      isA<Err<DerivedAddress, SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<SyncClosedFailure>(),
+      ),
+    );
+    expect(wallet.snapshot, same(published));
     deferred.second.complete('current');
-    expect(await ready.future.timeout(const Duration(seconds: 3)), 'current');
-    expect(seen, ['current']);
+    expect(
+      await current.timeout(const Duration(seconds: 3)),
+      isA<Ok<DerivedAddress, SyncFailure>>().having(
+        (ok) => ok.value.address,
+        'address',
+        'current',
+      ),
+    );
+    expect(wallet.snapshot, same(published));
     expect(deferred.calls, 2);
   });
 }

@@ -511,10 +511,10 @@ void main() {
       );
       addTearDown(projections.close);
       final wallet = walletOver(projections, descriptor.key, 0);
-      final published = Completer<WalletRevision?>();
-      final observation = wallet.balances.stream.listen((value) {
-        if (value.status == ValueStatus.ready && !published.isCompleted) {
-          published.complete(value.revision);
+      final published = Completer<WalletSnapshot>();
+      final observation = wallet.snapshots.listen((value) {
+        if (value != null && !published.isCompleted) {
+          published.complete(value);
         }
       });
       addTearDown(observation.cancel);
@@ -534,7 +534,11 @@ void main() {
           stamp,
         ),
       );
-      expect(await published.future.timeout(const Duration(seconds: 3)), stamp);
+      expect(
+        await published.future.timeout(const Duration(seconds: 3)),
+        same(wallet.snapshot),
+      );
+      expect(projections.snapshotOf(descriptor.key)?.revision, stamp);
       expect(admission.active, isFalse);
       expect(releases, 2);
 
