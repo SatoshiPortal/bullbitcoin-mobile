@@ -689,14 +689,34 @@ final class _Spend extends _SpendPreviews {
 
   @override
   Future<Result<int, SpendFailure>> countLiquidCoins(String walletId) async =>
-      switch (await _wallet(walletId)) {
+      switch (await _liquidSnapshot(walletId)) {
         Err(:final failure) => Err(failure),
-        Ok(value: final wallet) when wallet.key.network is LiquidNetwork =>
-          (await committedCoins(wallet))
-              .map((coins) => coins.length)
-              .mapErr(_syncFailure),
-        Ok() => const Err(SpendNetworkMismatchFailure()),
+        Ok(:final value) => Ok(value.utxos.whereType<LiquidUtxo>().length),
       };
+
+  Future<Result<WalletSnapshot, SpendFailure>> _liquidSnapshot(
+    String walletId,
+  ) async {
+    switch (await _resolve(walletId)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        final key = value.key;
+        if (key.id != walletId) return const Err(SpendUnavailableFailure());
+        if (key.network is! LiquidNetwork) {
+          return const Err(SpendNetworkMismatchFailure());
+        }
+        return switch (await _sync.loadWallet(key)) {
+          Ok(value: final wallet) when wallet.key == key =>
+            switch (wallet.snapshot) {
+              final snapshot? => Ok(snapshot),
+              null => const Err(SpendUnavailableFailure()),
+            },
+          Ok() => const Err(SpendUnavailableFailure()),
+          Err(:final failure) => Err(_syncFailure(failure)),
+        };
+    }
+  }
 
   @override
   Future<Result<bool, SpendFailure>> needsLiquidConsolidation(
@@ -704,27 +724,19 @@ final class _Spend extends _SpendPreviews {
     required int highUtxoThreshold,
   }) async {
     if (highUtxoThreshold < 0) return const Err(SpendInvalidRequestFailure());
-    switch (await _wallet(walletId)) {
+    switch (await _liquidSnapshot(walletId)) {
       case Err(:final failure):
         return Err(failure);
-      case Ok(value: final wallet):
-        if (wallet.key.network is! LiquidNetwork) {
-          return const Err(SpendNetworkMismatchFailure());
-        }
-        return (await committedCoins(wallet))
-            .map(
-              (coins) =>
-                  coins
-                      .where(
-                        (coin) =>
-                            coin is LiquidCoin &&
-                            !coin.frozen &&
-                            (coin.blockHeight ?? 0) > 0,
-                      )
-                      .length >
-                  highUtxoThreshold,
-            )
-            .mapErr(_syncFailure);
+      case Ok(:final value):
+        final coins = value.coins;
+        if (coins == null) return const Err(SpendUnavailableFailure());
+        return Ok(
+          coins.spendable
+                  .whereType<LiquidCoin>()
+                  .where((coin) => (coin.blockHeight ?? 0) > 0)
+                  .length >
+              highUtxoThreshold,
+        );
     }
   }
 

@@ -7,11 +7,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/write.dart'
-    show
-        WalletNativeRuntime,
-        committedCoins,
-        committedOwnership,
-        committedSpendable;
+    show WalletNativeRuntime, committedOwnership, committedSpendable;
 
 import 'domain/spend_catalog.dart';
 import 'domain/spend_failure.dart';

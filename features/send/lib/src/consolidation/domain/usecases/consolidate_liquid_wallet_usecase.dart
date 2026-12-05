@@ -39,15 +39,26 @@ class ConsolidateLiquidWalletUsecase {
   @useResult
   Future<Result<ConsolidationPreview, ConsolidationFailure>> prepare({
     required String walletId,
-  }) async =>
-      (await _spend.prepareLiquidConsolidation(
-            walletId,
-            feeRate: NetworkFeeRelayPolicy.minRelay,
-            highUtxoThreshold: ConsolidationConfig.highUtxoThreshold,
-            maximumInputs: ConsolidationConfig.maximumInputs,
-          ))
-          .map(ConsolidationPreview.new)
-          .mapErr((_) => const ConsolidationPreparationFailure());
+  }) async {
+    final threshold = ConsolidationConfig.highUtxoThreshold;
+    // Unknown candidates cannot be reviewed. The writer still decides which
+    // batches, if any, are eligible under its own admission.
+    if (await _spend.needsLiquidConsolidation(
+          walletId,
+          highUtxoThreshold: threshold,
+        )
+        case Err()) {
+      return const Err(ConsolidationPreparationFailure());
+    }
+    return (await _spend.prepareLiquidConsolidation(
+          walletId,
+          feeRate: NetworkFeeRelayPolicy.minRelay,
+          highUtxoThreshold: threshold,
+          maximumInputs: ConsolidationConfig.maximumInputs,
+        ))
+        .map(ConsolidationPreview.new)
+        .mapErr((_) => const ConsolidationPreparationFailure());
+  }
 
   @useResult
   Future<Result<List<String>, ConsolidationFailure>> broadcast(
