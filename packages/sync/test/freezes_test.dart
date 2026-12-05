@@ -707,6 +707,10 @@ final class _CoinSource implements FencedSnapshotSource {
   _CoinSource(this.revisions, this.coins, {this.nativeLocks = const {}});
 
   @override
+  void Function()? watchLeaseRelease(WalletKey key, void Function() wake) =>
+      null;
+
+  @override
   Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
     MappedWalletSnapshot? current,

@@ -110,6 +110,10 @@ typedef FencedSnapshot = ({
 });
 
 abstract interface class FencedSnapshotSource implements SnapshotSource {
+  /// Observes the already-held local lease, if any. Delivery is asynchronous.
+  /// Returns a cancellation callback, or null if there is no local holder.
+  void Function()? watchLeaseRelease(WalletKey key, void Function() wake);
+
   Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
     MappedWalletSnapshot? current,
@@ -238,6 +242,7 @@ final class WalletProjections {
         if (_discardRevoked(slot)) continue;
         if (slot.snapshot != null &&
             !_sameCatalogue(slot.snapshotCatalogue, catalogue)) {
+          slot.cancelPolicyWake();
           unawaited(requestFrameRefresh(entry.key));
         }
       }
@@ -333,6 +338,7 @@ final class WalletProjections {
         policy,
         previous.fence,
       );
+      slot.cancelPolicyWake();
       slot.notify();
     }
     return slot.drain ??= Future<void>.microtask(() => _drain(key, slot));
@@ -518,7 +524,11 @@ final class WalletProjections {
     SnapshotPublicationFence? fence;
     final Result<LoadedSnapshot, SyncFailure> loaded;
     if (policyOnly && previous != null) {
-      if (_samePolicy(previous.policy, _policy())) return;
+      // Further policy changes coalesce behind the same holder. Its release
+      // retries against the latest policy, not the one that was refused.
+      if (slot.policyWake != null || _samePolicy(previous.policy, _policy())) {
+        return;
+      }
       loaded = Ok((snapshot: current, admitted: true));
       fence = previous.fence;
     } else if (source is FencedSnapshotSource) {
@@ -570,6 +580,7 @@ final class WalletProjections {
           !identical(value, slot.publication?.value) ||
           !_samePolicy(slot.publication?.policy ?? policy, policy) ||
           slot.heldStale;
+      slot.cancelPolicyWake();
       slot.publication = _Publication(
         snapshot,
         value,
@@ -596,12 +607,22 @@ final class WalletProjections {
         );
         _LoadResult publish(WalletRevisionState state) =>
             install(state, candidate, value, policy);
-        result = fence != null
-            ? await fence(publish)
-            : switch (await _revisions.read(key)) {
-                Ok(:final value) => publish(value),
-                Err(:final failure) => Err(failure),
-              };
+        final activeFence = fence;
+        if (activeFence == null) {
+          result = switch (await _revisions.read(key)) {
+            Ok(:final value) => publish(value),
+            Err(:final failure) => Err(failure),
+          };
+        } else if (policyOnly && source is FencedSnapshotSource) {
+          result = await _fencePolicy(
+            key,
+            slot,
+            source,
+            () => activeFence(publish),
+          );
+        } else {
+          result = await activeFence(publish);
+        }
         // A policy-only conflict can rebuild the view without reopening or
         // remapping the already prepared native facts.
       } while (retryPolicy && currentCatalogue() && slot.epoch == epoch);
@@ -668,6 +689,42 @@ final class WalletProjections {
     complete(result, generation: generation);
   }
 
+  Future<_LoadResult> _fencePolicy(
+    WalletKey key,
+    _Slot slot,
+    FencedSnapshotSource source,
+    Future<_LoadResult> Function() fence,
+  ) async {
+    slot.cancelPolicyWake();
+    var released = false;
+    var busy = false;
+    late final void Function()? cancel;
+    void wake() {
+      released = true;
+      if (!busy || !identical(slot.policyWake, cancel)) return;
+      slot.cancelPolicyWake();
+      if (!_closed && _grantIsCurrent(slot)) {
+        unawaited(requestFrameRefresh(key));
+      }
+    }
+
+    // Arm before the nonblocking fence. If release beats delivery of Busy,
+    // the latch lets that same edge wake the drain after it knows the result.
+    cancel = source.watchLeaseRelease(key, wake);
+    if (cancel == null) return fence();
+    slot.policyWake = cancel;
+    try {
+      final result = await fence();
+      if (result case Err(failure: SyncBusyFailure())) {
+        busy = true;
+        if (released) wake();
+      }
+      return result;
+    } finally {
+      if (!busy && identical(slot.policyWake, cancel)) slot.cancelPolicyWake();
+    }
+  }
+
   /// Loads, then returns the snapshot only if the reader admitted it and it was
   /// still the committed revision at the end of the load.
   Future<Result<MappedWalletSnapshot, SyncFailure>> exact(
@@ -691,6 +748,7 @@ final class WalletProjections {
   }
 
   void _invalidate(_Slot slot, SyncFailure failure) {
+    slot.cancelPolicyWake();
     slot.epoch++;
     slot.publication = null;
     slot.heldStale = false;
@@ -918,6 +976,9 @@ final class WalletProjections {
 
   Future<void> _close() async {
     _closed = true;
+    for (final slot in _slots.values) {
+      slot.cancelPolicyWake();
+    }
     try {
       await Future.wait([
         _subscription.cancel(),
@@ -952,6 +1013,7 @@ final class _Slot {
   bool heldStale = false;
   Future<void>? drain;
   bool refreshRequested = false;
+  void Function()? policyWake;
   final loads = <_LoadRequest>[];
   final derived = <(Keychain, int), DerivedAddress>{};
   final deriveFailures = <(Keychain, int), SyncFailure>{};
@@ -961,6 +1023,11 @@ final class _Slot {
   /// published snapshot.
   final requested = <(int, Keychain, int)>{};
   final listeners = <_Listener>{};
+
+  void cancelPolicyWake() {
+    policyWake?.call();
+    policyWake = null;
+  }
 
   void notify() {
     for (final listener in listeners.toList()) {

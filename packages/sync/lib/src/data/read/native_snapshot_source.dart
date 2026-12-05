@@ -9,6 +9,7 @@ import '../../domain/wallet_key.dart';
 import '../../domain/wallet_values.dart';
 import '../wallet_projections.dart';
 import '../write/datasources/native_store_errors.dart';
+import '../write/writer_lock.dart';
 import 'wallet_snapshot_mapper.dart';
 import 'wallet_snapshot_reader.dart';
 
@@ -20,6 +21,10 @@ final class NativeSnapshotSource implements FencedSnapshotSource {
   final WalletCatalogPort _catalog;
 
   NativeSnapshotSource(this._reader, this._catalog);
+
+  @override
+  void Function()? watchLeaseRelease(WalletKey key, void Function() wake) =>
+      WriterLock.watchLocalRelease(_reader.documentsDirectory, key, wake);
 
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
