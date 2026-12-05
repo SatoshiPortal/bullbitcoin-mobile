@@ -790,9 +790,9 @@ SpendOptionsNext _ready(SpendOptionsReady state, SpendOptionsEvent event) {
             state.needsCoinReselection ||
             selected.length != state.selected.length,
       );
-      // An unchanged manual selection can be priced again. A new set of
-      // candidates never implicitly replaces a missing manual selection.
-      return selected.isEmpty ? SpendOptionsNext(next) : _repriced(next);
+      // Restore the preview after refresh, including automatic selection.
+      // _repriced still refuses a manual selection that needs confirmation.
+      return _repriced(next);
     case SpendCoinsPicked(:final coins):
       final loaded = state.coins;
       if (loaded is! SpendCoinsLoaded ||
