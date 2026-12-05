@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controls/bull_switch.dart';
 import 'app_colors.dart';
+import 'bull_button_style.dart';
 import 'bull_header_style.dart';
 import 'bull_palette.dart';
+import 'bull_segmented_style.dart';
 import 'bull_shapes.dart';
 import 'bull_theme.dart';
 import 'bull_typography.dart';
@@ -69,13 +71,15 @@ class AppTheme {
 
   /// [themeType]'s Material theme.
   ///
-  /// Every token defaults to Bull's live values, so `themeData(type)` is the app's theme; pass [palette], [typography], [shapes] or [headerStyle] to build a preset instead.
+  /// Every token defaults to Bull's live values, so `themeData(type)` is the app's theme; pass [palette], [typography], [shapes], [headerStyle], [buttonStyle] or [segmentedStyle] to build a preset instead.
   static ThemeData themeData(
     AppThemeType themeType, {
     AppColors? palette,
     BullTypography? typography,
     BullShapes? shapes,
     BullHeaderStyle? headerStyle,
+    BullButtonStyle? buttonStyle,
+    BullSegmentedStyle? segmentedStyle,
   }) {
     final colors =
         palette ??
@@ -145,6 +149,8 @@ class AppTheme {
         shapes: resolvedShapes,
         typography: resolvedTypography,
         headerStyle: resolvedHeaderStyle,
+        buttonStyle: buttonStyle ?? BullButtonStyle.standard,
+        segmentedStyle: segmentedStyle,
       ),
       // Material widgets read Bull's colours, so nothing is derived from the red seed. Roles without a Bull colour use the nearest one.
       colorScheme: ColorScheme.fromSeed(
@@ -260,15 +266,20 @@ class AppTheme {
 
   /// The "Field Manual" redesign preset (marketing prototype, Dec 2026).
   ///
-  /// [themeData] for [themeType] with the preset palette, type scale and corner radii; [themeData] alone keeps Bull's live theme.
-  static ThemeData fieldManual(AppThemeType themeType) => themeData(
-    themeType,
-    palette: themeType == AppThemeType.dark
+  /// [themeData] for [themeType] with the preset palette, type scale, corner radii and the button and segmented-control styles; [themeData] alone keeps Bull's live theme.
+  static ThemeData fieldManual(AppThemeType themeType) {
+    final palette = themeType == AppThemeType.dark
         ? AppColors.fieldManualDark
-        : AppColors.fieldManualLight,
-    typography: BullTypography.fieldManual,
-    shapes: BullShapes.fieldManual,
-  );
+        : AppColors.fieldManualLight;
+    return themeData(
+      themeType,
+      palette: palette,
+      typography: BullTypography.fieldManual,
+      shapes: BullShapes.fieldManual,
+      buttonStyle: BullButtonStyle.fieldManual,
+      segmentedStyle: BullSegmentedStyle.fieldManual(palette),
+    );
+  }
 }
 
 extension ThemeEx on BuildContext {

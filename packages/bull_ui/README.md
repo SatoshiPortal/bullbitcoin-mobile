@@ -15,6 +15,7 @@ light and dark automatically.
 `AppTheme.fieldManual(AppThemeType.…)` returns the "Field Manual" redesign preset: its own palette (`AppColors.fieldManualLight` / `AppColors.fieldManualDark`), type scale (`BullTypography.fieldManual`) and corner radii (`BullShapes.fieldManual`).
 The preset is additive: the app still calls `AppTheme.themeData(type)` and keeps `AppColors.light` / `AppColors.dark` and `BullTypography.standard` as its live palette and scale.
 `context.appColors` follows the active `BullPalette` extension, so a theme built with another palette reads back that palette; a theme without the extension falls back to the brightness's app palette.
+In the same preset, `BullButton` and `BullSegmented` follow `BullButtonStyle` and `BullSegmentedStyle`: their heights, label role, uppercase treatment and tracking, and the segmented track, outline, thumb and label colours. The default theme registers `BullButtonStyle.standard` and `BullSegmentedStyle.standard`, so `AppTheme.themeData(type)` still renders both widgets exactly as before.
 
 ## Foundation tokens
 

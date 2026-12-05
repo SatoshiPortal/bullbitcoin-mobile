@@ -1,3 +1,4 @@
+import 'package:bull_ui/src/theme/bull_button_style.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/data_display/bull_text.dart';
@@ -170,6 +171,7 @@ class BullButton extends StatelessWidget {
       null => textColor,
     };
     final radius = BorderRadius.circular(context.bullShapes.button);
+    final buttonStyle = context.bullButtonStyle;
 
     final image = iconData != null
         ? Icon(iconData, size: 20, color: foreground)
@@ -177,24 +179,32 @@ class BullButton extends StatelessWidget {
 
     final labelStyle =
         textStyle ??
-        context.bullType.subtitle.copyWith(fontWeight: FontWeight.w700);
+        context.bullType
+            .of(buttonStyle.labelRole)
+            .copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: buttonStyle.labelTracking,
+            );
+    // The tooltip keeps the caller's label; only the visible text follows the
+    // style's case.
+    final displayLabel = buttonStyle.uppercase ? label.toUpperCase() : label;
     final labelText = Flexible(
       child: wrapLabel
           ? Text(
-              label,
+              displayLabel,
               textAlign: TextAlign.center,
               style: labelStyle.copyWith(color: foreground),
             )
           : compact && _role != null
           // Dialog actions measure intrinsic widths before laying out.
           ? Text(
-              label,
+              displayLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: labelStyle.copyWith(color: foreground),
             )
           : BullText(
-              label,
+              displayLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: labelStyle,
@@ -217,14 +227,21 @@ class BullButton extends StatelessWidget {
               height: wrapLabel
                   ? null
                   : _role == null
-                  ? height ?? (compact ? 36 : 52)
-                  : (height ?? (compact ? 48 : 52)).clamp(48, double.infinity),
+                  ? height ?? (compact ? 36 : buttonStyle.height)
+                  : (height ??
+                            (compact
+                                ? buttonStyle.compactHeight
+                                : buttonStyle.height))
+                        .clamp(48, double.infinity),
               constraints: _role == null
                   ? null
                   : BoxConstraints(
                       minWidth: 48,
                       minHeight: wrapLabel
-                          ? (height ?? 52).clamp(48, double.infinity)
+                          ? (height ?? buttonStyle.height).clamp(
+                              48,
+                              double.infinity,
+                            )
                           : 0,
                     ),
               width:

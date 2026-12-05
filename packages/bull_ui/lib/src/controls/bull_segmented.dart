@@ -1,12 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_segmented_style.dart';
 import 'package:custom_sliding_segmented_control/custom_sliding_segmented_control.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../theme/bull_tokens.dart';
 
 /// Full-width sliding segmented control.
 class BullSegmented extends StatefulWidget {
@@ -18,7 +16,7 @@ class BullSegmented extends StatefulWidget {
     this.labelBuilder,
     this.disabledItems = const {},
     this.fitLabels = false,
-    this.height = BullSpacing.xl + BullSpacing.xs,
+    this.height,
   }) : assert(items.length > 0, 'BullSegmented requires at least one item');
 
   /// The ordered set of segment values, displayed as labels by default.
@@ -35,7 +33,9 @@ class BullSegmented extends StatefulWidget {
 
   /// Values that cannot be selected.
   final Set<String> disabledItems;
-  final double height;
+
+  /// Overrides the style's height.
+  final double? height;
 
   /// Grows the control to fit translated labels at the current text scale.
   final bool fitLabels;
@@ -45,7 +45,6 @@ class BullSegmented extends StatefulWidget {
 }
 
 class _BullSegmentedState extends State<BullSegmented> {
-  static const _innerPadding = 4.0;
   static const _segmentPadding = 12.0;
 
   late String selectedSegment;
@@ -69,12 +68,27 @@ class _BullSegmentedState extends State<BullSegmented> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
-    // The selected thumb takes the page colour and the track sits a step
-    // away from it, in both themes: light thumb on a grey track, black thumb
-    // on a dark grey track.
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    String labelFor(String item) => widget.labelBuilder?.call(item) ?? item;
+    // The track sits one step from the page and the thumb on the page colour by
+    // default, in both brightnesses; a preset supplies its own pair.
+    final style = context.bullSegmentedStyle;
+    final trackBorder = style.trackBorder;
+    final height = widget.height ?? style.height;
+    final innerPadding = style.innerPadding;
+    String labelFor(String item) {
+      final label = widget.labelBuilder?.call(item) ?? item;
+      return style.uppercase ? label.toUpperCase() : label;
+    }
+
+    // One role for every segment, so a control reads at the same size on every
+    // screen; the selection shows by colour and weight.
+    TextStyle segmentStyle(FontWeight weight, Color color) => context.bullType
+        .of(style.labelRole)
+        .copyWith(
+          fontWeight: weight,
+          letterSpacing: style.labelTracking,
+          color: color,
+        );
+
     Widget control(double height) => Center(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(context.bullShapes.button),
@@ -87,26 +101,23 @@ class _BullSegmentedState extends State<BullSegmented> {
             setState(() => selectedSegment = v);
             widget.onSelected(v);
           },
-          innerPadding: const EdgeInsets.all(_innerPadding),
+          innerPadding: EdgeInsets.all(innerPadding),
           padding: _segmentPadding,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInToLinear,
           isStretch: true,
           customSegmentSettings: CustomSegmentSettings(),
           decoration: BoxDecoration(
-            color: dark
-                ? colors.surfaceContainer
-                : colors.textMuted.withValues(alpha: 0.1),
+            color: style.track,
+            border: trackBorder == null ? null : Border.all(color: trackBorder),
             borderRadius: BorderRadius.circular(context.bullShapes.button),
           ),
           thumbDecoration: BoxDecoration(
-            color: colors.background,
+            color: style.thumb,
             borderRadius: BorderRadius.circular(context.bullShapes.button),
           ),
           children: {
             for (final item in widget.items)
-              // One role for every segment, so a control reads at the same
-              // size on every screen; the selection shows by colour and weight.
               item: Semantics(
                 button: true,
                 enabled: !widget.disabledItems.contains(item),
@@ -115,51 +126,53 @@ class _BullSegmentedState extends State<BullSegmented> {
                 child: Text(
                   labelFor(item),
                   style: item == selectedSegment
-                      ? context.bullType.label.copyWith(color: colors.primary)
-                      : widget.disabledItems.contains(item)
-                      ? context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: colors.outline.withValues(alpha: 0.5),
+                      ? segmentStyle(
+                          style.selectedWeight,
+                          style.selectedForeground,
                         )
-                      : context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: colors.secondary,
-                        ),
+                      : widget.disabledItems.contains(item)
+                      ? segmentStyle(
+                          style.foregroundWeight,
+                          style.disabledForeground,
+                        )
+                      : segmentStyle(style.foregroundWeight, style.foreground),
                 ),
               ),
           },
         ),
       ),
     );
-    if (!widget.fitLabels) return control(widget.height);
+    if (!widget.fitLabels) return control(height);
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (!constraints.hasBoundedWidth) return control(widget.height);
+        if (!constraints.hasBoundedWidth) return control(height);
         final labelWidth = math.max(
           1.0,
-          (constraints.maxWidth - 2 * _innerPadding) / widget.items.length -
+          (constraints.maxWidth - 2 * innerPadding) / widget.items.length -
               2 * _segmentPadding,
         );
-        var height = widget.height;
+        var fittedHeight = height;
         for (final item in widget.items) {
           final label = labelFor(item);
-          for (final weight in [
-            context.bullType.label.fontWeight,
-            FontWeight.w400,
-          ]) {
+          for (final weight in [style.selectedWeight, style.foregroundWeight]) {
             final painter = TextPainter(
               text: TextSpan(
                 text: label,
-                style: context.bullType.label.copyWith(fontWeight: weight),
+                style: context.bullType
+                    .of(style.labelRole)
+                    .copyWith(
+                      fontWeight: weight,
+                      letterSpacing: style.labelTracking,
+                    ),
               ),
               textDirection: Directionality.of(context),
               textScaler: MediaQuery.textScalerOf(context),
             )..layout(maxWidth: labelWidth);
-            height = math.max(height, painter.height + 16);
+            fittedHeight = math.max(fittedHeight, painter.height + 16);
             painter.dispose();
           }
         }
-        return control(height);
+        return control(fittedHeight);
       },
     );
   }
