@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
@@ -87,9 +88,22 @@ final class ForegroundStores {
   );
 
   @internal
-  void observePendingWrites(bool Function(WalletKey) discardBlockedFrame) {
+  void observeWrites(
+    void Function(WalletRevisionState) reserved,
+    Future<void> Function(WalletKey) refresh,
+  ) {
     _store.onPendingWrite = (key) {
-      if (discardBlockedFrame(key)) _revisions.invalidatePublication(key);
+      // A tombstone is durable before unlink; notify without waiting on the
+      // writer's release or sending a public revision event mid-write.
+      try {
+        final state = _store.record(key)?.state;
+        if (state != null) reserved(state);
+      } on SqliteException {
+        // The post-release refresh rechecks persisted lifecycle.
+      }
+    };
+    _store.onWriteReleased = (key) {
+      unawaited(refresh(key));
     };
   }
 

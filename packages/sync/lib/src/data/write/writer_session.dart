@@ -480,6 +480,7 @@ final class WriterSession {
       return Err(failure);
     } finally {
       lock.release();
+      revisions.onWriteReleased?.call(key);
     }
   }
 

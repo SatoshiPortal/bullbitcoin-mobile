@@ -3,6 +3,7 @@ import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:primitives/primitives.dart';
 
 import '../../domain/ports/wallet_catalog_port.dart';
+import '../../domain/public_wallet_descriptor.dart';
 import '../../domain/sync_failure.dart';
 import '../../domain/wallet_key.dart';
 import '../../domain/wallet_values.dart';
@@ -14,7 +15,7 @@ import 'wallet_snapshot_reader.dart';
 /// Published snapshots from the shared reader: hydration under its brief admission, then
 /// mapping after the lease is released. A revision already mapped is reused,
 /// whatever status it is published with.
-final class NativeSnapshotSource implements CatalogueSnapshotSource {
+final class NativeSnapshotSource implements FencedSnapshotSource {
   final WalletSnapshotReader _reader;
   final WalletCatalogPort _catalog;
 
@@ -24,44 +25,59 @@ final class NativeSnapshotSource implements CatalogueSnapshotSource {
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
     WalletSnapshot? current,
-  ) => loadFrom(key, current, _catalog);
+  ) async =>
+      (await loadFenced(key, current, null)).map((value) => value.loaded);
 
   @override
-  Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
+  Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
     WalletSnapshot? current,
-    WalletCatalogPort catalog,
+    WalletCatalogPort? catalogue,
   ) async {
-    switch (await _reader.read(key, catalog)) {
+    final PublicWalletDescriptor descriptor;
+    switch (await (catalogue ?? _catalog).find(key)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value) when value.key != key:
+        return const Err(SyncInvalidCatalogFailure());
+      case Ok(:final value):
+        descriptor = value;
+    }
+    switch (await _reader.readDescriptor(descriptor)) {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: final snapshot):
-        final admitted = snapshot.admitted;
-        if (current != null && current.revision == snapshot.revision) {
-          // Same revision: only the status may change, never the data.
-          return Ok((
-            snapshot: current.stale == snapshot.stale
-                ? current
-                : WalletSnapshot(current.data, stale: snapshot.stale),
-            admitted: admitted,
-          ));
-        }
+        if (!snapshot.admitted) return const Err(SyncBusyFailure());
         try {
-          final data = switch (snapshot.wallet) {
-            final bdk.Wallet wallet => bitcoinSnapshotData(
-              wallet,
-              snapshot.revision,
-            ),
-            final lwk.Wallet wallet => await liquidSnapshotData(
-              wallet,
-              snapshot.revision,
-            ),
-            _ => null,
-          };
+          final data = current != null && current.revision == snapshot.revision
+              ? current.data
+              : switch (snapshot.wallet) {
+                  final bdk.Wallet wallet => bitcoinSnapshotData(
+                    wallet,
+                    snapshot.revision,
+                  ),
+                  final lwk.Wallet wallet => await liquidSnapshotData(
+                    wallet,
+                    snapshot.revision,
+                  ),
+                  _ => null,
+                };
           if (data == null) return const Err(SyncInvalidCatalogFailure());
           return Ok((
-            snapshot: WalletSnapshot(data, stale: snapshot.stale),
-            admitted: admitted,
+            loaded: (
+              snapshot:
+                  current != null &&
+                      identical(data, current.data) &&
+                      current.stale == snapshot.stale
+                  ? current
+                  : WalletSnapshot(data, stale: snapshot.stale),
+              admitted: true,
+            ),
+            fence: (publish) => _reader.publishUnderLease(
+              descriptor,
+              snapshot.revision,
+              publish,
+            ),
           ));
         } on Exception catch (error) {
           return Err(mappingFailure(error));

@@ -94,7 +94,10 @@ final class Sync {
       admitSyncFrame: stores.admitSyncFrame,
       blocksPublishedFrame: stores.blocksPublishedFrame,
     );
-    stores.observePendingWrites(projections.discardBlockedFrame);
+    stores.observeWrites(
+      projections.markPendingWrite,
+      projections.requestFrameRefresh,
+    );
     return Sync._(stores, projections);
   }
 

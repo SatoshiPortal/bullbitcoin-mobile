@@ -861,6 +861,10 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }) async {
     final services = await _services;
     final state = await services.stores.revisions.read(key);
+    // The worker has released the lease. Always invalidate the local
+    // publication, including when this metadata read is busy or when a
+    // same-stamp outcome produces no revision notification.
+    unawaited(services.sync.requestFrameRefresh(key));
     if (state case Err(:final failure) when failure is! SyncNotFoundFailure) {
       throw WalletSnapshotException(failure);
     }
@@ -870,11 +874,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     if (state case Ok(value: final value)
         when value.lifecycle == WalletLifecycle.active) {
       _unavailable.remove(key);
-      // A worker may have resolved the wallet at the revision already
-      // published: that state re-emits nothing, and a load that started before
-      // the resolution kept the snapshot it held. Only the projections can ask
-      // the reader for that revision again, and only a read restores it.
-      unawaited(services.sync.requestFrameRefresh(key));
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:primitives/primitives.dart';
 import 'package:bull_logger/bull_logger.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../domain/ports/wallet_read_readiness_port.dart';
 
@@ -86,12 +87,16 @@ final class WalletSnapshotReader {
         if (value.key != key) {
           return const Err(SyncInvalidCatalogFailure());
         }
-        return switch (value) {
-          BitcoinWalletDescriptor() => bitcoin(value),
-          LiquidWalletDescriptor() => liquid(value),
-        };
+        return readDescriptor(value);
     }
   }
+
+  Future<Result<WalletReadSnapshot<Object>, SyncFailure>> readDescriptor(
+    PublicWalletDescriptor descriptor,
+  ) => switch (descriptor) {
+    BitcoinWalletDescriptor() => bitcoin(descriptor),
+    LiquidWalletDescriptor() => liquid(descriptor),
+  };
 
   Future<Result<WalletReadSnapshot<bdk.Wallet>, SyncFailure>> bitcoin(
     BitcoinWalletDescriptor descriptor,
@@ -100,6 +105,48 @@ final class WalletSnapshotReader {
   Future<Result<WalletReadSnapshot<lwk.Wallet>, SyncFailure>> liquid(
     LiquidWalletDescriptor descriptor,
   ) => _read<lwk.Wallet>(descriptor, (ready) => _liquid(descriptor, ready));
+
+  /// Fences publication after mapping; never opens or maps a native wallet.
+  /// The callback must be synchronous so validation and install are contiguous.
+  Future<Result<T, SyncFailure>> publishUnderLease<T>(
+    PublicWalletDescriptor descriptor,
+    WalletRevision stamp,
+    Result<T, SyncFailure> Function(WalletRevisionState) publish,
+  ) async {
+    switch (await liquidAdmission.acquire(stamp.key)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: final lease):
+        try {
+          if (lease.revision != stamp) return const Err(SyncBusyFailure());
+          switch (await readiness.check(
+            descriptor,
+            stamp,
+            requiredSchemaVersion,
+          )) {
+            case Err(:final failure):
+              return Err(failure);
+            case Ok(:final value):
+              if (value.revision != stamp ||
+                  value.schemaVersion != requiredSchemaVersion) {
+                return const Err(SyncBusyFailure());
+              }
+          }
+          return switch (await revisions.read(stamp.key)) {
+            Ok(:final value) => publish(value),
+            Err(:final failure) => Err(failure),
+          };
+        } on SqliteException catch (error) {
+          return Err(
+            error.resultCode == 5
+                ? const SyncBusyFailure()
+                : const SyncStorageFailure(),
+          );
+        } finally {
+          await lease.release();
+        }
+    }
+  }
 
   Future<Result<WalletReadSnapshot<T>, SyncFailure>> _read<T extends Object>(
     PublicWalletDescriptor descriptor,

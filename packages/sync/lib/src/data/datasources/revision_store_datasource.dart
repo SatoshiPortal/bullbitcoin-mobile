@@ -48,10 +48,12 @@ final class RevisionStoreDatasource {
   static const _busyTimeoutMs = 5000;
   final Database _db;
 
-  /// The foreground owner can retire cached values as soon as a write is
-  /// reserved, including while the writer is still using the native store.
+  /// Local projection invalidations. They carry no candidate data.
   @internal
   void Function(WalletKey)? onPendingWrite;
+
+  @internal
+  void Function(WalletKey)? onWriteReleased;
 
   RevisionStoreDatasource._(this._db);
 
