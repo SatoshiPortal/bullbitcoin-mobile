@@ -528,6 +528,62 @@ void main() {
     );
   });
 
+  for (final (advancesRevision, revisionBound) in [
+    (false, true),
+    (true, true),
+    (true, false),
+  ]) {
+    test(
+      switch ((advancesRevision, revisionBound)) {
+        (true, true) => 'Payjoin refuses when lock reconciliation advances the captured revision',
+        (true, false) => 'Payjoin sender still reserves after lock reconciliation advances the revision',
+        _ => 'Payjoin reserves at the same revision after reconciling locks',
+      },
+      () async {
+        final key = bitcoin.key;
+        final record = revisions.record(key);
+        if (record == null) fail('Expected an active revision');
+        final captured = record.state.stamp;
+        // A missing native lock for B is reconciled, but A remains unfrozen.
+        // In the unchanged case there is no lock change to persist.
+        ok(await freezes.freeze([FrozenOutpoint(_b, origin: key.id)]));
+        if (!advancesRevision) natives.locked.add(_b);
+        natives.persistWrites = advancesRevision;
+        var callbacks = 0;
+        final result = await stores.spend.reservePayjoinInputs(
+          key,
+          captured.generation,
+          {_a},
+          owner.session,
+          () async {
+            callbacks++;
+            reservations.held = [reservation(_a, owner)];
+          },
+          expectedRevision: revisionBound ? captured : null,
+        );
+
+        expect(natives.locked, {_b});
+        expect(natives.persisted, 1);
+        expect(transport.sent, isEmpty);
+        final current = revisions.record(key)?.state.stamp;
+        if (advancesRevision) {
+          expect(current?.revision, captured.revision + 1);
+        } else {
+          expect(current, captured);
+        }
+        if (advancesRevision && revisionBound) {
+          expect(callbacks, 0);
+          expect(reservations.held, isEmpty);
+          expect(err(result), isA<SyncNotFoundFailure>());
+        } else {
+          expect(callbacks, 1);
+          expect(reservations.held.single.outpoint, _a);
+          ok(result);
+        }
+      },
+    );
+  }
+
   test(
     'an acknowledged write must expose the expected owner and outpoints',
     () async {
