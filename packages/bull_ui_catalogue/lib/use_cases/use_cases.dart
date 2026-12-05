@@ -383,17 +383,22 @@ m.Widget bullPatternHeaderUseCase(m.BuildContext context) {
   final scheme = context.knobs.object.dropdown<BullPatternScheme>(
     label: 'scheme',
     options: BullPatternScheme.values,
+    initialOption: BullPatternScheme.bitcoin,
     labelBuilder: (value) => value.name,
   );
   final dark = context.knobs.boolean(label: 'dark backdrop');
   return m.ColoredBox(
     color: dark ? context.bull.secondary : context.bull.surface,
-    child: m.Center(
+    // Top-aligned with loose constraints so the header takes its content
+    // height, as it does inside a screen, instead of filling the canvas.
+    child: m.Align(
+      alignment: m.Alignment.topCenter,
       child: m.SizedBox(
         width: 390,
         child: BullPatternHeader(
           scheme: scheme,
           child: m.Column(
+            mainAxisSize: m.MainAxisSize.min,
             crossAxisAlignment: m.CrossAxisAlignment.start,
             children: [
               m.SizedBox(
@@ -451,7 +456,8 @@ m.Widget bullSegmentedUseCase(m.BuildContext context) {
   return _frame(
     context,
     m.SizedBox(
-      width: 320,
+      // Phone width: uppercase labels with tracking need the room.
+      width: 390,
       child: BullSegmented(
         items: const {'All', 'Spendable', 'Frozen'},
         initialValue: 'All',
@@ -466,7 +472,7 @@ m.Widget bullSegmentedDisabledUseCase(m.BuildContext context) {
   return _frame(
     context,
     m.SizedBox(
-      width: 320,
+      width: 390,
       child: BullSegmented(
         items: const {'Bitcoin', 'Lightning', 'Liquid'},
         initialValue: 'Bitcoin',
