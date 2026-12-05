@@ -48,12 +48,6 @@ final class WalletValue<D extends Object> {
     SyncFailure? failure,
   ]) : this._(ValueStatus.stale, revision, failure, data);
 
-  /// The published data, which may be stale, or the read failure.
-  Result<D, SyncFailure> get latest => switch (data) {
-    final value? => Ok(value),
-    null => Err(failure ?? const SyncBusyFailure()),
-  };
-
   /// Same projection: status, generation, failure category and data. A newer
   /// revision with identical data is not a change.
   bool samePublication(WalletValue<D> other) =>

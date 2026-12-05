@@ -119,8 +119,11 @@ final class SyncAddressRepository implements WalletAddressRepository {
     if (fromIndex != null) {
       from = fromIndex;
     } else {
-      switch (wallet.addresses.book.now.latest) {
-        case Ok(:final value):
+      switch (wallet.addresses.book.now) {
+        case WalletAddresses(
+          status: ValueStatus.ready || ValueStatus.stale,
+          data: final value?,
+        ):
           final index = change
               ? value.changeIndex
               : max(issued ?? -1, value.receiveIndex);
@@ -128,8 +131,8 @@ final class SyncAddressRepository implements WalletAddressRepository {
             return Err(_unavailable(const SyncUnsupportedNetworkFailure()));
           }
           from = index;
-        case Err(:final failure):
-          return Err(_unavailable(failure));
+        case WalletAddresses(:final failure):
+          return Err(_unavailable(failure ?? const SyncBusyFailure()));
       }
     }
     if (from < 0) return const Ok([]);
@@ -150,7 +153,40 @@ final class SyncAddressRepository implements WalletAddressRepository {
           return Err(failure);
       }
     }
-    switch (wallet.addresses.usage()) {
+    // Read all three from the same publication before attaching labels.
+    final history = wallet.history.now;
+    final book = wallet.addresses.book.now;
+    final coins = wallet.coins.all.now;
+    final ChainTransactionList transactions;
+    switch (history) {
+      case WalletTransactions(
+        status: ValueStatus.ready || ValueStatus.stale,
+        data: final data?,
+      ):
+        transactions = data;
+      case WalletTransactions(:final failure):
+        return Err(_unavailable(failure ?? const SyncBusyFailure()));
+    }
+    switch (book) {
+      case WalletAddresses(
+        status: ValueStatus.ready || ValueStatus.stale,
+        data: AddressBook(),
+      ):
+        break;
+      case WalletAddresses(:final failure):
+        return Err(_unavailable(failure ?? const SyncBusyFailure()));
+    }
+    final CoinList allCoins;
+    switch (coins) {
+      case WalletCoins(
+        status: ValueStatus.ready || ValueStatus.stale,
+        data: final data?,
+      ):
+        allCoins = data;
+      case WalletCoins(:final failure):
+        return Err(_unavailable(failure ?? const SyncBusyFailure()));
+    }
+    switch (addressUsage(transactions: transactions, coins: allCoins)) {
       case Ok(:final value):
         final enriched = <WalletAddress>[];
         for (final address in addresses) {
@@ -191,9 +227,16 @@ final class SyncAddressRepository implements WalletAddressRepository {
           (value) => value.status != ValueStatus.notLoaded,
           orElse: () => const WalletAddressAt.closed(),
         );
-    return projected.latest
-        .map((value) => _address(key, index, value.address))
-        .mapErr(_unavailable);
+    return switch (projected) {
+      WalletAddressAt(
+        status: ValueStatus.ready || ValueStatus.stale,
+        data: final value?,
+      ) =>
+        Ok(_address(key, index, value.address)),
+      WalletAddressAt(:final failure) => Err(
+        _unavailable(failure ?? const SyncBusyFailure()),
+      ),
+    };
   }
 
   WalletAddress _address(WalletKey key, int index, String address) {

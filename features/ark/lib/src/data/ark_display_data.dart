@@ -100,8 +100,9 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
       if (!_live) return const Err(ArkServiceUnavailableFailure());
       if (loaded case Err()) return const Err(ArkFeatureStorageFailure());
       final stamp = (loaded as Ok<WalletRevision, SyncFailure>).value;
-      final coins = await handle.unspent();
-      if (!_live) return const Err(ArkServiceUnavailableFailure());
+      // Include frozen coins so the display can subtract them from the
+      // native balance, and do not mix their revision with another balance.
+      final coins = handle.coins.all.now;
       final reservations = await _runtime.readReservedOutpointsForDisplay();
       if (reservations case Err()) return const Err(ArkFeatureStorageFailure());
       if (!_live) return const Err(ArkServiceUnavailableFailure());
@@ -132,7 +133,13 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
       final name = await _walletName(id);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
       Sats? available;
-      if (coins case Ok(:final value)) {
+      if (coins
+          case WalletCoins(
+            status: ValueStatus.ready,
+            revision: final coinStamp,
+            data: final value?,
+          )
+          when coinStamp == stamp) {
         if (reservations case Ok(value: final held?)) {
           if (current case Ok(value: final revision)) {
             available = availableArkSourceBalance(

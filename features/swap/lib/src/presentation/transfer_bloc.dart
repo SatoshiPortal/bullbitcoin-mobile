@@ -1821,8 +1821,20 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     try {
       final List<Coin> utxos;
       switch (await _getCoinsUsecase.execute(wallet.key)) {
-        case Ok(:final value):
+        case Ok(
+          value: WalletCoins(
+            status: ValueStatus.ready || ValueStatus.stale,
+            data: final value?,
+          ),
+        ):
+          // These are only picker candidates. Spend validates the selection
+          // against the committed local revision before building.
           utxos = value.toList(growable: false);
+        case Ok(value: WalletCoins(:final failure)):
+          log.warning(
+            'Error loading UTXOs (${(failure ?? const SyncBusyFailure()).runtimeType})',
+          );
+          return;
         case Err(:final failure):
           log.warning('Error loading UTXOs (${failure.runtimeType})');
           return;

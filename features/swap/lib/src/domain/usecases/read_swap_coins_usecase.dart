@@ -7,9 +7,9 @@ class ReadSwapCoinsUsecase {
 
   const ReadSwapCoinsUsecase(this._sync);
 
-  Future<Result<CoinList, SyncFailure>> execute(WalletKey wallet) async =>
+  Future<Result<WalletCoins, SyncFailure>> execute(WalletKey wallet) async =>
       switch (await _sync.loadWallet(wallet)) {
-        Ok(:final value) => value.coins.now.latest,
+        Ok(:final value) => Ok(value.coins.spendable.now),
         Err(:final failure) => Err(failure),
       };
 }

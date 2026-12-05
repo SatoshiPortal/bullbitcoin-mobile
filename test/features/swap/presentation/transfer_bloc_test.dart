@@ -1566,7 +1566,7 @@ void main() {
     },
   );
 
-  test('freezing a selected coin invalidates the staged PSBT', () async {
+  test('a stale candidate list can invalidate the staged PSBT', () async {
     final selected = native.BitcoinCoin(
       outpoint: (txId: 'selected-tx', vout: 2),
       scriptPubkey: Uint8List(0),
@@ -1575,9 +1575,15 @@ void main() {
       keychain: native.Keychain.external,
       confirmations: 0,
     );
-    final frozen = selected.withFrozen(true);
-    when(() => getUtxos.execute(_wallet().key))
-        .thenAnswer((_) async => Ok(native.CoinList([frozen])));
+    when(() => getUtxos.execute(_wallet().key)).thenAnswer(
+      (_) async => Ok(
+        native.WalletCoins.stale(
+          native.CoinList([]),
+          native.WalletRevision(key: _wallet().key, generation: 0, revision: 0),
+          const native.SyncBusyFailure(),
+        ),
+      ),
+    );
     bloc.emit(
       TransferState(
         fromWallet: _wallet(),
@@ -1591,6 +1597,7 @@ void main() {
     await pumpEventQueue();
 
     expect(bloc.state.signedPsbt, isEmpty);
+    expect(bloc.state.utxos, isEmpty);
     expect(bloc.state.selectedUtxos, [selected]);
     expect(bloc.state.buildTransactionException, isNotNull);
   });

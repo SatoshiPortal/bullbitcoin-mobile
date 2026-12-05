@@ -18,7 +18,17 @@ class SyncWalletValuesDatasource {
   };
 
   Future<sync.Balances> getBalance({required sync.WalletKey key}) async =>
-      _value((await _load(key)).balances.now.latest);
+      switch ((await _load(key)).balances.now) {
+        sync.WalletBalances(
+          status: sync.ValueStatus.ready || sync.ValueStatus.stale,
+          data: final balances?,
+        ) =>
+          balances,
+        sync.WalletBalances(:final failure) =>
+          throw sync.WalletSnapshotException(
+            failure ?? const sync.SyncBusyFailure(),
+          ),
+      };
 
   /// The spendable coins exactly at the latest committed revision, for a
   /// protocol decision. Fails fast while the writer is busy.

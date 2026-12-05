@@ -234,7 +234,8 @@ extension type const SyncCoins._(FreezePolicy _freezes) {
 /// A wallet of one key and generation. Holds no native object.
 ///
 /// Reads are [Observed] values: `now` is the last published value of this
-/// isolate, `stream` emits it then each change. Subscribing does not load the wallet.
+/// isolate, `stream` emits it then each change. Call [load] to populate a
+/// cold snapshot; neither reading `now` nor subscribing loads it.
 /// Commands are awaited and return a [Result].
 ///
 /// ⚠️ A protocol decision (Payjoin input ownership, coin selection, a cold
@@ -286,38 +287,6 @@ final class Wallet {
     final freezes = _projections.freezes;
     if (freezes.snapshot == null) await freezes.read();
     return loaded;
-  }
-
-  /// The exact ownership index at the latest committed revision: scripts and
-  /// outpoints, spent ones included. Busy when only an older revision or a
-  /// cache is available, as while a writer holds the wallet; unsupported for
-  /// Liquid.
-  @useResult
-  Future<Result<OwnershipIndex, SyncFailure>> ownership() =>
-      committedOwnership(this);
-
-  /// The unspent coins at the latest committed revision, with the union of
-  /// the durable freeze labels and native freeze locks. Busy when only an
-  /// older revision or a cache is available.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> unspent() => committedCoins(this);
-
-  /// Reads exact ownership, retrying briefly while the writer is busy.
-  @useResult
-  Future<Result<OwnershipIndex, SyncFailure>> readExactOwnership() =>
-      _retryBusyRead(ownership);
-
-  static Future<Result<T, SyncFailure>> _retryBusyRead<T>(
-    Future<Result<T, SyncFailure>> Function() query,
-  ) async {
-    for (var attempt = 1; ; attempt++) {
-      final result = await query();
-      if (result case Err(failure: SyncBusyFailure()) when attempt < 5) {
-        await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
-        continue;
-      }
-      return result;
-    }
   }
 
   /// Refuses a handle a delete or a re-import has ended.
@@ -381,19 +350,11 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
   /// freezes mean unfrozen.
   Observed<WalletCoins> get all => _observe(CoinView.all);
 
-  /// Published unfrozen candidates only. Not spend admission.
-  WalletCoinSelection get spendable =>
-      WalletCoinSelection._(_observe(CoinView.spendable), _wallet, false);
+  /// Published unfrozen candidates only, possibly stale. Not spend admission.
+  Observed<WalletCoins> get spendable => _observe(CoinView.spendable);
 
   /// Published coins frozen by Labels, native locks, or both.
-  WalletCoinSelection get frozen =>
-      WalletCoinSelection._(_observe(CoinView.frozen), _wallet, true);
-
-  /// The last published coins. Unavailable while the freezes are unknown:
-  /// a coin never reads as unfrozen by default.
-  WalletCoins get now => all.now;
-
-  Stream<WalletCoins> get stream => all.stream;
+  Observed<WalletCoins> get frozen => _observe(CoinView.frozen);
 
   /// Freezes [outpoint] for every wallet, attributed to this one. Returns
   /// once committed; the coins are then republished.
@@ -414,27 +375,6 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
     if (await _wallet._current() case Err(:final failure)) return Err(failure);
     return _wallet._projections.freezes.unfreeze([outpoint]);
   }
-}
-
-/// A coin view that also retains the existing exact query call syntax while
-/// callers migrate. Use [now] or [stream] for observation.
-final class WalletCoinSelection implements Observed<WalletCoins> {
-  final Observed<WalletCoins> _observed;
-  final Wallet _wallet;
-  final bool _frozen;
-
-  const WalletCoinSelection._(this._observed, this._wallet, this._frozen);
-
-  @override
-  WalletCoins get now => _observed.now;
-
-  @override
-  Stream<WalletCoins> get stream => _observed.stream;
-
-  @useResult
-  Future<Result<CoinList, SyncFailure>> call() async =>
-      (await Wallet._retryBusyRead(_wallet.unspent))
-          .map((coins) => _coinsMatching(coins, _frozen));
 }
 
 /// `wallet.tx`: commands of the single writer. Signing stays with the
@@ -575,65 +515,8 @@ extension type const WalletAddressGroup._(Wallet _wallet) {
     keychain,
   );
 
-  /// Address usage from the published snapshot and its coin freeze policy.
-  ///
-  /// A transaction paying the same address more than once counts once.
-  /// Liquid outputs and coins use their confidential addresses.
-  @useResult
-  Result<Map<String, AddressUsage>, SyncFailure> usage() {
-    final history = _wallet.history.now.latest;
-    final addresses = book.now.latest;
-    final coins = _wallet.coins.now.latest;
-    if (history case Err(:final failure)) return Err(failure);
-    if (addresses case Err(:final failure)) return Err(failure);
-    final transactions =
-        (history as Ok<ChainTransactionList, SyncFailure>).value;
-
-    final counts = <String, int>{};
-    final balances = <String, BigInt>{};
-    for (final transaction in transactions) {
-      if (transaction.feeSat == null) {
-        return const Err(SyncNeedsRepairFailure());
-      }
-      final destinations = switch (transaction) {
-        BitcoinTransaction(:final outputs) => {
-          for (final output in outputs) ?output.address,
-        },
-        LiquidTransaction(:final outputs) => {
-          for (final output in outputs) output.confidentialAddress,
-        },
-      };
-      for (final address in destinations) {
-        counts.update(address, (count) => count + 1, ifAbsent: () => 1);
-      }
-    }
-    if (coins case Err(:final failure)) return Err(failure);
-    final unspent = (coins as Ok<CoinList, SyncFailure>).value;
-    for (final coin in unspent) {
-      final address = switch (coin) {
-        BitcoinCoin(:final address) => address,
-        LiquidCoin(:final confidentialAddress) => confidentialAddress,
-      };
-      if (address != null) {
-        balances.update(
-          address,
-          (amount) => amount + coin.amountSat,
-          ifAbsent: () => coin.amountSat,
-        );
-      }
-    }
-    return Ok(
-      Map.unmodifiable({
-        for (final address in {...counts.keys, ...balances.keys})
-          address: (
-            balanceSat: balances[address] ?? BigInt.zero,
-            transactionCount: counts[address] ?? 0,
-          ),
-      }),
-    );
-  }
-
-  /// Ownership for display. Protocol decisions use [Wallet.ownership].
+  /// Ownership for display. Protocol decisions use `committedOwnership`
+  /// from `package:sync/write.dart`.
   WalletOwnsGroup get owns => WalletOwnsGroup._(_wallet);
 }
 

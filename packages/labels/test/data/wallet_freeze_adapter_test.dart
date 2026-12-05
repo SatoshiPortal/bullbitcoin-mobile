@@ -58,12 +58,12 @@ void main() {
           },
         );
 
-        expect(wallet.coins.now.status, sync.ValueStatus.notLoaded);
+        expect(wallet.coins.all.now.status, sync.ValueStatus.notLoaded);
         expect(await adapter.getOwnedOutpoints(walletId: walletId), [
           kept,
           frozen,
         ]);
-        expect(wallet.coins.now.status, status);
+        expect(wallet.coins.all.now.status, status);
       });
     }
 
@@ -94,7 +94,7 @@ void main() {
         );
 
         expect(await adapter.getOwnedOutpoints(walletId: walletId), isEmpty);
-        expect(wallet.coins.now.status, sync.ValueStatus.ready);
+        expect(wallet.coins.all.now.status, sync.ValueStatus.ready);
       },
     );
 

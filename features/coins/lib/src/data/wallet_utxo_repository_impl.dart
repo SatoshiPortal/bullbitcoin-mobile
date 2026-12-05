@@ -76,7 +76,16 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     final key = await _walletKey(walletId);
     final wallet = _value(await _loadWallet(key));
     // An unavailable freeze policy must never publish apparently spendable coins.
-    final coins = _value(wallet.coins.now.latest);
+    final coins = switch (wallet.coins.all.now) {
+      WalletCoins(
+        status: ValueStatus.ready || ValueStatus.stale,
+        data: final coins?,
+      ) =>
+        coins,
+      WalletCoins(:final failure) => throw WalletSnapshotException(
+        failure ?? const SyncBusyFailure(),
+      ),
+    };
 
     final utxos = await Future.wait(
       coins.map((coin) async {

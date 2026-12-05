@@ -205,7 +205,13 @@ void main() {
     ];
 
     List<CoinList> lists(Wallet wallet) => [
-      for (final view in views(wallet)) ok(view.now.latest),
+      for (final view in views(wallet))
+        switch (view.now) {
+          WalletCoins(data: final coins?) => coins,
+          final value => fail(
+            'Expected coins: ${value.status} ${value.failure}',
+          ),
+        },
     ];
 
     tearDown(() => projections.close());
@@ -222,10 +228,20 @@ void main() {
         await pumpEventQueue();
         expect(authority.snapshot, isNull);
 
-        addTearDown(stream.listen((_) {}).cancel);
+        final seen = <WalletCoins>[];
+        addTearDown(stream.listen(seen.add).cancel);
         await pumpEventQueue();
         expect(authority.snapshot?.outpoints, {point});
         expect(view.now.status, ValueStatus.notLoaded);
+        expect(seen.single.status, ValueStatus.notLoaded);
+
+        final stamp = ok(await wallet.load());
+        await pumpEventQueue();
+        expect(view.now.status, ValueStatus.ready);
+        expect(view.now.revision, stamp);
+        expect(seen.last.status, ValueStatus.ready);
+        expect(seen.last.revision, stamp);
+        expect(seen.last.data, same(view.now.data));
       });
     }
 
@@ -236,7 +252,7 @@ void main() {
       final wallet = walletOver(projectionsOver(authority), key, 0);
       ok(await wallet.load());
       final seen = <WalletCoins>[];
-      final subscription = wallet.coins.stream.listen(seen.add);
+      final subscription = wallet.coins.all.stream.listen(seen.add);
       await pumpEventQueue();
 
       for (final view in views(wallet)) {
@@ -254,8 +270,8 @@ void main() {
       ok(await authority.read());
       await pumpEventQueue();
 
-      final coins = wallet.coins.now.data;
-      expect(wallet.coins.now.status, ValueStatus.ready);
+      final coins = wallet.coins.all.now.data;
+      expect(wallet.coins.all.now.status, ValueStatus.ready);
       expect(
         [for (final c in coins ?? CoinList(const [])) c.frozen],
         [true, false],
@@ -303,7 +319,7 @@ void main() {
       );
       ok(await wallet.load());
       final seen = <List<bool>>[];
-      final subscription = wallet.coins.stream.listen(
+      final subscription = wallet.coins.all.stream.listen(
         (value) => seen.add([
           for (final c in value.data ?? CoinList(const [])) c.frozen,
         ]),
@@ -365,7 +381,7 @@ void main() {
         expect(spendable.single, same(all[2]));
         expect(frozen[0], same(all[0]));
         expect(frozen[1], same(all[1]));
-        expect(wallet.coins.now.data, same(all));
+        expect(wallet.coins.all.now.data, same(all));
 
         for (final stale in [true, false]) {
           revisions.state = revisions.at(0, 0, syncFailed: stale);
@@ -429,9 +445,12 @@ void main() {
 
       ok(await wallet.load());
 
-      expect(wallet.coins.now.status, ValueStatus.ready);
+      expect(wallet.coins.all.now.status, ValueStatus.ready);
       expect(
-        [for (final c in wallet.coins.now.data ?? CoinList(const [])) c.frozen],
+        [
+          for (final c in wallet.coins.all.now.data ?? CoinList(const []))
+            c.frozen,
+        ],
         [true, false],
       );
     });

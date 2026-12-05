@@ -235,8 +235,10 @@ Future<void> main({bool isInitialized = false}) async {
         wallet = await syncFundedTestnetWallet(key);
       });
 
-      sync.CoinList readCoins() =>
-          requireValue(wallet.coins.now.latest, 'read fixture coins');
+      sync.CoinList readCoins() => switch (wallet.coins.all.now) {
+        sync.WalletCoins(data: final coins?) => coins,
+        final value => fail('Fixture coins: ${value.status} ${value.failure}'),
+      };
 
       Future<void> freezeForTest(Outpoint outpoint) async {
         requireValue(
@@ -268,10 +270,12 @@ Future<void> main({bool isInitialized = false}) async {
           return;
         }
 
-        final history = requireValue(
-          wallet.history.now.latest,
-          'read fixture history',
-        );
+        final history = switch (wallet.history.now) {
+          sync.WalletTransactions(data: final transactions?) => transactions,
+          final value => fail(
+            'Fixture history: ${value.status} ${value.failure}',
+          ),
+        };
         for (final coin in utxos) {
           expect(coin, isA<sync.BitcoinCoin>());
           final bitcoin = coin as sync.BitcoinCoin;

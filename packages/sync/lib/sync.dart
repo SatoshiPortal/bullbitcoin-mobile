@@ -17,10 +17,10 @@ export 'src/public/sync.dart'
         SyncRecovery,
         Wallet,
         WalletAddressGroup,
-        WalletCoinSelection,
         WalletCoinsGroup,
         WalletOwnsGroup,
         WalletTxGroup;
+export 'src/domain/address_usage.dart';
 export 'src/domain/observed.dart';
 export 'src/domain/wallet_values.dart';
 

@@ -15,7 +15,12 @@ final wallet = switch (await sync.wallet(key)) {
   Ok(:final value) => value,
   Err(:final failure) => throw StateError(failure.logCode),
 };
-await wallet.load(); // local stores only, latest committed revision
+switch (await wallet.load()) { // local stores only, no network
+  case Ok():
+    break;
+  case Err(:final failure):
+    throw StateError(failure.logCode);
+}
 final balances = wallet.balances.now; // same snapshot as the coins below
 final coins = wallet.coins.all.now;
 wallet.history.stream.listen(render);
@@ -25,7 +30,9 @@ Values are mapped from the native wallet once per revision, built into one immut
 
 `sync.changes.stream` and `WalletNativeRuntime.changes.stream` publish live revision events without replay. These events are distinct from the projected values on a wallet.
 
-Address lists can read wallet.addresses.usage() after loading. The result combines the published history and coin balances, counts each transaction once per paying address, and uses confidential addresses on Liquid. The app adds labels. WalletValue.latest returns the published data or its typed failure. Inspect status and revision when freshness matters.
+Neither `now` nor listening to `stream` loads a cold wallet snapshot. Explicitly await `load()` (or `WalletNativeRuntime.loadWallet`) before expecting published data. Listening to a coin stream can request the freeze policy only. Check `WalletValue.status`, `data`, `failure` and, when comparing snapshots, `revision`. Stale data is suitable for display and correctable provisional selection; `coins.spendable` provides candidates, never admission. Use `coins.all` for totals and when showing freeze flags.
+
+Address lists read the published address book, history and all coins after loading. The pure `addressUsage(transactions: ..., coins: ...)` combines the supplied history and coin balances, counts each transaction once per paying address, and uses confidential addresses on Liquid. The app adds labels.
 
 ⚠️ A protocol decision never reads `now`. For such decisions, `package:sync/write.dart` exports `committedOwnership(wallet)`, `committedCoins(wallet)` and `committedSpendable(wallet)`. Each attests the latest active, admitted local revision for that handle, without retrying Busy. Local attestation does not prove network freshness: a failed sync can leave an exact local revision. Ownership includes derived scripts (revealed plus lookahead) and all owned outpoints, including spent ones; it is unsupported for Liquid. Committed coins combine native locks from the snapshot with a separate, non-atomic Labels read. Committed spendable coins are unfrozen candidates, not spend admission or a reservation.
 
@@ -132,30 +139,18 @@ Wallet
 |-- balances -> Observed<WalletValue<Balances>>
 |-- coins
 |   |-- all -> Observed<WalletValue<CoinList>>
-|   |-- spendable
-|   |   |-- now -> WalletCoins
-|   |   |-- stream -> Stream<WalletValue<CoinList>>
-|   |   `-- call() -> CoinList
-|   |-- frozen
-|   |   |-- now -> WalletCoins
-|   |   |-- stream -> Stream<WalletValue<CoinList>>
-|   |   `-- call() -> CoinList
-|   |-- now -> WalletCoins
-|   |-- stream -> Stream<WalletValue<CoinList>>
+|   |-- spendable -> Observed<WalletValue<CoinList>>
+|   |-- frozen -> Observed<WalletValue<CoinList>>
 |   |-- freeze(outpoint) -> PolicyRevision
 |   `-- unfreeze(outpoint) -> PolicyRevision
 |-- history -> Observed<WalletValue<ChainTransactionList>>
 |-- addresses
 |   |-- book -> Observed<WalletValue<AddressBook>>
 |   |-- at(index, [keychain: Keychain.external]) -> Observed<WalletValue<DerivedAddress>>
-|   |-- usage() -> Result<Map<String, ({BigInt balanceSat, int transactionCount})>, SyncFailure>
 |   `-- owns
 |       |-- script(script) -> Observed<WalletValue<Ownership>>
 |       `-- outpoint(outpoint) -> Observed<WalletValue<Ownership>>
-|-- load() -> WalletRevision
-|-- ownership() -> OwnershipIndex
-|-- unspent() -> CoinList
-`-- readExactOwnership() -> OwnershipIndex
+`-- load() -> WalletRevision
 ```
 
 ```text

@@ -68,13 +68,15 @@ class WalletFreezeAdapter implements WalletFreezePort {
     if (await wallet.load() case Err(:final failure)) {
       throw WalletSnapshotException(failure);
     }
-    final snapshot = wallet.coins.now;
-    final coins = snapshot.data;
-    if (coins == null) {
-      throw WalletSnapshotException(
-        snapshot.failure ?? const SyncBusyFailure(),
-      );
-    }
-    return [for (final coin in coins) coin.outpoint];
+    return switch (wallet.coins.all.now) {
+      WalletCoins(
+        status: ValueStatus.ready || ValueStatus.stale,
+        data: final coins?,
+      ) =>
+        [for (final coin in coins) coin.outpoint],
+      WalletCoins(:final failure) => throw WalletSnapshotException(
+        failure ?? const SyncBusyFailure(),
+      ),
+    };
   }
 }

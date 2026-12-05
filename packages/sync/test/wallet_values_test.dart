@@ -10,7 +10,7 @@ import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore, testWallet;
+import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/write.dart' show committedCoins, committedOwnership;
 
@@ -93,7 +93,7 @@ void main() {
     final subscription = handle.balances.stream.listen((_) {
       seen.add((
         handle.balances.now.revision,
-        handle.coins.now.revision,
+        handle.coins.all.now.revision,
         handle.history.now.revision,
       ));
     });
@@ -108,16 +108,14 @@ void main() {
       expect(transactions, balances);
     }
     expect(seen.last.$1?.revision, 1);
-    expect(handle.coins.now.data, hasLength(1));
+    expect(handle.coins.all.now.data, hasLength(1));
   });
 
-  test('address usage counts each paying transaction once', () async {
+  test('address usage counts each paying transaction once', () {
     const address = 'first-address';
     const spentAddress = 'spent-address';
-    final handle = await testWallet(
-      key: key,
-      stale: true,
-      transactions: [
+    final usage = addressUsage(
+      transactions: ChainTransactionList([
         BitcoinTransaction(
           txid: 'received',
           feeSat: 12,
@@ -143,8 +141,8 @@ void main() {
           receivedSat: 60,
           isExplicitlyRbf: false,
         ),
-      ],
-      coins: [
+      ]),
+      coins: CoinList([
         BitcoinCoin(
           outpoint: (txId: 'received', vout: 0),
           amountSat: BigInt.from(20),
@@ -152,32 +150,96 @@ void main() {
           address: address,
           keychain: Keychain.external,
           confirmations: 1,
+          frozen: true,
         ),
-      ],
+      ]),
     );
 
-    expect(handle.addresses.usage().fold((usage) => usage, (_) => null), {
+    expect(usage.fold((usage) => usage, (_) => null), {
       address: (balanceSat: BigInt.from(20), transactionCount: 1),
       spentAddress: (balanceSat: BigInt.zero, transactionCount: 1),
     });
   });
 
-  test('unavailable address usage reports the snapshot failure', () async {
-    final handle = wallet();
-    source.failure = const SyncBusyFailure();
-    expect(await handle.load(), isA<Err<WalletRevision, SyncFailure>>());
-    expect(
-      handle.addresses.usage().fold((_) => null, (failure) => failure),
-      isA<SyncBusyFailure>(),
-    );
-  });
+  test(
+    'address usage groups Liquid outputs and coins by confidential address',
+    () {
+      const standard = 'standard';
+      const confidential = 'confidential';
+      const outpoint = (txId: 'liquid-funding', vout: 0);
+      final amount = BigInt.from(42);
+      final usage = addressUsage(
+        transactions: ChainTransactionList([
+          LiquidTransaction(
+            txid: outpoint.txId,
+            feeSat: 12,
+            vsize: 140,
+            confirmationTime: null,
+            kind: 'incoming',
+            policyBalanceSat: amount.toInt(),
+            unblindedUrl: '',
+            inputs: [],
+            outputs: [
+              LiquidTxOut(
+                outpoint: outpoint,
+                valueSat: amount,
+                scriptPubkey: '',
+                standardAddress: standard,
+                confidentialAddress: confidential,
+                isPolicyAsset: true,
+              ),
+            ],
+          ),
+        ]),
+        coins: CoinList([
+          LiquidCoin(
+            outpoint: outpoint,
+            amountSat: amount,
+            scriptPubkey: '',
+            standardAddress: standard,
+            confidentialAddress: confidential,
+            blockHeight: null,
+          ),
+        ]),
+      );
+
+      expect(usage.fold((usage) => usage, (_) => null), {
+        confidential: (balanceSat: amount, transactionCount: 1),
+      });
+    },
+  );
+
+  test(
+    'address usage preserves the failure for an unknown transaction fee',
+    () {
+      expect(
+        addressUsage(
+          transactions: ChainTransactionList([
+            BitcoinTransaction(
+              txid: 'unknown-fee',
+              feeSat: null,
+              vsize: 140,
+              confirmationTime: null,
+              inputs: [],
+              outputs: [],
+              sentSat: 0,
+              receivedSat: 0,
+              isExplicitlyRbf: false,
+            ),
+          ]),
+          coins: CoinList([]),
+        ).fold((_) => null, (failure) => failure),
+        isA<SyncNeedsRepairFailure>(),
+      );
+    },
+  );
 
   test('a revision is mapped once for every consumer', () async {
     final first = wallet();
     final second = wallet();
     final events = [
       first.balances.stream.listen((_) {}),
-      second.coins.stream.listen((_) {}),
+      second.coins.all.stream.listen((_) {}),
       first.addresses.book.stream.listen((_) {}),
     ];
     await loaded(first);
@@ -211,7 +273,7 @@ void main() {
     final balances = <WalletBalances>[];
     final coins = <WalletCoins>[];
     final a = handle.balances.stream.listen(balances.add);
-    final b = handle.coins.stream.listen(coins.add);
+    final b = handle.coins.all.stream.listen(coins.add);
     await pump();
     expect(balances.single.status, ValueStatus.notLoaded);
     await loaded(handle);

@@ -193,6 +193,9 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     WalletKey key,
     String txid,
   ) => _result(() => _protectObservedSpend(key, txid));
+
+  /// Opens a wallet and explicitly loads its published values from local
+  /// stores. Check their status before using the data.
   Future<Result<sync.Wallet, SyncFailure>> loadWallet(WalletKey key) {
     final signal = _walletCatalogue;
     final stamp = signal?.capture();
@@ -203,9 +206,8 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   /// Loads [wallet] at its latest committed revision under [catalogue], from
-  /// local stores only. [wallet] was already opened by [wallet], so opening
-  /// stays separate from this load: an observer can subscribe to the handle's
-  /// values before the first frame is published.
+  /// local stores only. Opening is separate from loading: an observer can
+  /// subscribe to the handle's values before the first snapshot is published.
   ///
   /// A handle opened earlier still goes through the admission of a fresh load:
   /// it never reads a key the last global pass recorded as unavailable.

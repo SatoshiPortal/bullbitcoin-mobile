@@ -16,7 +16,7 @@ import 'package:spend/spend.dart';
 import 'package:secrets/secrets.dart';
 import 'package:spend/fee_preview.dart';
 import 'package:sync/sync.dart'
-    show BitcoinTx, Coin, WalletKey, decodeLiquidPset;
+    show BitcoinTx, Coin, ValueStatus, WalletCoins, WalletKey, decodeLiquidPset;
 import 'package:sync/write.dart' show WalletNativeRuntime;
 
 import 'spend_options.dart';
@@ -34,8 +34,8 @@ typedef PayinWalletServices = ({
   Future<List<Coin>?> Function(String walletId) coins,
 });
 
-/// A wallet's coins read through the inventory: only a wallet this device
-/// signs for, null when it can't be read.
+/// Unfrozen candidates for a wallet this device signs for. A stale list may
+/// populate the picker; spend preview and preparation check the inputs again.
 Future<List<Coin>?> Function(String walletId) walletCoinsOf(
   WalletInventory inventory,
   WalletNativeRuntime native,
@@ -48,11 +48,15 @@ Future<List<Coin>?> Function(String walletId) walletCoinsOf(
         signer: WalletSigner.local,
       ),
     ):
-      switch (await native.wallet(WalletKey(id: id, network: network))) {
+      switch (await native.loadWallet(WalletKey(id: id, network: network))) {
         case Ok(:final value):
-          return switch (await value.unspent()) {
-            Ok(:final value) => value.toList(),
-            Err() => null,
+          return switch (value.coins.spendable.now) {
+            WalletCoins(
+              status: ValueStatus.ready || ValueStatus.stale,
+              data: final candidates?,
+            ) =>
+              candidates.toList(),
+            WalletCoins() => null,
           };
         case Err():
           return null;
