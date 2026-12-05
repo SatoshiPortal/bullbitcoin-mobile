@@ -86,6 +86,7 @@ final class _CountedAdmission implements ReadAdmissionPort {
   final ReadAdmissionPort delegate;
   int attempts = 0;
   int refusals = 0;
+  final admittedStamps = <WalletRevision>[];
   Future<void> Function()? beforeBusyResult;
   void Function()? afterAcquire;
 
@@ -95,7 +96,8 @@ final class _CountedAdmission implements ReadAdmissionPort {
   Future<Result<ReadLease, SyncFailure>> acquire(WalletKey key) async {
     attempts++;
     final result = await delegate.acquire(key);
-    if (result is Ok) {
+    if (result case Ok(:final value)) {
+      admittedStamps.add(value.revision);
       final acquired = afterAcquire;
       afterAcquire = null;
       acquired?.call();
@@ -113,12 +115,18 @@ final class _CountedAdmission implements ReadAdmissionPort {
 final class _CountedCatalog implements WalletCatalogPort {
   final WalletCatalogPort _delegate;
   int hydrationRequests = 0;
+  Future<void> Function()? beforeFind;
 
   _CountedCatalog(this._delegate);
 
   @override
-  Future<Result<PublicWalletDescriptor, SyncFailure>> find(WalletKey key) {
+  Future<Result<PublicWalletDescriptor, SyncFailure>> find(
+    WalletKey key,
+  ) async {
     hydrationRequests++;
+    final gate = beforeFind;
+    beforeFind = null;
+    if (gate != null) await gate();
     return _delegate.find(key);
   }
 
@@ -645,6 +653,233 @@ void main() {
     expect(wallet.snapshot?.coins?.frozen.single.outpoint, outpoint);
     expect(fixture.catalog.hydrationRequests, 3);
   });
+
+  for (final mode in [
+    'spend with Labels',
+    'reader without Labels',
+    'final fence',
+  ]) {
+    test(
+      'newer native revision wakes after $mode refuses publication',
+      () async {
+        final fixture = await policyFixture();
+        final wallet = fixture.wallet;
+        final key = wallet.key;
+        final before = wallet.snapshot;
+        final outpoint = before?.coins?.spendable.single.outpoint;
+        if (before == null || outpoint == null) {
+          fail('Expected funded native snapshot');
+        }
+        final prior = fixture.revisions.state.stamp;
+        final issued = valueOf(await runtime.receive(key, advance: true));
+        fixture.revisions.state = valueOf(await stores.revisions.read(key));
+        final committed = fixture.revisions.state.stamp;
+        expect(committed.generation, prior.generation);
+        expect(committed.revision, greaterThan(prior.revision));
+        expect(issued.index, greaterThan(before.addresses.receiveIndex));
+
+        final seen = <WalletSnapshot?>[];
+        addTearDown(wallet.snapshots.listen(seen.add).cancel);
+        final catalogueEntered = Completer<void>();
+        final resumeCatalogue = Completer<void>();
+        addTearDown(() {
+          if (!resumeCatalogue.isCompleted) resumeCatalogue.complete();
+        });
+        fixture.catalog.beforeFind = () async {
+          catalogueEntered.complete();
+          await resumeCatalogue.future;
+        };
+
+        final labelsChanged = mode != 'reader without Labels';
+        final atFinalFence = mode == 'final fence';
+        final explicit = atFinalFence
+            ? loadOnPolicy(wallet, fixture.freezes)
+            : null;
+        if (labelsChanged) {
+          valueOf(
+            await fixture.freezes.freeze([
+              FrozenOutpoint(outpoint, origin: key.id),
+            ]),
+          );
+        } else {
+          fixture.revisions.emit();
+        }
+        await catalogueEntered.future;
+
+        late final Future<void> Function() release;
+        if (mode == 'spend with Labels') {
+          final entered = Completer<WalletRevision>();
+          final leave = Completer<void>();
+          final spend = runtime.withBitcoinRevisionAdmission(key, (
+            stamp,
+          ) async {
+            entered.complete(stamp);
+            await leave.future;
+          });
+          release = () async {
+            if (!leave.isCompleted) leave.complete();
+            valueOf(await spend);
+          };
+          addTearDown(release);
+          expect(
+            await Future.any([
+              entered.future,
+              spend.then((_) => fail('Spend admission did not stay open')),
+            ]),
+            committed,
+          );
+        } else if (atFinalFence) {
+          WriterLock? holder;
+          fixture.admission.afterAcquire = () {
+            expect(
+              WriterLock.watchLocalRelease(directory, key, () {
+                holder = valueOf(WriterLock.acquire(directory, key));
+              }),
+              isNotNull,
+            );
+          };
+          release = () async => holder?.release();
+          addTearDown(release);
+        } else {
+          release = valueOf(await stores.reader.liquidAdmission.acquire(key))
+              .release;
+          addTearDown(release);
+        }
+        final refused = Completer<void>();
+        final returnBusy = Completer<void>();
+        addTearDown(() {
+          if (!returnBusy.isCompleted) returnBusy.complete();
+        });
+        fixture.admission.beforeBusyResult = () async {
+          refused.complete();
+          if (atFinalFence) await returnBusy.future;
+        };
+        resumeCatalogue.complete();
+        await refused.future;
+        expect(fixture.admission.refusals, 1);
+        expect(fixture.catalog.hydrationRequests, 2);
+        expect(seen, [before]);
+        expect(wallet.balances.now.revision, prior);
+
+        if (atFinalFence) {
+          await release();
+          await _flushPublication();
+          expect(seen, [before]);
+          returnBusy.complete();
+          expect(await explicit?.call(), _busyLoad);
+        } else {
+          await fixture.projections.settlePublication(key);
+          expect(fixture.catalog.hydrationRequests, 2);
+          await release();
+        }
+        // The retry must enter the catalogue in microtasks after release, even
+        // if the subsequent R1 native open needs to await filesystem work.
+        await _flushPublication();
+        expect(fixture.catalog.hydrationRequests, 3);
+        await fixture.projections.settlePublication(key);
+        // A native open can finish on a later turn than the first barrier.
+        // Flush that publication's stream delivery after the drain settles.
+        await _flushPublication();
+        expect(wallet.balances.now.revision, committed);
+        expect(wallet.snapshot?.addresses.receiveIndex, issued.index);
+        expect(wallet.snapshot?.addresses.receive.last.address, issued.address);
+        expect(seen, [before, wallet.snapshot]);
+        final coins = wallet.snapshot?.coins;
+        expect(
+          (labelsChanged ? coins?.frozen : coins?.spendable)?.single.outpoint,
+          outpoint,
+        );
+        expect(fixture.admission.admittedStamps, [
+          prior,
+          prior,
+          if (atFinalFence) committed,
+          committed,
+          committed,
+        ]);
+      },
+    );
+  }
+
+  for (final admission in ['hydration', 'final fence']) {
+    test(
+      'explicit busy $admission without outstanding publication does not retry',
+      () async {
+        final fixture = await policyFixture();
+        final wallet = fixture.wallet;
+        final key = wallet.key;
+        final prior = wallet.snapshot;
+        late final Future<void> Function() release;
+        if (admission == 'final fence') {
+          WriterLock? holder;
+          fixture.admission.afterAcquire = () {
+            expect(
+              WriterLock.watchLocalRelease(directory, key, () {
+                holder = valueOf(WriterLock.acquire(directory, key));
+              }),
+              isNotNull,
+            );
+          };
+          release = () async => holder?.release();
+        } else {
+          release = valueOf(await stores.reader.liquidAdmission.acquire(key))
+              .release;
+        }
+        addTearDown(release);
+        final seen = <WalletSnapshot?>[];
+        addTearDown(wallet.snapshots.listen(seen.add).cancel);
+        expect(await wallet.load(), _busyLoad);
+        await fixture.projections.settlePublication(key);
+        final attempts = fixture.admission.attempts;
+        expect(fixture.admission.refusals, 1);
+        var reads = 0;
+        fixture.revisions.beforeRead = () => reads++;
+        await release();
+        await _flushPublication();
+        expect(reads, 0);
+        expect(fixture.admission.attempts, attempts);
+        expect(fixture.catalog.hydrationRequests, 2);
+        expect(seen, [prior]);
+      },
+    );
+  }
+
+  test(
+    'a same-stamp sync failure wakes a blocked native status update',
+    () async {
+      final fixture = await policyFixture();
+      final wallet = fixture.wallet;
+      final key = wallet.key;
+      final before = wallet.balances.now;
+      final store = writerStore;
+      if (store == null) fail('Expected a native revision store');
+      final writer = valueOf(WriterLock.acquire(directory, key));
+      try {
+        final prior = store.record(key);
+        store.begin(key, WriteIntent.sync);
+        final failed = store.cancelUnchanged(key, prior);
+        if (failed == null) fail('Expected a failed sync revision');
+        expect(failed.stamp, before.revision);
+        expect(failed.syncFailed, isTrue);
+        fixture.revisions.state = failed;
+      } finally {
+        writer.release();
+      }
+      final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+      addTearDown(lease.release);
+      fixture.revisions.emit();
+      await _flushPublication();
+      await fixture.projections.settlePublication(key);
+      expect(fixture.admission.refusals, 1);
+      expect(wallet.balances.now.status, ValueStatus.ready);
+      await lease.release();
+      await _flushPublication();
+      await fixture.projections.settlePublication(key);
+      expect(wallet.balances.now.status, ValueStatus.stale);
+      expect(wallet.balances.now.revision, before.revision);
+      expect(wallet.balances.now.data, same(before.data));
+      expect(fixture.catalog.hydrationRequests, 3);
+    },
+  );
 
   Future<void> continuity({
     required WalletKey key,
