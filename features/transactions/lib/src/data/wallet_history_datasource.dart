@@ -22,29 +22,10 @@ class WalletHistoryDatasource {
       case Err(:final failure):
         return Err(failure);
     }
-    // Both values come from one snapshot: no await between the two reads.
-    final history = handle.history.now;
-    final addresses = handle.addresses.book.now;
-    final sync.ChainTransactionList transactions;
-    switch (history) {
-      case sync.WalletTransactions(
-        status: sync.ValueStatus.ready || sync.ValueStatus.stale,
-        data: final data?,
-      ):
-        transactions = data;
-      case sync.WalletTransactions(:final failure):
-        return Err(failure ?? const sync.SyncBusyFailure());
-    }
-    final sync.AddressBook book;
-    switch (addresses) {
-      case sync.WalletAddresses(
-        status: sync.ValueStatus.ready || sync.ValueStatus.stale,
-        data: final data?,
-      ):
-        book = data;
-      case sync.WalletAddresses(:final failure):
-        return Err(failure ?? const sync.SyncBusyFailure());
-    }
+    if (handle.key != key) return const Err(sync.SyncInvalidCatalogFailure());
+    final snapshot = handle.snapshot;
+    if (snapshot == null) return const Err(sync.SyncBusyFailure());
+    final transactions = snapshot.history;
     final filter = toAddress != null && toAddress.isNotEmpty ? toAddress : null;
     try {
       return Ok(switch (key.network) {
@@ -55,7 +36,7 @@ class WalletHistoryDatasource {
         ),
         LiquidNetwork() => _liquidHistory(
           transactions.whereType<sync.LiquidTransaction>().toList(),
-          book,
+          snapshot.addresses,
           network: key.network,
           toAddress: filter,
         ),
