@@ -35,10 +35,13 @@ final class _Inventory extends Fake implements WalletInventory {
 
 final class _Reservations implements InputReservationPort {
   final held = <InputReservation>[];
+  int reads = 0;
 
   @override
-  Future<Result<List<InputReservation>, SyncFailure>> reservations() async =>
-      Ok(List.of(held));
+  Future<Result<List<InputReservation>, SyncFailure>> reservations() async {
+    reads++;
+    return Ok(List.of(held));
+  }
 }
 
 T _value<T>(Result<T, SyncFailure> result) => switch (result) {
@@ -144,6 +147,7 @@ void main() {
   late BitcoinCoin frozen;
   late BitcoinCoin free;
   late Directory root;
+  late bool allowDelete;
 
   Set<Outpoint> persistedLocks() {
     final db = sqlite3.open(
@@ -163,6 +167,7 @@ void main() {
   }
 
   setUp(() async {
+    allowDelete = false;
     root = await Directory.systemTemp.createTemp('payjoin-sync-freeze-');
     addTearDown(() => root.delete(recursive: true));
     final vector = regtestDescriptor();
@@ -196,7 +201,8 @@ void main() {
       catalog: SingleWalletCatalog(descriptor),
       reserved: NoReservedAddresses(),
       inputReservations: reservations,
-      deleteCatalogEntry: (_) => fail('Unexpected delete'),
+      deleteCatalogEntry: (_) async =>
+          allowDelete ? const Ok(null) : fail('Unexpected delete'),
       sync: engine,
       documentsDirectory: () async => root.path,
       freezes: freezes,
@@ -286,13 +292,20 @@ void main() {
       walletId: _key.id,
       network: _network,
     );
-    expect(candidates.map((coin) => coin.outpoint), [free.outpoint]);
-    final selected = candidates.single.outpoint;
-    _value(
-      await runtime.reservePayjoinInputs(
-        _key,
+    expect(candidates.coins.map((coin) => coin.outpoint), [free.outpoint]);
+    final selected = candidates.coins.single.outpoint;
+    final ownership = await walletPort.captureOwnership(
+      walletId: _key.id,
+      network: _network,
+    );
+    expect(ownership.witness, candidates.witness);
+    expect(
+      await payjoinInputAdmission(runtime)(
+        walletId: _key.id,
+        network: _network,
         inputs: {selected},
         sessionId: 'proposal',
+        witness: ownership.witness,
         persist: () async => reservations.held.add(
           InputReservation(
             outpoint: selected,
@@ -304,10 +317,68 @@ void main() {
           ),
         ),
       ),
+      isA<Ok<void, PayjoinFailure>>(),
     );
     expect(reservations.held.single.outpoint, free.outpoint);
     expect(persistedLocks(), {frozen.outpoint});
   });
+
+  for (final reimport in [false, true]) {
+    test(
+      'a newer ${reimport ? 'generation' : 'revision'} cannot reserve coins from the earlier capture',
+      () async {
+        final candidates = await walletPort.spendableUtxos(
+          walletId: _key.id,
+          network: _network,
+        );
+        final ownership = await walletPort.captureOwnership(
+          walletId: _key.id,
+          network: _network,
+        );
+        expect(ownership.witness, candidates.witness);
+        expect(candidates.coins.single.outpoint, free.outpoint);
+
+        final before = _value(await runtime.readRevision(_key)).stamp;
+        if (reimport) {
+          allowDelete = true;
+          _value(await runtime.delete(_key));
+          _value(await runtime.create(_key));
+        } else {
+          _value(await runtime.receive(_key, advance: true));
+        }
+        final after = _value(await runtime.readRevision(_key)).stamp;
+        if (reimport) {
+          expect(after.generation, greaterThan(before.generation));
+        } else {
+          expect(after.generation, before.generation);
+          expect(after.revision, greaterThan(before.revision));
+        }
+        final readsBeforeAdmission = reservations.reads;
+        final result = await payjoinInputAdmission(runtime)(
+          walletId: _key.id,
+          network: _network,
+          inputs: {free.outpoint},
+          sessionId: 'outdated',
+          witness: ownership.witness,
+          persist: () async => fail('Outdated capture must not persist'),
+        );
+        expect(
+          result,
+          isA<Err<void, PayjoinFailure>>().having(
+            (error) => error.failure,
+            'failure',
+            isA<PayjoinSpendBlockedFailure>().having(
+              (failure) => failure.busy,
+              'busy',
+              false,
+            ),
+          ),
+        );
+        expect(reservations.held, isEmpty);
+        expect(reservations.reads, readsBeforeAdmission);
+      },
+    );
+  }
 
   for (final freezing in [true, false]) {
     test(

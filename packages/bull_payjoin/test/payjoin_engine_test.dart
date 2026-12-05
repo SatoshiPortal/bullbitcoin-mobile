@@ -30,6 +30,13 @@ class _MockPdkPayjoinDatasource extends Mock implements PdkPayjoinDatasource {}
 
 class _MockWalletPort extends Mock implements PayjoinWalletPort {}
 
+const _walletWitness = 'test wallet state';
+
+PayjoinWalletCandidates _candidates(
+  List<PayjoinUtxo> coins, {
+  Object witness = _walletWitness,
+}) => (coins: coins, witness: witness);
+
 class _MockBlockchainPort extends Mock implements PayjoinBlockchainPort {}
 
 class _MockTransactionPort extends Mock implements PayjoinTransactionPort {}
@@ -1061,7 +1068,7 @@ void main() {
             walletId: any(named: 'walletId'),
             network: any(named: 'network'),
           ),
-        ).thenAnswer((_) async => []);
+        ).thenAnswer((_) async => _candidates([]));
         engine = PayjoinRepositoryImpl(
           codec: const TestPayjoinCodec(),
           localPayjoinDatasource: local,
@@ -1201,7 +1208,7 @@ void main() {
         walletId: model.walletId,
         network: BitcoinNetwork.testnet,
       ),
-    ).thenAnswer((_) async => const <PayjoinUtxo>[]);
+    ).thenAnswer((_) async => _candidates([]));
     var refusedBroadcasts = 0;
     final zoneErrors = <Object>[];
     final attempted = Completer<void>();
@@ -1278,14 +1285,14 @@ void main() {
         network: BitcoinNetwork.testnet,
       ),
     ).thenAnswer(
-      (_) async => [
+      (_) async => _candidates([
         PayjoinUtxo(
           outpoint: (txId: '11' * 32, vout: 0),
           value: Sats.fromInt(100000),
           scriptPubkey: Uint8List.fromList([0, 20]),
           confirmed: true,
         ),
-      ],
+      ]),
     );
     when(
       () => wallet.captureOwnership(
@@ -1294,6 +1301,7 @@ void main() {
       ),
     ).thenAnswer(
       (_) async => PayjoinWalletOwnership(
+        witness: _walletWitness,
         ownsScript: (_) => true,
         ownsOutpoint: (_) => true,
       ),
@@ -1385,6 +1393,148 @@ void main() {
         checkCommittedProposalAfterRefusedFallback(disposeBeforeRefusal: true),
   );
 
+  for (final coherent in [true, false]) {
+    test(
+      coherent
+          ? 'receiver reservation uses the capture witness without retrying effects'
+          : 'candidate and ownership generations must match before proposing',
+      () async {
+        await engine.dispose();
+        const capture = (generation: 17, revision: 8);
+        final seen = <Object?>[];
+        engine = PayjoinRepositoryImpl(
+          codec: const TestPayjoinCodec(),
+          localPayjoinDatasource: local,
+          pdkPayjoinDatasource: pdk,
+          log: PayjoinLogger(logs),
+          wallet: wallet,
+          blockchain: blockchain,
+          transactions: transactions,
+          policy: policy,
+          labels: labels,
+          admitInputs:
+              ({
+                required walletId,
+                required network,
+                required inputs,
+                required sessionId,
+                required persist,
+                Object? witness,
+              }) async {
+                seen.add(witness);
+                // The wallet generation changed before admission. Without the old
+                // witness an admission against the current wallet would succeed.
+                if (witness == capture) {
+                  return const Err(PayjoinSpendBlockedFailure(busy: false));
+                }
+                await persist();
+                return const Ok(null);
+              },
+        );
+        final model = receiver(
+          id: 'captured-reservation',
+          originalTransaction: originalBody,
+          originalTransactionId: bodyTxId(originalBody),
+        );
+        final proposal = model.copyWith(
+          proposalPsbt: oneInputPsbt,
+          txId: psbtTxId(oneInputPsbt),
+        );
+        await local.storeReceiver(model);
+        when(
+          () => wallet.spendableUtxos(
+            walletId: model.walletId,
+            network: model.network,
+          ),
+        ).thenAnswer(
+          (_) async => _candidates([
+            PayjoinUtxo(
+              outpoint: (txId: '11' * 32, vout: 0),
+              value: Sats.fromInt(100000),
+              scriptPubkey: Uint8List.fromList([0, 20]),
+              confirmed: true,
+            ),
+          ], witness: coherent ? capture : (generation: 16, revision: 8)),
+        );
+        final ownershipRead = Completer<void>();
+        when(
+          () => wallet.captureOwnership(
+            walletId: model.walletId,
+            network: model.network,
+          ),
+        ).thenAnswer((_) async {
+          ownershipRead.complete();
+          return PayjoinWalletOwnership(
+            witness: capture,
+            ownsScript: (_) => true,
+            ownsOutpoint: (_) => true,
+          );
+        });
+        registerFallbackValue(model);
+        registerFallbackValue(<PayjoinInputPairModel>[]);
+        registerFallbackValue((Outpoint _) => true);
+        registerFallbackValue((Uint8List _) => true);
+        registerFallbackValue((String psbt) => psbt);
+        var possiblePosts = 0;
+        final attempted = Completer<void>();
+        when(
+          () => pdk.proposePayjoin(
+            receiverModel: any(named: 'receiverModel'),
+            ownsOutpoint: any(named: 'ownsOutpoint'),
+            hasReceiverOutput: any(named: 'hasReceiverOutput'),
+            inputPairs: any(named: 'inputPairs'),
+            signPsbt: any(named: 'signPsbt'),
+            persistBeforePost: any(named: 'persistBeforePost'),
+          ),
+        ).thenAnswer((invocation) async {
+          final persist =
+              invocation.namedArguments[#persistBeforePost]
+                  as Future<void> Function(PayjoinReceiverModel);
+          try {
+            await persist(proposal);
+            possiblePosts++;
+            return proposal;
+          } finally {
+            attempted.complete();
+          }
+        });
+        requests.add(model);
+        await (coherent ? attempted.future : ownershipRead.future).timeout(
+          const Duration(seconds: 5),
+        );
+        await pumpEventQueue();
+        expect(seen, coherent ? [capture] : isEmpty);
+        expect(possiblePosts, 0);
+        expect(attempted.isCompleted, coherent);
+        expect(
+          (await local.fetchReceiver(
+            network: model.network,
+            id: model.id,
+          ))?.proposalPsbt,
+          isNull,
+        );
+        verify(
+          () => wallet.captureOwnership(
+            walletId: model.walletId,
+            network: model.network,
+          ),
+        ).called(1);
+        verify(
+          () => wallet.spendableUtxos(
+            walletId: model.walletId,
+            network: model.network,
+          ),
+        ).called(1);
+        verifyNever(
+          () => blockchain.broadcastTransaction(
+            network: any(named: 'network'),
+            transaction: any(named: 'transaction'),
+          ),
+        );
+      },
+    );
+  }
+
   test(
     'a busy wallet read resumes the proposal once the wallet is available',
     () async {
@@ -1417,14 +1567,14 @@ void main() {
         // The wallet is busy with another operation first, then free: the
         // read itself is transient, the request is not.
         if (reads == 1) throw const PayjoinSpendBlockedException(busy: true);
-        return [
+        return _candidates([
           PayjoinUtxo(
             outpoint: (txId: '11' * 32, vout: 0),
             value: Sats.fromInt(100000),
             scriptPubkey: Uint8List.fromList([0, 20]),
             confirmed: true,
           ),
-        ];
+        ]);
       });
       when(
         () => wallet.captureOwnership(
@@ -1433,6 +1583,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => PayjoinWalletOwnership(
+          witness: _walletWitness,
           ownsScript: (_) => true,
           ownsOutpoint: (_) => true,
         ),
@@ -1522,14 +1673,14 @@ void main() {
       ),
     ).thenAnswer((_) async {
       if (++reads == 1) throw const PayjoinSpendBlockedException(busy: true);
-      return [
+      return _candidates([
         PayjoinUtxo(
           outpoint: (txId: '11' * 32, vout: 0),
           value: Sats.fromInt(100000),
           scriptPubkey: Uint8List.fromList([0, 20]),
           confirmed: true,
         ),
-      ];
+      ]);
     });
     final captureEntered = Completer<void>();
     late Completer<PayjoinWalletOwnership> releaseCapture;
@@ -1548,6 +1699,7 @@ void main() {
         walletId: model.walletId,
         network: model.network,
         psbt: oneInputPsbt,
+        witness: _walletWitness,
       ),
     ).thenAnswer((_) async => oneInputPsbt);
     when(
@@ -1620,6 +1772,7 @@ void main() {
       } else {
         releaseCapture.complete(
           PayjoinWalletOwnership(
+            witness: _walletWitness,
             ownsScript: (_) => true,
             ownsOutpoint: (_) => true,
           ),
@@ -1881,7 +2034,7 @@ void main() {
         ),
       ).thenAnswer((_) async {
         reads++;
-        return const <PayjoinUtxo>[];
+        return _candidates([]);
       });
       final statuses = <internal.PayjoinStatus>[];
       final subscription = engine.payjoinStream.listen(
@@ -3138,14 +3291,14 @@ void main() {
             network: BitcoinNetwork.testnet,
           ),
         ).thenAnswer(
-          (_) async => [
+          (_) async => _candidates([
             PayjoinUtxo(
               outpoint: (txId: '11' * 32, vout: 0),
               value: Sats.fromInt(100000),
               scriptPubkey: Uint8List.fromList([0, 20]),
               confirmed: true,
             ),
-          ],
+          ]),
         );
         when(
           () => wallet.captureOwnership(
@@ -3154,6 +3307,7 @@ void main() {
           ),
         ).thenAnswer(
           (_) async => PayjoinWalletOwnership(
+            witness: _walletWitness,
             ownsScript: (_) => true,
             ownsOutpoint: (_) => true,
           ),
@@ -5619,14 +5773,14 @@ void main() {
           network: BitcoinNetwork.testnet,
         ),
       ).thenAnswer(
-        (_) async => [
+        (_) async => _candidates([
           PayjoinUtxo(
             outpoint: (txId: '11' * 32, vout: 0),
             value: Sats.fromInt(100000),
             scriptPubkey: Uint8List.fromList([0, 20]),
             confirmed: true,
           ),
-        ],
+        ]),
       );
       when(
         () => wallet.captureOwnership(
@@ -5635,6 +5789,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => PayjoinWalletOwnership(
+          witness: _walletWitness,
           ownsScript: (_) => true,
           ownsOutpoint: (_) => true,
         ),

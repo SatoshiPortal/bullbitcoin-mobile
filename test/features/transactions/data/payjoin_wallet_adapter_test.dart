@@ -140,7 +140,7 @@ void main() {
         walletId: key.id,
         network: network,
       );
-      expect(coins.single.outpoint, coin.outpoint);
+      expect(coins.coins.single.outpoint, coin.outpoint);
       expect(resolutions, 2);
       expect(checks, 2);
     },
@@ -206,18 +206,21 @@ void main() {
         final script = Uint8List.fromList([0, 20, ...List.filled(20, 1)]);
         late FakeAsync time;
         final readTimes = <int>[];
+        var contend = false;
         final handle = await testWallet(
           key: key,
-          load: false,
           ownedScripts: [script],
           ownedOutpoints: [outpoint],
           frameFailure: () {
+            if (!contend) return null;
             readTimes.add(time.elapsed.inMilliseconds);
             return recovers && readTimes.length == 5
                 ? null
                 : const sync.SyncBusyFailure();
           },
         );
+        expect(handle.snapshot?.ownsScript(script), isTrue);
+        contend = true;
         var resolutions = 0;
         final wallet = adapter(
           (_) => fail('Ownership does not check spend status'),
@@ -257,6 +260,7 @@ void main() {
           expect(ownership?.ownsOutpoint(outpoint), isTrue);
         } else {
           expect(ownership, isNull);
+          expect(handle.snapshot?.ownsScript(script), isTrue);
           expect(
             refusal,
             isA<PayjoinSpendBlockedException>().having(

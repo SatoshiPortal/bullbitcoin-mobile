@@ -53,9 +53,9 @@ void main() {
       );
 
   Future<List<Outpoint>> candidates(Set<Outpoint> frozenOutpoints) async => [
-    for (final utxo in await build(
+    for (final utxo in (await build(
       frozenOutpoints,
-    ).spendableUtxos(walletId: walletId, network: network))
+    ).spendableUtxos(walletId: walletId, network: network)).coins)
       utxo.outpoint,
   ];
 
