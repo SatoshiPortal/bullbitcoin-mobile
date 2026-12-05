@@ -92,19 +92,36 @@ final class WalletSnapshotReader {
   }
 
   Future<Result<WalletReadSnapshot<Object>, SyncFailure>> readDescriptor(
-    PublicWalletDescriptor descriptor,
-  ) => switch (descriptor) {
-    BitcoinWalletDescriptor() => bitcoin(descriptor),
-    LiquidWalletDescriptor() => liquid(descriptor),
+    PublicWalletDescriptor descriptor, {
+    void Function()? beforeAdmission,
+  }) => switch (descriptor) {
+    BitcoinWalletDescriptor() => bitcoin(
+      descriptor,
+      beforeAdmission: beforeAdmission,
+    ),
+    LiquidWalletDescriptor() => liquid(
+      descriptor,
+      beforeAdmission: beforeAdmission,
+    ),
   };
 
   Future<Result<WalletReadSnapshot<bdk.Wallet>, SyncFailure>> bitcoin(
-    BitcoinWalletDescriptor descriptor,
-  ) => _read<bdk.Wallet>(descriptor, (ready) => _bitcoin(descriptor));
+    BitcoinWalletDescriptor descriptor, {
+    void Function()? beforeAdmission,
+  }) => _read<bdk.Wallet>(
+    descriptor,
+    (ready) => _bitcoin(descriptor),
+    beforeAdmission,
+  );
 
   Future<Result<WalletReadSnapshot<lwk.Wallet>, SyncFailure>> liquid(
-    LiquidWalletDescriptor descriptor,
-  ) => _read<lwk.Wallet>(descriptor, (ready) => _liquid(descriptor, ready));
+    LiquidWalletDescriptor descriptor, {
+    void Function()? beforeAdmission,
+  }) => _read<lwk.Wallet>(
+    descriptor,
+    (ready) => _liquid(descriptor, ready),
+    beforeAdmission,
+  );
 
   /// Fences publication after mapping; never opens or maps a native wallet.
   /// The callback must be synchronous so validation and install are contiguous.
@@ -157,6 +174,7 @@ final class WalletSnapshotReader {
   Future<Result<WalletReadSnapshot<T>, SyncFailure>> _read<T extends Object>(
     PublicWalletDescriptor descriptor,
     Future<T> Function(WalletReadReady) hydrate,
+    void Function()? beforeAdmission,
   ) async {
     final failure = nativeDescriptorFailure(descriptor);
     if (failure != null) return Err(failure);
@@ -168,7 +186,7 @@ final class WalletSnapshotReader {
     );
     return _serialize(key, () async {
       final result = await trace.run(
-        () => _readAdmitted<T>(descriptor, hydrate),
+        () => _readAdmitted<T>(descriptor, hydrate, beforeAdmission),
       );
       final category = switch (result) {
         Ok(:final value) => value.stale ? 'stale' : 'fresh',
@@ -216,6 +234,7 @@ final class WalletSnapshotReader {
   _readAdmitted<T extends Object>(
     PublicWalletDescriptor descriptor,
     Future<T> Function(WalletReadReady) hydrate,
+    void Function()? beforeAdmission,
   ) async {
     final key = descriptor.key;
     final trace = LeaseDiagnostics.current;
@@ -281,6 +300,7 @@ final class WalletSnapshotReader {
     T? unpublished;
     try {
       {
+        beforeAdmission?.call();
         switch (await liquidAdmission.acquire(key)) {
           case Err(failure: SyncBusyFailure()):
             return await busy();

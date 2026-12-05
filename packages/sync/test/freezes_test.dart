@@ -714,8 +714,9 @@ final class _CoinSource implements FencedSnapshotSource {
   Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
     MappedWalletSnapshot? current,
-    WalletCatalogPort? catalogue,
-  ) async => (await load(key, current)).map(
+    WalletCatalogPort? catalogue, {
+    void Function()? beforeAdmission,
+  }) async => (await load(key, current)).map(
     (loaded) => (
       loaded: loaded,
       fence: (publish) async {

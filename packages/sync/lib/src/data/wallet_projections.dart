@@ -114,11 +114,13 @@ abstract interface class FencedSnapshotSource implements SnapshotSource {
   /// Returns a cancellation callback, or null if there is no local holder.
   void Function()? watchLeaseRelease(WalletKey key, void Function() wake);
 
+  /// [beforeAdmission] runs synchronously just before the hydration lease, not before asynchronous preparation.
   Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
     MappedWalletSnapshot? current,
-    WalletCatalogPort? catalogue,
-  );
+    WalletCatalogPort? catalogue, {
+    void Function()? beforeAdmission,
+  });
 }
 
 bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp? b) =>
@@ -513,10 +515,22 @@ final class WalletProjections {
       return;
     }
     final previous = slot.publication;
+    final sameStamp = current?.revision == initial.stamp;
+    // A mismatch is outstanding policy work regardless of why the drain ran or how any explicit caller settles.
+    bool policyPending() {
+      final published = slot.publication;
+      return !_closed &&
+          slot.epoch == epoch &&
+          _grantIsCurrent(slot) &&
+          published != null &&
+          sameStamp &&
+          !_samePolicy(published.policy, _policy());
+    }
+
     final policyOnly =
         !explicit &&
         current != null &&
-        current.revision == initial.stamp &&
+        sameStamp &&
         !slot.heldStale &&
         current.stale == initial.syncFailed;
 
@@ -526,13 +540,23 @@ final class WalletProjections {
     if (policyOnly && previous != null) {
       // Further policy changes coalesce behind the same holder. Its release
       // retries against the latest policy, not the one that was refused.
-      if (slot.policyWake != null || _samePolicy(previous.policy, _policy())) {
+      if (slot.policyWake != null || !policyPending()) {
         return;
       }
       loaded = Ok((snapshot: current, admitted: true));
       fence = previous.fence;
     } else if (source is FencedSnapshotSource) {
-      switch (await source.loadFenced(key, current, bound)) {
+      final mapped = sameStamp
+          ? await _watchPolicyAdmission(
+              key,
+              slot,
+              source,
+              policyPending,
+              (arm) =>
+                  source.loadFenced(key, current, bound, beforeAdmission: arm),
+            )
+          : await source.loadFenced(key, current, bound);
+      switch (mapped) {
         case Ok(:final value):
           loaded = Ok(value.loaded);
           fence = value.fence;
@@ -613,12 +637,16 @@ final class WalletProjections {
             Ok(:final value) => publish(value),
             Err(:final failure) => Err(failure),
           };
-        } else if (policyOnly && source is FencedSnapshotSource) {
-          result = await _fencePolicy(
+        } else if (sameStamp && source is FencedSnapshotSource) {
+          result = await _watchPolicyAdmission(
             key,
             slot,
             source,
-            () => activeFence(publish),
+            policyPending,
+            (arm) {
+              arm();
+              return activeFence(publish);
+            },
           );
         } else {
           result = await activeFence(publish);
@@ -689,39 +717,42 @@ final class WalletProjections {
     complete(result, generation: generation);
   }
 
-  Future<_LoadResult> _fencePolicy(
+  Future<Result<T, SyncFailure>> _watchPolicyAdmission<T>(
     WalletKey key,
     _Slot slot,
     FencedSnapshotSource source,
-    Future<_LoadResult> Function() fence,
+    bool Function() policyPending,
+    Future<Result<T, SyncFailure>> Function(void Function() arm) attempt,
   ) async {
-    slot.cancelPolicyWake();
     var released = false;
     var busy = false;
-    late final void Function()? cancel;
+    void Function()? cancel;
     void wake() {
       released = true;
       if (!busy || !identical(slot.policyWake, cancel)) return;
       slot.cancelPolicyWake();
-      if (!_closed && _grantIsCurrent(slot)) {
-        unawaited(requestFrameRefresh(key));
-      }
+      if (policyPending()) unawaited(requestFrameRefresh(key));
     }
 
-    // Arm before the nonblocking fence. If release beats delivery of Busy,
-    // the latch lets that same edge wake the drain after it knows the result.
-    cancel = source.watchLeaseRelease(key, wake);
-    if (cancel == null) return fence();
-    slot.policyWake = cancel;
+    // Arm at the actual admission, after any async preparation.
+    // If release beats delivery of Busy, latch it until the attempt reports its result.
+    void arm() {
+      if (slot.policyWake != null || !policyPending()) return;
+      cancel = source.watchLeaseRelease(key, wake);
+      slot.policyWake = cancel;
+    }
+
     try {
-      final result = await fence();
+      final result = await attempt(arm);
       if (result case Err(failure: SyncBusyFailure())) {
         busy = true;
         if (released) wake();
       }
       return result;
     } finally {
-      if (!busy && identical(slot.policyWake, cancel)) slot.cancelPolicyWake();
+      if (!busy && cancel != null && identical(slot.policyWake, cancel)) {
+        slot.cancelPolicyWake();
+      }
     }
   }
 

@@ -37,8 +37,9 @@ final class NativeSnapshotSource implements FencedSnapshotSource {
   Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
     MappedWalletSnapshot? current,
-    WalletCatalogPort? catalogue,
-  ) async {
+    WalletCatalogPort? catalogue, {
+    void Function()? beforeAdmission,
+  }) async {
     final PublicWalletDescriptor descriptor;
     switch (await (catalogue ?? _catalog).find(key)) {
       case Err(:final failure):
@@ -48,7 +49,10 @@ final class NativeSnapshotSource implements FencedSnapshotSource {
       case Ok(:final value):
         descriptor = value;
     }
-    switch (await _reader.readDescriptor(descriptor)) {
+    switch (await _reader.readDescriptor(
+      descriptor,
+      beforeAdmission: beforeAdmission,
+    )) {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: final snapshot):
