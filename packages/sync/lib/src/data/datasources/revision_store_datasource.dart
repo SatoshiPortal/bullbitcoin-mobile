@@ -283,11 +283,13 @@ final class RevisionStoreDatasource {
 
   /// Reserve reconstruction before creating a replacement store. Recovery must
   /// replay issued indices even when the new store already exists after a crash.
+  /// [issued] can carry a reserved receive index into the rebuild high-water mark.
   @internal
-  void requireRebuild(WalletKey key) {
+  void requireRebuild(WalletKey key, {int? issued}) {
     _db.execute(
-      "UPDATE revisions SET intent='rebuild', needs_sync=1 WHERE wallet=? AND network=?",
-      [key.id, _network(key)],
+      "UPDATE revisions SET intent='rebuild', needs_sync=1, issued=COALESCE(?, issued) "
+      'WHERE wallet=? AND network=?',
+      [issued, key.id, _network(key)],
     );
     onPendingWrite?.call(key);
   }

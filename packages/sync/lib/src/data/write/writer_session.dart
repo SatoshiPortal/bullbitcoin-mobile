@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:primitives/primitives.dart';
@@ -532,13 +533,19 @@ final class WriterSession {
         cancelUnchanged(key, null);
         return;
       }
-      if (record.intent != WriteIntent.load) rethrow;
+      if (record.intent != WriteIntent.load &&
+          !_canRebuildInterruptedLiquidCache(descriptor, record)) {
+        rethrow;
+      }
       diagnostics(
         WriterLogLevel.warning,
         'Wallet writer rebuilding interrupted missing store network=${key.network}',
       );
-      revisions.requireRebuild(key);
-      await _resumeRebuild(descriptor, record.issued);
+      final reserved = record.intent == WriteIntent.receive
+          ? highestIndex(record.issued, record.candidate)
+          : null;
+      revisions.requireRebuild(key, issued: reserved);
+      await _resumeRebuild(descriptor, reserved ?? record.issued);
       return;
     } on Object catch (error) {
       if (!allowRepairIntent || !isLiquidStatusConflict(error)) rethrow;
@@ -571,6 +578,28 @@ final class WriterSession {
     } finally {
       session.close();
     }
+  }
+
+  /// Reopening no longer creates a missing Liquid cache. Recover a proven
+  /// interrupted wallet without treating an absent store root as a cache loss.
+  bool _canRebuildInterruptedLiquidCache(
+    PublicWalletDescriptor descriptor,
+    RevisionRecord record,
+  ) {
+    final cache = record.liquidCachePath;
+    if (descriptor is! LiquidWalletDescriptor ||
+        record.state.initializedSchema != writerSchemaVersion ||
+        record.descriptorHash == null ||
+        cache == null ||
+        (record.intent != WriteIntent.receive &&
+            record.intent != WriteIntent.sync)) {
+      return false;
+    }
+    final root = nativeWalletStoragePath(documentsDirectory, descriptor.key);
+    return FileSystemEntity.typeSync(root, followLinks: false) ==
+            FileSystemEntityType.directory &&
+        FileSystemEntity.typeSync('$root/$cache', followLinks: false) ==
+            FileSystemEntityType.notFound;
   }
 
   Future<void> _resumeRebuild(
