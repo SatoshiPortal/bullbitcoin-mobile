@@ -242,12 +242,20 @@ void main() {
       expect(broadcast.direction, BullPaymentDirection.outgoing);
       expect(broadcast.progress.completed, 2);
       expect(broadcast.phase, BullPaymentPhase.sending);
+      expect(
+        (broadcast.fallbackChipLabel, broadcast.explanation),
+        (null, null),
+      );
       final confirmed = transactionPaymentAnimation(
         state(transaction),
         labels,
         settlement: walletTx('pj', confirmed: true),
       )!;
       expect(confirmed.phase, BullPaymentPhase.success);
+      expect(
+        (confirmed.fallbackChipLabel, confirmed.explanation),
+        (null, null),
+      );
     });
 
     test('an aborted send skips the proposal and settles on the original', () {
@@ -265,6 +273,93 @@ void main() {
         settlementTargetOf(transaction),
         const TransactionSettlementTarget(walletId: 'wallet', txId: 'original'),
       );
+    });
+
+    for (final (source, transaction) in [
+      ('session', Transaction(payjoin: senderSession(PayjoinStatus.aborted))),
+      (
+        'original txid',
+        Transaction(
+          payjoin: senderSession(PayjoinStatus.requested, txId: 'proposal'),
+          walletTransaction: walletTx('original'),
+        ),
+      ),
+    ]) {
+      test(
+        'an aborted send from $source projects the fallback chip and explanation',
+        () {
+          expect(transaction.displayPayjoinStatus, PayjoinStatus.aborted);
+          for (final (settlement, phase, headline) in [
+            (null, BullPaymentPhase.sending, 'Pending in the mempool'),
+            (
+              walletTx('original', confirmed: true),
+              BullPaymentPhase.success,
+              'Confirmed',
+            ),
+          ]) {
+            final animation = transactionPaymentAnimation(
+              state(transaction),
+              labels,
+              settlement: settlement,
+            );
+            expect(animation?.direction, BullPaymentDirection.outgoing);
+            expect(animation?.phase, phase);
+            expect(animation?.status, headline);
+            expect(animation?.progress.skippedAt, 1);
+            expect(animation?.progress.steps[1], 'Proposed');
+            expect(
+              (animation?.fallbackChipLabel, animation?.explanation),
+              (
+                'Without Payjoin',
+                'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
+              ),
+            );
+          }
+        },
+      );
+    }
+
+    test('an expired send without broadcast does not show a fallback', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(payjoin: senderSession(PayjoinStatus.expired))),
+        labels,
+      );
+      expect(animation?.status, labels.paymentStatusExpired);
+      expect(animation?.progress.currentState, BullPaymentStepState.held);
+      expect(animation?.progress.skippedAt, isNull);
+      expect(
+        (animation?.fallbackChipLabel, animation?.explanation),
+        (null, null),
+      );
+    });
+
+    test('an aborted receive keeps its own progress without sender copy', () {
+      final transaction = Transaction(
+        payjoin: receiverSession(PayjoinStatus.aborted),
+      );
+      for (final (settlement, phase, headline) in [
+        (null, BullPaymentPhase.sending, 'Pending in the mempool'),
+        (
+          walletTx('original', incoming: true, confirmed: true),
+          BullPaymentPhase.success,
+          'Confirmed',
+        ),
+      ]) {
+        final animation = transactionPaymentAnimation(
+          state(transaction),
+          labels,
+          settlement: settlement,
+        );
+        expect(animation?.direction, BullPaymentDirection.incoming);
+        expect(animation?.phase, phase);
+        expect(animation?.status, headline);
+        expect(animation?.progress.skippedAt, 1);
+        expect(animation?.progress.steps[1], 'Proposal sent');
+        expect(
+          (animation?.fallbackChipLabel, animation?.explanation),
+          (null, null),
+        );
+      }
     });
 
     test('the wallet transaction decides the displayed status', () {

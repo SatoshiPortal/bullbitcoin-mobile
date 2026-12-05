@@ -23,6 +23,12 @@ final class TransactionPaymentAnimation {
   /// Headline: the real status in words.
   final String status;
 
+  /// Localized label for the fallback chip.
+  final String? fallbackChipLabel;
+
+  /// Localized context for the outcome, if there is any.
+  final String? explanation;
+
   /// Value to show in the payment scene, not the wallet's balance delta.
   final int? amountSat;
 
@@ -32,6 +38,8 @@ final class TransactionPaymentAnimation {
     required this.phase,
     required this.progress,
     required this.status,
+    this.fallbackChipLabel,
+    this.explanation,
     int? amountSat,
   }) : amountSat = amountSat != null && amountSat > 0 ? amountSat : null;
 }
@@ -368,12 +376,15 @@ TransactionPaymentAnimation _payjoin(
   ];
   final progress = payjoinPaymentProgress(steps: steps, status: status);
   final phase = payjoinPaymentPhase(status, confirmed: confirmed);
+  final fellBack = status == PayjoinStatus.aborted;
   return TransactionPaymentAnimation(
     network: BullPaymentNetwork.payjoin,
     direction: BullPaymentDirection.outgoing,
     phase: phase,
     progress: progress,
     status: _payjoinStatus(progress, phase, status, labels),
+    fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
+    explanation: fellBack ? labels.transactionPayjoinFallbackBroadcast : null,
     amountSat: payjoin.amountSat,
   );
 }

@@ -24,6 +24,9 @@ class BullPaymentTransition extends StatefulWidget {
   /// Additional translated status, shown only when it adds to the headline.
   final String? statusTag;
 
+  /// Localized fallback outcome shown in place of the network chip label.
+  final String? fallbackChipLabel;
+
   /// Translated chip override in the form `NETWORK // DETAIL` (both parts nonempty).
   /// Only the network part is shown; otherwise the chip uses the default network descriptor.
   final String? descriptor;
@@ -49,6 +52,7 @@ class BullPaymentTransition extends StatefulWidget {
     this.direction = BullPaymentDirection.outgoing,
     this.progress,
     this.statusTag,
+    this.fallbackChipLabel,
     this.descriptor,
     required this.status,
     this.amount,
@@ -204,6 +208,9 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
         !showIntro && (sent || successful || widget.progress?.sentStep == null)
         ? widget.amount
         : null;
+    final fallbackLabel = setup ? '' : widget.fallbackChipLabel?.trim() ?? '';
+    final hasFallbackChip = fallbackLabel.isNotEmpty;
+    final chipAccent = hasFallbackChip ? palette.broadcast : null;
     final fiat = amount != null ? widget.fiat : null;
     final back = widget.onBack ?? widget.onBackdropTap;
     final type = context.bullType;
@@ -274,7 +281,9 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                   const SizedBox(width: 8),
                                   Container(
                                     constraints: BoxConstraints(
-                                      maxWidth: width * .42,
+                                      // At 360 dp, the fallback needs 132.42 dp of text plus 30 dp of chrome.
+                                      maxWidth:
+                                          width * (hasFallbackChip ? .46 : .42),
                                     ),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
@@ -292,17 +301,23 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                         SizedBox.square(
                                           dimension: 6,
                                           child: ColoredBox(
-                                            color: _networkColor(palette),
+                                            color:
+                                                chipAccent ??
+                                                _networkColor(palette),
                                           ),
                                         ),
                                         const SizedBox(width: 6),
                                         Flexible(
                                           child: Text(
-                                            _chip(l10n),
+                                            hasFallbackChip
+                                                ? fallbackLabel.toUpperCase()
+                                                : _chip(l10n),
                                             style: type.caption.copyWith(
                                               fontWeight: FontWeight.w700,
                                               letterSpacing: 1.3,
-                                              color: palette.foreground,
+                                              color:
+                                                  chipAccent ??
+                                                  palette.foreground,
                                             ),
                                           ),
                                         ),

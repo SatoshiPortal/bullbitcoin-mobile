@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:bull_payjoin/bull_payjoin.dart';
@@ -1258,6 +1259,94 @@ void main() {
   });
 
   group('late settlement', () {
+    testWidgets('the Status view keeps a sender Payjoin fallback visible '
+        'when the original confirms', (tester) async {
+      await tester.runAsync(() async {
+        // The Ahem test font wraps the headline more than the app fonts at 360 dp.
+        final fonts = Directory('assets/fonts').existsSync()
+            ? 'assets/fonts'
+            : '../../assets/fonts';
+        for (final (family, asset) in [
+          (BullTypography.fontFamily, 'GolosText.ttf'),
+          (BullTypography.brandFamily, 'BebasNeue-Regular.ttf'),
+        ]) {
+          await (FontLoader(family)..addFont(
+                File('$fonts/$asset').readAsBytes().then(ByteData.sublistView),
+              ))
+              .load();
+        }
+      });
+      registerFallbackValue(
+        const TransactionSettlementTarget(walletId: 'wallet', txId: 'original'),
+      );
+      final observed = StreamController<WalletTransaction>.broadcast();
+      addTearDown(observed.close);
+      final watch = _MockWatchSettlement();
+      when(() => watch.execute(any())).thenAnswer((_) => observed.stream);
+      final live = TransactionStatusCubit(
+        readAnimations: ReadTransactionPaymentAnimationsUsecase(
+          _AnimationsOn(),
+        ),
+        watchSettlement: watch,
+      );
+      addTearDown(live.close);
+      await pump(
+        tester,
+        size: const Size(360, 800),
+        query: '?walletId=wallet&view=status',
+        statusOverride: live,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: senderSession(PayjoinStatus.requested, txId: 'proposal'),
+        ),
+      );
+      await live.loadPreference();
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(button('Status'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+
+      final transition = find.byType(BullPaymentTransition);
+      final tag = find.descendant(
+        of: transition,
+        matching: find.text('Payjoin aborted'),
+      );
+      final chip = find.descendant(
+        of: transition,
+        matching: find.text('WITHOUT PAYJOIN'),
+      );
+      final explanation = find.descendant(
+        of: transition,
+        matching: find.text(
+          'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
+        ),
+      );
+      final visibleStatus = <(String, Color?, int, int)>[];
+      void record(String headline) {
+        expect(find.text(headline), findsOneWidget);
+        final visibleChip = chip.hitTestable().evaluate().firstOrNull?.widget;
+        visibleStatus.add((
+          headline,
+          visibleChip is Text ? visibleChip.style?.color : null,
+          tag.evaluate().length,
+          explanation.hitTestable().evaluate().length,
+        ));
+      }
+
+      record('PENDING IN THE MEMPOOL');
+      observed.add(walletTx('original', confirmed: true));
+      await tester.pump();
+      await tester.pump();
+      record('CONFIRMED');
+
+      final fallbackColor = PaymentAnimationPalette.standard.broadcast;
+      expect(visibleStatus, [
+        ('PENDING IN THE MEMPOOL', fallbackColor, 0, 1),
+        ('CONFIRMED', fallbackColor, 0, 1),
+      ]);
+    });
+
     testWidgets('a late confirmation settles the open view and stops polling', (
       tester,
     ) async {

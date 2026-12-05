@@ -164,7 +164,7 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
       };
     }
     if (i == progress.skippedAt) {
-      return Container(height: 4, color: p.gray.withValues(alpha: .55));
+      return Container(height: 4, color: p.broadcast);
     }
     if (failed != null && i > failed) return _pending(p);
     if (widget.phase == BullPaymentPhase.success || i < current) {

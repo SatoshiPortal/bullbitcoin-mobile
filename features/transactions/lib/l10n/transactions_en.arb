@@ -1095,5 +1095,13 @@
   "receivePayjoinFallbackCompletedSubtext": "A Payjoin could not be completed this time, so the payment was received as a regular transaction.",
   "@receivePayjoinFallbackCompletedSubtext": {
     "description": "Subtext for a generic Payjoin fallback completion in the transaction details."
+  },
+  "transactionPayjoinFallbackBroadcast": "The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.",
+  "@transactionPayjoinFallbackBroadcast": {
+    "description": "Status explanation for an outgoing aborted Payjoin after the original Bitcoin transaction was broadcast."
+  },
+  "transactionPayjoinWithoutChip": "Without Payjoin",
+  "@transactionPayjoinWithoutChip": {
+    "description": "Short payment status chip for a standard Bitcoin transaction sent after a Payjoin fallback."
   }
 }
