@@ -1770,6 +1770,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     TransferUtxosSelected event,
     Emitter<TransferState> emit,
   ) async {
+    if (_coinSelectionUnavailable(state)) return;
     final wasMaxSelected = state.isMaxSelected;
     // The UTXO set is an unordered selection — compare as sets so a
     // re-emit of the same set (different list order) doesn't invalidate.
@@ -1821,24 +1822,19 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     try {
       final List<Coin> utxos;
       switch (await _getCoinsUsecase.execute(wallet.key)) {
-        case Ok(
-          value: WalletCoins(
-            status: ValueStatus.ready || ValueStatus.stale,
-            data: final value?,
-          ),
-        ):
+        case Ok(:final value):
           // These are only picker candidates. Spend validates the selection
           // against the committed local revision before building.
           utxos = value.toList(growable: false);
-        case Ok(value: WalletCoins(:final failure)):
-          log.warning(
-            'Error loading UTXOs (${(failure ?? const SyncBusyFailure()).runtimeType})',
-          );
-          return;
         case Err(:final failure):
+          if (state.fromWallet?.key != wallet.key) return;
+          _emitSelectionUnavailable(emit);
+          emit(state.copyWith(utxos: null));
           log.warning('Error loading UTXOs (${failure.runtimeType})');
           return;
       }
+      if (state.fromWallet?.key != wallet.key) return;
+      final recovered = _coinSelectionUnavailable(state);
       // A wallet sync can change the available coins; any cached preview PSBT
       // was built against the prior set, so drop it — otherwise a sync landing
       // mid-flow could leave a stale PSBT staged for broadcast. Guarded so a
@@ -1863,6 +1859,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           signedPsbt: selectionInvalid ? '' : state.signedPsbt,
           buildTransactionException: selectionInvalid
               ? BuildTransactionException(selectedCoinsUnavailableCode)
+              : recovered
+              ? null
               : state.buildTransactionException,
         ),
       );
@@ -2167,6 +2165,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     Emitter<TransferState> emit,
     TransferState stateToUse,
   ) async {
+    if (_coinSelectionUnavailable(stateToUse)) return;
     if (stateToUse.fromWallet == null) return;
     if (!stateToUse.shouldShowAdvancedOptions) return;
     // A lockup whose broadcast is still being confirmed may already be on
@@ -2785,6 +2784,10 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       ),
     );
   }
+
+  bool _coinSelectionUnavailable(TransferState state) =>
+      state.utxos == null &&
+      state.buildTransactionException?.message == selectedCoinsUnavailableCode;
 
   Future<void> _syncWalletAfterBroadcast(String walletId) async {
     final wallet = [state.fromWallet, state.toWallet, ...state.wallets]
