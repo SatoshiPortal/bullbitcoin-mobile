@@ -4,11 +4,7 @@ The single writer of the native BDK and LWK wallet stores: revisions, a cross-is
 
 ## Public surface
 
-`storage.dart` also exposes `SyncWalletValuesDatasource` for the remaining legacy wallet reader. It reads the existing Sync handles and preserves their snapshot failures; it does not open or write native stores.
-
-`sync.dart` is the entry point. `Sync.foreground` returns `Sync`, which owns the stores and the published values of this isolate; `Sync.background` returns `BackgroundSync`, which only refreshes an existing wallet, reads the revision it last saw and closes. `sync.wallet(key)` returns a `Wallet`: a key and the generation it was obtained for, never a native object. A handle obtained before a delete or a re-import never follows it; its values then read unavailable with `SyncNotFoundFailure`.
-
-Reads are `Observed<T>` values. `now` returns the last value published in this isolate, synchronously, with no IO, native call or mapping. `stream` replays the current value at listen time, then emits changes. Each access provides a single-subscription stream; subscribing does not load the wallet. For wallet projections, a newer revision with identical data and status is not a change; staleness and generation changes always are. Every value carries its status (`notLoaded`, `ready`, `stale`, `unavailable`, `closed`), its revision and, when relevant, a `SyncFailure`: an unavailable wallet never reads as a zero balance or an empty list.
+`sync.dart` is the entry point. `Sync.foreground` returns `Sync`, which owns the stores and the published values of this isolate; `Sync.background` returns `BackgroundSync`, which only refreshes an existing wallet, reads the revision it last saw and closes. `sync.wallet(key)` returns a `Wallet`: a key and the generation it was obtained for, never a native object. A handle obtained before a delete or a re-import never follows it; its snapshot becomes `null`.
 
 ```dart
 final wallet = switch (await sync.wallet(key)) {
@@ -31,15 +27,15 @@ wallet.snapshots.listen(render);
 
 Use the snapshot's address book first. An index outside it needs the explicit local `wallet.addresses.derive(index)` query; this does not issue an address, publish data or synchronize, and refuses results from a retired handle.
 
-Each wallet has one local publication drain, shared by explicit loads, Labels changes and invalidations. It hydrates under brief native read admission, maps without the lease, then takes a nonblocking read lease to recheck readiness, the revision and the captured freeze policy before installing one immutable snapshot. If an explicit first load returns busy, the publication request stays bound to its wallet generation and catalogue grant, even without observers. A lease release or writer refresh resumes publication, not the original call; no polling is involved. A policy-only update reuses the native facts without reopening or remapping the wallet; a newer revision needs its own native admission. Several legacy `now` reads without an `await` between them share the same publication. Writer release, worker outcomes and revision notifications carry no mapped data: they ask the drain to reconstruct from current local stores. A request received during reconstruction remains pending for the next pass.
+Each wallet has one local publication drain, shared by explicit loads, Labels changes and invalidations. It hydrates under brief native read admission, maps without the lease, then takes a nonblocking read lease to recheck readiness, the revision and the captured freeze policy before installing one immutable snapshot. If an explicit first load returns busy, the publication request stays bound to its wallet generation and catalogue grant, even without observers. A lease release or writer refresh resumes publication, not the original call; no polling is involved. A policy-only update reuses the native facts without reopening or remapping the wallet; a newer revision needs its own native admission. Writer release, worker outcomes and revision notifications carry no mapped data: they ask the drain to reconstruct from current local stores. A request received during reconstruction remains pending for the next pass.
 
-`sync.changes.stream` and `WalletNativeRuntime.changes.stream` publish live revision events without replay. These events are distinct from the projected values on a wallet.
+`sync.changes.stream` and `WalletNativeRuntime.changes.stream` publish live revision events without replay. These are distinct from snapshot publications: a revision notification can precede its snapshot, and a policy change can publish a snapshot without a new revision.
 
-Neither `now` nor listening to `stream` loads a cold wallet snapshot. Explicitly await `load()` (or `WalletNativeRuntime.loadWallet`) before expecting published data. Listening to a coin stream can request the freeze policy only. Check `WalletValue.status`, `data`, `failure` and, when comparing snapshots, `revision`. Stale data is suitable for display and correctable provisional selection; `coins.spendable` provides candidates, never admission. Use `coins.all` for totals and when showing freeze flags.
+Read `snapshot.history` for display. The revision-tagged `wallet.history` remains for Ark's settlement and reconciliation under native revision admission; its `ready` status alone is not an admission.
 
-Address lists read the published address book, history and all coins after loading. The pure `addressUsage(transactions: ..., coins: ...)` combines the supplied history and coin balances, counts each transaction once per paying address, and uses confidential addresses on Liquid. The app adds labels.
+Address lists read the published address book, history and raw UTXOs. The pure `addressUsage(transactions: ..., utxos: ...)` counts each transaction once per paying address and uses confidential addresses on Liquid. The app adds labels.
 
-⚠️ A protocol decision never reads `now`. For such decisions, `package:sync/write.dart` exports `committedOwnership(wallet)`, `committedCoins(wallet)` and `committedSpendable(wallet)`. Each attests the latest active, admitted local revision for that handle, without retrying Busy. Local attestation does not prove network freshness: a failed sync can leave an exact local revision. Ownership includes derived scripts (revealed plus lookahead) and all owned outpoints, including spent ones; it is unsupported for Liquid. Committed coins combine native locks from the snapshot with a separate, non-atomic Labels read. Committed spendable coins are unfrozen candidates, not spend admission or a reservation.
+⚠️ A passive snapshot is not proof for a protocol decision. `package:sync/write.dart` exports `committedOwnership(wallet)`, `committedCoins(wallet)`, `committedSpendable(wallet)` and `committedSpendableCapture(wallet)`. Each attests the latest active, admitted local revision for that handle, without retrying Busy. Local attestation does not prove network freshness: a failed sync can leave an exact local revision. Ownership includes derived scripts (revealed plus lookahead) and all owned outpoints, including spent ones; it is unsupported for Liquid. Committed coins combine native locks from the snapshot with a separate, non-atomic Labels read. Committed spendable coins are unfrozen candidates, not spend admission or a reservation.
 
 ## Native runtime
 
@@ -55,7 +51,7 @@ Every `WalletCatalogPort` read must complete, with either a value or a failure. 
 
 For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.snapshots` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the snapshot from local stores without synchronization. A snapshot is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
 
-A pending writer, Busy read or local rebuild failure does not remove the previous snapshot. Pending writes can mark its projections `stale`; only an admitted candidate can replace it. An ordinary load may return the existing snapshot during a sync at its exact stamp; it is never a successful committed read. A tombstone, replacement wallet generation, revoked grant or owner close invalidates the publication. `now` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume.
+A pending writer, Busy read or local rebuild failure can retain the previous snapshot; only an admitted candidate can replace it. An ordinary load may retain an existing snapshot during a sync at its own stamp; it is never a successful committed read. A tombstone, replacement wallet generation, revoked grant or owner close invalidates the publication. `snapshot` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume.
 
 ## Transactions
 
@@ -79,9 +75,9 @@ Signing stays with the caller, through `secrets` or a hardware signer, with no l
 
 ## Coin freezes
 
-Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. `wallet.coins.all` includes every coin with its `frozen` flag, `.spendable` includes only unfrozen candidates, and `.frozen` includes only frozen coins. They share one partition for a snapshot's data and freeze policy revision, with the same lists reused across status-only changes. The three `now` reads are coherent when read synchronously; independent streams are not atomic. To consume a coherent partition through a stream, derive it from one `all` event. Subscribing to a legacy coin stream requests freezes from Labels if unknown, but does not load the wallet snapshot. Subscribing to `snapshots` never requests freezes. Unknown freezes or failed post-commit readback never publish empty or unfrozen defaults.
+Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. Subscribing to `snapshots` never requests freezes. Unknown freezes or failed post-commit readback never publish empty or unfrozen defaults.
 
-The shared partition is `snapshot.coins`: `all` concatenates `spendable` and `frozen`, preserving native order within each group. The same publication backs the legacy coin views. Native facts remain available when the partition is null. An ordinary Labels read failure keeps the last known policy; a failed readback after a committed Labels change withdraws the partition until another successful read. `balances.spendableSat` retains its native meaning; unfrozen coins are not spend admission or reservations.
+The partition is `snapshot.coins`: `all` concatenates `spendable` and `frozen`, preserving native order within each group. Native facts remain available when the partition is null. An ordinary Labels read failure keeps the last known policy; a failed readback after a committed Labels change withdraws the partition until another successful read. `snapshot.balances.spendableSat` retains its native meaning; unfrozen coins are not spend admission or reservations.
 
 `wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `attributions()` returns every attribution.
 
@@ -149,7 +145,6 @@ Wallet
 |   |-- annotate(psbt) -> String
 |   |-- liquidAmountToAddress(pset, address) -> BigInt
 |   `-- liquidEffect(pset) -> LiquidPsetEffect
-|-- balances -> Observed<WalletValue<Balances>>
 |-- snapshot
 |   |-- balances -> Balances
 |   |-- history -> ChainTransactionList
@@ -160,19 +155,11 @@ Wallet
 |   `-- ownsOutpoint(outpoint) -> bool?
 |-- snapshots -> Stream<WalletSnapshot?>
 |-- coins
-|   |-- all -> Observed<WalletValue<CoinList>>
-|   |-- spendable -> Observed<WalletValue<CoinList>>
-|   |-- frozen -> Observed<WalletValue<CoinList>>
 |   |-- freeze(outpoint) -> PolicyRevision
 |   `-- unfreeze(outpoint) -> PolicyRevision
 |-- history -> Observed<WalletValue<ChainTransactionList>>
 |-- addresses
-|   |-- derive(index, [keychain: Keychain.external]) -> DerivedAddress
-|   |-- book -> Observed<WalletValue<AddressBook>>
-|   |-- at(index, [keychain: Keychain.external]) -> Observed<WalletValue<DerivedAddress>>
-|   `-- owns
-|       |-- script(script) -> Observed<WalletValue<Ownership>>
-|       `-- outpoint(outpoint) -> Observed<WalletValue<Ownership>>
+|   `-- derive(index, [keychain: Keychain.external]) -> DerivedAddress
 `-- load() -> WalletRevision
 ```
 
