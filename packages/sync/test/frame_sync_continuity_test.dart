@@ -180,6 +180,43 @@ final class _CountedCatalog implements WalletCatalogPort {
       _delegate.list();
 }
 
+/// Isolates revision and writer notifications from the independent lease wake.
+final class _NotifyOnlySource implements FencedSnapshotSource {
+  final NativeSnapshotSource _native;
+
+  _NotifyOnlySource(this._native);
+
+  @override
+  void Function()? watchLeaseRelease(WalletKey key, void Function() wake) =>
+      null;
+
+  @override
+  Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
+    WalletKey key,
+    MappedWalletSnapshot? current,
+    WalletCatalogPort? catalogue, {
+    void Function()? beforeAdmission,
+  }) => _native.loadFenced(
+    key,
+    current,
+    catalogue,
+    beforeAdmission: beforeAdmission,
+  );
+
+  @override
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
+    WalletKey key,
+    MappedWalletSnapshot? current,
+  ) => _native.load(key, current);
+
+  @override
+  Future<Result<DerivedAddress, SyncFailure>> derive(
+    WalletKey key,
+    Keychain keychain,
+    int index,
+  ) => _native.derive(key, keychain, index);
+}
+
 final class _ReadbackLabels implements FreezeStorePort {
   final rows = MemoryFreezeStore();
   bool failReadback = false;
@@ -337,7 +374,11 @@ void main() {
       FreezeAuthority freezes,
     })
   >
-  policyFixture({bool bound = false, bool cold = false}) async {
+  policyFixture({
+    bool bound = false,
+    bool cold = false,
+    bool notifyOnly = false,
+  }) async {
     final key = bitcoin.key;
     final stamp = await fund(
       key,
@@ -358,10 +399,11 @@ void main() {
     final freezes = FreezeAuthority(labels);
     addTearDown(freezes.close);
     valueOf(await freezes.read());
+    final source = NativeSnapshotSource(reader, counted);
     final projections = WalletProjections(
       revisions: revisions,
       changes: revisions.changes.stream,
-      source: NativeSnapshotSource(reader, counted),
+      source: notifyOnly ? _NotifyOnlySource(source) : source,
       freezes: freezes,
       catalogueSignal: bound ? catalog.walletCatalogue : null,
       bindCatalogue: bound
@@ -1361,6 +1403,151 @@ void main() {
       greaterThan(initial.revision),
     );
   });
+
+  for (final signal in [
+    'revision during exact',
+    'writer release during exact',
+    'writer release after exact',
+  ]) {
+    test(
+      'cold exact with $signal preserves independent publication demand',
+      () async {
+        final fixture = await policyFixture(cold: true, notifyOnly: true);
+        final wallet = fixture.wallet;
+        final projections = fixture.projections;
+        final key = wallet.key;
+        final initial = fixture.revisions.state.stamp;
+        final store = writerStore;
+        final reader = writerReader;
+        final previous = store?.record(key);
+        if (store == null || reader == null || previous == null) {
+          fail('Expected an initialized native store');
+        }
+        final index = (previous.issued ?? -1) + 1;
+        final sessions = SdkWriteSessions(directory);
+        final session = WriterSession.app(
+          documentsDirectory: directory,
+          revisions: store,
+          reader: reader,
+          sessions: sessions,
+          catalog: catalog,
+        );
+        final revisionSignal = signal == 'revision during exact';
+        final idleRelease = signal == 'writer release after exact';
+        Future<void>? releaseRefresh;
+        var releases = 0;
+        if (!revisionSignal) {
+          store.onWriteReleased = (key) {
+            releases++;
+            releaseRefresh = projections.requestFrameRefresh(key);
+          };
+        }
+
+        final committed = Completer<({WalletRevision stamp, String address})>();
+        final releaseWriter = Completer<void>();
+        final writing = session.run(
+          key,
+          initial.generation,
+          WriteIntent.receive,
+          () async {
+            store.begin(key, WriteIntent.receive);
+            final native = await sessions.open(bitcoin, create: false);
+            try {
+              final address = await native.address(index);
+              store.reserveReceive(key, index);
+              await native.revealAndPersist(index);
+              final stamp = session.finish(key, issued: index);
+              committed.complete((stamp: stamp, address: address));
+              await releaseWriter.future;
+              return WriterCommitted(stamp);
+            } finally {
+              native.close();
+            }
+          },
+        );
+        addTearDown(() async {
+          if (!releaseWriter.isCompleted) releaseWriter.complete();
+          await writing;
+        });
+        final next = await Future.any([
+          committed.future,
+          writing.then(
+            (_) => fail('The writer did not retain its lease after commit'),
+          ),
+        ]);
+        fixture.revisions.state = valueOf(await stores.revisions.read(key));
+        expect(fixture.revisions.state.stamp, next.stamp);
+        expect(next.stamp.revision, greaterThan(initial.revision));
+        expect(fixture.revisions.state.lifecycle, WalletLifecycle.active);
+        expect(wallet.snapshot, isNull);
+
+        final reads = <WalletRevision>[];
+        fixture.revisions.beforeRead = () =>
+            reads.add(fixture.revisions.state.stamp);
+        final refused = Completer<void>();
+        final returnBusy = Completer<void>();
+        addTearDown(() {
+          if (!returnBusy.isCompleted) returnBusy.complete();
+        });
+        fixture.admission.beforeBusyResult = () async {
+          refused.complete();
+          await returnBusy.future;
+        };
+        final exact = projections.exact(key, wallet.generation).then((result) {
+          expect(
+            result,
+            isA<Err<MappedWalletSnapshot, SyncFailure>>().having(
+              (failure) => failure.failure,
+              'failure',
+              isA<SyncBusyFailure>(),
+            ),
+          );
+        });
+        await refused.future;
+        expect(reads, [next.stamp]);
+        expect(fixture.catalog.hydrationRequests, 1);
+        expect(fixture.admission.refusals, 1);
+        expect(wallet.snapshot, isNull);
+
+        if (revisionSignal) {
+          fixture.revisions.emit();
+          await _flushPublication();
+        }
+        if (idleRelease) {
+          returnBusy.complete();
+          await exact;
+          await projections.settlePublication(key);
+        }
+        releaseWriter.complete();
+        expect(valueOf(await writing).revision, next.stamp);
+        if (!idleRelease) {
+          returnBusy.complete();
+          await exact;
+        }
+        await releaseRefresh;
+        await projections.settlePublication(key);
+        await _flushPublication();
+        expect(releases, revisionSignal ? 0 : 1);
+        expect(fixture.catalog.hydrationRequests, idleRelease ? 1 : 2);
+        if (idleRelease) {
+          expect(reads, [next.stamp, next.stamp]);
+          expect(wallet.snapshot, isNull);
+          final seen = <WalletSnapshot?>[];
+          addTearDown(wallet.snapshots.listen(seen.add).cancel);
+          await _flushPublication();
+          expect(seen, [null]);
+          expect(reads, [next.stamp, next.stamp]);
+          expect(fixture.catalog.hydrationRequests, 1);
+        } else {
+          expect(reads, [next.stamp, next.stamp, next.stamp]);
+          expect(wallet.balances.now.revision, next.stamp);
+          expect(wallet.snapshot?.addresses.receiveIndex, index);
+          expect(wallet.snapshot?.addresses.receive.last.address, next.address);
+          expect(fixture.admission.admittedStamps, [next.stamp, next.stamp]);
+        }
+      },
+    );
+  }
 
   Future<void> continuity({
     required WalletKey key,
