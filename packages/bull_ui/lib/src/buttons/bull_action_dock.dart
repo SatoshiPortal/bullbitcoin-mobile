@@ -196,42 +196,46 @@ class _FeaturedButton extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: action.label,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: BullActionDock.height,
-            minHeight: BullActionDock.height,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: foreground, width: 1.5),
-              borderRadius: radius,
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onPressed,
+        child: SizedBox(
+          // Fixed width keeps the square square whatever the label: the
+          // featured label ellipsizes rather than widening the dock.
+          width: BullActionDock.height,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: BullActionDock.height),
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: foreground, width: 1.5),
                 borderRadius: radius,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
-                    vertical: 4,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      BullIcon(action.icon, size: 22, color: foreground),
-                      const SizedBox(height: 2),
-                      Text(
-                        action.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: context.bullType.caption.copyWith(
-                          color: foreground,
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onPressed,
+                  borderRadius: radius,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BullIcon(action.icon, size: 22, color: foreground),
+                        const SizedBox(height: 2),
+                        Text(
+                          action.label.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: context.bullType.caption.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: BullTypography.eyebrowLetterSpacing,
+                            color: foreground,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

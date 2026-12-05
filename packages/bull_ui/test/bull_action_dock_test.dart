@@ -43,6 +43,7 @@ void main() {
     expect(right.height, 56);
     expect(left.width, right.width);
     expect(find.text('RECEIVE'), findsOneWidget);
+    expect(find.text('SCAN'), findsOneWidget);
   });
 
   testWidgets('equal layout renders three equal cells', (tester) async {
