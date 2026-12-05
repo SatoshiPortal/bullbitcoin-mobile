@@ -114,18 +114,20 @@ final class _CountedAdmission implements ReadAdmissionPort {
 
 final class _CountedCatalog implements WalletCatalogPort {
   final WalletCatalogPort _delegate;
+  final _CountedCatalog? _counter;
   int hydrationRequests = 0;
   Future<void> Function()? beforeFind;
 
-  _CountedCatalog(this._delegate);
+  _CountedCatalog(this._delegate, [this._counter]);
 
   @override
   Future<Result<PublicWalletDescriptor, SyncFailure>> find(
     WalletKey key,
   ) async {
-    hydrationRequests++;
-    final gate = beforeFind;
-    beforeFind = null;
+    final counter = _counter ?? this;
+    counter.hydrationRequests++;
+    final gate = counter.beforeFind;
+    counter.beforeFind = null;
     if (gate != null) await gate();
     return _delegate.find(key);
   }
@@ -290,7 +292,7 @@ void main() {
       FreezeAuthority freezes,
     })
   >
-  policyFixture({bool bound = false}) async {
+  policyFixture({bool bound = false, bool cold = false}) async {
     final key = bitcoin.key;
     final stamp = await fund(
       key,
@@ -320,15 +322,17 @@ void main() {
       bindCatalogue: bound
           ? (stamp) {
               final binding = catalog.bindWalletCatalogue(stamp);
-              return binding == null ? null : _CountedCatalog(binding);
+              return binding == null ? null : _CountedCatalog(binding, counted);
             }
           : null,
     );
     addTearDown(revisions.changes.close);
     addTearDown(projections.close);
     final wallet = walletOver(projections, key, stamp.generation);
-    expect(valueOf(await wallet.load()), stamp);
-    expect(wallet.snapshot?.coins?.spendable.single.frozen, isFalse);
+    if (!cold) {
+      expect(valueOf(await wallet.load()), stamp);
+      expect(wallet.snapshot?.coins?.spendable.single.frozen, isFalse);
+    }
     return (
       wallet: wallet,
       projections: projections,
@@ -880,6 +884,190 @@ void main() {
       expect(fixture.catalog.hydrationRequests, 3);
     },
   );
+
+  for (final (explicit, atFence, observed) in [
+    (true, false, true),
+    (true, true, true),
+    (false, false, true),
+    (false, true, true),
+    (true, false, false),
+  ]) {
+    final demand = !observed
+        ? 'bound restore without observers'
+        : explicit
+        ? 'explicit restore'
+        : 'requested refresh';
+    final phase = atFence ? 'final fence' : 'hydration';
+    test('cold $demand wakes when $phase releases', () async {
+      final fixture = await policyFixture(cold: true, bound: !observed);
+      final wallet = fixture.wallet;
+      final key = wallet.key;
+      final stamp = fixture.revisions.state.stamp;
+      final seen = <WalletSnapshot?>[];
+      final replay = <WalletSnapshot?>[if (observed) null];
+      var revisionReads = 0;
+      fixture.revisions.beforeRead = () => revisionReads++;
+      if (observed) addTearDown(wallet.snapshots.listen(seen.add).cancel);
+      await _flushPublication();
+      expect(seen, replay);
+      expect(wallet.snapshot, isNull);
+      expect(revisionReads, 0);
+      expect(fixture.catalog.hydrationRequests, 0);
+
+      late final Future<void> Function() release;
+      if (atFence) {
+        WriterLock? holder;
+        fixture.admission.afterAcquire = () {
+          expect(
+            WriterLock.watchLocalRelease(directory, key, () {
+              holder = valueOf(WriterLock.acquire(directory, key));
+            }),
+            isNotNull,
+          );
+        };
+        release = () async => holder?.release();
+        addTearDown(release);
+      } else {
+        final entered = Completer<WalletRevision>();
+        final leave = Completer<void>();
+        final spend = runtime.withBitcoinRevisionAdmission(key, (stamp) async {
+          entered.complete(stamp);
+          await leave.future;
+        });
+        release = () async {
+          if (!leave.isCompleted) leave.complete();
+          valueOf(await spend);
+        };
+        addTearDown(release);
+        expect(
+          await Future.any([
+            entered.future,
+            spend.then((_) => fail('Spend admission did not stay open')),
+          ]),
+          stamp,
+        );
+      }
+      final refused = Completer<void>();
+      final returnBusy = Completer<void>();
+      addTearDown(() {
+        if (!returnBusy.isCompleted) returnBusy.complete();
+      });
+      fixture.admission.beforeBusyResult = () async {
+        refused.complete();
+        if (atFence) await returnBusy.future;
+      };
+      final attempt = explicit
+          ? wallet.load().then((result) => expect(result, _busyLoad))
+          : fixture.projections.requestFrameRefresh(key);
+      await refused.future;
+      expect(fixture.admission.refusals, 1);
+      expect(seen, replay);
+      if (atFence) {
+        await release();
+        await _flushPublication();
+        expect(seen, replay);
+        returnBusy.complete();
+      }
+      await attempt;
+      await fixture.projections.settlePublication(key);
+      if (!atFence) {
+        expect(seen, replay);
+        expect(fixture.catalog.hydrationRequests, 1);
+        await release();
+      }
+      // The wake reaches the catalogue in microtasks, before any native file I/O.
+      await _flushPublication();
+      expect(fixture.catalog.hydrationRequests, 2);
+      await fixture.projections.settlePublication(key);
+      await _flushPublication();
+      final snapshot = wallet.snapshot;
+      expect(snapshot?.balances.totalSat, BigInt.from(54321));
+      expect(snapshot?.coins?.spendable.single.frozen, isFalse);
+      expect(snapshot?.addresses.receive, isNotEmpty);
+      expect(seen, [
+        if (observed) ...[null, snapshot],
+      ]);
+      expect(wallet.balances.now.revision, stamp);
+      expect(valueOf(await stores.revisions.read(key)).stamp, stamp);
+      expect(fixture.admission.admittedStamps, [
+        if (atFence) stamp,
+        stamp,
+        stamp,
+      ]);
+    });
+  }
+
+  for (final end in [
+    'not found',
+    'delete',
+    'generation',
+    'revoke',
+    'queued revoke and reopen',
+    'close',
+  ]) {
+    test('cold publication wake is cancelled by $end', () async {
+      final fixture = await policyFixture(
+        cold: true,
+        bound: end == 'revoke' || end == 'queued revoke and reopen',
+      );
+      final wallet = fixture.wallet;
+      final key = wallet.key;
+      final seen = <WalletSnapshot?>[];
+      addTearDown(wallet.snapshots.listen(seen.add).cancel);
+      final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+      addTearDown(lease.release);
+      expect(await wallet.load(), _busyLoad);
+      await fixture.projections.settlePublication(key);
+      expect(fixture.admission.refusals, 1);
+      switch (end) {
+        case 'not found':
+          valueOf(await opened.inventory.removeWallet(key.id));
+          expect(
+            await wallet.load(),
+            isA<Err<WalletRevision, SyncFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<SyncNotFoundFailure>(),
+            ),
+          );
+        case 'delete':
+          fixture.revisions.delete();
+          fixture.revisions.emit();
+        case 'generation':
+          fixture.revisions.reimport();
+          fixture.revisions.emit();
+        case 'revoke':
+          expect(await opened.inventory.lock(), isTrue);
+        case 'close':
+          await fixture.projections.close();
+      }
+      await _flushPublication();
+      await fixture.projections.settlePublication(key);
+      var reads = 0;
+      fixture.revisions.beforeRead = () => reads++;
+      final attempts = fixture.admission.attempts;
+      final released = lease.release();
+      if (end == 'queued revoke and reopen') {
+        final grant = opened.inventory.foregroundSession.capture();
+        if (grant == null) fail('Expected the original foreground grant');
+        // Revoke after release queues the drain, before it can start, then reopen.
+        final revoked = Completer<bool>();
+        scheduleMicrotask(() => revoked.complete(opened.inventory.lock()));
+        expect(await revoked.future, isTrue);
+        valueOf(await opened.inventory.resumeUnprotected());
+        expect(
+          opened.inventory.foregroundSession.capture(),
+          allOf(isNotNull, isNot(same(grant))),
+        );
+      }
+      await released;
+      await _flushPublication();
+      expect(reads, 0);
+      expect(fixture.admission.attempts, attempts);
+      expect(seen, [null]);
+      expect(wallet.snapshot, isNull);
+    });
+  }
 
   Future<void> continuity({
     required WalletKey key,
