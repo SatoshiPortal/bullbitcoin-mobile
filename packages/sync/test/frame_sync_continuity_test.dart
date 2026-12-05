@@ -13,6 +13,7 @@ import 'package:sync/src/data/lease_diagnostics.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/read/native_snapshot_source.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/data/write/datasources/native_store_errors.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/native_write_session.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
@@ -588,6 +589,58 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(next.revision.revision, greaterThan(stamp.revision));
       expect(publicRevisions, [next.revision]);
+    },
+  );
+
+  test(
+    'a missing Liquid cache is not created by open and rebuild needs sync',
+    () async {
+      valueOf(await runtime.initialize());
+      final issued = valueOf(await runtime.receive(liquid, advance: true));
+      expect(issued.index, greaterThan(0));
+      final descriptor = valueOf(await catalog.find(liquid));
+      final metadata =
+          (stores.writer as NativeWalletWriterRepository).revisions;
+      final before = metadata.record(liquid) ?? fail('Missing Liquid revision');
+      final cache = before.liquidCachePath ?? fail('Missing cache witness');
+      final root = Directory(nativeWalletStoragePath(directory, liquid));
+      final canonical = Directory('${root.path}/$cache');
+      await canonical.delete(recursive: true);
+      expect(root.existsSync(), isTrue);
+
+      await expectLater(
+        SdkWriteSessions(directory)
+            .open(descriptor, create: false)
+            .then((session) => session.close()),
+        throwsA(isA<NativeStoreMissing>()),
+      );
+      expect(canonical.existsSync(), isFalse);
+      expect(metadata.record(liquid)?.state.stamp, before.state.stamp);
+
+      valueOf(
+        await stores.writer.create(
+          liquid,
+          expectedGeneration: before.state.stamp.generation,
+          existingOnly: true,
+        ),
+      );
+      expect(canonical.existsSync(), isTrue);
+      final rebuilt =
+          metadata.record(liquid) ?? fail('Missing rebuilt revision');
+      expect(rebuilt.issued, issued.index);
+      expect(rebuilt.needsSync, isTrue);
+      expect(rebuilt.intent, isNull);
+      final wallet = valueOf(await runtime.wallet(liquid));
+      expect(
+        await wallet.load(),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncNeedsRepairFailure>(),
+        ),
+      );
+      expect(wallet.balances.now.data, isNull);
+      expect(wallet.history.now.data, isNull);
     },
   );
 
