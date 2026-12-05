@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 import '../../domain/ports/wallet_catalog_port.dart';
 import '../../domain/public_wallet_descriptor.dart';
 import '../../domain/sync_failure.dart';
+import '../../domain/wallet_key.dart';
 import '../../domain/wallet_revision.dart';
 import '../datasources/revision_store_datasource.dart';
 import '../freeze_authority.dart';
@@ -124,10 +125,14 @@ final class NativeFreezeLeases implements FreezeLeases {
     // One lease per physical store, in a single global order.
     wallets.sort((a, b) => a.$1.compareTo(b.$1));
     final held = <_Held>[];
-    final leases = <WriterLock>[];
+    final leases = <(WalletKey, WriterLock)>[];
     void release() {
       while (leases.isNotEmpty) {
-        leases.removeLast().release();
+        final (key, lease) = leases.removeLast();
+        lease.release();
+        // These leases bypass WriterSession.run, including the early release
+        // before a raw relay. Wake local readers only after dropping the lock.
+        _revisions.onWriteReleased?.call(key);
       }
     }
 
@@ -162,7 +167,7 @@ final class NativeFreezeLeases implements FreezeLeases {
           if (required) return Err(failure);
           continue;
         }
-        leases.add((acquired as Ok<WriterLock, SyncFailure>).value);
+        leases.add((key, (acquired as Ok<WriterLock, SyncFailure>).value));
         // Under the lease the record is authoritative.
         final record = _revisions.record(key);
         if (record?.intent != null) {
