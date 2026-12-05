@@ -194,6 +194,14 @@ final class _LoadRequest {
   _LoadRequest(this.generation, this.catalogue, {required this.restores});
 }
 
+/// A pending refresh and the catalogue under which it was accepted.
+/// A null catalogue represents the unbound scope, not a missing request.
+final class _FrameRefresh {
+  final WalletCatalogueStamp? catalogue;
+
+  const _FrameRefresh(this.catalogue);
+}
+
 /// The published values of every wallet in this isolate.
 ///
 /// A slot holds one immutable snapshot. Publication builds the whole snapshot, then
@@ -323,18 +331,44 @@ final class WalletProjections {
     if (_closed) return Future.value();
     final slot = _slots[key];
     if (slot == null) return Future.value();
+    final catalogue = catalogueSignal?.capture();
     if (slot.coldPublication case final demand?) {
-      if (_sameCatalogue(demand.catalogue, catalogueSignal?.capture())) {
+      if (_sameCatalogue(demand.catalogue, catalogue)) {
         demand.ready = true;
         return _schedule(key, slot);
       }
       slot.coldPublication = null;
     }
-    if (slot.snapshot == null && slot.listeners.isEmpty && slot.drain == null) {
+    if (!_rememberRefresh(
+      slot,
+      catalogue,
+      independent: slot.snapshot != null || slot.listeners.isNotEmpty,
+    )) {
       return Future.value();
     }
-    slot.refreshRequested = true;
     return _schedule(key, slot);
+  }
+
+  bool _rememberRefresh(
+    _Slot slot,
+    WalletCatalogueStamp? catalogue, {
+    required bool independent,
+  }) {
+    // Without independent interest, only work admitted to this catalogue can authorize another pass.
+    if (!independent) {
+      if (slot.drain == null) return false;
+      final scope = slot.drainScope;
+      final sameScope =
+          scope != null && _sameCatalogue(scope.catalogue, catalogue);
+      if (!sameScope &&
+          !slot.loads.any(
+            (request) => _sameCatalogue(request.catalogue, catalogue),
+          )) {
+        return false;
+      }
+    }
+    slot.pendingRefresh = _FrameRefresh(catalogue);
+    return true;
   }
 
   _Policy _policy() => (snapshot: freezes.snapshot, failure: freezes.failure);
@@ -369,27 +403,28 @@ final class WalletProjections {
   Future<void> _drain(WalletKey key, _Slot slot) async {
     try {
       while (!_closed) {
-        final refresh = slot.refreshRequested;
+        final refresh = slot.pendingRefresh;
         final requests = slot.loads.toList();
         final wake = slot.publicationWake;
         final resume = wake?.ready == true ? wake : null;
         final cold = slot.coldPublication;
         final restore = cold?.ready == true ? cold : null;
-        if (!refresh && requests.isEmpty && resume == null && restore == null) {
+        if (refresh == null &&
+            requests.isEmpty &&
+            resume == null &&
+            restore == null) {
           break;
         }
         if (resume != null) slot.cancelPublicationWake();
         if (restore != null) restore.ready = false;
-        slot.refreshRequested = false;
+        slot.pendingRefresh = null;
         slot.loads.clear();
-        final coldUnobserved = slot.snapshot == null && slot.listeners.isEmpty;
-        final grant = coldUnobserved ? catalogueSignal?.capture()?.grant : null;
         try {
           await _rebuild(
             key,
             slot,
             requests,
-            refresh: refresh,
+            refreshRequest: refresh,
             wake: resume,
             restore: restore,
           );
@@ -402,23 +437,17 @@ final class WalletProjections {
             }
           }
           if (requests.isEmpty) Error.throwWithStackTrace(error, stack);
-        } finally {
-          // A signal accepted only because a cold drain was active cannot acquire authority from a later grant.
-          if (coldUnobserved &&
-              slot.listeners.isEmpty &&
-              !identical(grant, catalogueSignal?.capture()?.grant)) {
-            slot.refreshRequested = false;
-          }
         }
       }
     } finally {
       slot.drain = null;
+      slot.drainScope = null;
       if (_closed) {
         for (final request in slot.loads) {
           request.settled.complete(const Err(SyncClosedFailure()));
         }
         slot.loads.clear();
-      } else if (slot.refreshRequested ||
+      } else if (slot.pendingRefresh != null ||
           slot.loads.isNotEmpty ||
           slot.publicationWake?.ready == true ||
           slot.coldPublication?.ready == true) {
@@ -450,12 +479,16 @@ final class WalletProjections {
     WalletKey key,
     _Slot slot,
     List<_LoadRequest> requests, {
-    required bool refresh,
+    required _FrameRefresh? refreshRequest,
     required _PublicationWake? wake,
     required _ColdPublication? restore,
   }) async {
     _discardRevoked(slot);
     final catalogue = catalogueSignal?.capture();
+    // A later listener or grant does not authorize a signal received under a different catalogue.
+    final refresh =
+        refreshRequest != null &&
+        _sameCatalogue(refreshRequest.catalogue, catalogue);
     slot.discardColdPublicationOutside(catalogue);
     final bound = catalogue == null ? null : bindCatalogue?.call(catalogue);
     final active = <_LoadRequest>[];
@@ -482,6 +515,7 @@ final class WalletProjections {
         pendingRestore == null) {
       return;
     }
+    slot.drainScope = _FrameRefresh(catalogue);
 
     void rememberColdPublication([int? generation]) {
       if (slot.snapshot != null) return;
@@ -525,7 +559,7 @@ final class WalletProjections {
       final latest = catalogueSignal?.capture();
       slot.discardColdPublicationOutside(latest);
       if (pendingRestore == null && identical(latest?.grant, catalogue.grant)) {
-        slot.refreshRequested = true;
+        slot.pendingRefresh = _FrameRefresh(latest);
       }
       return false;
     }
@@ -584,7 +618,7 @@ final class WalletProjections {
       if (settled case Ok(:final value)) {
         _invalidateLifecycle(slot, value);
         if (value.lifecycle == WalletLifecycle.active) {
-          slot.refreshRequested = true;
+          slot.pendingRefresh = _FrameRefresh(catalogue);
         }
       }
       final canKeep = switch (settled) {
@@ -816,7 +850,7 @@ final class WalletProjections {
         _markStale(slot);
       } else if (committed.lifecycle == WalletLifecycle.active &&
           committed.stamp != initial.stamp) {
-        slot.refreshRequested = true;
+        slot.pendingRefresh = _FrameRefresh(catalogue);
       }
     }
     if (slot.epoch != epoch) {
@@ -988,12 +1022,16 @@ final class WalletProjections {
     final key = state.stamp.key;
     final slot = _slots[key];
     if (_closed || slot == null) return;
+    final catalogue = catalogueSignal?.capture();
     // Lifecycle advances can retire an older generation immediately. A
     // notification never installs data or authorizes a rebuild at its stamp.
     final interested = slot.snapshot != null;
     _invalidateLifecycle(slot, state);
-    if (interested || slot.listeners.isNotEmpty || slot.drain != null) {
-      slot.refreshRequested = true;
+    if (_rememberRefresh(
+      slot,
+      catalogue,
+      independent: interested || slot.listeners.isNotEmpty,
+    )) {
       unawaited(_schedule(key, slot));
     }
   }
@@ -1207,7 +1245,8 @@ final class _Slot {
   SyncFailure? failure;
   bool heldStale = false;
   Future<void>? drain;
-  bool refreshRequested = false;
+  _FrameRefresh? drainScope;
+  _FrameRefresh? pendingRefresh;
   _PublicationWake? publicationWake;
   _ColdPublication? coldPublication;
   final loads = <_LoadRequest>[];
