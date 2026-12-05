@@ -6,6 +6,10 @@ import 'package:primitives/primitives.dart';
 /// ports of the host `BULL_REGTEST_HOST` names, so one define configures the
 /// whole feature. The hosted stack publishes no Blindbit server, which is why
 /// it is not modelled here and keeps resolving its defaults at runtime.
+///
+/// Both ports are literals on purpose, like the wallet's other local regtest
+/// profiles: port 50000 matches `RegtestElectrumProfile` in `package:electrum`,
+/// and this feature does not depend on that package just to share a constant.
 final class RegtestSilentPaymentsProfile {
   /// Blindbit BIP352 index, as an `http://host:port` URL.
   final String blindbitUrl;
