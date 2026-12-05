@@ -645,7 +645,7 @@ void main() {
   );
 
   test(
-    'a handle opened before a busy pass never bypasses its admission',
+    'busy provisioning keeps warm handles but does not admit a load',
     () async {
       valueOf(await runtime.initialize());
       final wallet = valueOf(await runtime.wallet(bitcoin.key));
@@ -657,8 +657,8 @@ void main() {
         isA<Ok<WalletRevision, SyncFailure>>(),
       );
 
-      // A pass that cannot take the writer lease records this key unavailable,
-      // even though the frame read before it stays published and readable.
+      // A pass that cannot take the writer lease leaves the known generation
+      // observable without admitting a reread through the held lease.
       final lease = valueOf(
         await WriterLock.acquireWriter(
           directory,
@@ -668,14 +668,8 @@ void main() {
       );
       try {
         valueOf(await runtime.resumeProvisioning());
-        expect(
-          await runtime.wallet(bitcoin.key),
-          isA<Err<Wallet, SyncFailure>>().having(
-            (result) => result.failure,
-            'failure',
-            isA<SyncBusyFailure>(),
-          ),
-        );
+        final observing = valueOf(await runtime.wallet(bitcoin.key));
+        expect(observing.generation, wallet.generation);
         expect(
           await runtime.loadWalletFromCatalogue(wallet, catalogue),
           isA<Err<WalletRevision, SyncFailure>>().having(
@@ -688,8 +682,7 @@ void main() {
         lease.release();
       }
 
-      // The same handle loads again once a pass records the key available.
-      valueOf(await runtime.resumeProvisioning());
+      // Availability does not require replaying the provisioning pass.
       expect(
         await runtime.loadWalletFromCatalogue(wallet, catalogue),
         isA<Ok<WalletRevision, SyncFailure>>(),
