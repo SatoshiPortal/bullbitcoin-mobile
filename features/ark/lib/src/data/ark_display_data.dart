@@ -217,8 +217,6 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
       if (!_live) return const Err(ArkServiceUnavailableFailure());
       if (price != null && await _currency() != code) price = null;
       if (!_live) return const Err(ArkServiceUnavailableFailure());
-      final current = await _runtime.readRevision(key);
-      if (!_live) return const Err(ArkServiceUnavailableFailure());
       final stillSelected = await _selectedSource(account);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
       if (stillSelected case Err(:final failure)) {
@@ -230,6 +228,10 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
         _selectSource(currentSource, sequence);
         return const Err(ArkFeatureStorageFailure());
       }
+      // A metadata commit need not have reached the wallet's publication
+      // yet. Fence after the last asynchronous source lookup.
+      final current = await _runtime.readRevision(key);
+      if (!_live) return const Err(ArkServiceUnavailableFailure());
       Sats? available;
       if ((before, current, reservations)
           case (
