@@ -6,13 +6,13 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart'
     show WalletCatalogueSignal, WalletCatalogueStamp;
 
-import '../domain/coin_freezes.dart';
 import '../domain/observed.dart';
 import '../domain/ports/wallet_revision_reader_port.dart';
 import '../domain/ports/wallet_catalog_port.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
+import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
 import 'freeze_authority.dart';
 
@@ -22,7 +22,7 @@ import 'freeze_authority.dart';
 final class WalletSnapshotData {
   final WalletRevision revision;
   final Balances balances;
-  final CoinList coins;
+  final List<NativeUtxo> utxos;
   final ChainTransactionList transactions;
   final AddressBook addresses;
 
@@ -32,31 +32,38 @@ final class WalletSnapshotData {
   /// Null for Liquid, whose index LWK does not expose.
   final OwnershipIndex? ownership;
 
-  const WalletSnapshotData({
+  WalletSnapshotData({
     required this.revision,
     required this.balances,
-    required this.coins,
+    required CoinList coins,
     required this.transactions,
     required this.addresses,
     required this.ownership,
     this.nativeFreezeLocks = const {},
-  });
+  }) : utxos = List.unmodifiable(coins.map(NativeUtxo.fromCoin));
+
+  Iterable<Coin> classifyCoins(Set<Outpoint> labelled) => utxos.map(
+    (utxo) => utxo.classify(
+      frozen:
+          nativeFreezeLocks.contains(utxo.outpoint) ||
+          labelled.contains(utxo.outpoint),
+    ),
+  );
 
   CoinList coinsWithFreezes(Set<Outpoint> labelled) =>
-      coins.withFrozen({...nativeFreezeLocks, ...labelled});
+      CoinList(classifyCoins(labelled).toList());
 }
 
 /// One publication: the mapped [data] of a revision and its status. A status
 /// change at the same revision keeps the same data.
-final class WalletSnapshot {
+final class MappedWalletSnapshot {
   final WalletSnapshotData data;
   final bool stale;
 
-  const WalletSnapshot(this.data, {required this.stale});
+  const MappedWalletSnapshot(this.data, {required this.stale});
 
   WalletRevision get revision => data.revision;
   Balances get balances => data.balances;
-  CoinList get coins => data.coins;
   ChainTransactionList get transactions => data.transactions;
   AddressBook get addresses => data.addresses;
   OwnershipIndex? get ownership => data.ownership;
@@ -64,7 +71,7 @@ final class WalletSnapshot {
 
 /// A loaded snapshot and whether the reader admitted it as the committed
 /// revision. A cache served while the writer held the wallet is not admitted.
-typedef LoadedSnapshot = ({WalletSnapshot snapshot, bool admitted});
+typedef LoadedSnapshot = ({MappedWalletSnapshot snapshot, bool admitted});
 
 /// Hydrates and maps a wallet without network access. Implementations reuse
 /// [current]'s data when its revision is unchanged, so a revision is mapped
@@ -73,7 +80,7 @@ typedef LoadedSnapshot = ({WalletSnapshot snapshot, bool admitted});
 abstract interface class SnapshotSource {
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   );
 
   Future<Result<DerivedAddress, SyncFailure>> derive(
@@ -87,7 +94,7 @@ abstract interface class SnapshotSource {
 abstract interface class CatalogueSnapshotSource implements SnapshotSource {
   Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
     WalletCatalogPort catalog,
   );
 }
@@ -105,7 +112,7 @@ typedef FencedSnapshot = ({
 abstract interface class FencedSnapshotSource implements SnapshotSource {
   Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
     WalletCatalogPort? catalogue,
   );
 }
@@ -116,8 +123,61 @@ bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp? b) =>
     : identical(a.grant, b.grant) && a.generation == b.generation;
 
 typedef SnapshotLoadResult =
-    Result<({WalletSnapshot snapshot, bool exact}), SyncFailure>;
+    Result<({MappedWalletSnapshot snapshot, bool exact}), SyncFailure>;
 typedef _LoadResult = SnapshotLoadResult;
+
+typedef _Policy = ({FreezeSnapshot? snapshot, SyncFailure? failure});
+
+bool _samePolicy(_Policy a, _Policy b) =>
+    identical(a.snapshot, b.snapshot) &&
+    a.failure.runtimeType == b.failure.runtimeType;
+
+/// The only installed pointer. The public value and legacy projections share
+/// its facts and partition; the remaining fields are not consumer evidence.
+final class _Publication {
+  final MappedWalletSnapshot native;
+  final WalletSnapshot value;
+  final WalletCatalogueStamp? catalogue;
+  final _Policy policy;
+  final SnapshotPublicationFence? fence;
+
+  const _Publication(
+    this.native,
+    this.value,
+    this.catalogue,
+    this.policy,
+    this.fence,
+  );
+
+  static WalletSnapshot view(
+    WalletSnapshotData facts,
+    _Policy policy,
+    _Publication? previous,
+  ) {
+    final sameFacts =
+        previous != null && identical(previous.native.data, facts);
+    final partition = switch (policy.snapshot) {
+      null => null,
+      final known
+          when sameFacts && identical(previous.policy.snapshot, known) =>
+        previous.value.coins,
+      final known => CoinPartition.classify(
+        facts.classifyCoins(known.outpoints),
+      ),
+    };
+    if (sameFacts && identical(previous.value.coins, partition)) {
+      return previous.value;
+    }
+    return WalletSnapshot(
+      balances: facts.balances,
+      history: facts.transactions,
+      addresses: facts.addresses,
+      utxos: facts.utxos,
+      coins: partition,
+      ownership: facts.ownership,
+    );
+  }
+}
 
 final class _LoadRequest {
   final int generation;
@@ -182,11 +242,11 @@ final class WalletProjections {
         }
       }
     });
-    // A freeze change republishes coins without reloading any wallet.
     _freezeSubscription = freezes.changes.listen((_) {
       if (_closed) return;
-      for (final slot in _slots.values.toList()) {
-        slot.notify();
+      for (final entry in _slots.entries.toList()) {
+        if (entry.value.publication == null) continue;
+        unawaited(requestFrameRefresh(entry.key));
       }
     });
   }
@@ -254,8 +314,33 @@ final class WalletProjections {
     return _schedule(key, slot);
   }
 
-  Future<void> _schedule(WalletKey key, _Slot slot) =>
-      slot.drain ??= Future<void>.microtask(() => _drain(key, slot));
+  _Policy _policy() => (snapshot: freezes.snapshot, failure: freezes.failure);
+
+  Future<void> _schedule(WalletKey key, _Slot slot) {
+    // Withdrawal is an invalidation, not admission of new facts or a new
+    // classification. Do it at the drain's ingress even if mapping is held
+    // or the writer owns the lease. An in-flight candidate cannot undo it.
+    final policy = _policy();
+    final previous = slot.publication;
+    if (policy.snapshot == null &&
+        previous != null &&
+        _grantIsCurrent(slot) &&
+        !_samePolicy(previous.policy, policy)) {
+      slot.publication = _Publication(
+        previous.native,
+        _Publication.view(previous.native.data, policy, previous),
+        previous.catalogue,
+        policy,
+        previous.fence,
+      );
+      slot.notify();
+    }
+    return slot.drain ??= Future<void>.microtask(() => _drain(key, slot));
+  }
+
+  /// Waits for an already requested publication, without scheduling a load.
+  Future<void> settlePublication(WalletKey key) =>
+      _slots[key]?.drain ?? Future.value();
 
   Future<void> _drain(WalletKey key, _Slot slot) async {
     try {
@@ -421,18 +506,22 @@ final class WalletProjections {
       );
       return;
     }
-    if (!explicit &&
+    final previous = slot.publication;
+    final policyOnly =
+        !explicit &&
         current != null &&
         current.revision == initial.stamp &&
         !slot.heldStale &&
-        current.stale == initial.syncFailed) {
-      return;
-    }
+        current.stale == initial.syncFailed;
 
     final source = _source;
     SnapshotPublicationFence? fence;
     final Result<LoadedSnapshot, SyncFailure> loaded;
-    if (source is FencedSnapshotSource) {
+    if (policyOnly && previous != null) {
+      if (_samePolicy(previous.policy, _policy())) return;
+      loaded = Ok((snapshot: current, admitted: true));
+      fence = previous.fence;
+    } else if (source is FencedSnapshotSource) {
       switch (await source.loadFenced(key, current, bound)) {
         case Ok(:final value):
           loaded = Ok(value.loaded);
@@ -452,9 +541,12 @@ final class WalletProjections {
 
     WalletRevisionState? witnessed;
     var changed = false;
+    var retryPolicy = false;
     _LoadResult install(
       WalletRevisionState committed,
-      WalletSnapshot candidate,
+      MappedWalletSnapshot candidate,
+      WalletSnapshot value,
+      _Policy policy,
     ) {
       witnessed = committed;
       if (!currentCatalogue()) return const Err(SyncClosedFailure());
@@ -465,31 +557,54 @@ final class WalletProjections {
           committed.stamp != candidate.revision) {
         return const Err(SyncBusyFailure());
       }
+      if (!_samePolicy(policy, _policy())) {
+        retryPolicy = true;
+        return const Err(SyncBusyFailure());
+      }
       // No await from the final checks until the pointer is installed.
       final snapshot = candidate.stale == committed.syncFailed
           ? candidate
-          : WalletSnapshot(candidate.data, stale: committed.syncFailed);
-      slot.snapshotCatalogue = catalogue;
-      changed = !identical(snapshot, slot.snapshot) || slot.heldStale;
-      if (!identical(snapshot.data, slot.snapshot?.data)) slot._coins = null;
-      slot.snapshot = snapshot;
+          : MappedWalletSnapshot(candidate.data, stale: committed.syncFailed);
+      changed =
+          !identical(snapshot, slot.snapshot) ||
+          !identical(value, slot.publication?.value) ||
+          !_samePolicy(slot.publication?.policy ?? policy, policy) ||
+          slot.heldStale;
+      slot.publication = _Publication(
+        snapshot,
+        value,
+        catalogue,
+        policy,
+        fence,
+      );
       slot.heldStale = false;
       slot.failure = null;
       return Ok((snapshot: snapshot, exact: true));
     }
 
-    final _LoadResult result;
+    _LoadResult result;
     if (loaded case Ok(value: (snapshot: final candidate, admitted: true))
         when candidate.revision.key == key &&
             candidate.revision.generation == generation) {
-      _LoadResult publish(WalletRevisionState state) =>
-          install(state, candidate);
-      result = fence != null
-          ? await fence(publish)
-          : switch (await _revisions.read(key)) {
-              Ok(:final value) => publish(value),
-              Err(:final failure) => Err(failure),
-            };
+      do {
+        retryPolicy = false;
+        final policy = _policy();
+        final value = _Publication.view(
+          candidate.data,
+          policy,
+          slot.publication,
+        );
+        _LoadResult publish(WalletRevisionState state) =>
+            install(state, candidate, value, policy);
+        result = fence != null
+            ? await fence(publish)
+            : switch (await _revisions.read(key)) {
+                Ok(:final value) => publish(value),
+                Err(:final failure) => Err(failure),
+              };
+        // A policy-only conflict can rebuild the view without reopening or
+        // remapping the already prepared native facts.
+      } while (retryPolicy && currentCatalogue() && slot.epoch == epoch);
     } else {
       result = switch (loaded) {
         Err(:final failure) => Err(failure),
@@ -499,7 +614,13 @@ final class WalletProjections {
 
     if (result is Ok) {
       final valid = currentCatalogue() && slot.epoch == epoch;
-      if (valid && changed) _notifyPublished(key, slot, generation);
+      if (valid && changed) {
+        if (policyOnly) {
+          slot.notify();
+        } else {
+          _notifyPublished(key, slot, generation);
+        }
+      }
       complete(
         valid ? result : Err(slot.failure ?? const SyncClosedFailure()),
         generation: generation,
@@ -549,7 +670,7 @@ final class WalletProjections {
 
   /// Loads, then returns the snapshot only if the reader admitted it and it was
   /// still the committed revision at the end of the load.
-  Future<Result<WalletSnapshot, SyncFailure>> exact(
+  Future<Result<MappedWalletSnapshot, SyncFailure>> exact(
     WalletKey key,
     int generation,
   ) async => switch (await _enqueue(key, generation)) {
@@ -571,13 +692,11 @@ final class WalletProjections {
 
   void _invalidate(_Slot slot, SyncFailure failure) {
     slot.epoch++;
-    slot.snapshot = null;
-    slot.snapshotCatalogue = null;
+    slot.publication = null;
     slot.heldStale = false;
     slot.failure = failure;
     slot.derived.clear();
     slot.deriveFailures.clear();
-    slot._coins = null;
     slot.notify();
   }
 
@@ -688,7 +807,7 @@ final class WalletProjections {
   Observed<WalletValue<D>> observe<D extends Object>(
     WalletKey key,
     int generation,
-    D? Function(WalletSnapshot) select, {
+    D? Function(MappedWalletSnapshot) select, {
     SyncFailure absent = const SyncUnsupportedNetworkFailure(),
   }) => _Projection<D>(this, _slot(key), generation, (snapshot, slot) {
     final data = select(snapshot);
@@ -699,12 +818,12 @@ final class WalletProjections {
   /// while the freezes are not known. Listening requests freezes, not the wallet.
   Observed<WalletCoins> coins(WalletKey key, int generation, CoinView view) =>
       _Projection<CoinList>(this, _slot(key), generation, (snapshot, slot) {
-        final freezeSnapshot = freezes.snapshot;
-        if (freezeSnapshot == null) {
-          final failure = freezes.failure;
+        final publication = slot.publication;
+        final partition = publication?.value.coins;
+        if (partition == null) {
+          final failure = publication?.policy.failure;
           return failure == null ? null : Err(failure);
         }
-        final partition = slot.partitionCoins(snapshot.data, freezeSnapshot);
         return Ok(switch (view) {
           CoinView.all => partition.all,
           CoinView.spendable => partition.spendable,
@@ -757,11 +876,42 @@ final class WalletProjections {
     );
   });
 
-  WalletSnapshot? snapshotOf(WalletKey key) {
+  MappedWalletSnapshot? snapshotOf(WalletKey key) {
     final slot = _slots[key];
     return !_closed && slot != null && _grantIsCurrent(slot)
         ? slot.snapshot
         : null;
+  }
+
+  WalletSnapshot? published(WalletKey key, int generation) {
+    final slot = _slots[key];
+    final publication = slot?.publication;
+    return !_closed &&
+            slot != null &&
+            publication?.native.revision.generation == generation &&
+            _grantIsCurrent(slot)
+        ? publication?.value
+        : null;
+  }
+
+  Stream<WalletSnapshot?> snapshots(WalletKey key, int generation) {
+    late final StreamController<WalletSnapshot?> controller;
+    late final _SnapshotSubscriber subscriber;
+    controller = StreamController<WalletSnapshot?>(
+      onListen: () {
+        final slot = _slot(key);
+        subscriber = _SnapshotSubscriber(
+          controller,
+          () => published(key, generation),
+          slot,
+        );
+        slot.listeners.add(subscriber);
+        subscriber.changed();
+        if (_closed) subscriber.close();
+      },
+      onCancel: () => subscriber.slot.listeners.remove(subscriber),
+    );
+    return controller.stream;
   }
 
   Future<void> close() => _closing ??= _close();
@@ -790,11 +940,11 @@ final class WalletProjections {
 
 enum CoinView { all, spendable, frozen }
 
-typedef _CoinPartition = ({CoinList all, CoinList spendable, CoinList frozen});
-
 final class _Slot {
-  WalletSnapshot? snapshot;
-  WalletCatalogueStamp? snapshotCatalogue;
+  _Publication? publication;
+
+  MappedWalletSnapshot? get snapshot => publication?.native;
+  WalletCatalogueStamp? get snapshotCatalogue => publication?.catalogue;
 
   /// Advanced by every invalidation; a load publishes only if it is unchanged.
   int epoch = 0;
@@ -811,36 +961,6 @@ final class _Slot {
   /// published snapshot.
   final requested = <(int, Keychain, int)>{};
   final listeners = <_Listener>{};
-
-  /// Compatibility seam: policy-only changes reuse these native facts. Move
-  /// the complete partition into the public snapshot with its policy revision.
-  (WalletSnapshotData, PolicyRevision, _CoinPartition)? _coins;
-
-  /// One partition for all views, independent of publication status.
-  _CoinPartition partitionCoins(
-    WalletSnapshotData data,
-    FreezeSnapshot snapshot,
-  ) {
-    final memo = _coins;
-    if (memo != null &&
-        identical(memo.$1, data) &&
-        memo.$2 == snapshot.revision) {
-      return memo.$3;
-    }
-    final all = data.coinsWithFreezes(snapshot.outpoints);
-    final spendable = <Coin>[];
-    final frozen = <Coin>[];
-    for (final coin in all) {
-      (coin.frozen ? frozen : spendable).add(coin);
-    }
-    final partition = (
-      all: all,
-      spendable: CoinList(spendable),
-      frozen: CoinList(frozen),
-    );
-    _coins = (data, snapshot.revision, partition);
-    return partition;
-  }
 
   void notify() {
     for (final listener in listeners.toList()) {
@@ -861,13 +981,39 @@ abstract interface class _Listener {
   void close();
 }
 
+final class _SnapshotSubscriber implements _Listener {
+  final StreamController<WalletSnapshot?> _controller;
+  final WalletSnapshot? Function() _read;
+  final _Slot slot;
+  WalletSnapshot? _last;
+  bool _replayed = false;
+
+  _SnapshotSubscriber(this._controller, this._read, this.slot);
+
+  @override
+  void changed() {
+    final value = _read();
+    if (_replayed && identical(_last, value)) return;
+    _last = value;
+    _replayed = true;
+    _controller.add(value);
+  }
+
+  @override
+  void close() {
+    slot.listeners.remove(this);
+    changed();
+    unawaited(_controller.close());
+  }
+}
+
 /// Reads a slot's current snapshot. `now` is a pure projection; [onDemand] runs
 /// when a value is requested and only schedules work, never inline.
 final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
   final WalletProjections _owner;
   final _Slot _slot;
   final int _generation;
-  final Result<D, SyncFailure>? Function(WalletSnapshot, _Slot) _select;
+  final Result<D, SyncFailure>? Function(MappedWalletSnapshot, _Slot) _select;
   final void Function()? _onDemand;
 
   _Projection(

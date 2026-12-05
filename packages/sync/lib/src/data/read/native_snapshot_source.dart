@@ -24,14 +24,14 @@ final class NativeSnapshotSource implements FencedSnapshotSource {
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   ) async =>
       (await loadFenced(key, current, null)).map((value) => value.loaded);
 
   @override
   Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
     WalletCatalogPort? catalogue,
   ) async {
     final PublicWalletDescriptor descriptor;
@@ -48,6 +48,7 @@ final class NativeSnapshotSource implements FencedSnapshotSource {
         return Err(failure);
       case Ok(value: final snapshot):
         if (!snapshot.admitted) return const Err(SyncBusyFailure());
+        final revision = snapshot.revision;
         try {
           final data = current != null && current.revision == snapshot.revision
               ? current.data
@@ -70,14 +71,11 @@ final class NativeSnapshotSource implements FencedSnapshotSource {
                       identical(data, current.data) &&
                       current.stale == snapshot.stale
                   ? current
-                  : WalletSnapshot(data, stale: snapshot.stale),
+                  : MappedWalletSnapshot(data, stale: snapshot.stale),
               admitted: true,
             ),
-            fence: (publish) => _reader.publishUnderLease(
-              descriptor,
-              snapshot.revision,
-              publish,
-            ),
+            fence: (publish) =>
+                _reader.publishUnderLease(descriptor, revision, publish),
           ));
         } on Exception catch (error) {
           return Err(mappingFailure(error));

@@ -23,6 +23,7 @@ export 'src/public/sync.dart'
 export 'src/domain/address_usage.dart';
 export 'src/domain/observed.dart';
 export 'src/domain/wallet_values.dart';
+export 'src/domain/wallet_snapshot.dart';
 
 export 'src/domain/wallet_key.dart';
 export 'src/domain/sync_reason.dart';

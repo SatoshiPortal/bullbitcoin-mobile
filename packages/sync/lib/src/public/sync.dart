@@ -34,6 +34,7 @@ import '../domain/sync_failure.dart';
 import '../domain/sync_reason.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
+import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
 
 /// The foreground owner of native wallet state in this isolate.
@@ -260,6 +261,14 @@ final class Wallet {
   Observed<WalletBalances> get balances =>
       _projections.observe(key, generation, (snapshot) => snapshot.balances);
 
+  /// The current local publication, or null when none is available. No I/O.
+  WalletSnapshot? get snapshot => _projections.published(key, generation);
+
+  /// Replays [snapshot], then emits replacements and withdrawals. Listening
+  /// does not load the wallet, read freezes, or synchronize.
+  Stream<WalletSnapshot?> get snapshots =>
+      _projections.snapshots(key, generation);
+
   /// Coins with their frozen state; freeze and unfreeze them.
   WalletCoinsGroup get coins => WalletCoinsGroup._(this);
 
@@ -289,7 +298,10 @@ final class Wallet {
       catalogue: catalogue,
     );
     final freezes = _projections.freezes;
-    if (freezes.snapshot == null) await freezes.read();
+    if (freezes.snapshot == null) {
+      await freezes.read();
+      await _projections.settlePublication(key);
+    }
     return loaded;
   }
 
@@ -307,14 +319,13 @@ final class Wallet {
 @useResult
 Future<Result<OwnershipIndex, SyncFailure>> committedOwnership(
   Wallet wallet,
-) async => switch (await wallet._projections.exact(
-  wallet.key,
-  wallet.generation,
-)) {
-  Ok(value: WalletSnapshot(ownership: final OwnershipIndex index)) => Ok(index),
-  Ok() => const Err(SyncUnsupportedNetworkFailure()),
-  Err(:final failure) => Err(failure),
-};
+) async =>
+    switch (await wallet._projections.exact(wallet.key, wallet.generation)) {
+      Ok(value: MappedWalletSnapshot(ownership: final OwnershipIndex index)) =>
+        Ok(index),
+      Ok() => const Err(SyncUnsupportedNetworkFailure()),
+      Err(:final failure) => Err(failure),
+    };
 
 /// Reads the unspent coins from an attested local revision without retrying
 /// Busy. Applies native locks from that snapshot and a separate Labels read;

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
 import 'sync_failure.dart';
@@ -148,6 +149,18 @@ final class BitcoinCoin extends Coin {
       keychain = coin.keychain,
       confirmations = coin.confirmations,
       super(coin.outpoint, coin.amountSat);
+
+  /// Reuses the script view held by immutable native UTXO facts.
+  @internal
+  BitcoinCoin.fromImmutableScript({
+    required Outpoint outpoint,
+    required BigInt amountSat,
+    required this.scriptPubkey,
+    required this.address,
+    required this.keychain,
+    required this.confirmations,
+    required super.frozen,
+  }) : super(outpoint, amountSat);
 
   @override
   BitcoinCoin withFrozen(bool frozen) =>

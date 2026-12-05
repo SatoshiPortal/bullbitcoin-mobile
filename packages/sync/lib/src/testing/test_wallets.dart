@@ -15,8 +15,24 @@ import '../domain/ports/wallet_revision_reader_port.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
+import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
 import '../public/sync.dart';
+
+/// Native balance facts without an admitted freeze policy.
+WalletSnapshot testBalanceSnapshot(Balances balances) => WalletSnapshot(
+  balances: balances,
+  history: ChainTransactionList(const []),
+  addresses: AddressBook(
+    receiveIndex: -1,
+    changeIndex: null,
+    receive: const [],
+    change: const [],
+  ),
+  utxos: const [],
+  coins: null,
+  ownership: null,
+);
 
 /// A wallet that publishes the given values at revision 0. Set [load] to false
 /// to exercise the first load. [frozen] seeds its [MemoryFreezeStore].
@@ -45,7 +61,7 @@ Future<Wallet> testWallet({
     frameFailure: frameFailure,
     (_) async {
       if (beforeFirstFrame != null) await beforeFirstFrame();
-      return WalletSnapshot(
+      return MappedWalletSnapshot(
         WalletSnapshotData(
           revision: revision,
           balances:
@@ -90,13 +106,13 @@ Future<Wallet> testWalletFromNative(Object native, {required WalletKey key}) {
       final lwk.Wallet wallet => await liquidSnapshotData(wallet, revision),
       _ => throw ArgumentError('Not a native wallet: ${native.runtimeType}'),
     };
-    return WalletSnapshot(data, stale: false);
+    return MappedWalletSnapshot(data, stale: false);
   }, derive: native);
 }
 
 Future<Wallet> _wallet(
   WalletKey key,
-  Future<WalletSnapshot> Function(WalletKey) snapshot, {
+  Future<MappedWalletSnapshot> Function(WalletKey) snapshot, {
   Object? derive,
   Set<Outpoint> frozen = const {},
   bool load = true,
@@ -142,7 +158,7 @@ final class _Revisions implements WalletRevisionReaderPort {
 }
 
 final class _Source implements SnapshotSource {
-  final Future<WalletSnapshot> Function(WalletKey) _snapshot;
+  final Future<MappedWalletSnapshot> Function(WalletKey) _snapshot;
   final Object? _native;
   final SyncFailure? Function()? _failure;
 
@@ -151,7 +167,7 @@ final class _Source implements SnapshotSource {
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   ) async {
     if (_failure?.call() case final failure?) return Err(failure);
     return Ok((snapshot: current ?? await _snapshot(key), admitted: true));
