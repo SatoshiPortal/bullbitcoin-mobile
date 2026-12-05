@@ -42,7 +42,9 @@ Future<({LwkWalletStoreDatasource store, String cachePath})> openLiquidStore(
   if (!create && !Directory(path).existsSync()) {
     throw const NativeStoreMissing();
   }
-  final store = await LwkWalletStoreDatasource.open(path, descriptor);
+  final store = create
+      ? await LwkWalletStoreDatasource.open(path, descriptor)
+      : await LwkWalletStoreDatasource.openExisting(path, descriptor);
   try {
     final canonical = await store.wallet.descriptor();
     final networkDirectory = switch (descriptor.key.network) {
