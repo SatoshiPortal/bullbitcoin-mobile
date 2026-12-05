@@ -84,21 +84,21 @@ final class ScriptedSource implements SnapshotSource {
 
   int maps = 0;
   int derives = 0;
-  WalletSnapshot? _cached;
+  MappedWalletSnapshot? _cached;
 
   ScriptedSource(this.revisions);
 
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   ) async {
     onLoad?.call();
     final cached = _cached;
     if (busy) {
       if (cached == null) return const Err(SyncBusyFailure());
       return Ok((
-        snapshot: WalletSnapshot(cached.data, stale: true),
+        snapshot: MappedWalletSnapshot(cached.data, stale: true),
         admitted: false,
       ));
     }
@@ -128,10 +128,10 @@ final class ScriptedSource implements SnapshotSource {
     address: 'addr-${keychain.name}-$index',
   );
 
-  static WalletSnapshot snapshot(
+  static MappedWalletSnapshot snapshot(
     WalletRevision revision, {
     required bool stale,
-  }) => WalletSnapshot(
+  }) => MappedWalletSnapshot(
     WalletSnapshotData(
       revision: revision,
       balances: Balances(

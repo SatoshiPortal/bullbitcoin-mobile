@@ -450,8 +450,9 @@ void main() {
     () async {
       create();
       final source = NativeSnapshotSource(reader, _Catalog(descriptor));
-      WalletSnapshot snapshot(Result<LoadedSnapshot, SyncFailure> result) =>
-          (result as Ok<LoadedSnapshot, SyncFailure>).value.snapshot;
+      MappedWalletSnapshot snapshot(
+        Result<LoadedSnapshot, SyncFailure> result,
+      ) => (result as Ok<LoadedSnapshot, SyncFailure>).value.snapshot;
       final fresh = snapshot(await source.load(descriptor.key, null));
       expect(fresh.stale, isFalse);
       // The native reader has a warm cache; the publication source must not
@@ -487,7 +488,7 @@ void main() {
         expect(next.revision, fresh.revision);
         // Only the status changed: the mapped values are the same objects.
         expect(next.balances, same(fresh.balances));
-        expect(next.coins, same(fresh.coins));
+        expect(next.data.utxos, same(fresh.data.utxos));
         expect(next.transactions, same(fresh.transactions));
         expect(next.addresses, same(fresh.addresses));
         expect(next.ownership, same(fresh.ownership));
@@ -499,8 +500,11 @@ void main() {
     'final lease cleanup does not undo or silence a validated publication',
     () async {
       create();
+      final freezes = FreezeAuthority(MemoryFreezeStore());
+      await freezes.read();
+      addTearDown(freezes.close);
       final projections = WalletProjections(
-        freezes: FreezeAuthority(MemoryFreezeStore()),
+        freezes: freezes,
         revisions: revisions,
         changes: const Stream.empty(),
         source: NativeSnapshotSource(reader, _Catalog(descriptor)),

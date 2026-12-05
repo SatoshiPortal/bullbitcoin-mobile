@@ -128,7 +128,7 @@ final class _DeferredAddresses implements SnapshotSource {
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   ) => delegate.load(key, current);
 
   @override

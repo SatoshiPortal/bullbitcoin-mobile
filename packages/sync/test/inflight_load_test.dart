@@ -194,6 +194,8 @@ void main() {
   });
 
   test('close fences and drains a suspended publication', () async {
+    final before = wallet.snapshot;
+    expect(before, isNotNull);
     final seen = <WalletRevision?>[];
     final closed = Completer<void>();
     final observation = wallet.balances.stream.listen(
@@ -201,6 +203,7 @@ void main() {
       onDone: closed.complete,
     );
     addTearDown(observation.cancel);
+    final snapshots = wallet.snapshots.toList();
     final loading = await suspendedLoad();
     final candidate = revisions.state.stamp;
     final closing = projections.close();
@@ -210,6 +213,8 @@ void main() {
     expect(await loading, isA<Err<WalletRevision, SyncFailure>>());
     await closing;
     expect(seen, isNot(contains(candidate)));
+    expect(await snapshots, [before, null]);
+    expect(wallet.snapshot, isNull);
     expect(wallet.balances.now.status, ValueStatus.closed);
   });
 

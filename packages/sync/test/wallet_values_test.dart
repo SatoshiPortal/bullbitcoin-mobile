@@ -55,6 +55,7 @@ void main() {
     final handle = wallet();
     await loaded(handle);
     final before = handle.balances.now;
+    final publication = handle.snapshot;
     final maps = source.maps;
 
     // The caller learns that rebuilding failed; readers keep the old data.
@@ -72,6 +73,7 @@ void main() {
     expect(balances.data, same(before.data));
     expect(handle.history.now.status, ValueStatus.ready);
     expect(handle.addresses.book.now.status, ValueStatus.ready);
+    expect(handle.snapshot, same(publication));
 
     // Nothing changed at the revision: no failure starts a retry of its own.
     await pump();
@@ -311,10 +313,15 @@ void main() {
   test('a handle never follows a delete or a re-import', () async {
     final old = wallet();
     await loaded(old);
+    final publication = old.snapshot;
+    final snapshots = <WalletSnapshot?>[];
+    final observer = old.snapshots.listen(snapshots.add);
+    addTearDown(observer.cancel);
     revisions.delete();
     revisions.changes.add(revisions.state);
     await pump();
     expect(old.balances.now.failure, isA<SyncNotFoundFailure>());
+    expect(old.snapshot, isNull);
     revisions.reimport();
     final fresh = wallet(1);
     expect(await fresh.load(), isA<Ok<WalletRevision, SyncFailure>>());
@@ -322,7 +329,34 @@ void main() {
     expect(old.balances.now.status, ValueStatus.unavailable);
     expect(old.balances.now.failure, isA<SyncNotFoundFailure>());
     expect(await old.load(), isA<Err<WalletRevision, SyncFailure>>());
+    expect(fresh.snapshot, isNotNull);
+    expect(old.snapshot, isNull);
+    expect(snapshots, [publication, null]);
   });
+
+  test(
+    'Bitcoin raw facts and ownership do not depend on the partition',
+    () async {
+      final handle = wallet();
+      revisions.commit(balance: 20, coins: 1);
+      await loaded(handle);
+      final publication = handle.snapshot;
+      if (publication == null) fail('Expected Bitcoin snapshot');
+      final script = Uint8List.fromList([1, 2]);
+      final output = publication.utxos.single as BitcoinUtxo;
+      expect(output.outpoint, (txId: 'coin', vout: 0));
+      expect(output.amountSat, BigInt.one);
+      expect(output.scriptPubkey, script);
+      expect(output.address, 'addr-external-0');
+      expect(output.keychain, Keychain.external);
+      expect(output.confirmations, 2);
+      expect(() => output.scriptPubkey[0] = 3, throwsUnsupportedError);
+      expect(publication.ownsScript(script), isTrue);
+      expect(publication.ownsScript(Uint8List(0)), isFalse);
+      expect(publication.ownsOutpoint((txId: 'spent', vout: 0)), isTrue);
+      expect(publication.ownsOutpoint((txId: 'foreign', vout: 0)), isFalse);
+    },
+  );
 
   test(
     'protocol queries refuse a revision older than the committed one',
@@ -372,12 +406,16 @@ void main() {
   test('close publishes closed, ends streams and refuses commands', () async {
     final handle = wallet();
     await loaded(handle);
+    final before = handle.snapshot;
+    final snapshots = handle.snapshots.toList();
     final values = <WalletBalances>[];
     final done = Completer<void>();
     handle.balances.stream.listen(values.add, onDone: done.complete);
     await pump();
     await projections.close();
     await done.future;
+    expect(await snapshots, [before, null]);
+    expect(await handle.snapshots.toList(), [null]);
     expect(values.last.status, ValueStatus.closed);
     expect(handle.balances.now.status, ValueStatus.closed);
     expect(
@@ -434,6 +472,7 @@ void main() {
       final balances = handle.balances.now;
       final history = handle.history.now;
       final book = handle.addresses.book.now;
+      final publication = handle.snapshot;
       expect(balances.status, ValueStatus.ready);
       expect(balances.data?.totalSat, BigInt.from(54321));
       expect(history.data, hasLength(1));
@@ -442,6 +481,7 @@ void main() {
       final maps = fixture.source.maps;
 
       fixture.beginSync();
+      expect(handle.snapshot, same(publication));
       expect(fixture.admitSyncFrame(revision), isTrue);
       fixture.source.busy = true;
 
@@ -622,12 +662,12 @@ final class _Source implements SnapshotSource {
   SyncFailure? failure;
   bool lagging = false;
   int maps = 0;
-  WalletSnapshot? _lagged;
+  MappedWalletSnapshot? _lagged;
 
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   ) async {
     final failure = this.failure;
     if (failure != null) return Err(failure);
@@ -641,12 +681,12 @@ final class _Source implements SnapshotSource {
       return Ok((
         snapshot: current.stale == state.syncFailed
             ? current
-            : WalletSnapshot(current.data, stale: state.syncFailed),
+            : MappedWalletSnapshot(current.data, stale: state.syncFailed),
         admitted: true,
       ));
     }
     maps++;
-    final snapshot = WalletSnapshot(
+    final snapshot = MappedWalletSnapshot(
       WalletSnapshotData(
         revision: state.stamp,
         balances: Balances(
@@ -659,13 +699,13 @@ final class _Source implements SnapshotSource {
         ),
         coins: CoinList([
           for (var i = 0; i < _states.coins; i++)
-            LiquidCoin(
+            BitcoinCoin(
               outpoint: (txId: 'coin', vout: i),
               amountSat: BigInt.one,
-              scriptPubkey: '00',
-              standardAddress: 's',
-              confidentialAddress: 'c',
-              blockHeight: null,
+              scriptPubkey: Uint8List.fromList([1, 2]),
+              address: 'addr-external-0',
+              keychain: Keychain.external,
+              confirmations: 2,
             ),
         ]),
         transactions: ChainTransactionList(const []),
@@ -893,12 +933,15 @@ final class _PendingWriteSource implements SnapshotSource {
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   ) async {
     if (cachedOnly) {
       final data = _mapped;
       if (data == null) return const Err(SyncBusyFailure());
-      return Ok((snapshot: WalletSnapshot(data, stale: true), admitted: false));
+      return Ok((
+        snapshot: MappedWalletSnapshot(data, stale: true),
+        admitted: false,
+      ));
     }
     if (busy) return const Err(SyncBusyFailure());
     final existing = current;
@@ -925,41 +968,42 @@ final class _PendingWriteSource implements SnapshotSource {
     ),
   );
 
-  static WalletSnapshot _snapshot(WalletRevision revision) => WalletSnapshot(
-    WalletSnapshotData(
-      revision: revision,
-      balances: Balances(
-        confirmedSat: BigInt.from(54321),
-        immatureSat: BigInt.zero,
-        trustedPendingSat: BigInt.zero,
-        untrustedPendingSat: BigInt.zero,
-        spendableSat: BigInt.from(54321),
-        totalSat: BigInt.from(54321),
-      ),
-      coins: CoinList(const []),
-      transactions: ChainTransactionList([_transaction()]),
-      addresses: AddressBook(
-        receiveIndex: 0,
-        changeIndex: -1,
-        receive: const [
-          DerivedAddress(
-            keychain: Keychain.external,
-            index: 0,
-            address: 'addr-external-0',
+  static MappedWalletSnapshot _snapshot(WalletRevision revision) =>
+      MappedWalletSnapshot(
+        WalletSnapshotData(
+          revision: revision,
+          balances: Balances(
+            confirmedSat: BigInt.from(54321),
+            immatureSat: BigInt.zero,
+            trustedPendingSat: BigInt.zero,
+            untrustedPendingSat: BigInt.zero,
+            spendableSat: BigInt.from(54321),
+            totalSat: BigInt.from(54321),
           ),
-        ],
-        change: const [],
-      ),
-      ownership: OwnershipIndex(
-        revision: revision,
-        scripts: [
-          Uint8List.fromList([1, 2]),
-        ],
-        outpoints: const [],
-      ),
-    ),
-    stale: false,
-  );
+          coins: CoinList(const []),
+          transactions: ChainTransactionList([_transaction()]),
+          addresses: AddressBook(
+            receiveIndex: 0,
+            changeIndex: -1,
+            receive: const [
+              DerivedAddress(
+                keychain: Keychain.external,
+                index: 0,
+                address: 'addr-external-0',
+              ),
+            ],
+            change: const [],
+          ),
+          ownership: OwnershipIndex(
+            revision: revision,
+            scripts: [
+              Uint8List.fromList([1, 2]),
+            ],
+            outpoints: const [],
+          ),
+        ),
+        stale: false,
+      );
 
   static BitcoinTransaction _transaction() => BitcoinTransaction(
     txid: 'funding-tx',

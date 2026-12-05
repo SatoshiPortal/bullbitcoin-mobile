@@ -58,7 +58,7 @@ void main() {
 
     expect(snapshot.revision, revision);
     expect(snapshot.balances.totalSat, BigInt.zero);
-    expect(snapshot.coins, isEmpty);
+    expect(snapshot.utxos, isEmpty);
     expect(snapshot.transactions, isEmpty);
     expect(snapshot.addresses.receiveIndex, 2);
     expect(snapshot.addresses.changeIndex, -1);

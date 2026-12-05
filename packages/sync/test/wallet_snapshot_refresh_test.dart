@@ -379,6 +379,11 @@ void main() {
         await scoped.fund();
         await scoped.prepareStaleForExplicitRefresh();
         expect(scoped.wallet.balances.now.status, ValueStatus.stale);
+        final wallet = scoped.wallet;
+        final first = wallet.snapshot;
+        expect(first, isNotNull);
+        final seen = <WalletSnapshot?>[];
+        addTearDown(wallet.snapshots.listen(seen.add).cancel);
 
         scoped.source.holdNext(key);
         final refreshing = _requestFrameRefresh(scoped.projections, key);
@@ -399,6 +404,8 @@ void main() {
         }
 
         expect(scoped.projections.snapshotOf(key), isNull);
+        expect(wallet.snapshot, isNull);
+        expect(seen, [first, null]);
       },
     );
   }
@@ -409,6 +416,7 @@ void main() {
     final wallet = fixture.wallet;
     await fixture.fund();
     final before = wallet.balances.now;
+    final beforeSnapshot = wallet.snapshot;
     final beforeStamp = fixture.stampOf(key);
     expect(before.status, ValueStatus.ready);
     expect(before.data?.totalSat, BigInt.from(beforeStamp.revision));
@@ -416,6 +424,7 @@ void main() {
     final committed = fixture.commitSync();
     expect(committed, isNot(beforeStamp));
     expect(committed.revision, beforeStamp.revision + 1);
+    expect(wallet.snapshot, same(beforeSnapshot));
 
     await _requestFrameRefresh(fixture.projections, key);
 
@@ -660,13 +669,13 @@ final class _RecordSource implements CatalogueSnapshotSource {
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
   ) => _answer(key);
 
   @override
   Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
     WalletKey key,
-    WalletSnapshot? current,
+    MappedWalletSnapshot? current,
     WalletCatalogPort catalog,
   ) => _answer(key);
 
@@ -694,7 +703,7 @@ final class _RecordSource implements CatalogueSnapshotSource {
       _maps[key] = maps(key) + 1;
     }
     return Ok((
-      snapshot: WalletSnapshot(data, stale: state.syncFailed),
+      snapshot: MappedWalletSnapshot(data, stale: state.syncFailed),
       admitted: true,
     ));
   }
