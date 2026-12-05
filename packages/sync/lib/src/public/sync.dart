@@ -238,9 +238,10 @@ extension type const SyncCoins._(FreezePolicy _freezes) {
 /// cold snapshot; neither reading `now` nor subscribing loads it.
 /// Commands are awaited and return a [Result].
 ///
-/// ⚠️ A protocol decision (Payjoin input ownership, coin selection, a cold
-/// resume) uses `committedOwnership` or `committedCoins` from `write.dart`,
-/// never a `now`: those attest the committed local revision.
+/// ⚠️ A protocol decision uses an attested local revision from `write.dart`,
+/// never `now`: `committedOwnership` for Payjoin input ownership,
+/// `committedSpendable` for coin selection, or `committedCoins` when all
+/// unspent coins are needed.
 final class Wallet {
   final WalletProjections _projections;
   final WalletSpender _spender;
