@@ -374,13 +374,8 @@ CoinList _coinsMatching(CoinList coins, bool frozen) => CoinList([
 /// partition. Independent streams are not atomic: derive a coherent
 /// partition from one [all] event if needed.
 extension type const WalletCoinsGroup._(Wallet _wallet) {
-  Observed<WalletCoins> _observe(CoinView view, {bool demandFreezes = false}) =>
-      _wallet._projections.coins(
-        _wallet.key,
-        _wallet.generation,
-        view,
-        demandFreezes: demandFreezes,
-      );
+  Observed<WalletCoins> _observe(CoinView view) =>
+      _wallet._projections.coins(_wallet.key, _wallet.generation, view);
 
   /// Every published coin, with its frozen flag. Never assumes unknown
   /// freezes mean unfrozen.
@@ -398,8 +393,7 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
   /// a coin never reads as unfrozen by default.
   WalletCoins get now => all.now;
 
-  Stream<WalletCoins> get stream =>
-      _observe(CoinView.all, demandFreezes: true).stream;
+  Stream<WalletCoins> get stream => all.stream;
 
   /// Freezes [outpoint] for every wallet, attributed to this one. Returns
   /// once committed; the coins are then republished.

@@ -210,6 +210,25 @@ void main() {
 
     tearDown(() => projections.close());
 
+    for (final (i, name) in ['all', 'spendable', 'frozen'].indexed) {
+      test('$name requests cold freezes only when listened to', () async {
+        final point = outpoint('a', 0);
+        final authority = open(MemoryFreezeStore([row('a', 0, 'coins')]));
+        final wallet = walletOver(projectionsOver(authority), key, 0);
+        final view = views(wallet)[i];
+
+        expect(view.now.status, ValueStatus.notLoaded);
+        final stream = view.stream;
+        await pumpEventQueue();
+        expect(authority.snapshot, isNull);
+
+        addTearDown(stream.listen((_) {}).cancel);
+        await pumpEventQueue();
+        expect(authority.snapshot?.outpoints, {point});
+        expect(view.now.status, ValueStatus.notLoaded);
+      });
+    }
+
     test('coins are unavailable, never unfrozen, until a read', () async {
       final store = MemoryFreezeStore([row('a', 0, 'coins')])
         ..failure = const SyncStorageFailure();
@@ -334,7 +353,6 @@ void main() {
           everyElement(ValueStatus.notLoaded),
         );
         expect(source.loads, 0);
-        expect(authority.snapshot, isNull);
 
         final revision = ok(await wallet.load());
         final ready = lists(wallet);

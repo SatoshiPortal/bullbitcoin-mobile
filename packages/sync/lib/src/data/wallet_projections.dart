@@ -610,25 +610,21 @@ final class WalletProjections {
   });
 
   /// [key]'s coins with the freezes applied. Unavailable, never unfrozen,
-  /// while the freezes are not known.
-  Observed<WalletCoins> coins(
-    WalletKey key,
-    int generation,
-    CoinView view, {
-    bool demandFreezes = false,
-  }) => _Projection<CoinList>(this, _slot(key), generation, (snapshot, slot) {
-    final freezeSnapshot = freezes.snapshot;
-    if (freezeSnapshot == null) {
-      final failure = freezes.failure;
-      return failure == null ? null : Err(failure);
-    }
-    final partition = slot.partitionCoins(snapshot.data, freezeSnapshot);
-    return Ok(switch (view) {
-      CoinView.all => partition.all,
-      CoinView.spendable => partition.spendable,
-      CoinView.frozen => partition.frozen,
-    });
-  }, onDemand: demandFreezes ? freezes.demand : null);
+  /// while the freezes are not known. Listening requests freezes, not the wallet.
+  Observed<WalletCoins> coins(WalletKey key, int generation, CoinView view) =>
+      _Projection<CoinList>(this, _slot(key), generation, (snapshot, slot) {
+        final freezeSnapshot = freezes.snapshot;
+        if (freezeSnapshot == null) {
+          final failure = freezes.failure;
+          return failure == null ? null : Err(failure);
+        }
+        final partition = slot.partitionCoins(snapshot.data, freezeSnapshot);
+        return Ok(switch (view) {
+          CoinView.all => partition.all,
+          CoinView.spendable => partition.spendable,
+          CoinView.frozen => partition.frozen,
+        });
+      }, onDemand: freezes.demand);
 
   Observed<WalletAddressAt> addressAt(
     WalletKey key,
