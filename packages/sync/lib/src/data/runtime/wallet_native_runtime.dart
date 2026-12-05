@@ -12,6 +12,7 @@ import '../../../inventory.dart';
 import '../../../sync.dart' hide Wallet;
 import '../../../sync.dart' as sync show Wallet;
 import '../../../write.dart';
+import '../datasources/revision_store_datasource.dart' show writerSchemaVersion;
 import '../input_reservations.dart';
 import '../../public/sync.dart' show SyncForegroundStores;
 import 'foreground_lifetime.dart';
@@ -637,6 +638,16 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
           expectedGeneration: state?.stamp.generation ?? 0,
           existingOnly: services.stores.recoveredMetadata || existing,
         );
+        if (result case Err(failure: SyncBusyFailure())
+            when state?.initializedSchema == writerSchemaVersion) {
+          // Provisioning did not inspect this existing store. Let a
+          // foreground handle watch it while the reader still independently
+          // checks admission. Release may settle without a new revision.
+          if (_unavailable[descriptor.key] is SyncBusyFailure) {
+            _unavailable.remove(descriptor.key);
+          }
+          continue;
+        }
         if (result case Err(failure: SyncNeedsRepairFailure())) {
           result = await services.writer.repair(
             descriptor.key,
