@@ -16,9 +16,9 @@ import 'package:sync/testing.dart' show MemoryFreezeStore;
 import '../../secrets/test/support/open_inventory.dart';
 
 /// The coordination these tests pin is the one between a writer's outcome and
-/// the frame a reader may publish, so the fixture stays at the projection
+/// the snapshot a reader may publish, so the fixture stays at the projection
 /// boundary: a real revision store, the real reader that publishes what it
-/// finds, and a frame source that answers like the native one. No native
+/// finds, and a snapshot source that answers like the native one. No native
 /// writer is claimed or started; a durable `WriteIntent` is the only metadata
 /// that says a sync took the wallet.
 void main() {
@@ -98,7 +98,7 @@ void main() {
     );
   });
 
-  test('a sync starting after source admission makes the held frame stale '
+  test('a sync starting after source admission makes the held snapshot stale '
       'and refuses exact ownership', () async {
     final key = fixture.key;
     final wallet = fixture.wallet;
@@ -126,50 +126,47 @@ void main() {
     expect(fixture.source.maps(key), 1);
   });
 
-  test(
-    'an active stamp whose source answers busy or fails cannot restore ready, '
-    'and never destroys the held frame',
-    () async {
-      final key = fixture.key;
-      final wallet = fixture.wallet;
-      await fixture.fund();
-      final stamp = fixture.stampOf(key);
-      final data = wallet.balances.now.data;
-      await fixture.prepareStaleForExplicitRefresh();
-      expect(wallet.balances.now.status, ValueStatus.stale);
-      final loads = fixture.source.loads(key);
+  test('an active stamp whose source answers busy or fails cannot restore ready, '
+      'and never destroys the held snapshot', () async {
+    final key = fixture.key;
+    final wallet = fixture.wallet;
+    await fixture.fund();
+    final stamp = fixture.stampOf(key);
+    final data = wallet.balances.now.data;
+    await fixture.prepareStaleForExplicitRefresh();
+    expect(wallet.balances.now.status, ValueStatus.stale);
+    final loads = fixture.source.loads(key);
 
-      // A busy admission is not evidence about the commit: metadata says
-      // active and healthy, yet the frame may not be promoted without a read.
-      fixture.source.failure = const SyncBusyFailure();
-      await _requestFrameRefresh(fixture.projections, key);
-      final refused = wallet.balances.now;
-      expect(refused.status, ValueStatus.stale);
-      expect(refused.revision, stamp);
-      expect(identical(refused.data, data), isTrue);
-      expect(
-        identical(fixture.projections.frameOf(key)?.balances, data),
-        isTrue,
-      );
-      expect(fixture.source.loads(key), loads + 1);
+    // A busy admission is not evidence about the commit: metadata says
+    // active and healthy, yet the snapshot may not be promoted without a read.
+    fixture.source.failure = const SyncBusyFailure();
+    await _requestFrameRefresh(fixture.projections, key);
+    final refused = wallet.balances.now;
+    expect(refused.status, ValueStatus.stale);
+    expect(refused.revision, stamp);
+    expect(identical(refused.data, data), isTrue);
+    expect(
+      identical(fixture.projections.snapshotOf(key)?.balances, data),
+      isTrue,
+    );
+    expect(fixture.source.loads(key), loads + 1);
 
-      fixture.source.failure = const SyncStorageFailure();
-      await _requestFrameRefresh(fixture.projections, key);
-      expect(wallet.balances.now.status, ValueStatus.stale);
-      expect(wallet.balances.now.revision, stamp);
-      expect(identical(wallet.balances.now.data, data), isTrue);
-      expect(fixture.projections.frameOf(key), isNotNull);
-      expect(fixture.source.loads(key), loads + 2);
+    fixture.source.failure = const SyncStorageFailure();
+    await _requestFrameRefresh(fixture.projections, key);
+    expect(wallet.balances.now.status, ValueStatus.stale);
+    expect(wallet.balances.now.revision, stamp);
+    expect(identical(wallet.balances.now.data, data), isTrue);
+    expect(fixture.projections.snapshotOf(key), isNotNull);
+    expect(fixture.source.loads(key), loads + 2);
 
-      // A refused refresh must leave the frame recoverable: the next read
-      // restores the very same data.
-      fixture.source.failure = null;
-      await _requestFrameRefresh(fixture.projections, key);
-      expect(wallet.balances.now.status, ValueStatus.ready);
-      expect(identical(wallet.balances.now.data, data), isTrue);
-      expect(fixture.source.maps(key), 1);
-    },
-  );
+    // A refused refresh must leave the snapshot recoverable: the next read
+    // restores the very same data.
+    fixture.source.failure = null;
+    await _requestFrameRefresh(fixture.projections, key);
+    expect(wallet.balances.now.status, ValueStatus.ready);
+    expect(identical(wallet.balances.now.data, data), isTrue);
+    expect(fixture.source.maps(key), 1);
+  });
 
   test(
     'concurrent refreshes for one wallet are a leading and one trailing run, '
@@ -214,21 +211,21 @@ void main() {
     },
   );
 
-  test('a refresh whose frame already matches the committed state asks the '
+  test('a refresh whose snapshot already matches the committed state asks the '
       'source for nothing', () async {
     final key = fixture.key;
     await fixture.fund();
-    final frame = fixture.projections.frameOf(key);
-    expect(frame, isNotNull);
+    final snapshot = fixture.projections.snapshotOf(key);
+    expect(snapshot, isNotNull);
     final loads = fixture.source.loads(key);
 
     await _requestFrameRefresh(fixture.projections, key);
 
     expect(fixture.source.loads(key), loads);
     expect(
-      identical(fixture.projections.frameOf(key), frame),
+      identical(fixture.projections.snapshotOf(key), snapshot),
       isTrue,
-      reason: 'a matching frame is not republished',
+      reason: 'a matching snapshot is not republished',
     );
     expect(fixture.wallet.balances.now.status, ValueStatus.ready);
   });
@@ -270,7 +267,7 @@ void main() {
     },
   );
 
-  test('a non-sync pending write hides the committed frame without '
+  test('a non-sync pending write hides the committed snapshot without '
       'reloading, and exact reads stay busy', () async {
     final key = fixture.key;
     final wallet = fixture.wallet;
@@ -303,7 +300,7 @@ void main() {
   });
 
   test(
-    'a repair replacing a pending sync hides its same-stamp frame',
+    'a repair replacing a pending sync hides its same-stamp snapshot',
     () async {
       final key = fixture.key;
       final wallet = fixture.wallet;
@@ -321,7 +318,7 @@ void main() {
   );
 
   test(
-    'a second sync cannot reuse a frame older than its admitted stamp',
+    'a second sync cannot reuse a snapshot older than its admitted stamp',
     () async {
       final key = fixture.key;
       final wallet = fixture.wallet;
@@ -365,7 +362,7 @@ void main() {
         final key = scoped.key;
         await scoped.fund();
         await scoped.prepareStaleForExplicitRefresh();
-        final held = scoped.projections.frameOf(key);
+        final held = scoped.projections.snapshotOf(key);
         expect(held?.stale, isTrue);
 
         scoped.source.holdNext(key);
@@ -386,38 +383,35 @@ void main() {
           await refreshing;
         }
 
-        expect(scoped.projections.frameOf(key), same(held));
+        expect(scoped.projections.snapshotOf(key), same(held));
       },
     );
   }
 
-  test(
-    'a refresh after a committed revision publishes the new frame at its own '
-    'stamp',
-    () async {
-      final key = fixture.key;
-      final wallet = fixture.wallet;
-      await fixture.fund();
-      final before = wallet.balances.now;
-      final beforeStamp = fixture.stampOf(key);
-      expect(before.status, ValueStatus.ready);
-      expect(before.data?.totalSat, BigInt.from(beforeStamp.revision));
+  test('a refresh after a committed revision publishes the new snapshot at its own '
+      'stamp', () async {
+    final key = fixture.key;
+    final wallet = fixture.wallet;
+    await fixture.fund();
+    final before = wallet.balances.now;
+    final beforeStamp = fixture.stampOf(key);
+    expect(before.status, ValueStatus.ready);
+    expect(before.data?.totalSat, BigInt.from(beforeStamp.revision));
 
-      final committed = fixture.commitSync();
-      expect(committed, isNot(beforeStamp));
-      expect(committed.revision, beforeStamp.revision + 1);
+    final committed = fixture.commitSync();
+    expect(committed, isNot(beforeStamp));
+    expect(committed.revision, beforeStamp.revision + 1);
 
-      await _requestFrameRefresh(fixture.projections, key);
+    await _requestFrameRefresh(fixture.projections, key);
 
-      final after = wallet.balances.now;
-      expect(after.status, ValueStatus.ready);
-      expect(after.revision, committed);
-      expect(after.data?.totalSat, BigInt.from(committed.revision));
-      expect(identical(after.data, before.data), isFalse);
-      expect(fixture.projections.frameOf(key)?.revision, committed);
-      expect(fixture.source.maps(key), 2);
-    },
-  );
+    final after = wallet.balances.now;
+    expect(after.status, ValueStatus.ready);
+    expect(after.revision, committed);
+    expect(after.data?.totalSat, BigInt.from(committed.revision));
+    expect(identical(after.data, before.data), isFalse);
+    expect(fixture.projections.snapshotOf(key)?.revision, committed);
+    expect(fixture.source.maps(key), 2);
+  });
 }
 
 /// The internal request issued after the runtime's final metadata reread. The
@@ -432,7 +426,7 @@ Future<void> _requestFrameRefresh(
 ///
 /// The source maps a committed revision once, republishes that same data with
 /// the durable stale flag at the same revision, and refuses while any write
-/// intent holds the wallet. A frame is therefore only restorable by asking it.
+/// intent holds the wallet. A snapshot is therefore only restorable by asking it.
 final class _Fixture {
   final WalletKey key;
   final WalletKey sibling;
@@ -520,7 +514,7 @@ final class _Fixture {
     return record.state.stamp;
   }
 
-  /// Publishes the committed frame once, through an ordinary load.
+  /// Publishes the committed snapshot once, through an ordinary load.
   Future<void> fund([WalletKey? walletKey]) async {
     final loaded = await walletOf(walletKey ?? key).load();
     expect(loaded, isA<Ok<WalletRevision, SyncFailure>>());
@@ -528,7 +522,7 @@ final class _Fixture {
 
   /// Holds [walletKey] for a sync, then resolves it as a successful no-op
   /// between the load's initial witness and its settled read: the load keeps
-  /// the frame it held and publishes it stale before any source reread.
+  /// the snapshot it held and publishes it stale before any source reread.
   Future<void> resolveSyncDuringLoad([WalletKey? walletKey]) async {
     final target = walletKey ?? key;
     final previous = store.record(target);
@@ -614,14 +608,14 @@ final class _HookedRevisions implements WalletRevisionReaderPort {
   Future<void> close() => _inner.close();
 }
 
-/// Answers like the native frame source over this store: one map per revision,
+/// Answers like the native snapshot source over this store: one map per revision,
 /// then that same data republished with the durable stale flag, and a refusal
 /// while any write intent holds the wallet.
-final class _RecordSource implements CatalogueFrameSource {
+final class _RecordSource implements CatalogueSnapshotSource {
   final RevisionStoreDatasource _store;
   final _loads = <WalletKey, int>{};
   final _maps = <WalletKey, int>{};
-  final _mapped = <WalletKey, WalletFrameData>{};
+  final _mapped = <WalletKey, WalletSnapshotData>{};
   final _holds = <WalletKey, _Hold>{};
 
   /// Fails every load with this failure while set.
@@ -649,19 +643,19 @@ final class _RecordSource implements CatalogueFrameSource {
   }
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
   ) => _answer(key);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> loadFrom(
+  Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
     WalletCatalogPort catalog,
   ) => _answer(key);
 
-  Future<Result<LoadedFrame, SyncFailure>> _answer(WalletKey key) async {
+  Future<Result<LoadedSnapshot, SyncFailure>> _answer(WalletKey key) async {
     _loads[key] = loads(key) + 1;
     final hold = _holds[key];
     if (hold != null && !hold.taken) {
@@ -685,7 +679,7 @@ final class _RecordSource implements CatalogueFrameSource {
       _maps[key] = maps(key) + 1;
     }
     return Ok((
-      frame: WalletFrame(data, stale: state.syncFailed),
+      snapshot: WalletSnapshot(data, stale: state.syncFailed),
       admitted: true,
     ));
   }
@@ -697,9 +691,9 @@ final class _RecordSource implements CatalogueFrameSource {
     int index,
   ) async => Ok(_address(keychain, index));
 
-  static WalletFrameData _map(WalletRevision stamp) {
+  static WalletSnapshotData _map(WalletRevision stamp) {
     final total = BigInt.from(stamp.revision);
-    return WalletFrameData(
+    return WalletSnapshotData(
       revision: stamp,
       balances: Balances(
         confirmedSat: total,

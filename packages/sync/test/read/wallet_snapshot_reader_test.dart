@@ -1,7 +1,7 @@
 import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
 import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/read/native_frame_source.dart';
+import 'package:sync/src/data/read/native_snapshot_source.dart';
 import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
@@ -444,10 +444,10 @@ void main() {
     'red-green: a revision is mapped once, whatever its staleness',
     () async {
       create();
-      final source = NativeFrameSource(reader, _Catalog(descriptor));
-      WalletFrame frame(Result<LoadedFrame, SyncFailure> result) =>
-          (result as Ok<LoadedFrame, SyncFailure>).value.frame;
-      final fresh = frame(await source.load(descriptor.key, null));
+      final source = NativeSnapshotSource(reader, _Catalog(descriptor));
+      WalletSnapshot snapshot(Result<LoadedSnapshot, SyncFailure> result) =>
+          (result as Ok<LoadedSnapshot, SyncFailure>).value.snapshot;
+      final fresh = snapshot(await source.load(descriptor.key, null));
       expect(fresh.stale, isFalse);
       // A writer holds the wallet: the reader serves its cache, stale.
       revisions.state = WalletRevisionState(
@@ -455,13 +455,13 @@ void main() {
         lifecycle: WalletLifecycle.pendingWrite,
         initializedSchema: 1,
       );
-      final busy = frame(await source.load(descriptor.key, fresh));
+      final busy = snapshot(await source.load(descriptor.key, fresh));
       revisions.state = WalletRevisionState(
         stamp: revisions.state.stamp,
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );
-      final back = frame(await source.load(descriptor.key, busy));
+      final back = snapshot(await source.load(descriptor.key, busy));
       expect([busy.stale, back.stale], [isTrue, isFalse]);
       for (final next in [busy, back]) {
         expect(next.revision, fresh.revision);

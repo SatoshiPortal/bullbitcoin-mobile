@@ -16,12 +16,12 @@ final wallet = switch (await sync.wallet(key)) {
   Err(:final failure) => throw StateError(failure.logCode),
 };
 await wallet.load(); // local stores only, latest committed revision
-final balances = wallet.balances.now; // same frame as the coins below
+final balances = wallet.balances.now; // same snapshot as the coins below
 final coins = wallet.coins.now;
 wallet.history.watch().listen(render);
 ```
 
-Values are mapped from the native wallet once per revision, built into one immutable frame, then published by a single pointer assignment before any notification: several `now` reads without an `await` between them see the same revision. Who republishes after a commit made elsewhere: the revision reader emits a change whenever a read finds a new state, and the foreground reads after every worker outcome (`WalletNativeRuntime.refresh`); a change for a wallet that has values or subscribers schedules a reload.
+Values are mapped from the native wallet once per revision, built into one immutable snapshot, then published by a single pointer assignment before any notification: several `now` reads without an `await` between them see the same revision. Who republishes after a commit made elsewhere: the revision reader emits a change whenever a read finds a new state, and the foreground reads after every worker outcome (`WalletNativeRuntime.refresh`); a change for a wallet that has values or subscribers schedules a reload.
 
 Address lists can read wallet.addresses.usage() after loading. The result combines the published history and coin balances, counts each transaction once per paying address, and uses confidential addresses on Liquid. The app adds labels. WalletValue.latest returns the published data or its typed failure. Inspect status and revision when freshness matters.
 
@@ -35,9 +35,9 @@ Every `WalletCatalogPort` read must complete, with either a value or a failure. 
 
 `package:sync/inventory.dart` adapts the Secrets inventory to this port. A foreground catalog captures its live grant before each read and discards the result if that grant expires; `captureForeground` binds a read-only port to one explicit grant for callers that must retain that identity across several reads. A background catalog reads only the persisted background grants and does not follow foreground view changes or locking.
 
-For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.balances.watch()` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the complete frame from local stores without synchronization and publishes its balances, history and known addresses together at their own revision. A busy writer can leave the previous frame `stale` exactly when the sync admission permits it; `now` is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
+For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.balances.watch()` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the complete snapshot from local stores without synchronization and publishes its balances, history and known addresses together at their own revision. A busy writer can leave the previous snapshot `stale` exactly when the sync admission permits it; `now` is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
 
-A pending non-sync write or tombstone retires the published frame as soon as the foreground reserves the write or observes it in metadata. `now` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume. If a second sync takes the wallet before the first sync's new revision is mapped, the older frame cannot prove the second sync's exact stamp. The display can be temporarily unavailable rather than carrying a frame across an unproven write.
+A pending non-sync write or tombstone retires the published snapshot as soon as the foreground reserves the write or observes it in metadata. `now` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume. If a second sync takes the wallet before the first sync's new revision is mapped, the older snapshot cannot prove the second sync's exact stamp. The display can be temporarily unavailable rather than carrying a snapshot across an unproven write.
 
 ## Transactions
 
@@ -173,8 +173,8 @@ lib/src/data/write/native_freeze_leases.dart  the leases and native locks of a f
 lib/src/data/write/spend/  native spends: one fresh wallet per command, input checks, broadcast
 lib/src/data/write/datasources/  BDK wallet store, LWK wallet store, BDK Electrum client, parents cache
 lib/src/data/write/sync/   Electrum engine and its Bitcoin and Liquid passes
-lib/src/data/read/         reader: hydration under admission, frame mapping, never a mutation
-lib/src/data/wallet_projections.dart  published frames, Observed values, exact queries
+lib/src/data/read/         reader: hydration under admission, snapshot mapping, never a mutation
+lib/src/data/wallet_projections.dart  published snapshots, Observed values, exact queries
 lib/src/public/            Sync, Wallet, BackgroundSync and their groups
 ```
 

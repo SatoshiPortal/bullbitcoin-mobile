@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/read/wallet_frame_mapper.dart';
+import 'package:sync/src/data/read/wallet_snapshot_mapper.dart';
 import 'package:sync/sync.dart';
 
 class _Txid extends Fake implements bdk.Txid {
@@ -209,13 +209,16 @@ void main() {
         });
         history.failConversion = failConversion;
         if (failConversion) {
-          expect(() => bitcoinFrameData(history, revision), throwsStateError);
+          expect(
+            () => bitcoinSnapshotData(history, revision),
+            throwsStateError,
+          );
           expect(history.ownedIds.every((id) => id.disposals == 1), isTrue);
           expect(history.disposals, 0);
           return;
         }
-        final frame = bitcoinFrameData(history, revision);
-        final result = frame.transactions
+        final snapshot = bitcoinSnapshotData(history, revision);
+        final result = snapshot.transactions
             .whereType<BitcoinTransaction>()
             .toList();
         expect(result, hasLength(200));
@@ -248,7 +251,10 @@ void main() {
           );
         }
         // Every output the wallet held, spent included, is owned.
-        expect(frame.ownership?.ownsOutpoint((txId: 'tx-7', vout: 0)), isTrue);
+        expect(
+          snapshot.ownership?.ownsOutpoint((txId: 'tx-7', vout: 0)),
+          isTrue,
+        );
         // 200 transaction ids + 200 previous ids + 200 wallet outputs.
         expect(history.conversions, 600);
         expect(history.computations, 200);

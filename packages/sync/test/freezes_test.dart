@@ -377,31 +377,31 @@ final class _FailedReadbackStore implements FreezeStorePort {
       fail('Unexpected unfreeze');
 }
 
-final class _CoinSource implements FrameSource {
+final class _CoinSource implements SnapshotSource {
   final List<Coin> coins;
   int loads = 0;
 
   _CoinSource(this.coins);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
   ) async {
     loads++;
-    final frame = ScriptedSource.frame(
+    final snapshot = ScriptedSource.snapshot(
       WalletRevision(key: key, generation: 0, revision: 0),
       stale: false,
     );
     return Ok((
-      frame: WalletFrame(
-        WalletFrameData(
-          revision: frame.revision,
-          balances: frame.balances,
+      snapshot: WalletSnapshot(
+        WalletSnapshotData(
+          revision: snapshot.revision,
+          balances: snapshot.balances,
           coins: CoinList(coins),
-          transactions: frame.transactions,
-          addresses: frame.addresses,
-          ownership: frame.ownership,
+          transactions: snapshot.transactions,
+          addresses: snapshot.addresses,
+          ownership: snapshot.ownership,
         ),
         stale: false,
       ),

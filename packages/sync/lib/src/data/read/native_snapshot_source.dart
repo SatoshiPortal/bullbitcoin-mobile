@@ -8,28 +8,28 @@ import '../../domain/wallet_key.dart';
 import '../../domain/wallet_values.dart';
 import '../wallet_projections.dart';
 import '../write/datasources/native_store_errors.dart';
-import 'wallet_frame_mapper.dart';
+import 'wallet_snapshot_mapper.dart';
 import 'wallet_snapshot_reader.dart';
 
-/// Frames from the shared reader: hydration under its brief admission, then
+/// Published snapshots from the shared reader: hydration under its brief admission, then
 /// mapping after the lease is released. A revision already mapped is reused,
 /// whatever status it is published with.
-final class NativeFrameSource implements CatalogueFrameSource {
+final class NativeSnapshotSource implements CatalogueSnapshotSource {
   final WalletSnapshotReader _reader;
   final WalletCatalogPort _catalog;
 
-  NativeFrameSource(this._reader, this._catalog);
+  NativeSnapshotSource(this._reader, this._catalog);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
   ) => loadFrom(key, current, _catalog);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> loadFrom(
+  Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
     WalletCatalogPort catalog,
   ) async {
     switch (await _reader.read(key, catalog)) {
@@ -40,19 +40,19 @@ final class NativeFrameSource implements CatalogueFrameSource {
         if (current != null && current.revision == snapshot.revision) {
           // Same revision: only the status may change, never the data.
           return Ok((
-            frame: current.stale == snapshot.stale
+            snapshot: current.stale == snapshot.stale
                 ? current
-                : WalletFrame(current.data, stale: snapshot.stale),
+                : WalletSnapshot(current.data, stale: snapshot.stale),
             admitted: admitted,
           ));
         }
         try {
           final data = switch (snapshot.wallet) {
-            final bdk.Wallet wallet => bitcoinFrameData(
+            final bdk.Wallet wallet => bitcoinSnapshotData(
               wallet,
               snapshot.revision,
             ),
-            final lwk.Wallet wallet => await liquidFrameData(
+            final lwk.Wallet wallet => await liquidSnapshotData(
               wallet,
               snapshot.revision,
             ),
@@ -60,7 +60,7 @@ final class NativeFrameSource implements CatalogueFrameSource {
           };
           if (data == null) return const Err(SyncInvalidCatalogFailure());
           return Ok((
-            frame: WalletFrame(data, stale: snapshot.stale),
+            snapshot: WalletSnapshot(data, stale: snapshot.stale),
             admitted: admitted,
           ));
         } on Exception catch (error) {

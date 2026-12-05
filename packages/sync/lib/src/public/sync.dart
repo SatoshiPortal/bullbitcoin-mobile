@@ -9,7 +9,7 @@ import 'package:secrets/storage.dart' show WalletCatalogueStamp;
 import '../data/datasources/revision_store_datasource.dart';
 import '../data/freeze_authority.dart';
 import '../data/native_store_paths.dart';
-import '../data/read/native_frame_source.dart';
+import '../data/read/native_snapshot_source.dart';
 import '../data/secrets_wallet_catalog.dart';
 import '../data/wallet_projections.dart';
 import '../data/datasources/spend_gate_store_datasource.dart'
@@ -83,7 +83,7 @@ final class Sync {
     );
     stores.freezes.demand();
     final ownerCatalogue = catalog is SecretsWalletCatalog ? catalog : null;
-    final source = NativeFrameSource(stores.reader, catalog);
+    final source = NativeSnapshotSource(stores.reader, catalog);
     final projections = WalletProjections(
       revisions: stores.revisions,
       changes: stores.admissionChanges,
@@ -182,7 +182,7 @@ extension SyncForegroundStores on Sync {
       ? wallet._load(catalogue)
       : Future.value(const Err(SyncClosedFailure()));
 
-  /// Repairs [key]'s published frame after a worker outcome, once the final
+  /// Repairs [key]'s published snapshot after a worker outcome, once the final
   /// metadata has been read. Never throws.
   Future<void> requestFrameRefresh(WalletKey key) =>
       _projections.requestFrameRefresh(key);
@@ -252,14 +252,17 @@ final class Wallet {
   WalletTxGroup get tx => WalletTxGroup._(this);
 
   Observed<WalletBalances> get balances =>
-      _projections.observe(key, generation, (frame) => frame.balances);
+      _projections.observe(key, generation, (snapshot) => snapshot.balances);
 
   /// Coins with their frozen state; freeze and unfreeze them.
   WalletCoinsGroup get coins => WalletCoinsGroup._(this);
 
   /// The wallet's transaction history.
-  Observed<WalletTransactions> get history =>
-      _projections.observe(key, generation, (frame) => frame.transactions);
+  Observed<WalletTransactions> get history => _projections.observe(
+    key,
+    generation,
+    (snapshot) => snapshot.transactions,
+  );
 
   WalletAddressGroup get addresses => WalletAddressGroup._(this);
 
@@ -291,7 +294,7 @@ final class Wallet {
   @useResult
   Future<Result<OwnershipIndex, SyncFailure>> ownership() async =>
       switch (await _projections.exact(key, generation)) {
-        Ok(value: WalletFrame(ownership: final OwnershipIndex index)) => Ok(
+        Ok(value: WalletSnapshot(ownership: final OwnershipIndex index)) => Ok(
           index,
         ),
         Ok() => const Err(SyncUnsupportedNetworkFailure()),
@@ -308,7 +311,7 @@ final class Wallet {
     final frozen = await _projections.freezes.forbiddenInputs();
     if (frozen case Err(:final failure)) return Err(failure);
     return Ok(
-      (exact as Ok<WalletFrame, SyncFailure>).value.data.coinsWithFreezes(
+      (exact as Ok<WalletSnapshot, SyncFailure>).value.data.coinsWithFreezes(
         (frozen as Ok<Set<Outpoint>, SyncFailure>).value,
       ),
     );
@@ -523,7 +526,7 @@ extension type const WalletAddressGroup._(Wallet _wallet) {
   Observed<WalletAddresses> get book => _wallet._projections.observe(
     _wallet.key,
     _wallet.generation,
-    (frame) => frame.addresses,
+    (snapshot) => snapshot.addresses,
   );
 
   /// The address at [index], derived without revealing anything. Beyond the
@@ -538,7 +541,7 @@ extension type const WalletAddressGroup._(Wallet _wallet) {
     keychain,
   );
 
-  /// Address usage from the published frame and its coin freeze policy.
+  /// Address usage from the published snapshot and its coin freeze policy.
   ///
   /// A transaction paying the same address more than once counts once.
   /// Liquid outputs and coins use their confidential addresses.
@@ -734,7 +737,7 @@ final class _Cell<T> implements Observed<T> {
   }
 }
 
-/// Package tests build handles over a fake frame source; not exported.
+/// Package tests build handles over a fake snapshot source; not exported.
 @visibleForTesting
 Wallet walletOver(
   WalletProjections projections,

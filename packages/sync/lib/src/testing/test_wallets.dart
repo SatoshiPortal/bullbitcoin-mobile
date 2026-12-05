@@ -7,7 +7,7 @@ import 'package:primitives/primitives.dart';
 
 import '../data/freeze_authority.dart';
 import '../data/write/spend/spend_writer.dart' show WalletSpender;
-import '../data/read/wallet_frame_mapper.dart';
+import '../data/read/wallet_snapshot_mapper.dart';
 import '../data/wallet_projections.dart';
 import '../domain/coin_freezes.dart';
 import '../domain/ports/freeze_store_port.dart';
@@ -45,8 +45,8 @@ Future<Wallet> testWallet({
     frameFailure: frameFailure,
     (_) async {
       if (beforeFirstFrame != null) await beforeFirstFrame();
-      return WalletFrame(
-        WalletFrameData(
+      return WalletSnapshot(
+        WalletSnapshotData(
           revision: revision,
           balances:
               balances ??
@@ -86,17 +86,17 @@ Future<Wallet> testWalletFromNative(Object native, {required WalletKey key}) {
   final revision = WalletRevision(key: key, generation: 0, revision: 0);
   return _wallet(key, (_) async {
     final data = switch (native) {
-      final bdk.Wallet wallet => bitcoinFrameData(wallet, revision),
-      final lwk.Wallet wallet => await liquidFrameData(wallet, revision),
+      final bdk.Wallet wallet => bitcoinSnapshotData(wallet, revision),
+      final lwk.Wallet wallet => await liquidSnapshotData(wallet, revision),
       _ => throw ArgumentError('Not a native wallet: ${native.runtimeType}'),
     };
-    return WalletFrame(data, stale: false);
+    return WalletSnapshot(data, stale: false);
   }, derive: native);
 }
 
 Future<Wallet> _wallet(
   WalletKey key,
-  Future<WalletFrame> Function(WalletKey) frame, {
+  Future<WalletSnapshot> Function(WalletKey) snapshot, {
   Object? derive,
   Set<Outpoint> frozen = const {},
   bool load = true,
@@ -106,7 +106,7 @@ Future<Wallet> _wallet(
   final projections = WalletProjections(
     revisions: _Revisions(key),
     changes: const Stream.empty(),
-    source: _Source(frame, derive, frameFailure),
+    source: _Source(snapshot, derive, frameFailure),
     freezes: FreezeAuthority(
       MemoryFreezeStore(frozen.map((o) => FrozenOutpoint(o, origin: key.id))),
     ),
@@ -141,20 +141,20 @@ final class _Revisions implements WalletRevisionReaderPort {
   Stream<WalletRevisionState> watch(WalletKey key) => const Stream.empty();
 }
 
-final class _Source implements FrameSource {
-  final Future<WalletFrame> Function(WalletKey) _frame;
+final class _Source implements SnapshotSource {
+  final Future<WalletSnapshot> Function(WalletKey) _snapshot;
   final Object? _native;
   final SyncFailure? Function()? _failure;
 
-  _Source(this._frame, this._native, this._failure);
+  _Source(this._snapshot, this._native, this._failure);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
   ) async {
     if (_failure?.call() case final failure?) return Err(failure);
-    return Ok((frame: current ?? await _frame(key), admitted: true));
+    return Ok((snapshot: current ?? await _snapshot(key), admitted: true));
   }
 
   @override

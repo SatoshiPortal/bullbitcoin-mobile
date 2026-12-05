@@ -19,7 +19,7 @@ import 'freeze_authority.dart';
 /// Everything one revision of a wallet publishes, mapped once from the native
 /// handle and reused for every status that revision is later published with.
 /// Never exported: consumers see projections of it.
-final class WalletFrameData {
+final class WalletSnapshotData {
   final WalletRevision revision;
   final Balances balances;
   final CoinList coins;
@@ -32,7 +32,7 @@ final class WalletFrameData {
   /// Null for Liquid, whose index LWK does not expose.
   final OwnershipIndex? ownership;
 
-  const WalletFrameData({
+  const WalletSnapshotData({
     required this.revision,
     required this.balances,
     required this.coins,
@@ -48,11 +48,11 @@ final class WalletFrameData {
 
 /// One publication: the mapped [data] of a revision and its status. A status
 /// change at the same revision keeps the same data.
-final class WalletFrame {
-  final WalletFrameData data;
+final class WalletSnapshot {
+  final WalletSnapshotData data;
   final bool stale;
 
-  const WalletFrame(this.data, {required this.stale});
+  const WalletSnapshot(this.data, {required this.stale});
 
   WalletRevision get revision => data.revision;
   Balances get balances => data.balances;
@@ -62,18 +62,18 @@ final class WalletFrame {
   OwnershipIndex? get ownership => data.ownership;
 }
 
-/// A loaded frame and whether the reader admitted it as the committed
+/// A loaded snapshot and whether the reader admitted it as the committed
 /// revision. A cache served while the writer held the wallet is not admitted.
-typedef LoadedFrame = ({WalletFrame frame, bool admitted});
+typedef LoadedSnapshot = ({WalletSnapshot snapshot, bool admitted});
 
 /// Hydrates and maps a wallet without network access. Implementations reuse
 /// [current]'s data when its revision is unchanged, so a revision is mapped
 /// at most once; they return [current] itself when its staleness is
 /// unchanged too.
-abstract interface class FrameSource {
-  Future<Result<LoadedFrame, SyncFailure>> load(
+abstract interface class SnapshotSource {
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
   );
 
   Future<Result<DerivedAddress, SyncFailure>> derive(
@@ -83,11 +83,11 @@ abstract interface class FrameSource {
   );
 }
 
-/// A source whose frame mapping can be performed against an exact catalogue.
-abstract interface class CatalogueFrameSource implements FrameSource {
-  Future<Result<LoadedFrame, SyncFailure>> loadFrom(
+/// A source whose snapshot mapping can be performed against an exact catalogue.
+abstract interface class CatalogueSnapshotSource implements SnapshotSource {
+  Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
     WalletKey key,
-    WalletFrame? current,
+    WalletSnapshot? current,
     WalletCatalogPort catalog,
   );
 }
@@ -97,17 +97,17 @@ bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp b) =>
 
 /// The published values of every wallet in this isolate.
 ///
-/// A slot holds one immutable frame. Publication builds the whole frame, then
+/// A slot holds one immutable snapshot. Publication builds the whole snapshot, then
 /// assigns the slot's pointer once, then notifies: every `now` read without
-/// an await in between sees the same frame.
+/// an await in between sees the same snapshot.
 ///
 /// Who republishes after a commit made elsewhere: the revision reader emits on
 /// [changes] whenever a read finds a new state, and the foreground calls it
 /// after every worker outcome (`WalletNativeRuntime.refresh`). A change for a
-/// wallet that has a frame or subscribers schedules a reload here.
+/// wallet that has a snapshot or subscribers schedules a reload here.
 final class WalletProjections {
   final WalletRevisionReaderPort _revisions;
-  final FrameSource _source;
+  final SnapshotSource _source;
   final FreezePolicy freezes;
   final _slots = <WalletKey, _Slot>{};
   final WalletCatalogueSignal? catalogueSignal;
@@ -178,25 +178,25 @@ final class WalletProjections {
     return read;
   }
 
-  /// Loads the frame at the latest committed revision, without network.
+  /// Loads the snapshot at the latest committed revision, without network.
   /// Calls for one wallet run one after the other.
   Future<Result<WalletRevision, SyncFailure>> load(
     WalletKey key,
     int generation, {
     WalletCatalogueStamp? catalogue,
   }) async => switch (await _enqueue(key, generation, catalogue: catalogue)) {
-    Ok(:final value) => Ok(value.frame.revision),
+    Ok(:final value) => Ok(value.snapshot.revision),
     Err(:final failure) => Err(failure),
   };
 
-  /// Repairs [key]'s published frame after work that may have moved the
+  /// Repairs [key]'s published snapshot after work that may have moved the
   /// committed revision without publishing it — typically a sync worker
   /// returning.
   ///
   /// A same-stamp resolution reproduces the state already published, so the
   /// revision stream stays silent. A load that races with such a resolution
   /// also requests a refresh when it publishes a fallback. Only a source
-  /// read can restore `ready`; metadata alone does not promote a frame.
+  /// read can restore `ready`; metadata alone does not promote a snapshot.
   ///
   /// The pass runs after the work already queued for [key]. Requests made while
   /// it runs coalesce into one further pass of the same drain; every caller's
@@ -206,7 +206,7 @@ final class WalletProjections {
   Future<void> requestFrameRefresh(WalletKey key) {
     if (_closed) return Future.value();
     final slot = _slots[key];
-    // Nothing was ever published for this wallet here: a frame is only created
+    // Nothing was ever published for this wallet here: a snapshot is only created
     // by a load, so there is nothing to repair and no slot to create.
     if (slot == null) return Future.value();
     final catalogue = catalogueSignal?.capture();
@@ -242,7 +242,7 @@ final class WalletProjections {
       }
     } on Object {
       // A refresh serves a worker outcome after the fact: a failure here says
-      // nothing about the commit and must leave the published frame as it is.
+      // nothing about the commit and must leave the published snapshot as it is.
     } finally {
       slot.refreshing = false;
       slot.refreshRequest = null;
@@ -263,13 +263,13 @@ final class WalletProjections {
     if (!currentCatalogue()) return;
     final bound = catalogue == null ? null : bindCatalogue?.call(catalogue);
     if (catalogue != null && bound == null) return;
-    final frame = slot.frame;
-    // As on the revision stream: no frame and no one watching means no work.
-    if (frame == null && slot.listeners.isEmpty) return;
+    final snapshot = slot.snapshot;
+    // As on the revision stream: no snapshot and no one watching means no work.
+    if (snapshot == null && slot.listeners.isEmpty) return;
     final WalletRevisionState initial;
     switch (await _revisions.read(key)) {
       case Err():
-        // An unreadable or missing record proves nothing about the frame.
+        // An unreadable or missing record proves nothing about the snapshot.
         return;
       case Ok(:final value):
         initial = value;
@@ -283,37 +283,37 @@ final class WalletProjections {
     if (initial.lifecycle != WalletLifecycle.active) return;
     // The committed state is the one already published: nothing to repair.
     // Same predicate as the revision stream.
-    if (frame != null &&
-        frame.revision == initial.stamp &&
-        frame.stale == initial.syncFailed) {
+    if (snapshot != null &&
+        snapshot.revision == initial.stamp &&
+        snapshot.stale == initial.syncFailed) {
       return;
     }
     final epoch = slot.epoch;
-    final LoadedFrame loaded;
+    final LoadedSnapshot loaded;
     final current =
-        catalogue == null || _sameCatalogue(slot.frameCatalogue, catalogue)
-        ? frame
+        catalogue == null || _sameCatalogue(slot.snapshotCatalogue, catalogue)
+        ? snapshot
         : null;
     final source = _source;
-    switch (bound != null && source is CatalogueFrameSource
+    switch (bound != null && source is CatalogueSnapshotSource
         ? await source.loadFrom(key, current, bound)
         : await source.load(key, current)) {
       case Err():
         // Busy or failed reads are not evidence that the commit changed, and
-        // never invalidate or clear the frame already published.
+        // never invalidate or clear the snapshot already published.
         return;
       case Ok(:final value):
         loaded = value;
     }
     if (!currentCatalogue()) return;
     // A cache served while a writer held the wallet proves nothing, and a
-    // frame for another generation is not this wallet's revision.
+    // snapshot for another generation is not this wallet's revision.
     if (!loaded.admitted ||
-        loaded.frame.revision.key != key ||
-        loaded.frame.revision.generation != initial.stamp.generation) {
+        loaded.snapshot.revision.key != key ||
+        loaded.snapshot.revision.generation != initial.stamp.generation) {
       return;
     }
-    final next = loaded.frame;
+    final next = loaded.snapshot;
     final WalletRevisionState committed;
     switch (await _revisions.read(key)) {
       case Err():
@@ -329,11 +329,11 @@ final class WalletProjections {
         slot.epoch != epoch) {
       return;
     }
-    slot.frameCatalogue = catalogue;
-    if (!identical(next, slot.frame)) _publish(key, slot, next);
+    slot.snapshotCatalogue = catalogue;
+    if (!identical(next, slot.snapshot)) _publish(key, slot, next);
   }
 
-  Future<Result<({WalletFrame frame, bool exact}), SyncFailure>> _enqueue(
+  Future<Result<({WalletSnapshot snapshot, bool exact}), SyncFailure>> _enqueue(
     WalletKey key,
     int generation, {
     WalletCatalogueStamp? catalogue,
@@ -353,7 +353,7 @@ final class WalletProjections {
     return run;
   }
 
-  Future<Result<({WalletFrame frame, bool exact}), SyncFailure>> _load(
+  Future<Result<({WalletSnapshot snapshot, bool exact}), SyncFailure>> _load(
     WalletKey key,
     _Slot slot,
     int generation,
@@ -383,26 +383,26 @@ final class WalletProjections {
         }
         initial = value;
     }
-    final prior = slot.frame;
+    final prior = slot.snapshot;
     final current =
         prior?.revision.generation == generation &&
             (catalogue == null ||
-                _sameCatalogue(slot.frameCatalogue, catalogue))
+                _sameCatalogue(slot.snapshotCatalogue, catalogue))
         ? prior
         : null;
     final source = _source;
-    Result<LoadedFrame, SyncFailure> result;
+    Result<LoadedSnapshot, SyncFailure> result;
     if (current != null &&
         initial.lifecycle == WalletLifecycle.pendingWrite &&
         admitSyncFrame?.call(current.revision) == true) {
-      // A sync does not invalidate the last complete frame. Avoid reopening
+      // A sync does not invalidate the last complete snapshot. Avoid reopening
       // native storage, even when this reader has no cached native handle.
-      result = Ok<LoadedFrame, SyncFailure>((
-        frame: _stale(current),
+      result = Ok<LoadedSnapshot, SyncFailure>((
+        snapshot: _stale(current),
         admitted: false,
       ));
     } else {
-      result = bound != null && source is CatalogueFrameSource
+      result = bound != null && source is CatalogueSnapshotSource
           ? await source.loadFrom(key, current, bound)
           : await source.load(key, current);
     }
@@ -412,8 +412,8 @@ final class WalletProjections {
     if (result case Err(failure: SyncBusyFailure())
         when current != null &&
             admitSyncFrame?.call(current.revision) == true) {
-      result = Ok<LoadedFrame, SyncFailure>((
-        frame: _stale(current),
+      result = Ok<LoadedSnapshot, SyncFailure>((
+        snapshot: _stale(current),
         admitted: false,
       ));
     }
@@ -421,13 +421,13 @@ final class WalletProjections {
       case Err(:final failure):
         _fail(key, slot, failure, invalidating: failure is! SyncBusyFailure);
         return Err(failure);
-      case Ok(value: (:final frame, :final admitted)):
+      case Ok(value: (:final snapshot, :final admitted)):
         // Exact only when the reader admitted this revision and it is still
         // the committed one once the load is over: a witness read before the
         // load would accept a cache the writer has since moved past.
         final settled = await _revisions.read(key);
         if (!currentCatalogue()) return const Err(SyncClosedFailure());
-        // A write barrier, delete or re-import may have retired the frame
+        // A write barrier, delete or re-import may have retired the snapshot
         // after this mapping started.
         if (slot.epoch != epoch) {
           return Err(slot.failure ?? const SyncNotFoundFailure());
@@ -439,36 +439,39 @@ final class WalletProjections {
             return Err(failure);
           case Ok(:final value)
               when value.lifecycle == WalletLifecycle.deleted ||
-                  value.stamp.generation != frame.revision.generation:
+                  value.stamp.generation != snapshot.revision.generation:
             _fail(key, slot, const SyncNotFoundFailure());
             return const Err(SyncNotFoundFailure());
           case Ok(:final value):
             committed = value;
         }
         final reusedCurrent =
-            current != null && identical(current.data, frame.data);
+            current != null && identical(current.data, snapshot.data);
         // A source may return its stale cache for any writer intent. Only a
-        // sync at this exact stamp may keep an already catalogue-valid frame;
+        // sync at this exact stamp may keep an already catalogue-valid snapshot;
         // repair, receive and every other pending write invalidate it.
         final pending = committed.lifecycle == WalletLifecycle.pendingWrite;
         if (pending &&
-            !(reusedCurrent && admitSyncFrame?.call(frame.revision) == true)) {
+            !(reusedCurrent &&
+                admitSyncFrame?.call(snapshot.revision) == true)) {
           _fail(key, slot, const SyncBusyFailure());
           return const Err(SyncBusyFailure());
         }
         final exact =
             admitted &&
-            frame.revision.key == key &&
-            frame.revision.generation == generation &&
+            snapshot.revision.key == key &&
+            snapshot.revision.generation == generation &&
             committed.lifecycle == WalletLifecycle.active &&
-            committed.stamp == frame.revision;
-        slot.frameCatalogue = exact
+            committed.stamp == snapshot.revision;
+        slot.snapshotCatalogue = exact
             ? catalogue
             : reusedCurrent
-            ? slot.frameCatalogue
+            ? slot.snapshotCatalogue
             : null;
-        final published = pending ? _stale(frame) : frame;
-        if (!identical(published, slot.frame)) _publish(key, slot, published);
+        final published = pending ? _stale(snapshot) : snapshot;
+        if (!identical(published, slot.snapshot)) {
+          _publish(key, slot, published);
+        }
         if (!admitted &&
             reusedCurrent &&
             published.stale &&
@@ -480,39 +483,39 @@ final class WalletProjections {
           // without awaiting work that must run after this load.
           unawaited(_queueFrameRefresh(key, slot, catalogue));
         }
-        if (frame.revision.generation != generation) {
+        if (snapshot.revision.generation != generation) {
           return const Err(SyncNotFoundFailure());
         }
-        return Ok((frame: published, exact: exact));
+        return Ok((snapshot: published, exact: exact));
     }
   }
 
-  WalletFrame _stale(WalletFrame frame) =>
-      frame.stale ? frame : WalletFrame(frame.data, stale: true);
+  WalletSnapshot _stale(WalletSnapshot snapshot) =>
+      snapshot.stale ? snapshot : WalletSnapshot(snapshot.data, stale: true);
 
-  /// Loads, then returns the frame only if the reader admitted it and it was
+  /// Loads, then returns the snapshot only if the reader admitted it and it was
   /// still the committed revision at the end of the load.
-  Future<Result<WalletFrame, SyncFailure>> exact(
+  Future<Result<WalletSnapshot, SyncFailure>> exact(
     WalletKey key,
     int generation,
   ) async => switch (await _enqueue(key, generation)) {
     // A busy writer can make the reader serve an older revision, or only its
     // cache: protocol decisions must not rely on either.
-    Ok(value: (:final frame, exact: true)) => Ok(frame),
+    Ok(value: (:final snapshot, exact: true)) => Ok(snapshot),
     Ok() => const Err(SyncBusyFailure()),
     Err(:final failure) => Err(failure),
   };
 
-  void _publish(WalletKey key, _Slot slot, WalletFrame frame) {
-    final generation = frame.revision.generation;
-    if (slot.frame?.revision.generation != generation) {
+  void _publish(WalletKey key, _Slot slot, WalletSnapshot snapshot) {
+    final generation = snapshot.revision.generation;
+    if (slot.snapshot?.revision.generation != generation) {
       slot.derived.clear();
       slot.deriveFailures.clear();
     }
-    slot.frame = frame;
+    slot.snapshot = snapshot;
     slot.failure = null;
     slot.notify();
-    // Serve the addresses requested before this generation had a frame.
+    // Serve the addresses requested before this generation had a snapshot.
     slot.requested.removeWhere((request) => request.$1 < generation);
     for (final (requested, keychain, index) in slot.requested.toList()) {
       if (requested == generation) _derive(key, generation, keychain, index);
@@ -526,8 +529,8 @@ final class WalletProjections {
     bool invalidating = true,
   }) {
     if (invalidating) slot.epoch++;
-    slot.frame = null;
-    slot.frameCatalogue = null;
+    slot.snapshot = null;
+    slot.snapshotCatalogue = null;
     slot.failure = failure;
     slot.derived.clear();
     slot.deriveFailures.clear();
@@ -539,8 +542,9 @@ final class WalletProjections {
   bool discardBlockedFrame(WalletKey key) {
     final slot = _slots[key];
     if (_closed || slot == null) return false;
-    final frame = slot.frame;
-    if (frame != null && blocksPublishedFrame?.call(frame.revision) == true) {
+    final snapshot = slot.snapshot;
+    if (snapshot != null &&
+        blocksPublishedFrame?.call(snapshot.revision) == true) {
       _fail(key, slot, const SyncBusyFailure());
       return true;
     }
@@ -559,11 +563,11 @@ final class WalletProjections {
       discardBlockedFrame(key);
       return;
     }
-    final frame = slot.frame;
-    if (frame == null && slot.listeners.isEmpty) return;
-    if (frame != null &&
-        frame.revision == state.stamp &&
-        frame.stale == state.syncFailed) {
+    final snapshot = slot.snapshot;
+    if (snapshot == null && slot.listeners.isEmpty) return;
+    if (snapshot != null &&
+        snapshot.revision == state.stamp &&
+        snapshot.stale == state.syncFailed) {
       return;
     }
     unawaited(load(key, state.stamp.generation));
@@ -575,14 +579,14 @@ final class WalletProjections {
     if (_closed ||
         slot.derived.containsKey(id) ||
         slot.deriving.contains(id) ||
-        slot.frame?.revision.generation != generation) {
+        slot.snapshot?.revision.generation != generation) {
       return;
     }
     slot.deriving.add(id);
     unawaited(
       _trackRead(_source.derive(key, keychain, index)).then((result) {
         slot.deriving.remove(id);
-        if (_closed || slot.frame?.revision.generation != generation) return;
+        if (_closed || slot.snapshot?.revision.generation != generation) return;
         switch (result) {
           case Ok(:final value):
             slot.derived[id] = value;
@@ -594,27 +598,27 @@ final class WalletProjections {
     );
   }
 
-  /// A projection of [key]'s frame for a handle of [generation].
+  /// A projection of [key]'s snapshot for a handle of [generation].
   Observed<WalletValue<D>> observe<D extends Object>(
     WalletKey key,
     int generation,
-    D? Function(WalletFrame) select, {
+    D? Function(WalletSnapshot) select, {
     SyncFailure absent = const SyncUnsupportedNetworkFailure(),
-  }) => _Projection<D>(this, _slot(key), generation, (frame, slot) {
-    final data = select(frame);
+  }) => _Projection<D>(this, _slot(key), generation, (snapshot, slot) {
+    final data = select(snapshot);
     return data == null ? Err(absent) : Ok(data);
   });
 
   /// [key]'s coins with the freezes applied. Unavailable, never unfrozen,
   /// while the freezes are not known.
   Observed<WalletCoins> coins(WalletKey key, int generation) =>
-      _Projection<CoinList>(this, _slot(key), generation, (frame, slot) {
-        final snapshot = freezes.snapshot;
-        if (snapshot == null) {
+      _Projection<CoinList>(this, _slot(key), generation, (snapshot, slot) {
+        final freezeSnapshot = freezes.snapshot;
+        if (freezeSnapshot == null) {
           final failure = freezes.failure;
           return failure == null ? null : Err(failure);
         }
-        return Ok(slot.frozenCoins(frame.data, snapshot));
+        return Ok(slot.frozenCoins(snapshot.data, freezeSnapshot));
       }, onDemand: freezes.demand);
 
   Observed<WalletAddressAt> addressAt(
@@ -625,7 +629,7 @@ final class WalletProjections {
   ) {
     void schedule() {
       // Remembered, so a request made before the first load is served once
-      // a frame is published, without a hydration per subscriber.
+      // a snapshot is published, without a hydration per subscriber.
       _slot(key).requested.add((generation, keychain, index));
       _derive(key, generation, keychain, index);
     }
@@ -634,9 +638,9 @@ final class WalletProjections {
       this,
       _slot(key),
       generation,
-      (frame, slot) {
+      (snapshot, slot) {
         final known =
-            frame.addresses.at(index, keychain) ??
+            snapshot.addresses.at(index, keychain) ??
             slot.derived[(keychain, index)];
         if (known != null) return Ok(known);
         final failure = slot.deriveFailures[(keychain, index)];
@@ -653,8 +657,8 @@ final class WalletProjections {
     int generation, {
     Uint8List? script,
     Outpoint? outpoint,
-  }) => observe<Ownership>(key, generation, (frame) {
-    final index = frame.ownership;
+  }) => observe<Ownership>(key, generation, (snapshot) {
+    final index = snapshot.ownership;
     if (index == null) return null;
     return Ownership(
       (script != null && index.ownsScript(script)) ||
@@ -662,7 +666,7 @@ final class WalletProjections {
     );
   });
 
-  WalletFrame? frameOf(WalletKey key) => _slots[key]?.frame;
+  WalletSnapshot? snapshotOf(WalletKey key) => _slots[key]?.snapshot;
 
   Future<void> close() => _closing ??= _close();
 
@@ -683,15 +687,15 @@ final class WalletProjections {
 }
 
 final class _Slot {
-  WalletFrame? frame;
-  WalletCatalogueStamp? frameCatalogue;
+  WalletSnapshot? snapshot;
+  WalletCatalogueStamp? snapshotCatalogue;
 
   /// Advanced by every invalidation; a load publishes only if it is unchanged.
   int epoch = 0;
   SyncFailure? failure;
   Future<void> tail = Future.value();
 
-  /// A frame refresh in flight for this wallet and its latest queued request.
+  /// A snapshot refresh in flight for this wallet and its latest queued request.
   /// [refreshSettled] is the pending drain every waiter shares.
   bool refreshing = false;
   ({WalletCatalogueStamp? catalogue})? refreshRequest;
@@ -701,13 +705,13 @@ final class _Slot {
   final deriving = <(Keychain, int)>{};
 
   /// Addresses requested by generation, derived once that generation has a
-  /// published frame.
+  /// published snapshot.
   final requested = <(int, Keychain, int)>{};
   final listeners = <_Listener>{};
-  (WalletFrameData, PolicyRevision, CoinList)? _frozen;
+  (WalletSnapshotData, PolicyRevision, CoinList)? _frozen;
 
   /// [data]'s coins with [snapshot] applied, built once per pair.
-  CoinList frozenCoins(WalletFrameData data, FreezeSnapshot snapshot) {
+  CoinList frozenCoins(WalletSnapshotData data, FreezeSnapshot snapshot) {
     final memo = _frozen;
     if (memo != null &&
         identical(memo.$1, data) &&
@@ -738,13 +742,13 @@ abstract interface class _Listener {
   void close();
 }
 
-/// Reads a slot's current frame. `now` is a pure projection; [onDemand] runs
+/// Reads a slot's current snapshot. `now` is a pure projection; [onDemand] runs
 /// when a value is requested and only schedules work, never inline.
 final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
   final WalletProjections _owner;
   final _Slot _slot;
   final int _generation;
-  final Result<D, SyncFailure>? Function(WalletFrame, _Slot) _select;
+  final Result<D, SyncFailure>? Function(WalletSnapshot, _Slot) _select;
   final void Function()? _onDemand;
 
   _Projection(
@@ -758,31 +762,31 @@ final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
   @override
   WalletValue<D> get now {
     if (_owner.isClosed) return WalletValue<D>.closed();
-    final frame = _slot.frame;
-    if (frame == null) {
+    final snapshot = _slot.snapshot;
+    if (snapshot == null) {
       final failure = _slot.failure;
       return failure == null
           ? WalletValue<D>.notLoaded()
           : WalletValue<D>.unavailable(failure);
     }
-    if (frame.revision.generation != _generation) {
+    if (snapshot.revision.generation != _generation) {
       // A handle never follows a delete or a re-import.
       return WalletValue<D>.unavailable(
         const SyncNotFoundFailure(),
-        frame.revision,
+        snapshot.revision,
       );
     }
-    return switch (_select(frame, _slot)) {
+    return switch (_select(snapshot, _slot)) {
       null => WalletValue<D>.notLoaded(),
       Err(:final failure) => WalletValue<D>.unavailable(
         failure,
-        frame.revision,
+        snapshot.revision,
       ),
-      Ok(:final value) when frame.stale => WalletValue<D>.stale(
+      Ok(:final value) when snapshot.stale => WalletValue<D>.stale(
         value,
-        frame.revision,
+        snapshot.revision,
       ),
-      Ok(:final value) => WalletValue<D>.ready(value, frame.revision),
+      Ok(:final value) => WalletValue<D>.ready(value, snapshot.revision),
     };
   }
 

@@ -1,13 +1,13 @@
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/read/wallet_frame_mapper.dart';
+import 'package:sync/src/data/read/wallet_snapshot_mapper.dart';
 import 'package:sync/sync.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a Bitcoin frame covers revealed addresses and the lookahead', () {
+  test('a Bitcoin snapshot covers revealed addresses and the lookahead', () {
     // Published BIP39 test vector; no application key material.
     final mnemonic = bdk.Mnemonic.fromString(
       mnemonic:
@@ -54,20 +54,20 @@ void main() {
     final key = WalletKey(id: 'mapper', network: BitcoinNetwork.testnet);
     final revision = WalletRevision(key: key, generation: 0, revision: 3);
 
-    final frame = bitcoinFrameData(wallet, revision);
+    final snapshot = bitcoinSnapshotData(wallet, revision);
 
-    expect(frame.revision, revision);
-    expect(frame.balances.totalSat, BigInt.zero);
-    expect(frame.coins, isEmpty);
-    expect(frame.transactions, isEmpty);
-    expect(frame.addresses.receiveIndex, 2);
-    expect(frame.addresses.changeIndex, -1);
+    expect(snapshot.revision, revision);
+    expect(snapshot.balances.totalSat, BigInt.zero);
+    expect(snapshot.coins, isEmpty);
+    expect(snapshot.transactions, isEmpty);
+    expect(snapshot.addresses.receiveIndex, 2);
+    expect(snapshot.addresses.changeIndex, -1);
     // BIP84 testnet vector, first receive address.
     expect(
-      frame.addresses.receive.first.address,
+      snapshot.addresses.receive.first.address,
       'tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl',
     );
-    final index = frame.ownership;
+    final index = snapshot.ownership;
     expect(index, isNotNull);
     if (index == null) return;
     bool owns(bdk.KeychainKind keychain, int i) {
