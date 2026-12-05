@@ -21,7 +21,7 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
         payjoinSender: host.payjoinSender(),
         payjoinSessions: host.payjoinSessions(),
         labels: host.labels(),
-        coins: walletCoinsOf(host.inventory(), host.native()),
+        coins: walletCoinsOf(host.inventory(), host.native().loadWallet),
       );
       return SellFlowBloc(
         calls: (session) => sellFlowCallsOf(exchange, session, wallets),

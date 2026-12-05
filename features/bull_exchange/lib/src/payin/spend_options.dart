@@ -521,6 +521,8 @@ SpendChoice spendOptionsChosen(SpendOptionsState state) => switch (state) {
   SpendOptionsNone() => const SpendChosen(null),
   SpendOptionsFixed(:final options) => SpendChosen(options),
   SpendFeesLoading() || SpendFeesUnavailable() => const SpendNotChosen(),
+  SpendOptionsReady(coins: SpendCoinsUnavailable() || SpendCoinsLoading()) =>
+    const SpendNotChosen(),
   final SpendOptionsReady ready => switch (ready.selectedFee) {
     final fee? => SpendChosen(
       PayinSpendOptions(
@@ -750,17 +752,28 @@ SpendOptionsNext _ready(SpendOptionsReady state, SpendOptionsEvent event) {
       if (state.coins is! SpendCoinsLoading) {
         return SpendOptionsNext.stay(state);
       }
+      if (coins == null) {
+        return SpendOptionsNext(
+          state.copyWith(
+            coins: const SpendCoinsUnavailable(),
+            selected: const [],
+            previews: BitcoinFeePreviewCache.empty,
+            epoch: state.epoch + 1,
+          ),
+        );
+      }
       return SpendOptionsNext(
         state.copyWith(
-          coins: coins == null
-              ? const SpendCoinsUnavailable()
-              : SpendCoinsLoaded([
-                  for (final coin in coins)
-                    if (!coin.frozen) coin,
-                ]),
+          coins: SpendCoinsLoaded([
+            for (final coin in coins)
+              if (!coin.frozen) coin,
+          ]),
         ),
       );
     case SpendCoinsPicked(:final coins):
+      if (state.coins is SpendCoinsUnavailable) {
+        return SpendOptionsNext.stay(state);
+      }
       if (_outpoints(coins) == _outpoints(state.selected)) {
         return SpendOptionsNext.stay(state);
       }

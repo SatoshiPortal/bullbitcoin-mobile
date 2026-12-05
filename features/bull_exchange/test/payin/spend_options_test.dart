@@ -426,5 +426,22 @@ void main() {
         [const SpendLoadCoins('w1')],
       );
     });
+
+    test(
+      'unknown candidates invalidate the selected payin and its preview',
+      () {
+        final loading = _coinsLoading.copyWith(
+          selected: [_coin],
+          previews: const BitcoinFeePreviewCache(fastest: _slot),
+        );
+        final failed =
+            _apply(loading, const SpendCoinsRead(null)) as SpendOptionsReady;
+        expect(failed.coins, const SpendCoinsUnavailable());
+        expect(failed.selected, isEmpty);
+        expect(failed.previews, BitcoinFeePreviewCache.empty);
+        expect(spendOptionsChosen(failed), isA<SpendNotChosen>());
+        expect(_apply(failed, SpendCoinsPicked([_coin])), same(failed));
+      },
+    );
   });
 }

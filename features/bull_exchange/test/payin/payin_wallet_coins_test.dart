@@ -7,6 +7,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart' show testWallet;
 
 import '../../../../test/core_test/wallet/support/sync_spend_fixture.dart';
 import '../../../../test/core_test/wallet/support/wallet_model.dart';
@@ -27,40 +28,47 @@ void main() {
     internalDescriptor: 'wpkh($_xpub/1/*)',
   );
 
-  for (final closeBeforeLoad in [false, true]) {
-    test(
-      closeBeforeLoad
-          ? 'payin does not treat a failed cold load as an empty list'
-          : 'payin loads a cold wallet before reading candidates',
-      () async {
-        final directory = await Directory.systemTemp.createTemp('payin-coins-');
-        addTearDown(() => directory.delete(recursive: true));
-        final fixture = await SyncSpendFixture.open(directory.path, model);
-        addTearDown(fixture.close);
-        final inventory = _Inventory();
-        when(() => inventory.readWallet(model.id)).thenAnswer(
-          (_) async => Ok(
-            walletRegistrationForTesting(
-              id: model.id,
-              network: model.network,
-              signer: WalletSigner.local,
-            ),
+  for (final mode in ['ready', 'closed', 'unknown policy']) {
+    test('payin distinguishes a known empty partition from $mode', () async {
+      final directory = await Directory.systemTemp.createTemp('payin-coins-');
+      addTearDown(() => directory.delete(recursive: true));
+      final fixture = await SyncSpendFixture.open(directory.path, model);
+      addTearDown(fixture.close);
+      final inventory = _Inventory();
+      when(() => inventory.readWallet(model.id)).thenAnswer(
+        (_) async => Ok(
+          walletRegistrationForTesting(
+            id: model.id,
+            network: model.network,
+            signer: WalletSigner.local,
           ),
-        );
-        final wallet = await fixture.wallet(model.id);
-        expect(wallet.coins.spendable.now.status, ValueStatus.notLoaded);
-        if (closeBeforeLoad) await fixture.close();
-        final candidates = await walletCoinsOf(inventory, fixture.runtime)(
-          model.id,
-        );
-        if (closeBeforeLoad) {
-          expect(candidates, isNull);
-          expect(wallet.coins.spendable.now.status, ValueStatus.closed);
-        } else {
+        ),
+      );
+      final wallet = await fixture.wallet(model.id);
+      expect(wallet.snapshot, isNull);
+      if (mode == 'closed') await fixture.close();
+      final candidates = await walletCoinsOf(
+        inventory,
+        mode == 'unknown policy'
+            ? (key) async => Ok(
+                await testWallet(
+                  key: key,
+                  freezeFailure: const SyncStorageFailure(),
+                ),
+              )
+            : fixture.runtime.loadWallet,
+      )(model.id);
+      switch (mode) {
+        case 'ready':
           expect(candidates, isEmpty);
-          expect(wallet.coins.spendable.now.status, ValueStatus.ready);
-        }
-      },
-    );
+          expect(wallet.snapshot?.coins, isNotNull);
+        case 'closed':
+          expect(candidates, isNull);
+          expect(wallet.snapshot, isNull);
+        default:
+          expect(candidates, isNull);
+          expect(wallet.snapshot, isNull);
+      }
+    });
   }
 }
