@@ -2705,20 +2705,6 @@ void _appSetup(
         : _alpha(p.foreground, active ? 0.45 : .92 + .08 * decay);
     _line(c, edge, ink, active ? 1 : 1.5 + decay);
     if (failed) _cross(c, _archPoint((inner + outer) / 2, mid), p.failure, 5);
-    if ((active || failed) && n <= 24 && !global) {
-      final right = mid >= math.pi / 2;
-      final a = _archPoint(outer + 4, mid), b = _archPoint(outer + 15, mid);
-      final tip = Offset((b.dx + (right ? 10 : -10)).clamp(22, 314), b.dy);
-      _trace(c, [a, b, tip], moving ? _out(e / .16) : 1, structure, 1);
-      _text(
-        c,
-        (i + 1).toString().padLeft(2, '0'),
-        tip.translate(right ? 3 : -3, 4),
-        p.foreground,
-        size: 9,
-        align: right ? _Align.left : _Align.right,
-      );
-    }
     c.restore();
   }
   c.restore();
@@ -2750,11 +2736,10 @@ void _appSetup(
     _line(c, [...bob, bob.first], p.foreground, 1.4);
     c.restore();
   }
-  final focus = d.focusedIndex;
-  if (global || focus >= 0 && n > 24) {
+  if (global) {
     _text(
       c,
-      global ? s.label(0) : '${focus + 1} · ${d.owners[focus].label}',
+      s.label(0),
       const Offset(168, 458),
       p.foreground,
       align: _Align.center,
