@@ -329,9 +329,8 @@ final class WalletProjections {
         return _schedule(key, slot);
       }
       slot.coldPublication = null;
-      if (slot.listeners.isEmpty) return Future.value();
     }
-    if (slot.snapshot == null && slot.listeners.isEmpty) {
+    if (slot.snapshot == null && slot.listeners.isEmpty && slot.drain == null) {
       return Future.value();
     }
     slot.refreshRequested = true;
@@ -383,6 +382,8 @@ final class WalletProjections {
         if (restore != null) restore.ready = false;
         slot.refreshRequested = false;
         slot.loads.clear();
+        final coldUnobserved = slot.snapshot == null && slot.listeners.isEmpty;
+        final grant = coldUnobserved ? catalogueSignal?.capture()?.grant : null;
         try {
           await _rebuild(
             key,
@@ -401,6 +402,13 @@ final class WalletProjections {
             }
           }
           if (requests.isEmpty) Error.throwWithStackTrace(error, stack);
+        } finally {
+          // A signal accepted only because a cold drain was active cannot acquire authority from a later grant.
+          if (coldUnobserved &&
+              slot.listeners.isEmpty &&
+              !identical(grant, catalogueSignal?.capture()?.grant)) {
+            slot.refreshRequested = false;
+          }
         }
       }
     } finally {
@@ -984,7 +992,7 @@ final class WalletProjections {
     // notification never installs data or authorizes a rebuild at its stamp.
     final interested = slot.snapshot != null;
     _invalidateLifecycle(slot, state);
-    if (interested || slot.listeners.isNotEmpty) {
+    if (interested || slot.listeners.isNotEmpty || slot.drain != null) {
       slot.refreshRequested = true;
       unawaited(_schedule(key, slot));
     }
