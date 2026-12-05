@@ -62,11 +62,12 @@ class LoadSwapWalletsUsecase {
     return Ok(values);
   }
 
-  Future<BigInt?> _balance(WalletRegistration registration) async =>
-      switch (await sync.loadWallet(
-        WalletKey(id: registration.id, network: registration.network),
-      )) {
-        Ok(:final value) => value.balances.now.data?.totalSat,
-        Err() => null,
-      };
+  Future<BigInt?> _balance(WalletRegistration registration) async {
+    final key = WalletKey(id: registration.id, network: registration.network);
+    return switch (await sync.loadWallet(key)) {
+      Ok(:final value) when value.key == key =>
+        value.snapshot?.balances.totalSat,
+      _ => null,
+    };
+  }
 }
