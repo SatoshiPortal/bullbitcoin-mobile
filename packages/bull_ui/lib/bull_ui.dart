@@ -149,6 +149,7 @@ export 'src/theme/bull_ui_extensions.dart';
 // Chrome.
 export 'src/chrome/bull_scaffold.dart';
 export 'src/chrome/bull_selection_action_bar.dart';
+export 'src/chrome/bull_steps.dart';
 export 'src/chrome/bull_success_screen.dart';
 export 'src/chrome/bull_top_bar.dart';
 export 'src/chrome/bull_transaction_details_page.dart';
@@ -156,6 +157,7 @@ export 'src/chrome/bull_transaction_details_page.dart';
 // Buttons.
 export 'src/buttons/bull_advanced_options_link.dart'
     show BullAdvancedOptionsLink;
+export 'src/buttons/bull_action_dock.dart';
 export 'src/buttons/bull_button.dart';
 export 'src/buttons/bull_receive_send_buttons.dart';
 export 'src/buttons/bull_inline_buttons.dart';
@@ -242,6 +244,7 @@ export 'src/data_display/bull_settings_entry_item.dart';
 export 'src/data_display/bull_settings_entry_tile.dart';
 export 'src/data_display/bull_server_tile.dart';
 export 'src/data_display/bull_stat_tile.dart';
+export 'src/data_display/bull_status_line.dart';
 export 'src/data_display/bull_invoice_viewer.dart';
 export 'src/data_display/bull_transaction_viewer.dart';
 export 'src/data_display/bull_text.dart';
