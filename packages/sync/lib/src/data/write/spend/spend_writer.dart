@@ -647,7 +647,17 @@ final class SpendWriter implements WalletSpender {
         return const Err(SyncSpendRefusedFailure());
       }
       // Under the lease, before the queue the reservation is written in.
-      await _syncLocksBeforeGuard(key, generation, descriptor);
+      final reconciled = await _syncLocksBeforeGuard(
+        key,
+        generation,
+        descriptor,
+      );
+      // Reconciling locks can itself commit a new native revision. From here
+      // to persist(), the remaining checks only read under this same lease.
+      if (expectedRevision != null &&
+          reconciled.state.stamp != expectedRevision) {
+        return const Err(SyncNotFoundFailure());
+      }
       return await _freezes.guard<void>((frozen) async {
         final policy = await _policyWith(key, null, frozen);
         if (catalogueIsCurrent?.call() == false) {
