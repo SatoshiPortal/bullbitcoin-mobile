@@ -35,3 +35,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The catalogue must render with the app's own faces, or every typography
+  # review silently shows the Roboto fallback (widths, tracking and the
+  # condensed display roles all differ). `assets/fonts/` mirrors the app's
+  # copies in the repository root; screenshot and update both together.
+  fonts:
+    - family: Bebas Neue
+      fonts:
+        - asset: assets/fonts/BebasNeue-Regular.ttf
+    - family: Golos Text
+      fonts:
+        - asset: assets/fonts/GolosText.ttf
+        - asset: assets/fonts/GolosText.ttf
+          weight: 500
+        - asset: assets/fonts/GolosText.ttf
+          weight: 700
