@@ -9,6 +9,7 @@ import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sync/diagnostics.dart';
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
@@ -17,8 +18,12 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
+import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart' show MemoryFreezeStore;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -490,6 +495,62 @@ void main() {
     },
   );
 
+  test(
+    'final lease cleanup does not undo or silence a validated publication',
+    () async {
+      create();
+      final projections = WalletProjections(
+        freezes: FreezeAuthority(MemoryFreezeStore()),
+        revisions: revisions,
+        changes: const Stream.empty(),
+        source: NativeSnapshotSource(reader, _Catalog(descriptor)),
+      );
+      addTearDown(projections.close);
+      final wallet = walletOver(projections, descriptor.key, 0);
+      final published = Completer<WalletRevision?>();
+      final observation = wallet.balances.stream.listen((value) {
+        if (value.status == ValueStatus.ready && !published.isCompleted) {
+          published.complete(value.revision);
+        }
+      });
+      addTearDown(observation.cancel);
+
+      var releases = 0;
+      admission.afterRelease = () {
+        if (++releases >= 2) {
+          throw SqliteException(extendedResultCode: 10, message: 'fixture');
+        }
+      };
+      final stamp = revisions.state.stamp;
+      expect(
+        await wallet.load(),
+        isA<Ok<WalletRevision, SyncFailure>>().having(
+          (result) => result.value,
+          'revision',
+          stamp,
+        ),
+      );
+      expect(await published.future.timeout(const Duration(seconds: 3)), stamp);
+      expect(admission.active, isFalse);
+      expect(releases, 2);
+
+      readiness.initializedDescriptor = null;
+      expect(
+        await reader.publishUnderLease<void>(
+          descriptor,
+          stamp,
+          (_) => fail('Refused snapshot reached publication'),
+        ),
+        isA<Err<void, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncInvalidCatalogFailure>(),
+        ),
+      );
+      expect(admission.active, isFalse);
+    },
+  );
+
   test('lease releases even when unpublished native disposal throws', () async {
     create();
     reader = WalletSnapshotReader(
@@ -583,12 +644,18 @@ final class FakeAdmission implements ReadAdmissionPort {
   final FakeRevisions revisions;
   bool busy = false;
   bool active = false;
+  void Function()? afterRelease;
   FakeAdmission(this.revisions);
   @override
   Future<Result<ReadLease, SyncFailure>> acquire(WalletKey key) async {
     if (busy) return const Err(SyncBusyFailure());
     active = true;
-    return Ok(_FakeLease(revisions.state.stamp, () => active = false));
+    return Ok(
+      _FakeLease(revisions.state.stamp, () {
+        active = false;
+        afterRelease?.call();
+      }),
+    );
   }
 }
 
