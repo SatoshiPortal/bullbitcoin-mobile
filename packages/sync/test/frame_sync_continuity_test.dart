@@ -87,6 +87,7 @@ final class _CountedAdmission implements ReadAdmissionPort {
   int attempts = 0;
   int refusals = 0;
   Future<void> Function()? beforeBusyResult;
+  void Function()? afterAcquire;
 
   _CountedAdmission(this.delegate);
 
@@ -94,6 +95,11 @@ final class _CountedAdmission implements ReadAdmissionPort {
   Future<Result<ReadLease, SyncFailure>> acquire(WalletKey key) async {
     attempts++;
     final result = await delegate.acquire(key);
+    if (result is Ok) {
+      final acquired = afterAcquire;
+      afterAcquire = null;
+      acquired?.call();
+    }
     if (result case Err(failure: SyncBusyFailure())) {
       refusals++;
       final barrier = beforeBusyResult;
@@ -141,6 +147,12 @@ final class _ReadbackLabels implements FreezeStorePort {
 // The refusal, local release, revision read and readiness of a same-stamp
 // fence settle in microtasks. Cross one event boundary, not a time budget.
 Future<void> _flushPublication() => Future<void>(() {});
+
+final _busyLoad = isA<Err<WalletRevision, SyncFailure>>().having(
+  (result) => result.failure,
+  'failure',
+  isA<SyncBusyFailure>(),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -320,8 +332,32 @@ void main() {
     );
   }
 
-  for (final hold in ['reader', 'spend', 'refusal in flight', 'readback']) {
-    test('policy-only native fence wakes after $hold releases', () async {
+  Future<Result<WalletRevision, SyncFailure>> Function() loadOnPolicy(
+    Wallet wallet,
+    FreezeAuthority freezes,
+  ) {
+    Future<Result<WalletRevision, SyncFailure>>? load;
+    // FreezeAuthority delivers synchronously. Enqueue before the publication
+    // drain's microtask, not after awaiting the Labels operation.
+    addTearDown(freezes.changes.listen((_) => load ??= wallet.load()).cancel);
+    return () => load ?? fail('Labels did not enqueue a load');
+  }
+
+  for (final (explicit, hold) in [
+    for (final explicit in [false, true])
+      for (final hold in [
+        'reader',
+        'spend',
+        'refusal in flight',
+        'readback',
+        if (explicit) 'final fence in flight',
+      ])
+        (explicit, hold),
+  ]) {
+    final kind = explicit
+        ? 'coalesced explicit load'
+        : 'policy-only native fence';
+    test('$kind wakes after $hold releases', () async {
       final fixture = await policyFixture();
       final (
         :wallet,
@@ -348,6 +384,9 @@ void main() {
         expect(labels.rows.rows, {row});
       }
 
+      final explicitLoad = explicit ? loadOnPolicy(wallet, freezes) : null;
+      final atFinalFence = hold == 'final fence in flight';
+      final releaseBeforeBusy = hold == 'refusal in flight' || atFinalFence;
       late final Future<void> Function() release;
       if (hold == 'spend') {
         final entered = Completer<void>();
@@ -366,6 +405,19 @@ void main() {
           if (!leave.isCompleted) leave.complete();
           valueOf(await spend);
         };
+      } else if (atFinalFence) {
+        WriterLock? holder;
+        // Let the real hydration lease succeed, then take the same physical
+        // lock on its release, before the mapped candidate reaches the fence.
+        admission.afterAcquire = () {
+          expect(
+            WriterLock.watchLocalRelease(directory, key, () {
+              holder = valueOf(WriterLock.acquire(directory, key));
+            }),
+            isNotNull,
+          );
+        };
+        release = () async => holder?.release();
       } else {
         release = valueOf(await stores.reader.liquidAdmission.acquire(key))
             .release;
@@ -378,7 +430,7 @@ void main() {
       final returnBusy = Completer<void>();
       admission.beforeBusyResult = () async {
         refused.complete();
-        if (hold == 'refusal in flight') await returnBusy.future;
+        if (releaseBeforeBusy) await returnBusy.future;
       };
       addTearDown(() {
         if (!returnBusy.isCompleted) returnBusy.complete();
@@ -393,15 +445,21 @@ void main() {
       expect(wallet.snapshot, same(before));
       expect(seen.last, same(before));
       expect(admission.refusals, 1);
+      final requestsBeforeRelease = explicit ? 2 : 1;
+      expect(counted.hydrationRequests, requestsBeforeRelease);
 
-      if (hold == 'refusal in flight') {
+      if (releaseBeforeBusy) {
         // The exact SQLite refusal already happened. Release before the
         // fence can return Busy to the drain, not after it parks.
         await release();
         await _flushPublication();
         expect(wallet.snapshot, same(before));
         returnBusy.complete();
-      } else {
+      }
+      if (explicitLoad != null) {
+        expect(await explicitLoad(), _busyLoad);
+      }
+      if (!releaseBeforeBusy) {
         await projections.settlePublication(key);
         await _flushPublication();
         expect(admission.attempts, attempts + 1);
@@ -420,19 +478,26 @@ void main() {
         valueOf(await stores.revisions.read(key)).stamp,
         revisions.state.stamp,
       );
-      expect(counted.hydrationRequests, 1);
+      expect(counted.hydrationRequests, requestsBeforeRelease);
       expect(wallet.snapshot?.utxos, same(previous?.utxos));
       expect(seen.last?.coins?.frozen.single.outpoint, outpoint);
       expect(
         seen.map((value) => value?.coins?.frozen.length),
         hold == 'readback' ? [0, null, 1] : [0, 1],
       );
-      expect(admission.attempts, attempts + 2);
+      expect(admission.attempts, attempts + (atFinalFence ? 3 : 2));
     });
   }
 
-  for (final end in ['delete', 'generation', 'revoke', 'close']) {
-    test('policy-only native fence discards the parked wait on $end', () async {
+  for (final (explicit, end) in [
+    for (final explicit in [false, true])
+      for (final end in ['delete', 'generation', 'revoke', 'close'])
+        (explicit, end),
+  ]) {
+    final kind = explicit
+        ? 'coalesced explicit load'
+        : 'policy-only native fence';
+    test('$kind discards the parked wait on $end', () async {
       final fixture = await policyFixture(bound: end == 'revoke');
       final (
         :wallet,
@@ -450,8 +515,12 @@ void main() {
       addTearDown(wallet.snapshots.listen(seen.add).cancel);
       final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
       addTearDown(lease.release);
+      final explicitLoad = explicit ? loadOnPolicy(wallet, freezes) : null;
       valueOf(await freezes.freeze([FrozenOutpoint(outpoint, origin: key.id)]));
       await projections.settlePublication(key);
+      if (explicitLoad != null) {
+        expect(await explicitLoad(), _busyLoad);
+      }
       expect(admission.refusals, 1);
       switch (end) {
         case 'delete':
@@ -509,6 +578,72 @@ void main() {
     expect(seen.map((value) => value?.coins?.frozen.length), [0, 1]);
     expect(fixture.admission.attempts, attempts + 2);
     expect(fixture.catalog.hydrationRequests, 1);
+  });
+
+  test('parked policy lets later explicit loads run and publishes the latest Labels', () async {
+    final fixture = await policyFixture();
+    final wallet = fixture.wallet;
+    final key = wallet.key;
+    final before = wallet.snapshot;
+    final outpoint = before?.coins?.spendable.single.outpoint;
+    if (outpoint == null) fail('Expected funded native coin');
+    final row = FrozenOutpoint(outpoint, origin: key.id);
+    final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+    addTearDown(lease.release);
+    final seen = <WalletSnapshot?>[];
+    addTearDown(wallet.snapshots.listen(seen.add).cancel);
+    final attempts = fixture.admission.attempts;
+
+    final explicitLoad = loadOnPolicy(wallet, fixture.freezes);
+    valueOf(await fixture.freezes.freeze([row]));
+    expect(await explicitLoad(), _busyLoad);
+    await fixture.projections.settlePublication(key);
+    valueOf(await fixture.freezes.unfreeze([outpoint]));
+    await fixture.projections.settlePublication(key);
+    expect(await wallet.load(), _busyLoad);
+    expect(seen, [before]);
+    expect(fixture.admission.attempts, attempts + 2);
+
+    await lease.release();
+    await _flushPublication();
+    expect(seen.map((value) => value?.coins?.frozen.length), [0, 0]);
+    expect(seen.last?.coins?.spendable.single.outpoint, outpoint);
+    expect(fixture.admission.attempts, attempts + 3);
+    expect(fixture.catalog.hydrationRequests, 3);
+  });
+
+  test('parked policy does not reuse facts after a newer commit', () async {
+    final fixture = await policyFixture();
+    final wallet = fixture.wallet;
+    final key = wallet.key;
+    final before = wallet.snapshot;
+    final outpoint = before?.coins?.spendable.single.outpoint;
+    final store = writerStore;
+    if (outpoint == null || store == null) fail('Expected funded native store');
+    final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+    addTearDown(lease.release);
+    final explicitLoad = loadOnPolicy(wallet, fixture.freezes);
+    valueOf(
+      await fixture.freezes.freeze([FrozenOutpoint(outpoint, origin: key.id)]),
+    );
+    expect(await explicitLoad(), _busyLoad);
+    await fixture.projections.settlePublication(key);
+
+    final released = lease.release();
+    final writer = valueOf(WriterLock.acquire(directory, key));
+    try {
+      // Commit before the queued release notification reaches the drain.
+      store.begin(key, WriteIntent.sync);
+      fixture.revisions.state = store.finish(key);
+    } finally {
+      writer.release();
+    }
+    final loaded = wallet.load();
+    await released;
+    expect(valueOf(await loaded), fixture.revisions.state.stamp);
+    expect(wallet.snapshot?.utxos, isNot(same(before?.utxos)));
+    expect(wallet.snapshot?.coins?.frozen.single.outpoint, outpoint);
+    expect(fixture.catalog.hydrationRequests, 3);
   });
 
   Future<void> continuity({
