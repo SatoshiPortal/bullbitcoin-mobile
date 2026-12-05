@@ -188,9 +188,10 @@ final class _Publication {
 final class _LoadRequest {
   final int generation;
   final WalletCatalogueStamp? catalogue;
+  final bool restores;
   final settled = Completer<_LoadResult>();
 
-  _LoadRequest(this.generation, this.catalogue);
+  _LoadRequest(this.generation, this.catalogue, {required this.restores});
 }
 
 /// The published values of every wallet in this isolate.
@@ -241,6 +242,7 @@ final class WalletProjections {
       final catalogue = catalogueSignal?.capture();
       for (final entry in _slots.entries) {
         final slot = entry.value;
+        slot.discardColdPublicationOutside(catalogue);
         final wake = slot.publicationWake;
         if (wake != null && !_sameCatalogue(wake.catalogue, catalogue)) {
           slot.cancelPublicationWake();
@@ -304,7 +306,12 @@ final class WalletProjections {
     WalletKey key,
     int generation, {
     WalletCatalogueStamp? catalogue,
-  }) async => switch (await _enqueue(key, generation, catalogue: catalogue)) {
+  }) async => switch (await _enqueue(
+    key,
+    generation,
+    catalogue: catalogue,
+    restores: true,
+  )) {
     Ok(:final value) => Ok(value.snapshot.revision),
     Err(:final failure) => Err(failure),
   };
@@ -315,10 +322,16 @@ final class WalletProjections {
   Future<void> requestFrameRefresh(WalletKey key) {
     if (_closed) return Future.value();
     final slot = _slots[key];
-    if (slot == null ||
-        (slot.snapshot == null &&
-            slot.listeners.isEmpty &&
-            slot.drain == null)) {
+    if (slot == null) return Future.value();
+    if (slot.coldPublication case final demand?) {
+      if (_sameCatalogue(demand.catalogue, catalogueSignal?.capture())) {
+        demand.ready = true;
+        return _schedule(key, slot);
+      }
+      slot.coldPublication = null;
+      if (slot.listeners.isEmpty) return Future.value();
+    }
+    if (slot.snapshot == null && slot.listeners.isEmpty) {
       return Future.value();
     }
     slot.refreshRequested = true;
@@ -361,12 +374,24 @@ final class WalletProjections {
         final requests = slot.loads.toList();
         final wake = slot.publicationWake;
         final resume = wake?.ready == true ? wake : null;
-        if (!refresh && requests.isEmpty && resume == null) break;
+        final cold = slot.coldPublication;
+        final restore = cold?.ready == true ? cold : null;
+        if (!refresh && requests.isEmpty && resume == null && restore == null) {
+          break;
+        }
         if (resume != null) slot.cancelPublicationWake();
+        if (restore != null) restore.ready = false;
         slot.refreshRequested = false;
         slot.loads.clear();
         try {
-          await _rebuild(key, slot, requests, refresh: refresh, wake: resume);
+          await _rebuild(
+            key,
+            slot,
+            requests,
+            refresh: refresh,
+            wake: resume,
+            restore: restore,
+          );
         } on Object catch (error, stack) {
           // Programmer errors still reach explicit callers. An unexpected
           // failure in one pass cannot swallow requests queued during it.
@@ -387,7 +412,8 @@ final class WalletProjections {
         slot.loads.clear();
       } else if (slot.refreshRequested ||
           slot.loads.isNotEmpty ||
-          slot.publicationWake?.ready == true) {
+          slot.publicationWake?.ready == true ||
+          slot.coldPublication?.ready == true) {
         unawaited(_schedule(key, slot));
       }
     }
@@ -397,6 +423,7 @@ final class WalletProjections {
     WalletKey key,
     int generation, {
     WalletCatalogueStamp? catalogue,
+    bool restores = false,
   }) {
     if (_closed) return Future.value(const Err(SyncClosedFailure()));
     final signal = catalogueSignal;
@@ -405,7 +432,7 @@ final class WalletProjections {
       return Future.value(const Err(SyncClosedFailure()));
     }
     final slot = _slot(key);
-    final request = _LoadRequest(generation, stamp);
+    final request = _LoadRequest(generation, stamp, restores: restores);
     slot.loads.add(request);
     unawaited(_schedule(key, slot));
     return request.settled.future;
@@ -417,9 +444,11 @@ final class WalletProjections {
     List<_LoadRequest> requests, {
     required bool refresh,
     required _PublicationWake? wake,
+    required _ColdPublication? restore,
   }) async {
     _discardRevoked(slot);
     final catalogue = catalogueSignal?.capture();
+    slot.discardColdPublicationOutside(catalogue);
     final bound = catalogue == null ? null : bindCatalogue?.call(catalogue);
     final active = <_LoadRequest>[];
     for (final request in requests) {
@@ -432,11 +461,40 @@ final class WalletProjections {
     }
     final pendingWake =
         wake != null && _sameCatalogue(wake.catalogue, catalogue) ? wake : null;
-    if ((catalogueSignal != null && bound == null) ||
-        (!refresh && active.isEmpty && pendingWake == null)) {
+    final pendingRestore = identical(restore, slot.coldPublication)
+        ? restore
+        : null;
+    if (catalogueSignal != null && bound == null) {
+      slot.coldPublication = null;
+      return;
+    }
+    if (!refresh &&
+        active.isEmpty &&
+        pendingWake == null &&
+        pendingRestore == null) {
       return;
     }
 
+    void rememberColdPublication([int? generation]) {
+      if (slot.snapshot != null) return;
+      // Capture demand before reading: a writer can release before the failed attempt delivers Busy.
+      // The record does not schedule anything until an independent release or refresh arrives.
+      for (final request in active) {
+        if (!request.restores ||
+            (generation != null && generation != request.generation)) {
+          continue;
+        }
+        final pending = slot.coldPublication;
+        if (pending == null || pending.generation < request.generation) {
+          slot.coldPublication = _ColdPublication(
+            request.catalogue,
+            request.generation,
+          );
+        }
+      }
+    }
+
+    rememberColdPublication();
     void complete(_LoadResult result, {int? generation}) {
       for (final request in active) {
         if (request.settled.isCompleted) continue;
@@ -456,7 +514,9 @@ final class WalletProjections {
       // The catalogue can change while a cold first load has neither a
       // snapshot nor listeners. Keep that invalidation, without letting work
       // captured under a revoked grant follow a new grant.
-      if (identical(catalogueSignal?.capture()?.grant, catalogue.grant)) {
+      final latest = catalogueSignal?.capture();
+      slot.discardColdPublicationOutside(latest);
+      if (pendingRestore == null && identical(latest?.grant, catalogue.grant)) {
         slot.refreshRequested = true;
       }
       return false;
@@ -469,6 +529,7 @@ final class WalletProjections {
     }
     if (state case Err(:final failure)) {
       if (failure is SyncNotFoundFailure) _invalidate(slot, failure);
+      if (failure is! SyncBusyFailure) slot.coldPublication = null;
       complete(Err(failure));
       return;
     }
@@ -477,11 +538,20 @@ final class WalletProjections {
     final generation = initial.stamp.generation;
     if (initial.lifecycle == WalletLifecycle.deleted ||
         initial.stamp.key != key) {
+      slot.coldPublication = null;
       complete(const Err(SyncNotFoundFailure()));
       return;
     }
     final explicit = active.any((request) => request.generation == generation);
-    final resumed = pendingWake?.generation == generation;
+    if (slot.coldPublication case final cold?
+        when cold.generation != generation) {
+      slot.coldPublication = null;
+    }
+    if (explicit) rememberColdPublication(generation);
+    final resumed =
+        pendingWake?.generation == generation ||
+        (pendingRestore?.generation == generation &&
+            identical(slot.coldPublication, pendingRestore));
     if (!refresh && !explicit && !resumed) {
       complete(const Err(SyncNotFoundFailure()));
       return;
@@ -636,6 +706,7 @@ final class WalletProjections {
           !_samePolicy(slot.publication?.policy ?? policy, policy) ||
           slot.heldStale;
       slot.cancelPublicationWake();
+      slot.coldPublication = null;
       slot.publication = _Publication(
         snapshot,
         value,
@@ -717,8 +788,13 @@ final class WalletProjections {
       complete(const Err(SyncClosedFailure()));
       return;
     }
-    if (settled case Err(failure: SyncNotFoundFailure())) {
+    final missing = switch (settled) {
+      Err(failure: SyncNotFoundFailure()) => true,
+      _ => false,
+    };
+    if (missing) {
       slot.cancelPublicationWake();
+      slot.coldPublication = null;
     }
     final committed =
         witnessed ??
@@ -741,6 +817,7 @@ final class WalletProjections {
     }
     if (result case Err(:final failure)) {
       if (failure is SyncNotFoundFailure) slot.cancelPublicationWake();
+      if (failure is! SyncBusyFailure) slot.coldPublication = null;
       if (failure is SyncBusyFailure &&
           current != null &&
           admitSyncFrame?.call(current.revision) == true) {
@@ -832,6 +909,7 @@ final class WalletProjections {
 
   void _invalidate(_Slot slot, SyncFailure failure) {
     slot.cancelPublicationWake();
+    slot.coldPublication = null;
     slot.epoch++;
     slot.publication = null;
     slot.heldStale = false;
@@ -844,6 +922,12 @@ final class WalletProjections {
   void _invalidateLifecycle(_Slot slot, WalletRevisionState state) {
     final previous = slot.snapshot?.revision;
     final stamp = state.stamp;
+    final cold = slot.coldPublication;
+    if (cold != null &&
+        (state.lifecycle == WalletLifecycle.deleted ||
+            stamp.generation > cold.generation)) {
+      slot.coldPublication = null;
+    }
     final generation = previous?.generation ?? slot.publicationWake?.generation;
     if ((generation != null && stamp.generation > generation) ||
         (previous != null &&
@@ -900,7 +984,7 @@ final class WalletProjections {
     // notification never installs data or authorizes a rebuild at its stamp.
     final interested = slot.snapshot != null;
     _invalidateLifecycle(slot, state);
-    if (interested || slot.listeners.isNotEmpty || slot.drain != null) {
+    if (interested || slot.listeners.isNotEmpty) {
       slot.refreshRequested = true;
       unawaited(_schedule(key, slot));
     }
@@ -1063,6 +1147,7 @@ final class WalletProjections {
     _closed = true;
     for (final slot in _slots.values) {
       slot.cancelPublicationWake();
+      slot.coldPublication = null;
     }
     try {
       await Future.wait([
@@ -1086,6 +1171,14 @@ final class WalletProjections {
 
 enum CoinView { all, spendable, frozen }
 
+final class _ColdPublication {
+  final WalletCatalogueStamp? catalogue;
+  final int generation;
+  bool ready = false;
+
+  _ColdPublication(this.catalogue, this.generation);
+}
+
 final class _PublicationWake {
   final WalletCatalogueStamp? catalogue;
   final int generation;
@@ -1108,6 +1201,7 @@ final class _Slot {
   Future<void>? drain;
   bool refreshRequested = false;
   _PublicationWake? publicationWake;
+  _ColdPublication? coldPublication;
   final loads = <_LoadRequest>[];
   final derived = <(Keychain, int), DerivedAddress>{};
   final deriveFailures = <(Keychain, int), SyncFailure>{};
@@ -1121,6 +1215,13 @@ final class _Slot {
   void cancelPublicationWake() {
     publicationWake?.cancel();
     publicationWake = null;
+  }
+
+  void discardColdPublicationOutside(WalletCatalogueStamp? catalogue) {
+    final pending = coldPublication;
+    if (pending != null && !_sameCatalogue(pending.catalogue, catalogue)) {
+      coldPublication = null;
+    }
   }
 
   void notify() {
