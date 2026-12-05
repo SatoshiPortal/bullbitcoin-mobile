@@ -17,6 +17,7 @@ export 'src/public/sync.dart'
         SyncRecovery,
         Wallet,
         WalletAddressGroup,
+        WalletCoinSelection,
         WalletCoinsGroup,
         WalletOwnsGroup,
         WalletTxGroup;

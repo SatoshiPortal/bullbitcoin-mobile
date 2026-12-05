@@ -611,15 +611,24 @@ final class WalletProjections {
 
   /// [key]'s coins with the freezes applied. Unavailable, never unfrozen,
   /// while the freezes are not known.
-  Observed<WalletCoins> coins(WalletKey key, int generation) =>
-      _Projection<CoinList>(this, _slot(key), generation, (snapshot, slot) {
-        final freezeSnapshot = freezes.snapshot;
-        if (freezeSnapshot == null) {
-          final failure = freezes.failure;
-          return failure == null ? null : Err(failure);
-        }
-        return Ok(slot.frozenCoins(snapshot.data, freezeSnapshot));
-      }, onDemand: freezes.demand);
+  Observed<WalletCoins> coins(
+    WalletKey key,
+    int generation,
+    CoinView view, {
+    bool demandFreezes = false,
+  }) => _Projection<CoinList>(this, _slot(key), generation, (snapshot, slot) {
+    final freezeSnapshot = freezes.snapshot;
+    if (freezeSnapshot == null) {
+      final failure = freezes.failure;
+      return failure == null ? null : Err(failure);
+    }
+    final partition = slot.partitionCoins(snapshot.data, freezeSnapshot);
+    return Ok(switch (view) {
+      CoinView.all => partition.all,
+      CoinView.spendable => partition.spendable,
+      CoinView.frozen => partition.frozen,
+    });
+  }, onDemand: demandFreezes ? freezes.demand : null);
 
   Observed<WalletAddressAt> addressAt(
     WalletKey key,
@@ -686,6 +695,10 @@ final class WalletProjections {
   }
 }
 
+enum CoinView { all, spendable, frozen }
+
+typedef _CoinPartition = ({CoinList all, CoinList spendable, CoinList frozen});
+
 final class _Slot {
   WalletSnapshot? snapshot;
   WalletCatalogueStamp? snapshotCatalogue;
@@ -708,19 +721,32 @@ final class _Slot {
   /// published snapshot.
   final requested = <(int, Keychain, int)>{};
   final listeners = <_Listener>{};
-  (WalletSnapshotData, PolicyRevision, CoinList)? _frozen;
+  (WalletSnapshotData, PolicyRevision, _CoinPartition)? _coins;
 
-  /// [data]'s coins with [snapshot] applied, built once per pair.
-  CoinList frozenCoins(WalletSnapshotData data, FreezeSnapshot snapshot) {
-    final memo = _frozen;
+  /// One partition for all views, independent of publication status.
+  _CoinPartition partitionCoins(
+    WalletSnapshotData data,
+    FreezeSnapshot snapshot,
+  ) {
+    final memo = _coins;
     if (memo != null &&
         identical(memo.$1, data) &&
         memo.$2 == snapshot.revision) {
       return memo.$3;
     }
-    final coins = data.coinsWithFreezes(snapshot.outpoints);
-    _frozen = (data, snapshot.revision, coins);
-    return coins;
+    final all = data.coinsWithFreezes(snapshot.outpoints);
+    final spendable = <Coin>[];
+    final frozen = <Coin>[];
+    for (final coin in all) {
+      (coin.frozen ? frozen : spendable).add(coin);
+    }
+    final partition = (
+      all: all,
+      spendable: CoinList(spendable),
+      frozen: CoinList(frozen),
+    );
+    _coins = (data, snapshot.revision, partition);
+    return partition;
   }
 
   void notify() {

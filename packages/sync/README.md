@@ -17,7 +17,7 @@ final wallet = switch (await sync.wallet(key)) {
 };
 await wallet.load(); // local stores only, latest committed revision
 final balances = wallet.balances.now; // same snapshot as the coins below
-final coins = wallet.coins.now;
+final coins = wallet.coins.all.now;
 wallet.history.stream.listen(render);
 ```
 
@@ -27,7 +27,7 @@ Values are mapped from the native wallet once per revision, built into one immut
 
 Address lists can read wallet.addresses.usage() after loading. The result combines the published history and coin balances, counts each transaction once per paying address, and uses confidential addresses on Liquid. The app adds labels. WalletValue.latest returns the published data or its typed failure. Inspect status and revision when freshness matters.
 
-⚠️ A protocol decision never reads `now`. `wallet.ownership()` (scripts the index derives, revealed plus lookahead, and every output held, spent ones included) and `wallet.unspent()` load the exact committed revision and return `SyncBusyFailure` when the reader can only serve an older one, for instance while the writer holds the store. Payjoin's ownership checks and spendable coins and the Liquid build's coin filter use them. Liquid has no ownership index: LWK does not expose it.
+⚠️ A protocol decision never reads `now`. For such decisions, `package:sync/write.dart` exports `committedOwnership(wallet)`, `committedCoins(wallet)` and `committedSpendable(wallet)`. Each attests the latest active, admitted local revision for that handle, without retrying Busy. Local attestation does not prove network freshness: a failed sync can leave an exact local revision. Ownership includes derived scripts (revealed plus lookahead) and all owned outpoints, including spent ones; it is unsupported for Liquid. Committed coins combine native locks from the snapshot with a separate, non-atomic Labels read. Committed spendable coins are unfrozen candidates, not spend admission or a reservation.
 
 ## Native runtime
 
@@ -63,7 +63,9 @@ Signing stays with the caller, through `secrets` or a hardware signer, with no l
 
 ## Coin freezes
 
-Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. `wallet.coins.now` and `.stream` publish each coin with its `frozen` state, republished after every change without remapping the wallet; until a first read succeeds the coins read unavailable with the store's failure, never unfrozen. `wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `listFrozen()` returns every attribution. `wallet.unspent()` reads the freezes from the store.
+Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. `wallet.coins.all` includes every coin with its `frozen` flag, `.spendable` includes only unfrozen candidates, and `.frozen` includes only frozen coins. They share one partition for a snapshot's data and freeze policy revision, with the same lists reused across status-only changes. The three `now` reads are coherent when read synchronously; independent streams are not atomic. To consume a coherent partition through a stream, derive it from one `all` event. Load explicitly: subscribing to these views does not read the wallet or Labels. Unknown freezes or failed post-commit readback never publish empty or unfrozen defaults.
+
+`wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `listFrozen()` returns every attribution.
 
 ⚠️ A store that cannot answer is an `Err`, never an empty list. Spend construction checks its effective inputs against `FreezeAuthority.forbiddenInputs()`, or `guard()`, which reads the freezes and runs the check in the queue every freeze and unfreeze goes through, so none commits meanwhile: sync is the table's only writer, from the foreground, so that queue suffices. A failed read never runs the check.
 
@@ -99,8 +101,7 @@ Sync
 |-- static foreground(documentsDirectory:, catalog:, reservedAddresses:, freezes:, inputReservations:, [fundingReservations:], connections:) -> Sync
 |-- static background(documentsDirectory:, catalog:, connections:) -> BackgroundSync
 |-- wallet(key) -> Wallet
-|-- changes
-|   `-- stream -> Stream<WalletRevisionState>
+|-- changes -> SyncChanges
 |-- recovery
 |   |-- pending -> Observed<bool>
 |   `-- complete() -> Result<void, SyncFailure>
@@ -130,10 +131,17 @@ Wallet
 |   `-- liquidEffect(pset) -> LiquidPsetEffect
 |-- balances -> Observed<WalletValue<Balances>>
 |-- coins
+|   |-- all -> Observed<WalletValue<CoinList>>
+|   |-- spendable
+|   |   |-- now -> WalletCoins
+|   |   |-- stream -> Stream<WalletValue<CoinList>>
+|   |   `-- call() -> CoinList
+|   |-- frozen
+|   |   |-- now -> WalletCoins
+|   |   |-- stream -> Stream<WalletValue<CoinList>>
+|   |   `-- call() -> CoinList
 |   |-- now -> WalletCoins
 |   |-- stream -> Stream<WalletValue<CoinList>>
-|   |-- spendable() -> CoinList
-|   |-- frozen() -> CoinList
 |   |-- freeze(outpoint) -> PolicyRevision
 |   `-- unfreeze(outpoint) -> PolicyRevision
 |-- history -> Observed<WalletValue<ChainTransactionList>>

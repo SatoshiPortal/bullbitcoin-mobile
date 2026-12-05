@@ -6,12 +6,13 @@ import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
+import 'package:sync/write.dart';
 
 import 'support/projection_fakes.dart';
 
 import 'package:sync/src/data/freeze_authority.dart';
 
-/// Exact queries (ownership, unspent) decide protocol steps: they must answer
+/// Committed queries decide protocol steps: they must answer
 /// with the committed revision proven at the end of the load, never with a
 /// cache the reader served because a writer held the wallet.
 void main() {
@@ -41,14 +42,21 @@ void main() {
     isA<SyncBusyFailure>(),
   );
 
-  test('a cache served while a writer holds the wallet is busy', () async {
-    // The committed revision is still the cached one, but only the cache is
-    // readable: nothing proves the writer will not commit over it.
-    revisions.beginWrite();
-    source.busy = true;
-    expect(await wallet.ownership(), busy<OwnershipIndex>());
-    expect(await wallet.unspent(), busy<CoinList>());
-  });
+  test(
+    'committed reads reject a busy cached revision with one attempt each',
+    () async {
+      revisions.beginWrite();
+      source.busy = true;
+      var loads = 0;
+      source.onLoad = () => loads++;
+      expect(await committedOwnership(wallet), busy<OwnershipIndex>());
+      expect(loads, 1);
+      expect(await committedCoins(wallet), busy<CoinList>());
+      expect(loads, 2);
+      expect(await committedSpendable(wallet), busy<CoinList>());
+      expect(loads, 3);
+    },
+  );
 
   test(
     'a commit landing during the load is never answered by the cache',
@@ -61,7 +69,7 @@ void main() {
           ..beginWrite();
         source.busy = true;
       };
-      expect(await wallet.ownership(), busy<OwnershipIndex>());
+      expect(await committedOwnership(wallet), busy<OwnershipIndex>());
     },
   );
 
@@ -70,7 +78,7 @@ void main() {
       source.onLoad = null;
       revisions.commit();
     };
-    final result = await wallet.ownership();
+    final result = await committedOwnership(wallet);
     expect(result, isA<Ok<OwnershipIndex, SyncFailure>>());
     final index = (result as Ok<OwnershipIndex, SyncFailure>).value;
     expect(index.revision.revision, 1);
@@ -79,8 +87,33 @@ void main() {
 
   test('a failed sync does not make the committed revision inexact', () async {
     revisions.commit(syncFailed: true);
-    final result = await wallet.ownership();
+    final result = await committedOwnership(wallet);
     expect(result, isA<Ok<OwnershipIndex, SyncFailure>>());
+    expect(await committedCoins(wallet), isA<Ok<CoinList, SyncFailure>>());
+    expect(await committedSpendable(wallet), isA<Ok<CoinList, SyncFailure>>());
     expect(wallet.balances.now.status, ValueStatus.stale);
+  });
+
+  test('committed reads refuse an obsolete handle generation', () async {
+    revisions.reimport();
+    int loads = 0;
+    source.onLoad = () => loads++;
+    expect(
+      await committedOwnership(wallet),
+      isA<Err<OwnershipIndex, SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<SyncNotFoundFailure>(),
+      ),
+    );
+    expect(
+      await committedCoins(wallet),
+      isA<Err<CoinList, SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<SyncNotFoundFailure>(),
+      ),
+    );
+    expect(loads, 0);
   });
 }

@@ -238,8 +238,8 @@ extension type const SyncCoins._(FreezePolicy _freezes) {
 /// Commands are awaited and return a [Result].
 ///
 /// ⚠️ A protocol decision (Payjoin input ownership, coin selection, a cold
-/// resume) uses [ownership] or [unspent], never a `now`: those load the
-/// exact committed revision and refuse an older one.
+/// resume) uses `committedOwnership` or `committedCoins` from `write.dart`,
+/// never a `now`: those attest the committed local revision.
 final class Wallet {
   final WalletProjections _projections;
   final WalletSpender _spender;
@@ -293,30 +293,14 @@ final class Wallet {
   /// cache is available, as while a writer holds the wallet; unsupported for
   /// Liquid.
   @useResult
-  Future<Result<OwnershipIndex, SyncFailure>> ownership() async =>
-      switch (await _projections.exact(key, generation)) {
-        Ok(value: WalletSnapshot(ownership: final OwnershipIndex index)) => Ok(
-          index,
-        ),
-        Ok() => const Err(SyncUnsupportedNetworkFailure()),
-        Err(:final failure) => Err(failure),
-      };
+  Future<Result<OwnershipIndex, SyncFailure>> ownership() =>
+      committedOwnership(this);
 
   /// The unspent coins at the latest committed revision, with the union of
   /// the durable freeze labels and native freeze locks. Busy when only an
   /// older revision or a cache is available.
   @useResult
-  Future<Result<CoinList, SyncFailure>> unspent() async {
-    final exact = await _projections.exact(key, generation);
-    if (exact case Err(:final failure)) return Err(failure);
-    final frozen = await _projections.freezes.forbiddenInputs();
-    if (frozen case Err(:final failure)) return Err(failure);
-    return Ok(
-      (exact as Ok<WalletSnapshot, SyncFailure>).value.data.coinsWithFreezes(
-        (frozen as Ok<Set<Outpoint>, SyncFailure>).value,
-      ),
-    );
-  }
+  Future<Result<CoinList, SyncFailure>> unspent() => committedCoins(this);
 
   /// Reads exact ownership, retrying briefly while the writer is busy.
   @useResult
@@ -345,43 +329,77 @@ final class Wallet {
       };
 }
 
-/// `wallet.coins`: the coins [Observed] with their frozen state, and the
-/// freeze commands of this wallet.
+/// Attests the active, admitted local revision once, without retrying Busy.
+/// This is not network freshness. Liquid does not expose an ownership index.
+@useResult
+Future<Result<OwnershipIndex, SyncFailure>> committedOwnership(
+  Wallet wallet,
+) async => switch (await wallet._projections.exact(
+  wallet.key,
+  wallet.generation,
+)) {
+  Ok(value: WalletSnapshot(ownership: final OwnershipIndex index)) => Ok(index),
+  Ok() => const Err(SyncUnsupportedNetworkFailure()),
+  Err(:final failure) => Err(failure),
+};
+
+/// Reads the unspent coins from an attested local revision without retrying
+/// Busy. Applies native locks from that snapshot and a separate Labels read;
+/// the two reads are not atomic. This is not network freshness.
+@useResult
+Future<Result<CoinList, SyncFailure>> committedCoins(Wallet wallet) async {
+  final exact = await wallet._projections.exact(wallet.key, wallet.generation);
+  switch (exact) {
+    case Err(:final failure):
+      return Err(failure);
+    case Ok(value: final snapshot):
+      final frozen = await wallet._projections.freezes.forbiddenInputs();
+      return frozen.map(snapshot.data.coinsWithFreezes);
+  }
+}
+
+/// Like [committedCoins], but only unfrozen candidates. This neither admits
+/// inputs for spending nor checks or acquires reservations.
+@useResult
+Future<Result<CoinList, SyncFailure>> committedSpendable(Wallet wallet) async =>
+    (await committedCoins(wallet)).map((coins) => _coinsMatching(coins, false));
+
+CoinList _coinsMatching(CoinList coins, bool frozen) => CoinList([
+  for (final coin in coins)
+    if (coin.frozen == frozen) coin,
+]);
+
+/// `wallet.coins`: three views of one published coin partition and the
+/// freeze commands. Read all three `now` values synchronously for a coherent
+/// partition. Independent streams are not atomic: derive a coherent
+/// partition from one [all] event if needed.
 extension type const WalletCoinsGroup._(Wallet _wallet) {
-  Observed<WalletCoins> get _coins =>
-      _wallet._projections.coins(_wallet.key, _wallet.generation);
+  Observed<WalletCoins> _observe(CoinView view, {bool demandFreezes = false}) =>
+      _wallet._projections.coins(
+        _wallet.key,
+        _wallet.generation,
+        view,
+        demandFreezes: demandFreezes,
+      );
+
+  /// Every published coin, with its frozen flag. Never assumes unknown
+  /// freezes mean unfrozen.
+  Observed<WalletCoins> get all => _observe(CoinView.all);
+
+  /// Published unfrozen candidates only. Not spend admission.
+  WalletCoinSelection get spendable =>
+      WalletCoinSelection._(_observe(CoinView.spendable), _wallet, false);
+
+  /// Published coins frozen by Labels, native locks, or both.
+  WalletCoinSelection get frozen =>
+      WalletCoinSelection._(_observe(CoinView.frozen), _wallet, true);
 
   /// The last published coins. Unavailable while the freezes are unknown:
   /// a coin never reads as unfrozen by default.
-  WalletCoins get now => _coins.now;
+  WalletCoins get now => all.now;
 
-  Stream<WalletCoins> get stream => _coins.stream;
-
-  /// Coins that may be offered to a spending protocol at the latest
-  /// committed revision. User-frozen coins are never returned. Transient
-  /// reservations are enforced separately when the spend is admitted.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> spendable() =>
-      _matching((coin) => !coin.frozen);
-
-  /// The user-frozen coins at the latest committed revision, whether the
-  /// freeze is recorded in Labels, the native store, or both. Transient
-  /// reservations do not count as freezes.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> frozen() =>
-      _matching((coin) => coin.frozen);
-
-  Future<Result<CoinList, SyncFailure>> _matching(
-    bool Function(Coin) include,
-  ) async => switch (await Wallet._retryBusyRead(_wallet.unspent)) {
-    Ok(:final value) => Ok(
-      CoinList([
-        for (final coin in value)
-          if (include(coin)) coin,
-      ]),
-    ),
-    Err(:final failure) => Err(failure),
-  };
+  Stream<WalletCoins> get stream =>
+      _observe(CoinView.all, demandFreezes: true).stream;
 
   /// Freezes [outpoint] for every wallet, attributed to this one. Returns
   /// once committed; the coins are then republished.
@@ -402,6 +420,27 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
     if (await _wallet._current() case Err(:final failure)) return Err(failure);
     return _wallet._projections.freezes.unfreeze([outpoint]);
   }
+}
+
+/// A coin view that also retains the existing exact query call syntax while
+/// callers migrate. Use [now] or [stream] for observation.
+final class WalletCoinSelection implements Observed<WalletCoins> {
+  final Observed<WalletCoins> _observed;
+  final Wallet _wallet;
+  final bool _frozen;
+
+  const WalletCoinSelection._(this._observed, this._wallet, this._frozen);
+
+  @override
+  WalletCoins get now => _observed.now;
+
+  @override
+  Stream<WalletCoins> get stream => _observed.stream;
+
+  @useResult
+  Future<Result<CoinList, SyncFailure>> call() async =>
+      (await Wallet._retryBusyRead(_wallet.unspent))
+          .map((coins) => _coinsMatching(coins, _frozen));
 }
 
 /// `wallet.tx`: commands of the single writer. Signing stays with the
