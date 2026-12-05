@@ -55,6 +55,27 @@ LeaseDiagnostics _lease() => LeaseDiagnostics(
   sink: (_, _) {},
 );
 
+final class _DelayedUnfreeze implements FreezeStorePort {
+  final _store = MemoryFreezeStore();
+  final entered = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<Result<List<FrozenOutpoint>, SyncFailure>> readAll() =>
+      _store.readAll();
+
+  @override
+  Future<Result<void, SyncFailure>> freeze(List<FrozenOutpoint> rows) =>
+      _store.freeze(rows);
+
+  @override
+  Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) async {
+    entered.complete();
+    await release.future;
+    return _store.unfreeze(outpoints);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(BullSdk.init);
@@ -69,6 +90,7 @@ void main() {
   late WalletKey liquid;
   late Map<String, dynamic> liquidFixture;
   late ForegroundStores stores;
+  late _DelayedUnfreeze labels;
   _HeldSync? held;
   RevisionStoreDatasource? writerStore;
   SqliteWalletRevisionReader? writerReader;
@@ -81,6 +103,7 @@ void main() {
     opened = (inventory: fixture.inventory, admission: fixture.admission);
     connections = FixtureConnections([]);
     catalog = SecretsWalletCatalog.foreground(opened.inventory);
+    labels = _DelayedUnfreeze();
     runtime = WalletNativeRuntime.open(
       catalog: catalog,
       reserved: const NoReservedAddresses(),
@@ -92,7 +115,7 @@ void main() {
         readRevision: (_) async => throw StateError('Unexpected sync'),
       ),
       documentsDirectory: () async => directory,
-      freezes: MemoryFreezeStore(),
+      freezes: labels,
       connections: connections,
       onStoresOpened: (opened) => stores = opened,
     );
@@ -356,6 +379,100 @@ void main() {
         isA<Ok>(),
       );
       expect(publications, 1);
+    },
+  );
+
+  for (final nativeChange in [true, false]) {
+    test(
+      'native unfreeze release restores ${nativeChange ? 'the committed coin' : 'the same stamp'} after a busy refresh',
+      () async {
+        final key = bitcoin.key;
+        await fund(key, () async => fundBitcoinNativeStore(directory, bitcoin));
+        final wallet = valueOf(await runtime.wallet(key));
+        valueOf(await wallet.load());
+        final coin = (await wallet.coins.all.stream.firstWhere(
+          (value) => value.status == ValueStatus.ready,
+        )).data?.single;
+        if (coin == null) fail('Expected funded coin');
+        if (nativeChange) {
+          valueOf(await wallet.coins.freeze(coin.outpoint));
+          // Establish the frozen publication before testing unfreeze.
+          valueOf(await wallet.load());
+          expect(wallet.coins.all.now.data?.single.frozen, isTrue);
+        }
+        final prior = wallet.coins.all.now.revision;
+        final unfreezing = wallet.coins.unfreeze(coin.outpoint);
+        await labels.entered.future;
+        final committed = valueOf(await stores.revisions.read(key)).stamp;
+        final ready = wallet.coins.all.stream.firstWhere(
+          (value) =>
+              value.status == ValueStatus.ready &&
+              value.revision == committed &&
+              value.data?.single.frozen == false,
+        );
+        try {
+          expect(committed == prior, !nativeChange);
+          final attempt = WriterLock.acquire(
+            directory,
+            key,
+            diagnostics: _lease(),
+          );
+          if (attempt case Ok(:final value)) value.release();
+          expect(
+            attempt,
+            isA<Err<WriterLock, SyncFailure>>().having(
+              (error) => error.failure,
+              'failure',
+              isA<SyncBusyFailure>(),
+            ),
+          );
+          // Deliver the last invalidation and await its attempted load while
+          // Labels still holds up the writer, even though metadata is active.
+          valueOf(await runtime.refreshLocalState(key));
+          expect(
+            await committedOwnership(wallet),
+            isA<Err<OwnershipIndex, SyncFailure>>().having(
+              (error) => error.failure,
+              'failure',
+              isA<SyncBusyFailure>(),
+            ),
+          );
+          expect(wallet.coins.all.now.status, ValueStatus.stale);
+          expect(wallet.coins.all.now.revision, prior);
+        } finally {
+          labels.release.complete();
+          expect(await unfreezing, isA<Ok<PolicyRevision, SyncFailure>>());
+        }
+        expect(
+          (await ready.timeout(const Duration(seconds: 3))).revision,
+          committed,
+        );
+        expect(wallet.coins.spendable.now.data?.single.outpoint, coin.outpoint);
+      },
+    );
+  }
+
+  test(
+    'an idempotent native freeze restores ready at the same stamp',
+    () async {
+      final key = bitcoin.key;
+      await fund(key, () async => fundBitcoinNativeStore(directory, bitcoin));
+      final wallet = valueOf(await runtime.wallet(key));
+      valueOf(await wallet.load());
+      final coin = (await wallet.coins.all.stream.firstWhere(
+        (value) => value.status == ValueStatus.ready,
+      )).data?.single;
+      if (coin == null) fail('Expected funded coin');
+      valueOf(await wallet.coins.freeze(coin.outpoint));
+      final stamp = valueOf(await wallet.load());
+      final readyAgain = wallet.coins.all.stream
+          .skipWhile((value) => value.status != ValueStatus.stale)
+          .firstWhere((value) => value.status == ValueStatus.ready);
+      valueOf(await wallet.coins.freeze(coin.outpoint));
+      expect(valueOf(await stores.revisions.read(key)).stamp, stamp);
+      final ready = await readyAgain.timeout(const Duration(seconds: 3));
+      expect(ready.revision, stamp);
+      expect(ready.data?.single.frozen, isTrue);
     },
   );
 

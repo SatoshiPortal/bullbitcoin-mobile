@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
+import 'package:sync/src/data/native_store_paths.dart' show writerLockPath;
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
@@ -497,6 +498,12 @@ void main() {
     await open(wallets: [first, second]);
     ok(await stores.freezes.freeze([frozen(big, first)]));
     ok(await labels.inner.unfreeze([big]));
+    final released = <WalletKey>[];
+    (stores.writer as NativeWalletWriterRepository).revisions.onWriteReleased =
+        (key) {
+          ok(WriterLock.acquire(dir.path, key)).release();
+          released.add(key);
+        };
     final entered = Completer<void>();
     final release = Completer<void>();
     final guarded = stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, (
@@ -525,6 +532,13 @@ void main() {
       if (followingGuard != null) ok(await followingGuard);
     }
     expect(followingGuardRan, isTrue);
+    final ordered = [first.key, second.key]
+      ..sort(
+        (a, b) =>
+            ok(writerLockPath(dir.path, a))
+                .compareTo(ok(writerLockPath(dir.path, b))),
+      );
+    expect(released, ordered.reversed);
   });
 
   test('raw relay exceptions propagate after leases are released', () async {
@@ -552,6 +566,12 @@ void main() {
         ).compareTo(nativeWalletStoragePath(dir.path, b.key)),
       );
     final later = ok(WriterLock.acquire(dir.path, ordered.last.key));
+    final released = <WalletKey>[];
+    (stores.writer as NativeWalletWriterRepository).revisions.onWriteReleased =
+        (key) {
+          ok(WriterLock.acquire(dir.path, key)).release();
+          released.add(key);
+        };
     try {
       expect(
         err(
@@ -563,6 +583,7 @@ void main() {
         isA<SyncBusyFailure>(),
       );
       ok(WriterLock.acquire(dir.path, ordered.first.key)).release();
+      expect(released, [ordered.first.key]);
     } finally {
       later.release();
     }
