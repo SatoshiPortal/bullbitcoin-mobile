@@ -1,3 +1,4 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,3 +131,10 @@ ThemeData catalogueThemeData(Brightness brightness) {
     canvasColor: bull.cardBackground,
   );
 }
+
+/// Reviews the shipping "Field Manual" preset itself, not a catalogue-local copy,
+/// so the catalogue shows what `AppTheme.fieldManual` actually renders.
+ThemeData catalogueFieldManualThemeData(Brightness brightness) =>
+    AppTheme.fieldManual(
+      brightness == Brightness.dark ? AppThemeType.dark : AppThemeType.light,
+    );

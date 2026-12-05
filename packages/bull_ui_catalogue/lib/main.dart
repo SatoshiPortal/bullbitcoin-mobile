@@ -53,6 +53,16 @@ class BullUiCatalogue extends StatelessWidget {
               name: 'Dark',
               data: catalogueThemeData(Brightness.dark),
             ),
+            // The opt-in redesign preset, shown exactly as `AppTheme.fieldManual`
+            // renders it.
+            WidgetbookTheme(
+              name: 'Field Manual Light',
+              data: catalogueFieldManualThemeData(Brightness.light),
+            ),
+            WidgetbookTheme(
+              name: 'Field Manual Dark',
+              data: catalogueFieldManualThemeData(Brightness.dark),
+            ),
           ],
         ),
         // NOTE: ViewportAddon (device frames) is intentionally omitted —
