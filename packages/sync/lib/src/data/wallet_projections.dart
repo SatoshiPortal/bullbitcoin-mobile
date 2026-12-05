@@ -17,7 +17,7 @@ import 'freeze_authority.dart';
 
 /// Everything one revision of a wallet publishes, mapped once from the native
 /// handle and reused for every status that revision is later published with.
-/// Never exported: consumers see projections of it.
+/// Kept internal; consumers see the public snapshot or protocol-specific values.
 final class WalletSnapshotData {
   final WalletRevision revision;
   final Balances balances;
@@ -988,7 +988,7 @@ final class WalletProjections {
   }
 
   /// Preserves the snapshot, even when a local writer reserves a different
-  /// intent. Legacy projections can reflect the barrier as stale.
+  /// intent. The protocol history can report the retained facts as stale.
   @internal
   void markPendingWrite(WalletRevisionState state) {
     final slot = _slots[state.stamp.key];
@@ -1218,8 +1218,7 @@ final class _SnapshotSubscriber implements _Listener {
   }
 }
 
-/// Reads a slot's current snapshot. `now` is a pure projection; [onDemand] runs
-/// when a value is requested and only schedules work, never inline.
+/// Reads revision-tagged history from the installed native facts, without I/O.
 final class _HistoryProjection implements Observed<WalletTransactions> {
   final WalletProjections _owner;
   final _Slot _slot;
