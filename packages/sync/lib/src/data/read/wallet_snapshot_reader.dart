@@ -143,7 +143,13 @@ final class WalletSnapshotReader {
                 : const SyncStorageFailure(),
           );
         } finally {
-          await lease.release();
+          try {
+            await lease.release();
+          } on SqliteException {
+            // The native lease attempts connection closure even if rollback
+            // fails. Cleanup must not mask the result already decided under it.
+            log.warning('Wallet snapshot publication lease cleanup failed');
+          }
         }
     }
   }
