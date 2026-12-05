@@ -57,21 +57,18 @@ final class _StartupConnections implements WalletConnectionPort {
   }
 }
 
-/// The shared balances of one wallet generation, as the projections publish
-/// them: `now` is the last value, `stream` emits it then every publication.
-final class _Balances implements Observed<WalletBalances> {
-  final _listeners = <StreamController<WalletBalances>>[];
-  WalletBalances _value = const WalletValue<Balances>.notLoaded();
+/// A passive publication source for one wallet generation.
+final class _Balances {
+  final _listeners = <StreamController<WalletSnapshot?>>[];
+  WalletSnapshot? _value;
   var listens = 0;
   var cancels = 0;
 
-  @override
-  WalletBalances get now => _value;
+  WalletSnapshot? get now => _value;
 
-  @override
-  Stream<WalletBalances> get stream {
-    late final StreamController<WalletBalances> controller;
-    controller = StreamController<WalletBalances>(
+  Stream<WalletSnapshot?> get stream {
+    late final StreamController<WalletSnapshot?> controller;
+    controller = StreamController<WalletSnapshot?>(
       onListen: () {
         listens++;
         _listeners.add(controller);
@@ -85,7 +82,7 @@ final class _Balances implements Observed<WalletBalances> {
     return controller.stream;
   }
 
-  void publish(WalletBalances value) {
+  void publish(WalletSnapshot? value) {
     _value = value;
     for (final controller in _listeners.toList()) {
       controller.add(value);
@@ -121,6 +118,7 @@ void main() {
   late int opens;
   late bool allowNativeOpen;
   late int nativeOpens;
+  late int probeMicros;
   final btc = WalletKey(id: 'btc', network: BitcoinNetwork.regtest);
   final liquid = WalletKey(id: 'liquid', network: LiquidNetwork.regtest);
   final testnet = WalletKey(id: 'btc', network: BitcoinNetwork.testnet);
@@ -129,7 +127,7 @@ void main() {
   WalletRevision stamp(WalletKey key, [int revision = 1]) =>
       WalletRevision(key: key, generation: 1, revision: revision);
 
-  WalletBalances published(WalletKey key, int total, {bool stale = false}) {
+  WalletSnapshot published(WalletKey key, int total) {
     final data = Balances(
       confirmedSat: BigInt.from(total),
       immatureSat: BigInt.zero,
@@ -138,13 +136,8 @@ void main() {
       spendableSat: BigInt.from(total),
       totalSat: BigInt.from(total),
     );
-    return stale
-        ? WalletValue<Balances>.stale(data, stamp(key))
-        : WalletValue<Balances>.ready(data, stamp(key));
+    return testBalanceSnapshot(data);
   }
-
-  WalletBalances unavailable([SyncFailure? failure]) =>
-      WalletValue<Balances>.unavailable(failure ?? const SyncNotFoundFailure());
 
   Future<void> until(bool Function() ready) async {
     for (var i = 0; i < 300 && !ready(); i++) {
@@ -174,7 +167,8 @@ void main() {
     final generation = generations[key] ?? 1;
     final balances = values.putIfAbsent(key, _Balances.new);
     return Ok((
-      balances: balances,
+      snapshot: () => balances.now,
+      snapshots: balances.stream,
       generation: generation,
       load: (catalogue) async {
         loads.add((key: key, catalogue: catalogue, generation: generation));
@@ -208,6 +202,8 @@ void main() {
     opens = 0;
     allowNativeOpen = false;
     nativeOpens = 0;
+    probeMicros = 0;
+    BalanceStartupProbe.reset();
     initializing = Completer<Result<void, SyncFailure>>();
     final connections = FixtureConnections([]);
     native = WalletNativeRuntime.open(
@@ -243,6 +239,10 @@ void main() {
       },
       open: openWallet,
       revisions: () => revisions.stream,
+      probe: BalanceStartupProbe(
+        monotonicMicros: () => probeMicros,
+        residentBytes: () => 1000,
+      ),
     );
     startup = ForegroundWalletStartup(
       initialize: () {
@@ -484,7 +484,8 @@ void main() {
               return Err(failure);
             case Ok(:final value):
               return Ok((
-                balances: value.balances,
+                snapshot: () => value.snapshot,
+                snapshots: value.snapshots,
                 generation: value.generation,
                 load: (catalogue) async {
                   final result = await native.loadWalletFromCatalogue(
@@ -724,17 +725,23 @@ void main() {
       final context = observation.current;
       if (context == null) throw StateError('Expected an admitted catalogue');
       expect(observation.balance(context, btc), isNull);
+      expect(BalanceStartupProbe.response()['attempted'], 2);
+      expect(BalanceStartupProbe.response()['bitcoinReadyMs'], isNull);
+      expect(opens, 2);
 
       var changes = 0;
       final subscription = observation.changes.listen((_) => changes++);
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 
+      probeMicros = 25 * 1000;
       balancesOf(btc).publish(published(btc, 54321));
       await pumpEventQueue();
       expect(changes, 1);
       expect(observation.balance(context, btc), BigInt.from(54321));
       expect(loads, hasLength(2));
+      expect(BalanceStartupProbe.response()['bitcoinReadyMs'], 25);
+      expect(BalanceStartupProbe.response()['retained'], 1);
     },
   );
 
@@ -786,36 +793,43 @@ void main() {
     expect(observation.balance(context, btc), BigInt.from(54321));
 
     // A sync pending at the same stamp keeps the last coherent amount.
-    balancesOf(btc).publish(published(btc, 54321, stale: true));
+    revisions.add(
+      WalletRevisionState(
+        stamp: stamp(btc),
+        lifecycle: WalletLifecycle.pendingWrite,
+      ),
+    );
     await pumpEventQueue();
     expect(observation.balance(context, btc), BigInt.from(54321));
+    expect(opens, 2);
 
     balancesOf(btc).publish(published(btc, 54322));
     await pumpEventQueue();
     expect(observation.balance(context, btc), BigInt.from(54322));
   });
 
-  test('an unavailable value reads null, never zero, and reloads nothing', () async {
-    initializing.complete(const Ok(null));
-    await startup.start();
-    await until(() => loads.length == 2);
-    final observation = balances.observation;
-    final context = observation.current;
-    if (context == null) throw StateError('Expected an admitted catalogue');
+  test(
+    'an unavailable value reads null, never zero, and reloads nothing',
+    () async {
+      initializing.complete(const Ok(null));
+      await startup.start();
+      await until(() => loads.length == 2);
+      final observation = balances.observation;
+      final context = observation.current;
+      if (context == null) throw StateError('Expected an admitted catalogue');
 
-    balancesOf(btc).publish(published(btc, 54321));
-    await pumpEventQueue();
-    expect(observation.balance(context, btc), BigInt.from(54321));
+      balancesOf(btc).publish(published(btc, 54321));
+      await pumpEventQueue();
+      expect(observation.balance(context, btc), BigInt.from(54321));
 
-    balancesOf(btc).publish(unavailable());
-    await pumpEventQueue();
-    expect(observation.balance(context, btc), isNull);
-    // The handle was reopened once to resolve a delete or re-import, found the
-    // same generation, and did not load again.
-    expect(opens, 3);
-    expect(loads.where((value) => value.key == btc), hasLength(1));
-    expect(observation.balance(context, btc), isNull);
-  });
+      balancesOf(btc).publish(null);
+      await pumpEventQueue();
+      expect(observation.balance(context, btc), isNull);
+      expect(opens, 2);
+      expect(loads.where((value) => value.key == btc), hasLength(1));
+      expect(observation.balance(context, btc), isNull);
+    },
+  );
 
   test('retire hides every amount and cancels its subscription', () async {
     initializing.complete(const Ok(null));
@@ -878,7 +892,7 @@ void main() {
     expect(observation.balance(context, btc), BigInt.from(7));
 
     // An unavailable value of the current generation never loops a reload.
-    balancesOf(btc).publish(unavailable());
+    balancesOf(btc).publish(null);
     await pumpEventQueue();
     expect(loads, hasLength(3));
     expect(observation.balance(context, btc), isNull);

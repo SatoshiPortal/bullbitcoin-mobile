@@ -22,7 +22,7 @@ void main() {
     probe.arm();
     micros = 250 * 1000;
     resident = 2048;
-    probe.completed(true, liquid: false);
+    probe.published(liquid: false);
 
     final response = BalanceStartupProbe.response();
     expect(response['armed'], 1);
@@ -38,10 +38,10 @@ void main() {
   test('measures each network independently', () {
     probe.arm();
     micros = 40 * 1000;
-    probe.completed(true, liquid: false);
+    probe.published(liquid: false);
     micros = 90 * 1000;
     resident = 1500;
-    probe.completed(true, liquid: true);
+    probe.published(liquid: true);
 
     final response = BalanceStartupProbe.response();
     expect(response['bitcoinReadyMs'], 40);
@@ -54,13 +54,13 @@ void main() {
   test('keeps the first success across repeats and rearms', () {
     probe.arm();
     micros = 100 * 1000;
-    probe.completed(true, liquid: false);
+    probe.published(liquid: false);
 
     micros = 500 * 1000;
     resident = 4096;
     probe.arm();
     micros = 510 * 1000;
-    probe.completed(true, liquid: false);
+    probe.published(liquid: false);
 
     final response = BalanceStartupProbe.response();
     expect(response['armed'], 2);
@@ -75,7 +75,7 @@ void main() {
   test('records nothing for a refused attempt', () {
     probe.arm();
     micros = 10 * 1000;
-    probe.completed(false, liquid: false);
+    probe.refused();
 
     final response = BalanceStartupProbe.response();
     expect(response['attempted'], isNull);
@@ -86,7 +86,7 @@ void main() {
   });
 
   test('records no readiness before arm', () {
-    probe.completed(true, liquid: true);
+    probe.published(liquid: true);
 
     final response = BalanceStartupProbe.response();
     expect(response['liquidRetained'], 1);
@@ -98,8 +98,8 @@ void main() {
   test('publishes integer scalars only, plus the held flag', () {
     probe.arm();
     micros = 7 * 1000;
-    probe.completed(true, liquid: false);
-    probe.completed(true, liquid: true);
+    probe.published(liquid: false);
+    probe.published(liquid: true);
 
     final response = BalanceStartupProbe.response();
     for (final MapEntry(key: key, value: value) in response.entries) {
@@ -113,7 +113,7 @@ void main() {
 
   test('reset clears counters and measurements', () {
     probe.arm();
-    probe.completed(true, liquid: false);
+    probe.published(liquid: false);
     BalanceStartupProbe.reset();
 
     expect(BalanceStartupProbe.response().keys, ['held']);
