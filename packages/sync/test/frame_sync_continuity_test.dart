@@ -11,7 +11,9 @@ import 'package:sync/inventory.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/lease_diagnostics.dart';
 import 'package:sync/src/data/native_store_paths.dart';
+import 'package:sync/src/data/read/native_snapshot_source.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/native_write_session.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/src/data/write/writer_session.dart';
@@ -313,6 +315,110 @@ void main() {
   );
 
   test(
+    'final native admission refuses a writer even at an unchanged active stamp',
+    () async {
+      final key = bitcoin.key;
+      final stamp = await fund(
+        key,
+        () async => fundBitcoinNativeStore(directory, bitcoin),
+      );
+      final source = NativeSnapshotSource(stores.reader, catalog);
+      final mapped = valueOf(await source.loadFenced(key, null, null));
+      expect(mapped.loaded.snapshot.revision, stamp);
+
+      final lease = valueOf(
+        WriterLock.acquire(directory, key, diagnostics: _lease()),
+      );
+      var publications = 0;
+      try {
+        expect(
+          await mapped.fence((state) {
+            publications++;
+            return Ok((snapshot: mapped.loaded.snapshot, exact: true));
+          }),
+          isA<Err>().having(
+            (error) => error.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(publications, 0);
+      } finally {
+        lease.release();
+      }
+      expect(
+        await mapped.fence((state) {
+          expect(state.lifecycle, WalletLifecycle.active);
+          expect(state.stamp, stamp);
+          publications++;
+          return Ok((snapshot: mapped.loaded.snapshot, exact: true));
+        }),
+        isA<Ok>(),
+      );
+      expect(publications, 1);
+    },
+  );
+
+  test(
+    'a commit observed before writer release rebuilds after release',
+    () async {
+      final key = bitcoin.key;
+      final stamp = await fund(
+        key,
+        () async => fundBitcoinNativeStore(directory, bitcoin),
+      );
+      final wallet = valueOf(await runtime.wallet(key));
+      expect(valueOf(await wallet.load()), stamp);
+
+      // Use the actual foreground session and lock. Hold the writer after
+      // finish has notified its reader, as can happen during reconciliation.
+      final store = (stores.writer as NativeWalletWriterRepository).revisions;
+      final session = WriterSession.app(
+        documentsDirectory: directory,
+        revisions: store,
+        reader: stores.revisions as SqliteWalletRevisionReader,
+        sessions: SdkWriteSessions(directory),
+        catalog: catalog,
+      );
+      final committed = Completer<WalletRevision>();
+      final release = Completer<void>();
+      final writing = session.run(
+        key,
+        stamp.generation,
+        WriteIntent.receive,
+        () async {
+          store.begin(key, WriteIntent.receive);
+          final next = session.finish(key);
+          committed.complete(next);
+          await release.future;
+          return WriterCommitted(next);
+        },
+      );
+      final next = await committed.future;
+      final ready = wallet.balances.stream.firstWhere(
+        (value) => value.status == ValueStatus.ready && value.revision == next,
+      );
+      try {
+        // The old metadata notification has already reached the drain. No
+        // snapshot at the new stamp may escape while the writer holds the lock.
+        expect(
+          await committedOwnership(wallet),
+          isA<Err<OwnershipIndex, SyncFailure>>().having(
+            (error) => error.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(wallet.balances.now.revision, isNot(next));
+      } finally {
+        release.complete();
+        expect(await writing, isA<Ok<WriterCommitted, SyncFailure>>());
+      }
+      expect((await ready.timeout(const Duration(seconds: 5))).revision, next);
+    },
+  );
+
+  test(
     'a local no-op writer restores a blocked frame without a public revision',
     () async {
       final key = bitcoin.key;
@@ -332,7 +438,7 @@ void main() {
       var sawBlocked = false;
       final recovered = Completer<WalletBalances>();
       final balanceSubscription = wallet.balances.stream.listen((value) {
-        if (value.status == ValueStatus.unavailable) sawBlocked = true;
+        if (value.status == ValueStatus.stale) sawBlocked = true;
         if (sawBlocked &&
             value.status == ValueStatus.ready &&
             !recovered.isCompleted) {
@@ -342,7 +448,7 @@ void main() {
       addTearDown(balanceSubscription.cancel);
 
       // Adoption opens the native store under a load intent, just like a
-      // spend build. The local admission callback discards the frame.
+      // spend build. The local admission callback retains it as stale.
       final outcome = valueOf(
         await stores.writer.create(key, expectedGeneration: stamp.generation),
       );

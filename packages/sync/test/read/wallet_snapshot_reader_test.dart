@@ -449,21 +449,36 @@ void main() {
           (result as Ok<LoadedSnapshot, SyncFailure>).value.snapshot;
       final fresh = snapshot(await source.load(descriptor.key, null));
       expect(fresh.stale, isFalse);
-      // A writer holds the wallet: the reader serves its cache, stale.
+      // The native reader has a warm cache; the publication source must not
+      // map or return it while its revision lacks admission.
       revisions.state = WalletRevisionState(
         stamp: revisions.state.stamp,
         lifecycle: WalletLifecycle.pendingWrite,
         initializedSchema: 1,
       );
-      final busy = snapshot(await source.load(descriptor.key, fresh));
+      expect(
+        await source.load(descriptor.key, fresh),
+        isA<Err<LoadedSnapshot, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      revisions.state = WalletRevisionState(
+        stamp: revisions.state.stamp,
+        lifecycle: WalletLifecycle.active,
+        initializedSchema: 1,
+        syncFailed: true,
+      );
+      final failed = snapshot(await source.load(descriptor.key, fresh));
       revisions.state = WalletRevisionState(
         stamp: revisions.state.stamp,
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );
-      final back = snapshot(await source.load(descriptor.key, busy));
-      expect([busy.stale, back.stale], [isTrue, isFalse]);
-      for (final next in [busy, back]) {
+      final back = snapshot(await source.load(descriptor.key, failed));
+      expect([failed.stale, back.stale], [isTrue, isFalse]);
+      for (final next in [failed, back]) {
         expect(next.revision, fresh.revision);
         // Only the status changed: the mapped values are the same objects.
         expect(next.balances, same(fresh.balances));

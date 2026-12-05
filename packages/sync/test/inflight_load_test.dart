@@ -103,11 +103,13 @@ void main() {
 
   test('a delete observed during the mapping dominates', () async {
     final loading = await suspendedLoad();
+    final unavailable = wallet.balances.stream.firstWhere(
+      (value) => value.failure is SyncNotFoundFailure,
+    );
     revisions
       ..delete()
       ..emit();
-    await Future<void>.delayed(Duration.zero);
-    expect(wallet.balances.now.failure, isA<SyncNotFoundFailure>());
+    expect((await unavailable).data, isNull);
 
     source.mapping?.complete();
     final result = await loading;
@@ -131,6 +133,101 @@ void main() {
     expect(result, notFound<WalletRevision>());
     expect(await committedOwnership(wallet), notFound<OwnershipIndex>());
   });
+
+  test(
+    'a superseded first mapping is never emitted before the latest stamp',
+    () async {
+      final coldSource = ScriptedSource(revisions);
+      final cold = WalletProjections(
+        freezes: FreezeAuthority(MemoryFreezeStore()),
+        revisions: revisions,
+        changes: revisions.changes.stream,
+        source: coldSource,
+      );
+      addTearDown(cold.close);
+      final reader = walletOver(cold, key, 0);
+      final obsolete = revisions.state.stamp;
+      final emitted = <WalletRevision?>[];
+      final latest = Completer<void>();
+      final subscription = reader.balances.stream.listen((value) {
+        emitted.add(value.revision);
+        if (value.revision == revisions.state.stamp &&
+            value.revision != obsolete) {
+          latest.complete();
+        }
+      });
+      addTearDown(subscription.cancel);
+      final entered = coldSource.mappingEntered;
+      final release = coldSource.mapping = Completer<void>();
+      final loading = reader.load();
+      await entered.future;
+      revisions
+        ..commit()
+        ..emit();
+      final invalidations = [
+        cold.requestFrameRefresh(key),
+        cold.requestFrameRefresh(key),
+      ];
+      release.complete();
+      await loading;
+      await Future.wait(invalidations);
+      await latest.future;
+      expect(emitted, isNot(contains(obsolete)));
+      expect(coldSource.maps, 2, reason: 'one trailing map');
+    },
+  );
+
+  test('a busy fallback cannot seed a cold publication', () async {
+    final cold = WalletProjections(
+      freezes: FreezeAuthority(MemoryFreezeStore()),
+      revisions: revisions,
+      changes: revisions.changes.stream,
+      source: source,
+    );
+    addTearDown(cold.close);
+    // The shared native reader already cached data during the other owner's load.
+    source.busy = true;
+    final reader = walletOver(cold, key, 0);
+    final result = await reader.load();
+    expect(reader.balances.now.data, isNull);
+    expect(result, isA<Err<WalletRevision, SyncFailure>>());
+  });
+
+  test('close fences and drains a suspended publication', () async {
+    final seen = <WalletRevision?>[];
+    final closed = Completer<void>();
+    final observation = wallet.balances.stream.listen(
+      (value) => seen.add(value.revision),
+      onDone: closed.complete,
+    );
+    addTearDown(observation.cancel);
+    final loading = await suspendedLoad();
+    final candidate = revisions.state.stamp;
+    final closing = projections.close();
+    await closed.future;
+    expect(projections.snapshotOf(key), isNull);
+    source.mapping?.complete();
+    expect(await loading, isA<Err<WalletRevision, SyncFailure>>());
+    await closing;
+    expect(seen, isNot(contains(candidate)));
+    expect(wallet.balances.now.status, ValueStatus.closed);
+  });
+
+  test(
+    'ordinary getters and subscription replay perform no local reads',
+    () async {
+      var metadataReads = 0;
+      var sourceLoads = 0;
+      revisions.beforeRead = () => metadataReads++;
+      source.onLoad = () => sourceLoads++;
+
+      final before = wallet.balances.now;
+      expect((await wallet.balances.stream.first).data, same(before.data));
+      expect(wallet.history.now.revision, before.revision);
+      expect(metadataReads, 0);
+      expect(sourceLoads, 0);
+    },
+  );
 }
 
 final class _SuspendedCatalog implements WalletCatalogPort {

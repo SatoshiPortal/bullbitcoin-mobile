@@ -170,6 +170,19 @@ void main() {
   });
 
   test(
+    'an explicit rebuild failure does not destroy the last publication',
+    () async {
+      await fixture.fund();
+      final wallet = fixture.wallet;
+      final before = wallet.balances.now;
+      fixture.source.failure = const SyncStorageFailure();
+      expect(await wallet.load(), isA<Err<WalletRevision, SyncFailure>>());
+      expect(wallet.balances.now.data, same(before.data));
+      expect(wallet.balances.now.revision, before.revision);
+    },
+  );
+
+  test(
     'concurrent refreshes for one wallet are a leading and one trailing run, '
     'and another wallet still progresses',
     () async {
@@ -268,11 +281,12 @@ void main() {
     },
   );
 
-  test('a non-sync pending write hides the committed snapshot without '
+  test('a non-sync pending write retains the committed snapshot without '
       'reloading, and exact reads stay busy', () async {
     final key = fixture.key;
     final wallet = fixture.wallet;
     await fixture.fund();
+    final before = wallet.balances.now;
     expect(wallet.balances.now.status, ValueStatus.ready);
     final loads = fixture.source.loads(key);
 
@@ -284,8 +298,8 @@ void main() {
       loads,
       reason: 'a writer holds the wallet: the refresh is not a read',
     );
-    expect(wallet.balances.now.status, ValueStatus.unavailable);
-    expect(wallet.balances.now.data, isNull);
+    expect(wallet.balances.now.status, ValueStatus.stale);
+    expect(wallet.balances.now.data, same(before.data));
 
     // Strictness is unchanged for protocol reads: an exact query still
     // refuses a wallet under another writer's intent.
@@ -301,11 +315,12 @@ void main() {
   });
 
   test(
-    'a repair replacing a pending sync hides its same-stamp snapshot',
+    'a repair replacing a pending sync retains its snapshot as stale',
     () async {
       final key = fixture.key;
       final wallet = fixture.wallet;
       await fixture.fund();
+      final before = wallet.balances.now;
       fixture.store.begin(key, WriteIntent.sync);
       expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
       expect(wallet.balances.now.status, ValueStatus.stale);
@@ -313,13 +328,13 @@ void main() {
       fixture.store.requireRepair(key);
       await _requestFrameRefresh(fixture.projections, key);
 
-      expect(wallet.balances.now.status, ValueStatus.unavailable);
-      expect(wallet.balances.now.data, isNull);
+      expect(wallet.balances.now.status, ValueStatus.stale);
+      expect(wallet.balances.now.data, same(before.data));
     },
   );
 
   test(
-    'a second sync cannot reuse a snapshot older than its admitted stamp',
+    'a second sync cannot successfully load a snapshot older than its stamp',
     () async {
       final key = fixture.key;
       final wallet = fixture.wallet;
@@ -337,8 +352,8 @@ void main() {
           isA<SyncBusyFailure>(),
         ),
       );
-      expect(wallet.balances.now.status, ValueStatus.unavailable);
-      expect(wallet.balances.now.data, isNull);
+      expect(wallet.balances.now.status, ValueStatus.stale);
+      expect(wallet.balances.now.revision, first);
     },
   );
 
@@ -363,8 +378,7 @@ void main() {
         final key = scoped.key;
         await scoped.fund();
         await scoped.prepareStaleForExplicitRefresh();
-        final held = scoped.projections.snapshotOf(key);
-        expect(held?.stale, isTrue);
+        expect(scoped.wallet.balances.now.status, ValueStatus.stale);
 
         scoped.source.holdNext(key);
         final refreshing = _requestFrameRefresh(scoped.projections, key);
@@ -384,7 +398,7 @@ void main() {
           await refreshing;
         }
 
-        expect(scoped.projections.snapshotOf(key), same(held));
+        expect(scoped.projections.snapshotOf(key), isNull);
       },
     );
   }

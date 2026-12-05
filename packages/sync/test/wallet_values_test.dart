@@ -51,39 +51,34 @@ void main() {
     },
   );
 
-  test(
-    'a failed load leaves the published values unavailable, not stale',
-    () async {
-      final handle = wallet();
-      await loaded(handle);
-      expect(handle.balances.now.status, ValueStatus.ready);
-      final maps = source.maps;
+  test('a failed load leaves the same published values in place', () async {
+    final handle = wallet();
+    await loaded(handle);
+    final before = handle.balances.now;
+    final maps = source.maps;
 
-      // Only a busy answer keeps the held snapshot; every other failure
-      // invalidates it and publishes the reason instead of an old total.
-      source.failure = const SyncStorageFailure();
-      expect(
-        await handle.load(),
-        isA<Err<WalletRevision, SyncFailure>>().having(
-          (err) => err.failure,
-          'failure',
-          isA<SyncStorageFailure>(),
-        ),
-      );
-      final balances = handle.balances.now;
-      expect(balances.status, ValueStatus.unavailable);
-      expect(balances.data, isNull);
-      expect(balances.failure, isA<SyncStorageFailure>());
-      expect(handle.history.now.status, ValueStatus.unavailable);
-      expect(handle.addresses.book.now.status, ValueStatus.unavailable);
+    // The caller learns that rebuilding failed; readers keep the old data.
+    source.failure = const SyncStorageFailure();
+    expect(
+      await handle.load(),
+      isA<Err<WalletRevision, SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<SyncStorageFailure>(),
+      ),
+    );
+    final balances = handle.balances.now;
+    expect(balances.status, ValueStatus.ready);
+    expect(balances.data, same(before.data));
+    expect(handle.history.now.status, ValueStatus.ready);
+    expect(handle.addresses.book.now.status, ValueStatus.ready);
 
-      // Nothing changed at the revision: no failure starts a retry of its own.
-      await pump();
-      await pump();
-      expect(source.maps, maps);
-      expect(handle.balances.now.status, ValueStatus.unavailable);
-    },
-  );
+    // Nothing changed at the revision: no failure starts a retry of its own.
+    await pump();
+    await pump();
+    expect(source.maps, maps);
+    expect(handle.balances.now.status, ValueStatus.ready);
+  });
 
   test('every now read without an await sees one revision', () async {
     final handle = wallet();
@@ -499,39 +494,41 @@ void main() {
       expect(handle.addresses.book.now.status, ValueStatus.stale);
     });
 
-    test('another pending write does not keep the snapshot', () async {
-      final handle = fixture.wallet;
-      final revision = fixture.stamp;
-      await fixture.fund();
-      // Only a sync is continuity: a receive is a destructive lifecycle for
-      // the snapshot, exactly as any other non-sync write.
-      fixture.store.begin(fixture.key, WriteIntent.receive, candidate: 4);
-      expect(fixture.admitSyncFrame(revision), isFalse);
-      fixture.source.busy = true;
-
-      final loaded = await handle.load();
-      expect(
-        loaded,
-        isA<Err<WalletRevision, SyncFailure>>().having(
-          (err) => err.failure,
-          'failure',
-          isA<SyncBusyFailure>(),
-        ),
-      );
-      final balances = handle.balances.now;
-      expect(balances.status, ValueStatus.unavailable);
-      expect(balances.data, isNull);
-      expect(balances.failure, isA<SyncBusyFailure>());
-      expect(handle.history.now.status, ValueStatus.unavailable);
-      expect(handle.addresses.book.now.status, ValueStatus.unavailable);
-    });
-
     test(
-      'a cached snapshot is not readable once its stamp becomes repair',
+      'another pending write keeps display, without admitting a load',
       () async {
         final handle = fixture.wallet;
         final revision = fixture.stamp;
         await fixture.fund();
+        final before = handle.balances.now;
+        fixture.store.begin(fixture.key, WriteIntent.receive, candidate: 4);
+        expect(fixture.admitSyncFrame(revision), isFalse);
+        fixture.source.busy = true;
+
+        final loaded = await handle.load();
+        expect(
+          loaded,
+          isA<Err<WalletRevision, SyncFailure>>().having(
+            (err) => err.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        final balances = handle.balances.now;
+        expect(balances.status, ValueStatus.stale);
+        expect(balances.data, same(before.data));
+        expect(handle.history.now.status, ValueStatus.stale);
+        expect(handle.addresses.book.now.status, ValueStatus.stale);
+      },
+    );
+
+    test(
+      'a cached snapshot is not loadable once its stamp becomes repair',
+      () async {
+        final handle = fixture.wallet;
+        final revision = fixture.stamp;
+        await fixture.fund();
+        final before = handle.balances.now;
         fixture.beginSync();
         expect(fixture.admitSyncFrame(revision), isTrue);
 
@@ -554,11 +551,10 @@ void main() {
         expect(fixture.store.record(fixture.key)?.state.stamp, revision);
         expect(fixture.admitSyncFrame(revision), isFalse);
         final balances = handle.balances.now;
-        expect(balances.status, ValueStatus.unavailable);
-        expect(balances.data, isNull);
-        expect(balances.failure, isA<SyncBusyFailure>());
-        expect(handle.history.now.status, ValueStatus.unavailable);
-        expect(handle.addresses.book.now.status, ValueStatus.unavailable);
+        expect(balances.status, ValueStatus.stale);
+        expect(balances.data, same(before.data));
+        expect(handle.history.now.status, ValueStatus.stale);
+        expect(handle.addresses.book.now.status, ValueStatus.stale);
       },
     );
   });
