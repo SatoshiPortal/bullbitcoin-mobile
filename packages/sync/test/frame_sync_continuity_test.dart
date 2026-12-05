@@ -9,16 +9,20 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/storage.dart';
 import 'package:sync/inventory.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
+import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/lease_diagnostics.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/read/native_snapshot_source.dart';
+import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/data/write/datasources/native_store_errors.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/native_write_session.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 import 'package:sync/write.dart';
@@ -26,6 +30,7 @@ import 'package:sync/write.dart';
 import '../../secrets/test/support/open_inventory.dart';
 import 'support/connections.dart';
 import 'support/native_funding.dart' show fundBitcoinNativeStore;
+import 'support/projection_fakes.dart' show ScriptedRevisions;
 import 'support/regtest_wallet.dart' show regtestDescriptor;
 
 /// A sync a real [WriterSession] runs: it completes [entered] only once the
@@ -76,6 +81,66 @@ final class _DelayedUnfreeze implements FreezeStorePort {
     return _store.unfreeze(outpoints);
   }
 }
+
+final class _CountedAdmission implements ReadAdmissionPort {
+  final ReadAdmissionPort delegate;
+  int attempts = 0;
+  int refusals = 0;
+  Future<void> Function()? beforeBusyResult;
+
+  _CountedAdmission(this.delegate);
+
+  @override
+  Future<Result<ReadLease, SyncFailure>> acquire(WalletKey key) async {
+    attempts++;
+    final result = await delegate.acquire(key);
+    if (result case Err(failure: SyncBusyFailure())) {
+      refusals++;
+      final barrier = beforeBusyResult;
+      beforeBusyResult = null;
+      await barrier?.call();
+    }
+    return result;
+  }
+}
+
+final class _CountedCatalog implements WalletCatalogPort {
+  final WalletCatalogPort _delegate;
+  int hydrationRequests = 0;
+
+  _CountedCatalog(this._delegate);
+
+  @override
+  Future<Result<PublicWalletDescriptor, SyncFailure>> find(WalletKey key) {
+    hydrationRequests++;
+    return _delegate.find(key);
+  }
+
+  @override
+  Future<Result<List<PublicWalletDescriptor>, SyncFailure>> list() =>
+      _delegate.list();
+}
+
+final class _ReadbackLabels implements FreezeStorePort {
+  final rows = MemoryFreezeStore();
+  bool failReadback = false;
+
+  @override
+  Future<Result<List<FrozenOutpoint>, SyncFailure>> readAll() async =>
+      failReadback ? const Err(SyncStorageFailure()) : rows.readAll();
+
+  @override
+  Future<Result<void, SyncFailure>> freeze(List<FrozenOutpoint> outpoints) =>
+      rows.freeze(outpoints);
+
+  @override
+  Future<Result<void, SyncFailure>> unfreeze(List<Outpoint> outpoints) =>
+      rows.unfreeze(outpoints);
+}
+
+// The refusal, local release, revision read and readiness of a same-stamp
+// fence settle in microtasks. Cross one event boundary, not a time budget.
+Future<void> _flushPublication() => Future<void>(() {});
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -193,6 +258,258 @@ void main() {
     valueOf(await runtime.refreshAllLocalStates());
     return stamp;
   }
+
+  Future<
+    ({
+      Wallet wallet,
+      WalletProjections projections,
+      ScriptedRevisions revisions,
+      _CountedAdmission admission,
+      _CountedCatalog catalog,
+      _ReadbackLabels labels,
+      FreezeAuthority freezes,
+    })
+  >
+  policyFixture({bool bound = false}) async {
+    final key = bitcoin.key;
+    final stamp = await fund(
+      key,
+      () async => fundBitcoinNativeStore(directory, bitcoin),
+    );
+    final revisions = ScriptedRevisions(key)
+      ..state = valueOf(await stores.revisions.read(key));
+    final admission = _CountedAdmission(stores.reader.liquidAdmission);
+    final counted = _CountedCatalog(catalog);
+    final reader = WalletSnapshotReader(
+      documentsDirectory: directory,
+      readiness: stores.reader.readiness,
+      requiredSchemaVersion: stores.reader.requiredSchemaVersion,
+      revisions: stores.revisions,
+      liquidAdmission: admission,
+    );
+    final labels = _ReadbackLabels();
+    final freezes = FreezeAuthority(labels);
+    addTearDown(freezes.close);
+    valueOf(await freezes.read());
+    final projections = WalletProjections(
+      revisions: revisions,
+      changes: revisions.changes.stream,
+      source: NativeSnapshotSource(reader, counted),
+      freezes: freezes,
+      catalogueSignal: bound ? catalog.walletCatalogue : null,
+      bindCatalogue: bound
+          ? (stamp) {
+              final binding = catalog.bindWalletCatalogue(stamp);
+              return binding == null ? null : _CountedCatalog(binding);
+            }
+          : null,
+    );
+    addTearDown(revisions.changes.close);
+    addTearDown(projections.close);
+    final wallet = walletOver(projections, key, stamp.generation);
+    expect(valueOf(await wallet.load()), stamp);
+    expect(wallet.snapshot?.coins?.spendable.single.frozen, isFalse);
+    return (
+      wallet: wallet,
+      projections: projections,
+      revisions: revisions,
+      admission: admission,
+      catalog: counted,
+      labels: labels,
+      freezes: freezes,
+    );
+  }
+
+  for (final hold in ['reader', 'spend', 'refusal in flight', 'readback']) {
+    test('policy-only native fence wakes after $hold releases', () async {
+      final fixture = await policyFixture();
+      final (
+        :wallet,
+        :projections,
+        :admission,
+        :freezes,
+        :labels,
+        catalog: counted,
+        :revisions,
+      ) = fixture;
+      final key = wallet.key;
+      final previous = wallet.snapshot;
+      final outpoint = previous?.coins?.spendable.single.outpoint;
+      if (outpoint == null) fail('Expected funded native coin');
+      final row = FrozenOutpoint(outpoint, origin: key.id);
+      final seen = <WalletSnapshot?>[];
+      addTearDown(wallet.snapshots.listen(seen.add).cancel);
+
+      if (hold == 'readback') {
+        labels.failReadback = true;
+        valueOf(await freezes.freeze([row]));
+        await projections.settlePublication(key);
+        expect(wallet.snapshot?.coins, isNull);
+        expect(labels.rows.rows, {row});
+      }
+
+      late final Future<void> Function() release;
+      if (hold == 'spend') {
+        final entered = Completer<void>();
+        final leave = Completer<void>();
+        final spend = runtime.withBitcoinRevisionAdmission(key, (stamp) async {
+          entered.complete();
+          expect(stamp, revisions.state.stamp);
+          await leave.future;
+        });
+        // Refusal must fail the test rather than hang on the entry barrier.
+        await Future.any([
+          entered.future,
+          spend.then((_) => fail('Spend admission did not stay open')),
+        ]);
+        release = () async {
+          if (!leave.isCompleted) leave.complete();
+          valueOf(await spend);
+        };
+      } else {
+        release = valueOf(await stores.reader.liquidAdmission.acquire(key))
+            .release;
+      }
+      addTearDown(release);
+
+      final before = wallet.snapshot;
+      final attempts = admission.attempts;
+      final refused = Completer<void>();
+      final returnBusy = Completer<void>();
+      admission.beforeBusyResult = () async {
+        refused.complete();
+        if (hold == 'refusal in flight') await returnBusy.future;
+      };
+      addTearDown(() {
+        if (!returnBusy.isCompleted) returnBusy.complete();
+      });
+      labels.failReadback = false;
+      if (hold == 'readback') {
+        valueOf(await freezes.read());
+      } else {
+        valueOf(await freezes.freeze([row]));
+      }
+      await refused.future;
+      expect(wallet.snapshot, same(before));
+      expect(seen.last, same(before));
+      expect(admission.refusals, 1);
+
+      if (hold == 'refusal in flight') {
+        // The exact SQLite refusal already happened. Release before the
+        // fence can return Busy to the drain, not after it parks.
+        await release();
+        await _flushPublication();
+        expect(wallet.snapshot, same(before));
+        returnBusy.complete();
+      } else {
+        await projections.settlePublication(key);
+        await _flushPublication();
+        expect(admission.attempts, attempts + 1);
+        expect(wallet.snapshot, same(before));
+        if (hold == 'reader') {
+          // A different wallet's physical release must not wake this slot.
+          valueOf(WriterLock.acquire(directory, liquid)).release();
+          await _flushPublication();
+          expect(admission.attempts, attempts + 1);
+        }
+        await release();
+      }
+      await _flushPublication();
+      await projections.settlePublication(key);
+      expect(
+        valueOf(await stores.revisions.read(key)).stamp,
+        revisions.state.stamp,
+      );
+      expect(counted.hydrationRequests, 1);
+      expect(wallet.snapshot?.utxos, same(previous?.utxos));
+      expect(seen.last?.coins?.frozen.single.outpoint, outpoint);
+      expect(
+        seen.map((value) => value?.coins?.frozen.length),
+        hold == 'readback' ? [0, null, 1] : [0, 1],
+      );
+      expect(admission.attempts, attempts + 2);
+    });
+  }
+
+  for (final end in ['delete', 'generation', 'revoke', 'close']) {
+    test('policy-only native fence discards the parked wait on $end', () async {
+      final fixture = await policyFixture(bound: end == 'revoke');
+      final (
+        :wallet,
+        :projections,
+        :admission,
+        :freezes,
+        :revisions,
+        catalog: _,
+        labels: _,
+      ) = fixture;
+      final key = wallet.key;
+      final outpoint = wallet.snapshot?.coins?.spendable.single.outpoint;
+      if (outpoint == null) fail('Expected funded native coin');
+      final seen = <WalletSnapshot?>[];
+      addTearDown(wallet.snapshots.listen(seen.add).cancel);
+      final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+      addTearDown(lease.release);
+      valueOf(await freezes.freeze([FrozenOutpoint(outpoint, origin: key.id)]));
+      await projections.settlePublication(key);
+      expect(admission.refusals, 1);
+      switch (end) {
+        case 'delete':
+          revisions.delete();
+          revisions.emit();
+        case 'generation':
+          revisions.reimport();
+          revisions.emit();
+        case 'revoke':
+          expect(await opened.inventory.lock(), isTrue);
+        case 'close':
+          await projections.close();
+      }
+      await _flushPublication();
+      await projections.settlePublication(key);
+      expect(seen.last, isNull);
+      final events = seen.length;
+      final attempts = admission.attempts;
+      var reads = 0;
+      revisions.beforeRead = () => reads++;
+      await lease.release();
+      await _flushPublication();
+      expect(reads, 0);
+      expect(admission.attempts, attempts);
+      expect(seen, hasLength(events));
+    });
+  }
+
+  test('policy changes coalesce behind one native lease wake', () async {
+    final fixture = await policyFixture();
+    final wallet = fixture.wallet;
+    final key = wallet.key;
+    final before = wallet.snapshot;
+    final outpoint = before?.coins?.spendable.single.outpoint;
+    if (outpoint == null) fail('Expected funded native coin');
+    final row = FrozenOutpoint(outpoint, origin: key.id);
+    final lease = valueOf(await stores.reader.liquidAdmission.acquire(key));
+    addTearDown(lease.release);
+    final seen = <WalletSnapshot?>[];
+    addTearDown(wallet.snapshots.listen(seen.add).cancel);
+    final attempts = fixture.admission.attempts;
+
+    valueOf(await fixture.freezes.freeze([row]));
+    await fixture.projections.settlePublication(key);
+    valueOf(await fixture.freezes.unfreeze([outpoint]));
+    await fixture.projections.settlePublication(key);
+    valueOf(await fixture.freezes.freeze([row]));
+    await fixture.projections.settlePublication(key);
+    expect(fixture.admission.attempts, attempts + 1);
+    expect(seen, [before]);
+
+    await lease.release();
+    await lease.release();
+    await _flushPublication();
+    expect(seen.map((value) => value?.coins?.frozen.length), [0, 1]);
+    expect(fixture.admission.attempts, attempts + 2);
+    expect(fixture.catalog.hydrationRequests, 1);
+  });
 
   Future<void> continuity({
     required WalletKey key,
