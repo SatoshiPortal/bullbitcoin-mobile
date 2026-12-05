@@ -66,7 +66,7 @@ void main() {
         expect(resolved, key);
         return Ok(wallet);
       },
-      readFrozenOutpoints: () async => (await owner.coins.listFrozen()).map(
+      labelFrozenOutpoints: () async => (await owner.coins.attributions()).map(
         (rows) => {for (final row in rows) row.outpoint},
       ),
       freezeWalletOutpoints: (resolved, _) async {
@@ -134,7 +134,7 @@ void main() {
         inventory: inventory,
         labelsFacade: labels,
         loadWallet: (_) async => fail('Freeze must not load the native wallet'),
-        readFrozenOutpoints: () => fail('Unexpected read'),
+        labelFrozenOutpoints: () => fail('Unexpected read'),
         freezeWalletOutpoints: (key, outpoints) async {
           calls.add((key: key, outpoints: outpoints));
           return const Ok(null);
@@ -164,7 +164,7 @@ void main() {
       inventory: _Inventory(),
       labelsFacade: labels,
       loadWallet: (_) async => fail('unexpected wallet load'),
-      readFrozenOutpoints: () async => (await broken.coins.listFrozen()).map(
+      labelFrozenOutpoints: () async => (await broken.coins.attributions()).map(
         (rows) => {for (final row in rows) row.outpoint},
       ),
       freezeWalletOutpoints: (_, _) => fail('Unexpected freeze'),

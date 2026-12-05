@@ -213,7 +213,7 @@ extension type const SyncRecovery._(Sync _sync) {
 extension type const SyncCoins._(FreezePolicy _freezes) {
   /// Every freeze with its attribution, for BIP329 export.
   @useResult
-  Future<Result<List<FrozenOutpoint>, SyncFailure>> listFrozen() =>
+  Future<Result<List<FrozenOutpoint>, SyncFailure>> attributions() =>
       _freezes.read();
 
   /// Freezes [outpoint] for every wallet, attributed to [origin] as given:

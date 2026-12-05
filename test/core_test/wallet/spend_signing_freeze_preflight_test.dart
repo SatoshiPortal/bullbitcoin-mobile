@@ -69,7 +69,7 @@ void main() {
       final key = descriptor.key;
       _value(await runtime.initialize());
       final stamp = _value(await runtime.readRevision(key)).stamp;
-      expect(_value(await runtime.readFrozenOutpoints()), isEmpty);
+      expect(_value(await runtime.labelFrozenOutpoints()), isEmpty);
       final input = (txId: 'a' * 64, vout: 0);
       final built = UnsignedSpend(
         revision: stamp,

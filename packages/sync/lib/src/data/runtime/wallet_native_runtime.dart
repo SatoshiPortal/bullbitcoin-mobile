@@ -296,10 +296,11 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     };
   });
 
-  /// Reads the effective freezes now, across all origins, for spend preflight.
+  /// Reads frozen outpoints from Labels only, across all origins, for spend preflight.
+  /// Does not read native wallet locks or acquire a native wallet lease.
   /// A failed read is not evidence that any input is spendable.
   @useResult
-  Future<Result<Set<Outpoint>, SyncFailure>> readFrozenOutpoints() =>
+  Future<Result<Set<Outpoint>, SyncFailure>> labelFrozenOutpoints() =>
       _withScopedServices(
         (services) => services.stores.freezes.forbiddenInputs(),
       );

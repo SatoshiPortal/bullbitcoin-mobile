@@ -72,7 +72,9 @@ Signing stays with the caller, through `secrets` or a hardware signer, with no l
 
 Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. `wallet.coins.all` includes every coin with its `frozen` flag, `.spendable` includes only unfrozen candidates, and `.frozen` includes only frozen coins. They share one partition for a snapshot's data and freeze policy revision, with the same lists reused across status-only changes. The three `now` reads are coherent when read synchronously; independent streams are not atomic. To consume a coherent partition through a stream, derive it from one `all` event. Subscribing requests freezes from Labels if unknown, but does not load the wallet snapshot. Unknown freezes or failed post-commit readback never publish empty or unfrozen defaults.
 
-`wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `listFrozen()` returns every attribution.
+`wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `attributions()` returns every attribution.
+
+`WalletNativeRuntime.labelFrozenOutpoints()` reads only Labels and returns the frozen outpoints across all origins, without reading native wallet locks or acquiring a native wallet lease. This preflight read is not spend admission.
 
 ⚠️ A store that cannot answer is an `Err`, never an empty list. Spend construction checks its effective inputs against `FreezeAuthority.forbiddenInputs()`, or `guard()`, which reads the freezes and runs the check in the queue every freeze and unfreeze goes through, so none commits meanwhile: sync is the table's only writer, from the foreground, so that queue suffices. A failed read never runs the check.
 
@@ -113,7 +115,7 @@ Sync
 |   |-- pending -> Observed<bool>
 |   `-- complete() -> Result<void, SyncFailure>
 |-- coins
-|   |-- listFrozen() -> List<FrozenOutpoint>
+|   |-- attributions() -> List<FrozenOutpoint>
 |   |-- freeze(outpoint, origin:) -> PolicyRevision
 |   `-- unfreeze(outpoint) -> PolicyRevision
 `-- close() -> Future<void>

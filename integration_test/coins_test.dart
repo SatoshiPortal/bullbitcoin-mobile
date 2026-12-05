@@ -121,7 +121,7 @@ Future<void> main({bool isInitialized = false}) async {
           final opened = await Labels.open(
             file: dbFile,
             admission: admission,
-            listAttributedFreezes: () => runtime.coins.listFrozen(),
+            listAttributedFreezes: () => runtime.coins.attributions(),
             freezeAttributedOutpoints: (_) => fail('no writes needed'),
             openWallet: (_) async => fail('no wallet needed for freezes'),
             readInSession: (_) async =>
@@ -158,7 +158,7 @@ Future<void> main({bool isInitialized = false}) async {
       });
       final afterRestart = await withReopenedLabels((freezes) async {
         return requireValue(
-          await freezes.listFrozen(),
+          await freezes.attributions(),
           'read reopened freezes',
         );
       });

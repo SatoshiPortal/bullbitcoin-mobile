@@ -639,7 +639,7 @@ class AppLocator {
       () => CoinsFeature.mount<WalletKey>(
         inventory: inventory,
         loadWallet: locator<WalletNativeRuntime>().loadWallet,
-        readFrozenOutpoints: native.readFrozenOutpoints,
+        labelFrozenOutpoints: native.labelFrozenOutpoints,
         freezeWalletOutpoints: native.freezeWalletOutpoints,
         unfreezeOutpoints: native.unfreezeOutpoints,
         labels: locator<Labels>(),

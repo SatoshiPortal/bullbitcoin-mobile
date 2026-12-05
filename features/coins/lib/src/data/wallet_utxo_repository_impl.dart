@@ -14,7 +14,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
   final Labels _labelsFacade;
   final Future<Result<Wallet, SyncFailure>> Function(WalletKey) _loadWallet;
   final Future<Result<Set<Outpoint>, SyncFailure>> Function()
-  _readFrozenOutpoints;
+  _labelFrozenOutpoints;
   final Future<Result<void, SyncFailure>> Function(WalletKey, List<Outpoint>)
   _freezeWalletOutpoints;
   final Future<Result<void, SyncFailure>> Function(List<Outpoint>)
@@ -24,7 +24,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     required this._inventory,
     required this._labelsFacade,
     required this._loadWallet,
-    required this._readFrozenOutpoints,
+    required this._labelFrozenOutpoints,
     required this._freezeWalletOutpoints,
     required this._unfreezeOutpoints,
   });
@@ -149,7 +149,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
 
   @override
   Future<Result<List<Outpoint>, CoinsFailure>> getAllFrozenOutpoints() => _read(
-    () async => _value(await _readFrozenOutpoints()).toList(),
+    () async => _value(await _labelFrozenOutpoints()).toList(),
     CoinsLoadFailure.new,
     'Failed to load frozen outpoints',
   );

@@ -102,7 +102,7 @@ void main() {
       final adapter = WalletFreezeAdapter(
         readInSession: (_) =>
             throw StateError('Freeze needs no ownership read'),
-        listAttributedFreezes: owner.coins.listFrozen,
+        listAttributedFreezes: owner.coins.attributions,
         freezeAttributedOutpoints: (rows) async {
           for (final row in rows) {
             if (await owner.coins.freeze(row.outpoint, origin: row.origin)

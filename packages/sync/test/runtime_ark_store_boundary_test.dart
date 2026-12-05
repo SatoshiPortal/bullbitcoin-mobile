@@ -95,7 +95,7 @@ void main() {
       if (!directoryPath.isCompleted) directoryPath.complete(directory.path);
       if (!finishRead.isCompleted) finishRead.complete();
     });
-    final read = sync.readFrozenOutpoints();
+    final read = sync.labelFrozenOutpoints();
     await opening.future;
     final closing = sync.close();
     expect(sync.close(), same(closing));
@@ -103,7 +103,7 @@ void main() {
       expect(result, isA<Ok>());
       journal.add('closed');
     });
-    expectClosed(await sync.readFrozenOutpoints());
+    expectClosed(await sync.labelFrozenOutpoints());
     expect(reads, 0);
     directoryPath.complete(directory.path);
     await readingStore.future;
@@ -119,7 +119,7 @@ void main() {
     );
     await closed;
     expect(journal, ['read', 'settled', 'closed']);
-    expectClosed(await sync.readFrozenOutpoints());
+    expectClosed(await sync.labelFrozenOutpoints());
     expect(reads, 2);
   });
 
@@ -218,7 +218,7 @@ void main() {
         isA<Ok>().having((ok) => ok.value, 'rows', kept),
       );
       expect(
-        await sync.readFrozenOutpoints(),
+        await sync.labelFrozenOutpoints(),
         isA<Ok>().having((ok) => ok.value, 'outpoints', {first}),
       );
       expect(await sync.unfreezeOutpoints([first]), isA<Ok>());

@@ -64,7 +64,7 @@ final class _Spend extends _SpendPreviews {
   /// Without a selection the wallet chooses its inputs; funding then reads the
   /// freezes and the protocol reservations, so both must be readable now.
   Future<Result<void, SpendFailure>> _unselectedPreconditions() async {
-    if (await _sync.readFrozenOutpoints() case Err(:final failure)) {
+    if (await _sync.labelFrozenOutpoints() case Err(:final failure)) {
       return Err(_syncFailure(failure));
     }
     return (await _sync.checkUnreservedInputs(const {})).mapErr(_syncFailure);
@@ -271,7 +271,7 @@ final class _Spend extends _SpendPreviews {
         break;
     }
     final inputs = built.inputs.toSet();
-    switch (await _sync.readFrozenOutpoints()) {
+    switch (await _sync.labelFrozenOutpoints()) {
       case Err(:final failure):
         return Err(_syncFailure(failure));
       case Ok(:final value):
