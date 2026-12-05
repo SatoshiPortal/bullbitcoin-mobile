@@ -30,8 +30,8 @@ void main() {
   test('an address watched before the first load is served once it is '
       'published, without hydrating per subscriber', () async {
     final wallet = walletOver(projections, key, 0);
-    final first = wallet.addresses.at(40).watch();
-    final second = wallet.addresses.at(40).watch();
+    final first = wallet.addresses.at(40).stream;
+    final second = wallet.addresses.at(40).stream;
     final firstReady = first.firstWhere(
       (value) => value.status == ValueStatus.ready,
     );

@@ -719,8 +719,7 @@ void main() {
         () async {
           final key = bitcoin.key;
           final readiness = stores.spend.readiness(key);
-          Future<void> published(BitcoinSpendStatus status) => readiness
-              .watch()
+          Future<void> published(BitcoinSpendStatus status) => readiness.stream
               .firstWhere((value) => value.data == status)
               .timeout(const Duration(seconds: 3))
               .then((_) {});
@@ -1602,7 +1601,7 @@ void main() {
       BitcoinSpendStatus status,
     ) => stores.spend
         .readiness(key)
-        .watch()
+        .stream
         .firstWhere((value) => value.data == status)
         .timeout(const Duration(seconds: 5));
 

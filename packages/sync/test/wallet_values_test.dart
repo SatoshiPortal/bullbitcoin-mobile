@@ -89,7 +89,7 @@ void main() {
     await loaded(handle);
     final seen = <(WalletRevision?, WalletRevision?, WalletRevision?)>[];
     // Whenever a watcher runs, the three values come from one snapshot.
-    final subscription = handle.balances.watch().listen((_) {
+    final subscription = handle.balances.stream.listen((_) {
       seen.add((
         handle.balances.now.revision,
         handle.coins.now.revision,
@@ -175,9 +175,9 @@ void main() {
     final first = wallet();
     final second = wallet();
     final events = [
-      first.balances.watch().listen((_) {}),
-      second.coins.watch().listen((_) {}),
-      first.addresses.book.watch().listen((_) {}),
+      first.balances.stream.listen((_) {}),
+      second.coins.stream.listen((_) {}),
+      first.addresses.book.stream.listen((_) {}),
     ];
     await loaded(first);
     await loaded(second);
@@ -191,18 +191,35 @@ void main() {
     }
   });
 
-  test('watch emits the current value, then distinct changes only', () async {
+  test('stream access is cold and replays the value at listen time', () async {
+    final handle = wallet();
+    final balances = handle.balances;
+    final stream = balances.stream;
+    expect(stream.isBroadcast, isFalse);
+    await pump();
+    expect(source.maps, 0);
+    await loaded(handle);
+    expect((await stream.first).status, ValueStatus.ready);
+    expect(() => stream.listen((_) {}), throwsStateError);
+    expect((await balances.stream.first).revision, balances.now.revision);
+    expect(source.maps, 1);
+  });
+
+  test('stream emits the current value, then distinct changes only', () async {
     final handle = wallet();
     final balances = <WalletBalances>[];
     final coins = <WalletCoins>[];
-    final a = handle.balances.watch().listen(balances.add);
-    final b = handle.coins.watch().listen(coins.add);
+    final a = handle.balances.stream.listen(balances.add);
+    final b = handle.coins.stream.listen(coins.add);
     await pump();
     expect(balances.single.status, ValueStatus.notLoaded);
     await loaded(handle);
     // Same balance, new coins: only coins emit.
     revisions.commit(balance: 0, coins: 2);
     await loaded(handle);
+    await pump();
+    expect(handle.balances.now.revision, revisions.state.stamp);
+    expect(balances, hasLength(2));
     // Same data, now stale: a staleness change is never suppressed.
     revisions.commit(balance: 0, coins: 2, stale: true);
     await loaded(handle);
@@ -222,7 +239,7 @@ void main() {
     final handle = wallet();
     await loaded(handle);
     final values = <WalletBalances>[];
-    final subscription = handle.balances.watch().listen(values.add);
+    final subscription = handle.balances.stream.listen(values.add);
     await pump();
     // A worker committed; the foreground's revision read emits the change.
     revisions.commit(balance: 7);
@@ -281,7 +298,7 @@ void main() {
     final at = handle.addresses.at(40);
     expect(at.now.status, ValueStatus.notLoaded);
     expect(
-      await at.watch().firstWhere((value) => value.status == ValueStatus.ready),
+      await at.stream.firstWhere((value) => value.status == ValueStatus.ready),
       isA<WalletAddressAt>().having(
         (value) => value.data?.address,
         'address',
@@ -296,7 +313,7 @@ void main() {
     await loaded(handle);
     final values = <WalletBalances>[];
     final done = Completer<void>();
-    handle.balances.watch().listen(values.add, onDone: done.complete);
+    handle.balances.stream.listen(values.add, onDone: done.complete);
     await pump();
     await projections.close();
     await done.future;
@@ -310,7 +327,7 @@ void main() {
         isA<SyncClosedFailure>(),
       ),
     );
-    expect(await handle.balances.watch().toList(), [
+    expect(await handle.balances.stream.toList(), [
       isA<WalletBalances>().having(
         (v) => v.status,
         'status',

@@ -791,7 +791,7 @@ final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
   }
 
   @override
-  Stream<WalletValue<D>> watch() {
+  Stream<WalletValue<D>> get stream {
     late final StreamController<WalletValue<D>> controller;
     late final _Subscriber<D> subscriber;
     controller = StreamController<WalletValue<D>>(

@@ -44,7 +44,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
     _currencySubscription = currencyChanges.listen((_) {
       if (_live) _changes.add(null);
     });
-    _sourceSubscription = _runtime.changes.listen((revision) {
+    _sourceSubscription = _runtime.changes.stream.listen((revision) {
       if (_live &&
           revision.stamp.key.id == _walletId &&
           revision.stamp.key.network == _account.network) {

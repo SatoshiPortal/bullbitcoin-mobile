@@ -39,7 +39,7 @@ import '../domain/wallet_values.dart';
 /// The foreground owner of native wallet state in this isolate.
 ///
 /// [Sync.wallet] hands out [Wallet] handles: a key and a captured generation,
-/// never a native object. Values are read through `now`/`watch()`; nothing
+/// never a native object. Values are read through `now`/`stream`; nothing
 /// is loaded until [Wallet.load] or a revision change asks for it.
 final class Sync {
   final ForegroundStores _stores;
@@ -133,8 +133,10 @@ final class Sync {
         Err(:final failure) => Err(failure),
       };
 
-  /// Distinct revision stamps this isolate commits or reads, for every wallet.
-  SyncChanges get changes => SyncChanges._(this);
+  /// Distinct non-pending revision states, without replay. Re-read on resume:
+  /// commits made by another isolate surface only when read here.
+  /// Writer admission changes at the same stamp are not emitted.
+  SyncChanges get changes => SyncChanges._(_stores.changes);
 
   /// Adoption after quarantined revision metadata.
   SyncRecovery get recovery => SyncRecovery._(this);
@@ -188,12 +190,11 @@ extension SyncForegroundStores on Sync {
       _projections.requestFrameRefresh(key);
 }
 
-/// `sync.changes.watch()`.
-extension type const SyncChanges._(Sync _sync) {
-  /// The first and subsequent distinct non-pending stamps for each wallet.
-  /// Re-read on resume: commits made by another isolate surface only when
-  /// read here. Writer admission changes at the same stamp are not emitted.
-  Stream<WalletRevisionState> watch() => _sync._stores.changes;
+/// A live publication of wallet revision states. Unlike [Observed], it does not replay a current value.
+extension type const SyncChanges._(Stream<WalletRevisionState> stream) {
+  @internal
+  const SyncChanges.fromStream(Stream<WalletRevisionState> stream)
+    : this._(stream);
 }
 
 /// `sync.recovery.pending` and `sync.recovery.complete()`.
@@ -233,7 +234,7 @@ extension type const SyncCoins._(FreezePolicy _freezes) {
 /// A wallet of one key and generation. Holds no native object.
 ///
 /// Reads are [Observed] values: `now` is the last published value of this
-/// isolate, `watch()` emits it then each change. They never trigger IO.
+/// isolate, `stream` emits it then each change. Subscribing does not load the wallet.
 /// Commands are awaited and return a [Result].
 ///
 /// ⚠️ A protocol decision (Payjoin input ownership, coin selection, a cold
@@ -354,7 +355,7 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
   /// a coin never reads as unfrozen by default.
   WalletCoins get now => _coins.now;
 
-  Stream<WalletCoins> watch() => _coins.watch();
+  Stream<WalletCoins> get stream => _coins.stream;
 
   /// Coins that may be offered to a spending protocol at the latest
   /// committed revision. User-frozen coins are never returned. Transient
@@ -716,7 +717,7 @@ final class _Cell<T> implements Observed<T> {
   T get now => _value;
 
   @override
-  Stream<T> watch() {
+  Stream<T> get stream {
     late final StreamController<T> controller;
     StreamSubscription<T>? subscription;
     controller = StreamController<T>(

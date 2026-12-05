@@ -44,7 +44,7 @@ void main() {
 
     final ready = Completer<WalletBalances>();
     var sawStale = false;
-    final subscription = wallet.balances.watch().listen((value) {
+    final subscription = wallet.balances.stream.listen((value) {
       if (value.status == ValueStatus.stale) sawStale = true;
       if (sawStale && value.status == ValueStatus.ready && !ready.isCompleted) {
         ready.complete(value);

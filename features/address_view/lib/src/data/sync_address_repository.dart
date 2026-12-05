@@ -186,7 +186,7 @@ final class SyncAddressRepository implements WalletAddressRepository {
   ) async {
     final projected = await wallet.addresses
         .at(index, keychain: keychain)
-        .watch()
+        .stream
         .firstWhere(
           (value) => value.status != ValueStatus.notLoaded,
           orElse: () => const WalletAddressAt.closed(),

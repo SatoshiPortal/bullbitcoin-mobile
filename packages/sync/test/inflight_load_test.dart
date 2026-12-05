@@ -41,7 +41,7 @@ void main() {
     revisions.begin(key, WriteIntent.create);
     revisions.finish(key, initializedDescriptor: descriptor);
     final wallet = (await sync.wallet(key) as Ok<Wallet, SyncFailure>).value;
-    final observation = wallet.balances.watch().listen((_) {});
+    final observation = wallet.balances.stream.listen((_) {});
     addTearDown(observation.cancel);
 
     // A worker committed a newer revision. The foreground read publishes it

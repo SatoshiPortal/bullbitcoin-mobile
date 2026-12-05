@@ -8,7 +8,7 @@ The single writer of the native BDK and LWK wallet stores: revisions, a cross-is
 
 `sync.dart` is the entry point. `Sync.foreground` returns `Sync`, which owns the stores and the published values of this isolate; `Sync.background` returns `BackgroundSync`, which only refreshes an existing wallet, reads the revision it last saw and closes. `sync.wallet(key)` returns a `Wallet`: a key and the generation it was obtained for, never a native object. A handle obtained before a delete or a re-import never follows it; its values then read unavailable with `SyncNotFoundFailure`.
 
-Reads are `Observed<T>` values. `now` returns the last value published in this isolate, synchronously, with no IO, native call or mapping. `watch()` emits that value, then each distinct change; a newer revision with identical data is not a change, staleness and generation changes always are. Every value carries its status (`notLoaded`, `ready`, `stale`, `unavailable`, `closed`), its revision and, when relevant, a `SyncFailure`: an unavailable wallet never reads as a zero balance or an empty list.
+Reads are `Observed<T>` values. `now` returns the last value published in this isolate, synchronously, with no IO, native call or mapping. `stream` replays the current value at listen time, then emits changes. Each access provides a single-subscription stream; subscribing does not load the wallet. For wallet projections, a newer revision with identical data and status is not a change; staleness and generation changes always are. Every value carries its status (`notLoaded`, `ready`, `stale`, `unavailable`, `closed`), its revision and, when relevant, a `SyncFailure`: an unavailable wallet never reads as a zero balance or an empty list.
 
 ```dart
 final wallet = switch (await sync.wallet(key)) {
@@ -18,10 +18,12 @@ final wallet = switch (await sync.wallet(key)) {
 await wallet.load(); // local stores only, latest committed revision
 final balances = wallet.balances.now; // same snapshot as the coins below
 final coins = wallet.coins.now;
-wallet.history.watch().listen(render);
+wallet.history.stream.listen(render);
 ```
 
 Values are mapped from the native wallet once per revision, built into one immutable snapshot, then published by a single pointer assignment before any notification: several `now` reads without an `await` between them see the same revision. Who republishes after a commit made elsewhere: the revision reader emits a change whenever a read finds a new state, and the foreground reads after every worker outcome (`WalletNativeRuntime.refresh`); a change for a wallet that has values or subscribers schedules a reload.
+
+`sync.changes.stream` and `WalletNativeRuntime.changes.stream` publish live revision events without replay. These events are distinct from the projected values on a wallet.
 
 Address lists can read wallet.addresses.usage() after loading. The result combines the published history and coin balances, counts each transaction once per paying address, and uses confidential addresses on Liquid. The app adds labels. WalletValue.latest returns the published data or its typed failure. Inspect status and revision when freshness matters.
 
@@ -35,7 +37,7 @@ Every `WalletCatalogPort` read must complete, with either a value or a failure. 
 
 `package:sync/inventory.dart` adapts the Secrets inventory to this port. A foreground catalog captures its live grant before each read and discards the result if that grant expires; `captureForeground` binds a read-only port to one explicit grant for callers that must retain that identity across several reads. A background catalog reads only the persisted background grants and does not follow foreground view changes or locking.
 
-For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.balances.watch()` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the complete snapshot from local stores without synchronization and publishes its balances, history and known addresses together at their own revision. A busy writer can leave the previous snapshot `stale` exactly when the sync admission permits it; `now` is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
+For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.balances.stream` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the complete snapshot from local stores without synchronization and publishes its balances, history and known addresses together at their own revision. A busy writer can leave the previous snapshot `stale` exactly when the sync admission permits it; `now` is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
 
 A pending non-sync write or tombstone retires the published snapshot as soon as the foreground reserves the write or observes it in metadata. `now` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume. If a second sync takes the wallet before the first sync's new revision is mapped, the older snapshot cannot prove the second sync's exact stamp. The display can be temporarily unavailable rather than carrying a snapshot across an unproven write.
 
@@ -61,7 +63,7 @@ Signing stays with the caller, through `secrets` or a hardware signer, with no l
 
 ## Coin freezes
 
-Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. `wallet.coins.now` and `.watch()` publish each coin with its `frozen` state, republished after every change without remapping the wallet; until a first read succeeds the coins read unavailable with the store's failure, never unfrozen. `wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `listFrozen()` returns every attribution. `wallet.unspent()` reads the freezes from the store.
+Sync reads and changes user freezes; the app keeps them in the Labels store, as BIP329 output records with `spendable: false`, and serves them through the mandatory `FreezeStorePort` given to `Sync.foreground`. Sync keeps no freeze store or copy of its own and is the freezes' only writer, from the foreground; the background never reads it. `wallet.coins.now` and `.stream` publish each coin with its `frozen` state, republished after every change without remapping the wallet; until a first read succeeds the coins read unavailable with the store's failure, never unfrozen. `wallet.coins.freeze(outpoint)` and `unfreeze(outpoint)` commit through the port and return a `PolicyRevision` counted by this isolate; a handle ended by a delete or a re-import is refused. A freeze applies to the outpoint in every wallet that holds it: its origin names the wallet that froze it and attributes it for BIP329 export, and an unfreeze removes every attribution. `sync.coins` does the same without a wallet, for BIP329 imports and exports: `freeze(outpoint, origin:)` keeps the origin as given, empty included, and `listFrozen()` returns every attribution. `wallet.unspent()` reads the freezes from the store.
 
 ⚠️ A store that cannot answer is an `Err`, never an empty list. Spend construction checks its effective inputs against `FreezeAuthority.forbiddenInputs()`, or `guard()`, which reads the freezes and runs the check in the queue every freeze and unfreeze goes through, so none commits meanwhile: sync is the table's only writer, from the foreground, so that queue suffices. A failed read never runs the check.
 
@@ -98,7 +100,7 @@ Sync
 |-- static background(documentsDirectory:, catalog:, connections:) -> BackgroundSync
 |-- wallet(key) -> Wallet
 |-- changes
-|   `-- watch() -> Stream<WalletRevisionState>
+|   `-- stream -> Stream<WalletRevisionState>
 |-- recovery
 |   |-- pending -> Observed<bool>
 |   `-- complete() -> Result<void, SyncFailure>
@@ -129,7 +131,7 @@ Wallet
 |-- balances -> Observed<WalletValue<Balances>>
 |-- coins
 |   |-- now -> WalletCoins
-|   |-- watch() -> Stream<WalletValue<CoinList>>
+|   |-- stream -> Stream<WalletValue<CoinList>>
 |   |-- spendable() -> CoinList
 |   |-- frozen() -> CoinList
 |   |-- freeze(outpoint) -> PolicyRevision

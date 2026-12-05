@@ -297,7 +297,7 @@ void main() {
         catalog.failList = false;
       }
       final revisions = <WalletRevisionState>[];
-      final observation = runtime.changes.listen(revisions.add);
+      final observation = runtime.changes.stream.listen(revisions.add);
       final other = open();
       _value(await other.initialize());
       address = _value(await other.receive(row.key, advance: true));

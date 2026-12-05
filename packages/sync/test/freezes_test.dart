@@ -203,7 +203,7 @@ void main() {
       final wallet = walletOver(projectionsOver(authority), key, 0);
       ok(await wallet.load());
       final seen = <WalletCoins>[];
-      final subscription = wallet.coins.watch().listen(seen.add);
+      final subscription = wallet.coins.stream.listen(seen.add);
       await pumpEventQueue();
 
       expect(wallet.coins.now.status, ValueStatus.unavailable);
@@ -234,7 +234,7 @@ void main() {
       final wallet = walletOver(projectionsOver(authority), key, 0);
       ok(await wallet.load());
       ok(await authority.read());
-      final subscription = wallet.coins.watch().listen((_) {});
+      final subscription = wallet.coins.stream.listen((_) {});
       addTearDown(subscription.cancel);
       await pumpEventQueue();
       expect(wallet.coins.now.status, ValueStatus.ready);
@@ -261,7 +261,7 @@ void main() {
       final wallet = walletOver(projections, key, 0);
       ok(await wallet.load());
       final seen = <List<bool>>[];
-      final subscription = wallet.coins.watch().listen(
+      final subscription = wallet.coins.stream.listen(
         (value) => seen.add([
           for (final c in value.data ?? CoinList(const [])) c.frozen,
         ]),

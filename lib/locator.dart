@@ -561,7 +561,7 @@ class AppLocator {
         synchronize: (descriptor) =>
             locator<ForegroundWalletSynchronization>().execute(descriptor),
         events: WalletHistoryEvents.foreground(
-          revisions: native.changes,
+          revisions: native.changes.stream,
           finished: electrumSync.finished,
           watchSyncPassActivity: () =>
               overviewSync().coordinator.syncPassActivity,
@@ -646,7 +646,7 @@ class AppLocator {
         preferences: locator<AmountDisplayPreferencesReader>(),
         poll: (id) =>
             overviewSync().coordinator.pollWallet(id, isActive: () => true),
-        watchRevisions: (id) => native.changes
+        watchRevisions: (id) => native.changes.stream
             .map((revision) => revision.stamp.key.id)
             .where((walletId) => walletId == id),
         watchStartedSyncs: (id) => electrumSync.started

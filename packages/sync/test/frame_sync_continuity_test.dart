@@ -268,7 +268,7 @@ void main() {
     // Observe before release: neither the worker's unchanged stamp nor a final
     // metadata reread is a new public value. Runtime refresh must request the
     // source reread that makes the held funded frame ready again.
-    final refreshed = wallet.balances.watch().firstWhere(
+    final refreshed = wallet.balances.stream.firstWhere(
       (value) => value.status == ValueStatus.ready && value.revision == stamp,
     );
     suspended.release.complete();
@@ -325,13 +325,13 @@ void main() {
       expect(wallet.balances.now.status, ValueStatus.ready);
 
       final publicRevisions = <WalletRevision>[];
-      final revisionSubscription = runtime.changes
+      final revisionSubscription = runtime.changes.stream
           .where((state) => state.stamp.key == key)
           .listen((state) => publicRevisions.add(state.stamp));
       addTearDown(revisionSubscription.cancel);
       var sawBlocked = false;
       final recovered = Completer<WalletBalances>();
-      final balanceSubscription = wallet.balances.watch().listen((value) {
+      final balanceSubscription = wallet.balances.stream.listen((value) {
         if (value.status == ValueStatus.unavailable) sawBlocked = true;
         if (sawBlocked &&
             value.status == ValueStatus.ready &&

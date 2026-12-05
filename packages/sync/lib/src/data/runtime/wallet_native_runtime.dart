@@ -259,7 +259,8 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     return closed;
   }
 
-  Stream<WalletRevisionState> get changes => _changes.stream;
+  /// Live revision events from the mounted Sync, without replay.
+  SyncChanges get changes => SyncChanges.fromStream(_changes.stream);
 
   /// Runs the durable callback under the normal Bitcoin spend admission.
   /// Only the admitted revision is lent; the lease closes before this returns.
@@ -539,7 +540,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     final sync = _openSync(await _documentsDirectory(), _catalog);
     StreamSubscription<WalletRevisionState>? subscription;
     try {
-      subscription = sync.changes.watch().listen(_changes.add);
+      subscription = sync.changes.stream.listen(_changes.add);
       // Inject a failure after acquiring resources to verify cleanup in tests.
       _onStoresOpened?.call(sync.stores);
       return _NativeServices(sync, subscription);

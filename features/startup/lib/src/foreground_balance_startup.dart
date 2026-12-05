@@ -105,7 +105,7 @@ final class ForegroundBalanceStartup {
           (descriptors) => descriptors.map((value) => value.key).toList(),
         );
       },
-      revisions: () => runtime().changes,
+      revisions: () => runtime().changes.stream,
       open:
           open ??
           (key) async {
@@ -453,7 +453,7 @@ final class ForegroundBalanceStartup {
     final previous = _watchers.remove(key);
     if (previous != null) unawaited(previous.cancel());
     _handles[key] = handle;
-    _watchers[key] = handle.balances.watch().listen(
+    _watchers[key] = handle.balances.stream.listen(
       (value) => _onBalance(key, handle, value),
     );
   }

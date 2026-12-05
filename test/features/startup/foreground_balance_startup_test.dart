@@ -34,7 +34,7 @@ import '../../support/preferences_database.dart';
 final class _StartupBloc extends Mock implements AppStartupBloc {}
 
 /// The shared balances of one wallet generation, as the projections publish
-/// them: `now` is the last value, `watch()` emits it then every publication.
+/// them: `now` is the last value, `stream` emits it then every publication.
 final class _Balances implements Observed<WalletBalances> {
   final _listeners = <StreamController<WalletBalances>>[];
   WalletBalances _value = const WalletValue<Balances>.notLoaded();
@@ -45,7 +45,7 @@ final class _Balances implements Observed<WalletBalances> {
   WalletBalances get now => _value;
 
   @override
-  Stream<WalletBalances> watch() {
+  Stream<WalletBalances> get stream {
     late final StreamController<WalletBalances> controller;
     controller = StreamController<WalletBalances>(
       onListen: () {

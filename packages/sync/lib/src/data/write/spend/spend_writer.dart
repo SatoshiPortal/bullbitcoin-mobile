@@ -1165,7 +1165,7 @@ final class _ReadinessCell
   WalletValue<BitcoinSpendStatus> get now => _value;
 
   @override
-  Stream<WalletValue<BitcoinSpendStatus>> watch() {
+  Stream<WalletValue<BitcoinSpendStatus>> get stream {
     late final StreamController<WalletValue<BitcoinSpendStatus>> controller;
     StreamSubscription<WalletValue<BitcoinSpendStatus>>? subscription;
     controller = StreamController(
