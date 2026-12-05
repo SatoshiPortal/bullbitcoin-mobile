@@ -208,6 +208,68 @@ m.Widget bullTabMenuVerticalButtonUseCase(m.BuildContext context) {
   );
 }
 
+@widgetbook.UseCase(name: 'Hero', type: BullActionDock)
+m.Widget bullActionDockHeroUseCase(m.BuildContext context) {
+  final disabled = context.knobs.boolean(label: 'disabled');
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 390,
+      child: BullActionDock(
+        featuredIndex: 1,
+        actions: [
+          BullDockAction(
+            label: 'Receive',
+            icon: BullIcons.arrowDownward,
+            onPressed: disabled ? null : () {},
+          ),
+          BullDockAction(
+            label: 'Scan',
+            icon: BullIcons.qrCodeScanner,
+            onPressed: () {},
+          ),
+          BullDockAction(
+            label: 'Send',
+            icon: BullIcons.arrowUpward,
+            onPressed: () {},
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Equal', type: BullActionDock)
+m.Widget bullActionDockEqualUseCase(m.BuildContext context) {
+  final disabled = context.knobs.boolean(label: 'disabled');
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 390,
+      child: BullActionDock(
+        style: BullDockStyle.equal,
+        actions: [
+          BullDockAction(
+            label: 'Buy',
+            icon: BullIcons.shoppingCart,
+            onPressed: () {},
+          ),
+          BullDockAction(
+            label: 'Sell',
+            icon: BullIcons.sell,
+            onPressed: disabled ? null : () {},
+          ),
+          BullDockAction(
+            label: 'Pay',
+            icon: BullIcons.payments,
+            onPressed: () {},
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Chrome
 // ---------------------------------------------------------------------------
@@ -281,6 +343,35 @@ m.Widget bullSelectionActionBarUseCase(m.BuildContext context) {
             onPressed: () {},
           ),
           BullToolButton(label: 'Tag', icon: BullIcons.sell, onPressed: () {}),
+        ],
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Default', type: BullSteps)
+m.Widget bullStepsUseCase(m.BuildContext context) {
+  final caption = context.knobs.stringOrNull(
+    label: 'caption',
+    defaultToNull: true,
+  );
+  final currentIndex = context.knobs.int.slider(
+    label: 'currentIndex',
+    initialValue: 1,
+    min: 0,
+    max: 2,
+  );
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: BullSteps(
+        currentIndex: currentIndex,
+        semanticLabel: 'Payment progress',
+        steps: [
+          BullStep('Choose amount', caption: caption),
+          BullStep('Review details', caption: caption),
+          BullStep('Confirm payment', caption: caption),
         ],
       ),
     ),
@@ -763,6 +854,37 @@ m.Widget bullInfoBarUseCase(m.BuildContext context) {
           initialValue: 'This UTXO is frozen and will not be spent.',
         ),
         tone: tone,
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Default', type: BullStatusLine)
+m.Widget bullStatusLineUseCase(m.BuildContext context) {
+  final tone = context.knobs.object.dropdown<BullStatusTone>(
+    label: 'tone',
+    options: BullStatusTone.values,
+    labelBuilder: (t) => t.name,
+  );
+  final detail = context.knobs.stringOrNull(
+    label: 'detail',
+    defaultToNull: true,
+  );
+  final withAction = context.knobs.boolean(label: 'action', initialValue: true);
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: BullStatusLine(
+        message: context.knobs.string(
+          label: 'message',
+          initialValue: 'Last backup: 3 days ago',
+        ),
+        tone: tone,
+        detail: detail,
+        action: withAction
+            ? m.TextButton(onPressed: () {}, child: const m.Text('Back up'))
+            : null,
       ),
     ),
   );

@@ -69,6 +69,21 @@ final directories = <_widgetbook.WidgetbookNode>[
     name: 'buttons',
     children: [
       _widgetbook.WidgetbookComponent(
+        name: 'BullActionDock',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Equal',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullActionDockEqualUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Hero',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullActionDockHeroUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'BullAdvancedOptionsLink',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -159,6 +174,15 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Default',
             builder: _bull_ui_catalogue_use_cases_use_cases
                 .bullSelectionActionBarUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullSteps',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _bull_ui_catalogue_use_cases_use_cases.bullStepsUseCase,
           ),
         ],
       ),
@@ -362,6 +386,16 @@ final directories = <_widgetbook.WidgetbookNode>[
           _widgetbook.WidgetbookUseCase(
             name: 'Default',
             builder: _bull_ui_catalogue_use_cases_use_cases.bullStatTileUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullStatusLine',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullStatusLineUseCase,
           ),
         ],
       ),
