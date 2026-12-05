@@ -395,7 +395,7 @@ class AppLocator {
         environment: locator<ActiveEnvironmentReader>(),
         catalog: () => locator<WalletCatalogPort>(),
         synchronize: locator<ForegroundWalletSynchronization>().execute,
-        refreshRevisions: locator<WalletNativeRuntime>().refreshAll,
+        refreshRevisions: locator<WalletNativeRuntime>().refreshAllLocalStates,
         swaps: () => locator<SwapActivity>(),
         silent: () => locator<Silent>(),
       ),

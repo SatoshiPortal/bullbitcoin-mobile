@@ -754,7 +754,7 @@ void main() {
         final second = SecondRevisionConnection(revisionStorePath(directory));
         addTearDown(second.close);
         second.begin(bitcoin.key, WriteIntent.sync);
-        valueOf(await native.refresh(bitcoin.key));
+        valueOf(await native.refreshLocalState(bitcoin.key));
         await pumpEventQueue();
       });
       await tester.pump();
@@ -930,7 +930,7 @@ void main() {
       expect(second.stamp(bitcoin.key)?.generation, generation);
       expect(old.balanceSat, BigInt.zero);
       expect(overview.snapshot.rows, hasLength(2));
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await pumpEventQueue();
       // A pending sync at the committed stamp keeps the old total readable.
       expect(old.balanceSat, BigInt.zero);
@@ -940,19 +940,19 @@ void main() {
         [bitcoin.key.id],
       );
       expect(second.stamp(bitcoin.key)?.generation, generation);
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await until(() => row(bitcoin.key).balanceSat != null);
       expect(row(bitcoin.key).balanceSat, BigInt.zero);
       final beforeDelete = row(bitcoin.key);
       second.begin(bitcoin.key, WriteIntent.delete);
       second.finish(bitcoin.key);
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await until(() => row(bitcoin.key).balanceSat == null);
       expect(beforeDelete.balanceSat, isNull);
       second.begin(bitcoin.key, WriteIntent.create);
       final recreated = second.finish(bitcoin.key, descriptor: bitcoin);
       expect(recreated.generation, isNot(generation));
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await until(() => row(bitcoin.key).balanceSat != null);
       await until(() => detail.value?.balanceSat != null);
       expect(membership?.isCurrent, isTrue);
@@ -967,7 +967,7 @@ void main() {
       second.finish(homonym);
       final beforeHomonym = row(bitcoin.key);
       final count = loads;
-      valueOf(await native.refresh(homonym));
+      valueOf(await native.refreshLocalState(homonym));
       await pumpEventQueue();
       expect(overview.snapshot.rows.map((row) => row.entry.key), [
         bitcoin.key,
@@ -1033,15 +1033,15 @@ void main() {
       addTearDown(second.close);
 
       second.begin(bitcoin.key, WriteIntent.repair);
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await pumpEventQueue();
       expect(held.balanceSat, isNull, reason: 'repair is still pending');
       second.finish(bitcoin.key);
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await until(() => held.balanceSat != null);
 
       second.begin(bitcoin.key, WriteIntent.delete);
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await pumpEventQueue();
       expect(held.balanceSat, isNull, reason: 'the tombstone precedes unlink');
     },
@@ -1065,7 +1065,7 @@ void main() {
       } finally {
         store.close();
       }
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       // Home re-reads the shared value on use: the row handed out before the
       // reload shows the new total with no catalogue event and no second load.
       await until(() => held.balanceSat == BigInt.from(54321));

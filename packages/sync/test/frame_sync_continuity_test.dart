@@ -164,7 +164,7 @@ void main() {
     store.begin(key, WriteIntent.sync);
     await fundNative();
     final stamp = store.finish(key).stamp;
-    valueOf(await runtime.refreshAll());
+    valueOf(await runtime.refreshAllLocalStates());
     return stamp;
   }
 
@@ -266,8 +266,8 @@ void main() {
     );
 
     // Observe before release: neither the worker's unchanged stamp nor a final
-    // metadata reread is a new public value. Runtime refresh must request the
-    // source reread that makes the held funded frame ready again.
+    // metadata reread is a new public value. Local state refresh must request the
+    // source reread that makes the held funded snapshot ready again.
     final refreshed = wallet.balances.stream.firstWhere(
       (value) => value.status == ValueStatus.ready && value.revision == stamp,
     );
@@ -284,7 +284,7 @@ void main() {
       await WriterLock.acquireWriter(directory, key, diagnostics: _lease()),
     ).release();
 
-    expect(await runtime.refresh(key), isA<Ok<void, SyncFailure>>());
+    expect(await runtime.refreshLocalState(key), isA<Ok<void, SyncFailure>>());
     await refreshed.timeout(const Duration(seconds: 5));
     final settled = wallet.balances.now;
     expect(settled.status, ValueStatus.ready);

@@ -155,7 +155,7 @@ void main() {
     },
   );
   test(
-    'refresh tolerates an unknown key but reports revision storage failure',
+    'local refresh tolerates unknown keys but reports storage failures',
     () async {
       final directory = Directory.systemTemp.createTempSync('runtime-refresh-');
       final catalog = _Catalog();
@@ -176,7 +176,10 @@ void main() {
       try {
         expect(await runtime.initialize(), isA<Ok<void, SyncFailure>>());
         final key = WalletKey(id: 'missing', network: BitcoinNetwork.testnet);
-        expect(await runtime.refresh(key), isA<Ok<void, SyncFailure>>());
+        expect(
+          await runtime.refreshLocalState(key),
+          isA<Ok<void, SyncFailure>>(),
+        );
         final db = sqlite3.open(
           '${directory.path}/transaction_sync/revisions.sqlite',
         );
@@ -186,7 +189,7 @@ void main() {
           db.close();
         }
         expect(
-          await runtime.refresh(key),
+          await runtime.refreshLocalState(key),
           isA<Err<void, SyncFailure>>().having(
             (result) => result.failure,
             'failure',
@@ -304,7 +307,7 @@ void main() {
       await other.close();
       await pumpEventQueue();
       expect(revisions, isEmpty);
-      _value(await runtime.refreshAll());
+      _value(await runtime.refreshAllLocalStates());
       await pumpEventQueue();
       expect(revisions, hasLength(1));
       expect(revisions.single.lifecycle, WalletLifecycle.active);

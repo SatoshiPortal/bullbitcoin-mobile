@@ -26,7 +26,7 @@ final coins = wallet.coins.all.now;
 wallet.history.stream.listen(render);
 ```
 
-Values are mapped from the native wallet once per revision, built into one immutable snapshot, then published by a single pointer assignment before any notification: several `now` reads without an `await` between them see the same revision. Who republishes after a commit made elsewhere: the revision reader emits a change whenever a read finds a new state, and the foreground reads after every worker outcome (`WalletNativeRuntime.refresh`); a change for a wallet that has values or subscribers schedules a reload.
+Values are mapped from the native wallet once per revision, built into one immutable snapshot, then published by a single pointer assignment before any notification: several `now` reads without an `await` between them see the same revision. After a commit made elsewhere, the revision reader emits a change whenever a read finds a new state, and the foreground re-reads after every worker outcome (`WalletNativeRuntime.refreshLocalState`). A change for a wallet that has values or subscribers schedules a reload.
 
 `sync.changes.stream` and `WalletNativeRuntime.changes.stream` publish live revision events without replay. These events are distinct from the projected values on a wallet.
 
@@ -39,6 +39,8 @@ Address lists read the published address book, history and all coins after loadi
 ## Native runtime
 
 `package:sync/write.dart` publishes `WalletNativeRuntime.open` for composition. It owns provisioning, recovery and native lifecycle operations on `WalletKey`, returning `Result` values. The catalog remains external through `WalletCatalogPort`; its owner supplies the deletion callback, invoked only after native deletion succeeds. A failed global provisioning pass does not prevent a known wallet from attempting its own read or receive operation.
+
+`refreshLocalState(key)` and `refreshAllLocalStates()` re-read local revision metadata and request snapshot hydration for active wallets. They do not wait for the snapshot to be republished and do not synchronize with the network. `BackgroundSync.refresh(key)` still performs network synchronization.
 
 Every `WalletCatalogPort` read must complete, with either a value or a failure. Catalog reads must never call `Sync.close()` because closing waits for in-flight reads to finish.
 

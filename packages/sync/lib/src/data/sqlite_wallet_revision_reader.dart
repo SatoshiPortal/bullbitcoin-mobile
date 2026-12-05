@@ -42,7 +42,7 @@ final class SqliteWalletRevisionReader implements WalletRevisionReaderPort {
   /// Announces the result of a writer after it updates metadata.
   void publish(WalletRevisionState state) => _publish(state, null);
 
-  /// A local barrier retired its frame without publishing the pending state.
+  /// A local barrier retired its snapshot without publishing the pending state.
   /// A no-op resolution must still wake projections, not revision consumers.
   void invalidatePublication(WalletKey key) => _publishedAdmission.remove(key);
 

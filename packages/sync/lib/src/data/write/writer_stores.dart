@@ -93,7 +93,7 @@ final class ForegroundStores {
     };
   }
 
-  /// Whether ordinary projections may reuse one complete frame while its exact
+  /// Whether ordinary projections may reuse one complete snapshot while its exact
   /// committed stamp is held by a sync. Every other intent remains a read
   /// barrier, and recovery or an unready schema never gets this admission.
   @internal
@@ -131,7 +131,7 @@ final class ForegroundStores {
   /// Distinct non-pending revision stamps this isolate commits or reads.
   Stream<WalletRevisionState> get changes => _revisions.revisionChanges;
 
-  /// Wakes frame projections even when the revision itself has not changed.
+  /// Wakes snapshot projections even when the revision itself has not changed.
   @internal
   Stream<WalletRevisionState> get admissionChanges => _revisions.changes;
 

@@ -232,14 +232,20 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     _ => null,
   };
 
-  Future<Result<void, SyncFailure>> refresh(
+  /// Re-reads local revision metadata and requests snapshot hydration when active.
+  /// Does not synchronize with the network or wait for snapshot publication.
+  Future<Result<void, SyncFailure>> refreshLocalState(
     WalletKey key, {
     bool catalogChanged = false,
-  }) => _result(() => _refresh(key, catalogChanged: catalogChanged));
+  }) => _result(() => _refreshLocalState(key, catalogChanged: catalogChanged));
   @override
   Future<Result<void, SyncFailure>> catalogDeleted(WalletKey key) =>
       _result(() => _catalogDeleted(key));
-  Future<Result<void, SyncFailure>> refreshAll() => _result(_refreshAll);
+
+  /// Refreshes local state for the catalog's wallets without network synchronization.
+  Future<Result<void, SyncFailure>> refreshAllLocalStates() =>
+      _result(_refreshAllLocalStates);
+
   Future<Result<void, SyncFailure>> repair(WalletKey key) =>
       _result(() => _repair(key));
   Future<Result<void, SyncFailure>> close() {
@@ -640,7 +646,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
             if (synced case Err(:final failure)) {
               _unavailable[descriptor.key] = failure;
             }
-            await _refresh(descriptor.key);
+            await _refreshLocalState(descriptor.key);
           }
         }
         if (result case Err(:final failure)) {
@@ -849,7 +855,10 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   /// Called after every worker outcome, including interrupted/failed writes.
-  Future<void> _refresh(WalletKey key, {bool catalogChanged = false}) async {
+  Future<void> _refreshLocalState(
+    WalletKey key, {
+    bool catalogChanged = false,
+  }) async {
     final services = await _services;
     final state = await services.stores.revisions.read(key);
     if (state case Err(:final failure) when failure is! SyncNotFoundFailure) {
@@ -863,20 +872,20 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
       _unavailable.remove(key);
       // A worker may have resolved the wallet at the revision already
       // published: that state re-emits nothing, and a load that started before
-      // the resolution kept the frame it held. Only the projections can ask
+      // the resolution kept the snapshot it held. Only the projections can ask
       // the reader for that revision again, and only a read restores it.
       unawaited(services.sync.requestFrameRefresh(key));
     }
   }
 
   Future<void> _catalogDeleted(WalletKey key) async {
-    await _refresh(key, catalogChanged: true);
+    await _refreshLocalState(key, catalogChanged: true);
   }
 
-  Future<void> _refreshAll() async {
+  Future<void> _refreshAllLocalStates() async {
     final descriptors = _value(await _catalog.list());
     for (final descriptor in descriptors) {
-      await _refresh(descriptor.key);
+      await _refreshLocalState(descriptor.key);
     }
   }
 

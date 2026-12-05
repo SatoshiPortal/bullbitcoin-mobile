@@ -101,10 +101,10 @@ bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp b) =>
 /// assigns the slot's pointer once, then notifies: every `now` read without
 /// an await in between sees the same snapshot.
 ///
-/// Who republishes after a commit made elsewhere: the revision reader emits on
-/// [changes] whenever a read finds a new state, and the foreground calls it
-/// after every worker outcome (`WalletNativeRuntime.refresh`). A change for a
-/// wallet that has a snapshot or subscribers schedules a reload here.
+/// After a commit elsewhere, the revision reader emits on [changes] when it
+/// finds a new state, and `WalletNativeRuntime.refreshLocalState` re-reads it
+/// after every worker outcome. A change for a wallet that has a snapshot or
+/// subscribers schedules a reload here.
 final class WalletProjections {
   final WalletRevisionReaderPort _revisions;
   final SnapshotSource _source;
