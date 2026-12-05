@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, Err, Ok, Result;
 import 'package:sync/sync.dart' as sync;
-import 'package:sync/write.dart' show committedOwnership, committedSpendable;
+import 'package:sync/write.dart' show committedOwnership;
 
 /// Reads through the native runtime while the application still resolves
 /// wallet IDs through the legacy catalog.
@@ -29,13 +29,6 @@ class SyncWalletValuesDatasource {
             failure ?? const sync.SyncBusyFailure(),
           ),
       };
-
-  /// The spendable coins exactly at the latest committed revision, for a
-  /// protocol decision. Fails fast while the writer is busy.
-  Future<sync.CoinList> getExactUtxos({required sync.WalletKey key}) async {
-    final handle = await _load(key);
-    return _value(await committedSpendable(handle));
-  }
 
   /// Exact ownership at the latest committed revision: scripts the index
   /// derives and outputs held, spent ones included. Fails fast while the

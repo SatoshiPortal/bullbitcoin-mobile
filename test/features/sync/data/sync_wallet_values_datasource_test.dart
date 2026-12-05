@@ -56,7 +56,6 @@ void main() {
   Future<sync.Wallet> load(
     sync.WalletKey key, {
     List<sync.ChainTransaction> transactions = const [],
-    List<sync.Coin> coins = const [],
     List<Uint8List> ownedScripts = const [],
   }) => testWallet(
     key: key,
@@ -69,16 +68,13 @@ void main() {
       totalSat: BigInt.from(7),
     ),
     transactions: transactions,
-    coins: coins,
     ownedScripts: ownedScripts,
   );
 
-  SyncWalletValuesDatasource over({
-    List<sync.Coin> coins = const [],
-    List<Uint8List> ownedScripts = const [],
-  }) => SyncWalletValuesDatasource(
-    load: (key) => load(key, coins: coins, ownedScripts: ownedScripts),
-  );
+  SyncWalletValuesDatasource over({List<Uint8List> ownedScripts = const []}) =>
+      SyncWalletValuesDatasource(
+        load: (key) => load(key, ownedScripts: ownedScripts),
+      );
 
   test('a wallet that cannot load never reads as a zero balance', () async {
     final values = SyncWalletValuesDatasource(
@@ -163,28 +159,7 @@ void main() {
     expect(await over().areAddressesMine([address], key: key), isFalse);
   });
 
-  test('exact coins keep the Bitcoin coin fields', () async {
-    final values = over(
-      coins: [
-        sync.BitcoinCoin(
-          outpoint: (txId: 'coin', vout: 2),
-          amountSat: BigInt.from(900),
-          scriptPubkey: script,
-          address: address,
-          keychain: sync.Keychain.internal,
-          confirmations: 3,
-        ),
-      ],
-    );
-    final coin =
-        (await values.getExactUtxos(key: key)).single as sync.BitcoinCoin;
-    expect(coin.outpoint, (txId: 'coin', vout: 2));
-    expect(coin.amountSat, BigInt.from(900));
-    expect(coin.keychain, sync.Keychain.internal);
-    expect(coin.confirmations, 3);
-  });
-
-  test('exact ownership and spendable reads fail fast on Busy', () async {
+  test('exact ownership fails fast on Busy', () async {
     var reads = 0;
     final handle = await testWallet(
       key: key,
@@ -205,7 +180,5 @@ void main() {
 
     await expectLater(values.getOwnership(key: key), busy);
     expect(reads, 1);
-    await expectLater(values.getExactUtxos(key: key), busy);
-    expect(reads, 2);
   });
 }
