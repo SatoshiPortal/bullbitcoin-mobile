@@ -1408,11 +1408,25 @@ void main() {
     'revision during exact',
     'writer release during exact',
     'writer release after exact',
+    'old revision before grant replacement',
+    'old writer release before grant replacement',
+    'new revision after grant replacement',
+    'new revision then drain-only release after grant replacement',
+    'new restore after grant replacement',
   ]) {
     test(
       'cold exact with $signal preserves independent publication demand',
       () async {
-        final fixture = await policyFixture(cold: true, notifyOnly: true);
+        final rotatesGrant = signal.contains('grant replacement');
+        final lateRelease = signal.startsWith('new revision then');
+        final newSignal =
+            signal == 'new revision after grant replacement' || lateRelease;
+        final newRestore = signal == 'new restore after grant replacement';
+        final fixture = await policyFixture(
+          cold: true,
+          notifyOnly: true,
+          bound: rotatesGrant,
+        );
         final wallet = fixture.wallet;
         final projections = fixture.projections;
         final key = wallet.key;
@@ -1432,11 +1446,15 @@ void main() {
           sessions: sessions,
           catalog: catalog,
         );
-        final revisionSignal = signal == 'revision during exact';
+        final revisionSignal =
+            signal == 'revision during exact' ||
+            (rotatesGrant &&
+                signal != 'old writer release before grant replacement');
         final idleRelease = signal == 'writer release after exact';
+        final writerSignal = !revisionSignal || lateRelease;
         Future<void>? releaseRefresh;
         var releases = 0;
-        if (!revisionSignal) {
+        if (writerSignal) {
           store.onWriteReleased = (key) {
             releases++;
             releaseRefresh = projections.requestFrameRefresh(key);
@@ -1493,16 +1511,20 @@ void main() {
           refused.complete();
           await returnBusy.future;
         };
-        final exact = projections.exact(key, wallet.generation).then((result) {
-          expect(
-            result,
-            isA<Err<MappedWalletSnapshot, SyncFailure>>().having(
-              (failure) => failure.failure,
-              'failure',
-              isA<SyncBusyFailure>(),
-            ),
-          );
-        });
+        final exact = projections
+            .exact(key, wallet.generation)
+            .then(
+              (result) => expect(
+                result,
+                isA<Err<MappedWalletSnapshot, SyncFailure>>().having(
+                  (failure) => failure.failure,
+                  'failure',
+                  rotatesGrant
+                      ? isA<SyncClosedFailure>()
+                      : isA<SyncBusyFailure>(),
+                ),
+              ),
+            );
         await refused.future;
         expect(reads, [next.stamp]);
         expect(fixture.catalog.hydrationRequests, 1);
@@ -1518,28 +1540,81 @@ void main() {
           await exact;
           await projections.settlePublication(key);
         }
-        releaseWriter.complete();
-        expect(valueOf(await writing).revision, next.stamp);
+        if (!lateRelease) {
+          releaseWriter.complete();
+          expect(valueOf(await writing).revision, next.stamp);
+        }
+        final seen = <WalletSnapshot?>[];
+        Future<Result<WalletRevision, SyncFailure>>? replacementLoad;
+        if (rotatesGrant) {
+          // The old signal was accepted with no listener. Adding one cannot retarget it.
+          final observer = wallet.snapshots.listen(seen.add);
+          addTearDown(observer.cancel);
+          await _flushPublication();
+          expect(seen, [null]);
+          expect(reads, [next.stamp]);
+          final old = catalog.walletCatalogue?.capture();
+          if (old == null) fail('Expected the exact call’s original grant');
+          expect(await opened.inventory.lock(), isTrue);
+          valueOf(await opened.inventory.resumeUnprotected());
+          final latest = catalog.walletCatalogue?.capture();
+          if (latest == null) fail('Expected a replacement grant');
+          expect(latest.grant, isNot(same(old.grant)));
+          await _flushPublication();
+          if (newSignal) {
+            fixture.revisions.emit();
+            await _flushPublication();
+          }
+          if (lateRelease) {
+            // A later writer pulse has only the G0 drain as its authority.
+            // It must not overwrite the independent G1 revision signal.
+            await observer.cancel();
+            releaseWriter.complete();
+            expect(valueOf(await writing).revision, next.stamp);
+          }
+          if (newRestore) {
+            replacementLoad = projections.load(
+              key,
+              wallet.generation,
+              catalogue: latest,
+            );
+          }
+        }
         if (!idleRelease) {
           returnBusy.complete();
           await exact;
         }
+        if (replacementLoad != null) {
+          expect(valueOf(await replacementLoad), next.stamp);
+        }
         await releaseRefresh;
         await projections.settlePublication(key);
         await _flushPublication();
-        expect(releases, revisionSignal ? 0 : 1);
-        expect(fixture.catalog.hydrationRequests, idleRelease ? 1 : 2);
+        expect(releases, writerSignal ? 1 : 0);
+        final obsolete = rotatesGrant && !newSignal && !newRestore;
+        expect(
+          fixture.catalog.hydrationRequests,
+          idleRelease || obsolete ? 1 : 2,
+        );
         if (idleRelease) {
           expect(reads, [next.stamp, next.stamp]);
           expect(wallet.snapshot, isNull);
-          final seen = <WalletSnapshot?>[];
           addTearDown(wallet.snapshots.listen(seen.add).cancel);
           await _flushPublication();
           expect(seen, [null]);
           expect(reads, [next.stamp, next.stamp]);
           expect(fixture.catalog.hydrationRequests, 1);
+        } else if (obsolete) {
+          expect(reads, [next.stamp]);
+          expect(fixture.admission.attempts, 1);
+          expect(seen, [null]);
+          expect(wallet.snapshot, isNull);
         } else {
-          expect(reads, [next.stamp, next.stamp, next.stamp]);
+          expect(reads, [
+            next.stamp,
+            if (!rotatesGrant) next.stamp,
+            next.stamp,
+          ]);
           expect(wallet.balances.now.revision, next.stamp);
           expect(wallet.snapshot?.addresses.receiveIndex, index);
           expect(wallet.snapshot?.addresses.receive.last.address, next.address);
