@@ -47,6 +47,12 @@ class BullTypography extends ThemeExtension<BullTypography> {
   /// Bull's brand family, for the few wordmark headings sized by their layout rather than by a role.
   static const brandFamily = 'Bebas Neue';
 
+  /// Letter spacing of an uppercase call-to-action label, as the Field Manual prototype sets it.
+  static const ctaLetterSpacing = 1.4;
+
+  /// Letter spacing of an uppercase eyebrow label.
+  static const eyebrowLetterSpacing = 1.3;
+
   /// Bull's type scale: size and line height in logical px, in Golos Text, which ships only the 400, 500 and 700 weights.
   static const standard = BullTypography(
     display: TextStyle(

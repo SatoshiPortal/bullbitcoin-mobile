@@ -162,6 +162,7 @@ class _SideButton extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: context.bullType.label.copyWith(
                       fontWeight: FontWeight.w700,
+                      letterSpacing: BullTypography.ctaLetterSpacing,
                       color: foreground,
                     ),
                   ),
