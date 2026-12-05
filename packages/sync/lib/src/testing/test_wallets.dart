@@ -36,6 +36,7 @@ WalletSnapshot testBalanceSnapshot(Balances balances) => WalletSnapshot(
 
 /// A wallet that publishes the given values at revision 0. Set [load] to false
 /// to exercise the first load. [frozen] seeds its [MemoryFreezeStore].
+/// Supply [freezeStore] to replace that store, including its [freezeFailure].
 /// [frameFailure] can refuse a source read even after the wallet was loaded.
 Future<Wallet> testWallet({
   required WalletKey key,
@@ -52,6 +53,7 @@ Future<Wallet> testWallet({
   Future<void> Function()? beforeFirstFrame,
   SyncFailure? Function()? frameFailure,
   SyncFailure? freezeFailure,
+  FreezeStorePort? freezeStore,
 }) {
   final revision = WalletRevision(key: key, generation: 0, revision: 0);
   return _wallet(
@@ -61,6 +63,7 @@ Future<Wallet> testWallet({
     spender: spender,
     frameFailure: frameFailure,
     freezeFailure: freezeFailure,
+    freezeStore: freezeStore,
     (_) async {
       if (beforeFirstFrame != null) await beforeFirstFrame();
       return MappedWalletSnapshot(
@@ -121,14 +124,17 @@ Future<Wallet> _wallet(
   WalletSpender? spender,
   SyncFailure? Function()? frameFailure,
   SyncFailure? freezeFailure,
+  FreezeStorePort? freezeStore,
 }) async {
   final projections = WalletProjections(
     revisions: _Revisions(key),
     changes: const Stream.empty(),
     source: _Source(snapshot, derive, frameFailure),
     freezes: FreezeAuthority(
-      MemoryFreezeStore(frozen.map((o) => FrozenOutpoint(o, origin: key.id)))
-        ..failure = freezeFailure,
+      freezeStore ??
+          (MemoryFreezeStore(
+            frozen.map((o) => FrozenOutpoint(o, origin: key.id)),
+          )..failure = freezeFailure),
     ),
   );
   // Test-support library (`package:sync/testing.dart`), imported from test/ only.
