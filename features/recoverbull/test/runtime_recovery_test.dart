@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/setup.dart' show WarmableRecoverBullRoutePort;
 import 'package:bull_recoverbull/testing.dart';
 import 'package:bull_recoverbull/src/data/secrets_vault_repository.dart';
 import 'package:bull_recoverbull/src/domain/usecases/manage_backup_settings_usecase.dart';

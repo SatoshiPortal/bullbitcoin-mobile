@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/setup.dart' show WarmableRecoverBullRoutePort;
 import 'package:bull_tor/tor.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

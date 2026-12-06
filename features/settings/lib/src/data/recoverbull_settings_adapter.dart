@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:preferences/preferences.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/setup.dart' show WarmableRecoverBullRoutePort;
 import 'package:bull_tor/tor.dart';
 import 'package:primitives/primitives.dart';
 

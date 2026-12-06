@@ -36,7 +36,7 @@ export 'src/domain/recoverbull_failure.dart'
         RecoverBullStorageDamagedFailure,
         RecoverBullJournalFailure;
 export 'src/domain/recoverbull_route_port.dart'
-    show RecoverBullRoutePort, RecoverBullRoute;
+    show RecoverBullRoutePort, RecoverBullRoute, WarmableRecoverBullRoutePort;
 export 'src/domain/recoverbull_environment_port.dart'
     show RecoverBullEnvironmentPort;
 export 'src/domain/recoverbull_permission_port.dart'
