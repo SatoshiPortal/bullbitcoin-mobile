@@ -1068,14 +1068,6 @@
   "@transactionPayjoinRetryFailed": {
     "description": "A retry of a paused Payjoin proposal failed; the proposal and its reserved inputs are unchanged."
   },
-  "receivePayjoinBelowMinimum": "Amount Below Payjoin Minimum",
-  "@receivePayjoinBelowMinimum": {
-    "description": "Title in the transaction details when an incoming payment was below the Payjoin minimum and received as a regular transaction."
-  },
-  "receivePayjoinBelowMinimumSubtext": "This payment was smaller than your Payjoin minimum, so it was received as a regular transaction. You can change this threshold in Bitcoin settings.",
-  "@receivePayjoinBelowMinimumSubtext": {
-    "description": "Subtext for a below-minimum Payjoin decline in the transaction details."
-  },
   "receivePayjoinExpired": "Payjoin timed out",
   "@receivePayjoinExpired": {
     "description": "Title in the transaction details when a Payjoin receive session expired without completing."
