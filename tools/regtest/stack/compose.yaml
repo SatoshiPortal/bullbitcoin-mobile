@@ -11,7 +11,7 @@ x-node: &node
 
 x-client: &client
   <<: *common
-  image: docker.io/library/python:3.12-slim
+  image: docker.io/library/python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217
   env_file: .env
   volumes:
     - ./faucet:/app:ro
@@ -23,7 +23,7 @@ x-indexer: &indexer
 
 x-lightning: &lightning
   <<: *common
-  image: docker.io/boltz/lnd:0.21.1-beta
+  image: docker.io/boltz/lnd:0.21.1-beta@sha256:a012d7a63e9622b505ec1c288f4454311b80cd2429d5a90f2ee482cac8010428
   env_file: .env
   depends_on: [bitcoin]
   entrypoint: ["/bin/sh", "/etc/regtest-lnd/start.sh"]
@@ -32,7 +32,7 @@ services:
   bitcoin:
     <<: *node
     # Boltz v3.13.0 declares Core <= 31.0.0 and logs "unsupported BTC Core version" on 32.x, but keeps running: wallets initialize and swaps settle. The app's regtest recipe validated a chain swap on 32.1.0.
-    image: ghcr.io/getumbrel/docker-bitcoind:v32.1
+    image: ghcr.io/getumbrel/docker-bitcoind:v32.1@sha256:21181ae7f34176f6e9541f821b0b2b2e8cb09a00ae28175098b18e70f832edf7
     command: [bitcoin]
     volumes:
       - ./config/bitcoin:/config:ro
@@ -99,7 +99,7 @@ services:
 
   boltz-postgres:
     <<: *common
-    image: docker.io/library/postgres:18.7-alpine
+    image: docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     environment:
       POSTGRES_DB: boltz
       POSTGRES_USER: boltz
@@ -123,7 +123,7 @@ services:
 
   boltz:
     <<: *common
-    image: docker.io/boltz/boltz:v3.13.0
+    image: docker.io/boltz/boltz:v3.13.0@sha256:37b038da97e60f9e4b1aa00b8270da342abdcdf98d1f328cece95d82bb59ab81
     env_file: .env
     entrypoint: ["node", "/etc/regtest-boltz/prepare.mjs"]
     depends_on: [boltz-postgres, boltz-lnd, elements]
@@ -134,7 +134,7 @@ services:
 
   boltz-ws:
     <<: *common
-    image: docker.io/library/nginx:1.28.3-alpine
+    image: docker.io/library/nginx:1.28.3-alpine@sha256:0dcc88822d45581e65ae329f8be769762bf628d3b2bb7d2a077d4aa5c98b30e3
     depends_on: [boltz]
     volumes:
       - ./config/boltz/nginx.conf:/etc/nginx/conf.d/default.conf:ro
