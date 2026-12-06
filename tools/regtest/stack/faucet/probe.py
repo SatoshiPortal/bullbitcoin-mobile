@@ -41,7 +41,7 @@ def electrum(host, port, smoke, minimum_header_size):
         return f"genesis header {len(header)} bytes, estimatefee {fee}"
 
 
-def websocket(host, port, path="/ws"):
+def websocket(host, port, path):
     key = base64.b64encode(os.urandom(16)).decode()
     expected = base64.b64encode(
         hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()
@@ -108,7 +108,7 @@ def main():
     # Elements encodes a height and a signblock proof instead of Bitcoin's difficulty and nonce.
     check("Electrum Liquid", lambda: electrum(*endpoint("electrs-liquid", "ELECTRUM_LIQUID_PORT", 50001), smoke, 76))
     check("Boltz API", lambda: boltz(*endpoint("boltz-ws", "BOLTZ_API_PORT", 9001)))
-    check("Boltz WebSocket", lambda: websocket(*endpoint("boltz-ws", "BOLTZ_WS_PORT", 9004)))
+    check("Boltz WebSocket (hosted path)", lambda: websocket(*endpoint("boltz-ws", "BOLTZ_WS_PORT", 9004), "/v2/ws"))
     # The app's local profile appends /ws to the WebSocket base; the hosted
     # profile uses /v2/ws. Both paths must upgrade.
     check("Boltz WebSocket (app path)", lambda: websocket(*endpoint("boltz-ws", "BOLTZ_WS_PORT", 9004), "/ws"))
