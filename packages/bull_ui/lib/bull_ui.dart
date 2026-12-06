@@ -209,6 +209,7 @@ export 'src/feedback/bull_countdown.dart';
 export 'src/feedback/bull_error_state.dart';
 export 'src/feedback/bull_async_status.dart';
 export 'src/feedback/bull_fading_linear_progress.dart';
+export 'src/feedback/bull_progress_bar.dart';
 export 'src/feedback/bull_reference_notice.dart';
 export 'src/feedback/bull_refresh_indicator.dart';
 export 'src/feedback/bull_shimmer.dart';
