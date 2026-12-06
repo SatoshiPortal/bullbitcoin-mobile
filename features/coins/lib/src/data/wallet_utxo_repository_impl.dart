@@ -14,7 +14,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
   final Labels _labelsFacade;
   final Future<Result<Wallet, SyncFailure>> Function(WalletKey) _loadWallet;
   final Future<Result<Set<Outpoint>, SyncFailure>> Function()
-  _readFrozenOutpoints;
+  _labelFrozenOutpoints;
   final Future<Result<void, SyncFailure>> Function(WalletKey, List<Outpoint>)
   _freezeWalletOutpoints;
   final Future<Result<void, SyncFailure>> Function(List<Outpoint>)
@@ -24,7 +24,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     required this._inventory,
     required this._labelsFacade,
     required this._loadWallet,
-    required this._readFrozenOutpoints,
+    required this._labelFrozenOutpoints,
     required this._freezeWalletOutpoints,
     required this._unfreezeOutpoints,
   });
@@ -75,11 +75,18 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
   Future<List<WalletUtxo>> _getWalletUtxos(String walletId) async {
     final key = await _walletKey(walletId);
     final wallet = _value(await _loadWallet(key));
+    if (wallet.key != key) {
+      throw const WalletSnapshotException(SyncInvalidCatalogFailure());
+    }
     // An unavailable freeze policy must never publish apparently spendable coins.
-    final coins = _value(wallet.coins.now.latest);
+    final snapshot = wallet.snapshot;
+    final partition = snapshot?.coins;
+    if (partition == null) {
+      throw const WalletSnapshotException(SyncBusyFailure());
+    }
 
     final utxos = await Future.wait(
-      coins.map((coin) async {
+      partition.all.map((coin) async {
         final (txId: txId, vout: vout) = coin.outpoint;
         final labelModels = await _fetchLabels('$txId:$vout');
         final txLabels = await _fetchLabels(txId);
@@ -110,6 +117,10 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
       }).toList(),
     );
 
+    // Label lookups can overlap a withdrawal or replacement of the publication.
+    if (!identical(wallet.snapshot, snapshot)) {
+      throw const WalletSnapshotException(SyncBusyFailure());
+    }
     return utxos;
   }
 
@@ -140,7 +151,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
 
   @override
   Future<Result<List<Outpoint>, CoinsFailure>> getAllFrozenOutpoints() => _read(
-    () async => _value(await _readFrozenOutpoints()).toList(),
+    () async => _value(await _labelFrozenOutpoints()).toList(),
     CoinsLoadFailure.new,
     'Failed to load frozen outpoints',
   );

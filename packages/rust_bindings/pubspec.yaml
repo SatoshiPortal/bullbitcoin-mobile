@@ -48,6 +48,7 @@ dependencies:
   flutter_rust_bridge_hooks: 2.13.0
 
 dev_dependencies:
+  crypto: ^3.0.8 # Electrum script hashes for the detached LWK scan test.
   flutter_test:
     sdk: flutter
 

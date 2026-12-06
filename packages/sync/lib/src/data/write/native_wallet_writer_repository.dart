@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
@@ -13,6 +14,7 @@ import '../../domain/sync_failure.dart';
 import '../../domain/wallet_key.dart';
 import '../../domain/wallet_revision.dart';
 import '../lease_diagnostics.dart';
+import '../native_store_paths.dart';
 import 'datasources/native_store_errors.dart';
 import 'native_write_session.dart';
 import '../datasources/revision_store_datasource.dart';
@@ -142,6 +144,26 @@ final class NativeWalletWriterRepository
           await _reserved.isReserved(key, address),
         );
         if (!reserved && !await session.isUsed(index, address)) {
+          // Liquid has no persisted native reveal index to attest; its
+          // lastIssuedIndex is derived from the next unused address.
+          if (key.network is BitcoinNetwork &&
+              !advance &&
+              index == record.issued &&
+              index == nativeIssued &&
+              record.intent == null &&
+              record.candidate == null &&
+              record.state.initializedSchema == writerSchemaVersion &&
+              record.descriptorHash != null &&
+              record.liquidCachePath == null &&
+              !File(recoveryMarkerPath(_session.documentsDirectory))
+                  .existsSync()) {
+            _session.cancelUnchanged(key, record);
+            return ReceiveAddressIssued(
+              record.state.stamp,
+              address: address,
+              index: index,
+            );
+          }
           // Reserve before native mutation. Reconciliation completes this
           // candidate; the next call checks reservations and usage again.
           revisions.reserveReceive(key, index);

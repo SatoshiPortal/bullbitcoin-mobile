@@ -101,12 +101,14 @@ Future<Wallet> fundedRegtestWallet() async {
       await locator<ElectrumSync>().execute(descriptor),
       'sync fixture wallet',
     );
-    requireValue(await native.refresh(key), 'publish fixture wallet');
+    requireValue(await native.refreshLocalState(key), 'publish fixture wallet');
     final wallet = requireValue(
       await native.loadWallet(key),
       'load fixture wallet',
     );
-    final coins = requireValue(wallet.coins.now.latest, 'read fixture coins');
+    final coins =
+        wallet.snapshot?.coins?.all ??
+        (throw StateError('Fixture coins not published'));
     if (coins
             .whereType<BitcoinCoin>()
             .where((coin) => coin.confirmations > 0)

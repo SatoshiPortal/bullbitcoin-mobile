@@ -12,7 +12,7 @@ import '../../../inventory.dart';
 import '../../../sync.dart' hide Wallet;
 import '../../../sync.dart' as sync show Wallet;
 import '../../../write.dart';
-import '../freeze_authority.dart';
+import '../datasources/revision_store_datasource.dart' show writerSchemaVersion;
 import '../input_reservations.dart';
 import '../../public/sync.dart' show SyncForegroundStores;
 import 'foreground_lifetime.dart';
@@ -40,7 +40,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   final FundingReservationPort? _fundingReservations;
   final Future<Result<void, SyncFailure>> Function(WalletKey)
   _deleteCatalogEntry;
-  final ElectrumSync _sync;
   final Future<String> Function() _documentsDirectory;
   final _changes = StreamController<WalletRevisionState>.broadcast();
   final _unavailable = <WalletKey, SyncFailure>{};
@@ -56,13 +55,15 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   final _scopedRequests = <Future<void>>{};
   Future<Result<void, SyncFailure>>? _closing;
 
+  /// Opens the local runtime. [sync] remains a composition argument for
+  /// compatibility; foreground synchronization drives it separately.
   WalletNativeRuntime.open({
     required this._catalog,
     required this._reserved,
     required this._inputReservations,
     this._fundingReservations,
     required this._deleteCatalogEntry,
-    required this._sync,
+    required ElectrumSync sync,
     required this._documentsDirectory,
     required this._freezes,
     required this._connections,
@@ -194,6 +195,9 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     WalletKey key,
     String txid,
   ) => _result(() => _protectObservedSpend(key, txid));
+
+  /// Opens a wallet and explicitly loads its published values from local
+  /// stores. Check their status before using the data.
   Future<Result<sync.Wallet, SyncFailure>> loadWallet(WalletKey key) {
     final signal = _walletCatalogue;
     final stamp = signal?.capture();
@@ -204,9 +208,8 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   /// Loads [wallet] at its latest committed revision under [catalogue], from
-  /// local stores only. [wallet] was already opened by [wallet], so opening
-  /// stays separate from this load: an observer can subscribe to the handle's
-  /// values before the first frame is published.
+  /// local stores only. Opening is separate from loading: an observer can
+  /// subscribe to the handle's values before the first snapshot is published.
   ///
   /// A handle opened earlier still goes through the admission of a fresh load:
   /// it never reads a key the last global pass recorded as unavailable.
@@ -231,14 +234,20 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     _ => null,
   };
 
-  Future<Result<void, SyncFailure>> refresh(
+  /// Re-reads local revision metadata and requests snapshot hydration when active.
+  /// Does not synchronize with the network or wait for snapshot publication.
+  Future<Result<void, SyncFailure>> refreshLocalState(
     WalletKey key, {
     bool catalogChanged = false,
-  }) => _result(() => _refresh(key, catalogChanged: catalogChanged));
+  }) => _result(() => _refreshLocalState(key, catalogChanged: catalogChanged));
   @override
   Future<Result<void, SyncFailure>> catalogDeleted(WalletKey key) =>
       _result(() => _catalogDeleted(key));
-  Future<Result<void, SyncFailure>> refreshAll() => _result(_refreshAll);
+
+  /// Refreshes local state for the catalog's wallets without network synchronization.
+  Future<Result<void, SyncFailure>> refreshAllLocalStates() =>
+      _result(_refreshAllLocalStates);
+
   Future<Result<void, SyncFailure>> repair(WalletKey key) =>
       _result(() => _repair(key));
   Future<Result<void, SyncFailure>> close() {
@@ -260,7 +269,8 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     return closed;
   }
 
-  Stream<WalletRevisionState> get changes => _changes.stream;
+  /// Live revision events from the mounted Sync, without replay.
+  SyncChanges get changes => SyncChanges.fromStream(_changes.stream);
 
   /// Runs the durable callback under the normal Bitcoin spend admission.
   /// Only the admitted revision is lent; the lease closes before this returns.
@@ -294,10 +304,11 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     };
   });
 
-  /// Reads the effective freezes now, across all origins, for spend preflight.
+  /// Reads frozen outpoints from Labels only, across all origins, for spend preflight.
+  /// Does not read native wallet locks or acquire a native wallet lease.
   /// A failed read is not evidence that any input is spendable.
   @useResult
-  Future<Result<Set<Outpoint>, SyncFailure>> readFrozenOutpoints() =>
+  Future<Result<Set<Outpoint>, SyncFailure>> labelFrozenOutpoints() =>
       _withScopedServices(
         (services) => services.stores.freezes.forbiddenInputs(),
       );
@@ -423,30 +434,19 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     } on FormatException {
       return const Err(SyncInvalidTransactionFailure());
     }
-    final opened = await _result(() async => (await _services).stores.freezes);
-    final FreezeAuthority freezes;
-    switch (opened) {
-      case Ok(:final value):
-        freezes = value;
-      case Err(:final failure):
-        return Err(failure);
-    }
-    return switch (await freezes.guard((frozen) async {
-      final blocked = transaction.inputs.where(frozen.contains).toSet();
-      if (blocked.isNotEmpty) {
-        return Err<String, SyncFailure>(
-          SyncProtectedInputsFailure(frozen: blocked),
+    return _withScopedServices(
+      (services) => services.stores.guardRawBitcoinRelay(network, (frozen) {
+        final blocked = transaction.inputs.where(frozen.contains).toSet();
+        if (blocked.isNotEmpty) {
+          return Future.value(Err(SyncProtectedInputsFailure(frozen: blocked)));
+        }
+        return broadcastBitcoinTransaction(
+          transaction.bytes,
+          network: network,
+          connections: _connections,
         );
-      }
-      return broadcastBitcoinTransaction(
-        transaction.bytes,
-        network: network,
-        connections: _connections,
-      );
-    })) {
-      Ok(:final value) => value,
-      Err(:final failure) => Err(failure),
-    };
+      }),
+    );
   }
 
   /// Broadcasts a spend that already carries its original wallet generation.
@@ -474,6 +474,8 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
 
   /// Serializes local Payjoin reservation writes with ordinary Bitcoin
   /// broadcasts and user freezes. [persist] must not call Sync or the relay.
+  /// A receiver binds the generation, revision and catalogue of its captures;
+  /// the native writer checks the revision under its lease.
   @useResult
   Future<Result<void, SyncFailure>> reservePayjoinInputs(
     WalletKey key, {
@@ -481,19 +483,37 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     required String sessionId,
     required Future<void> Function() persist,
     int? expectedGeneration,
+    WalletRevision? expectedRevision,
+    WalletCatalogueStamp? expectedCatalogue,
   }) async {
+    final capturedGeneration =
+        expectedGeneration ?? expectedRevision?.generation;
+    if (expectedRevision != null &&
+        (expectedRevision.key != key ||
+            expectedRevision.generation != capturedGeneration)) {
+      return const Err(SyncNotFoundFailure());
+    }
+    bool catalogueIsCurrent() => expectedCatalogue == null
+        ? expectedRevision == null || _walletCatalogue == null
+        : _walletCatalogue?.isCurrent(expectedCatalogue) == true;
+    if (!catalogueIsCurrent()) return const Err(SyncClosedFailure());
     final current = await wallet(key);
+    if (!catalogueIsCurrent()) return const Err(SyncClosedFailure());
     return switch (current) {
       Err(:final failure) => Err(failure),
       Ok(:final value)
-          when expectedGeneration == null ||
-              value.generation == expectedGeneration =>
+          when capturedGeneration == null ||
+              value.generation == capturedGeneration =>
         (await _services).stores.spend.reservePayjoinInputs(
           key,
-          value.generation,
+          capturedGeneration ?? value.generation,
           inputs,
           sessionId,
           persist,
+          expectedRevision: expectedRevision,
+          catalogueIsCurrent: expectedCatalogue == null
+              ? null
+              : catalogueIsCurrent,
         ),
       Ok() => const Err(SyncNotFoundFailure()),
     };
@@ -551,7 +571,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     final sync = _openSync(await _documentsDirectory(), _catalog);
     StreamSubscription<WalletRevisionState>? subscription;
     try {
-      subscription = sync.changes.watch().listen(_changes.add);
+      subscription = sync.changes.stream.listen(_changes.add);
       // Inject a failure after acquiring resources to verify cleanup in tests.
       _onStoresOpened?.call(sync.stores);
       return _NativeServices(sync, subscription);
@@ -638,18 +658,24 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
           expectedGeneration: state?.stamp.generation ?? 0,
           existingOnly: services.stores.recoveredMetadata || existing,
         );
+        if (result case Err(failure: SyncBusyFailure())
+            when state?.initializedSchema == writerSchemaVersion) {
+          // Provisioning did not inspect this existing store. Let a
+          // foreground handle watch it while the reader still independently
+          // checks admission. Release may settle without a new revision.
+          if (_unavailable[descriptor.key] is SyncBusyFailure) {
+            _unavailable.remove(descriptor.key);
+          }
+          continue;
+        }
         if (result case Err(failure: SyncNeedsRepairFailure())) {
           result = await services.writer.repair(
             descriptor.key,
             expectedGeneration: state?.stamp.generation ?? 0,
           );
-          if (result is Ok) {
-            final synced = await _sync.execute(descriptor);
-            if (synced case Err(:final failure)) {
-              _unavailable[descriptor.key] = failure;
-            }
-            await _refresh(descriptor.key);
-          }
+          // The writer publishes its local outcome. Even after a successful
+          // rebuild, persisted readiness refuses reads until a foreground
+          // sync clears needsSync.
         }
         if (result case Err(:final failure)) {
           _unavailable[descriptor.key] = failure;
@@ -857,9 +883,16 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   /// Called after every worker outcome, including interrupted/failed writes.
-  Future<void> _refresh(WalletKey key, {bool catalogChanged = false}) async {
+  Future<void> _refreshLocalState(
+    WalletKey key, {
+    bool catalogChanged = false,
+  }) async {
     final services = await _services;
     final state = await services.stores.revisions.read(key);
+    // The worker has released the lease. Always invalidate the local
+    // publication, including when this metadata read is busy or when a
+    // same-stamp outcome produces no revision notification.
+    unawaited(services.sync.requestFrameRefresh(key));
     if (state case Err(:final failure) when failure is! SyncNotFoundFailure) {
       throw WalletSnapshotException(failure);
     }
@@ -869,22 +902,17 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     if (state case Ok(value: final value)
         when value.lifecycle == WalletLifecycle.active) {
       _unavailable.remove(key);
-      // A worker may have resolved the wallet at the revision already
-      // published: that state re-emits nothing, and a load that started before
-      // the resolution kept the frame it held. Only the projections can ask
-      // the reader for that revision again, and only a read restores it.
-      unawaited(services.sync.requestFrameRefresh(key));
     }
   }
 
   Future<void> _catalogDeleted(WalletKey key) async {
-    await _refresh(key, catalogChanged: true);
+    await _refreshLocalState(key, catalogChanged: true);
   }
 
-  Future<void> _refreshAll() async {
+  Future<void> _refreshAllLocalStates() async {
     final descriptors = _value(await _catalog.list());
     for (final descriptor in descriptors) {
-      await _refresh(descriptor.key);
+      await _refreshLocalState(descriptor.key);
     }
   }
 

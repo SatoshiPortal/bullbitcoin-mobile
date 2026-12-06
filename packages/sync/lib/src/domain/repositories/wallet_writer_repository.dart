@@ -25,6 +25,7 @@ abstract interface class WalletWriterRepository {
   });
 
   /// Issues a receive address that is neither reserved nor used.
+  /// Reusing an already issued address may return the existing revision.
   @useResult
   Future<Result<ReceiveAddressIssued, SyncFailure>> receive(
     WalletKey key, {

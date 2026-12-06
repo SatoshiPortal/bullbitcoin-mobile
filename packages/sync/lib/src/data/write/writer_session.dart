@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:primitives/primitives.dart';
@@ -25,7 +26,8 @@ import 'writer_sync_operation.dart';
 /// The single safety sequence of every native write, read here in order:
 /// lock → generation and descriptor (hash against the store) → resume of an
 /// interrupted intent → durable intent → native mutation → spend evidence →
-/// revision → release, never by timeout. No retry follows a mutation.
+/// revision → release, never by timeout. No retry follows a durable or
+/// uncertain persist.
 ///
 /// Two entries share it: the app resolves descriptors from its catalog
 /// ([WriterSession.app]); the sync worker supplies the descriptor it was given
@@ -115,12 +117,13 @@ final class WriterSession {
         if (old?.issued case final issued? when rebuilt) {
           await session.revealAndPersist(issued);
         }
-        await syncFreezeLocks(key, session);
+        final persistedFreezeLocks = await syncFreezeLocks(key, session);
         final issued = highestIndex(
           old?.issued,
           await session.lastIssuedIndex(),
         );
         if (!rebuilt &&
+            !persistedFreezeLocks &&
             old != null &&
             old.state.lifecycle == WalletLifecycle.active &&
             old.state.initializedSchema == writerSchemaVersion &&
@@ -160,6 +163,44 @@ final class WriterSession {
     }
   }
 
+  /// Captures an immutable chain-scan request under writer admission, without
+  /// recording a write intent. The caller fetches after this method returns,
+  /// then applies the fetched update through [sync]. Preparation may open the
+  /// native store, but only commit may persist wallet graph changes.
+  Future<Result<T, SyncFailure>> prepareSync<T>(
+    WalletKey key, {
+    required int expectedGeneration,
+    required bool reconcile,
+    required Future<T> Function(
+      PublicWalletDescriptor descriptor,
+      RevisionRecord record,
+    )
+    prepare,
+  }) => run(
+    key,
+    expectedGeneration,
+    WriteIntent.sync,
+    () async {
+      final record = active(key, expectedGeneration);
+      final descriptor = await this.descriptor(key);
+      try {
+        return await prepare(descriptor, record);
+      } on Object catch (error) {
+        // A conflict opening/replaying an existing cache requires durable
+        // repair. Live apply conflicts are returned as non-mutating outcomes.
+        if (isLiquidStatusConflict(error)) {
+          // Unlike commit, preparation has no existing pending intent.
+          // Record a repair intent, then mark the store as needing repair.
+          revisions.begin(key, WriteIntent.repair);
+          revisions.requireRepair(key);
+        }
+        rethrow;
+      }
+    },
+    reconcile: reconcile,
+    syncPreparation: true,
+  );
+
   /// With [adopt], first adopts the existing native store as
   /// `create(existingOnly: true)` would, under the same lock acquisition.
   Future<Result<WriterOutcome, SyncFailure>> sync(
@@ -169,99 +210,167 @@ final class WriterSession {
     bool reconcile = true,
     bool adopt = false,
     Future<Result<void, SyncFailure>> Function()? preflight,
-  }) => run(key, expectedGeneration, WriteIntent.sync, () async {
-    if (adopt) {
-      // Adoption may mutate the native store: invalidate first, as create does.
-      _invalidateSpendGate(key);
-      await _create(key, expectedGeneration, existingOnly: true);
-    }
-    final record = active(key, expectedGeneration);
-    final descriptor = await this.descriptor(key);
-    if (preflight != null) value(await preflight());
-    SpendGateStoreDatasource? gates;
-    if (key.network is BitcoinNetwork) {
-      gates = openSpendGate();
-      try {
-        final tracked = gates.trackedInputs(descriptor);
-        if (operation case final WriterSyncSpendObservation observer) {
-          observer.trackSpendTransactions(tracked);
+  }) async => switch (await _sync(
+    key,
+    expectedGeneration: expectedGeneration,
+    operation: operation,
+    reconcile: reconcile,
+    adopt: adopt,
+    preflight: preflight,
+  )) {
+    DetachedSyncCommitted(:final outcome) => Ok(outcome),
+    DetachedSyncFailed(:final failure) => Err(failure),
+    DetachedSyncRefetchAllowed(:final failure) => Err(failure),
+  };
+
+  /// The worker may refetch only after this verdict returns, outside the lease.
+  Future<DetachedSyncVerdict> commitDetached(
+    WalletKey key, {
+    required int expectedGeneration,
+    required WriterDetachedSyncOperation operation,
+    required bool reconcile,
+    BitcoinSyncBasis? bitcoinBasis,
+    Future<Result<void, SyncFailure>> Function()? preflight,
+  }) => _sync(
+    key,
+    expectedGeneration: expectedGeneration,
+    operation: operation,
+    reconcile: reconcile,
+    preflight: preflight,
+    bitcoinBasis: bitcoinBasis,
+    detached: true,
+  );
+
+  Future<DetachedSyncVerdict> _sync(
+    WalletKey key, {
+    required int expectedGeneration,
+    required WriterSyncOperation operation,
+    required bool reconcile,
+    bool adopt = false,
+    Future<Result<void, SyncFailure>> Function()? preflight,
+    BitcoinSyncBasis? bitcoinBasis,
+    bool detached = false,
+  }) async {
+    // Keep the existing failure reporting in run. Only this admission can
+    // attest that its busy refusal came from a stale basis or a closed intent.
+    var refetchAllowed = false;
+    final result = await run(key, expectedGeneration, WriteIntent.sync, () async {
+      if (adopt) {
+        // Adoption may mutate the native store: invalidate first, as create does.
+        _invalidateSpendGate(key);
+        await _create(key, expectedGeneration, existingOnly: true);
+      }
+      final record = active(key, expectedGeneration);
+      final descriptor = await this.descriptor(key);
+      if (preflight != null) value(await preflight());
+      SpendGateStoreDatasource? gates;
+      if (key.network is BitcoinNetwork) {
+        gates = openSpendGate();
+        bool staleBasis;
+        try {
+          final tracked = gates.trackedInputs(descriptor);
+          staleBasis =
+              bitcoinBasis?.matches(record.state.stamp, tracked) == false;
+          if (!staleBasis) {
+            if (operation case final WriterSyncSpendObservation observer) {
+              observer.trackSpendTransactions(tracked);
+            }
+            // Only a whole-wallet pass may ask every tracked spend to be seen again.
+            final partial = switch (operation) {
+              WriterSyncCoverage(:final coversPartOfWallet) =>
+                coversPartOfWallet,
+              _ => false,
+            };
+            if (!partial) gates.requireValidation(key);
+          }
+        } finally {
+          gates.close();
         }
-        // A pass over part of the wallet proves nothing about the rest: only
-        // a whole-wallet pass may ask every tracked spend to be seen again.
-        final partial = switch (operation) {
-          WriterSyncCoverage(:final coversPartOfWallet) => coversPartOfWallet,
-          _ => false,
-        };
-        if (!partial) gates.requireValidation(key);
-      } finally {
-        gates.close();
+        if (staleBasis) {
+          refetchAllowed = true;
+          throw const WriterRefusal(SyncBusyFailure());
+        }
       }
-    }
-    revisions.begin(key, WriteIntent.sync);
-    late Result<void, SyncFailure> result;
-    try {
-      result = await operation.execute(
-        descriptor,
-        issuedReceiveIndex: record.issued,
-      );
-    } on Object catch (error) {
-      if (isLiquidStatusConflict(error)) revisions.requireRepair(key);
-      rethrow;
-    }
-    if (result case Err(failure: SyncNeedsRepairFailure())) {
-      revisions.requireRepair(key);
-    } else if (result is Err) {
-      if (operation case WriterSyncMutation(mayHaveMutated: false)) {
-        cancelUnchanged(key, record);
-      } else {
-        // Native work completed with an uncertain mutation: invalidate readers,
-        // but never claim a successful sync or clear a prior repair barrier.
-        final stamp = finish(key, syncFailed: true);
-        diagnostics(
-          WriterLogLevel.fine,
-          'Writer revision invalidated generation=${stamp.generation} revision=${stamp.revision} reason=${(result as Err<void, SyncFailure>).failure.logCode}',
-        );
-      }
-    }
-    value(result);
-    if (operation
-        case WriterSyncSpendObservation(
-          :final observedSpendTransactions,
-          :final spendTransactionInputs,
-          :final settledSpendTransactions,
-        )
-        when key.network is BitcoinNetwork) {
-      final observed = openSpendGate();
+      await revisions.beginSync(key);
+      late Result<void, SyncFailure> result;
       try {
-        // A whole-wallet pass already started every spend from nothing. A
-        // pass over part of the wallet did not, so a spend it left missing
-        // from the canonical wallet must stop relying on an older sighting.
-        final withdrawn = switch (operation) {
-          WriterSyncCoverage(
-            coversPartOfWallet: true,
-            :final absentSpendTransactions,
-          ) =>
-            absentSpendTransactions,
-          _ => const <String>{},
-        };
-        observed.observed(
+        result = await operation.execute(
           descriptor,
-          expectedGeneration,
-          {...observedSpendTransactions, ...settledSpendTransactions},
-          inputs: spendTransactionInputs,
-          withdrawn: withdrawn,
+          issuedReceiveIndex: record.issued,
         );
-      } finally {
-        observed.close();
+      } on Object catch (error) {
+        if (isLiquidStatusConflict(error)) revisions.requireRepair(key);
+        rethrow;
       }
-    }
-    if (operation case WriterSyncChanges(hasChanges: false)
-        when !record.needsSync && !record.state.syncFailed) {
-      cancelUnchanged(key, record, syncSucceeded: true);
-      return WriterUnchanged(record.state.stamp);
-    }
-    return WriterCommitted(finish(key, needsSync: false));
-  }, reconcile: reconcile);
+      if (result case Err(failure: SyncNeedsRepairFailure())) {
+        revisions.requireRepair(key);
+      } else if (result case Err(:final failure)) {
+        final stale =
+            detached &&
+            failure is SyncBusyFailure &&
+            operation is WriterDetachedSyncOperation &&
+            operation.rejectedFetchedUpdate;
+        if (operation case WriterSyncMutation(mayHaveMutated: false)) {
+          // The cancellation flag suppresses a *new* failure bit. It does not
+          // clear or upgrade the previous state, nor publish a sync receipt.
+          cancelUnchanged(key, record, syncSucceeded: stale);
+        } else {
+          // Native work completed with an uncertain mutation: invalidate readers,
+          // but never claim a successful sync or clear a prior repair barrier.
+          final stamp = finish(key, syncFailed: true);
+          diagnostics(
+            WriterLogLevel.fine,
+            'Writer revision invalidated generation=${stamp.generation} revision=${stamp.revision} reason=${failure.logCode}',
+          );
+        }
+        refetchAllowed = stale;
+      }
+      value(result);
+      if (operation
+          case WriterSyncSpendObservation(
+            :final observedSpendTransactions,
+            :final spendTransactionInputs,
+            :final settledSpendTransactions,
+          )
+          when key.network is BitcoinNetwork) {
+        final observed = openSpendGate();
+        try {
+          // A whole-wallet pass already started every spend from nothing. A
+          // pass over part of the wallet did not, so a spend it left missing
+          // from the canonical wallet must stop relying on an older sighting.
+          final withdrawn = switch (operation) {
+            WriterSyncCoverage(
+              coversPartOfWallet: true,
+              :final absentSpendTransactions,
+            ) =>
+              absentSpendTransactions,
+            _ => const <String>{},
+          };
+          observed.observed(
+            descriptor,
+            expectedGeneration,
+            {...observedSpendTransactions, ...settledSpendTransactions},
+            inputs: spendTransactionInputs,
+            withdrawn: withdrawn,
+          );
+        } finally {
+          observed.close();
+        }
+      }
+      if (operation case WriterSyncChanges(hasChanges: false)
+          when !record.needsSync && !record.state.syncFailed) {
+        cancelUnchanged(key, record, syncSucceeded: true);
+        return WriterUnchanged(record.state.stamp);
+      }
+      return WriterCommitted(finish(key, needsSync: false));
+    }, reconcile: reconcile);
+    return switch (result) {
+      Ok(:final value) => DetachedSyncCommitted(value),
+      Err(failure: final SyncBusyFailure failure) when refetchAllowed =>
+        DetachedSyncRefetchAllowed(failure),
+      Err(:final failure) => DetachedSyncFailed(failure),
+    };
+  }
 
   /// Runs [operation] under one writer lock acquisition, after resuming any
   /// interrupted intent. Throw [WriterRefusal] to return a typed failure.
@@ -275,6 +384,7 @@ final class WriterSession {
     bool preparing = false,
     bool reconcile = true,
     bool spend = false,
+    bool syncPreparation = false,
   }) async {
     final failure = nativeKeyFailure(key);
     if (failure != null) {
@@ -345,12 +455,16 @@ final class WriterSession {
       }
       final value = await trace.run(operation);
       final stamp = revisions.record(key)?.state.stamp;
+      final unchanged =
+          value is WriterUnchanged ||
+          (value is ReceiveAddressIssued &&
+              value.revision == admitted?.state.stamp);
       _failures.remove(key);
       diagnostics(
         WriterLogLevel.fine,
-        'Wallet writer finished intent=${intent.name} outcome=${preparing
+        'Wallet writer finished intent=${intent.name} outcome=${preparing || syncPreparation
             ? 'prepared'
-            : value is WriterUnchanged
+            : unchanged
             ? 'unchanged'
             : 'committed'} network=${key.network} generation=${stamp?.generation} revision=${stamp?.revision} duration_ms=${watch.elapsedMilliseconds}',
       );
@@ -367,6 +481,7 @@ final class WriterSession {
       return Err(failure);
     } finally {
       lock.release();
+      revisions.onWriteReleased?.call(key);
     }
   }
 
@@ -418,13 +533,19 @@ final class WriterSession {
         cancelUnchanged(key, null);
         return;
       }
-      if (record.intent != WriteIntent.load) rethrow;
+      if (record.intent != WriteIntent.load &&
+          !_canRebuildInterruptedLiquidCache(descriptor, record)) {
+        rethrow;
+      }
       diagnostics(
         WriterLogLevel.warning,
         'Wallet writer rebuilding interrupted missing store network=${key.network}',
       );
-      revisions.requireRebuild(key);
-      await _resumeRebuild(descriptor, record.issued);
+      final reserved = record.intent == WriteIntent.receive
+          ? highestIndex(record.issued, record.candidate)
+          : null;
+      revisions.requireRebuild(key, issued: reserved);
+      await _resumeRebuild(descriptor, reserved ?? record.issued);
       return;
     } on Object catch (error) {
       if (!allowRepairIntent || !isLiquidStatusConflict(error)) rethrow;
@@ -459,6 +580,28 @@ final class WriterSession {
     }
   }
 
+  /// Reopening no longer creates a missing Liquid cache. Recover a proven
+  /// interrupted wallet without treating an absent store root as a cache loss.
+  bool _canRebuildInterruptedLiquidCache(
+    PublicWalletDescriptor descriptor,
+    RevisionRecord record,
+  ) {
+    final cache = record.liquidCachePath;
+    if (descriptor is! LiquidWalletDescriptor ||
+        record.state.initializedSchema != writerSchemaVersion ||
+        record.descriptorHash == null ||
+        cache == null ||
+        (record.intent != WriteIntent.receive &&
+            record.intent != WriteIntent.sync)) {
+      return false;
+    }
+    final root = nativeWalletStoragePath(documentsDirectory, descriptor.key);
+    return FileSystemEntity.typeSync(root, followLinks: false) ==
+            FileSystemEntityType.directory &&
+        FileSystemEntity.typeSync('$root/$cache', followLinks: false) ==
+            FileSystemEntityType.notFound;
+  }
+
   Future<void> _resumeRebuild(
     PublicWalletDescriptor descriptor,
     int? issued,
@@ -486,22 +629,22 @@ final class WriterSession {
   /// Makes the native user-freeze locks of a Bitcoin [session] match the
   /// freezes, under the wallet's lease. Opening a wallet never fails on it: a
   /// spend runs the same reconcile first and refuses when it cannot.
-  Future<void> syncFreezeLocks(
+  Future<bool> syncFreezeLocks(
     WalletKey key,
     NativeWriteSession session,
   ) async {
     final freezes = _freezes;
     final locks = session.freezeLocks;
-    if (freezes == null || locks == null) return;
+    if (freezes == null || locks == null) return false;
     final synced = await freezes.syncNativeFreezeLocks(locks, walletId: key.id);
     if (synced case Err(:final failure)) {
       diagnostics(
         WriterLogLevel.warning,
         'Wallet writer freeze locks not synchronized network=${key.network} category=${failure.logCode}',
       );
-      return;
+      return false;
     }
-    locks.persist();
+    return locks.persist();
   }
 
   /// Erases and recreates the store, replaying [issued]. Call under [run].
@@ -668,4 +811,23 @@ final class WriterSession {
 final class WriterRefusal implements Exception {
   final SyncFailure failure;
   const WriterRefusal(this.failure);
+}
+
+sealed class DetachedSyncVerdict {
+  const DetachedSyncVerdict();
+}
+
+final class DetachedSyncCommitted extends DetachedSyncVerdict {
+  final WriterOutcome outcome;
+  const DetachedSyncCommitted(this.outcome);
+}
+
+final class DetachedSyncRefetchAllowed extends DetachedSyncVerdict {
+  final SyncBusyFailure failure;
+  const DetachedSyncRefetchAllowed(this.failure);
+}
+
+final class DetachedSyncFailed extends DetachedSyncVerdict {
+  final SyncFailure failure;
+  const DetachedSyncFailed(this.failure);
 }

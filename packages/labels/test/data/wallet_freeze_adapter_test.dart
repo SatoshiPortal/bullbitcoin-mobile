@@ -38,15 +38,14 @@ void main() {
   });
 
   group('BIP329 adapter', () {
-    for (final stale in [false, true]) {
-      final status = stale ? sync.ValueStatus.stale : sync.ValueStatus.ready;
-      test('reads owned outpoints from a ${status.name} snapshot', () async {
+    for (final unknown in [false, true]) {
+      test('reads raw outpoints with unknown Labels: $unknown', () async {
         final wallet = await testWallet(
           key: key,
           coins: [coin(kept), coin(frozen)],
           frozen: {frozen},
-          stale: stale,
-          load: false,
+          freezeFailure: unknown ? const sync.SyncStorageFailure() : null,
+          ownedOutpoints: [(txId: 'spent', vout: 0)],
         );
         final adapter = WalletFreezeAdapter(
           readInSession: (read) async => Ok(await read()),
@@ -58,12 +57,12 @@ void main() {
           },
         );
 
-        expect(wallet.coins.now.status, sync.ValueStatus.notLoaded);
+        expect(wallet.snapshot, isNotNull);
+        expect(wallet.snapshot?.coins == null, unknown);
         expect(await adapter.getOwnedOutpoints(walletId: walletId), [
           kept,
           frozen,
         ]);
-        expect(wallet.coins.now.status, status);
       });
     }
 
@@ -85,7 +84,7 @@ void main() {
     test(
       'returns an empty list when the loaded wallet holds no coins',
       () async {
-        final wallet = await testWallet(key: key, load: false);
+        final wallet = await testWallet(key: key);
         final adapter = WalletFreezeAdapter(
           listAttributedFreezes: () => fail('Unexpected freeze read'),
           freezeAttributedOutpoints: (_) => fail('Unexpected freeze'),
@@ -94,7 +93,34 @@ void main() {
         );
 
         expect(await adapter.getOwnedOutpoints(walletId: walletId), isEmpty);
-        expect(wallet.coins.now.status, sync.ValueStatus.ready);
+      },
+    );
+
+    test(
+      'refuses a cold handle instead of loading it or returning empty',
+      () async {
+        final wallet = await testWallet(
+          key: key,
+          load: false,
+          beforeFirstFrame: () => fail('Labels must not hydrate the handle'),
+        );
+        final adapter = WalletFreezeAdapter(
+          readInSession: (read) async => Ok(await read()),
+          listAttributedFreezes: () => fail('Unexpected freeze read'),
+          freezeAttributedOutpoints: (_) => fail('Unexpected freeze'),
+          openWallet: (_) async => wallet,
+        );
+        await expectLater(
+          adapter.getOwnedOutpoints(walletId: walletId),
+          throwsA(
+            isA<WalletSnapshotException>().having(
+              (error) => error.failure,
+              'failure',
+              isA<sync.SyncBusyFailure>(),
+            ),
+          ),
+        );
+        expect(wallet.snapshot, isNull);
       },
     );
 
@@ -102,7 +128,7 @@ void main() {
       final adapter = WalletFreezeAdapter(
         readInSession: (_) =>
             throw StateError('Freeze needs no ownership read'),
-        listAttributedFreezes: owner.coins.listFrozen,
+        listAttributedFreezes: owner.coins.attributions,
         freezeAttributedOutpoints: (rows) async {
           for (final row in rows) {
             if (await owner.coins.freeze(row.outpoint, origin: row.origin)

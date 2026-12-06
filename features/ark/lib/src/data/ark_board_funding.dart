@@ -247,7 +247,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       if (entry.signedPsbt case final String savedSigned) {
         signed = savedSigned;
       } else {
-        final ownership = _sync(await handle.ownership());
+        final ownership = _sync(await committedOwnership(handle));
         _require(ownership.revision == loaded);
         _checkOutputs(
           _sync(sync.inspectBitcoinPsbt(binding.unsignedPsbt)),
@@ -454,7 +454,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         ),
       );
       _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
+      final ownership = _sync(await committedOwnership(handle));
       final facts = _sync(sync.inspectBitcoinPsbt(built.encoded));
       _checkOutputs(facts, funding.address, quote.amount, ownership);
       _require(
@@ -556,7 +556,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       await _eligible(entry.binding.key.id, expected: entry.binding);
       final handle = _sync(await _runtime.wallet(entry.binding.key));
       _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
+      final ownership = _sync(await committedOwnership(handle));
       _checkOutputs(
         _sync(sync.inspectBitcoinPsbt(entry.binding.unsignedPsbt)),
         review.address,
@@ -630,7 +630,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         ),
       );
       final loaded = _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
+      final ownership = _sync(await committedOwnership(handle));
       _require(
         loaded == ownership.revision &&
             loaded.generation == entry.binding.revision.generation,
@@ -826,7 +826,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         ),
       );
       final loaded = _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
+      final ownership = _sync(await committedOwnership(handle));
       final history = handle.history.now;
       _require(
         loaded == ownership.revision &&

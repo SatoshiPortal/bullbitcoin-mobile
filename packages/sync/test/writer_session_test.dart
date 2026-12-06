@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:primitives/primitives.dart';
+import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:test/test.dart';
 import 'package:sync/src/data/lease_diagnostics.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
@@ -27,6 +28,51 @@ final class _HeldSync implements WriterSyncOperation {
     started.complete();
     await finish.future;
     return const Ok(null);
+  }
+}
+
+final class _NonMutatingSync
+    implements
+        WriterDetachedSyncOperation,
+        WriterSyncMutation,
+        WriterSyncChanges {
+  final Result<void, SyncFailure> result;
+
+  @override
+  final bool rejectedFetchedUpdate;
+
+  _NonMutatingSync(this.result, {this.rejectedFetchedUpdate = false});
+
+  @override
+  bool get mayHaveMutated => false;
+  @override
+  bool get hasChanges => false;
+
+  @override
+  Future<Result<void, SyncFailure>> execute(
+    PublicWalletDescriptor descriptor, {
+    required int? issuedReceiveIndex,
+  }) async => result;
+}
+
+final class _StagedSync
+    implements WriterDetachedSyncOperation, WriterSyncMutation {
+  final bool uncertainPersist;
+  _StagedSync({required this.uncertainPersist});
+
+  @override
+  bool get mayHaveMutated => true;
+
+  @override
+  bool get rejectedFetchedUpdate => !uncertainPersist;
+
+  @override
+  Future<Result<void, SyncFailure>> execute(
+    PublicWalletDescriptor descriptor, {
+    required int? issuedReceiveIndex,
+  }) async {
+    if (uncertainPersist) throw const WriterRefusal(SyncBusyFailure());
+    return const Err(SyncBusyFailure());
   }
 }
 
@@ -98,6 +144,163 @@ void main() {
     expect(store.record(key)?.state.lifecycle, WalletLifecycle.active);
     expect(store.record(key)?.intent, isNull);
   });
+
+  test('preparation owns the lock without recording an intent', () async {
+    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    final before = store.record(key)?.state.stamp;
+    final prepared = await worker().prepareSync(
+      key,
+      expectedGeneration: 1,
+      reconcile: true,
+      prepare: (_, record) async {
+        expect(record.state.stamp, before);
+        expect(store.record(key)?.state.lifecycle, WalletLifecycle.active);
+        expect(store.record(key)?.intent, isNull);
+        expect(await _admittedElsewhere(dir.path, key), isFalse);
+        return 'prepared';
+      },
+    );
+    expect(prepared, isA<Ok<String, SyncFailure>>());
+    expect(store.record(key)?.state.stamp, before);
+    expect(store.record(key)?.state.lifecycle, WalletLifecycle.active);
+    expect(store.record(key)?.intent, isNull);
+    expect(await _admittedElsewhere(dir.path, key), isTrue);
+  });
+
+  test('a Liquid replay conflict during preparation persists repair', () async {
+    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    final before = store.record(key)?.state.stamp;
+    final prepared = await worker().prepareSync<void>(
+      key,
+      expectedGeneration: 1,
+      reconcile: true,
+      prepare: (_, _) async =>
+          throw const lwk.LwkError(msg: 'UpdateOnDifferentStatus'),
+    );
+    expect(
+      prepared,
+      isA<Err<void, SyncFailure>>().having(
+        (result) => result.failure,
+        'failure',
+        isA<SyncNeedsRepairFailure>(),
+      ),
+    );
+    expect(await _admittedElsewhere(dir.path, key), isTrue);
+    final reopened = RevisionStoreDatasource.openExisting(
+      '${dir.path}/revisions.sqlite',
+    );
+    try {
+      final record = reopened.record(key);
+      expect(record?.state.stamp, before);
+      expect(record?.state.lifecycle, WalletLifecycle.pendingWrite);
+      expect(record?.intent, WriteIntent.repair);
+      expect(record?.needsSync, isTrue);
+    } finally {
+      reopened.close();
+    }
+  });
+
+  for (final wasStale in [false, true]) {
+    test('explicit non-mutating retry preserves stale=$wasStale', () async {
+      expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+      final writer = worker();
+      final before = store.record(key)?.state.stamp;
+      if (wasStale) {
+        // An ordinary non-mutating failure (even Busy) is still a failure.
+        expect(
+          await writer.commitDetached(
+            key,
+            expectedGeneration: 1,
+            operation: _NonMutatingSync(const Err(SyncBusyFailure())),
+            reconcile: true,
+          ),
+          isA<DetachedSyncFailed>().having(
+            (verdict) => verdict.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(store.record(key)?.state.syncFailed, isTrue);
+      }
+      expect(
+        await writer.commitDetached(
+          key,
+          expectedGeneration: 1,
+          operation: _NonMutatingSync(
+            const Err(SyncBusyFailure()),
+            rejectedFetchedUpdate: true,
+          ),
+          reconcile: true,
+        ),
+        isA<DetachedSyncRefetchAllowed>().having(
+          (verdict) => verdict.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      expect(await _admittedElsewhere(dir.path, key), isTrue);
+      final record = store.record(key);
+      expect(record?.intent, isNull);
+      expect(record?.state.lifecycle, WalletLifecycle.active);
+      expect(record?.state.stamp, before);
+      expect(record?.state.syncFailed, wasStale);
+      if (!wasStale) {
+        final retry = await writer.sync(
+          key,
+          expectedGeneration: 1,
+          operation: _NonMutatingSync(const Ok(null)),
+        );
+        expect(
+          retry,
+          isA<Ok<WriterOutcome, SyncFailure>>().having(
+            (result) => result.value,
+            'outcome',
+            isA<WriterUnchanged>(),
+          ),
+        );
+        expect(store.record(key)?.state.stamp, before);
+      }
+    });
+  }
+
+  for (final uncertainPersist in [false, true]) {
+    test(
+      'staged detached apply after lease release (uncertain persist=$uncertainPersist)',
+      () async {
+        expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+        final before = store.record(key)?.state.stamp.revision;
+        expect(before, isNotNull);
+        final verdict = await worker().commitDetached(
+          key,
+          expectedGeneration: 1,
+          operation: _StagedSync(uncertainPersist: uncertainPersist),
+          reconcile: true,
+        );
+        expect(await _admittedElsewhere(dir.path, key), isTrue);
+        final record = store.record(key);
+        if (uncertainPersist) {
+          expect(
+            verdict,
+            isA<DetachedSyncFailed>().having(
+              (verdict) => verdict.failure,
+              'failure',
+              isA<SyncBusyFailure>(),
+            ),
+          );
+          expect(record?.intent, WriteIntent.sync);
+          expect(record?.state.stamp.revision, before);
+        } else {
+          expect(verdict, isA<DetachedSyncRefetchAllowed>());
+          expect(record?.intent, isNull);
+          expect(
+            record?.state.stamp.revision,
+            (before ?? fail('Missing revision')) + 1,
+          );
+          expect(record?.state.syncFailed, isTrue);
+        }
+      },
+    );
+  }
 
   test('the worker adopts and syncs under one lock acquisition', () async {
     final events = <String>[];

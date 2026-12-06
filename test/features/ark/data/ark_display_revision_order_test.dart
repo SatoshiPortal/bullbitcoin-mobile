@@ -5,11 +5,12 @@ import 'package:ark/ark.dart';
 import 'package:bull_ark/ark_ui_setup.dart' show ArkDisplayData;
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:bull_ark/bull_ark.dart'
-    show ArkFailure, ArkFeatureStorageFailure;
+    show ArkFailure, ArkFeatureStorageFailure, ArkServiceUnavailableFailure;
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/write.dart' show committedOwnership;
 
 import '../../../core_test/wallet/support/sync_spend_fixture.dart';
 import '../../../core_test/wallet/support/wallet_model.dart';
@@ -33,11 +34,25 @@ void main() {
     internalDescriptor: 'wpkh($_xpub/1/*)',
   );
 
-  for (final changeSource in [false, true]) {
+  for (final scenario in [
+    'revision',
+    'source',
+    'policy',
+    'disposed',
+    'busy',
+    'reservations',
+  ]) {
     test(
-      changeSource
-          ? 'a changed selection invalidates the entire suspended display read'
-          : 'a changed revision masks the amount after a suspended price read',
+      switch (scenario) {
+        'source' =>
+          'a changed selection invalidates the entire suspended display read',
+        'disposed' => 'a display read completing after close is discarded',
+        'busy' =>
+          'a busy writer leaves the display available but refuses effects',
+        'policy' => 'a replaced coin partition masks the amount without a native revision change',
+        'reservations' => 'unreadable reservations leave the amount unknown',
+        _ => 'a changed revision masks the amount after a suspended price read',
+      },
       () async {
         final directory = Directory.systemTemp.createTempSync('ark-display-');
         addTearDown(() => directory.deleteSync(recursive: true));
@@ -53,8 +68,13 @@ void main() {
         final finishPrice = Completer<void>();
         var hold = false;
         var selected = model.id;
+        var opens = 0;
         final adapter = WalletArkDisplayData(
           runtime: fixture.runtime,
+          openWallet: (key) {
+            opens++;
+            return openArkDisplayWallet(fixture.runtime, key);
+          },
           account: account,
           currencyChanges: const Stream.empty(),
           selectedSource: (_) async {
@@ -80,6 +100,11 @@ void main() {
           },
         );
         addTearDown(adapter.close);
+        final changes = adapter.changes(account).listen((_) {});
+        addTearDown(changes.cancel);
+        await pumpEventQueue(times: 1);
+        expect(opens, 0);
+        expect(order, isEmpty);
         addTearDown(() {
           if (!finishPrice.isCompleted) finishPrice.complete();
         });
@@ -92,14 +117,99 @@ void main() {
             Sats.zero,
           ),
         );
+        if (scenario == 'reservations') {
+          reservations.unreadable = true;
+          expect(
+            await adapter.read(account),
+            isA<Ok<ArkDisplayData, ArkFailure>>()
+                .having((ok) => ok.value.available, 'available', isNull)
+                .having((ok) => ok.value.price, 'price', isNotNull),
+          );
+          return;
+        }
+        if (scenario == 'busy') {
+          final wallet = _value(await fixture.runtime.wallet(fixture.key));
+          final entered = Completer<void>();
+          final release = Completer<void>();
+          final writer = fixture.runtime.withBitcoinRevisionAdmission(
+            fixture.key,
+            (_) async {
+              entered.complete();
+              await release.future;
+            },
+          );
+          try {
+            await Future.any([
+              entered.future,
+              writer.then((_) => fail('Expected an active writer admission')),
+            ]);
+            expect(
+              await adapter.read(account),
+              isA<Ok<ArkDisplayData, ArkFailure>>().having(
+                (result) => result.value.available,
+                'available',
+                Sats.zero,
+              ),
+            );
+            expect(
+              await committedOwnership(wallet),
+              isA<Err<OwnershipIndex, SyncFailure>>().having(
+                (err) => err.failure,
+                'failure',
+                isA<SyncBusyFailure>(),
+              ),
+            );
+            expect(
+              await fixture.runtime.withBitcoinRevisionAdmission(
+                fixture.key,
+                (_) async => fail('A display cannot authorize an effect'),
+              ),
+              isA<Err<void, SyncFailure>>().having(
+                (err) => err.failure,
+                'failure',
+                isA<SyncBusyFailure>(),
+              ),
+            );
+          } finally {
+            release.complete();
+            _value(await writer);
+          }
+          return;
+        }
         order.clear();
         hold = true;
         final before = _value(await fixture.runtime.readRevision(fixture.key));
         final reading = adapter.read(account);
         await reachedPrice.future;
         expect(order, ['select ${model.id}', 'reservations', 'price']);
-        if (changeSource) {
+        if (scenario == 'disposed') {
+          final closing = adapter.close();
+          finishPrice.complete();
+          expect(
+            await reading,
+            isA<Err<ArkDisplayData, ArkFailure>>().having(
+              (err) => err.failure,
+              'failure',
+              isA<ArkServiceUnavailableFailure>(),
+            ),
+          );
+          await closing;
+          expect(order, ['select ${model.id}', 'reservations', 'price']);
+          return;
+        }
+        if (scenario == 'source') {
           selected = 'another-wallet';
+        } else if (scenario == 'policy') {
+          final wallet = _value(await fixture.runtime.wallet(fixture.key));
+          final snapshot = wallet.snapshot;
+          expect(snapshot?.coins, isNotNull);
+          final replaced = wallet.snapshots.firstWhere(
+            (value) => value != null && !identical(value, snapshot),
+          );
+          _value(await wallet.coins.freeze((txId: 'a' * 64, vout: 0)));
+          await replaced.timeout(const Duration(seconds: 5));
+          final after = _value(await fixture.runtime.readRevision(fixture.key));
+          expect(after.stamp, before.stamp);
         } else {
           _value(await fixture.runtime.receive(fixture.key, advance: true));
           final after = _value(await fixture.runtime.readRevision(fixture.key));
@@ -114,7 +224,7 @@ void main() {
           'price',
           'select $selected',
         ]);
-        if (changeSource) {
+        if (scenario == 'source') {
           expect(
             result,
             isA<Err<ArkDisplayData, ArkFailure>>().having(
@@ -143,12 +253,13 @@ T _value<T>(Result<T, SyncFailure> result) => switch (result) {
 
 final class _Reservations implements InputReservationPort {
   final List<String> _order;
+  bool unreadable = false;
 
   _Reservations(this._order);
 
   @override
   Future<Result<List<InputReservation>, SyncFailure>> reservations() async {
     _order.add('reservations');
-    return const Ok([]);
+    return unreadable ? const Err(SyncStorageFailure()) : const Ok([]);
   }
 }

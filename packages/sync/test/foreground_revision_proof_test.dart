@@ -194,7 +194,7 @@ void main() {
         await proof.runtime.readReservedOutpointsForDisplay(),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.readFrozenOutpoints(),
+        await proof.runtime.labelFrozenOutpoints(),
       );
       expect(freezes.reads, 0);
       expect(opened, 0);
@@ -208,7 +208,7 @@ void main() {
       expect(nativeReads, 1);
       final warmReads = freezes.reads;
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.readFrozenOutpoints(),
+        await proof.runtime.labelFrozenOutpoints(),
       );
       expect(freezes.reads, warmReads);
 

@@ -222,7 +222,7 @@ void main() {
       addTearDown(owner.close);
       final labels = createLabelsForTesting(
         database: database,
-        listAttributedFreezes: owner.coins.listFrozen,
+        listAttributedFreezes: owner.coins.attributions,
         freezeAttributedOutpoints: (_) => fail('Unexpected freeze'),
         readInSession: (read) => inventory.readInSession(read),
         openWallet: (id) async {
@@ -272,7 +272,7 @@ void main() {
         resume.complete();
       }
       expect(_value(await applying).freezes.values, [FreezeOutcome.failed]);
-      expect(_value(await owner.coins.listFrozen()), isEmpty);
+      expect(_value(await owner.coins.attributions()), isEmpty);
       expect(
         _value(await labels.backup.apply(scope, plan, MergeChoices({})))
             .freezes

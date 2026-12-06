@@ -19,10 +19,14 @@ import 'native_store_errors.dart';
 /// candidate, a request's exclusions) is ever locked, not even for one build:
 /// a command persists what it staged, a refused build included.
 final class BdkWalletStoreDatasource implements NativeFreezeLockStore {
-  final bdk.Wallet wallet;
+  bdk.Wallet? _wallet;
   final bdk.Persister _persister;
 
-  BdkWalletStoreDatasource._(this.wallet, this._persister);
+  BdkWalletStoreDatasource._(bdk.Wallet wallet, this._persister)
+    : _wallet = wallet;
+
+  bdk.Wallet get wallet =>
+      _wallet ?? (throw StateError('Bitcoin wallet store is closed'));
 
   static bdk.Network? network(Network network) => switch (network) {
     BitcoinNetwork.mainnet => bdk.Network.bitcoin,
@@ -171,8 +175,30 @@ final class BdkWalletStoreDatasource implements NativeFreezeLockStore {
   @override
   bool persist() => wallet.persist(persister: _persister);
 
+  /// Closes SQLite and transfers ownership of the in-memory wallet to the
+  /// caller. The pinned BDK wallet owns its graph, not the persister borrowed
+  /// to load it. The caller must dispose this handle and cannot persist it
+  /// through this store.
+  bdk.Wallet detach() {
+    final detached = wallet;
+    _wallet = null;
+    try {
+      _persister.dispose();
+      return detached;
+    } on Object {
+      detached.dispose();
+      rethrow;
+    }
+  }
+
   void close() {
-    wallet.dispose();
-    _persister.dispose();
+    final wallet = _wallet;
+    if (wallet == null) return;
+    _wallet = null;
+    try {
+      wallet.dispose();
+    } finally {
+      _persister.dispose();
+    }
   }
 }

@@ -11,6 +11,7 @@ import 'package:sync/src/public/sync.dart'
     show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
+import 'package:sync/write.dart' show committedOwnership;
 
 import 'support/connections.dart';
 import 'support/projection_fakes.dart';
@@ -41,7 +42,7 @@ void main() {
     revisions.begin(key, WriteIntent.create);
     revisions.finish(key, initializedDescriptor: descriptor);
     final wallet = (await sync.wallet(key) as Ok<Wallet, SyncFailure>).value;
-    final observation = wallet.balances.watch().listen((_) {});
+    final observation = wallet.snapshots.listen((_) {});
     addTearDown(observation.cancel);
 
     // A worker committed a newer revision. The foreground read publishes it
@@ -60,7 +61,7 @@ void main() {
     catalog.release.complete();
     await Future.wait([first, second]);
     expect(completedBeforeRelease, 0);
-    expect(wallet.balances.now.status, ValueStatus.closed);
+    expect(wallet.snapshot, isNull);
   });
 
   final key = WalletKey(id: 'inflight', network: BitcoinNetwork.testnet);
@@ -102,18 +103,15 @@ void main() {
 
   test('a delete observed during the mapping dominates', () async {
     final loading = await suspendedLoad();
+    final unavailable = wallet.snapshots.firstWhere((value) => value == null);
     revisions
       ..delete()
       ..emit();
-    await Future<void>.delayed(Duration.zero);
-    expect(wallet.balances.now.failure, isA<SyncNotFoundFailure>());
+    expect(await unavailable, isNull);
 
     source.mapping?.complete();
     final result = await loading;
-    final balances = wallet.balances.now;
-    expect(balances.status, ValueStatus.unavailable);
-    expect(balances.failure, isA<SyncNotFoundFailure>());
-    expect(balances.data, isNull);
+    expect(wallet.snapshot, isNull);
     expect(result, notFound<WalletRevision>());
   });
 
@@ -124,12 +122,102 @@ void main() {
 
     source.mapping?.complete();
     final result = await loading;
-    final balances = wallet.balances.now;
-    expect(balances.status, ValueStatus.unavailable);
-    expect(balances.failure, isA<SyncNotFoundFailure>());
+    expect(wallet.snapshot, isNull);
     expect(result, notFound<WalletRevision>());
-    expect(await wallet.ownership(), notFound<OwnershipIndex>());
+    expect(await committedOwnership(wallet), notFound<OwnershipIndex>());
   });
+
+  test(
+    'a superseded first mapping is never emitted before the latest stamp',
+    () async {
+      final coldSource = ScriptedSource(revisions);
+      final cold = WalletProjections(
+        freezes: FreezeAuthority(MemoryFreezeStore()),
+        revisions: revisions,
+        changes: revisions.changes.stream,
+        source: coldSource,
+      );
+      addTearDown(cold.close);
+      final reader = walletOver(cold, key, 0);
+      final obsolete = BigInt.from(revisions.state.stamp.revision);
+      final emitted = <BigInt?>[];
+      final latest = Completer<void>();
+      final subscription = reader.snapshots.listen((value) {
+        final total = value?.balances.totalSat;
+        emitted.add(total);
+        if (total == BigInt.from(revisions.state.stamp.revision) &&
+            total != obsolete &&
+            !latest.isCompleted) {
+          latest.complete();
+        }
+      });
+      addTearDown(subscription.cancel);
+      final entered = coldSource.mappingEntered;
+      final release = coldSource.mapping = Completer<void>();
+      final loading = reader.load();
+      await entered.future;
+      revisions
+        ..commit()
+        ..emit();
+      final invalidations = [
+        cold.requestFrameRefresh(key),
+        cold.requestFrameRefresh(key),
+      ];
+      release.complete();
+      await loading;
+      await Future.wait(invalidations);
+      await latest.future;
+      expect(emitted, isNot(contains(obsolete)));
+      expect(coldSource.maps, 2, reason: 'one trailing map');
+    },
+  );
+
+  test('a busy fallback cannot seed a cold publication', () async {
+    final cold = WalletProjections(
+      freezes: FreezeAuthority(MemoryFreezeStore()),
+      revisions: revisions,
+      changes: revisions.changes.stream,
+      source: source,
+    );
+    addTearDown(cold.close);
+    // The shared native reader already cached data during the other owner's load.
+    source.busy = true;
+    final reader = walletOver(cold, key, 0);
+    final result = await reader.load();
+    expect(reader.snapshot, isNull);
+    expect(result, isA<Err<WalletRevision, SyncFailure>>());
+  });
+
+  test('close fences and drains a suspended publication', () async {
+    final before = wallet.snapshot;
+    expect(before, isNotNull);
+    final snapshots = wallet.snapshots.toList();
+    final loading = await suspendedLoad();
+    final closing = projections.close();
+    expect(await snapshots, [before, null]);
+    expect(projections.snapshotOf(key), isNull);
+    source.mapping?.complete();
+    expect(await loading, isA<Err<WalletRevision, SyncFailure>>());
+    await closing;
+    expect(wallet.snapshot, isNull);
+  });
+
+  test(
+    'ordinary getters and subscription replay perform no local reads',
+    () async {
+      var metadataReads = 0;
+      var sourceLoads = 0;
+      revisions.beforeRead = () => metadataReads++;
+      source.onLoad = () => sourceLoads++;
+
+      final before = wallet.snapshot;
+      expect(before, isNotNull);
+      expect(await wallet.snapshots.first, same(before));
+      expect(wallet.history.now.data, same(before?.history));
+      expect(metadataReads, 0);
+      expect(sourceLoads, 0);
+    },
+  );
 }
 
 final class _SuspendedCatalog implements WalletCatalogPort {

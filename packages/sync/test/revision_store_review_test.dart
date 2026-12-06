@@ -34,7 +34,6 @@ void main() {
     stamps.clear();
 
     final previous = store.record(key);
-    store.onPendingWrite = reader.invalidatePublication;
     store.begin(key, WriteIntent.load);
     expect(
       (await reader.read(
@@ -49,7 +48,6 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     final noOp = stamps.toList();
 
-    store.onPendingWrite = null;
     store.begin(key, WriteIntent.sync);
     expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
     await Future<void>.delayed(Duration.zero);
