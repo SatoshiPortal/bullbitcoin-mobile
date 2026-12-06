@@ -41,13 +41,13 @@ def electrum(host, port, smoke, minimum_header_size):
         return f"genesis header {len(header)} bytes, estimatefee {fee}"
 
 
-def websocket(host, port):
+def websocket(host, port, path="/ws"):
     key = base64.b64encode(os.urandom(16)).decode()
     expected = base64.b64encode(
         hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()
     ).decode()
     request = (
-        f"GET /v2/ws HTTP/1.1\r\nHost: {host}:{port}\r\nUpgrade: websocket\r\n"
+        f"GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nUpgrade: websocket\r\n"
         f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n"
     )
     with socket.create_connection((host, port), timeout=5) as sock, sock.makefile("rb") as stream:
@@ -109,6 +109,9 @@ def main():
     check("Electrum Liquid", lambda: electrum(*endpoint("electrs-liquid", "ELECTRUM_LIQUID_PORT", 50001), smoke, 76))
     check("Boltz API", lambda: boltz(*endpoint("boltz-ws", "BOLTZ_API_PORT", 9001)))
     check("Boltz WebSocket", lambda: websocket(*endpoint("boltz-ws", "BOLTZ_WS_PORT", 9004)))
+    # The app's local profile appends /ws to the WebSocket base; the hosted
+    # profile uses /v2/ws. Both paths must upgrade.
+    check("Boltz WebSocket (app path)", lambda: websocket(*endpoint("boltz-ws", "BOLTZ_WS_PORT", 9004), "/ws"))
     check("Faucet", lambda: f"HTTP 200, {len(get(*endpoint('faucet', 'FAUCET_PORT', 3010), '/'))} bytes")
     return int(failed)
 
