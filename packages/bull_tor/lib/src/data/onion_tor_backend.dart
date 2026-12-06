@@ -78,6 +78,15 @@ final class OnionTorBackend implements EmbeddedTorPort {
   TorProxyEndpoint? _endpoint;
   TorTransport? _transport;
   TorDiagnostic? _lastDiagnostic;
+
+  /// The diagnostic arti reported for the attempt currently unwinding.
+  ///
+  /// [_cleanup] clears [_lastDiagnostic] as part of that unwind, and [start]
+  /// maps the failure only afterwards. Without this snapshot a filtered
+  /// bootstrap reaches the repository undiagnosed: automatic mode never falls
+  /// back to Snowflake, and the settings card loses the only clue it had.
+  TorDiagnostic? _unwoundDiagnostic;
+
   String? _lastReadinessLog;
   Completer<void> _trafficReady = _pendingTrafficReady();
   Completer<void> _holdRelease = Completer<void>();
@@ -154,7 +163,7 @@ final class OnionTorBackend implements EmbeddedTorPort {
       await _endAttempt(generation, transport, error.failure);
       rethrow;
     } on onion.TorFailure catch (error) {
-      final failure = _mapFailure(error, _lastDiagnostic);
+      final failure = _mapFailure(error, _lastDiagnostic ?? _unwoundDiagnostic);
       await _endAttempt(generation, transport, failure);
       throw TorBackendException(failure);
     } catch (error) {
@@ -200,6 +209,7 @@ final class OnionTorBackend implements EmbeddedTorPort {
     _publish(const EmbeddedTorStopped());
     _publish(EmbeddedTorConnecting(progress: 0, transport: transport));
     _lastDiagnostic = null;
+    _unwoundDiagnostic = null;
     return null;
   }
 
@@ -311,6 +321,10 @@ final class OnionTorBackend implements EmbeddedTorPort {
       );
       return endpoint;
     } catch (_) {
+      // The diagnostic arti reported is the only thing that explains this
+      // failure to the repository and to the user, and the unwind below is
+      // what clears it.
+      _unwoundDiagnostic = _lastDiagnostic;
       // Every exit unwinds the client this attempt installed: a lost
       // generation, a failed bootstrap, a dead listener alike. Checking the
       // generation on the way out is not enough — the failure itself can be
