@@ -1267,7 +1267,14 @@ m.Widget bullHomeScreenFundedUseCase(m.BuildContext context) {
             const BullSectionHeader(label: 'Recent'),
             BullWalletRow(
               title: 'Moving to Bitcoin',
-              subtitle: 'In progress',
+              // `#h-funded` gives the bar 70 % of the title column.
+              detail: const m.Align(
+                alignment: m.Alignment.centerLeft,
+                child: m.FractionallySizedBox(
+                  widthFactor: 0.7,
+                  child: BullProgressBar(value: 0.5),
+                ),
+              ),
               trailing: m.Text(
                 '100,536',
                 style: context.bullType.body.copyWith(
@@ -1426,6 +1433,26 @@ m.Widget bullFadingLinearProgressUseCase(m.BuildContext context) {
       width: 320,
       child: BullFadingLinearProgress(
         trigger: context.knobs.boolean(label: 'trigger', initialValue: true),
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Default', type: BullProgressBar)
+m.Widget bullProgressBarUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      // A bounded width so the fill is visible.
+      width: 240,
+      child: BullProgressBar(
+        value: context.knobs.double.slider(
+          label: 'value',
+          initialValue: 0.5,
+          min: 0,
+          max: 1,
+        ),
+        semanticLabel: 'Swap progress',
       ),
     ),
   );
