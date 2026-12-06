@@ -609,5 +609,6 @@
   "recoverbullTorReady": "Έτοιμο",
   "recoverbullDiscardPendingBackup": "Απόρριψη και επανεκκίνηση",
   "recoverbullRecoveryIncompleteTitle": "Τα πορτοφόλια δεν έχουν δημιουργηθεί ακόμη",
-  "recoverbullRecoveryIncompleteDescription": "Το αντίγραφο ασφαλείας εισήχθη, αλλά τα πορτοφόλια του δεν δημιουργήθηκαν. Δοκιμάστε ξανά για να ολοκληρωθεί η ανάκτηση."
+  "recoverbullRecoveryIncompleteDescription": "Το αντίγραφο ασφαλείας εισήχθη, αλλά τα πορτοφόλια του δεν δημιουργήθηκαν. Δοκιμάστε ξανά για να ολοκληρωθεί η ανάκτηση.",
+  "recoverbullServerStep": "Διακομιστής"
 }

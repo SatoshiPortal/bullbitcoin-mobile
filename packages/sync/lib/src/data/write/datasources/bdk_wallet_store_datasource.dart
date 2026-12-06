@@ -4,12 +4,21 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:primitives/primitives.dart';
 
 import '../../../domain/public_wallet_descriptor.dart';
+import '../../freeze_authority.dart' show NativeFreezeLockStore;
 import 'electrum_cache_datasource.dart';
 import 'native_store_errors.dart';
 
 /// The BDK wallet store at its published path. Opening a persister can
 /// itself write, so callers hold the writer lock and never retry afterward.
-final class BdkWalletStoreDatasource {
+///
+/// **Invariant: BDK's `lockOutpoint` is reserved for user freezes.** This is
+/// the only place that calls it or `unlockOutpoint`; the native-write gate
+/// rejects every other caller. A lock persists in the store (BDK's own
+/// `bdk_wallet_locked_outpoints` table) and excludes the outpoint from the
+/// builders' optional inputs, so nothing transient (a reservation, a Payjoin
+/// candidate, a request's exclusions) is ever locked, not even for one build:
+/// a command persists what it staged, a refused build included.
+final class BdkWalletStoreDatasource implements NativeFreezeLockStore {
   final bdk.Wallet wallet;
   final bdk.Persister _persister;
 
@@ -127,7 +136,39 @@ final class BdkWalletStoreDatasource {
     }
   }
 
+  static Outpoint _outpoint(bdk.OutPoint outpoint) =>
+      (txId: outpoint.txid.toString(), vout: outpoint.vout);
+
+  static bdk.OutPoint _native(Outpoint outpoint) => bdk.OutPoint(
+    txid: bdk.Txid.fromString(hex: outpoint.txId),
+    vout: outpoint.vout,
+  );
+
+  /// The user freezes this store holds as native locks.
+  @override
+  Set<Outpoint> lockedOutpoints() => {
+    for (final outpoint in wallet.listLockedOutpoints()) _outpoint(outpoint),
+  };
+
+  /// Every output the wallet owns, spent ones included: an input of an
+  /// unconfirmed transaction is replaced with its original's inputs.
+  @override
+  Set<Outpoint> ownedOutputs() => {
+    for (final output in wallet.listOutput()) _outpoint(output.outpoint),
+  };
+
+  /// Stages a user freeze; [persist] writes it.
+  @override
+  void lock(Outpoint outpoint) =>
+      wallet.lockOutpoint(outpoint: _native(outpoint));
+
+  /// Stages the lift of a user freeze; [persist] writes it.
+  @override
+  void unlock(Outpoint outpoint) =>
+      wallet.unlockOutpoint(outpoint: _native(outpoint));
+
   /// True when the persister wrote changes.
+  @override
   bool persist() => wallet.persist(persister: _persister);
 
   void close() {

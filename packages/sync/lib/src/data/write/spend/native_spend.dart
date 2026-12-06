@@ -13,6 +13,7 @@ import '../../codec/liquid_codec.dart';
 import '../../codec/liquid_codec.dart' as codec show liquidAddressNetwork;
 import '../../codec/native_bitcoin_transaction.dart';
 import '../../native_store_paths.dart';
+import '../../freeze_authority.dart' show NativeFreezeLockStore;
 import '../datasources/bdk_wallet_store_datasource.dart';
 import '../datasources/native_store_errors.dart';
 import '../native_write_session.dart';
@@ -99,14 +100,16 @@ abstract interface class NativeSpendSessions {
   );
 }
 
-abstract interface class NativeBitcoinSpend {
+abstract interface class NativeBitcoinSpend implements NativeFreezeLockStore {
   /// The unspent outpoints the wallet holds.
   Set<Outpoint> unspent();
 
   /// The inputs of this wallet's transaction [txid], or null when unknown.
   List<Outpoint>? transactionInputs(String txid);
 
-  /// One build. Throws [SpendRefusal] for a request the builder refuses.
+  /// One build. [excluded] holds only transient exclusions (reservations and
+  /// the request's own); user freezes are the native locks of the store.
+  /// Throws [SpendRefusal] for a request the builder refuses.
   BuiltTransaction build(BitcoinSpendRequest request, Set<Outpoint> excluded);
 
   /// One replacement of [txid]. The pinned builder cannot exclude inputs: the
@@ -128,6 +131,7 @@ abstract interface class NativeBitcoinSpend {
   String annotate(String psbt);
 
   /// Persists staged native changes. True when something was written.
+  @override
   bool persist();
 
   void close();
@@ -297,10 +301,13 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
         feeRate: bdk.FeeRate.fromSatPerKwu(satKwu: satPerKwu),
       ),
     };
+    // Freezes are native locks the builder already honours; they only count
+    // here, to say that every coin is protected.
+    final protected = {...excluded, ...lockedOutpoints()};
+    if (protected.isNotEmpty && unspent().difference(protected).isEmpty) {
+      throw const SpendRefusal(SyncNoSpendableInputsFailure());
+    }
     if (excluded.isNotEmpty) {
-      if (unspent().difference(excluded).isEmpty) {
-        throw const SpendRefusal(SyncNoSpendableInputsFailure());
-      }
       builder = builder.unspendable(
         unspendable: [for (final input in excluded) _native(input)],
       );
@@ -538,6 +545,18 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
 
   @override
   bool persist() => _store.persist();
+
+  @override
+  Set<Outpoint> lockedOutpoints() => _store.lockedOutpoints();
+
+  @override
+  Set<Outpoint> ownedOutputs() => _store.ownedOutputs();
+
+  @override
+  void lock(Outpoint outpoint) => _store.lock(outpoint);
+
+  @override
+  void unlock(Outpoint outpoint) => _store.unlock(outpoint);
 
   @override
   void close() => _store.close();

@@ -3,8 +3,9 @@ import 'package:primitives/primitives.dart';
 import '../coin_freezes.dart';
 import '../sync_failure.dart';
 
-/// Where user freezes are kept. The app implements it over its published
-/// `frozen_utxos` table; sync is its only writer, from the foreground.
+/// Where user freezes are kept. The app implements it over the Labels store,
+/// where a freeze is a BIP329 output record with `spendable: false`; sync is
+/// its only writer, from the foreground.
 ///
 /// A store that cannot be read or written answers an [Err], never an empty
 /// list: a coin is never taken for unfrozen because the store failed.

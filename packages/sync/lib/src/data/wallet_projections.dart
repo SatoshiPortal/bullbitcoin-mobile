@@ -26,6 +26,9 @@ final class WalletFrameData {
   final ChainTransactionList transactions;
   final AddressBook addresses;
 
+  /// The durable BDK freezes at this revision, independently of Labels.
+  final Set<Outpoint> nativeFreezeLocks;
+
   /// Null for Liquid, whose index LWK does not expose.
   final OwnershipIndex? ownership;
 
@@ -36,7 +39,11 @@ final class WalletFrameData {
     required this.transactions,
     required this.addresses,
     required this.ownership,
+    this.nativeFreezeLocks = const {},
   });
+
+  CoinList coinsWithFreezes(Set<Outpoint> labelled) =>
+      coins.withFrozen({...nativeFreezeLocks, ...labelled});
 }
 
 /// One publication: the mapped [data] of a revision and its status. A status
@@ -707,7 +714,7 @@ final class _Slot {
         memo.$2 == snapshot.revision) {
       return memo.$3;
     }
-    final coins = data.coins.withFrozen(snapshot.outpoints);
+    final coins = data.coinsWithFreezes(snapshot.outpoints);
     _frozen = (data, snapshot.revision, coins);
     return coins;
   }

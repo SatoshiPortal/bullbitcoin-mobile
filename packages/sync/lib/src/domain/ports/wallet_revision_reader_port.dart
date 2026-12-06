@@ -10,5 +10,7 @@ import '../wallet_revision.dart';
 abstract interface class WalletRevisionReaderPort {
   @useResult
   Future<Result<WalletRevisionState, SyncFailure>> read(WalletKey key);
+
+  /// Observes distinct non-pending revision stamps, not writer admission.
   Stream<WalletRevisionState> watch(WalletKey key);
 }

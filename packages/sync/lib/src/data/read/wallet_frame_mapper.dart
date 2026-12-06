@@ -147,6 +147,10 @@ WalletFrameData bitcoinFrameData(bdk.Wallet wallet, WalletRevision revision) {
     revision: revision,
     balances: balances,
     coins: CoinList(coins),
+    nativeFreezeLocks: Set.unmodifiable({
+      for (final outpoint in wallet.listLockedOutpoints())
+        (txId: _txid(outpoint.txid), vout: outpoint.vout),
+    }),
     transactions: ChainTransactionList(transactions),
     addresses: AddressBook(
       receiveIndex: receive.length - 1,

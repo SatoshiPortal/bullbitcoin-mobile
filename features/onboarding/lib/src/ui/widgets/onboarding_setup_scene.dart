@@ -68,7 +68,7 @@ final class OnboardingSetupScene extends StatelessWidget {
           ? BullSetupSecretState.resolved
           : BullSetupSecretState.absent,
       backup: backup,
-      walletLabel: loc.setupWallet,
+      walletLabel: loc.setupSecret,
       backupLabel: loc.setupBackup,
     );
     final status = state.isSuccess

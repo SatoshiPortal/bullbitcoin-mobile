@@ -7,9 +7,11 @@ import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/testing.dart';
 import 'package:bull_recoverbull/src/data/secrets_vault_repository.dart';
 import 'package:bull_recoverbull/src/domain/usecases/manage_backup_settings_usecase.dart';
+import 'package:bull_recoverbull/src/presentation/recoverbull_connection_projection.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/public/recoverbull_runtime.dart';
 import 'package:bull_tor/tor.dart';
+import 'package:bull_ui/bull_ui.dart' show BullConnectionPose;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:secrets/secrets.dart' as custody;
@@ -82,32 +84,56 @@ void main() {
           final emitted = <VaultFlowState>[];
           final subscription = flow.cubit.stream.listen(emitted.add);
           addTearDown(subscription.cancel);
-          routes.states.add(
-            const TorUnavailable(
-              source: TorSource.embedded,
-              failure: TorBootstrapFailure(
-                'fixture',
-                TorDiagnostic.cantBootstrap,
-              ),
+          const unavailable = TorUnavailable(
+            source: TorSource.embedded,
+            failure: TorBootstrapFailure(
+              'fixture',
+              TorDiagnostic.cantBootstrap,
             ),
           );
+          routes.states.add(unavailable);
           routes.warming.completeError(const SocketException('fixture'));
           await pumpEventQueue();
+          expect(flow.cubit.state.tor, same(unavailable));
+          expect(flow.cubit.state.keyServer, KeyServerStatus.unknown);
           expect(flow.cubit.state.failure, isNull);
-          expect(
-            emitted.where((state) => state.tor is TorUnavailable),
-            isEmpty,
-          );
           expect(emitted.where((state) => state.failure != null), isEmpty);
           expect(routes.opens, 0);
           expect(client.requests, isEmpty);
 
           await flow.cubit.settings(AcceptBackupServer(owners.server));
           await flow.cubit.connect();
+          await pumpEventQueue();
           expect(flow.cubit.state.keyServer, KeyServerStatus.online);
           expect(flow.cubit.state.failure, isNull);
           expect(routes.opens, 1);
           expect(client.requests, [owners.server.replace(path: '/info')]);
+
+          VaultFlowState? previous;
+          var evidence = noConnectionEvidence;
+          final poses = <BullConnectionPose>[];
+          for (final state in emitted) {
+            evidence = observeRecoverBullConnection(evidence, previous, state);
+            poses.add(
+              projectRecoverBullConnection(
+                state,
+                evidence,
+                diagnosticSettled: true,
+                snowflakeAvailable: false,
+              ).pose,
+            );
+            previous = state;
+          }
+          expect(poses, isNot(contains(BullConnectionPose.failed)));
+          expect(
+            poses,
+            containsAllInOrder([
+              BullConnectionPose.idle,
+              BullConnectionPose.searching,
+              BullConnectionPose.probing,
+              BullConnectionPose.connected,
+            ]),
+          );
         }, createHttpClient: (_) => client);
       },
     );

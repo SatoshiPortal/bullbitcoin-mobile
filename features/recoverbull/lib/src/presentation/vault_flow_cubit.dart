@@ -5,7 +5,7 @@ import 'package:bull_tor/tor.dart'
         TorConnecting,
         TorConnectionState,
         TorReady,
-        TorUnavailable,
+        TorSource,
         TorUninitialized;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
@@ -97,15 +97,13 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
        super(VaultFlowState(vault: vault)) {
     _torSubscription = tor?.listen((value) {
       if (_closing || isClosed) return;
-      // A failed warmup is not a failed connection: no probe has started yet.
-      if (state.keyServer == KeyServerStatus.unknown &&
-          value is TorUnavailable) {
-        return;
-      }
-      // A ready route stays ready through Tor's own directory refreshes, which
-      // briefly report Connecting without any blockage.
-      if (state.tor is TorReady &&
+      // An embedded route stays ready during directory refreshes. A new
+      // verification of an external proxy must be shown as connecting.
+      final current = state.tor;
+      if (current is TorReady &&
+          current.route.source == TorSource.embedded &&
           value is TorConnecting &&
+          value.source == TorSource.embedded &&
           value.diagnostic == null) {
         return;
       }

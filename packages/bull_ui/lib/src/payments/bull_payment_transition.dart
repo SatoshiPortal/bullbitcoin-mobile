@@ -1,14 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
+import '../../generated/l10n/bull_ui_localizations_en.dart';
 import '../theme/bull_shapes.dart';
-import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_animation.dart';
 import 'bull_payment_progress.dart';
 import 'bull_payment_step_rail.dart';
+import 'payment_scenes.dart' show PaymentSceneText;
 
 /// Hosts the presentation of one payment attempt. Dismissing it only hides the
 /// presentation; no callback starts, cancels, or settles a payment.
@@ -18,15 +21,22 @@ class BullPaymentTransition extends StatefulWidget {
   final BullPaymentDirection direction;
   final BullPaymentProgress? progress;
 
-  /// Translated real status of the tracked payment, shown as the scene tag.
+  /// Additional translated status, shown only when it adds to the headline.
   final String? statusTag;
 
-  /// Translated top-left descriptor replacing the network's own.
+  /// Translated chip override in the form `NETWORK // DETAIL` (both parts nonempty).
+  /// Only the network part is shown; otherwise the chip uses the default network descriptor.
   final String? descriptor;
   final String status;
 
-  /// Owner supplied control shown under the step rail (for example the
-  /// Status | Details switch).
+  /// Owner-formatted, privacy-aware payment value and fiat equivalent.
+  final Widget? amount;
+  final String? fiat;
+
+  /// Optional localized information about the current observed status.
+  final String? explanation;
+
+  /// Owner supplied control shown after the status (for example retry).
   final Widget? bottom;
   final VoidCallback? onBackdropTap;
   final VoidCallback? onBack;
@@ -41,6 +51,9 @@ class BullPaymentTransition extends StatefulWidget {
     this.statusTag,
     this.descriptor,
     required this.status,
+    this.amount,
+    this.fiat,
+    this.explanation,
     this.bottom,
     this.onBackdropTap,
     this.onBack,
@@ -77,6 +90,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     _reduced =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.reduceMotionOf(context);
+    if (_reduced) _canAdvance = true;
     _visible =
         TickerMode.valuesOf(context).enabled &&
         (ModalRoute.isCurrentOf(context) ?? true);
@@ -109,27 +123,90 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     super.dispose();
   }
 
+  String _title(BullUiLocalizations l10n) {
+    if (widget.network.isSetup) return l10n.setupHeader;
+    if (widget.network == BullPaymentNetwork.arkExit) {
+      return l10n.paymentTitleExit;
+    }
+    return widget.direction == BullPaymentDirection.incoming
+        ? l10n.paymentTitleReceive
+        : l10n.paymentTitleSend;
+  }
+
+  String _chip(BullUiLocalizations l10n) {
+    if (widget.network == BullPaymentNetwork.appSetup) {
+      return l10n.setupStorageChip;
+    }
+    if (widget.network == BullPaymentNetwork.walletSetup) {
+      return l10n.setupWalletChip;
+    }
+    final parts = widget.descriptor?.split('//');
+    final override =
+        parts != null &&
+            parts.length == 2 &&
+            parts.every((part) => part.trim().isNotEmpty)
+        ? parts.first
+        : null;
+    final descriptor = PaymentSceneText.resolve(
+      l10n,
+      network: widget.network,
+      phase: widget.phase,
+      direction: widget.direction,
+    ).descriptor;
+    return (override ?? descriptor.split('//').first).trim().toUpperCase();
+  }
+
+  Color _networkColor(PaymentAnimationPalette p) => switch (widget.network) {
+    BullPaymentNetwork.bitcoin => p.bitcoin,
+    BullPaymentNetwork.lightning => p.lightning,
+    BullPaymentNetwork.liquid => p.liquid,
+    BullPaymentNetwork.ark || BullPaymentNetwork.arkExit => p.ark,
+    BullPaymentNetwork.boltz => p.boltz,
+    BullPaymentNetwork.payjoin => p.payjoin,
+    BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup => p.gray,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final showIntro =
-        widget.progress?.setup == null && !_reduced && !_canAdvance;
+    final l10n =
+        Localizations.of<BullUiLocalizations>(context, BullUiLocalizations) ??
+        BullUiLocalizationsEn();
+    final setup = widget.network.isSetup;
+    final showIntro = !setup && !_reduced && !_canAdvance;
+    final phase = showIntro ? BullPaymentPhase.initiated : widget.phase;
     final palette =
         Theme.of(context).extension<PaymentAnimationPalette>() ??
         PaymentAnimationPalette.standard;
-    final setup = widget.network.isSetup;
-    final successful = !showIntro && widget.phase == BullPaymentPhase.success;
-    final headline = successful && !setup
-        ? widget.progress?.steps.last ?? widget.status
-        : showIntro
-        ? _initialStatus
-        : widget.status;
-    // The rail text turns orange for a broadcast current step; the headline
-    // follows it (success stays green, failure keeps the foreground).
-    final broadcast =
-        !successful &&
-        widget.phase != BullPaymentPhase.failed &&
-        widget.progress?.failedAt == null &&
-        widget.progress?.currentState == BullPaymentStepState.broadcast;
+    final successful = phase == BullPaymentPhase.success;
+    final progress = widget.progress;
+    final sent =
+        phase == BullPaymentPhase.sending && progress?.hasReachedSent == true;
+    final headline = switch ((showIntro, successful && !setup, progress)) {
+      (true, _, _) when widget.phase != BullPaymentPhase.sending =>
+        _initialStatus,
+      (_, true, final progress?) => progress.steps.last,
+      _ => widget.status,
+    };
+    final failed =
+        phase == BullPaymentPhase.failed &&
+        widget.progress?.refund != BullPaymentRefund.done;
+    final tag = widget.statusTag;
+    final explanation = widget.explanation;
+    final subtitles = {
+      if (!showIntro && headline != widget.status) widget.status,
+      if (!showIntro && tag != null && tag.isNotEmpty && tag != headline) tag,
+      if (explanation != null &&
+          explanation != headline &&
+          explanation != widget.status)
+        explanation,
+    };
+    final amount =
+        !showIntro && (sent || successful || widget.progress?.sentStep == null)
+        ? widget.amount
+        : null;
+    final fiat = amount != null ? widget.fiat : null;
+    final back = widget.onBack ?? widget.onBackdropTap;
+    final type = context.bullType;
     return Listener(
       behavior: HitTestBehavior.opaque,
       child: Material(
@@ -137,148 +214,209 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            BullPaymentAnimation(
-              network: widget.network,
-              phase: showIntro ? BullPaymentPhase.initiated : widget.phase,
-              direction: widget.direction,
-              progress: widget.progress,
-              statusTag: widget.statusTag,
-              descriptor: widget.descriptor,
-              onImpact: HapticFeedback.mediumImpact,
-              onDone: widget.onDone,
-            ),
-            if (setup)
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 44, 22, 0),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            BullUiLocalizations.of(context).setupHeader,
-                            style: context.bullType.body.copyWith(
-                              color: palette.foreground,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: palette.gray),
-                            borderRadius: BorderRadius.circular(
-                              context.bullShapes.chip,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ColoredBox(
-                                color: palette.gray,
-                                child: const SizedBox.square(dimension: 6),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                widget.network == BullPaymentNetwork.appSetup
-                                    ? BullUiLocalizations.of(context)
-                                          .setupStorageChip
-                                    : BullUiLocalizations.of(context)
-                                          .setupWalletChip,
-                                style: context.bullType.body.copyWith(
-                                  color: palette.foreground,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             if (widget.onBackdropTap case final onBackdropTap?)
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
                 onTap: onBackdropTap,
               ),
-            if (widget.onBack case final onBack?)
-              SafeArea(
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: BackButton(
-                    color: palette.foreground,
-                    onPressed: onBack,
-                  ),
-                ),
-              ),
             SafeArea(
-              minimum: const EdgeInsets.fromLTRB(
-                BullSpacing.lg,
-                64,
-                BullSpacing.lg,
-                BullSpacing.lg,
-              ),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: SingleChildScrollView(
-                  reverse: true,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          palette.background.withValues(alpha: 0),
-                          palette.background,
-                        ],
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(BullSpacing.md),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Match the 336 × 696 reference at its native size. Only
+                  // the illustration scales; text and controls stay native.
+                  final width = math.min(constraints.maxWidth, 420.0);
+                  final height = constraints.maxHeight;
+                  final textSize = type.display.fontSize;
+                  final textScale = textSize == null || textSize <= 0
+                      ? 1.0
+                      : MediaQuery.textScalerOf(context).scale(textSize) /
+                            textSize;
+                  // Give the caption and owner controls more room as text grows.
+                  final sceneHeight = math.min(
+                    width * (300 / 336),
+                    height * .44 / math.max(1.0, textScale),
+                  );
+                  final top = math.min(40.0, height * .06);
+                  final inset = math.min(22.0, width * .07);
+                  return Center(
+                    child: SizedBox(
+                      width: width,
+                      height: height,
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              headline,
-                              style: context.bullType.display.copyWith(
-                                fontFamily: BullTypography.brandFamily,
-                                color: successful
-                                    ? palette.success
-                                    : broadcast
-                                    ? palette.broadcast
-                                    : palette.foreground,
+                          SizedBox(height: top),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: inset),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Row(
+                                children: [
+                                  if (back != null)
+                                    SizedBox.square(
+                                      dimension: 48,
+                                      child: BackButton(
+                                        color: palette.foreground,
+                                        onPressed: back,
+                                      ),
+                                    ),
+                                  Expanded(
+                                    child: Semantics(
+                                      header: true,
+                                      child: Text(
+                                        _title(l10n),
+                                        style: type.subtitle.copyWith(
+                                          color: palette.foreground,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    constraints: BoxConstraints(
+                                      maxWidth: width * .42,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: palette.gray),
+                                      borderRadius: BorderRadius.circular(
+                                        context.bullShapes.chip,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox.square(
+                                          dimension: 6,
+                                          child: ColoredBox(
+                                            color: _networkColor(palette),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                          child: Text(
+                                            _chip(l10n),
+                                            style: type.caption.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 1.3,
+                                              color: palette.foreground,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                          if (successful && headline != widget.status)
-                            Text(
-                              widget.status,
-                              style: context.bullType.body.copyWith(
-                                color: palette.foreground,
+                          SizedBox(
+                            height: sceneHeight,
+                            width: width,
+                            child: BullPaymentAnimation(
+                              network: widget.network,
+                              phase: phase,
+                              direction: widget.direction,
+                              progress: widget.progress,
+                              statusTag: widget.statusTag,
+                              descriptor: widget.descriptor,
+                              framed: true,
+                              onImpact: HapticFeedback.mediumImpact,
+                              onDone: widget.onDone,
+                            ),
+                          ),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              hitTestBehavior: HitTestBehavior.deferToChild,
+                              padding: EdgeInsets.fromLTRB(
+                                inset,
+                                14,
+                                inset,
+                                24,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (widget.progress case final progress?) ...[
+                                    BullPaymentStepRail(
+                                      progress: progress,
+                                      network: widget.network,
+                                      phase: phase,
+                                      palette: palette,
+                                      reduced: _reduced || !_visible,
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
+                                  Semantics(
+                                    label: headline,
+                                    liveRegion: true,
+                                    child: ExcludeSemantics(
+                                      child: Text(
+                                        headline.toUpperCase(),
+                                        style: type.display.copyWith(
+                                          fontFamily:
+                                              BullTypography.brandFamily,
+                                          height: 1,
+                                          letterSpacing: .4,
+                                          fontWeight: FontWeight.w400,
+                                          color: successful
+                                              ? palette.success
+                                              : failed
+                                              ? Color.alphaBlend(
+                                                  palette.foreground.withValues(
+                                                    alpha: .55,
+                                                  ),
+                                                  palette.failure,
+                                                )
+                                              : palette.foreground,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (amount != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: DefaultTextStyle(
+                                        style: type.headline.copyWith(
+                                          color: palette.foreground,
+                                        ),
+                                        child: amount,
+                                      ),
+                                    ),
+                                  if (fiat != null)
+                                    Text(
+                                      fiat,
+                                      style: type.caption.copyWith(
+                                        color: palette.foreground,
+                                      ),
+                                    ),
+                                  for (final subtitle in subtitles)
+                                    Text(
+                                      subtitle,
+                                      style: type.body.copyWith(
+                                        color: palette.foreground,
+                                      ),
+                                    ),
+                                  if (widget.bottom case final bottom?)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: bottom,
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                          if (widget.progress case final progress?)
-                            BullPaymentStepRail(
-                              progress: progress,
-                              network: widget.network,
-                              phase: widget.phase,
-                              palette: palette,
-                              reduced: _reduced,
-                            ),
-                          ?widget.bottom,
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],
