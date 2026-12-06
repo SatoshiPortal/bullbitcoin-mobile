@@ -96,8 +96,10 @@ def initialize(chain):
         fcntl.flock(lock, fcntl.LOCK_EX)
         if WALLET not in rpc(chain, "listwallets"):
             existing = {wallet["name"] for wallet in rpc(chain, "listwalletdir")["wallets"]}
-            method = "loadwallet" if WALLET in existing else "createwallet"
-            rpc(chain, method, {"wallet_name": WALLET, "load_on_startup": True})
+            if WALLET in existing:
+                rpc(chain, "loadwallet", {"filename": WALLET, "load_on_startup": True})
+            else:
+                rpc(chain, "createwallet", {"wallet_name": WALLET, "load_on_startup": True})
         try:
             address = mining_address(chain)
         except RpcError as error:
