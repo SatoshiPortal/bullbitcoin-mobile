@@ -14,7 +14,6 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
     // The stored receive-side Payjoin minimum, for the details to explain a
     // below-minimum decline. Null until read, or when the read failed: the
     // explanation then stays generic instead of guessing the threshold.
-    int? payjoinReceiveMinimumSat,
     @Default(false) bool isBroadcastingPayjoinOriginalTx,
     @Default(false) bool isRetryingPayjoinProposal,
     @Default(false) bool retryingSwap,

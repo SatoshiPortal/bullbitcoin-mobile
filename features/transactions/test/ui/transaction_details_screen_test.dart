@@ -885,52 +885,9 @@ void main() {
       expect(find.text(explanation), findsNothing);
     });
 
-    testWidgets('a declined receiver payment explains the receive minimum', (
+    testWidgets('an abort does not infer its cause from the current minimum', (
       tester,
     ) async {
-      await pump(
-        tester,
-        detailsState: TransactionDetailsState(
-          transaction: Transaction(
-            walletTransaction: walletTx('original'),
-            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 5000),
-          ),
-          payjoinReceiveMinimumSat: 10000,
-        ),
-        query: '?walletId=wallet&view=details',
-      );
-      expect(find.text('Amount Below Payjoin Minimum'), findsOneWidget);
-      expect(
-        find.text(
-          'This payment was smaller than your Payjoin minimum, so it was '
-          'received as a regular transaction. You can change this threshold '
-          'in Bitcoin settings.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Received Without Payjoin'), findsNothing);
-    });
-
-    testWidgets('a receiver at the minimum is not called below it', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        detailsState: TransactionDetailsState(
-          transaction: Transaction(
-            walletTransaction: walletTx('original'),
-            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 10000),
-          ),
-          payjoinReceiveMinimumSat: 10000,
-        ),
-        query: '?walletId=wallet&view=details',
-      );
-      expect(find.text('Received Without Payjoin'), findsOneWidget);
-      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
-    });
-
-    testWidgets('a receiver with no known minimum never claims it was below '
-        'it', (tester) async {
       await pump(
         tester,
         transaction: Transaction(

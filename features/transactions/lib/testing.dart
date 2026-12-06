@@ -27,7 +27,6 @@ export 'src/domain/usecases/delete_transaction_note_usecase.dart';
 export 'src/domain/usecases/export_transactions_csv_usecase.dart';
 export 'src/domain/usecases/get_payjoin_by_id_usecase.dart';
 export 'src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
-export 'src/domain/usecases/get_payjoin_receive_minimum_usecase.dart';
 export 'src/domain/usecases/get_transaction_note_suggestions_usecase.dart';
 export 'src/domain/usecases/get_transaction_order_swap_usecase.dart';
 export 'src/domain/usecases/get_transaction_order_swaps_usecase.dart';
