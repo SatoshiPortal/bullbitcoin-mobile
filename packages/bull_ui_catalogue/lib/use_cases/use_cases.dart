@@ -1132,6 +1132,65 @@ m.Widget bullPriceCardUseCase(m.BuildContext context) {
   );
 }
 
+@widgetbook.UseCase(name: 'Default', type: BullWalletRow)
+m.Widget bullWalletRowDefaultUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: BullWalletRow(
+        title: 'Bitcoin',
+        iconData: BullIcons.currencyBitcoin,
+        iconColor: context.bull.bitcoinOrange,
+        value: context.knobs.string(label: 'value', initialValue: '49,999,984'),
+        onTap: () {},
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'With subtitle', type: BullWalletRow)
+m.Widget bullWalletRowWithSubtitleUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: BullWalletRow(
+        title: 'Instant',
+        subtitle: 'For spending',
+        iconData: m.Icons.bolt,
+        iconColor: context.bull.info,
+        value: context.knobs.string(label: 'value', initialValue: '949,262'),
+        onTap: () {},
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Selected', type: BullWalletRow)
+m.Widget bullWalletRowSelectedUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: BullWalletRow(
+        title: 'Bitcoin',
+        subtitle: 'On-chain savings',
+        iconData: BullIcons.currencyBitcoin,
+        iconColor: context.bull.bitcoinOrange,
+        tagColor: context.bull.primary,
+        trailing: BullBadge(
+          label: 'Default',
+          background: context.bull.surfaceContainer,
+          foreground: context.bull.textMuted,
+        ),
+        showChevron: true,
+        onTap: () {},
+      ),
+    ),
+  );
+}
+
 @widgetbook.UseCase(name: 'Default', type: BullSettingsEntryItem)
 m.Widget bullSettingsEntryItemUseCase(m.BuildContext context) {
   return _frame(

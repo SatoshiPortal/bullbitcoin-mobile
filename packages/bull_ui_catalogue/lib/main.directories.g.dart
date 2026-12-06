@@ -453,6 +453,26 @@ final directories = <_widgetbook.WidgetbookNode>[
           ),
         ],
       ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullWalletRow',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullWalletRowDefaultUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Selected',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullWalletRowSelectedUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'With subtitle',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullWalletRowWithSubtitleUseCase,
+          ),
+        ],
+      ),
     ],
   ),
   _widgetbook.WidgetbookFolder(
