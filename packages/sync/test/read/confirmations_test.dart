@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sync/src/data/read/wallet_frame_mapper.dart';
+import 'package:sync/src/data/read/wallet_snapshot_mapper.dart';
 
 void main() {
   // The helper the Bitcoin frame uses for every coin:

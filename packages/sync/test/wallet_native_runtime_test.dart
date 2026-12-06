@@ -155,7 +155,7 @@ void main() {
     },
   );
   test(
-    'refresh tolerates an unknown key but reports revision storage failure',
+    'local refresh tolerates unknown keys but reports storage failures',
     () async {
       final directory = Directory.systemTemp.createTempSync('runtime-refresh-');
       final catalog = _Catalog();
@@ -176,7 +176,10 @@ void main() {
       try {
         expect(await runtime.initialize(), isA<Ok<void, SyncFailure>>());
         final key = WalletKey(id: 'missing', network: BitcoinNetwork.testnet);
-        expect(await runtime.refresh(key), isA<Ok<void, SyncFailure>>());
+        expect(
+          await runtime.refreshLocalState(key),
+          isA<Ok<void, SyncFailure>>(),
+        );
         final db = sqlite3.open(
           '${directory.path}/transaction_sync/revisions.sqlite',
         );
@@ -186,7 +189,7 @@ void main() {
           db.close();
         }
         expect(
-          await runtime.refresh(key),
+          await runtime.refreshLocalState(key),
           isA<Err<void, SyncFailure>>().having(
             (result) => result.failure,
             'failure',
@@ -277,7 +280,7 @@ void main() {
       _value(await runtime.initialize());
       var address = _value(await runtime.receive(row.key));
       final wallet = await loaded(row);
-      expect(wallet.balances.now.data?.totalSat, BigInt.zero);
+      expect(wallet.snapshot?.balances.totalSat, BigInt.zero);
 
       // A failed global enumeration does not hide a known wallet whose own
       // catalog entry and native stores remain available.
@@ -297,14 +300,14 @@ void main() {
         catalog.failList = false;
       }
       final revisions = <WalletRevisionState>[];
-      final observation = runtime.changes.listen(revisions.add);
+      final observation = runtime.changes.stream.listen(revisions.add);
       final other = open();
       _value(await other.initialize());
       address = _value(await other.receive(row.key, advance: true));
       await other.close();
       await pumpEventQueue();
       expect(revisions, isEmpty);
-      _value(await runtime.refreshAll());
+      _value(await runtime.refreshAllLocalStates());
       await pumpEventQueue();
       expect(revisions, hasLength(1));
       expect(revisions.single.lifecycle, WalletLifecycle.active);
@@ -373,7 +376,7 @@ void main() {
       expect(await loaded(missing), isA<sync.Wallet>());
       rows.remove(missing.key.id);
       final adopted = await loaded(row);
-      expect(adopted.balances.now.data?.totalSat, BigInt.zero);
+      expect(adopted.snapshot?.balances.totalSat, BigInt.zero);
       expect(
         metadataFile.parent.listSync().where(
           (file) => file.path.contains('.corrupt-'),

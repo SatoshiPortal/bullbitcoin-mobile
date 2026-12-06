@@ -148,10 +148,8 @@ Future<void> main({bool isInitialized = false}) async {
     });
 
     test('funded regtest wallets complete a Payjoin', () async {
-      final receiverBalance = requireValue(
-        receiverWallet.balances.now.latest,
-        'read the receiver balance',
-      );
+      final receiverBalance =
+          receiverWallet.snapshot?.balances ?? fail('Receiver not published');
       expect(receiverBalance.totalSat, greaterThan(BigInt.zero));
 
       final addressResult = await addresses.receiveAddress(

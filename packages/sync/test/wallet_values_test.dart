@@ -10,8 +10,9 @@ import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore, testWallet;
+import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/src/data/freeze_authority.dart';
+import 'package:sync/write.dart' show committedCoins, committedOwnership;
 
 import '../../secrets/test/support/open_inventory.dart';
 
@@ -40,83 +41,77 @@ void main() {
     'nothing is published before a load; unavailable is never zero',
     () async {
       final handle = wallet();
-      expect(handle.balances.now.status, ValueStatus.notLoaded);
+      expect(handle.snapshot, isNull);
       source.failure = const SyncBusyFailure();
-      expect(await handle.load(), isA<Err<WalletRevision, SyncFailure>>());
-      final balances = handle.balances.now;
-      expect(balances.status, ValueStatus.unavailable);
-      expect(balances.failure, isA<SyncBusyFailure>());
-      expect(balances.data, isNull);
-    },
-  );
-
-  test(
-    'a failed load leaves the published values unavailable, not stale',
-    () async {
-      final handle = wallet();
-      await loaded(handle);
-      expect(handle.balances.now.status, ValueStatus.ready);
-      final maps = source.maps;
-
-      // Only a busy answer keeps the held frame; every other failure
-      // invalidates it and publishes the reason instead of an old total.
-      source.failure = const SyncStorageFailure();
       expect(
         await handle.load(),
         isA<Err<WalletRevision, SyncFailure>>().having(
           (err) => err.failure,
           'failure',
-          isA<SyncStorageFailure>(),
+          isA<SyncBusyFailure>(),
         ),
       );
-      final balances = handle.balances.now;
-      expect(balances.status, ValueStatus.unavailable);
-      expect(balances.data, isNull);
-      expect(balances.failure, isA<SyncStorageFailure>());
-      expect(handle.history.now.status, ValueStatus.unavailable);
-      expect(handle.addresses.book.now.status, ValueStatus.unavailable);
-
-      // Nothing changed at the revision: no failure starts a retry of its own.
-      await pump();
-      await pump();
-      expect(source.maps, maps);
-      expect(handle.balances.now.status, ValueStatus.unavailable);
+      expect(handle.snapshot, isNull);
     },
   );
 
-  test('every now read without an await sees one revision', () async {
+  test('a failed load leaves the same published values in place', () async {
     final handle = wallet();
     await loaded(handle);
-    final seen = <(WalletRevision?, WalletRevision?, WalletRevision?)>[];
-    // Whenever a watcher runs, the three values come from one frame.
-    final subscription = handle.balances.watch().listen((_) {
-      seen.add((
-        handle.balances.now.revision,
-        handle.coins.now.revision,
-        handle.history.now.revision,
-      ));
-    });
+    final publication = handle.snapshot;
+    final maps = source.maps;
+
+    // The caller learns that rebuilding failed; readers keep the old data.
+    source.failure = const SyncStorageFailure();
+    expect(
+      await handle.load(),
+      isA<Err<WalletRevision, SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<SyncStorageFailure>(),
+      ),
+    );
+    expect(handle.history.now.status, ValueStatus.ready);
+    expect(handle.snapshot, same(publication));
+
+    // Nothing changed at the revision: no failure starts a retry of its own.
     await pump();
-    revisions.commit(balance: 5, coins: 1);
-    await loaded(handle);
     await pump();
-    await subscription.cancel();
-    expect(seen, hasLength(2));
-    for (final (balances, coins, transactions) in seen) {
-      expect(coins, balances);
-      expect(transactions, balances);
-    }
-    expect(seen.last.$1?.revision, 1);
-    expect(handle.coins.now.data, hasLength(1));
+    expect(source.maps, maps);
+    expect(handle.snapshot, same(publication));
   });
 
-  test('address usage counts each paying transaction once', () async {
+  test(
+    'each publication contains a coherent balance and coin partition',
+    () async {
+      final handle = wallet();
+      await loaded(handle);
+      final seen = <WalletSnapshot?>[];
+      final subscription = handle.snapshots.listen(seen.add);
+      await pump();
+      revisions.commit(balance: 5, coins: 1);
+      await loaded(handle);
+      await pump();
+      await subscription.cancel();
+      expect(seen, hasLength(2));
+      expect(
+        seen.map(
+          (value) =>
+              (value?.balances.totalSat.toInt(), value?.coins?.all.length),
+        ),
+        [(0, 0), (5, 1)],
+      );
+      expect(seen.last, same(handle.snapshot));
+      expect(seen.last?.history, same(handle.history.now.data));
+      expect(projections.snapshotOf(key)?.revision.revision, 1);
+    },
+  );
+
+  test('address usage counts each paying transaction once', () {
     const address = 'first-address';
     const spentAddress = 'spent-address';
-    final handle = await testWallet(
-      key: key,
-      stale: true,
-      transactions: [
+    final usage = addressUsage(
+      transactions: ChainTransactionList([
         BitcoinTransaction(
           txid: 'received',
           feeSat: 12,
@@ -142,8 +137,8 @@ void main() {
           receivedSat: 60,
           isExplicitlyRbf: false,
         ),
-      ],
-      coins: [
+      ]),
+      utxos: [
         BitcoinCoin(
           outpoint: (txId: 'received', vout: 0),
           amountSat: BigInt.from(20),
@@ -151,33 +146,97 @@ void main() {
           address: address,
           keychain: Keychain.external,
           confirmations: 1,
+          frozen: true,
         ),
-      ],
+      ].map(NativeUtxo.fromCoin),
     );
 
-    expect(handle.addresses.usage().fold((usage) => usage, (_) => null), {
+    expect(usage.fold((usage) => usage, (_) => null), {
       address: (balanceSat: BigInt.from(20), transactionCount: 1),
       spentAddress: (balanceSat: BigInt.zero, transactionCount: 1),
     });
   });
 
-  test('unavailable address usage reports the frame failure', () async {
-    final handle = wallet();
-    source.failure = const SyncBusyFailure();
-    expect(await handle.load(), isA<Err<WalletRevision, SyncFailure>>());
-    expect(
-      handle.addresses.usage().fold((_) => null, (failure) => failure),
-      isA<SyncBusyFailure>(),
-    );
-  });
+  test(
+    'address usage groups Liquid outputs and coins by confidential address',
+    () {
+      const standard = 'standard';
+      const confidential = 'confidential';
+      const outpoint = (txId: 'liquid-funding', vout: 0);
+      final amount = BigInt.from(42);
+      final usage = addressUsage(
+        transactions: ChainTransactionList([
+          LiquidTransaction(
+            txid: outpoint.txId,
+            feeSat: 12,
+            vsize: 140,
+            confirmationTime: null,
+            kind: 'incoming',
+            policyBalanceSat: amount.toInt(),
+            unblindedUrl: '',
+            inputs: [],
+            outputs: [
+              LiquidTxOut(
+                outpoint: outpoint,
+                valueSat: amount,
+                scriptPubkey: '',
+                standardAddress: standard,
+                confidentialAddress: confidential,
+                isPolicyAsset: true,
+              ),
+            ],
+          ),
+        ]),
+        utxos: [
+          LiquidCoin(
+            outpoint: outpoint,
+            amountSat: amount,
+            scriptPubkey: '',
+            standardAddress: standard,
+            confidentialAddress: confidential,
+            blockHeight: null,
+          ),
+        ].map(NativeUtxo.fromCoin),
+      );
+
+      expect(usage.fold((usage) => usage, (_) => null), {
+        confidential: (balanceSat: amount, transactionCount: 1),
+      });
+    },
+  );
+
+  test(
+    'address usage preserves the failure for an unknown transaction fee',
+    () {
+      expect(
+        addressUsage(
+          transactions: ChainTransactionList([
+            BitcoinTransaction(
+              txid: 'unknown-fee',
+              feeSat: null,
+              vsize: 140,
+              confirmationTime: null,
+              inputs: [],
+              outputs: [],
+              sentSat: 0,
+              receivedSat: 0,
+              isExplicitlyRbf: false,
+            ),
+          ]),
+          utxos: const [],
+        ).fold((_) => null, (failure) => failure),
+        isA<SyncNeedsRepairFailure>(),
+      );
+    },
+  );
 
   test('a revision is mapped once for every consumer', () async {
     final first = wallet();
     final second = wallet();
     final events = [
-      first.balances.watch().listen((_) {}),
-      second.coins.watch().listen((_) {}),
-      first.addresses.book.watch().listen((_) {}),
+      first.snapshots.listen((_) {}),
+      second.snapshots.listen((_) {}),
+      first.snapshots.listen((_) {}),
     ];
     await loaded(first);
     await loaded(second);
@@ -191,82 +250,136 @@ void main() {
     }
   });
 
-  test('watch emits the current value, then distinct changes only', () async {
+  test('stream access is cold and replays the value at listen time', () async {
     final handle = wallet();
-    final balances = <WalletBalances>[];
-    final coins = <WalletCoins>[];
-    final a = handle.balances.watch().listen(balances.add);
-    final b = handle.coins.watch().listen(coins.add);
+    final stream = handle.snapshots;
+    expect(stream.isBroadcast, isFalse);
     await pump();
-    expect(balances.single.status, ValueStatus.notLoaded);
+    expect(source.maps, 0);
     await loaded(handle);
-    // Same balance, new coins: only coins emit.
+    expect(handle.snapshot, isNotNull);
+    expect(await stream.first, same(handle.snapshot));
+    expect(() => stream.listen((_) {}), throwsStateError);
+    expect(await handle.snapshots.first, same(handle.snapshot));
+    expect(source.maps, 1);
+  });
+
+  test('stream emits the current value, then distinct changes only', () async {
+    final handle = wallet();
+    final seen = <WalletSnapshot?>[];
+    final observer = handle.snapshots.listen(seen.add);
+    await pump();
+    expect(seen, [null]);
+    await loaded(handle);
+    // Same balance, new coins: emit the whole coherent value.
     revisions.commit(balance: 0, coins: 2);
     await loaded(handle);
-    // Same data, now stale: a staleness change is never suppressed.
+    await pump();
+    expect(projections.snapshotOf(key)?.revision, revisions.state.stamp);
+    expect(seen.map((value) => value?.coins?.all.length), [null, null, 0, 2]);
+    // New native facts at a new revision can compare equal.
     revisions.commit(balance: 0, coins: 2, stale: true);
     await loaded(handle);
     await pump();
-    expect(balances.map((value) => value.status), [
-      ValueStatus.notLoaded,
-      ValueStatus.ready,
-      ValueStatus.stale,
+    expect(seen.map((value) => value?.coins?.all.length), [
+      null,
+      null,
+      0,
+      2,
+      2,
     ]);
-    expect(coins.map((value) => value.data?.length), [null, 0, 2, 2]);
-    expect(coins.last.status, ValueStatus.stale);
-    await a.cancel();
-    await b.cancel();
+    expect(seen.last, isNot(same(seen[3])));
+    expect(projections.snapshotOf(key)?.stale, isTrue);
+    await observer.cancel();
   });
 
   test('a commit read in this isolate republishes without a load', () async {
     final handle = wallet();
     await loaded(handle);
-    final values = <WalletBalances>[];
-    final subscription = handle.balances.watch().listen(values.add);
+    final values = <WalletSnapshot?>[];
+    final subscription = handle.snapshots.listen(values.add);
     await pump();
     // A worker committed; the foreground's revision read emits the change.
     revisions.commit(balance: 7);
     revisions.changes.add(revisions.state);
     await pump();
     await pump();
-    expect(values.last.data?.totalSat, BigInt.from(7));
+    expect(values.last?.balances.totalSat, BigInt.from(7));
     await subscription.cancel();
   });
 
   test('a handle never follows a delete or a re-import', () async {
     final old = wallet();
     await loaded(old);
+    final publication = old.snapshot;
+    final snapshots = <WalletSnapshot?>[];
+    final observer = old.snapshots.listen(snapshots.add);
+    addTearDown(observer.cancel);
     revisions.delete();
     revisions.changes.add(revisions.state);
     await pump();
-    expect(old.balances.now.failure, isA<SyncNotFoundFailure>());
+    expect(old.snapshot, isNull);
     revisions.reimport();
     final fresh = wallet(1);
     expect(await fresh.load(), isA<Ok<WalletRevision, SyncFailure>>());
-    expect(fresh.balances.now.status, ValueStatus.ready);
-    expect(old.balances.now.status, ValueStatus.unavailable);
-    expect(old.balances.now.failure, isA<SyncNotFoundFailure>());
-    expect(await old.load(), isA<Err<WalletRevision, SyncFailure>>());
+    expect(
+      await old.load(),
+      isA<Err<WalletRevision, SyncFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<SyncNotFoundFailure>(),
+      ),
+    );
+    expect(fresh.snapshot, isNotNull);
+    expect(old.snapshot, isNull);
+    expect(snapshots, [publication, null]);
   });
+
+  test(
+    'Bitcoin raw facts and ownership do not depend on the partition',
+    () async {
+      final handle = wallet();
+      revisions.commit(balance: 20, coins: 1);
+      await loaded(handle);
+      final publication = handle.snapshot;
+      if (publication == null) fail('Expected Bitcoin snapshot');
+      final script = Uint8List.fromList([1, 2]);
+      final output = publication.utxos.single as BitcoinUtxo;
+      expect(output.outpoint, (txId: 'coin', vout: 0));
+      expect(output.amountSat, BigInt.one);
+      expect(output.scriptPubkey, script);
+      expect(output.address, 'addr-external-0');
+      expect(output.keychain, Keychain.external);
+      expect(output.confirmations, 2);
+      expect(() => output.scriptPubkey[0] = 3, throwsUnsupportedError);
+      expect(publication.ownsScript(script), isTrue);
+      expect(publication.ownsScript(Uint8List(0)), isFalse);
+      expect(publication.ownsOutpoint((txId: 'spent', vout: 0)), isTrue);
+      expect(publication.ownsOutpoint((txId: 'foreign', vout: 0)), isFalse);
+    },
+  );
 
   test(
     'protocol queries refuse a revision older than the committed one',
     () async {
       final handle = wallet();
-      expect(await handle.ownership(), isA<Ok<OwnershipIndex, SyncFailure>>());
+      expect(
+        await committedOwnership(handle),
+        isA<Ok<OwnershipIndex, SyncFailure>>(),
+      );
       revisions.commit(balance: 1);
       source.lagging = true;
       expect(
-        await handle.ownership(),
+        await committedOwnership(handle),
         isA<Err<OwnershipIndex, SyncFailure>>().having(
           (err) => err.failure,
           'failure',
           isA<SyncBusyFailure>(),
         ),
       );
-      expect(await handle.unspent(), isA<Err<CoinList, SyncFailure>>());
+      expect(await committedCoins(handle), isA<Err<CoinList, SyncFailure>>());
       source.lagging = false;
-      final index = await handle.ownership();
+      final index = await committedOwnership(handle);
       expect(index, isA<Ok<OwnershipIndex, SyncFailure>>());
       final ownership = (index as Ok<OwnershipIndex, SyncFailure>).value;
       expect(ownership.ownsScript(Uint8List.fromList([1, 2])), isTrue);
@@ -278,30 +391,33 @@ void main() {
   test('an address beyond the book is derived on request', () async {
     final handle = wallet();
     await loaded(handle);
-    final at = handle.addresses.at(40);
-    expect(at.now.status, ValueStatus.notLoaded);
+    final publication = handle.snapshot;
+    expect(publication?.addresses.at(40, Keychain.external), isNull);
     expect(
-      await at.watch().firstWhere((value) => value.status == ValueStatus.ready),
-      isA<WalletAddressAt>().having(
-        (value) => value.data?.address,
+      await handle.addresses.derive(40),
+      isA<Ok<DerivedAddress, SyncFailure>>().having(
+        (value) => value.value.address,
         'address',
         'addr-external-40',
       ),
     );
-    expect(handle.addresses.at(0).now.data?.address, 'addr-external-0');
+    expect(handle.snapshot, same(publication));
+    expect(
+      publication?.addresses.at(0, Keychain.external)?.address,
+      'addr-external-0',
+    );
   });
 
   test('close publishes closed, ends streams and refuses commands', () async {
     final handle = wallet();
     await loaded(handle);
-    final values = <WalletBalances>[];
-    final done = Completer<void>();
-    handle.balances.watch().listen(values.add, onDone: done.complete);
+    final before = handle.snapshot;
+    final snapshots = handle.snapshots.toList();
     await pump();
     await projections.close();
-    await done.future;
-    expect(values.last.status, ValueStatus.closed);
-    expect(handle.balances.now.status, ValueStatus.closed);
+    expect(await snapshots, [before, null]);
+    expect(await handle.snapshots.toList(), [null]);
+    expect(handle.snapshot, isNull);
     expect(
       await handle.load(),
       isA<Err<WalletRevision, SyncFailure>>().having(
@@ -310,22 +426,15 @@ void main() {
         isA<SyncClosedFailure>(),
       ),
     );
-    expect(await handle.balances.watch().toList(), [
-      isA<WalletBalances>().having(
-        (v) => v.status,
-        'status',
-        ValueStatus.closed,
-      ),
-    ]);
   });
 
   // The display contract of a pending sync: every ordinary value keeps the
-  // frame this isolate last published, at that frame's own revision, while
+  // snapshot this isolate last published, at that snapshot's own revision, while
   // exact queries stay busy. The fixture captures a live catalogue stamp, so
-  // the warm frame is catalogue-valid, and commits real revision metadata, so
+  // the warm snapshot is catalogue-valid, and commits real revision metadata, so
   // the pending write carries the intent a durable `WriteIntent` records. This
   // is a projection-level proof, not evidence of a native writer lease.
-  group('a pending sync keeps the last published frame', () {
+  group('a pending sync keeps the last published snapshot', () {
     late _PendingWriteFixture fixture;
 
     setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
@@ -349,54 +458,43 @@ void main() {
       addTearDown(fixture.close);
     });
 
-    test(
-      'an ordinary load returns the funded frame at its own revision',
-      () async {
-        final handle = fixture.wallet;
-        final revision = fixture.stamp;
-        await fixture.fund();
-        final balances = handle.balances.now;
-        final history = handle.history.now;
-        final book = handle.addresses.book.now;
-        expect(balances.status, ValueStatus.ready);
-        expect(balances.data?.totalSat, BigInt.from(54321));
-        expect(history.data, hasLength(1));
-        expect(history.data?.single.txid, 'funding-tx');
-        expect(book.data?.receive.single.address, 'addr-external-0');
-        final maps = fixture.source.maps;
+    test('an ordinary load returns the funded snapshot at its own revision', () async {
+      final handle = fixture.wallet;
+      final revision = fixture.stamp;
+      await fixture.fund();
+      final history = handle.history.now;
+      final publication = handle.snapshot;
+      expect(publication?.balances.totalSat, BigInt.from(54321));
+      expect(history.data, hasLength(1));
+      expect(history.data?.single.txid, 'funding-tx');
+      expect(publication?.addresses.receive.single.address, 'addr-external-0');
+      final maps = fixture.source.maps;
 
-        fixture.beginSync();
-        expect(fixture.admitSyncFrame(revision), isTrue);
-        fixture.source.busy = true;
+      fixture.beginSync();
+      expect(handle.snapshot, same(publication));
+      expect(fixture.admitSyncFrame(revision), isTrue);
+      fixture.source.busy = true;
 
-        final loaded = await handle.load();
-        expect(loaded, isA<Ok<WalletRevision, SyncFailure>>());
-        expect((loaded as Ok<WalletRevision, SyncFailure>).value, revision);
+      final loaded = await handle.load();
+      expect(loaded, isA<Ok<WalletRevision, SyncFailure>>());
+      expect((loaded as Ok<WalletRevision, SyncFailure>).value, revision);
 
-        final afterBalances = handle.balances.now;
-        final afterHistory = handle.history.now;
-        final afterBook = handle.addresses.book.now;
-        // A held writer makes the published frame stale, never newer and never
-        // zero: the data and its own revision survive, the freshness does not.
-        expect(afterBalances.status, ValueStatus.stale);
-        expect(afterBalances.revision, revision);
-        expect(afterBalances.data, balances.data);
-        expect(afterHistory.status, ValueStatus.stale);
-        expect(afterHistory.revision, revision);
-        expect(afterHistory.data, history.data);
-        expect(afterBook.status, ValueStatus.stale);
-        expect(afterBook.revision, revision);
-        expect(afterBook.data, book.data);
-        final afterAddress = handle.addresses.at(0).now;
-        expect(afterAddress.status, ValueStatus.stale);
-        expect(afterAddress.revision, revision);
-        expect(afterAddress.data?.address, 'addr-external-0');
-        // No frame was mapped for the busy answer.
-        expect(fixture.source.maps, maps);
-      },
-    );
+      final afterHistory = handle.history.now;
+      // A held writer makes the published snapshot stale, never newer and never
+      // zero: the data and its own revision survive, the freshness does not.
+      expect(handle.snapshot, same(publication));
+      expect(afterHistory.status, ValueStatus.stale);
+      expect(afterHistory.revision, revision);
+      expect(afterHistory.data, history.data);
+      expect(
+        handle.snapshot?.addresses.at(0, Keychain.external)?.address,
+        'addr-external-0',
+      );
+      // No snapshot was mapped for the busy answer.
+      expect(fixture.source.maps, maps);
+    });
 
-    test('an exact query stays busy and keeps the frame', () async {
+    test('an exact query stays busy and keeps the snapshot', () async {
       final handle = fixture.wallet;
       final revision = fixture.stamp;
       await fixture.fund();
@@ -405,53 +503,50 @@ void main() {
       fixture.source.busy = true;
 
       expect(
-        await handle.ownership(),
+        await committedOwnership(handle),
         isA<Err<OwnershipIndex, SyncFailure>>().having(
           (err) => err.failure,
           'failure',
           isA<SyncBusyFailure>(),
         ),
       );
-      expect(handle.balances.now.status, ValueStatus.stale);
-      expect(handle.balances.now.revision, revision);
-      expect(handle.balances.now.data?.totalSat, BigInt.from(54321));
+      expect(handle.history.now.revision, revision);
+      expect(handle.snapshot?.balances.totalSat, BigInt.from(54321));
       expect(handle.history.now.status, ValueStatus.stale);
-      expect(handle.addresses.book.now.status, ValueStatus.stale);
-    });
-
-    test('another pending write does not keep the frame', () async {
-      final handle = fixture.wallet;
-      final revision = fixture.stamp;
-      await fixture.fund();
-      // Only a sync is continuity: a receive is a destructive lifecycle for
-      // the frame, exactly as any other non-sync write.
-      fixture.store.begin(fixture.key, WriteIntent.receive, candidate: 4);
-      expect(fixture.admitSyncFrame(revision), isFalse);
-      fixture.source.busy = true;
-
-      final loaded = await handle.load();
-      expect(
-        loaded,
-        isA<Err<WalletRevision, SyncFailure>>().having(
-          (err) => err.failure,
-          'failure',
-          isA<SyncBusyFailure>(),
-        ),
-      );
-      final balances = handle.balances.now;
-      expect(balances.status, ValueStatus.unavailable);
-      expect(balances.data, isNull);
-      expect(balances.failure, isA<SyncBusyFailure>());
-      expect(handle.history.now.status, ValueStatus.unavailable);
-      expect(handle.addresses.book.now.status, ValueStatus.unavailable);
     });
 
     test(
-      'a cached frame is not readable once its stamp becomes repair',
+      'another pending write keeps display, without admitting a load',
       () async {
         final handle = fixture.wallet;
         final revision = fixture.stamp;
         await fixture.fund();
+        final before = handle.snapshot;
+        fixture.store.begin(fixture.key, WriteIntent.receive, candidate: 4);
+        expect(fixture.admitSyncFrame(revision), isFalse);
+        fixture.source.busy = true;
+
+        final loaded = await handle.load();
+        expect(
+          loaded,
+          isA<Err<WalletRevision, SyncFailure>>().having(
+            (err) => err.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(handle.snapshot, same(before));
+        expect(handle.history.now.status, ValueStatus.stale);
+      },
+    );
+
+    test(
+      'a cached snapshot is not loadable once its stamp becomes repair',
+      () async {
+        final handle = fixture.wallet;
+        final revision = fixture.stamp;
+        await fixture.fund();
+        final before = handle.snapshot;
         fixture.beginSync();
         expect(fixture.admitSyncFrame(revision), isTrue);
 
@@ -473,12 +568,8 @@ void main() {
         // The transition kept the stamp; only the intent made it ineligible.
         expect(fixture.store.record(fixture.key)?.state.stamp, revision);
         expect(fixture.admitSyncFrame(revision), isFalse);
-        final balances = handle.balances.now;
-        expect(balances.status, ValueStatus.unavailable);
-        expect(balances.data, isNull);
-        expect(balances.failure, isA<SyncBusyFailure>());
-        expect(handle.history.now.status, ValueStatus.unavailable);
-        expect(handle.addresses.book.now.status, ValueStatus.unavailable);
+        expect(handle.snapshot, same(before));
+        expect(handle.history.now.status, ValueStatus.stale);
       },
     );
   });
@@ -540,36 +631,38 @@ final class _Revisions implements WalletRevisionReaderPort {
   Future<void> close() => changes.close();
 }
 
-/// Maps the fake revision into a frame; counts actual mappings.
-final class _Source implements FrameSource {
+/// Maps the fake revision into a snapshot; counts actual mappings.
+final class _Source implements SnapshotSource {
   late _Revisions revisions;
   SyncFailure? failure;
   bool lagging = false;
   int maps = 0;
-  WalletFrame? _lagged;
+  MappedWalletSnapshot? _lagged;
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    MappedWalletSnapshot? current,
   ) async {
     final failure = this.failure;
     if (failure != null) return Err(failure);
     final lagged = _lagged;
     // A lagging reader serves its cache, which is never admitted.
-    if (lagging && lagged != null) return Ok((frame: lagged, admitted: false));
+    if (lagging && lagged != null) {
+      return Ok((snapshot: lagged, admitted: false));
+    }
     final state = _states.state;
     if (current != null && current.revision == state.stamp) {
       return Ok((
-        frame: current.stale == state.syncFailed
+        snapshot: current.stale == state.syncFailed
             ? current
-            : WalletFrame(current.data, stale: state.syncFailed),
+            : MappedWalletSnapshot(current.data, stale: state.syncFailed),
         admitted: true,
       ));
     }
     maps++;
-    final frame = WalletFrame(
-      WalletFrameData(
+    final snapshot = MappedWalletSnapshot(
+      WalletSnapshotData(
         revision: state.stamp,
         balances: Balances(
           confirmedSat: BigInt.from(_states.balance),
@@ -581,13 +674,13 @@ final class _Source implements FrameSource {
         ),
         coins: CoinList([
           for (var i = 0; i < _states.coins; i++)
-            LiquidCoin(
+            BitcoinCoin(
               outpoint: (txId: 'coin', vout: i),
               amountSat: BigInt.one,
-              scriptPubkey: '00',
-              standardAddress: 's',
-              confidentialAddress: 'c',
-              blockHeight: null,
+              scriptPubkey: Uint8List.fromList([1, 2]),
+              address: 'addr-external-0',
+              keychain: Keychain.external,
+              confirmations: 2,
             ),
         ]),
         transactions: ChainTransactionList(const []),
@@ -607,8 +700,8 @@ final class _Source implements FrameSource {
       ),
       stale: state.syncFailed,
     );
-    _lagged = frame;
-    return Ok((frame: frame, admitted: true));
+    _lagged = snapshot;
+    return Ok((snapshot: snapshot, admitted: true));
   }
 
   @override
@@ -632,7 +725,7 @@ final class _Source implements FrameSource {
 /// a held wallet the two ways the snapshot reader does: busy, with a cold
 /// hydration cache and no cached snapshot, and its warm cache at the same
 /// revision, stale and never admitted. A live catalogue signal keeps the warm
-/// frame catalogue-valid. The persisted [WriteIntent] is the only metadata that
+/// snapshot catalogue-valid. The persisted [WriteIntent] is the only metadata that
 /// tells a sync apart from another pending write; the fixture records it with
 /// `begin`, which alone does not prove a native writer lease.
 ///
@@ -729,7 +822,7 @@ final class _PendingWriteFixture {
   }
 
   /// Whether a sync holds the wallet at exactly [revision]. Reads the committed
-  /// record, so it answers for the frame's full stamp (key, generation,
+  /// record, so it answers for the snapshot's full stamp (key, generation,
   /// revision), never a generation alone, and the same stamp stops qualifying
   /// as soon as the intent becomes repair.
   bool admitSyncFrame(WalletRevision revision) {
@@ -740,7 +833,7 @@ final class _PendingWriteFixture {
         record.state.stamp == revision;
   }
 
-  /// Publishes the funded frame once, through an ordinary load.
+  /// Publishes the funded snapshot once, through an ordinary load.
   Future<void> fund() async {
     expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
   }
@@ -787,7 +880,7 @@ final class _PendingWriteRevisions implements WalletRevisionReaderPort {
   Future<void> close() => _inner.close();
 }
 
-/// The fixture's bound catalogue. No frame is mapped through it, so nothing
+/// The fixture's bound catalogue. No snapshot is mapped through it, so nothing
 /// reads it; it answers empty rather than throwing if a slice does.
 final class _UnreadCatalog implements WalletCatalogPort {
   @override
@@ -800,38 +893,41 @@ final class _UnreadCatalog implements WalletCatalogPort {
   ) async => const Err(SyncNotFoundFailure());
 }
 
-/// Maps one funded frame per fixture and answers as the reader does while a
+/// Maps one funded snapshot per fixture and answers as the reader does while a
 /// writer holds the wallet: busy with a cold cache, or its warm cache with the
 /// same mapped data, stale and never admitted.
-final class _PendingWriteSource implements FrameSource {
+final class _PendingWriteSource implements SnapshotSource {
   final WalletRevision _revision;
   bool busy = false;
   bool cachedOnly = false;
   int maps = 0;
-  WalletFrameData? _mapped;
+  WalletSnapshotData? _mapped;
 
   _PendingWriteSource(this._revision);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    MappedWalletSnapshot? current,
   ) async {
     if (cachedOnly) {
       final data = _mapped;
       if (data == null) return const Err(SyncBusyFailure());
-      return Ok((frame: WalletFrame(data, stale: true), admitted: false));
+      return Ok((
+        snapshot: MappedWalletSnapshot(data, stale: true),
+        admitted: false,
+      ));
     }
     if (busy) return const Err(SyncBusyFailure());
     final existing = current;
     if (existing != null && existing.revision == _revision) {
       _mapped = existing.data;
-      return Ok((frame: existing, admitted: true));
+      return Ok((snapshot: existing, admitted: true));
     }
-    final frame = _frame(_revision);
-    _mapped = frame.data;
+    final snapshot = _snapshot(_revision);
+    _mapped = snapshot.data;
     maps++;
-    return Ok((frame: frame, admitted: true));
+    return Ok((snapshot: snapshot, admitted: true));
   }
 
   @override
@@ -847,41 +943,42 @@ final class _PendingWriteSource implements FrameSource {
     ),
   );
 
-  static WalletFrame _frame(WalletRevision revision) => WalletFrame(
-    WalletFrameData(
-      revision: revision,
-      balances: Balances(
-        confirmedSat: BigInt.from(54321),
-        immatureSat: BigInt.zero,
-        trustedPendingSat: BigInt.zero,
-        untrustedPendingSat: BigInt.zero,
-        spendableSat: BigInt.from(54321),
-        totalSat: BigInt.from(54321),
-      ),
-      coins: CoinList(const []),
-      transactions: ChainTransactionList([_transaction()]),
-      addresses: AddressBook(
-        receiveIndex: 0,
-        changeIndex: -1,
-        receive: const [
-          DerivedAddress(
-            keychain: Keychain.external,
-            index: 0,
-            address: 'addr-external-0',
+  static MappedWalletSnapshot _snapshot(WalletRevision revision) =>
+      MappedWalletSnapshot(
+        WalletSnapshotData(
+          revision: revision,
+          balances: Balances(
+            confirmedSat: BigInt.from(54321),
+            immatureSat: BigInt.zero,
+            trustedPendingSat: BigInt.zero,
+            untrustedPendingSat: BigInt.zero,
+            spendableSat: BigInt.from(54321),
+            totalSat: BigInt.from(54321),
           ),
-        ],
-        change: const [],
-      ),
-      ownership: OwnershipIndex(
-        revision: revision,
-        scripts: [
-          Uint8List.fromList([1, 2]),
-        ],
-        outpoints: const [],
-      ),
-    ),
-    stale: false,
-  );
+          coins: CoinList(const []),
+          transactions: ChainTransactionList([_transaction()]),
+          addresses: AddressBook(
+            receiveIndex: 0,
+            changeIndex: -1,
+            receive: const [
+              DerivedAddress(
+                keychain: Keychain.external,
+                index: 0,
+                address: 'addr-external-0',
+              ),
+            ],
+            change: const [],
+          ),
+          ownership: OwnershipIndex(
+            revision: revision,
+            scripts: [
+              Uint8List.fromList([1, 2]),
+            ],
+            outpoints: const [],
+          ),
+        ),
+        stale: false,
+      );
 
   static BitcoinTransaction _transaction() => BitcoinTransaction(
     txid: 'funding-tx',

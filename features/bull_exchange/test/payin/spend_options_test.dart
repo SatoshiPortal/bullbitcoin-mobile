@@ -15,7 +15,11 @@ const _fees = FeeOptions(
 );
 const _target = SpendPreviewTarget('bc1qdeposit', 20000);
 const _custom = RelativeFee(1000);
-const _slot = BitcoinFeePreviewSlot(feeSat: 350, txSize: 141);
+const _slot = BitcoinFeePreviewSlot(
+  feeSat: 350,
+  txSize: 141,
+  unsignedPsbt: 'test-preview',
+);
 
 final _coin = BitcoinCoin(
   outpoint: (txId: 'c1', vout: 0),
@@ -33,6 +37,14 @@ final _frozen = BitcoinCoin(
   keychain: Keychain.internal,
   confirmations: 3,
   frozen: true,
+);
+final _replacementCoin = BitcoinCoin(
+  outpoint: (txId: 'c3', vout: 0),
+  amountSat: BigInt.from(60000),
+  scriptPubkey: Uint8List(0),
+  address: 'bc1qreplacement',
+  keychain: Keychain.external,
+  confirmations: 3,
 );
 
 const _ready = SpendOptionsReady(walletId: 'w1', fees: _fees);
@@ -100,7 +112,6 @@ const _moves = <(String, String), Type>{
   ('ready', 'rbf'): SpendOptionsReady,
   ('ready', 'payjoin'): SpendOptionsReady,
   ('ready', 'coinsRequested'): SpendOptionsReady,
-  ('ready', 'coinsPicked'): SpendOptionsReady,
   ('targeted', 'presets'): SpendOptionsReady,
   ('targeted', 'customPreview'): SpendOptionsReady,
   ('targeted', 'presetsPreviewed'): SpendOptionsReady,
@@ -109,7 +120,6 @@ const _moves = <(String, String), Type>{
   ('targeted', 'rbf'): SpendOptionsReady,
   ('targeted', 'payjoin'): SpendOptionsReady,
   ('targeted', 'coinsRequested'): SpendOptionsReady,
-  ('targeted', 'coinsPicked'): SpendOptionsReady,
   ('armed', 'presets'): SpendOptionsReady,
   ('armed', 'customPreview'): SpendOptionsReady,
   ('armed', 'presetsPreviewed'): SpendOptionsReady,
@@ -120,15 +130,12 @@ const _moves = <(String, String), Type>{
   ('armed', 'rbf'): SpendOptionsReady,
   ('armed', 'payjoin'): SpendOptionsReady,
   ('armed', 'coinsRequested'): SpendOptionsReady,
-  ('armed', 'coinsPicked'): SpendOptionsReady,
   ('coinsLoading', 'target'): SpendOptionsReady,
-  ('coinsLoading', 'presetsPreviewed'): SpendOptionsReady,
   ('coinsLoading', 'pick'): SpendOptionsReady,
   ('coinsLoading', 'arm'): SpendOptionsReady,
   ('coinsLoading', 'rbf'): SpendOptionsReady,
   ('coinsLoading', 'payjoin'): SpendOptionsReady,
   ('coinsLoading', 'coinsRead'): SpendOptionsReady,
-  ('coinsLoading', 'coinsPicked'): SpendOptionsReady,
 };
 
 SpendOptionsState _apply(SpendOptionsState state, SpendOptionsEvent event) =>
@@ -154,6 +161,13 @@ void main() {
   });
 
   test('every state is reachable from the starts', () {
+    const expected = {
+      SpendOptionsNone,
+      SpendOptionsFixed,
+      SpendFeesLoading,
+      SpendFeesUnavailable,
+      SpendOptionsReady,
+    };
     final reached = <Type>{};
     var frontier = <SpendOptionsState>[
       for (final source in const [
@@ -164,7 +178,9 @@ void main() {
         spendOptionsStart(source).state,
     ];
     final seen = <SpendOptionsState>{...frontier};
-    while (frontier.isNotEmpty) {
+    // Retry and refresh can generate unbounded counters. Explore short paths
+    // to prove reachability, not every possible retry or preview epoch.
+    for (var depth = 0; depth < 4 && !reached.containsAll(expected); depth++) {
       final next = <SpendOptionsState>[];
       for (final state in frontier) {
         reached.add(state.runtimeType);
@@ -173,15 +189,9 @@ void main() {
           if (seen.add(target)) next.add(target);
         }
       }
-      frontier = next.take(200).toList();
+      frontier = next;
     }
-    expect(reached, {
-      SpendOptionsNone,
-      SpendOptionsFixed,
-      SpendFeesLoading,
-      SpendFeesUnavailable,
-      SpendOptionsReady,
-    });
+    expect(reached, expected);
   });
 
   group('start', () {
@@ -246,7 +256,10 @@ void main() {
     });
 
     test('every option the user changed goes into the payin', () {
-      var state = _apply(_targeted, const SpendFeePicked(FeeSelection.slow));
+      var state = _apply(
+        _targeted.copyWith(coins: SpendCoinsLoaded([_coin])),
+        const SpendFeePicked(FeeSelection.slow),
+      );
       state = _apply(state, const SpendRbfChanged(enabled: false));
       state = _apply(state, const SpendPayjoinChanged(enabled: false));
       state = _apply(state, SpendCoinsPicked([_coin]));
@@ -352,7 +365,10 @@ void main() {
     });
 
     test('RBF and the coins change the shape priced', () {
-      final next = transitionSpendOptions(_targeted, SpendCoinsPicked([_coin]));
+      final next = transitionSpendOptions(
+        _targeted.copyWith(coins: SpendCoinsLoaded([_coin])),
+        SpendCoinsPicked([_coin]),
+      );
       expect(next.effects.single, isA<SpendPreviewPresets>());
       expect((next.effects.single as SpendPreviewPresets).shape.coins, {
         (txId: 'c1', vout: 0),
@@ -361,19 +377,51 @@ void main() {
   });
 
   group('coins', () {
-    test(
-      'opening the selection reads the coins once; frozen ones are hidden',
-      () {
-        final next = transitionSpendOptions(
-          _ready,
-          const SpendCoinsRequested(),
-        );
-        expect(next.effects, [const SpendLoadCoins('w1')]);
-        final loaded = _apply(next.state, SpendCoinsRead([_coin, _frozen]));
-        expect((loaded as SpendOptionsReady).coins, SpendCoinsLoaded([_coin]));
-        expect(_apply(loaded, const SpendCoinsRequested()), loaded);
-      },
-    );
+    test('reopening the selection reads fresh candidates and reprices the new pick', () {
+      final next = transitionSpendOptions(
+        _targeted,
+        const SpendCoinsRequested(),
+      );
+      expect(next.effects, [const SpendLoadCoins('w1')]);
+      final loaded = _apply(next.state, SpendCoinsRead([_coin, _frozen]));
+      expect((loaded as SpendOptionsReady).coins, SpendCoinsLoaded([_coin]));
+      final selected = _apply(loaded, SpendCoinsPicked([_coin]));
+
+      final reopened = transitionSpendOptions(
+        selected,
+        const SpendCoinsRequested(),
+      );
+      expect(reopened.effects, [const SpendLoadCoins('w1')]);
+      final loading = reopened.state as SpendOptionsReady;
+      expect(loading.coins, const SpendCoinsLoading());
+      final duplicate = transitionSpendOptions(
+        loading,
+        const SpendCoinsRequested(),
+      );
+      expect(duplicate.state, same(loading));
+      expect(duplicate.effects, isEmpty);
+
+      final refreshed = _apply(
+        loading,
+        SpendCoinsRead([_replacementCoin, _frozen]),
+      );
+      expect(
+        (refreshed as SpendOptionsReady).coins,
+        SpendCoinsLoaded([_replacementCoin]),
+      );
+      final picked = transitionSpendOptions(
+        refreshed,
+        SpendCoinsPicked([_replacementCoin]),
+      );
+      expect(
+        picked.effects.single,
+        isA<SpendPreviewPresets>().having(
+          (effect) => effect.shape.coins,
+          'coins',
+          {_replacementCoin.outpoint},
+        ),
+      );
+    });
 
     test('a failed read is its own state and can be asked again', () {
       final failed = _apply(_coinsLoading, const SpendCoinsRead(null));
@@ -385,6 +433,164 @@ void main() {
         transitionSpendOptions(failed, const SpendCoinsRequested()).effects,
         [const SpendLoadCoins('w1')],
       );
+    });
+
+    test(
+      'unknown candidates invalidate the selected payin and its preview',
+      () {
+        final selected = _targeted.copyWith(
+          coins: SpendCoinsLoaded([_coin]),
+          selected: [_coin],
+          previews: const BitcoinFeePreviewCache(fastest: _slot),
+        );
+        final loading = _apply(selected, const SpendCoinsRequested());
+        final failed =
+            _apply(loading, const SpendCoinsRead(null)) as SpendOptionsReady;
+        expect(failed.coins, const SpendCoinsUnavailable());
+        expect(failed.selected, isEmpty);
+        expect(failed.previews, BitcoinFeePreviewCache.empty);
+        expect(spendOptionsChosen(failed), isA<SpendNotChosen>());
+        expect(_apply(failed, SpendCoinsPicked([_coin])), same(failed));
+      },
+    );
+
+    for (final event in [
+      const SpendTargetSet(SpendPreviewTarget('bc1qnew', 21000)),
+      const SpendPresetPreviewsRequested(),
+      const SpendCustomPreviewRequested(_custom),
+      const SpendRbfChanged(enabled: false),
+      const SpendCustomFeeFinalized(),
+    ]) {
+      test(
+        'an unavailable coin read blocks previews from ${event.runtimeType}',
+        () {
+          final loading = _apply(_armed, const SpendCoinsRequested());
+          final failed = _apply(loading, const SpendCoinsRead(null));
+          final next = transitionSpendOptions(failed, event);
+          expect(next.effects, isEmpty);
+          expect(
+            (next.state as SpendOptionsReady).previews,
+            BitcoinFeePreviewCache.empty,
+          );
+          expect(spendOptionsChosen(next.state), isA<SpendNotChosen>());
+        },
+      );
+    }
+
+    SpendOptionsReady manuallySelected() {
+      final loading = _apply(_targeted, const SpendCoinsRequested());
+      final loaded = _apply(loading, SpendCoinsRead([_coin]));
+      final selected =
+          _apply(loaded, SpendCoinsPicked([_coin])) as SpendOptionsReady;
+      return _apply(
+        selected,
+        SpendPresetsPreviewed(selected.epoch, {FeeSelection.fastest: _slot}),
+      ) as SpendOptionsReady;
+    }
+
+    SpendOptionsNext refreshWithoutSelection(SpendOptionsReady selected) =>
+        transitionSpendOptions(
+          _apply(selected, const SpendCoinsRequested()),
+          SpendCoinsRead([_replacementCoin]),
+        );
+
+    test(
+      'fresh candidates remove a missing manual input and block Confirm',
+      () {
+        final refreshed = refreshWithoutSelection(manuallySelected());
+        expect((refreshed.state as SpendOptionsReady).selected, isEmpty);
+        expect(spendOptionsChosen(refreshed.state), isA<SpendNotChosen>());
+        expect(refreshed.effects, isEmpty);
+      },
+    );
+
+    test(
+      'a changed manual selection drops the old preview and fences its answer',
+      () {
+        final selected = manuallySelected();
+        final refreshed = refreshWithoutSelection(selected);
+        expect(
+          (refreshed.state as SpendOptionsReady).previews,
+          BitcoinFeePreviewCache.empty,
+        );
+        final late = _apply(
+          refreshed.state,
+          SpendPresetsPreviewed(selected.epoch, {FeeSelection.fastest: _slot}),
+        );
+        expect(late, same(refreshed.state));
+      },
+    );
+
+    test(
+      'only an explicit valid replacement prices the refreshed selection',
+      () {
+        final refreshed = refreshWithoutSelection(manuallySelected());
+        final reopened = transitionSpendOptions(
+          refreshed.state,
+          const SpendPresetPreviewsRequested(),
+        );
+        expect(reopened.effects, isEmpty);
+        expect(spendOptionsChosen(reopened.state), isA<SpendNotChosen>());
+
+        final stale = transitionSpendOptions(
+          reopened.state,
+          SpendCoinsPicked([_coin]),
+        );
+        expect(stale.state, same(reopened.state));
+        expect(stale.effects, isEmpty);
+
+        final replacement = transitionSpendOptions(
+          stale.state,
+          SpendCoinsPicked([_replacementCoin]),
+        );
+        final effect = replacement.effects.single as SpendPreviewPresets;
+        expect(effect.shape.coins, {_replacementCoin.outpoint});
+        expect(
+          (spendOptionsChosen(replacement.state) as SpendChosen).options?.coins,
+          {_replacementCoin.outpoint},
+        );
+      },
+    );
+
+    test('retrying an unavailable read does not erase prior manual intent', () {
+      final loading = _apply(manuallySelected(), const SpendCoinsRequested());
+      final refused = _apply(loading, const SpendCoinsRead(null));
+      final retrying = _apply(refused, const SpendCoinsRequested());
+      final refreshed = _apply(retrying, SpendCoinsRead([_replacementCoin]));
+      expect(spendOptionsChosen(refreshed), isA<SpendNotChosen>());
+      final next = transitionSpendOptions(
+        refreshed,
+        const SpendPresetPreviewsRequested(),
+      );
+      expect(next.effects, isEmpty);
+    });
+
+    test('a retained subset still needs explicit confirmation', () {
+      final loading = _apply(_targeted, const SpendCoinsRequested());
+      final loaded = _apply(loading, SpendCoinsRead([_coin, _replacementCoin]));
+      final selected = _apply(
+        loaded,
+        SpendCoinsPicked([_coin, _replacementCoin]),
+      );
+      final reloading = _apply(selected, const SpendCoinsRequested());
+      final refreshed = transitionSpendOptions(
+        reloading,
+        SpendCoinsRead([_replacementCoin, _frozen]),
+      );
+      expect((refreshed.state as SpendOptionsReady).selected, [
+        _replacementCoin,
+      ]);
+      expect(refreshed.effects, isEmpty);
+      expect(spendOptionsChosen(refreshed.state), isA<SpendNotChosen>());
+
+      final confirmed = transitionSpendOptions(
+        refreshed.state,
+        SpendCoinsPicked([_replacementCoin]),
+      );
+      expect((confirmed.effects.single as SpendPreviewPresets).shape.coins, {
+        _replacementCoin.outpoint,
+      });
+      expect(spendOptionsChosen(confirmed.state), isA<SpendChosen>());
     });
   });
 }

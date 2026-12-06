@@ -89,6 +89,9 @@ Future<Wallet> syncFundedTestnetWallet(WalletKey key) async {
     await locator<ElectrumSync>().execute(descriptor),
     'sync the fixture wallet',
   );
-  requireValue(await native.refresh(key), 'publish the synced fixture wallet');
+  requireValue(
+    await native.refreshLocalState(key),
+    'publish the synced fixture wallet',
+  );
   return requireValue(await native.loadWallet(key), 'load the fixture wallet');
 }

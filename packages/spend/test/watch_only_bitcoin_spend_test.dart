@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:ark/funding.dart';
@@ -141,6 +142,69 @@ void main() {
   });
 
   group('Bitcoin preparation', () {
+    test('display ownership cannot replace committed ownership', () async {
+      final address = await _receive(runtime);
+      final wallet = switch (await runtime.loadWallet(_key)) {
+        Ok(:final value) => value,
+        Err(:final failure) => fail('Wallet load refused: ${failure.logCode}'),
+      };
+      final script = switch (bitcoinAddressScript(
+        address,
+        BitcoinNetwork.regtest,
+      )) {
+        Ok(:final value) => value,
+        Err(:final failure) => fail(
+          'Address script refused: ${failure.logCode}',
+        ),
+      };
+      expect(wallet.snapshot?.ownsScript(script), isTrue);
+      expect(await committedOwnership(wallet), isA<Ok>());
+
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      final admission = runtime.withBitcoinRevisionAdmission(_key, (_) async {
+        entered.complete();
+        await release.future;
+      });
+      try {
+        await Future.any([
+          entered.future,
+          admission.then((_) => fail('The writer admission did not hold')),
+        ]);
+        expect(wallet.snapshot?.ownsScript(script), isTrue);
+        expect(
+          await committedOwnership(wallet),
+          isA<Err<OwnershipIndex, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(
+          await spend.prepareBitcoin(
+            walletId: _key.id,
+            recipients: [
+              BitcoinTransactionRecipient.fixed(
+                address: address,
+                amountSat: Sats.fromInt(10000),
+              ),
+            ],
+            networkFee: const RelativeFee(500),
+          ),
+          isA<Err<PreparedBitcoinSpend, SpendFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SpendUnavailableFailure>().having((f) => f.busy, 'busy', true),
+          ),
+        );
+        expect(wallet.snapshot?.ownsScript(script), isTrue);
+        expect(reservations.reads, 0);
+      } finally {
+        release.complete();
+        expect(await admission, isA<Ok>());
+      }
+    });
+
     test('refuses an amount above the Bitcoin supply', () async {
       expect(
         await spend.prepareBitcoin(

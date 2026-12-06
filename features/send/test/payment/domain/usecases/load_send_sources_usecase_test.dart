@@ -10,6 +10,7 @@ import 'package:secrets/secrets.dart'
 import 'package:secrets/testing.dart';
 import 'package:signers/signers.dart' show SignerDevice;
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart' show testWallet;
 
 class _Inventory extends Mock implements WalletInventory {}
 
@@ -25,13 +26,17 @@ void main() {
   );
   final key = WalletKey(id: wallet.id, network: wallet.network);
   var deviceAvailable = true;
+  Wallet? published;
   final loads = <WalletKey>[];
   final syncs = <WalletKey>[];
   final usecase = LoadSendSourcesUsecase(
     inventory,
     (key) async {
       loads.add(key);
-      return const Err(SyncBusyFailure());
+      return switch (published) {
+        final handle? => Ok(handle),
+        null => const Err(SyncBusyFailure()),
+      };
     },
     (id) async => deviceAvailable
         ? const Ok<SignerDevice?, Failure>(null)
@@ -46,6 +51,7 @@ void main() {
 
   setUp(() {
     deviceAvailable = true;
+    published = null;
     loads.clear();
     syncs.clear();
     when(environment.readActiveEnvironment)
@@ -77,6 +83,21 @@ void main() {
     );
     expect(await usecase.execute(), isA<Err<List<SendSource>, SendFailure>>());
     expect(loads, isEmpty);
+  });
+
+  test('reads a known zero without requiring a Labels partition', () async {
+    final handle = await testWallet(
+      key: key,
+      freezeFailure: const SyncStorageFailure(),
+    );
+    expect(handle.snapshot?.coins, isNull);
+    published = handle;
+    final result = await usecase.execute();
+    expect(
+      (result as Ok<List<SendSource>, SendFailure>).value.single.balanceSat,
+      BigInt.zero,
+    );
+    expect(syncs, isEmpty);
   });
 
   test('a signer device lookup failure refuses the source', () async {

@@ -1566,7 +1566,7 @@ void main() {
     },
   );
 
-  test('freezing a selected coin invalidates the staged PSBT', () async {
+  test('a known empty candidate list invalidates the staged PSBT', () async {
     final selected = native.BitcoinCoin(
       outpoint: (txId: 'selected-tx', vout: 2),
       scriptPubkey: Uint8List(0),
@@ -1575,9 +1575,8 @@ void main() {
       keychain: native.Keychain.external,
       confirmations: 0,
     );
-    final frozen = selected.withFrozen(true);
     when(() => getUtxos.execute(_wallet().key))
-        .thenAnswer((_) async => Ok(native.CoinList([frozen])));
+        .thenAnswer((_) async => Ok(native.CoinList([])));
     bloc.emit(
       TransferState(
         fromWallet: _wallet(),
@@ -1591,8 +1590,48 @@ void main() {
     await pumpEventQueue();
 
     expect(bloc.state.signedPsbt, isEmpty);
+    expect(bloc.state.utxos, isEmpty);
     expect(bloc.state.selectedUtxos, [selected]);
     expect(bloc.state.buildTransactionException, isNotNull);
+  });
+
+  test('an unavailable candidate list clears the staged PSBT without pretending to be empty', () async {
+    final selected = native.BitcoinCoin(
+      outpoint: (txId: 'selected-tx', vout: 2),
+      scriptPubkey: Uint8List(0),
+      amountSat: BigInt.from(30000),
+      address: 'tb1qselected',
+      keychain: native.Keychain.external,
+      confirmations: 0,
+    );
+    when(() => getUtxos.execute(_wallet().key))
+        .thenAnswer((_) async => const Err(native.SyncBusyFailure()));
+    bloc.emit(
+      TransferState(
+        fromWallet: _wallet(),
+        selectedUtxos: [selected],
+        utxos: [selected],
+        signedPsbt: 'old-signed-psbt',
+      ),
+    );
+    bloc.add(const TransferEvent.loadUtxos());
+    await pumpEventQueue();
+    expect(bloc.state.utxos, isNull);
+    expect(bloc.state.signedPsbt, isEmpty);
+    expect(bloc.state.buildTransactionException, isNotNull);
+    bloc.add(const TransferEvent.utxosSelected([]));
+    bloc.add(const TransferEvent.confirmed());
+    await pumpEventQueue();
+    expect(bloc.state.selectedUtxos, [selected]);
+    expect(bloc.state.signedPsbt, isEmpty);
+    verifyNever(
+      () => broadcastBitcoin.execute(
+        'old-signed-psbt',
+        isPsbt: true,
+        network: BitcoinNetwork.testnet,
+        walletId: 'wallet-1',
+      ),
+    );
   });
 
   test(
