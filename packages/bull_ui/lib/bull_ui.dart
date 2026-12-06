@@ -246,6 +246,7 @@ export 'src/data_display/bull_label_chip.dart';
 export 'src/data_display/bull_options_tag.dart';
 export 'src/data_display/bull_price_card.dart';
 export 'src/data_display/bull_qr_code.dart';
+export 'src/data_display/bull_section_header.dart';
 export 'src/data_display/bull_settings_entry_item.dart';
 export 'src/data_display/bull_settings_entry_tile.dart';
 export 'src/data_display/bull_server_tile.dart';
@@ -259,6 +260,9 @@ export 'src/data_display/bull_transaction_direction_badge.dart';
 export 'src/data_display/bull_transaction_list_item.dart';
 export 'src/data_display/bull_transactions_by_day_list.dart';
 export 'src/data_display/bull_wallet_row.dart';
+
+// Screens.
+export 'src/screens/bull_home_screen.dart';
 
 // Support.
 export 'src/support/bull_support_button.dart';
