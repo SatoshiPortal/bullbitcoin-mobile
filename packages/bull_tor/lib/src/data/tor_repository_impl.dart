@@ -24,6 +24,10 @@ const defaultSnowflakeBudget = Duration(minutes: 10);
 /// long hands a direct attempt that has a fallback over to Snowflake.
 const defaultStallFallbackAfter = Duration(seconds: 20);
 
+/// Give Direct less time to make its first progress when a device network
+/// exists. Once Direct advances at all, the full stall window applies.
+const _directNoProgressFallbackAfter = Duration(seconds: 9);
+
 /// Marks a direct attempt ended by a persistent censorship verdict.
 final _censoredOutcome = Object();
 
@@ -246,15 +250,35 @@ final class TorRepositoryImpl implements TorRepository {
     // Stall watch: Arti's progress is not monotonic, so only a new best counts.
     var best = -1.0;
     Timer? stallTimer;
-    void watchProgress(double progress) {
+    void watchProgress(double progress, TorTransport transport) {
       final pending = censored;
       if (pending == null || pending.isCompleted) return;
       if (progress <= best && stallTimer != null) return;
       best = progress > best ? progress : best;
       stallTimer?.cancel();
-      stallTimer = Timer(_stallFallbackAfter, () {
+      void expire() {
         if (!pending.isCompleted) pending.complete();
-      });
+      }
+
+      if (transport == TorTransport.direct &&
+          best == 0 &&
+          _directNoProgressFallbackAfter < _stallFallbackAfter) {
+        stallTimer = Timer(_directNoProgressFallbackAfter, () {
+          // Network presence is asynchronous at startup. Check it when the
+          // short window ends, not when the attempt is first armed.
+          if (_network?.hasNetwork ?? false) {
+            expire();
+          } else {
+            // Keep the original deadline while the device has no network.
+            stallTimer = Timer(
+              _stallFallbackAfter - _directNoProgressFallbackAfter,
+              expire,
+            );
+          }
+        });
+      } else {
+        stallTimer = Timer(_stallFallbackAfter, expire);
+      }
     }
 
     void watchCensorship(TorDiagnostic? diagnostic) {
@@ -280,7 +304,7 @@ final class TorRepositoryImpl implements TorRepository {
         ):
           final classified = _classify(diagnostic);
           watchCensorship(classified);
-          watchProgress(progress);
+          watchProgress(progress, transport);
           _emit(
             TorConnecting(
               source: TorSource.embedded,
@@ -312,7 +336,7 @@ final class TorRepositoryImpl implements TorRepository {
       stallTimer?.cancel();
       stallTimer = null;
       best = -1;
-      watchProgress(0);
+      watchProgress(0, transport);
       final budget = transport == TorTransport.snowflake
           ? _snowflakeBudget
           : _directBudget;

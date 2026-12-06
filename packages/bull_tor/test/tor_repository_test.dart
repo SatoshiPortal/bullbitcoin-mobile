@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_test/flutter_test.dart' show testWidgets;
 import 'package:test/test.dart';
 import 'package:bull_tor/src/data/tor_repository_impl.dart';
 import 'package:bull_tor/src/domain/ports/embedded_tor_port.dart';
@@ -450,6 +451,73 @@ void main() {
         );
         final state = await pending as TorReady;
         expect(state.route.transport, TorTransport.snowflake);
+      });
+
+      for (final progress in [0.0, 0.1]) {
+        testWidgets(
+          'Direct at $progress gets ${progress == 0 ? '9' : '20'} seconds before falling back',
+          (tester) async {
+            network.present = progress > 0;
+            final pending = repository.ensureReady();
+            await tester.pump();
+            // Network presence can arrive asynchronously on cold startup.
+            network.present = true;
+            if (progress > 0) {
+              // Advance just before the short timer, then replace it with the
+              // full stall window. A dip back to zero must not shorten it.
+              await tester.pump(const Duration(seconds: 8));
+            }
+            embedded.events.add(
+              EmbeddedTorConnecting(
+                progress: progress,
+                transport: TorTransport.direct,
+              ),
+            );
+            if (progress > 0) {
+              embedded.events.add(
+                const EmbeddedTorConnecting(
+                  progress: 0,
+                  transport: TorTransport.direct,
+                ),
+              );
+            }
+            final window = Duration(seconds: progress == 0 ? 9 : 20);
+            const tick = Duration(milliseconds: 1);
+            await tester.pump(window - tick);
+            expect(embedded.startedTransports, [TorTransport.direct]);
+            await tester.pump(tick);
+            expect(embedded.startedTransports, [
+              TorTransport.direct,
+              TorTransport.snowflake,
+            ]);
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41003),
+            );
+            await tester.pump();
+            expect(await pending, isA<TorReady>());
+          },
+        );
+      }
+
+      testWidgets('losing the device network restores the full stall window', (
+        tester,
+      ) async {
+        final pending = repository.ensureReady();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 8));
+        network.present = false;
+        await tester.pump(const Duration(seconds: 1));
+        expect(embedded.startedTransports, [TorTransport.direct]);
+        await tester.pump(const Duration(seconds: 11));
+        expect(embedded.startedTransports, [
+          TorTransport.direct,
+          TorTransport.snowflake,
+        ]);
+        embedded.starts.last.complete(
+          TorProxyEndpoint(host: '127.0.0.1', port: 41003),
+        );
+        await tester.pump();
+        expect(await pending, isA<TorReady>());
       });
 
       group('without a blockage verdict', () {
