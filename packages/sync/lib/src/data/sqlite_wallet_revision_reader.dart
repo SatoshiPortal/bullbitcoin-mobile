@@ -16,7 +16,10 @@ import 'datasources/revision_store_datasource.dart';
 final class SqliteWalletRevisionReader implements WalletRevisionReaderPort {
   final RevisionStoreDatasource _store;
   final _changes = StreamController<WalletRevisionState>.broadcast();
-  final _published = <WalletKey, (WalletRevisionState, WriteIntent?)>{};
+  final _revisionChanges = StreamController<WalletRevisionState>.broadcast();
+  final _publishedAdmission =
+      <WalletKey, (WalletRevisionState, WriteIntent?)>{};
+  final _publishedRevisions = <WalletKey, WalletRevision>{};
 
   SqliteWalletRevisionReader(this._store);
 
@@ -36,17 +39,18 @@ final class SqliteWalletRevisionReader implements WalletRevisionReaderPort {
     }
   }
 
-  /// Emits a committed [state] unless it is the one last published.
+  /// Announces the result of a writer after it updates metadata.
   void publish(WalletRevisionState state) => _publish(state, null);
 
-  /// A local barrier retired its frame without publishing a pending revision.
-  /// A no-op resolution at the old stamp must still wake its observers.
-  void invalidatePublication(WalletKey key) => _published.remove(key);
+  /// A local barrier retired its frame without publishing the pending state.
+  /// A no-op resolution must still wake projections, not revision consumers.
+  void invalidatePublication(WalletKey key) => _publishedAdmission.remove(key);
 
   void _publish(WalletRevisionState state, WriteIntent? intent) {
-    final previous = _published[state.stamp.key];
-    // A pending sync can become a repair without changing the public state.
-    // Wake existing observers to recheck admission without exposing intent.
+    final key = state.stamp.key;
+    final previous = _publishedAdmission[key];
+    // A pending sync can become a repair without changing the stamp.
+    // Wake the internal observers so they recheck admission.
     if (previous?.$1.stamp == state.stamp &&
         previous?.$1.lifecycle == state.lifecycle &&
         previous?.$1.initializedSchema == state.initializedSchema &&
@@ -54,15 +58,26 @@ final class SqliteWalletRevisionReader implements WalletRevisionReaderPort {
         previous?.$2 == intent) {
       return;
     }
-    _published[state.stamp.key] = (state, intent);
+    _publishedAdmission[key] = (state, intent);
     _changes.add(state);
+    if (state.lifecycle != WalletLifecycle.pendingWrite &&
+        _publishedRevisions[key] != state.stamp) {
+      _publishedRevisions[key] = state.stamp;
+      _revisionChanges.add(state);
+    }
   }
 
+  /// Internal state and admission notifications, including at the same stamp.
   Stream<WalletRevisionState> get changes => _changes.stream;
+
+  /// First and subsequent distinct non-pending stamps, independent of admission.
+  Stream<WalletRevisionState> get revisionChanges => _revisionChanges.stream;
 
   @override
   Stream<WalletRevisionState> watch(WalletKey key) =>
-      _changes.stream.where((state) => state.stamp.key == key);
+      revisionChanges.where((state) => state.stamp.key == key);
 
-  Future<void> close() => _changes.close();
+  Future<void> close() async {
+    await Future.wait([_changes.close(), _revisionChanges.close()]);
+  }
 }

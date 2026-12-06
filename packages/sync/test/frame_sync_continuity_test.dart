@@ -313,6 +313,62 @@ void main() {
   );
 
   test(
+    'a local no-op writer restores a blocked frame without a public revision',
+    () async {
+      final key = bitcoin.key;
+      final stamp = await fund(
+        key,
+        () async => fundBitcoinNativeStore(directory, bitcoin),
+      );
+      final wallet = valueOf(await runtime.wallet(key));
+      expect(valueOf(await wallet.load()), stamp);
+      expect(wallet.balances.now.status, ValueStatus.ready);
+
+      final publicRevisions = <WalletRevision>[];
+      final revisionSubscription = runtime.changes
+          .where((state) => state.stamp.key == key)
+          .listen((state) => publicRevisions.add(state.stamp));
+      addTearDown(revisionSubscription.cancel);
+      var sawBlocked = false;
+      final recovered = Completer<WalletBalances>();
+      final balanceSubscription = wallet.balances.watch().listen((value) {
+        if (value.status == ValueStatus.unavailable) sawBlocked = true;
+        if (sawBlocked &&
+            value.status == ValueStatus.ready &&
+            !recovered.isCompleted) {
+          recovered.complete(value);
+        }
+      });
+      addTearDown(balanceSubscription.cancel);
+
+      // Adoption opens the native store under a load intent, just like a
+      // spend build. The local admission callback discards the frame.
+      final outcome = valueOf(
+        await stores.writer.create(key, expectedGeneration: stamp.generation),
+      );
+      expect(outcome, isA<WriterUnchanged>());
+      expect(outcome.revision, stamp);
+      final restored = await recovered.future.timeout(
+        const Duration(seconds: 5),
+      );
+      expect(restored.revision, stamp);
+      expect(restored.data?.totalSat, BigInt.from(54321));
+      expect(publicRevisions, isEmpty);
+
+      final next = valueOf(
+        await stores.writer.receive(
+          key,
+          expectedGeneration: stamp.generation,
+          advance: true,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(next.revision.revision, greaterThan(stamp.revision));
+      expect(publicRevisions, [next.revision]);
+    },
+  );
+
+  test(
     'a handle opened before a busy pass never bypasses its admission',
     () async {
       valueOf(await runtime.initialize());

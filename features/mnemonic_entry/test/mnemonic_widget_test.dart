@@ -1069,6 +1069,35 @@ void main() {
       expect(find.text('128 possible last words'), findsOneWidget);
     });
 
+    testWidgets('shows a notice when no checksum valid last word matches', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpWidget(tester, onSubmit: (_) {});
+      await fillAll(tester, [...validWords.take(11), '']);
+      final notice = find.text('No last word matches these letters');
+
+      await typeWord(tester, 11, 's');
+      final keyboard = tester.widget<BullMnemonicKeyboard>(
+        find.byType(BullMnemonicKeyboard),
+      );
+      expect(keyboard.suggestions, isNotEmpty);
+      expect(find.text(keyboard.suggestions.first), findsOneWidget);
+      expect(notice, findsNothing);
+
+      await clearField(tester, 11);
+      await tapKey(tester, 'z');
+      expect(fieldText(tester, 11), 'z');
+      expect(
+        tester
+            .widget<BullMnemonicKeyboard>(find.byType(BullMnemonicKeyboard))
+            .suggestions,
+        isEmpty,
+      );
+      expect(notice, findsOneWidget);
+    });
+
     testWidgets('enter moves to the next word once the word is whole', (
       tester,
     ) async {

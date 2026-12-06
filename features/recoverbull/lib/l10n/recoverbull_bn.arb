@@ -648,5 +648,6 @@
   "recoverbullTorReady": "প্রস্তুত",
   "recoverbullDiscardPendingBackup": "বাতিল করে আবার শুরু করুন",
   "recoverbullRecoveryIncompleteTitle": "ওয়ালেট এখনো তৈরি হয়নি",
-  "recoverbullRecoveryIncompleteDescription": "আপনার ব্যাকআপ ইমপোর্ট হয়েছে, কিন্তু এর ওয়ালেট তৈরি করা যায়নি। পুনরুদ্ধার শেষ করতে আবার চেষ্টা করুন।"
+  "recoverbullRecoveryIncompleteDescription": "আপনার ব্যাকআপ ইমপোর্ট হয়েছে, কিন্তু এর ওয়ালেট তৈরি করা যায়নি। পুনরুদ্ধার শেষ করতে আবার চেষ্টা করুন।",
+  "recoverbullServerStep": "সার্ভার"
 }

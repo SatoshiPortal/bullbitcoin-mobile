@@ -1,16 +1,16 @@
 import 'package:drift/drift.dart';
 
-import 'labels_database.drift.dart';
 import '../../labels_table.dart';
-import '../../frozen_utxos_table.dart';
+import 'labels_database.drift.dart';
 
 class LegacyImportReceipts extends Table {
   TextColumn get id => text()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [LabelsTable, FrozenUtxos, LegacyImportReceipts])
+@DriftDatabase(tables: [LabelsTable, LegacyImportReceipts])
 class LabelsDatabase extends $LabelsDatabase {
   LabelsDatabase(super.executor);
 

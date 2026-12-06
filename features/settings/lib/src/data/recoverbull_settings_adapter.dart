@@ -33,7 +33,7 @@ final class RecoverBullSettingsAdapter
 
   /// The external proxy endpoint [_localState] was observed on, if any.
   TorProxyEndpoint? _localEndpoint;
-  bool _localProxyActive = false;
+  bool _embeddedSelected = false;
   bool _closed = false;
 
   /// One entry per live `watch()` subscription, closed with the adapter.
@@ -137,11 +137,22 @@ final class RecoverBullSettingsAdapter
   }
 
   Result<_Endpoint, RecoverBullFailure> _resolve(SettingsEntity settings) {
+    final resolved = _resolveServer(settings);
+    final endpoint = switch (resolved) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    _embeddedSelected = endpoint != null && !endpoint.usesExternalProxy;
+    _trackLocal(endpoint?.proxy);
+    return resolved;
+  }
+
+  Result<_Endpoint, RecoverBullFailure> _resolveServer(
+    SettingsEntity settings,
+  ) {
     switch (settings.environment) {
       case Environment.mainnet:
       case Environment.testnet:
-        _localProxyActive = false;
-        _trackLocal(null);
         return Ok(
           _Endpoint(
             settings: settings,
@@ -153,7 +164,6 @@ final class RecoverBullSettingsAdapter
         );
       case Environment.regtest:
         if (settings.isSuperuser != true || settings.isDevModeEnabled != true) {
-          _trackLocal(null);
           return const Err(VaultContextChangedFailure());
         }
         final RegtestRecoverBullProfile profile;
@@ -173,18 +183,14 @@ final class RecoverBullSettingsAdapter
             _ => RegtestHostProfile.forNetwork(NetworkEnv.regtest),
           };
           if (selected == null) {
-            _trackLocal(null);
             return const Err(
               KeyServerFailure(KeyServerFailureKind.unavailable),
             );
           }
           profile = RegtestRecoverBullProfile(selected);
         } on ArgumentError {
-          _trackLocal(null);
           return const Err(KeyServerFailure(KeyServerFailureKind.unavailable));
         }
-        _localProxyActive = profile.endpoint != null;
-        _trackLocal(profile.endpoint);
         return Ok(
           _Endpoint(
             settings: settings,
@@ -207,7 +213,10 @@ final class RecoverBullSettingsAdapter
     _localState = const TorUninitialized();
   }
 
-  Future<bool> _stillEndpoint(_Endpoint endpoint) async {
+  Future<bool> _stillEndpoint(
+    _Endpoint endpoint, {
+    bool checkRoute = false,
+  }) async {
     if (_closed) return false;
     try {
       final settings = switch (await _settings.fetch()) {
@@ -216,7 +225,10 @@ final class RecoverBullSettingsAdapter
       };
       if (settings == null) return false;
       return switch (_resolve(settings)) {
-        Ok(:final value) => value.server == endpoint.server,
+        Ok(:final value) =>
+          value.server == endpoint.server &&
+              (!checkRoute ||
+                  _RouteIdentity.of(value) == _RouteIdentity.of(endpoint)),
         Err() => false,
       };
     } on Exception {
@@ -270,7 +282,7 @@ final class RecoverBullSettingsAdapter
 
   @override
   bool get snowflakeAvailable =>
-      !_localProxyActive && _embedded.mode == TorTransportMode.automatic;
+      _embeddedSelected && _embedded.mode == TorTransportMode.automatic;
 
   @override
   Future<Result<RecoverBullRoute, RecoverBullFailure>> open({
@@ -284,54 +296,39 @@ final class RecoverBullSettingsAdapter
       final resolved = await _endpoint();
       if (resolved case Err(:final failure)) return Err(failure);
       final endpoint = (resolved as Ok<_Endpoint, RecoverBullFailure>).value;
-      final settings = endpoint.settings;
-      // A local stack's fixture onion is only reachable through its own
-      // proxy; a hosted onion service takes the ordinary route below.
-      final regtestProxy = endpoint.profile?.endpoint;
-      if (regtestProxy != null) {
-        _publish(const TorConnecting(source: TorSource.external), regtestProxy);
-        final ready = await _tor.external.verify(regtestProxy);
-        if (!await _stillEndpoint(endpoint)) {
+      // A retry can select a different proxy without switching networks.
+      for (final watcher in _watchers) {
+        watcher.useResolvedRoute(endpoint);
+      }
+      if (endpoint.usesExternalProxy) {
+        final proxy = endpoint.proxy;
+        if (proxy == null) {
+          return const Err(ExternalTorProxyUnavailableFailure());
+        }
+        _publish(const TorConnecting(source: TorSource.external), proxy);
+        final ready = await _tor.external.verify(proxy);
+        if (!await _stillEndpoint(endpoint, checkRoute: true)) {
           return const Err(VaultContextChangedFailure());
         }
-        _publish(ready, regtestProxy);
+        _publish(ready, proxy);
         if (ready is! TorReady || ready.route.source != TorSource.external) {
           return const Err(ExternalTorProxyUnavailableFailure());
         }
         return Ok(RecoverBullRoute(ready.route, () async {}));
-      }
-      if (settings.useTorProxy) {
-        final TorProxyEndpoint externalProxy;
-        try {
-          externalProxy = TorProxyEndpoint(
-            host: InternetAddress.loopbackIPv4.address,
-            port: settings.torProxyPort,
-          );
-        } on ArgumentError {
-          return const Err(ExternalTorProxyUnavailableFailure());
-        }
-        final ready = await _tor.external.verify(externalProxy);
-        if (!await _stillEndpoint(endpoint)) {
-          return const Err(VaultContextChangedFailure());
-        }
-        return switch (ready) {
-          TorReady(:final route) => Ok(RecoverBullRoute(route, () async {})),
-          _ => const Err(ExternalTorProxyUnavailableFailure()),
-        };
       }
       // New route never restarts the shared engine or another flow's circuit;
       // only Retry after a failed or stalled bootstrap asks for a restart.
       final ready = restartEmbedded || viaSnowflake
           ? await _embedded.retry(snowflake: viaSnowflake)
           : await _embedded.ensureReady();
-      if (!await _stillEndpoint(endpoint)) {
+      if (!await _stillEndpoint(endpoint, checkRoute: true)) {
         return const Err(VaultContextChangedFailure());
       }
       if (ready is! TorReady || ready.route.source != TorSource.embedded) {
         return const Err(KeyServerFailure(KeyServerFailureKind.unavailable));
       }
       final session = await _embedded.sessions.open();
-      if (!await _stillEndpoint(endpoint)) {
+      if (!await _stillEndpoint(endpoint, checkRoute: true)) {
         await session.close();
         return const Err(VaultContextChangedFailure());
       }
@@ -378,6 +375,18 @@ final class _Endpoint {
     required this.profile,
   });
 
+  // The fixture endpoint takes priority over the user's loopback proxy.
+  bool get usesExternalProxy =>
+      profile?.endpoint != null || settings.useTorProxy;
+
+  TorProxyEndpoint? get proxy =>
+      profile?.endpoint ??
+      (settings.useTorProxy
+          ? TorProxyEndpoint.tryParse(
+              '${InternetAddress.loopbackIPv4.address}:${settings.torProxyPort}',
+            )
+          : null);
+
   /// Only the verified default endpoint may inherit the frozen historical
   /// consent; a regtest or custom server starts without one.
   bool get inheritsHistoricalConsent =>
@@ -397,9 +406,12 @@ final class _RouteIdentity {
 
   static _RouteIdentity of(_Endpoint? endpoint) {
     if (endpoint == null) return const _RouteIdentity(_RouteKind.refused);
-    final proxy = endpoint.profile?.endpoint;
+    if (!endpoint.usesExternalProxy) {
+      return const _RouteIdentity(_RouteKind.engine);
+    }
+    final proxy = endpoint.proxy;
     return proxy == null
-        ? const _RouteIdentity(_RouteKind.engine)
+        ? const _RouteIdentity(_RouteKind.refused)
         : _RouteIdentity(_RouteKind.local, proxy);
   }
 
@@ -492,6 +504,7 @@ final class _RouteWatch {
   void _attach(_Endpoint? endpoint) {
     final identity = _RouteIdentity.of(endpoint);
     if (identity == _identity) return;
+    final previous = _identity;
     _identity = identity;
     _generation++;
     _transportSubscription?.cancel();
@@ -500,12 +513,17 @@ final class _RouteWatch {
       case _RouteKind.local:
         _listen(localStates());
       case _RouteKind.engine:
+        if (previous != null) add(const TorUninitialized());
         _listen(engineStates());
       case _RouteKind.refused:
         // No route state models a typed refusal, so the neutral non-ready
         // state is the only safe thing to publish: never the previous route's.
         add(const TorUninitialized());
     }
+  }
+
+  void useResolvedRoute(_Endpoint endpoint) {
+    if (!_closed) _attach(endpoint);
   }
 
   void _listen(Stream<TorConnectionState> states) {

@@ -6,6 +6,33 @@ import 'package:bull_ui/src/payments/payment_scenes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  for (final ownerCount in [12, 25]) {
+    for (final state in [
+      BullSetupOwnerState.inFlight,
+      BullSetupOwnerState.failed,
+    ]) {
+      testWidgets(
+        'app arch paints no owner callout ($ownerCount owners, ${state.name})',
+        (tester) async {
+          expect(_archLabels(ownerCount, state), isEmpty);
+        },
+      );
+    }
+  }
+
+  testWidgets('app arch keeps the global failure label and caption', (
+    tester,
+  ) async {
+    expect(
+      _archLabels(
+        25,
+        BullSetupOwnerState.failed,
+        failure: BullSetupArchFailure.centre,
+      ),
+      hasLength(2),
+    );
+  });
+
   testWidgets('setup geometry caches remain bounded across scene identities', (
     tester,
   ) async {
@@ -153,4 +180,41 @@ void main() {
       expect(debugSetupGeometry?.badge, initial.badge);
     }
   });
+}
+
+List<Rect>? _archLabels(
+  int ownerCount,
+  BullSetupOwnerState state, {
+  BullSetupArchFailure? failure,
+}) {
+  final scene = BullAppSetupScene(
+    owners: [
+      for (var i = 0; i < ownerCount; i++)
+        BullSetupOwner(
+          id: '$i',
+          label: 'Owner $i',
+          state: i == 0 ? state : BullSetupOwnerState.pending,
+        ),
+    ],
+    phases: const [],
+    failure: failure,
+    caption: 'Storage unavailable',
+  );
+  final recorder = PictureRecorder();
+  PaymentScenes().paint(
+    Canvas(recorder),
+    const Size(336, 696),
+    network: BullPaymentNetwork.appSetup,
+    phase: scene.fault ? BullPaymentPhase.failed : BullPaymentPhase.sending,
+    elapsed: 1,
+    time: 1,
+    roll: 0,
+    springRoll: 0,
+    palette: PaymentAnimationPalette.standard,
+    setup: scene,
+    stepCount: 1,
+    text: const PaymentSceneText(steps: ['Setup']),
+  );
+  recorder.endRecording().dispose();
+  return debugSetupGeometry?.labels;
 }

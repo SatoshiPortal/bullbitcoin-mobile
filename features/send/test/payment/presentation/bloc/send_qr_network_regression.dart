@@ -102,7 +102,14 @@ void registerSendQrNetworkRegression({
 
     Future<QrScannerWidget> openCamera(WidgetTester tester) async {
       await tester.tap(find.text('Scan'));
-      await tester.pumpAndSettle();
+      // The viewfinder keeps scheduling frames after the route opens.
+      await tester.pump();
+      // A new route can be offstage on its first frame.
+      final scanner = find.byType(QrScannerWidget, skipOffstage: false);
+      final route = ModalRoute.of(tester.element(scanner));
+      if (route == null) fail('Expected the scanner to be on a route');
+      await tester.pump();
+      await tester.pump(route.transitionDuration);
       return tester.widget<QrScannerWidget>(find.byType(QrScannerWidget));
     }
 
@@ -147,7 +154,7 @@ void registerSendQrNetworkRegression({
           Environment.regtest => regtest,
         };
         await tester.runAsync(() => cubit.onChangedText(valid));
-        await tester.pumpAndSettle();
+        await tester.pump();
         expect(cubit.state.paymentRequest, isNotNull);
         expect(cubit.state.failure, isNull);
         verifyNoProgression();
@@ -180,7 +187,7 @@ void registerSendQrNetworkRegression({
         final typed = cubit.state.paymentRequest;
         expect(typed, isA<Bip21PaymentRequest>());
         await tester.runAsync(() => cubit.onChangedText(''));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         await scan(tester, camera, cubit, raw);
 
@@ -216,7 +223,7 @@ void registerSendQrNetworkRegression({
         );
         final camera = await openCamera(tester);
         await tester.runAsync(() => cubit.onChangedText(mainnet));
-        await tester.pumpAndSettle();
+        await tester.pump();
         expect(cubit.state.paymentRequest, isNotNull);
         await tester.runAsync(() async {
           detectionStarted = Completer<void>();

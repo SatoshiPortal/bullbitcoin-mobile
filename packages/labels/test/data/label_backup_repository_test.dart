@@ -2,11 +2,11 @@ import 'package:labels/backup.dart';
 import 'package:labels/labels.dart';
 import 'package:labels/labels_table.dart';
 import 'package:labels/labels_table.drift.dart';
-import 'package:labels/frozen_utxos_table.drift.dart';
 import 'package:labels/src/data/label_backup_repository.dart';
 import 'package:labels/src/data/labels_database.dart';
 import 'package:labels/src/domain/wallet_freeze_port.dart';
-import 'package:drift/drift.dart' show InsertMode, Value;
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, InsertMode, QueryExecutor, QueryInterceptor, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -21,6 +21,18 @@ void main() {
   late LabelsDatabase db;
   late LabelBackupRepository adapter;
   late _FreezeStore freezes;
+  late _FreezeReads freezeReads;
+
+  Future<List<({String walletId, String txId, int vout})>> frozen() async => [
+    for (final row in await (db.select(
+      db.labelsTable,
+    )..where((row) => row.spendable.equals(false))).get())
+      (
+        walletId: row.origin,
+        txId: row.reference.substring(0, 64),
+        vout: int.parse(row.reference.substring(65)),
+      ),
+  ];
 
   final group = LabelBackupScope(
     groupId: 'group',
@@ -30,7 +42,8 @@ void main() {
   );
   final choices = MergeChoices({});
   setUp(() {
-    db = LabelsDatabase(NativeDatabase.memory());
+    freezeReads = _FreezeReads();
+    db = LabelsDatabase(NativeDatabase.memory().interceptWith(freezeReads));
     freezes = _FreezeStore(db);
     adapter = LabelBackupRepository(database: db, walletFreeze: freezes);
   });
@@ -48,7 +61,7 @@ void main() {
           label: text,
           reference: ref,
           type: type,
-          origin: Value(wallet),
+          origin: Value(wallet ?? ''),
         ),
       );
 
@@ -98,6 +111,120 @@ void main() {
     },
   );
 
+  test('a failed freeze read fails the capture', () async {
+    await db
+        .into(db.labelsTable)
+        .insert(
+          LabelsTableCompanion.insert(
+            label: 'rent',
+            reference: '$_tx:0',
+            type: LabelTypeColumn.output,
+            origin: const Value(_bitcoin),
+            spendable: const Value(false),
+          ),
+        );
+    // A textless flagged row is a freeze marker; this one cannot be parsed,
+    // so the store read fails instead of returning a partial freeze set.
+    await db
+        .into(db.labelsTable)
+        .insert(
+          LabelsTableCompanion.insert(
+            label: '',
+            reference: 'short',
+            type: LabelTypeColumn.output,
+            origin: const Value(_bitcoin),
+            spendable: const Value(false),
+          ),
+        );
+    expect(
+      await adapter.capture(group),
+      isA<Err<LabelsSnapshot, LabelFailure>>(),
+    );
+  });
+
+  test(
+    'reads stored freezes only once when restoring several outputs',
+    () async {
+      final thirdTx = '3' * 64;
+      await freezes.freeze([(walletId: _bitcoin, txId: _tx, vout: 0)]);
+      freezes.owned[_bitcoin] = {
+        (txId: _otherTx, vout: 0),
+        (txId: thirdTx, vout: 0),
+      };
+      final preview = await plan([
+        for (final tx in [_tx, _otherTx, thirdTx]) _freeze(_bitcoin, tx),
+      ]);
+
+      final report = _ok(await adapter.apply(group, preview, choices));
+
+      expect(report.freezes.values, List.filled(3, FreezeOutcome.applied));
+      expect(freezes.checked, [_bitcoin, _bitcoin]);
+      expect(freezeReads.count, 1);
+    },
+  );
+
+  test(
+    'a failed freeze read fails the restore before applying freezes',
+    () async {
+      freezes.owned[_bitcoin] = {
+        (txId: _tx, vout: 0),
+        (txId: _otherTx, vout: 0),
+      };
+      final preview = await plan([
+        _freeze(_bitcoin, _tx),
+        _freeze(_bitcoin, _otherTx),
+      ]);
+      freezeReads.fail = true;
+
+      expect(
+        await adapter.apply(group, preview, choices),
+        isA<Err<ApplyReport, LabelFailure>>(),
+      );
+      expect(freezes.checked, isEmpty);
+      expect(await frozen(), isEmpty);
+      expect(freezeReads.count, 1);
+    },
+  );
+
+  test('restores the same label for two origins', () async {
+    final restore = LabelBackupScope(
+      groupId: 'group',
+      bitcoinWalletIds: [_bitcoin, _other],
+      liquidWalletIds: const [],
+      allWalletIds: [_bitcoin, _other],
+    );
+    final snapshot = LabelsSnapshot(
+      records: [
+        for (final wallet in [_bitcoin, _other])
+          BackupLabelRecord(
+            chain: BackupLabelChain.bitcoin,
+            type: BackupLabelType.output,
+            ref: '$_tx:0',
+            label: 'rent',
+            walletId: wallet,
+          ),
+      ],
+      unattributedCount: 0,
+      skippedCount: 0,
+    );
+    final backup = _ok(await adapter.preview(restore, snapshot));
+    final first = _ok(await adapter.apply(restore, backup, choices));
+    expect(first.labelsApplied, 2);
+    expect(
+      (await db.select(db.labelsTable).get()).map(
+        (row) => (row.label, row.reference, row.origin),
+      ),
+      unorderedEquals([
+        ('rent', '$_tx:0', _bitcoin),
+        ('rent', '$_tx:0', _other),
+      ]),
+    );
+    // The same plan again finds both rows and writes nothing.
+    final replay = _ok(await adapter.apply(restore, backup, choices));
+    expect(replay.labelsApplied, 0);
+    expect(replay.labelsUnchanged, 2);
+    expect(await db.select(db.labelsTable).get(), hasLength(2));
+  });
   test('emits change hints for label and freeze writes', () async {
     await db.select(db.labelsTable).get();
     final labelChange = adapter.changes.first;
@@ -124,7 +251,7 @@ void main() {
     );
     expect(await db.select(db.labelsTable).get(), hasLength(1));
     expect(freezes.checked, isEmpty);
-    expect(await db.select(db.frozenUtxos).get(), isEmpty);
+    expect(await frozen(), isEmpty);
   });
 
   test('rejects reserved labels after sanitizing and leaves foreign SQL rows intact', () async {
@@ -136,14 +263,19 @@ void main() {
     ]);
 
     final report = _ok(await adapter.apply(group, preview, choices));
-    expect(report.labelsApplied, 0);
+    // The same text and reference under another attribution is a distinct
+    // row: the backup adds its own and leaves the foreign one untouched.
+    expect(report.labelsApplied, 1);
     expect(report.labelsRejected, {
       LabelRejection.reservedLabel: 1,
-      LabelRejection.notOwned: 2,
+      LabelRejection.notOwned: 1,
     });
-    final row = await db.select(db.labelsTable).getSingle();
-    expect(row.label, 'existing');
-    expect(row.origin, _other);
+    expect(
+      (await db.select(db.labelsTable).get()).map(
+        (row) => (row.label, row.origin),
+      ),
+      unorderedEquals([('existing', _other), ('existing', _bitcoin)]),
+    );
   });
 
   test(
@@ -165,7 +297,7 @@ void main() {
         foreign: FreezeOutcome.notOwned,
       });
       expect(freezes.checked, [_bitcoin]);
-      expect(await db.select(db.frozenUtxos).get(), isEmpty);
+      expect(await frozen(), isEmpty);
 
       freezes.owned[_bitcoin] = {(txId: _tx, vout: 0)};
       for (var count = 0; count < 2; count++) {
@@ -178,8 +310,13 @@ void main() {
         });
         freezes.owned.clear();
       }
-      expect(await db.select(db.labelsTable).get(), hasLength(1));
-      final row = await db.select(db.frozenUtxos).getSingle();
+      expect(
+        await (db.select(
+          db.labelsTable,
+        )..where((row) => row.spendable.isNull())).get(),
+        hasLength(1),
+      );
+      final row = (await frozen()).single;
       expect((row.walletId, row.txId, row.vout), (_bitcoin, _tx, 0));
     },
   );
@@ -201,8 +338,13 @@ void main() {
       FreezeRequest(walletId: _bitcoin, outpoint: '$_otherTx:0'):
           FreezeOutcome.applied,
     });
-    expect((await db.select(db.labelsTable).getSingle()).label, 'memo');
-    expect((await db.select(db.frozenUtxos).getSingle()).txId, _otherTx);
+    expect(
+      (await (db.select(
+        db.labelsTable,
+      )..where((row) => row.spendable.isNull())).getSingle()).label,
+      'memo',
+    );
+    expect(((await frozen()).single).txId, _otherTx);
   });
 
   // A withdrawn authorization:
@@ -269,7 +411,7 @@ void main() {
           await adapter.apply(scopeWith(() => allowed), preview, choices),
         );
         expect(report.freezes.values, [FreezeOutcome.failed]);
-        expect(await db.select(db.frozenUtxos).get(), isEmpty);
+        expect(await frozen(), isEmpty);
       },
     );
 
@@ -295,7 +437,7 @@ void main() {
         FreezeOutcome.applied,
         FreezeOutcome.failed,
       ]);
-      expect((await db.select(db.frozenUtxos).get()).map((r) => r.txId), [_tx]);
+      expect((await frozen()).map((r) => r.txId), [_tx]);
     });
   }
 
@@ -385,6 +527,25 @@ T _ok<T>(Result<T, LabelFailure> result) => switch (result) {
   Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
 };
 
+final class _FreezeReads extends QueryInterceptor {
+  int count = 0;
+  bool fail = false;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    if (statement.contains('FROM "labels" WHERE "spendable" = ?') &&
+        statement.contains('ORDER BY')) {
+      count++;
+      if (fail) throw const FormatException('Injected freeze read failure');
+    }
+    return executor.runSelect(statement, args);
+  }
+}
+
 final class _FreezeStore implements WalletFreezePort {
   final LabelsDatabase _db;
   final owned = <String, Set<({String txId, int vout})>>{};
@@ -403,12 +564,14 @@ final class _FreezeStore implements WalletFreezePort {
     for (final output in outputs) {
       if (output.txId == failTx) throw const FormatException('Unavailable');
       await _db
-          .into(_db.frozenUtxos)
+          .into(_db.labelsTable)
           .insert(
-            FrozenUtxosCompanion.insert(
-              walletId: output.walletId ?? '',
-              txId: output.txId,
-              vout: output.vout,
+            LabelsTableCompanion.insert(
+              label: '',
+              reference: '${output.txId}:${output.vout}',
+              type: LabelTypeColumn.output,
+              origin: Value(output.walletId ?? ''),
+              spendable: const Value(false),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -418,8 +581,14 @@ final class _FreezeStore implements WalletFreezePort {
   @override
   Future<List<({String walletId, String txId, int vout})>>
   getAllFrozen() async => [
-    for (final row in await _db.select(_db.frozenUtxos).get())
-      (walletId: row.walletId, txId: row.txId, vout: row.vout),
+    for (final row in await (_db.select(
+      _db.labelsTable,
+    )..where((row) => row.spendable.equals(false))).get())
+      (
+        walletId: row.origin,
+        txId: row.reference.substring(0, 64),
+        vout: int.parse(row.reference.substring(65)),
+      ),
   ];
 
   @override

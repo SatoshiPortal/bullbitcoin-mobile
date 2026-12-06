@@ -7,7 +7,7 @@ import 'package:labels/src/domain/primitive/label_type.dart';
 
 class LabelRowMapper {
   static LabelsTableCompanion newLabelEntityToCompanion(NewLabel newLabel) {
-    final type = _labelTypeToColumnType(newLabel.type);
+    final type = columnTypeOf(newLabel.type);
 
     final id = newLabel.id;
     return LabelsTableCompanion(
@@ -15,7 +15,7 @@ class LabelRowMapper {
       label: Value(newLabel.label),
       reference: Value(newLabel.reference),
       type: Value(type),
-      origin: Value(newLabel.origin),
+      origin: Value(newLabel.origin ?? ''),
     );
   }
 
@@ -34,11 +34,13 @@ class LabelRowMapper {
       type: type,
       label: row.label,
       reference: row.reference,
-      origin: row.origin,
+      // The column stores an unattributed origin as the empty string so the
+      // unique key deduplicates it; the public entity exposes it as absent.
+      origin: row.origin.isEmpty ? null : row.origin,
     );
   }
 
-  static LabelTypeColumn _labelTypeToColumnType(LabelType type) {
+  static LabelTypeColumn columnTypeOf(LabelType type) {
     return switch (type) {
       LabelType.extendedPublicKey => LabelTypeColumn.xpub,
       LabelType.transaction => LabelTypeColumn.tx,

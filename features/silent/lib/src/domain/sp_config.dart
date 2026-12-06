@@ -54,7 +54,8 @@ abstract class SpConfig {
           blindbitUrl: 'https://blindbit-testnet.bullbitcoin.com',
           electrumUrl: 'ssl://electrum-testnet.bullbitcoin.com:50002',
         ),
-        // Regtest URLs come from the running infra at runtime, not from here.
+        // Regtest URLs come from the build-selected stack at runtime, not from
+        // here.
         BitcoinNetwork.regtest => null,
       };
 

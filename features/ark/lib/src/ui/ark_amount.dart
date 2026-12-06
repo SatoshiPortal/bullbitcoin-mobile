@@ -36,7 +36,12 @@ String formatArkObservedSats(
 /// A display equivalent from the host's network-scoped price observation.
 /// [amount] in the observed fiat currency, or null while the price is
 /// unknown, amounts are hidden, or the value cannot be computed.
-String? arkFiatText(BuildContext context, Sats amount, BitcoinPrice? price) {
+String? arkFiatText(
+  BuildContext context,
+  Sats amount,
+  BitcoinPrice? price, {
+  bool approximate = false,
+}) {
   if (price == null || !arkAmountsVisible(context)) return null;
   final value = price.fiatValueOf(amount.value);
   if (!value.isFinite) return null;
@@ -44,7 +49,8 @@ String? arkFiatText(BuildContext context, Sats amount, BitcoinPrice? price) {
     '#,##0.00',
     Localizations.localeOf(context).toString(),
   ).format(value);
-  return context.loc.fiatAmount(formatted, price.currency.code);
+  final fiat = context.loc.fiatAmount(formatted, price.currency.code);
+  return approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
 }
 
 class ArkFiatAmount extends StatelessWidget {
@@ -69,9 +75,8 @@ class ArkFiatAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fiat = arkFiatText(context, amount, price);
-    if (fiat == null) return const SizedBox.shrink();
-    final text = approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
+    final text = arkFiatText(context, amount, price, approximate: approximate);
+    if (text == null) return const SizedBox.shrink();
     final foreground = color ?? context.bull.textMuted;
     if (!chip) {
       return BullText(

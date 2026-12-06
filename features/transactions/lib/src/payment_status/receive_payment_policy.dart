@@ -11,6 +11,7 @@ BullPaymentProgress receiveOnchainProgress({
 }) => BullPaymentProgress(
   steps: steps,
   completed: confirmed ? 1 : 0,
+  sentStep: 0,
   currentState: confirmed
       ? BullPaymentStepState.active
       : BullPaymentStepState.broadcast,

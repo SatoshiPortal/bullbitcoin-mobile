@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../freeze_authority.dart' show NativeFreezeLockStore;
 import '../store_identity.dart';
 
 import 'package:rust_bindings/bdk.dart' as bdk;
@@ -109,7 +110,8 @@ final class SdkWriteSessions implements NativeWriteSessions {
   }
 }
 
-final class _BitcoinSession implements NativeWriteSession {
+final class _BitcoinSession
+    implements NativeWriteSession, NativeFreezeLockStore {
   final BdkWalletStoreDatasource _store;
   Set<int>? _unused;
 
@@ -166,6 +168,21 @@ final class _BitcoinSession implements NativeWriteSession {
   }
 
   @override
+  Set<Outpoint> lockedOutpoints() => _store.lockedOutpoints();
+
+  @override
+  Set<Outpoint> ownedOutputs() => _store.ownedOutputs();
+
+  @override
+  void lock(Outpoint outpoint) => _store.lock(outpoint);
+
+  @override
+  void unlock(Outpoint outpoint) => _store.unlock(outpoint);
+
+  @override
+  bool persist() => _store.persist();
+
+  @override
   void close() => _store.close();
 }
 
@@ -219,6 +236,13 @@ extension NativeWriteSessionIdentity on NativeWriteSession {
       keychain: bdk.KeychainKind.external_,
     ),
     _LiquidSession() => await firstUnusedIndex(),
+    _ => null,
+  };
+
+  /// The native user-freeze locks of a Bitcoin store; null for Liquid and for
+  /// a test session without a native store.
+  NativeFreezeLockStore? get freezeLocks => switch (this) {
+    final _BitcoinSession session => session,
     _ => null,
   };
 

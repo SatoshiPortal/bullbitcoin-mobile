@@ -139,6 +139,9 @@ class _History extends Fake implements bdk.Wallet {
   List<bdk.LocalOutput> listUnspent() => const [];
 
   @override
+  List<bdk.OutPoint> listLockedOutpoints() => const [];
+
+  @override
   int nextDerivationIndex({required bdk.KeychainKind keychain}) => 0;
 
   @override

@@ -609,5 +609,6 @@
   "recoverbullTorReady": "พร้อม",
   "recoverbullDiscardPendingBackup": "ยกเลิกและเริ่มใหม่",
   "recoverbullRecoveryIncompleteTitle": "ยังไม่ได้สร้างกระเป๋าเงิน",
-  "recoverbullRecoveryIncompleteDescription": "นำเข้าข้อมูลสำรองแล้ว แต่สร้างกระเป๋าเงินไม่สำเร็จ ลองอีกครั้งเพื่อกู้คืนให้เสร็จ"
+  "recoverbullRecoveryIncompleteDescription": "นำเข้าข้อมูลสำรองแล้ว แต่สร้างกระเป๋าเงินไม่สำเร็จ ลองอีกครั้งเพื่อกู้คืนให้เสร็จ",
+  "recoverbullServerStep": "เซิร์ฟเวอร์"
 }

@@ -174,5 +174,6 @@
   "recoverbullTorReady": "Պատրաստ է",
   "recoverbullDiscardPendingBackup": "Չեղարկել և սկսել նորից",
   "recoverbullRecoveryIncompleteTitle": "Դրամապանակները դեռ ստեղծված չեն",
-  "recoverbullRecoveryIncompleteDescription": "Ձեր պահուստը ներմուծվեց, բայց դրա դրամապանակները չստեղծվեցին։ Կրկին փորձեք՝ վերականգնումն ավարտելու համար։"
+  "recoverbullRecoveryIncompleteDescription": "Ձեր պահուստը ներմուծվեց, բայց դրա դրամապանակները չստեղծվեցին։ Կրկին փորձեք՝ վերականգնումն ավարտելու համար։",
+  "recoverbullServerStep": "Սերվեր"
 }

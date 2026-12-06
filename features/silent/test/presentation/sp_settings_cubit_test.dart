@@ -109,7 +109,11 @@ void main() {
       loadSpBackendConfigUsecase: LoadSpBackendConfigUsecase(
         configRepository: configRepo,
       ),
-      getSpBackendDefaultsUsecase: GetSpBackendDefaultsUsecase(probe: probe),
+      // No build define decides what this test sees.
+      getSpBackendDefaultsUsecase: GetSpBackendDefaultsUsecase(
+        probe: probe,
+        resolveRegtestProfile: () => null,
+      ),
     );
   }
 
@@ -217,8 +221,10 @@ void main() {
           loadSpBackendConfigUsecase: LoadSpBackendConfigUsecase(
             configRepository: configRepo,
           ),
+          // No build define decides what this test sees.
           getSpBackendDefaultsUsecase: GetSpBackendDefaultsUsecase(
             probe: probe,
+            resolveRegtestProfile: () => null,
           ),
         );
 

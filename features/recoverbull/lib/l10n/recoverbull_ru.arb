@@ -279,5 +279,6 @@
   "recoverbullTorReady": "Готово",
   "recoverbullDiscardPendingBackup": "Отменить и начать заново",
   "recoverbullRecoveryIncompleteTitle": "Кошельки ещё не созданы",
-  "recoverbullRecoveryIncompleteDescription": "Резервная копия импортирована, но кошельки создать не удалось. Повторите, чтобы завершить восстановление."
+  "recoverbullRecoveryIncompleteDescription": "Резервная копия импортирована, но кошельки создать не удалось. Повторите, чтобы завершить восстановление.",
+  "recoverbullServerStep": "Сервер"
 }

@@ -97,6 +97,22 @@ final class _Bitcoin implements NativeBitcoinSpend {
   Set<Outpoint> unspent() => natives.coins.toSet();
 
   @override
+  Set<Outpoint> lockedOutpoints() => {...natives.locked};
+
+  @override
+  Set<Outpoint> ownedOutputs() => {
+    ...natives.coins,
+    ...?natives.original,
+    ...natives.bumpInputs,
+  };
+
+  @override
+  void lock(Outpoint outpoint) => natives.locked.add(outpoint);
+
+  @override
+  void unlock(Outpoint outpoint) => natives.locked.remove(outpoint);
+
+  @override
   List<Outpoint>? transactionInputs(String txid) => natives.original;
 
   @override
@@ -107,7 +123,9 @@ final class _Bitcoin implements NativeBitcoinSpend {
         request.selected ??
         [
           for (final coin in natives.coins)
-            if (natives.ignoreExclusions || !excluded.contains(coin)) coin,
+            if (natives.ignoreExclusions ||
+                (!excluded.contains(coin) && !natives.locked.contains(coin)))
+              coin,
         ].take(1).toList();
     return BuiltTransaction(
       natives.encode?.call(inputs) ?? 'psbt-${natives.builds}',
@@ -198,6 +216,9 @@ final class _Liquid implements NativeLiquidSpend {
 
 final class _Natives implements NativeSpendSessions {
   List<Outpoint> coins = [];
+
+  /// The user-freeze locks of the wallet's native store.
+  final Set<Outpoint> locked = {};
   String Function(List<Outpoint>)? encode;
   List<Outpoint>? effectiveInputs;
   List<Outpoint>? original;
@@ -509,9 +530,10 @@ void main() {
       () async {
         natives.persistWrites = true;
         funding.beforeReserve = () async {
-          expect((natives.persisted, natives.closed), (1, 1));
+          // The lock reconcile, before the queue, is a command of its own.
+          expect((natives.persisted, natives.closed), (2, 2));
           expect(revisions.record(bitcoin.key)?.intent, isNull);
-          expect(revisions.record(bitcoin.key)?.state.stamp.revision, 2);
+          expect(revisions.record(bitcoin.key)?.state.stamp.revision, 3);
           expect(
             WriterLock.acquire(dir.path, bitcoin.key),
             isA<Err<WriterLock, SyncFailure>>(),
@@ -640,9 +662,10 @@ void main() {
             ),
           ),
         );
+        final opensAfterBroadcast = natives.opened;
         final failure = err(await prepare()) as SyncSpendBlockedFailure;
         expect(failure.status, BitcoinSpendStatus.pending);
-        expect(natives.opened, 0);
+        expect(natives.opened, opensAfterBroadcast);
         expect(funding.calls, 0);
       },
     );
@@ -1065,11 +1088,15 @@ void main() {
       final key = bitcoin.key;
       ok(await stores.freezes.freeze([FrozenOutpoint(_a, origin: 'x')]));
       natives.ignoreExclusions = true;
+      final before = (natives.persisted, natives.closed);
       final failure = err(
         await stores.spend.build(key, generation(key), pay()),
       );
       expect((failure as SyncProtectedInputsFailure).frozen, {_a});
-      expect((natives.persisted, natives.closed), (1, 1));
+      expect(
+        (natives.persisted, natives.closed),
+        (before.$1 + 1, before.$2 + 1),
+      );
     });
 
     test('another session\'s reservation is avoided and refused; its owner '

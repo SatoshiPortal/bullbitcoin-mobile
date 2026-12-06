@@ -1,18 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
-import '../theme/bull_tokens.dart';
-import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
 import 'payment_scenes.dart';
 
-/// Segmented rail of a payment's real steps with its textual state: one
-/// segment per status (passed white, current pulsing white, broadcast orange,
-/// held grey, final green,
-/// pending hollow grey, failed red and taller), "Step n of m · label" and the
-/// number of steps left. Announced as one live region; static under reduced
-/// motion.
+/// One segment per observed status; the step name and count remain in a spoken live region.
+/// Held steps are dashed; refunds are neutral rather than red.
 class BullPaymentStepRail extends StatefulWidget {
   final BullPaymentProgress progress;
   final BullPaymentNetwork network;
@@ -66,12 +62,25 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     return current ?? widget.progress.total - 1;
   }
 
+  int get _visualCurrent {
+    final progress = widget.progress;
+    final sent = progress.sentStep;
+    if (widget.phase == BullPaymentPhase.sending &&
+        sent != null &&
+        progress.current == sent &&
+        progress.hasReachedSent) {
+      return sent + 1;
+    }
+    return progress.completed;
+  }
+
   bool get _pulsing =>
       !widget.reduced &&
       widget.progress.setup == null &&
       _failedIndex == null &&
       widget.phase != BullPaymentPhase.success &&
-      !widget.progress.isComplete;
+      _visualCurrent < widget.progress.total &&
+      widget.progress.currentState != BullPaymentStepState.held;
 
   void _syncPulse() {
     if (_pulsing) {
@@ -95,13 +104,11 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     final l10n = BullUiLocalizations.of(context);
     final failed = _failedIndex;
     final success = widget.phase == BullPaymentPhase.success;
+    final visualCurrent = _visualCurrent;
+    // Lighting the next segment does not mean the chain has reached it.
     final shown = success
         ? progress.total - 1
         : failed ?? progress.current ?? progress.total - 1;
-    final broadcast =
-        failed == null &&
-        !success &&
-        progress.currentState == BullPaymentStepState.broadcast;
     final label = progress.steps[shown];
     final stepText = progress.setup != null && failed != null
         ? label
@@ -117,57 +124,28 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
                 : (progress.total - 1 - shown).clamp(1, progress.total),
           )
         : null;
-    final type = context.bullType;
     return Semantics(
       container: true,
       liveRegion: true,
       label: leftText == null ? stepText : '$stepText. $leftText',
       child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+        child: AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, _) => Row(
             children: [
-              AnimatedBuilder(
-                animation: _pulse,
-                builder: (context, _) => Row(
-                  children: [
-                    for (var i = 0; i < progress.total; i++)
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            right: i == progress.total - 1 ? 0 : 4,
-                          ),
-                          child: SizedBox(
-                            height: 12,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: _segment(i, failed, palette),
-                            ),
-                          ),
-                        ),
+              for (var i = 0; i < progress.total; i++)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      right: i == progress.total - 1 ? 0 : 4,
+                    ),
+                    child: SizedBox(
+                      height: 12,
+                      child: Center(
+                        child: _segment(i, visualCurrent, failed, palette),
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: BullSpacing.xs),
-              Text(
-                stepText,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: type.label.copyWith(
-                  color: broadcast
-                      ? palette.broadcast
-                      : success
-                      ? palette.success
-                      : palette.foreground,
-                ),
-              ),
-              if (leftText != null)
-                Text(
-                  leftText,
-                  style: type.caption.copyWith(color: palette.gray),
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -176,11 +154,9 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     );
   }
 
-  Widget _segment(int i, int? failed, PaymentAnimationPalette p) {
+  Widget _segment(int i, int current, int? failed, PaymentAnimationPalette p) {
     final progress = widget.progress;
     if (i == failed) {
-      // A refund is never a loss: grey while it can be broadcast, white once
-      // the funds are back. Only a stop without a refund is red.
       return switch (progress.refund) {
         BullPaymentRefund.available => Container(height: 6, color: p.gray),
         BullPaymentRefund.done => Container(height: 6, color: p.foreground),
@@ -188,32 +164,22 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
       };
     }
     if (i == progress.skippedAt) {
-      // Bypassed without failing: grey and filled, neither done nor red.
       return Container(height: 4, color: p.gray.withValues(alpha: .55));
     }
     if (failed != null && i > failed) return _pending(p);
-    if (widget.phase == BullPaymentPhase.success) {
-      return Container(
-        height: i == progress.total - 1 ? 6 : 4,
-        color: i == progress.total - 1 ? p.success : p.foreground,
-      );
+    if (widget.phase == BullPaymentPhase.success || i < current) {
+      return Container(height: 6, color: p.success);
     }
-    if (i < progress.completed) {
-      return Container(height: 4, color: p.foreground);
-    }
-    if (i == progress.completed) {
+    if (i == current) {
       final alpha = widget.reduced ? 1.0 : .45 + .55 * _pulse.value;
       return switch (progress.currentState) {
-        BullPaymentStepState.active => Container(
+        BullPaymentStepState.active || BullPaymentStepState.broadcast =>
+          Container(height: 6, color: p.foreground.withValues(alpha: alpha)),
+        BullPaymentStepState.held => SizedBox(
           height: 6,
-          color: p.foreground.withValues(alpha: alpha),
+          width: double.infinity,
+          child: CustomPaint(painter: _HeldRailSegment(p.gray)),
         ),
-        BullPaymentStepState.broadcast => Container(
-          height: 6,
-          color: p.broadcast.withValues(alpha: alpha),
-        ),
-        // Uncertain or waiting: steady grey, neither progress nor failure.
-        BullPaymentStepState.held => Container(height: 6, color: p.gray),
       };
     }
     return _pending(p);
@@ -225,4 +191,25 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
       border: Border.all(color: p.gray.withValues(alpha: .7)),
     ),
   );
+}
+
+class _HeldRailSegment extends CustomPainter {
+  final Color color;
+
+  const _HeldRailSegment(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var x = 0.0; x < size.width; x += 8) {
+      canvas.drawRect(
+        Rect.fromLTWH(x, 0, math.min(4, size.width - x), size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HeldRailSegment oldDelegate) =>
+      oldDelegate.color != color;
 }

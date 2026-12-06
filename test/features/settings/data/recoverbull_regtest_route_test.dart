@@ -501,10 +501,85 @@ void main() {
       return controller;
     }
 
+    for (final environment in [
+      Environment.mainnet,
+      Environment.testnet,
+      Environment.regtest,
+    ]) {
+      test(
+        '$environment configured proxy ignores unrelated embedded observations',
+        () async {
+          selected = _selected(environment);
+          final engine = engineStates();
+          when(() => embedded.states).thenAnswer((_) => engine.stream);
+          when(() => embedded.mode).thenReturn(TorTransportMode.automatic);
+          final pending = Completer<TorConnectionState>();
+          when(() => external.verify(any())).thenAnswer((_) => pending.future);
+          final value = adapter(regtestHosted: _hosted);
+          final states = <TorConnectionState>[];
+          final subscription = value.watch().listen(states.add);
+          addTearDown(subscription.cancel);
+          await pumpEventQueue();
+          final attempt = value.open();
+          await pumpEventQueue();
+          engine
+            ..add(const TorConnecting(source: .embedded, transport: .snowflake))
+            ..add(
+              const TorUnavailable(
+                source: .embedded,
+                failure: TorStorageFailure(),
+              ),
+            );
+          await pumpEventQueue();
+          pending.complete(
+            _ready(TorProxyEndpoint(host: '127.0.0.1', port: 9151)),
+          );
+          expect(
+            await attempt,
+            isA<Ok<RecoverBullRoute, RecoverBullFailure>>(),
+          );
+          await pumpEventQueue();
+
+          expect(states.map((state) => state.source), [
+            null,
+            TorSource.external,
+            TorSource.external,
+          ]);
+          expect(states[1], isA<TorConnecting>());
+          expect(states.last, isA<TorReady>());
+          expect(value.snowflakeAvailable, isFalse);
+          verifyNever(() => embedded.states);
+        },
+      );
+    }
+
+    for (final mode in TorTransportMode.values) {
+      test(
+        'embedded $mode still relays its engine when no proxy is configured',
+        () async {
+          selected = _selected(Environment.regtest, useProxy: false);
+          final engine = engineStates();
+          when(() => embedded.states).thenAnswer((_) => engine.stream);
+          when(() => embedded.mode).thenReturn(mode);
+          final value = adapter(regtestHosted: _hosted);
+          final states = <TorConnectionState>[];
+          final subscription = value.watch().listen(states.add);
+          addTearDown(subscription.cancel);
+          await pumpEventQueue();
+          const state = TorConnecting(source: .embedded, transport: .snowflake);
+          engine.add(state);
+          await pumpEventQueue();
+          expect(states, [same(state)]);
+          expect(value.snowflakeAvailable, mode == TorTransportMode.automatic);
+          verifyNever(() => external.verify(any()));
+        },
+      );
+    }
+
     test(
       'production to local regtest leaves the engine readiness behind',
       () async {
-        selected = _selected(Environment.mainnet);
+        selected = _selected(Environment.mainnet, useProxy: false);
         final engine = engineStates();
         when(() => embedded.states).thenAnswer((_) => engine.stream);
         final environment = environmentChanges();
@@ -605,7 +680,7 @@ void main() {
       expect(states.whereType<TorReady>(), hasLength(1), reason: 'local ready');
       states.clear();
 
-      selected = _selected(Environment.testnet);
+      selected = _selected(Environment.testnet, useProxy: false);
       environment.add(const Ok(Environment.testnet));
       await pumpEventQueue();
 
@@ -615,12 +690,43 @@ void main() {
       engine.add(engineReady);
       await pumpEventQueue();
       expect(states, [
+        isA<TorUninitialized>(),
         same(engineReady),
       ], reason: 'production watches Tor again');
       verify(() => external.verify(any())).called(1);
       verifyNever(() => embedded.ensureReady());
       verifyNever(() => embedded.sessions);
     });
+
+    test(
+      'retry reselects the proxy after a preference change on the same network',
+      () async {
+        selected = _selected(Environment.mainnet, useProxy: false);
+        final engine = engineStates();
+        when(() => embedded.states).thenAnswer((_) => engine.stream);
+        final value = adapter();
+        final states = <TorConnectionState>[];
+        final subscription = value.watch().listen(states.add);
+        addTearDown(subscription.cancel);
+        await pumpEventQueue();
+        engine.add(embeddedReady());
+        await pumpEventQueue();
+        expect(states.single.source, TorSource.embedded);
+
+        selected = _selected(Environment.mainnet);
+        expect(
+          await value.open(),
+          isA<Ok<RecoverBullRoute, RecoverBullFailure>>(),
+        );
+        engine.add(embeddedReady());
+        await pumpEventQueue();
+        expect(states.skip(1).map((state) => state.source), [
+          null,
+          TorSource.external,
+          TorSource.external,
+        ]);
+      },
+    );
   });
 
   for (final production in [Environment.mainnet, Environment.testnet]) {
