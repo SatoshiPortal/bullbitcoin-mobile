@@ -150,6 +150,11 @@ void main() {
       ),
       reason: 'the wallet must follow the attempt that is still running',
     );
+    expect(
+      logs.fine,
+      contains('Embedded Tor Snowflake proxy listening on port 7'),
+      reason: 'an exported log must show whether the proxy started at all',
+    );
   });
 }
 

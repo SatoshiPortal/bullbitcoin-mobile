@@ -403,6 +403,10 @@ final class OnionTorBackend implements EmbeddedTorPort {
   /// a newer attempt that already acquired it.
   Future<int> _acquireSnowflake(int generation) async {
     final port = await _startSnowflake();
+    // Without this line an exported support log cannot tell a Snowflake
+    // listener that never started from one that started and then never
+    // reached the Tor network. The port is loopback-only.
+    _log.fine('Embedded Tor Snowflake proxy listening on port $port');
     final owner = _snowflakeOwner;
     if (owner == null || owner < generation) _snowflakeOwner = generation;
     return port;
