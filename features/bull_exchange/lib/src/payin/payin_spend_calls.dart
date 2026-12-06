@@ -36,9 +36,10 @@ typedef PayinWalletServices = ({
 /// Unfrozen candidates for a wallet this device signs for. A stale list may
 /// populate the picker; spend preview and preparation check the inputs again.
 Future<List<Coin>?> Function(String walletId) walletCoinsOf(
-  WalletInventory inventory,
-  Future<Result<Wallet, SyncFailure>> Function(WalletKey) loadWallet,
-) => (walletId) async {
+  WalletInventory inventory, {
+  required Future<Result<Wallet, SyncFailure>> Function(WalletKey) openWallet,
+  required Future<Result<Wallet, SyncFailure>> Function(WalletKey) loadWallet,
+}) => (walletId) async {
   switch (await inventory.readWallet(walletId)) {
     case Ok(
           value: WalletRegistration(
@@ -49,6 +50,15 @@ Future<List<Coin>?> Function(String walletId) walletCoinsOf(
         )
         when id == walletId:
       final key = WalletKey(id: id, network: network);
+      switch (await openWallet(key)) {
+        case Ok(:final value) when value.key == key:
+          if (value.snapshot?.coins case final partition?) {
+            return partition.spendable.toList(growable: false);
+          }
+        case Ok() || Err():
+          return null;
+      }
+      // No usable publication yet: explicitly hydrate or retry the policy.
       switch (await loadWallet(key)) {
         case Ok(:final value) when value.key == key:
           return value.snapshot?.coins?.spendable.toList(growable: false);
