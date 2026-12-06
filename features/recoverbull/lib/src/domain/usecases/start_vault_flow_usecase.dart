@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 
 import '../entities/recoverbull_flow.dart';
 import '../entities/vault_context.dart';
 import '../recoverbull_environment_port.dart';
 import '../recoverbull_failure.dart';
+import '../recoverbull_route_port.dart';
 import '../recoverbull_wallet_port.dart';
 
 final class VaultFlowContext {
@@ -16,9 +20,15 @@ final class VaultFlowContext {
 final class StartVaultFlowUsecase {
   final RecoverBullWalletPort _wallets;
   final RecoverBullEnvironmentPort _environment;
-  const StartVaultFlowUsecase(this._wallets, this._environment);
+  final WarmableRecoverBullRoutePort? _warmup;
+
+  const StartVaultFlowUsecase(this._wallets, this._environment, {this._warmup});
 
   Future<VaultFlowContext> execute(RecoverBullFlow flow) async {
+    final warmup = _warmup;
+    if (warmup != null && flow != RecoverBullFlow.settings) {
+      unawaited(_warmRoute(warmup));
+    }
     final network = await _environment.currentNetwork();
     final wallet = switch (flow) {
       RecoverBullFlow.secureVault ||
@@ -26,6 +36,15 @@ final class StartVaultFlowUsecase {
       _ => const Ok<VaultContext?, RecoverBullFailure>(null),
     };
     return VaultFlowContext(wallet, network);
+  }
+
+  Future<void> _warmRoute(WarmableRecoverBullRoutePort route) async {
+    try {
+      await route.warmUp();
+    } on Object {
+      // Speculative readiness must not fail the flow or its later probe.
+      log.warning('recoverbull.route.warmup.failed');
+    }
   }
 }
 
