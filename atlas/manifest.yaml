@@ -1061,7 +1061,7 @@ entries:
     name: null
     path: null
     source: 'features/onboarding/lib/src/onboarding_feature.dart:113'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Provides the OnboardingBloc to every onboarding route.'
   - id: 'shell-onboarding-flow'
     flow: 'shell'
@@ -1070,7 +1070,7 @@ entries:
     name: null
     path: null
     source: 'features/onboarding/lib/src/onboarding_feature.dart:125'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Owns the onboarding navigator key and nests /onboarding/splash, /onboarding/recover-options and /onboarding/recover-from-physical.'
   - id: 'shell-receive'
     flow: 'shell'
@@ -1079,7 +1079,7 @@ entries:
     name: null
     path: null
     source: 'features/receive/lib/src/ui/receive_router.dart:159'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Hosts /receive/bitcoin, /receive/lightning (with its qr and amount children) and /receive/liquid.'
   - id: 'shell-broadcast'
     flow: 'shell'
@@ -1088,7 +1088,7 @@ entries:
     name: null
     path: null
     source: 'features/send/lib/src/broadcast_signed_tx/router.dart:48'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Hosts /broadcast-signed-tx and its scan-qr and scan-nfc children.'
   - id: 'shell-silent-payments'
     flow: 'shell'
@@ -1097,7 +1097,7 @@ entries:
     name: null
     path: null
     source: 'features/silent/lib/src/ui/sp_router.dart:109'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Hosts /sp-setup and the seven /sp-* session routes.'
   - id: 'shell-import-mnemonic'
     flow: 'shell'
@@ -1106,7 +1106,7 @@ entries:
     name: null
     path: null
     source: 'features/wallet_import/lib/src/ui/mnemonic/mnemonic_routes.dart:23'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Hosts /import-mnemonic-home and /select-script-type.'
   - id: 'shell-import-watch-only'
     flow: 'shell'
@@ -1115,7 +1115,7 @@ entries:
     name: null
     path: null
     source: 'features/wallet_import/lib/src/ui/watch_only/watch_only_routes.dart:14'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Hosts /import-watch-only and /import-watch-only-scanner.'
   - id: 'shell-root-tabs'
     flow: 'shell'
@@ -1124,5 +1124,5 @@ entries:
     name: null
     path: null
     source: 'lib/router.dart:439'
-    status: 'covered'
+    status: 'placeholder'
     note: 'Hosts the wallet home and exchange dashboard tabs, the shared app bar and the back-to-home pop.'
