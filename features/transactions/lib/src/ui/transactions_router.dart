@@ -96,9 +96,12 @@ class TransactionsRouter {
       path: TransactionsRoute.payjoinTransactionDetailsByTxId.path,
       builder: (context, state) {
         final txId = state.pathParameters['txId'];
-        if (txId == null) return const SizedBox.shrink();
+        final walletId = state.uri.queryParameters['walletId'];
+        if (txId == null || walletId == null) return const SizedBox.shrink();
         return _details(
-          () => locator<TransactionDetailsCubit>()..initByPayjoinTxId(txId),
+          () =>
+              locator<TransactionDetailsCubit>()
+                ..initByPayjoinTxId(txId, walletId: walletId),
         );
       },
     ),

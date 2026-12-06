@@ -1456,7 +1456,7 @@ void main() {
     test('refresh retries a failed init by Payjoin transaction id', () async {
       final payjoin = _sender(status: PayjoinStatus.requested);
       var attempts = 0;
-      when(() => getPayjoinByTxId.execute('payjoin-txid'))
+      when(() => getPayjoinByTxId.execute('payjoin-txid', walletId: 'w1'))
           .thenAnswer((_) async {
             if (attempts++ == 0) {
               return const Err<PayjoinSession, TransactionFailure>(
@@ -1476,13 +1476,14 @@ void main() {
 
       final cubit = buildCubit();
       addTearDown(cubit.close);
-      await cubit.initByPayjoinTxId('payjoin-txid');
+      await cubit.initByPayjoinTxId('payjoin-txid', walletId: 'w1');
 
       expect(cubit.state.failure, isNotNull);
 
       await cubit.refresh();
 
-      verify(() => getPayjoinByTxId.execute('payjoin-txid')).called(2);
+      verify(() => getPayjoinByTxId.execute('payjoin-txid', walletId: 'w1'))
+          .called(2);
       expect(cubit.state.failure, isNull);
       expect(cubit.state.payjoin, payjoin);
     });

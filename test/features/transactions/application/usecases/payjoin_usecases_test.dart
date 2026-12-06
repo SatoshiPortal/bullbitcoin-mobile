@@ -74,13 +74,14 @@ void main() {
   });
 
   group('GetPayjoinByTxIdUsecase', () {
-    test('returns the first matching session', () async {
+    test('returns the matching sender session', () async {
       final session = _session();
       when(() => sessions.byTransactionId('tx-1')).thenAnswer(
         (_) async => Ok<List<PayjoinSession>, PayjoinFailure>([session]),
       );
 
-      final result = await GetPayjoinByTxIdUsecase(sessions).execute('tx-1');
+      final result = await GetPayjoinByTxIdUsecase(sessions)
+          .execute('tx-1', walletId: session.walletId);
 
       expect((result as bb.Ok).value, session);
     });
@@ -90,7 +91,8 @@ void main() {
         (_) async => const Ok<List<PayjoinSession>, PayjoinFailure>([]),
       );
 
-      final result = await GetPayjoinByTxIdUsecase(sessions).execute('tx-1');
+      final result = await GetPayjoinByTxIdUsecase(sessions)
+          .execute('tx-1', walletId: 'w1');
 
       expect((result as bb.Err).failure, isA<TransactionNotFoundFailure>());
     });
@@ -102,7 +104,8 @@ void main() {
         ),
       );
 
-      final result = await GetPayjoinByTxIdUsecase(sessions).execute('tx-1');
+      final result = await GetPayjoinByTxIdUsecase(sessions)
+          .execute('tx-1', walletId: 'w1');
 
       final failure = (result as bb.Err).failure as TransactionFailure;
       expect(failure, isA<TransactionUnexpectedFailure>());

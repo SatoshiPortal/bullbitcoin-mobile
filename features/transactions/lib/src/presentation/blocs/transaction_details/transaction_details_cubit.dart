@@ -766,9 +766,12 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     emit(state.copyWith(payjoinReceiveMinimumSat: minimum));
   }
 
-  Future<void> initByPayjoinTxId(String txId) async {
-    _reload ??= () => initByPayjoinTxId(txId);
-    switch (await _getPayjoinByTxIdUsecase.execute(txId)) {
+  Future<void> initByPayjoinTxId(
+    String txId, {
+    required String walletId,
+  }) async {
+    _reload ??= () => initByPayjoinTxId(txId, walletId: walletId);
+    switch (await _getPayjoinByTxIdUsecase.execute(txId, walletId: walletId)) {
       case Ok(:final value):
         await initByPayjoinId(value.id);
         return;

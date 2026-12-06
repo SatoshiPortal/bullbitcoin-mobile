@@ -10,16 +10,24 @@ class GetPayjoinByTxIdUsecase {
 
   @useResult
   Future<Result<PayjoinSession, TransactionFailure>> execute(
-    String transactionId,
-  ) async {
-    return switch (await _sessions.byTransactionId(transactionId)) {
-      Ok(value: [final session, ...]) => Ok(session),
-      Ok() => const Err(TransactionNotFoundFailure('payjoin not found')),
-      Err(:final failure) => Err(
-        TransactionUnexpectedFailure(
-          'byTransactionId failed: ${failure.runtimeType}',
-        ),
-      ),
-    };
+    String transactionId, {
+    required String walletId,
+  }) async {
+    switch (await _sessions.byTransactionId(transactionId)) {
+      case Ok(:final value):
+        // A local payment can have both roles under the same original txid.
+        for (final session in value) {
+          if (session is PayjoinSenderSession && session.walletId == walletId) {
+            return Ok(session);
+          }
+        }
+        return const Err(TransactionNotFoundFailure('payjoin not found'));
+      case Err(:final failure):
+        return Err(
+          TransactionUnexpectedFailure(
+            'byTransactionId failed: ${failure.runtimeType}',
+          ),
+        );
+    }
   }
 }
