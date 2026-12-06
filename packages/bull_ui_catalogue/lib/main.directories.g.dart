@@ -259,6 +259,21 @@ final directories = <_widgetbook.WidgetbookNode>[
           ),
         ],
       ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullTabs',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Network',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullTabsNetworkUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'With icons',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullTabsWithIconsUseCase,
+          ),
+        ],
+      ),
     ],
   ),
   _widgetbook.WidgetbookFolder(

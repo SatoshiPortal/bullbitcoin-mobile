@@ -536,6 +536,60 @@ m.Widget bullSwitchOffUseCase(m.BuildContext context) {
   );
 }
 
+@widgetbook.UseCase(name: 'Network', type: BullTabs)
+m.Widget bullTabsNetworkUseCase(m.BuildContext context) {
+  final selected = context.knobs.int.slider(
+    label: 'selected',
+    initialValue: 0,
+    min: 0,
+    max: 2,
+    divisions: 2,
+  );
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: BullTabs(
+        items: const [
+          BullTabItem(label: 'Lightning'),
+          BullTabItem(label: 'Bitcoin'),
+          BullTabItem(label: 'Liquid'),
+        ],
+        selectedIndex: selected,
+        onSelected: (_) {},
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'With icons', type: BullTabs)
+m.Widget bullTabsWithIconsUseCase(m.BuildContext context) {
+  final selected = context.knobs.int.slider(
+    label: 'selected',
+    initialValue: 0,
+    min: 0,
+    max: 2,
+    divisions: 2,
+  );
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: BullTabs(
+        items: [
+          // BullIcons ships no bolt glyph; the catalogue follows the
+          // existing wallet-row preview and borrows Material's.
+          const BullTabItem(label: 'Lightning', icon: m.Icons.bolt),
+          const BullTabItem(label: 'Bitcoin', icon: BullIcons.currencyBitcoin),
+          const BullTabItem(label: 'Liquid', icon: BullIcons.swapHoriz),
+        ],
+        selectedIndex: selected,
+        onSelected: (_) {},
+      ),
+    ),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Inputs
 // ---------------------------------------------------------------------------
