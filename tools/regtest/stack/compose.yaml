@@ -31,8 +31,10 @@ x-lightning: &lightning
 services:
   bitcoin:
     <<: *node
-    # Boltz v3.13.0 supports Bitcoin Core through 31.x.
-    image: ghcr.io/getumbrel/docker-bitcoind:v31.0
+    # Boltz v3.13.0 declares Core <= 31.0.0 and logs "unsupported BTC Core
+    # version" on 32.x, but it keeps running: wallets initialize and swaps
+    # settle. The app's regtest recipe validated a chain swap on 32.1.0.
+    image: ghcr.io/getumbrel/docker-bitcoind:v32.1
     command: [bitcoin]
     volumes:
       - ./config/bitcoin:/config:ro

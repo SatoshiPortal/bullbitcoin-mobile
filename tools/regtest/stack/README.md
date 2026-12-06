@@ -16,4 +16,6 @@ Use `./stack.sh init` before the first `up` if you need to edit host ports, `REG
 
 If `up` times out, inspect the affected services with `ps` and `logs`. Rerun `up` after resolving the problem; the bootstrap reuses confirmed funds and the existing channel. After restarting a chain node, restart its electrs service too: the indexer can hold the previous node address. When changing configuration, prefer `down` and `up` over restarting individual containers.
 
+Boltz v3.13.0 declares support for Bitcoin Core through 31.0.0 and LND through 0.20.1, and logs `unsupported BTC Core version` / `unsupported BTC LND version` outside that range. Those messages are not fatal on the versions this stack pins: wallets initialize, pairs are served and swaps settle, which the app's regtest recipe confirmed with a chain swap on Core 32.1.0 and LND 0.21.1-beta. Treat the messages as a known, documented gap rather than a startup failure.
+
 The default Compose network and named volumes belong to the selected project. Round 2 will add `compose.extras.yaml` here for Blindbit, Ark, RecoverBull and Payjoin; this directory intentionally contains only the core `compose.yaml` today.
