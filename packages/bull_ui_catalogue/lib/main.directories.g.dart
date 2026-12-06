@@ -391,6 +391,16 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'BullSectionHeader',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullSectionHeaderUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'BullServerTile',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -786,6 +796,26 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Inline',
             builder:
                 _bull_ui_catalogue_use_cases_use_cases.bullPickerSheetUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookFolder(
+    name: 'screens',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'BullHomeScreen',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Degraded',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullHomeScreenDegradedUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Funded',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullHomeScreenFundedUseCase,
           ),
         ],
       ),

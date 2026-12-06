@@ -1191,6 +1191,140 @@ m.Widget bullWalletRowSelectedUseCase(m.BuildContext context) {
   );
 }
 
+@widgetbook.UseCase(name: 'Default', type: BullSectionHeader)
+m.Widget bullSectionHeaderUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      // The caption row of the prototype's lists (`.sec`), e.g. "Recent".
+      child: BullSectionHeader(
+        label: context.knobs.string(label: 'label', initialValue: 'Recent'),
+      ),
+    ),
+  );
+}
+
+// Top-line glyphs and dock actions of the prototype's home (`#h-funded`). The
+// screen takes them as slots, so the previews supply the Field Manual set.
+List<m.Widget> _homeTopActions() => const [
+  BullIcon(BullIcons.schedule, color: BullPatternInk.text),
+  BullIcon(BullIcons.moreHoriz, color: BullPatternInk.text),
+  BullIcon(BullIcons.settings, color: BullPatternInk.text),
+];
+
+List<BullDockAction> _homeDockActions() => [
+  BullDockAction(
+    label: 'Receive',
+    icon: BullIcons.arrowDownward,
+    onPressed: () {},
+  ),
+  BullDockAction(
+    label: 'Scan',
+    icon: BullIcons.qrCodeScanner,
+    onPressed: () {},
+  ),
+  BullDockAction(label: 'Send', icon: BullIcons.arrowUpward, onPressed: () {}),
+];
+
+@widgetbook.UseCase(name: 'Funded', type: BullHomeScreen)
+m.Widget bullHomeScreenFundedUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      // The prototype's home header also shows the brand mark; the kit ships
+      // no asset, so the app passes its own wordmark in `logo`.
+      width: 390,
+      height: 844,
+      // Copy and amounts from the prototype's `#h-funded`: on-chain and Instant
+      // balances, then the recent movements.
+      child: BullHomeScreen(
+        amount: '50,949,246',
+        unit: 'SATS',
+        fiat: r'$30,759.07',
+        networkLabel: 'REGTEST',
+        topActions: _homeTopActions(),
+        dockActions: _homeDockActions(),
+        featuredDockIndex: 1,
+        child: m.Column(
+          crossAxisAlignment: m.CrossAxisAlignment.stretch,
+          children: [
+            BullWalletRow(
+              title: 'Bitcoin',
+              iconData: BullIcons.currencyBitcoin,
+              iconColor: context.bull.bitcoinOrange,
+              value: '49,999,984',
+            ),
+            BullWalletRow(
+              title: 'Instant',
+              subtitle: 'For spending',
+              // BullIcons ships no bolt glyph; the catalogue follows the
+              // existing wallet-row preview and borrows Material's.
+              iconData: m.Icons.bolt,
+              iconColor: context.bull.info,
+              value: '949,262',
+            ),
+            const BullSectionHeader(label: 'Recent'),
+            BullWalletRow(
+              title: 'Moving to Bitcoin',
+              subtitle: 'In progress',
+              trailing: m.Text(
+                '100,536',
+                style: context.bullType.body.copyWith(
+                  fontWeight: m.FontWeight.w600,
+                  color: context.bull.warning,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            BullWalletRow(
+              title: 'Received',
+              subtitle: '9 min ago',
+              trailing: m.Text(
+                '+49,825',
+                style: context.bullType.body.copyWith(
+                  fontWeight: m.FontWeight.w600,
+                  color: context.bull.success,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              showDivider: false,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Degraded', type: BullHomeScreen)
+m.Widget bullHomeScreenDegradedUseCase(m.BuildContext context) {
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 390,
+      height: 844,
+      // `#h-degraded`: the same header and dock, the warning in the hero, and
+      // no rows while the server reconnects.
+      child: BullHomeScreen(
+        amount: '50,949,246',
+        unit: 'SATS',
+        networkLabel: 'REGTEST',
+        status: const BullStatusLine(
+          message: 'Reconnecting',
+          detail: 'last update 9:32',
+          tone: BullStatusTone.warning,
+          surface: BullSurfaceTone.ink,
+        ),
+        topActions: _homeTopActions(),
+        dockActions: _homeDockActions(),
+        featuredDockIndex: 1,
+        child: const m.SizedBox.shrink(),
+      ),
+    ),
+  );
+}
+
 @widgetbook.UseCase(name: 'Default', type: BullSettingsEntryItem)
 m.Widget bullSettingsEntryItemUseCase(m.BuildContext context) {
   return _frame(
