@@ -8,10 +8,12 @@ import '../theme/bull_typography.dart';
 
 /// One flat account row of the Field Manual lists.
 ///
-/// A leading tile, a title with an optional subtitle, and a trailing value or
-/// widget make one account. The list owns the horizontal gutters, so the row
-/// only pads itself vertically and draws a bottom hairline in the theme
-/// border colour; pass `showDivider: false` on the last row of a list.
+/// A leading tile, a title with one optional line below it, and a trailing
+/// value or widget make one account. That line is either a muted [subtitle] or
+/// a caller widget in [detail], such as a progress bar. The list owns the
+/// horizontal gutters, so the row only pads itself vertically and draws a
+/// bottom hairline in the theme border colour; pass `showDivider: false` on
+/// the last row of a list.
 ///
 /// When [onTap] is set the whole row is one tap target and a single button in
 /// semantics, labelled with the title, the value and the subtitle. Without
@@ -22,6 +24,7 @@ class BullWalletRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.detail,
     this.iconData,
     this.iconColor,
     this.tagColor,
@@ -31,7 +34,10 @@ class BullWalletRow extends StatelessWidget {
     this.showDivider = true,
     this.onTap,
     this.semanticLabel,
-  });
+  }) : assert(
+         subtitle == null || detail == null,
+         'Pass either subtitle or detail, not both.',
+       );
 
   /// The row's minimum height, in logical px.
   static const double height = 68;
@@ -51,8 +57,15 @@ class BullWalletRow extends StatelessWidget {
   /// The row's primary label.
   final String title;
 
-  /// An optional muted line one pixel below [title].
+  /// An optional muted line one pixel below [title]; [detail] replaces it.
   final String? subtitle;
+
+  /// An optional widget eight pixels below [title], such as a progress bar.
+  ///
+  /// Pass either [subtitle] or [detail], not both: they share the same line.
+  /// The widget is excluded from the row's semantics, so pass [semanticLabel]
+  /// when the detail (a progress ratio, say) must be announced.
+  final Widget? detail;
 
   /// An optional glyph centred in the leading tile.
   final IconData? iconData;
@@ -188,6 +201,11 @@ class BullWalletRow extends StatelessWidget {
                                     color: colors.textMuted,
                                   ),
                                 ),
+                              ] else if (detail != null) ...[
+                                // `.mt8` in the prototype: a bar sits
+                                // further from the title than a subtitle.
+                                const Gap(8),
+                                detail!,
                               ],
                             ],
                           ),

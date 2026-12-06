@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 Widget _row({
   String title = 'Bitcoin',
   String? subtitle,
+  Widget? detail,
   IconData? iconData = BullIcons.currencyBitcoin,
   Color? tagColor,
   String? value,
@@ -21,6 +22,7 @@ Widget _row({
         child: BullWalletRow(
           title: title,
           subtitle: subtitle,
+          detail: detail,
           iconData: iconData,
           tagColor: tagColor,
           value: value,
@@ -128,6 +130,30 @@ void main() {
 
       expect(find.text('Default'), findsOneWidget);
       expect(find.text('49,999,984'), findsNothing);
+    });
+
+    testWidgets('detail renders eight pixels below the title', (tester) async {
+      const detailKey = ValueKey('detail');
+      await tester.pumpWidget(
+        _row(detail: const BullProgressBar(key: detailKey, value: 0.5)),
+      );
+
+      expect(find.byKey(detailKey), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(detailKey)).dy,
+        tester.getBottomLeft(find.text('Bitcoin')).dy + 8,
+      );
+    });
+
+    test('rejects subtitle and detail together', () {
+      expect(
+        () => BullWalletRow(
+          title: 'Bitcoin',
+          subtitle: 'On-chain savings',
+          detail: const BullProgressBar(value: 0.5),
+        ),
+        throwsAssertionError,
+      );
     });
 
     testWidgets('does not overflow at 3x text scale in a 360 wide row', (
