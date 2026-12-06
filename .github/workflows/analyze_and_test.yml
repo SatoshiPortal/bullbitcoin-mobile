@@ -286,6 +286,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make workspace-graph-check
 
+      - name: Route atlas manifest should match the go_router table
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make atlas-check
+
       - name: bull_ui import boundary (coins/ui imports only package:bull_ui)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make bull-ui-check
