@@ -178,10 +178,11 @@ void main() {
   ) as PayjoinReceiverModel;
 
   PayjoinSenderModel sender({
+    String uri = 'bitcoin:tb1qsender?pj=https://payjo.in',
     String originalPsbt = 'cHNidP8=',
     String originalTxId = 'original-tx',
   }) => PayjoinModel.sender(
-    uri: 'bitcoin:tb1qsender?pj=https://payjo.in',
+    uri: uri,
     network: BitcoinNetwork.testnet,
     sender: '[]',
     walletId: 'wallet-1',
@@ -536,6 +537,72 @@ void main() {
       isNull,
     );
     verifyNever(() => pdk.startListeningForRequest(model));
+  });
+
+  group('session references in fallback warnings', () {
+    const senderUri = 'bitcoin:tb1qsender?amount=0.0005&pj=https://payjo.in';
+    const senderRef = 'd52bbc0e5e45bd62';
+    const receiverId = '0123456789abcdef';
+
+    test('a missing sender session is logged without its URI', () async {
+      final result = await engine.tryBroadcastOriginalTransaction(
+        sender(uri: senderUri).toEntity(),
+      );
+
+      expect(result, isA<Err<internal.Payjoin, PayjoinFailure>>());
+      final warning = logs.withCode(PayjoinLogCode.fallbackRejected).single;
+      expect(warning.level, PayjoinLogLevel.warning);
+      expect(warning.sessionRef, senderRef);
+    });
+
+    test('a sender presence check failure is logged without its URI', () async {
+      final model = sender(
+        uri: senderUri,
+        originalPsbt: oneInputPsbt,
+        originalTxId: psbtTxId(oneInputPsbt),
+      );
+      await local.storeSender(model);
+      when(
+        () => transactions.transactionsPresence(
+          walletId: model.walletId,
+          transactions: any(named: 'transactions'),
+          refresh: true,
+        ),
+      ).thenAnswer((_) async => throw Exception('Presence check unavailable'));
+
+      final result = await engine.tryBroadcastOriginalTransaction(
+        model.toEntity(),
+      );
+
+      expect(result, isA<Err<internal.Payjoin, PayjoinFailure>>());
+      final warning = logs.withCode(PayjoinLogCode.watchFailure).single;
+      expect(warning.level, PayjoinLogLevel.warning);
+      expect(warning.sessionRef, senderRef);
+    });
+
+    test('a missing receiver session retains its opaque id', () async {
+      final result = await engine.tryBroadcastOriginalTransaction(
+        receiver(id: receiverId).toEntity(),
+      );
+
+      expect(result, isA<Err<internal.Payjoin, PayjoinFailure>>());
+      final warning = logs.withCode(PayjoinLogCode.fallbackRejected).single;
+      expect(warning.sessionRef, receiverId);
+    });
+
+    test('logRefForId preserves lowercase 16-hex ids and hashes other ids', () {
+      expect(internal.Payjoin.logRefForId(receiverId), receiverId);
+      expect(internal.Payjoin.logRefForId(senderUri), senderRef);
+      expect(
+        internal.Payjoin.logRefForId('0123456789abcdeg'),
+        'f95db7a3a36b44df',
+      );
+      expect(
+        internal.Payjoin.logRefForId('0123456789ABCDEF'),
+        '2125b2c332b1113a',
+      );
+      expect(internal.Payjoin.logRefForId(''), 'e3b0c44298fc1c14');
+    });
   });
 
   group('session milestones', () {

@@ -893,7 +893,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // marker, no fallback watcher) — the same hazard as a stale entity.
       _log.warning(
         code: api.PayjoinLogCode.fallbackRejected,
-        sessionRef: payjoin.id,
+        sessionRef: payjoin.logRef,
       );
       return const Err(
         api.PayjoinFallbackUnavailableFailure('Session not found locally'),
@@ -914,7 +914,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     } on Exception catch (error, trace) {
       _log.warning(
         code: api.PayjoinLogCode.watchFailure,
-        sessionRef: freshEntity.id,
+        sessionRef: freshEntity.logRef,
         error: error,
         trace: trace,
       );
@@ -946,7 +946,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         _isWaitingForSender(freshEntity)) {
       _log.warning(
         code: api.PayjoinLogCode.fallbackRejected,
-        sessionRef: payjoin.id,
+        sessionRef: payjoin.logRef,
       );
       return const Err(
         api.PayjoinFallbackUnavailableFailure(
@@ -1093,7 +1093,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         // Broadcasting the persisted original remains the safe recovery.
         _log.warning(
           code: api.PayjoinLogCode.storageFailure,
-          sessionRef: declined.id,
+          sessionRef: Payjoin.logRefForId(declined.id),
           error: e,
         );
       }
@@ -1326,7 +1326,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (!_isReceiverPermitted(policy, isTrade: model.isTrade)) {
         _log.warning(
           code: api.PayjoinLogCode.requestAfterDisable,
-          sessionRef: model.id,
+          sessionRef: payjoin.logRef,
         );
         result = await _settleReceiverAfterDisable(model);
       } else if (isBelowPayjoinMinimum(
@@ -1335,7 +1335,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       )) {
         _log.warning(
           code: api.PayjoinLogCode.requestBelowMinimum,
-          sessionRef: model.id,
+          sessionRef: payjoin.logRef,
         );
         result = await _settleReceiverAfterDisable(model);
       } else {
@@ -1434,7 +1434,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     //  BIP21 URI.
     _log.warning(
       code: api.PayjoinLogCode.broadcastFailure,
-      sessionRef: payjoin.id,
+      sessionRef: payjoin.logRef,
     );
     return null;
   }
@@ -1810,7 +1810,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         } catch (e, st) {
           _log.warning(
             code: api.PayjoinLogCode.labelFailure,
-            sessionRef: payjoin.id,
+            sessionRef: payjoin.logRef,
             error: e,
             trace: st,
           );
@@ -2846,7 +2846,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       if (persisted?.isAborted == true) {
         _log.warning(
           code: api.PayjoinLogCode.conflictingBroadcast,
-          sessionRef: payjoinModel.id,
+          sessionRef: Payjoin.logRefForId(payjoinModel.id),
         );
       }
       completedModel = (persisted ?? payjoinModel).copyWith(
@@ -3035,7 +3035,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             } catch (e) {
               _log.warning(
                 code: api.PayjoinLogCode.watchFailure,
-                sessionRef: payjoinId,
+                sessionRef: Payjoin.logRefForId(payjoinId),
                 error: e,
               );
               return false;
@@ -3050,7 +3050,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
               onSeen(ref).catchError((Object e) {
                 _log.warning(
                   code: api.PayjoinLogCode.watchFailure,
-                  sessionRef: payjoinId,
+                  sessionRef: Payjoin.logRefForId(payjoinId),
                   error: e,
                 );
               }),
@@ -3074,7 +3074,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       //  the full BIP21 URI (address+amount) — never log it raw.
       _log.warning(
         code: api.PayjoinLogCode.watchFailure,
-        sessionRef: payjoinId,
+        sessionRef: Payjoin.logRefForId(payjoinId),
         error: e,
       );
     }
@@ -3128,7 +3128,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       } catch (e) {
         _log.warning(
           code: api.PayjoinLogCode.watchFailure,
-          sessionRef: payjoinId,
+          sessionRef: Payjoin.logRefForId(payjoinId),
           error: e,
         );
       }
@@ -3145,7 +3145,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         } catch (e) {
           _log.warning(
             code: api.PayjoinLogCode.watchFailure,
-            sessionRef: payjoinId,
+            sessionRef: Payjoin.logRefForId(payjoinId),
             error: e,
           );
         }
