@@ -167,7 +167,7 @@ final class TorRepositoryImpl implements TorRepository {
     if (_mode == mode) return ensureReady();
     _mode = mode;
     _snowflakeRequested = false;
-    return retry();
+    return _begin(retry: true);
   }
 
   @override

@@ -127,6 +127,87 @@ void main() {
       expect(embedded.startCalls, 1);
     });
 
+    for (final (from, to) in [
+      (TorTransportMode.automatic, TorTransportMode.direct),
+      (TorTransportMode.direct, TorTransportMode.automatic),
+    ]) {
+      test(
+        'setMode from ${from.name} to ${to.name} replaces progressing Direct',
+        () async {
+          final embedded = _FakeEmbeddedTor();
+          final repository = TorRepositoryImpl(embedded, initialMode: from);
+          addTearDown(repository.close);
+          final first = repository.ensureReady();
+          await Future<void>.delayed(Duration.zero);
+          expect(embedded.startedTransports, [TorTransport.direct]);
+          embedded.events.add(
+            const EmbeddedTorConnecting(
+              transport: TorTransport.direct,
+              progress: 0.25,
+            ),
+          );
+
+          final changed = repository.setMode(to);
+          await Future<void>.delayed(Duration.zero);
+          expect(embedded.stopCalls, 1);
+          expect(embedded.startedTransports, [
+            TorTransport.direct,
+            TorTransport.direct,
+          ]);
+          // The fake's stop leaves the first future pending.
+          embedded.starts.first.complete(
+            TorProxyEndpoint(host: '127.0.0.1', port: 41001),
+          );
+          embedded.starts.last.completeError(
+            const TorBackendException(
+              TorBootstrapFailure('filtered', TorDiagnostic.filtering),
+            ),
+          );
+          await Future<void>.delayed(Duration.zero);
+          final allowsFallback = to == TorTransportMode.automatic;
+          expect(embedded.startedTransports, [
+            TorTransport.direct,
+            TorTransport.direct,
+            if (allowsFallback) TorTransport.snowflake,
+          ]);
+
+          if (allowsFallback) {
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41002),
+            );
+            final ready = await changed as TorReady;
+            expect(ready.route.transport, TorTransport.snowflake);
+          } else {
+            expect(await changed, isA<TorUnavailable>());
+          }
+          await first;
+        },
+      );
+    }
+
+    test('setMode in the same mode joins progressing Direct', () async {
+      final first = repository.ensureReady();
+      await Future<void>.delayed(Duration.zero);
+      embedded.events.add(
+        const EmbeddedTorConnecting(
+          transport: TorTransport.direct,
+          progress: 0.25,
+        ),
+      );
+
+      final selected = repository.setMode(TorTransportMode.automatic);
+      await Future<void>.delayed(Duration.zero);
+      expect(embedded.stopCalls, 0);
+      expect(embedded.startedTransports, [TorTransport.direct]);
+
+      embedded.starts.single.complete(
+        TorProxyEndpoint(host: '127.0.0.1', port: 41001),
+      );
+      final ready = await first;
+      expect(ready, isA<TorReady>());
+      expect(await selected, same(ready));
+    });
+
     for (final viaSnowflake in [false, true]) {
       test(
         'retry(snowflake: $viaSnowflake) joins progressing automatic Snowflake',
