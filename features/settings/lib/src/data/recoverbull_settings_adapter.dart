@@ -298,9 +298,7 @@ final class RecoverBullSettingsAdapter
       case Err():
         log.warning('recoverbull.route.warmup.selection_failed');
       case Ok(:final value):
-        if (value.settings.useTorProxy || value.profile?.endpoint != null) {
-          return;
-        }
+        if (value.usesExternalProxy) return;
         if (await _embedded.ensureReady() is! TorReady) {
           log.warning('recoverbull.route.warmup.not_ready');
         }
