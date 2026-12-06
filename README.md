@@ -108,6 +108,8 @@ The check covers the RecoverBull onion service only when `TOR_SOCKS=host:port` n
 
 ### Local stack
 
+Start the Bitcoin, Liquid and Boltz core with `make regtest-up`. See the [local regtest guide](tools/regtest/README.md) for setup, ports, and which services are reserved for the extras overlay.
+
 `BULL_REGTEST_HOST` selects a local stack instead of the hosted one, as the CI integration tests do. Build a deliberately configured development app, for example:
 
 ```sh
