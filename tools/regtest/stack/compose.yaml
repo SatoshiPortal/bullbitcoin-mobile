@@ -54,7 +54,7 @@ services:
       - elements-cookie:/rpc
     ports:
       - "127.0.0.1:${LIQUID_RPC_PORT:-18884}:18884"
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${LIQUID_P2P_PORT:-18886}:18886"
+      - "127.0.0.1:${LIQUID_P2P_PORT:-18886}:18886"
 
   electrs-btc:
     <<: *indexer
