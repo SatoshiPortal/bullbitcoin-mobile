@@ -127,6 +127,87 @@ void main() {
       expect(embedded.startCalls, 1);
     });
 
+    for (final viaSnowflake in [false, true]) {
+      test(
+        'retry(snowflake: $viaSnowflake) joins progressing automatic Snowflake',
+        () async {
+          var now = DateTime.utc(2026, 12, 6);
+          final embedded = _FakeEmbeddedTor();
+          final repository = TorRepositoryImpl(embedded, now: () => now);
+          addTearDown(repository.close);
+          final pending = repository.ensureReady();
+          await Future<void>.delayed(Duration.zero);
+          embedded.starts.single.completeError(
+            const TorBackendException(
+              TorBootstrapFailure('filtered', TorDiagnostic.filtering),
+            ),
+          );
+          await Future<void>.delayed(Duration.zero);
+          expect(embedded.startedTransports, [
+            TorTransport.direct,
+            TorTransport.snowflake,
+          ]);
+          final stops = embedded.stopCalls;
+          embedded.events.add(
+            const EmbeddedTorConnecting(
+              transport: TorTransport.snowflake,
+              progress: 0.15,
+            ),
+          );
+          // Measured consensus downloads can stay at 15% this long.
+          now = now.add(const Duration(seconds: 94));
+
+          final retry = repository.retry(snowflake: viaSnowflake);
+          await Future<void>.delayed(Duration.zero);
+          expect(embedded.stopCalls, stops);
+          expect(embedded.startedTransports, [
+            TorTransport.direct,
+            TorTransport.snowflake,
+          ]);
+          embedded.starts.last.complete(
+            TorProxyEndpoint(host: '127.0.0.1', port: 41003),
+          );
+          final state = await pending;
+          expect(state, isA<TorReady>());
+          expect(await retry, same(state));
+        },
+      );
+    }
+
+    test('retry stops and rebuilds a stalled Snowflake attempt', () async {
+      var now = DateTime.utc(2026, 12, 6);
+      final embedded = _FakeEmbeddedTor();
+      final repository = TorRepositoryImpl(
+        embedded,
+        initialMode: TorTransportMode.snowflake,
+        now: () => now,
+      );
+      addTearDown(repository.close);
+      final pending = repository.ensureReady();
+      await Future<void>.delayed(Duration.zero);
+      const progress = EmbeddedTorConnecting(
+        progress: 0.15,
+        transport: TorTransport.snowflake,
+      );
+      embedded.events.add(progress);
+      now = now.add(const Duration(minutes: 2, seconds: 1));
+      // A repeated progress report must not make a stalled attempt fresh.
+      embedded.events.add(progress);
+
+      final retry = repository.retry();
+      await Future<void>.delayed(Duration.zero);
+      expect(embedded.stopCalls, 1);
+      expect(embedded.startedTransports, [
+        TorTransport.snowflake,
+        TorTransport.snowflake,
+      ]);
+      final endpoint = TorProxyEndpoint(host: '127.0.0.1', port: 41003);
+      embedded.starts.first.complete(endpoint);
+      embedded.starts.last.complete(endpoint);
+      expect(await retry, isA<TorReady>());
+      await pending;
+    });
+
     test(
       'forwards non-monotonic embedded state without latching ready',
       () async {
@@ -272,6 +353,12 @@ void main() {
       test('a direct retry already running does not absorb it', () async {
         unawaited(repository.retry());
         await Future<void>.delayed(Duration.zero);
+        embedded.events.add(
+          const EmbeddedTorConnecting(
+            progress: 0.1,
+            transport: TorTransport.direct,
+          ),
+        );
         unawaited(repository.retry(snowflake: true));
         await Future<void>.delayed(Duration.zero);
         expect(embedded.startedTransports, [

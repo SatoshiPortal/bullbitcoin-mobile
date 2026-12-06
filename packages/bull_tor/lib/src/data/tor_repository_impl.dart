@@ -28,6 +28,10 @@ const defaultStallFallbackAfter = Duration(seconds: 20);
 /// exists. Once Direct advances at all, the full stall window applies.
 const _directNoProgressFallbackAfter = Duration(seconds: 9);
 
+/// Snowflake may make no visible progress during a healthy consensus
+/// download: one measured download spent 94 seconds at 15%.
+const _snowflakeRetryProgressWindow = Duration(minutes: 2);
+
 /// Marks a direct attempt ended by a persistent censorship verdict.
 final _censoredOutcome = Object();
 
@@ -60,6 +64,7 @@ final class TorRepositoryImpl implements TorRepository {
   /// tear down the bootstrap another one is already waiting on.
   Future<TorConnectionState>? _inFlight;
   bool _retryInFlight = false;
+  ({TorTransport transport, DateTime at})? _lastProgress;
 
   /// The user asked for Snowflake from a failure screen; cleared by a mode change.
   bool _snowflakeRequested = false;
@@ -144,8 +149,11 @@ final class TorRepositoryImpl implements TorRepository {
   @override
   Future<TorConnectionState> retry({bool snowflake = false}) {
     final inFlight = _inFlight;
-    if (snowflake && !_snowflakeRequested) {
-      _snowflakeRequested = true;
+    final requestsNewSnowflake = snowflake && !_snowflakeRequested;
+    if (requestsNewSnowflake) _snowflakeRequested = true;
+
+    if (inFlight != null && _canJoinProgressingAttempt()) return inFlight;
+    if (requestsNewSnowflake) {
       // A retry already running on the direct path must not absorb this one.
       return _begin(retry: true);
     }
@@ -209,6 +217,7 @@ final class TorRepositoryImpl implements TorRepository {
   }
 
   Future<TorConnectionState> _begin({required bool retry}) {
+    _lastProgress = null;
     final operation = _connect(++_generation, retry: retry);
     _inFlight = operation;
     _retryInFlight = retry;
@@ -227,6 +236,7 @@ final class TorRepositoryImpl implements TorRepository {
     required bool retry,
   }) async {
     await _embeddedSubscription?.cancel();
+    if (!_isCurrent(generation)) return _current;
     _embeddedSubscription = null;
 
     // Stop before starting, but only when retrying: a retry has to invalidate a
@@ -248,13 +258,15 @@ final class TorRepositoryImpl implements TorRepository {
     Completer<void>? censored;
     Timer? censorshipTimer;
     // Stall watch: Arti's progress is not monotonic, so only a new best counts.
+    TorTransport? activeTransport;
     var best = -1.0;
     Timer? stallTimer;
     void watchProgress(double progress, TorTransport transport) {
+      if (progress <= best) return;
+      best = progress;
+      if (progress > 0) _lastProgress = (transport: transport, at: _now());
       final pending = censored;
       if (pending == null || pending.isCompleted) return;
-      if (progress <= best && stallTimer != null) return;
-      best = progress > best ? progress : best;
       stallTimer?.cancel();
       void expire() {
         if (!pending.isCompleted) pending.complete();
@@ -304,7 +316,7 @@ final class TorRepositoryImpl implements TorRepository {
         ):
           final classified = _classify(diagnostic);
           watchCensorship(classified);
-          watchProgress(progress, transport);
+          if (transport == activeTransport) watchProgress(progress, transport);
           _emit(
             TorConnecting(
               source: TorSource.embedded,
@@ -327,6 +339,8 @@ final class TorRepositoryImpl implements TorRepository {
     final attempts = _attempts();
     for (var index = 0; index < attempts.length; index++) {
       final transport = attempts[index];
+      activeTransport = transport;
+      _lastProgress = null;
       final hasFallback = index + 1 < attempts.length;
       censorshipTimer?.cancel();
       censorshipTimer = null;
@@ -443,6 +457,29 @@ final class TorRepositoryImpl implements TorRepository {
     TorTransportMode.direct => transport == TorTransport.direct,
     TorTransportMode.snowflake => transport == TorTransport.snowflake,
   };
+
+  bool _canJoinProgressingAttempt() {
+    final state = _current;
+    final progress = _lastProgress;
+    if (state is! TorConnecting ||
+        progress == null ||
+        state.transport != progress.transport) {
+      return false;
+    }
+    final transport = progress.transport;
+    // Automatic mode may already have switched to Snowflake. Preserve that
+    // attempt instead of restarting automatic mode at Direct.
+    final automaticSnowflake =
+        _mode == TorTransportMode.automatic &&
+        transport == TorTransport.snowflake;
+    if (transport != _attempts().first && !automaticSnowflake) return false;
+
+    final window = transport == TorTransport.snowflake
+        ? _snowflakeRetryProgressWindow
+        : _stallFallbackAfter;
+    final age = _now().difference(progress.at);
+    return !age.isNegative && age < window;
+  }
 
   bool _shouldUseSnowflake(TorFailure failure) => switch (failure) {
     TorBootstrapTimeoutFailure() => true,
