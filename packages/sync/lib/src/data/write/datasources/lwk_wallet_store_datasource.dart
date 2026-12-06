@@ -39,6 +39,22 @@ final class LwkWalletStoreDatasource {
     );
   }
 
+  /// Replays an existing canonical cache without creating a missing one.
+  static Future<LwkWalletStoreDatasource> openExisting(
+    String path,
+    LiquidWalletDescriptor descriptor,
+  ) async {
+    final expected = network(descriptor.key.network);
+    if (expected == null) throw const NativeNetworkUnsupported();
+    final wallet = await lwk.Wallet.openExisting(
+      network: expected,
+      dbpath: path,
+      descriptor: lwk.Descriptor(ctDescriptor: descriptor.combinedCtDescriptor),
+    );
+    if (wallet == null) throw const NativeStoreMissing();
+    return LwkWalletStoreDatasource._(wallet);
+  }
+
   /// ⚠️ Connects directly, never through Tor: the pinned LWK has no SOCKS
   /// option, so [WalletConnection.socks5] cannot be honored here. The
   /// connection policy drops the proxy for Liquid before reaching this call.

@@ -16,8 +16,7 @@ import 'package:spend/spend.dart';
 import 'package:secrets/secrets.dart';
 import 'package:spend/fee_preview.dart';
 import 'package:sync/sync.dart'
-    show BitcoinTx, Coin, WalletKey, decodeLiquidPset;
-import 'package:sync/write.dart' show WalletNativeRuntime;
+    show BitcoinTx, Coin, SyncFailure, Wallet, WalletKey, decodeLiquidPset;
 
 import 'spend_options.dart';
 import 'spend_options_runner.dart';
@@ -34,27 +33,36 @@ typedef PayinWalletServices = ({
   Future<List<Coin>?> Function(String walletId) coins,
 });
 
-/// A wallet's coins read through the inventory: only a wallet this device
-/// signs for, null when it can't be read.
+/// Unfrozen candidates for a wallet this device signs for. A stale list may
+/// populate the picker; spend preview and preparation check the inputs again.
 Future<List<Coin>?> Function(String walletId) walletCoinsOf(
-  WalletInventory inventory,
-  WalletNativeRuntime native,
-) => (walletId) async {
+  WalletInventory inventory, {
+  required Future<Result<Wallet, SyncFailure>> Function(WalletKey) openWallet,
+  required Future<Result<Wallet, SyncFailure>> Function(WalletKey) loadWallet,
+}) => (walletId) async {
   switch (await inventory.readWallet(walletId)) {
     case Ok(
-      value: WalletRegistration(
-        :final id,
-        :final network,
-        signer: WalletSigner.local,
-      ),
-    ):
-      switch (await native.wallet(WalletKey(id: id, network: network))) {
-        case Ok(:final value):
-          return switch (await value.unspent()) {
-            Ok(:final value) => value.toList(),
-            Err() => null,
-          };
-        case Err():
+          value: WalletRegistration(
+            :final id,
+            :final network,
+            signer: WalletSigner.local,
+          ),
+        )
+        when id == walletId:
+      final key = WalletKey(id: id, network: network);
+      switch (await openWallet(key)) {
+        case Ok(:final value) when value.key == key:
+          if (value.snapshot?.coins case final partition?) {
+            return partition.spendable.toList(growable: false);
+          }
+        case Ok() || Err():
+          return null;
+      }
+      // No usable publication yet: explicitly hydrate or retry the policy.
+      switch (await loadWallet(key)) {
+        case Ok(:final value) when value.key == key:
+          return value.snapshot?.coins?.spendable.toList(growable: false);
+        case Ok() || Err():
           return null;
       }
     case Ok() || Err():

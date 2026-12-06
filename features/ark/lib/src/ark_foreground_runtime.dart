@@ -386,9 +386,11 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
           : _ScheduledArkRegistry(registry, dispatcher);
       final board = boardFunding.bind(client, selection.sourceWalletId);
       if (locator.isRegistered<WalletNativeRuntime>()) {
+        final runtime = locator<WalletNativeRuntime>();
         final settings = locator<RuntimeDisplayPreferencesReader>();
         displayData = WalletArkDisplayData(
-          runtime: locator<WalletNativeRuntime>(),
+          runtime: runtime,
+          openWallet: (key) => openArkDisplayWallet(runtime, key),
           account: config.id,
           selectedSource: selection.displaySourceWalletId,
           currency: () async => (await settings.readCurrency()).fold(

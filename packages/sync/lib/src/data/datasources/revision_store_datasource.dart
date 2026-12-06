@@ -45,12 +45,15 @@ final class RevisionRecord {
 /// SQLite calls, never native IO or an await. Publication of committed states
 /// belongs to [SqliteWalletRevisionReader]; this class only reads and writes rows.
 final class RevisionStoreDatasource {
+  static const _busyTimeoutMs = 5000;
   final Database _db;
 
-  /// The foreground owner can retire cached values as soon as a write is
-  /// reserved, including while the writer is still using the native store.
+  /// Local projection invalidations. They carry no candidate data.
   @internal
   void Function(WalletKey)? onPendingWrite;
+
+  @internal
+  void Function(WalletKey)? onWriteReleased;
 
   RevisionStoreDatasource._(this._db);
 
@@ -97,7 +100,7 @@ final class RevisionStoreDatasource {
     Database? db;
     try {
       db = sqlite3.open(path, mode: OpenMode.readWrite);
-      db.execute('PRAGMA busy_timeout = 5000');
+      db.execute('PRAGMA busy_timeout = $_busyTimeoutMs');
       // Check before configuring: switching the journal mode writes the file.
       if (db.userVersion != revisionStoreVersion) {
         throw const RevisionStoreUnavailable();
@@ -114,7 +117,7 @@ final class RevisionStoreDatasource {
   }
 
   static void _configure(Database db) {
-    db.execute('PRAGMA busy_timeout = 5000');
+    db.execute('PRAGMA busy_timeout = $_busyTimeoutMs');
     db.execute('PRAGMA journal_mode = WAL');
     db.execute('PRAGMA synchronous = FULL');
   }
@@ -168,6 +171,50 @@ final class RevisionStoreDatasource {
   /// yet an issued address. A tombstone is durable before the first unlink.
   @internal
   void begin(WalletKey key, WriteIntent intent, {int? candidate}) {
+    _reserveIntent(key, intent, candidate: candidate);
+    onPendingWrite?.call(key);
+  }
+
+  /// Reserves a sync intent while the caller still owns the wallet lease.
+  /// Distinct wallets can contend on the shared revision database. Retry only
+  /// a failed autocommit INSERT, before publishing or entering native apply.
+  @internal
+  Future<void> beginSync(WalletKey key) async {
+    const window = Duration(seconds: 1);
+    final watch = Stopwatch()..start();
+    var delay = const Duration(milliseconds: 10);
+    while (true) {
+      try {
+        _reserveIntent(key, WriteIntent.sync, nonBlocking: true);
+        break;
+      } on SqliteException catch (error) {
+        final remaining = window - watch.elapsed;
+        if (error.extendedResultCode != 5 ||
+            error.causingStatement != _insertIntent ||
+            !_db.autocommit ||
+            remaining <= Duration.zero) {
+          rethrow;
+        }
+        await Future<void>.delayed(delay < remaining ? delay : remaining);
+        if (delay < const Duration(milliseconds: 80)) delay *= 2;
+      }
+    }
+    onPendingWrite?.call(key);
+  }
+
+  static const _insertIntent = '''INSERT INTO revisions
+      (wallet, network, generation, revision, lifecycle, intent, candidate,
+       issued, needs_sync) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(wallet, network) DO UPDATE SET
+       generation=excluded.generation, lifecycle=excluded.lifecycle,
+       intent=excluded.intent, candidate=excluded.candidate''';
+
+  void _reserveIntent(
+    WalletKey key,
+    WriteIntent intent, {
+    int? candidate,
+    bool nonBlocking = false,
+  }) {
     final old = record(key);
     if (old?.intent != null && intent != WriteIntent.delete) {
       throw StateError('Unreconciled write');
@@ -184,26 +231,29 @@ final class RevisionStoreDatasource {
     final lifecycle = intent == WriteIntent.delete
         ? WalletLifecycle.deleted
         : WalletLifecycle.pendingWrite;
-    _db.execute(
-      '''INSERT INTO revisions
-      (wallet, network, generation, revision, lifecycle, intent, candidate,
-       issued, needs_sync) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(wallet, network) DO UPDATE SET
-       generation=excluded.generation, lifecycle=excluded.lifecycle,
-       intent=excluded.intent, candidate=excluded.candidate''',
-      [
-        key.id,
-        _network(key),
-        generation,
-        old?.state.stamp.revision ?? 0,
-        lifecycle.name,
-        intent.name,
-        candidate,
-        old?.issued,
-        (old?.needsSync ?? false) ? 1 : 0,
-      ],
-    );
-    onPendingWrite?.call(key);
+    final parameters = [
+      key.id,
+      _network(key),
+      generation,
+      old?.state.stamp.revision ?? 0,
+      lifecycle.name,
+      intent.name,
+      candidate,
+      old?.issued,
+      (old?.needsSync ?? false) ? 1 : 0,
+    ];
+    if (!nonBlocking) {
+      _db.execute(_insertIntent, parameters);
+      return;
+    }
+    // Bound this reservation with the Dart deadline rather than another
+    // synchronous SQLite timeout on each retry. Restore before yielding.
+    _db.execute('PRAGMA busy_timeout = 0');
+    try {
+      _db.execute(_insertIntent, parameters);
+    } finally {
+      _db.execute('PRAGMA busy_timeout = $_busyTimeoutMs');
+    }
   }
 
   /// Candidate reservation belongs to the receive intent already covering
@@ -233,11 +283,13 @@ final class RevisionStoreDatasource {
 
   /// Reserve reconstruction before creating a replacement store. Recovery must
   /// replay issued indices even when the new store already exists after a crash.
+  /// [issued] can carry a reserved receive index into the rebuild high-water mark.
   @internal
-  void requireRebuild(WalletKey key) {
+  void requireRebuild(WalletKey key, {int? issued}) {
     _db.execute(
-      "UPDATE revisions SET intent='rebuild', needs_sync=1 WHERE wallet=? AND network=?",
-      [key.id, _network(key)],
+      "UPDATE revisions SET intent='rebuild', needs_sync=1, issued=COALESCE(?, issued) "
+      'WHERE wallet=? AND network=?',
+      [issued, key.id, _network(key)],
     );
     onPendingWrite?.call(key);
   }
@@ -251,9 +303,19 @@ final class RevisionStoreDatasource {
     bool syncSucceeded = false,
   }) {
     final pending = record(key);
-    if (pending?.intent != WriteIntent.load &&
-        pending?.intent != WriteIntent.sync) {
-      throw StateError('Only a non-mutating load or sync may be cancelled');
+    final intent = pending?.intent;
+    final unusedReceive =
+        intent == WriteIntent.receive &&
+        pending?.candidate == null &&
+        previous != null &&
+        previous.intent == null &&
+        previous.candidate == null &&
+        previous.state.lifecycle == WalletLifecycle.active &&
+        previous.state.stamp == pending?.state.stamp;
+    if (intent != WriteIntent.load &&
+        intent != WriteIntent.sync &&
+        !unusedReceive) {
+      throw StateError('Only a non-mutating intent may be cancelled');
     }
     if (previous == null) {
       _db.execute('DELETE FROM revisions WHERE wallet=? AND network=?', [

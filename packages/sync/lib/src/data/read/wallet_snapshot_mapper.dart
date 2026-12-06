@@ -22,9 +22,12 @@ int confirmationsFromTip({required int tip, required int? height}) {
 /// The lookahead the reader loads Bitcoin wallets with.
 const bitcoinLookahead = 25;
 
-/// Maps a hydrated Bitcoin reader handle into frame data. Reads only:
+/// Maps a hydrated Bitcoin reader handle into snapshot data. Reads only:
 /// nothing is revealed or persisted, and the handle stays the reader's.
-WalletFrameData bitcoinFrameData(bdk.Wallet wallet, WalletRevision revision) {
+WalletSnapshotData bitcoinSnapshotData(
+  bdk.Wallet wallet,
+  WalletRevision revision,
+) {
   final network = wallet.network();
   final balance = wallet.balance();
   final balances = Balances(
@@ -143,7 +146,7 @@ WalletFrameData bitcoinFrameData(bdk.Wallet wallet, WalletRevision revision) {
     }
   }
 
-  return WalletFrameData(
+  return WalletSnapshotData(
     revision: revision,
     balances: balances,
     coins: CoinList(coins),
@@ -199,9 +202,9 @@ Future<BigInt> _liquidPolicyBalance(
       (throw const LiquidMappingException('policy asset balance'));
 }
 
-/// Maps a hydrated Liquid reader handle into frame data. L-BTC only: coins
+/// Maps a hydrated Liquid reader handle into snapshot data. L-BTC only: coins
 /// and balances of other assets are not published.
-Future<WalletFrameData> liquidFrameData(
+Future<WalletSnapshotData> liquidSnapshotData(
   lwk.Wallet wallet,
   WalletRevision revision,
 ) async {
@@ -261,7 +264,7 @@ Future<WalletFrameData> liquidFrameData(
     for (var index = 0; index <= last; index++)
       _liquidAddress(await wallet.address(index: index), index),
   ];
-  return WalletFrameData(
+  return WalletSnapshotData(
     revision: revision,
     balances: balances,
     coins: CoinList(coins),
@@ -286,7 +289,7 @@ DerivedAddress _liquidAddress(lwk.Address address, int index) => DerivedAddress(
   standardAddress: address.standard,
 );
 
-/// LWK returned an incomplete answer; the frame is not published.
+/// LWK returned an incomplete answer; the snapshot is not published.
 final class LiquidMappingException implements Exception {
   final String field;
   const LiquidMappingException(this.field);

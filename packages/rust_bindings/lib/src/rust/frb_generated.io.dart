@@ -62,6 +62,10 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoinerPtr;
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_LiquidScanStatePtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanStatePtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_LiquidTransactionPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransactionPtr;
 
@@ -93,6 +97,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   );
 
   @protected
+  LiquidScanState
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    dynamic raw,
+  );
+
+  @protected
   LiquidTransaction
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     dynamic raw,
@@ -119,6 +129,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   @protected
   ContinuousJoiner
   dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
+    dynamic raw,
+  );
+
+  @protected
+  LiquidScanState
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
     dynamic raw,
   );
 
@@ -155,6 +171,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   @protected
   ContinuousJoiner
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
+    dynamic raw,
+  );
+
+  @protected
+  LiquidScanState
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
     dynamic raw,
   );
 
@@ -216,6 +238,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  Wallet
+  dco_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    dynamic raw,
+  );
 
   @protected
   Blockchain dco_decode_box_autoadd_blockchain(dynamic raw);
@@ -389,6 +417,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   LiquidNetwork dco_decode_liquid_network(dynamic raw);
 
   @protected
+  LiquidScanApply dco_decode_liquid_scan_apply(dynamic raw);
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
@@ -480,6 +511,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  Wallet?
+  dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    dynamic raw,
+  );
 
   @protected
   ChainSwapDirection? dco_decode_opt_box_autoadd_chain_swap_direction(
@@ -723,6 +760,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   );
 
   @protected
+  LiquidScanState
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LiquidTransaction
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     SseDeserializer deserializer,
@@ -749,6 +792,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   @protected
   ContinuousJoiner
   sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LiquidScanState
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
     SseDeserializer deserializer,
   );
 
@@ -785,6 +834,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   @protected
   ContinuousJoiner
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LiquidScanState
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
     SseDeserializer deserializer,
   );
 
@@ -837,6 +892,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  Wallet
+  sse_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    SseDeserializer deserializer,
+  );
 
   @protected
   Blockchain sse_decode_box_autoadd_blockchain(SseDeserializer deserializer);
@@ -1038,6 +1099,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   LiquidNetwork sse_decode_liquid_network(SseDeserializer deserializer);
 
   @protected
+  LiquidScanApply sse_decode_liquid_scan_apply(SseDeserializer deserializer);
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
@@ -1147,6 +1211,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  Wallet?
+  sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ChainSwapDirection? sse_decode_opt_box_autoadd_chain_swap_direction(
@@ -1436,6 +1506,20 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   ffi.Pointer<wire_cst_list_prim_u_8_strict> cst_encode_String(String raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return cst_encode_list_prim_u_8_strict(utf8.encoder.convert(raw));
+  }
+
+  @protected
+  ffi.Pointer<ffi.UintPtr>
+  cst_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return wire
+        .cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+          cst_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            raw,
+          ),
+        );
   }
 
   @protected
@@ -2014,6 +2098,19 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   ) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return raw == null ? ffi.nullptr : cst_encode_String(raw);
+  }
+
+  @protected
+  ffi.Pointer<ffi.UintPtr>
+  cst_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet? raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return raw == null
+        ? ffi.nullptr
+        : cst_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            raw,
+          );
   }
 
   @protected
@@ -3296,6 +3393,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   int
+  cst_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState raw,
+  );
+
+  @protected
+  int
   cst_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     LiquidTransaction raw,
   );
@@ -3322,6 +3425,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   int
   cst_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
     ContinuousJoiner raw,
+  );
+
+  @protected
+  int
+  cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState raw,
   );
 
   @protected
@@ -3358,6 +3467,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   int
   cst_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
     ContinuousJoiner raw,
+  );
+
+  @protected
+  int
+  cst_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState raw,
   );
 
   @protected
@@ -3419,6 +3534,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   int cst_encode_liquid_network(LiquidNetwork raw);
+
+  @protected
+  int cst_encode_liquid_scan_apply(LiquidScanApply raw);
 
   @protected
   int cst_encode_network(Network raw);
@@ -3484,6 +3602,13 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     LiquidTransaction self,
     SseSerializer serializer,
@@ -3514,6 +3639,13 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   void
   sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
     ContinuousJoiner self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState self,
     SseSerializer serializer,
   );
 
@@ -3556,6 +3688,13 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner(
     ContinuousJoiner self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState self,
     SseSerializer serializer,
   );
 
@@ -3616,6 +3755,13 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void
+  sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_blockchain(
@@ -3876,6 +4022,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   void sse_encode_liquid_network(LiquidNetwork self, SseSerializer serializer);
 
   @protected
+  void sse_encode_liquid_scan_apply(
+    LiquidScanApply self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
@@ -4021,6 +4173,13 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_chain_swap_direction(
@@ -4363,6 +4522,25 @@ class BullSdkWire implements BaseWire {
   BullSdkWire.fromLookup(
     ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName) lookup,
   ) : _lookup = lookup;
+
+  ffi.Pointer<ffi.UintPtr>
+  cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    int value,
+  ) {
+    return _cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+      value,
+    );
+  }
+
+  late final _cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWalletPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Pointer<ffi.UintPtr> Function(ffi.UintPtr)>
+      >(
+        'frbgen_rust_bindings_cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet',
+      );
+  late final _cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet =
+      _cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWalletPtr
+          .asFunction<ffi.Pointer<ffi.UintPtr> Function(int)>();
 
   ffi.Pointer<wire_cst_blockchain> cst_new_box_autoadd_blockchain() {
     return _cst_new_box_autoadd_blockchain();
@@ -5148,6 +5326,23 @@ class BullSdkWire implements BaseWire {
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanStatePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_rust_bindings_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanStatePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
   rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     ffi.Pointer<ffi.Void> ptr,
   ) {
@@ -5247,6 +5442,23 @@ class BullSdkWire implements BaseWire {
       );
   late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner =
       _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoinerPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanStatePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_rust_bindings_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanStatePtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
@@ -10927,6 +11139,48 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
+  void wire__lwk__api__wallet__LiquidScanState_fetch_update(
+    int port_,
+    int that,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> electrum_url,
+    ffi.Pointer<ffi.Uint32> stop_at_index,
+    ffi.Pointer<ffi.Uint8> timeout,
+  ) {
+    return _wire__lwk__api__wallet__LiquidScanState_fetch_update(
+      port_,
+      that,
+      electrum_url,
+      stop_at_index,
+      timeout,
+    );
+  }
+
+  late final _wire__lwk__api__wallet__LiquidScanState_fetch_updatePtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.UintPtr,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<ffi.Uint32>,
+            ffi.Pointer<ffi.Uint8>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__lwk__api__wallet__LiquidScanState_fetch_update',
+      );
+  late final _wire__lwk__api__wallet__LiquidScanState_fetch_update =
+      _wire__lwk__api__wallet__LiquidScanState_fetch_updatePtr
+          .asFunction<
+            void Function(
+              int,
+              int,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<ffi.Uint32>,
+              ffi.Pointer<ffi.Uint8>,
+            )
+          >();
+
   void wire__lwk__api__wallet__Wallet_address(int port_, int that, int index) {
     return _wire__lwk__api__wallet__Wallet_address(port_, that, index);
   }
@@ -10952,6 +11206,42 @@ class BullSdkWire implements BaseWire {
   late final _wire__lwk__api__wallet__Wallet_address_last_unused =
       _wire__lwk__api__wallet__Wallet_address_last_unusedPtr
           .asFunction<void Function(int, int)>();
+
+  void wire__lwk__api__wallet__Wallet_apply_scan(
+    int port_,
+    int that,
+    int state,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> encrypted_update,
+  ) {
+    return _wire__lwk__api__wallet__Wallet_apply_scan(
+      port_,
+      that,
+      state,
+      encrypted_update,
+    );
+  }
+
+  late final _wire__lwk__api__wallet__Wallet_apply_scanPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.UintPtr,
+            ffi.UintPtr,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+          )
+        >
+      >('frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_apply_scan');
+  late final _wire__lwk__api__wallet__Wallet_apply_scan =
+      _wire__lwk__api__wallet__Wallet_apply_scanPtr
+          .asFunction<
+            void Function(
+              int,
+              int,
+              int,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            )
+          >();
 
   void wire__lwk__api__wallet__Wallet_balances(int port_, int that) {
     return _wire__lwk__api__wallet__Wallet_balances(port_, that);
@@ -11225,6 +11515,46 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
+  void wire__lwk__api__wallet__Wallet_open_existing(
+    int port_,
+    int network,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> dbpath,
+    ffi.Pointer<wire_cst_descriptor> descriptor,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> policy_asset,
+  ) {
+    return _wire__lwk__api__wallet__Wallet_open_existing(
+      port_,
+      network,
+      dbpath,
+      descriptor,
+      policy_asset,
+    );
+  }
+
+  late final _wire__lwk__api__wallet__Wallet_open_existingPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Int32,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_descriptor>,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+          )
+        >
+      >('frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_open_existing');
+  late final _wire__lwk__api__wallet__Wallet_open_existing =
+      _wire__lwk__api__wallet__Wallet_open_existingPtr
+          .asFunction<
+            void Function(
+              int,
+              int,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<wire_cst_descriptor>,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            )
+          >();
+
   void wire__lwk__api__wallet__Wallet_policy_asset(int port_, int that) {
     return _wire__lwk__api__wallet__Wallet_policy_asset(port_, that);
   }
@@ -11235,6 +11565,18 @@ class BullSdkWire implements BaseWire {
       );
   late final _wire__lwk__api__wallet__Wallet_policy_asset =
       _wire__lwk__api__wallet__Wallet_policy_assetPtr
+          .asFunction<void Function(int, int)>();
+
+  void wire__lwk__api__wallet__Wallet_prepare_scan(int port_, int that) {
+    return _wire__lwk__api__wallet__Wallet_prepare_scan(port_, that);
+  }
+
+  late final _wire__lwk__api__wallet__Wallet_prepare_scanPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_prepare_scan',
+      );
+  late final _wire__lwk__api__wallet__Wallet_prepare_scan =
+      _wire__lwk__api__wallet__Wallet_prepare_scanPtr
           .asFunction<void Function(int, int)>();
 
   void wire__lwk__api__wallet__Wallet_sign_tx(

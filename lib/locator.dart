@@ -395,7 +395,7 @@ class AppLocator {
         environment: locator<ActiveEnvironmentReader>(),
         catalog: () => locator<WalletCatalogPort>(),
         synchronize: locator<ForegroundWalletSynchronization>().execute,
-        refreshRevisions: locator<WalletNativeRuntime>().refreshAll,
+        refreshRevisions: locator<WalletNativeRuntime>().refreshAllLocalStates,
         swaps: () => locator<SwapActivity>(),
         silent: () => locator<Silent>(),
       ),
@@ -561,7 +561,7 @@ class AppLocator {
         synchronize: (descriptor) =>
             locator<ForegroundWalletSynchronization>().execute(descriptor),
         events: WalletHistoryEvents.foreground(
-          revisions: native.changes,
+          revisions: native.changes.stream,
           finished: electrumSync.finished,
           watchSyncPassActivity: () =>
               overviewSync().coordinator.syncPassActivity,
@@ -639,14 +639,14 @@ class AppLocator {
       () => CoinsFeature.mount<WalletKey>(
         inventory: inventory,
         loadWallet: locator<WalletNativeRuntime>().loadWallet,
-        readFrozenOutpoints: native.readFrozenOutpoints,
+        labelFrozenOutpoints: native.labelFrozenOutpoints,
         freezeWalletOutpoints: native.freezeWalletOutpoints,
         unfreezeOutpoints: native.unfreezeOutpoints,
         labels: locator<Labels>(),
         preferences: locator<AmountDisplayPreferencesReader>(),
         poll: (id) =>
             overviewSync().coordinator.pollWallet(id, isActive: () => true),
-        watchRevisions: (id) => native.changes
+        watchRevisions: (id) => native.changes.stream
             .map((revision) => revision.stamp.key.id)
             .where((walletId) => walletId == id),
         watchStartedSyncs: (id) => electrumSync.started

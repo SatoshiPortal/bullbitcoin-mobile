@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
 import 'sync_failure.dart';
@@ -48,12 +49,6 @@ final class WalletValue<D extends Object> {
     SyncFailure? failure,
   ]) : this._(ValueStatus.stale, revision, failure, data);
 
-  /// The published data, which may be stale, or the read failure.
-  Result<D, SyncFailure> get latest => switch (data) {
-    final value? => Ok(value),
-    null => Err(failure ?? const SyncBusyFailure()),
-  };
-
   /// Same projection: status, generation, failure category and data. A newer
   /// revision with identical data is not a change.
   bool samePublication(WalletValue<D> other) =>
@@ -63,12 +58,7 @@ final class WalletValue<D extends Object> {
       data == other.data;
 }
 
-typedef WalletBalances = WalletValue<Balances>;
-typedef WalletCoins = WalletValue<CoinList>;
 typedef WalletTransactions = WalletValue<ChainTransactionList>;
-typedef WalletAddresses = WalletValue<AddressBook>;
-typedef WalletAddressAt = WalletValue<DerivedAddress>;
-typedef WalletOwnership = WalletValue<Ownership>;
 
 /// Satoshi amounts. Liquid reports its L-BTC balance as confirmed, spendable
 /// and total; its pending categories are zero.
@@ -154,6 +144,18 @@ final class BitcoinCoin extends Coin {
       keychain = coin.keychain,
       confirmations = coin.confirmations,
       super(coin.outpoint, coin.amountSat);
+
+  /// Reuses the script view held by immutable native UTXO facts.
+  @internal
+  BitcoinCoin.fromImmutableScript({
+    required Outpoint outpoint,
+    required BigInt amountSat,
+    required this.scriptPubkey,
+    required this.address,
+    required this.keychain,
+    required this.confirmations,
+    required super.frozen,
+  }) : super(outpoint, amountSat);
 
   @override
   BitcoinCoin withFrozen(bool frozen) =>
@@ -489,20 +491,6 @@ final class AddressBook {
 
   @override
   int get hashCode => Object.hash(receiveIndex, changeIndex, receive.length);
-}
-
-/// Answer of an ownership query, from the wallet's index (revealed scripts
-/// plus the lookahead; outputs already spent included).
-final class Ownership {
-  final bool owned;
-
-  const Ownership(this.owned);
-
-  @override
-  bool operator ==(Object other) => other is Ownership && other.owned == owned;
-
-  @override
-  int get hashCode => owned.hashCode;
 }
 
 abstract base class _ValueList<T> extends Iterable<T> {

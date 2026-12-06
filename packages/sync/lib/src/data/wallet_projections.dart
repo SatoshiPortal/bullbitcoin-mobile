@@ -1,28 +1,27 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart'
     show WalletCatalogueSignal, WalletCatalogueStamp;
 
-import '../domain/coin_freezes.dart';
 import '../domain/observed.dart';
 import '../domain/ports/wallet_revision_reader_port.dart';
 import '../domain/ports/wallet_catalog_port.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
+import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
 import 'freeze_authority.dart';
 
 /// Everything one revision of a wallet publishes, mapped once from the native
 /// handle and reused for every status that revision is later published with.
-/// Never exported: consumers see projections of it.
-final class WalletFrameData {
+/// Kept internal; consumers see the public snapshot or protocol-specific values.
+final class WalletSnapshotData {
   final WalletRevision revision;
   final Balances balances;
-  final CoinList coins;
+  final List<NativeUtxo> utxos;
   final ChainTransactionList transactions;
   final AddressBook addresses;
 
@@ -32,48 +31,55 @@ final class WalletFrameData {
   /// Null for Liquid, whose index LWK does not expose.
   final OwnershipIndex? ownership;
 
-  const WalletFrameData({
+  WalletSnapshotData({
     required this.revision,
     required this.balances,
-    required this.coins,
+    required CoinList coins,
     required this.transactions,
     required this.addresses,
     required this.ownership,
     this.nativeFreezeLocks = const {},
-  });
+  }) : utxos = List.unmodifiable(coins.map(NativeUtxo.fromCoin));
+
+  Iterable<Coin> classifyCoins(Set<Outpoint> labelled) => utxos.map(
+    (utxo) => utxo.classify(
+      frozen:
+          nativeFreezeLocks.contains(utxo.outpoint) ||
+          labelled.contains(utxo.outpoint),
+    ),
+  );
 
   CoinList coinsWithFreezes(Set<Outpoint> labelled) =>
-      coins.withFrozen({...nativeFreezeLocks, ...labelled});
+      CoinList(classifyCoins(labelled).toList());
 }
 
 /// One publication: the mapped [data] of a revision and its status. A status
 /// change at the same revision keeps the same data.
-final class WalletFrame {
-  final WalletFrameData data;
+final class MappedWalletSnapshot {
+  final WalletSnapshotData data;
   final bool stale;
 
-  const WalletFrame(this.data, {required this.stale});
+  const MappedWalletSnapshot(this.data, {required this.stale});
 
   WalletRevision get revision => data.revision;
   Balances get balances => data.balances;
-  CoinList get coins => data.coins;
   ChainTransactionList get transactions => data.transactions;
   AddressBook get addresses => data.addresses;
   OwnershipIndex? get ownership => data.ownership;
 }
 
-/// A loaded frame and whether the reader admitted it as the committed
+/// A loaded snapshot and whether the reader admitted it as the committed
 /// revision. A cache served while the writer held the wallet is not admitted.
-typedef LoadedFrame = ({WalletFrame frame, bool admitted});
+typedef LoadedSnapshot = ({MappedWalletSnapshot snapshot, bool admitted});
 
 /// Hydrates and maps a wallet without network access. Implementations reuse
 /// [current]'s data when its revision is unchanged, so a revision is mapped
 /// at most once; they return [current] itself when its staleness is
 /// unchanged too.
-abstract interface class FrameSource {
-  Future<Result<LoadedFrame, SyncFailure>> load(
+abstract interface class SnapshotSource {
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    MappedWalletSnapshot? current,
   );
 
   Future<Result<DerivedAddress, SyncFailure>> derive(
@@ -83,31 +89,131 @@ abstract interface class FrameSource {
   );
 }
 
-/// A source whose frame mapping can be performed against an exact catalogue.
-abstract interface class CatalogueFrameSource implements FrameSource {
-  Future<Result<LoadedFrame, SyncFailure>> loadFrom(
+/// A source whose snapshot mapping can be performed against an exact catalogue.
+abstract interface class CatalogueSnapshotSource implements SnapshotSource {
+  Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
     WalletKey key,
-    WalletFrame? current,
+    MappedWalletSnapshot? current,
     WalletCatalogPort catalog,
   );
 }
 
-bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp b) =>
-    a != null && identical(a.grant, b.grant) && a.generation == b.generation;
+/// Retains the descriptor witness from hydration through the final lease.
+typedef SnapshotPublicationFence = Future<SnapshotLoadResult> Function(
+  SnapshotLoadResult Function(WalletRevisionState) publish,
+);
+
+typedef FencedSnapshot = ({
+  LoadedSnapshot loaded,
+  SnapshotPublicationFence fence,
+});
+
+abstract interface class FencedSnapshotSource implements SnapshotSource {
+  /// Observes the already-held local lease, if any. Delivery is asynchronous.
+  /// Returns a cancellation callback, or null if there is no local holder.
+  void Function()? watchLeaseRelease(WalletKey key, void Function() wake);
+
+  /// [beforeAdmission] runs synchronously just before the hydration lease, not before asynchronous preparation.
+  Future<Result<FencedSnapshot, SyncFailure>> loadFenced(
+    WalletKey key,
+    MappedWalletSnapshot? current,
+    WalletCatalogPort? catalogue, {
+    void Function()? beforeAdmission,
+  });
+}
+
+bool _sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp? b) =>
+    a == null || b == null
+    ? a == b
+    : identical(a.grant, b.grant) && a.generation == b.generation;
+
+typedef SnapshotLoadResult =
+    Result<({MappedWalletSnapshot snapshot, bool exact}), SyncFailure>;
+typedef _LoadResult = SnapshotLoadResult;
+
+typedef _Policy = ({FreezeSnapshot? snapshot, SyncFailure? failure});
+
+bool _samePolicy(_Policy a, _Policy b) =>
+    identical(a.snapshot, b.snapshot) &&
+    a.failure.runtimeType == b.failure.runtimeType;
+
+/// The only installed pointer. History reconciliation and passive reads share
+/// its native facts; the public value includes the matching coin partition.
+final class _Publication {
+  final MappedWalletSnapshot native;
+  final WalletSnapshot value;
+  final WalletCatalogueStamp? catalogue;
+  final _Policy policy;
+  final SnapshotPublicationFence? fence;
+
+  const _Publication(
+    this.native,
+    this.value,
+    this.catalogue,
+    this.policy,
+    this.fence,
+  );
+
+  static WalletSnapshot view(
+    WalletSnapshotData facts,
+    _Policy policy,
+    _Publication? previous,
+  ) {
+    final sameFacts =
+        previous != null && identical(previous.native.data, facts);
+    final partition = switch (policy.snapshot) {
+      null => null,
+      final known
+          when sameFacts && identical(previous.policy.snapshot, known) =>
+        previous.value.coins,
+      final known => CoinPartition.classify(
+        facts.classifyCoins(known.outpoints),
+      ),
+    };
+    if (sameFacts && identical(previous.value.coins, partition)) {
+      return previous.value;
+    }
+    return WalletSnapshot(
+      balances: facts.balances,
+      history: facts.transactions,
+      addresses: facts.addresses,
+      utxos: facts.utxos,
+      coins: partition,
+      ownership: facts.ownership,
+    );
+  }
+}
+
+final class _LoadRequest {
+  final int generation;
+  final WalletCatalogueStamp? catalogue;
+  final bool restores;
+  final settled = Completer<_LoadResult>();
+
+  _LoadRequest(this.generation, this.catalogue, {required this.restores});
+}
+
+/// A pending refresh and the catalogue under which it was accepted.
+/// A null catalogue represents the unbound scope, not a missing request.
+final class _FrameRefresh {
+  final WalletCatalogueStamp? catalogue;
+
+  const _FrameRefresh(this.catalogue);
+}
 
 /// The published values of every wallet in this isolate.
 ///
-/// A slot holds one immutable frame. Publication builds the whole frame, then
+/// A slot holds one immutable snapshot. Publication builds the whole snapshot, then
 /// assigns the slot's pointer once, then notifies: every `now` read without
-/// an await in between sees the same frame.
+/// an await in between sees the same snapshot.
 ///
-/// Who republishes after a commit made elsewhere: the revision reader emits on
-/// [changes] whenever a read finds a new state, and the foreground calls it
-/// after every worker outcome (`WalletNativeRuntime.refresh`). A change for a
-/// wallet that has a frame or subscribers schedules a reload here.
+/// After a commit elsewhere, the revision reader emits on [changes] when it
+/// finds a new state, and `WalletNativeRuntime.refreshLocalState` re-reads it
+/// after every worker outcome. A change for a wallet that has a snapshot or
+/// subscribers schedules a reload here.
 final class WalletProjections {
   final WalletRevisionReaderPort _revisions;
-  final FrameSource _source;
+  final SnapshotSource _source;
   final FreezePolicy freezes;
   final _slots = <WalletKey, _Slot>{};
   final WalletCatalogueSignal? catalogueSignal;
@@ -123,6 +229,7 @@ final class WalletProjections {
   final _pendingReads = <Future<void>>{};
   late final StreamSubscription<WalletRevisionState> _subscription;
   late final StreamSubscription<void> _freezeSubscription;
+  StreamSubscription<void>? _catalogueSubscription;
   bool _closed = false;
   Future<void>? _closing;
 
@@ -137,11 +244,29 @@ final class WalletProjections {
     this.blocksPublishedFrame,
   }) {
     _subscription = changes.listen(_changed);
-    // A freeze change republishes coins without reloading any wallet.
+    _catalogueSubscription = catalogueSignal?.changes.listen((_) {
+      if (_closed) return;
+      final catalogue = catalogueSignal?.capture();
+      for (final entry in _slots.entries) {
+        final slot = entry.value;
+        slot.discardColdPublicationOutside(catalogue);
+        final wake = slot.publicationWake;
+        if (wake != null && !_sameCatalogue(wake.catalogue, catalogue)) {
+          slot.cancelPublicationWake();
+        }
+        if (_discardRevoked(slot)) continue;
+        if (slot.snapshot != null &&
+            !_sameCatalogue(slot.snapshotCatalogue, catalogue)) {
+          slot.cancelPublicationWake();
+          unawaited(requestFrameRefresh(entry.key));
+        }
+      }
+    });
     _freezeSubscription = freezes.changes.listen((_) {
       if (_closed) return;
-      for (final slot in _slots.values.toList()) {
-        slot.notify();
+      for (final entry in _slots.entries.toList()) {
+        if (entry.value.publication == null) continue;
+        unawaited(requestFrameRefresh(entry.key));
       }
     });
   }
@@ -155,6 +280,10 @@ final class WalletProjections {
     if (_closed) return const Err(SyncClosedFailure());
     final result = await _trackRead(_revisions.read(key));
     if (_closed) return const Err(SyncClosedFailure());
+    if (result case Ok(:final value)) {
+      final slot = _slots[key];
+      if (slot != null) _invalidateLifecycle(slot, value);
+    }
     return switch (result) {
       Ok(:final value) when value.lifecycle == WalletLifecycle.deleted =>
         const Err(SyncNotFoundFailure()),
@@ -178,545 +307,867 @@ final class WalletProjections {
     return read;
   }
 
-  /// Loads the frame at the latest committed revision, without network.
-  /// Calls for one wallet run one after the other.
+  /// Loads the snapshot at the latest committed revision, without network.
+  /// Concurrent calls and invalidations share one per-wallet drain.
   Future<Result<WalletRevision, SyncFailure>> load(
     WalletKey key,
     int generation, {
     WalletCatalogueStamp? catalogue,
-  }) async => switch (await _enqueue(key, generation, catalogue: catalogue)) {
-    Ok(:final value) => Ok(value.frame.revision),
+  }) async => switch (await _enqueue(
+    key,
+    generation,
+    catalogue: catalogue,
+    restores: true,
+  )) {
+    Ok(:final value) => Ok(value.snapshot.revision),
     Err(:final failure) => Err(failure),
   };
 
-  /// Repairs [key]'s published frame after work that may have moved the
-  /// committed revision without publishing it — typically a sync worker
-  /// returning.
-  ///
-  /// A same-stamp resolution reproduces the state already published, so the
-  /// revision stream stays silent. A load that races with such a resolution
-  /// also requests a refresh when it publishes a fallback. Only a source
-  /// read can restore `ready`; metadata alone does not promote a frame.
-  ///
-  /// The pass runs after the work already queued for [key]. Requests made while
-  /// it runs coalesce into one further pass of the same drain; every caller's
-  /// future completes when the drain stops. A refresh is best effort: it never
-  /// reports a failure.
+  /// Invalidates a local read after a worker outcome or writer lease release,
+  /// including a same-stamp resolution. The drain re-reads persisted state.
   @internal
   Future<void> requestFrameRefresh(WalletKey key) {
     if (_closed) return Future.value();
     final slot = _slots[key];
-    // Nothing was ever published for this wallet here: a frame is only created
-    // by a load, so there is nothing to repair and no slot to create.
     if (slot == null) return Future.value();
     final catalogue = catalogueSignal?.capture();
-    if (catalogueSignal != null && catalogue == null) return Future.value();
-    return _queueFrameRefresh(key, slot, catalogue);
-  }
-
-  Future<void> _queueFrameRefresh(
-    WalletKey key,
-    _Slot slot,
-    WalletCatalogueStamp? catalogue,
-  ) {
-    slot.refreshRequest = (catalogue: catalogue);
-    final settled = slot.refreshSettled ??= Completer<void>();
-    if (slot.refreshing) {
-      // The pass in flight may have read metadata before this request: ask for
-      // one more pass of it rather than queueing a second drain behind it.
-      return settled.future;
+    if (slot.coldPublication case final demand?) {
+      if (_sameCatalogue(demand.catalogue, catalogue)) {
+        demand.ready = true;
+        return _schedule(key, slot);
+      }
+      slot.coldPublication = null;
     }
-    slot.refreshing = true;
-    final run = slot.tail.then((_) => _refreshFrames(key, slot));
-    slot.tail = run.then<void>((_) {}, onError: (Object _, StackTrace _) {});
-    return run;
+    if (!_rememberRefresh(
+      slot,
+      catalogue,
+      independent: slot.snapshot != null || slot.listeners.isNotEmpty,
+    )) {
+      return Future.value();
+    }
+    return _schedule(key, slot);
   }
 
-  Future<void> _refreshFrames(WalletKey key, _Slot slot) async {
+  bool _rememberRefresh(
+    _Slot slot,
+    WalletCatalogueStamp? catalogue, {
+    required bool independent,
+  }) {
+    // Without independent interest, only work admitted to this catalogue can authorize another pass.
+    if (!independent) {
+      if (slot.drain == null) return false;
+      final scope = slot.drainScope;
+      final sameScope =
+          scope != null && _sameCatalogue(scope.catalogue, catalogue);
+      if (!sameScope &&
+          !slot.loads.any(
+            (request) => _sameCatalogue(request.catalogue, catalogue),
+          )) {
+        return false;
+      }
+    }
+    slot.pendingRefresh = _FrameRefresh(catalogue);
+    return true;
+  }
+
+  _Policy _policy() => (snapshot: freezes.snapshot, failure: freezes.failure);
+
+  Future<void> _schedule(WalletKey key, _Slot slot) {
+    // Withdrawal is an invalidation, not admission of new facts or a new
+    // classification. Do it at the drain's ingress even if mapping is held
+    // or the writer owns the lease. An in-flight candidate cannot undo it.
+    final policy = _policy();
+    final previous = slot.publication;
+    if (policy.snapshot == null &&
+        previous != null &&
+        _grantIsCurrent(slot) &&
+        !_samePolicy(previous.policy, policy)) {
+      slot.publication = _Publication(
+        previous.native,
+        _Publication.view(previous.native.data, policy, previous),
+        previous.catalogue,
+        policy,
+        previous.fence,
+      );
+      if (slot.publicationWake?.ready != true) slot.cancelPublicationWake();
+      slot.notify();
+    }
+    return slot.drain ??= Future<void>.microtask(() => _drain(key, slot));
+  }
+
+  /// Waits for an already requested publication, without scheduling a load.
+  Future<void> settlePublication(WalletKey key) =>
+      _slots[key]?.drain ?? Future.value();
+
+  Future<void> _drain(WalletKey key, _Slot slot) async {
     try {
       while (!_closed) {
-        final request = slot.refreshRequest;
-        if (request == null) break;
-        slot.refreshRequest = null;
-        await _refreshFrame(key, slot, request.catalogue);
+        final refresh = slot.pendingRefresh;
+        final requests = slot.loads.toList();
+        final wake = slot.publicationWake;
+        final resume = wake?.ready == true ? wake : null;
+        final cold = slot.coldPublication;
+        final restore = cold?.ready == true ? cold : null;
+        if (refresh == null &&
+            requests.isEmpty &&
+            resume == null &&
+            restore == null) {
+          break;
+        }
+        if (resume != null) slot.cancelPublicationWake();
+        if (restore != null) restore.ready = false;
+        slot.pendingRefresh = null;
+        slot.loads.clear();
+        try {
+          await _rebuild(
+            key,
+            slot,
+            requests,
+            refreshRequest: refresh,
+            wake: resume,
+            restore: restore,
+          );
+        } on Object catch (error, stack) {
+          // Programmer errors still reach explicit callers. An unexpected
+          // failure in one pass cannot swallow requests queued during it.
+          for (final request in requests) {
+            if (!request.settled.isCompleted) {
+              request.settled.completeError(error, stack);
+            }
+          }
+          if (requests.isEmpty) Error.throwWithStackTrace(error, stack);
+        }
       }
-    } on Object {
-      // A refresh serves a worker outcome after the fact: a failure here says
-      // nothing about the commit and must leave the published frame as it is.
     } finally {
-      slot.refreshing = false;
-      slot.refreshRequest = null;
-      final settled = slot.refreshSettled;
-      slot.refreshSettled = null;
-      settled?.complete();
+      slot.drain = null;
+      slot.drainScope = null;
+      if (_closed) {
+        for (final request in slot.loads) {
+          request.settled.complete(const Err(SyncClosedFailure()));
+        }
+        slot.loads.clear();
+      } else if (slot.pendingRefresh != null ||
+          slot.loads.isNotEmpty ||
+          slot.publicationWake?.ready == true ||
+          slot.coldPublication?.ready == true) {
+        unawaited(_schedule(key, slot));
+      }
     }
   }
 
-  Future<void> _refreshFrame(
-    WalletKey key,
-    _Slot slot,
-    WalletCatalogueStamp? catalogue,
-  ) async {
-    bool currentCatalogue() =>
-        !_closed &&
-        (catalogue == null || catalogueSignal?.isCurrent(catalogue) == true);
-    if (!currentCatalogue()) return;
-    final bound = catalogue == null ? null : bindCatalogue?.call(catalogue);
-    if (catalogue != null && bound == null) return;
-    final frame = slot.frame;
-    // As on the revision stream: no frame and no one watching means no work.
-    if (frame == null && slot.listeners.isEmpty) return;
-    final WalletRevisionState initial;
-    switch (await _revisions.read(key)) {
-      case Err():
-        // An unreadable or missing record proves nothing about the frame.
-        return;
-      case Ok(:final value):
-        initial = value;
-    }
-    if (!currentCatalogue()) return;
-    if (initial.lifecycle == WalletLifecycle.pendingWrite) {
-      discardBlockedFrame(key);
-      return;
-    }
-    // Only an active wallet has a committed revision to publish.
-    if (initial.lifecycle != WalletLifecycle.active) return;
-    // The committed state is the one already published: nothing to repair.
-    // Same predicate as the revision stream.
-    if (frame != null &&
-        frame.revision == initial.stamp &&
-        frame.stale == initial.syncFailed) {
-      return;
-    }
-    final epoch = slot.epoch;
-    final LoadedFrame loaded;
-    final current =
-        catalogue == null || _sameCatalogue(slot.frameCatalogue, catalogue)
-        ? frame
-        : null;
-    final source = _source;
-    switch (bound != null && source is CatalogueFrameSource
-        ? await source.loadFrom(key, current, bound)
-        : await source.load(key, current)) {
-      case Err():
-        // Busy or failed reads are not evidence that the commit changed, and
-        // never invalidate or clear the frame already published.
-        return;
-      case Ok(:final value):
-        loaded = value;
-    }
-    if (!currentCatalogue()) return;
-    // A cache served while a writer held the wallet proves nothing, and a
-    // frame for another generation is not this wallet's revision.
-    if (!loaded.admitted ||
-        loaded.frame.revision.key != key ||
-        loaded.frame.revision.generation != initial.stamp.generation) {
-      return;
-    }
-    final next = loaded.frame;
-    final WalletRevisionState committed;
-    switch (await _revisions.read(key)) {
-      case Err():
-        return;
-      case Ok(:final value):
-        committed = value;
-    }
-    if (!currentCatalogue()) return;
-    // Publishing claims this is the committed revision, so it must still be
-    // that revision, active, and not deleted or re-imported meanwhile.
-    if (committed.lifecycle != WalletLifecycle.active ||
-        committed.stamp != next.revision ||
-        slot.epoch != epoch) {
-      return;
-    }
-    slot.frameCatalogue = catalogue;
-    if (!identical(next, slot.frame)) _publish(key, slot, next);
-  }
-
-  Future<Result<({WalletFrame frame, bool exact}), SyncFailure>> _enqueue(
+  Future<_LoadResult> _enqueue(
     WalletKey key,
     int generation, {
     WalletCatalogueStamp? catalogue,
+    bool restores = false,
   }) {
     if (_closed) return Future.value(const Err(SyncClosedFailure()));
     final signal = catalogueSignal;
     final stamp = catalogue ?? signal?.capture();
-    final bound = stamp == null ? null : bindCatalogue?.call(stamp);
-    if (signal != null && bound == null) {
+    if (signal != null && (stamp == null || !signal.isCurrent(stamp))) {
       return Future.value(const Err(SyncClosedFailure()));
     }
     final slot = _slot(key);
-    final run = slot.tail.then(
-      (_) => _load(key, slot, generation, stamp, bound),
-    );
-    slot.tail = run.then<void>((_) {}, onError: (Object _, StackTrace _) {});
-    return run;
+    final request = _LoadRequest(generation, stamp, restores: restores);
+    slot.loads.add(request);
+    unawaited(_schedule(key, slot));
+    return request.settled.future;
   }
 
-  Future<Result<({WalletFrame frame, bool exact}), SyncFailure>> _load(
+  Future<void> _rebuild(
     WalletKey key,
     _Slot slot,
-    int generation,
-    WalletCatalogueStamp? catalogue,
-    WalletCatalogPort? bound,
-  ) async {
-    bool currentCatalogue() =>
-        !_closed &&
-        (catalogue == null || catalogueSignal?.isCurrent(catalogue) == true);
-    if (!currentCatalogue()) return const Err(SyncClosedFailure());
-    // A delete or re-import seen while this load runs invalidates it.
-    final epoch = slot.epoch;
-    final state = await _revisions.read(key);
-    if (!currentCatalogue()) return const Err(SyncClosedFailure());
-    final WalletRevisionState initial;
-    switch (state) {
-      case Err(:final failure):
-        if (failure is SyncNotFoundFailure) _fail(key, slot, failure);
-        return Err(failure);
-      case Ok(:final value):
-        if (value.lifecycle == WalletLifecycle.deleted) {
-          _fail(key, slot, const SyncNotFoundFailure());
-          return const Err(SyncNotFoundFailure());
-        }
-        if (value.stamp.generation != generation) {
-          return const Err(SyncNotFoundFailure());
-        }
-        initial = value;
+    List<_LoadRequest> requests, {
+    required _FrameRefresh? refreshRequest,
+    required _PublicationWake? wake,
+    required _ColdPublication? restore,
+  }) async {
+    _discardRevoked(slot);
+    final catalogue = catalogueSignal?.capture();
+    // A later listener or grant does not authorize a signal received under a different catalogue.
+    final refresh =
+        refreshRequest != null &&
+        _sameCatalogue(refreshRequest.catalogue, catalogue);
+    slot.discardColdPublicationOutside(catalogue);
+    final bound = catalogue == null ? null : bindCatalogue?.call(catalogue);
+    final active = <_LoadRequest>[];
+    for (final request in requests) {
+      if ((catalogueSignal != null && bound == null) ||
+          !_sameCatalogue(request.catalogue, catalogue)) {
+        request.settled.complete(const Err(SyncClosedFailure()));
+      } else {
+        active.add(request);
+      }
     }
-    final prior = slot.frame;
-    final current =
-        prior?.revision.generation == generation &&
-            (catalogue == null ||
-                _sameCatalogue(slot.frameCatalogue, catalogue))
-        ? prior
+    final pendingWake =
+        wake != null && _sameCatalogue(wake.catalogue, catalogue) ? wake : null;
+    final pendingRestore = identical(restore, slot.coldPublication)
+        ? restore
         : null;
+    if (catalogueSignal != null && bound == null) {
+      slot.coldPublication = null;
+      return;
+    }
+    if (!refresh &&
+        active.isEmpty &&
+        pendingWake == null &&
+        pendingRestore == null) {
+      return;
+    }
+    slot.drainScope = _FrameRefresh(catalogue);
+
+    void rememberColdPublication([int? generation]) {
+      if (slot.snapshot != null) return;
+      // Capture demand before reading: a writer can release before the failed attempt delivers Busy.
+      // The record does not schedule anything until an independent release or refresh arrives.
+      for (final request in active) {
+        if (!request.restores ||
+            (generation != null && generation != request.generation)) {
+          continue;
+        }
+        final pending = slot.coldPublication;
+        if (pending == null || pending.generation < request.generation) {
+          slot.coldPublication = _ColdPublication(
+            request.catalogue,
+            request.generation,
+          );
+        }
+      }
+    }
+
+    rememberColdPublication();
+    void complete(_LoadResult result, {int? generation}) {
+      for (final request in active) {
+        if (request.settled.isCompleted) continue;
+        request.settled.complete(
+          generation == null || request.generation == generation
+              ? result
+              : const Err(SyncNotFoundFailure()),
+        );
+      }
+    }
+
+    bool currentCatalogue() {
+      if (_closed) return false;
+      if (catalogue == null || catalogueSignal?.isCurrent(catalogue) == true) {
+        return true;
+      }
+      // The catalogue can change while a cold first load has neither a
+      // snapshot nor listeners. Keep that invalidation, without letting work
+      // captured under a revoked grant follow a new grant.
+      final latest = catalogueSignal?.capture();
+      slot.discardColdPublicationOutside(latest);
+      if (pendingRestore == null && identical(latest?.grant, catalogue.grant)) {
+        slot.pendingRefresh = _FrameRefresh(latest);
+      }
+      return false;
+    }
+
+    final state = await _revisions.read(key);
+    if (!currentCatalogue()) {
+      complete(const Err(SyncClosedFailure()));
+      return;
+    }
+    if (state case Err(:final failure)) {
+      if (failure is SyncNotFoundFailure) _invalidate(slot, failure);
+      if (failure is! SyncBusyFailure) slot.coldPublication = null;
+      complete(Err(failure));
+      return;
+    }
+    final initial = (state as Ok<WalletRevisionState, SyncFailure>).value;
+    _invalidateLifecycle(slot, initial);
+    final generation = initial.stamp.generation;
+    if (initial.lifecycle == WalletLifecycle.deleted ||
+        initial.stamp.key != key) {
+      slot.coldPublication = null;
+      complete(const Err(SyncNotFoundFailure()));
+      return;
+    }
+    final explicit = active.any((request) => request.generation == generation);
+    if (slot.coldPublication case final cold?
+        when cold.generation != generation) {
+      slot.coldPublication = null;
+    }
+    if (explicit) rememberColdPublication(generation);
+    final resumed =
+        pendingWake?.generation == generation ||
+        (pendingRestore?.generation == generation &&
+            identical(slot.coldPublication, pendingRestore));
+    if (!refresh && !explicit && !resumed) {
+      complete(const Err(SyncNotFoundFailure()));
+      return;
+    }
+    final epoch = slot.epoch;
+    final current = _sameCatalogue(slot.snapshotCatalogue, catalogue)
+        ? slot.snapshot
+        : null;
+    final pending = initial.lifecycle == WalletLifecycle.pendingWrite;
+    final heldBySync =
+        current != null && admitSyncFrame?.call(current.revision) == true;
+    if (pending && (heldBySync || !explicit)) {
+      _markStale(slot);
+      if (!explicit) return;
+      // A same-stamp writer may resolve while this caller gets its old data.
+      // Observe the resolution as an invalidation, not as a fresh publication.
+      final settled = await _revisions.read(key);
+      if (!currentCatalogue()) {
+        complete(const Err(SyncClosedFailure()));
+        return;
+      }
+      if (settled case Ok(:final value)) {
+        _invalidateLifecycle(slot, value);
+        if (value.lifecycle == WalletLifecycle.active) {
+          slot.pendingRefresh = _FrameRefresh(catalogue);
+        }
+      }
+      final canKeep = switch (settled) {
+        Ok(:final value)
+            when value.lifecycle == WalletLifecycle.active &&
+                value.stamp == current?.revision =>
+          true,
+        Ok(value: WalletRevisionState(lifecycle: WalletLifecycle.pendingWrite))
+            when current != null =>
+          admitSyncFrame?.call(current.revision) == true,
+        _ => false,
+      };
+      complete(
+        slot.epoch == epoch && canKeep && current != null
+            ? Ok((snapshot: current, exact: false))
+            : Err(slot.failure ?? const SyncBusyFailure()),
+        generation: generation,
+      );
+      return;
+    }
+    final previous = slot.publication;
+    bool nativeMatches(
+      _Publication published,
+      WalletRevision stamp,
+      bool stale,
+    ) =>
+        _sameCatalogue(published.catalogue, catalogue) &&
+        published.native.revision == stamp &&
+        !slot.heldStale &&
+        published.native.stale == stale;
+
+    final coldDemand =
+        explicit ||
+        resumed ||
+        (refresh &&
+            slot.listeners.any(
+              (listener) => listener.generation == generation,
+            ));
+
+    // A first publication or an update can be due independently of the result owed to explicit callers.
+    bool publicationPending(WalletRevision stamp, bool stale) {
+      if (_closed ||
+          slot.epoch != epoch ||
+          !_sameCatalogue(catalogueSignal?.capture(), catalogue)) {
+        return false;
+      }
+      final published = slot.publication;
+      return published == null
+          ? coldDemand
+          : !nativeMatches(published, stamp, stale) ||
+                !_samePolicy(published.policy, _policy());
+    }
+
+    final policyOnly =
+        !explicit &&
+        previous != null &&
+        nativeMatches(previous, initial.stamp, initial.syncFailed);
+
     final source = _source;
-    Result<LoadedFrame, SyncFailure> result;
-    if (current != null &&
-        initial.lifecycle == WalletLifecycle.pendingWrite &&
-        admitSyncFrame?.call(current.revision) == true) {
-      // A sync does not invalidate the last complete frame. Avoid reopening
-      // native storage, even when this reader has no cached native handle.
-      result = Ok<LoadedFrame, SyncFailure>((
-        frame: _stale(current),
-        admitted: false,
-      ));
+    SnapshotPublicationFence? fence;
+    final Result<LoadedSnapshot, SyncFailure> loaded;
+    if (policyOnly) {
+      // Further policy changes coalesce behind the same holder. Its release
+      // retries against the latest policy, not the one that was refused.
+      if (slot.publicationWake != null ||
+          !publicationPending(initial.stamp, initial.syncFailed)) {
+        return;
+      }
+      loaded = Ok((snapshot: previous.native, admitted: true));
+      fence = previous.fence;
+    } else if (source is FencedSnapshotSource) {
+      final mapped = await _watchPublicationAdmission(
+        key,
+        slot,
+        source,
+        catalogue,
+        generation,
+        () => publicationPending(initial.stamp, initial.syncFailed),
+        (arm) => source.loadFenced(key, current, bound, beforeAdmission: arm),
+      );
+      switch (mapped) {
+        case Ok(:final value):
+          loaded = Ok(value.loaded);
+          fence = value.fence;
+        case Err(:final failure):
+          loaded = Err(failure);
+      }
     } else {
-      result = bound != null && source is CatalogueFrameSource
+      loaded = bound != null && source is CatalogueSnapshotSource
           ? await source.loadFrom(key, current, bound)
           : await source.load(key, current);
     }
-    if (!currentCatalogue()) return const Err(SyncClosedFailure());
-    // The writer may have begun after the initial metadata read. Recheck its
-    // intent and the full candidate stamp before using a busy fallback.
-    if (result case Err(failure: SyncBusyFailure())
-        when current != null &&
-            admitSyncFrame?.call(current.revision) == true) {
-      result = Ok<LoadedFrame, SyncFailure>((
-        frame: _stale(current),
-        admitted: false,
-      ));
+    if (!currentCatalogue()) {
+      complete(const Err(SyncClosedFailure()));
+      return;
     }
-    switch (result) {
-      case Err(:final failure):
-        _fail(key, slot, failure, invalidating: failure is! SyncBusyFailure);
-        return Err(failure);
-      case Ok(value: (:final frame, :final admitted)):
-        // Exact only when the reader admitted this revision and it is still
-        // the committed one once the load is over: a witness read before the
-        // load would accept a cache the writer has since moved past.
-        final settled = await _revisions.read(key);
-        if (!currentCatalogue()) return const Err(SyncClosedFailure());
-        // A write barrier, delete or re-import may have retired the frame
-        // after this mapping started.
-        if (slot.epoch != epoch) {
-          return Err(slot.failure ?? const SyncNotFoundFailure());
+
+    WalletRevisionState? witnessed;
+    var changed = false;
+    var retryPolicy = false;
+    _LoadResult install(
+      WalletRevisionState committed,
+      MappedWalletSnapshot candidate,
+      WalletSnapshot value,
+      _Policy policy,
+    ) {
+      witnessed = committed;
+      if (!currentCatalogue()) return const Err(SyncClosedFailure());
+      if (slot.epoch != epoch || committed.stamp.generation != generation) {
+        return Err(slot.failure ?? const SyncNotFoundFailure());
+      }
+      if (committed.lifecycle != WalletLifecycle.active ||
+          committed.stamp != candidate.revision) {
+        return const Err(SyncBusyFailure());
+      }
+      if (!_samePolicy(policy, _policy())) {
+        retryPolicy = true;
+        return const Err(SyncBusyFailure());
+      }
+      // No await from the final checks until the pointer is installed.
+      final snapshot = candidate.stale == committed.syncFailed
+          ? candidate
+          : MappedWalletSnapshot(candidate.data, stale: committed.syncFailed);
+      changed =
+          !identical(snapshot, slot.snapshot) ||
+          !identical(value, slot.publication?.value) ||
+          !_samePolicy(slot.publication?.policy ?? policy, policy) ||
+          slot.heldStale;
+      slot.cancelPublicationWake();
+      slot.coldPublication = null;
+      slot.publication = _Publication(
+        snapshot,
+        value,
+        catalogue,
+        policy,
+        fence,
+      );
+      slot.heldStale = false;
+      slot.failure = null;
+      return Ok((snapshot: snapshot, exact: true));
+    }
+
+    _LoadResult result;
+    if (loaded case Ok(value: (snapshot: final candidate, admitted: true))
+        when candidate.revision.key == key &&
+            candidate.revision.generation == generation) {
+      do {
+        retryPolicy = false;
+        final policy = _policy();
+        final value = _Publication.view(
+          candidate.data,
+          policy,
+          slot.publication,
+        );
+        _LoadResult publish(WalletRevisionState state) =>
+            install(state, candidate, value, policy);
+        final activeFence = fence;
+        if (activeFence == null) {
+          result = switch (await _revisions.read(key)) {
+            Ok(:final value) => publish(value),
+            Err(:final failure) => Err(failure),
+          };
+        } else if (source is FencedSnapshotSource) {
+          result = await _watchPublicationAdmission(
+            key,
+            slot,
+            source,
+            catalogue,
+            generation,
+            // Hydration can observe a newer stamp than the first metadata read.
+            () => publicationPending(candidate.revision, candidate.stale),
+            (arm) {
+              arm();
+              return activeFence(publish);
+            },
+          );
+        } else {
+          result = await activeFence(publish);
         }
-        final WalletRevisionState committed;
+        // A policy-only conflict can rebuild the view without reopening or
+        // remapping the already prepared native facts.
+      } while (retryPolicy && currentCatalogue() && slot.epoch == epoch);
+    } else {
+      result = switch (loaded) {
+        Err(:final failure) => Err(failure),
+        Ok() => const Err(SyncBusyFailure()),
+      };
+    }
+
+    if (result is Ok) {
+      final valid = currentCatalogue() && slot.epoch == epoch;
+      if (valid && changed) {
+        slot.notify();
+      }
+      complete(
+        valid ? result : Err(slot.failure ?? const SyncClosedFailure()),
+        generation: generation,
+      );
+      return;
+    }
+    // A refusal is not an invalidation. Recheck metadata to distinguish a
+    // real lifecycle change from an unavailable lease or native store.
+    final settled = witnessed == null ? await _revisions.read(key) : null;
+    if (!currentCatalogue()) {
+      complete(const Err(SyncClosedFailure()));
+      return;
+    }
+    final missing = switch (settled) {
+      Err(failure: SyncNotFoundFailure()) => true,
+      _ => false,
+    };
+    if (missing) {
+      slot.cancelPublicationWake();
+      slot.coldPublication = null;
+    }
+    final committed =
+        witnessed ??
         switch (settled) {
-          case Err(:final failure):
-            if (failure is SyncNotFoundFailure) _fail(key, slot, failure);
-            return Err(failure);
-          case Ok(:final value)
-              when value.lifecycle == WalletLifecycle.deleted ||
-                  value.stamp.generation != frame.revision.generation:
-            _fail(key, slot, const SyncNotFoundFailure());
-            return const Err(SyncNotFoundFailure());
-          case Ok(:final value):
-            committed = value;
-        }
-        final reusedCurrent =
-            current != null && identical(current.data, frame.data);
-        // A source may return its stale cache for any writer intent. Only a
-        // sync at this exact stamp may keep an already catalogue-valid frame;
-        // repair, receive and every other pending write invalidate it.
-        final pending = committed.lifecycle == WalletLifecycle.pendingWrite;
-        if (pending &&
-            !(reusedCurrent && admitSyncFrame?.call(frame.revision) == true)) {
-          _fail(key, slot, const SyncBusyFailure());
-          return const Err(SyncBusyFailure());
-        }
-        final exact =
-            admitted &&
-            frame.revision.key == key &&
-            frame.revision.generation == generation &&
-            committed.lifecycle == WalletLifecycle.active &&
-            committed.stamp == frame.revision;
-        slot.frameCatalogue = exact
-            ? catalogue
-            : reusedCurrent
-            ? slot.frameCatalogue
-            : null;
-        final published = pending ? _stale(frame) : frame;
-        if (!identical(published, slot.frame)) _publish(key, slot, published);
-        if (!admitted &&
-            reusedCurrent &&
-            published.stale &&
-            committed.lifecycle == WalletLifecycle.active &&
-            !committed.syncFailed &&
-            committed.stamp == published.revision) {
-          // The settled read can announce the resolution before the stale
-          // publication. Queue a source reread under this load's own grant
-          // without awaiting work that must run after this load.
-          unawaited(_queueFrameRefresh(key, slot, catalogue));
-        }
-        if (frame.revision.generation != generation) {
-          return const Err(SyncNotFoundFailure());
-        }
-        return Ok((frame: published, exact: exact));
+          Ok(:final value) => value,
+          _ => null,
+        };
+    if (committed != null) {
+      _invalidateLifecycle(slot, committed);
+      if (committed.lifecycle == WalletLifecycle.pendingWrite) {
+        _markStale(slot);
+      } else if (committed.lifecycle == WalletLifecycle.active &&
+          committed.stamp != initial.stamp) {
+        slot.pendingRefresh = _FrameRefresh(catalogue);
+      }
+    }
+    if (slot.epoch != epoch) {
+      complete(Err(slot.failure ?? const SyncNotFoundFailure()));
+      return;
+    }
+    if (result case Err(:final failure)) {
+      if (failure is SyncNotFoundFailure) slot.cancelPublicationWake();
+      if (failure is! SyncBusyFailure) slot.coldPublication = null;
+      if (failure is SyncBusyFailure &&
+          current != null &&
+          admitSyncFrame?.call(current.revision) == true) {
+        complete(Ok((snapshot: current, exact: false)), generation: generation);
+        return;
+      }
+      if (slot.snapshot == null && explicit) {
+        slot.failure = failure;
+        slot.notify();
+      }
+    }
+    complete(result, generation: generation);
+  }
+
+  Future<Result<T, SyncFailure>> _watchPublicationAdmission<T>(
+    WalletKey key,
+    _Slot slot,
+    FencedSnapshotSource source,
+    WalletCatalogueStamp? catalogue,
+    int generation,
+    bool Function() publicationPending,
+    Future<Result<T, SyncFailure>> Function(void Function() arm) attempt,
+  ) async {
+    var released = false;
+    var busy = false;
+    _PublicationWake? waiting;
+    void wake() {
+      released = true;
+      final entry = waiting;
+      if (!busy || entry == null || !identical(slot.publicationWake, entry)) {
+        return;
+      }
+      if (_closed || !_sameCatalogue(catalogueSignal?.capture(), catalogue)) {
+        slot.cancelPublicationWake();
+        return;
+      }
+      // Carry the original fences into the drain rather than minting a new explicit request or following a later grant.
+      entry.ready = true;
+      unawaited(_schedule(key, slot));
+    }
+
+    // Arm at the actual admission, after any async preparation.
+    // If release beats delivery of Busy, latch it until the attempt reports its result.
+    void arm() {
+      if (slot.publicationWake != null || !publicationPending()) return;
+      final cancel = source.watchLeaseRelease(key, wake);
+      if (cancel == null) return;
+      waiting = _PublicationWake(catalogue, generation, cancel);
+      slot.publicationWake = waiting;
+    }
+
+    try {
+      final result = await attempt(arm);
+      if (result case Err(failure: SyncBusyFailure())) {
+        busy = true;
+        if (released) wake();
+      }
+      return result;
+    } finally {
+      if (!busy &&
+          waiting != null &&
+          identical(slot.publicationWake, waiting)) {
+        slot.cancelPublicationWake();
+      }
     }
   }
 
-  WalletFrame _stale(WalletFrame frame) =>
-      frame.stale ? frame : WalletFrame(frame.data, stale: true);
-
-  /// Loads, then returns the frame only if the reader admitted it and it was
+  /// Loads, then returns the snapshot only if the reader admitted it and it was
   /// still the committed revision at the end of the load.
-  Future<Result<WalletFrame, SyncFailure>> exact(
+  Future<Result<MappedWalletSnapshot, SyncFailure>> exact(
     WalletKey key,
     int generation,
   ) async => switch (await _enqueue(key, generation)) {
     // A busy writer can make the reader serve an older revision, or only its
     // cache: protocol decisions must not rely on either.
-    Ok(value: (:final frame, exact: true)) => Ok(frame),
+    Ok(value: (:final snapshot, exact: true)) => Ok(snapshot),
     Ok() => const Err(SyncBusyFailure()),
     Err(:final failure) => Err(failure),
   };
 
-  void _publish(WalletKey key, _Slot slot, WalletFrame frame) {
-    final generation = frame.revision.generation;
-    if (slot.frame?.revision.generation != generation) {
-      slot.derived.clear();
-      slot.deriveFailures.clear();
-    }
-    slot.frame = frame;
-    slot.failure = null;
-    slot.notify();
-    // Serve the addresses requested before this generation had a frame.
-    slot.requested.removeWhere((request) => request.$1 < generation);
-    for (final (requested, keychain, index) in slot.requested.toList()) {
-      if (requested == generation) _derive(key, generation, keychain, index);
-    }
-  }
-
-  void _fail(
-    WalletKey key,
-    _Slot slot,
-    SyncFailure failure, {
-    bool invalidating = true,
-  }) {
-    if (invalidating) slot.epoch++;
-    slot.frame = null;
-    slot.frameCatalogue = null;
+  void _invalidate(_Slot slot, SyncFailure failure) {
+    slot.cancelPublicationWake();
+    slot.coldPublication = null;
+    slot.epoch++;
+    slot.publication = null;
+    slot.heldStale = false;
     slot.failure = failure;
-    slot.derived.clear();
-    slot.deriveFailures.clear();
     slot.notify();
   }
 
-  /// Retires blocked display after a local intent or an external metadata read.
-  @internal
-  bool discardBlockedFrame(WalletKey key) {
-    final slot = _slots[key];
-    if (_closed || slot == null) return false;
-    final frame = slot.frame;
-    if (frame != null && blocksPublishedFrame?.call(frame.revision) == true) {
-      _fail(key, slot, const SyncBusyFailure());
-      return true;
+  void _invalidateLifecycle(_Slot slot, WalletRevisionState state) {
+    final previous = slot.snapshot?.revision;
+    final stamp = state.stamp;
+    final cold = slot.coldPublication;
+    if (cold != null &&
+        (state.lifecycle == WalletLifecycle.deleted ||
+            stamp.generation > cold.generation)) {
+      slot.coldPublication = null;
     }
-    return false;
+    final generation = previous?.generation ?? slot.publicationWake?.generation;
+    if ((generation != null && stamp.generation > generation) ||
+        (previous != null &&
+            state.lifecycle == WalletLifecycle.deleted &&
+            stamp.generation == previous.generation &&
+            stamp.revision >= previous.revision)) {
+      _invalidate(slot, const SyncNotFoundFailure());
+    } else if (previous == null &&
+        state.lifecycle == WalletLifecycle.deleted &&
+        slot.failure is! SyncNotFoundFailure) {
+      _invalidate(slot, const SyncNotFoundFailure());
+    }
+  }
+
+  bool _grantIsCurrent(_Slot slot) =>
+      catalogueSignal == null ||
+      identical(
+        catalogueSignal?.capture()?.grant,
+        slot.snapshotCatalogue?.grant,
+      );
+
+  bool _discardRevoked(_Slot slot) {
+    if (slot.snapshot == null || _grantIsCurrent(slot)) return false;
+    _invalidate(slot, const SyncClosedFailure());
+    return true;
+  }
+
+  void _markStale(_Slot slot) {
+    if (slot.snapshot == null || slot.heldStale) return;
+    slot.heldStale = true;
+    slot.notify();
+  }
+
+  /// Preserves the snapshot, even when a local writer reserves a different
+  /// intent. The protocol history can report the retained facts as stale.
+  @internal
+  void markPendingWrite(WalletRevisionState state) {
+    final slot = _slots[state.stamp.key];
+    if (_closed || slot == null) return;
+    _invalidateLifecycle(slot, state);
+    final snapshot = slot.snapshot;
+    if (snapshot != null &&
+        state.lifecycle == WalletLifecycle.pendingWrite &&
+        blocksPublishedFrame?.call(snapshot.revision) == true) {
+      _markStale(slot);
+    }
   }
 
   void _changed(WalletRevisionState state) {
     final key = state.stamp.key;
     final slot = _slots[key];
     if (_closed || slot == null) return;
-    if (state.lifecycle == WalletLifecycle.deleted) {
-      _fail(key, slot, const SyncNotFoundFailure());
-      return;
+    final catalogue = catalogueSignal?.capture();
+    // Lifecycle advances can retire an older generation immediately. A
+    // notification never installs data or authorizes a rebuild at its stamp.
+    final interested = slot.snapshot != null;
+    _invalidateLifecycle(slot, state);
+    if (_rememberRefresh(
+      slot,
+      catalogue,
+      independent: interested || slot.listeners.isNotEmpty,
+    )) {
+      unawaited(_schedule(key, slot));
     }
-    if (state.lifecycle == WalletLifecycle.pendingWrite) {
-      discardBlockedFrame(key);
-      return;
-    }
-    final frame = slot.frame;
-    if (frame == null && slot.listeners.isEmpty) return;
-    if (frame != null &&
-        frame.revision == state.stamp &&
-        frame.stale == state.syncFailed) {
-      return;
-    }
-    unawaited(load(key, state.stamp.generation));
   }
 
-  void _derive(WalletKey key, int generation, Keychain keychain, int index) {
-    final slot = _slot(key);
-    final id = (keychain, index);
-    if (_closed ||
-        slot.derived.containsKey(id) ||
-        slot.deriving.contains(id) ||
-        slot.frame?.revision.generation != generation) {
-      return;
-    }
-    slot.deriving.add(id);
-    unawaited(
-      _trackRead(_source.derive(key, keychain, index)).then((result) {
-        slot.deriving.remove(id);
-        if (_closed || slot.frame?.revision.generation != generation) return;
-        switch (result) {
-          case Ok(:final value):
-            slot.derived[id] = value;
-          case Err(:final failure):
-            slot.deriveFailures[id] = failure;
-        }
-        slot.notify();
-      }),
-    );
-  }
-
-  /// A projection of [key]'s frame for a handle of [generation].
-  Observed<WalletValue<D>> observe<D extends Object>(
+  /// Explicit local derivation; it does not register demand or publish data.
+  Future<Result<DerivedAddress, SyncFailure>> deriveAddress(
     WalletKey key,
     int generation,
-    D? Function(WalletFrame) select, {
-    SyncFailure absent = const SyncUnsupportedNetworkFailure(),
-  }) => _Projection<D>(this, _slot(key), generation, (frame, slot) {
-    final data = select(frame);
-    return data == null ? Err(absent) : Ok(data);
-  });
-
-  /// [key]'s coins with the freezes applied. Unavailable, never unfrozen,
-  /// while the freezes are not known.
-  Observed<WalletCoins> coins(WalletKey key, int generation) =>
-      _Projection<CoinList>(this, _slot(key), generation, (frame, slot) {
-        final snapshot = freezes.snapshot;
-        if (snapshot == null) {
-          final failure = freezes.failure;
-          return failure == null ? null : Err(failure);
-        }
-        return Ok(slot.frozenCoins(frame.data, snapshot));
-      }, onDemand: freezes.demand);
-
-  Observed<WalletAddressAt> addressAt(
-    WalletKey key,
-    int generation,
-    int index,
     Keychain keychain,
-  ) {
-    void schedule() {
-      // Remembered, so a request made before the first load is served once
-      // a frame is published, without a hydration per subscriber.
-      _slot(key).requested.add((generation, keychain, index));
-      _derive(key, generation, keychain, index);
+    int index,
+  ) async {
+    if (_closed) return const Err(SyncClosedFailure());
+    if (index < 0) return const Err(SyncInvalidAddressFailure());
+    final slot = _slots[key];
+    if (slot == null || published(key, generation) == null) {
+      return const Err(SyncNotFoundFailure());
     }
-
-    final projection = _Projection<DerivedAddress>(
-      this,
-      _slot(key),
-      generation,
-      (frame, slot) {
-        final known =
-            frame.addresses.at(index, keychain) ??
-            slot.derived[(keychain, index)];
-        if (known != null) return Ok(known);
-        final failure = slot.deriveFailures[(keychain, index)];
-        return failure == null ? null : Err(failure);
-      },
-      onDemand: schedule,
-    );
-    schedule();
-    return projection;
+    final epoch = slot.epoch;
+    final catalogue = catalogueSignal?.capture();
+    final result = await _trackRead(_source.derive(key, keychain, index));
+    final current = await this.generation(key);
+    if (_closed ||
+        (catalogue != null &&
+            !identical(catalogue.grant, catalogueSignal?.capture()?.grant))) {
+      return const Err(SyncClosedFailure());
+    }
+    return switch (current) {
+      Err(:final failure) => Err(failure),
+      Ok(:final value)
+          when value == generation &&
+              slot.epoch == epoch &&
+              published(key, generation) != null =>
+        result,
+      Ok() => const Err(SyncNotFoundFailure()),
+    };
   }
 
-  Observed<WalletOwnership> owns(
-    WalletKey key,
-    int generation, {
-    Uint8List? script,
-    Outpoint? outpoint,
-  }) => observe<Ownership>(key, generation, (frame) {
-    final index = frame.ownership;
-    if (index == null) return null;
-    return Ownership(
-      (script != null && index.ownsScript(script)) ||
-          (outpoint != null && index.ownsOutpoint(outpoint)),
-    );
-  });
+  Observed<WalletTransactions> history(WalletKey key, int generation) =>
+      _HistoryProjection(this, _slot(key), generation);
 
-  WalletFrame? frameOf(WalletKey key) => _slots[key]?.frame;
+  MappedWalletSnapshot? snapshotOf(WalletKey key) {
+    final slot = _slots[key];
+    return !_closed && slot != null && _grantIsCurrent(slot)
+        ? slot.snapshot
+        : null;
+  }
+
+  WalletSnapshot? published(WalletKey key, int generation) {
+    final slot = _slots[key];
+    final publication = slot?.publication;
+    return !_closed &&
+            slot != null &&
+            publication?.native.revision.generation == generation &&
+            _grantIsCurrent(slot)
+        ? publication?.value
+        : null;
+  }
+
+  Stream<WalletSnapshot?> snapshots(WalletKey key, int generation) {
+    late final StreamController<WalletSnapshot?> controller;
+    late final _SnapshotSubscriber subscriber;
+    controller = StreamController<WalletSnapshot?>(
+      onListen: () {
+        final slot = _slot(key);
+        subscriber = _SnapshotSubscriber(
+          controller,
+          () => published(key, generation),
+          slot,
+          generation,
+        );
+        slot.listeners.add(subscriber);
+        subscriber.changed();
+        if (_closed) subscriber.close();
+      },
+      onCancel: () => subscriber.slot.listeners.remove(subscriber),
+    );
+    return controller.stream;
+  }
 
   Future<void> close() => _closing ??= _close();
 
   Future<void> _close() async {
     _closed = true;
+    for (final slot in _slots.values) {
+      slot.cancelPublicationWake();
+      slot.coldPublication = null;
+    }
     try {
-      await Future.wait([_subscription.cancel(), _freezeSubscription.cancel()]);
+      await Future.wait([
+        _subscription.cancel(),
+        _freezeSubscription.cancel(),
+        if (_catalogueSubscription case final subscription?)
+          subscription.cancel(),
+      ]);
     } finally {
       for (final slot in _slots.values) {
+        _invalidate(slot, const SyncClosedFailure());
         slot.closeAll();
       }
       await Future.wait([
-        for (final slot in _slots.values) slot.tail,
+        for (final slot in _slots.values) ?slot.drain,
         ..._pendingReads,
       ]);
     }
   }
 }
 
+final class _ColdPublication {
+  final WalletCatalogueStamp? catalogue;
+  final int generation;
+  bool ready = false;
+
+  _ColdPublication(this.catalogue, this.generation);
+}
+
+final class _PublicationWake {
+  final WalletCatalogueStamp? catalogue;
+  final int generation;
+  final void Function() cancel;
+  bool ready = false;
+
+  _PublicationWake(this.catalogue, this.generation, this.cancel);
+}
+
 final class _Slot {
-  WalletFrame? frame;
-  WalletCatalogueStamp? frameCatalogue;
+  _Publication? publication;
+
+  MappedWalletSnapshot? get snapshot => publication?.native;
+  WalletCatalogueStamp? get snapshotCatalogue => publication?.catalogue;
 
   /// Advanced by every invalidation; a load publishes only if it is unchanged.
   int epoch = 0;
   SyncFailure? failure;
-  Future<void> tail = Future.value();
-
-  /// A frame refresh in flight for this wallet and its latest queued request.
-  /// [refreshSettled] is the pending drain every waiter shares.
-  bool refreshing = false;
-  ({WalletCatalogueStamp? catalogue})? refreshRequest;
-  Completer<void>? refreshSettled;
-  final derived = <(Keychain, int), DerivedAddress>{};
-  final deriveFailures = <(Keychain, int), SyncFailure>{};
-  final deriving = <(Keychain, int)>{};
-
-  /// Addresses requested by generation, derived once that generation has a
-  /// published frame.
-  final requested = <(int, Keychain, int)>{};
+  bool heldStale = false;
+  Future<void>? drain;
+  _FrameRefresh? drainScope;
+  _FrameRefresh? pendingRefresh;
+  _PublicationWake? publicationWake;
+  _ColdPublication? coldPublication;
+  final loads = <_LoadRequest>[];
   final listeners = <_Listener>{};
-  (WalletFrameData, PolicyRevision, CoinList)? _frozen;
 
-  /// [data]'s coins with [snapshot] applied, built once per pair.
-  CoinList frozenCoins(WalletFrameData data, FreezeSnapshot snapshot) {
-    final memo = _frozen;
-    if (memo != null &&
-        identical(memo.$1, data) &&
-        memo.$2 == snapshot.revision) {
-      return memo.$3;
+  void cancelPublicationWake() {
+    publicationWake?.cancel();
+    publicationWake = null;
+  }
+
+  void discardColdPublicationOutside(WalletCatalogueStamp? catalogue) {
+    final pending = coldPublication;
+    if (pending != null && !_sameCatalogue(pending.catalogue, catalogue)) {
+      coldPublication = null;
     }
-    final coins = data.coinsWithFreezes(snapshot.outpoints);
-    _frozen = (data, snapshot.revision, coins);
-    return coins;
   }
 
   void notify() {
@@ -734,72 +1185,84 @@ final class _Slot {
 }
 
 abstract interface class _Listener {
+  int get generation;
   void changed();
   void close();
 }
 
-/// Reads a slot's current frame. `now` is a pure projection; [onDemand] runs
-/// when a value is requested and only schedules work, never inline.
-final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
-  final WalletProjections _owner;
-  final _Slot _slot;
-  final int _generation;
-  final Result<D, SyncFailure>? Function(WalletFrame, _Slot) _select;
-  final void Function()? _onDemand;
+final class _SnapshotSubscriber implements _Listener {
+  final StreamController<WalletSnapshot?> _controller;
+  final WalletSnapshot? Function() _read;
+  final _Slot slot;
+  @override
+  final int generation;
+  WalletSnapshot? _last;
+  bool _replayed = false;
 
-  _Projection(
-    this._owner,
-    this._slot,
-    this._generation,
-    this._select, {
-    this._onDemand,
-  });
+  _SnapshotSubscriber(this._controller, this._read, this.slot, this.generation);
 
   @override
-  WalletValue<D> get now {
-    if (_owner.isClosed) return WalletValue<D>.closed();
-    final frame = _slot.frame;
-    if (frame == null) {
-      final failure = _slot.failure;
-      return failure == null
-          ? WalletValue<D>.notLoaded()
-          : WalletValue<D>.unavailable(failure);
-    }
-    if (frame.revision.generation != _generation) {
-      // A handle never follows a delete or a re-import.
-      return WalletValue<D>.unavailable(
-        const SyncNotFoundFailure(),
-        frame.revision,
-      );
-    }
-    return switch (_select(frame, _slot)) {
-      null => WalletValue<D>.notLoaded(),
-      Err(:final failure) => WalletValue<D>.unavailable(
-        failure,
-        frame.revision,
-      ),
-      Ok(:final value) when frame.stale => WalletValue<D>.stale(
-        value,
-        frame.revision,
-      ),
-      Ok(:final value) => WalletValue<D>.ready(value, frame.revision),
-    };
+  void changed() {
+    final value = _read();
+    if (_replayed && identical(_last, value)) return;
+    _last = value;
+    _replayed = true;
+    _controller.add(value);
   }
 
   @override
-  Stream<WalletValue<D>> watch() {
-    late final StreamController<WalletValue<D>> controller;
-    late final _Subscriber<D> subscriber;
-    controller = StreamController<WalletValue<D>>(
+  void close() {
+    slot.listeners.remove(this);
+    changed();
+    unawaited(_controller.close());
+  }
+}
+
+/// Reads revision-tagged history from the installed native facts, without I/O.
+final class _HistoryProjection implements Observed<WalletTransactions> {
+  final WalletProjections _owner;
+  final _Slot _slot;
+  final int _generation;
+
+  _HistoryProjection(this._owner, this._slot, this._generation);
+
+  @override
+  WalletTransactions get now {
+    if (_owner.isClosed) return const WalletTransactions.closed();
+    final snapshot = _slot.snapshot;
+    if (snapshot == null) {
+      final failure = _slot.failure;
+      return failure == null
+          ? const WalletTransactions.notLoaded()
+          : WalletTransactions.unavailable(failure);
+    }
+    if (!_owner._grantIsCurrent(_slot)) {
+      return const WalletTransactions.unavailable(SyncClosedFailure());
+    }
+    if (snapshot.revision.generation != _generation) {
+      // A handle never follows a delete or a re-import.
+      return WalletTransactions.unavailable(
+        const SyncNotFoundFailure(),
+        snapshot.revision,
+      );
+    }
+    return snapshot.stale || _slot.heldStale
+        ? WalletTransactions.stale(snapshot.transactions, snapshot.revision)
+        : WalletTransactions.ready(snapshot.transactions, snapshot.revision);
+  }
+
+  @override
+  Stream<WalletTransactions> get stream {
+    late final StreamController<WalletTransactions> controller;
+    late final _HistorySubscriber subscriber;
+    controller = StreamController<WalletTransactions>(
       onListen: () {
         // Register before reading, so no publication falls in between.
-        subscriber = _Subscriber<D>(this, controller);
+        subscriber = _HistorySubscriber(this, controller);
         _slot.listeners.add(subscriber);
         subscriber.emit(now);
         if (_owner.isClosed) {
           subscriber.close();
-        } else {
-          _onDemand?.call();
         }
       },
       onCancel: () => _slot.listeners.remove(subscriber),
@@ -808,14 +1271,17 @@ final class _Projection<D extends Object> implements Observed<WalletValue<D>> {
   }
 }
 
-final class _Subscriber<D extends Object> implements _Listener {
-  final _Projection<D> _projection;
-  final StreamController<WalletValue<D>> _controller;
-  WalletValue<D>? _last;
+final class _HistorySubscriber implements _Listener {
+  final _HistoryProjection _projection;
+  final StreamController<WalletTransactions> _controller;
+  WalletTransactions? _last;
 
-  _Subscriber(this._projection, this._controller);
+  _HistorySubscriber(this._projection, this._controller);
 
-  void emit(WalletValue<D> value) {
+  @override
+  int get generation => _projection._generation;
+
+  void emit(WalletTransactions value) {
     final last = _last;
     if (last != null && last.samePublication(value)) return;
     _last = value;
@@ -828,7 +1294,7 @@ final class _Subscriber<D extends Object> implements _Listener {
   @override
   void close() {
     _projection._slot.listeners.remove(this);
-    emit(WalletValue<D>.closed());
+    emit(const WalletTransactions.closed());
     unawaited(_controller.close());
   }
 }

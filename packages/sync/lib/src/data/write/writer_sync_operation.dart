@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 
 import '../../domain/sync_failure.dart';
 import '../../domain/public_wallet_descriptor.dart';
+import '../../domain/wallet_revision.dart';
 
 /// Integration seam for lane A. Called in the isolate holding the lock, with
 /// a durable sync intent already recorded. Own/load fresh native sessions here;
@@ -20,6 +21,31 @@ abstract interface class WriterSyncOperation {
     PublicWalletDescriptor descriptor, {
     required int? issuedReceiveIndex,
   });
+}
+
+/// A detached pass can explicitly reject its fetched update without persisting it.
+abstract interface class WriterDetachedSyncOperation
+    implements WriterSyncOperation {
+  bool get rejectedFetchedUpdate;
+}
+
+/// The request depends on both the graph and the spend obligations. A broadcast
+/// can change the obligations without advancing the revision.
+final class BitcoinSyncBasis {
+  final WalletRevision stamp;
+  final Map<String, Set<String>> trackedSpends;
+
+  const BitcoinSyncBasis(this.stamp, this.trackedSpends);
+
+  bool matches(WalletRevision current, Map<String, Set<String>> tracked) =>
+      stamp == current &&
+      trackedSpends.length == tracked.length &&
+      trackedSpends.entries.every((entry) {
+        final inputs = tracked[entry.key];
+        return inputs != null &&
+            inputs.length == entry.value.length &&
+            inputs.containsAll(entry.value);
+      });
 }
 
 /// Optional proof supplied by the engine. Unknown implementations are treated

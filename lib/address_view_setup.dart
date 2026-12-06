@@ -13,7 +13,7 @@ void mountAddressView(GetIt locator) {
       inventory: locator<SecretsInventory>(),
       native: native,
       loadWallet: native.loadWallet,
-      revisions: native.changes,
+      revisions: native.changes.stream,
     );
   });
   locator.registerLazySingleton<AddressView>(

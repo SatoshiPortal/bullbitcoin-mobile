@@ -99,11 +99,13 @@ class GetReceiveWalletsUsecase {
         );
         device = null;
     }
-    final loaded = await _loadWallet(
-      native.WalletKey(id: registration.id, network: registration.network),
+    final key = native.WalletKey(
+      id: registration.id,
+      network: registration.network,
     );
+    final loaded = await _loadWallet(key);
     final balance = switch (loaded) {
-      Ok(:final value) => value.balances.now.data,
+      Ok(:final value) => value.key == key ? value.snapshot?.balances : null,
       Err(:final failure) => _unavailableBalance(failure),
     };
     return ReceiveWallet(

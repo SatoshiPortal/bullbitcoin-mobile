@@ -50,6 +50,7 @@ class ConsolidationCubit extends Cubit<ConsolidationState> {
         case Ok(:final value):
           emit(state.copyWith(preview: value));
         case Err(:final failure):
+          emit(state.copyWith(preview: null));
           log.warning(
             'Consolidation preparation failed category=${failure.runtimeType}',
           );
