@@ -166,7 +166,7 @@
     }
   },
   "importWalletBitBox": "BitBox02",
-  "importWalletBitBoxNova": "BitBox Nova",
+  "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletColdcardMk4": "Coldcard Mk4",
   "importWalletColdcardQ": "Coldcard Q",
   "importWalletImportMnemonic": "Mnemonic importieren",
