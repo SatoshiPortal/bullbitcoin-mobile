@@ -15,6 +15,7 @@ import 'domain/ports/network_presence_port.dart';
 import 'domain/ports/socket_port.dart';
 import 'domain/entities/tor_transport.dart';
 import 'domain/tor_repository.dart';
+import 'domain/tor_transport_memory.dart';
 import 'domain/usecases/close_tor_usecase.dart';
 import 'domain/usecases/ensure_tor_ready_usecase.dart';
 import 'domain/usecases/get_tor_connection_usecase.dart';
@@ -82,8 +83,8 @@ final class TorLocator {
   static void registerRepositories(
     GetIt locator, {
     TorTransportMode initialMode = TorTransportMode.automatic,
-    TorTransport? lastSuccessfulTransport,
-    Future<void> Function(TorTransport)? onSuccessfulTransport,
+    TorTransportMemory? lastSuccessfulTransport,
+    Future<void> Function(TorTransport, DateTime)? onSuccessfulTransport,
   }) {
     locator.registerLazySingleton<TorRepository>(
       () => TorRepositoryImpl(

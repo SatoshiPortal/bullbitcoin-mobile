@@ -208,7 +208,7 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
 
   Future<void> setLastSuccessfulTorTransport(
     TorTransport transport, {
-    DateTime? recordedAt,
+    required DateTime recordedAt,
   }) async {
     await _requireUpdated(
       managers.ownerSettings
@@ -217,7 +217,7 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
             (f) => f(
               id: const Value(1),
               lastSuccessfulTorTransport: Value(transport.name),
-              lastSuccessfulTorTransportAt: Value(recordedAt?.toUtc()),
+              lastSuccessfulTorTransportAt: Value(recordedAt.toUtc()),
             ),
           ),
     );

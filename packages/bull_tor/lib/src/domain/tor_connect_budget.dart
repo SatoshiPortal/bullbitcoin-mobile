@@ -1,5 +1,8 @@
 import 'entities/tor_transport.dart';
 
+/// How long an automatic start trusts the last successful transport.
+const torTransportMemoryLifetime = Duration(hours: 24);
+
 /// Time Tor gets to connect to a destination through a direct embedded listener, onion services included.
 ///
 /// The slowest first onion contact measured on devices took 64 seconds (1 of 33 attempts), so 90 seconds leaves a margin.

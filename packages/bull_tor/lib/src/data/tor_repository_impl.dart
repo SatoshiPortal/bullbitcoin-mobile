@@ -9,6 +9,7 @@ import '../domain/ports/embedded_tor_port.dart';
 import '../domain/ports/network_presence_port.dart';
 import '../domain/tor_failure.dart';
 import '../domain/tor_repository.dart';
+import '../domain/tor_transport_memory.dart';
 
 /// A direct bootstrap that has not finished in this time will not.
 const defaultDirectBudget = Duration(minutes: 2);
@@ -40,7 +41,7 @@ final _expiredOutcome = Object();
 
 final class TorRepositoryImpl implements TorRepository {
   final EmbeddedTorPort _embeddedTor;
-  final Future<void> Function(TorTransport)? _onSuccessfulTransport;
+  final Future<void> Function(TorTransport, DateTime)? _onSuccessfulTransport;
   final NetworkPresencePort? _network;
 
   /// How long a censorship verdict must hold before automatic mode stops the
@@ -57,7 +58,7 @@ final class TorRepositoryImpl implements TorRepository {
 
   TorConnectionState _current = const TorUninitialized();
   TorTransportMode _mode;
-  TorTransport? _lastSuccessfulTransport;
+  TorTransportMemory? _lastSuccessfulTransport;
   StreamSubscription<EmbeddedTorEvent>? _embeddedSubscription;
 
   /// The start every concurrent caller joins, so one screen opening does not
@@ -77,8 +78,8 @@ final class TorRepositoryImpl implements TorRepository {
   factory TorRepositoryImpl(
     EmbeddedTorPort embeddedTor, {
     TorTransportMode initialMode = TorTransportMode.automatic,
-    TorTransport? lastSuccessfulTransport,
-    Future<void> Function(TorTransport)? onSuccessfulTransport,
+    TorTransportMemory? lastSuccessfulTransport,
+    Future<void> Function(TorTransport, DateTime)? onSuccessfulTransport,
     NetworkPresencePort? network,
     Duration censorshipFallbackAfter = const Duration(seconds: 15),
     Duration stallFallbackAfter = defaultStallFallbackAfter,
@@ -251,6 +252,8 @@ final class TorRepositoryImpl implements TorRepository {
       if (!_isCurrent(generation)) return _current;
     }
 
+    final reprobingDirect = _discardExpiredAutomaticMemory();
+
     // Censorship watch for the attempt in flight: a verdict that holds for
     // [_censorshipFallbackAfter] ends a direct attempt that has a fallback.
     var circumvention = false;
@@ -273,6 +276,7 @@ final class TorRepositoryImpl implements TorRepository {
       }
 
       if (transport == TorTransport.direct &&
+          !reprobingDirect &&
           best == 0 &&
           _directNoProgressFallbackAfter < _stallFallbackAfter) {
         stallTimer = Timer(_directNoProgressFallbackAfter, () {
@@ -395,8 +399,9 @@ final class TorRepositoryImpl implements TorRepository {
         }
         final endpoint = outcome! as TorProxyEndpoint;
 
-        _lastSuccessfulTransport = transport;
-        unawaited(_onSuccessfulTransport?.call(transport));
+        final recordedAt = _now();
+        _lastSuccessfulTransport = TorTransportMemory(transport, recordedAt);
+        unawaited(_onSuccessfulTransport?.call(transport, recordedAt));
         final ready = _readyOn(endpoint, transport);
         _emit(ready);
         return ready;
@@ -439,12 +444,24 @@ final class TorRepositoryImpl implements TorRepository {
         ),
       );
 
+  bool _discardExpiredAutomaticMemory() {
+    if (_mode != TorTransportMode.automatic || _snowflakeRequested) {
+      return false;
+    }
+    final memory = _lastSuccessfulTransport;
+    if (memory == null || !memory.isExpiredAt(_now())) return false;
+    // A stale success earns one patient direct probe. A successful start will
+    // replace it; retries without a new success are ordinary cold starts.
+    _lastSuccessfulTransport = null;
+    return true;
+  }
+
   List<TorTransport> _attempts() => switch (_mode) {
     TorTransportMode.direct => const [TorTransport.direct],
     TorTransportMode.snowflake => const [TorTransport.snowflake],
     TorTransportMode.automatic
         when _snowflakeRequested ||
-            _lastSuccessfulTransport == TorTransport.snowflake =>
+            _lastSuccessfulTransport?.transport == TorTransport.snowflake =>
       const [TorTransport.snowflake],
     TorTransportMode.automatic => const [
       TorTransport.direct,

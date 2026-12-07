@@ -7,6 +7,7 @@ import 'package:bull_tor/src/domain/ports/embedded_tor_port.dart';
 import 'package:bull_tor/src/domain/ports/external_tor_port.dart';
 import 'package:bull_tor/src/domain/ports/network_presence_port.dart';
 import 'package:bull_tor/src/domain/tor_repository.dart';
+import 'package:bull_tor/src/domain/tor_transport_memory.dart';
 import 'package:bull_tor/src/domain/usecases/set_tor_dormant_usecase.dart';
 import 'package:bull_tor/tor.dart';
 
@@ -807,41 +808,137 @@ void main() {
       await restarted;
     });
 
-    test('restores the last successful automatic transport', () async {
+    test('fresh automatic memory attempts only Snowflake', () async {
       await repository.close();
+      embedded = _FakeEmbeddedTor();
+      final now = DateTime.utc(2026, 12, 7);
       repository = TorRepositoryImpl(
         embedded,
-        lastSuccessfulTransport: TorTransport.snowflake,
+        lastSuccessfulTransport: TorTransportMemory(
+          TorTransport.snowflake,
+          now.subtract(const Duration(hours: 23, minutes: 59)),
+        ),
+        now: () => now,
       );
 
       final pending = repository.ensureReady();
       await Future<void>.delayed(Duration.zero);
 
       expect(embedded.startedTransports, [TorTransport.snowflake]);
-      embedded.starts.single.complete(
-        TorProxyEndpoint(host: '127.0.0.1', port: 41001),
+      embedded.starts.single.completeError(
+        const TorBackendException(TorBootstrapTimeoutFailure('timeout')),
       );
-      await pending;
+      expect(await pending, isA<TorUnavailable>());
+      expect(embedded.startedTransports, [TorTransport.snowflake]);
     });
 
-    test('reports a successful transport for persistence', () async {
-      await repository.close();
-      final persisted = <TorTransport>[];
-      repository = TorRepositoryImpl(
-        embedded,
-        onSuccessfulTransport: (transport) async => persisted.add(transport),
+    for (final age in [null, const Duration(hours: 24, minutes: 1)]) {
+      test(
+        '${age == null ? 'undated' : 'expired'} Snowflake memory retries direct before Snowflake',
+        () async {
+          await repository.close();
+          embedded = _FakeEmbeddedTor();
+          final now = DateTime.utc(2026, 12, 7);
+          repository = TorRepositoryImpl(
+            embedded,
+            lastSuccessfulTransport: TorTransportMemory(
+              TorTransport.snowflake,
+              age == null ? null : now.subtract(age),
+            ),
+            now: () => now,
+          );
+          final pending = repository.ensureReady();
+          await Future<void>.delayed(Duration.zero);
+          final first = List<TorTransport>.of(embedded.startedTransports);
+          embedded.starts.single.completeError(
+            const TorBackendException(TorBootstrapTimeoutFailure('timeout')),
+          );
+          await Future<void>.delayed(Duration.zero);
+          if (embedded.starts.length > 1) {
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41001),
+            );
+          }
+          final state = await pending;
+          expect(first, [TorTransport.direct]);
+          expect(embedded.startedTransports, [
+            TorTransport.direct,
+            TorTransport.snowflake,
+          ]);
+          expect(state, isA<TorReady>());
+        },
       );
+    }
 
-      final pending = repository.ensureReady();
-      await Future<void>.delayed(Duration.zero);
-      embedded.starts.single.complete(
-        TorProxyEndpoint(host: '127.0.0.1', port: 41001),
-      );
-      await pending;
-      await Future<void>.delayed(Duration.zero);
+    group('with expired automatic memory and device network', () {
+      setUp(() async {
+        await repository.close();
+        final now = DateTime.utc(2026, 12, 7);
+        embedded = _FakeEmbeddedTor();
+        repository = TorRepositoryImpl(
+          embedded,
+          network: _FakeNetwork(),
+          lastSuccessfulTransport: TorTransportMemory(
+            TorTransport.direct,
+            now.subtract(const Duration(hours: 25)),
+          ),
+          now: () => now,
+        );
+      });
 
-      expect(persisted, [TorTransport.direct]);
+      testWidgets('expired memory gives direct the full no-progress window', (
+        tester,
+      ) async {
+        final pending = repository.ensureReady();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 19));
+        final at19Seconds = List<TorTransport>.of(embedded.startedTransports);
+        await tester.pump(const Duration(seconds: 1));
+        final at20Seconds = List<TorTransport>.of(embedded.startedTransports);
+        embedded.starts.last.complete(
+          TorProxyEndpoint(host: '127.0.0.1', port: 41001),
+        );
+        await tester.pump();
+        expect(await pending, isA<TorReady>());
+        expect(at19Seconds, [TorTransport.direct]);
+        expect(at20Seconds, [TorTransport.direct, TorTransport.snowflake]);
+      });
     });
+
+    for (final transport in TorTransport.values) {
+      test(
+        'reports the instant of a successful ${transport.name} start',
+        () async {
+          await repository.close();
+          embedded = _FakeEmbeddedTor();
+          var now = DateTime.utc(2026, 12, 7);
+          final persisted =
+              <({TorTransport transport, DateTime? recordedAt})>[];
+          repository = TorRepositoryImpl(
+            embedded,
+            now: () => now,
+            onSuccessfulTransport: (transport, recordedAt) async =>
+                persisted.add((transport: transport, recordedAt: recordedAt)),
+          );
+
+          final pending = repository.ensureReady();
+          await Future<void>.delayed(Duration.zero);
+          if (transport == TorTransport.snowflake) {
+            embedded.starts.single.completeError(
+              const TorBackendException(TorBootstrapTimeoutFailure('timeout')),
+            );
+            await Future<void>.delayed(Duration.zero);
+          }
+          now = now.add(const Duration(seconds: 5));
+          embedded.starts.last.complete(
+            TorProxyEndpoint(host: '127.0.0.1', port: 41001),
+          );
+          await pending;
+
+          expect(persisted, [(transport: transport, recordedAt: now)]);
+        },
+      );
+    }
 
     test('opens an isolated session only after Tor is ready', () async {
       final sessionFuture = repository.openSession();

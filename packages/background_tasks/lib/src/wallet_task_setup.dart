@@ -98,7 +98,10 @@ Future<BackgroundTaskHandler> setupBackgroundWalletTask(
   TorLocator.registerRepositories(
     torLocator,
     initialMode: preferences.torTransportMode,
-    lastSuccessfulTransport: preferences.lastSuccessfulTorTransport,
+    lastSuccessfulTransport: TorTransportMemory.restore(
+      preferences.lastSuccessfulTorTransport,
+      preferences.lastSuccessfulTorTransportAt,
+    ),
   );
   TorLocator.registerUsecases(torLocator);
   final tor = torLocator<Tor>();

@@ -482,7 +482,7 @@ class Preferences implements domain.SettingsRepository {
   @useResult
   Future<Result<void, PreferencesFailure>> setLastSuccessfulTorTransport(
     TorTransport transport, {
-    DateTime? recordedAt,
+    required DateTime recordedAt,
   }) async {
     try {
       await _settingsDatasource.setLastSuccessfulTorTransport(

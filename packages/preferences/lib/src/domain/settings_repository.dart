@@ -125,7 +125,7 @@ abstract interface class SettingsRepository
   @useResult
   Future<Result<void, PreferencesFailure>> setLastSuccessfulTorTransport(
     TorTransport transport, {
-    DateTime? recordedAt,
+    required DateTime recordedAt,
   });
 
   @useResult

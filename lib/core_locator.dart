@@ -99,12 +99,16 @@ class CoreLocator {
     bull_tor.TorLocator.registerRepositories(
       locator,
       initialMode: appSettings.torTransportMode,
-      lastSuccessfulTransport: appSettings.lastSuccessfulTorTransport,
-      onSuccessfulTransport: (transport) async {
+      lastSuccessfulTransport: bull_tor.TorTransportMemory.restore(
+        appSettings.lastSuccessfulTorTransport,
+        appSettings.lastSuccessfulTorTransportAt,
+      ),
+      onSuccessfulTransport: (transport, recordedAt) async {
         // Best-effort cache of the working transport; the repository already
         // logged the raw reason at its boundary.
         final stored = await settingsRepository.setLastSuccessfulTorTransport(
           transport,
+          recordedAt: recordedAt,
         );
         if (stored case Err(:final failure)) {
           log.warning(

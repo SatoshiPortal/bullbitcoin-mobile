@@ -22,8 +22,10 @@ void main() {
         'developer mode': (p) => p.setIsDevMode(false),
         'proxy': (p) => p.setTorProxy(enabled: true, port: 9050),
         'transport': (p) => p.setTorTransportMode(TorTransportMode.automatic),
-        'successful transport': (p) =>
-            p.setLastSuccessfulTorTransport(TorTransport.direct),
+        'successful transport': (p) => p.setLastSuccessfulTorTransport(
+          TorTransport.direct,
+          recordedAt: DateTime.utc(2026, 12, 7),
+        ),
         'theme': (p) => p.setThemeMode(AppThemeMode.dark),
         'reporting': (p) => p.setErrorReportingEnabled(true),
         'screen protection': (p) => p.setScreenCaptureProtectionEnabled(true),
