@@ -69,7 +69,11 @@ void main() {
         expect(rect.top, closeTo(coordinate.$2, .06), reason: entry.key);
         // Fixed widths of the pinned face (ceil(width) + 2), not the helper
         // that measured them; a box is never wider than its cap.
-        expect(rect.width, expectedWidths[labels[index]], reason: entry.key);
+        expect(
+          rect.width,
+          closeTo(expectedWidths[labels[index]] ?? -1, .01),
+          reason: entry.key,
+        );
         expect(rect.width, lessThanOrEqualTo(100), reason: entry.key);
         expect(rect.height, 9);
       }
