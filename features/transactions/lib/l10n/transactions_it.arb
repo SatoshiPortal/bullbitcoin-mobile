@@ -240,6 +240,7 @@
   "transactionBuyPayjoinSucceeded": "Payjoin riuscito",
   "transactionBuyPayjoinRegularSend": "Bitcoin inviati al tuo portafoglio con un invio normale",
   "transactionBuyPayoutFailed": "L'exchange non è riuscito a completare questo pagamento. Apri i dettagli dell'ordine o contatta l'assistenza.",
+  "transactionBuyPayoutScheduledAt": "Il pagamento verrà inviato alle {time}",
   "paymentTitleBuy": "Acquisto",
   "paymentTitleSell": "Vendita",
   "paymentTitlePay": "Pagamento"

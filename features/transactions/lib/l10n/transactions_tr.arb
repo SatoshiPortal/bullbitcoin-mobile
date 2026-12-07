@@ -729,5 +729,6 @@
   "copiedToClipboard": "Panoya kopyalandı",
   "transactionListExchangeOrdersUnavailable": "Borsa emirleri yüklenemedi.",
   "transactionBuyPayoutFailed": "Borsa bu ödemeyi tamamlayamadı. Emir ayrıntılarını açın veya destekle iletişime geçin.",
+  "transactionBuyPayoutScheduledAt": "Ödemeniz şu zamanda gönderilecek: {time}",
   "paymentTitlePay": "Öde"
 }

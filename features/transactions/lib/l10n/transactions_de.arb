@@ -237,6 +237,7 @@
   "transactionBuyPayjoinSucceeded": "Payjoin erfolgreich abgeschlossen",
   "transactionBuyPayjoinRegularSend": "Bitcoin per regulärer Transaktion an Ihre Wallet gesendet.",
   "transactionBuyPayoutFailed": "Die Börse konnte diese Auszahlung nicht abschließen. Öffne die Auftragsdetails oder kontaktiere den Support.",
+  "transactionBuyPayoutScheduledAt": "Die Auszahlung erfolgt um {time}",
   "paymentTitleSell": "Verkauf",
   "paymentTitlePay": "Zahlen",
   "paymentTitleBuy": "Kauf"

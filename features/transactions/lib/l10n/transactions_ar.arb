@@ -729,6 +729,7 @@
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "transactionListExchangeOrdersUnavailable": "تعذّر تحميل أوامر البورصة.",
   "transactionBuyPayoutFailed": "لم تتمكن المنصة من إتمام هذا الدفع. افتح تفاصيل الطلب أو تواصل مع الدعم.",
+  "transactionBuyPayoutScheduledAt": "سيتم إرسال دفعتك في {time}",
   "paymentTitleBuy": "اشتري",
   "paymentTitlePay": "دفع"
 }

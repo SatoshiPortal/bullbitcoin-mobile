@@ -729,6 +729,7 @@
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "transactionListExchangeOrdersUnavailable": "Δεν ήταν δυνατή η φόρτωση των εντολών του ανταλλακτηρίου.",
   "transactionBuyPayoutFailed": "Το ανταλλακτήριο δεν μπόρεσε να ολοκληρώσει αυτή την πληρωμή. Ανοίξτε τις λεπτομέρειες της εντολής ή επικοινωνήστε με την υποστήριξη.",
+  "transactionBuyPayoutScheduledAt": "Η πληρωμή σας θα σταλεί στις {time}",
   "paymentTitleSell": "Πώληση",
   "paymentTitlePay": "Πληρωμή"
 }

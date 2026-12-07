@@ -228,6 +228,7 @@
   "copiedToClipboard": "Скопировано в буфер обмена",
   "transactionListExchangeOrdersUnavailable": "Не удалось загрузить ордера биржи.",
   "transactionBuyPayoutFailed": "Биржа не смогла завершить эту выплату. Откройте детали заявки или обратитесь в поддержку.",
+  "transactionBuyPayoutScheduledAt": "Ваша выплата будет отправлена в {time}",
   "paymentTitleBuy": "Купить",
   "paymentTitlePay": "Оплата"
 }

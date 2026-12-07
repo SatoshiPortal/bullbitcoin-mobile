@@ -3,7 +3,13 @@ import 'package:bull_payjoin/bull_payjoin.dart'
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart'
-    show BuyOrder, BuyPayjoinWindow, Order, OrderPayjoinOutcome;
+    show
+        BuyOrder,
+        BuyPayjoinWindow,
+        Order,
+        OrderPayjoinOutcome,
+        OrderPayoutStatus;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -63,6 +69,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   TransactionDetailsState state,
   TransactionsLocalizations labels, {
   WalletTransaction? settlement,
+  String? dateLocale,
 }) {
   final transaction = state.transaction;
   if (transaction == null) return null;
@@ -98,7 +105,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
     return _payjoin(transaction, payjoin, labels, confirmed: confirmed);
   }
   final order = transaction.order;
-  if (order is BuyOrder) return _buy(order, labels);
+  if (order is BuyOrder) return _buy(order, labels, dateLocale);
   if (order != null) return _payinOrder(order, labels);
   final walletTransaction = transaction.walletTransaction;
   if (walletTransaction != null) return _wallet(walletTransaction, labels);
@@ -411,6 +418,7 @@ String _payjoinStatus(
 TransactionPaymentAnimation _buy(
   BuyOrder order,
   TransactionsLocalizations labels,
+  String? dateLocale,
 ) {
   final lightning = buyPaymentNetwork(order) == BullPaymentNetwork.lightning;
   final steps = [
@@ -431,21 +439,31 @@ TransactionPaymentAnimation _buy(
     progress: progress,
     status: _status(progress, phase, labels),
     title: labels.paymentTitleBuy,
-    explanation: _buyExplanation(order, phase, labels),
+    explanation: _buyExplanation(order, phase, labels, dateLocale),
     amountSat: _orderDisplaySats(order),
   );
 }
 
 /// What the Buy success page used to say beside the status, now carried by the
-/// status view: a failed payout points to support, otherwise the Payjoin
-/// outcome while one applies. Only one line fits; a failure outranks Payjoin.
+/// status view. One line fits, so in order: a failed payout points to support,
+/// then when a scheduled payout will be sent, then the Payjoin outcome.
 String? _buyExplanation(
   BuyOrder order,
   BullPaymentPhase phase,
   TransactionsLocalizations labels,
+  String? dateLocale,
 ) {
   if (phase == BullPaymentPhase.failed) {
     return labels.transactionBuyPayoutFailed;
+  }
+  final scheduled = order.scheduledPayoutTime;
+  // A payout already sent is no longer "will be sent".
+  if (scheduled != null &&
+      order.payoutStatus != OrderPayoutStatus.completed &&
+      order.transactionId == null) {
+    return labels.transactionBuyPayoutScheduledAt(
+      _payoutMoment(scheduled, dateLocale),
+    );
   }
   return switch (order.payjoinOutcome) {
     OrderPayjoinOutcome.succeeded => labels.transactionBuyPayjoinSucceeded,
@@ -540,4 +558,18 @@ TransactionPaymentAnimation? _payinOrder(
 int? _orderDisplaySats(Order order) {
   final (value, unit) = order.amountAndCurrencyToDisplay();
   return unit == 'sats' && value.isFinite && value > 0 ? value.toInt() : null;
+}
+
+/// The time alone for today, the date and the time for any other day, as the
+/// details table writes dates.
+String _payoutMoment(DateTime at, String? locale) {
+  final local = at.toLocal();
+  final today = clock.now().toLocal();
+  final sameDay =
+      local.year == today.year &&
+      local.month == today.month &&
+      local.day == today.day;
+  return sameDay
+      ? DateFormat.jm(locale).format(local)
+      : DateFormat.yMMMd(locale).add_jm().format(local);
 }

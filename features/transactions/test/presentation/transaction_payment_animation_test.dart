@@ -1,4 +1,6 @@
 import 'package:clock/clock.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -532,11 +534,80 @@ void main() {
             () => transactionPaymentAnimation(
               state(Transaction(order: order)),
               labels,
+              dateLocale: 'en',
             )!,
           );
 
       test('an ordinary buy has none', () {
         expect(explain(buyOrder()).explanation, isNull);
+      });
+
+      setUpAll(() => initializeDateFormatting('en'));
+
+      group('a scheduled payout', () {
+        final now = DateTime.utc(2026, 1, 1, 0, 1);
+
+        test('names its time when it is today', () {
+          final at = DateTime.utc(2026, 1, 1, 0, 30);
+          final animation = explain(buyOrder(scheduledPayout: at), now: now);
+          expect(
+            animation.explanation,
+            'Your payout will be sent at ${DateFormat.jm('en').format(at.toLocal())}',
+          );
+        });
+
+        test('adds the date when it is another day', () {
+          final at = DateTime.utc(2026, 1, 3, 12);
+          final animation = explain(buyOrder(scheduledPayout: at), now: now);
+          expect(
+            animation.explanation,
+            'Your payout will be sent at '
+            '${DateFormat.yMMMd('en').add_jm().format(at.toLocal())}',
+          );
+        });
+
+        test('outranks the Payjoin note', () {
+          final order = buyOrder(
+            scheduledPayout: DateTime.utc(2026, 1, 1, 0, 30),
+            payjoinEndpoint: 'bitcoin:bc1q?pj=https://pj',
+          );
+          expect(
+            explain(order, now: now).explanation,
+            startsWith('Your payout'),
+          );
+        });
+
+        test('is silent once the payout completed or went out', () {
+          final at = DateTime.utc(2026, 1, 1, 0, 30);
+          expect(
+            explain(
+              buyOrder(
+                scheduledPayout: at,
+                payout: OrderPayoutStatus.completed,
+              ),
+              now: now,
+            ).explanation,
+            isNull,
+          );
+          expect(
+            explain(
+              buyOrder(scheduledPayout: at, payoutTransactionId: 'sent-tx'),
+              now: now,
+            ).explanation,
+            isNull,
+          );
+        });
+
+        test('yields to a failed payout', () {
+          final order = buyOrder(
+            scheduledPayout: DateTime.utc(2026, 1, 1, 0, 30),
+            payout: OrderPayoutStatus.failed,
+          );
+          expect(
+            explain(order, now: now).explanation,
+            startsWith('The exchange could not'),
+          );
+        });
       });
 
       test('a Payjoin still negotiating says so inside its window', () {

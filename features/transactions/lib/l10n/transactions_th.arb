@@ -729,6 +729,7 @@
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "transactionListExchangeOrdersUnavailable": "ไม่สามารถโหลดคำสั่งซื้อขายของ Exchange ได้",
   "transactionBuyPayoutFailed": "ตลาดแลกเปลี่ยนไม่สามารถดำเนินการจ่ายเงินนี้ให้เสร็จได้ เปิดรายละเอียดคำสั่งหรือติดต่อฝ่ายสนับสนุน",
+  "transactionBuyPayoutScheduledAt": "การจ่ายเงินของคุณจะถูกส่งเวลา {time}",
   "paymentTitleBuy": "ซื้อ",
   "paymentTitleSell": "ขาย",
   "paymentTitlePay": "จ่ายเงิน"

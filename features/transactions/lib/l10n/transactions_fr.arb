@@ -295,5 +295,6 @@
   "transactionBuyPayjoinInProgress": "Payjoin en cours",
   "transactionBuyPayjoinSucceeded": "Payjoin réussi",
   "transactionBuyPayjoinRegularSend": "Bitcoin envoyé à votre portefeuille par une transaction ordinaire",
-  "transactionBuyPayoutFailed": "La plateforme n'a pas pu finaliser ce paiement. Ouvrez les détails de l'ordre ou contactez le support."
+  "transactionBuyPayoutFailed": "La plateforme n'a pas pu finaliser ce paiement. Ouvrez les détails de l'ordre ou contactez le support.",
+  "transactionBuyPayoutScheduledAt": "Votre paiement sera envoyé à {time}"
 }

@@ -675,6 +675,7 @@
   "copiedToClipboard": "Копирано в клипборда",
   "transactionListExchangeOrdersUnavailable": "Поръчките от борсата не можаха да бъдат заредени.",
   "transactionBuyPayoutFailed": "Борсата не успя да завърши това плащане. Отворете детайлите на поръчката или се свържете с поддръжката.",
+  "transactionBuyPayoutScheduledAt": "Вашето изплащане ще бъде изпратено в {time}",
   "paymentTitleBuy": "Купи",
   "paymentTitleSell": "Продай",
   "paymentTitlePay": "Плащане"

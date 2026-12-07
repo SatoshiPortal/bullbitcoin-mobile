@@ -1147,5 +1147,14 @@
   "transactionBuyPayoutFailed": "The exchange could not complete this payout. Open the order details or contact support.",
   "@transactionBuyPayoutFailed": {
     "description": "Status explanation on a Buy order that was cancelled or whose payout failed."
+  },
+  "transactionBuyPayoutScheduledAt": "Your payout will be sent at {time}",
+  "@transactionBuyPayoutScheduledAt": {
+    "description": "Status explanation on a Buy order whose payout is scheduled: the time, or the date and time when it is not today.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }
