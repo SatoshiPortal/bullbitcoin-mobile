@@ -7,8 +7,8 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 /// The Bull logo drawn in the seal of an Exchange order scene.
 ///
-/// The logo is the app's splash asset (`bb-logo-white-splash.png`, unchanged):
-/// near-white on a pure red field, where the green channel is the coverage of
+/// The logo is this package's copy of the splash logo (unchanged): near-white
+/// on a pure red field, where the green channel is the coverage of
 /// the bull. The field is keyed out and the image cropped to the bull. The
 /// logo is never redrawn.
 ///
@@ -32,7 +32,8 @@ void resetExchangeMark() => _mark = null;
 
 Future<ui.Image?>? _mark;
 
-const _asset = 'assets/logos/bb-logo-white-splash.png';
+/// Owned by this package, so the mark never depends on the host app's bundle.
+const _asset = 'packages/bull_ui/assets/bull_exchange_mark.png';
 const _decodeSize = 256;
 
 Future<ui.Image?> _load(AssetBundle bundle) async {

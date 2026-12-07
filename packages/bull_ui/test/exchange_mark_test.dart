@@ -26,8 +26,8 @@ class _Bundle extends CachingAssetBundle {
 
 void main() {
   final logo = [
-    File('../../assets/logos/bb-logo-white-splash.png'),
-    File('assets/logos/bb-logo-white-splash.png'),
+    File('assets/bull_exchange_mark.png'),
+    File('packages/bull_ui/assets/bull_exchange_mark.png'),
   ].firstWhere((file) => file.existsSync()).readAsBytesSync();
 
   setUp(resetExchangeMark);
@@ -37,7 +37,8 @@ void main() {
   ) async {
     final bundle = _Bundle(logo);
     final image = await tester.runAsync(() => loadExchangeMark(bundle: bundle));
-    expect(bundle.keys, ['assets/logos/bb-logo-white-splash.png']);
+    // The package's own asset, never a path of the host app.
+    expect(bundle.keys, ['packages/bull_ui/assets/bull_exchange_mark.png']);
     expect(image, isNotNull);
     expect(image?.width, lessThanOrEqualTo(256));
     expect(image?.height, lessThanOrEqualTo(256));
