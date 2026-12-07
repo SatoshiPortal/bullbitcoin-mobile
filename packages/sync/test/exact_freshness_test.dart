@@ -42,6 +42,33 @@ void main() {
     isA<SyncBusyFailure>(),
   );
 
+  Matcher notFound<T extends Object>() => isA<Err<T, SyncFailure>>().having(
+    (err) => err.failure,
+    'failure',
+    isA<SyncNotFoundFailure>(),
+  );
+
+  Future<Result<T, SyncFailure>> readWithRefresh<T extends Object>(
+    Future<Result<T, SyncFailure>> Function() read,
+  ) async {
+    var revisionReads = 0;
+    var sourceLoads = 0;
+    revisions.beforeRead = () => revisionReads++;
+    source.onLoad = () => sourceLoads++;
+
+    // Enqueue both before the drain's microtask can extract its first batch.
+    final drain = projections.requestFrameRefresh(key);
+    final result = read();
+    expect(revisionReads, 0);
+    await drain;
+    expect(revisionReads, 1, reason: 'refresh and caller share one pass');
+    expect(sourceLoads, 0, reason: 'the refresh needs no native load');
+    return result.timeout(
+      const Duration(seconds: 2),
+      onTimeout: () => fail('Obsolete request still pending after drain'),
+    );
+  }
+
   test(
     'committed reads reject a busy cached revision with one attempt each',
     () async {
@@ -117,4 +144,40 @@ void main() {
     );
     expect(loads, 0);
   });
+
+  test(
+    'refresh with a pending writer settles an obsolete explicit load',
+    () async {
+      revisions
+        ..reimport()
+        ..beginWrite();
+
+      expect(await readWithRefresh(wallet.load), notFound<WalletRevision>());
+      expect(wallet.snapshot, isNull);
+    },
+  );
+
+  test(
+    'refresh of an unchanged publication settles an obsolete ownership read',
+    () async {
+      revisions.reimport();
+      final current = walletOver(projections, key, 1);
+      expect(
+        await current.load(),
+        isA<Ok<WalletRevision, SyncFailure>>().having(
+          (ok) => ok.value,
+          'revision',
+          revisions.state.stamp,
+        ),
+      );
+      final published = current.snapshot;
+      expect(published, isNotNull);
+
+      expect(
+        await readWithRefresh(() => committedOwnership(wallet)),
+        notFound<OwnershipIndex>(),
+      );
+      expect(current.snapshot, same(published));
+    },
+  );
 }
