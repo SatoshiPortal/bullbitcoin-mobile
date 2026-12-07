@@ -15,10 +15,12 @@ Order _sell({
   OrderPayoutStatus payout = OrderPayoutStatus.notStarted,
   OrderStatus status = OrderStatus.inProgress,
   OrderPaymentMethod method = OrderPaymentMethod.bitcoin,
+  OrderPaymentMethod payoutMethod = OrderPaymentMethod.cadBalance,
 }) => sellOrder(
   payin: payin,
   payout: payout,
   method: method,
+  payoutMethod: payoutMethod,
 ).copyWith(orderStatus: status);
 
 Order _pay({
@@ -52,6 +54,17 @@ BullPaymentProgress _buyProgress(BuyOrder order) => buyOrderPaymentProgress(
 );
 
 void main() {
+  group('sell payout destination', () {
+    test('a fiat balance payout is drawn as a fiat balance', () {
+      expect(_progress(_sell()).exchange?.fiatBalance, isTrue);
+    });
+
+    test('a bank payout is not drawn as a fiat balance', () {
+      final order = _sell(payoutMethod: OrderPaymentMethod.sepa);
+      expect(_progress(order).exchange?.fiatBalance, isFalse);
+    });
+  });
+
   group('sell and pay with an on-chain payin', () {
     for (final (name, order) in [('sell', _sell()), ('pay', _pay())]) {
       test('$name has four statuses over four legs', () {

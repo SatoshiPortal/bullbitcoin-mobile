@@ -144,6 +144,7 @@ Order sellOrder({
   OrderPayinStatus payin = OrderPayinStatus.inProgress,
   OrderPayoutStatus payout = OrderPayoutStatus.inProgress,
   OrderPaymentMethod method = OrderPaymentMethod.bitcoin,
+  OrderPaymentMethod payoutMethod = OrderPaymentMethod.cadBalance,
 }) => Order.sell(
   orderId: 'sell',
   orderType: OrderType.sell,
@@ -154,7 +155,7 @@ Order sellOrder({
   payoutAmount: 100,
   payoutCurrency: 'CAD',
   payinMethod: method,
-  payoutMethod: OrderPaymentMethod.cadBalance,
+  payoutMethod: payoutMethod,
   orderStatus: OrderStatus.inProgress,
   payinStatus: payin,
   payoutStatus: payout,

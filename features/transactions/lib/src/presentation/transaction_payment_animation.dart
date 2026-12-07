@@ -471,8 +471,11 @@ TransactionPaymentAnimation? _payinOrder(
   final kind = payinOrderKind(order);
   if (kind == null) return _genericOrder(order, labels);
   final wallet = payinOrderWallet(order);
+  // A sell credits a fiat balance, or is paid out to a bank account.
   final last = kind == BullExchangeKind.sell
-      ? labels.paymentStatusFiatCredited
+      ? (order.isBalancePayout
+            ? labels.paymentStatusFiatCredited
+            : labels.paymentStatusPaid)
       : labels.paymentStatusRecipientPaid;
   final steps = switch (wallet) {
     BullExchangeWallet.lightning => [

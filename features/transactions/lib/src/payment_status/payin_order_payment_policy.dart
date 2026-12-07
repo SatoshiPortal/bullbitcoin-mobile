@@ -41,11 +41,11 @@ BullExchangeScene? payinOrderExchangeScene(Order order) {
   return BullExchangeScene(
     kind: kind,
     wallet: payinOrderWallet(order),
-    // A payin from a fiat balance is not a bank transfer.
-    fiatBalance:
-        kind != BullExchangeKind.pay ||
-        payinOrderWallet(order) != null ||
-        order.payinMethod.isBalance,
+    // A sell pays out to a fiat balance or to a bank; a pay is drawn from a
+    // fiat balance unless its payin is a bank transfer.
+    fiatBalance: kind == BullExchangeKind.sell
+        ? order.isBalancePayout
+        : payinOrderWallet(order) != null || order.payinMethod.isBalance,
     legs: [
       BullExchangeLeg.payin,
       if (onChain) BullExchangeLeg.payin,

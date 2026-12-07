@@ -581,6 +581,24 @@ void main() {
       expect(animation.status, 'Fiat credited');
     });
 
+    test('a bank payout ends on Paid, not on a credited balance', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            order: sellOrder(
+              payin: OrderPayinStatus.completed,
+              payout: OrderPayoutStatus.completed,
+              payoutMethod: OrderPaymentMethod.sepa,
+            ),
+          ),
+        ),
+        labels,
+      )!;
+      expect(animation.progress.exchange?.fiatBalance, isFalse);
+      expect(animation.progress.steps.last, 'Paid');
+      expect(animation.status, 'Paid');
+    });
+
     test('a Lightning payin is paid, received, then credited', () {
       final animation = transactionPaymentAnimation(
         state(
