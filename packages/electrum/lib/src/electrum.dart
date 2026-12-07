@@ -212,6 +212,14 @@ class ElectrumServers {
     ),
   );
 
+  /// Checks the same persisted server set used for connection fallback.
+  @useResult
+  Future<Result<bool, ElectrumFailure>> hasActiveOnionServer({
+    required ElectrumServerNetwork network,
+  }) async => (await _repository.fetchActiveServers(network: network)).map(
+    (servers) => servers.any((server) => ElectrumServerUrl(server.url).isOnion),
+  );
+
   @useResult
   Future<Result<List<ElectrumEndpoint>, ElectrumFailure>> fetch({
     required ElectrumServerNetwork network,

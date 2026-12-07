@@ -116,11 +116,6 @@ void main() {
     () async {
       const fixtures = [
         (
-          'ssl://default.onion:50002',
-          ElectrumServerNetwork.bitcoinMainnet,
-          false,
-        ),
-        (
           'ssl://custom.example:50002',
           ElectrumServerNetwork.bitcoinMainnet,
           true,
@@ -142,6 +137,12 @@ void main() {
             ),
           );
 
+      Future<bool?> hasActiveOnion() async =>
+          (await electrum.servers.hasActiveOnionServer(network: network))
+              .fold((value) => value, (_) => null);
+      await seed('ssl://default.onion:50002', network, false);
+      expect(await hasActiveOnion(), isTrue);
+
       for (final (url, network, isCustom) in fixtures) {
         await seed(url, network, isCustom);
       }
@@ -149,12 +150,14 @@ void main() {
         network: network,
       );
       expect(without.fold((value) => value, (_) => null), isFalse);
+      expect(await hasActiveOnion(), isFalse);
 
       await seed('ssl://custom.onion.:50002', network, true);
       final withOnion = await electrum.servers.hasCustomOnionServer(
         network: network,
       );
       expect(withOnion.fold((value) => value, (_) => null), isTrue);
+      expect(await hasActiveOnion(), isTrue);
     },
   );
 
