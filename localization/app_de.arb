@@ -372,7 +372,7 @@
   "backupWalletGoogleDrivePrivacyMessage5": "mit Bull Bitcoin geteilt.",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Du hast Vertrauen in deine Fähigkeit, selbst Sicherheitsvorkehrungen zu treffen, um deine Bitcoin-Seed-Wörter sicher zu verwahren.",
   "sendErrorAmountAboveSwapLimits": "Betrag über Swap-Grenzwerten.",
-  "backupWalletHowToDecideBackupEncryptedVault": "Der verschlüsselte Tresor verhindert, dass Diebe nach deinem Backup suchen. Es verhindert auch, dass du dein Backup versehentlich verlierst, da es in deiner Cloud gespeichert wird. Cloud-Speicheranbieter wie Google oder Apple haben keinen Zugriff auf dein Bitcoin, da das Verschlüsselungspasswort zu stark ist. Es gibt eine kleine Möglichkeit, dass der Webserver, der die Verschlüsselungsschlüssel deines Backups speichert, beeinträchtigt werden könnte. In diesem Fall könnte die Sicherheit des Backups in deinem Cloud-Konto gefährdet sein.",
+  "backupWalletHowToDecideBackupEncryptedVault": "Der verschlüsselte Tresor verhindert, dass Diebe nach deiner Sicherung suchen. Er verhindert auch, dass du deine Sicherung versehentlich verlierst, da sie in deiner Cloud gespeichert wird. Cloud-Speicheranbieter wie Google oder Apple haben keinen Zugriff auf dein Bitcoin, da das Verschlüsselungspasswort zu stark ist. Es gibt eine kleine Möglichkeit, dass der Webserver, der die Verschlüsselungsschlüssel deiner Sicherung speichert, beeinträchtigt werden könnte. In diesem Fall könnte die Sicherheit der Sicherung in deinem Cloud-Konto gefährdet sein.",
   "coreSwapsChainCompletedRefunded": "Der Swap wurde zurückerstattet.",
   "sellUpdatingRate": "Wechselkurs wird aktualisiert…",
   "bip85Hex": "HEX",
@@ -385,7 +385,7 @@
   "importColdcardSuccess": "Coldcard-Wallet importiert",
   "testBackupRecoverWallet": "Wallet wiederherstellen",
   "coreScreensTransferIdLabel": "Swap-ID",
-  "howToDecideBackupText2": "Der verschlüsselte Tresor schützt dich vor Dieben, die dein Backup stehlen wollen. Er verhindert auch, dass du dein Backup versehentlich verlierst, da es in deiner Cloud gespeichert wird. Cloud-Speicheranbieter wie Google oder Apple haben keinen Zugriff auf dein Bitcoin, da das Verschlüsselungspasswort zu stark ist. Es gibt eine geringe Wahrscheinlichkeit, dass der Webserver, der die Verschlüsselungsschlüssel deines Backups speichert, beeinträchtigt werden könnte. In diesem Fall könnte die Sicherheit des Backups in deinem Cloud-Konto gefährdet sein.",
+  "howToDecideBackupText2": "Der verschlüsselte Tresor schützt dich vor Dieben, die deine Sicherung stehlen wollen. Er verhindert auch, dass du deine Sicherung versehentlich verlierst, da sie in deiner Cloud gespeichert wird. Cloud-Speicheranbieter wie Google oder Apple haben keinen Zugriff auf dein Bitcoin, da das Verschlüsselungspasswort zu stark ist. Es gibt eine geringe Wahrscheinlichkeit, dass der Webserver, der die Verschlüsselungsschlüssel deiner Sicherung speichert, beeinträchtigt werden könnte. In diesem Fall könnte die Sicherheit der Sicherung in deinem Cloud-Konto gefährdet sein.",
   "allSeedViewPassphraseLabel": "Passphrase:",
   "confirmSendTitle": "Senden bestätigen",
   "sendErrorAmountAboveMaximum": "Betrag über Höchstbetrag: {maxLimit} sats.",
@@ -400,7 +400,7 @@
   "importColdcardScanning": "Wird gescannt…",
   "visitRecoverBullMessage": "Besuche recoverbull.com für weitere Informationen.",
   "swapTransferTo": "Swap zu",
-  "testBackupPinMessage": "Backup-{pinOrPassword} testen.",
+  "testBackupPinMessage": "Sicherungs-{pinOrPassword} testen.",
   "@testBackupPinMessage": {
     "placeholders": {
       "pinOrPassword": {
@@ -412,7 +412,7 @@
   "transactionSwapDescLnReceiveDefault": "Dein Swap wird gerade durchgeführt. Dieser Vorgang läuft automatisch ab und kann einige Zeit in Anspruch nehmen.",
   "selectCoinsManuallyLabel": "Coins manuell auswählen",
   "backupIdLabel": "Sicherungs-ID:",
-  "startBackupButton": "Backup starten",
+  "startBackupButton": "Sicherung starten",
   "importMnemonicImport": "Importieren",
   "sendBuildFailed": "Fehler beim Erstellen der Transaktion",
   "broadcastSignedTxTitle": "Transaktion senden",
@@ -539,7 +539,7 @@
   "customLocationProvider": "Benutzerdefinierter Ort",
   "transactionSwapDescChainCompleted": "Dein Swap wurde erfolgreich abgeschlossen! Das Guthaben sollte nun in deiner Wallet verfügbar sein.",
   "coreSwapsLnSendRefundable": "Swap kann zurückerstattet werden.",
-  "backupInstruction2": "Ohne ein Backup verlierst du deine Bitcoins für immer, sobald du dein Telefon verlierst oder beschädigst oder die Bull Bitcoin App deinstallierst.",
+  "backupInstruction2": "Ohne eine Sicherung verlierst du deine Bitcoins für immer, sobald du dein Telefon verlierst oder beschädigst oder die Bull Bitcoin App deinstallierst.",
   "swapGoHomeButton": "Zum Startbildschirm",
   "sendFeeRateTooHigh": "Gebührensatz scheint sehr hoch",
   "recoverVia12WordsDescription": "Stelle deine Wallet mit 12 Wörtern wieder her",
@@ -601,7 +601,7 @@
   "addressViewAddressesTitle": "Adressen",
   "transactionSwapProgressPaymentMade": "Zahlung\nErfolgt",
   "coreSwapsChainPending": "Der Swap wurde noch nicht eingeleitet.",
-  "enterBackupKeyManuallyDescription": "Wenn du deinen Backup-Schlüssel exportiert hast und ihn selbst an einem separaten Ort gespeichert hast, kannst du ihn hier manuell eingeben. Andernfalls gehe zum vorherigen Bildschirm zurück.",
+  "enterBackupKeyManuallyDescription": "Wenn du deinen Sicherungsschlüssel exportiert hast und ihn selbst an einem separaten Ort gespeichert hast, kannst du ihn hier manuell eingeben. Andernfalls gehe zum vorherigen Bildschirm zurück.",
   "receiveCopyAddress": "Adresse kopieren",
   "mempoolNetworkBitcoinTestnet": "Bitcoin-Testnet",
   "transactionNetworkBitcoin": "Bitcoin",
@@ -612,7 +612,7 @@
   "totalFeesLabel": "Gesamtgebühren",
   "importQrDevicePassportStep10": "Wähle in der Bull Bitcoin-App „SegWit (BIP84)“ als Ableitungsoption.",
   "sendFrozenCoin": "Eingefroren",
-  "lastBackupTestLabel": "Letzter Backup-Test: {date}",
+  "lastBackupTestLabel": "Letzter Sicherungstest: {date}",
   "@lastBackupTestLabel": {
     "placeholders": {
       "date": {
@@ -729,7 +729,7 @@
   "transactionSwapDescChainDefault": "Dein Swap wird gerade durchgeführt. Dieser Vorgang läuft automatisch ab und kann einige Zeit in Anspruch nehmen.",
   "onboardingBullBitcoin": "Bull Bitcoin",
   "coreSwapsChainClaimable": "Der Swap kann jetzt eingelöst werden.",
-  "backupKeyExampleWarning": "Wenn du zum Beispiel Google Drive für deine Backup-Datei verwendet hast, verwende Google Drive nicht auch noch für deinen Backup-Schlüssel.",
+  "backupKeyExampleWarning": "Wenn du zum Beispiel Google Drive für deine Sicherungsdatei verwendet hast, verwende Google Drive nicht auch noch für deinen Sicherungsschlüssel.",
   "appStartupErrorTitle": "Startup-Fehler",
   "sendTitle": "Senden",
   "allSeedViewDeleteWarningTitle": "ACHTUNG!",
@@ -806,7 +806,7 @@
   "sendRecipientAddressOrInvoice": "Empfängeradresse oder Invoice",
   "swapProgressPending": "Swap ausstehend",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin-Adresse",
-  "loadingBackupFile": "Backup-Datei wird geladen…",
+  "loadingBackupFile": "Sicherungsdatei wird geladen…",
   "receiveAddressCopied": "Adresse in Zwischenablage kopiert",
   "backupSettingsKeyServer": "Schlüsselserver",
   "connectHardwareWalletColdcardQ": "Coldcard Q",
@@ -861,7 +861,7 @@
   "swapInternalTransferTitle": "Interner Swap",
   "navigationTabExchange": "Handel",
   "autoswapRecipientWalletPlaceholder": "Wähle eine Bitcoin-Wallet",
-  "enterYourBackupPinTitle": "Backup-{pinOrPassword} eingeben",
+  "enterYourBackupPinTitle": "Sicherungs-{pinOrPassword} eingeben",
   "@enterYourBackupPinTitle": {
     "placeholders": {
       "pinOrPassword": {
@@ -888,7 +888,7 @@
   },
   "coreSwapsLnReceiveRefundable": "Swap kann zurückerstattet werden.",
   "pasteInputDefaultHint": "Zahlungsadresse oder Invoice einfügen",
-  "encryptedVaultRecommendationText": "Du bist dir nicht sicher und benötigst mehr Zeit, um dich über Sicherheitsmaßnahmen für Backups zu informieren.",
+  "encryptedVaultRecommendationText": "Du bist dir nicht sicher und benötigst mehr Zeit, um dich über Sicherheitsmaßnahmen für Sicherungen zu informieren.",
   "appStartupContactSupportButton": "Kundenbetreuung kontaktieren",
   "howToDecideVaultLocationText1": "Speicheranbieter wie Google-Cloud oder Apple-iCloud haben keinen Zugriff auf deine Bitcoin, da das Verschlüsselungspasswort zu stark ist. Sie könnten höchstens auf deine Bitcoin zugreifen, wenn sie sich mit dem Betreiber des Schlüsselserver (den Online-Dienst, der dein Verschlüsselungspasswort speichert) gegen dich verschwören. Wenn der Schlüsselserver jemals gehackt wird, können deine Bitcoin bei Google-Cloud oder Apple iCloud gefährdet sein.",
   "receiveFeeExplanation": "Diese Gebühr wird vom gesendeten Betrag abgezogen",
@@ -937,7 +937,7 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "Letzter Backup-Test:",
+  "backupWalletLastBackupTest": "Letzter Sicherungstest:",
   "whatIsWordNumberPrompt": "Was ist Wort Nummer {number}?",
   "@whatIsWordNumberPrompt": {
     "placeholders": {
@@ -970,7 +970,7 @@
     }
   },
   "autoswapWarningSettingsLink": "Zu den Auto-Swap-Einstellungen",
-  "backupSettingsKeyWarningExample": "Wenn du zum Beispiel Google Drive für deine Backup-Datei verwendet hast, verwende Google Drive nicht auch noch für deinen Backup-Schlüssel.",
+  "backupSettingsKeyWarningExample": "Wenn du zum Beispiel Google Drive für deine Sicherungsdatei verwendet hast, verwende Google Drive nicht auch noch für deinen Sicherungsschlüssel.",
   "testBackupEncryptedVaultDescription": "Anonyme Sicherung mit starker Verschlüsselung in deiner Cloud.",
   "confirmLogoutTitle": "Abmeldung bestätigen",
   "swapTransferCompletedMessage": "Danke, dass du gewartet hast! Der Swap wurde erfolgreich abgeschlossen.",
@@ -1119,7 +1119,7 @@
   },
   "testBackupGoogleDrivePrivacyPart5": "mit Bull Bitcoin geteilt.",
   "transactionStatusTransferExpired": "Swap abgelaufen",
-  "backupWalletInstructionLosePhone": "Ohne ein Backup verlierst du deine Bitcoins für immer, sobald du dein Telefon verlierst oder beschädigst oder die Bull Bitcoin App deinstallierst.",
+  "backupWalletInstructionLosePhone": "Ohne eine Sicherung verlierst du deine Bitcoins für immer, sobald du dein Telefon verlierst oder beschädigst oder die Bull Bitcoin App deinstallierst.",
   "coreSwapsLnReceiveCompleted": "Swap ist abgeschlossen.",
   "backupWalletErrorGoogleDriveSave": "Sichern auf Google Drive fehlgeschlagen.",
   "receiveBitcoinTransactionWillTakeTime": "Die Bestätigung der Bitcoin-Transaktion kann eine Weile dauern.",
@@ -1134,7 +1134,7 @@
   "coreWalletTransactionStatusConfirmed": "Bestätigt",
   "importQrDevicePassportStep12": "Einrichtung abgeschlossen.",
   "importMnemonicImporting": "Wird importiert…",
-  "backupWalletHowToDecideBackupEncryptedRecommendationText": "Du bist dir nicht sicher und benötigst mehr Zeit, um dich über Sicherheitsmaßnahmen für Backups zu informieren.",
+  "backupWalletHowToDecideBackupEncryptedRecommendationText": "Du bist dir nicht sicher und benötigst mehr Zeit, um dich über Sicherheitsmaßnahmen für Sicherungen zu informieren.",
   "backupWalletImportanceWarning": "Ohne eine Sicherung verlierst du letzten Endes den Zugriff auf dein Geld. Eine Sicherung ist absolut notwendig.",
   "autoswapMaxFeeInfoText": "Wenn die gesamte Swap-Gebühr über dem festgelegten Prozentsatz liegt, wird der Auto-Swap blockiert.",
   "backupWalletSuccessDescription": "Jetzt testen wir deine Sicherung, um sicherzustellen, dass alles korrekt ist.",
@@ -1273,7 +1273,7 @@
   "testBackupPhysicalBackupTitle": "Physische Sicherung",
   "comingSoonDefaultMessage": "Diese Funktion ist derzeit in Entwicklung und wird bald verfügbar sein.",
   "enterBackupKeyManuallyTitle": "Gib den Sicherungsschlüssel manuell ein",
-  "backupSettingsStartBackup": "Backup starten",
+  "backupSettingsStartBackup": "Sicherung starten",
   "sendReceiveAmount": "Empfangsbetrag",
   "willNot": "werden nicht ",
   "pinManageDescription": "Sicherheits-PIN verwalten",
@@ -1489,7 +1489,7 @@
   "walletLiquidRiskDisclosureLabel": "Dieses Guthaben besteht aus Liquid L-BTC (nicht BTC). Mehr erfahren.",
   "liquidRiskDisclosureSemanticLabel": "Liquid-Bitcoin-Risikohinweis öffnen",
   "liquidRiskDisclosureTitle": "Risikohinweis zu Liquid Bitcoin in der Wallet für Sofortzahlungen",
-  "liquidRiskDisclosureBody": "Das Guthaben in der Wallet für Sofortzahlungen besteht nicht aus „echten“ Bitcoin. Es handelt sich um Liquid Network Bitcoin (L-BTC), einen durch Bitcoin gedeckten Token, der in einem separaten Register, einer sogenannten „Sidechain“, geführt wird.\n\nJeder Liquid Bitcoin ist im Verhältnis 1:1 durch echte Bitcoin gedeckt. Dafür wird ein transparenter Peg-Mechanismus verwendet, der von einem Zusammenschluss aus 15 Unternehmen verwaltet wird. Die von der Liquid Federation gehaltenen Bitcoin-Reserven sind vollständig überprüfbar. Jeder kann nachvollziehen, dass jeder Liquid Bitcoin durch einen echten Bitcoin gedeckt ist.\n\nGuthaben im Liquid Network aufzubewahren ist wesentlich sicherer als die Nutzung einer herkömmlichen verwahrenden Wallet oder einer Börse. Dein Guthaben als Liquid Bitcoin in der Wallet für Sofortzahlungen zu halten ist jedoch deutlich weniger sicher, als echte Bitcoin in der sicheren Bitcoin-Wallet aufzubewahren.\n\nZahlungen über das Liquid Network sind schneller, günstiger und privater als reguläre Bitcoin-Zahlungen. Du besitzt die vollständige Selbstverwahrung über die Liquid-Bitcoin-Werte in der Wallet für Sofortzahlungen und benötigst von niemandem eine Erlaubnis, um Zahlungen zu senden oder zu empfangen.\n\nDu allein bist dafür verantwortlich, den Zugriff auf dein Wallet-Backup zu sichern. Ohne dieses Backup kann niemand den Zugriff auf deine Liquid Bitcoin wiederherstellen.\n\nDer tatsächliche Wert von L-BTC hängt davon ab, ob du diese in echte Bitcoin einlösen kannst. Dies wiederum hängt von Swap-Anbietern ab, die Mitglieder des Liquid Network sind, sowie davon, dass die Liquid Federation weder kompromittiert noch abgeschaltet wird.\n\nSollten Mitglieder der Liquid Federation nicht mehr in der Lage oder nicht mehr bereit sein, deine Liquid Bitcoin gegen echte Bitcoin einzulösen, würden die L-BTC-Token wertlos werden.\n\n> Empfehlung\n> Bewahre nur kleine Beträge in der Wallet für Sofortzahlungen auf. Verwahre deine Ersparnisse in der sicheren Bitcoin-Wallet oder in einer importierten Hardware-Wallet.\n\n## Was ist die Wallet für Sofortzahlungen?\n\nWenn du mit der Wallet für Sofortzahlungen eine Lightning-Zahlung empfängst, wird das Guthaben des Senders tatsächlich von einem externen Swap-Anbieter empfangen, in Liquid Bitcoin umgewandelt und an deine Wallet gesendet.\n\nWenn du mit dieser Wallet eine Lightning-Zahlung sendest, sendest du tatsächlich eine Liquid-Bitcoin-Zahlung an einen externen Swap-Anbieter. Dieser wandelt sie in echte Bitcoin im Lightning Network um und sendet anschließend eine Lightning-Zahlung an den Empfänger.\n\nDiese Swaps erfolgen vollständig selbstverwahrt und ohne notwendiges Vertrauen. Der Swap-Anbieter kann dein Guthaben daher nicht stehlen. Bull Bitcoin ist an der Durchführung dieser Swap-Transaktionen nicht beteiligt und benötigt oder speichert keine personenbezogenen Daten.\n\n## Wofür sollte ich diese Wallet verwenden?\n\nDie Wallet für Sofortzahlungen ermöglicht dir, im Alltag Bitcoin-Zahlungen zu empfangen oder Bitcoin zu kaufen sowie Bitcoin-Zahlungen zu senden oder Bitcoin zu verkaufen, ohne Bitcoin-Netzwerkgebühren zahlen zu müssen.\n\nWenn du Händler bist oder Bitcoin ansparst, verwende diese Wallet für Zahlungen unter 0,01 BTC. Sobald du mehr als 0,01 BTC angesammelt hast, übertrage die Bitcoin in die sichere Bitcoin-Wallet oder eine andere selbstverwahrte Bitcoin-Wallet.\n\nWenn du deine Bitcoin ausgeben möchtest, übertrage einen kleinen Betrag in die Wallet für Sofortzahlungen und verwende ihn für deine Ausgaben. Wenn das Guthaben in der Wallet für Sofortzahlungen aufgebraucht ist, lade sie einfach wieder auf.\n\n## Was ist Auto-Swap und wie funktioniert es?\n\nAuto-Swap, auch Auto-Transfer genannt, ist eine von Bull Bitcoin entwickelte Funktion. Sie wandelt Liquid Network Bitcoin (L-BTC) automatisch in Bitcoin (BTC) um, sobald der L-BTC-Betrag in deiner Wallet einen festgelegten Grenzwert erreicht.\n\nAuto-Swap ist standardmäßig aktiviert:\n\n- **Maximales Guthaben der Wallet für Sofortzahlungen:** 0,01 BTC\n- **Zielguthaben nach dem Auto-Swap:** 0,005 BTC\n- **Mindestbetrag für die Übertragung:** 0,005 BTC\n\nWenn dein Guthaben 0,01 BTC erreicht, wird beim nächsten Öffnen der App eine Übertragung eingeleitet. Der 0,005 BTC übersteigende Betrag wird dabei von L-BTC in BTC umgewandelt.\n\n### Beispiel\n\nWenn du über 0,012 L-BTC verfügst und Auto-Swap aktiviert ist, wird eine Übertragung von 0,007 L-BTC eingeleitet. Es verbleiben 0,005 L-BTC und dein BTC-Guthaben erhöht sich um 0,007 BTC.\n\n## Wie kann ich L-BTC in die Wallet für Sofortzahlungen einzahlen oder daraus abheben?\n\nUm die Wallet mit „echten“ Bitcoin aufzuladen, tippe auf „Empfangen“ und wähle „Lightning Network“. Um L-BTC abzuheben, tippe auf „Senden“ und füge eine Lightning-Invoice ein.\n\n## Wie funktioniert das Backup?\n\nDie Wallet für Sofortzahlungen verwendet dieselben Backup-Seed-Wörter wie die sichere Bitcoin-Wallet. Du benötigst für beide Wallets nur ein Backup.\n\n## Sollte ich die Wallet für Sofortzahlungen statt einer selbstverwahrten Lightning-Wallet verwenden?\n\nEine selbstverwahrte Lightning-Wallet wie Phoenix Wallet bietet dir ein höheres Maß an Sicherheit. Da du dich jedoch um die Verwaltung von Lightning-Kanälen kümmern musst, kann sie weniger komfortabel und schwieriger zu bedienen sein.\n\nDa zum Öffnen und Schließen von Lightning-Kanälen On-Chain-Transaktionen erforderlich sind und möglicherweise Gebühren an Lightning-Dienstleister anfallen, kann eine vollständig selbstverwahrte Lightning-Wallet in einigen Fällen teurer sein.\n\nWenn du eine vollständig selbstverwahrte reine Lightning-Wallet verwenden kannst und möchtest, empfehlen wir dir Phoenix Wallet.\n\n## Wie hoch sind die Transaktionsgebühren?\n\nJede ein- oder ausgehende Zahlung der Wallet für Sofortzahlungen umfasst zwei Transaktionen im Liquid Network. Deren Gebühren sind üblicherweise sehr niedrig und sollten bei etwa 0,00000050 BTC (50 sats) liegen.\n\nWenn du mit der sicheren Bitcoin-Wallet Lightning-Zahlungen empfängst oder sendest, musst du für jede Zahlung zwei On-Chain-Bitcoin-Transaktionen bezahlen. Dies kann recht teuer sein.\n\nZusätzlich kann der Swap-Anbieter Swap-Gebühren erheben. Derzeit berechnet der Swap-Anbieter Boltz folgende Gebühren:\n\n- **Empfang von Lightning-Zahlungen in der Wallet für Sofortzahlungen:** 0,25 %\n- **Senden von Lightning-Zahlungen aus der Wallet für Sofortzahlungen:** 0,1 %\n- **Empfang von Lightning-Zahlungen in der sicheren Bitcoin-Wallet:** 0,5 %\n- **Senden von Lightning-Zahlungen aus der sicheren Bitcoin-Wallet:** 0,1 %.",
+  "liquidRiskDisclosureBody": "Das Guthaben in der Wallet für Sofortzahlungen besteht nicht aus „echten“ Bitcoin. Es handelt sich um Liquid Network Bitcoin (L-BTC), einen durch Bitcoin gedeckten Token, der in einem separaten Register, einer sogenannten „Sidechain“, geführt wird.\n\nJeder Liquid Bitcoin ist im Verhältnis 1:1 durch echte Bitcoin gedeckt. Dafür wird ein transparenter Peg-Mechanismus verwendet, der von einem Zusammenschluss aus 15 Unternehmen verwaltet wird. Die von der Liquid Federation gehaltenen Bitcoin-Reserven sind vollständig überprüfbar. Jeder kann nachvollziehen, dass jeder Liquid Bitcoin durch einen echten Bitcoin gedeckt ist.\n\nGuthaben im Liquid Network aufzubewahren ist wesentlich sicherer als die Nutzung einer herkömmlichen verwahrenden Wallet oder einer Börse. Dein Guthaben als Liquid Bitcoin in der Wallet für Sofortzahlungen zu halten ist jedoch deutlich weniger sicher, als echte Bitcoin in der sicheren Bitcoin-Wallet aufzubewahren.\n\nZahlungen über das Liquid Network sind schneller, günstiger und privater als reguläre Bitcoin-Zahlungen. Du besitzt die vollständige Selbstverwahrung über die Liquid-Bitcoin-Werte in der Wallet für Sofortzahlungen und benötigst von niemandem eine Erlaubnis, um Zahlungen zu senden oder zu empfangen.\n\nDu allein bist dafür verantwortlich, den Zugriff auf deine Wallet-Sicherung zu schützen. Ohne diese Sicherung kann niemand den Zugriff auf deine Liquid Bitcoin wiederherstellen.\n\nDer tatsächliche Wert von L-BTC hängt davon ab, ob du diese in echte Bitcoin einlösen kannst. Dies wiederum hängt von Swap-Anbietern ab, die Mitglieder des Liquid Network sind, sowie davon, dass die Liquid Federation weder kompromittiert noch abgeschaltet wird.\n\nSollten Mitglieder der Liquid Federation nicht mehr in der Lage oder nicht mehr bereit sein, deine Liquid Bitcoin gegen echte Bitcoin einzulösen, würden die L-BTC-Token wertlos werden.\n\n> Empfehlung\n> Bewahre nur kleine Beträge in der Wallet für Sofortzahlungen auf. Verwahre deine Ersparnisse in der sicheren Bitcoin-Wallet oder in einer importierten Hardware-Wallet.\n\n## Was ist die Wallet für Sofortzahlungen?\n\nWenn du mit der Wallet für Sofortzahlungen eine Lightning-Zahlung empfängst, wird das Guthaben des Senders tatsächlich von einem externen Swap-Anbieter empfangen, in Liquid Bitcoin umgewandelt und an deine Wallet gesendet.\n\nWenn du mit dieser Wallet eine Lightning-Zahlung sendest, sendest du tatsächlich eine Liquid-Bitcoin-Zahlung an einen externen Swap-Anbieter. Dieser wandelt sie in echte Bitcoin im Lightning Network um und sendet anschließend eine Lightning-Zahlung an den Empfänger.\n\nDiese Swaps erfolgen vollständig selbstverwahrt und ohne notwendiges Vertrauen. Der Swap-Anbieter kann dein Guthaben daher nicht stehlen. Bull Bitcoin ist an der Durchführung dieser Swap-Transaktionen nicht beteiligt und benötigt oder speichert keine personenbezogenen Daten.\n\n## Wofür sollte ich diese Wallet verwenden?\n\nDie Wallet für Sofortzahlungen ermöglicht dir, im Alltag Bitcoin-Zahlungen zu empfangen oder Bitcoin zu kaufen sowie Bitcoin-Zahlungen zu senden oder Bitcoin zu verkaufen, ohne Bitcoin-Netzwerkgebühren zahlen zu müssen.\n\nWenn du Händler bist oder Bitcoin ansparst, verwende diese Wallet für Zahlungen unter 0,01 BTC. Sobald du mehr als 0,01 BTC angesammelt hast, übertrage die Bitcoin in die sichere Bitcoin-Wallet oder eine andere selbstverwahrte Bitcoin-Wallet.\n\nWenn du deine Bitcoin ausgeben möchtest, übertrage einen kleinen Betrag in die Wallet für Sofortzahlungen und verwende ihn für deine Ausgaben. Wenn das Guthaben in der Wallet für Sofortzahlungen aufgebraucht ist, lade sie einfach wieder auf.\n\n## Was ist Auto-Swap und wie funktioniert es?\n\nAuto-Swap, auch Auto-Transfer genannt, ist eine von Bull Bitcoin entwickelte Funktion. Sie wandelt Liquid Network Bitcoin (L-BTC) automatisch in Bitcoin (BTC) um, sobald der L-BTC-Betrag in deiner Wallet einen festgelegten Grenzwert erreicht.\n\nAuto-Swap ist standardmäßig aktiviert:\n\n- **Maximales Guthaben der Wallet für Sofortzahlungen:** 0,01 BTC\n- **Zielguthaben nach dem Auto-Swap:** 0,005 BTC\n- **Mindestbetrag für die Übertragung:** 0,005 BTC\n\nWenn dein Guthaben 0,01 BTC erreicht, wird beim nächsten Öffnen der App eine Übertragung eingeleitet. Der 0,005 BTC übersteigende Betrag wird dabei von L-BTC in BTC umgewandelt.\n\n### Beispiel\n\nWenn du über 0,012 L-BTC verfügst und Auto-Swap aktiviert ist, wird eine Übertragung von 0,007 L-BTC eingeleitet. Es verbleiben 0,005 L-BTC und dein BTC-Guthaben erhöht sich um 0,007 BTC.\n\n## Wie kann ich L-BTC in die Wallet für Sofortzahlungen einzahlen oder daraus abheben?\n\nUm die Wallet mit „echten“ Bitcoin aufzuladen, tippe auf „Empfangen“ und wähle „Lightning Network“. Um L-BTC abzuheben, tippe auf „Senden“ und füge eine Lightning-Invoice ein.\n\n## Wie funktioniert die Sicherung?\n\nDie Wallet für Sofortzahlungen verwendet dieselbe Seedphrase wie die sichere Bitcoin-Wallet. Du benötigst für beide Wallets nur eine Sicherung.\n\n## Sollte ich die Wallet für Sofortzahlungen statt einer selbstverwahrten Lightning-Wallet verwenden?\n\nEine selbstverwahrte Lightning-Wallet wie Phoenix Wallet bietet dir ein höheres Maß an Sicherheit. Da du dich jedoch um die Verwaltung von Lightning-Kanälen kümmern musst, kann sie weniger komfortabel und schwieriger zu bedienen sein.\n\nDa zum Öffnen und Schließen von Lightning-Kanälen On-Chain-Transaktionen erforderlich sind und möglicherweise Gebühren an Lightning-Dienstleister anfallen, kann eine vollständig selbstverwahrte Lightning-Wallet in einigen Fällen teurer sein.\n\nWenn du eine vollständig selbstverwahrte reine Lightning-Wallet verwenden kannst und möchtest, empfehlen wir dir Phoenix Wallet.\n\n## Wie hoch sind die Transaktionsgebühren?\n\nJede ein- oder ausgehende Zahlung der Wallet für Sofortzahlungen umfasst zwei Transaktionen im Liquid Network. Deren Gebühren sind üblicherweise sehr niedrig und sollten bei etwa 0,00000050 BTC (50 sats) liegen.\n\nWenn du mit der sicheren Bitcoin-Wallet Lightning-Zahlungen empfängst oder sendest, musst du für jede Zahlung zwei On-Chain-Bitcoin-Transaktionen bezahlen. Dies kann recht teuer sein.\n\nZusätzlich kann der Swap-Anbieter Swap-Gebühren erheben. Derzeit berechnet der Swap-Anbieter Boltz folgende Gebühren:\n\n- **Empfang von Lightning-Zahlungen in der Wallet für Sofortzahlungen:** 0,25 %\n- **Senden von Lightning-Zahlungen aus der Wallet für Sofortzahlungen:** 0,1 %\n- **Empfang von Lightning-Zahlungen in der sicheren Bitcoin-Wallet:** 0,5 %\n- **Senden von Lightning-Zahlungen aus der sicheren Bitcoin-Wallet:** 0,1 %.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Halte dein Telefon direkt an die Coldcard, um die signierte Transaktion per NFC zu empfangen.",
   "consolidationDone": "Fertig",
@@ -1532,8 +1532,8 @@
   "sendErrorExchangeOrderMismatch": "Diese Zahlung stimmt nicht mehr mit dem Auftrag überein. Bitte starte die Zahlung erneut.",
   "recipientsErrorNetwork": "Überprüfe deine Internetverbindung und versuche es erneut.",
   "testBackupErrorWalletsUnavailable": "Deine Wallets konnten nicht geladen werden. Bitte versuche es erneut.",
-  "testBackupErrorNoWallets": "Es gibt keine Wallet, deren Backup getestet werden kann.",
-  "testBackupErrorNoWalletSelected": "Wähle eine Wallet aus, bevor du ihr Backup testest.",
+  "testBackupErrorNoWallets": "Es gibt keine Wallet, deren Sicherung getestet werden kann.",
+  "testBackupErrorNoWalletSelected": "Wähle eine Wallet aus, bevor du ihre Sicherung testest.",
   "testBackupErrorSeedUnavailable": "Deine Seedphrase konnte nicht gelesen werden. Bitte versuche es erneut.",
   "testBackupErrorSeedNotMnemonic": "Diese Wallet hat keine Seedphrase zum Testen.",
   "testBackupErrorCompletionFailed": "Deine Seedphrase war korrekt, aber wir konnten das Ergebnis nicht speichern. Bitte versuche es erneut.",

@@ -67,7 +67,7 @@
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 Deterministische Entropie",
   "autoswapSettingsTitle": "Auto-Swap-Einstellungen",
   "torSettingsTitle": "Tor-Einstellungen",
-  "backupSettingsStartBackup": "Backup starten",
+  "backupSettingsStartBackup": "Sicherung starten",
   "settingsAccountSettingsTitle": "Kontoeinstellungen",
   "@settingsAccountSettingsTitle": {
     "description": "Title for the account settings screen (shown to non-superusers)"

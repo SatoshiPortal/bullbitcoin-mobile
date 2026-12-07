@@ -16,7 +16,7 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "appInitErrorHasBackupTitle": "Nutze dein Backup",
+  "appInitErrorHasBackupTitle": "Nutze deine Sicherung",
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
