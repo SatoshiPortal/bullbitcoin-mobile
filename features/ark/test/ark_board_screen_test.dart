@@ -297,7 +297,7 @@ void main() {
     final rig = Rig()
       ..funding.confirmed = Ok(
         // The reviewed Board's own operation.
-        submitted(ArkOperationStatus.pending, id: 'original-operation'),
+        submitted(ArkOperationStatus.succeeded, id: 'original-operation'),
       );
     await review(tester, rig);
     button(tester, 'Confirm').onPressed();
