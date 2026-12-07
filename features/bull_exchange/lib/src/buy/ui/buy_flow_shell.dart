@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/presentation/buy_flow_bloc.dart';
-import 'package:bull_exchange/src/buy/ui/buy_router.dart';
-import 'package:bull_exchange/src/buy/ui/screens/buy_done_page.dart';
 import 'package:bull_exchange/src/buy/ui/screens/buy_entry_page.dart';
 import 'package:bull_exchange/src/buy/ui/buy_payout_method_label.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
+import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
@@ -376,16 +375,9 @@ List<Page<void>> buyPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => BuyDonePage(
-            done: done,
-            unit: unit,
-            now: now,
-            onClose: () => onEvent(const BuyDonePressed()),
-            openOrder: (orderId) => ui.openOrder(context, orderId),
-            onAccelerate: (orderId) => context.pushNamed(
-              BuyRoute.buyAccelerate.name,
-              pathParameters: {'orderId': orderId},
-            ),
+          builder: (context) => ExchangeDoneHandoff(
+            orderId: done.order.orderId,
+            openOrder: ui.openOrder,
           ),
         ),
       ),
