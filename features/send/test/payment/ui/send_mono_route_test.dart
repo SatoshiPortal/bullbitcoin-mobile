@@ -2146,6 +2146,65 @@ void main() {
     expect(find.byType(SendSucessScreen), findsNothing);
   });
 
+  testWidgets('the review is inert while the send is sending', (tester) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('Home')),
+        GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final base = state(step: SendStep.confirm)
+        .copyWith(sendType: SendType.bitcoin);
+    final cubit = await pump(
+      tester,
+      base,
+      updates: updates.stream,
+      router: router,
+    );
+    unawaited(router.push('/send'));
+    await tester.pumpAndSettle();
+    final pending = Completer<void>();
+    when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
+    tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+    await tester.pump();
+
+    // The cubit keeps sending after the confirmation call stopped waiting.
+    updates.add(base.copyWith(step: SendStep.sending));
+    await tester.pump();
+    pending.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SendPaymentReview), findsOneWidget);
+    final confirm = find.widgetWithText(BullButton, 'Confirm');
+    expect(tester.widget<BullButton>(confirm).disabled, isTrue);
+    await tester.tap(confirm, warnIfMissed: false);
+    await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
+    await tester.pump();
+    verifyNever(cubit.backClicked);
+    verify(cubit.onConfirmTransactionClicked).called(1);
+
+    // The system back gesture does not leave the review either.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(SendPaymentReview), findsOneWidget);
+    expect(find.text('Home'), findsNothing);
+
+    updates.add(base.copyWith(step: SendStep.success, txId: 'broadcast-tx'));
+    await tester.pumpAndSettle();
+    expect(log.pushed.last, TransactionsRoute.transactionDetails.name);
+    expect(find.text('Details'), findsOneWidget);
+  });
+
   testWidgets('a success the flow did not hand off still opens the details', (
     tester,
   ) async {

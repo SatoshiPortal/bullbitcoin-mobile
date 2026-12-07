@@ -739,6 +739,7 @@ abstract class SendState with _$SendState {
   }
 
   bool get disableConfirmSend =>
+      step == SendStep.sending ||
       buildingTransaction ||
       signingTransaction ||
       broadcastingTransaction ||

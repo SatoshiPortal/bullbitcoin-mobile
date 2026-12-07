@@ -613,10 +613,29 @@ class _SendScreenState extends State<SendScreen> {
   Widget _content(BuildContext context, SendState state) {
     // Signing and broadcasting happen on the review the user confirmed: the
     // payment details take over as soon as the payment has an identity, so no
-    // page of its own announces "sending".
-    if (state.step == SendStep.sending) {
-      state = state.copyWith(step: SendStep.confirm);
-    }
+    // page of its own announces "sending". The review stays visible but inert:
+    // going back would invalidate the transaction being signed or drop its
+    // swap, and Confirm is already disabled by the state.
+    final sending = state.step == SendStep.sending;
+    final page = _page(
+      context,
+      sending
+          ? state.copyWith(
+              step: SendStep.confirm,
+              broadcastingTransaction: true,
+            )
+          : state,
+    );
+    return PopScope(
+      canPop: !sending,
+      child: ExcludeFocus(
+        excluding: sending,
+        child: IgnorePointer(ignoring: sending, child: page),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context, SendState state) {
     final step = state.step;
     if (!multipleRecipients &&
         _payment.supports(state) &&
@@ -647,7 +666,7 @@ class _SendScreenState extends State<SendScreen> {
           advancedSettings: _advancedSettings(context, state),
         );
       case SendStep.confirm:
-        return const SendConfirmScreen();
+      // Only reached through the remap above, never with a sending state.
       case SendStep.sending:
         return const SendConfirmScreen();
       case SendStep.success:
