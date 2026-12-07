@@ -606,7 +606,10 @@ final class WalletProjections {
         current != null && admitSyncFrame?.call(current.revision) == true;
     if (pending && (heldBySync || !explicit)) {
       _markStale(slot);
-      if (!explicit) return;
+      if (!explicit) {
+        complete(const Err(SyncNotFoundFailure()));
+        return;
+      }
       // A same-stamp writer may resolve while this caller gets its old data.
       // Observe the resolution as an invalidation, not as a fresh publication.
       final settled = await _revisions.read(key);
@@ -684,6 +687,7 @@ final class WalletProjections {
       // retries against the latest policy, not the one that was refused.
       if (slot.publicationWake != null ||
           !publicationPending(initial.stamp, initial.syncFailed)) {
+        complete(const Err(SyncNotFoundFailure()));
         return;
       }
       loaded = Ok((snapshot: previous.native, admitted: true));
