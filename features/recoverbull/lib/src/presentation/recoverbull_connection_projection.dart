@@ -40,12 +40,19 @@ const RecoverBullConnectionEvidence noConnectionEvidence = (
   probed: false,
 );
 
+/// Whether [state] begins a connect attempt after [before]. A superseding
+/// attempt keeps the status `connecting`, so its number is compared as well.
+bool startsAttempt(VaultFlowState? before, VaultFlowState state) =>
+    state.keyServer == .connecting &&
+    (before?.keyServer != .connecting ||
+        before?.keyServerAttempt != state.keyServerAttempt);
+
 RecoverBullConnectionEvidence observeRecoverBullConnection(
   RecoverBullConnectionEvidence previous,
   VaultFlowState? before,
   VaultFlowState state,
 ) {
-  if (state.keyServer == .connecting && before?.keyServer != .connecting) {
+  if (startsAttempt(before, state)) {
     previous = noConnectionEvidence;
   }
   final observed =

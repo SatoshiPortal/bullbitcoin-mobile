@@ -462,4 +462,23 @@ void main() {
       expect(next.tor, BullConnectionStepState.active);
     },
   );
+
+  test('a superseding attempt on the same status forgets the dead one', () {
+    final first = VaultFlowState(
+      keyServer: .connecting,
+      tor: _direct,
+      keyServerAttempt: 1,
+    );
+    final evidence = observeRecoverBullConnection(
+      noConnectionEvidence,
+      null,
+      first,
+    );
+    expect(evidence.transport, TorTransport.direct);
+    const second = VaultFlowState(keyServer: .connecting, keyServerAttempt: 2);
+    expect(
+      observeRecoverBullConnection(evidence, first, second),
+      noConnectionEvidence,
+    );
+  });
 }

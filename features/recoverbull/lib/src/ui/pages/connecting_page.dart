@@ -68,8 +68,7 @@ class _ConnectingPageState extends State<ConnectingPage> {
   void _observe(BuildContext context, VaultFlowState state) {
     if (_leaving) return;
     final before = _prior;
-    final fresh =
-        state.keyServer == .connecting && before?.keyServer != .connecting;
+    final fresh = startsAttempt(before, state);
     final evidence = observeRecoverBullConnection(_evidence, before, state);
     final diagnostic = state.keyServer == .connecting
         ? evidence.diagnostic

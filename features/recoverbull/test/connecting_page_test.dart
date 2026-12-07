@@ -709,11 +709,16 @@ void main() {
       final stale = sessions.pending;
       sessions.pending = Completer();
       expect(barDisabled(tester, 'Snowflake'), isFalse);
+      expect(scene(tester).route, BullConnectionRoute.direct);
+      final deadAttempt = scene(tester).key;
 
       await tester.tap(find.widgetWithText(BullToolButton, 'Snowflake'));
       await tester.pump();
       expect(sessions.snowflake, [false, true]);
       expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
+      // A new attempt: the scene restarts and forgets the dead attempt.
+      expect(scene(tester).key, isNot(deadAttempt));
+      expect(scene(tester).route, BullConnectionRoute.neutral);
 
       // The superseded attempt ends late: neither its failure nor its server
       // may land, and the server it opened is released.

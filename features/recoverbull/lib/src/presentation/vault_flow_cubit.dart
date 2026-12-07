@@ -35,6 +35,10 @@ final class VaultFlowState {
   /// Failed key-server attempts on the current route; a new route starts again from zero.
   final int keyServerFailures;
 
+  /// Number of the connect request in progress or last made. A superseding
+  /// attempt keeps the status `connecting`, so this is what tells it apart.
+  final int keyServerAttempt;
+
   /// When the running key-server probe gives up; null while none runs.
   final DateTime? keyServerDeadline;
   final TorConnectionState tor;
@@ -49,6 +53,7 @@ final class VaultFlowState {
     this.busy = false,
     this.keyServer = KeyServerStatus.unknown,
     this.keyServerFailures = 0,
+    this.keyServerAttempt = 0,
     this.keyServerDeadline,
     this.tor = const TorUninitialized(),
     this.hasPendingProviderSave = false,
@@ -116,6 +121,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   VaultFlowState _copy({
     KeyServerStatus? keyServer,
     int? keyServerFailures,
+    int? keyServerAttempt,
     TorConnectionState? tor,
     bool? hasPendingProviderSave,
     RecoverBullFailure? Function()? failure,
@@ -124,6 +130,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     busy: state.busy,
     keyServer: keyServer ?? state.keyServer,
     keyServerFailures: keyServerFailures ?? state.keyServerFailures,
+    keyServerAttempt: keyServerAttempt ?? state.keyServerAttempt,
     keyServerDeadline: keyServerDeadline == null
         ? state.keyServerDeadline
         : keyServerDeadline(),
@@ -151,6 +158,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         busy: busy,
         keyServer: state.keyServer,
         keyServerFailures: state.keyServerFailures,
+        keyServerAttempt: state.keyServerAttempt,
         keyServerDeadline: state.keyServerDeadline,
         tor: state.tor,
         hasPendingProviderSave: _session?.hasPendingProviderSave ?? false,
@@ -262,6 +270,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
       _copy(
         keyServer: KeyServerStatus.connecting,
         keyServerFailures: newRoute || restartTor || viaSnowflake ? 0 : null,
+        keyServerAttempt: attempt,
         failure: () => null,
         keyServerDeadline: () => null,
       ),
