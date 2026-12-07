@@ -359,12 +359,17 @@ TransactionPaymentAnimation _payjoin(
       confirmed: confirmed,
     );
     final phase = receivePayjoinPhase(status: status, confirmed: confirmed);
+    final fellBack = status == PayjoinStatus.aborted;
     return TransactionPaymentAnimation(
       network: BullPaymentNetwork.payjoin,
       direction: BullPaymentDirection.incoming,
       phase: phase,
       progress: progress,
       status: _payjoinStatus(progress, phase, status, labels),
+      fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
+      explanation: fellBack
+          ? labels.transactionPayjoinReceiveFallbackBroadcast
+          : null,
       amountSat: payjoin.amountSat,
     );
   }

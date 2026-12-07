@@ -282,5 +282,6 @@
   "receivePayjoinExpiredNoPayment": "Le délai Payjoin est écoulé et aucun paiement n’est arrivé.",
   "receivePayjoinFallbackCompletedSubtext": "Le Payjoin n’a pas pu aboutir. Le paiement a donc été reçu sous forme de transaction classique.",
   "transactionPayjoinFallbackBroadcast": "Le Payjoin n’a pas abouti : une transaction Bitcoin classique a été diffusée à la place.",
-  "transactionPayjoinWithoutChip": "Sans Payjoin"
+  "transactionPayjoinWithoutChip": "Sans Payjoin",
+  "transactionPayjoinReceiveFallbackBroadcast": "Le Payjoin n’a pas abouti : l’expéditeur a diffusé une transaction Bitcoin classique à la place."
 }

@@ -333,7 +333,7 @@ void main() {
       );
     });
 
-    test('an aborted receive keeps its own progress without sender copy', () {
+    test('an aborted receive carries the fallback chip with receiver copy', () {
       final transaction = Transaction(
         payjoin: receiverSession(PayjoinStatus.aborted),
       );
@@ -357,7 +357,11 @@ void main() {
         expect(animation?.progress.steps[1], 'Proposal sent');
         expect(
           (animation?.fallbackChipLabel, animation?.explanation),
-          (null, null),
+          (
+            'Without Payjoin',
+            'The Payjoin did not complete: the sender broadcast a standard '
+                'Bitcoin transaction instead.',
+          ),
         );
       }
     });

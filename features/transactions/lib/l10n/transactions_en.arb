@@ -1095,5 +1095,9 @@
   "transactionPayjoinWithoutChip": "Without Payjoin",
   "@transactionPayjoinWithoutChip": {
     "description": "Short payment status chip for a standard Bitcoin transaction sent after a Payjoin fallback."
+  },
+  "transactionPayjoinReceiveFallbackBroadcast": "The Payjoin did not complete: the sender broadcast a standard Bitcoin transaction instead.",
+  "@transactionPayjoinReceiveFallbackBroadcast": {
+    "description": "Status explanation for an incoming aborted Payjoin after the sender broadcast the original Bitcoin transaction."
   }
 }
