@@ -19,7 +19,7 @@ void main() {
   test('ON prioritizes exchange then app controls then hidden favorites', () {
     final selection = QuickActionSelection([QuickAction.pay, QuickAction.map]);
     final layout = QuickActionsLayout.resolve(
-      available: QuickAction.values.toSet(),
+      available: QuickActionsSurface.wallet.actions.toList().toSet(),
 
       selection: selection,
     );

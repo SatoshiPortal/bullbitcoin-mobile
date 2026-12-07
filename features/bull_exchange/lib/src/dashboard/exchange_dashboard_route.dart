@@ -7,7 +7,6 @@ import 'package:preferences/preferences.dart';
 
 import '../exchange_landing_navigation.dart';
 import '../limit_orders/limit_orders_management.dart';
-import 'exchange_home_actions.dart';
 import 'exchange_home_screen.dart';
 
 typedef ExchangeDashboardHost = ({
@@ -16,14 +15,14 @@ typedef ExchangeDashboardHost = ({
   ExchangeAccess Function() currentAccess,
   Stream<ExchangeAccess> Function() watchAccess,
   ExchangeDashboardState Function(BuildContext) watchDashboard,
-  int Function(BuildContext) watchUnreadSupportMessages,
   Future<void> Function(BuildContext) refreshAccount,
   Future<void> Function(BuildContext) stopDca,
   void Function(BuildContext) onOpenSettings,
   void Function(BuildContext) onOpenDca,
   void Function(BuildContext) onWithdraw,
-  void Function(BuildContext) onHistory,
-  void Function(BuildContext, ExchangeHomeAction) onAction,
+
+  /// The host's quick action row for the Exchange home.
+  Widget Function(BuildContext) quickActions,
   String Function(BuildContext, ExchangeFailure) failureMessage,
   String settingsAsset,
 });
@@ -97,7 +96,6 @@ class _DashboardContentState extends State<_DashboardContent> {
     final host = widget.host;
     return ExchangeHomeScreen(
       watchDashboard: host.watchDashboard,
-      watchUnreadSupportMessages: host.watchUnreadSupportMessages,
       exchange: host.exchange,
       preferences: host.preferences,
       brandAsset: widget.brandAsset,
@@ -115,8 +113,7 @@ class _DashboardContentState extends State<_DashboardContent> {
       onOpenSettings: () => host.onOpenSettings(context),
       onOpenDca: () => host.onOpenDca(context),
       onWithdraw: () => host.onWithdraw(context),
-      onHistory: () => host.onHistory(context),
-      onAction: (action) => host.onAction(context, action),
+      quickActions: host.quickActions,
       onExit: () => widget.onExit(context),
       failureMessage: host.failureMessage,
     );

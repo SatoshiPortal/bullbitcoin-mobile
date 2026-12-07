@@ -5,6 +5,7 @@ final class QuickActionsEditorLayout {
   QuickActionsEditorLayout({
     required QuickActionSelection selection,
     required Set<QuickAction> available,
+    List<QuickAction> moreOrder = QuickActionsLayout.moreOrder,
   }) : _selection = selection,
        _available = Set.unmodifiable(available),
        home = List.unmodifiable(
@@ -15,7 +16,7 @@ final class QuickActionsEditorLayout {
     more = List.unmodifiable(
       {
         ...selection.more,
-        ...QuickActionsLayout.moreOrder,
+        ...moreOrder,
       }.where((action) => available.contains(action) && !home.contains(action)),
     );
   }

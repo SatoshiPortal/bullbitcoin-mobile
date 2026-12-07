@@ -46,7 +46,7 @@ List<RouteBase> _mountSettings(Exchange exchange) => BullExchangeFeature.mount(
   homePath: WalletRoute.walletHome.path,
   onExit: AppRouter.exitExchange,
   onOpenSettings: (_) {},
-  onAction: (_, _) {},
+  quickActions: (_) => const SizedBox.shrink(),
   brandAssetPath: 'unused',
   settingsAssetPath: 'unused',
   settings: AppRouter.exchangeSettingsHost,
@@ -81,7 +81,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           onOpenSettings: (_) {},
-          onAction: (_, _) {},
+          quickActions: (_) => const SizedBox.shrink(),
           brandAssetPath: 'unused',
           settingsAssetPath: 'unused',
           settings: AppRouter.exchangeSettingsHost,
@@ -156,6 +156,8 @@ void main() {
     locator.registerSingleton<Exchange>(exchangeForTesting(access: exchange));
     addTearDown(() => locator.unregister<Exchange>());
     final settingsRoutes = AppRouter.settingsChildren(
+      exchangeQuickActions: () =>
+          fail('Unexpected Exchange Quick Actions resolution'),
       quickActions: () => fail('Unexpected Quick Actions resolution'),
       swapRecoveryRoutes: const [],
       accessRoutes: const [],
@@ -167,7 +169,7 @@ void main() {
         homePath: '/home',
         onExit: (_) {},
         onOpenSettings: (_) {},
-        onAction: (_, _) {},
+        quickActions: (_) => const SizedBox.shrink(),
         brandAssetPath: 'unused',
         settingsAssetPath: 'unused',
         settings: AppRouter.exchangeSettingsHost,
@@ -270,7 +272,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           onOpenSettings: (_) {},
-          onAction: (_, _) {},
+          quickActions: (_) => const SizedBox.shrink(),
           brandAssetPath: 'unused',
           settingsAssetPath: 'unused',
           settings: AppRouter.exchangeSettingsHost,

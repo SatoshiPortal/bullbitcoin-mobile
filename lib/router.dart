@@ -29,7 +29,6 @@ import 'package:bull_exchange/bull_exchange.dart'
         BuyRoute,
         ExchangeFailureL10n,
         ExchangeGuardedPaths,
-        ExchangeHomeAction,
         ExchangeSettingsHost,
         ExchangeSessionScope,
         ExchangeRouteGuard,
@@ -235,9 +234,48 @@ class AppRouter {
   static void customizeQuickActions(BuildContext context) =>
       context.pushNamed(SettingsRoute.quickActions.name);
 
+  /// The Exchange home's quick actions, the same row and editor as Wallet
+  /// Home over the exchange's own actions.
+  static Widget _exchangeQuickActions(BuildContext context) => QuickActionsRow(
+    cubit: locator<QuickActionsFeature>().exchangeQuickActions,
+    onAction: (action) => _openExchangeQuickAction(context, action),
+    onCustomize: () =>
+        context.pushNamed(SettingsRoute.exchangeQuickActions.name),
+    unreadSupportMessages: ExchangeSessionScope.watchUnreadSupportMessages(
+      context,
+    ),
+  );
+
+  static void _openExchangeQuickAction(
+    BuildContext context,
+    QuickAction action,
+  ) {
+    switch (action) {
+      case QuickAction.buy:
+        context.pushNamed<void>(BuyRoute.buy.name);
+      case QuickAction.sell:
+        context.pushNamed<void>(SellRoute.sell.name);
+      case QuickAction.pay:
+        context.pushNamed<void>(PayRoute.pay.name);
+      case QuickAction.transfer:
+        SwapNavigation.open(context);
+      case QuickAction.history:
+        TransactionsNavigation.openHistory(context);
+      case QuickAction.support:
+        Support.contactSupport(context);
+      // On the Exchange home the chart replaces the balances, as before.
+      case QuickAction.priceHistory:
+        unawaited(BitcoinPriceFeature.showChart(context));
+      // Wallet Home only: never offered on the Exchange home.
+      case QuickAction.map || QuickAction.exchange || QuickAction.toggleAmounts:
+        break;
+    }
+  }
+
   static List<RouteBase> settingsChildren({
     required List<RouteBase> priceRoutes,
     required QuickActionsCubit Function() quickActions,
+    required QuickActionsCubit Function() exchangeQuickActions,
     required List<RouteBase> exchangeSettingsRoutes,
     required List<RouteBase> swapRecoveryRoutes,
     RouteBase? autoswapSettingsRoute,
@@ -252,6 +290,12 @@ class AppRouter {
       name: SettingsRoute.quickActions.name,
       path: SettingsRoute.quickActions.path,
       builder: (_, _) => QuickActionsCustomizationScreen(cubit: quickActions()),
+    ),
+    GoRoute(
+      name: SettingsRoute.exchangeQuickActions.name,
+      path: SettingsRoute.exchangeQuickActions.path,
+      builder: (_, _) =>
+          QuickActionsCustomizationScreen(cubit: exchangeQuickActions()),
     ),
     ...exchangeSettingsRoutes,
     ...swapRecoveryRoutes,
@@ -286,6 +330,9 @@ class AppRouter {
         } else {
           context.pushNamed(BullExchangeNavigation.dashboardName);
         }
+      // Exchange home only: never offered on Wallet Home.
+      case QuickAction.buy || QuickAction.sell:
+        break;
     }
   }
 
@@ -322,12 +369,7 @@ class AppRouter {
     homePath: WalletRoute.walletHome.path,
     onExit: exitExchange,
     onOpenSettings: SettingsNavigation.open,
-    onAction: (context, action) => switch (action) {
-      ExchangeHomeAction.buy => context.pushNamed<void>(BuyRoute.buy.name),
-      ExchangeHomeAction.sell => context.pushNamed<void>(SellRoute.sell.name),
-      ExchangeHomeAction.pay => context.pushNamed<void>(PayRoute.pay.name),
-      ExchangeHomeAction.transfer => SwapNavigation.open(context),
-    },
+    quickActions: _exchangeQuickActions,
     brandAssetPath: Assets.logos.bbLogoSmall.path,
     settingsAssetPath: Assets.icons.settingsLine.path,
     settings: exchangeSettingsHost,
@@ -499,6 +541,8 @@ class AppRouter {
         status: locator<NetworkFeature>().status,
         childRoutes: settingsChildren(
           quickActions: () => locator<QuickActionsFeature>().quickActions,
+          exchangeQuickActions: () =>
+              locator<QuickActionsFeature>().exchangeQuickActions,
           swapRecoveryRoutes: locator<SwapFeature>().recoveryRoutes,
           autoswapSettingsRoute: locator<SwapFeature>().autoswapSettingsRoute,
           addressRoutes: [locator<AddressViewFeature>().route],

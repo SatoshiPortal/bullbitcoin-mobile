@@ -2,11 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/regtest_silent_payments_profile.dart';
 
+RegtestProfile? _fixture(String host) => RegtestProfile.forNetwork(
+  NetworkEnv.regtest,
+  host: host,
+  defines: const {},
+);
+
 void main() {
   test('uses the local fixture ports for localhost', () {
     final profile = RegtestSilentPaymentsProfile.forNetwork(
       NetworkEnv.regtest,
-      host: 'localhost',
+      resolveProfile: () => _fixture('localhost'),
     );
 
     expect(profile?.blindbitUrl, 'http://localhost:8000');
@@ -16,7 +22,7 @@ void main() {
   test('uses the custom host for both backends', () {
     final profile = RegtestSilentPaymentsProfile.forNetwork(
       NetworkEnv.regtest,
-      host: 'stack.example',
+      resolveProfile: () => _fixture('stack.example'),
     );
 
     expect(profile?.blindbitUrl, 'http://stack.example:8000');
@@ -26,7 +32,7 @@ void main() {
   test('brackets the IPv6 host in both URLs', () {
     final profile = RegtestSilentPaymentsProfile.forNetwork(
       NetworkEnv.regtest,
-      host: '[::1]',
+      resolveProfile: () => _fixture('[::1]'),
     );
 
     expect(profile?.blindbitUrl, 'http://[::1]:8000');
@@ -40,7 +46,10 @@ void main() {
   ]) {
     test('returns null for $network even with a local host', () {
       expect(
-        RegtestSilentPaymentsProfile.forNetwork(network, host: 'localhost'),
+        RegtestSilentPaymentsProfile.forNetwork(
+          network,
+          resolveProfile: () => _fixture('localhost'),
+        ),
         isNull,
       );
     });
@@ -50,47 +59,56 @@ void main() {
     expect(
       RegtestSilentPaymentsProfile.forNetwork(
         NetworkEnv.regtest,
-        host: 'invalid/host',
+        resolveProfile: () => _fixture('invalid/host'),
       ),
       isNull,
     );
   });
 
-  test('returns null for a complete hosted stack', () {
+  test('returns null for explicit services without a Blindbit fixture', () {
     expect(
       RegtestSilentPaymentsProfile.forNetwork(
         NetworkEnv.regtest,
-        host: '',
-        hosted: const RegtestHostedDefines(
-          electrumBitcoin: 'ssl://electrum.example:443',
-          electrumLiquid: 'ssl://electrum.example:8443',
-          esploraBitcoin: 'https://esplora.example',
-          esploraLiquid: 'https://liquid.example',
-          boltzApi: 'https://boltz.example/v2',
-          boltzWebSocket: 'wss://boltz.example/v2/ws',
-          recoverBull: 'https://recover.example',
+        resolveProfile: () => RegtestProfile.forNetwork(
+          NetworkEnv.regtest,
+          host: '',
+          defines: const {
+            'BULL_REGTEST_ELECTRUM_BITCOIN': 'ssl://electrum.example:443',
+            'BULL_REGTEST_ELECTRUM_LIQUID': 'ssl://electrum.example:8443',
+            'BULL_REGTEST_ESPLORA_BITCOIN': 'https://esplora.example',
+            'BULL_REGTEST_ESPLORA_LIQUID': 'https://liquid.example',
+            'BULL_REGTEST_BOLTZ_API': 'https://boltz.example/v2',
+            'BULL_REGTEST_BOLTZ_WS': 'wss://boltz.example/v2/ws',
+            'BULL_REGTEST_RECOVERBULL': 'https://recover.example',
+          },
         ),
       ),
       isNull,
     );
   });
 
-  test('returns null without a local or hosted define', () {
+  test('returns null without any configuration', () {
     expect(
       RegtestSilentPaymentsProfile.forNetwork(
         NetworkEnv.regtest,
-        host: '',
-        hosted: const RegtestHostedDefines(
-          electrumBitcoin: '',
-          electrumLiquid: '',
-          esploraBitcoin: '',
-          esploraLiquid: '',
-          boltzApi: '',
-          boltzWebSocket: '',
-          recoverBull: '',
-        ),
+        resolveProfile: () => _fixture(''),
       ),
       isNull,
     );
+  });
+
+  test('uses the explicit Electrum URL with the local Blindbit fixture', () {
+    final profile = RegtestSilentPaymentsProfile.forNetwork(
+      NetworkEnv.regtest,
+      resolveProfile: () => RegtestProfile.forNetwork(
+        NetworkEnv.regtest,
+        host: 'stack.example',
+        defines: const {
+          'BULL_REGTEST_ELECTRUM_BITCOIN': 'ssl://electrum.example:443',
+        },
+      ),
+    );
+    expect(profile?.blindbitUrl, 'http://stack.example:8000');
+    expect(profile?.electrumUrl, 'ssl://electrum.example:443');
   });
 }

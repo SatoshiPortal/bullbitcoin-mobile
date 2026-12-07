@@ -58,6 +58,7 @@ class PdkPayjoinDatasource {
   // store. A build without that trust leaves this null, and only a regtest
   // operation observes it.
   final PayjoinRegtestProfile? _regtestProfile;
+  final bool _hasRegtestFixture;
   _NetworkTransport? _regtestTransport;
   final StreamController<PayjoinReceiverModel> _payjoinRequestedController;
   final StreamController<PayjoinSenderModel> _proposalSentController;
@@ -113,6 +114,7 @@ class PdkPayjoinDatasource {
 
   PdkPayjoinDatasource({
     this._regtestProfile,
+    this._hasRegtestFixture = false,
     List<core.Uri>? servers,
     Random? random,
     required this._dio,
@@ -144,8 +146,10 @@ class PdkPayjoinDatasource {
     if (built != null) return built;
     final profile = _regtestProfile;
     if (profile == null) {
-      throw const PayjoinNetworkUnavailableException(
-        'Regtest Payjoin trust is unavailable',
+      throw PayjoinNetworkUnavailableException(
+        _hasRegtestFixture
+            ? 'Regtest Payjoin trust is unavailable'
+            : 'Payjoin is unavailable without a local regtest stack',
       );
     }
     try {

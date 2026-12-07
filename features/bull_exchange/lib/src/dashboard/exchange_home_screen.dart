@@ -3,12 +3,9 @@ import '../autobuy/autobuy_mount.dart';
 import '../funding/fund_exchange_router.dart';
 import 'announcement_banner.dart';
 import 'dca_list_tile.dart';
-import 'exchange_home_actions.dart';
 import 'exchange_home_kyc_card.dart';
 import 'exchange_home_top_section.dart';
 import '../session/exchange_state.dart';
-
-import 'dart:async';
 
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:exchange/exchange.dart';
@@ -20,7 +17,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullInfoCard,
         BullPullableBody,
-        BullSupportButton,
         Gap;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -31,8 +27,6 @@ typedef ExchangeDashboardState = ExchangeState;
 class ExchangeHomeScreen extends StatelessWidget {
   final ExchangeDashboardState Function(BuildContext) watchDashboard;
 
-  /// The unread support messages the chat icon shows; zero hides it.
-  final int Function(BuildContext) watchUnreadSupportMessages;
   final Exchange Function() exchange;
   final Preferences Function() preferences;
   final String brandAsset;
@@ -41,17 +35,17 @@ class ExchangeHomeScreen extends StatelessWidget {
   final Future<void> Function() stopDca;
   final VoidCallback onOpenDca;
   final VoidCallback onWithdraw;
-  final VoidCallback onHistory;
   final String Function(BuildContext, ExchangeFailure) failureMessage;
   final List<Widget> homeCards;
   final VoidCallback onHomeRefresh;
   final VoidCallback onOpenSettings;
-  final void Function(ExchangeHomeAction) onAction;
+
+  /// The quick action row the host provides, as on Wallet Home.
+  final Widget Function(BuildContext) quickActions;
   final VoidCallback onExit;
 
   const ExchangeHomeScreen({
     required this.watchDashboard,
-    required this.watchUnreadSupportMessages,
     required this.exchange,
     required this.preferences,
     required this.brandAsset,
@@ -60,19 +54,17 @@ class ExchangeHomeScreen extends StatelessWidget {
     required this.stopDca,
     required this.onOpenDca,
     required this.onWithdraw,
-    required this.onHistory,
     required this.failureMessage,
     required this.homeCards,
     required this.onHomeRefresh,
     required this.onOpenSettings,
-    required this.onAction,
+    required this.quickActions,
     required this.onExit,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final unreadSupportMessages = watchUnreadSupportMessages(context);
     final ExchangeLoaded state;
     switch (watchDashboard(context)) {
       case ExchangeLoadFailed(:final failure):
@@ -129,7 +121,7 @@ class ExchangeHomeScreen extends StatelessWidget {
           slivers: [
             PinnedHeaderSliver(
               child: ExchangeHomeTopSection(
-                onAction: onAction,
+                actions: quickActions(context),
                 balances: state.displayBalances,
               ),
             ),
@@ -247,43 +239,17 @@ class ExchangeHomeScreen extends StatelessWidget {
                             BitcoinPriceFeature.hideChart(context);
                           },
                         )
-                      : SizedBox(
-                          width: 136,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              BackButton(
-                                color: context.appColors.onPrimary,
-                                onPressed: onExit,
-                                style: IconButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: context.loc.priceChartShowTooltip,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                icon: Icon(
-                                  Icons.show_chart,
-                                  color: context.appColors.onPrimary,
-                                  size: 24,
-                                ),
-                                onPressed: () {
-                                  unawaited(
-                                    BitcoinPriceFeature.showChart(context),
-                                  );
-                                },
-                              ),
-                              BullSupportButton.icon(
-                                label: context.loc.exchangeSupportChatTitle,
-                                unreadCount: unreadSupportMessages,
-                              ),
-                            ],
+                      // Aligned, the button keeps its 48 dp target instead
+                      // of stretching over the whole leading slot.
+                      : Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: BackButton(
+                            color: context.appColors.onPrimary,
+                            onPressed: onExit,
                           ),
                         ),
                 ),
-                leadingWidth: showChart ? 56 : 152,
+                leadingWidth: 56,
                 actionsIconTheme: IconThemeData(
                   color: context.appColors.onPrimary,
                   size: 24,
@@ -293,14 +259,6 @@ class ExchangeHomeScreen extends StatelessWidget {
                 actions: showChart
                     ? null
                     : [
-                        IconButton(
-                          tooltip: context.loc.transactionHistoryTitle,
-                          onPressed: onHistory,
-                          color: context.appColors.onPrimary,
-                          iconSize: 32,
-                          icon: const Icon(Icons.history),
-                        ),
-                        const Gap(8),
                         IconButton(
                           tooltip: context.loc.settingsScreenTitle,
                           onPressed: onOpenSettings,

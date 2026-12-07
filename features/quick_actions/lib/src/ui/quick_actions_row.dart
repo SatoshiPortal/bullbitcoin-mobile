@@ -71,6 +71,7 @@ class _QuickActionsRowState extends State<QuickActionsRow> {
       available: widget.cubit.state.available,
       selection: widget.cubit.state.selection,
       defaults: widget.cubit.state.defaults,
+      moreOrder: widget.cubit.state.surface.moreOrder,
     );
     final controls = <Widget>[
       for (final action in layout.primary)
@@ -168,6 +169,7 @@ class _MoreSheet extends StatelessWidget {
         available: value.available,
         selection: value.selection,
         defaults: value.defaults,
+        moreOrder: value.surface.moreOrder,
       ).more;
       return SafeArea(
         child: Padding(

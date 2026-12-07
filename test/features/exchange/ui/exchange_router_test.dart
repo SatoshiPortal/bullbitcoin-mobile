@@ -60,7 +60,7 @@ BullExchangeFeature _mount({
   homePath: '/home',
   onExit: onExit ?? (_) {},
   onOpenSettings: (_) {},
-  onAction: (_, _) {},
+  quickActions: (_) => const SizedBox.shrink(),
   brandAssetPath: Assets.logos.bbLogoSmall.path,
   settingsAssetPath: Assets.icons.settingsLine.path,
 );

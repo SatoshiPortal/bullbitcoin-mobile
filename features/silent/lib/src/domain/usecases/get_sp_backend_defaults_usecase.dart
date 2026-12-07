@@ -12,10 +12,9 @@ typedef RegtestSilentPaymentsResolver =
 /// Resolves the default backend URLs for a network.
 ///
 /// The other networks use the static [SpConfig] endpoints and resolve
-/// immediately. Regtest resolves from the local stack this build selects, and
-/// only falls back to the probe over FFI (off the UI isolate) when that stack
-/// publishes no Blindbit server, as the hosted one does. Keeps the FFI call out
-/// of the presentation layer.
+/// immediately. Regtest resolves from the local fixture this build selects,
+/// or falls back to the probe over FFI (off the UI isolate) if there is no
+/// fixture host for Blindbit. This keeps FFI out of the presentation layer.
 class GetSpBackendDefaultsUsecase {
   final SpBackendProbePort _probe;
   final RegtestSilentPaymentsResolver _regtestProfile;

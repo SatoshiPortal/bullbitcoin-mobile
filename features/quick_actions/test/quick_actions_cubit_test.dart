@@ -132,7 +132,9 @@ void main() {
         expect(available.intersection(exchangeActions), isEmpty);
         expect(
           available,
-          QuickAction.values.toSet().difference(exchangeActions),
+          QuickActionsSurface.wallet.actions.toList().toSet().difference(
+            exchangeActions,
+          ),
         );
       }
     },
@@ -145,13 +147,18 @@ void main() {
     );
     expect(available, contains(QuickAction.exchange));
     expect(available.intersection(exchangeOnly), isEmpty);
-    expect(available, QuickAction.values.toSet().difference(exchangeOnly));
+    expect(
+      available,
+      QuickActionsSurface.wallet.actions.toList().toSet().difference(
+        exchangeOnly,
+      ),
+    );
   });
 
   test('a visible exchange offers every exchange action', () async {
     for (final entry in [null, Stream.value(false), Stream.value(true)]) {
       final available = await availableFor(visible: true, entry: entry);
-      expect(available, QuickAction.values.toSet());
+      expect(available, QuickActionsSurface.wallet.actions.toList().toSet());
     }
   });
 

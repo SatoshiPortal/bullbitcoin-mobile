@@ -49,7 +49,11 @@ void main() {
           // captured, so the switch below needs no relaunch.
           await SettingsRecoverBullBindings.setup(
             services,
-            regtestHost: 'stack.example',
+            regtestProfileResolver: () => RegtestProfile.forNetwork(
+              NetworkEnv.regtest,
+              host: 'stack.example',
+              defines: const {},
+            ),
           );
           final environment = services<RecoverBullEnvironmentPort>();
           expect(

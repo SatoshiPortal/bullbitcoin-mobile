@@ -100,5 +100,25 @@
   "hide": "Hide",
   "@hide": {},
   "show": "Show",
-  "@show": {}
+  "@show": {},
+  "buy": "Buy",
+  "@buy": {
+    "description": "Exchange quick action that opens Buy."
+  },
+  "sell": "Sell",
+  "@sell": {
+    "description": "Exchange quick action that opens Sell."
+  },
+  "onExchange": "On Exchange",
+  "@onExchange": {
+    "description": "Exchange quick action customization: heading of the actions shown on the Exchange home."
+  },
+  "moveToExchange": "Move to Exchange",
+  "@moveToExchange": {
+    "description": "Accessible action that moves this row onto the Exchange home, displacing its previous last action if full."
+  },
+  "dragHintExchange": "Touch and hold an action to move it. Exchange holds up to 3 actions.",
+  "@dragHintExchange": {
+    "description": "Exchange quick action customization: how to move actions."
+  }
 }

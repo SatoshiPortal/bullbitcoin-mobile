@@ -22,6 +22,82 @@ class _Fees extends Mock implements Fees {}
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  for (final configured in [false, true]) {
+    test(
+      'open admits regtest only with a supplied profile ($configured)',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        FakeSecureStoragePlatform().install();
+        final prefs = _Preferences();
+        when(prefs.fetch).thenAnswer(
+          (_) async => const Ok(
+            settings.SettingsEntity(
+              environment: settings.Environment.regtest,
+              bitcoinUnit: BitcoinUnit.sats,
+              currencyCode: 'CAD',
+            ),
+          ),
+        );
+        final database = BoltzSwapsDatabase(NativeDatabase.memory());
+        addTearDown(database.close);
+        final opened = await Swaps.open(
+          database: database,
+          preferences: prefs,
+          secrets: Secrets(
+            authority: unlockedSessionAuthority(),
+            scratchDirectory: () async => '/unused',
+          ),
+          electrum: _Electrum(),
+          connections: _Chain(),
+          fees: _Fees(),
+          wallets: (_) async => throw StateError('open must not read wallets'),
+          defaultBitcoinFingerprint: (_) async =>
+              throw StateError('open must not derive a key'),
+          newAddressFor: (_) async => throw StateError('no address expected'),
+          walletTx: (_, {required walletId}) async => null,
+          walletTxs: (_, {bool sync = false}) async => const [],
+          regtestProfileResolver: () => configured
+              ? RegtestProfile.forRegtest(host: '[::1]', defines: const {})
+              : null,
+        );
+        if (configured) {
+          expect(opened, isA<Ok<Swaps, SwapsFailure>>());
+          if (opened case Ok(:final value)) {
+            addTearDown(value.close);
+            expect(
+              await value.readServer(),
+              isA<
+                    Ok<
+                      ({SwapServer server, NetworkEnv environment}),
+                      SwapsFailure
+                    >
+                  >()
+                  .having(
+                    (result) => result.value.server.host,
+                    'server',
+                    'http://[::1]:9001/v2',
+                  )
+                  .having(
+                    (result) => result.value.environment,
+                    'environment',
+                    NetworkEnv.regtest,
+                  ),
+            );
+          }
+        } else {
+          expect(
+            opened,
+            isA<Err<Swaps, SwapsFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<SwapsUnsupportedNetworkFailure>(),
+            ),
+          );
+        }
+      },
+    );
+  }
+
   test('open owns one engine and the historical autoswap rows', () async {
     SharedPreferences.setMockInitialValues({});
     FakeSecureStoragePlatform().install();
