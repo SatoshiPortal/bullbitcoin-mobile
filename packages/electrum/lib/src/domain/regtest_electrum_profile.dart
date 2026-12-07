@@ -2,8 +2,7 @@ import 'package:primitives/primitives.dart';
 
 /// Regtest Electrum endpoints, consumed only after regtest authorization.
 ///
-/// A local stack serves plaintext Electrum on the fixed fixture ports of its
-/// host; a hosted stack names a TLS endpoint per chain.
+/// Both provisioning and managed-default restoration use these same strings.
 final class RegtestElectrumProfile {
   final String bitcoin;
   final String liquid;
@@ -13,11 +12,12 @@ final class RegtestElectrumProfile {
   /// The local stack at [host].
   factory RegtestElectrumProfile({required String host}) {
     try {
-      final profile = RegtestHostProfile.forNetwork(
+      final profile = RegtestProfile.forNetwork(
         NetworkEnv.regtest,
         host: host,
+        defines: const {},
       );
-      if (host.isEmpty || profile is! LocalRegtestHost) {
+      if (profile == null) {
         throw ArgumentError.value(host, 'host', 'Expected a local host');
       }
       return RegtestElectrumProfile.of(profile);
@@ -27,30 +27,21 @@ final class RegtestElectrumProfile {
     }
   }
 
-  factory RegtestElectrumProfile.of(RegtestHostProfile profile) =>
-      switch (profile) {
-        LocalRegtestHost(:final host) => RegtestElectrumProfile._(
-          bitcoin: 'tcp://${_authority(host)}:50000',
-          liquid: 'tcp://${_authority(host)}:50001',
-        ),
-        HostedRegtestStack(:final endpoints) => RegtestElectrumProfile._(
-          bitcoin: endpoints.electrumBitcoin.toString(),
-          liquid: endpoints.electrumLiquid.toString(),
-        ),
-      };
+  factory RegtestElectrumProfile.of(RegtestProfile profile) =>
+      RegtestElectrumProfile._(
+        bitcoin: profile.electrumBitcoin.toString(),
+        liquid: profile.electrumLiquid.toString(),
+      );
 
   factory RegtestElectrumProfile.fromBuildEnvironment() {
     try {
-      return RegtestElectrumProfile.of(
-        RegtestHostProfile.forNetwork(NetworkEnv.regtest)!,
-      );
+      final profile = RegtestProfile.forNetwork(NetworkEnv.regtest);
+      if (profile != null) return RegtestElectrumProfile.of(profile);
     } on ArgumentError {
-      throw const FormatException('Invalid regtest Electrum configuration');
+      // The provisioning boundary models invalid configuration as a failure.
     }
+    throw const FormatException('Invalid regtest Electrum configuration');
   }
 
   String endpoint({required bool isLiquid}) => isLiquid ? liquid : bitcoin;
-
-  static String _authority(String host) =>
-      host.contains(':') ? '[$host]' : host;
 }

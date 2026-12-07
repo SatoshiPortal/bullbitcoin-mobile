@@ -26,7 +26,7 @@ final class StartupNetwork {
       return const Err(SettingsConsentFailure());
     }
     if (network != NetworkEnv.testnet &&
-        (network != NetworkEnv.regtest || !RegtestHostProfile.isConfigured)) {
+        (network != NetworkEnv.regtest || !RegtestProfile.isConfigured)) {
       return Err(SettingsNetworkUnavailableFailure(network));
     }
     final protected = await isProtected();

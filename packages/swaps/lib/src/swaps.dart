@@ -114,8 +114,7 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
       if (!NetworkCapabilities.supports(bitcoin, NetworkCapability.swaps)) {
         throw const SwapsUnsupportedNetworkFailure();
       }
-      if (environment == NetworkEnv.regtest &&
-          !RegtestHostProfile.isConfigured) {
+      if (environment == NetworkEnv.regtest && !RegtestProfile.isConfigured) {
         throw const SwapsUnsupportedNetworkFailure();
       }
       final profile = RegtestBoltzProfile.forNetwork(environment);

@@ -11,7 +11,8 @@ final class PayjoinRegtestProfile {
   static const maximumCertificateBytes = 16 * 1024;
 
   /// Physical route only; protocol origins and TLS names remain logical.
-  final LocalRegtestHost hostProfile;
+  final RegtestProfile hostProfile;
+  final String host;
 
   final Uint8List certificateDer;
   final String certificateSha256;
@@ -20,7 +21,8 @@ final class PayjoinRegtestProfile {
     required this.hostProfile,
     required List<int> certificateDer,
     required String approvedCertificateSha256,
-  }) : certificateDer = Uint8List.fromList(certificateDer).asUnmodifiableView(),
+  }) : host = _requireHost(hostProfile),
+       certificateDer = Uint8List.fromList(certificateDer).asUnmodifiableView(),
        certificateSha256 = sha256.convert(certificateDer).toString() {
     if (certificateDer.isEmpty ||
         certificateDer.length > maximumCertificateBytes ||
@@ -30,7 +32,7 @@ final class PayjoinRegtestProfile {
   }
 
   factory PayjoinRegtestProfile.fromBuildEnvironment({
-    required LocalRegtestHost hostProfile,
+    required RegtestProfile hostProfile,
   }) => PayjoinRegtestProfile(
     hostProfile: hostProfile,
     certificateDer: base64Decode(
@@ -41,7 +43,11 @@ final class PayjoinRegtestProfile {
     ),
   );
 
-  String get host => hostProfile.host;
+  static String _requireHost(RegtestProfile profile) {
+    final host = profile.host;
+    if (host != null) return host;
+    throw const FormatException('Payjoin requires a local regtest stack');
+  }
 
   List<Uri> get servers => List.unmodifiable([
     Uri(scheme: 'https', host: 'localhost', port: 8040),

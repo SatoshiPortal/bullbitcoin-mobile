@@ -41,7 +41,7 @@ void main() {
           swapStore: _Store(),
         ).readServer();
         if (environment == settings.Environment.regtest &&
-            !RegtestHostProfile.isConfigured) {
+            !RegtestProfile.isConfigured) {
           expect(
             result,
             isA<Err>().having(

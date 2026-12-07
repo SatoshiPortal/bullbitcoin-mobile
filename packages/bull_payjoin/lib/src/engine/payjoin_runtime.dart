@@ -38,7 +38,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoin({
   required PayjoinCodecPort codec,
   required PayjoinInputAdmission admitInputs,
   PayjoinRegtestProfile? regtestProfile,
-  RegtestHostProfile? regtestHostProfile,
+  RegtestProfile? buildRegtestProfile,
 }) => openPayjoinWithStorage(
   // One owner Payjoin store, whatever network the app is on: only the way an
   // operation reaches its directory differs.
@@ -61,7 +61,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoin({
   admitInputs: admitInputs,
   requirePreparedOriginal: true,
   regtestProfile: regtestProfile,
-  regtestHostProfile: regtestHostProfile,
+  buildRegtestProfile: buildRegtestProfile,
 );
 
 typedef PayjoinRuntimeStorage = ({
@@ -82,7 +82,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
   PayjoinInputAdmission? admitInputs,
   bool requirePreparedOriginal = false,
   PayjoinRegtestProfile? regtestProfile,
-  RegtestHostProfile? regtestHostProfile,
+  RegtestProfile? buildRegtestProfile,
 
   /// Test-only: replaces the OHTTP key discovery transport, so a test can hold
   /// discovery open and observe what startReceiver does while it waits. The
@@ -94,11 +94,14 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
   // other's destination, and the order of `openPayjoin` calls would silently
   // decide where a session's failures are reported.
   final payjoinLog = logger.PayjoinLogger(log);
-  final host = regtestHostProfile ?? regtestProfile?.hostProfile;
-  if (host is LocalRegtestHost && regtestProfile == null) {
+  final selected = buildRegtestProfile ?? regtestProfile?.hostProfile;
+  final hasRegtestFixture = selected?.usesLocalFixture == true;
+  if (!hasRegtestFixture) {
+    regtestProfile = null;
+  } else if (selected != null && regtestProfile == null) {
     try {
       regtestProfile = PayjoinRegtestProfile.fromBuildEnvironment(
-        hostProfile: host,
+        hostProfile: selected,
       );
     } on FormatException {
       // A build whose pinned trust is missing or stale keeps serving every
@@ -117,6 +120,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
     await policy.load();
     final pdk = PdkPayjoinDatasource(
       regtestProfile: regtestProfile,
+      hasRegtestFixture: hasRegtestFixture,
       ohttpKeysFetcher: ohttpKeysFetcher,
       dio: Dio(
         BaseOptions(

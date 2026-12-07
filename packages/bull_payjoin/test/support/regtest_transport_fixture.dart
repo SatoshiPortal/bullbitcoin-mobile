@@ -209,9 +209,13 @@ void _observeFixtureClose(Socket socket) {
   );
 }
 
-LocalRegtestHost fixtureHost(String host) {
-  final profile = RegtestHostProfile.forNetwork(NetworkEnv.regtest, host: host);
-  if (profile is! LocalRegtestHost) {
+RegtestProfile fixtureHost(String host) {
+  final profile = RegtestProfile.forNetwork(
+    NetworkEnv.regtest,
+    host: host,
+    defines: const {},
+  );
+  if (profile == null || !profile.usesLocalFixture) {
     throw StateError('Regtest host unavailable');
   }
   return profile;

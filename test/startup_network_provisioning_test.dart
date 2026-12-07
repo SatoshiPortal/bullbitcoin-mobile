@@ -97,6 +97,33 @@ class _Accounts implements WalletProvisioning {
 }
 
 void main() {
+  if (!RegtestProfile.isConfigured) {
+    test('an unconfigured build refuses a staged regtest choice', () async {
+      final preferences = _Preferences();
+      final electrum = _Electrum();
+      final result = await StartupNetwork.apply(
+        preferences: preferences,
+        electrum: electrum,
+        network: NetworkEnv.regtest,
+        superuserUnlocked: true,
+        developerConsent: true,
+        isProtected: () async => fail('Must refuse before reading custody'),
+        hasWallets: () async => fail('Must refuse before reading wallets'),
+        listSecrets: () async => fail('Must refuse before reading secrets'),
+      );
+      expect(
+        result,
+        isA<Err<void, SettingsFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SettingsNetworkUnavailableFailure>(),
+        ),
+      );
+      verifyZeroInteractions(preferences);
+      verifyZeroInteractions(electrum);
+    });
+  }
+
   test('an existing seed refuses the first-install choice', () async {
     FakeSecureStoragePlatform().install();
     final secrets = Secrets(
@@ -129,7 +156,7 @@ void main() {
 
   for (final target in [
     NetworkEnv.testnet,
-    if (RegtestHostProfile.isConfigured) NetworkEnv.regtest,
+    if (RegtestProfile.isConfigured) NetworkEnv.regtest,
   ]) {
     for (final recover in [false, true]) {
       test(

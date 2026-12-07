@@ -2,7 +2,7 @@ import 'package:settings/src/l10n.dart';
 import 'package:preferences/preferences.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart' show BullPickerChip, BullPickerItem;
-import 'package:primitives/primitives.dart' show RegtestHostProfile;
+import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,7 +28,7 @@ class TestnetModeSwitch extends StatelessWidget {
           value: Environment.testnet,
           label: context.loc.electrumTestnet,
         ),
-        if (RegtestHostProfile.isConfigured)
+        if (RegtestProfile.isConfigured)
           BullPickerItem(
             value: Environment.regtest,
             label: context.loc.electrumRegtest,

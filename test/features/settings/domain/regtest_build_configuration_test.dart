@@ -12,6 +12,16 @@ import 'package:primitives/primitives.dart';
 
 class _Settings extends Mock implements SettingsCubit {}
 
+const _explicit = {
+  'BULL_REGTEST_ELECTRUM_BITCOIN': 'ssl://electrum.example:443',
+  'BULL_REGTEST_ELECTRUM_LIQUID': 'ssl://electrum.example:8443',
+  'BULL_REGTEST_ESPLORA_BITCOIN': 'https://esplora.example',
+  'BULL_REGTEST_ESPLORA_LIQUID': 'https://liquid.example',
+  'BULL_REGTEST_BOLTZ_API': 'https://boltz.example/v2',
+  'BULL_REGTEST_BOLTZ_WS': 'wss://boltz.example/v2/ws',
+  'BULL_REGTEST_RECOVERBULL': 'http://keyserver.onion',
+};
+
 void main() {
   testWidgets('regtest network choice follows the configured stack', (
     tester,
@@ -47,7 +57,7 @@ void main() {
     );
     expect(
       chip.items.any((item) => item.value == Environment.regtest),
-      RegtestHostProfile.isConfigured,
+      RegtestProfile.isConfigured,
     );
     expect(chip.items.any((item) => item.value == Environment.mainnet), isTrue);
     expect(chip.items.any((item) => item.value == Environment.testnet), isTrue);
@@ -70,7 +80,7 @@ void main() {
       'invalid regtest host refuses shared and Electrum profiles: $host',
       () {
         expect(
-          () => RegtestHostProfile.forNetwork(NetworkEnv.regtest, host: host),
+          () => RegtestProfile.forNetwork(NetworkEnv.regtest, host: host),
           throwsArgumentError,
         );
         expect(() => RegtestElectrumProfile(host: host), throwsFormatException);
@@ -80,40 +90,40 @@ void main() {
 
   test('regtest services follow the build-selected stack', () {
     const host = String.fromEnvironment('BULL_REGTEST_HOST');
-    if (host.isEmpty) {
-      final profile = RegtestHostProfile.forNetwork(NetworkEnv.regtest);
-      final endpoints = (profile! as HostedRegtestStack).endpoints;
+    if (RegtestProfile.isConfigured) {
+      final profile = RegtestProfile.forNetwork(NetworkEnv.regtest);
       expect(
         RegtestElectrumProfile.fromBuildEnvironment().bitcoin,
-        endpoints.electrumBitcoin.toString(),
+        profile?.electrumBitcoin.toString(),
       );
+      expect(
+        RegtestElectrumProfile.fromBuildEnvironment().liquid,
+        profile?.electrumLiquid.toString(),
+      );
+      if (host.isNotEmpty) {
+        expect(profile?.host, Uri.parse('http://$host').host);
+        if (const String.fromEnvironment('BULL_REGTEST_ELECTRUM_BITCOIN')
+            .isEmpty) {
+          expect(
+            RegtestElectrumProfile.fromBuildEnvironment().bitcoin,
+            startsWith('tcp://'),
+          );
+        }
+      }
     } else {
-      final profile = RegtestHostProfile.forNetwork(NetworkEnv.regtest);
       expect(
-        (profile! as LocalRegtestHost).host,
-        Uri.parse('http://$host').host,
-      );
-      expect(
-        RegtestElectrumProfile.fromBuildEnvironment().bitcoin,
-        startsWith('tcp://'),
+        RegtestElectrumProfile.fromBuildEnvironment,
+        throwsFormatException,
       );
     }
-    expect(RegtestHostProfile.forNetwork(NetworkEnv.mainnet), isNull);
-    expect(RegtestHostProfile.forNetwork(NetworkEnv.testnet), isNull);
-    final local = RegtestHostProfile.forNetwork(
+    expect(RegtestProfile.forNetwork(NetworkEnv.mainnet), isNull);
+    expect(RegtestProfile.forNetwork(NetworkEnv.testnet), isNull);
+    final local = RegtestProfile.forNetwork(
       NetworkEnv.regtest,
       host: 'stack.example',
-      hosted: const RegtestHostedDefines(
-        electrumBitcoin: '',
-        electrumLiquid: '',
-        esploraBitcoin: '',
-        esploraLiquid: '',
-        boltzApi: '',
-        boltzWebSocket: '',
-        recoverBull: '',
-      ),
+      defines: const {},
     );
-    expect((local! as LocalRegtestHost).host, 'stack.example');
+    expect(local?.host, 'stack.example');
   });
 
   test('Electrum follows the selected regtest stack', () {
@@ -124,22 +134,14 @@ void main() {
       RegtestElectrumProfile(host: '[::1]').endpoint(isLiquid: false),
       'tcp://[::1]:50000',
     );
-    final hosted = RegtestElectrumProfile.of(
-      RegtestHostProfile.forNetwork(
-        NetworkEnv.regtest,
-        host: '',
-        hosted: const RegtestHostedDefines(
-          electrumBitcoin: 'ssl://electrum.example:443',
-          electrumLiquid: 'ssl://electrum.example:8443',
-          esploraBitcoin: 'https://esplora.example',
-          esploraLiquid: 'https://liquid.example',
-          boltzApi: 'https://boltz.example/v2',
-          boltzWebSocket: 'wss://boltz.example/v2/ws',
-          recoverBull: 'http://keyserver.onion',
-        ),
-      )!,
+    final profile = RegtestProfile.forNetwork(
+      NetworkEnv.regtest,
+      host: '',
+      defines: _explicit,
     );
-    expect(hosted.endpoint(isLiquid: false), 'ssl://electrum.example:443');
-    expect(hosted.endpoint(isLiquid: true), 'ssl://electrum.example:8443');
+    if (profile == null) fail('Missing regtest profile');
+    final explicit = RegtestElectrumProfile.of(profile);
+    expect(explicit.endpoint(isLiquid: false), 'ssl://electrum.example:443');
+    expect(explicit.endpoint(isLiquid: true), 'ssl://electrum.example:8443');
   });
 }

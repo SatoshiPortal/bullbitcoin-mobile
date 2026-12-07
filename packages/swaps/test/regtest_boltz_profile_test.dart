@@ -17,44 +17,56 @@ void main() {
   });
 
   test('regtest keeps Boltz HTTP and websocket on independent ports', () {
-    final profile = RegtestBoltzProfile.forNetwork(
+    final fixture = RegtestProfile.forNetwork(
       NetworkEnv.regtest,
       host: 'localhost',
+      defines: const {},
     );
-    expect(profile?.api.toString(), 'http://localhost:9001/v2');
-    expect(profile?.webSocket.toString(), 'ws://localhost:9004');
-    expect(profile?.bitcoinExplorer.toString(), 'http://localhost:3000');
-    expect(profile?.liquidExplorer.toString(), 'http://localhost:3001');
+    if (fixture == null) fail('Missing regtest profile');
+    final profile = RegtestBoltzProfile.of(fixture);
+    expect(profile.api.toString(), 'http://localhost:9001/v2');
+    expect(profile.webSocket.toString(), 'ws://localhost:9004');
+    expect(profile.bitcoinExplorer.toString(), 'http://localhost:3000');
+    expect(profile.liquidExplorer.toString(), 'http://localhost:3001');
   });
 
-  test('a hosted stack takes its Boltz and explorer endpoints', () {
-    final profile = RegtestBoltzProfile.forNetwork(
+  test('an explicit profile supplies its Boltz and explorer endpoints', () {
+    final selected = RegtestProfile.forNetwork(
       NetworkEnv.regtest,
       host: '',
-      hosted: const RegtestHostedDefines(
-        electrumBitcoin: 'ssl://electrum.example:443',
-        electrumLiquid: 'ssl://electrum.example:8443',
-        esploraBitcoin: 'https://esplora.example',
-        esploraLiquid: 'https://liquid.example',
-        boltzApi: 'https://boltz.example/v2',
-        boltzWebSocket: 'wss://boltz.example/v2/ws',
-        recoverBull: 'http://keyserver.onion',
-      ),
+      defines: const {
+        'BULL_REGTEST_ELECTRUM_BITCOIN': 'ssl://electrum.example:443',
+        'BULL_REGTEST_ELECTRUM_LIQUID': 'ssl://electrum.example:8443',
+        'BULL_REGTEST_ESPLORA_BITCOIN': 'https://esplora.example',
+        'BULL_REGTEST_ESPLORA_LIQUID': 'https://liquid.example',
+        'BULL_REGTEST_BOLTZ_API': 'https://boltz.example/v2',
+        'BULL_REGTEST_BOLTZ_WS': 'wss://boltz.example/v2/ws',
+        'BULL_REGTEST_RECOVERBULL': 'http://keyserver.onion',
+      },
     );
-    expect(profile?.api.toString(), 'https://boltz.example/v2');
+    if (selected == null) fail('Missing regtest profile');
+    final profile = RegtestBoltzProfile.of(selected);
+    expect(profile.api.toString(), 'https://boltz.example/v2');
     // The stream client appends `/ws` to this base.
-    expect(profile?.webSocket.toString(), 'wss://boltz.example/v2');
-    expect(profile?.bitcoinExplorer.toString(), 'https://esplora.example');
-    expect(profile?.liquidExplorer.toString(), 'https://liquid.example');
+    expect(profile.webSocket.toString(), 'wss://boltz.example/v2');
+    expect(profile.bitcoinExplorer.toString(), 'https://esplora.example');
+    expect(profile.liquidExplorer.toString(), 'https://liquid.example');
   });
 
-  test('the build selects the local host or the hosted stack', () {
-    const host = String.fromEnvironment('BULL_REGTEST_HOST');
-    final api = RegtestBoltzProfile.forNetwork(NetworkEnv.regtest)?.api;
-    if (host.isEmpty) {
-      expect(api?.scheme, 'https');
+  test('the build uses the selected profile or rejects regtest', () {
+    if (RegtestProfile.isConfigured) {
+      final api = RegtestBoltzProfile.forNetwork(NetworkEnv.regtest)?.api;
+      expect(api, RegtestProfile.forNetwork(NetworkEnv.regtest)?.boltzApi);
+      const host = String.fromEnvironment('BULL_REGTEST_HOST');
+      if (host.isNotEmpty &&
+          const String.fromEnvironment('BULL_REGTEST_BOLTZ_API').isEmpty) {
+        expect(api?.host, Uri.parse('http://$host').host);
+      }
     } else {
-      expect(api?.host, Uri.parse('http://$host').host);
+      expect(
+        () => RegtestBoltzProfile.forNetwork(NetworkEnv.regtest),
+        throwsArgumentError,
+      );
     }
   });
 }

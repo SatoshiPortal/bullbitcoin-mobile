@@ -45,8 +45,7 @@ final class SwapServerControl implements SwapServerSettings {
   readServer() async {
     try {
       final environment = await readSwapEnvironment(_preferences);
-      if (environment == NetworkEnv.regtest &&
-          !RegtestHostProfile.isConfigured) {
+      if (environment == NetworkEnv.regtest && !RegtestProfile.isConfigured) {
         return const Err(SwapsUnsupportedNetworkFailure());
       }
       final profile = RegtestBoltzProfile.forNetwork(environment);

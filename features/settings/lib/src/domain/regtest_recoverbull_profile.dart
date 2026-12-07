@@ -3,8 +3,8 @@ import 'package:primitives/primitives.dart';
 
 /// Key-server configuration, constructed only for a regtest runtime.
 ///
-/// A local stack serves a fixture onion name through its own SOCKS proxy; a
-/// hosted stack publishes a real onion service reached over the embedded Tor.
+/// The fixture onion uses the stack's SOCKS proxy. An explicitly configured
+/// key server uses embedded Tor, even on a build with a local host.
 final class RegtestRecoverBullProfile {
   final Uri server;
 
@@ -13,15 +13,13 @@ final class RegtestRecoverBullProfile {
 
   const RegtestRecoverBullProfile._(this.server, this.endpoint);
 
-  factory RegtestRecoverBullProfile(RegtestHostProfile profile) =>
-      switch (profile) {
-        LocalRegtestHost(:final host) => RegtestRecoverBullProfile._(
-          Uri.parse('http://regtest.recoverbull.onion:3000'),
-          TorProxyEndpoint(host: host, port: 59051),
-        ),
-        HostedRegtestStack(:final endpoints) => RegtestRecoverBullProfile._(
-          endpoints.recoverBull,
-          null,
-        ),
-      };
+  factory RegtestRecoverBullProfile(RegtestProfile profile) {
+    final host = profile.host;
+    return RegtestRecoverBullProfile._(
+      profile.recoverBull,
+      host != null && profile.recoverBullUsesLocalFixture
+          ? TorProxyEndpoint(host: host, port: 59051)
+          : null,
+    );
+  }
 }

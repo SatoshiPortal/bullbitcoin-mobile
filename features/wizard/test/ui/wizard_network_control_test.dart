@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
-import 'package:primitives/primitives.dart' show RegtestHostProfile;
+import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/ui/screens/wizard_screen.dart';
@@ -210,7 +210,7 @@ void main() {
     expect(find.text('Testnet'), findsOneWidget);
     expect(
       find.text('Regtest'),
-      RegtestHostProfile.isConfigured ? findsOneWidget : findsNothing,
+      RegtestProfile.isConfigured ? findsOneWidget : findsNothing,
     );
   });
 
