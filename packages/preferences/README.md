@@ -17,7 +17,7 @@ await preferences.close();
 
 `open` opens only an existing schema-1 owner database with a committed receipt under shared runtime admission. `close` closes the notification streams and the tracked owner connection.
 
-The unpublished schema-1 snapshot was amended before release without compatibility for intermediate development installs: export any required backup first, then clear app data with `adb shell pm clear <applicationId>` or reinstall the app before opening this revision.
+The unpublished schema-1 snapshot was amended with a nullable timestamp for the last successful Tor transport. As described in [ARCHITECTURE.md](../../ARCHITECTURE.md), intermediate development installs are not supported: export any required backup first, then clear app data with `adb shell pm clear <applicationId>` or reinstall the app before opening this revision.
 
 All fallible commands and queries return `Result<T, PreferencesFailure>`. The failure family distinguishes missing settings, invalid persisted values, read failures and write failures. Diagnostics contain failure categories, never stored values. Programmer errors are not converted to recoverable failures.
 

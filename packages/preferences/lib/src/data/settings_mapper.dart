@@ -14,6 +14,7 @@ SettingsEntity settingsEntityFromModel(SettingsModel s) => SettingsEntity(
   torProxyPort: s.torProxyPort,
   torTransportMode: s.torTransportMode,
   lastSuccessfulTorTransport: s.lastSuccessfulTorTransport,
+  lastSuccessfulTorTransportAt: s.lastSuccessfulTorTransportAt,
   themeMode: s.themeMode,
   isErrorReportingEnabled: s.isErrorReportingEnabled,
   screenCaptureProtectionEnabled: s.screenCaptureProtectionEnabled,

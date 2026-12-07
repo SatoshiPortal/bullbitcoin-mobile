@@ -19,6 +19,7 @@ class SettingsModel {
   final int torProxyPort;
   final TorTransportMode torTransportMode;
   final TorTransport? lastSuccessfulTorTransport;
+  final DateTime? lastSuccessfulTorTransportAt;
   final AppThemeMode themeMode;
   final bool isErrorReportingEnabled;
   final bool screenCaptureProtectionEnabled;
@@ -38,6 +39,7 @@ class SettingsModel {
     required this.torProxyPort,
     required this.torTransportMode,
     this.lastSuccessfulTorTransport,
+    this.lastSuccessfulTorTransportAt,
     required this.themeMode,
     required this.isErrorReportingEnabled,
     required this.screenCaptureProtectionEnabled,
@@ -66,6 +68,7 @@ class SettingsModel {
         'snowflake' => TorTransport.snowflake,
         _ => null,
       },
+      lastSuccessfulTorTransportAt: row.lastSuccessfulTorTransportAt,
       themeMode: AppThemeMode.fromName(row.themeMode),
       isErrorReportingEnabled: row.isErrorReportingEnabled,
       screenCaptureProtectionEnabled: row.screenCaptureProtectionEnabled,

@@ -481,10 +481,14 @@ class Preferences implements domain.SettingsRepository {
   @override
   @useResult
   Future<Result<void, PreferencesFailure>> setLastSuccessfulTorTransport(
-    TorTransport transport,
-  ) async {
+    TorTransport transport, {
+    DateTime? recordedAt,
+  }) async {
     try {
-      await _settingsDatasource.setLastSuccessfulTorTransport(transport);
+      await _settingsDatasource.setLastSuccessfulTorTransport(
+        transport,
+        recordedAt: recordedAt,
+      );
       return const Ok(null);
     } on PreferencesMissingRowException {
       return const Err(PreferencesMissingFailure());

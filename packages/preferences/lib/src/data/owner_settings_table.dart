@@ -18,6 +18,7 @@ class OwnerSettings extends Table {
   TextColumn get torTransportMode =>
       text().withDefault(const Constant('automatic'))();
   TextColumn get lastSuccessfulTorTransport => text().nullable()();
+  DateTimeColumn get lastSuccessfulTorTransportAt => dateTime().nullable()();
   TextColumn get themeMode => text().withDefault(const Constant('system'))();
   BoolColumn get isErrorReportingEnabled =>
       boolean().withDefault(const Constant(false))();

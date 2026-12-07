@@ -264,7 +264,7 @@ void main() {
         expect(
           (await probe.customSelect('PRAGMA table_info(settings)').get())
               .length,
-          17,
+          18,
         );
         await preferences.close();
         await runtime.close();

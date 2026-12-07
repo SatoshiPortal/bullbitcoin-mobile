@@ -135,6 +135,7 @@ abstract class SettingsEntity with _$SettingsEntity {
     @Default(9050) int torProxyPort,
     @Default(TorTransportMode.automatic) TorTransportMode torTransportMode,
     TorTransport? lastSuccessfulTorTransport,
+    DateTime? lastSuccessfulTorTransportAt,
     @Default(AppThemeMode.system) AppThemeMode themeMode,
     @Default(false) bool isErrorReportingEnabled,
     @Default(true) bool screenCaptureProtectionEnabled,

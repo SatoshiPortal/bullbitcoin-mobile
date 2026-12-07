@@ -124,8 +124,9 @@ abstract interface class SettingsRepository
 
   @useResult
   Future<Result<void, PreferencesFailure>> setLastSuccessfulTorTransport(
-    TorTransport transport,
-  );
+    TorTransport transport, {
+    DateTime? recordedAt,
+  });
 
   @useResult
   Future<Result<void, PreferencesFailure>> setThemeMode(AppThemeMode themeMode);
