@@ -268,11 +268,10 @@ void main() {
     tester,
   ) async {
     final opened = <String>[];
-    final labels = await _pump(tester, sellDoneState, opened: opened);
+    await _pump(tester, sellDoneState, opened: opened);
     expect(opened, ['s-1']);
     // No success page of its own: the details own the outcome.
     expect(find.byType(BullSuccessScreen), findsNothing);
-    expect(find.text(labels.exchangePayinReceived), findsNothing);
   });
 
   for (final (name, state) in [

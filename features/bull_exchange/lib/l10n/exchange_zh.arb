@@ -589,14 +589,6 @@
   "buyInputContinue": "继续",
   "dcaWalletTypeBitcoin": "图瓦卢",
   "buyConfirmationTime": "认可时间",
-  "buyYouBought": "您用 {fiatAmount} 购买了 {amount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "加速交易",
   "buyMax": "Max",
   "buyInputTitle": "采购",
@@ -751,7 +743,6 @@
   "sellSelectCoinsManually": "手工选编",
   "payNotAvailable": "N/A",
   "payFastest": "快速",
-  "payOrderDetails": "命令细节",
   "sellLiquidNetwork": "流动网络",
   "payAdvancedOptions": "A. 先进选择",
   "sellOrderNumber": "命令号数",
@@ -932,7 +923,6 @@
   "exchangePayinRefusedByExchange": "交易平台未接受此付款。请携带订单号联系客服。",
   "exchangePayinOrderEnded": "此订单在您的付款发送前已结束。未发送任何内容。",
   "exchangePayinDepositRefused": "此订单无法使用此钱包支付。未发送任何内容。",
-  "exchangePayinReceived": "交易平台已收到您的付款",
   "exchangePayinCoinsUnavailable": "无法加载您钱包中的币。请重试。",
   "buyPayoutAddressUnavailable": "无法从此钱包获取收款地址。请重新选择，或选择其他钱包。",
   "limitOrdersOverBalanceWarning": "这超过了你的可用余额。订单执行时，将使用届时余额中的资金买入。",

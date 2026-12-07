@@ -586,15 +586,6 @@
   "@buyBitcoinAddressHint": {
     "description": "Placeholder hint for bitcoin address input"
   },
-  "buyYouBought": "Aapne {fiatAmount} mein {amount} kharida",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Transaction Tez Karo",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1182,10 +1173,6 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "payOrderDetails": "Order Details",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "paySinpeMonto": "Amount",
   "@paySinpeMonto": {
     "description": "Label for amount in SINPE order details"
@@ -1437,7 +1424,6 @@
   "exchangePayinRefusedByExchange": "Exchange ne yeh payment accept nahi kiya. Order number ke saath support se sampark karein.",
   "exchangePayinOrderEnded": "Aapka payment bhejne se pehle yeh order khatam ho gaya. Kuch nahi bheja gaya.",
   "exchangePayinDepositRefused": "Is order ka payment is wallet se nahi ho sakta. Kuch nahi bheja gaya.",
-  "exchangePayinReceived": "Exchange ko aapka payment mil gaya",
   "exchangePayinCoinsUnavailable": "Aapke wallet ke coins load nahi ho sake. Phir se koshish kariye.",
   "buyPayoutAddressUnavailable": "Is wallet se receive address nahi mil saka. Ise phir se chunein ya koi doosra wallet chunein.",
   "limitOrdersOverBalanceWarning": "Yeh aapke available balance se zyada hai. Order execute hone par us waqt balance mein jitna hoga, utne se kharida jayega.",

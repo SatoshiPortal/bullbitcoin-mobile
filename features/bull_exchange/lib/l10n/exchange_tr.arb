@@ -647,15 +647,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "{fiatAmount} karşılığında {amount} satın aldınız",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Hız İşlemleri",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1177,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "Sipariş Detayları",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Sıvı Ağ Ağı",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1434,7 +1421,6 @@
   "exchangePayinRefusedByExchange": "Borsa bu ödemeyi kabul etmedi. Emir numarasıyla destekle iletişime geçin.",
   "exchangePayinOrderEnded": "Bu emir, ödemeniz gönderilmeden önce sona erdi. Hiçbir şey gönderilmedi.",
   "exchangePayinDepositRefused": "Bu emir bu cüzdandan ödenemez. Hiçbir şey gönderilmedi.",
-  "exchangePayinReceived": "Borsa ödemenizi aldı",
   "exchangePayinCoinsUnavailable": "Cüzdanınızdaki paralar yüklenemedi. Tekrar deneyin.",
   "buyPayoutAddressUnavailable": "Bu cüzdandan alım adresi alınamadı. Yeniden seçin veya başka bir cüzdan seçin.",
   "limitOrdersOverBalanceWarning": "Bu, kullanılabilir bakiyenizden fazla. Emir gerçekleştiğinde, o anda bakiyenizde ne varsa onunla alım yapar.",

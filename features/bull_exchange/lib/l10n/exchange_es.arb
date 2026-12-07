@@ -591,14 +591,6 @@
   "buySelectWallet": "Seleccionar billetera",
   "buyEnterBitcoinAddress": "Ingrese la dirección de Bitcoin",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "buyYouBought": "Ha comprado {amount} por {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Acelerar transacción",
   "buyGetConfirmedFaster": "Confirmarla más rápido",
   "buyConfirmExpressWithdrawal": "Confirmar retiro express",
@@ -715,9 +707,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "payjoinInProgress": "Payjoin en curso",
-  "payjoinSucceeded": "Payjoin completado",
-  "payjoinBuyRegularSend": "Bitcoin enviado a tu billetera mediante un envío normal",
   "payjoinUseToggle": "Usar payjoin",
   "limitOrdersLightningAddressHint": "tu@dominio.com",
   "exchangeQuoteUnavailableError": "No pudimos obtener un precio actualizado. Inténtalo de nuevo o vuelve atrás y empieza una nueva orden.",
@@ -757,7 +746,6 @@
   "sellShowQrCode": "Mostrar código QR",
   "sellQrCode": "Código QR",
   "sellBalanceWillBeCredited": "El saldo de su cuenta será acreditado después de que su transacción reciba 1 confirmación on-chain.",
-  "sellYouSold": "Has vendido {amount} por {fiatAmount}",
   "payTitle": "Pagar",
   "payPaymentDescription": "Descripción del pago",
   "payRecipientType": "Tipo de destinatario",
@@ -779,15 +767,12 @@
   "payQrCode": "Código QR",
   "paySinpeReceipt": "Comprobante SINPE",
   "paySinpeEnviado": "¡SINPE ENVIADO!",
-  "payOrderDetails": "Detalles de la orden",
   "paySinpeMonto": "Monto",
   "paySinpeNumeroOrden": "Número de orden",
   "paySinpeNumeroComprobante": "Número de comprobante",
   "paySinpeBeneficiario": "Beneficiario",
   "paySinpeOrigen": "Origen",
   "payNotAvailable": "N/D",
-  "payPaymentInProgressDescriptionDetails": "El pago de {fiatAmount} a {recipient} se enviará cuando tu transacción reciba 1 confirmación on-chain.",
-  "payPaymentPayinConfirmedDescriptionDetails": "Tu transacción está confirmada. El pago de {fiatAmount} a {recipient} se está procesando.",
   "payPriceRefreshIn": "El precio se actualizará en ",
   "payRbfActivated": "Replace-by-fee activado",
   "copyDialogButton": "Copiar",
@@ -799,8 +784,6 @@
   "sellKycPendingDescription": "Debes completar la verificación de identidad primero",
   "viewerTapToCopy": "Toca para copiar",
   "invoiceViewerTitle": "Factura",
-  "payjoinViaPayjoin": "mediante Payjoin",
-  "payjoinViaRegularSend": "mediante envío normal",
   "sellDepositAddress": "Dirección de depósito",
   "payDepositAddress": "Dirección de depósito",
   "sellErrorFeesUnavailable": "No se pudieron cargar las tarifas de red. Compruebe su conexión e inténtelo de nuevo.",
@@ -957,7 +940,6 @@
   "exchangePayinRefusedByExchange": "El exchange no aceptó este pago. Contacta con soporte indicando el número de orden.",
   "exchangePayinOrderEnded": "Esta orden terminó antes de que se enviara tu pago. No se envió nada.",
   "exchangePayinDepositRefused": "Esta orden no se puede pagar desde esta billetera. No se envió nada.",
-  "exchangePayinReceived": "El exchange recibió tu pago",
   "exchangePayinCoinsUnavailable": "No se pudieron cargar las monedas de tu billetera. Inténtalo de nuevo.",
   "buyPayoutAddressUnavailable": "No se pudo obtener una dirección de recepción de esta billetera. Elígela de nuevo o elige otra billetera.",
   "buyStepOrderPlaced": "Orden realizada",

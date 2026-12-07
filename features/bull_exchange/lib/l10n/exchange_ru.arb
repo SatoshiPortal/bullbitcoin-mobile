@@ -589,14 +589,6 @@
   "buyInputContinue": "Продолжить",
   "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
   "buyConfirmationTime": "Время подтверждения",
-  "buyYouBought": "Вы купили {amount} за {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Ускорение связи",
   "buyMax": "Макс",
   "buyInputTitle": "Купить Bitcoin",
@@ -751,7 +743,6 @@
   "sellSelectCoinsManually": "Выбрать монеты вручную",
   "payNotAvailable": "N/A",
   "payFastest": "Самый быстрый",
-  "payOrderDetails": "Детали заказа",
   "sellLiquidNetwork": "Жидкая сеть",
   "payAdvancedOptions": "Дополнительные варианты",
   "sellOrderNumber": "Номер заказа",
@@ -932,7 +923,6 @@
   "exchangePayinRefusedByExchange": "Биржа не приняла этот платёж. Обратитесь в поддержку, указав номер заказа.",
   "exchangePayinOrderEnded": "Этот заказ завершился до отправки вашего платежа. Ничего не отправлено.",
   "exchangePayinDepositRefused": "Этот заказ нельзя оплатить из этого кошелька. Ничего не отправлено.",
-  "exchangePayinReceived": "Биржа получила ваш платёж",
   "exchangePayinCoinsUnavailable": "Не удалось загрузить монеты вашего кошелька. Попробуйте ещё раз.",
   "buyPayoutAddressUnavailable": "Не удалось получить адрес для получения из этого кошелька. Выберите его снова или выберите другой кошелёк.",
   "limitOrdersOverBalanceWarning": "Это больше вашего доступного баланса. Когда заявка исполнится, покупка пройдёт на ту сумму, что будет на балансе в тот момент.",

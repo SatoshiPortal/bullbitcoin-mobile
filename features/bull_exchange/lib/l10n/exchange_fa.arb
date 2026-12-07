@@ -647,15 +647,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "شما {amount} را با {fiatAmount} خریدید",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "سرعت معاملات",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1177,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "جزئیات سفارش",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "شبکه نقدینگی",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1434,7 +1421,6 @@
   "exchangePayinRefusedByExchange": "صرافی این پرداخت را نپذیرفت. با شماره سفارش با پشتیبانی تماس بگیرید.",
   "exchangePayinOrderEnded": "این سفارش پیش از ارسال پرداخت شما به پایان رسید. چیزی ارسال نشد.",
   "exchangePayinDepositRefused": "این سفارش را نمی‌توان از این کیف پول پرداخت کرد. چیزی ارسال نشد.",
-  "exchangePayinReceived": "صرافی پرداخت شما را دریافت کرد",
   "exchangePayinCoinsUnavailable": "سکه‌های کیف پول شما بارگیری نشد. دوباره تلاش کنید.",
   "buyPayoutAddressUnavailable": "دریافت آدرس از این کیف پول ممکن نشد. دوباره آن را انتخاب کنید یا کیف پول دیگری انتخاب کنید.",
   "limitOrdersOverBalanceWarning": "این مبلغ بیشتر از موجودی در دسترس شماست. وقتی سفارش اجرا شود، با موجودی همان لحظه خرید می‌کند.",

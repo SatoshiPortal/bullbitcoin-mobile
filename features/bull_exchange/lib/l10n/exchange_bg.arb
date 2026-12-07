@@ -615,15 +615,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "Купихте {amount} за {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Ускорете транзакцията",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1041,10 +1032,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "Детайли за поръчката",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Liquid мрежа",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1258,7 +1245,6 @@
   "exchangePayinRefusedByExchange": "Борсата не прие това плащане. Свържете се с поддръжката, като посочите номера на поръчката.",
   "exchangePayinOrderEnded": "Тази поръчка приключи, преди плащането ви да бъде изпратено. Нищо не е изпратено.",
   "exchangePayinDepositRefused": "Тази поръчка не може да бъде платена от този портфейл. Нищо не е изпратено.",
-  "exchangePayinReceived": "Борсата получи плащането ви",
   "exchangePayinCoinsUnavailable": "Монетите на портфейла ви не можаха да се заредят. Опитайте отново.",
   "buyPayoutAddressUnavailable": "Не успяхме да получим адрес за получаване от този портфейл. Изберете го отново или изберете друг портфейл.",
   "limitOrdersOverBalanceWarning": "Това е повече от наличния ви баланс. Когато поръчката се изпълни, тя купува с наличното тогава в баланса ви.",

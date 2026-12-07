@@ -182,12 +182,11 @@ void main() {
       tester,
     ) async {
       final opened = <String>[];
-      final labels = await _pump(tester, state, opened: opened);
+      await _pump(tester, state, opened: opened);
       expect(opened, ['p-1']);
       // No success or receipt page of its own: the details own the outcome.
       expect(find.byType(BullSuccessScreen), findsNothing);
       expect(find.byType(SinpeReceiptCard), findsNothing);
-      expect(find.text(labels.exchangePayinReceived), findsNothing);
     });
   }
 

@@ -565,14 +565,6 @@
   "buySelectWallet": "Wallet বাছক",
   "buyEnterBitcoinAddress": "Bitcoin ঠিকনা দিয়ক",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "buyYouBought": "আপুনি {fiatAmount}ৰ বিনিময়ত {amount} কিনিলে",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "লেনদেন ত্বৰান্বিত কৰক",
   "buyGetConfirmedFaster": "দ্ৰুতভাৱে নিশ্চিত কৰাওক",
   "buyConfirmExpressWithdrawal": "এক্সপ্ৰেছ উত্তোলন নিশ্চিত কৰক",
@@ -917,7 +909,6 @@
   "payShowQrCode": "QR code দেখুৱাওক",
   "payQrCode": "QR Code",
   "paySinpeEnviado": "SINPE ENVIADO!",
-  "payOrderDetails": "অৰ্ডাৰ বিৱৰণ",
   "paySinpeMonto": "পৰিমাণ",
   "paySinpeNumeroOrden": "অৰ্ডাৰ নম্বৰ",
   "paySinpeNumeroComprobante": "ৰেফাৰেন্স নম্বৰ",
@@ -1175,7 +1166,6 @@
   "exchangePayinRefusedByExchange": "Exchange-এ এই পৰিশোধ গ্ৰহণ নকৰিলে। অৰ্ডাৰ নম্বৰটোসহ সহায় দলৰ সৈতে যোগাযোগ কৰক।",
   "exchangePayinOrderEnded": "আপোনাৰ পৰিশোধ পঠোৱাৰ আগতেই এই অৰ্ডাৰটো শেষ হ'ল। একো পঠোৱা হোৱা নাই।",
   "exchangePayinDepositRefused": "এই ৱালেটৰ পৰা এই অৰ্ডাৰৰ পৰিশোধ কৰিব নোৱাৰি। একো পঠোৱা হোৱা নাই।",
-  "exchangePayinReceived": "Exchange-এ আপোনাৰ পৰিশোধ পালে",
   "exchangePayinCoinsUnavailable": "আপোনাৰ ৱালেটৰ coin লোড কৰিব পৰা নগ'ল। পুনৰ চেষ্টা কৰক।",
   "buyPayoutAddressUnavailable": "এই ৱালেটৰ পৰা ৰিচিভ ঠিকনা পোৱা নগ'ল। ইয়াক আকৌ বাছক বা আন এটা ৱালেট বাছক।",
   "limitOrdersOverBalanceWarning": "এইটো আপোনাৰ উপলব্ধ বেলেঞ্চতকৈ বেছি। অৰ্ডাৰ সম্পন্ন হোৱাৰ সময়ত বেলেঞ্চত যিমান থাকিব, সিমানেৰেই কিনা হ'ব।",

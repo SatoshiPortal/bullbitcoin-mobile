@@ -576,14 +576,6 @@
   "buyConfirmExpress": "Підтвердити експрес",
   "buyBitcoinSent": "Bitcoin відправлений!",
   "buyThatWasFast": "Це було швидко, це не так?",
-  "buyYouBought": "Ви придбали {amount} за {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Прискорення транзакцій",
   "buyGetConfirmedFaster": "Отримайте підтвердження швидше",
   "buyConfirmExpressWithdrawal": "Підтвердити виведення експресу",
@@ -735,7 +727,6 @@
   "payCopyInvoice": "Статус на сервери",
   "payShowQrCode": "Показати QR-код",
   "payQrCode": "QR-код",
-  "payOrderDetails": "Деталі замовлення",
   "paySinpeMonto": "Сума",
   "paySinpeNumeroOrden": "Номер замовлення",
   "paySinpeNumeroComprobante": "Номер довідки",
@@ -932,7 +923,6 @@
   "exchangePayinRefusedByExchange": "Біржа не прийняла цей платіж. Зверніться до підтримки, вказавши номер замовлення.",
   "exchangePayinOrderEnded": "Це замовлення завершилося до надсилання вашого платежу. Нічого не надіслано.",
   "exchangePayinDepositRefused": "Це замовлення не можна оплатити з цього гаманця. Нічого не надіслано.",
-  "exchangePayinReceived": "Біржа отримала ваш платіж",
   "exchangePayinCoinsUnavailable": "Не вдалося завантажити монети вашого гаманця. Спробуйте ще раз.",
   "buyPayoutAddressUnavailable": "Не вдалося отримати адресу для отримання з цього гаманця. Виберіть його ще раз або інший гаманець.",
   "limitOrdersOverBalanceWarning": "Це більше за ваш доступний баланс. Коли замовлення виконається, купівля відбудеться на ту суму, що буде на балансі тоді.",

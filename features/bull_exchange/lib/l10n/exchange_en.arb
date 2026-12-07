@@ -2499,18 +2499,6 @@
   "@buyBitcoinAddressHint": {
     "description": "Placeholder hint for bitcoin address input"
   },
-  "buyYouBought": "You bought {amount} with {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought and the fiat amount debited",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "fiatAmount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Accelerate Transaction",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -2904,18 +2892,6 @@
   "@dcaConfirmPayoutAddress": {
     "description": "Recurring buy confirmation row: the Bitcoin or Liquid address every purchase is sent to."
   },
-  "payjoinInProgress": "Payjoin in progress",
-  "@payjoinInProgress": {
-    "description": "Shown while a payjoin negotiation is still running, before its outcome is known"
-  },
-  "payjoinSucceeded": "Payjoin succeeded",
-  "@payjoinSucceeded": {
-    "description": "Shown when the payjoin negotiation completed and the payjoin transaction was broadcast"
-  },
-  "payjoinBuyRegularSend": "Bitcoin sent to your wallet via regular send",
-  "@payjoinBuyRegularSend": {
-    "description": "Shown on a buy when the payout did not use payjoin and arrived as a plain transaction"
-  },
   "payjoinUseToggle": "Use payjoin",
   "@payjoinUseToggle": {
     "description": "Label of the toggle that lets the customer opt out of payjoin before confirming an order"
@@ -3072,18 +3048,6 @@
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
   },
-  "sellYouSold": "You sold {amount} for {fiatAmount}",
-  "@sellYouSold": {
-    "description": "Success message with the amount sold and the fiat amount received",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "fiatAmount": {
-        "type": "String"
-      }
-    }
-  },
   "payTitle": "Pay",
   "@payTitle": {
     "description": "Screen title for pay feature"
@@ -3168,10 +3132,6 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "payOrderDetails": "Order Details",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "paySinpeMonto": "Amount",
   "@paySinpeMonto": {
     "description": "Label for amount in SINPE order details"
@@ -3195,30 +3155,6 @@
   "payNotAvailable": "N/A",
   "@payNotAvailable": {
     "description": "Placeholder for unavailable information"
-  },
-  "payPaymentInProgressDescriptionDetails": "The payment of {fiatAmount} to {recipient} will be sent after your transaction receives 1 confirmation onchain.",
-  "@payPaymentInProgressDescriptionDetails": {
-    "description": "Description for payment in progress, before the payin transaction is confirmed onchain",
-    "placeholders": {
-      "fiatAmount": {
-        "type": "String"
-      },
-      "recipient": {
-        "type": "String"
-      }
-    }
-  },
-  "payPaymentPayinConfirmedDescriptionDetails": "Your transaction is confirmed. The payment of {fiatAmount} to {recipient} is being processed.",
-  "@payPaymentPayinConfirmedDescriptionDetails": {
-    "description": "Description for payment in progress, once the payin transaction is confirmed onchain",
-    "placeholders": {
-      "fiatAmount": {
-        "type": "String"
-      },
-      "recipient": {
-        "type": "String"
-      }
-    }
   },
   "payPriceRefreshIn": "Price will refresh in ",
   "@payPriceRefreshIn": {
@@ -3263,14 +3199,6 @@
   "invoiceViewerTitle": "Invoice",
   "@invoiceViewerTitle": {
     "description": "Title shown in the invoice viewer detail dialog"
-  },
-  "payjoinViaPayjoin": "via Payjoin",
-  "@payjoinViaPayjoin": {
-    "description": "Suffix appended to a completed order summary when the payment used payjoin"
-  },
-  "payjoinViaRegularSend": "via regular send",
-  "@payjoinViaRegularSend": {
-    "description": "Suffix appended to a completed order summary when the payment did not use payjoin"
   },
   "sellDepositAddress": "Deposit address",
   "@sellDepositAddress": {
@@ -3794,10 +3722,6 @@
   "exchangePayinDepositRefused": "This order can't be paid from this wallet. Nothing was sent.",
   "@exchangePayinDepositRefused": {
     "description": "Payin: the order has no deposit on the source's rail (or moved it) before anything was sent"
-  },
-  "exchangePayinReceived": "The exchange received your payment",
-  "@exchangePayinReceived": {
-    "description": "Sell/pay done: the exchange saw the payin (not 'order completed')"
   },
   "exchangePayinCoinsUnavailable": "Your wallet's coins could not be loaded. Try again.",
   "@exchangePayinCoinsUnavailable": {

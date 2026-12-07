@@ -630,15 +630,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "Αγοράσατε {amount} με {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Επιτυχημένη συναλλαγή",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1177,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "Λεπτομέρειες παραγγελίας",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1434,7 +1421,6 @@
   "exchangePayinRefusedByExchange": "Το ανταλλακτήριο δεν αποδέχτηκε αυτή την πληρωμή. Επικοινωνήστε με την υποστήριξη αναφέροντας τον αριθμό εντολής.",
   "exchangePayinOrderEnded": "Αυτή η εντολή έληξε πριν σταλεί η πληρωμή σας. Δεν στάλθηκε τίποτα.",
   "exchangePayinDepositRefused": "Αυτή η εντολή δεν μπορεί να πληρωθεί από αυτό το πορτοφόλι. Δεν στάλθηκε τίποτα.",
-  "exchangePayinReceived": "Το ανταλλακτήριο έλαβε την πληρωμή σας",
   "exchangePayinCoinsUnavailable": "Δεν ήταν δυνατή η φόρτωση των νομισμάτων του πορτοφολιού σας. Δοκιμάστε ξανά.",
   "buyPayoutAddressUnavailable": "Δεν ήταν δυνατή η λήψη διεύθυνσης παραλαβής από αυτό το πορτοφόλι. Επιλέξτε το ξανά ή επιλέξτε άλλο πορτοφόλι.",
   "limitOrdersOverBalanceWarning": "Αυτό υπερβαίνει το διαθέσιμο υπόλοιπό σας. Όταν εκτελεστεί η εντολή, αγοράζει με ό,τι υπάρχει τότε στο υπόλοιπό σας.",

@@ -639,15 +639,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "Koupili jste {amount} za {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Zrychlení Transakce",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1173,10 +1164,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "Detaily objednávky",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Tekutý síť",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1434,7 +1421,6 @@
   "exchangePayinRefusedByExchange": "Burza tuto platbu nepřijala. Kontaktujte podporu s číslem objednávky.",
   "exchangePayinOrderEnded": "Tato objednávka skončila dříve, než byla vaše platba odeslána. Nic nebylo odesláno.",
   "exchangePayinDepositRefused": "Tuto objednávku nelze zaplatit z této peněženky. Nic nebylo odesláno.",
-  "exchangePayinReceived": "Burza přijala vaši platbu",
   "exchangePayinCoinsUnavailable": "Mince vaší peněženky se nepodařilo načíst. Zkuste to znovu.",
   "buyPayoutAddressUnavailable": "Z této peněženky se nepodařilo získat adresu pro příjem. Vyberte ji znovu nebo zvolte jinou peněženku.",
   "limitOrdersOverBalanceWarning": "To je více než váš dostupný zůstatek. Až se objednávka provede, nakoupí za to, co v té chvíli na zůstatku bude.",

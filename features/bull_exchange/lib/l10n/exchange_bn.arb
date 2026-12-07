@@ -647,15 +647,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "আপনি {fiatAmount} দিয়ে {amount} কিনেছেন",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "লেনদেন ত্বরান্বিত করুন",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1177,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "আদেশের বিবরণ",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1437,7 +1424,6 @@
   "exchangePayinRefusedByExchange": "এক্সচেঞ্জ এই পেমেন্টটি গ্রহণ করেনি। অর্ডার নম্বরসহ সহায়তার সাথে যোগাযোগ করুন।",
   "exchangePayinOrderEnded": "আপনার পেমেন্ট পাঠানোর আগেই এই অর্ডারটি শেষ হয়ে গেছে। কিছুই পাঠানো হয়নি।",
   "exchangePayinDepositRefused": "এই ওয়ালেট থেকে এই অর্ডারের পেমেন্ট করা যাবে না। কিছুই পাঠানো হয়নি।",
-  "exchangePayinReceived": "এক্সচেঞ্জ আপনার পেমেন্ট পেয়েছে",
   "exchangePayinCoinsUnavailable": "আপনার ওয়ালেটের কয়েন লোড করা যায়নি। আবার চেষ্টা করুন।",
   "buyPayoutAddressUnavailable": "এই ওয়ালেট থেকে রিসিভ ঠিকানা পাওয়া যায়নি। এটি আবার বেছে নিন বা অন্য ওয়ালেট বেছে নিন।",
   "limitOrdersOverBalanceWarning": "এটি আপনার উপলব্ধ ব্যালেন্সের চেয়ে বেশি। অর্ডার কার্যকর হলে তখন ব্যালেন্সে যা থাকবে তা দিয়েই কেনা হবে।",
