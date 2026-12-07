@@ -484,7 +484,7 @@ unit-test-shard-test:
 unit-test-matrix-test:
 	@python3 -m unittest tools.testing.test_unit_test_matrix
 
-# Read-only reachability check of every hosted regtest endpoint the app uses.
+# Read-only reachability check of the opt-in regtest deployment.
 regtest-hosted-check:
 	@python3 -I tools/regtest/check_hosted.py tools/regtest/hosted.json
 
