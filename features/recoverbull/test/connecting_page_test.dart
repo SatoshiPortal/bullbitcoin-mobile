@@ -610,8 +610,6 @@ void main() {
           isButton: true,
           hasEnabledState: true,
           isEnabled: false,
-          // The shared bar exposes the selection state of every button.
-          hasSelectedState: true,
         ),
       );
       expect(find.widgetWithText(BullToolButton, 'Snowflake'), findsOneWidget);

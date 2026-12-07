@@ -12,7 +12,7 @@ class BullActionBarItem {
     required this.label,
     required this.icon,
     required this.onPressed,
-    this.selected = false,
+    this.selected,
     this.disabled = false,
   });
 
@@ -22,7 +22,8 @@ class BullActionBarItem {
   final VoidCallback onPressed;
 
   /// The current choice: drawn with the primary fill and exposed to semantics.
-  final bool selected;
+  /// Null for an action that is not a toggle: no selected state is exposed.
+  final bool? selected;
 
   /// Dimmed and ignoring taps.
   final bool disabled;
@@ -49,7 +50,7 @@ class BullActionButtons extends StatelessWidget {
                 child: BullToolButton(
                   label: items[i].label,
                   icon: items[i].icon,
-                  primary: items[i].selected,
+                  primary: items[i].selected ?? false,
                   disabled: items[i].disabled,
                   onPressed: items[i].onPressed,
                 ),
