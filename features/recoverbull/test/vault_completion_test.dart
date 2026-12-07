@@ -141,6 +141,34 @@ void main() {
     expect(server.trashed, 0);
   });
 
+  test('closing the flow waits for a provider write in flight', () async {
+    final first = save();
+    await files.started.future;
+    files.pending.complete(const Ok(false));
+    await first;
+    files.pending = Completer<Result<bool, FileSystemFailure>>();
+    final flow = ManageVaultSessionUsecase(
+      metadata,
+      OpenKeyServerUsecase(metadata, _Sessions(server)),
+      FetchVaultKeyUsecase(monitoring),
+      create,
+      complete,
+    );
+
+    final retrying = flow.retryProviderSave();
+    await pumpEventQueue();
+    expect(files.calls, 2);
+    var closed = false;
+    final closing = flow.close().then((_) => closed = true);
+    await pumpEventQueue();
+    expect(closed, isFalse, reason: 'close must await the provider write');
+
+    files.pending.complete(const Ok(true));
+    await retrying;
+    await closing;
+    expect(closed, isTrue);
+  });
+
   test('a retry saves where the user first chose', () async {
     final first = save();
     await files.started.future;

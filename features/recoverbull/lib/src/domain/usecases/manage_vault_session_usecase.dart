@@ -96,11 +96,14 @@ final class ManageVaultSessionUsecase {
     if (_active != null) return const Err(VaultContextChangedFailure());
     final active = Completer<void>();
     _active = active;
+    _activeIsConnect = false;
+    _pending.add(active);
     try {
       // Saving an already sealed vault needs neither consent nor a Tor route.
       return await _create.retryProviderSave(provider);
     } finally {
-      _active = null;
+      if (identical(_active, active)) _active = null;
+      _pending.remove(active);
       active.complete();
     }
   }
