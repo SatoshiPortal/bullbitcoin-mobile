@@ -64,7 +64,7 @@ services:
       - electrs-btc-data:/index
       - bitcoin-cookie:/rpc:ro
     ports:
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${ELECTRUM_BTC_PORT:-50000}:50000"
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${ELECTRUM_BTC_PORT:-50000}:50000"
 
   electrs-liquid:
     <<: *indexer
@@ -76,7 +76,7 @@ services:
       - electrs-liquid-data:/index
       - elements-cookie:/rpc:ro
     ports:
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${ELECTRUM_LIQUID_PORT:-50001}:50001"
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${ELECTRUM_LIQUID_PORT:-50001}:50001"
 
   automine-btc:
     <<: *client
@@ -93,9 +93,9 @@ services:
     depends_on: [electrs-btc, electrs-liquid]
     command: [serve]
     ports:
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${FAUCET_PORT:-3010}:3010"
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${ESPLORA_BTC_PORT:-3000}:3000"
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${ESPLORA_LIQUID_PORT:-3001}:3001"
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${FAUCET_PORT:-3010}:3010"
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${ESPLORA_BTC_PORT:-3000}:3000"
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${ESPLORA_LIQUID_PORT:-3001}:3001"
 
   boltz-postgres:
     <<: *common
@@ -140,8 +140,8 @@ services:
     volumes:
       - ./config/boltz/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${BOLTZ_API_PORT:-9001}:9001"
-      - "${REGTEST_BIND_IP:-0.0.0.0}:${BOLTZ_WS_PORT:-9004}:9004"
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${BOLTZ_API_PORT:-9001}:9001"
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${BOLTZ_WS_PORT:-9004}:9004"
 
 volumes:
   bitcoin-data:

@@ -35,7 +35,7 @@ The wrapper prefers Docker Compose when its daemon is reachable, then tries Podm
 | 3010 | `FAUCET_PORT` | Funding and mining UI |
 | 18443 | `BTC_RPC_PORT` | Bitcoin Core RPC (loopback only) |
 | 18884 | `LIQUID_RPC_PORT` | Elements RPC (loopback only) |
-| 18886 | `LIQUID_P2P_PORT` | Elements P2P |
+| 18886 | `LIQUID_P2P_PORT` | Elements P2P (loopback only) |
 | 7070 | `ARK_PORT` | Ark gRPC (round 2) |
 | 8000 | `BLINDBIT_PORT` | Blindbit oracle for Silent Payments (round 2) |
 | 8040 | `PAYJOIN_DIRECTORY_PORT` | Payjoin directory (round 2) |
@@ -47,7 +47,7 @@ The wrapper prefers Docker Compose when its daemon is reachable, then tries Podm
 - `boltz-postgres` stores Boltz state. `boltz-lnd` and `boltz-lnd-peer` provide a funded Lightning channel with inbound and outbound liquidity. `boltz` runs the swap backend, and `boltz-ws` proxies its public HTTP and WebSocket routes.
 - Blindbit, Ark, RecoverBull and Payjoin are deliberately absent from round 1. Round 2 will add an opt-in `stack/compose.extras.yaml` overlay; there is no extras file or extra service to start yet.
 
-The RPC ports remain loopback-only. Other published ports bind to all IPv4 interfaces by default so a development device can reach them. They serve test data without public-service hardening; use a trusted network, never expose them to the internet, or set `REGTEST_BIND_IP=127.0.0.1` in `.env` for host-only access.
+Bitcoin and Elements RPC and Elements P2P always bind to loopback. App-facing ports also bind to `127.0.0.1` by default, which works on the host and from the Android emulator at `10.0.2.2`. For a physical phone on a trusted network, opt in by setting `REGTEST_BIND_IP=0.0.0.0` in `.env` and use the host's reachable LAN address. This exposes the unauthenticated faucet and development services on all IPv4 interfaces; never expose them to the internet.
 
 ## Point an Android development build at the stack
 
