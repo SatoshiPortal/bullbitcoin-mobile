@@ -359,8 +359,8 @@ void main() {
           (animation?.fallbackChipLabel, animation?.explanation),
           (
             'Without Payjoin',
-            'The Payjoin did not complete: the sender broadcast a standard '
-                'Bitcoin transaction instead.',
+            'The Payjoin did not complete: the payment arrived as a standard '
+                'Bitcoin transaction.',
           ),
         );
       }

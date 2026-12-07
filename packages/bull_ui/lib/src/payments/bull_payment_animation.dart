@@ -68,6 +68,10 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   bool _visible = false;
   bool _reduced = false;
   ui.Image? _mark;
+
+  /// Whether this network already tried the mark, so a permanently failing
+  /// asset is not reloaded on every parent rebuild.
+  bool _markTried = false;
   bool _impacted = false;
   bool _done = false;
   Duration? _lastTick;
@@ -116,6 +120,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   }
 
   Future<void> _loadMark() async {
+    _markTried = true;
     final mark = await loadExchangeMark();
     if (mounted && mark != null) setState(() => _mark = mark);
   }
@@ -146,7 +151,14 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _frame.previousSetup = previous;
       if (widget.phase != BullPaymentPhase.success) _frame.elapsed = 0;
     }
-    if (widget.network == BullPaymentNetwork.exchange && _mark == null) {
+    if (widget.network != oldWidget.network &&
+        (widget.network == BullPaymentNetwork.exchange ||
+            oldWidget.network == BullPaymentNetwork.exchange)) {
+      _markTried = false;
+    }
+    if (widget.network == BullPaymentNetwork.exchange &&
+        _mark == null &&
+        !_markTried) {
       unawaited(_loadMark());
     }
     if (widget.phase != oldWidget.phase ||

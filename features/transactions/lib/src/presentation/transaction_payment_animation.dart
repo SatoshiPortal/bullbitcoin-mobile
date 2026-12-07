@@ -368,7 +368,7 @@ TransactionPaymentAnimation _payjoin(
       status: _payjoinStatus(progress, phase, status, labels),
       fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
       explanation: fellBack
-          ? labels.transactionPayjoinReceiveFallbackBroadcast
+          ? labels.transactionPayjoinReceiveFallbackStandard
           : null,
       amountSat: payjoin.amountSat,
     );
