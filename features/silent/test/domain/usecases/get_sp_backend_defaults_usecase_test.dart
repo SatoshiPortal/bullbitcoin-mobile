@@ -78,7 +78,11 @@ void main() {
         probe: probe,
         resolveRegtestProfile: () => RegtestSilentPaymentsProfile.forNetwork(
           NetworkEnv.regtest,
-          host: 'stack.example',
+          resolveProfile: () => RegtestProfile.forNetwork(
+            NetworkEnv.regtest,
+            host: 'stack.example',
+            defines: const {},
+          ),
         ),
       );
 

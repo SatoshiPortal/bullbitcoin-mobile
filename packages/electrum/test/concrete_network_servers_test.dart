@@ -78,6 +78,67 @@ void main() {
     },
   );
 
+  test(
+    'reprovisioning and deleting a custom endpoint restore both managed URLs',
+    () async {
+      final selected = RegtestProfile.forNetwork(
+        NetworkEnv.regtest,
+        host: '[::1]',
+        defines: const {
+          'BULL_REGTEST_ELECTRUM_BITCOIN': 'ssl://regtest.example:65535',
+        },
+      );
+      if (selected == null) fail('Missing regtest profile');
+      final profile = RegtestElectrumProfile.of(selected);
+      final provisioner = ElectrumDefaultsProvisioner(database);
+      final storage = ElectrumServerStorageDatasource(
+        sqlite: database,
+        regtestProfile: profile,
+      );
+      const endpoints = {
+        ElectrumServerNetwork.bitcoinRegtest: 'ssl://regtest.example:65535',
+        ElectrumServerNetwork.liquidRegtest: 'tcp://[::1]:50001',
+      };
+      Future<void> provision(RegtestElectrumProfile endpoints) async {
+        expect(
+          await provisioner.prepareForegroundStorage(
+            NetworkEnv.regtest,
+            regtestProfile: endpoints,
+          ),
+          isA<Ok>(),
+        );
+      }
+
+      await provision(RegtestElectrumProfile(host: 'previous.example'));
+      await provision(profile);
+      for (final MapEntry(key: network, value: url) in endpoints.entries) {
+        final managed = await storage.fetchByUrl(url, network: network);
+        expect(managed?.url, url);
+        expect(managed?.isCustom, isFalse);
+        await storage.store(
+          ElectrumServerModel(url: url, network: network, isCustom: true),
+        );
+      }
+      await provision(profile);
+      for (final MapEntry(key: network, value: url) in endpoints.entries) {
+        expect(
+          (await storage.fetchByUrl(url, network: network))?.isCustom,
+          isTrue,
+        );
+        expect(await storage.deleteServer(url, network: network), isTrue);
+        final restored = await storage.fetchByUrl(url, network: network);
+        expect(restored?.url, url);
+        expect(restored?.network, network);
+        expect(restored?.isCustom, isFalse);
+        expect(restored?.priority, 0);
+      }
+      expect(
+        (await storage.fetchAllServers()).map((server) => server.url),
+        unorderedEquals(endpoints.values),
+      );
+    },
+  );
+
   test('retires only managed Blockstream mainnet endpoints', () async {
     const bitcoin = 'ssl://bitcoin-mainnet.blockstream.info:50002';
     const liquid = 'elements-mainnet.blockstream.info:50002';

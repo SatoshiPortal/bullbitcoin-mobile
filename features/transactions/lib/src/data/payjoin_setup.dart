@@ -23,23 +23,22 @@ import 'payjoin_wallet_adapter.dart';
 void mountPayjoin(
   GetIt locator, {
   bool startRecovery = true,
-  @visibleForTesting RegtestHostProfile? Function()? regtestHostProfileResolver,
+  @visibleForTesting RegtestProfile? Function()? regtestProfileResolver,
 }) {
   final runtime = RecoverablePayjoin(() async {
     // One engine serves every network and the ordinary and the targeted pass
     // of every session. The regtest operators are a per-build constant: a
-    // hosted or untrusted stack only makes regtest operations unavailable,
+    // missing local host or trust only makes regtest operations unavailable,
     // and never falls back to the production directories.
-    RegtestHostProfile? regtestHostProfile;
+    RegtestProfile? buildRegtestProfile;
     try {
-      regtestHostProfile =
-          (regtestHostProfileResolver ??
-          () => RegtestHostProfile.forNetwork(NetworkEnv.regtest))();
+      buildRegtestProfile =
+          (regtestProfileResolver ??
+          () => RegtestProfile.forNetwork(NetworkEnv.regtest))();
     } on ArgumentError {
-      // Regtest is unavailable on this build, exactly as for an incomplete
-      // hosted profile. Do not let its configuration revoke the shared
-      // mainnet and testnet runtime.
-      regtestHostProfile = null;
+      // An invalid regtest profile must not revoke the shared mainnet and
+      // testnet runtime.
+      buildRegtestProfile = null;
     }
     // It is built on the first pass, so a Payjoin open that never syncs does
     // not resolve the native writer; every call resolves its descriptor from
@@ -54,7 +53,7 @@ void mountPayjoin(
       WalletKey key,
     ) async => locator<WalletCatalogPort>().find(key);
     return openPayjoin(
-      regtestHostProfile: regtestHostProfile,
+      buildRegtestProfile: buildRegtestProfile,
       admission: locator<RuntimeAdmission>(),
       cutover: locator<PayjoinCutover>(),
       wallet: PayjoinWalletAdapter(

@@ -24,9 +24,8 @@ final class RecoverBullSettingsAdapter
   final EmbeddedTor _embedded;
   final Tor _tor;
 
-  /// Test seams for a regtest fixture; production reads the build defines.
-  final String? _regtestHost;
-  final RegtestHostedDefines? _regtestHosted;
+  /// Test seam for a regtest profile; production reads the build defines.
+  final RegtestProfile? Function()? _regtestProfileResolver;
 
   Future<void>? _warming;
   StreamController<TorConnectionState>? _localStates;
@@ -45,10 +44,8 @@ final class RecoverBullSettingsAdapter
     this._preferences,
     this._embedded,
     this._tor, {
-    String? regtestHost,
-    RegtestHostedDefines? regtestHosted,
-  }) : _regtestHost = regtestHost, // ignore: prefer_initializing_formals
-       _regtestHosted = regtestHosted; // ignore: prefer_initializing_formals
+    this._regtestProfileResolver,
+  });
 
   static final _defaultServer = Uri.parse(recoverBullDefaultServerUrl);
 
@@ -169,20 +166,9 @@ final class RecoverBullSettingsAdapter
         }
         final RegtestRecoverBullProfile profile;
         try {
-          final host = _regtestHost;
-          final hosted = _regtestHosted;
-          final selected = switch ((host, hosted)) {
-            (final host?, _) => RegtestHostProfile.forNetwork(
-              NetworkEnv.regtest,
-              host: host,
-            ),
-            (_, final hosted?) => RegtestHostProfile.forNetwork(
-              NetworkEnv.regtest,
-              host: '',
-              hosted: hosted,
-            ),
-            _ => RegtestHostProfile.forNetwork(NetworkEnv.regtest),
-          };
+          final selected =
+              (_regtestProfileResolver ??
+              () => RegtestProfile.forNetwork(NetworkEnv.regtest))();
           if (selected == null) {
             return const Err(
               KeyServerFailure(KeyServerFailureKind.unavailable),
@@ -396,17 +382,23 @@ final class _Endpoint {
     required this.profile,
   });
 
-  // The fixture endpoint takes priority over the user's loopback proxy.
-  bool get usesExternalProxy =>
-      profile?.endpoint != null || settings.useTorProxy;
+  // Explicit regtest key servers always use embedded Tor, even when the user
+  // has enabled the loopback proxy. The fixture onion uses the stack's SOCKS
+  // endpoint. Only mainnet and testnet honor the loopback preference.
+  bool get usesExternalProxy => switch (profile) {
+    final selected? => selected.endpoint != null,
+    null => settings.useTorProxy,
+  };
 
-  TorProxyEndpoint? get proxy =>
-      profile?.endpoint ??
-      (settings.useTorProxy
-          ? TorProxyEndpoint.tryParse(
-              '${InternetAddress.loopbackIPv4.address}:${settings.torProxyPort}',
-            )
-          : null);
+  TorProxyEndpoint? get proxy {
+    final selected = profile;
+    if (selected != null) return selected.endpoint;
+    return settings.useTorProxy
+        ? TorProxyEndpoint.tryParse(
+            '${InternetAddress.loopbackIPv4.address}:${settings.torProxyPort}',
+          )
+        : null;
+  }
 
   /// Only the verified default endpoint may inherit the frozen historical
   /// consent; a regtest or custom server starts without one.

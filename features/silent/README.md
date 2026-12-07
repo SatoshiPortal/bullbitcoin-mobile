@@ -4,4 +4,4 @@
 
 The member owns the BWK account and its sessions, foreground scan and listener recovery, and the setup, wallet and settings screens. It resolves opaque secret handles through `Secrets` and uses the existing dedicated keychain capability; the extraction does not migrate account files or keychain entries.
 
-On regtest, a local build's `BULL_REGTEST_HOST` supplies the default Blindbit (HTTP port 8000) and Bitcoin Electrum (TCP port 50000) endpoints; the hosted stack has no Blindbit server and keeps discovering both defaults at runtime.
+On regtest, a build with `BULL_REGTEST_HOST` uses the fixture Blindbit endpoint (HTTP port 8000) and the shared profile's Bitcoin Electrum endpoint (TCP port 50000 unless overridden). Without a local host, the shared regtest profile does not provide Blindbit, so Silent Payments keeps discovering both defaults at runtime.

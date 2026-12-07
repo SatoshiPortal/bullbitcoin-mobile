@@ -484,9 +484,37 @@ unit-test-shard-test:
 unit-test-matrix-test:
 	@python3 -m unittest tools.testing.test_unit_test_matrix
 
-# Read-only reachability check of every hosted regtest endpoint the app uses.
+# Read-only reachability check of the opt-in regtest deployment.
 regtest-hosted-check:
 	@python3 -I tools/regtest/check_hosted.py tools/regtest/hosted.json
+
+.PHONY: regtest-up regtest-down regtest-health regtest-smoke regtest-defines regtest-logs regtest-mine regtest-fund
+
+REGTEST_STACK := tools/regtest/stack/stack.sh
+
+regtest-up:
+	@bash $(REGTEST_STACK) up
+
+regtest-down:
+	@bash $(REGTEST_STACK) down
+
+regtest-health:
+	@bash $(REGTEST_STACK) health
+
+regtest-smoke:
+	@bash $(REGTEST_STACK) smoke
+
+regtest-defines:
+	@bash $(REGTEST_STACK) defines "$${host:-}"
+
+regtest-logs:
+	@bash $(REGTEST_STACK) logs --tail=80
+
+regtest-mine:
+	@bash $(REGTEST_STACK) mine "$${n:-1}"
+
+regtest-fund:
+	@bash $(REGTEST_STACK) fund "$${address:-}" "$${chain:-btc}" "$${amount:-1}"
 
 # Compile the app to a release AOT snapshot without the native build; catches Dart AOT compiler crashes that debug builds and tests miss. Needs generated code.
 aot-check:

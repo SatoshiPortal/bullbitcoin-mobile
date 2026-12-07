@@ -97,6 +97,36 @@ class _Accounts implements WalletProvisioning {
 }
 
 void main() {
+  setUpAll(
+    () => registerFallbackValue(RegtestElectrumProfile(host: 'stack.example')),
+  );
+
+  test('an unconfigured build refuses a staged regtest choice', () async {
+    final preferences = _Preferences();
+    final electrum = _Electrum();
+    final result = await StartupNetwork.apply(
+      preferences: preferences,
+      electrum: electrum,
+      network: NetworkEnv.regtest,
+      regtestProfileResolver: () => null,
+      superuserUnlocked: true,
+      developerConsent: true,
+      isProtected: () async => fail('Must refuse before reading custody'),
+      hasWallets: () async => fail('Must refuse before reading wallets'),
+      listSecrets: () async => fail('Must refuse before reading secrets'),
+    );
+    expect(
+      result,
+      isA<Err<void, SettingsFailure>>().having(
+        (result) => result.failure,
+        'failure',
+        isA<SettingsNetworkUnavailableFailure>(),
+      ),
+    );
+    verifyZeroInteractions(preferences);
+    verifyZeroInteractions(electrum);
+  });
+
   test('an existing seed refuses the first-install choice', () async {
     FakeSecureStoragePlatform().install();
     final secrets = Secrets(
@@ -127,10 +157,7 @@ void main() {
     verifyZeroInteractions(electrum);
   });
 
-  for (final target in [
-    NetworkEnv.testnet,
-    if (RegtestHostProfile.isConfigured) NetworkEnv.regtest,
-  ]) {
+  for (final target in [NetworkEnv.testnet, NetworkEnv.regtest]) {
     for (final recover in [false, true]) {
       test(
         '$target selection precedes ${recover ? "recovery" : "creation"}',
@@ -166,8 +193,16 @@ void main() {
             ),
           );
           final selected = Environment.values.byName(target.name);
-          when(() => electrum.prepareForegroundStorage(NetworkEnv.regtest))
-              .thenAnswer((_) async => const Ok(null));
+          final profile = RegtestProfile.forRegtest(
+            host: 'stack.example',
+            defines: const {},
+          );
+          when(
+            () => electrum.prepareForegroundStorage(
+              NetworkEnv.regtest,
+              regtestProfile: any(named: 'regtestProfile'),
+            ),
+          ).thenAnswer((_) async => const Ok(null));
           when(() => preferences.setEnvironment(selected))
               .thenAnswer((_) async {
                 environment = selected;
@@ -192,6 +227,7 @@ void main() {
               preferences: preferences,
               electrum: electrum,
               network: target,
+              regtestProfileResolver: () => profile,
               superuserUnlocked: true,
               developerConsent: true,
               isProtected: () async => const Ok(false),
