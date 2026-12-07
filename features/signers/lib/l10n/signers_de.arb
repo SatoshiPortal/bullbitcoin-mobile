@@ -64,7 +64,7 @@
   "passportInstructionsTitle": "Foundation Passport – Anleitung",
   "ledgerSuccessImportTitle": "Wallet erfolgreich importiert",
   "bitboxErrorOperationCancelled": "Der Vorgang wurde abgebrochen. Bitte versuch es erneut.",
-  "jadeInstructionsTitle": "Blockstream Jade PSBT-Anleitung",
+  "jadeInstructionsTitle": "Jade PSBT-Anleitung",
   "psbtFlowReviewTransaction": "Sobald die Transaktion in dein {device} importiert wurde, überprüfe die Zieladresse und den Betrag.",
   "@psbtFlowReviewTransaction": {
     "placeholders": {
@@ -96,7 +96,7 @@
   "kruxStep16": "Die Transaktion ist bereit zum Senden! Sobald du auf „Senden“ tippst, wird die Transaktion im Bitcoin-Netzwerk veröffentlicht und das Guthaben wird übertragen.",
   "bitboxScreenVerifyAddressSubtext": "Vergleiche diese Adresse mit dem BitBox-Bildschirm.",
   "ledgerVerifyAddressLabel": "Adresse:",
-  "jadeStep1": "Melde dich bei deinem Jade-Gerät an.",
+  "jadeStep1": "Melde dich bei deiner Jade an.",
   "psbtFlowTroubleScanningTitle": "Wenn du Probleme beim Scannen hast:",
   "seedsignerInstructionsTitle": "SeedSigner-Anleitung",
   "bitboxActionPairDeviceProcessingSubtext": "Bitte überprüfe den Pairing-Code auf deiner BitBox…",

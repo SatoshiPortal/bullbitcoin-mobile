@@ -63,7 +63,7 @@
   "sendShowPsbt": "PSBT anzeigen",
   "receiveAddress": "Empfängeradresse",
   "broadcastSignedTxAmount": "Betrag",
-  "hwJade": "Blockstream Jade",
+  "hwJade": "Jade",
   "testBackupDigitalCopy": "Digitale Kopie",
   "passwordMinLengthError": "{pinOrPassword} muss mindestens 6 Ziffern lang sein.",
   "@passwordMinLengthError": {
@@ -623,7 +623,7 @@
   },
   "sendBroadcastTransaction": "Transaktion senden",
   "receiveBitcoinConfirmationMessage": "Die Bestätigung der Bitcoin-Transaktion kann eine Weile dauern.",
-  "connectHardwareWalletJade": "Blockstream Jade",
+  "connectHardwareWalletJade": "Jade",
   "coreSwapsChainRefundable": "Der Swap kann zurückerstattet werden.",
   "autoswapMaxFee": "Maximale Swap-Gebühr",
   "passwordTooCommonError": "Diese {pinOrPassword} ist zu geläufig. Bitte wähle eine andere.",
