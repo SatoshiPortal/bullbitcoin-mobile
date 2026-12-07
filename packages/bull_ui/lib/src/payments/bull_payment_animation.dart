@@ -13,6 +13,7 @@ import '../../generated/l10n/bull_ui_localizations_en.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
 import 'exchange_mark.dart';
+import 'payment_node_layout.dart' show followSystemFontsForPaymentLabels;
 import 'payment_scenes.dart';
 
 export 'payment_scenes.dart' show BullPaymentNetwork, BullPaymentPhase;
@@ -114,6 +115,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   @override
   void initState() {
     super.initState();
+    followSystemFontsForPaymentLabels();
     _ticker = createTicker(_tick);
     _lifecycle = AppLifecycleListener(onStateChange: (_) => _updateActivity());
     if (widget.network == BullPaymentNetwork.exchange) unawaited(_loadMark());
