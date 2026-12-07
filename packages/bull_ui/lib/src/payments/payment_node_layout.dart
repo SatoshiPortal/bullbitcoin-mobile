@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 /// The frame the diagrams live in (the four corner brackets), in the
 /// 336 × 696 canvas space. Labels never leave it.
 const paymentFrame = Rect.fromLTRB(34, 170, 302, 470);
@@ -34,13 +36,31 @@ final List<Rect> paymentBrackets = [
 /// Where a label sits relative to its node.
 enum PaymentLabelSide { above, below, left, right }
 
+const _textWidthFont = 'League Spartan';
+const _textWidthCacheLimit = 256;
+
+/// Measured widths by (text, size, font). A scene paints every frame and asks
+/// again for the same few labels: building a paragraph for each would be the
+/// painter's main cost. Insertion order makes the oldest entry the one to drop.
+final _textWidths = <(String, double, String), double>{};
+
+/// Entries held by the width cache, which never exceeds a fixed bound.
+@visibleForTesting
+int get paymentTextWidthCacheSize => _textWidths.length;
+
+@visibleForTesting
+void clearPaymentTextWidthCache() => _textWidths.clear();
+
 /// Width of an uppercase label at [size], measured with the face the painter
 /// draws it in, so a fallback font is accounted for instead of estimated.
 double paymentTextWidth(String text, double size) {
+  final key = (text, size, _textWidthFont);
+  final cached = _textWidths[key];
+  if (cached != null) return cached;
   final paragraph =
       (ParagraphBuilder(
               ParagraphStyle(
-                fontFamily: 'League Spartan',
+                fontFamily: _textWidthFont,
                 fontSize: size,
                 fontWeight: FontWeight.w700,
                 maxLines: 1,
@@ -50,7 +70,13 @@ double paymentTextWidth(String text, double size) {
             ..addText(text.toUpperCase()))
           .build()
         ..layout(const ParagraphConstraints(width: double.infinity));
-  return paragraph.longestLine;
+  final width = paragraph.longestLine;
+  // Only the width is kept: the paragraph owns native memory.
+  paragraph.dispose();
+  if (_textWidths.length >= _textWidthCacheLimit) {
+    _textWidths.remove(_textWidths.keys.first);
+  }
+  return _textWidths[key] = width;
 }
 
 /// Width of a label at the painter's 9 px bold face, measured like the
