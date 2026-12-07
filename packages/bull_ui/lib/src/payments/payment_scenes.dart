@@ -639,12 +639,13 @@ void _chrome(
     grid.moveTo(0, y + .5);
     grid.lineTo(336, y + .5);
   }
-  c.save();
-  c.clipRect(const Rect.fromLTRB(22, 170, 314, 470));
-  c.drawPath(grid, _stroke(p.grid, 1));
-  c.restore();
   final left = framed ? 22.0 : 34.0;
   final right = 336 - left;
+  // The grid fills the frame between the corners, whichever the scene draws.
+  c.save();
+  c.clipRect(Rect.fromLTRB(left, 170, right, 470));
+  c.drawPath(grid, _stroke(p.grid, 1));
+  c.restore();
   final corners = [
     (left, 170.0, 1.0, 1.0),
     (right, 170.0, -1.0, 1.0),

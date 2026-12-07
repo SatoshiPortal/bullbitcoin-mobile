@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<ByteData> raster(
   WidgetTester tester, {
   required BullPaymentNetwork network,
+  bool framed = false,
 }) async {
   final recorder = ui.PictureRecorder();
   PaymentScenes().paint(
@@ -21,6 +22,7 @@ Future<ByteData> raster(
     roll: 0,
     springRoll: 0,
     palette: PaymentAnimationPalette.standard,
+    framed: framed,
     setup: network == BullPaymentNetwork.appSetup
         ? BullAppSetupScene(owners: const [], phases: const [])
         : null,
@@ -53,19 +55,33 @@ void main() {
     BullPaymentNetwork.bitcoin,
     BullPaymentNetwork.appSetup,
   ]) {
-    testWidgets('grid is clipped to the frame between the corners '
+    testWidgets('grid is clipped to the corners of an unframed scene '
         '(${network.name})', (tester) async {
       final d = await raster(tester, network: network);
-      // Vertical grid line x = 24 (+.5), above, inside and below the frame.
-      expect(pixel(d, 24, 100), 0x000000, reason: 'above the frame');
-      expect(pixel(d, 24, 520), 0x000000, reason: 'below the frame');
-      expect(pixel(d, 24, 300), isNot(0x000000), reason: 'inside the frame');
-      // Left of x = 22 the frame ends: line at x = 0 is outside.
-      expect(pixel(d, 0, 300), 0x000000, reason: 'left of the frame');
-      expect(pixel(d, 335, 300), 0x000000, reason: 'right of the frame');
+      // Vertical grid lines at x = 24 and x = 48 (+.5); the corners sit at 34.
+      expect(pixel(d, 48, 100), 0x000000, reason: 'above the frame');
+      expect(pixel(d, 48, 520), 0x000000, reason: 'below the frame');
+      expect(pixel(d, 48, 300), isNot(0x000000), reason: 'inside the frame');
+      expect(pixel(d, 24, 300), 0x000000, reason: 'left of the corners');
+      expect(pixel(d, 312, 300), 0x000000, reason: 'right of the corners');
       // 15 % of #F2F2F2 over black.
-      final grey = pixel(d, 24, 300) & 0xff;
+      final grey = pixel(d, 48, 300) & 0xff;
       expect(grey, inInclusiveRange(0x23, 0x25));
     });
   }
+
+  testWidgets('grid is clipped to the corners of a framed scene', (
+    tester,
+  ) async {
+    final d = await raster(
+      tester,
+      network: BullPaymentNetwork.bitcoin,
+      framed: true,
+    );
+    // The framed corners sit at 22: the line at x = 24 is inside.
+    expect(pixel(d, 24, 100), 0x000000, reason: 'above the frame');
+    expect(pixel(d, 24, 300), isNot(0x000000), reason: 'inside the frame');
+    expect(pixel(d, 0, 300), 0x000000, reason: 'left of the frame');
+    expect(pixel(d, 335, 300), 0x000000, reason: 'right of the frame');
+  });
 }
