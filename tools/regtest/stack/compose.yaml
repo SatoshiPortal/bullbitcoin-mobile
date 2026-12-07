@@ -112,6 +112,7 @@ services:
     command: [boltz-lnd]
     volumes:
       - boltz-lnd:/app/lnd
+      - boltz-lnd-auth:/run/boltz-lnd-auth
       - ./config/lnd:/etc/regtest-lnd:ro
 
   boltz-lnd-peer:
@@ -129,7 +130,7 @@ services:
     depends_on: [boltz-postgres, boltz-lnd, elements]
     volumes:
       - boltz-data:/boltz-data
-      - boltz-lnd:/data/lnd:ro
+      - boltz-lnd-auth:/data/lnd:ro
       - ./config/boltz:/etc/regtest-boltz:ro
 
   boltz-ws:
@@ -151,5 +152,6 @@ volumes:
   electrs-liquid-data:
   boltz-postgres:
   boltz-lnd:
+  boltz-lnd-auth:
   boltz-lnd-peer:
   boltz-data:

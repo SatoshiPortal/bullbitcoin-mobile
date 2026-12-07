@@ -48,7 +48,7 @@ async function prepareChain(chain, expectedNetwork) {
 async function waitForLndRpc() {
   const [ca, macaroon] = await Promise.all([
     readFile('/data/lnd/tls.cert'),
-    readFile('/data/lnd/data/chain/bitcoin/regtest/admin.macaroon'),
+    readFile('/data/lnd/admin.macaroon'),
   ]);
   // LND creates these files before GetInfo is available. Boltz can permanently skip LND if it connects during that gap.
   await new Promise((resolve, reject) => {
