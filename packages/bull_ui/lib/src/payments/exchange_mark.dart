@@ -2,24 +2,51 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 /// The Bull logo drawn in the seal of an Exchange order scene.
 ///
-/// The logo asset (`bb-logo-white-splash.png`, unchanged) is near-white on a
-/// pure red field: the green channel is the coverage of the bull, so the field
-/// is keyed out and the image cropped to the bull. The logo is never redrawn.
-Future<ui.Image?> loadExchangeMark() => _mark ??= _load();
+/// The logo is the app's splash asset (`bb-logo-white-splash.png`, unchanged):
+/// near-white on a pure red field, where the green channel is the coverage of
+/// the bull. The field is keyed out and the image cropped to the bull. The
+/// logo is never redrawn.
+///
+/// The seal draws the mark about 50 logical pixels wide, so the source is
+/// decoded at [_decodeSize] pixels rather than at its full 768.
+///
+/// One image is shared by every scene for the life of the app: callers never
+/// dispose it. A load that failed is not remembered, so the next scene tries
+/// again.
+Future<ui.Image?> loadExchangeMark({AssetBundle? bundle}) {
+  final pending = _mark ??= _load(bundle ?? rootBundle);
+  return pending.then((image) {
+    if (image == null && identical(_mark, pending)) _mark = null;
+    return image;
+  });
+}
+
+/// Forgets the shared image so a test starts from a cold cache.
+@visibleForTesting
+void resetExchangeMark() => _mark = null;
 
 Future<ui.Image?>? _mark;
 
-const _asset = 'packages/bull_ui/assets/bull_exchange_mark.png';
+const _asset = 'assets/logos/bb-logo-white-splash.png';
+const _decodeSize = 256;
 
-Future<ui.Image?> _load() async {
+Future<ui.Image?> _load(AssetBundle bundle) async {
+  ui.Codec? codec;
+  ui.Image? source;
+  ui.Image? keyed;
   try {
-    final data = await rootBundle.load(_asset);
-    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-    final source = (await codec.getNextFrame()).image;
+    final data = await bundle.load(_asset);
+    codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      targetWidth: _decodeSize,
+      targetHeight: _decodeSize,
+    );
+    source = (await codec.getNextFrame()).image;
     final bytes = await source.toByteData();
     if (bytes == null) return null;
     final width = source.width, height = source.height;
@@ -40,19 +67,26 @@ Future<ui.Image?> _load() async {
       }
     }
     if (right < left || bottom < top) return null;
-    final keyed = await _decode(pixels, width, height);
+    keyed = await _decode(pixels, width, height);
     final recorder = ui.PictureRecorder();
     ui.Canvas(recorder).drawImage(
       keyed,
       ui.Offset(-left.toDouble(), -top.toDouble()),
       ui.Paint(),
     );
-    return await recorder.endRecording().toImage(
-      right - left + 1,
-      bottom - top + 1,
-    );
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(right - left + 1, bottom - top + 1);
+    } finally {
+      picture.dispose();
+    }
   } on Object {
     return null;
+  } finally {
+    // What this load made along the way; only the cropped image is kept.
+    keyed?.dispose();
+    source?.dispose();
+    codec?.dispose();
   }
 }
 
