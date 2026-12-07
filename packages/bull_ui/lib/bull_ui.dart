@@ -11,6 +11,7 @@ export 'src/payments/bull_payment_animation.dart';
 export 'src/payments/bull_payment_progress.dart';
 export 'src/payments/bull_payment_step_rail.dart';
 export 'src/payments/bull_payment_transition.dart';
+export 'src/payments/bull_action_bar.dart';
 export 'src/payments/bull_payment_view_switch.dart';
 export 'src/payments/bull_recoverbull_connection.dart';
 
