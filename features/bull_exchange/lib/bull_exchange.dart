@@ -15,7 +15,6 @@ export 'src/pay/ui/widgets/sinpe_receipt_bottom_sheet.dart'
     show showSinpeReceiptBottomSheet;
 export 'src/payin/exchange_payin_host.dart' show ExchangePayinHost;
 export 'src/sell/ui/sell_router.dart' show SellRoute;
-export 'src/dashboard/exchange_home_actions.dart' show ExchangeHomeAction;
 export 'src/dashboard/exchange_home_screen.dart' show ExchangeDashboardState;
 export 'src/default_wallets/ui/default_wallets_router.dart'
     show DefaultWalletsNavigation;
