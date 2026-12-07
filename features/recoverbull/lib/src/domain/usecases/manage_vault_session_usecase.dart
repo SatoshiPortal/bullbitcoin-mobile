@@ -235,7 +235,9 @@ final class ManageVaultSessionUsecase {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
-            if (stale() && !_closed) {
+            // Never store a handle nobody will close: a stale or closing run
+            // releases what it opened before anything can overwrite _server.
+            if (stale() || _closed) {
               await value.close();
               return const Err(VaultCancelledFailure());
             }
