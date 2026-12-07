@@ -10,7 +10,10 @@ void main() {
       NetworkEnv.signet,
     ]) {
       expect(
-        RegtestBoltzProfile.forNetwork(environment, host: 'invalid/host'),
+        RegtestBoltzProfile.forNetwork(
+          environment,
+          resolveProfile: () => fail('Non-regtest must not resolve regtest'),
+        ),
         isNull,
       );
     }
@@ -53,20 +56,24 @@ void main() {
     expect(profile.liquidExplorer.toString(), 'https://liquid.example');
   });
 
-  test('the build uses the selected profile or rejects regtest', () {
-    if (RegtestProfile.isConfigured) {
-      final api = RegtestBoltzProfile.forNetwork(NetworkEnv.regtest)?.api;
-      expect(api, RegtestProfile.forNetwork(NetworkEnv.regtest)?.boltzApi);
-      const host = String.fromEnvironment('BULL_REGTEST_HOST');
-      if (host.isNotEmpty &&
-          const String.fromEnvironment('BULL_REGTEST_BOLTZ_API').isEmpty) {
-        expect(api?.host, Uri.parse('http://$host').host);
-      }
-    } else {
-      expect(
-        () => RegtestBoltzProfile.forNetwork(NetworkEnv.regtest),
-        throwsArgumentError,
-      );
-    }
+  test('regtest uses the supplied profile and is absent without one', () {
+    final selected = RegtestProfile.forRegtest(
+      host: 'stack',
+      defines: const {},
+    );
+    expect(
+      RegtestBoltzProfile.forNetwork(
+        NetworkEnv.regtest,
+        resolveProfile: () => selected,
+      )?.api,
+      selected.boltzApi,
+    );
+    expect(
+      RegtestBoltzProfile.forNetwork(
+        NetworkEnv.regtest,
+        resolveProfile: () => null,
+      ),
+      isNull,
+    );
   });
 }
