@@ -736,6 +736,32 @@ void main() {
       await leave(tester);
     });
 
+    testWidgets('tapping Snowflake again keeps the Snowflake attempt', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      tor.add(const TorConnecting(source: .embedded, transport: .direct));
+      await tester.pump();
+      final first = sessions.pending;
+      sessions.pending = Completer();
+
+      await tester.tap(find.widgetWithText(BullToolButton, 'Snowflake'));
+      await tester.pump();
+      expect(sessions.snowflake, [false, true]);
+
+      await tester.tap(find.widgetWithText(BullToolButton, 'Snowflake'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(BullToolButton, 'Snowflake'));
+      await tester.pump();
+      expect(sessions.snowflake, [
+        false,
+        true,
+      ], reason: 'a second tap must not restart the Snowflake attempt');
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
+      first.complete(const Err(KeyServerFailure(.unavailable)));
+      await leave(tester);
+    });
+
     testWidgets('a stale failure does not end the Snowflake attempt', (
       tester,
     ) async {
