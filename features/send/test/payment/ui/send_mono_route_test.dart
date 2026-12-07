@@ -76,10 +76,6 @@ class _DuplicateFeeLabelsDelegate
   bool shouldReload(_DuplicateFeeLabelsDelegate old) => false;
 }
 
-// By name: the page this guards against no longer exists.
-bool _isSendingScreen(Widget widget) =>
-    widget.runtimeType.toString() == 'SendSendingScreen';
-
 class _RouteLog extends NavigatorObserver {
   final pushed = <String>[];
 
@@ -2132,8 +2128,12 @@ void main() {
     updates.add(base.copyWith(step: SendStep.sending));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byWidgetPredicate(_isSendingScreen), findsNothing);
+    // Still the review of the confirmed payment, on the one route, with no
+    // page of another step in its place.
+    expect(log.pushed, ['/']);
     expect(find.byType(SendPaymentReview), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsNothing);
+    expect(find.byType(SendSucessScreen), findsNothing);
     expect(find.text('Sending'), findsNothing);
 
     updates.add(base.copyWith(step: SendStep.success, txId: 'broadcast-tx'));
@@ -2142,7 +2142,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(log.pushed, ['/', TransactionsRoute.transactionDetails.name]);
     expect(find.text('Details'), findsOneWidget);
-    expect(find.byWidgetPredicate(_isSendingScreen), findsNothing);
+    expect(find.byType(SendPaymentReview), findsNothing);
     expect(find.byType(SendSucessScreen), findsNothing);
   });
 
