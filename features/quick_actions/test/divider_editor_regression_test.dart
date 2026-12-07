@@ -23,7 +23,7 @@ void main() {
     );
     expect(
       find.byType(LongPressDraggable<QuickAction>, skipOffstage: false),
-      findsNWidgets(QuickAction.values.length),
+      findsNWidgets(QuickActionsSurface.wallet.actions.toList().length),
     );
     expect(
       find.descendant(

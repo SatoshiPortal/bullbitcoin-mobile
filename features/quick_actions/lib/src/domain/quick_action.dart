@@ -7,7 +7,9 @@ enum QuickAction {
   exchange('exchange'),
   support('support'),
   priceHistory('priceHistory'),
-  toggleAmounts('toggleAmounts');
+  toggleAmounts('toggleAmounts'),
+  buy('buy'),
+  sell('sell');
 
   const QuickAction(this.id);
   final String id;
@@ -64,6 +66,7 @@ final class QuickActionsLayout {
     required Set<QuickAction> available,
     QuickActionSelection? selection,
     List<QuickAction> defaults = QuickActionsLayout.defaults,
+    List<QuickAction> moreOrder = QuickActionsLayout.moreOrder,
   }) {
     final requested = selection?.actions ?? defaults;
     final selected = <QuickAction>[];
@@ -83,4 +86,61 @@ final class QuickActionsLayout {
       ),
     );
   }
+}
+
+/// A screen with its own quick action row: which actions it offers, its
+/// defaults, the order of its More sheet and where its choice is saved.
+enum QuickActionsSurface {
+  /// Wallet Home.
+  wallet(
+    storageKey: 'quick_actions',
+    actions: {
+      QuickAction.map,
+      QuickAction.transfer,
+      QuickAction.history,
+      QuickAction.pay,
+      QuickAction.exchange,
+      QuickAction.support,
+      QuickAction.priceHistory,
+      QuickAction.toggleAmounts,
+    },
+    defaults: QuickActionsLayout.defaults,
+    moreOrder: QuickActionsLayout.moreOrder,
+  ),
+
+  /// The Exchange home: trading first, the rest in More.
+  exchange(
+    storageKey: 'exchange_quick_actions',
+    actions: {
+      QuickAction.buy,
+      QuickAction.sell,
+      QuickAction.pay,
+      QuickAction.transfer,
+      QuickAction.history,
+      QuickAction.support,
+      QuickAction.priceHistory,
+    },
+    defaults: [QuickAction.buy, QuickAction.sell, QuickAction.pay],
+    moreOrder: [
+      QuickAction.transfer,
+      QuickAction.history,
+      QuickAction.support,
+      QuickAction.priceHistory,
+      QuickAction.buy,
+      QuickAction.sell,
+      QuickAction.pay,
+    ],
+  );
+
+  const QuickActionsSurface({
+    required this.storageKey,
+    required this.actions,
+    required this.defaults,
+    required this.moreOrder,
+  });
+
+  final String storageKey;
+  final Set<QuickAction> actions;
+  final List<QuickAction> defaults;
+  final List<QuickAction> moreOrder;
 }

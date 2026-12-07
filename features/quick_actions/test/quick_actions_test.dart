@@ -4,7 +4,8 @@ import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const all = QuickAction.values;
+  // Wallet Home's actions; the Exchange home has its own surface.
+  final all = QuickActionsSurface.wallet.actions.toList();
   const defaults = [
     QuickAction.history,
     QuickAction.transfer,

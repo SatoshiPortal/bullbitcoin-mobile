@@ -286,6 +286,9 @@ class AppRouter {
         } else {
           context.pushNamed(BullExchangeNavigation.dashboardName);
         }
+      // Exchange home only: never offered on Wallet Home.
+      case QuickAction.buy || QuickAction.sell:
+        break;
     }
   }
 

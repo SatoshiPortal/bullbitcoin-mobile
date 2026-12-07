@@ -14,6 +14,8 @@ extension QuickActionPresentation on QuickAction {
         QuickAction.support => l10n.support,
         QuickAction.priceHistory => l10n.priceHistory,
         QuickAction.exchange => l10n.quickActionTrade,
+        QuickAction.buy => l10n.buy,
+        QuickAction.sell => l10n.sell,
       };
 
   String fullLabel(
@@ -37,5 +39,7 @@ extension QuickActionPresentation on QuickAction {
     QuickAction.support => BullIcons.supportAgent,
     QuickAction.priceHistory => BullIcons.showChart,
     QuickAction.exchange => BullIcons.candlestickChart,
+    QuickAction.buy => BullIcons.addCircleOutline,
+    QuickAction.sell => BullIcons.sell,
   };
 }

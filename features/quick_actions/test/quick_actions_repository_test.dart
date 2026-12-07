@@ -23,7 +23,9 @@ void main() {
   test('persists and removes an ordered selection', () async {
     final storage = MemoryStorage();
     final repository = QuickActionsRepositoryImpl(storage);
-    final selection = QuickActionSelection(QuickAction.values.reversed);
+    final selection = QuickActionSelection(
+      QuickActionsSurface.wallet.actions.toList().reversed,
+    );
     expect(
       await repository.save(selection),
       isA<Ok<void, QuickActionsFailure>>(),
@@ -32,7 +34,10 @@ void main() {
     expect(result, isA<Ok<QuickActionSelection?, QuickActionsFailure>>());
     final loaded =
         (result as Ok<QuickActionSelection?, QuickActionsFailure>).value;
-    expect(loaded?.actions, QuickAction.values.reversed.toList());
+    expect(
+      loaded?.actions,
+      QuickActionsSurface.wallet.actions.toList().reversed.toList(),
+    );
     expect(loaded?.actions, hasLength(8));
     expect(await repository.reset(), isA<Ok<void, QuickActionsFailure>>());
     expect(storage.value, isNull);

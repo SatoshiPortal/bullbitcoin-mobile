@@ -12,6 +12,7 @@ import '../domain/usecases/save_quick_actions_usecase.dart';
 final class QuickActionsState {
   const QuickActionsState({
     required this.available,
+    this.surface = QuickActionsSurface.wallet,
     this.defaults = QuickActionsLayout.defaults,
     this.selection,
     this.initialized = false,
@@ -20,6 +21,9 @@ final class QuickActionsState {
     this.revision = 0,
   });
   final Set<QuickAction> available;
+
+  /// The screen whose row this is.
+  final QuickActionsSurface surface;
 
   /// The Home row shown while no selection is saved.
   final List<QuickAction> defaults;
@@ -39,10 +43,13 @@ final class QuickActionsCubit extends Cubit<QuickActionsState> {
     required Stream<bool> exchangeVisible,
     Stream<bool> exchangeEntry = const Stream.empty(),
     List<QuickAction> defaults = QuickActionsLayout.defaults,
+    QuickActionsSurface surface = QuickActionsSurface.wallet,
   }) : _defaults = defaults,
+       _surface = surface,
        super(
          QuickActionsState(
-           available: _available(visible: false, entry: false),
+           available: _available(surface, visible: false, entry: false),
+           surface: surface,
            defaults: defaults,
          ),
        ) {
@@ -77,7 +84,12 @@ final class QuickActionsCubit extends Cubit<QuickActionsState> {
     if (isClosed) return;
     emit(
       QuickActionsState(
-        available: _available(visible: _exchangeVisible, entry: _exchangeEntry),
+        available: _available(
+          _surface,
+          visible: _exchangeVisible,
+          entry: _exchangeEntry,
+        ),
+        surface: _surface,
         defaults: _defaults,
         selection: state.selection,
         initialized: state.initialized,
@@ -90,6 +102,7 @@ final class QuickActionsCubit extends Cubit<QuickActionsState> {
 
   final _firstVisibility = Completer<void>();
   final List<QuickAction> _defaults;
+  final QuickActionsSurface _surface;
   final LoadQuickActionsUsecase _load;
   final SaveQuickActionsUsecase _save;
   final ResetQuickActionsUsecase _reset;
@@ -101,17 +114,22 @@ final class QuickActionsCubit extends Cubit<QuickActionsState> {
   Future<void> _pendingWrite = Future.value();
   int _generation = 0;
 
-  /// Pay needs a usable exchange; the exchange entry also shows while the
-  /// exchange is off but could be activated.
-  static Set<QuickAction> _available({
+  /// Each surface offers only its own actions. On Wallet Home, Pay needs a
+  /// usable exchange and the exchange entry also shows while the exchange is
+  /// off but could be activated; the Exchange home is the usable exchange.
+  static Set<QuickAction> _available(
+    QuickActionsSurface surface, {
     required bool visible,
     required bool entry,
   }) => Set.unmodifiable(
-    QuickAction.values.where(
-      (action) => switch (action) {
-        QuickAction.pay => visible,
-        QuickAction.exchange => visible || entry,
-        _ => true,
+    surface.actions.where(
+      (action) => switch (surface) {
+        QuickActionsSurface.exchange => true,
+        QuickActionsSurface.wallet => switch (action) {
+          QuickAction.pay => visible,
+          QuickAction.exchange => visible || entry,
+          _ => true,
+        },
       },
     ),
   );
@@ -138,6 +156,7 @@ final class QuickActionsCubit extends Cubit<QuickActionsState> {
     emit(
       QuickActionsState(
         available: state.available,
+        surface: _surface,
         defaults: _defaults,
         selection: selection,
         initialized: true,
@@ -164,6 +183,7 @@ final class QuickActionsCubit extends Cubit<QuickActionsState> {
         emit(
           QuickActionsState(
             available: state.available,
+            surface: _surface,
             defaults: _defaults,
             selection: state.selection,
             initialized: state.initialized,
@@ -179,6 +199,7 @@ final class QuickActionsCubit extends Cubit<QuickActionsState> {
         emit(
           QuickActionsState(
             available: state.available,
+            surface: _surface,
             defaults: _defaults,
             selection: succeeded ? selection : state.selection,
             initialized: succeeded || state.initialized,
