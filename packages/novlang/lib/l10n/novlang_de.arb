@@ -55,7 +55,7 @@
   "app__transactionStatusSwapExpired_apple": "Transfer abgelaufen",
   "app__transactionSwapStatusTransferStatus_apple": "Transfer-Status",
   "app__transactionSwapStatusSwapStatus_apple": "Transfer-Status",
-  "app__transactionSwapDescLnReceivePending_apple": "Dein Transfer wurde initiiert. Wir warten auf den Zahlungseingang im Lightning-Netzwerk.",
+  "app__transactionSwapDescLnReceivePending_apple": "Dein Transfer wurde initiiert. Wir warten auf den Zahlungseingang im Lightning Network.",
   "app__transactionSwapDescLnReceiveClaimable_apple": "Die On-Chain-Transaktion wurde bestätigt. Wir fordern nun das Guthaben an, um deinen Transfer abzuschließen.",
   "app__transactionSwapDescLnReceiveCompleted_apple": "Dein Transfer wurde erfolgreich abgeschlossen! Das Guthaben sollte nun in deiner Wallet verfügbar sein.",
   "app__transactionSwapDescLnReceiveFailed_apple": "Es gab ein Problem mit deinem Transfer. Bitte wende dich an den Support, falls keine Rückerstattung innerhalb von 24 Stunden erfolgt.",

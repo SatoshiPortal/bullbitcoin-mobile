@@ -502,7 +502,7 @@
   "connectHardwareWalletSeedSigner": "SeedSigner",
   "delete": "Löschen",
   "connectingToKeyServer": "Verbindung zum Schlüsselserver über Tor wird hergestellt.\nDies kann bis zu einer Minute dauern.",
-  "transactionSwapDescLnReceivePending": "Dein Swap wurde initiiert. Wir warten auf den Zahlungseingang im Lightning-Netzwerk.",
+  "transactionSwapDescLnReceivePending": "Dein Swap wurde initiiert. Wir warten auf den Zahlungseingang im Lightning Network.",
   "tryAgainButton": "Erneut versuchen",
   "swapConfirmTitle": "Swap bestätigen",
   "testBackupGoogleDrivePrivacyPart1": "Diese Informationen ",
