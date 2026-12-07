@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:bull_ui/src/payments/payment_node_layout.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
 const _long = ['Lockup sent', 'Boltz lockup', 'Claim broadcast', 'Completed'];
@@ -295,6 +296,20 @@ void main() {
       final again = paymentTextWidth('label 0', 9);
       clearPaymentTextWidthCache();
       expect(paymentTextWidth('label 0', 9), again);
+    });
+
+    testWidgets('is cleared when the system fonts change', (tester) async {
+      paymentTextWidth('Completed', 9);
+      expect(paymentTextWidthCacheSize, 1);
+      // The listener is registered by the first measurement.
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'flutter/system',
+        SystemChannels.system.codec.encodeMessage(<String, dynamic>{
+          'type': 'fontsChange',
+        }),
+        (_) {},
+      );
+      expect(paymentTextWidthCacheSize, 0);
     });
   });
 }
