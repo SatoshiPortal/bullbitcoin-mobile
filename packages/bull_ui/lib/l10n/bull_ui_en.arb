@@ -53,6 +53,58 @@
   "@paymentNetworkPayjoin": {
     "description": "Top-left descriptor of the payment diagram"
   },
+  "paymentNetworkExchange": "EXCHANGE",
+  "@paymentNetworkExchange": {
+    "description": "Top-left descriptor of the Exchange order diagram"
+  },
+  "paymentNodeFiatBalance": "FIAT BALANCE",
+  "@paymentNodeFiatBalance": {
+    "description": "Caption of the fiat balance end of an Exchange order diagram"
+  },
+  "paymentNodeBank": "BANK",
+  "@paymentNodeBank": {
+    "description": "Caption of the bank end of an Exchange order diagram when the fiat does not come from the fiat balance"
+  },
+  "paymentNodeRecipient": "RECIPIENT",
+  "@paymentNodeRecipient": {
+    "description": "Caption of the recipient end of an Exchange payment diagram"
+  },
+  "paymentNodeYourWallet": "YOUR WALLET",
+  "@paymentNodeYourWallet": {
+    "description": "Caption of the paying wallet of an Exchange order swap diagram"
+  },
+  "paymentNodeBitcoinWallet": "BITCOIN WALLET",
+  "@paymentNodeBitcoinWallet": {
+    "description": "Caption of the Bitcoin wallet end of an Exchange order diagram"
+  },
+  "paymentNodeLiquidWallet": "LIQUID WALLET",
+  "@paymentNodeLiquidWallet": {
+    "description": "Caption of the Liquid wallet end of an Exchange order diagram"
+  },
+  "paymentNodeLightningWallet": "LIGHTNING WALLET",
+  "@paymentNodeLightningWallet": {
+    "description": "Caption of the Lightning wallet end of an Exchange order diagram"
+  },
+  "paymentNodeArkWallet": "ARK WALLET",
+  "@paymentNodeArkWallet": {
+    "description": "Caption of the Ark wallet end of an Exchange order diagram"
+  },
+  "paymentNodeBitcoin": "BITCOIN",
+  "@paymentNodeBitcoin": {
+    "description": "Caption of the Bitcoin payout end of an Exchange order swap diagram"
+  },
+  "paymentNodeLiquid": "LIQUID",
+  "@paymentNodeLiquid": {
+    "description": "Caption of the Liquid payout end of an Exchange order swap diagram"
+  },
+  "paymentNodeLightning": "LIGHTNING",
+  "@paymentNodeLightning": {
+    "description": "Caption of the Lightning payout end of an Exchange order swap diagram"
+  },
+  "paymentNodeArk": "ARK",
+  "@paymentNodeArk": {
+    "description": "Caption of the Ark payout end of an Exchange order swap diagram"
+  },
   "paymentTagPreparing": "PREPARING",
   "@paymentTagPreparing": {
     "description": "Fallback status tag of the payment diagram when the caller supplies none"

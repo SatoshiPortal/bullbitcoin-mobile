@@ -1,6 +1,6 @@
 import 'dart:ui' show Color;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 
 import '../theme/payment_animation_palette.dart';
 
@@ -221,6 +221,68 @@ final class BullWalletSetupScene extends BullSetupScene {
   int get hashCode => Object.hash(_fields, Object.hashAll(accounts));
 }
 
+/// The kind of Exchange order an [BullExchangeScene] draws.
+enum BullExchangeKind { buy, sell, pay, orderSwap }
+
+/// The wallet network at the crypto end of an Exchange order.
+enum BullExchangeWallet { bitcoin, liquid, lightning, ark }
+
+/// The stretch of an Exchange order a status belongs to: the user's payin to
+/// Bull, Bull's own processing, or the payout from Bull.
+enum BullExchangeLeg { payin, seal, payout }
+
+/// What an Exchange order scene draws, besides its steps: the order kind, the
+/// wallet at its crypto end and the stretch each status belongs to.
+///
+/// [wallet] is null for a payment with no crypto end (fiat balance to
+/// recipient). [fiatBalance] is false when the fiat end is a bank rather than
+/// the user's fiat balance.
+final class BullExchangeScene {
+  final BullExchangeKind kind;
+  final BullExchangeWallet? wallet;
+  final List<BullExchangeLeg> legs;
+  final bool fiatBalance;
+
+  /// Statuses that mean a transaction is on the network and waits for a
+  /// block. They light their leg orange, and still light it once a later
+  /// status failed.
+  final Set<int> broadcastSteps;
+
+  BullExchangeScene({
+    required this.kind,
+    required this.wallet,
+    required List<BullExchangeLeg> legs,
+    this.fiatBalance = true,
+    Set<int> broadcastSteps = const {},
+  }) : legs = List.unmodifiable(legs),
+       broadcastSteps = Set.unmodifiable(broadcastSteps),
+       assert(legs.isNotEmpty),
+       assert(
+         wallet != null ||
+             kind == BullExchangeKind.pay ||
+             kind == BullExchangeKind.sell,
+         'Only a payment can have no crypto end.',
+       );
+
+  @override
+  bool operator ==(Object other) =>
+      other is BullExchangeScene &&
+      other.kind == kind &&
+      other.wallet == wallet &&
+      other.fiatBalance == fiatBalance &&
+      setEquals(other.broadcastSteps, broadcastSteps) &&
+      listEquals(other.legs, legs);
+
+  @override
+  int get hashCode => Object.hash(
+    kind,
+    wallet,
+    fiatBalance,
+    Object.hashAll(legs),
+    Object.hashAllUnordered(broadcastSteps),
+  );
+}
+
 /// Which way the value travels relative to this device.
 ///
 /// Outgoing scenes move away from the user (up and out); incoming scenes play
@@ -255,6 +317,10 @@ final class BullPaymentProgress {
   final int completed;
   final BullSetupScene? setup;
 
+  /// What an Exchange order scene draws; required by (and only by) the
+  /// exchange network. One leg per step.
+  final BullExchangeScene? exchange;
+
   /// How the current status reads.
   final BullPaymentStepState currentState;
 
@@ -282,6 +348,7 @@ final class BullPaymentProgress {
     required List<String> steps,
     required this.completed,
     this.setup,
+    this.exchange,
     this.currentState = BullPaymentStepState.active,
     this.failedAt,
     this.skippedAt,
@@ -292,6 +359,10 @@ final class BullPaymentProgress {
        assert(steps.isNotEmpty),
        assert(sentStep == null || (sentStep >= 0 && sentStep < steps.length)),
        assert(completed >= 0 && completed <= steps.length),
+       assert(
+         exchange == null || exchange.legs.length == steps.length,
+         'An exchange scene has one leg per step.',
+       ),
        assert(failedAt == null || (failedAt >= 0 && failedAt < steps.length)),
        assert(
          skippedAt == null || (skippedAt >= 0 && skippedAt < steps.length),
@@ -325,6 +396,7 @@ final class BullPaymentProgress {
   bool operator ==(Object other) =>
       other is BullPaymentProgress &&
       other.setup == setup &&
+      other.exchange == exchange &&
       other.completed == completed &&
       other.currentState == currentState &&
       other.failedAt == failedAt &&
@@ -337,6 +409,7 @@ final class BullPaymentProgress {
   @override
   int get hashCode => Object.hash(
     setup,
+    exchange,
     completed,
     currentState,
     failedAt,

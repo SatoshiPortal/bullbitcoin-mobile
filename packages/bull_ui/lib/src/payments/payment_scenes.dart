@@ -6,6 +6,7 @@ import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
 import 'payment_node_layout.dart';
 
+part 'exchange_scene.dart';
 part 'recoverbull_onion_scene.dart';
 
 /// The diagram played for a payment. [boltz] stages a swap through Boltz
@@ -13,6 +14,9 @@ part 'recoverbull_onion_scene.dart';
 ///
 /// [arkExit] draws an Ark unilateral exit: the round tree unrolls to the
 /// chain, a timelock runs, then the claim lands on the base line.
+///
+/// [exchange] draws an Exchange order (Buy, Sell, Pay or order swap) through
+/// Bull; it takes a [BullExchangeScene] in its progress.
 enum BullPaymentNetwork {
   bitcoin,
   lightning,
@@ -21,6 +25,7 @@ enum BullPaymentNetwork {
   boltz,
   payjoin,
   arkExit,
+  exchange,
   appSetup,
   walletSetup;
 
@@ -146,10 +151,14 @@ class PaymentSceneText {
   final String tag;
   final List<String> steps;
 
+  /// Captions of the two ends of an Exchange order scene, source first.
+  final List<String> ends;
+
   const PaymentSceneText({
     this.descriptor = '',
     this.tag = '',
     this.steps = const [],
+    this.ends = const [],
   });
 
   /// Resolves the descriptor and the status tag: a caller [descriptor]
@@ -165,6 +174,7 @@ class PaymentSceneText {
     String? statusTag,
     String? descriptor,
     List<String> steps = const [],
+    BullExchangeScene? exchange,
   }) {
     final incoming = direction == BullPaymentDirection.incoming;
     final exiting = network == BullPaymentNetwork.arkExit;
@@ -201,6 +211,7 @@ class PaymentSceneText {
               BullPaymentNetwork.arkExit => l10n.paymentNetworkArkExit,
               BullPaymentNetwork.boltz => l10n.paymentNetworkBoltz,
               BullPaymentNetwork.payjoin => l10n.paymentNetworkPayjoin,
+              BullPaymentNetwork.exchange => l10n.paymentNetworkExchange,
             },
       tag: network.isSetup
           ? ''
@@ -208,6 +219,7 @@ class PaymentSceneText {
           ? fallback
           : statusTag,
       steps: steps,
+      ends: exchange == null ? const [] : _exchangeCaptions(l10n, exchange),
     );
   }
 
@@ -218,10 +230,14 @@ class PaymentSceneText {
       other.tag == tag &&
       other.steps.length == steps.length &&
       [for (var i = 0; i < steps.length; i++) steps[i] == other.steps[i]]
+          .every((same) => same) &&
+      other.ends.length == ends.length &&
+      [for (var i = 0; i < ends.length; i++) ends[i] == other.ends[i]]
           .every((same) => same);
 
   @override
-  int get hashCode => Object.hash(descriptor, tag, Object.hashAll(steps));
+  int get hashCode =>
+      Object.hash(descriptor, tag, Object.hashAll(steps), Object.hashAll(ends));
 }
 
 /// Set while painting the still (reduced-motion) pose: no travelling comets or
@@ -250,6 +266,8 @@ class PaymentScenes {
     double? currentFraction,
     BullSetupScene? setup,
     BullSetupScene? previousSetup,
+    BullExchangeScene? exchange,
+    Image? exchangeMark,
     PaymentSceneText text = const PaymentSceneText(),
     bool reduced = false,
     bool framed = false,
@@ -384,6 +402,20 @@ class PaymentScenes {
         _boltz(canvas, phase, elapsed, time, gx, palette, steps, incoming);
       case BullPaymentNetwork.payjoin:
         _payjoin(canvas, phase, elapsed, time, gx, palette, steps, incoming);
+      case BullPaymentNetwork.exchange:
+        _exchange(
+          canvas,
+          phase,
+          elapsed,
+          time,
+          gx,
+          palette,
+          steps,
+          incoming,
+          exchange,
+          text.ends,
+          exchangeMark,
+        );
       case BullPaymentNetwork.arkExit:
         _arkExit(
           canvas,

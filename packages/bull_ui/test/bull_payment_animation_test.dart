@@ -53,6 +53,23 @@ BullSetupScene? setupDetails(BullPaymentNetwork network) => switch (network) {
   _ => null,
 };
 
+/// The exchange network draws an order scene with one leg per step.
+BullExchangeScene? exchangeDetails(BullPaymentNetwork network, int steps) =>
+    network == BullPaymentNetwork.exchange
+    ? BullExchangeScene(
+        kind: BullExchangeKind.sell,
+        wallet: BullExchangeWallet.bitcoin,
+        legs: [
+          for (var i = 0; i < steps; i++)
+            i == 0
+                ? BullExchangeLeg.payin
+                : i == steps - 1
+                ? BullExchangeLeg.payout
+                : BullExchangeLeg.seal,
+        ],
+      )
+    : null;
+
 void main() {
   const paymentPalette = PaymentAnimationPalette.standard;
   const payjoinSteps = ['Requested', 'Proposed', 'Broadcasted', 'Confirmed'];
@@ -311,6 +328,12 @@ void main() {
                         steps: const ['Setup'],
                         completed: 0,
                         setup: setupDetails(network),
+                      )
+                    : network == BullPaymentNetwork.exchange
+                    ? BullPaymentProgress(
+                        steps: const ['Order'],
+                        completed: 0,
+                        exchange: exchangeDetails(network, 1),
                       )
                     : null,
                 phase: phase,
@@ -610,6 +633,7 @@ void main() {
                       progress: BullPaymentProgress(
                         steps: labels.take(nodes).toList(),
                         setup: setupDetails(network),
+                        exchange: exchangeDetails(network, nodes),
                         completed: completed,
                         failedAt: phase == BullPaymentPhase.failed
                             ? completed.clamp(0, nodes - 1)
@@ -645,6 +669,7 @@ void main() {
                 progress: BullPaymentProgress(
                   steps: labels.take(nodes).toList(),
                   setup: setupDetails(network),
+                  exchange: exchangeDetails(network, nodes),
                   completed: 1,
                   skippedAt: 1,
                 ),

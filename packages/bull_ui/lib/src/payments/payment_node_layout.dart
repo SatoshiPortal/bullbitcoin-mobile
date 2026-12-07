@@ -677,6 +677,24 @@ PaymentNodeLayout layoutBitcoin({
   strokes: const [],
 );
 
+// ------------------------------------------------------------- Exchange
+
+/// Centre line of the Exchange order diagram: two end tiles and the Bull seal
+/// between them, on the right of the frame.
+const exchangeCenterX = 226.0;
+
+/// The step column on the left; the tiles, the seal and their captions take
+/// the right of the frame.
+PaymentNodeLayout layoutExchange({
+  required int count,
+  required List<String> labels,
+}) => _column(
+  rows: paymentColumnRows(count),
+  labels: labels,
+  obstacles: const [Rect.fromLTRB(150, 176, 302, 464)],
+  strokes: const [],
+);
+
 // --------------------------------------------------------------- Liquid
 
 const liquidGauge = Rect.fromLTRB(160, 190, 290, 450);
