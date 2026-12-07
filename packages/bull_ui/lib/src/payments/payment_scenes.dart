@@ -595,7 +595,10 @@ void _chrome(
     grid.moveTo(0, y + .5);
     grid.lineTo(336, y + .5);
   }
-  c.drawPath(grid, _stroke(_alpha(p.foreground, .045), 1));
+  c.save();
+  c.clipRect(const Rect.fromLTRB(22, 170, 314, 470));
+  c.drawPath(grid, _stroke(p.grid, 1));
+  c.restore();
   final left = framed ? 22.0 : 34.0;
   final right = 336 - left;
   final corners = [
