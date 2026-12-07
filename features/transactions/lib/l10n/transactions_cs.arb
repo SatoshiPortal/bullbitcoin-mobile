@@ -727,5 +727,8 @@
   "transactionPayjoinOriginalUnavailable": "Původní transakce již není k dispozici k odeslání.",
   "transactionLabelLimitReached": "Můžete mít nejvýše 10 štítků.",
   "copiedToClipboard": "Zkopírováno do schránky",
-  "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst."
+  "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst.",
+  "paymentTitleBuy": "Koupit",
+  "paymentTitleSell": "Prodej",
+  "paymentTitlePay": "Platba"
 }

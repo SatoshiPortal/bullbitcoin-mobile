@@ -223,5 +223,8 @@
   "transactionPayjoinOriginalUnavailable": "A transação original já não está disponível para transmissão.",
   "transactionLabelLimitReached": "Pode ter no máximo 10 etiquetas.",
   "copiedToClipboard": "Copiado para a área de transferência",
-  "transactionListExchangeOrdersUnavailable": "Não foi possível carregar as ordens da exchange."
+  "transactionListExchangeOrdersUnavailable": "Não foi possível carregar as ordens da exchange.",
+  "paymentTitleBuy": "Comprar",
+  "paymentTitleSell": "Venda",
+  "paymentTitlePay": "Pagar"
 }

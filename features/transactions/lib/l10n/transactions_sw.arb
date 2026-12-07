@@ -220,5 +220,8 @@
   "transactionPayjoinOriginalUnavailable": "Muamala asili haupatikani tena kwa kutangazwa.",
   "transactionLabelLimitReached": "Unaweza kuwa na lebo 10 pekee.",
   "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
-  "transactionListExchangeOrdersUnavailable": "Imeshindwa kupakia oda za exchange."
+  "transactionListExchangeOrdersUnavailable": "Imeshindwa kupakia oda za exchange.",
+  "paymentTitleBuy": "Nunua",
+  "paymentTitleSell": "Uza",
+  "paymentTitlePay": "Lipa"
 }

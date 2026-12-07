@@ -727,5 +727,7 @@
   "transactionPayjoinOriginalUnavailable": "لم تعد المعاملة الأصلية متاحة للبث.",
   "transactionLabelLimitReached": "يمكنك إضافة 10 تسميات كحد أقصى.",
   "copiedToClipboard": "تم النسخ إلى الحافظة",
-  "transactionListExchangeOrdersUnavailable": "تعذّر تحميل أوامر البورصة."
+  "transactionListExchangeOrdersUnavailable": "تعذّر تحميل أوامر البورصة.",
+  "paymentTitleBuy": "اشتري",
+  "paymentTitlePay": "دفع"
 }

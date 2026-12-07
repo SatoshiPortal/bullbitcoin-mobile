@@ -223,5 +223,8 @@
   "transactionPayjoinOriginalUnavailable": "Початкова транзакція більше недоступна для публікації.",
   "transactionLabelLimitReached": "Ви можете мати щонайбільше 10 міток.",
   "copiedToClipboard": "Скопійовано в буфер обміну",
-  "transactionListExchangeOrdersUnavailable": "Не вдалося завантажити ордери біржі."
+  "transactionListExchangeOrdersUnavailable": "Не вдалося завантажити ордери біржі.",
+  "paymentTitleBuy": "Купити",
+  "paymentTitleSell": "Продати",
+  "paymentTitlePay": "Оплата"
 }

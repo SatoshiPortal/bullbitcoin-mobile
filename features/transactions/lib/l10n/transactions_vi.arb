@@ -220,5 +220,8 @@
   "transactionPayjoinOriginalUnavailable": "Giao dịch gốc không còn khả dụng để phát sóng.",
   "transactionLabelLimitReached": "Bạn chỉ có thể có tối đa 10 nhãn.",
   "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
-  "transactionListExchangeOrdersUnavailable": "Không thể tải lệnh của sàn giao dịch."
+  "transactionListExchangeOrdersUnavailable": "Không thể tải lệnh của sàn giao dịch.",
+  "paymentTitleBuy": "Mua",
+  "paymentTitleSell": "Bán",
+  "paymentTitlePay": "Thanh toán"
 }

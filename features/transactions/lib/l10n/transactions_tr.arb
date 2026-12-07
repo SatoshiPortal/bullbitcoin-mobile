@@ -727,5 +727,6 @@
   "transactionPayjoinOriginalUnavailable": "Orijinal işlem artık yayınlanmak üzere mevcut değil.",
   "transactionLabelLimitReached": "En fazla 10 etiketiniz olabilir.",
   "copiedToClipboard": "Panoya kopyalandı",
-  "transactionListExchangeOrdersUnavailable": "Borsa emirleri yüklenemedi."
+  "transactionListExchangeOrdersUnavailable": "Borsa emirleri yüklenemedi.",
+  "paymentTitlePay": "Öde"
 }
