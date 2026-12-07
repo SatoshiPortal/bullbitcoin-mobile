@@ -598,5 +598,6 @@
   "recoverbullDiscardPendingBackup": "Откажи и започни отначало",
   "recoverbullRecoveryIncompleteTitle": "Портфейлите още не са създадени",
   "recoverbullRecoveryIncompleteDescription": "Резервното копие е импортирано, но портфейлите не можаха да бъдат създадени. Опитайте отново, за да завършите възстановяването.",
-  "recoverbullServerStep": "Сървър"
+  "recoverbullServerStep": "Сървър",
+  "recoverbullVaultKey": "Vault key"
 }

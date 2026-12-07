@@ -280,5 +280,6 @@
   "recoverbullDiscardPendingBackup": "Hylkää ja aloita alusta",
   "recoverbullRecoveryIncompleteTitle": "Lompakoita ei ole vielä luotu",
   "recoverbullRecoveryIncompleteDescription": "Varmuuskopio tuotiin, mutta sen lompakoita ei voitu luoda. Yritä uudelleen palautuksen viimeistelemiseksi.",
-  "recoverbullServerStep": "Palvelin"
+  "recoverbullServerStep": "Palvelin",
+  "recoverbullVaultKey": "Vault key"
 }

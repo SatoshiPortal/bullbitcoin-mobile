@@ -282,5 +282,6 @@
   "recoverbullDiscardPendingBackup": "Verwerfen und neu beginnen",
   "recoverbullRecoveryIncompleteTitle": "Wallets noch nicht erstellt",
   "recoverbullRecoveryIncompleteDescription": "Dein Backup wurde importiert, aber seine Wallets konnten nicht erstellt werden. Versuche es erneut, um die Wiederherstellung abzuschließen.",
-  "recoverbullServerStep": "Server"
+  "recoverbullServerStep": "Server",
+  "recoverbullVaultKey": "Vault key"
 }

@@ -280,5 +280,6 @@
   "recoverbullDiscardPendingBackup": "Descartar e recomeçar",
   "recoverbullRecoveryIncompleteTitle": "Carteiras ainda não criadas",
   "recoverbullRecoveryIncompleteDescription": "A sua cópia de segurança foi importada, mas não foi possível criar as carteiras. Tente novamente para concluir a recuperação.",
-  "recoverbullServerStep": "Servidor"
+  "recoverbullServerStep": "Servidor",
+  "recoverbullVaultKey": "Vault key"
 }

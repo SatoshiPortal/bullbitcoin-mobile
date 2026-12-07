@@ -610,5 +610,6 @@
   "recoverbullDiscardPendingBackup": "کنار گذاشتن و شروع دوباره",
   "recoverbullRecoveryIncompleteTitle": "کیف‌پول‌ها هنوز ساخته نشده‌اند",
   "recoverbullRecoveryIncompleteDescription": "پشتیبان شما وارد شد، اما کیف‌پول‌های آن ساخته نشد. برای تکمیل بازیابی دوباره تلاش کنید.",
-  "recoverbullServerStep": "سرور"
+  "recoverbullServerStep": "سرور",
+  "recoverbullVaultKey": "Vault key"
 }

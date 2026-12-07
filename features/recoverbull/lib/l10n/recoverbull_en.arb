@@ -955,5 +955,7 @@
   "recoverbullServerStep": "Server",
   "@recoverbullServerStep": {
     "description": "Short server stage label in the RecoverBull connection scene. The screen already names RecoverBull."
-  }
+  },
+  "recoverbullVaultKey": "Vault key",
+  "@recoverbullVaultKey": {"description": "Short label of the connection screen bar button that enters a vault key instead of reaching the key server"}
 }

@@ -610,5 +610,6 @@
   "recoverbullDiscardPendingBackup": "تجاهل والبدء من جديد",
   "recoverbullRecoveryIncompleteTitle": "لم يتم إنشاء المحافظ بعد",
   "recoverbullRecoveryIncompleteDescription": "تم استيراد نسختك الاحتياطية، لكن تعذّر إنشاء محافظها. أعد المحاولة لإكمال الاسترداد.",
-  "recoverbullServerStep": "خادم"
+  "recoverbullServerStep": "خادم",
+  "recoverbullVaultKey": "Vault key"
 }

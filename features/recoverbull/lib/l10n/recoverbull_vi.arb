@@ -175,5 +175,6 @@
   "recoverbullDiscardPendingBackup": "Hủy và bắt đầu lại",
   "recoverbullRecoveryIncompleteTitle": "Chưa tạo ví",
   "recoverbullRecoveryIncompleteDescription": "Bản sao lưu đã được nhập, nhưng không thể tạo ví. Hãy thử lại để hoàn tất khôi phục.",
-  "recoverbullServerStep": "Máy chủ"
+  "recoverbullServerStep": "Máy chủ",
+  "recoverbullVaultKey": "Vault key"
 }

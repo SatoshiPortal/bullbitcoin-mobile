@@ -358,5 +358,6 @@
   "recoverbullRecoveryIncompleteDescription": "Votre sauvegarde a été importée, mais ses portefeuilles n’ont pas pu être créés. Réessayez pour terminer la récupération.",
   "recoverbullScrambleKeypadHint": "Mélanger les chiffres à chaque appui",
   "torTitle": "Tor",
-  "recoverbullServerStep": "Serveur"
+  "recoverbullServerStep": "Serveur",
+  "recoverbullVaultKey": "Clé de coffre"
 }

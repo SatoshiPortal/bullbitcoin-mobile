@@ -280,5 +280,6 @@
   "recoverbullDiscardPendingBackup": "放弃并重新开始",
   "recoverbullRecoveryIncompleteTitle": "钱包尚未创建",
   "recoverbullRecoveryIncompleteDescription": "备份已导入，但无法创建其钱包。请重试以完成恢复。",
-  "recoverbullServerStep": "服务器"
+  "recoverbullServerStep": "服务器",
+  "recoverbullVaultKey": "Vault key"
 }

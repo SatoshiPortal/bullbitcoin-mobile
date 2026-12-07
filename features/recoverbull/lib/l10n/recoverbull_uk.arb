@@ -280,5 +280,6 @@
   "recoverbullDiscardPendingBackup": "Скасувати й почати знову",
   "recoverbullRecoveryIncompleteTitle": "Гаманці ще не створено",
   "recoverbullRecoveryIncompleteDescription": "Резервну копію імпортовано, але гаманці створити не вдалося. Повторіть, щоб завершити відновлення.",
-  "recoverbullServerStep": "Сервер"
+  "recoverbullServerStep": "Сервер",
+  "recoverbullVaultKey": "Vault key"
 }
