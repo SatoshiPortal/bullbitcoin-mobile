@@ -39,3 +39,27 @@ final class ElectrumTorSessionAdapter implements ElectrumTorSessionPort {
     return ElectrumTorRoute(session.endpoint, session.close);
   }
 }
+
+/// No backend or provider is reachable in this mode. Refuse rather than
+/// letting a Tor-only configuration fall through to the normal socket path.
+final class RefusingElectrumTorSessionAdapter
+    implements ElectrumTorSessionPort {
+  const RefusingElectrumTorSessionAdapter();
+
+  @override
+  Future<ElectrumTorRoute?> open({
+    required ElectrumServerNetwork network,
+    required String serverUrl,
+    required bool isCustom,
+    required bool externalProxyEnabled,
+    required int externalProxyPort,
+  }) async {
+    if (ElectrumServerUrl(serverUrl).isOnion) {
+      throw OnionServerWithoutTorException(serverUrl);
+    }
+    if (externalProxyEnabled) {
+      throw ClearnetServerWithoutConfiguredTorException(serverUrl);
+    }
+    return null;
+  }
+}

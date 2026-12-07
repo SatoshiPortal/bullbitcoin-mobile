@@ -10,9 +10,7 @@ environment:
 
 dependencies:
   legacy_storage:
-  bull_tor:
   electrum:
-  get_it: ^9.1.1
   notifications:
   path: ^1.9.1
   path_provider: ^2.1.5

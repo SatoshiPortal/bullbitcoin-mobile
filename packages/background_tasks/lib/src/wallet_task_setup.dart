@@ -14,9 +14,6 @@ import 'package:notifications/notifications.dart';
 import 'wallet_payment_observer.dart';
 
 import 'package:bull_logger/bull_logger.dart';
-import 'package:bull_tor/tor.dart';
-import 'package:bull_tor/tor_adapter.dart';
-import 'package:get_it/get_it.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:primitives/primitives.dart';
@@ -92,23 +89,12 @@ Future<BackgroundTaskHandler> setupBackgroundWalletTask(
     (value) => value,
     (failure) => throw Exception('Preferences read failed'),
   );
-  final torLocator = GetIt.asNewInstance();
-  resources.onClose(torLocator.reset);
-  await TorLocator.registerDatasources(torLocator);
-  TorLocator.registerRepositories(
-    torLocator,
-    initialMode: preferences.torTransportMode,
-    lastSuccessfulTransport: preferences.lastSuccessfulTorTransport,
-  );
-  TorLocator.registerUsecases(torLocator);
-  final tor = torLocator<Tor>();
-  resources.onClose(tor.dispose);
   final support = await getApplicationSupportDirectory();
   final opened = await Electrum.open(
     file: File(p.join(support.path, 'databases', 'electrum.sqlite')),
     admission: admission,
     readPreferences: settings.readConnectionPreferences,
-    tor: () => tor,
+    tor: null,
   );
   if (opened case Err()) {
     return () async => const BackgroundTaskExecutionResult.retry();
