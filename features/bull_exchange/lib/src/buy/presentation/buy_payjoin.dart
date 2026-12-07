@@ -1,4 +1,3 @@
-import 'package:bull_exchange/src/buy/domain/buy_payjoin_window.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:clock/clock.dart';

@@ -18,6 +18,7 @@ export 'src/domain/entities/limit_order.dart';
 export 'src/domain/entities/limit_order_draft.dart';
 export 'src/domain/entities/limit_order_rate.dart';
 export 'src/domain/entities/notification_message.dart';
+export 'src/domain/entities/buy_payjoin_window.dart';
 export 'src/domain/entities/order.dart';
 export 'src/domain/entities/order_stats.dart';
 export 'src/domain/entities/sepa_payment_processor.dart';

@@ -1,4 +1,4 @@
-import 'package:exchange/exchange.dart';
+import 'order.dart';
 
 /// How long a payjoin can still settle a buy order's payout.
 ///
