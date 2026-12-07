@@ -49,6 +49,10 @@ workspace:
   # lockfile resolves it; the app NEVER lists bull_ui_catalogue as a
   # dependency, so it is not compiled into the APK (zero build impact).
   - packages/bull_ui_catalogue
+  # Dev-only app atlas. Same contract as the catalogue: listed here only so the
+  # shared workspace lockfile resolves it; the app NEVER lists atlas as a
+  # dependency, so it is not compiled into the APK (zero build impact).
+  - packages/atlas
   - packages/primitives
   - packages/file_system
   - packages/google_drive

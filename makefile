@@ -1,4 +1,4 @@
-.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas-check atlas-registry atlas-run rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
+.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas-check atlas-registry atlas-run atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
 
 fvm-check:
 	@echo "🔍 Checking FVM"
@@ -124,26 +124,40 @@ workspace-graph:
 workspace-graph-check:
 	@fvm dart tools/workspace_graph.dart --check
 
-# The app atlas manifest (atlas/manifest.yaml) must list every GoRoute and
-# ShellRoute constructor under lib/ and features/, and no entry the code no
-# longer declares. atlas/README.md explains the fields and the workflow.
+# The app atlas manifest (packages/atlas/manifest.yaml) must list every GoRoute
+# and ShellRoute constructor of the app under lib/ and features/, and no entry
+# the code no longer declares; packages/ is never scanned.
+# packages/atlas/README.md explains the fields and the workflow. `dart <file>`
+# on purpose: `dart run` would run the app's native build hooks.
 atlas-check:
 	@echo "🗺️  Route atlas manifest should match the go_router table"
-	@fvm dart run tools/atlas/check_routes.dart
+	@fvm dart packages/atlas/tool/check_routes.dart
 
 # The dev viewer compiles a committed Dart registry instead of parsing YAML, so
 # the manifest stays the only source of truth. Run this after editing
-# atlas/manifest.yaml and commit lib/atlas/atlas_entries.g.dart with it;
-# test/architecture/atlas_registry_test.dart fails on a stale registry.
+# packages/atlas/manifest.yaml and commit packages/atlas/lib/atlas_entries.g.dart
+# with it; packages/atlas/test/atlas_registry_test.dart fails on a stale
+# registry.
 atlas-registry:
-	@echo "🗺️  Regenerating the atlas registry from atlas/manifest.yaml"
-	@fvm dart run tools/atlas/generate_registry.dart
+	@echo "🗺️  Regenerating the atlas registry from packages/atlas/manifest.yaml"
+	@fvm dart packages/atlas/tool/generate_registry.dart
 
 # The dev-only app atlas: every routing-table entry in a 390x844 frame. No app
-# bootstrap, no locator, no native wallet. atlas/README.md explains the viewer.
+# bootstrap, no locator, no native wallet. The package is its own Flutter root,
+# so the run happens from packages/atlas; packages/atlas/README.md explains the
+# viewer.
 atlas-run:
 	@echo "🗺️  Launching the app atlas (dev-only, no app bootstrap)"
-	@fvm flutter run -t lib/main_atlas.dart
+	@cd packages/atlas && fvm flutter run -d linux
+
+# The atlas tests guard cross-package state that the app's own unit tests do
+# not: the manifest against the app routing table, the committed registry
+# against the manifest, the viewer against its fixtures. `make unit-test`
+# covers this member in a full run; CI also runs it here on every PR because
+# the impacted selection only picks packages/atlas when it is itself changed.
+atlas-test:
+	@echo "🗺️  Route atlas tests (manifest, registry, viewer)"
+	@cd packages/atlas && fvm flutter test
 
 checks: app-icons-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
 
