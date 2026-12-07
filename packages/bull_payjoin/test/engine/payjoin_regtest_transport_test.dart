@@ -10,6 +10,20 @@ import 'package:test/test.dart';
 
 import '../support/regtest_transport_fixture.dart';
 
+// Keep the fixture's logical origins and TLS names, but reserve physical
+// sockets with ephemeral ports so a running local stack cannot claim them.
+Future<ConnectionTask<Socket>> _connectToTestPort(
+  RegtestTlsFixture fixture,
+  String host,
+  int port, {
+  required int logicalPort,
+  required int physicalPort,
+}) {
+  expect(host, fixture.host);
+  expect(port, logicalPort);
+  return Socket.startConnect(host, physicalPort);
+}
+
 void main() {
   late RegtestTlsFixture fixture;
   setUpAll(() async {
@@ -63,13 +77,24 @@ void main() {
         () async {
           final directory = await HttpServer.bindSecure(
             fixture.host,
-            reverse ? 8041 : 8040,
+            0,
             fixture.serverContext,
           );
-          final relay = await TestConnectRelay.start(fixture, reverse: reverse);
+          final relay = await TestConnectRelay.start(
+            fixture,
+            directoryPort: directory.port,
+            reverse: reverse,
+          );
           final transport = PayjoinRegtestTransport(
             profile: fixture.profile,
             environment: NetworkEnv.regtest,
+            startConnect: (host, port) => _connectToTestPort(
+              fixture,
+              host,
+              port,
+              logicalPort: reverse ? 8040 : 8041,
+              physicalPort: relay.server.port,
+            ),
           );
           var fragments = 0;
           var stopped = false;
@@ -149,7 +174,7 @@ void main() {
 
   test('closing after TCP prevents the next TLS step', () async {
     var tlsCalls = 0;
-    final server = await ServerSocket.bind(fixture.host, 8040);
+    final server = await ServerSocket.bind(fixture.host, 0);
     final closed = Completer<void>();
     final peers = <Socket>[];
     server.listen((peer) {
@@ -166,7 +191,13 @@ void main() {
       profile: fixture.profile,
       environment: NetworkEnv.regtest,
       startConnect: (host, port) async {
-        final task = await Socket.startConnect(host, port);
+        final task = await _connectToTestPort(
+          fixture,
+          host,
+          port,
+          logicalPort: 8040,
+          physicalPort: server.port,
+        );
         return ConnectionTask.fromSocket(
           task.socket.then((socket) {
             unawaited(transport.close());
@@ -198,15 +229,25 @@ void main() {
   });
 
   test('close joins actual inner TLS beyond its discovery deadline', () async {
-    final server = await ServerSocket.bind(fixture.host, 8040);
+    final server = await ServerSocket.bind(fixture.host, 0);
     final peers = <Socket>[];
     server.listen(peers.add);
-    final relay = await TestConnectRelay.start(fixture);
+    final relay = await TestConnectRelay.start(
+      fixture,
+      directoryPort: server.port,
+    );
     final started = Completer<void>();
     var calls = 0;
     final transport = PayjoinRegtestTransport(
       profile: fixture.profile,
       environment: NetworkEnv.regtest,
+      startConnect: (host, port) => _connectToTestPort(
+        fixture,
+        host,
+        port,
+        logicalPort: 8041,
+        physicalPort: relay.server.port,
+      ),
       secure: (socket, host, context) {
         final future = SecureSocket.secure(
           socket,
