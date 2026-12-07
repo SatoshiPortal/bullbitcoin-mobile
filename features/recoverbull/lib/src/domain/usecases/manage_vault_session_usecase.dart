@@ -26,6 +26,8 @@ final class ManageVaultSessionUsecase {
   KeyServerRepository? _server;
   BackupSettings? _settings;
   Completer<void>? _active;
+  // Whether _active is a connect, the only run Snowflake may supersede.
+  bool _activeIsConnect = false;
   final Set<Completer<void>> _pending = {};
   // Bumped by a superseding connect; an older run then abandons its work.
   int _epoch = 0;
@@ -64,6 +66,7 @@ final class ManageVaultSessionUsecase {
     restartTor: restartTor || viaSnowflake,
     viaSnowflake: viaSnowflake,
     supersede: viaSnowflake,
+    isConnect: true,
   );
 
   Future<Result<VaultCompletion, RecoverBullFailure>> create({
@@ -194,15 +197,19 @@ final class ManageVaultSessionUsecase {
     bool restartTor = false,
     bool viaSnowflake = false,
     bool supersede = false,
+    bool isConnect = false,
   }) async {
     if (_closed) return const Err(VaultCancelledFailure());
-    if (_active != null && !supersede) {
+    // A supersede only replaces a connect; creating, verifying or revealing
+    // is never abandoned by it.
+    if (_active != null && !(supersede && _activeIsConnect)) {
       return const Err(VaultContextChangedFailure());
     }
     final mine = supersede ? ++_epoch : _epoch;
     bool stale() => mine != _epoch;
     final active = Completer<void>();
     _active = active;
+    _activeIsConnect = isConnect;
     _pending.add(active);
     try {
       final BackupSettings settings;

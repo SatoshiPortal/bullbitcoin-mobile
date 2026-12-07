@@ -121,6 +121,38 @@ void main() {
         },
       );
     }
+
+    test('does not supersede an operation that is not a connect', () async {
+      final verifying = flow.verificationKey(
+        vault: EncryptedVault(
+          id: '11' * 32,
+          salt: '22' * 16,
+          ciphertext: List.filled(64, 0),
+          createdAt: DateTime.utc(2026),
+        ),
+        password: 'test password',
+      );
+      await pumpEventQueue();
+      expect(gated.opens, hasLength(1));
+
+      final result = await flow.connect(viaSnowflake: true);
+
+      expect(result, isA<Err<void, RecoverBullFailure>>());
+      expect(
+        (result as Err<void, RecoverBullFailure>).failure,
+        isA<VaultContextChangedFailure>(),
+      );
+      expect(
+        gated.opens,
+        hasLength(1),
+        reason: 'the operation was not touched',
+      );
+      final closing = flow.close();
+      gated.complete(0);
+      await closing;
+      await verifying;
+      expect(gated.servers.single.closes, 1);
+    });
   });
 }
 
