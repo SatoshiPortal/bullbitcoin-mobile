@@ -224,5 +224,6 @@
   "transactionLabelLimitReached": "最多只能添加 10 个标签。",
   "copiedToClipboard": "已复制到剪贴板",
   "transactionListExchangeOrdersUnavailable": "无法加载交易所订单。",
+  "transactionBuyPayoutFailed": "交易所无法完成这笔付款。请打开订单详情或联系客服。",
   "paymentTitlePay": "支付"
 }

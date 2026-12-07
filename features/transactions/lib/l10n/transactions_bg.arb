@@ -674,6 +674,7 @@
   "transactionLabelLimitReached": "Можете да имате най-много 10 етикета.",
   "copiedToClipboard": "Копирано в клипборда",
   "transactionListExchangeOrdersUnavailable": "Поръчките от борсата не можаха да бъдат заредени.",
+  "transactionBuyPayoutFailed": "Борсата не успя да завърши това плащане. Отворете детайлите на поръчката или се свържете с поддръжката.",
   "paymentTitleBuy": "Купи",
   "paymentTitleSell": "Продай",
   "paymentTitlePay": "Плащане"

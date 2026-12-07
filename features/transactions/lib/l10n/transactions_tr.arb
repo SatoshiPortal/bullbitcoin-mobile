@@ -728,5 +728,6 @@
   "transactionLabelLimitReached": "En fazla 10 etiketiniz olabilir.",
   "copiedToClipboard": "Panoya kopyalandı",
   "transactionListExchangeOrdersUnavailable": "Borsa emirleri yüklenemedi.",
+  "transactionBuyPayoutFailed": "Borsa bu ödemeyi tamamlayamadı. Emir ayrıntılarını açın veya destekle iletişime geçin.",
   "paymentTitlePay": "Öde"
 }

@@ -728,6 +728,7 @@
   "transactionLabelLimitReached": "Můžete mít nejvýše 10 štítků.",
   "copiedToClipboard": "Zkopírováno do schránky",
   "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst.",
+  "transactionBuyPayoutFailed": "Burza tuto výplatu nemohla dokončit. Otevřete detail objednávky nebo kontaktujte podporu.",
   "paymentTitleBuy": "Koupit",
   "paymentTitleSell": "Prodej",
   "paymentTitlePay": "Platba"

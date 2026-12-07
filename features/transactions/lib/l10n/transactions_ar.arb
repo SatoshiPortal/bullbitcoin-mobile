@@ -728,6 +728,7 @@
   "transactionLabelLimitReached": "يمكنك إضافة 10 تسميات كحد أقصى.",
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "transactionListExchangeOrdersUnavailable": "تعذّر تحميل أوامر البورصة.",
+  "transactionBuyPayoutFailed": "لم تتمكن المنصة من إتمام هذا الدفع. افتح تفاصيل الطلب أو تواصل مع الدعم.",
   "paymentTitleBuy": "اشتري",
   "paymentTitlePay": "دفع"
 }

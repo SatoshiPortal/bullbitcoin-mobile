@@ -221,6 +221,7 @@
   "transactionLabelLimitReached": "Unaweza kuwa na lebo 10 pekee.",
   "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
   "transactionListExchangeOrdersUnavailable": "Imeshindwa kupakia oda za exchange.",
+  "transactionBuyPayoutFailed": "Soko halikuweza kukamilisha malipo haya. Fungua maelezo ya agizo au wasiliana na usaidizi.",
   "paymentTitleBuy": "Nunua",
   "paymentTitleSell": "Uza",
   "paymentTitlePay": "Lipa"

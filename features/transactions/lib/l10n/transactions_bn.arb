@@ -753,6 +753,7 @@
   "transactionLabelLimitReached": "আপনি সর্বাধিক ১০টি লেবেল রাখতে পারেন।",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
   "transactionListExchangeOrdersUnavailable": "এক্সচেঞ্জের অর্ডার লোড করা যায়নি।",
+  "transactionBuyPayoutFailed": "এক্সচেঞ্জ এই পেমেন্ট সম্পূর্ণ করতে পারেনি। অর্ডারের বিবরণ খুলুন বা সাপোর্টে যোগাযোগ করুন।",
   "paymentTitleBuy": "ক্রয়",
   "paymentTitleSell": "বিক্রি",
   "paymentTitlePay": "পরিশোধ"

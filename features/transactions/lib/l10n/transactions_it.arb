@@ -236,6 +236,10 @@
   "receivePayjoinFallbackCompleted": "Ricevuto senza Payjoin",
   "receivePayjoinExpiredNoPayment": "Il tempo per il Payjoin è scaduto e non è arrivato alcun pagamento.",
   "receivePayjoinFallbackCompletedSubtext": "Questa volta non è stato possibile completare un Payjoin, quindi il pagamento è stato ricevuto come transazione normale.",
+  "transactionBuyPayjoinInProgress": "Payjoin in corso",
+  "transactionBuyPayjoinSucceeded": "Payjoin riuscito",
+  "transactionBuyPayjoinRegularSend": "Bitcoin inviati al tuo portafoglio con un invio normale",
+  "transactionBuyPayoutFailed": "L'exchange non è riuscito a completare questo pagamento. Apri i dettagli dell'ordine o contatta l'assistenza.",
   "paymentTitleBuy": "Acquisto",
   "paymentTitleSell": "Vendita",
   "paymentTitlePay": "Pagamento"

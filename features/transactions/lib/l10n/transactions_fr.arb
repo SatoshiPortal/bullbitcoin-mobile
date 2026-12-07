@@ -291,5 +291,9 @@
   "receivePayjoinFallbackCompletedSubtext": "Le Payjoin n’a pas pu aboutir. Le paiement a donc été reçu sous forme de transaction classique.",
   "transactionPayjoinFallbackBroadcast": "Le Payjoin n’a pas abouti : une transaction Bitcoin classique a été diffusée à la place.",
   "transactionPayjoinWithoutChip": "Sans Payjoin",
-  "transactionPayjoinReceiveFallbackBroadcast": "Le Payjoin n’a pas abouti : l’expéditeur a diffusé une transaction Bitcoin classique à la place."
+  "transactionPayjoinReceiveFallbackBroadcast": "Le Payjoin n’a pas abouti : l’expéditeur a diffusé une transaction Bitcoin classique à la place.",
+  "transactionBuyPayjoinInProgress": "Payjoin en cours",
+  "transactionBuyPayjoinSucceeded": "Payjoin réussi",
+  "transactionBuyPayjoinRegularSend": "Bitcoin envoyé à votre portefeuille par une transaction ordinaire",
+  "transactionBuyPayoutFailed": "La plateforme n'a pas pu finaliser ce paiement. Ouvrez les détails de l'ordre ou contactez le support."
 }

@@ -2,7 +2,8 @@ import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
-import 'package:exchange/exchange.dart' show BuyOrder, Order;
+import 'package:exchange/exchange.dart'
+    show BuyOrder, BuyPayjoinWindow, Order, OrderPayjoinOutcome;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -430,8 +431,34 @@ TransactionPaymentAnimation _buy(
     progress: progress,
     status: _status(progress, phase, labels),
     title: labels.paymentTitleBuy,
+    explanation: _buyExplanation(order, phase, labels),
     amountSat: _orderDisplaySats(order),
   );
+}
+
+/// What the Buy success page used to say beside the status, now carried by the
+/// status view: a failed payout points to support, otherwise the Payjoin
+/// outcome while one applies. Only one line fits; a failure outranks Payjoin.
+String? _buyExplanation(
+  BuyOrder order,
+  BullPaymentPhase phase,
+  TransactionsLocalizations labels,
+) {
+  if (phase == BullPaymentPhase.failed) {
+    return labels.transactionBuyPayoutFailed;
+  }
+  return switch (order.payjoinOutcome) {
+    OrderPayjoinOutcome.succeeded => labels.transactionBuyPayjoinSucceeded,
+    // Past its window the payout goes out as an ordinary transaction, which
+    // the exchange reports only once sent.
+    OrderPayjoinOutcome.inProgress
+        when order.isAwaitingPayjoinAt(clock.now()) =>
+      labels.transactionBuyPayjoinInProgress,
+    OrderPayjoinOutcome.plainSend => labels.transactionBuyPayjoinRegularSend,
+    OrderPayjoinOutcome.inProgress ||
+    OrderPayjoinOutcome.none ||
+    OrderPayjoinOutcome.abandoned => null,
+  };
 }
 
 /// An order with no dedicated scene (funding, withdraw, reward, …) keeps the

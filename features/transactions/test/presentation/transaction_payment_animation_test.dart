@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -522,6 +523,65 @@ void main() {
       ]);
       expect(animation.progress.completed, 1);
       expect(animation.phase, BullPaymentPhase.sending);
+    });
+
+    group('explanation', () {
+      TransactionPaymentAnimation explain(BuyOrder order, {DateTime? now}) =>
+          withClock(
+            Clock.fixed(now ?? DateTime.utc(2026, 1, 1, 0, 1)),
+            () => transactionPaymentAnimation(
+              state(Transaction(order: order)),
+              labels,
+            )!,
+          );
+
+      test('an ordinary buy has none', () {
+        expect(explain(buyOrder()).explanation, isNull);
+      });
+
+      test('a Payjoin still negotiating says so inside its window', () {
+        final order = buyOrder(payjoinEndpoint: 'bitcoin:bc1q?pj=https://pj');
+        expect(explain(order).explanation, 'Payjoin in progress');
+        // Past the window the payout goes out as an ordinary transaction.
+        expect(
+          explain(order, now: DateTime.utc(2026, 1, 1, 0, 10)).explanation,
+          isNull,
+        );
+      });
+
+      test('a Payjoin the exchange settled through is named', () {
+        final order = buyOrder(
+          payjoinEndpoint: 'bitcoin:bc1q?pj=https://pj',
+          payjoinTxid: 'pj-tx',
+          payoutTransactionId: 'pj-tx',
+        );
+        expect(explain(order).explanation, 'Payjoin succeeded');
+      });
+
+      test('a payout that fell back is never presented as a Payjoin', () {
+        final order = buyOrder(
+          payjoinEndpoint: 'bitcoin:bc1q?pj=https://pj',
+          payoutTransactionId: 'plain-tx',
+        );
+        expect(
+          explain(order).explanation,
+          'Bitcoin sent to your wallet via regular send',
+        );
+      });
+
+      test('a failed payout points to support, ahead of any Payjoin note', () {
+        final order = buyOrder(
+          payout: OrderPayoutStatus.failed,
+          payjoinEndpoint: 'bitcoin:bc1q?pj=https://pj',
+        );
+        final animation = explain(order);
+        expect(animation.phase, BullPaymentPhase.failed);
+        expect(
+          animation.explanation,
+          'The exchange could not complete this payout. Open the order '
+          'details or contact support.',
+        );
+      });
     });
 
     test('a Lightning payout has three statuses and completes', () {

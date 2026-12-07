@@ -753,6 +753,7 @@
   "transactionLabelLimitReached": "Aap zyada se zyada 10 labels rakh sakte hain.",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
   "transactionListExchangeOrdersUnavailable": "Exchange orders load nahi ho sake.",
+  "transactionBuyPayoutFailed": "Exchange yeh payout poora nahi kar saka. Order details kholein ya support se sampark karein.",
   "paymentTitleBuy": "Kharido",
   "paymentTitleSell": "Becho",
   "paymentTitlePay": "Pay karo"

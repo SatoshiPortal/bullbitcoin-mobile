@@ -1131,5 +1131,21 @@
   "transactionPayjoinReceiveFallbackBroadcast": "The Payjoin did not complete: the sender broadcast a standard Bitcoin transaction instead.",
   "@transactionPayjoinReceiveFallbackBroadcast": {
     "description": "Status explanation for an incoming aborted Payjoin after the sender broadcast the original Bitcoin transaction."
+  },
+  "transactionBuyPayjoinInProgress": "Payjoin in progress",
+  "@transactionBuyPayjoinInProgress": {
+    "description": "Status explanation on a Buy order while its Payjoin negotiation is still running."
+  },
+  "transactionBuyPayjoinSucceeded": "Payjoin succeeded",
+  "@transactionBuyPayjoinSucceeded": {
+    "description": "Status explanation on a Buy order whose payout settled through a Payjoin transaction."
+  },
+  "transactionBuyPayjoinRegularSend": "Bitcoin sent to your wallet via regular send",
+  "@transactionBuyPayjoinRegularSend": {
+    "description": "Status explanation on a Buy order whose payout arrived as a plain transaction instead of a Payjoin."
+  },
+  "transactionBuyPayoutFailed": "The exchange could not complete this payout. Open the order details or contact support.",
+  "@transactionBuyPayoutFailed": {
+    "description": "Status explanation on a Buy order that was cancelled or whose payout failed."
   }
 }

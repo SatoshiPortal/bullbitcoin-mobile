@@ -221,6 +221,7 @@
   "transactionLabelLimitReached": "Bạn chỉ có thể có tối đa 10 nhãn.",
   "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
   "transactionListExchangeOrdersUnavailable": "Không thể tải lệnh của sàn giao dịch.",
+  "transactionBuyPayoutFailed": "Sàn không thể hoàn tất khoản thanh toán này. Mở chi tiết lệnh hoặc liên hệ hỗ trợ.",
   "paymentTitleBuy": "Mua",
   "paymentTitleSell": "Bán",
   "paymentTitlePay": "Thanh toán"

@@ -221,6 +221,7 @@
   "transactionLabelLimitReached": "Կարող եք ունենալ առավելագույնը 10 պիտակ։",
   "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
   "transactionListExchangeOrdersUnavailable": "Չհաջողվեց բեռնել բորսայի պատվերները։",
+  "transactionBuyPayoutFailed": "Բորսան չկարողացավ ավարտել այս վճարումը։ Բացեք պատվերի մանրամասները կամ կապվեք աջակցության հետ։",
   "paymentTitleBuy": "Գնել",
   "paymentTitleSell": "Վաճառել",
   "paymentTitlePay": "Վճարել"

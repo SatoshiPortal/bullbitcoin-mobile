@@ -225,6 +225,7 @@
   "transactionLabelLimitReached": "Voit lisätä enintään 10 tunnistetta.",
   "copiedToClipboard": "Kopioitu leikepöydälle",
   "transactionListExchangeOrdersUnavailable": "Pörssin toimeksiantoja ei voitu ladata.",
+  "transactionBuyPayoutFailed": "Pörssi ei voinut suorittaa tätä maksua loppuun. Avaa tilauksen tiedot tai ota yhteyttä tukeen.",
   "paymentTitleBuy": "Osto",
   "paymentTitleSell": "Myynti",
   "paymentTitlePay": "Maksu"

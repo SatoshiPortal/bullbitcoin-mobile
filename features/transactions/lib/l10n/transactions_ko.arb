@@ -728,6 +728,7 @@
   "transactionLabelLimitReached": "라벨은 최대 10개까지 추가할 수 있습니다.",
   "copiedToClipboard": "클립보드에 복사되었습니다",
   "transactionListExchangeOrdersUnavailable": "거래소 주문 내역을 불러올 수 없습니다.",
+  "transactionBuyPayoutFailed": "거래소가 이 지급을 완료하지 못했습니다. 주문 상세를 열거나 고객지원에 문의하세요.",
   "paymentTitleBuy": "구매하기",
   "paymentTitlePay": "결제"
 }
