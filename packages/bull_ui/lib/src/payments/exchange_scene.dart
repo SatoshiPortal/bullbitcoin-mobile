@@ -27,7 +27,7 @@ final _svgToken = RegExp(r'[MmLlHhVvAaZz]|-?(?:\d+\.?\d*|\.\d+)');
 /// The few SVG path commands the pictograms use: M, L, H, V, A and Z, in both
 /// cases, with implicit repeats.
 Path _svgPath(String d) {
-  final tokens = _svgToken.allMatches(d).map((m) => m[0]!).toList();
+  final tokens = _svgToken.allMatches(d).map((m) => m.group(0) ?? '').toList();
   final path = Path();
   var i = 0;
   var x = 0.0, y = 0.0, startX = 0.0, startY = 0.0;
@@ -141,7 +141,8 @@ void _exchange(
   // A leg is lit by what has moved: statuses behind us, plus a broadcast one
   // (the transaction is out); an order with no payin status starts funded.
   final held = s.currentState == BullPaymentStepState.held;
-  final at = s.failed != null ? s.failed! - 1 : s.done;
+  final failed = s.failed;
+  final at = failed != null ? failed - 1 : s.done;
   bool moved(int i) =>
       i < at || (i == at && x.broadcastSteps.contains(i) && !held);
   double fraction(BullExchangeLeg leg) {
