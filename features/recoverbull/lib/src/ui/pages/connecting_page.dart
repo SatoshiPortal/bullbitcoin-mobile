@@ -32,6 +32,8 @@ class ConnectingPage extends StatefulWidget {
 }
 
 class _ConnectingPageState extends State<ConnectingPage> {
+  static final _darkTheme = AppTheme.themeData(AppThemeType.dark);
+
   final _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
   Timer? _clock;
@@ -194,7 +196,7 @@ class _ConnectingPageState extends State<ConnectingPage> {
   /// The scene is OLED black and dark in both app themes.
   @override
   Widget build(BuildContext context) => Theme(
-    data: AppTheme.themeData(AppThemeType.dark),
+    data: _darkTheme,
     child: Builder(builder: _scene),
   );
 

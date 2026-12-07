@@ -71,6 +71,8 @@ class BullActionButtons extends StatelessWidget {
 /// [child] is built in a dark theme, in both themes. Otherwise the background
 /// is the theme background and [child] keeps the surrounding theme.
 class BullActionBarSurface extends StatelessWidget {
+  static final _darkTheme = AppTheme.themeData(AppThemeType.dark);
+
   const BullActionBarSurface({
     super.key,
     required this.onScene,
@@ -99,7 +101,7 @@ class BullActionBarSurface extends StatelessWidget {
     }
     return ColoredBox(
       color: AppColors.dark.background,
-      child: Theme(data: AppTheme.themeData(AppThemeType.dark), child: padded),
+      child: Theme(data: _darkTheme, child: padded),
     );
   }
 }
