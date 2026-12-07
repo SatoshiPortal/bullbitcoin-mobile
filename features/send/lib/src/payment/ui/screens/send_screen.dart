@@ -162,6 +162,7 @@ class _SendScreenState extends State<SendScreen> {
   bool _awaitingPayjoinDetails = false;
   bool _awaitingSpDetails = false;
   bool _handedOff = false;
+  VoidCallback? _cancelReentryRetry;
   String? _baselineOrderId;
   String? _baselineOrderPayinTxId;
   String? _baselineSwapId;
@@ -394,7 +395,12 @@ class _SendScreenState extends State<SendScreen> {
     if (!_handedOff) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _handedOff) return;
-        if (ModalRoute.of(context)?.isCurrent == false) return;
+        final route = ModalRoute.of(context);
+        if (route != null && !route.isCurrent) {
+          // Another route covers this one: open the details once it is back.
+          _retryHandoffOnReentry(route);
+          return;
+        }
         _handedOff = true;
         _awaitingDetails = false;
         unawaited(
@@ -412,7 +418,36 @@ class _SendScreenState extends State<SendScreen> {
         );
       });
     }
-    return Scaffold(backgroundColor: context.appColors.background);
+    // Shown only until the details open, or when another route covers this one
+    // first: it must never be a dead end.
+    return Scaffold(
+      backgroundColor: context.appColors.background,
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        automaticallyImplyLeading: false,
+        flexibleSpace: BullTopBar(
+          title: _sendFlowTitle(context),
+          onAction: () => SendPaymentUi.of(context).openHome(context),
+        ),
+      ),
+    );
+  }
+
+  /// The route above this one was popped: build again so the handoff that had
+  /// to wait runs now. Only the covering route moves [secondaryAnimation].
+  void _retryHandoffOnReentry(ModalRoute<dynamic> route) {
+    if (_cancelReentryRetry != null) return;
+    final animation = route.secondaryAnimation;
+    if (animation == null) return;
+    void listener(AnimationStatus status) {
+      if (status != AnimationStatus.dismissed) return;
+      animation.removeStatusListener(listener);
+      _cancelReentryRetry = null;
+      if (mounted) setState(() {});
+    }
+
+    _cancelReentryRetry = () => animation.removeStatusListener(listener);
+    animation.addStatusListener(listener);
   }
 
   /// True only when the broadcast belongs to the current confirmation.
@@ -514,6 +549,7 @@ class _SendScreenState extends State<SendScreen> {
 
   @override
   void dispose() {
+    _cancelReentryRetry?.call();
     _payment.dispose();
     super.dispose();
   }

@@ -2205,6 +2205,49 @@ void main() {
     expect(find.text('Details'), findsOneWidget);
   });
 
+  testWidgets('a handoff covered by another route runs once it is back', (
+    tester,
+  ) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/cover', builder: (_, _) => const Text('Cover')),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final base = state(step: SendStep.confirm)
+        .copyWith(sendType: SendType.bitcoin);
+    await pump(tester, base, updates: updates.stream, router: router);
+    unawaited(router.push('/cover'));
+    await tester.pumpAndSettle();
+
+    updates.add(base.copyWith(step: SendStep.success, txId: 'late-tx'));
+    await tester.pumpAndSettle();
+    expect(log.pushed, ['/', '/cover']);
+
+    // What waits under the covering route is never a dead end.
+    final bar = find.descendant(
+      of: find.byType(SendScreen, skipOffstage: false),
+      matching: find.byType(BullTopBar, skipOffstage: false),
+      skipOffstage: false,
+    );
+    expect(tester.widget<BullTopBar>(bar).onAction, isNotNull);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(log.pushed.last, TransactionsRoute.transactionDetails.name);
+    expect(find.text('Details'), findsOneWidget);
+  });
+
   testWidgets('a success the flow did not hand off still opens the details', (
     tester,
   ) async {
