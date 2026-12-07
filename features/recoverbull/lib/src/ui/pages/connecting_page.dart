@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_tor/tor.dart';
+import 'package:bull_ui/app_theme.dart' show AppTheme, AppThemeType;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -192,12 +193,19 @@ class _ConnectingPageState extends State<ConnectingPage> {
     snowflakeAvailable: cubit.snowflakeAvailable,
   );
 
+  /// The scene is OLED black and dark in both app themes.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Theme(
+    data: AppTheme.themeData(AppThemeType.dark),
+    child: Builder(builder: _scene),
+  );
+
+  Widget _scene(BuildContext context) {
     final scope = RecoverBullFlowScope.of(context);
     return BlocListener<VaultFlowCubit, VaultFlowState>(
       listener: _observe,
       child: Scaffold(
+        backgroundColor: context.bull.background,
         appBar: AppBar(
           forceMaterialTransparency: true,
           title: const Text('RecoverBull'),

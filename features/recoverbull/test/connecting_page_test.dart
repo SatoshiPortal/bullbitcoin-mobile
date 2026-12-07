@@ -39,6 +39,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullConnectionRoute,
         BullConnectionStepState,
         BullRecoverBullConnection,
+        BullThemeX,
         BullToolButton;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart'
@@ -748,6 +749,26 @@ void main() {
       await tester.pump();
       expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
       expect(presentation.cubit.state.failure, isNull);
+      await leave(tester);
+    });
+
+    testWidgets('the whole page is OLED black and dark under a light theme', (
+      tester,
+    ) async {
+      expect(testBullTheme.background, isNot(const Color(0xFF000000)));
+      await pumpPage(tester);
+      final scaffold = find.byType(Scaffold).first;
+      final context = tester.element(scaffold);
+      expect(Theme.of(context).brightness, Brightness.dark);
+      expect(context.bull.background, const Color(0xFF000000));
+      expect(
+        tester.widget<Scaffold>(scaffold).backgroundColor,
+        const Color(0xFF000000),
+      );
+      expect(context.bull.text.computeLuminance(), greaterThan(0.5));
+      final bar = tester.element(find.byType(BullToolButton).first);
+      expect(Theme.of(bar).brightness, Brightness.dark);
+      expect(bar.bull.background, const Color(0xFF000000));
       await leave(tester);
     });
 
