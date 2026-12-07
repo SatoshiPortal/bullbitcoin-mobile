@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'bull_action_bar.dart';
 import '../theme/bull_icon.dart';
+import 'bull_action_bar.dart';
 
 /// Status | Details: switches between the two views of a payment. The shown
 /// view's button is primary. Labels are supplied by the owner.
