@@ -325,7 +325,10 @@ class AppColors {
     cardBorder: Color(0x00000000),
     homeHeaderBackground: Color(0xFF15171C),
     walletCardBackground: Color(0xFF1B1D22),
-    background: Color(0xFF0E0F12),
+    // Pure black, like [dark]: on OLED panels only black pixels are switched
+    // off, and a page-wide tinted grey costs battery for nothing. Panels and
+    // cards keep [surface] so they still separate from the page.
+    background: Color(0xFF000000),
     surface: Color(0xFF1B1D22),
     surfaceContainer: Color(0xFF1B1D22),
     surfaceContainerHighest: Color(0xFF25272D), // derived

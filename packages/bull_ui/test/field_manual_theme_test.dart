@@ -84,6 +84,20 @@ void main() {
     expect(shapes.dot, 999);
   });
 
+  // The page is pure black on the dark side so OLED panels can switch those
+  // pixels off; panels and cards keep a lighter surface to stay legible.
+  test('the Field Manual dark page is OLED black', () {
+    expect(AppColors.fieldManualDark.background, const Color(0xFF000000));
+    expect(
+      AppTheme.fieldManual(AppThemeType.dark).scaffoldBackgroundColor,
+      const Color(0xFF000000),
+    );
+    expect(
+      AppColors.fieldManualLight.background,
+      isNot(const Color(0xFF000000)),
+    );
+  });
+
   // Proves the app is unchanged: the single-argument call still projects Bull's
   // live palette and standard scale, with no preset leaking in.
   for (final type in AppThemeType.values) {
