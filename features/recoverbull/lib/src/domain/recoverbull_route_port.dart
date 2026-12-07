@@ -4,7 +4,7 @@ import 'package:primitives/primitives.dart';
 import 'recoverbull_failure.dart';
 
 /// Selected by the settings owner, preserving external-proxy preference and
-/// develop's circuit-isolated session lifetime. Never acquires in advance.
+/// develop's circuit-isolated session lifetime. Never acquires a session in advance.
 abstract interface class RecoverBullRoutePort {
   /// [viaSnowflake] restarts embedded Tor straight through Snowflake, when the
   /// user's mode lets the app choose its transport (see [snowflakeAvailable]).
@@ -19,6 +19,12 @@ abstract interface class RecoverBullRoutePort {
   /// Tor readiness for the connection screen: the current state, then changes.
   /// Observing never acquires a route.
   Stream<TorConnectionState> watch();
+}
+
+/// An engine-backed route can start embedded Tor without opening a session.
+abstract interface class WarmableRecoverBullRoutePort
+    implements RecoverBullRoutePort {
+  Future<void> warmUp();
 }
 
 final class RecoverBullRoute {

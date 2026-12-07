@@ -16,7 +16,7 @@ import '../domain/regtest_recoverbull_profile.dart';
 /// network switch needs no relaunch and no second store family.
 final class RecoverBullSettingsAdapter
     implements
-        RecoverBullRoutePort,
+        WarmableRecoverBullRoutePort,
         RecoverBullEnvironmentPort,
         RecoverBullPermissionPort {
   final Preferences _settings;
@@ -28,6 +28,7 @@ final class RecoverBullSettingsAdapter
   final String? _regtestHost;
   final RegtestHostedDefines? _regtestHosted;
 
+  Future<void>? _warming;
   StreamController<TorConnectionState>? _localStates;
   TorConnectionState _localState = const TorUninitialized();
 
@@ -283,6 +284,26 @@ final class RecoverBullSettingsAdapter
   @override
   bool get snowflakeAvailable =>
       _embeddedSelected && _embedded.mode == TorTransportMode.automatic;
+
+  @override
+  Future<void> warmUp() => _warming ??= _warmEmbeddedRoute().whenComplete(() {
+    _warming = null;
+  });
+
+  Future<void> _warmEmbeddedRoute() async {
+    if (_closed) return;
+    final resolved = await _endpoint();
+    if (_closed) return;
+    switch (resolved) {
+      case Err():
+        log.warning('recoverbull.route.warmup.selection_failed');
+      case Ok(:final value):
+        if (value.usesExternalProxy) return;
+        if (await _embedded.ensureReady() is! TorReady) {
+          log.warning('recoverbull.route.warmup.not_ready');
+        }
+    }
+  }
 
   @override
   Future<Result<RecoverBullRoute, RecoverBullFailure>> open({

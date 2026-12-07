@@ -163,7 +163,13 @@ final class RecoverBullRuntime {
       storage,
       vaults,
       wallets,
-      StartVaultFlowUsecase(wallets, environment),
+      StartVaultFlowUsecase(
+        wallets,
+        environment,
+        warmup: metadata != null && routes is WarmableRecoverBullRoutePort
+            ? routes
+            : null,
+      ),
       drive,
       files,
       sessions,
