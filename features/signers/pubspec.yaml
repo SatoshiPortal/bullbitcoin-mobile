@@ -3,8 +3,8 @@ description: Hardware signer discovery, public accounts, signing and QR handoff.
 publish_to: none
 resolution: workspace
 environment:
-  sdk: "3.14.0"
-  flutter: "3.50.1"
+  sdk: "3.14.2"
+  flutter: "3.50.2"
 dependencies:
   secrets:
   legacy_storage:

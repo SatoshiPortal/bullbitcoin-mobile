@@ -3,8 +3,8 @@ description: Terminal read-only rescue of a previous install's FSS9 recovery phr
 publish_to: none
 resolution: workspace
 environment:
-  sdk: "3.14.0"
-  flutter: "3.50.1"
+  sdk: "3.14.2"
+  flutter: "3.50.2"
 dependencies:
   bip39_mnemonic: ^4.1.0
   bull_ui:
