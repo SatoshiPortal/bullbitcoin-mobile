@@ -102,7 +102,7 @@ Start the local Bitcoin, Liquid and Boltz core with `make regtest-up`. See the [
 fvm flutter run --dart-define=BULL_REGTEST_HOST=stack.example
 ```
 
-Use `BULL_REGTEST_HOST=127.0.0.1` explicitly when the fixture is forwarded to loopback. Use a bare host (a bracketed IPv6 address is also accepted), without a scheme, port, path or credentials. Fixture defaults are TCP Electrum on 50000/50001, HTTP Esplora on 3000/3001, Boltz HTTP on 9001 (`/v2`) and WebSocket on 9004, and the RecoverBull fixture onion through the host's SOCKS proxy on 59051. Silent Payments reads Blindbit on port 8000 of the same host; the extras overlay provides it. Configure access and forwarding separately.
+Use `BULL_REGTEST_HOST=127.0.0.1` explicitly when the fixture is forwarded to loopback. Use a bare host (a bracketed IPv6 address is also accepted), without a scheme, port, path or credentials. Fixture defaults are TCP Electrum on 50000/50001, HTTP Esplora on 3000/3001, Boltz HTTP on 9001 (`/v2`) and WebSocket on 9004, and the RecoverBull fixture onion through the host's SOCKS proxy on 59051. The Silent Payments profile expects Blindbit at port 8000 of the same host; the core stack does not serve it yet. Configure access and forwarding separately.
 
 The old keys are silently ignored on rebuild. To migrate, replace each old key (`BULL_REGTEST` + `_HOSTED_` + the suffix shown below) with its new name:
 
@@ -114,7 +114,7 @@ The old keys are silently ignored on rebuild. To migrate, replace each old key (
 | `ESPLORA_LIQUID` | `BULL_REGTEST_ESPLORA_LIQUID` | `http` or `https` |
 | `BOLTZ_API` | `BULL_REGTEST_BOLTZ_API` | `http` or `https`, with optional `/v2` |
 | `BOLTZ_WS` | `BULL_REGTEST_BOLTZ_WS` | `ws` or `wss`, ending in `/ws` |
-| `RECOVERBULL` | `BULL_REGTEST_RECOVERBULL` | `https`, or `http` to an onion service; uses embedded Tor |
+| `RECOVERBULL` | `BULL_REGTEST_RECOVERBULL` | `https`, or `http` to an onion service; always uses embedded Tor, regardless of the loopback proxy preference |
 
 Service URLs must include a host and must not contain credentials, whitespace, a query or a fragment.
 

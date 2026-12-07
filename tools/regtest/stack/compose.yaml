@@ -43,6 +43,7 @@ services:
 
   elements:
     <<: *node
+    # Elements Core v23.3.3.
     image: ghcr.io/vulpemventures/elements@sha256:8900acd1f8eb4bb9e3f66cd400419155b273137e4526cc5d670ea1a5a25018d8
     command: [elements]
     volumes:
@@ -56,6 +57,7 @@ services:
 
   electrs-btc:
     <<: *indexer
+    # Electrum Rust Server v0.4.1.
     image: ghcr.io/vulpemventures/electrs@sha256:999a2218f423c0fb167ee53b282aa7929a9d4abba38ef16f67f407acd00589d4
     depends_on: [bitcoin]
     command: [regtest, bitcoin:18443, "50000"]
@@ -68,6 +70,7 @@ services:
 
   electrs-liquid:
     <<: *indexer
+    # Electrum Rust Server v0.4.1 (Liquid).
     image: ghcr.io/vulpemventures/electrs-liquid@sha256:d801d1ab07e7a3379462b9d09cf5bb4fada1ced67b001a1a2de31e027c2f6055
     depends_on: [elements]
     command: [liquidregtest, elements:18884, "50001", --parent-network, regtest]
