@@ -14,6 +14,7 @@ import '../../presentation/recoverbull_failure_l10n.dart';
 import '../../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/backup_monitoring_panel.dart';
+import '../widgets/connection_bar.dart';
 import '../widgets/recoverbull_widgets.dart';
 import 'password_input_page.dart';
 import 'vault_key_instead.dart';
@@ -181,6 +182,16 @@ class _ConnectingPageState extends State<ConnectingPage> {
     super.dispose();
   }
 
+  RecoverBullConnectionProjection _project(
+    VaultFlowCubit cubit,
+    VaultFlowState state,
+  ) => projectRecoverBullConnection(
+    state,
+    _evidence,
+    diagnosticSettled: _diagnosticSettled,
+    snowflakeAvailable: cubit.snowflakeAvailable,
+  );
+
   @override
   Widget build(BuildContext context) {
     final scope = RecoverBullFlowScope.of(context);
@@ -191,6 +202,47 @@ class _ConnectingPageState extends State<ConnectingPage> {
           forceMaterialTransparency: true,
           title: const Text('RecoverBull'),
           leading: RecoverBullBackButton(onLeave: _leave),
+          actions: [
+            // Always offered: the settings are harmless to open at any time
+            // and the route suspends the handoff until the user returns.
+            if (scope.onOpenTorSettings case final onSettings?)
+              IconButton(
+                tooltip: context.loc.torSettingsTitle,
+                icon: const BullIcon(BullIcons.settings),
+                onPressed: onSettings,
+              ),
+          ],
+        ),
+        bottomNavigationBar: BlocBuilder<VaultFlowCubit, VaultFlowState>(
+          builder: (context, state) {
+            final cubit = context.read<VaultFlowCubit>();
+            final projection = _project(cubit, state);
+            final busy = state.keyServer == .connecting;
+            return ConnectionBar(
+              onNewRoute: projection.showActions && !busy
+                  ? () => unawaited(
+                      cubit.connect(
+                        newRoute: true,
+                        restartTor: state.tor is! TorReady,
+                      ),
+                    )
+                  : null,
+              // connect() ignores a request made while one is in flight, so
+              // Snowflake is offered once the attempt has ended, and never
+              // over an explicit transport mode.
+              onSnowflake:
+                  cubit.snowflakeAvailable &&
+                      !busy &&
+                      state.tor.source != .external &&
+                      state.failure is! ExternalTorProxyUnavailableFailure
+                  ? () => unawaited(cubit.connect(viaSnowflake: true))
+                  : null,
+              snowflakeSelected: projection.route == .snowflake,
+              onVaultKey: VaultKeyInsteadButton.offeredFor(scope.flow)
+                  ? () => openVaultKeyInstead(context, onLeave: _leave)
+                  : null,
+            );
+          },
         ),
         body: SafeArea(
           child: BlocBuilder<VaultFlowCubit, VaultFlowState>(
@@ -222,7 +274,6 @@ class _ConnectingPageState extends State<ConnectingPage> {
                           evidence: _evidence,
                           diagnosticSettled: _diagnosticSettled,
                           elapsed: DateTime.now().difference(_startedAt),
-                          onLeave: _leave,
                         ),
                       ],
                     ),
@@ -244,7 +295,6 @@ class _ConnectionBody extends StatelessWidget {
   final RecoverBullConnectionEvidence evidence;
   final bool diagnosticSettled;
   final Duration elapsed;
-  final VoidCallback onLeave;
 
   const _ConnectionBody({
     required this.attempt,
@@ -253,22 +303,19 @@ class _ConnectionBody extends StatelessWidget {
     required this.evidence,
     required this.diagnosticSettled,
     required this.elapsed,
-    required this.onLeave,
   });
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<VaultFlowCubit>();
     final loc = context.loc;
+    final scope = RecoverBullFlowScope.of(context);
     final projection = projectRecoverBullConnection(
       state,
       evidence,
       diagnosticSettled: diagnosticSettled,
       snowflakeAvailable: cubit.snowflakeAvailable,
     );
-    final busy = state.keyServer == .connecting;
-    final scope = RecoverBullFlowScope.of(context);
-    final onSettings = scope.onOpenTorSettings;
     final status = switch (projection.pose) {
       BullConnectionPose.idle ||
       BullConnectionPose.held => loc.recoverbullCheckingConnection,
@@ -354,41 +401,6 @@ class _ConnectionBody extends StatelessWidget {
             },
           ),
         ),
-        if (projection.showActions) ...[
-          const Gap(24),
-          BullButton.primary(
-            label: loc.recoverbullNewRoute,
-            wrapLabel: true,
-            onPressed: busy
-                ? null
-                : () => unawaited(
-                    cubit.connect(
-                      newRoute: true,
-                      restartTor: state.tor is! TorReady,
-                    ),
-                  ),
-          ),
-          if (projection.offerSnowflake) ...[
-            const Gap(12),
-            BullButton.secondary(
-              label: loc.recoverbullUseSnowflake,
-              wrapLabel: true,
-              onPressed: busy
-                  ? null
-                  : () => unawaited(cubit.connect(viaSnowflake: true)),
-            ),
-          ],
-          if (projection.offerSettings && onSettings != null) ...[
-            const Gap(12),
-            BullButton.secondary(
-              label: loc.torSettingsTitle,
-              wrapLabel: true,
-              onPressed: onSettings,
-            ),
-          ],
-        ],
-        const Gap(16),
-        VaultKeyInsteadButton(onLeave: onLeave),
       ],
     );
   }
