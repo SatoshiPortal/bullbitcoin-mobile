@@ -227,14 +227,15 @@ class _ConnectingPageState extends State<ConnectingPage> {
                       ),
                     )
                   : null,
-              // connect() ignores a request made while one is in flight, so
-              // Snowflake is offered once the attempt has ended, and never
-              // over an explicit transport mode.
+              // Tapping while an attempt runs supersedes it ("I'm tired of
+              // waiting"). Impossible only under an explicit transport mode or
+              // an external proxy; pointless while the server itself is being
+              // probed over a ready Tor.
               onSnowflake:
                   cubit.snowflakeAvailable &&
-                      !busy &&
                       state.tor.source != .external &&
-                      state.failure is! ExternalTorProxyUnavailableFailure
+                      state.failure is! ExternalTorProxyUnavailableFailure &&
+                      projection.pose != .probing
                   ? () => unawaited(cubit.connect(viaSnowflake: true))
                   : null,
               snowflakeSelected: projection.route == .snowflake,

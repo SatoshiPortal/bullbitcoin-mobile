@@ -699,6 +699,58 @@ void main() {
       await leave(tester);
     });
 
+    testWidgets('Snowflake interrupts an attempt in flight', (tester) async {
+      await pumpPage(tester);
+      tor.add(const TorConnecting(source: .embedded, transport: .direct));
+      await tester.pump();
+      final stale = sessions.pending;
+      sessions.pending = Completer();
+      expect(barDisabled(tester, 'Snowflake'), isFalse);
+
+      await tester.tap(find.widgetWithText(BullToolButton, 'Snowflake'));
+      await tester.pump();
+      expect(sessions.snowflake, [false, true]);
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
+
+      // The superseded attempt ends late: neither its failure nor its server
+      // may land, and the server it opened is released.
+      final late = _ClosingServer();
+      stale.complete(Ok(late));
+      await tester.pump();
+      await tester.pump();
+      expect(late.closes, 1);
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
+      expect(presentation.cubit.state.failure, isNull);
+      expect(presentation.cubit.state.keyServerFailures, 0);
+
+      sessions.pending.complete(
+        const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.offline);
+      expect(presentation.cubit.state.keyServerFailures, 1);
+      await leave(tester);
+    });
+
+    testWidgets('a stale failure does not end the Snowflake attempt', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final stale = sessions.pending;
+      sessions.pending = Completer();
+      await tester.tap(find.widgetWithText(BullToolButton, 'Snowflake'));
+      await tester.pump();
+      stale.complete(
+        const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
+      expect(presentation.cubit.state.failure, isNull);
+      await leave(tester);
+    });
+
     testWidgets('the Tor settings icon is in the top bar and navigates', (
       tester,
     ) async {
@@ -1320,6 +1372,13 @@ final class _Sessions implements KeyServerSessionRepository {
     snowflake.add(viaSnowflake);
     return pending.future;
   }
+}
+
+final class _ClosingServer extends Fake implements KeyServerRepository {
+  int closes = 0;
+
+  @override
+  Future<void> close() async => closes++;
 }
 
 final class _HangingServer extends Fake implements KeyServerRepository {

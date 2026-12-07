@@ -83,6 +83,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   /// a Tor bootstrap can take minutes, and recovering with the vault key needs
   /// no server, so it must not wait for it.
   bool _connecting = false;
+  int _attempt = 0;
 
   VaultFlowCubit(
     this._settings,
@@ -247,7 +248,11 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     bool restartTor = false,
     bool viaSnowflake = false,
   }) async {
-    if (_connecting || _closing || isClosed) return;
+    if (_closing || isClosed) return;
+    // Only Snowflake interrupts: the user is done waiting on the route in
+    // flight, so it is superseded and its late result ignored.
+    if (_connecting && !viaSnowflake) return;
+    final attempt = ++_attempt;
     _connecting = true;
     emit(
       _copy(
@@ -265,15 +270,15 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
                 restartTor: restartTor,
                 viaSnowflake: viaSnowflake,
                 onProbe: (deadline) {
-                  if (_closing || isClosed) return;
+                  if (attempt != _attempt || _closing || isClosed) return;
                   emit(_copy(keyServerDeadline: () => deadline));
                 },
               ) ??
               Future.value(Err<void, RecoverBullFailure>(unavailable)));
     } finally {
-      _connecting = false;
+      if (attempt == _attempt) _connecting = false;
     }
-    if (_closing || isClosed) return;
+    if (attempt != _attempt || _closing || isClosed) return;
     emit(switch (result) {
       Ok() => _copy(
         keyServer: KeyServerStatus.online,
