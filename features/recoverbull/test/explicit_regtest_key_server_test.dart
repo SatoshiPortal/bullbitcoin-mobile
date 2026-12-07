@@ -15,7 +15,7 @@ import 'package:primitives/primitives.dart';
 
 /// An explicit HTTPS origin accepted by the regtest endpoint parser. The
 /// RecoverBull runtime must accept the same configured transport.
-const _hosted = 'https://keyserver.example';
+const _explicit = 'https://keyserver.example';
 
 void main() {
   late RecoverBullDatabase database;
@@ -40,14 +40,14 @@ void main() {
     Err(:final failure) => fail('settings failed: $failure'),
   };
 
-  test('a hosted regtest HTTPS key server yields backup settings', () async {
+  test('an explicit regtest HTTPS key server yields backup settings', () async {
     final settings = await settingsOf(configured());
-    expect(settings.server.toString(), _hosted);
+    expect(settings.server.toString(), _explicit);
     expect(settings.network, BitcoinNetwork.regtest);
     expect(settings.permissionGranted, isTrue);
   });
 
-  test('the normal flow opens the hosted regtest HTTPS key server', () async {
+  test('the normal flow opens the explicit regtest HTTPS key server', () async {
     final metadata = configured();
     final routes = _Routes();
     final sessions = KeyServerSessionRepositoryImpl(
@@ -70,7 +70,7 @@ void main() {
   for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]) {
     test('$network never accepts an HTTPS key server', () async {
       expect(
-        isValidRecoverBullServerUrl(Uri.parse(_hosted), network: network),
+        isValidRecoverBullServerUrl(Uri.parse(_explicit), network: network),
         isFalse,
       );
       final metadata = configured(network: network);
@@ -89,7 +89,7 @@ void main() {
         const TorHttpClientFactory(),
       );
       expect(
-        await sessions.open(Uri.parse(_hosted), network: network),
+        await sessions.open(Uri.parse(_explicit), network: network),
         isA<Err<KeyServerRepository, RecoverBullFailure>>().having(
           (result) => result.failure,
           'failure',
@@ -101,7 +101,7 @@ void main() {
   }
 
   test('an unresolved network keeps the onion-only policy', () {
-    expect(isValidRecoverBullServerUrl(Uri.parse(_hosted)), isFalse);
+    expect(isValidRecoverBullServerUrl(Uri.parse(_explicit)), isFalse);
   });
 }
 
@@ -113,7 +113,7 @@ final class _HostedPermission implements RecoverBullPermissionPort {
   @override
   Future<Result<RecoverBullEndpointConsent, RecoverBullFailure>>
   readPermission() async => Ok((
-    server: Uri.parse(_hosted),
+    server: Uri.parse(_explicit),
     network: network,
     granted: true,
     revision: 0,
