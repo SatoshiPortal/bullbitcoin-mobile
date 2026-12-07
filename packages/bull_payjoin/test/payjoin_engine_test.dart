@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
@@ -602,6 +603,24 @@ void main() {
         '2125b2c332b1113a',
       );
       expect(internal.Payjoin.logRefForId(''), 'e3b0c44298fc1c14');
+    });
+
+    // Logs are recorded after PayjoinLogger hashes; only the source shows more.
+    test('the engine passes only hashed session references', () {
+      final file = File('lib/src/engine/payjoin_engine.dart');
+      final source = file.readAsStringSync();
+      final argument = RegExp(r'sessionRef:\s*([^\n]+)');
+      final hashed = RegExp(
+        r'^(?:\w+(?:\.toEntity\(\))?\.logRef|Payjoin\.logRefForId\([\w.]+\)),$',
+      );
+
+      final raw = [
+        for (final match in argument.allMatches(source))
+          if (!hashed.hasMatch(match[1] ?? '')) match[1],
+      ];
+
+      expect(argument.hasMatch(source), isTrue);
+      expect(raw, isEmpty);
     });
   });
 
