@@ -380,12 +380,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                           color: successful
                                               ? palette.success
                                               : failed
-                                              ? Color.alphaBlend(
-                                                  palette.foreground.withValues(
-                                                    alpha: .55,
-                                                  ),
-                                                  palette.failure,
-                                                )
+                                              ? palette.failure
                                               : palette.foreground,
                                         ),
                                       ),
