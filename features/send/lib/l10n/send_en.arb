@@ -480,26 +480,6 @@
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
   },
-  "sendSending": "Sending",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
-  "sendBroadcastingTransaction": "Broadcasting the transaction.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
-  "sendCoordinatingPayjoinTransaction": "Coordinating a Payjoin transaction.",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
-  },
-  "sendSwapInProgressInvoice": "The swap is in progress. The invoice will be paid in a few seconds.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
-  "sendSwapInProgressBitcoin": "The swap is in progress. Bitcoin transactions can take a while to confirm. You can return home and wait.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendSwapRefundInProgress": "Swap Refund In Progress",
   "@sendSwapRefundInProgress": {
     "description": "Title when swap failed and refund is processing"
@@ -718,10 +698,6 @@
   "sendPayjoinLabel": "Payjoin",
   "@sendPayjoinLabel": {
     "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
-  },
-  "sendPayjoinFallbackCountdown": "Falling back to a normal payment in",
-  "@sendPayjoinFallbackCountdown": {
-    "description": "Sending-screen countdown label before the payjoin fallback to a normal payment."
   },
   "sendUnconfidentialLiquidWarning": "Public amount",
   "@sendUnconfidentialLiquidWarning": {

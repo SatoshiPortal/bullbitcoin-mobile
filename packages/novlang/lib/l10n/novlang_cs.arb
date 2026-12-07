@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Časový limit převodu vypršel",
   "app__sendSwapId_apple": "ID převodu",
   "app__sendTransferFee_apple": "Poplatek za převod",
-  "app__sendSwapInProgressInvoice_apple": "Převod probíhá. Faktura bude uhrazena během několika sekund.",
-  "app__sendSwapInProgressBitcoin_apple": "Převod probíhá. Potvrzení bitcoinových transakcí může chvíli trvat. Můžete se vrátit na domovskou obrazovku a počkat.",
   "app__sendSwapRefundInProgress_apple": "Probíhá vrácení převodu",
   "app__sendSwapFailed_apple": "Převod selhal. Vaše vrácení prostředků bude brzy zpracováno.",
   "app__sendSwapRefundCompleted_apple": "Vrácení převodu dokončeno",

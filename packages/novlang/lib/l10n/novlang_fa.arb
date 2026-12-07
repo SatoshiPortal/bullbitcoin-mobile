@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "مهلت انتقال به پایان رسید",
   "app__sendSwapId_apple": "شناسه انتقال",
   "app__sendTransferFee_apple": "هزینه انتقال",
-  "app__sendSwapInProgressInvoice_apple": "انتقال در حال انجام است. فاکتور ظرف چند ثانیه پرداخت خواهد شد.",
-  "app__sendSwapInProgressBitcoin_apple": "انتقال در حال انجام است. تأیید تراکنش‌های Bitcoin می‌تواند مدتی طول بکشد. می‌توانید به صفحه اصلی برگردید و منتظر بمانید.",
   "app__sendSwapRefundInProgress_apple": "بازپرداخت انتقال در حال انجام",
   "app__sendSwapFailed_apple": "انتقال ناموفق بود. بازپرداخت شما به‌زودی پردازش خواهد شد.",
   "app__sendSwapRefundCompleted_apple": "بازپرداخت انتقال کامل شد",

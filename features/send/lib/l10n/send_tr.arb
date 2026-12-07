@@ -143,10 +143,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "İşlemi yayınlayın.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -344,10 +340,6 @@
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
   },
-  "sendSwapInProgressBitcoin": "Değişim devam ediyor. Bitcoin işlemleri onaylarken alabilir. Eve dönebilir ve bekleyebilirsin.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "İşlem, Ledger ile başarıyla imzalanan",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -412,10 +404,6 @@
   "@sendSwapRefundCompleted": {
     "description": "Title when refund has completed"
   },
-  "sendSending": "Sending",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "sendErrorConfirmationFailed": "Onay Başarısızlık",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
@@ -455,10 +443,6 @@
   "sendErrorBuildFailed": "Bu ödeme hazırlanamadı. Lütfen tekrar deneyin.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "sendSwapInProgressInvoice": "Değişim devam ediyor. Fatura birkaç saniyede ödenecektir.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
   },
   "sendScanBitcoinQRCode": "Bitcoin ile ödeme yapmak için herhangi bir Bitcoin veya Lightning QR kodu tarayın.",
   "@sendScanBitcoinQRCode": {
@@ -503,7 +487,6 @@
     }
   },
   "sendSelfTransfer": "Kendine transfer",
-  "sendCoordinatingPayjoinTransaction": "Bir Payjoin işlemi koordine ediliyor.",
   "sendErrorInvoiceExpired": "Bu faturanın süresi doldu. Alıcıdan yeni bir fatura isteyin.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Daha küçük ödemeler yapmak için Anında Ödemeleri fonlamayı düşünün.",
   "sendErrorInsufficientBalanceFrozenHint": "Yeterli harcanabilir bakiye yok — {amount} donduruldu. Kullanmak için Coin'leri yönet bölümünden dondurmayı kaldırın.",

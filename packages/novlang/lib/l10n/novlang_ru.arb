@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Время ожидания перевода истекло",
   "app__sendSwapId_apple": "ID перевода",
   "app__sendTransferFee_apple": "Комиссия за перевод",
-  "app__sendSwapInProgressInvoice_apple": "Перевод выполняется. Счёт будет оплачен через несколько секунд.",
-  "app__sendSwapInProgressBitcoin_apple": "Перевод выполняется. Подтверждение транзакций Bitcoin может занять некоторое время. Вы можете вернуться на главный экран и подождать.",
   "app__sendSwapRefundInProgress_apple": "Возврат по переводу выполняется",
   "app__sendSwapFailed_apple": "Перевод не удался. Ваш возврат будет обработан в ближайшее время.",
   "app__sendSwapRefundCompleted_apple": "Возврат по переводу завершён",

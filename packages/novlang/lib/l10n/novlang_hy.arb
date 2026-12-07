@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Փոխանցման ժամանակը սպառվեց",
   "app__sendSwapId_apple": "Փոխանցման ID",
   "app__sendTransferFee_apple": "Փոխանցման վճար",
-  "app__sendSwapInProgressInvoice_apple": "Փոխանցումն ընթացքի մեջ է։ Ապրանքագիրը կվճարվի մի քանի վայրկյանից։",
-  "app__sendSwapInProgressBitcoin_apple": "Փոխանցումն ընթացքի մեջ է։ Bitcoin գործարքները կարող են որոշ ժամանակ խլել հաստատվելու համար։ Կարող եք վերադառնալ գլխավոր էջ և սպասել։",
   "app__sendSwapRefundInProgress_apple": "Փոխանցման վերադարձն ընթացքի մեջ է",
   "app__sendSwapFailed_apple": "Փոխանցումը ձախողվեց։ Ձեր վերադարձը շուտով կմշակվի։",
   "app__sendSwapRefundCompleted_apple": "Փոխանցման վերադարձն ավարտված է",

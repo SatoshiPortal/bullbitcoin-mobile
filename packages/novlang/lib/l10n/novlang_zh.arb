@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "转账已超时",
   "app__sendSwapId_apple": "转账 ID",
   "app__sendTransferFee_apple": "转账费用",
-  "app__sendSwapInProgressInvoice_apple": "转账正在进行中。发票将在几秒内支付。",
-  "app__sendSwapInProgressBitcoin_apple": "转账正在进行中。Bitcoin 交易可能需要一些时间才能确认。您可以返回主页等待。",
   "app__sendSwapRefundInProgress_apple": "转账退款处理中",
   "app__sendSwapFailed_apple": "转账失败。您的退款将很快处理。",
   "app__sendSwapRefundCompleted_apple": "转账退款已完成",

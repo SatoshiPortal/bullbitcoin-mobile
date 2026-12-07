@@ -140,10 +140,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "লেনদেনটি প্রচার করা হচ্ছে।",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "globalDefaultBitcoinWalletLabel": "সুরক্ষিত বিটকয়েন",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -341,10 +337,6 @@
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
   },
-  "sendSwapInProgressBitcoin": "বিনিময় প্রক্রিয়াধীন। বিটকয়েন লেনদেন নিশ্চিত হতে কিছু সময় লাগতে পারে। আপনি বাড়ি ফিরে অপেক্ষা করতে পারেন।",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "Ledger-এর সাথে লেনদেন সফলভাবে সাইন করা হয়েছে",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -409,10 +401,6 @@
   "@sendSwapRefundCompleted": {
     "description": "Title when refund has completed"
   },
-  "sendSending": "পাঠানো হচ্ছে",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "sendErrorConfirmationFailed": "==WEBLATE_PART==\nনিশ্চিতকরণ ব্যর্থ হয়েছে",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
@@ -453,10 +441,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendSwapInProgressInvoice": "বিনিময় প্রক্রিয়াধীন। চালানটি কয়েক সেকেন্ডের মধ্যে পরिशোধ হবে।",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "sendScanBitcoinQRCode": "Bitcoin দিয়ে পেমেন্ট করতে যেকোনো Bitcoin বা Lightning QR code স্ক্যান করুন।",
   "@sendScanBitcoinQRCode": {
     "description": "Instructions for scanning a QR code to make a Bitcoin payment"
@@ -492,10 +476,6 @@
   "sendSelfTransfer": "নিজের কাছে ট্রান্সফার",
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
-  },
-  "sendCoordinatingPayjoinTransaction": "পেজয়েন ট্রানজেকশন সমন্বয় করা হচ্ছে।",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
   },
   "sendErrorAmountBelowSwapLimitsBitcoin": "ছোট পেমেন্ট করতে ইনস্ট্যান্ট পেমেন্টে ফান্ড করার কথা বিবেচনা করুন।",
   "@sendErrorAmountBelowSwapLimitsBitcoin": {

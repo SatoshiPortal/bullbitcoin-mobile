@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "การโอนหมดเวลา",
   "app__sendSwapId_apple": "ID การโอน",
   "app__sendTransferFee_apple": "ค่าธรรมเนียมการโอน",
-  "app__sendSwapInProgressInvoice_apple": "การโอนกำลังดำเนินการ ใบแจ้งหนี้จะถูกชำระภายในไม่กี่วินาที",
-  "app__sendSwapInProgressBitcoin_apple": "การโอนกำลังดำเนินการ ธุรกรรม Bitcoin อาจใช้เวลายืนยันสักครู่ คุณสามารถกลับไปหน้าหลักแล้วรอได้",
   "app__sendSwapRefundInProgress_apple": "กำลังคืนเงินการโอน",
   "app__sendSwapFailed_apple": "การโอนล้มเหลว การคืนเงินของคุณจะได้รับการดำเนินการในไม่ช้า",
   "app__sendSwapRefundCompleted_apple": "คืนเงินการโอนเสร็จสมบูรณ์",

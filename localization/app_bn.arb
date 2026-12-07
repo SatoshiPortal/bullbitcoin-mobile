@@ -132,10 +132,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "লেনদেনটি প্রচার করা হচ্ছে।",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "নির্দিষ্ট পরিমাণ গ্রহণ করুন",
   "swapInsufficientFunds": "অপর্যাপ্ত তহবিল",
   "@swapReceiveExactAmountLabel": {
@@ -2131,10 +2127,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "বিনিময় প্রক্রিয়াধীন। বিটকয়েন লেনদেন নিশ্চিত হতে কিছু সময় লাগতে পারে। আপনি বাড়ি ফিরে অপেক্ষা করতে পারেন।",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "Ledger-এ ঠিকানা যাচাই করুন",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2918,10 +2910,6 @@
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
   },
-  "sendSending": "পাঠানো হচ্ছে",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "backupButton": "ব্যাকআপ",
   "@backupButton": {
     "description": "Button label to start backup process"
@@ -3684,10 +3672,6 @@
       }
     }
   },
-  "sendSwapInProgressInvoice": "বিনিময় প্রক্রিয়াধীন। চালানটি কয়েক সেকেন্ডের মধ্যে পরिशোধ হবে।",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "backupWalletSavingToDeviceTitle": "আপনার ডিভাইসে সংরক্ষণ হচ্ছে।",
   "@backupWalletSavingToDeviceTitle": {
     "description": "Loading screen title when saving to custom location"
@@ -4198,10 +4182,6 @@
   "sendSelfTransfer": "নিজের কাছে ট্রান্সফার",
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
-  },
-  "sendCoordinatingPayjoinTransaction": "পেজয়েন ট্রানজেকশন সমন্বয় করা হচ্ছে।",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
   },
   "sendErrorAmountBelowSwapLimitsBitcoin": "ছোট পেমেন্ট করতে ইনস্ট্যান্ট পেমেন্টে ফান্ড করার কথা বিবেচনা করুন।",
   "@sendErrorAmountBelowSwapLimitsBitcoin": {

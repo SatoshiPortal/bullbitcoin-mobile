@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "გადარიცხვას ვადა გაუვიდა",
   "app__sendSwapId_apple": "გადარიცხვის ID",
   "app__sendTransferFee_apple": "გადარიცხვის საკომისიო",
-  "app__sendSwapInProgressInvoice_apple": "გადარიცხვა მიმდინარეობს. ინვოისი გადაიხდება რამდენიმე წამში.",
-  "app__sendSwapInProgressBitcoin_apple": "გადარიცხვა მიმდინარეობს. Bitcoin ტრანზაქციებს დასადასტურებლად გარკვეული დრო შეიძლება დასჭირდეს. შეგიძლიათ დაბრუნდეთ მთავარ გვერდზე და დაელოდოთ.",
   "app__sendSwapRefundInProgress_apple": "გადარიცხვის თანხის დაბრუნება მიმდინარეობს",
   "app__sendSwapFailed_apple": "გადარიცხვა ვერ შესრულდა. თქვენი თანხის დაბრუნება მალე დამუშავდება.",
   "app__sendSwapRefundCompleted_apple": "გადარიცხვის თანხის დაბრუნება დასრულებულია",

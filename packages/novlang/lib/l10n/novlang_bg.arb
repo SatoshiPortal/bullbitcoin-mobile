@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Времето за прехвърлянето изтече",
   "app__sendSwapId_apple": "ID на прехвърлянето",
   "app__sendTransferFee_apple": "Такса за прехвърляне",
-  "app__sendSwapInProgressInvoice_apple": "Прехвърлянето е в ход. Инвойсът ще бъде платен след няколко секунди.",
-  "app__sendSwapInProgressBitcoin_apple": "Прехвърлянето е в ход. Биткойн транзакциите могат да отнемат известно време за потвърждение. Можете да се върнете в началото и да изчакате.",
   "app__sendSwapRefundInProgress_apple": "Възстановяването на прехвърлянето е в ход",
   "app__sendSwapFailed_apple": "Прехвърлянето не успя. Вашето възстановяване ще бъде обработено скоро.",
   "app__sendSwapRefundCompleted_apple": "Възстановяването на прехвърлянето е завършено",

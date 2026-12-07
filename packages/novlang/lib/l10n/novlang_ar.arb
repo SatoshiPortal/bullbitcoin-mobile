@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "انتهت مهلة التحويل",
   "app__sendSwapId_apple": "معرّف التحويل",
   "app__sendTransferFee_apple": "رسوم التحويل",
-  "app__sendSwapInProgressInvoice_apple": "التحويل قيد التنفيذ. ستُدفع الفاتورة خلال ثوانٍ قليلة.",
-  "app__sendSwapInProgressBitcoin_apple": "التحويل قيد التنفيذ. قد تستغرق معاملات Bitcoin بعض الوقت للتأكيد. يمكنك العودة إلى الصفحة الرئيسية والانتظار.",
   "app__sendSwapRefundInProgress_apple": "استرداد التحويل قيد التنفيذ",
   "app__sendSwapFailed_apple": "فشل التحويل. ستتم معالجة استردادك قريباً.",
   "app__sendSwapRefundCompleted_apple": "اكتمل استرداد التحويل",

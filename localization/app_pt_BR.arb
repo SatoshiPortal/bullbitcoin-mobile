@@ -148,10 +148,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "sendBroadcastingTransaction": "Transmitir a transação.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "importColdcardInstructionsTitle": "Instruções do Coldcard Q",
   "@importColdcardInstructionsTitle": {
     "description": "ImportColdcardQ: Title of instructions bottom sheet"
@@ -1934,10 +1930,6 @@
   "@broadcastSignedTxTo": {
     "description": "Label for destination address"
   },
-  "sendSwapInProgressBitcoin": "A troca está em andamento. As transações Bitcoin podem demorar um pouco para confirmar. Podes voltar para casa e esperar.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "onboardingRecover": "Recuperar",
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
@@ -2622,10 +2614,6 @@
   "transactionDetailLabelTransferFees": "Taxas do swap",
   "@transactionDetailLabelTransferFees": {
     "description": "Label for transfer fees"
-  },
-  "sendSending": "Enviar",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
   },
   "swapErrorInsufficientFunds": "Não consegui construir a transação. Provavelmente devido a fundos insuficientes para cobrir taxas e montante.",
   "@swapErrorInsufficientFunds": {
@@ -3582,10 +3570,6 @@
   "@psbtImDone": {
     "description": "Button text to proceed after signing transaction on hardware device"
   },
-  "sendSwapInProgressInvoice": "A troca está em andamento. A fatura será paga em alguns segundos.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "sendUserRejected": "Usuário rejeitado no dispositivo",
   "@sendUserRejected": {
     "description": "Error when user declines on hardware wallet"
@@ -4257,7 +4241,6 @@
   "deleteLogsTitle": "Excluir registros",
   "logsDeletedMessage": "Registros excluídos",
   "sendSelfTransfer": "Transferência própria",
-  "sendCoordinatingPayjoinTransaction": "Coordenando uma transação Payjoin.",
   "sendErrorInvoiceExpired": "Esta fatura expirou. Peça ao destinatário uma nova fatura.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Considere financiar a Carteira de Pagamento Instantânea para fazer pagamentos menores.",
   "sendErrorInsufficientBalanceFrozenHint": "Saldo disponível insuficiente — {amount} está congelado. Descongele as moedas em Gerenciar moedas para usá-lo.",

@@ -123,10 +123,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "بث الصفقة.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "المبلغ المستلم",
   "swapInsufficientFunds": "أموال غير كافية",
   "@swapReceiveExactAmountLabel": {
@@ -1909,10 +1905,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "المبادلة جارية صفقات (بيتكوين) قد تستغرق وقتاً لتأكيدها يمكنك العودة للمنزل والانتظار.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "Verify Address on Ledger",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2631,10 +2623,6 @@
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
   },
-  "sendSending": "إرسال",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "backupButton": "الدعم",
   "@backupButton": {
     "description": "Button label to start backup process"
@@ -3311,10 +3299,6 @@
         "type": "String"
       }
     }
-  },
-  "sendSwapInProgressInvoice": "المبادلة جارية الفاتورة ستدفع خلال ثواني.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
   },
   "backupWalletSavingToDeviceTitle": "ننقذ جهازك.",
   "@backupWalletSavingToDeviceTitle": {
@@ -4236,7 +4220,6 @@
   "deleteLogsTitle": "حذف السجلات",
   "logsDeletedMessage": "تم حذف السجلات",
   "sendSelfTransfer": "تحويل ذاتي",
-  "sendCoordinatingPayjoinTransaction": "جارٍ تنسيق معاملة Payjoin.",
   "sendErrorInvoiceExpired": "انتهت صلاحية هذه الفاتورة. اطلب من المستلم فاتورة جديدة.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "فكّر في تمويل محفظة المدفوعات الفورية لإجراء مدفوعات أصغر.",
   "broadcastSignedTxNfcButton": "NFC",

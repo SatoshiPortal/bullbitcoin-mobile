@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "이체 시간이 초과되었습니다",
   "app__sendSwapId_apple": "이체 ID",
   "app__sendTransferFee_apple": "이체 수수료",
-  "app__sendSwapInProgressInvoice_apple": "이체가 진행 중입니다. 인보이스는 몇 초 안에 결제됩니다.",
-  "app__sendSwapInProgressBitcoin_apple": "이체가 진행 중입니다. Bitcoin 트랜잭션은 확인되는 데 시간이 걸릴 수 있습니다. 홈으로 돌아가 기다리셔도 됩니다.",
   "app__sendSwapRefundInProgress_apple": "이체 환불 진행 중",
   "app__sendSwapFailed_apple": "이체에 실패했습니다. 환불이 곧 처리됩니다.",
   "app__sendSwapRefundCompleted_apple": "이체 환불 완료",

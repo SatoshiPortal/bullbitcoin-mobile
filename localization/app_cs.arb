@@ -244,10 +244,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "Vysílání transakce.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "Získejte přesné množství",
   "swapInsufficientFunds": "Nedostatek prostředků",
   "@swapReceiveExactAmountLabel": {
@@ -2172,10 +2168,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "Swap je v průběhu. Bitcoin transakce může trvat, než potvrdit. Můžete se vrátit domů a čekat.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "Ověřit adresu na Ledger",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2928,10 +2920,6 @@
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
   },
-  "sendSending": "Odeslat",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "backupButton": "Zálohy",
   "@backupButton": {
     "description": "Button label to start backup process"
@@ -3638,10 +3626,6 @@
       }
     }
   },
-  "sendSwapInProgressInvoice": "Swap je v průběhu. Faktura bude vyplacena během několika sekund.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "backupWalletSavingToDeviceTitle": "Ukládání do zařízení.",
   "@backupWalletSavingToDeviceTitle": {
     "description": "Loading screen title when saving to custom location"
@@ -4240,7 +4224,6 @@
   "deleteLogsTitle": "Smazat logy",
   "logsDeletedMessage": "Logy smazány",
   "sendSelfTransfer": "Vlastní převod",
-  "sendCoordinatingPayjoinTransaction": "Koordinace transakce Payjoin.",
   "sendErrorInvoiceExpired": "Platnost této faktury vypršela. Požádejte příjemce o novou fakturu.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Zvažte financování Instant Payments, abyste mohli provádět menší platby.",
   "broadcastSignedTxNfcButton": "NFC",

@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Tempo limite da transferência esgotado",
   "app__sendSwapId_apple": "ID da transferência",
   "app__sendTransferFee_apple": "Taxa de transferência",
-  "app__sendSwapInProgressInvoice_apple": "A transferência está em andamento. A fatura será paga em alguns segundos.",
-  "app__sendSwapInProgressBitcoin_apple": "A transferência está em andamento. As transações de Bitcoin podem levar algum tempo para serem confirmadas. Você pode voltar à tela inicial e aguardar.",
   "app__sendSwapRefundInProgress_apple": "Reembolso da transferência em andamento",
   "app__sendSwapFailed_apple": "A transferência falhou. Seu reembolso será processado em breve.",
   "app__sendSwapRefundCompleted_apple": "Reembolso da transferência concluído",

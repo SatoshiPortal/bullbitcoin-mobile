@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Khoản chuyển đã hết thời gian chờ",
   "app__sendSwapId_apple": "Mã chuyển khoản",
   "app__sendTransferFee_apple": "Phí chuyển khoản",
-  "app__sendSwapInProgressInvoice_apple": "Khoản chuyển đang được xử lý. Hóa đơn sẽ được thanh toán trong vài giây.",
-  "app__sendSwapInProgressBitcoin_apple": "Khoản chuyển đang được xử lý. Giao dịch Bitcoin có thể mất một lúc để xác nhận. Bạn có thể quay về trang chủ và chờ.",
   "app__sendSwapRefundInProgress_apple": "Đang hoàn tiền chuyển khoản",
   "app__sendSwapFailed_apple": "Khoản chuyển đã thất bại. Khoản hoàn tiền của bạn sẽ sớm được xử lý.",
   "app__sendSwapRefundCompleted_apple": "Hoàn tiền khoản chuyển đã hoàn tất",

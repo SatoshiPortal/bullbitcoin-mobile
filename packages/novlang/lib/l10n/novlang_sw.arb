@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Muda wa uhamisho umeisha",
   "app__sendSwapId_apple": "Kitambulisho cha Uhamisho",
   "app__sendTransferFee_apple": "Ada ya Uhamisho",
-  "app__sendSwapInProgressInvoice_apple": "Uhamisho unaendelea. Ankara italipwa ndani ya sekunde chache.",
-  "app__sendSwapInProgressBitcoin_apple": "Uhamisho unaendelea. Miamala ya Bitcoin inaweza kuchukua muda kuthibitishwa. Unaweza kurudi mwanzo na kusubiri.",
   "app__sendSwapRefundInProgress_apple": "Marejesho ya Uhamisho Yanaendelea",
   "app__sendSwapFailed_apple": "Uhamisho umeshindwa. Marejesho yako yatashughulikiwa hivi karibuni.",
   "app__sendSwapRefundCompleted_apple": "Marejesho ya Uhamisho Yamekamilika",

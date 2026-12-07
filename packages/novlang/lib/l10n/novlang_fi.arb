@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Siirto aikakatkaistiin",
   "app__sendSwapId_apple": "Siirron tunnus",
   "app__sendTransferFee_apple": "Siirtokulu",
-  "app__sendSwapInProgressInvoice_apple": "Siirto on käynnissä. Lasku maksetaan muutamassa sekunnissa.",
-  "app__sendSwapInProgressBitcoin_apple": "Siirto on käynnissä. Bitcoin-transaktion vahvistuminen voi kestää hetken. Voit palata kotiin ja odottaa.",
   "app__sendSwapRefundInProgress_apple": "Siirron hyvitys on käynnissä",
   "app__sendSwapFailed_apple": "Siirto epäonnistui. Hyvityksesi käsitellään pian.",
   "app__sendSwapRefundCompleted_apple": "Siirron hyvitys on suoritettu",

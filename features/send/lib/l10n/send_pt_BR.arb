@@ -143,10 +143,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "Transmitir a transação.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "sendShowPsbt": "Mostrar PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
@@ -336,10 +332,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "sendSwapInProgressBitcoin": "A troca está em andamento. As transações Bitcoin podem demorar um pouco para confirmar. Podes voltar para casa e esperar.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "Transação assinada com sucesso com Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -391,10 +383,6 @@
   "sendCustomFee": "Taxas personalizadas",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
-  },
-  "sendSending": "Enviar",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
   },
   "sendPaymentProcessing": "O pagamento está sendo processado. Pode demorar até um minuto",
   "@sendPaymentProcessing": {
@@ -472,10 +460,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendSwapInProgressInvoice": "A troca está em andamento. A fatura será paga em alguns segundos.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "sendSuccessfullySent": "Enviado com sucesso",
   "@sendSuccessfullySent": {
     "description": "Title for successful send completion"
@@ -503,7 +487,6 @@
     }
   },
   "sendSelfTransfer": "Transferência própria",
-  "sendCoordinatingPayjoinTransaction": "Coordenando uma transação Payjoin.",
   "sendErrorInvoiceExpired": "Esta fatura expirou. Peça ao destinatário uma nova fatura.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Considere financiar a Carteira de Pagamento Instantânea para fazer pagamentos menores.",
   "sendErrorInsufficientBalanceFrozenHint": "Saldo disponível insuficiente — {amount} está congelado. Descongele as moedas em Gerenciar moedas para usá-lo.",

@@ -596,14 +596,6 @@
   "@app__sendTransferFee_apple": {
     "description": "Apple (App Store) wording for the root catalogue key sendTransferFee."
   },
-  "app__sendSwapInProgressInvoice_apple": "The transfer is in progress. The invoice will be paid in a few seconds.",
-  "@app__sendSwapInProgressInvoice_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key sendSwapInProgressInvoice."
-  },
-  "app__sendSwapInProgressBitcoin_apple": "The transfer is in progress. Bitcoin transactions can take a while to confirm. You can return home and wait.",
-  "@app__sendSwapInProgressBitcoin_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key sendSwapInProgressBitcoin."
-  },
   "app__sendSwapRefundInProgress_apple": "Transfer Refund In Progress",
   "@app__sendSwapRefundInProgress_apple": {
     "description": "Apple (App Store) wording for the root catalogue key sendSwapRefundInProgress."
