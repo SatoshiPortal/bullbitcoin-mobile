@@ -1,11 +1,13 @@
 name: PR custody review
 
 # Asks a contributor why, in a comment on the pull request, when its added lines touch the boundary around users' seeds: an ignore of the package:secrets seal, a new importer of flutter_secure_storage, an import of package:secrets internals, or a keystore dependency in another pubspec. `make custody-ci-check` fails the checks job on the same rules; this is the conversation that goes with it. The rules: tools/pr_governance/custody.js.
+#
+# GitHub blocks `pull_request_target` by default in public repositories since 2026-12-02, so this workflow no longer triggers on the pull request event; it runs when "Analyze and Test" completes for that pull request instead. The automation stays privileged, so it still never checks out or executes pull-request head content: the checkout is the trusted default branch and the pull request is read through the API only.
 
 on:
-  pull_request_target:
-    branches: [main, develop]
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["Analyze and Test"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -13,15 +15,18 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: pr-custody-review-${{ github.event.pull_request.number }}
+  group: pr-custody-review-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   review:
+    # Only pull-request runs of the upstream workflow may post PR comments; a
+    # develop push run has no pull request to review.
+    if: ${{ github.event.workflow_run.event == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
-      # pull_request_target is privileged. Checkout is pinned to the trusted
-      # base branch and never checks out, reads, or executes PR-head content:
+      # The workflow_run token is privileged. Checkout is pinned to the trusted
+      # default branch and never checks out, reads, or executes PR-head content:
       # the PR's changes are read as diff text through the API.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,7 +37,22 @@ jobs:
           script: |
             const { MARKER, reviewFiles, commentBody } = require('./tools/pr_governance/custody');
             const { owner, repo } = context.repo;
-            const number = context.payload.pull_request.number;
+            const run = context.payload.workflow_run;
+            let number = run.pull_requests?.[0]?.number;
+            if (!number) {
+              const associated = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit, { owner, repo, commit_sha: run.head_sha, per_page: 100 });
+              number = associated.find((pr) => pr.state === 'open')?.number;
+            }
+            const headOwner = run.head_repository?.owner?.login;
+            if (!number && headOwner && run.head_branch) {
+              const head = `${headOwner}:${run.head_branch}`;
+              const open = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', head, per_page: 100 });
+              number = open[0]?.number;
+            }
+            if (!number) {
+              core.notice('No open pull request matches this run; no custody feedback was posted.');
+              return;
+            }
             const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: number, per_page: 100 });
             const result = reviewFiles(files);
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
