@@ -2131,6 +2131,7 @@ void main() {
     // Signing and broadcasting happen on the review the user confirmed.
     updates.add(base.copyWith(step: SendStep.sending));
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.byWidgetPredicate(_isSendingScreen), findsNothing);
     expect(find.byType(SendPaymentReview), findsOneWidget);
     expect(find.text('Sending'), findsNothing);
