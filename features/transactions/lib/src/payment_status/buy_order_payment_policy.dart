@@ -14,6 +14,28 @@ BullPaymentNetwork buyPaymentNetwork(BuyOrder order) =>
 bool _isLightning(BuyOrder order) =>
     buyPaymentNetwork(order) == BullPaymentNetwork.lightning;
 
+/// What the Exchange scene draws for a buy: the fiat balance, Bull, then the
+/// wallet of the payout network. The payout is Bull's own work until it is
+/// out, so the first statuses belong to the seal.
+BullExchangeScene buyOrderExchangeScene(BuyOrder order) {
+  final lightning = _isLightning(order);
+  return BullExchangeScene(
+    kind: BullExchangeKind.buy,
+    wallet: switch (buyPaymentNetwork(order)) {
+      BullPaymentNetwork.liquid => BullExchangeWallet.liquid,
+      BullPaymentNetwork.lightning => BullExchangeWallet.lightning,
+      _ => BullExchangeWallet.bitcoin,
+    },
+    legs: [
+      BullExchangeLeg.seal,
+      BullExchangeLeg.seal,
+      BullExchangeLeg.payout,
+      if (!lightning) BullExchangeLeg.payout,
+    ],
+    broadcastSteps: lightning ? const {} : const {2},
+  );
+}
+
 /// The payout is delivered once the exchange reports it completed. This app
 /// cannot observe the payout in the destination wallet, so there is no
 /// confirmed status.
@@ -44,16 +66,18 @@ bool _stopped(BuyOrder order, {required bool failed}) =>
     order.transactionId == null &&
     (failed || _ended(order));
 
-/// Index of the status the payout is in.
+/// Index of the status the payout is in. A payout that failed or was canceled
+/// had started: the failure is the status after "payout in progress".
 int _reached(BuyOrder order) {
   if (_isLightning(order)) {
     return switch (order.payoutStatus) {
       OrderPayoutStatus.completed => 2,
-      OrderPayoutStatus.inProgress || OrderPayoutStatus.awaitingClaim => 1,
+      OrderPayoutStatus.inProgress ||
+      OrderPayoutStatus.awaitingClaim ||
+      OrderPayoutStatus.canceled ||
+      OrderPayoutStatus.failed => 1,
       OrderPayoutStatus.notStarted ||
       OrderPayoutStatus.scheduled ||
-      OrderPayoutStatus.canceled ||
-      OrderPayoutStatus.failed ||
       OrderPayoutStatus.unknown => 0,
     };
   }
@@ -61,12 +85,13 @@ int _reached(BuyOrder order) {
     return order.payoutStatus == OrderPayoutStatus.completed ? 3 : 2;
   }
   return switch (order.payoutStatus) {
-    OrderPayoutStatus.inProgress || OrderPayoutStatus.awaitingClaim => 1,
+    OrderPayoutStatus.inProgress ||
+    OrderPayoutStatus.awaitingClaim ||
+    OrderPayoutStatus.canceled ||
+    OrderPayoutStatus.failed => 1,
     OrderPayoutStatus.completed => 3,
     OrderPayoutStatus.notStarted ||
     OrderPayoutStatus.scheduled ||
-    OrderPayoutStatus.canceled ||
-    OrderPayoutStatus.failed ||
     OrderPayoutStatus.unknown => 0,
   };
 }
@@ -85,8 +110,13 @@ BullPaymentProgress buyOrderPaymentProgress({
   bool failed = false,
 }) {
   assert(steps.length == (_isLightning(order) ? 3 : 4));
+  final exchange = buyOrderExchangeScene(order);
   if (_delivered(order)) {
-    return BullPaymentProgress(steps: steps, completed: steps.length);
+    return BullPaymentProgress(
+      steps: steps,
+      completed: steps.length,
+      exchange: exchange,
+    );
   }
   final reached = _reached(order);
   if (_stopped(order, failed: failed)) {
@@ -95,10 +125,12 @@ BullPaymentProgress buyOrderPaymentProgress({
       steps: steps,
       completed: failedAt,
       failedAt: failedAt,
+      exchange: exchange,
     );
   }
   return BullPaymentProgress(
     steps: steps,
+    exchange: exchange,
     completed: reached,
     currentState: held
         ? BullPaymentStepState.held

@@ -7,6 +7,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -601,7 +602,28 @@ void main() {
     testWidgets('a transaction without an animation shows details alone', (
       tester,
     ) async {
-      await pump(tester, transaction: Transaction(order: fiatOnlyPayOrder()));
+      await pump(
+        tester,
+        transaction: Transaction(
+          order: Order.funding(
+            orderId: 'funding',
+            orderType: OrderType.funding,
+            message: OrderMessage(code: '', message: ''),
+            orderNumber: 4,
+            payinAmount: 100,
+            payinCurrency: 'CAD',
+            payoutAmount: 100,
+            payoutCurrency: 'CAD',
+            payinMethod: OrderPaymentMethod.eTransfer,
+            payoutMethod: OrderPaymentMethod.cadBalance,
+            orderStatus: OrderStatus.inProgress,
+            payinStatus: OrderPayinStatus.completed,
+            payoutStatus: OrderPayoutStatus.inProgress,
+            createdAt: DateTime.utc(2026),
+            isTestnet: true,
+          ),
+        ),
+      );
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
       expect(find.byType(BullToolButton), findsNothing);
     });

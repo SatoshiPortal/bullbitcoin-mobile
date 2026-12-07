@@ -1,20 +1,60 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
 
-/// The network an exchange payin order involves: its crypto payin rail first,
-/// then its crypto payout rail. Null when both legs are fiat, which this app
-/// cannot draw as a chain payment.
-BullPaymentNetwork? payinOrderPaymentNetwork(Order order) =>
-    _network(order.payinMethod) ?? _network(order.payoutMethod);
-
-BullPaymentNetwork? _network(OrderPaymentMethod method) => switch (method) {
-  OrderPaymentMethod.bitcoin => BullPaymentNetwork.bitcoin,
-  OrderPaymentMethod.liquid => BullPaymentNetwork.liquid,
-  OrderPaymentMethod.lnAddress ||
-  OrderPaymentMethod.lnInvoice ||
-  OrderPaymentMethod.lnUrl => BullPaymentNetwork.lightning,
+/// The Exchange scene kind of an order that pays in to Bull: a sell or a pay.
+/// Null for every other kind of order, which has no dedicated scene.
+BullExchangeKind? payinOrderKind(Order order) => switch (order) {
+  SellOrder() => BullExchangeKind.sell,
+  FiatPaymentOrder() => BullExchangeKind.pay,
   _ => null,
 };
+
+/// The wallet network the user pays in from, from the payin method alone.
+/// Null when the payin is fiat, so the order has no chain leg.
+BullExchangeWallet? payinOrderWallet(Order order) =>
+    switch (order.payinMethod) {
+      OrderPaymentMethod.bitcoin => BullExchangeWallet.bitcoin,
+      OrderPaymentMethod.liquid => BullExchangeWallet.liquid,
+      OrderPaymentMethod.lnAddress ||
+      OrderPaymentMethod.lnInvoice ||
+      OrderPaymentMethod.lnUrl => BullExchangeWallet.lightning,
+      _ => null,
+    };
+
+/// An on-chain payin has four statuses: signing, payin broadcast, payin
+/// confirmed, then the payout. A Lightning or fiat payin has no broadcast
+/// stage: three.
+int payinOrderStepCount(Order order) {
+  final wallet = payinOrderWallet(order);
+  return wallet == null || wallet == BullExchangeWallet.lightning ? 3 : 4;
+}
+
+bool _onChain(Order order) => payinOrderStepCount(order) == 4;
+
+/// What the Exchange scene draws for a sell or a pay, or null for an order
+/// with no dedicated scene. The user's payin comes first, Bull's processing
+/// follows, and the payout leaves Bull last.
+BullExchangeScene? payinOrderExchangeScene(Order order) {
+  final kind = payinOrderKind(order);
+  if (kind == null) return null;
+  final onChain = _onChain(order);
+  return BullExchangeScene(
+    kind: kind,
+    wallet: payinOrderWallet(order),
+    // A payin from a fiat balance is not a bank transfer.
+    fiatBalance:
+        kind != BullExchangeKind.pay ||
+        payinOrderWallet(order) != null ||
+        order.payinMethod.isBalance,
+    legs: [
+      BullExchangeLeg.payin,
+      if (onChain) BullExchangeLeg.payin,
+      BullExchangeLeg.seal,
+      BullExchangeLeg.payout,
+    ],
+    broadcastSteps: onChain ? const {1} : const {},
+  );
+}
 
 /// The exchange paid the order out. This app cannot observe the payout in the
 /// destination account, so there is no confirmed status beyond it.
@@ -33,33 +73,43 @@ bool payinOrderFailed(Order order) =>
         order.orderStatus == OrderStatus.rejected ||
         order.orderStatus == OrderStatus.failed);
 
-/// Index of the status the order is in, from the order alone: placed, payment
-/// detected, then payout in progress.
-int _reached(Order order) => switch (order.payinStatus) {
-  OrderPayinStatus.inProgress ||
-  OrderPayinStatus.underReview ||
-  OrderPayinStatus.awaitingConfirmation => 1,
-  OrderPayinStatus.notStarted ||
-  OrderPayinStatus.awaitingPayment ||
-  OrderPayinStatus.rejected ||
-  OrderPayinStatus.unknown => 0,
-  OrderPayinStatus.completed => 2,
-};
+/// Index of the status the order is in, from the order alone. On chain:
+/// signing, payin broadcast (seen, waiting for its confirmation), payin
+/// confirmed. Otherwise: payin, payin received. A rejected payin was seen.
+int _reached(Order order) {
+  final onChain = _onChain(order);
+  return switch (order.payinStatus) {
+    OrderPayinStatus.inProgress ||
+    OrderPayinStatus.underReview ||
+    OrderPayinStatus.awaitingConfirmation ||
+    OrderPayinStatus.rejected => onChain ? 1 : 0,
+    OrderPayinStatus.notStarted ||
+    OrderPayinStatus.awaitingPayment ||
+    OrderPayinStatus.unknown => 0,
+    OrderPayinStatus.completed => onChain ? 2 : 1,
+  };
+}
 
-/// Statuses of an exchange payin order (a sell or a pay), in order: order
-/// placed, payment detected, payout in progress, then paid out. [steps] holds
-/// the labels of the order's own payout kind; the last one reads "Paid" when
-/// the exchange pays over Lightning.
+/// Statuses of an exchange payin order (a sell or a pay), in order. On chain
+/// (4): signing, payin broadcast, payin confirmed, then credited or paid.
+/// Lightning or fiat payin (3): paying the invoice (or order placed), payin
+/// received, then credited or paid. [steps] holds the labels of the order's
+/// own rail.
 ///
-/// A fiat payin (a SINPE transfer) is still detected, not broadcast: the four
-/// statuses fit either rail.
+/// A payin that was rejected, or an order that ended, fails the first status
+/// it did not reach; a payout that failed fails the last one.
 BullPaymentProgress payinOrderPaymentProgress({
   required List<String> steps,
   required Order order,
 }) {
-  assert(steps.length == 4);
+  assert(steps.length == payinOrderStepCount(order));
+  final exchange = payinOrderExchangeScene(order);
   if (payinOrderDelivered(order)) {
-    return BullPaymentProgress(steps: steps, completed: steps.length);
+    return BullPaymentProgress(
+      steps: steps,
+      completed: steps.length,
+      exchange: exchange,
+    );
   }
   final reached = _reached(order);
   if (payinOrderFailed(order)) {
@@ -68,9 +118,18 @@ BullPaymentProgress payinOrderPaymentProgress({
       steps: steps,
       completed: failedAt,
       failedAt: failedAt,
+      exchange: exchange,
     );
   }
-  return BullPaymentProgress(steps: steps, completed: reached);
+  return BullPaymentProgress(
+    steps: steps,
+    completed: reached,
+    exchange: exchange,
+    // A payin seen on chain waits for its confirmation.
+    currentState: _onChain(order) && reached == 1
+        ? BullPaymentStepState.broadcast
+        : BullPaymentStepState.active,
+  );
 }
 
 BullPaymentPhase payinOrderPaymentPhase(Order order) {

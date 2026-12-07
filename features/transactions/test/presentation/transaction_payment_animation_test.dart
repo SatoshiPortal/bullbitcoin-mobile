@@ -422,7 +422,7 @@ void main() {
         ),
       );
       final waiting = transactionPaymentAnimation(state(transaction), labels)!;
-      expect(waiting.network, BullPaymentNetwork.liquid);
+      expect(waiting.network, BullPaymentNetwork.exchange);
       expect(waiting.progress.steps, [
         'Sending payin',
         'Payin broadcast',
@@ -508,7 +508,9 @@ void main() {
         state(Transaction(order: buyOrder())),
         labels,
       )!;
-      expect(animation.network, BullPaymentNetwork.bitcoin);
+      expect(animation.network, BullPaymentNetwork.exchange);
+      expect(animation.title, 'Buy');
+      expect(animation.progress.exchange?.wallet, BullExchangeWallet.bitcoin);
       expect(animation.direction, BullPaymentDirection.incoming);
       expect(animation.progress.sentStep, isNull);
       expect(animation.amountSat, 100000);
@@ -534,7 +536,8 @@ void main() {
         ),
         labels,
       )!;
-      expect(animation.network, BullPaymentNetwork.lightning);
+      expect(animation.network, BullPaymentNetwork.exchange);
+      expect(animation.progress.exchange?.wallet, BullExchangeWallet.lightning);
       expect(animation.progress.steps.length, 3);
       expect(animation.phase, BullPaymentPhase.success);
     });
@@ -546,17 +549,19 @@ void main() {
         state(Transaction(order: sellOrder(payin: OrderPayinStatus.completed))),
         labels,
       )!;
-      expect(animation.network, BullPaymentNetwork.bitcoin);
+      expect(animation.network, BullPaymentNetwork.exchange);
+      expect(animation.title, 'Sell');
+      expect(animation.progress.exchange?.wallet, BullExchangeWallet.bitcoin);
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
-        'Order placed',
-        'Payment detected',
-        'Payout in progress',
-        'Completed',
+        'Signing',
+        'Payin broadcast',
+        'Payin confirmed',
+        'Fiat credited',
       ]);
       expect(animation.progress.completed, 2);
       expect(animation.phase, BullPaymentPhase.sending);
-      expect(animation.status, 'Payout in progress');
+      expect(animation.status, 'Payin confirmed');
     });
 
     test('a completed payout succeeds', () {
@@ -573,10 +578,10 @@ void main() {
       )!;
       expect(animation.phase, BullPaymentPhase.success);
       expect(animation.progress.completed, 4);
-      expect(animation.status, 'Completed');
+      expect(animation.status, 'Fiat credited');
     });
 
-    test('a Lightning payout ends as paid', () {
+    test('a Lightning payin is paid, received, then credited', () {
       final animation = transactionPaymentAnimation(
         state(
           Transaction(
@@ -589,8 +594,12 @@ void main() {
         ),
         labels,
       )!;
-      expect(animation.network, BullPaymentNetwork.lightning);
-      expect(animation.progress.steps.last, 'Paid');
+      expect(animation.network, BullPaymentNetwork.exchange);
+      expect(animation.progress.steps, [
+        'Paying invoice',
+        'Payin received',
+        'Fiat credited',
+      ]);
     });
 
     test('a rejected payin fails on its own status', () {
@@ -599,24 +608,32 @@ void main() {
         labels,
       )!;
       expect(animation.phase, BullPaymentPhase.failed);
-      expect(animation.progress.failedAt, 1);
+      expect(animation.progress.failedAt, 2);
       expect(animation.status, 'Failed');
+    });
+  });
+
+  group('Pay order', () {
+    test('a fiat-only pay is drawn from the bank to the recipient', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(order: fiatOnlyPayOrder())),
+        labels,
+      )!;
+      expect(animation.network, BullPaymentNetwork.exchange);
+      expect(animation.title, 'Pay');
+      expect(animation.progress.exchange?.wallet, isNull);
+      expect(animation.progress.steps, [
+        'Order placed',
+        'Payin received',
+        'Recipient paid',
+      ]);
+      expect(animation.progress.completed, 1);
     });
   });
 
   group('no animation', () {
     test('while loading', () {
       expect(transactionPaymentAnimation(state(null), labels), isNull);
-    });
-
-    test('for a fiat-only order, which has no chain to draw', () {
-      expect(
-        transactionPaymentAnimation(
-          state(Transaction(order: fiatOnlyPayOrder())),
-          labels,
-        ),
-        isNull,
-      );
     });
 
     test('for an empty transaction', () {
