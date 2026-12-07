@@ -24,7 +24,7 @@
   "backupWalletHowToDecideBackupEncryptedRecommendation": "Verschlüsselter Tresor: ",
   "testBackupTitle": "Teste deine Wallet-Sicherung",
   "closeDialogButton": "Schließen",
-  "backupWalletPhysicalBackupDescription": "Schreibe 12 Wörter (Seed Phrase) auf ein Stück Papier. Verwahre sie sicher und stelle sorge dafür, dass du sie nicht verlierst.",
+  "backupWalletPhysicalBackupDescription": "Schreibe 12 Wörter (Seed Phrase) auf ein Stück Papier. Verwahre sie sicher und sorge dafür, dass du sie nicht verlierst.",
   "passphraseLabel": "Passphrase",
   "testBackupNext": "Weiter",
   "testBackupScreenshot": "Screenshot",
