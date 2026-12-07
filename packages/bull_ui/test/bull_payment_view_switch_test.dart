@@ -5,6 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
+/// WCAG contrast ratio between two opaque colours.
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.computeLuminance();
+  final lighter = first > second ? first : second;
+  final darker = first > second ? second : first;
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 void main() {
   testWidgets(
     'small scaled payment keeps both controls and content reachable',
@@ -185,6 +194,20 @@ void main() {
             tester.widget<Text>(find.text(secondary)).style?.color,
             palette.text,
           );
+          // Each label reads against what is really behind it: the button
+          // fill composited over the bar surface.
+          for (final (label, foreground) in [
+            (selected, palette.onPrimary),
+            (secondary, palette.text),
+          ]) {
+            final fill = materialFor(label).color ?? surface.color;
+            final background = Color.alphaBlend(fill, surface.color);
+            expect(
+              _contrast(foreground, background),
+              greaterThanOrEqualTo(4.5),
+              reason: '$label on $themeType, showingStatus $showingStatus',
+            );
+          }
           // No surface, hairline or shadow around the bar.
           expect(
             find.descendant(
