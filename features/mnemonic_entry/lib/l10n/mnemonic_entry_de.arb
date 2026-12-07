@@ -12,8 +12,8 @@
   "submitButton": "Absenden",
   "mnemonicShuffleKeyboardHint": "Tasten und Wortvorschläge bei jedem Tippen neu anordnen",
   "mnemonicPossibleLastWords": "Mögliche letzte Wörter: {count}",
-  "emptyMnemonicWordsError": "Bitte gib alle deine Mnemonic Wörter ein.",
-  "mnemonicInvalidChecksumError": "Diese Wiederherstellungsphrase ist ungültig. Ein Wort wurde entweder falsch eingegeben oder befindet sich an der falschen Stelle.",
+  "emptyMnemonicWordsError": "Bitte gib alle Wörter deiner Seedphrase ein.",
+  "mnemonicInvalidChecksumError": "Diese Seedphrase ist ungültig. Ein Wort wurde entweder falsch eingegeben oder befindet sich an der falschen Stelle.",
   "mnemonicUnknownWordError": "Einige Wörter befinden sich nicht in der Liste der Wiederherstellungswörter – die roten Zahlen zeigen, welche Wörter betroffen sind.",
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen"
 }

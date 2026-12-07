@@ -32,7 +32,7 @@
     }
   },
   "appUnlockEnterPinMessage": "Zum Entsperren: Gib deinen PIN-Code ein.",
-  "backupSettingsStartBackup": "Backup starten",
+  "backupSettingsStartBackup": "Sicherung starten",
   "pinCodeConfirm": "Bestätigen",
   "pinCodeLoading": "Wird geladen",
   "pinCodeAuthentication": "Authentifizierung",

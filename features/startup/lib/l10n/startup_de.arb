@@ -16,7 +16,7 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "appInitErrorHasBackupTitle": "Nutze dein Backup",
+  "appInitErrorHasBackupTitle": "Nutze deine Sicherung",
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
@@ -48,7 +48,7 @@
   "logsShareOptionExport": "Exportieren",
   "logsExportedMessage": "Protokolle (Logs)erfolgreich exportiert",
   "logsExportFailedMessage": "Export der Protokolle (Logs) fehlgeschlagen",
-  "appStartupMissingSecretMessage": "Dieses Gerät enthält die Wiederherstellungsphrase deiner Wallet nicht mehr. Gib sie erneut ein, um deine Wallet zurückzuerhalten.",
-  "appStartupRestoreSecretButton": "Meine Wiederherstellungsphrase eingeben",
-  "appStartupRestoreMismatch": "Diese Wiederherstellungsphrase gehört zu einer anderen Wallet. Gib die Phrase der Wallet auf diesem Gerät ein."
+  "appStartupMissingSecretMessage": "Dieses Gerät enthält die Seedphrase deiner Wallet nicht mehr. Gib sie erneut ein, um deine Wallet zurückzuerhalten.",
+  "appStartupRestoreSecretButton": "Meine Seedphrase eingeben",
+  "appStartupRestoreMismatch": "Diese Seedphrase gehört zu einer anderen Wallet. Gib die Phrase der Wallet auf diesem Gerät ein."
 }
