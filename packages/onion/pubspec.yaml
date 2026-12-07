@@ -4,8 +4,8 @@ version: 0.1.0
 repository: https://github.com/SatoshiPortal/bullbitcoin-mobile
 
 environment:
-  sdk: "3.14.0"
-  flutter: "3.50.1"
+  sdk: "3.14.2"
+  flutter: "3.50.2"
 
 resolution: workspace
 
