@@ -9,6 +9,8 @@ import socket
 import sys
 from urllib.request import ProxyHandler, build_opener
 
+from faucet import RpcError, rpc
+
 HTTP = build_opener(ProxyHandler({}))
 
 
@@ -22,7 +24,7 @@ def get(host, port, path):
         return response.read()
 
 
-def electrum(host, port, smoke, minimum_header_size):
+def electrum(host, port, expected_genesis):
     with socket.create_connection((host, port), timeout=5) as sock, sock.makefile("rb") as stream:
         def call(method, params):
             request = {"id": 1, "method": method, "params": params}
@@ -31,11 +33,11 @@ def electrum(host, port, smoke, minimum_header_size):
             require(response["id"] == 1 and response.get("error") is None, str(response))
             return response["result"]
 
-        if not smoke:
+        if expected_genesis is None:
             call("server.ping", [])
             return "ping"
         header = bytes.fromhex(call("blockchain.block.header", [0]))
-        require(len(header) >= minimum_header_size, "invalid genesis header")
+        require(header == expected_genesis, "genesis header does not match the chain node")
         fee = call("blockchain.estimatefee", [1])
         require(isinstance(fee, (int, float)), "invalid fee estimate")
         return f"genesis header {len(header)} bytes, estimatefee {fee}"
@@ -81,7 +83,7 @@ def main():
         nonlocal failed
         try:
             print(f"  ok    {label}: {action()}")
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except (OSError, ValueError, KeyError, TypeError, RpcError) as error:
             failed = True
             print(f"  FAIL  {label}: {error}", file=sys.stderr)
 
@@ -104,9 +106,22 @@ def main():
 
     check("Esplora Bitcoin", lambda: esplora(*endpoint("faucet", "ESPLORA_BTC_PORT", 3000)))
     check("Esplora Liquid", lambda: esplora(*endpoint("faucet", "ESPLORA_LIQUID_PORT", 3001)))
-    check("Electrum Bitcoin", lambda: electrum(*endpoint("electrs-btc", "ELECTRUM_BTC_PORT", 50000), smoke, 80))
-    # Elements encodes a height and a signblock proof instead of Bitcoin's difficulty and nonce.
-    check("Electrum Liquid", lambda: electrum(*endpoint("electrs-liquid", "ELECTRUM_LIQUID_PORT", 50001), smoke, 76))
+    def genesis(chain, port_variable, default_port):
+        if not smoke:
+            return None
+        # Comparing the serialized header with the node avoids applying
+        # Bitcoin's hash rules to Elements' signed header. Published node RPC
+        # is always local; never send its credentials to the probe's host.
+        rpc_endpoint = None if not args.host else f"127.0.0.1:{int(os.environ.get(port_variable, default_port))}"
+        block_hash = rpc(chain, "getblockhash", [0], endpoint=rpc_endpoint)
+        return bytes.fromhex(rpc(chain, "getblockheader", [block_hash, False], endpoint=rpc_endpoint))
+
+    check("Electrum Bitcoin", lambda: electrum(
+        *endpoint("electrs-btc", "ELECTRUM_BTC_PORT", 50000), genesis("btc", "BTC_RPC_PORT", 18443)
+    ))
+    check("Electrum Liquid", lambda: electrum(
+        *endpoint("electrs-liquid", "ELECTRUM_LIQUID_PORT", 50001), genesis("liquid", "LIQUID_RPC_PORT", 18884)
+    ))
     check("Boltz API", lambda: boltz(*endpoint("boltz-ws", "BOLTZ_API_PORT", 9001)))
     check("Boltz WebSocket (hosted path)", lambda: websocket(*endpoint("boltz-ws", "BOLTZ_WS_PORT", 9004), "/v2/ws"))
     # The app's local profile appends /ws to the WebSocket base; the hosted

@@ -40,13 +40,13 @@ class RpcError(Exception):
         super().__init__("Node RPC unavailable" if code is None else f"Node RPC error {code}")
 
 
-def rpc(chain, method, params=None, *, wallet=False):
+def rpc(chain, method, params=None, *, wallet=False, endpoint=None):
     prefix, node, _ = CHAINS[chain]
     credentials = f"{os.environ[prefix + '_RPC_USER']}:{os.environ[prefix + '_RPC_PASSWORD']}"
     auth = base64.b64encode(credentials.encode()).decode()
     path = f"/wallet/{WALLET}" if wallet else "/"
     request = Request(
-        f"http://{node}{path}",
+        f"http://{endpoint or node}{path}",
         data=json.dumps(
             {"jsonrpc": "1.0", "id": method, "method": method, "params": params or []}
         ).encode(),
