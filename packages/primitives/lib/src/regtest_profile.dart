@@ -54,16 +54,22 @@ final class RegtestProfile {
     _recoverBull: String.fromEnvironment(_recoverBull),
   };
   static final _whitespace = RegExp(r'\s');
-  static final _userInfo = RegExp(r'^[^:]+://[^/?#]*@');
+  static final _authority = RegExp(
+    r'^[^:]+://(\[[^\]]+\]|[^:/?#@\[\]]+)(?::([^/?#]*))?(?=[/?#]|$)',
+  );
+  static final _canonicalPort = RegExp(r'^[1-9][0-9]*$');
 
   bool get usesLocalFixture => host != null;
 
   /// Whether this build can offer the regtest runtime.
-  static bool get isConfigured {
+  static bool get isConfigured => fromBuildEnvironment() != null;
+
+  /// The configured profile, or null if absent or invalid.
+  static RegtestProfile? fromBuildEnvironment() {
     try {
-      return forNetwork(NetworkEnv.regtest) != null;
+      return forRegtest();
     } on ArgumentError {
-      return false;
+      return null;
     }
   }
 
@@ -74,8 +80,15 @@ final class RegtestProfile {
     NetworkEnv environment, {
     String host = const String.fromEnvironment('BULL_REGTEST_HOST'),
     Map<String, String> defines = _buildDefines,
+  }) => environment == NetworkEnv.regtest
+      ? forRegtest(host: host, defines: defines)
+      : null;
+
+  /// Resolves a regtest profile or throws [ArgumentError].
+  static RegtestProfile forRegtest({
+    String host = const String.fromEnvironment('BULL_REGTEST_HOST'),
+    Map<String, String> defines = _buildDefines,
   }) {
-    if (environment != NetworkEnv.regtest) return null;
     final local = host.isEmpty ? null : _parseHost(host);
 
     Uri resolve(
@@ -150,15 +163,13 @@ final class RegtestProfile {
   }
 
   static String _parseHost(String host) {
-    // A scheme with no default port preserves explicitly supplied ports.
     final address = Uri.tryParse('regtest://$host');
     if (_whitespace.hasMatch(host) ||
         host.contains('@') ||
         host.contains(r'\') ||
-        host.endsWith(':') ||
+        (host.contains(':') && !(host.startsWith('[') && host.endsWith(']'))) ||
         address == null ||
         address.host.isEmpty ||
-        address.hasPort ||
         address.path.isNotEmpty ||
         address.hasQuery ||
         address.hasFragment) {
@@ -168,16 +179,23 @@ final class RegtestProfile {
   }
 
   static Uri _parseUrl(String value, String name, Set<String> schemes) {
+    // Uri normalizes some explicit ports and parses others only on access.
+    final authority = _authority.firstMatch(value);
+    final rawPort = authority?.group(2);
+    final port = rawPort == null ? null : int.tryParse(rawPort);
     final uri = Uri.tryParse(value);
     if (_whitespace.hasMatch(value) ||
-        _userInfo.hasMatch(value) ||
+        authority == null ||
         value.contains(r'\') ||
         uri == null ||
         !schemes.contains(uri.scheme) ||
         uri.host.isEmpty ||
         uri.hasQuery ||
         uri.hasFragment ||
-        (uri.hasPort && (uri.port < 1 || uri.port > 65535))) {
+        (rawPort != null &&
+            (!_canonicalPort.hasMatch(rawPort) ||
+                port == null ||
+                port > 65535))) {
       throw ArgumentError.value(
         value,
         name,

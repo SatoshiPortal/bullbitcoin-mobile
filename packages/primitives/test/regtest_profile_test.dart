@@ -37,12 +37,26 @@ List<String> _urls(RegtestProfile profile) => [
 ];
 
 void main() {
-  test('a build with no defines does not configure regtest', () {
-    expect(RegtestProfile.isConfigured, isFalse);
+  test('an empty host and defines do not configure regtest', () {
     expect(
-      () => RegtestProfile.forNetwork(NetworkEnv.regtest),
+      () => RegtestProfile.forNetwork(
+        NetworkEnv.regtest,
+        host: '',
+        defines: const {},
+      ),
       throwsArgumentError,
     );
+  });
+
+  test('isConfigured never throws when reading this build', () {
+    expect(() => RegtestProfile.isConfigured, returnsNormally);
+    if (const bool.fromEnvironment('EXPECT_INVALID_REGTEST_PROFILE')) {
+      expect(RegtestProfile.isConfigured, isFalse);
+      expect(
+        () => RegtestProfile.forNetwork(NetworkEnv.regtest),
+        throwsArgumentError,
+      );
+    }
   });
 
   test('a host supplies all fixture endpoints, including IPv6', () {
@@ -169,6 +183,9 @@ void main() {
     'local host',
     'http://localhost',
     'localhost:80',
+    'localhost:',
+    r'local\host',
+    '127.0.0.1:0',
     'localhost:9001',
     'localhost/',
     'user@localhost',
@@ -190,10 +207,18 @@ void main() {
     ('ELECTRUM_BITCOIN', 'http://electrum.example:1'),
     ('ELECTRUM_BITCOIN', 'ssl://electrum.example:0'),
     ('ELECTRUM_BITCOIN', 'tcp://electrum.example:65536'),
+    ('ELECTRUM_BITCOIN', 'tcp://h:99999999999999999999'),
+    ('ELECTRUM_BITCOIN', 'tcp://h:+1'),
+    ('ELECTRUM_BITCOIN', 'tcp://h:01'),
     ('ELECTRUM_LIQUID', 'ssl://electrum.example'),
     ('ELECTRUM_LIQUID', 'ssl://electrum.example:1/x'),
     ('ESPLORA_BITCOIN', 'ftp://esplora.example'),
     ('ESPLORA_BITCOIN', 'https://e .example'),
+    ('ESPLORA_BITCOIN', r'http://h\other/path'),
+    ('ESPLORA_BITCOIN', 'http://h:99999999999999999999'),
+    ('ESPLORA_BITCOIN', 'http://h:'),
+    ('ESPLORA_BITCOIN', 'http://h:0'),
+    ('ESPLORA_BITCOIN', 'http://h:080'),
     ('ESPLORA_LIQUID', 'https://u@l.example'),
     ('ESPLORA_LIQUID', 'https://@l.example'),
     ('ESPLORA_LIQUID', 'https:///missing-host'),
