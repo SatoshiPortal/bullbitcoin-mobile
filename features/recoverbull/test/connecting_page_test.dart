@@ -762,6 +762,38 @@ void main() {
       await leave(tester);
     });
 
+    testWidgets('Snowflake supersedes a key-server probe in flight', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final original = _HangingServer();
+      sessions.pending.complete(Ok(original));
+      await tester.pump();
+      await tester.pump();
+      expect(scene(tester).pose, BullConnectionPose.probing);
+      expect(barDisabled(tester, 'Snowflake'), isFalse);
+
+      sessions.pending = Completer();
+      await tester.tap(find.widgetWithText(BullToolButton, 'Snowflake'));
+      await tester.pump();
+      expect(sessions.snowflake, [false, true]);
+
+      // The probe of the superseded attempt answers late: it must not land.
+      original.answer.complete(const Ok(null));
+      await tester.pump();
+      await tester.pump();
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
+      await leave(tester);
+    });
+
+    testWidgets('Snowflake is not offered once connected', (tester) async {
+      await pumpPage(tester, alreadyOnline: true, reduced: true);
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.online);
+      expect(barDisabled(tester, 'Snowflake'), isTrue);
+      await tester.pumpAndSettle();
+      await leave(tester);
+    });
+
     testWidgets('a stale failure does not end the Snowflake attempt', (
       tester,
     ) async {

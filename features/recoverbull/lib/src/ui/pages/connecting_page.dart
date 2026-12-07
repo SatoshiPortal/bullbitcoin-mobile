@@ -233,15 +233,6 @@ class _ConnectingPageState extends State<ConnectingPage> {
                     ),
                   )
                 : null;
-            // Tapping while an attempt runs supersedes it ("I'm tired of
-            // waiting"). Impossible only under an explicit transport mode or
-            // an external proxy; pointless while the server itself is being
-            // probed over a ready Tor.
-            final snowflakeOffered =
-                cubit.snowflakeAvailable &&
-                state.tor.source != .external &&
-                state.failure is! ExternalTorProxyUnavailableFailure &&
-                projection.pose != .probing;
             final loc = context.loc;
             return BullActionBar(
               onScene: true,
@@ -256,7 +247,7 @@ class _ConnectingPageState extends State<ConnectingPage> {
                   label: loc.torSettingsModeSnowflake,
                   icon: BullIcons.acUnit,
                   selected: projection.route == .snowflake,
-                  disabled: !snowflakeOffered,
+                  disabled: !projection.offerSnowflake,
                   onPressed: () => unawaited(cubit.connect(viaSnowflake: true)),
                 ),
                 if (VaultKeyInsteadButton.offeredFor(scope.flow))

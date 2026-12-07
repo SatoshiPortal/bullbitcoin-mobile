@@ -103,7 +103,6 @@ typedef RecoverBullConnectionProjection = ({
   TorDiagnostic? blockage,
   bool filterPlate,
   bool showActions,
-  bool offerSettings,
   bool offerSnowflake,
 });
 
@@ -195,7 +194,6 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
           TorTransport.snowflake => BullConnectionRoute.snowflake,
           null => BullConnectionRoute.neutral,
         };
-  final canUseSnowflake = snowflakeAvailable && !external && tor is! TorReady;
   final diagnostic = evidence.diagnostic;
   final blockage = evidence.blockage;
   final proofOfProbe = evidence.probed || state.keyServerDeadline != null;
@@ -218,14 +216,10 @@ RecoverBullConnectionProjection projectRecoverBullConnection(
     blockage: context,
     filterPlate: filterPlate,
     showActions: showActions,
-    offerSettings:
-        showActions &&
-        (blockage != null || tor is TorUnavailable || proxyFailure),
-    offerSnowflake:
-        showActions &&
-        canUseSnowflake &&
-        !proofOfProbe &&
-        serverStep != .failed,
+    // Whenever the user may be waiting (Tor, probe or after a failure), and
+    // it supersedes the attempt in flight. Never once connected, and never
+    // under an explicit transport mode or an external proxy.
+    offerSnowflake: snowflakeAvailable && !external && pose != .connected,
   );
 
   switch (state.keyServer) {
