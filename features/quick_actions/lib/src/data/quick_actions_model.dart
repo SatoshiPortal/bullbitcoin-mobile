@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import '../domain/quick_action.dart';
 
-/// Storage representation; unknown IDs are ignored without rewriting the value.
+/// Storage representation; unknown IDs, and IDs another surface offers, are
+/// ignored without rewriting the value.
 final class QuickActionsModel {
   const QuickActionsModel(this.ids, {this.moreIds = const []});
   final List<String> ids;
@@ -35,10 +36,10 @@ final class QuickActionsModel {
         moreIds: selection.more.map((action) => action.id).toList(),
       );
 
-  QuickActionSelection toSelection() {
+  QuickActionSelection toSelection(QuickActionsSurface surface) {
     List<QuickAction> known(List<String> values) => [
       for (final id in values)
-        for (final action in QuickAction.values)
+        for (final action in surface.actions)
           if (action.id == id) action,
     ];
     final actions = known(ids);

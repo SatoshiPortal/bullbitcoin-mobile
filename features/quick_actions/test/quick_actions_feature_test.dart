@@ -112,6 +112,22 @@ void main() {
     );
   }
 
+  test('the Exchange home row is created on first use and closed', () async {
+    final exchange = owner.exchangeQuickActions;
+
+    expect(exchange, same(owner.exchangeQuickActions));
+    expect(exchange.state.surface, QuickActionsSurface.exchange);
+    expect(exchange.state.defaults, QuickActionsSurface.exchange.defaults);
+    // Wallet Home's sources stay untouched: the Exchange home needs none.
+    expect(trading.counts, (0, 0, 0));
+    await exchange.load();
+    expect(storage.reads, [QuickActionsSurface.exchange.storageKey]);
+
+    await owner.close();
+    expect(exchange.isClosed, isTrue);
+    expect(() => owner.exchangeQuickActions, throwsStateError);
+  });
+
   test(
     'preload reads choices once after visibility without creating the prompt',
     () async {

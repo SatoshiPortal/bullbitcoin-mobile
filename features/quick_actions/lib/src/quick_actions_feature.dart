@@ -7,15 +7,22 @@ import 'domain/quick_actions_repository.dart';
 import 'presentation/exchange_prompt_cubit.dart';
 import 'presentation/quick_actions_cubit.dart';
 
-/// Owns the foreground choices and the independently lazy Exchange prompt.
+/// Owns the foreground choices of Wallet Home and of the Exchange home, and
+/// the independently lazy Exchange prompt.
 final class QuickActionsFeature {
   final QuickActionsCubit Function() _createQuickActions;
+  final QuickActionsCubit Function() _createExchangeQuickActions;
   final ExchangePromptCubit Function() _createExchangePrompt;
   QuickActionsCubit? _quickActions;
+  QuickActionsCubit? _exchangeQuickActions;
   ExchangePromptCubit? _exchangePrompt;
   Future<void>? _closing;
 
-  QuickActionsFeature._(this._createQuickActions, this._createExchangePrompt);
+  QuickActionsFeature._(
+    this._createQuickActions,
+    this._createExchangeQuickActions,
+    this._createExchangePrompt,
+  );
 
   static QuickActionsFeature mount({
     required bool isIOS,
@@ -34,6 +41,14 @@ final class QuickActionsFeature {
           ? QuickActionsLayout.iosDefaults
           : QuickActionsLayout.defaults,
     ),
+    () => createQuickActionsCubit(
+      storage: storage,
+      warning: warning,
+      // The Exchange home is only reachable with a usable exchange.
+      exchangeVisible: Stream.value(true),
+      defaults: QuickActionsSurface.exchange.defaults,
+      surface: QuickActionsSurface.exchange,
+    ),
     () => createExchangePromptCubit(
       storage: storage,
       warning: warning,
@@ -44,6 +59,12 @@ final class QuickActionsFeature {
   QuickActionsCubit get quickActions {
     _checkOpen();
     return _quickActions ??= _createQuickActions();
+  }
+
+  /// The Exchange home's row, created on its first use.
+  QuickActionsCubit get exchangeQuickActions {
+    _checkOpen();
+    return _exchangeQuickActions ??= _createExchangeQuickActions();
   }
 
   ExchangePromptCubit get exchangePrompt {
@@ -67,6 +88,7 @@ final class QuickActionsFeature {
   Future<void> _close() async {
     await Future.wait([
       if (_quickActions case final cubit?) cubit.close(),
+      if (_exchangeQuickActions case final cubit?) cubit.close(),
       if (_exchangePrompt case final cubit?) cubit.close(),
     ]);
   }

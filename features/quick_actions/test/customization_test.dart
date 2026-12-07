@@ -213,7 +213,7 @@ void main() {
       );
       expect(
         find.byType(BullQuickAction),
-        findsNWidgets(QuickAction.values.length + 1),
+        findsNWidgets(QuickActionsSurface.wallet.actions.toList().length + 1),
       );
       await tester.scrollUntilVisible(find.text(l10n.inMore), 120);
       expect(find.text(l10n.inMore), findsOneWidget);
@@ -616,7 +616,7 @@ void stressEditorTests() {
           addTearDown(tester.view.resetDevicePixelRatio);
           final storage = MemoryStorage()
             ..value =
-                '[${QuickAction.values.take(count).map((a) => '"${a.id}"').join(',')}]';
+                '[${QuickActionsSurface.wallet.actions.toList().take(count).map((a) => '"${a.id}"').join(',')}]';
           await openEditor(
             tester,
             createQuickActionsCubit(
