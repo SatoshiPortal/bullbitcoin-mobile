@@ -7,7 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TestnetModeSwitch extends StatelessWidget {
-  const TestnetModeSwitch({super.key});
+  const TestnetModeSwitch({
+    super.key,
+    @visibleForTesting
+    this.regtestProfileResolver = RegtestProfile.fromBuildEnvironment,
+  });
+
+  final RegtestProfile? Function() regtestProfileResolver;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +34,7 @@ class TestnetModeSwitch extends StatelessWidget {
           value: Environment.testnet,
           label: context.loc.electrumTestnet,
         ),
-        if (RegtestProfile.isConfigured)
+        if (regtestProfileResolver() != null)
           BullPickerItem(
             value: Environment.regtest,
             label: context.loc.electrumRegtest,

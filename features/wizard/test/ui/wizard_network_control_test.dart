@@ -9,6 +9,7 @@ import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/ui/screens/wizard_screen.dart';
+import 'package:wizard/src/ui/widgets/wizard_network_control.dart';
 
 import 'test_branding.dart';
 import 'wizard_test_support.dart';
@@ -199,20 +200,31 @@ void main() {
     expect(staged?.touched, contains(WizardField.network));
   });
 
-  testWidgets('the regtest item follows the configured host profile', (
-    tester,
-  ) async {
-    await _pump(tester);
-    await unlockSuperuser(tester);
-    await _goToCustomize(tester);
-    await tester.tap(find.text('Mainnet'));
-    await tester.pumpAndSettle();
-    expect(find.text('Testnet'), findsOneWidget);
-    expect(
-      find.text('Regtest'),
-      RegtestProfile.isConfigured ? findsOneWidget : findsNothing,
-    );
-  });
+  for (final configured in [false, true]) {
+    testWidgets('the regtest item follows the supplied profile ($configured)', (
+      tester,
+    ) async {
+      await pumpWizard(
+        tester,
+        Scaffold(
+          body: WizardSuperuserOptions(
+            screenPrivacy: true,
+            network: Environment.mainnet,
+            onScreenPrivacyPicked: (_) {},
+            onNetworkPicked: (_) {},
+            allowDeveloperNetwork: true,
+            regtestProfileResolver: () => configured
+                ? RegtestProfile.forRegtest(host: 'stack', defines: const {})
+                : null,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Mainnet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Testnet'), findsOneWidget);
+      expect(find.text('Regtest'), configured ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets('the network row is hidden where developer networks are off', (
     tester,

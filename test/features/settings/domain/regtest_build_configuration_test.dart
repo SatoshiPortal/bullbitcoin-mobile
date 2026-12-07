@@ -23,45 +23,63 @@ const _explicit = {
 };
 
 void main() {
-  testWidgets('regtest network choice follows the configured stack', (
-    tester,
-  ) async {
-    final settings = _Settings();
-    when(() => settings.state).thenReturn(
-      const SettingsState(
-        storedSettings: SettingsEntity(
-          environment: Environment.mainnet,
-          bitcoinUnit: BitcoinUnit.sats,
-          currencyCode: 'CAD',
-          isSuperuser: true,
-          isDevModeEnabled: true,
-        ),
-      ),
+  for (final configured in [false, true]) {
+    testWidgets(
+      'regtest network choice follows the supplied profile ($configured)',
+      (tester) async {
+        final settings = _Settings();
+        when(() => settings.state).thenReturn(
+          const SettingsState(
+            storedSettings: SettingsEntity(
+              environment: Environment.mainnet,
+              bitcoinUnit: BitcoinUnit.sats,
+              currencyCode: 'CAD',
+              isSuperuser: true,
+              isDevModeEnabled: true,
+            ),
+          ),
+        );
+        when(() => settings.stream)
+            .thenAnswer((_) => const Stream<SettingsState>.empty());
+        await tester.pumpWidget(
+          BlocProvider<SettingsCubit>.value(
+            value: settings,
+            child: MaterialApp(
+              theme: AppTheme.themeData(AppThemeType.light),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: TestnetModeSwitch(
+                  regtestProfileResolver: () => configured
+                      ? RegtestProfile.forRegtest(
+                          host: 'stack',
+                          defines: const {},
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final chip = tester.widget<BullPickerChip<Environment>>(
+          find.byType(BullPickerChip<Environment>),
+        );
+        expect(
+          chip.items.any((item) => item.value == Environment.regtest),
+          configured,
+        );
+        expect(
+          chip.items.any((item) => item.value == Environment.mainnet),
+          isTrue,
+        );
+        expect(
+          chip.items.any((item) => item.value == Environment.testnet),
+          isTrue,
+        );
+      },
     );
-    when(() => settings.stream)
-        .thenAnswer((_) => const Stream<SettingsState>.empty());
-    await tester.pumpWidget(
-      BlocProvider<SettingsCubit>.value(
-        value: settings,
-        child: MaterialApp(
-          theme: AppTheme.themeData(AppThemeType.light),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: TestnetModeSwitch()),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    final chip = tester.widget<BullPickerChip<Environment>>(
-      find.byType(BullPickerChip<Environment>),
-    );
-    expect(
-      chip.items.any((item) => item.value == Environment.regtest),
-      RegtestProfile.isConfigured,
-    );
-    expect(chip.items.any((item) => item.value == Environment.mainnet), isTrue);
-    expect(chip.items.any((item) => item.value == Environment.testnet), isTrue);
-  });
+  }
 
   test('an empty host selects no local Electrum stack', () {
     expect(() => RegtestElectrumProfile(host: ''), throwsFormatException);
@@ -88,34 +106,11 @@ void main() {
     );
   }
 
-  test('regtest services follow the build-selected stack', () {
-    const host = String.fromEnvironment('BULL_REGTEST_HOST');
-    if (RegtestProfile.isConfigured) {
-      final profile = RegtestProfile.forNetwork(NetworkEnv.regtest);
-      expect(
-        RegtestElectrumProfile.fromBuildEnvironment().bitcoin,
-        profile?.electrumBitcoin.toString(),
-      );
-      expect(
-        RegtestElectrumProfile.fromBuildEnvironment().liquid,
-        profile?.electrumLiquid.toString(),
-      );
-      if (host.isNotEmpty) {
-        expect(profile?.host, Uri.parse('http://$host').host);
-        if (const String.fromEnvironment('BULL_REGTEST_ELECTRUM_BITCOIN')
-            .isEmpty) {
-          expect(
-            RegtestElectrumProfile.fromBuildEnvironment().bitcoin,
-            startsWith('tcp://'),
-          );
-        }
-      }
-    } else {
-      expect(
-        RegtestElectrumProfile.fromBuildEnvironment,
-        throwsFormatException,
-      );
-    }
+  test('regtest services follow the supplied profile', () {
+    final profile = RegtestProfile.forRegtest(host: '', defines: _explicit);
+    final electrum = RegtestElectrumProfile.of(profile);
+    expect(electrum.bitcoin, profile.electrumBitcoin.toString());
+    expect(electrum.liquid, profile.electrumLiquid.toString());
     expect(RegtestProfile.forNetwork(NetworkEnv.mainnet), isNull);
     expect(RegtestProfile.forNetwork(NetworkEnv.testnet), isNull);
     final local = RegtestProfile.forNetwork(
@@ -124,6 +119,7 @@ void main() {
       defines: const {},
     );
     expect(local?.host, 'stack.example');
+    expect(local?.electrumBitcoin.toString(), startsWith('tcp://'));
   });
 
   test('Electrum follows the selected regtest stack', () {

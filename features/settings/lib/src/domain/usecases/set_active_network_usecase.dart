@@ -16,7 +16,10 @@ class SetActiveNetworkUsecase {
   });
 
   @useResult
-  Future<Result<void, SettingsFailure>> execute(NetworkEnv network) async {
+  Future<Result<void, SettingsFailure>> execute(
+    NetworkEnv network, {
+    RegtestElectrumProfile? regtestProfile,
+  }) async {
     final environment = switch (network) {
       NetworkEnv.mainnet => Environment.mainnet,
       NetworkEnv.testnet => Environment.testnet,
@@ -46,8 +49,13 @@ class SetActiveNetworkUsecase {
     }
 
     if (network == NetworkEnv.regtest) {
-      if (await _electrumSettings.prepareForegroundStorage(network)
-          case Err()) {
+      final prepared = await (regtestProfile == null
+          ? _electrumSettings.prepareForegroundStorage(network)
+          : _electrumSettings.prepareForegroundStorage(
+              network,
+              regtestProfile: regtestProfile,
+            ));
+      if (prepared case Err()) {
         log.warning(
           'Network selection refused network=regtest category=electrumStorage',
         );

@@ -1,4 +1,5 @@
 import 'package:electrum/setup.dart';
+import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show SecretEntry, SecretFailure;
@@ -21,12 +22,17 @@ final class StartupNetwork {
     required Future<Result<bool, SecretFailure>> Function() hasWallets,
     required Future<Result<List<SecretEntry>, SecretFailure>> Function()
     listSecrets,
+    @visibleForTesting
+    RegtestProfile? Function() regtestProfileResolver =
+        RegtestProfile.fromBuildEnvironment,
   }) async {
     if (!superuserUnlocked || !developerConsent) {
       return const Err(SettingsConsentFailure());
     }
-    if (network != NetworkEnv.testnet &&
-        (network != NetworkEnv.regtest || !RegtestProfile.isConfigured)) {
+    final profile = network == NetworkEnv.regtest
+        ? regtestProfileResolver()
+        : null;
+    if (network != NetworkEnv.testnet && profile == null) {
       return Err(SettingsNetworkUnavailableFailure(network));
     }
     final protected = await isProtected();
@@ -52,6 +58,11 @@ final class StartupNetwork {
     return SetActiveNetworkUsecase(
       settingsRepository: preferences,
       electrumSettings: electrum,
-    ).execute(network);
+    ).execute(
+      network,
+      regtestProfile: profile == null
+          ? null
+          : RegtestElectrumProfile.of(profile),
+    );
   }
 }

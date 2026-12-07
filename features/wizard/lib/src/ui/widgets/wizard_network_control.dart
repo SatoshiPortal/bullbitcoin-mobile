@@ -73,6 +73,8 @@ class WizardSuperuserOptions extends StatelessWidget {
     required this.network,
     required this.onNetworkPicked,
     required this.allowDeveloperNetwork,
+    @visibleForTesting
+    this.regtestProfileResolver = RegtestProfile.fromBuildEnvironment,
   });
 
   final bool screenPrivacy;
@@ -82,6 +84,7 @@ class WizardSuperuserOptions extends StatelessWidget {
 
   /// Hides the network row where the build does not allow another network.
   final bool allowDeveloperNetwork;
+  final RegtestProfile? Function() regtestProfileResolver;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +127,7 @@ class WizardSuperuserOptions extends StatelessWidget {
                     value: Environment.testnet,
                     label: loc.electrumTestnet,
                   ),
-                  if (RegtestProfile.isConfigured)
+                  if (regtestProfileResolver() != null)
                     BullPickerItem(
                       value: Environment.regtest,
                       label: loc.electrumRegtest,
