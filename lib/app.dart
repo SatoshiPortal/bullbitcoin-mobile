@@ -248,7 +248,13 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                           appliedNetwork != NetworkEnv.testnet &&
                           appliedNetwork != NetworkEnv.regtest,
                       routerConfig: AppRouter.router,
-                      theme: AppTheme.themeData(appThemeType),
+                      // Compile-time switch for the "Field Manual" redesign
+                      // demo: `fvm flutter run --dart-define=field_manual=true`
+                      // renders the whole app with `AppTheme.fieldManual`.
+                      // Builds without the define keep the live theme.
+                      theme: const bool.fromEnvironment('field_manual')
+                          ? AppTheme.fieldManual(appThemeType)
+                          : AppTheme.themeData(appThemeType),
                       locale: language?.locale,
                       localizationsDelegates: [
                         StartupLocalizations.delegate,
