@@ -2600,7 +2600,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           freshModel.isExpired) {
         _log.warning(
           code: api.PayjoinLogCode.proposalSkipped,
-          sessionRef: freshModel.id,
+          sessionRef: freshModel.toEntity().logRef,
         );
         return null;
       }
