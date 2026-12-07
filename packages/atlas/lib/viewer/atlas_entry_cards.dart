@@ -7,13 +7,28 @@ import 'package:material_ui/material_ui.dart';
 /// It repeats what the manifest records, so a reviewer can judge the entry
 /// without opening the YAML, and says plainly that no frame exists.
 class AtlasPlaceholderCard extends StatelessWidget {
-  const AtlasPlaceholderCard({required this.entry, super.key});
+  const AtlasPlaceholderCard({
+    required this.entry,
+    this.desktopHint = false,
+    super.key,
+  });
 
   /// The sentence shown by every placeholder frame.
   static const String pendingCopy =
       'Preview pending — this entry has no frame yet.';
 
+  /// The line added on a build that cannot render real frames (the web tier).
+  ///
+  /// It names the command that does, so a web reader knows the frame is not
+  /// missing from the atlas, only from this build.
+  static const String desktopHintCopy =
+      'Real frames need the desktop build — make atlas-run.';
+
   final AtlasEntry entry;
+
+  /// True when the platform cannot render real frames at all, as opposed to an
+  /// entry that simply has none yet.
+  final bool desktopHint;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +56,15 @@ class AtlasPlaceholderCard extends StatelessWidget {
                   color: colors.textMuted,
                 ),
               ),
+              if (desktopHint) ...[
+                const SizedBox(height: 8),
+                Text(
+                  desktopHintCopy,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.textMuted,
+                  ),
+                ),
+              ],
               const SizedBox(height: 22),
               Divider(color: colors.border),
               const SizedBox(height: 22),

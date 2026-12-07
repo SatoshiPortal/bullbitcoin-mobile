@@ -1,4 +1,7 @@
 import 'package:atlas/atlas_app.dart';
+import 'package:atlas/atlas_entries.g.dart';
+import 'package:atlas/viewer/atlas_entry_cards.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,6 +99,32 @@ void main() {
     expect(
       find.text('Preview pending — this entry has no frame yet.'),
       findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a build without real frames says so on every placeholder', (
+    tester,
+  ) async {
+    // What the web tier passes to the placeholder: the frame is missing from
+    // this build, not from the atlas.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        home: AtlasPlaceholderCard(
+          entry: atlasEntries.first,
+          desktopHint: true,
+        ),
+      ),
+    );
+
+    expect(
+      find.text('Preview pending — this entry has no frame yet.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Real frames need the desktop build — make atlas-run.'),
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });
