@@ -137,3 +137,53 @@ BullPaymentPhase payinOrderPaymentPhase(Order order) {
   if (payinOrderFailed(order)) return BullPaymentPhase.failed;
   return BullPaymentPhase.sending;
 }
+
+/// The network a funding, withdraw, reward or other order with no dedicated
+/// scene involves: its crypto payin rail first, then its crypto payout rail.
+/// Null when both legs are fiat. Such orders keep the generic network scene.
+BullPaymentNetwork? genericOrderPaymentNetwork(Order order) =>
+    _genericNetwork(order.payinMethod) ?? _genericNetwork(order.payoutMethod);
+
+BullPaymentNetwork? _genericNetwork(OrderPaymentMethod method) =>
+    switch (method) {
+      OrderPaymentMethod.bitcoin => BullPaymentNetwork.bitcoin,
+      OrderPaymentMethod.liquid => BullPaymentNetwork.liquid,
+      OrderPaymentMethod.lnAddress ||
+      OrderPaymentMethod.lnInvoice ||
+      OrderPaymentMethod.lnUrl => BullPaymentNetwork.lightning,
+      _ => null,
+    };
+
+int _genericReached(Order order) => switch (order.payinStatus) {
+  OrderPayinStatus.inProgress ||
+  OrderPayinStatus.underReview ||
+  OrderPayinStatus.awaitingConfirmation => 1,
+  OrderPayinStatus.notStarted ||
+  OrderPayinStatus.awaitingPayment ||
+  OrderPayinStatus.rejected ||
+  OrderPayinStatus.unknown => 0,
+  OrderPayinStatus.completed => 2,
+};
+
+/// Statuses of an order with no dedicated scene, in order: order placed,
+/// payment detected, payout in progress, then paid out ([steps] has four
+/// labels). Unchanged from before the exchange scene existed.
+BullPaymentProgress genericOrderPaymentProgress({
+  required List<String> steps,
+  required Order order,
+}) {
+  assert(steps.length == 4);
+  if (payinOrderDelivered(order)) {
+    return BullPaymentProgress(steps: steps, completed: steps.length);
+  }
+  final reached = _genericReached(order);
+  if (payinOrderFailed(order)) {
+    final failedAt = (reached + 1).clamp(0, steps.length - 1);
+    return BullPaymentProgress(
+      steps: steps,
+      completed: failedAt,
+      failedAt: failedAt,
+    );
+  }
+  return BullPaymentProgress(steps: steps, completed: reached);
+}

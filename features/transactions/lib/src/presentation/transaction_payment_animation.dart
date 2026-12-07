@@ -49,7 +49,7 @@ final class TransactionPaymentAnimation {
 }
 
 /// Maps the transaction on screen to its payment animation, or null when it has
-/// none (Ark movements, orders with no dedicated scene, legacy items, a transaction still
+/// none (Ark movements, fiat-only orders with no dedicated scene, legacy items, a transaction still
 /// loading): the screen then shows the details alone.
 ///
 /// A transaction can hold several records; the first that applies wins: order
@@ -434,15 +434,42 @@ TransactionPaymentAnimation _buy(
   );
 }
 
+/// An order with no dedicated scene (funding, withdraw, reward, …) keeps the
+/// generic network scene, or the details alone when both legs are fiat.
+TransactionPaymentAnimation? _genericOrder(
+  Order order,
+  TransactionsLocalizations labels,
+) {
+  final network = genericOrderPaymentNetwork(order);
+  if (network == null) return null;
+  final steps = [
+    labels.paymentStatusOrderPlaced,
+    labels.paymentStatusPaymentDetected,
+    labels.paymentStatusPayoutInProgress,
+    network == BullPaymentNetwork.lightning
+        ? labels.paymentStatusPaid
+        : labels.paymentStatusCompleted,
+  ];
+  final progress = genericOrderPaymentProgress(steps: steps, order: order);
+  final phase = payinOrderPaymentPhase(order);
+  return TransactionPaymentAnimation(
+    network: network,
+    direction: BullPaymentDirection.outgoing,
+    phase: phase,
+    progress: progress,
+    status: _status(progress, phase, labels),
+    amountSat: _orderDisplaySats(order),
+  );
+}
+
 /// A sell or a pay: the user's funds leave for the exchange, which then pays
-/// the order out. Both legs are read from the order alone. Any other kind of
-/// order has no dedicated scene and falls back to the details.
+/// the order out. Both legs are read from the order alone.
 TransactionPaymentAnimation? _payinOrder(
   Order order,
   TransactionsLocalizations labels,
 ) {
   final kind = payinOrderKind(order);
-  if (kind == null) return null;
+  if (kind == null) return _genericOrder(order, labels);
   final wallet = payinOrderWallet(order);
   final last = kind == BullExchangeKind.sell
       ? labels.paymentStatusFiatCredited
