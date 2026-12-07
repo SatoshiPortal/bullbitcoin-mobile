@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/painting.dart' show PaintingBinding;
 
 /// The frame the diagrams live in (the four corner brackets), in the
 /// 336 × 696 canvas space. Labels never leave it.
@@ -44,6 +45,21 @@ const _textWidthCacheLimit = 256;
 /// painter's main cost. Insertion order makes the oldest entry the one to drop.
 final _textWidths = <(String, double, String), double>{};
 
+bool _listeningToFonts = false;
+
+/// A font change makes every cached width stale. The binding is only
+/// reachable once a label is measured, so the listener is registered then.
+/// Without a binding (a plain Dart test) there are no system fonts to follow.
+void _clearOnFontChange() {
+  if (_listeningToFonts) return;
+  try {
+    PaintingBinding.instance.systemFonts.addListener(_textWidths.clear);
+    _listeningToFonts = true;
+  } on Object {
+    // Registered by a later measurement, once a binding exists.
+  }
+}
+
 /// Entries held by the width cache, which never exceeds a fixed bound.
 @visibleForTesting
 int get paymentTextWidthCacheSize => _textWidths.length;
@@ -54,6 +70,7 @@ void clearPaymentTextWidthCache() => _textWidths.clear();
 /// Width of an uppercase label at [size], measured with the face the painter
 /// draws it in, so a fallback font is accounted for instead of estimated.
 double paymentTextWidth(String text, double size) {
+  _clearOnFontChange();
   final key = (text, size, _textWidthFont);
   final cached = _textWidths[key];
   if (cached != null) return cached;
