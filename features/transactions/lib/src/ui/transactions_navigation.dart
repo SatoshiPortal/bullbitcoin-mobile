@@ -136,6 +136,23 @@ abstract final class TransactionsNavigation {
     extra: target._broadcastExtra(provenBroadcastIsLiquid),
   );
 
+  /// Replaces the current route with the details, for a flow whose outcome the
+  /// details now own: back from them leaves to where the flow was opened from,
+  /// never to a page of the finished flow.
+  static void replaceWithDetails(
+    BuildContext context,
+    TransactionDetailsTarget target, {
+    TransactionDetailsView view = TransactionDetailsView.status,
+  }) => context.pushReplacementNamed(
+    target._route.name,
+    pathParameters: {target._parameter: target._id},
+    queryParameters: target._query(
+      returnHome: false,
+      returnToExchange: false,
+      view: view,
+    ),
+  );
+
   static void goToDetails(
     BuildContext context,
     TransactionDetailsTarget target, {
