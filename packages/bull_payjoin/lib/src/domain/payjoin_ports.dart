@@ -34,6 +34,8 @@ abstract interface class PayjoinWalletPort {
     required BitcoinNetwork network,
   });
 
+  Future<Set<Outpoint>> frozenOutpoints();
+
   Future<List<PayjoinUtxo>> spendableUtxos({
     required String walletId,
     required BitcoinNetwork network,
@@ -68,6 +70,13 @@ abstract interface class PayjoinTransactionPort {
     required String walletId,
     required String transactionId,
     bool refresh = false,
+  });
+
+  /// The id of a wallet transaction that spends every one of [outpoints], or
+  /// null. Reads the wallet as last synced, without syncing it.
+  Future<String?> findTransactionSpending({
+    required String walletId,
+    required List<Outpoint> outpoints,
   });
 
   Future<void> refreshWallet(String walletId);

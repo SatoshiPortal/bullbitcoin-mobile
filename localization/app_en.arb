@@ -6686,9 +6686,9 @@
   "@sellBankTransfer": {
     "description": "Option for bank deposit"
   },
-  "sellInteracTransfer": "Interac e-Transfer",
+  "sellInteracTransfer": "Email Money Transfer",
   "@sellInteracTransfer": {
-    "description": "Option for Interac payment (Canada)"
+    "description": "Option for the Canadian email money transfer payout"
   },
   "sellCashPickup": "Cash Pickup",
   "@sellCashPickup": {
@@ -6722,9 +6722,9 @@
   "@sellIBAN": {
     "description": "Label for International Bank Account Number"
   },
-  "sellInteracEmail": "Interac Email",
+  "sellInteracEmail": "Transfer email",
   "@sellInteracEmail": {
-    "description": "Label for email to receive Interac payment"
+    "description": "Label for the email that receives the email money transfer"
   },
   "sellReviewOrder": "Review Sell Order",
   "@sellReviewOrder": {
@@ -12269,9 +12269,9 @@
   "@recipientsJurisdictionColombia": {
     "description": "Colombia jurisdiction option in the jurisdictions dropdown."
   },
-  "recipientsTypeInteracEmail": "Interac e-Transfer",
+  "recipientsTypeInteracEmail": "Email Money Transfer",
   "@recipientsTypeInteracEmail": {
-    "description": "Display name for the Canadian Interac e-Transfer recipient type."
+    "description": "Display name for the Canadian email money transfer recipient type. Do not use the Interac trademark."
   },
   "recipientsTypeBillPayment": "Bill Payment",
   "@recipientsTypeBillPayment": {
@@ -12348,6 +12348,26 @@
   "recipientsValidationFieldRequired": "This field can't be empty",
   "@recipientsValidationFieldRequired": {
     "description": "Validation error shown when a required recipient form field is empty."
+  },
+  "recipientsValidationEmailInvalid": "Enter a valid email address",
+  "@recipientsValidationEmailInvalid": {
+    "description": "Recipient form: the email field does not look like an email address"
+  },
+  "recipientsValidationClabeLength": "A CLABE has 18 digits",
+  "@recipientsValidationClabeLength": {
+    "description": "Recipient form (Mexico SPEI): the CLABE is not 18 digits"
+  },
+  "recipientsValidationClabeCheckDigit": "This CLABE is not valid. Check the number",
+  "@recipientsValidationClabeCheckDigit": {
+    "description": "Recipient form (Mexico SPEI): the CLABE has 18 digits but its last (check) digit does not match the others, so it was mistyped"
+  },
+  "recipientsValidationSpeiPhone": "Enter the 10-digit phone number, without the country code",
+  "@recipientsValidationSpeiPhone": {
+    "description": "Recipient form (Mexico SPEI by phone): the phone number is not 10 digits"
+  },
+  "recipientsValidationDebitCard": "A debit card number has 16 digits",
+  "@recipientsValidationDebitCard": {
+    "description": "Recipient form (Mexico SPEI by debit card): the card number is not 16 digits"
   },
   "recipientsLabelOptional": "Label (optional)",
   "@recipientsLabelOptional": {
@@ -14348,9 +14368,9 @@
   "@settingsErrorLoadingLogs": {
     "description": "settings user-facing failure message (#1895)."
   },
-  "withdrawInteracSecurityDetailsTitle": "Interac security details",
+  "withdrawInteracSecurityDetailsTitle": "Transfer security details",
   "@withdrawInteracSecurityDetailsTitle": {
-    "description": "Title for the Interac security question and answer screen."
+    "description": "Title for the email money transfer security question and answer screen."
   },
   "withdrawInteracSaveAsDefault": "Save these details as default",
   "@withdrawInteracSaveAsDefault": {
