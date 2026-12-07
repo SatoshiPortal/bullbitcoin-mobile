@@ -495,8 +495,10 @@ class PdkPayjoinDatasource {
     final minFeeRateSatPerKwu = (networkFeesSatPerVb * 250).round();
     WithReplyKey? withReplyKey;
     try {
+      // The receiver pays for the input it adds: we offer no contribution from
+      // our change, only the fee rate the payjoin must keep.
       withReplyKey = sendBuilder
-          .buildRecommended(minFeeRateSatPerKwu: minFeeRateSatPerKwu)
+          .buildNonIncentivizing(minFeeRateSatPerKwu: minFeeRateSatPerKwu)
           .save(persister: persister);
     } catch (e) {
       throw SendCreationException(e.toString());
