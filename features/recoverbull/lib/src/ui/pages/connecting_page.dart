@@ -15,7 +15,6 @@ import '../../presentation/recoverbull_failure_l10n.dart';
 import '../../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/backup_monitoring_panel.dart';
-import '../widgets/connection_bar.dart';
 import '../widgets/recoverbull_widgets.dart';
 import 'password_input_page.dart';
 import 'vault_key_instead.dart';
@@ -226,30 +225,48 @@ class _ConnectingPageState extends State<ConnectingPage> {
             final cubit = context.read<VaultFlowCubit>();
             final projection = _project(cubit, state);
             final busy = state.keyServer == .connecting;
-            return ConnectionBar(
-              onNewRoute: projection.showActions && !busy
-                  ? () => unawaited(
-                      cubit.connect(
-                        newRoute: true,
-                        restartTor: state.tor is! TorReady,
-                      ),
-                    )
-                  : null,
-              // Tapping while an attempt runs supersedes it ("I'm tired of
-              // waiting"). Impossible only under an explicit transport mode or
-              // an external proxy; pointless while the server itself is being
-              // probed over a ready Tor.
-              onSnowflake:
-                  cubit.snowflakeAvailable &&
-                      state.tor.source != .external &&
-                      state.failure is! ExternalTorProxyUnavailableFailure &&
-                      projection.pose != .probing
-                  ? () => unawaited(cubit.connect(viaSnowflake: true))
-                  : null,
-              snowflakeSelected: projection.route == .snowflake,
-              onVaultKey: VaultKeyInsteadButton.offeredFor(scope.flow)
-                  ? () => openVaultKeyInstead(context, onLeave: _leave)
-                  : null,
+            final onNewRoute = projection.showActions && !busy
+                ? () => unawaited(
+                    cubit.connect(
+                      newRoute: true,
+                      restartTor: state.tor is! TorReady,
+                    ),
+                  )
+                : null;
+            // Tapping while an attempt runs supersedes it ("I'm tired of
+            // waiting"). Impossible only under an explicit transport mode or
+            // an external proxy; pointless while the server itself is being
+            // probed over a ready Tor.
+            final snowflakeOffered =
+                cubit.snowflakeAvailable &&
+                state.tor.source != .external &&
+                state.failure is! ExternalTorProxyUnavailableFailure &&
+                projection.pose != .probing;
+            final loc = context.loc;
+            return BullActionBar(
+              onScene: true,
+              items: [
+                BullActionBarItem(
+                  label: loc.recoverbullNewRoute,
+                  icon: BullIcons.sync,
+                  disabled: onNewRoute == null,
+                  onPressed: onNewRoute ?? () {},
+                ),
+                BullActionBarItem(
+                  label: loc.torSettingsModeSnowflake,
+                  icon: BullIcons.acUnit,
+                  selected: projection.route == .snowflake,
+                  disabled: !snowflakeOffered,
+                  onPressed: () => unawaited(cubit.connect(viaSnowflake: true)),
+                ),
+                if (VaultKeyInsteadButton.offeredFor(scope.flow))
+                  BullActionBarItem(
+                    label: loc.recoverbullVaultKey,
+                    icon: BullIcons.lockOpen,
+                    onPressed: () =>
+                        openVaultKeyInstead(context, onLeave: _leave),
+                  ),
+              ],
             );
           },
         ),
