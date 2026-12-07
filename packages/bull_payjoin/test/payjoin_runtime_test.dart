@@ -487,7 +487,7 @@ void main() {
     final production = File('${directory.path}/payjoin.sqlite');
     final legacy = _CountingLegacy();
     final runtime = switch (await open(
-      host: fixture.profile.hostProfile,
+      host: fixture.profile.buildProfile,
       legacy: legacy,
     )) {
       Ok(:final value) => value,
@@ -551,7 +551,7 @@ void main() {
     );
     await database.close();
     final reopened = switch (await open(
-      host: fixture.profile.hostProfile,
+      host: fixture.profile.buildProfile,
       legacy: legacy,
     )) {
       Ok(:final value) => value,

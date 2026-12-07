@@ -35,7 +35,7 @@ void main() {
     test('$environment rejects fixture trust before invalid DER parsing', () {
       final bytes = [1, 2, 3];
       final profile = PayjoinRegtestProfile(
-        hostProfile: fixtureHost('127.0.0.1'),
+        buildProfile: fixtureHost('127.0.0.1'),
         certificateDer: bytes,
         approvedCertificateSha256: sha256.convert(bytes).toString(),
       );

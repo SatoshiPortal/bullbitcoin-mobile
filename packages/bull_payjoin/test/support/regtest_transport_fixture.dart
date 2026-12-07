@@ -23,7 +23,7 @@ final class RegtestTlsFixture {
   );
 
   PayjoinRegtestProfile get profile => PayjoinRegtestProfile(
-    hostProfile: fixtureHost(host),
+    buildProfile: fixtureHost(host),
     certificateDer: certificate,
     approvedCertificateSha256: sha256.convert(certificate).toString(),
   );

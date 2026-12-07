@@ -94,14 +94,17 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
   // other's destination, and the order of `openPayjoin` calls would silently
   // decide where a session's failures are reported.
   final payjoinLog = logger.PayjoinLogger(log);
-  final selected = buildRegtestProfile ?? regtestProfile?.hostProfile;
-  final hasRegtestFixture = selected?.usesLocalFixture == true;
-  if (!hasRegtestFixture) {
+  final selected = buildRegtestProfile ?? regtestProfile?.buildProfile;
+  final localProfile = switch (selected) {
+    RegtestProfile(usesLocalFixture: true) => selected,
+    _ => null,
+  };
+  if (localProfile == null) {
     regtestProfile = null;
-  } else if (selected != null && regtestProfile == null) {
+  } else if (regtestProfile == null) {
     try {
       regtestProfile = PayjoinRegtestProfile.fromBuildEnvironment(
-        hostProfile: selected,
+        buildProfile: localProfile,
       );
     } on FormatException {
       // A build whose pinned trust is missing or stale keeps serving every
@@ -120,7 +123,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
     await policy.load();
     final pdk = PdkPayjoinDatasource(
       regtestProfile: regtestProfile,
-      hasRegtestFixture: hasRegtestFixture,
+      hasRegtestFixture: localProfile != null,
       ohttpKeysFetcher: ohttpKeysFetcher,
       dio: Dio(
         BaseOptions(
