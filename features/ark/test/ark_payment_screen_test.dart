@@ -13,6 +13,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountSnapshot,
         BullButton,
         BullInputText,
+        BullSuccessScreen,
         BullPaymentTransition,
         BullPaymentDestinationInput,
         BullTopBar,
@@ -216,9 +217,10 @@ void main() {
     expect(find.text('Details'), findsOneWidget);
     expect(find.text('View status'), findsNothing);
     expect(find.text('View details'), findsNothing);
-    await tester.tapAt(const Offset(100, 100));
-    await frame(tester);
-    expect(find.text('Pending'), findsOneWidget);
+    // The scene holds its final pose: it never gives way to the success page.
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    expect(find.byType(BullSuccessScreen), findsNothing);
     expect(find.text('Payment sent'), findsNothing);
     expect(find.widgetWithText(BullButton, 'View details'), findsNothing);
     expect(find.widgetWithText(BullButton, 'Operation details'), findsNothing);

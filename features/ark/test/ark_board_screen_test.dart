@@ -291,7 +291,9 @@ void main() {
     expect(find.widgetWithText(BullButton, 'View status'), findsNothing);
   });
 
-  testWidgets('the success screen shows what reaches Ark', (tester) async {
+  testWidgets('the scene holds and no success screen follows it', (
+    tester,
+  ) async {
     final rig = Rig()
       ..funding.confirmed = Ok(
         // The reviewed Board's own operation.
@@ -300,11 +302,12 @@ void main() {
     await review(tester, rig);
     button(tester, 'Confirm').onPressed();
     await tester.pump();
-    // The transition offers no status shortcut: a backdrop tap only hides it.
-    await tester.tapAt(const Offset(100, 100));
-    await tester.pumpAndSettle();
-    expect(find.text('Boarding started'), findsOneWidget);
-    expect(find.text('990 sats'), findsOneWidget);
+    // The scene holds its final pose: it never gives way to the success
+    // page, so the Board has one status screen.
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    expect(find.byType(BullSuccessScreen), findsNothing);
+    expect(find.text('Boarding started'), findsNothing);
   });
 
   testWidgets('the bar opens the Board facts beside its status', (
@@ -586,12 +589,10 @@ void main() {
       ),
     );
     expect(find.text('Confirm board'), findsNothing);
-    // A backdrop tap only hides the presentation; the review stays locked.
+    // A backdrop tap leaves the flow; it never reveals the locked review.
     await tester.tapAt(const Offset(100, 100));
     await tester.pump();
-    expect(find.text('Confirm board'), findsOneWidget);
-    expect(button(tester, 'Confirm').disabled, true);
-    expect(find.byType(BullLoader), findsNothing);
+    expect(rig.closes, 1);
     gate.complete();
     await tester.pumpAndSettle();
   });
