@@ -305,6 +305,8 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           progress: animation.progress,
                           status: animation.status,
                           statusTag: animation.status,
+                          fallbackChipLabel: animation.fallbackChipLabel,
+                          explanation: animation.explanation,
                           amount: switch ((
                             animation.amountSat,
                             animation.progress.refund,

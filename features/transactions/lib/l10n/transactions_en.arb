@@ -1068,14 +1068,6 @@
   "@transactionPayjoinRetryFailed": {
     "description": "A retry of a paused Payjoin proposal failed; the proposal and its reserved inputs are unchanged."
   },
-  "receivePayjoinBelowMinimum": "Amount Below Payjoin Minimum",
-  "@receivePayjoinBelowMinimum": {
-    "description": "Title in the transaction details when an incoming payment was below the Payjoin minimum and received as a regular transaction."
-  },
-  "receivePayjoinBelowMinimumSubtext": "This payment was smaller than your Payjoin minimum, so it was received as a regular transaction. You can change this threshold in Bitcoin settings.",
-  "@receivePayjoinBelowMinimumSubtext": {
-    "description": "Subtext for a below-minimum Payjoin decline in the transaction details."
-  },
   "receivePayjoinExpired": "Payjoin timed out",
   "@receivePayjoinExpired": {
     "description": "Title in the transaction details when a Payjoin receive session expired without completing."
@@ -1095,5 +1087,13 @@
   "receivePayjoinFallbackCompletedSubtext": "A Payjoin could not be completed this time, so the payment was received as a regular transaction.",
   "@receivePayjoinFallbackCompletedSubtext": {
     "description": "Subtext for a generic Payjoin fallback completion in the transaction details."
+  },
+  "transactionPayjoinFallbackBroadcast": "The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.",
+  "@transactionPayjoinFallbackBroadcast": {
+    "description": "Status explanation for an outgoing aborted Payjoin after the original Bitcoin transaction was broadcast."
+  },
+  "transactionPayjoinWithoutChip": "Without Payjoin",
+  "@transactionPayjoinWithoutChip": {
+    "description": "Short payment status chip for a standard Bitcoin transaction sent after a Payjoin fallback."
   }
 }

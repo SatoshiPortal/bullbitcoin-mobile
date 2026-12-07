@@ -330,7 +330,10 @@ class _SendScreenState extends State<SendScreen> {
     unawaited(
       TransactionsNavigation.openDetails(
         context,
-        TransactionDetailsTarget.payjoinByTxId(payjoin.originalTxId),
+        TransactionDetailsTarget.payjoinByTxId(
+          payjoin.originalTxId,
+          walletId: payjoin.walletId,
+        ),
         returnHome: true,
         view: _showAnimations
             ? TransactionDetailsView.status

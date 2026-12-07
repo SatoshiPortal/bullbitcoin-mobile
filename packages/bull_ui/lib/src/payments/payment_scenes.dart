@@ -467,7 +467,7 @@ void _text(
   c.drawParagraph(paragraph, Offset(at.dx - dx, at.dy - size));
 }
 
-/// A step node: done white, awaited a pulsing white outline, broadcast filled
+/// A step node: done white by default, awaited a pulsing white outline, broadcast filled
 /// orange, confirmed filled green, held a grey outline with a dot, later a
 /// grey outline, failed red with a cross, skipped grey struck through.
 void _node(
@@ -478,6 +478,7 @@ void _node(
   Color signal,
   double pulse, {
   double size = 10,
+  Color? doneColor,
 }) {
   final box = Rect.fromCenter(center: at, width: size, height: size);
   if (state == _NodeState.broadcast || state == _NodeState.confirmed) {
@@ -488,9 +489,10 @@ void _node(
     }
     return;
   }
+  final completedColor = doneColor ?? p.foreground;
   c.drawRect(
     box,
-    _fill(state == _NodeState.done ? p.foreground : p.background),
+    _fill(state == _NodeState.done ? completedColor : p.background),
   );
   if (state == _NodeState.awaited) {
     c.drawRect(box.inflate(3.5), _stroke(_alpha(p.foreground, pulse * .5), 1));
@@ -504,7 +506,7 @@ void _node(
   c.drawRect(
     box,
     _stroke(switch (state) {
-      _NodeState.done => p.foreground,
+      _NodeState.done => completedColor,
       _NodeState.awaited => _alpha(p.foreground, pulse),
       _NodeState.broadcast => p.broadcast,
       _NodeState.confirmed => p.success,
@@ -1758,7 +1760,9 @@ void _payjoin(
   final output = traces.output;
   final base = phase == BullPaymentPhase.initiated ? _ease(e / 1.5) : 1.0;
   final success = phase == BullPaymentPhase.success;
-  final a0 = s.stage(0, 3), a1 = s.stage(1, 3);
+  final bypassReceiver = !incoming && s.skipped == 1;
+  final a0 = s.stage(0, 3);
+  final a1 = bypassReceiver ? 0.0 : s.stage(1, 3);
   final a2 = success ? _ease(_progress(e, 0, .9)) : s.stage(2, 3);
   final pulse = .55 + .45 * math.sin(time * 5);
   final senderColor = _mix(p.payjoin, p.foreground, a2);
@@ -1839,6 +1843,7 @@ void _payjoin(
     count: s.count,
     incoming: incoming,
     labels: s.labels,
+    bypassReceiver: bypassReceiver,
     gx: gx,
   );
   if (s.tracked) {
@@ -1852,6 +1857,9 @@ void _payjoin(
         ((i + .5) / s.count * 3) < 1 ? p.payjoin : p.foreground,
         pulse,
         size: 12,
+        doneColor: bypassReceiver && s.count == 4 && i == 2
+            ? p.broadcast
+            : null,
       );
       _labelBox(c, s.label(i), layout.labels[i], layout.sides[i], state, p);
     }

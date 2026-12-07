@@ -55,8 +55,15 @@ final class TransactionDetailsTarget {
         payjoinId,
       );
 
-  const TransactionDetailsTarget.payjoinByTxId(String txId)
-    : this._(TransactionsRoute.payjoinTransactionDetailsByTxId, 'txId', txId);
+  const TransactionDetailsTarget.payjoinByTxId(
+    String txId, {
+    required String walletId,
+  }) : this._(
+         TransactionsRoute.payjoinTransactionDetailsByTxId,
+         'txId',
+         txId,
+         walletId,
+       );
 
   const TransactionDetailsTarget.orderSwap(String localId)
     : this._(TransactionsRoute.orderSwapTransactionDetails, 'localId', localId);

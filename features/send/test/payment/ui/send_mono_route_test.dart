@@ -1796,6 +1796,7 @@ void main() {
 
       expect(opened, hasLength(1));
       expect(opened.single, contains('/transaction/payjoin/tx/orig-tx'));
+      expect(Uri.parse(opened.single).queryParameters['walletId'], 'w1');
       expect(opened.single, isNot(contains('view=details')));
     });
   });

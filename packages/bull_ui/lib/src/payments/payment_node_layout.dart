@@ -570,6 +570,7 @@ PaymentNodeLayout layoutPayjoin({
   required int count,
   required bool incoming,
   required List<String> labels,
+  bool bypassReceiver = false,
   double gx = 0,
 }) {
   final traces = payjoinTraces(incoming: incoming, gx: gx);
@@ -578,8 +579,15 @@ PaymentNodeLayout layoutPayjoin({
   final kinds = <int>[];
   for (var i = 0; i < count; i++) {
     final u = (i + .5) / count * 3;
-    final k = u.floor().clamp(0, 2);
-    nodes.add(polylinePoint(list[k], polylineLength(list[k]) * (u - k)));
+    final segment = u.floor().clamp(0, 2);
+    // The skipped proposal stays on the receiver input, but the original
+    // transaction's broadcast and confirmation are both output milestones.
+    final (k, fraction) = switch ((bypassReceiver, count, i)) {
+      (true, 4, 2) => (2, .25),
+      (true, 4, 3) => (2, .75),
+      _ => (segment, u - segment),
+    };
+    nodes.add(polylinePoint(list[k], polylineLength(list[k]) * fraction));
     kinds.add(k);
   }
   final block = incoming

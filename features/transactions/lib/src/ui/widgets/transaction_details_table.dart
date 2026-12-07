@@ -143,18 +143,11 @@ class TransactionDetailsTable extends StatelessWidget {
         transaction?.toAddress;
     final payjoin = transaction?.payjoin;
     final payjoinDisplayStatus = transaction?.displayPayjoinStatus;
-    // The stored receive minimum, read by the cubit when a receiver payjoin is
-    // on screen: without it the details cannot tell a below-minimum decline
-    // from any other abort.
-    final payjoinReceiveMinimumSat = context.select(
-      (TransactionDetailsCubit cubit) => cubit.state.payjoinReceiveMinimumSat,
-    );
     final receiverOutcome =
         payjoin is PayjoinReceiverSession && payjoinDisplayStatus != null
         ? payjoinReceiverOutcome(
             payjoin,
             displayStatus: payjoinDisplayStatus,
-            minimumAmountSat: payjoinReceiveMinimumSat,
             now: clock.now(),
           )
         : null;
@@ -1376,10 +1369,6 @@ Widget? _payjoinOutcome(
   final receiver = payjoin as PayjoinReceiverSession;
   final now = clock.now();
   final copy = switch (receiverOutcome) {
-    PayjoinReceiverOutcome.belowMinimum => (
-      title: context.loc.receivePayjoinBelowMinimum,
-      subtext: context.loc.receivePayjoinBelowMinimumSubtext,
-    ),
     PayjoinReceiverOutcome.receivedWithoutPayjoin => (
       title: context.loc.receivePayjoinFallbackCompleted,
       subtext: context.loc.receivePayjoinFallbackCompletedSubtext,
