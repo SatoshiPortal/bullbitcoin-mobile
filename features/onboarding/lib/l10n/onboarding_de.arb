@@ -30,7 +30,7 @@
   "onboardingBackupVerificationError": "Deine Wallet wurde wiederhergestellt, aber die Sicherungs-Verifizierung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
-  "importWalletImportMnemonic": "Mnemonic importieren",
+  "importWalletImportMnemonic": "Seedphrase importieren",
   "networkFeatureUnavailable": "Diese Funktion ist im ausgewählten Netzwerk nicht verfügbar.",
   "onboardingCreateWalletButtonLabel": "Wallet erstellen",
   "receiveLiquid": "Liquid",
