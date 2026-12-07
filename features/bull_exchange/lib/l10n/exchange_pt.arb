@@ -559,7 +559,6 @@
   "deleteAccountSuccessTitle": "Eliminação de Conta Solicitada",
   "deleteAccountSuccessDescription": "O seu pedido de eliminação de conta foi efetuado. Será processado num prazo de 5 dias úteis.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "Seu pagamento será enviado ",
   "dcaChooseWalletTitle": "Escolha Bitcoin Wallet",
   "buyConfirmExternalWallet": "Carteira Bitcoin externa",
   "buyConfirmExpressWithdrawal": "Confirmação expressa",

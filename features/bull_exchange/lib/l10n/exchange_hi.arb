@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "खाता हटाने का अनुरोध किया गया",
   "deleteAccountSuccessDescription": "आपका खाता हटाने का अनुरोध कर दिया गया है। इसे 5 कार्य दिवसों के भीतर संसाधित किया जाएगा।",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "आपका भुगतान भेजा जाएगा ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "बिटकॉइन वॉलेट चुनें",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

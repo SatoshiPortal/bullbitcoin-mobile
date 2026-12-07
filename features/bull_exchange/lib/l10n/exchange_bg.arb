@@ -562,10 +562,6 @@
   "buyConfirmPayoutWallet": "Портфейл за изплащане",
   "buyPayoutMethodLiquid": "L-BTC в Liquid",
   "buyPayoutMethodBitcoin": "BTC в блокчейна на Bitcoin",
-  "buyPayoutWillBeSentIn": "Вашето изплащане ще бъде изпратено в ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "Изберете портфейл за Биткойн",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

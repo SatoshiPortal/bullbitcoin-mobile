@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "계정 삭제 요청됨",
   "deleteAccountSuccessDescription": "계정 삭제 요청이 접수되었습니다. 5 영업일 이내에 처리됩니다.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "당신의 지불금은 보내질 것입니다 ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "비트코인 지갑 선택",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "درخواست حذف حساب ثبت شد",
   "deleteAccountSuccessDescription": "درخواست حذف حساب شما ثبت شده است. ظرف ۵ روز کاری پردازش خواهد شد.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "پرداخت شما در داخل ارسال خواهد شد ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "Bitcoin Wallet را انتخاب کنید",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

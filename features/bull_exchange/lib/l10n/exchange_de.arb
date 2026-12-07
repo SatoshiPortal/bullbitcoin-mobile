@@ -560,7 +560,6 @@
   "deleteAccountSuccessTitle": "Konto-Löschung angefordert",
   "deleteAccountSuccessDescription": "Ihre Anfrage zur Kontolöschung wurde eingegangen. Sie wird innerhalb von 5 Werktagen bearbeitet.",
   "deleteAccountSuccessClose": "Schließen",
-  "buyPayoutWillBeSentIn": "Die Auszahlung erfolgt in ",
   "dcaChooseWalletTitle": "Bitcoin-Wallet wählen",
   "buyConfirmExternalWallet": "Externe Bitcoin-Wallet",
   "buyConfirmExpressWithdrawal": "Express-Auszahlung bestätigen",

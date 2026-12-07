@@ -569,7 +569,6 @@
   "buyEnterBitcoinAddress": "Մուտքագրեք bitcoin հասցեն",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyYouBought": "Դուք գնեցիք {amount}",
-  "buyPayoutWillBeSentIn": "Ձեր վճարումն կուղարկվի ",
   "buyAccelerateTransaction": "Արագացնել գործարքը",
   "buyGetConfirmedFaster": "Ստացեք ավելի արագ հաստատում",
   "buyConfirmExpressWithdrawal": "Հաստատել արագացված հանումը",

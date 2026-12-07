@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "Žádost o smazání účtu odeslána",
   "deleteAccountSuccessDescription": "Vaše žádost o smazání účtu byla odeslána. Bude zpracována do 5 pracovních dnů.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "Vaše platba bude zaslána v ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "Vyberte Bitcoin Peněženka",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

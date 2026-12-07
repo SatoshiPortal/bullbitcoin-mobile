@@ -563,10 +563,6 @@
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"
   },
-  "buyPayoutWillBeSentIn": "Seu pagamento será enviado ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "buyConfirmExternalWallet": "Carteira Bitcoin externa",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"

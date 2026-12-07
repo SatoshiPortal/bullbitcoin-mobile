@@ -569,7 +569,6 @@
   "buyEnterBitcoinAddress": "Weka anwani ya bitcoin",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyYouBought": "Umenunua {amount}",
-  "buyPayoutWillBeSentIn": "Malipo yako yatatumwa baada ya ",
   "buyAccelerateTransaction": "Harakisha Muamala",
   "buyGetConfirmedFaster": "Ipate ithibitishwe haraka zaidi",
   "buyConfirmExpressWithdrawal": "Thibitisha uondoaji wa haraka",

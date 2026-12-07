@@ -599,7 +599,6 @@
       }
     }
   },
-  "buyPayoutWillBeSentIn": "Su pago será enviado en ",
   "buyAccelerateTransaction": "Acelerar transacción",
   "buyGetConfirmedFaster": "Confirmarla más rápido",
   "buyConfirmExpressWithdrawal": "Confirmar retiro express",

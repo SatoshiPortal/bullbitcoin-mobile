@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "Ζητήθηκε Διαγραφή Λογαριασμού",
   "deleteAccountSuccessDescription": "Το αίτημά σας για διαγραφή λογαριασμού έχει υποβληθεί. Θα επεξεργαστεί εντός 5 εργάσιμων ημερών.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "Η πληρωμή σας θα σταλεί ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "buyConfirmExternalWallet": "Εξωτερικό Bitcoin πορτοφόλι",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"

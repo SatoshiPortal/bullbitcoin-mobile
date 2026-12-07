@@ -569,7 +569,6 @@
   "buyEnterBitcoinAddress": "Nhập địa chỉ bitcoin",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyYouBought": "Bạn đã mua {amount}",
-  "buyPayoutWillBeSentIn": "Khoản chi trả của bạn sẽ được gửi trong ",
   "buyAccelerateTransaction": "Tăng tốc giao dịch",
   "buyGetConfirmedFaster": "Xác nhận nhanh hơn",
   "buyConfirmExpressWithdrawal": "Xác nhận rút tiền nhanh",

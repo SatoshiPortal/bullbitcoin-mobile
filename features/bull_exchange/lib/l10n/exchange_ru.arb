@@ -559,7 +559,6 @@
   "deleteAccountSuccessTitle": "Запрос на удаление учётной записи отправлен",
   "deleteAccountSuccessDescription": "Ваш запрос на удаление учётной записи был отправлен. Он будет обработан в течение 5 рабочих дней.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "Ваша выплата будет отправлена ",
   "dcaChooseWalletTitle": "Выберите Bitcoin Wallet",
   "buyConfirmExternalWallet": "Внешний биткойн-кошелек",
   "buyConfirmExpressWithdrawal": "Подтвердить отзыв",

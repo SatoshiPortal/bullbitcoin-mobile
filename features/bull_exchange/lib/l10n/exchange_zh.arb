@@ -559,7 +559,6 @@
   "deleteAccountSuccessTitle": "账户删除请求已提交",
   "deleteAccountSuccessDescription": "您的账户删除请求已提交，将在 5 个工作日内处理完成。",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "您的付款将在 ",
   "dcaChooseWalletTitle": "选择比特币钱包",
   "buyConfirmExternalWallet": "外部比特币钱包",
   "buyConfirmExpressWithdrawal": "2. 确认明示退出",

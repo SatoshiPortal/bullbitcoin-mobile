@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে",
   "deleteAccountSuccessDescription": "আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে। এটি ৫ কার্যদিবসের মধ্যে প্রক্রিয়া করা হবে।",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "আপনার পেআউট পাঠানো হবে ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "বিটকয়েন ওয়ালেট নির্বাচন করুন",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

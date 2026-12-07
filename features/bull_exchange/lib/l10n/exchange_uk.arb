@@ -584,7 +584,6 @@
       }
     }
   },
-  "buyPayoutWillBeSentIn": "Ваша виплата буде відправлена в ",
   "buyAccelerateTransaction": "Прискорення транзакцій",
   "buyGetConfirmedFaster": "Отримайте підтвердження швидше",
   "buyConfirmExpressWithdrawal": "Підтвердити виведення експресу",

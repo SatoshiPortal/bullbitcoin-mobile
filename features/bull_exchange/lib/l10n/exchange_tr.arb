@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "Hesap Silme Talep Edildi",
   "deleteAccountSuccessDescription": "Hesap silme talebiniz alındı. 5 iş günü içinde işleme konulacaktır.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "Ödemeniz gönderilir ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "Bitcoin Cüzdanı seçin",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

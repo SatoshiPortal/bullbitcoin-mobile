@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "ส่งคำขอลบบัญชีแล้ว",
   "deleteAccountSuccessDescription": "คำขอลบบัญชีของคุณถูกส่งแล้ว จะดำเนินการภายใน 5 วันทำการ",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "การจ่ายเงินของคุณจะถูกส่ง ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "เลือก Bitcoin Wallet",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"

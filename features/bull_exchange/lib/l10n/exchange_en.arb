@@ -2511,10 +2511,6 @@
       }
     }
   },
-  "buyPayoutWillBeSentIn": "Your payout will be sent in ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "buyAccelerateTransaction": "Accelerate Transaction",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"

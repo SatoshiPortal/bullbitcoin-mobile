@@ -561,7 +561,6 @@
   "deleteAccountSuccessTitle": "Eliminazione dell'account richiesta",
   "deleteAccountSuccessDescription": "La richiesta di eliminazione del tuo account è stata inviata. Verrà elaborata entro 5 giorni lavorativi.",
   "deleteAccountSuccessClose": "Chiudi",
-  "buyPayoutWillBeSentIn": "Il pagamento verrà inviato tra ",
   "dcaChooseWalletTitle": "Scegli il portafoglio Bitcoin",
   "buyConfirmExternalWallet": "Portafoglio Bitcoin esterno",
   "buyConfirmExpressWithdrawal": "Conferma l'invio rapido",

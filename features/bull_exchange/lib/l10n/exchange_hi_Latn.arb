@@ -595,10 +595,6 @@
       }
     }
   },
-  "buyPayoutWillBeSentIn": "Aapka payout bheja jayega ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "buyAccelerateTransaction": "Transaction Tez Karo",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"

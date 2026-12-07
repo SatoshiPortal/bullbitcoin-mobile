@@ -569,7 +569,6 @@
   "buyEnterBitcoinAddress": "შეიყვანეთ bitcoin მისამართი",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyYouBought": "თქვენ იყიდეთ {amount}",
-  "buyPayoutWillBeSentIn": "თქვენი თანხა გამოგეგზავნებათ ",
   "buyAccelerateTransaction": "ტრანზაქციის დაჩქარება",
   "buyGetConfirmedFaster": "დააჩქარეთ დადასტურება",
   "buyConfirmExpressWithdrawal": "სწრაფი გატანის დადასტურება",
