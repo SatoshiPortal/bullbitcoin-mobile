@@ -92,32 +92,36 @@ Development is tracked in [GitHub issues](https://github.com/SatoshiPortal/bullb
 
 ![image](https://github.com/BullishNode/bullbitcoin-mobile/assets/75800272/a61e4ccc-897d-410f-b97b-37a7c2b240cb)
 
-## Explicit regtest development profile
+## Regtest profile
 
-Regtest is offered in developer mode only, on the regtest stack selected by the build.
+Regtest is offered only in developer mode and only when the build configures a valid profile. There is no default target. Use `BULL_REGTEST_HOST` for a local fixture or supply all seven service URLs without a host. If both are set, each non-empty URL overrides its service on the fixture.
 
-### Hosted stack
-
-Every build, including release, beta and CI builds, carries the shared hosted regtest stack: one TLS Electrum endpoint per chain, the Esplora APIs, Boltz, the RecoverBull onion service and the Ark server. Its endpoints are the defaults of `RegtestHostedDefines` and of the Ark profile in `lib/init.dart`, mirrored in [`tools/regtest/hosted.json`](tools/regtest/hosted.json); a test keeps them equal. Each `BULL_REGTEST_HOSTED_*` or `BULL_ARK_REGTEST_*` define overrides one endpoint.
-
-```sh
-make regtest-hosted-check   # read-only reachability check of the hosted endpoints
-```
-
-The check covers the RecoverBull onion service only when `TOR_SOCKS=host:port` names a Tor SOCKS proxy. The hosted stack offers no Payjoin: its mailrooms do not relay OHTTP, so the Payjoin runtime reports itself unavailable there.
-
-### Local stack
-
-Start the Bitcoin, Liquid and Boltz core with `make regtest-up`. See the [local regtest guide](tools/regtest/README.md) for setup, ports, and which services are reserved for the extras overlay.
-
-`BULL_REGTEST_HOST` selects a local stack instead of the hosted one, as the CI integration tests do. Build a deliberately configured development app, for example:
+Start the local Bitcoin, Liquid and Boltz core with `make regtest-up`. See the [local regtest guide](tools/regtest/README.md) for setup, ports, and which services the extras overlay adds.
 
 ```sh
 fvm flutter run --dart-define=BULL_REGTEST_HOST=stack.example
 ```
 
-Use `--dart-define=BULL_REGTEST_HOST=127.0.0.1` explicitly when the intended stack is forwarded to loopback; localhost forwarding is not selected automatically. Use a host only, without a scheme, port, path or credentials. The configured stack must expose plaintext Electrum TCP on ports 50000 (Bitcoin) and 50001 (Liquid), Boltz HTTP on 9001 (`/v2`), websocket on 9004, local explorers on 3000/3001, and a Blindbit HTTP server on port 8000 for Silent Payments. Configure forwarding and access separately; this build setting does not change network routing or TLS trust.
+Use `BULL_REGTEST_HOST=127.0.0.1` explicitly when the fixture is forwarded to loopback. Use a bare host (a bracketed IPv6 address is also accepted), without a scheme, port, path or credentials. Fixture defaults are TCP Electrum on 50000/50001, HTTP Esplora on 3000/3001, Boltz HTTP on 9001 (`/v2`) and WebSocket on 9004, and the RecoverBull fixture onion through the host's SOCKS proxy on 59051. Silent Payments reads Blindbit on port 8000 of the same host; the extras overlay provides it. Configure access and forwarding separately.
 
-For regtest Payjoin, the same host routes the fixture's logical HTTPS endpoints `localhost:8040` and `127.0.0.1:8041`; additionally pass `--dart-define=BULL_PAYJOIN_CERT_DER_BASE64=<certificate-DER-base64>` and `--dart-define=BULL_PAYJOIN_CERT_SHA256=<approved-certificate-sha256>` for the approved fixture certificate. The certificate and pin must match; a missing/mismatched pin refuses Payjoin rather than weakening TLS. Existing explicit service profiles and separately configured Ark endpoints remain independent and must be preserved.
+The old keys are silently ignored on rebuild. To migrate, replace each old key (`BULL_REGTEST` + `_HOSTED_` + the suffix shown below) with its new name:
 
-If an installation was saved on regtest and is rebuilt without a valid host profile, its regtest services cannot start. Rebuild with the explicit profile to recover that context; no mainnet/testnet or loopback fallback is selected. Liquid regtest receive QR codes and links contain the bare address: the displayed requested amount and note are not encoded until an interoperable regtest URI/asset contract is supported.
+| Old suffix | New define | Explicit URL |
+| --- | --- | --- |
+| `ELECTRUM_BITCOIN` | `BULL_REGTEST_ELECTRUM_BITCOIN` | `tcp` or `ssl`, with port and no path |
+| `ELECTRUM_LIQUID` | `BULL_REGTEST_ELECTRUM_LIQUID` | `tcp` or `ssl`, with port and no path |
+| `ESPLORA_BITCOIN` | `BULL_REGTEST_ESPLORA_BITCOIN` | `http` or `https` |
+| `ESPLORA_LIQUID` | `BULL_REGTEST_ESPLORA_LIQUID` | `http` or `https` |
+| `BOLTZ_API` | `BULL_REGTEST_BOLTZ_API` | `http` or `https`, with optional `/v2` |
+| `BOLTZ_WS` | `BULL_REGTEST_BOLTZ_WS` | `ws` or `wss`, ending in `/ws` |
+| `RECOVERBULL` | `BULL_REGTEST_RECOVERBULL` | `https`, or `http` to an onion service; uses embedded Tor |
+
+Service URLs must include a host and must not contain credentials, whitespace, a query or a fragment.
+
+[`tools/regtest/hosted.json`](tools/regtest/hosted.json) is an opt-in example (`--dart-define-from-file=tools/regtest/hosted.json`). `make regtest-hosted-check` checks that deployment's reachability; it checks the RecoverBull onion only when `TOR_SOCKS=host:port` is set.
+
+Payjoin on Regtest requires a local host for its logical HTTPS endpoints `localhost:8040` and `127.0.0.1:8041`. Pass `BULL_PAYJOIN_CERT_DER_BASE64` and `BULL_PAYJOIN_CERT_SHA256` as build defines for the approved fixture certificate. Missing or mismatched trust disables Regtest Payjoin without weakening TLS.
+
+Ark is configured independently with `BULL_ARK_REGTEST_URL` and `BULL_ARK_REGTEST_ESPLORA_URL`. Both must be set; one alone silently leaves Ark unavailable. `BULL_ARK_REGTEST_INITIALIZE_NEW` defaults to `false`; opt in only to initialize a fresh, controlled Ark profile.
+
+A saved Regtest installation fails to start without a valid profile. To recover it, rebuild with `BULL_REGTEST_HOST` or all seven explicit service URLs. It does not fall back to mainnet, testnet, or loopback. Liquid regtest receive QR codes and links contain the bare address: the displayed requested amount and note are not encoded until an interoperable regtest URI/asset contract is supported.
