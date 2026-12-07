@@ -242,20 +242,33 @@ void main() {
       verifyNever(() => external.verify(any()));
     });
 
-    test('resolves the explicit HTTPS key server', () async {
-      selected = _selected(Environment.regtest, useProxy: false);
-      final value = adapter(regtestDefines: _explicitHttps);
-      expect(
-        await value.readPermission(),
-        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
-            .having(
-              (r) => r.value.server.toString(),
-              'server',
-              'https://keyserver.example',
-            )
-            .having((r) => r.value.network, 'network', BitcoinNetwork.regtest),
-      );
-    });
+    test(
+      'explicit HTTPS uses embedded Tor despite the loopback preference',
+      () async {
+        selected = _selected(Environment.regtest);
+        final value = adapter(regtestDefines: _explicitHttps);
+        expect(
+          await value.readPermission(),
+          isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
+              .having(
+                (r) => r.value.server.toString(),
+                'server',
+                'https://keyserver.example',
+              )
+              .having(
+                (r) => r.value.network,
+                'network',
+                BitcoinNetwork.regtest,
+              ),
+        );
+        expect(
+          await value.open(),
+          isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
+        );
+        verify(() => embedded.ensureReady()).called(1);
+        verifyNever(() => external.verify(any()));
+      },
+    );
 
     test(
       'an explicit onion uses embedded Tor even with a local host',

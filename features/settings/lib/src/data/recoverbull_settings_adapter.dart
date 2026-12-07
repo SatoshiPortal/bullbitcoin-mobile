@@ -361,8 +361,9 @@ final class _Endpoint {
     required this.profile,
   });
 
-  // Regtest owns its route: fixture SOCKS for the fixture onion, embedded Tor
-  // for explicit key servers. The loopback preference only applies outside it.
+  // Explicit regtest key servers always use embedded Tor, even when the user
+  // has enabled the loopback proxy. The fixture onion uses the stack's SOCKS
+  // endpoint. Only mainnet and testnet honor the loopback preference.
   bool get usesExternalProxy => switch (profile) {
     final selected? => selected.endpoint != null,
     null => settings.useTorProxy,
