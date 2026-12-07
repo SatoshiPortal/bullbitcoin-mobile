@@ -301,7 +301,7 @@ void main() {
     testWidgets('is cleared when the system fonts change', (tester) async {
       paymentTextWidth('Completed', 9);
       expect(paymentTextWidthCacheSize, 1);
-      // The listener is registered by the first measurement.
+      followSystemFontsForPaymentLabels();
       await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
         'flutter/system',
         SystemChannels.system.codec.encodeMessage(<String, dynamic>{
