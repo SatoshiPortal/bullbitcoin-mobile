@@ -357,7 +357,9 @@ class _PaymentPainter extends CustomPainter {
       currentFraction: progress?.currentFraction,
       setup: progress?.setup,
       previousSetup: frame.previousSetup,
-      text: framed ? const PaymentSceneText() : text,
+      // Framed scenes keep the step labels; the header above the frame
+      // already carries the descriptor and the tag.
+      text: framed ? PaymentSceneText(steps: text.steps) : text,
       reduced: settled,
       framed: framed,
       sentElapsed: switch (sentAt) {

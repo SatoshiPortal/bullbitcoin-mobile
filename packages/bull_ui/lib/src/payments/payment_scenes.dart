@@ -550,13 +550,21 @@ void _labelBox(
   PaymentLabelSide side,
   _NodeState state,
   PaymentAnimationPalette p,
+  double pulse,
 ) {
   if (box.isEmpty) return;
+  // reference-oled.html lblBox: done, confirmed, failed and held are white,
+  // the current step pulses white between .45 and 1, the rest is grey.
+  final breathing = _still
+      ? 1.0
+      : .45 + .55 * (.5 + .5 * ((pulse - .55) / .45).clamp(-1.0, 1.0));
   final color = switch (state) {
-    _NodeState.done => _alpha(p.foreground, .95),
-    _NodeState.broadcast => p.broadcast,
-    _NodeState.confirmed => p.success,
-    _NodeState.awaited || _NodeState.held || _NodeState.failed => p.foreground,
+    _NodeState.done ||
+    _NodeState.confirmed ||
+    _NodeState.held ||
+    _NodeState.failed => p.foreground,
+    _NodeState.broadcast ||
+    _NodeState.awaited => _alpha(p.foreground, breathing),
     _NodeState.later || _NodeState.skipped => _alpha(p.gray, .9),
   };
   final (x, align) = switch (side) {
@@ -784,6 +792,7 @@ void _drawColumn(
       layout.sides[k],
       state,
       p,
+      pulse,
     );
   }
 }
@@ -1145,7 +1154,7 @@ void _bitcoin(
     }
   }
 
-  final layout = layoutBitcoin(count: n, labels: s.labels);
+  final layout = layoutBitcoin(count: n, labels: s.labels, incoming: incoming);
   if (s.tracked) {
     _drawColumn(
       c,
@@ -1577,7 +1586,15 @@ void _lightning(
     for (var k = 0; k < s.count; k++) {
       final state = s.node(k, phase);
       _node(c, layout.nodes[k], state, p, p.lightning, pulse, size: 12);
-      _labelBox(c, s.label(k), layout.labels[k], layout.sides[k], state, p);
+      _labelBox(
+        c,
+        s.label(k),
+        layout.labels[k],
+        layout.sides[k],
+        state,
+        p,
+        pulse,
+      );
     }
   }
   final remaining = length * base - lit;
@@ -1694,7 +1711,15 @@ void _boltz(
     if (i != layout.lockIndex) {
       _node(c, layout.nodes[i], state, p, p.boltz, pulse);
     }
-    _labelBox(c, s.label(i), layout.labels[i], layout.sides[i], state, p);
+    _labelBox(
+      c,
+      s.label(i),
+      layout.labels[i],
+      layout.sides[i],
+      state,
+      p,
+      pulse,
+    );
   }
   if (s.refund case final refund?) {
     final back = boltzRefundPath(incoming: incoming, gx: gx);
@@ -1864,7 +1889,15 @@ void _payjoin(
             ? p.broadcast
             : null,
       );
-      _labelBox(c, s.label(i), layout.labels[i], layout.sides[i], state, p);
+      _labelBox(
+        c,
+        s.label(i),
+        layout.labels[i],
+        layout.sides[i],
+        state,
+        p,
+        pulse,
+      );
     }
   }
   _badge(

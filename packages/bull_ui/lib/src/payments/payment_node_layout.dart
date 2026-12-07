@@ -316,7 +316,7 @@ Offset _mirror180(Offset o) => Offset(336 - o.dx, 640 - o.dy);
 /// Horizontal position of the step column used where the geometry cannot
 /// host labels cleanly: nodes on a spine at the left of the frame, each label
 /// to the right of its node.
-const paymentColumnX = 44.0;
+const paymentColumnX = 30.0;
 
 PaymentNodeLayout _column({
   required List<double> rows,
@@ -643,11 +643,16 @@ const bitcoinCubeObstacle = Rect.fromLTRB(
 
 /// The block and its traces fill the right of the frame; the step column
 /// takes the left. A label that fits nowhere at full width is shortened.
+/// Sending puts the first status at the bottom, as the value travels up;
+/// receiving reads top to bottom (reference `layoutBitcoin`).
 PaymentNodeLayout layoutBitcoin({
   required int count,
   required List<String> labels,
+  bool incoming = false,
 }) => _column(
-  rows: paymentColumnRows(count),
+  rows: incoming
+      ? paymentColumnRows(count)
+      : paymentColumnRows(count).reversed.toList(),
   labels: labels,
   obstacles: const [bitcoinCubeObstacle],
   strokes: const [],
