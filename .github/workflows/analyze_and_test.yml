@@ -445,8 +445,14 @@ jobs:
       # groups skip themselves — "use the mnemonic if available".
       - name: Integration tests (Linux desktop)
         env:
-          TEST_ALICE_MNEMONIC: ${{ secrets.ENV_TEST_ALICE_MNEMONIC }}
-          TEST_BOB_MNEMONIC: ${{ secrets.ENV_TEST_BOB_MNEMONIC }}
+          # The funded Bitcoin fixture syncs a shared testnet wallet over a
+          # public Electrum endpoint. That made develop PRs fail without a code
+          # change (SyncConnectionFailure on run 47857078318, PR #3635) while
+          # the same funded group already runs deterministically against the
+          # local regtest step below. Keep the live testnet confirmation on the
+          # delivery path only and let the group skip everywhere else.
+          TEST_ALICE_MNEMONIC: ${{ (github.base_ref == 'main' || github.event_name == 'workflow_dispatch') && secrets.ENV_TEST_ALICE_MNEMONIC || '' }}
+          TEST_BOB_MNEMONIC: ${{ (github.base_ref == 'main' || github.event_name == 'workflow_dispatch') && secrets.ENV_TEST_BOB_MNEMONIC || '' }}
           # The fixture spends from these two shared wallets. It runs as a final
           # delivery gate on PRs to main, rather than for every develop PR in a
           # stack, and can still be run manually for an arbitrary branch.
