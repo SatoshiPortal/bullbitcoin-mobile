@@ -728,7 +728,6 @@
   "transactionLabelLimitReached": "حداکثر می‌توانید ۱۰ برچسب داشته باشید.",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
   "transactionListExchangeOrdersUnavailable": "بارگذاری سفارش‌های صرافی ممکن نشد.",
-  "transactionBuyPayoutFailed": "صرافی نتوانست این پرداخت را کامل کند. جزئیات سفارش را باز کنید یا با پشتیبانی تماس بگیرید.",
   "paymentTitleBuy": "خرید",
   "paymentTitleSell": "فروش",
   "paymentTitlePay": "پرداخت"

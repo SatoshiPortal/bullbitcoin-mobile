@@ -1144,15 +1144,24 @@
   "@transactionBuyPayjoinRegularSend": {
     "description": "Status explanation on a Buy order whose payout arrived as a plain transaction instead of a Payjoin."
   },
-  "transactionBuyPayoutFailed": "The exchange could not complete this payout. Open the order details or contact support.",
+  "transactionBuyPayoutFailed": "The exchange could not complete this payout. Contact support.",
   "@transactionBuyPayoutFailed": {
-    "description": "Status explanation on a Buy order that was cancelled or whose payout failed."
+    "description": "Status explanation on a Buy order whose payout failed."
   },
   "transactionBuyPayoutScheduledAt": "Your payout will be sent at {time}",
   "@transactionBuyPayoutScheduledAt": {
-    "description": "Status explanation on a Buy order whose payout is scheduled: the time, or the date and time when it is not today.",
+    "description": "Status explanation on a Buy order whose payout is scheduled for later today: the time.",
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionBuyPayoutScheduledOn": "Your payout will be sent on {date}",
+  "@transactionBuyPayoutScheduledOn": {
+    "description": "Status explanation on a Buy order whose payout is scheduled for another day: the date and time.",
+    "placeholders": {
+      "date": {
         "type": "String"
       }
     }

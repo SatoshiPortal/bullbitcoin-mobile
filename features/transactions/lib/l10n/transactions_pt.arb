@@ -224,8 +224,9 @@
   "transactionLabelLimitReached": "Pode ter no máximo 10 etiquetas.",
   "copiedToClipboard": "Copiado para a área de transferência",
   "transactionListExchangeOrdersUnavailable": "Não foi possível carregar as ordens da exchange.",
-  "transactionBuyPayoutFailed": "A plataforma não conseguiu concluir este pagamento. Abra os detalhes da ordem ou contacte o suporte.",
+  "transactionBuyPayoutFailed": "A plataforma não conseguiu concluir este pagamento. Contacte o suporte.",
   "transactionBuyPayoutScheduledAt": "Seu pagamento será enviado às {time}",
+  "transactionBuyPayoutScheduledOn": "Seu pagamento será enviado em {date}",
   "paymentTitleBuy": "Comprar",
   "paymentTitleSell": "Venda",
   "paymentTitlePay": "Pagar"

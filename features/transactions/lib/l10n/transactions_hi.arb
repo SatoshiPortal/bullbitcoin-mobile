@@ -738,7 +738,6 @@
   "transactionLabelLimitReached": "आप अधिकतम 10 लेबल रख सकते हैं।",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
   "transactionListExchangeOrdersUnavailable": "एक्सचेंज ऑर्डर लोड नहीं हो सके।",
-  "transactionBuyPayoutFailed": "एक्सचेंज यह भुगतान पूरा नहीं कर सका। ऑर्डर विवरण खोलें या सहायता से संपर्क करें।",
   "paymentTitleBuy": "खरीदें",
   "paymentTitleSell": "बेचें",
   "paymentTitlePay": "भुगतान"

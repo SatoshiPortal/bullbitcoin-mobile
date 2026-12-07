@@ -293,7 +293,6 @@
   "transactionLabelLimitReached": "შეგიძლიათ გქონდეთ მაქსიმუმ 10 იარლიყი.",
   "copiedToClipboard": "დაკოპირდა ბუფერში",
   "transactionListExchangeOrdersUnavailable": "ბირჟის შეკვეთების ჩატვირთვა ვერ მოხერხდა.",
-  "transactionBuyPayoutFailed": "ბირჟამ ვერ დაასრულა ეს გადახდა. გახსენით შეკვეთის დეტალები ან დაუკავშირდით მხარდაჭერას.",
   "paymentTitleBuy": "ყიდვა",
   "paymentTitleSell": "გაყიდვა",
   "paymentTitlePay": "გადახდა"

@@ -445,27 +445,21 @@ TransactionPaymentAnimation _buy(
 }
 
 /// What the Buy success page used to say beside the status, now carried by the
-/// status view. One line fits, so in order: a failed payout points to support,
-/// then when a scheduled payout will be sent, then the Payjoin outcome.
+/// status view: a failed payout points to support; otherwise, one line each for
+/// a payout still scheduled for later and for the Payjoin outcome, in that
+/// order. A cancelled or expired order says nothing more than its status.
 String? _buyExplanation(
   BuyOrder order,
   BullPaymentPhase phase,
   TransactionsLocalizations labels,
   String? dateLocale,
 ) {
-  if (phase == BullPaymentPhase.failed) {
+  if (order.payoutStatus == OrderPayoutStatus.failed) {
     return labels.transactionBuyPayoutFailed;
   }
-  final scheduled = order.scheduledPayoutTime;
-  // A payout already sent is no longer "will be sent".
-  if (scheduled != null &&
-      order.payoutStatus != OrderPayoutStatus.completed &&
-      order.transactionId == null) {
-    return labels.transactionBuyPayoutScheduledAt(
-      _payoutMoment(scheduled, dateLocale),
-    );
-  }
-  return switch (order.payjoinOutcome) {
+  if (phase == BullPaymentPhase.failed) return null;
+  final lines = [?_scheduledPayout(order, labels, dateLocale)];
+  final payjoin = switch (order.payjoinOutcome) {
     OrderPayjoinOutcome.succeeded => labels.transactionBuyPayjoinSucceeded,
     // Past its window the payout goes out as an ordinary transaction, which
     // the exchange reports only once sent.
@@ -477,6 +471,40 @@ String? _buyExplanation(
     OrderPayjoinOutcome.none ||
     OrderPayjoinOutcome.abandoned => null,
   };
+  if (payjoin != null) lines.add(payjoin);
+  return lines.isEmpty ? null : lines.join('\n');
+}
+
+/// When a payout still to come will be sent. Nothing once the payout was sent,
+/// and nothing for a time already past: "will be sent" would be untrue and the
+/// order's own status says where the payout stands.
+String? _scheduledPayout(
+  BuyOrder order,
+  TransactionsLocalizations labels,
+  String? dateLocale,
+) {
+  final scheduled = order.scheduledPayoutTime;
+  if (scheduled == null ||
+      order.payoutStatus == OrderPayoutStatus.completed ||
+      order.transactionId != null ||
+      !scheduled.isAfter(clock.now())) {
+    return null;
+  }
+  final local = scheduled.toLocal();
+  final today = clock.now().toLocal();
+  final sameDay =
+      local.year == today.year &&
+      local.month == today.month &&
+      local.day == today.day;
+  // The time alone for today, the date and the time for any other day, as the
+  // details table writes dates.
+  return sameDay
+      ? labels.transactionBuyPayoutScheduledAt(
+          DateFormat.jm(dateLocale).format(local),
+        )
+      : labels.transactionBuyPayoutScheduledOn(
+          DateFormat.yMMMd(dateLocale).add_jm().format(local),
+        );
 }
 
 /// An order with no dedicated scene (funding, withdraw, reward, …) keeps the
@@ -558,18 +586,4 @@ TransactionPaymentAnimation? _payinOrder(
 int? _orderDisplaySats(Order order) {
   final (value, unit) = order.amountAndCurrencyToDisplay();
   return unit == 'sats' && value.isFinite && value > 0 ? value.toInt() : null;
-}
-
-/// The time alone for today, the date and the time for any other day, as the
-/// details table writes dates.
-String _payoutMoment(DateTime at, String? locale) {
-  final local = at.toLocal();
-  final today = clock.now().toLocal();
-  final sameDay =
-      local.year == today.year &&
-      local.month == today.month &&
-      local.day == today.day;
-  return sameDay
-      ? DateFormat.jm(locale).format(local)
-      : DateFormat.yMMMd(locale).add_jm().format(local);
 }

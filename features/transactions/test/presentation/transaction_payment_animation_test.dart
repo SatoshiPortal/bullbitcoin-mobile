@@ -561,19 +561,40 @@ void main() {
           final animation = explain(buyOrder(scheduledPayout: at), now: now);
           expect(
             animation.explanation,
-            'Your payout will be sent at '
+            'Your payout will be sent on '
             '${DateFormat.yMMMd('en').add_jm().format(at.toLocal())}',
           );
         });
 
-        test('outranks the Payjoin note', () {
+        test('shares the line with the Payjoin note', () {
+          final at = DateTime.utc(2026, 1, 1, 0, 30);
           final order = buyOrder(
-            scheduledPayout: DateTime.utc(2026, 1, 1, 0, 30),
+            scheduledPayout: at,
             payjoinEndpoint: 'bitcoin:bc1q?pj=https://pj',
           );
           expect(
             explain(order, now: now).explanation,
-            startsWith('Your payout'),
+            'Your payout will be sent at ${DateFormat.jm('en').format(at.toLocal())}\n'
+            'Payjoin in progress',
+          );
+        });
+
+        test('says nothing of a time already past', () {
+          final past = DateTime.utc(2026, 1, 1, 0, 0, 30);
+          expect(
+            explain(buyOrder(scheduledPayout: past), now: now).explanation,
+            isNull,
+          );
+          // The Payjoin note still stands alone.
+          expect(
+            explain(
+              buyOrder(
+                scheduledPayout: past,
+                payjoinEndpoint: 'bitcoin:bc1q?pj=https://pj',
+              ),
+              now: now,
+            ).explanation,
+            'Payjoin in progress',
           );
         });
 
@@ -649,9 +670,16 @@ void main() {
         expect(animation.phase, BullPaymentPhase.failed);
         expect(
           animation.explanation,
-          'The exchange could not complete this payout. Open the order '
-          'details or contact support.',
+          'The exchange could not complete this payout. Contact support.',
         );
+      });
+
+      test('a cancelled order is not sent to support', () {
+        final order = buyOrder(scheduledPayout: DateTime.utc(2026, 1, 1, 0, 30))
+            .copyWith(orderStatus: OrderStatus.canceled);
+        final animation = explain(order);
+        expect(animation.phase, BullPaymentPhase.failed);
+        expect(animation.explanation, isNull);
       });
     });
 

@@ -233,7 +233,6 @@
   "transactionLabelLimitReached": "আপুনি সৰ্বাধিক ১০টা লেবেল ৰাখিব পাৰে।",
   "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
   "transactionListExchangeOrdersUnavailable": "এক্সচেঞ্জৰ অৰ্ডাৰসমূহ লোড কৰিব পৰা নগ'ল।",
-  "transactionBuyPayoutFailed": "এক্সচেঞ্জে এই পেমেণ্ট সম্পূৰ্ণ কৰিব নোৱাৰিলে। অৰ্ডাৰৰ বিৱৰণ খোলক বা চাপোৰ্টৰ সৈতে যোগাযোগ কৰক।",
   "paymentTitleSell": "বিক্ৰী",
   "paymentTitlePay": "পৰিশোধ"
 }
