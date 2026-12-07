@@ -1,7 +1,22 @@
+import 'dart:io';
+
 import 'package:bull_ui/src/payments/payment_node_layout.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  setUpAll(() async {
+    // Labels are measured with the face the painter draws; pin it to the
+    // bundled Golos so the baselines do not depend on the host fallback.
+    final font = [
+      File('assets/fonts/GolosText.ttf'),
+      File('../../assets/fonts/GolosText.ttf'),
+    ].firstWhere((file) => file.existsSync());
+    await (FontLoader(
+      'League Spartan',
+    )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+  });
+
   test('terminal layout baselines', () {
     const labels = ['First', 'Second', 'Final'];
     final layouts = {
@@ -19,7 +34,7 @@ void main() {
         Offset(82, 236),
       ),
       'lightning': (
-        [(83.1, 380.8), (49.2, 306.8), (124.9, 257.6)],
+        [(83.1, 380.8), (43.0, 306.8), (124.9, 257.6)],
         Offset(172, 326),
       ),
       'liquid': (
@@ -32,7 +47,7 @@ void main() {
         Offset(106, 320),
       ),
       'payjoin': (
-        [(123.1, 382.4), (178.1, 382.4), (182.0, 226.5)],
+        [(123.1, 382.4), (171.9, 382.4), (182.0, 226.5)],
         Offset(82, 320),
       ),
       'arkExit': (
@@ -51,7 +66,7 @@ void main() {
         final rect = entry.value.labels[index];
         expect(rect.left, closeTo(coordinate.$1, .06), reason: entry.key);
         expect(rect.top, closeTo(coordinate.$2, .06), reason: entry.key);
-        expect(rect.width, closeTo(index == 1 ? 34.8 : 29, .01));
+        expect(rect.width, closeTo(paymentLabelWidth(labels[index]), .01));
         expect(rect.height, 9);
       }
     }

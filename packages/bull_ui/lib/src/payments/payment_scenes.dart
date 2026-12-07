@@ -570,12 +570,19 @@ void _labelBox(
     PaymentLabelSide.right => (box.left, _Align.left),
     PaymentLabelSide.left => (box.right, _Align.right),
   };
+  final upper = label.toUpperCase();
+  // A label that does not fit its box shrinks to a floor of 6.5 px before it
+  // is ellipsized.
+  var size = 9.0;
+  while (size > 6.5 && paymentTextWidth(upper, size) > box.width + 2) {
+    size -= .5;
+  }
   _text(
     c,
-    label.toUpperCase(),
+    upper,
     Offset(x, box.bottom),
     color,
-    size: 9,
+    size: size,
     align: align,
     width: box.width + 2,
   );

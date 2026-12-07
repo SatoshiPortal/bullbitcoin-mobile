@@ -1,11 +1,64 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/payments/payment_scenes.dart'
+    show PaymentSceneText, PaymentScenes;
 import 'package:bull_ui/src/payments/payment_node_layout.dart'
     show layoutBitcoin, paymentColumnX;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  setUpAll(() async {
+    // The painter's face is not bundled: stand in the wider bundled Golos.
+    final font = [
+      File('assets/fonts/GolosText.ttf'),
+      File('../../assets/fonts/GolosText.ttf'),
+    ].firstWhere((file) => file.existsSync());
+    await (FontLoader(
+      'League Spartan',
+    )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+  });
+
+  for (final (language, steps) in [
+    ('en', ['Order placed', 'Broadcast', 'Mempool', 'Confirmed']),
+    ('fr', ['Commande passée', 'Diffusion', 'Mempool', 'Confirmé']),
+  ]) {
+    test('framed Bitcoin labels are not truncated ($language, 411 dp)', () {
+      final canvas = TestRecordingCanvas();
+      PaymentScenes().paint(
+        canvas,
+        const ui.Size(411, 302 * 411 / 336),
+        network: BullPaymentNetwork.bitcoin,
+        phase: BullPaymentPhase.sending,
+        elapsed: 3,
+        time: 0,
+        roll: 0,
+        springRoll: 0,
+        palette: PaymentAnimationPalette.standard,
+        stepCount: steps.length,
+        completed: 2,
+        text: PaymentSceneText(steps: steps),
+        reduced: true,
+        framed: true,
+      );
+      final paragraphs = [
+        for (final record in canvas.invocations)
+          if (record.invocation.memberName == #drawParagraph)
+            record.invocation.positionalArguments.first as ui.Paragraph,
+      ];
+      expect(paragraphs, isNotEmpty);
+      expect(
+        paragraphs.where((paragraph) => paragraph.didExceedMaxLines),
+        isEmpty,
+        reason: 'a label was ellipsized',
+      );
+    });
+  }
+
   test('the step column sits at x = 30 like the reference', () {
     expect(paymentColumnX, 30);
   });

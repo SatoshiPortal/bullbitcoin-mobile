@@ -34,10 +34,29 @@ final List<Rect> paymentBrackets = [
 /// Where a label sits relative to its node.
 enum PaymentLabelSide { above, below, left, right }
 
-/// Estimated width of an uppercase label at the painter's 9 px bold face. The
-/// painter and the layout tests use the same estimate.
+/// Width of an uppercase label at [size], measured with the face the painter
+/// draws it in, so a fallback font is accounted for instead of estimated.
+double paymentTextWidth(String text, double size) {
+  final paragraph =
+      (ParagraphBuilder(
+              ParagraphStyle(
+                fontFamily: 'League Spartan',
+                fontSize: size,
+                fontWeight: FontWeight.w700,
+                maxLines: 1,
+              ),
+            )
+            ..pushStyle(TextStyle(color: const Color(0xFFFFFFFF)))
+            ..addText(text.toUpperCase()))
+          .build()
+        ..layout(const ParagraphConstraints(width: double.infinity));
+  return paragraph.longestLine;
+}
+
+/// Width of a label at the painter's 9 px bold face, measured like the
+/// reference (`ceil(width) + 2`) and capped at [max].
 double paymentLabelWidth(String text, {double max = 100}) =>
-    math.min(max, text.length * 5.8);
+    math.min(max, paymentTextWidth(text, 9).ceilToDouble() + 2);
 
 double polylineLength(List<Offset> points) {
   var length = 0.0;
