@@ -74,13 +74,14 @@ void main() {
   });
 
   group('GetPayjoinByTxIdUsecase', () {
-    test('returns the first matching session', () async {
+    test('returns the matching sender session', () async {
       final session = _session();
       when(() => sessions.byTransactionId('tx-1')).thenAnswer(
         (_) async => Ok<List<PayjoinSession>, PayjoinFailure>([session]),
       );
 
-      final result = await GetPayjoinByTxIdUsecase(sessions).execute('tx-1');
+      final result = await GetPayjoinByTxIdUsecase(sessions)
+          .execute('tx-1', walletId: session.walletId);
 
       expect((result as bb.Ok).value, session);
     });
@@ -90,7 +91,8 @@ void main() {
         (_) async => const Ok<List<PayjoinSession>, PayjoinFailure>([]),
       );
 
-      final result = await GetPayjoinByTxIdUsecase(sessions).execute('tx-1');
+      final result = await GetPayjoinByTxIdUsecase(sessions)
+          .execute('tx-1', walletId: 'w1');
 
       expect((result as bb.Err).failure, isA<TransactionNotFoundFailure>());
     });
@@ -102,7 +104,8 @@ void main() {
         ),
       );
 
-      final result = await GetPayjoinByTxIdUsecase(sessions).execute('tx-1');
+      final result = await GetPayjoinByTxIdUsecase(sessions)
+          .execute('tx-1', walletId: 'w1');
 
       final failure = (result as bb.Err).failure as TransactionFailure;
       expect(failure, isA<TransactionUnexpectedFailure>());
@@ -212,16 +215,20 @@ void main() {
   group('WatchPayjoinUsecase', () {
     test('emits a Result per event instead of throwing', () async {
       final session = _session();
-      when(() => sessions.watch(sessionIds: any(named: 'sessionIds')))
-          .thenAnswer(
-            (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.fromIterable([
-              Ok(session),
-              const Err(PayjoinStorageFailure('db closed mid-watch')),
-            ]),
-          );
+      when(
+        () => sessions.watch(
+          sessionIds: any(named: 'sessionIds'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer(
+        (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.fromIterable([
+          Ok(session),
+          const Err(PayjoinStorageFailure('db closed mid-watch')),
+        ]),
+      );
 
       final emitted = await WatchPayjoinUsecase(sessions)
-          .execute(ids: ['pj-1'])
+          .execute(ids: ['pj-1'], network: BitcoinNetwork.mainnet)
           .toList();
 
       expect(emitted.first, isA<bb.Ok<PayjoinSession, TransactionFailure>>());
@@ -233,12 +240,16 @@ void main() {
     test('turns a raw stream error into a failure value, not a zone error', () {
       // The cubit listens without an onError, so an error event escaping this
       // use case would become an unhandled zone error.
-      when(() => sessions.watch(sessionIds: any(named: 'sessionIds')))
-          .thenAnswer(
-            (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.error(
-              StateError('session store closed'),
-            ),
-          );
+      when(
+        () => sessions.watch(
+          sessionIds: any(named: 'sessionIds'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer(
+        (_) => Stream<Result<PayjoinSession, PayjoinFailure>>.error(
+          StateError('session store closed'),
+        ),
+      );
 
       expect(
         WatchPayjoinUsecase(sessions).execute(),

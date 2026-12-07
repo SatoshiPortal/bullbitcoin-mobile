@@ -103,7 +103,7 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     await _requireSpend(key);
     await _loadMetadata(walletId, network);
     final handle = await _openWallet(key);
-    final utxos = _syncValue(await handle.readExactUnspent());
+    final utxos = _syncValue(await handle.coins.spendable());
     return utxos.whereType<sync.BitcoinCoin>().map((utxo) {
       return PayjoinUtxo(
         outpoint: utxo.outpoint,

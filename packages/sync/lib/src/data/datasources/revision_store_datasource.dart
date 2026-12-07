@@ -47,6 +47,11 @@ final class RevisionRecord {
 final class RevisionStoreDatasource {
   final Database _db;
 
+  /// The foreground owner can retire cached values as soon as a write is
+  /// reserved, including while the writer is still using the native store.
+  @internal
+  void Function(WalletKey)? onPendingWrite;
+
   RevisionStoreDatasource._(this._db);
 
   /// Foreground only: creates the complete schema in one step in a blank file.
@@ -198,6 +203,7 @@ final class RevisionStoreDatasource {
         (old?.needsSync ?? false) ? 1 : 0,
       ],
     );
+    onPendingWrite?.call(key);
   }
 
   /// Candidate reservation belongs to the receive intent already covering
@@ -222,6 +228,7 @@ final class RevisionStoreDatasource {
       'WHERE wallet=? AND network=?',
       [key.id, _network(key)],
     );
+    onPendingWrite?.call(key);
   }
 
   /// Reserve reconstruction before creating a replacement store. Recovery must
@@ -232,6 +239,7 @@ final class RevisionStoreDatasource {
       "UPDATE revisions SET intent='rebuild', needs_sync=1 WHERE wallet=? AND network=?",
       [key.id, _network(key)],
     );
+    onPendingWrite?.call(key);
   }
 
   /// Clears a proven non-mutating attempt without invalidating snapshots.

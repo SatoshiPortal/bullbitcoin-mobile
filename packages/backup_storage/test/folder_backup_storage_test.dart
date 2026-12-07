@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:backup_storage/backup_storage.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -10,7 +11,7 @@ import 'support/storage_contract.dart' show ok, storageContract;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
-  const mimeType = 'application/vnd.bull.backup+bip138';
+  const mimeType = 'application/vnd.bull.metadata+json';
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
@@ -28,8 +29,26 @@ void main() {
 
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-  Future<StorageSession> select() async =>
-      ok(await storage.authorize(interactive: true));
+  /// The user picks and confirms: the configured grant is then used as a
+  /// later run would, without asking again.
+  Future<StorageSession> select({String scope = ''}) async {
+    final picked = ok(await storage.authorize(interactive: true, scope: scope));
+    picked.dispose();
+    ok(
+      await storage.commitAuthorization(
+        scope: scope,
+        pick: picked.account.pendingPick ?? '',
+      ),
+    );
+    // The caller recorded the choice: the old grant is no longer needed.
+    ok(
+      await storage.reconcileAuthorization(
+        scope: scope,
+        selectedAccount: picked.account.id,
+      ),
+    );
+    return ok(await storage.authorize(interactive: false, scope: scope));
+  }
 
   group('Folder contract', () {
     setUp(() async {
@@ -41,7 +60,7 @@ void main() {
 
   Future<StoredObject> create(StorageSession session) async => ok(
     await session.create(
-      name: 'bull-data-one.bip138',
+      name: 'bull-data-one.bullmeta',
       mimeType: mimeType,
       bytes: bytes,
     ),
@@ -61,7 +80,25 @@ void main() {
       final restarted = FolderBackupStorage(store);
       final background = ok(await restarted.authorize(interactive: false));
       expect(background.account.id, first.account.id);
-      expect(platform.calls, ['pick', 'inspect']);
+      expect(platform.calls, ['pick', 'inspect', 'inspect', 'inspect']);
+    },
+  );
+
+  test(
+    'bounded listing counts unrelated entries and never reads receipts',
+    () async {
+      final session = await select();
+      final object = await create(session);
+      platform.files['unrelated.json'] = bytes;
+      platform.files['later.bullmeta'] = bytes;
+      platform.calls.clear();
+      final page = ok(
+        await session.listBounded(mimeType: mimeType, maxObjects: 2),
+      );
+      expect(page.truncated, isTrue);
+      expect(page.objects.single.id, object.id);
+      expect(page.objects.single.durability, Durability.pending);
+      expect(platform.calls, ['listBounded']);
     },
   );
 
@@ -69,16 +106,17 @@ void main() {
     'round trip verifies bytes, applies literal prefix and filters extension',
     () async {
       final session = await select();
+      platform.calls.clear();
       final object = await create(session);
       expect(object.durability, Durability.durable);
-      expect(platform.calls, ['pick', 'create', 'read']);
+      expect(platform.calls, ['create', 'read']);
       expect(ok(await session.read(object, maxBytes: bytes.length)), bytes);
       expect(
         _failure(await session.read(object, maxBytes: bytes.length - 1)),
         isA<BackupStorageTooLargeFailure>(),
       );
       platform.files['bull-data-unrelated.json'] = bytes;
-      platform.files['foreign.bip138'] = bytes;
+      platform.files['foreign.bullmeta'] = bytes;
       final listed = ok(
         await session.list(mimeType: 'ignored', namePrefix: 'bull-data-'),
       );
@@ -114,7 +152,7 @@ void main() {
       expect(before.single.durability, Durability.durable);
 
       platform.files[object.name] = Uint8List.fromList([1, 2, 3, 4]);
-      platform.files['foreign.bip138'] = bytes;
+      platform.files['foreign.bullmeta'] = bytes;
       final after = ok(await background.list(mimeType: mimeType));
       expect(after.map((item) => item.durability), [
         Durability.pending,
@@ -144,7 +182,7 @@ void main() {
     expect(
       _failure(
         await session.create(
-          name: 'bull-data-one.bip138',
+          name: 'bull-data-one.bullmeta',
           mimeType: mimeType,
           bytes: bytes,
         ),
@@ -198,14 +236,14 @@ void main() {
       final stored = await store.read();
 
       platform.selection = 'second';
-      platform.files['other.bip138'] = bytes;
+      platform.files['other.bullmeta'] = bytes;
       final view = ok(await storage.authorizeForDiscovery());
       expect(view.account.id, isNot(configured.account.id));
 
       expect(await store.read(), stored);
       expect(platform.grants, {'first', 'second'});
       final listed = ok(await view.list(mimeType: mimeType));
-      expect(listed.map((item) => item.name), ['other.bip138']);
+      expect(listed.map((item) => item.name), ['other.bullmeta']);
       expect(listed.single.durability, Durability.pending);
 
       await view.close();
@@ -247,34 +285,428 @@ void main() {
     );
   });
 
-  test(
-    'disconnect revokes before a concurrent reselection of the same folder',
-    () async {
+  test('a disconnect never releases a folder being picked', () async {
+    final first = await select();
+    final release = Completer<void>();
+    platform.releaseGate = release;
+    final disconnecting = first.disconnect();
+    final selecting = storage.authorize(interactive: true);
+    await Future<void>.delayed(Duration.zero);
+    release.complete();
+    ok(await disconnecting);
+    final picked = ok(await selecting);
+
+    expect(platform.grants, {'first'}, reason: 'the pick holds the tree');
+    expect(
+      _failure(await storage.authorize(interactive: false)),
+      isA<BackupStorageAuthorizationRequiredFailure>(),
+    );
+    ok(
+      await storage.commitAuthorization(pick: picked.account.pendingPick ?? ''),
+    );
+    expect(
+      ok(await storage.authorize(interactive: false)).account.id,
+      picked.account.id,
+    );
+  });
+
+  group('grants are scoped, identified and committed', () {
+    Future<StorageSession> pick(String folder, {String scope = ''}) async {
+      platform.selection = folder;
+      return ok(await storage.authorize(interactive: true, scope: scope));
+    }
+
+    Future<Result<void, BackupStorageFailure>> commit(
+      StorageSession picked, {
+      String scope = '',
+      FolderBackupStorage? on,
+    }) => (on ?? storage).commitAuthorization(
+      scope: scope,
+      pick: picked.account.pendingPick ?? '',
+    );
+
+    Future<void> settle(
+      StorageSession? selected, {
+      String scope = '',
+      FolderBackupStorage? on,
+      Set<String> keep = const {},
+    }) async => ok(
+      await (on ?? storage).reconcileAuthorization(
+        scope: scope,
+        selectedAccount: selected?.account.id,
+        keepPicks: keep,
+      ),
+    );
+
+    Future<String> configured({String scope = ''}) async =>
+        ok(await storage.authorize(interactive: false, scope: scope))
+            .account
+            .displayName ??
+        '';
+
+    test(
+      'a pending pick is reported until it is dropped or replaced',
+      () async {
+        await select();
+        final first = await pick('second');
+        final firstPick = first.account.pendingPick ?? '';
+        expect(
+          ok(await storage.isAuthorizationPending(pick: firstPick)),
+          isTrue,
+        );
+        expect(
+          ok(await storage.isAuthorizationPending(pick: 'other')),
+          isFalse,
+        );
+
+        // A newer choice replaces it: the older pick can never be confirmed.
+        final second = await pick('third');
+        final secondPick = second.account.pendingPick ?? '';
+        expect(
+          ok(await storage.isAuthorizationPending(pick: firstPick)),
+          isFalse,
+        );
+        expect(
+          ok(await storage.isAuthorizationPending(pick: secondPick)),
+          isTrue,
+        );
+
+        // A reconcile that keeps no pick drops it.
+        ok(await storage.reconcileAuthorization());
+        expect(
+          ok(await storage.isAuthorizationPending(pick: secondPick)),
+          isFalse,
+        );
+      },
+    );
+
+    test('a pick is not pending in another scope', () async {
+      await select();
+      final picked = await pick('second');
+      expect(
+        ok(
+          await storage.isAuthorizationPending(
+            scope: 'other',
+            pick: picked.account.pendingPick ?? '',
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    test('an unconfirmed pick leaves the configured folder working', () async {
       final first = await select();
-      final release = Completer<void>();
-      platform.releaseGate = release;
-      final disconnecting = first.disconnect();
-      final selecting = storage.authorize(interactive: true);
-      await Future<void>.delayed(Duration.zero);
-      expect(platform.calls, ['pick', 'release']);
-      release.complete();
-      ok(await disconnecting);
-      final second = ok(await selecting);
+      final object = await create(first);
+
+      final picked = await pick('second');
+      expect(await configured(), 'first');
+      expect(platform.grants, {'first', 'second'});
+      expect(ok(await first.list(mimeType: mimeType)).single.id, object.id);
+
+      ok(
+        await storage.discardAuthorization(
+          pick: picked.account.pendingPick ?? '',
+        ),
+      );
       expect(platform.grants, {'first'});
+      expect(await configured(), 'first');
+      expect(ok(await first.list(mimeType: mimeType)).single.id, object.id);
+    });
+
+    test(
+      'a promotion keeps the old folder until the record is settled',
+      () async {
+        final first = await select();
+        final picked = await pick('second');
+        ok(await commit(picked));
+        expect(await configured(), 'second');
+        expect(platform.grants, {
+          'first',
+          'second',
+        }, reason: 'not yet released');
+
+        await settle(picked);
+        expect(platform.grants, {'second'});
+        expect(first.account.id, isNot(picked.account.id));
+      },
+    );
+
+    test('a promotion the record never selected is rolled back', () async {
+      final first = await select();
+      final picked = await pick('second');
+      ok(await commit(picked));
+
+      // The journal write failed: it still selects the first folder.
+      await settle(first);
+      expect(await configured(), 'first');
+      expect(platform.grants, {'first'});
+    });
+
+    test(
+      'a first promotion the record never selected leaves no grant',
+      () async {
+        final picked = await pick('first');
+        ok(await commit(picked));
+        await settle(null);
+        expect(
+          _failure(await storage.authorize(interactive: false)),
+          isA<BackupStorageAuthorizationRequiredFailure>(),
+        );
+        expect(platform.grants, isEmpty);
+      },
+    );
+
+    test('a stale pick is never promoted', () async {
+      await select();
+      final stale = await pick('second');
+      final fresh = await pick('third');
+      expect(platform.grants, {'first', 'third'});
+
       expect(
-        _failure(await first.list(mimeType: mimeType)),
+        _failure(await commit(stale)),
+        isA<BackupStoragePermissionRevokedFailure>(),
+      );
+      expect(await configured(), 'first');
+
+      ok(await commit(fresh));
+      expect(await configured(), 'third');
+    });
+
+    test('a discard names its own pick and spares another', () async {
+      await select();
+      final stale = await pick('second');
+      final fresh = await pick('third');
+      ok(
+        await storage.discardAuthorization(
+          pick: stale.account.pendingPick ?? '',
+        ),
+      );
+      expect(platform.grants, {'first', 'third'}, reason: 'third is pending');
+      ok(await commit(fresh));
+      await settle(fresh);
+
+      // A discard that names another pick changes nothing.
+      final other = await pick('fourth');
+      ok(await storage.discardAuthorization(pick: 'not-a-pick'));
+      ok(await commit(other));
+    });
+
+    test(
+      'a pick cannot be promoted twice before the record is settled',
+      () async {
+        await select();
+        final first = await pick('second');
+        ok(await commit(first));
+        final second = await pick('third');
+        expect(_failure(await commit(second)), isA<BackupStorageFailure>());
+        await settle(first, keep: {second.account.pendingPick ?? ''});
+        ok(await commit(second));
+      },
+    );
+
+    test('each scope keeps its own folder', () async {
+      await select(scope: 'a');
+      platform.selection = 'second';
+      await select(scope: 'b');
+      expect(await configured(scope: 'a'), 'first');
+      expect(await configured(scope: 'b'), 'second');
+
+      final picked = await pick('third', scope: 'b');
+      ok(await commit(picked, scope: 'b'));
+      await settle(picked, scope: 'b');
+      expect(await configured(scope: 'a'), 'first');
+      expect(await configured(scope: 'b'), 'third');
+      expect(platform.grants, {'first', 'third'});
+      expect(
+        _failure(await storage.authorize(interactive: false, scope: 'c')),
         isA<BackupStorageAuthorizationRequiredFailure>(),
       );
-      ok(await second.disconnect());
+    });
+
+    test('a folder shared by two scopes is released with the last', () async {
+      await select(scope: 'a');
+      await select(scope: 'b');
+      expect(platform.grants, {'first'});
+
+      final second = await pick('second', scope: 'b');
+      ok(await commit(second, scope: 'b'));
+      await settle(second, scope: 'b');
+      expect(platform.grants, {'first', 'second'});
+      expect(await configured(scope: 'a'), 'first');
+
+      final third = await pick('third', scope: 'a');
+      ok(await commit(third, scope: 'a'));
+      await settle(third, scope: 'a');
+      expect(platform.grants, {'second', 'third'});
+    });
+
+    test('commit and discard without a pick change nothing', () async {
+      await select();
+      final stored = await store.read();
       expect(
-        _failure(await storage.authorize(interactive: false)),
-        isA<BackupStorageAuthorizationRequiredFailure>(),
+        _failure(await commit(await select())),
+        isA<BackupStorageFailure>(),
       );
-    },
-  );
+      ok(await storage.discardAuthorization(pick: 'none'));
+      await settle(null);
+      expect(await store.read(), isNot(contains('pending')));
+      expect(platform.grants, {'first'});
+      expect(stored, isNotNull);
+    });
+
+    group('after an interruption', () {
+      late FolderBackupStorage restarted;
+
+      setUp(() => restarted = FolderBackupStorage(store));
+
+      Future<void> reconcile({
+        StorageSession? selected,
+        Set<String> keep = const {},
+      }) async => ok(
+        await restarted.reconcileAuthorization(
+          selectedAccount: selected?.account.id,
+          keepPicks: keep,
+        ),
+      );
+
+      test(
+        'a pending pick nothing refers to is dropped and released',
+        () async {
+          await select();
+          await pick('second');
+          ok(await storage.reconcileAuthorization());
+          expect(platform.grants, {'first'});
+          expect(await configured(), 'first');
+        },
+      );
+
+      test('a pending pick a staged record refers to is kept', () async {
+        await select();
+        final picked = await pick('second');
+        await reconcile(keep: {picked.account.pendingPick ?? ''});
+        expect(platform.grants, {'first', 'second'});
+        ok(await commit(picked));
+        expect(await configured(), 'second');
+      });
+
+      test('a restart after the promotion settles on the record', () async {
+        final first = await select();
+        final picked = await pick('second');
+        ok(await commit(picked));
+
+        await reconcile(selected: first);
+        expect(await configured(), 'first');
+        expect(platform.grants, {'first'});
+      });
+
+      test('a restart after the record was written releases the old', () async {
+        await select();
+        final picked = await pick('second');
+        ok(await commit(picked));
+
+        await reconcile(selected: picked);
+        expect(await configured(), 'second');
+        expect(platform.grants, {'second'});
+      });
+
+      test(
+        'a permission this storage never recorded is never released',
+        () async {
+          await select();
+          platform.grants.add('another-owner');
+
+          ok(await storage.reconcileAuthorization());
+          expect(platform.grants, {'first', 'another-owner'});
+          expect(
+            platform.calls.where((call) => call == 'persisted'),
+            isEmpty,
+            reason: 'the app’s permissions are never enumerated',
+          );
+        },
+      );
+    });
+
+    test(
+      'discovery views of one tree release it only when all closed',
+      () async {
+        platform.selection = 'second';
+        final one = ok(await storage.authorizeForDiscovery());
+        final two = ok(await storage.authorizeForDiscovery());
+        await one.close();
+        expect(platform.grants, {'second'});
+        expect(ok(await two.list(mimeType: mimeType)), isEmpty);
+        await two.close();
+        expect(platform.grants, isEmpty);
+      },
+    );
+
+    test('a discovery view closing spares a tree a scope configured', () async {
+      platform.selection = 'second';
+      final view = ok(await storage.authorizeForDiscovery());
+      final picked = await pick('second');
+      ok(await commit(picked));
+      await settle(picked);
+
+      await view.close();
+      expect(platform.grants, {'second'});
+      expect(await configured(), 'second');
+    });
+
+    test('discovery never releases a folder another scope uses', () async {
+      await select(scope: 'a');
+      final view = ok(await storage.authorizeForDiscovery());
+      await view.close();
+      expect(platform.grants, {'first'});
+      expect(await configured(scope: 'a'), 'first');
+    });
+  });
+
+  test('a repeated failure is logged once and its recovery noted', () async {
+    final session = await select();
+    final messages = <String>[];
+    final subscription = log.logger.logger.onRecord.listen(
+      (record) => messages.add(
+        record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+      ),
+    );
+    addTearDown(subscription.cancel);
+
+    for (var i = 0; i < 3; i++) {
+      platform.nextError = 'unavailable';
+      expect(
+        _failure(
+          await session.create(
+            name: 'bull-data-a.bullmeta',
+            mimeType: mimeType,
+            bytes: bytes,
+          ),
+        ),
+        isA<BackupStorageUnavailableFailure>(),
+      );
+    }
+    // Other operations succeeding is not a recovery of the failing write.
+    ok(await session.list(mimeType: mimeType));
+    ok(await storage.reconcileAuthorization());
+    expect(messages, hasLength(1));
+
+    ok(
+      await session.create(
+        name: 'bull-data-b.bullmeta',
+        mimeType: mimeType,
+        bytes: bytes,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(messages, [
+      'backup_storage.folder.failed op=create failure=BackupStorageFailure cause=platform code=unavailable',
+      'backup_storage.folder.recovered op=create',
+    ]);
+  });
 
   test('an expired operation waiting for the store never runs', () async {
     final session = await select();
+    platform.calls.clear();
     final release = Completer<void>();
     platform.releaseGate = release;
     final expireIoTimers = <void Function()>[];
@@ -284,7 +716,7 @@ void main() {
         final disconnecting = session.disconnect();
         final listing = session.list(mimeType: mimeType);
         await Future<void>.delayed(Duration.zero);
-        expect(platform.calls, ['pick', 'release']);
+        expect(platform.calls, ['release']);
         expect(expireIoTimers, hasLength(2));
 
         for (final expire in expireIoTimers) {
@@ -298,7 +730,7 @@ void main() {
 
         release.complete();
         await Future<void>.delayed(Duration.zero);
-        expect(platform.calls, ['pick', 'release']);
+        expect(platform.calls, ['release']);
       },
       zoneSpecification: ZoneSpecification(
         createTimer: (_, parent, zone, duration, callback) {
@@ -315,13 +747,55 @@ void main() {
     );
   });
 
+  test('a platform failure is logged with its code and nothing else', () async {
+    final session = await select();
+    final messages = <String>[];
+    final subscription = log.logger.logger.onRecord.listen(
+      (record) => messages.add(
+        record.message.replaceAll(RegExp(r'\x1B\[[0-9;]*m'), ''),
+      ),
+    );
+    addTearDown(subscription.cancel);
+
+    platform.nextError = 'quotaExceeded';
+    expect(
+      _failure(
+        await session.create(
+          name: 'bull-data-secret-name.bullmeta',
+          mimeType: mimeType,
+          bytes: bytes,
+        ),
+      ),
+      isA<BackupStorageQuotaExceededFailure>(),
+    );
+    platform.nextError = 'vendor-specific-code';
+    expect(
+      _failure(
+        await session.create(
+          name: 'bull-data-secret-name.bullmeta',
+          mimeType: mimeType,
+          bytes: bytes,
+        ),
+      ),
+      isA<BackupStorageUnexpectedFailure>(),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(messages, [
+      'backup_storage.folder.failed op=create failure=BackupStorageFailure'
+          ' cause=platform code=quotaExceeded',
+      'backup_storage.folder.failed op=create failure=BackupStorageFailure'
+          ' cause=platform code=other',
+    ]);
+  });
+
   test('platform failures map to typed failures', () async {
     final session = await select();
     platform.nextError = 'quotaExceeded';
     expect(
       _failure(
         await session.create(
-          name: 'bull-data-one.bip138',
+          name: 'bull-data-one.bullmeta',
           mimeType: mimeType,
           bytes: bytes,
         ),
@@ -373,6 +847,7 @@ final class _FolderPlatform {
   bool corruptWrites = false;
   String? nextError;
   Completer<void>? releaseGate;
+  Completer<void>? pickGate;
 
   Map<String, Uint8List> get files => _folders.putIfAbsent(selection, () => {});
 
@@ -383,7 +858,9 @@ final class _FolderPlatform {
       nextError = null;
       throw PlatformException(code: code);
     }
+    if (call.method == 'persisted') return grants.toList();
     if (call.method == 'pick') {
+      await pickGate?.future;
       final token = tokenOverride ?? selection;
       grants.add(token);
       _accounts[token] = selection;
@@ -410,6 +887,15 @@ final class _FolderPlatform {
         return [
           for (final name in files.keys) {'id': name, 'name': name},
         ];
+      case 'listBounded':
+        final limit = args['maxObjects'] as int;
+        return {
+          'objects': [
+            for (final name in files.keys.take(limit))
+              {'id': name, 'name': name},
+          ],
+          'truncated': files.length > limit,
+        };
       case 'create':
         final name = args['name'] as String;
         files[name] = corruptWrites

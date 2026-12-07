@@ -9,7 +9,7 @@ abstract interface class OrderSwaps implements ReadOrderSwaps {
 
   @useResult
   Future<Result<OrderSwapQuote, SwapFailure>> getQuote({
-    required OrderSwapEnvironment environment,
+    required Network network,
     required BigInt amountSat,
     required bool isInAmountFixed,
     required OrderSwapNetwork inNetwork,
@@ -25,7 +25,7 @@ abstract interface class OrderSwaps implements ReadOrderSwaps {
     required String destinationAddress,
     required String? fallbackAddress,
     required OrderSwapPurpose purpose,
-    required OrderSwapEnvironment environment,
+    required Network network,
     String? sourceWalletId,
     String? destinationWalletId,
     String? note,

@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
+import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/ui/ark_payment_screen.dart';
+import 'package:bull_pricer/bull_pricer.dart'
+    show BitcoinPrice, SupportedCurrency;
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmount,
+        BullAmountSnapshot,
         BullButton,
         BullInputText,
         BullPaymentTransition,
@@ -195,6 +200,18 @@ void main() {
     expect(find.byType(BullPaymentTransition), findsOneWidget);
     // The transition is the status view; the bar opens the facts beside it,
     // and never a second button detour.
+    final presentation = tester.widget<BullPaymentTransition>(
+      find.byType(BullPaymentTransition),
+    );
+    expect(
+      presentation.amount,
+      isA<BullAmount>().having(
+        (amount) => amount.magnitude,
+        'quoted net amount',
+        Sats.fromInt(900),
+      ),
+    );
+    expect(presentation.fiat, isNull);
     expect(find.text('Status'), findsOneWidget);
     expect(find.text('Details'), findsOneWidget);
     expect(find.text('View status'), findsNothing);
@@ -207,6 +224,62 @@ void main() {
     expect(find.widgetWithText(BullButton, 'Operation details'), findsNothing);
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
+
+  for (final (hasPrice, hideAmounts) in [
+    (true, false),
+    (true, true),
+    (false, false),
+  ]) {
+    testWidgets(
+      'Payment transition fiat: price=$hasPrice hidden=$hideAmounts',
+      (tester) async {
+        final rig = PaymentRig();
+        rig.client.submitted = Ok(
+          ArkOperation(
+            id: 'payment-1',
+            kind: ArkOperationKind.payment,
+            status: ArkOperationStatus.pending,
+            chainSource: Uri.parse('http://localhost:3000'),
+            configGeneration: 1,
+          ),
+        );
+        await tester.pumpWidget(
+          app(
+            ArkPaymentScreen(
+              cubit: rig.cubit,
+              initialDestination: destination,
+              onReconcile: () {},
+              displayData: ArkDisplayData(
+                account: rig.cubit.account,
+                walletId: 'source',
+                available: null,
+                price: hasPrice
+                    ? BitcoinPrice(
+                        currency: SupportedCurrency.cad,
+                        fiatAmount: 100000,
+                        fetchedAt: DateTime.utc(2026),
+                      )
+                    : null,
+              ),
+            ),
+            amountPreferences: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hideAmounts,
+              isReady: true,
+            ),
+          ),
+        );
+        await rig.ready();
+        await frame(tester);
+        action(tester, 'Confirm').onPressed();
+        await frame(tester);
+        final transition = tester.widget<BullPaymentTransition>(
+          find.byType(BullPaymentTransition),
+        );
+        expect(transition.fiat, hasPrice && !hideAmounts ? '~0.90 CAD' : null);
+      },
+    );
+  }
 
   testWidgets('the bar opens the payment facts beside its status', (
     tester,

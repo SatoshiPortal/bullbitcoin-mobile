@@ -2,7 +2,18 @@ part of 'secrets_inventory.dart';
 
 enum Bip85Status { active, inactive, revoked }
 
-enum Bip85Application { bip39, wif, xprv, hex, pwdBase64, pwdBase85, rsa, dice }
+enum Bip85Application {
+  bip39,
+  wif,
+  xprv,
+  hex,
+  pwdBase64,
+  pwdBase85,
+  rsa,
+  dice,
+  backupMoney,
+  backupData,
+}
 
 /// Metadata for a registered child. The derived material lives separately.
 class Bip85Derivation {
@@ -25,7 +36,14 @@ class Bip85Derivation {
   static Bip85Derivation? _decode(RecordedDerivation record) {
     final index = record.index;
     final application = Bip85Application.values
-        .where((value) => value.name == record.application)
+        .where(
+          (value) => switch (value) {
+            Bip85Application.backupMoney =>
+              record.application == 'backup_money',
+            Bip85Application.backupData => record.application == 'backup_data',
+            _ => value.name == record.application,
+          },
+        )
         .firstOrNull;
     final status = Bip85Status.values
         .where((value) => value.name == record.status)
@@ -42,6 +60,13 @@ class Bip85Derivations {
   final Secrets _secrets;
 
   const Bip85Derivations._(this._inventory, this._secrets);
+
+  /// Emitted after a derivation row of this inventory commits: a reservation,
+  /// a merge or a user edit (rename, status). It is not emitted for a
+  /// rolled-back transaction, and the metadata backup's own `backup_data`
+  /// reservation is left out so archiving does not schedule itself. The event
+  /// carries no path, parent or grant: capture the registry again.
+  Stream<void> get changes => _inventory._derivationsSignal.changes;
 
   /// Includes revoked and inactive records. Unreadable metadata fails closed.
   @useResult

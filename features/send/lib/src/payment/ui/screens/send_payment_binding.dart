@@ -2,15 +2,25 @@ part of 'send_screen.dart';
 
 /// Owns ephemeral mono UI state; transaction intent remains in SendCubit.
 final class _SendPaymentSession {
-  _SendPaymentSession(this.cubit, this.confirm, this.startMultipleRecipients)
+  _SendPaymentSession(this.cubit, this.confirm, this.recipientList)
     : amountController = TextEditingController(text: cubit.state.amount),
+      fixedAmountController = TextEditingController(
+        text: '${cubit.state.effectiveAmountSat}',
+      ),
       unit = ValueNotifier(cubit.state.bitcoinUnit ?? BitcoinUnit.btc);
   final SendCubit cubit;
   final Future<void> Function() confirm;
 
-  /// Hands over to the classic recipient screen, which owns several recipients.
-  final VoidCallback startMultipleRecipients;
+  /// The Multiple recipients switch of the current payment: its value, and a
+  /// handler that confirms before clearing a request or removing recipients,
+  /// or null when a recipient list is unavailable.
+  final ({bool value, ValueChanged<bool>? onChanged}) Function(SendState)
+  recipientList;
   final TextEditingController amountController;
+
+  /// Holds, in sats, the amount an invoice sets: shown in the same field as a
+  /// typed amount, read-only.
+  final TextEditingController fixedAmountController;
   final FocusNode amountFocus = FocusNode();
   final ValueNotifier<BitcoinUnit> unit;
   int _inputRevision = 0;
@@ -23,6 +33,7 @@ final class _SendPaymentSession {
     _disposed = true;
     _inputRevision++;
     amountController.dispose();
+    fixedAmountController.dispose();
     amountFocus.dispose();
     unit.dispose();
   }
@@ -49,10 +60,7 @@ final class _SendPaymentSession {
       return false;
     }
     final request = state.paymentRequest;
-    final liquidRequest =
-        request is LiquidPaymentRequest ||
-        (request is Bip21PaymentRequest &&
-            request.network is chains.LiquidNetwork);
+    final liquidRequest = _isLiquidRequest(request);
     if (state.step == SendStep.address && liquidRequest) return true;
     if (state.selectedWallet?.isLiquid == true) {
       return state.sendType == SendType.liquid && liquidRequest;
@@ -60,6 +68,21 @@ final class _SendPaymentSession {
     return request == null ||
         const BitcoinRecipientListPolicy().isPlainAddress(request);
   }
+
+  static bool _isLiquidRequest(PaymentRequest? request) =>
+      request is LiquidPaymentRequest ||
+      (request is Bip21PaymentRequest &&
+          request.network is chains.LiquidNetwork);
+
+  /// Liquid has no Advanced settings: its fee is fixed, and its coins are
+  /// chosen from Coins before opening Send. Once a wallet is chosen, the
+  /// wallet decides: a Bitcoin wallet paying a Liquid address funds a swap
+  /// with a Bitcoin transaction, whose fee is chosen as usual.
+  static bool isLiquidPayment(SendState state) =>
+      switch (state.selectedWallet) {
+        final wallet? => wallet.isLiquid,
+        null => _isLiquidRequest(state.paymentRequest),
+      };
 
   bool supportsLiquidReview(SendState state) =>
       _isPlainLiquidPayment(state, spMode: cubit.isSpMode);
@@ -77,6 +100,10 @@ final class _SendPaymentSession {
       !state.isSweep;
 
   void update(SendState state) {
+    final fixed = '${state.effectiveAmountSat}';
+    if (state.hasFixedRequestAmount && fixedAmountController.text != fixed) {
+      fixedAmountController.text = fixed;
+    }
     if (_canonicalText == state.amount) return;
     _canonicalText = state.amount;
     amountController.value = TextEditingValue(
@@ -85,20 +112,14 @@ final class _SendPaymentSession {
     );
   }
 
-  Future<void> input(String text) async {
-    final revision = ++_inputRevision;
-    await cubit.onChangedText(text);
-    if (_disposed ||
-        revision != _inputRevision ||
-        !supports(cubit.state) ||
-        !cubit.state.hasValidPaymentRequest ||
-        cubit.state.failure != null) {
-      return;
-    }
-    await _toAmount(revision);
+  /// A pasted or typed recipient stays on the recipient step, so Advanced
+  /// settings remain reachable; Continue moves to the amount.
+  Future<void> input(String text) {
+    _inputRevision++;
+    return cubit.onChangedText(text);
   }
 
-  /// Confirms the recipient already entered, as after Edit, where nothing is typed again.
+  /// Confirms the recipient entered on the recipient step.
   Future<void> confirmRecipient() => _toAmount(++_inputRevision);
 
   Future<void> _toAmount(int revision) async {
@@ -113,15 +134,10 @@ final class _SendPaymentSession {
     });
   }
 
-  Future<void> scan(String raw) async {
-    final revision = ++_inputRevision;
-    await cubit.onScannedPaymentRequest(raw);
-    if (!_disposed &&
-        revision == _inputRevision &&
-        supports(cubit.state) &&
-        cubit.state.step == SendStep.amount) {
-      amountFocus.requestFocus();
-    }
+  /// A scanned recipient stays on the recipient step, like a pasted one.
+  Future<void> scan(String raw) {
+    _inputRevision++;
+    return cubit.onScannedPaymentRequest(raw);
   }
 
   void edit() {
@@ -129,6 +145,16 @@ final class _SendPaymentSession {
     amountFocus.unfocus();
     cubit.backClicked();
   }
+
+  List<BullAmountCurrency> amountCurrencies(SendState state) => [
+    for (final currency in SupportedCurrency.values)
+      BullAmountCurrency(
+        code: currency.code,
+        decimals: currency.decimals,
+        price: state.amountQuotes[currency]?.fiatAmount,
+        priceAt: state.amountQuotes[currency]?.fetchedAt,
+      ),
+  ];
 
   List<String> steps(BuildContext context) => [
     context.loc.sendRecipient,
@@ -267,25 +293,38 @@ final class _SendPaymentSession {
             )
           : AddressField(onInput: input, onScanned: scan, showLabel: false),
       amountLabel: context.loc.sendAmount,
+      // The invoice sets the amount: the same field as a typed one, locked.
       amount: fixedInvoice
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BullBorderedTile(
-                  child: money(context, state.effectiveAmountSat),
-                ),
-                if (state.failure case final failure?) ...[
-                  const Gap(BullSpacing.xs),
-                  Text(
-                    failure.toTranslated(
+                ValueListenableBuilder<BitcoinUnit>(
+                  valueListenable: unit,
+                  builder: (_, displayUnit, _) => BullAmountInput(
+                    inCard: true,
+                    framed: true,
+                    readOnly: true,
+                    canonicalUnit: BitcoinUnit.sats,
+                    bitcoinDisplayUnit: displayUnit,
+                    onBitcoinUnitChanged: (value) => unit.value = value,
+                    amountController: fixedAmountController,
+                    defaultCurrencyCode: state.fiatCurrencyCode,
+                    currencies: amountCurrencies(state),
+                    isLiquid: wallet?.isLiquid == true,
+                    error: state.failure?.toTranslated(
                       context,
                       formattedFrozenBalance: state.frozenBalanceHint,
                     ),
-                    style: context.bullType.body.copyWith(
-                      color: context.bull.error,
-                    ),
                   ),
-                ],
+                ),
+                const Gap(BullSpacing.xs),
+                Text(
+                  context.loc.sendAmountSetByRequest,
+                  style: context.bullType.label.copyWith(
+                    color: context.bull.textMuted,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ],
             )
           : ValueListenableBuilder<BitcoinUnit>(
@@ -299,15 +338,7 @@ final class _SendPaymentSession {
                 amountController: amountController,
                 focusNode: amountFocus,
                 defaultCurrencyCode: state.fiatCurrencyCode,
-                currencies: [
-                  for (final currency in SupportedCurrency.values)
-                    BullAmountCurrency(
-                      code: currency.code,
-                      decimals: currency.decimals,
-                      price: state.amountQuotes[currency]?.fiatAmount,
-                      priceAt: state.amountQuotes[currency]?.fetchedAt,
-                    ),
-                ],
+                currencies: amountCurrencies(state),
                 onEntryChanged: (entry) => cubit.amountEntryChanged(
                   sats: entry.sats,
                   currencyCode: entry.currencyCode,
@@ -379,7 +410,11 @@ final class _SendPaymentSession {
       recipientReady: ready,
       isBusy: busy,
       showMax: !fixedInvoice,
-      showSettings: !fixedInvoice,
+      // Settings follow the recipient: none until a Bitcoin one is entered.
+      showSettings:
+          state.paymentRequest != null &&
+          !fixedInvoice &&
+          !isLiquidPayment(state),
       onBack: () {
         if (busy) return;
         if (ready) {
@@ -388,9 +423,7 @@ final class _SendPaymentSession {
           context.pop();
         }
       },
-      onSettings: () => wallet?.isLiquid == true
-          ? liquidSettings(context)
-          : settings(context),
+      onSettings: () => settings(context),
       onMax: ready
           ? wallet?.isLiquid == true
                 ? () => cubit.amountChanged(
@@ -452,17 +485,6 @@ final class _SendPaymentSession {
                     )))) {
       await cubit.updateSelectedWallet(selected);
     }
-  }
-
-  void liquidSettings(BuildContext context) {
-    amountFocus.unfocus();
-    BullBottomSheet.show(
-      context: context,
-      child: BlocProvider.value(
-        value: cubit,
-        child: const AdvancedOptionsBottomSheet(),
-      ),
-    );
   }
 
   Future<void> max(BuildContext context) async {
@@ -605,7 +627,7 @@ final class _SendPaymentSession {
                 rbfLabel: context.loc.sendReplaceByFeeActivated,
                 replaceByFee: state.replaceByFee,
                 multipleLabel: context.loc.sendMultipleRecipients,
-                multipleRecipients: false,
+                multipleRecipients: recipientList(state).value,
                 showMultipleRecipients: multipleSwitch,
                 coinsLabel: context.loc.sendCoinsInstead,
                 onClose: () => Navigator.pop(sheetContext),
@@ -617,20 +639,21 @@ final class _SendPaymentSession {
                   }
                 },
                 onReplaceByFee: (value) => cubit.replaceByFeeChanged(value),
-                onMultipleRecipients: state.canAddRecipient
-                    ? (_) {
-                        Navigator.pop(sheetContext);
-                        if (cubit.state.step != SendStep.address) edit();
-                        startMultipleRecipients();
-                      }
-                    : null,
-                // Coins belong to a wallet, picked once the address is in:
-                // say so instead of a tap that does nothing.
-                onCoins: state.selectedBitcoinWallet == null
-                    ? () => BullSnackBar.show(
-                        sheetContext,
-                        message: context.loc.sendCoinsNeedRecipient,
-                      )
+                onMultipleRecipients: switch (recipientList(state).onChanged) {
+                  final handler? => (value) {
+                    Navigator.pop(sheetContext);
+                    // Recipients are managed on the recipient step.
+                    if (value && cubit.state.step != SendStep.address) edit();
+                    handler(value);
+                  },
+                  null => null,
+                },
+                // Before a wallet is picked, Coins opens for the user's Bitcoin
+                // wallet, asking which one when there are several.
+                onCoins:
+                    state.selectedBitcoinWallet == null &&
+                        coinsWallets(state).isEmpty
+                    ? null
                     : () async {
                         if (_openingCoins) return;
                         _openingCoins = true;
@@ -784,11 +807,81 @@ final class _SendPaymentSession {
     timer?.cancel();
     if (custom && !_disposed) cancelDraft();
     if (openCoins == true && !_disposed && context.mounted) {
-      final wallet = cubit.state.selectedBitcoinWallet;
-      if (wallet != null) {
+      final wallet =
+          cubit.state.selectedBitcoinWallet ?? await chooseCoinsWallet(context);
+      if (wallet != null && !_disposed && context.mounted) {
         SendPaymentUi.of(context).openCoins(context, wallet.key);
       }
     }
+  }
+
+  /// The Bitcoin wallets whose coins can pay the entered recipient: on its
+  /// network, including a payment request that sets its own amount.
+  List<SendSource> coinsWallets(SendState state) {
+    final network = switch (state.paymentRequest) {
+      Bip21PaymentRequest(network: final chains.BitcoinNetwork network) =>
+        network,
+      final request => const InternalRecipientPolicy().network(request),
+    };
+    return [
+      for (final wallet in state.wallets)
+        if (!wallet.isLiquid &&
+            (network == null || wallet.network.env == network.env))
+          wallet,
+    ];
+  }
+
+  /// Returns the only Bitcoin wallet, or the one the user picks.
+  Future<SendSource?> chooseCoinsWallet(BuildContext context) async {
+    final wallets = coinsWallets(cubit.state);
+    if (wallets.length < 2) return wallets.firstOrNull;
+    return BullBottomSheet.show<SendSource>(
+      context: context,
+      child: Builder(
+        builder: (sheetContext) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(BullSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    context.loc.sendCoinsInstead,
+                    style: context.bullType.subtitle,
+                  ),
+                ),
+                const Gap(BullSpacing.md),
+                for (final wallet in wallets) ...[
+                  BullBorderedTile(
+                    onTap: () => Navigator.of(sheetContext).pop(wallet),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          wallet.displayLabel(context),
+                          style: context.bullType.body.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          wallet.typeLabel(context),
+                          style: context.bullType.label.copyWith(
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Gap(BullSpacing.xs),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<bool> confirmLeave(BuildContext context) async {
@@ -915,17 +1008,19 @@ final class _SendPaymentSession {
       totalEquivalent: fee == null ? null : fiat(state, sats + fee),
       error: state.failure == null ? null : const _SendError(),
       feeWarning:
-          state.showFeeWarning || state.isUnconfidentialLiquidDestination
+          state.showFeeWarning ||
+              state.showProviderFeeWarning ||
+              state.isUnconfidentialLiquidDestination
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: BullSpacing.sm,
               children: [
                 if (state.isUnconfidentialLiquidDestination)
                   const _UnconfidentialLiquidWarning(),
-                if (state.showFeeWarning &&
-                    state.isUnconfidentialLiquidDestination)
-                  const Gap(BullSpacing.sm),
                 if (state.showFeeWarning)
                   _HighFeeWarning(state.getFeeAsPercentOfAmount()),
+                if (state.showProviderFeeWarning)
+                  _HighProviderFeeWarning(state.providerFeePercent),
               ],
             )
           : null,

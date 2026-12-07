@@ -38,6 +38,7 @@ import 'package:overview/overview.dart' show OverviewHomeController;
 import 'package:overview/routes.dart' show WalletRoute;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart' show Assets;
 import 'package:go_router/go_router.dart' show GoRouterHelper;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:material_ui/material_ui.dart' show BoxFit, Image;
 import 'package:fees/fees.dart';
 import 'package:sync/write.dart'
@@ -68,10 +69,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+@visibleForTesting
+List<LegacyImportParticipant> unifiedNetworkStorageParticipants({
+  required File orderSwapsFile,
+  required BoltzCutover boltz,
+  required PayjoinCutover payjoin,
+  required RecoverBullCutover recoverBull,
+}) => [
+  OrderSwapsStore.participant(orderSwapsFile),
+  boltz.participant,
+  payjoin.participant,
+  recoverBull.participant,
+];
+
 class Bull {
   static Future<Result<void, Failure>> init({
     Future<void> Function(LegacyImportFailure)? retryStorage,
     Future<void> Function(InventoryRecoveryRequired)? blockedInventory,
+    StartupProgressController? progress,
     WizardFeature? wizard,
     // First-run network chosen by the caller. It goes through the same
     // guarded path as the wizard's pending choice and wins over it.
@@ -136,59 +151,35 @@ class Bull {
     File destination(String owner) =>
         File(p.join(support.path, 'databases', '$owner.sqlite'));
     File standalone(String name) => File(p.join(bullDirectory.path, name));
-    BoltzCutover boltzStore({required bool regtest}) {
-      final owner = regtest ? 'swaps_regtest' : 'swaps';
-      return BoltzCutover(
-        file: destination(owner),
-        standalone: standalone(
-          regtest ? 'boltz_swaps_regtest.sqlite' : 'boltz_swaps.sqlite',
-        ),
-        regtest: regtest,
-        warning: log.warning,
-        executor: Secrets.databaseOpener<LegacyImportFailure>(
-          file: destination(owner),
-          module: owner,
-          name: 'main',
-          schema: BoltzCutover.schema,
-          deferred: const LegacyImportDeferred(),
-          unavailable: const LegacyImportUnavailable(),
-        ),
-      );
-    }
-
-    PayjoinCutover payjoinStore({required bool regtest}) {
-      final owner = regtest ? 'payjoin_regtest' : 'payjoin';
-      return PayjoinCutover(
-        file: destination(owner),
-        standalone: standalone(
-          regtest ? 'payjoin-regtest.sqlite' : payjoinDatabaseFilename,
-        ),
-        regtest: regtest,
-        warning: log.warning,
-        executor: Secrets.databaseOpener<LegacyImportFailure>(
-          file: destination(owner),
-          module: owner,
-          name: 'main',
-          schema: PayjoinCutover.schema,
-          deferred: const LegacyImportDeferred(),
-          unavailable: const LegacyImportUnavailable(),
-        ),
-      );
-    }
-
-    final boltz = boltzStore(regtest: false);
-    final regtestBoltz = boltzStore(regtest: true);
-    final payjoin = payjoinStore(regtest: false);
-    final regtestPayjoin = payjoinStore(regtest: true);
+    final boltz = BoltzCutover(
+      file: destination('swaps'),
+      standalone: standalone('boltz_swaps.sqlite'),
+      warning: log.warning,
+      executor: Secrets.databaseOpener<LegacyImportFailure>(
+        file: destination('swaps'),
+        module: 'swaps',
+        name: 'main',
+        schema: BoltzCutover.schema,
+        deferred: const LegacyImportDeferred(),
+        unavailable: const LegacyImportUnavailable(),
+      ),
+    );
+    final payjoin = PayjoinCutover(
+      file: destination('payjoin'),
+      standalone: standalone(payjoinDatabaseFilename),
+      warning: log.warning,
+      executor: Secrets.databaseOpener<LegacyImportFailure>(
+        file: destination('payjoin'),
+        module: 'payjoin',
+        name: 'main',
+        schema: PayjoinCutover.schema,
+        deferred: const LegacyImportDeferred(),
+        unavailable: const LegacyImportUnavailable(),
+      ),
+    );
     final recoverBull = RecoverBullCutover(
       file: destination('recoverbull'),
       standalone: standalone('recoverbull.sqlite'),
-      regtest: false,
-    );
-    final regtestRecoverBull = RecoverBullCutover(
-      file: destination('recoverbull_regtest'),
-      standalone: standalone('recoverbull-regtest.sqlite'),
-      regtest: true,
     );
     final preferencesFile = File(
       p.join(support.path, 'databases', 'preferences.sqlite'),
@@ -226,13 +217,12 @@ class Bull {
       ],
       participants: [
         AnnouncementsStore.participant(announcementsFile, warning: log.warning),
-        OrderSwapsStore.participant(orderSwapsFile),
-        boltz.participant,
-        regtestBoltz.participant,
-        payjoin.participant,
-        regtestPayjoin.participant,
-        recoverBull.participant,
-        regtestRecoverBull.participant,
+        ...unifiedNetworkStorageParticipants(
+          orderSwapsFile: orderSwapsFile,
+          boltz: boltz,
+          payjoin: payjoin,
+          recoverBull: recoverBull,
+        ),
         SecretsImport(file: secretsFile),
         signersWalletMetadataImport(file: signersFile, keys: signerKeys),
         PreferencesImport(
@@ -250,7 +240,7 @@ class Bull {
     );
     final admittedInventory =
         await admitInventory<RuntimeAdmission, SecretsInventory>(
-          prepare: () => cutover.prepare(),
+          prepare: () => cutover.prepare(observer: progress?.observe),
           openInventory: (admission) async {
             locator.registerSingleton<RuntimeAdmission>(
               admission,
@@ -265,7 +255,6 @@ class Bull {
               signersFile: signersFile,
               signerKeys: signerKeys,
               recoverBull: recoverBull,
-              regtestRecoverBull: regtestRecoverBull,
             );
           },
           release: (admission) async {
@@ -277,6 +266,9 @@ class Bull {
           },
           retryStorage: retryStorage,
           blockedInventory: blockedInventory,
+          onOpened: progress?.inventoryOpened,
+          onAttempt: progress?.inventoryAttempt,
+          onFailed: progress?.inventoryFailed,
         );
     if (admittedInventory case Err(:final failure)) return Err(failure);
     final (:admission, :inventory) =
@@ -297,7 +289,6 @@ class Bull {
           initialNetwork ??
           (pendingNetwork as Ok<Environment?, WizardFailure>).value;
       locator.registerSingleton(payjoin);
-      locator.registerSingleton(regtestPayjoin, instanceName: 'regtest');
       final openedBoltz = await boltz.open(admission);
       if (openedBoltz case Err(:final failure)) return Err(failure);
       if (openedBoltz case Ok(:final value)) {
@@ -306,15 +297,7 @@ class Bull {
           dispose: (_) => value.handle.close(),
         );
       }
-      final openedRegtestBoltz = await regtestBoltz.open(admission);
-      if (openedRegtestBoltz case Err(:final failure)) return Err(failure);
-      if (openedRegtestBoltz case Ok(:final value)) {
-        locator.registerSingleton(
-          value.database,
-          instanceName: 'regtest',
-          dispose: (_) => value.handle.close(),
-        );
-      }
+      // One Boltz owner serves every network; rows and blobs carry their own identity.
       final announcements = await AnnouncementsStore.open(
         announcementsFile,
         admission,
@@ -415,10 +398,7 @@ class Bull {
             value.screenCaptureProtectionEnabled;
       }
       await locator<QuickActionsFeature>().preload();
-      await AppLocator.setupRecoverBull(
-        locator,
-        databasePath: recoverBull.standalone.path,
-      );
+      await AppLocator.setupRecoverBull(locator);
       AppLocator.setupDataBackup(
         locator,
         journalPath: p.join(

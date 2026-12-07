@@ -188,173 +188,177 @@ class _WizardScreenState extends State<WizardScreen> {
                 builder: (context, state) {
                   final c = state.choices;
                   final bloc = context.read<WizardBloc>();
-                  if (state.completion != WizardCompletion.idle) {
-                    final failed =
-                        state.completion == WizardCompletion.saveFailed;
+                  if (state.completion == WizardCompletion.saveFailed) {
                     return Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (!failed) const CircularProgressIndicator(),
-                          const SizedBox(height: 24),
                           Semantics(
                             liveRegion: true,
-                            child: BullText(switch (state.completion) {
-                              WizardCompletion.starting =>
-                                context.loc.wizardStartingWallet,
-                              WizardCompletion.saveFailed =>
-                                context.loc.wizardSaveFailed,
-                              _ => context.loc.wizardSavingPreferences,
-                            }, style: context.bullType.subtitle),
-                          ),
-                          if (failed)
-                            BullButton.primary(
-                              label: SettingsLocalizations.of(context)
-                                  .statisticsConsentRetry,
-                              onPressed: _tryFinish,
+                            child: BullText(
+                              context.loc.wizardSaveFailed,
+                              style: context.bullType.subtitle,
                             ),
+                          ),
+                          BullButton.primary(
+                            label: SettingsLocalizations.of(context)
+                                .statisticsConsentRetry,
+                            onPressed: _tryFinish,
+                          ),
                         ],
                       ),
                     );
                   }
-                  return Stack(
-                    children: [
-                      // Page content fills the whole SafeArea. The
-                      // bottom chrome (dots and navigation button) floats
-                      // on top via a Positioned overlay so steps can
-                      // scroll their content past it without a hard
-                      // visual cut. Each step's `WizardStepLayout`
-                      // adds bottom padding equal to `kWizardChromeHeight`
-                      // so the last item can settle right above the
-                      // chrome at max-scroll.
-                      Column(
-                        children: [
-                          if (!isWelcome)
-                            WizardHeader(
-                              logo: widget.branding.headerLogo,
-                              onSkip: _tryFinish,
-                            ),
-                          Expanded(
-                            child: PageView(
-                              controller: _controller,
-                              onPageChanged: (i) =>
-                                  setState(() => _page = _pages[i]),
-                              children: [
-                                WelcomeStep(
-                                  logo: widget.branding.welcomeLogo,
-                                  logoWidget: WizardNetworkControl(
+                  return IgnorePointer(
+                    ignoring: state.completion != WizardCompletion.idle,
+                    child: Stack(
+                      children: [
+                        // Page content fills the whole SafeArea. The
+                        // bottom chrome (dots and navigation button) floats
+                        // on top via a Positioned overlay so steps can
+                        // scroll their content past it without a hard
+                        // visual cut. Each step's `WizardStepLayout`
+                        // adds bottom padding equal to `kWizardChromeHeight`
+                        // so the last item can settle right above the
+                        // chrome at max-scroll.
+                        Column(
+                          children: [
+                            if (!isWelcome)
+                              WizardHeader(
+                                logo: widget.branding.headerLogo,
+                                onSkip: _tryFinish,
+                              ),
+                            Expanded(
+                              child: PageView(
+                                controller: _controller,
+                                onPageChanged: (i) =>
+                                    setState(() => _page = _pages[i]),
+                                children: [
+                                  WelcomeStep(
                                     logo: widget.branding.welcomeLogo,
-                                    unlocked: _superuser,
-                                    onToggled: _toggleSuperuser,
-                                  ),
-                                ),
-                                CustomizeStep(
-                                  superuserOptions: _superuser
-                                      ? WizardSuperuserOptions(
-                                          screenPrivacy: c.screenPrivacy,
-                                          onScreenPrivacyPicked: (value) =>
-                                              bloc.add(
-                                                WizardEvent.screenPrivacyPicked(
-                                                  value,
-                                                ),
-                                              ),
-                                          network:
-                                              c.network ?? Environment.mainnet,
-                                          onNetworkPicked: _pickNetwork,
-                                          allowDeveloperNetwork:
-                                              widget.allowDeveloperNetwork,
-                                        )
-                                      : null,
-                                  language: c.language,
-                                  defaultCurrency: c.defaultCurrency,
-                                  onThemePicked: (m) =>
-                                      bloc.add(WizardEvent.themePicked(m)),
-                                  onLanguagePicked: (l) =>
-                                      bloc.add(WizardEvent.languagePicked(l)),
-                                  onCurrencyPicked: (code) => bloc.add(
-                                    WizardEvent.currencyPicked(code),
-                                  ),
-                                  backgroundTasks:
-                                      widget.backgroundTasksAvailable
-                                      ? c.backgroundTasks
-                                      : null,
-                                  onBackgroundTasksPicked: (value) => bloc.add(
-                                    WizardEvent.backgroundTasksPicked(value),
-                                  ),
-                                  notificationsAllowed:
-                                      state.notificationsAllowed,
-                                  notificationsRefused:
-                                      state.notificationsRefused,
-                                  onNotificationsPicked: (value) => bloc.add(
-                                    WizardEvent.notificationsPicked(value),
-                                  ),
-                                ),
-                                MissionStep(
-                                  reporting: c.reportingConsent ?? false,
-                                  onReportingChanged: (value) => bloc.add(
-                                    WizardEvent.consentPicked(value),
-                                  ),
-                                ),
-                                const JourneyStep(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(hPad, vGap, hPad, hPad),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Dots hidden on the welcome splash — the
-                              // page reads as a self-contained intro
-                              // without progress chrome competing with
-                              // the centered logo + tagline.
-                              if (!isWelcome) ...[
-                                // Small pill behind the dots so they
-                                // stay legible on top of the page
-                                // content scrolling underneath.
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: context.appColors.background,
-                                    borderRadius: BorderRadius.circular(
-                                      context.bullShapes.dot,
+                                    logoWidget: WizardNetworkControl(
+                                      logo: widget.branding.welcomeLogo,
+                                      unlocked: _superuser,
+                                      onToggled: _toggleSuperuser,
                                     ),
                                   ),
-                                  child: WizardDots(
-                                    count: _pages.length,
-                                    index: _pages.indexOf(_page),
+                                  CustomizeStep(
+                                    superuserOptions: _superuser
+                                        ? WizardSuperuserOptions(
+                                            screenPrivacy: c.screenPrivacy,
+                                            onScreenPrivacyPicked: (value) =>
+                                                bloc.add(
+                                                  WizardEvent.screenPrivacyPicked(
+                                                    value,
+                                                  ),
+                                                ),
+                                            network:
+                                                c.network ??
+                                                Environment.mainnet,
+                                            onNetworkPicked: _pickNetwork,
+                                            allowDeveloperNetwork:
+                                                widget.allowDeveloperNetwork,
+                                          )
+                                        : null,
+                                    language: c.language,
+                                    defaultCurrency: c.defaultCurrency,
+                                    onThemePicked: (m) =>
+                                        bloc.add(WizardEvent.themePicked(m)),
+                                    onLanguagePicked: (l) =>
+                                        bloc.add(WizardEvent.languagePicked(l)),
+                                    onCurrencyPicked: (code) => bloc.add(
+                                      WizardEvent.currencyPicked(code),
+                                    ),
+                                    backgroundTasks:
+                                        widget.backgroundTasksAvailable
+                                        ? c.backgroundTasks
+                                        : null,
+                                    onBackgroundTasksPicked: (value) =>
+                                        bloc.add(
+                                          WizardEvent.backgroundTasksPicked(
+                                            value,
+                                          ),
+                                        ),
+                                    notificationsAllowed:
+                                        state.notificationsAllowed,
+                                    notificationsRefused:
+                                        state.notificationsRefused,
+                                    onNotificationsPicked: (value) => bloc.add(
+                                      WizardEvent.notificationsPicked(value),
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: vGap),
-                              ],
-                              SizedBox(
-                                width: double.infinity,
-                                child: isWelcome
-                                    ? BullButton.secondary(
-                                        label: context.loc.wizardNextButton,
-                                        onPressed: _advance,
-                                      )
-                                    : BullButton.primary(
-                                        label: isLast
-                                            ? context.loc.getStartedButton
-                                            : context.loc.wizardNextButton,
-                                        onPressed: _advance,
-                                      ),
+                                  MissionStep(
+                                    reporting: c.reportingConsent ?? false,
+                                    onReportingChanged: (value) => bloc.add(
+                                      WizardEvent.consentPicked(value),
+                                    ),
+                                  ),
+                                  const JourneyStep(),
+                                ],
                               ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              hPad,
+                              vGap,
+                              hPad,
+                              hPad,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Dots hidden on the welcome splash — the
+                                // page reads as a self-contained intro
+                                // without progress chrome competing with
+                                // the centered logo + tagline.
+                                if (!isWelcome) ...[
+                                  // Small pill behind the dots so they
+                                  // stay legible on top of the page
+                                  // content scrolling underneath.
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context.appColors.background,
+                                      borderRadius: BorderRadius.circular(
+                                        context.bullShapes.dot,
+                                      ),
+                                    ),
+                                    child: WizardDots(
+                                      count: _pages.length,
+                                      index: _pages.indexOf(_page),
+                                    ),
+                                  ),
+                                  SizedBox(height: vGap),
+                                ],
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: isWelcome
+                                      ? BullButton.secondary(
+                                          label: context.loc.wizardNextButton,
+                                          onPressed: _advance,
+                                        )
+                                      : BullButton.primary(
+                                          label: isLast
+                                              ? context.loc.getStartedButton
+                                              : context.loc.wizardNextButton,
+                                          onPressed: _advance,
+                                        ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   );
                 },
               ),

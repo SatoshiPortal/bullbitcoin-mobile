@@ -16,8 +16,8 @@
         "was_declared_in_moor": false,
         "columns": [
           {
-            "name": "uri",
-            "getter_name": "uri",
+            "name": "network",
+            "getter_name": "network",
             "moor_type": "string",
             "nullable": false,
             "customConstraints": null,
@@ -26,15 +26,11 @@
             "dsl_features": []
           },
           {
-            "name": "is_testnet",
-            "getter_name": "isTestnet",
-            "moor_type": "bool",
+            "name": "uri",
+            "getter_name": "uri",
+            "moor_type": "string",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "CHECK (\"is_testnet\" IN (0, 1))",
-            "dialectAwareDefaultConstraints": {
-              "sqlite": "CHECK (\"is_testnet\" IN (0, 1))"
-            },
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
@@ -190,6 +186,7 @@
         "without_rowid": false,
         "constraints": [],
         "explicit_pk": [
+          "network",
           "uri"
         ]
       }
@@ -202,6 +199,16 @@
         "name": "payjoin_receivers",
         "was_declared_in_moor": false,
         "columns": [
+          {
+            "name": "network",
+            "getter_name": "network",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
           {
             "name": "id",
             "getter_name": "id",
@@ -218,20 +225,6 @@
             "moor_type": "string",
             "nullable": false,
             "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "is_testnet",
-            "getter_name": "isTestnet",
-            "moor_type": "bool",
-            "nullable": false,
-            "customConstraints": null,
-            "defaultConstraints": "CHECK (\"is_testnet\" IN (0, 1))",
-            "dialectAwareDefaultConstraints": {
-              "sqlite": "CHECK (\"is_testnet\" IN (0, 1))"
-            },
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
@@ -407,6 +400,7 @@
         "without_rowid": false,
         "constraints": [],
         "explicit_pk": [
+          "network",
           "id"
         ]
       }
@@ -625,7 +619,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"payjoin_senders\" (\"uri\" TEXT NOT NULL, \"is_testnet\" INTEGER NOT NULL CHECK (\"is_testnet\" IN (0, 1)), \"sender\" TEXT NOT NULL, \"wallet_id\" TEXT NOT NULL, \"original_psbt\" TEXT NOT NULL, \"original_tx_id\" TEXT NOT NULL, \"amount_sat\" INTEGER NOT NULL, \"created_at\" INTEGER NOT NULL, \"expire_after_sec\" INTEGER NOT NULL, \"proposal_psbt\" TEXT NULL, \"tx_id\" TEXT NULL, \"is_expired\" INTEGER NOT NULL CHECK (\"is_expired\" IN (0, 1)), \"is_completed\" INTEGER NOT NULL CHECK (\"is_completed\" IN (0, 1)), \"is_aborted\" INTEGER NOT NULL CHECK (\"is_aborted\" IN (0, 1)), \"has_network_evidence\" INTEGER NOT NULL DEFAULT 0 CHECK (\"has_network_evidence\" IN (0, 1)), PRIMARY KEY (\"uri\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"payjoin_senders\" (\"network\" TEXT NOT NULL, \"uri\" TEXT NOT NULL, \"sender\" TEXT NOT NULL, \"wallet_id\" TEXT NOT NULL, \"original_psbt\" TEXT NOT NULL, \"original_tx_id\" TEXT NOT NULL, \"amount_sat\" INTEGER NOT NULL, \"created_at\" INTEGER NOT NULL, \"expire_after_sec\" INTEGER NOT NULL, \"proposal_psbt\" TEXT NULL, \"tx_id\" TEXT NULL, \"is_expired\" INTEGER NOT NULL CHECK (\"is_expired\" IN (0, 1)), \"is_completed\" INTEGER NOT NULL CHECK (\"is_completed\" IN (0, 1)), \"is_aborted\" INTEGER NOT NULL CHECK (\"is_aborted\" IN (0, 1)), \"has_network_evidence\" INTEGER NOT NULL DEFAULT 0 CHECK (\"has_network_evidence\" IN (0, 1)), PRIMARY KEY (\"network\", \"uri\"));"
         }
       ]
     },
@@ -634,7 +628,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"payjoin_receivers\" (\"id\" TEXT NOT NULL, \"address\" TEXT NOT NULL, \"is_testnet\" INTEGER NOT NULL CHECK (\"is_testnet\" IN (0, 1)), \"receiver\" TEXT NOT NULL, \"wallet_id\" TEXT NOT NULL, \"pj_uri\" TEXT NOT NULL, \"max_fee_rate_sat_per_vb\" INTEGER NOT NULL, \"created_at\" INTEGER NOT NULL, \"expire_after_sec\" INTEGER NOT NULL, \"original_tx_bytes\" BLOB NULL, \"original_tx_id\" TEXT NULL, \"amount_sat\" INTEGER NULL, \"proposal_psbt\" TEXT NULL, \"tx_id\" TEXT NULL, \"is_expired\" INTEGER NOT NULL CHECK (\"is_expired\" IN (0, 1)), \"is_completed\" INTEGER NOT NULL CHECK (\"is_completed\" IN (0, 1)), \"is_aborted\" INTEGER NOT NULL CHECK (\"is_aborted\" IN (0, 1)), \"is_trade\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_trade\" IN (0, 1)), PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"payjoin_receivers\" (\"network\" TEXT NOT NULL, \"id\" TEXT NOT NULL, \"address\" TEXT NOT NULL, \"receiver\" TEXT NOT NULL, \"wallet_id\" TEXT NOT NULL, \"pj_uri\" TEXT NOT NULL, \"max_fee_rate_sat_per_vb\" INTEGER NOT NULL, \"created_at\" INTEGER NOT NULL, \"expire_after_sec\" INTEGER NOT NULL, \"original_tx_bytes\" BLOB NULL, \"original_tx_id\" TEXT NULL, \"amount_sat\" INTEGER NULL, \"proposal_psbt\" TEXT NULL, \"tx_id\" TEXT NULL, \"is_expired\" INTEGER NOT NULL CHECK (\"is_expired\" IN (0, 1)), \"is_completed\" INTEGER NOT NULL CHECK (\"is_completed\" IN (0, 1)), \"is_aborted\" INTEGER NOT NULL CHECK (\"is_aborted\" IN (0, 1)), \"is_trade\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_trade\" IN (0, 1)), PRIMARY KEY (\"network\", \"id\"));"
         }
       ]
     },

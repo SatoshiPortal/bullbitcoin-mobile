@@ -6,6 +6,7 @@ import '../data/datasources/google_drive_datasource.dart';
 import 'package:file_system/file_system.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show Secrets;
+import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../data/attempt_monitoring_repository_impl.dart';
 import '../data/backup_metadata_repository_impl.dart';
@@ -95,9 +96,9 @@ final class RecoverBullRuntime {
 
   static Future<RecoverBullRuntime> open({
     required Secrets secrets,
+    required SecretsInventory inventory,
     required RecoverBullWalletPort wallets,
     required RecoverBullEnvironmentPort environment,
-    required Uri server,
     required RecoverBullPermissionPort permission,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
@@ -105,25 +106,25 @@ final class RecoverBullRuntime {
   }) => openWithStorage(
     storage: RecoverBullStorage.borrowing(backups),
     secrets: secrets,
+    inventory: inventory,
     wallets: wallets,
     environment: environment,
     routes: routes,
     clients: clients,
-    server: server,
     permission: permission,
   );
 
   static Future<RecoverBullRuntime> openWithStorage({
     required RecoverBullStorage storage,
     required Secrets secrets,
+    required SecretsInventory inventory,
     required RecoverBullWalletPort wallets,
     required RecoverBullEnvironmentPort environment,
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
-    required Uri server,
     required RecoverBullPermissionPort permission,
   }) async {
-    final vaults = SecretsVaultRepository(secrets);
+    final vaults = SecretsVaultRepository(secrets, inventory);
     final drive = GoogleDriveRepositoryImpl(
       datasource: GoogleDriveAppDatasource(),
     );
@@ -136,13 +137,13 @@ final class RecoverBullRuntime {
       final database = await storage.open();
       metadata = BackupMetadataRepositoryImpl.configured(
         database,
-        server: server,
         permission: permission,
       );
       monitoring = AttemptMonitoringRepositoryImpl(
         database,
         durable: true,
         readLiveSettings: metadata.settings,
+        endpointChanges: environment.networkChanges,
       );
     } on Exception {
       unavailable = storage.unavailableFailure ?? unavailable;
@@ -162,7 +163,13 @@ final class RecoverBullRuntime {
       storage,
       vaults,
       wallets,
-      StartVaultFlowUsecase(wallets, environment),
+      StartVaultFlowUsecase(
+        wallets,
+        environment,
+        warmup: metadata != null && routes is WarmableRecoverBullRoutePort
+            ? routes
+            : null,
+      ),
       drive,
       files,
       sessions,

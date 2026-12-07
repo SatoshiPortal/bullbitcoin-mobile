@@ -2,27 +2,25 @@ import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:meta/meta.dart';
-import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../domain/ports/freeze_store_port.dart';
 import '../../domain/ports/input_reservation_port.dart';
 import '../../domain/ports/funding_reservation_port.dart';
-import '../../domain/ports/read_admission_port.dart';
 import '../input_reservations.dart';
 import '../../domain/ports/reserved_address_port.dart';
 import '../../domain/ports/wallet_catalog_port.dart';
 import '../../domain/ports/wallet_connection_port.dart';
 import '../../domain/ports/wallet_revision_reader_port.dart';
 import '../../domain/repositories/wallet_writer_repository.dart';
-import '../../domain/wallet_revision.dart';
 import '../../domain/wallet_key.dart';
-import '../../domain/sync_failure.dart';
+import '../../domain/wallet_revision.dart';
 import '../read/persisted_wallet_readiness.dart';
 import '../read/wallet_snapshot_reader.dart';
 import 'bitcoin_spend_gate.dart';
 import '../datasources/spend_gate_store_datasource.dart';
 import '../native_store_paths.dart';
+import 'native_freeze_leases.dart';
 import 'native_wallet_writer_repository.dart';
 import 'native_write_session.dart';
 import '../datasources/revision_store_datasource.dart';
@@ -75,35 +73,53 @@ final class ForegroundStores {
   WalletWriterRepository get writer => _writer;
 
   @internal
-  Future<Result<ReadLease, SyncFailure>> acquireExistingRead(WalletKey key) =>
-      _writer.acquire(key, existingOnly: true);
+  void observePendingWrites(bool Function(WalletKey) discardBlockedFrame) {
+    _store.onPendingWrite = (key) {
+      if (discardBlockedFrame(key)) _revisions.invalidatePublication(key);
+    };
+  }
 
-  /// Read only the already-open SQLite connection, without publishing a
-  /// revision event or calling any recovery or native-store code.
+  /// Whether ordinary projections may reuse one complete frame while its exact
+  /// committed stamp is held by a sync. Every other intent remains a read
+  /// barrier, and recovery or an unready schema never gets this admission.
   @internal
-  Result<WalletRevisionState, SyncFailure> retainedRevision(WalletKey key) {
-    if (_closed || _recovering) return const Err(SyncClosedFailure());
+  bool admitSyncFrame(WalletRevision stamp) {
+    if (_closed || _recovering) return false;
     try {
-      final record = _store.record(key);
-      if (record == null || record.state.lifecycle == WalletLifecycle.deleted) {
-        return const Err(SyncNotFoundFailure());
-      }
-      if (record.intent != null ||
-          record.state.lifecycle != WalletLifecycle.active) {
-        return const Err(SyncBusyFailure());
-      }
-      return Ok(record.state);
-    } on SqliteException catch (error) {
-      return Err(
-        error.resultCode == 5
-            ? const SyncBusyFailure()
-            : const SyncStorageFailure(),
-      );
+      final record = _store.record(stamp.key);
+      return record != null && _syncHoldsFrame(record, stamp);
+    } on SqliteException {
+      return false;
     }
   }
 
-  /// Every state this isolate commits or reads, for all wallets.
-  Stream<WalletRevisionState> get changes => _revisions.changes;
+  /// Recheck a pending notification against the live record before retiring
+  /// a publication: the write may already have settled by delivery time.
+  @internal
+  bool blocksPublishedFrame(WalletRevision stamp) {
+    if (_closed || _recovering) return true;
+    try {
+      final record = _store.record(stamp.key);
+      return record == null ||
+          record.state.lifecycle == WalletLifecycle.deleted ||
+          (record.intent != null && !_syncHoldsFrame(record, stamp));
+    } on SqliteException {
+      return true;
+    }
+  }
+
+  bool _syncHoldsFrame(RevisionRecord record, WalletRevision stamp) =>
+      record.intent == WriteIntent.sync &&
+      record.state.lifecycle == WalletLifecycle.pendingWrite &&
+      record.state.initializedSchema == writerSchemaVersion &&
+      record.state.stamp == stamp;
+
+  /// Distinct non-pending revision stamps this isolate commits or reads.
+  Stream<WalletRevisionState> get changes => _revisions.revisionChanges;
+
+  /// Wakes frame projections even when the revision itself has not changed.
+  @internal
+  Stream<WalletRevisionState> get admissionChanges => _revisions.changes;
 
   /// Revision metadata was quarantined: adopt existing native stores only,
   /// then call [completeRecovery] once every catalog wallet has an outcome.
@@ -186,24 +202,41 @@ ForegroundStores openForeground({
       log.warning('Bitcoin spend gate unavailable category=storage');
     }
     final revisions = SqliteWalletRevisionReader(store);
+    final authority = FreezeAuthority(freezes);
     final writer = NativeWalletWriterRepository(
       documentsDirectory: documentsDirectory,
       revisions: store,
       reader: revisions,
       catalog: catalog,
       reservedAddresses: reservedAddresses,
+      freezes: authority,
     );
     final gate = BitcoinSpendGate(
       revisions: store,
       documentsDirectory: documentsDirectory,
       catalog: catalog,
     );
-    final authority = FreezeAuthority(freezes);
     final reservations = CombinedInputReservations(
       inputReservations,
       fundingReservations,
     );
+    final natives = spendSessions ?? SdkSpendSessions(documentsDirectory);
+    final spendSession = WriterSession.app(
+      documentsDirectory: documentsDirectory,
+      revisions: store,
+      reader: revisions,
+      sessions: SdkWriteSessions(documentsDirectory),
+      catalog: catalog,
+    );
     late final ForegroundStores stores;
+    authority.attach(
+      NativeFreezeLeases(
+        session: spendSession,
+        catalog: catalog,
+        natives: natives,
+        closed: () => stores._closed,
+      ),
+    );
     stores = ForegroundStores._(
       documentsDirectory,
       writer,
@@ -219,18 +252,12 @@ ForegroundStores openForeground({
       authority,
       reservations,
       SpendWriter(
-        session: WriterSession.app(
-          documentsDirectory: documentsDirectory,
-          revisions: store,
-          reader: revisions,
-          sessions: SdkWriteSessions(documentsDirectory),
-          catalog: catalog,
-        ),
+        session: spendSession,
         gate: gate,
         freezes: authority,
         reservations: reservations,
         fundingReservations: fundingReservations,
-        natives: spendSessions ?? SdkSpendSessions(documentsDirectory),
+        natives: natives,
         send: spendTransport ?? SpendWriter.transport(connections),
         closed: () => stores._closed,
       ),

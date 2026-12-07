@@ -189,6 +189,13 @@ final class AccessRepository {
     };
   }
 
+  Future<Result<List<Fingerprint>, SecretFailure>> backupSeedMembers(
+    String view,
+  ) => boundary(
+    () => viewSecrets(_database, view),
+    orElse: FetchSecretFailure.new,
+  );
+
   /// Protects the view or replaces its PIN. Either every write commits or none
   /// does, so a refusal keeps the old verifier, counter and protection.
   Future<Result<void, SecretFailure>> replaceCredential(

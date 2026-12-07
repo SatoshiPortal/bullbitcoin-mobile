@@ -57,8 +57,7 @@ import 'package:network/network.dart'
         ExternalTorProxyStatusAttention,
         NetworkFeature;
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, Err, Failure, NetworkEnv, Ok;
+import 'package:primitives/primitives.dart' show Err, Failure, Ok;
 import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
@@ -133,6 +132,11 @@ class AppLocator {
     startup.confirmUnlock();
     await startup.start();
     locator<OverviewHomeController>().startBackupChecks();
+    // A resume is a backup trigger of its own; the trigger is inert before the
+    // user turned the feature on and without a journal.
+    if (locator.isRegistered<BackupMetadataFeature>()) {
+      unawaited(locator<BackupMetadataFeature>().trigger.onResumed());
+    }
     unawaited(locator<RecoverBullFacade>().checkAtColdStart());
   }
 
@@ -141,28 +145,38 @@ class AppLocator {
   /// selection kept in its encrypted journal: off by default, persistent.
   static void setupDataBackup(GetIt locator, {required String journalPath}) {
     final secrets = locator<Secrets>();
+    final inventory = locator<SecretsInventory>();
+    final silent = locator<SilentFeature>().metadata;
     final keys = secrets.databaseKeys(module: 'backup_metadata');
     final feature = BackupMetadataFeature.open(
       locator: locator,
-      inventory: locator<SecretsInventory>(),
+      inventory: inventory,
       secrets: secrets,
       labels: locator<Labels>(),
+      // Every metadata owner publishes a data-free "something committed"
+      // signal; the run itself decides whether anything is pending.
+      walletChanges: inventory.walletCatalogue.changes,
+      bip85Changes: locator<Bip85Derivations>().changes,
+      silentChanges: silent.setupChanges,
       journal: File(journalPath),
       journalKey: () async => switch (await keys.getOrCreate(name: 'journal')) {
         Ok(:final value) => value.pragma,
         Err() => null,
       },
-      hasSilentPaymentsWallet: () async =>
-          (await readSilentDefaultFromInventory(locator<SecretsInventory>())(
-            BitcoinNetwork.mainnet,
-          )).fold((value) => value != null, (_) => false),
-      backupVerified: (fingerprint, network) async =>
-          switch (await locator<RecoverBullWalletBackups>(
-            instanceName: network.env == NetworkEnv.regtest ? 'regtest' : null,
-          ).projection(fingerprint)) {
+      silent: silent,
+      backupVerified: (fingerprint, _) async =>
+          switch (await locator<RecoverBullWalletBackups>().projection(
+            fingerprint,
+          )) {
             Ok(:final value) =>
               value.physicalBackupTested || value.encryptedVaultTested,
             Err() => false,
+          },
+      // The alert's language is read when it is shown, never at composition.
+      alertLocale: () async =>
+          switch (await locator<Preferences>().readLanguage()) {
+            Ok(:final value) => value?.locale,
+            Err() => null,
           },
     );
     feature.trigger.start();
@@ -173,14 +187,8 @@ class AppLocator {
   }
 
   /// Foreground-only composition. Headless setup never opens this database.
-  static Future<void> setupRecoverBull(
-    GetIt locator, {
-    required String databasePath,
-  }) async {
-    final settings = await SettingsRecoverBullBindings.setup(
-      locator,
-      databasePath: databasePath,
-    );
+  static Future<void> setupRecoverBull(GetIt locator) async {
+    await SettingsRecoverBullBindings.setup(locator);
     final wallets = RecoverBullWalletAdapter(
       locator<SecretsInventory>(),
       locator<DeveloperEnvironmentReader>(),
@@ -189,20 +197,15 @@ class AppLocator {
     );
     locator.registerSingleton<RecoverBullWalletPort>(wallets);
     final feature = await RecoverBullFeature.mount(
-      server: settings.server,
       secrets: locator<Secrets>(),
       wallets: locator<RecoverBullWalletPort>(),
       environment: locator<RecoverBullEnvironmentPort>(),
       permission: locator<RecoverBullPermissionPort>(),
       routes: locator<RecoverBullRoutePort>(),
       clients: locator<TorHttpClientFactory>(),
-      regtest: settings.path != databasePath,
       inventory: locator<SecretsInventory>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
-      normalBackups: locator<RecoverBullWalletBackups>(),
-      regtestBackups: locator<RecoverBullWalletBackups>(
-        instanceName: 'regtest',
-      ),
+      backups: locator<RecoverBullWalletBackups>(),
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,
@@ -443,9 +446,7 @@ class AppLocator {
     locator.registerLazySingleton(
       () => OnboardingFeature.mount(
         defaultWallets: locator<DefaultWalletProvisioning>(),
-        records: (network) => locator<RecoverBullWalletBackups>(
-          instanceName: network.env == NetworkEnv.regtest ? 'regtest' : null,
-        ),
+        records: (_) => locator<RecoverBullWalletBackups>(),
         walletImport: locator<ImportFeature>(),
         onWalletReady: (context) {
           unawaited(refreshMountedWallets());
@@ -809,12 +810,9 @@ class AppLocator {
           locator<RecoverBullFacade>().backupWarningNeeded,
         ),
         readPhysicalBackup: (key) async {
-          final store = locator<RecoverBullWalletBackups>(
-            instanceName: key.network.env == NetworkEnv.regtest
-                ? 'regtest'
-                : null,
-          );
-          return switch (await store.read(key.id)) {
+          return switch (await locator<RecoverBullWalletBackups>().read(
+            key.id,
+          )) {
             Ok(:final value) => value?.physicalBackupTested ?? false,
             Err() => null,
           };

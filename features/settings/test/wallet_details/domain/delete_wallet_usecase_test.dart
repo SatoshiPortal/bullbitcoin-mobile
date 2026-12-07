@@ -29,7 +29,7 @@ final class _Proofs implements InventoryBackupVerification {
   @override
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   }) async => unreadable
       ? const Err(BackupStateUnavailableFailure())
       : Ok(
@@ -632,7 +632,7 @@ OrderSwapRecord _order({String? sourceWalletId, String? destinationWalletId}) =>
     OrderSwapRecord(
       localId: 'local-1',
       purpose: OrderSwapPurpose.sendLightning,
-      environment: OrderSwapEnvironment.testnet,
+      network: LiquidNetwork.testnet,
       inNetwork: OrderSwapNetwork.liquid,
       outNetwork: OrderSwapNetwork.lightning,
       isInAmountFixed: false,
@@ -650,7 +650,7 @@ Swap _swap() => Swap.lnReceive(
   keyIndex: 0,
   type: SwapType.lightningToLiquid,
   status: SwapStatus.pending,
-  environment: Environment.testnet,
+  network: LiquidNetwork.testnet,
   creationTime: DateTime.utc(2026),
   receiveWalletId: 'wallet-1',
   invoice: 'lnbc1',

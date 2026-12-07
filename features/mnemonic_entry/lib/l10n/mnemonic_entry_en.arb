@@ -91,6 +91,10 @@
       }
     }
   },
+  "mnemonicLastWordNoMatch": "No last word matches these letters",
+  "@mnemonicLastWordNoMatch": {
+    "description": "Notice in the suggestion strip when the letters typed for the last word lead to none of the words that close the mnemonic checksum"
+  },
   "emptyMnemonicWordsError": "Enter all words of your mnemonic",
   "@emptyMnemonicWordsError": {
     "description": "Error message when not all mnemonic words are filled in"

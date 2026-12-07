@@ -6,9 +6,8 @@ import 'mempool_dao.drift.dart';
 import 'models/mempool_server_model.dart';
 import 'tables/mempool_servers_table.dart';
 import 'tables/mempool_servers_table.drift.dart';
-import 'tables/mempool_settings_table.dart';
 
-@DriftAccessor(tables: [MempoolServers, MempoolSettings])
+@DriftAccessor(tables: [MempoolServers])
 class MempoolDao extends DatabaseAccessor<GeneratedDatabase>
     with $MempoolDaoMixin {
   MempoolDao(super.attachedDatabase);

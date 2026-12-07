@@ -4,9 +4,11 @@ import 'dart:io' show Platform;
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
+import 'package:legacy_rescue/src/domain/legacy_seed_inventory.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_channel.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_reader.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
+import 'package:legacy_rescue/src/data/legacy_store_claim.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_failure.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_presence.dart';
 import 'package:legacy_rescue/src/domain/legacy_seed.dart';
@@ -38,9 +40,6 @@ final class LegacyStoreNotApplicable extends LegacyStoreAdmission {
 enum LegacyStoreBlockedReason {
   /// A previous install left data but no readable secure store.
   storeMissing,
-
-  /// The store mixes cipher layouts or has markers this build cannot own.
-  storeAmbiguous,
 }
 
 /// The rescue must not run and must not be replaced by a confirmation or a
@@ -59,30 +58,23 @@ final class LegacyStoreReadable extends LegacyStoreAdmission {
 }
 
 /// The inspection-only classification behind [LegacyRescuePresence].
-enum _StoreKind {
-  freshInstall,
-  modernStore,
-  legacyStore,
-  missingStore,
-  ambiguousStore,
-}
+enum _StoreKind { freshInstall, modernStore, legacyStore, missingStore }
 
 _StoreKind _kindOf(LegacyInspection inspection) => switch (inspection.format) {
   LegacyStoreFormat.empty when inspection.priorStoreHint =>
     _StoreKind.missingStore,
   LegacyStoreFormat.empty => _StoreKind.freshInstall,
   LegacyStoreFormat.gcm => _StoreKind.modernStore,
-  LegacyStoreFormat.mixed ||
-  LegacyStoreFormat.unknown => _StoreKind.ambiguousStore,
-  LegacyStoreFormat.esp || LegacyStoreFormat.cbc => _StoreKind.legacyStore,
+  LegacyStoreFormat.esp ||
+  LegacyStoreFormat.cbc ||
+  LegacyStoreFormat.mixed => _StoreKind.legacyStore,
 };
 
 LegacyRescuePresence _presenceOf(_StoreKind kind) => switch (kind) {
   _StoreKind.freshInstall ||
   _StoreKind.modernStore => LegacyRescuePresence.normal,
   _StoreKind.legacyStore => LegacyRescuePresence.legacyCandidate,
-  _StoreKind.missingStore ||
-  _StoreKind.ambiguousStore => LegacyRescuePresence.blocked,
+  _StoreKind.missingStore => LegacyRescuePresence.blocked,
 };
 
 /// Answers, from any engine and without opening a historical seed, whether this device still holds a previous install's seeds.
@@ -90,7 +82,7 @@ LegacyRescuePresence _presenceOf(_StoreKind kind) => switch (kind) {
 /// It is the background-safe probe, not a rescue: it calls the native inspection only.
 /// Only [backgroundMustDefer] is part of the capability; [inspect] stays internal to the package, so another member cannot reach the inspection directly.
 /// It never prepares, never reads or compares the historical PIN, and never decrypts a historical seed.
-/// Authenticating an already-current GCM store produces temporary plaintext bytes that are cleared without being converted to text or delivered to Dart.
+/// A store under only the current plugin's key is recognised from its files, without the keystore. Only a store holding both a historical and a current wrapped key is authenticated, and those temporary plaintext bytes are cleared without being converted to text or delivered to Dart.
 /// The probe starts no attempt budget, so it is safe in a WorkManager engine while the foreground owns the store.
 /// A [LegacyRescuePresence.legacyCandidate] means the foreground `LegacyRescue` is the only thing that may read them; this probe says nothing about them beyond that.
 /// A failed inspection is a [LegacyRescueFailure] — never [LegacyRescuePresence.normal].
@@ -128,6 +120,32 @@ final class LegacyRescueProbe {
   @useResult
   static Future<bool> backgroundMustDefer() =>
       defersBackgroundStorage(inspect: inspect, isAndroid: Platform.isAndroid);
+}
+
+/// The foreground's classification: the inspection, then a record that the
+/// current plugin owns a device no install has touched.
+///
+/// The first launch creates the application database before it stores its
+/// first secret. Without the record, a launch that stops in between would read
+/// ever after as a previous install whose store went missing. The record is
+/// best effort: failing to write it never changes the classification.
+///
+/// Not part of the capability, and never called from a headless engine.
+@internal
+Future<Result<LegacyRescuePresence, LegacyRescueFailure>> admitLegacyStore({
+  required LegacyRescueTransport transport,
+  required LegacyStoreClaim claim,
+}) async {
+  final reader = LegacyRescueReader(transport);
+  final inspection = await reader.inspect();
+  switch (inspection) {
+    case Err(:final failure):
+      return Err(failure);
+    case Ok(:final value):
+      final kind = _kindOf(value);
+      if (kind == _StoreKind.freshInstall) await reader.claim(claim);
+      return Ok(_presenceOf(kind));
+  }
 }
 
 /// The background deferral policy, with its seams.
@@ -183,8 +201,9 @@ final class LegacyRescue {
   ///
   /// An empty store with no trace of a previous install, or a store in the
   /// current format, is [LegacyStoreNotApplicable] — the normal flow owns
-  /// those. Everything ambiguous is [LegacyStoreBlocked]; everything
-  /// unreadable is a failure, and retryable. Nothing here is destructive.
+  /// those. Evidence of a previous install without any store is
+  /// [LegacyStoreBlocked]; everything unreadable is a failure, and retryable.
+  /// Nothing here is destructive.
   ///
   /// [cancellation] is the caller's hold on this attempt. A cancelled open
   /// hands back no rescue: one it had already prepared is closed before it is
@@ -218,7 +237,7 @@ final class LegacyRescue {
   /// Every call needs the PIN again: there is no grant to replay. Each returned
   /// handle is bound to this rescue and stops rendering once it closes.
   @useResult
-  Future<Result<List<LegacySeed>, LegacyRescueFailure>> reveal(
+  Future<Result<LegacySeedInventory, LegacyRescueFailure>> reveal(
     String pin,
   ) async {
     if (_closed) return const Err(LegacyRescueNotAuthorizedFailure());
@@ -257,7 +276,7 @@ final class LegacyRescue {
     return failure;
   }
 
-  List<LegacySeed> _accepted(List<LegacySeed> seeds) {
+  LegacySeedInventory _accepted(LegacySeedInventory seeds) {
     _state = LegacyStoreState(
       pinRequired: _state.pinRequired,
       seedCount: _state.seedCount,
@@ -369,8 +388,8 @@ final class _LegacyRescueOpening {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        final kind = _kindOf(value);
-        if (kind != _StoreKind.legacyStore) return Ok(_classified(kind));
+        final settled = _settled(_kindOf(value));
+        if (settled != null) return Ok(settled);
         if (_cancelled) return const Err(LegacyRescueUnavailableFailure());
         switch (await _reader.prepare()) {
           // A zero-seed store is refused before any rescue exists; the opening
@@ -399,7 +418,9 @@ final class _LegacyRescueOpening {
     }
   }
 
-  static LegacyStoreAdmission _classified(_StoreKind kind) => switch (kind) {
+  /// The admission the inspection alone decides, or null for a legacy store,
+  /// which is admitted only once it has been prepared.
+  static LegacyStoreAdmission? _settled(_StoreKind kind) => switch (kind) {
     _StoreKind.freshInstall => const LegacyStoreNotApplicable(
       LegacyStoreNotApplicableReason.freshInstall,
     ),
@@ -409,13 +430,7 @@ final class _LegacyRescueOpening {
     _StoreKind.missingStore => const LegacyStoreBlocked(
       LegacyStoreBlockedReason.storeMissing,
     ),
-    _StoreKind.ambiguousStore => const LegacyStoreBlocked(
-      LegacyStoreBlockedReason.storeAmbiguous,
-    ),
-    // Only a legacy store is admitted; the callers above never reach here.
-    _StoreKind.legacyStore => const LegacyStoreBlocked(
-      LegacyStoreBlockedReason.storeAmbiguous,
-    ),
+    _StoreKind.legacyStore => null,
   };
 
   Future<Result<void, LegacyRescueFailure>> cancel() {

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
-import 'package:sync/sync.dart' show WalletKey, WalletRevision;
+import 'package:sync/sync.dart' show WalletKey;
 
 import 'overview_catalogue.dart';
 
-/// A selected membership and its currently available financial receipt.
+/// A selected membership and its currently published balance.
 final class OverviewDetailWallet {
   const OverviewDetailWallet._(this._row, this._owner, this._epoch);
 
@@ -21,7 +21,6 @@ final class OverviewDetailWallet {
   String? get label => _row.entry.label;
   bool get isDefault => _row.entry.isDefault;
   BigInt? get balanceSat => _row.balanceSat;
-  WalletRevision? get revision => _row.revision;
   bool get isCurrent =>
       !_owner._disposed && _owner._epoch == _epoch && _row.isCurrent;
 
@@ -34,7 +33,7 @@ final class OverviewDetailWallet {
   }
 }
 
-/// Observes a key across catalogue epochs; financial receipts never add it.
+/// Observes a key across catalogue epochs; a published balance never adds it.
 final class OverviewDetailController extends ChangeNotifier
     implements ValueListenable<OverviewDetailWallet?> {
   OverviewDetailController({

@@ -24,7 +24,7 @@ void main() {
     keyIndex: 0,
     type: SwapType.liquidToBitcoin,
     status: status,
-    environment: Environment.mainnet,
+    network: LiquidNetwork.mainnet,
     creationTime: DateTime(2026, 7),
     sendWalletId: 'w-liquid',
     paymentAddress: 'lq1lockup',

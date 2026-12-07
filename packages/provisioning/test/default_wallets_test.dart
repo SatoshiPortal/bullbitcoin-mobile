@@ -176,6 +176,97 @@ void main() {
     expect(accounts.resumes, 1);
   });
 
+  test('reports secret and verified wallet milestones in order', () async {
+    final events = <DefaultWalletProgress>[];
+    final result = await provisioning.execute(observer: events.add);
+    expect(result, isA<Ok<List<WalletRegistration>, DefaultWalletFailure>>());
+    expect(events.map((event) => event.runtimeType), [
+      DefaultWalletSecretReady,
+      DefaultWalletCreating,
+      DefaultWalletReady,
+      DefaultWalletCreating,
+      DefaultWalletReady,
+    ]);
+    expect(
+      (events[1] as DefaultWalletCreating).chain,
+      DefaultWalletChain.bitcoin,
+    );
+    expect((events[2] as DefaultWalletReady).chain, DefaultWalletChain.bitcoin);
+    expect(
+      (events[3] as DefaultWalletCreating).chain,
+      DefaultWalletChain.liquid,
+    );
+    expect((events[4] as DefaultWalletReady).chain, DefaultWalletChain.liquid);
+  });
+
+  for (final network in <Network>[
+    BitcoinNetwork.mainnet,
+    LiquidNetwork.mainnet,
+  ]) {
+    test(
+      'reports an existing $network before creating the other chain',
+      () async {
+        final secret =
+            (await secrets.generate() as Ok<Secret, SecretFailure>).value;
+        addWallet(secret, network);
+        final events = <DefaultWalletProgress>[];
+        final result = await provisioning.execute(observer: events.add);
+        expect(
+          result,
+          isA<Ok<List<WalletRegistration>, DefaultWalletFailure>>(),
+        );
+        expect(events.first, isA<DefaultWalletExisting>());
+        expect(
+          (events.first as DefaultWalletExisting).chain,
+          network == BitcoinNetwork.mainnet
+              ? DefaultWalletChain.bitcoin
+              : DefaultWalletChain.liquid,
+        );
+        expect(events.whereType<DefaultWalletReady>(), hasLength(1));
+      },
+    );
+  }
+
+  test(
+    'both existing wallets and conflicts report only authorized facts',
+    () async {
+      final secret =
+          (await secrets.generate() as Ok<Secret, SecretFailure>).value;
+      addWallet(secret, BitcoinNetwork.mainnet);
+      addWallet(secret, LiquidNetwork.mainnet);
+      final events = <DefaultWalletProgress>[];
+      expect(await provisioning.execute(observer: events.add), isA<Ok>());
+      expect(events.map((event) => event.runtimeType), [
+        DefaultWalletExisting,
+        DefaultWalletExisting,
+      ]);
+      events.clear();
+      expect(
+        await provisioning.execute(secret: secret, observer: events.add),
+        isA<Err>(),
+      );
+      expect(events, isEmpty);
+    },
+  );
+
+  test('creation failure does not report a wallet ready', () async {
+    accounts.resultFailure = const WalletProvisioningBackupRequiredFailure();
+    final events = <DefaultWalletProgress>[];
+    expect(await provisioning.execute(observer: events.add), isA<Err>());
+    expect(events.map((event) => event.runtimeType), [
+      DefaultWalletSecretReady,
+      DefaultWalletCreating,
+    ]);
+  });
+
+  test('observer exceptions do not interrupt provisioning', () async {
+    final result = await provisioning.execute(
+      observer: (_) => throw StateError('observer'),
+    );
+    expect(result, isA<Ok<List<WalletRegistration>, DefaultWalletFailure>>());
+    expect(registrations, hasLength(2));
+  });
+
   test('preserves backup-required refusal from account provisioning', () async {
     accounts.resultFailure = const WalletProvisioningBackupRequiredFailure();
 

@@ -233,6 +233,7 @@ Rules:
 - Use cases and entities with business rules **must** have unit tests. A use case that calls another member's capability API is tested with a fake of that API.
 - **Layout:** tests live in `test/` mirroring `lib/` (`test/features/<feature>/…`, core under `test/core_test/`); files end `_test.dart`.
 - **Tooling:** `bloc_test` for blocs/cubits, `mocktail`/`mockito` for collaborators; prefer **fakes** for repositories/datasources — the abstract interfaces exist precisely so you can swap a real implementation for a test double.
+- **No golden tests.** Do not commit reference images or `matchesGoldenFile` comparisons (removed in `d9797a9b98`). Assert behaviour, semantics, layout geometry and state instead; render screenshots for review outside the repository.
 - `make unit-test` for the test you wrote. Don't claim done until it's green.
 - Integration tests live in `integration_test/` and need device/.env fixtures.
 
@@ -323,4 +324,4 @@ Plan first, code second. Read the published API of the member you're touching. I
 
 `packages/secrets` owns the legacy OS keychain through closed access, exchange, Silent Payments and swap capabilities. Access compares the PIN internally; no stored PIN leaves the package. Consumers select a capability rather than a key or arbitrary prefix. The generic `lib/core/storage` secure key-value datasource and its custody exception are removed. Existing keys and Android/iOS plugin options are preserved, with no data migration. Silent Payments configuration remains in its existing keychain entries even though it is not secret.
 
-`packages/swaps` depends directly on `secrets`: `SwapStorage` owns the legacy `swap_` key composition and maps `SwapKeychain` failures inside the engine. Composition injects the closed capability directly, with no feature-owned secret-store bridge. Its regtest view shares the canonical capability and fingerprint allocation locks; only swap blobs use the separate `swap_regtest_` namespace.
+`packages/swaps` depends directly on `secrets`: `SwapStorage` owns the legacy `swap_` key composition and maps `SwapKeychain` failures inside the engine. Composition injects the closed capability directly, with no feature-owned secret-store bridge. All networks share the canonical capability and fingerprint allocation locks. Swap rows, keychain blobs and autoswap settings are qualified by `persistenceCode`; published unqualified mainnet/testnet blobs are adopted only after row validation, and development-only regtest sources are not compatibility targets.

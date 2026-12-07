@@ -1370,6 +1370,16 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
             length: Bip39WordList.normalize(word).length,
           ),
     ];
+    // On the last word a letter can rule out every checksum-valid candidate.
+    // Staying silent there reads as a dead key, so the strip says why it is
+    // empty; the wording points at the previous words because the letter can
+    // only be impossible when the words before it are.
+    if (matches.isEmpty) {
+      return (
+        suggestions: const <String>[],
+        notice: candidates == null ? null : labels.mnemonicLastWordNoMatch,
+      );
+    }
     // The field already holds the single matching word: the question is
     // answered, so the strip empties.
     if (matches.length == 1 &&

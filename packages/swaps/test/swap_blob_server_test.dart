@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart' show TestWidgetsFlutterBinding;
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, NetworkEnv;
 import 'package:swaps/src/data/boltz_api.dart';
 import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/swaps.dart' show SwapServerCredentials;
@@ -76,10 +76,17 @@ void main() {
     }
   });
 
-  test('the engine points stored swaps at its own server', () {
+  test('the engine points stored swaps at its own server', () async {
+    final keychain = ReproKeychainBackend();
+    keychain.values['swap_bitcoinMainnet_swap'] = _blob(
+      'https://boltz.example.com/v2',
+    );
+    keychain.values['swap_bitcoinMainnet_other'] = _blob(
+      'https://other.example.com/v2',
+    );
     final storage = SwapStorage(
       rows: _MockRowStore(),
-      secrets: ReproKeychainBackend().capability,
+      secrets: keychain.capability,
     );
     final boltz = BoltzDatasource(
       environment: NetworkEnv.mainnet,
@@ -93,12 +100,57 @@ void main() {
     addTearDown(boltz.dispose);
 
     expect(
-      _address(storage.blobOnLoad(_blob('https://boltz.example.com/v2'))),
+      _address(await boltz.readStoredSwapBlob(BitcoinNetwork.mainnet, 'swap')),
       current,
     );
     expect(
-      _address(storage.blobOnLoad(_blob('https://other.example.com/v2'))),
+      _address(await boltz.readStoredSwapBlob(BitcoinNetwork.mainnet, 'other')),
       'https://other.example.com/v2',
+    );
+  });
+
+  test('an abandoned engine never changes another engine\'s server', () async {
+    final keychain = ReproKeychainBackend();
+    keychain.values['swap_bitcoinMainnet_swap'] = _blob(
+      'https://boltz.example.com/v2',
+    );
+    final storage = SwapStorage(
+      rows: _MockRowStore(),
+      secrets: keychain.capability,
+    );
+    // Two engines on one host with different credentials: swapping servers
+    // reconfigures credentials without moving the swaps.
+    const alpha = SwapServerCredentials(username: 'bull', password: 'alpha');
+    const beta = SwapServerCredentials(username: 'bull', password: 'beta');
+    final first = BoltzDatasource(
+      environment: NetworkEnv.mainnet,
+      url: 'boltz.example.com/v2',
+      credentials: alpha,
+      boltzStore: storage,
+    );
+    addTearDown(first.dispose);
+
+    Future<String?> read(BoltzDatasource engine) async => _address(
+      await engine.readStoredSwapBlob(BitcoinNetwork.mainnet, 'swap'),
+    );
+
+    expect(await read(first), 'https://bull:alpha@boltz.example.com/v2');
+
+    // Each engine resolves the same stored swap to its own server, and a
+    // build the switcher then abandons leaves the other engine untouched.
+    final second = BoltzDatasource(
+      environment: NetworkEnv.mainnet,
+      url: 'boltz.example.com/v2',
+      credentials: beta,
+      boltzStore: storage,
+    );
+    expect(await read(second), 'https://bull:beta@boltz.example.com/v2');
+    second.dispose();
+
+    expect(
+      await read(first),
+      'https://bull:alpha@boltz.example.com/v2',
+      reason: 'an abandoned engine must not retarget another engine\'s reads',
     );
   });
 }

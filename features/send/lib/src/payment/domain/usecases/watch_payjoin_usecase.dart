@@ -13,6 +13,7 @@ class WatchPayjoinUsecase {
   @useResult
   Stream<core.Result<PayjoinSession, SendFailure>> execute({
     List<String>? ids,
+    BitcoinNetwork? network,
   }) async* {
     // Seeded with the stored rows: the stream never replays a terminal row,
     // and an update between the caller's own read and this subscription
@@ -39,7 +40,10 @@ class WatchPayjoinUsecase {
       }
     }
     if (ids != null && ids.isNotEmpty && !pending) return;
-    await for (final result in _sessions.watch(sessionIds: ids?.toSet())) {
+    await for (final result in _sessions.watch(
+      sessionIds: ids?.toSet(),
+      network: network,
+    )) {
       switch (result) {
         case Ok(:final value):
           yield core.Ok(value);

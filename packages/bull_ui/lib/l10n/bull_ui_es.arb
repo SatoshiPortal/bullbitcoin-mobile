@@ -42,5 +42,11 @@
   "amountEnterIn": "Introducir importe en",
   "pickerClose": "Cerrar",
   "amountBitcoinUnits": "{btc} o {sats}",
-  "amountLeaveMax": "Sal de MÁX. para introducir un importe en moneda fíat"
+  "amountLeaveMax": "Sal de MÁX. para introducir un importe en moneda fíat",
+  "paymentTitleSend": "Enviar",
+  "paymentTitleReceive": "Recibir",
+  "paymentTitleExit": "Salida",
+  "setupHeader": "Configurar",
+  "setupStorageChip": "ALMACENAMIENTO",
+  "setupWalletChip": "CARTERA"
 }

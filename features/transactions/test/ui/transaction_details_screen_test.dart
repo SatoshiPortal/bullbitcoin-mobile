@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:bull_payjoin/bull_payjoin.dart';
@@ -107,7 +108,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.bitcoinToLiquid,
       status: SwapStatus.refundable,
-      environment: SwapEnvironment.testnet,
+      network: BitcoinNetwork.testnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'source',
       paymentAddress: 'address',
@@ -280,7 +281,14 @@ void main() {
         animated ? findsOneWidget : findsNothing,
       );
       expect(find.byType(AppBar), animated ? findsNothing : findsOneWidget);
-      expect(find.text('Waiting for the transaction'), findsOneWidget);
+      expect(
+        find.text(
+          animated
+              ? 'WAITING FOR THE TRANSACTION'
+              : 'Waiting for the transaction',
+        ),
+        findsOneWidget,
+      );
       status.emit(TransactionStatusState(animationsEnabled: animated));
       await tester.pump();
       expect(
@@ -321,7 +329,7 @@ void main() {
       ),
     );
     expect(polls, ['w1']);
-    expect(find.text('Waiting for the transaction'), findsOneWidget);
+    expect(find.text('WAITING FOR THE TRANSACTION'), findsOneWidget);
     expect(find.text('Could not load transaction'), findsNothing);
   });
 
@@ -877,52 +885,9 @@ void main() {
       expect(find.text(explanation), findsNothing);
     });
 
-    testWidgets('a declined receiver payment explains the receive minimum', (
+    testWidgets('an abort does not infer its cause from the current minimum', (
       tester,
     ) async {
-      await pump(
-        tester,
-        detailsState: TransactionDetailsState(
-          transaction: Transaction(
-            walletTransaction: walletTx('original'),
-            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 5000),
-          ),
-          payjoinReceiveMinimumSat: 10000,
-        ),
-        query: '?walletId=wallet&view=details',
-      );
-      expect(find.text('Amount Below Payjoin Minimum'), findsOneWidget);
-      expect(
-        find.text(
-          'This payment was smaller than your Payjoin minimum, so it was '
-          'received as a regular transaction. You can change this threshold '
-          'in Bitcoin settings.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Received Without Payjoin'), findsNothing);
-    });
-
-    testWidgets('a receiver at the minimum is not called below it', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        detailsState: TransactionDetailsState(
-          transaction: Transaction(
-            walletTransaction: walletTx('original'),
-            payjoin: receiverSession(PayjoinStatus.aborted, amountSat: 10000),
-          ),
-          payjoinReceiveMinimumSat: 10000,
-        ),
-        query: '?walletId=wallet&view=details',
-      );
-      expect(find.text('Received Without Payjoin'), findsOneWidget);
-      expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
-    });
-
-    testWidgets('a receiver with no known minimum never claims it was below '
-        'it', (tester) async {
       await pump(
         tester,
         transaction: Transaction(
@@ -1251,6 +1216,94 @@ void main() {
   });
 
   group('late settlement', () {
+    testWidgets('the Status view keeps a sender Payjoin fallback visible '
+        'when the original confirms', (tester) async {
+      await tester.runAsync(() async {
+        // The Ahem test font wraps the headline more than the app fonts at 360 dp.
+        final fonts = Directory('assets/fonts').existsSync()
+            ? 'assets/fonts'
+            : '../../assets/fonts';
+        for (final (family, asset) in [
+          (BullTypography.fontFamily, 'GolosText.ttf'),
+          (BullTypography.brandFamily, 'BebasNeue-Regular.ttf'),
+        ]) {
+          await (FontLoader(family)..addFont(
+                File('$fonts/$asset').readAsBytes().then(ByteData.sublistView),
+              ))
+              .load();
+        }
+      });
+      registerFallbackValue(
+        const TransactionSettlementTarget(walletId: 'wallet', txId: 'original'),
+      );
+      final observed = StreamController<WalletTransaction>.broadcast();
+      addTearDown(observed.close);
+      final watch = _MockWatchSettlement();
+      when(() => watch.execute(any())).thenAnswer((_) => observed.stream);
+      final live = TransactionStatusCubit(
+        readAnimations: ReadTransactionPaymentAnimationsUsecase(
+          _AnimationsOn(),
+        ),
+        watchSettlement: watch,
+      );
+      addTearDown(live.close);
+      await pump(
+        tester,
+        size: const Size(360, 800),
+        query: '?walletId=wallet&view=status',
+        statusOverride: live,
+        transaction: Transaction(
+          walletTransaction: walletTx('original'),
+          payjoin: senderSession(PayjoinStatus.requested, txId: 'proposal'),
+        ),
+      );
+      await live.loadPreference();
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(button('Status'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+
+      final transition = find.byType(BullPaymentTransition);
+      final tag = find.descendant(
+        of: transition,
+        matching: find.text('Payjoin aborted'),
+      );
+      final chip = find.descendant(
+        of: transition,
+        matching: find.text('WITHOUT PAYJOIN'),
+      );
+      final explanation = find.descendant(
+        of: transition,
+        matching: find.text(
+          'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
+        ),
+      );
+      final visibleStatus = <(String, Color?, int, int)>[];
+      void record(String headline) {
+        expect(find.text(headline), findsOneWidget);
+        final visibleChip = chip.hitTestable().evaluate().firstOrNull?.widget;
+        visibleStatus.add((
+          headline,
+          visibleChip is Text ? visibleChip.style?.color : null,
+          tag.evaluate().length,
+          explanation.hitTestable().evaluate().length,
+        ));
+      }
+
+      record('PENDING IN THE MEMPOOL');
+      observed.add(walletTx('original', confirmed: true));
+      await tester.pump();
+      await tester.pump();
+      record('CONFIRMED');
+
+      final fallbackColor = PaymentAnimationPalette.standard.broadcast;
+      expect(visibleStatus, [
+        ('PENDING IN THE MEMPOOL', fallbackColor, 0, 1),
+        ('CONFIRMED', fallbackColor, 0, 1),
+      ]);
+    });
+
     testWidgets('a late confirmation settles the open view and stops polling', (
       tester,
     ) async {

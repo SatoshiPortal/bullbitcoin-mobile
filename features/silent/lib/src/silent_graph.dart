@@ -1,3 +1,5 @@
+import 'public/silent_metadata.dart';
+
 import 'package:silent/src/domain/usecases/get_sp_active_network_usecase.dart';
 
 import 'dart:async';
@@ -370,8 +372,19 @@ abstract final class SilentGraph {
         secrets: locator<Secrets>(),
       ),
     );
+    locator.registerLazySingleton<SilentMetadata>(
+      () => SilentMetadata(
+        gate: locator<GetSpFeatureGateUsecase>(),
+        readDefault: readDefaultFingerprint,
+        secret: locator<GetSpSecretUsecase>(),
+        wallet: locator<GetSpWalletUsecase>(),
+        account: locator<SpAccountRepository>(),
+        create: locator<CreateSpWalletUsecase>(),
+      ),
+    );
     locator.registerFactory<CreateSpWalletUsecase>(
       () => CreateSpWalletUsecase(
+        guard: locator<SpSessionGuard>(),
         getSpSecretUsecase: locator<GetSpSecretUsecase>(),
         settingsRepository: locator<Preferences>(),
         repository: locator<SpAccountRepository>(),

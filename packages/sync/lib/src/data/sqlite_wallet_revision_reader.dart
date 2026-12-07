@@ -16,7 +16,10 @@ import 'datasources/revision_store_datasource.dart';
 final class SqliteWalletRevisionReader implements WalletRevisionReaderPort {
   final RevisionStoreDatasource _store;
   final _changes = StreamController<WalletRevisionState>.broadcast();
-  final _published = <WalletKey, WalletRevisionState>{};
+  final _revisionChanges = StreamController<WalletRevisionState>.broadcast();
+  final _publishedAdmission =
+      <WalletKey, (WalletRevisionState, WriteIntent?)>{};
+  final _publishedRevisions = <WalletKey, WalletRevision>{};
 
   SqliteWalletRevisionReader(this._store);
 
@@ -25,7 +28,7 @@ final class SqliteWalletRevisionReader implements WalletRevisionReaderPort {
     try {
       final value = _store.record(key);
       if (value == null) return const Err(SyncNotFoundFailure());
-      publish(value.state);
+      _publish(value.state, value.intent);
       return Ok(value.state);
     } on SqliteException catch (error) {
       return Err(
@@ -36,24 +39,45 @@ final class SqliteWalletRevisionReader implements WalletRevisionReaderPort {
     }
   }
 
-  /// Emits [state] unless it is the one last published for its key.
-  void publish(WalletRevisionState state) {
-    final previous = _published[state.stamp.key];
-    if (previous?.stamp == state.stamp &&
-        previous?.lifecycle == state.lifecycle &&
-        previous?.initializedSchema == state.initializedSchema &&
-        previous?.syncFailed == state.syncFailed) {
+  /// Announces the result of a writer after it updates metadata.
+  void publish(WalletRevisionState state) => _publish(state, null);
+
+  /// A local barrier retired its frame without publishing the pending state.
+  /// A no-op resolution must still wake projections, not revision consumers.
+  void invalidatePublication(WalletKey key) => _publishedAdmission.remove(key);
+
+  void _publish(WalletRevisionState state, WriteIntent? intent) {
+    final key = state.stamp.key;
+    final previous = _publishedAdmission[key];
+    // A pending sync can become a repair without changing the stamp.
+    // Wake the internal observers so they recheck admission.
+    if (previous?.$1.stamp == state.stamp &&
+        previous?.$1.lifecycle == state.lifecycle &&
+        previous?.$1.initializedSchema == state.initializedSchema &&
+        previous?.$1.syncFailed == state.syncFailed &&
+        previous?.$2 == intent) {
       return;
     }
-    _published[state.stamp.key] = state;
+    _publishedAdmission[key] = (state, intent);
     _changes.add(state);
+    if (state.lifecycle != WalletLifecycle.pendingWrite &&
+        _publishedRevisions[key] != state.stamp) {
+      _publishedRevisions[key] = state.stamp;
+      _revisionChanges.add(state);
+    }
   }
 
+  /// Internal state and admission notifications, including at the same stamp.
   Stream<WalletRevisionState> get changes => _changes.stream;
+
+  /// First and subsequent distinct non-pending stamps, independent of admission.
+  Stream<WalletRevisionState> get revisionChanges => _revisionChanges.stream;
 
   @override
   Stream<WalletRevisionState> watch(WalletKey key) =>
-      _changes.stream.where((state) => state.stamp.key == key);
+      revisionChanges.where((state) => state.stamp.key == key);
 
-  Future<void> close() => _changes.close();
+  Future<void> close() async {
+    await Future.wait([_changes.close(), _revisionChanges.close()]);
+  }
 }

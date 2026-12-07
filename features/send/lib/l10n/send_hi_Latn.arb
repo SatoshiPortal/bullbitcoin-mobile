@@ -155,14 +155,6 @@
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
   },
-  "sendSelectAmount": "Rashi chuno",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "sendAmountRequested": "Maangi gayi rashi: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
   "sendDone": "Ho Gaya",
   "@sendDone": {
     "description": "Button label for completing the send flow"
@@ -171,17 +163,9 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendAdvancedOptions": "Advanced Options",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
-  },
   "sendReplaceByFeeActivated": "Replace-by-fee activated",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
-  },
-  "sendSelectCoinsManually": "Coins manually chuno",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendRecipientAddress": "Praaptakarta ka pata",
   "@sendRecipientAddress": {
@@ -215,21 +199,9 @@
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
   },
-  "sendAddress": "Pata: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
   "sendType": "Prakar: ",
   "@sendType": {
     "description": "Label prefix for transaction type field"
-  },
-  "sendReceive": "Prapt karo",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendChange": "Baki raashi",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendHighFeeWarning": "Fee bahut zyada hai",
   "@sendHighFeeWarning": {
@@ -310,19 +282,6 @@
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendCoinConfirmations": "{count} confirmations",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Confirm Nahi Hua",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
   },
   "sendEconomyFee": "Sasta",
   "@sendEconomyFee": {

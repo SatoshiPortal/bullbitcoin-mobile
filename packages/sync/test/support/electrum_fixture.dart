@@ -439,6 +439,11 @@ final class _Chain {
           ], '0${'A' * 10}');
         case 'S10-no-change':
           _build(base, '0${'A' * 10}');
+        case 'confirmed-coins':
+          _build([
+            ...base,
+            [id('T2'), id('T3')],
+          ], '0${'A' * 10}');
         default:
           throw StateError('unknown scenario $scenario');
       }

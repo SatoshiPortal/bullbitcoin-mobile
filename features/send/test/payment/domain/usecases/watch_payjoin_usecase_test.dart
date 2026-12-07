@@ -30,12 +30,17 @@ void main() {
       final updated = _session(status: PayjoinStatus.proposed);
       when(() => sessions.byId(stored.id))
           .thenAnswer((_) async => Ok<PayjoinSession?, PayjoinFailure>(stored));
-      when(() => sessions.watch(sessionIds: {stored.id})).thenAnswer(
+      when(
+        () => sessions.watch(
+          sessionIds: {stored.id},
+          network: BitcoinNetwork.mainnet,
+        ),
+      ).thenAnswer(
         (_) => Stream.value(Ok<PayjoinSession, PayjoinFailure>(updated)),
       );
 
       final updates = await WatchPayjoinUsecase(sessions)
-          .execute(ids: [stored.id])
+          .execute(ids: [stored.id], network: BitcoinNetwork.mainnet)
           .toList();
 
       expect(
@@ -52,7 +57,7 @@ void main() {
         .thenAnswer((_) async => Ok<PayjoinSession?, PayjoinFailure>(settled));
 
     final updates = await WatchPayjoinUsecase(sessions)
-        .execute(ids: [settled.id])
+        .execute(ids: [settled.id], network: BitcoinNetwork.mainnet)
         .toList();
 
     // Nothing further can come for a terminal row and the stream never
@@ -71,11 +76,17 @@ void main() {
     when(
       () => sessions.byId(any()),
     ).thenAnswer((_) async => const Ok<PayjoinSession?, PayjoinFailure>(null));
-    when(() => sessions.watch(sessionIds: {payjoin.id})).thenAnswer(
+    when(
+      () => sessions.watch(
+        sessionIds: {payjoin.id},
+        network: BitcoinNetwork.mainnet,
+      ),
+    ).thenAnswer(
       (_) => Stream.value(Ok<PayjoinSession, PayjoinFailure>(payjoin)),
     );
 
-    final updates = WatchPayjoinUsecase(sessions).execute(ids: [payjoin.id]);
+    final updates = WatchPayjoinUsecase(sessions)
+        .execute(ids: [payjoin.id], network: BitcoinNetwork.mainnet);
 
     final first = await updates.first;
     expect(first, isA<core.Ok<PayjoinSession, SendFailure>>());
@@ -87,13 +98,19 @@ void main() {
     when(
       () => sessions.byId(any()),
     ).thenAnswer((_) async => const Ok<PayjoinSession?, PayjoinFailure>(null));
-    when(() => sessions.watch(sessionIds: {'session-1'})).thenAnswer(
+    when(
+      () => sessions.watch(
+        sessionIds: {'session-1'},
+        network: BitcoinNetwork.mainnet,
+      ),
+    ).thenAnswer(
       (_) => Stream.value(
         const Err<PayjoinSession, PayjoinFailure>(PayjoinStorageFailure()),
       ),
     );
 
-    final updates = WatchPayjoinUsecase(sessions).execute(ids: ['session-1']);
+    final updates = WatchPayjoinUsecase(sessions)
+        .execute(ids: ['session-1'], network: BitcoinNetwork.mainnet);
 
     // Yielded, not thrown: an error on this stream would cancel the
     // subscription and leave the confirm screen unable to resolve the payjoin.
@@ -112,7 +129,12 @@ void main() {
     when(
       () => sessions.byId(any()),
     ).thenAnswer((_) async => const Ok<PayjoinSession?, PayjoinFailure>(null));
-    when(() => sessions.watch(sessionIds: {payjoin.id})).thenAnswer(
+    when(
+      () => sessions.watch(
+        sessionIds: {payjoin.id},
+        network: BitcoinNetwork.mainnet,
+      ),
+    ).thenAnswer(
       (_) => Stream.fromIterable([
         const Err<PayjoinSession, PayjoinFailure>(PayjoinStorageFailure()),
         Ok<PayjoinSession, PayjoinFailure>(payjoin),
@@ -120,7 +142,7 @@ void main() {
     );
 
     final updates = await WatchPayjoinUsecase(sessions)
-        .execute(ids: [payjoin.id])
+        .execute(ids: [payjoin.id], network: BitcoinNetwork.mainnet)
         .toList();
 
     expect(updates, hasLength(2));

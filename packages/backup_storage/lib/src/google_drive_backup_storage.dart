@@ -21,6 +21,7 @@ final class GoogleDriveBackupStorage implements BackupStorage {
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) async {
     final drive = _open();
     var acquired = false;
@@ -46,6 +47,35 @@ final class GoogleDriveBackupStorage implements BackupStorage {
     }
   }
 
+  /// Signing in applies at once: there is no pending choice to commit.
+  @override
+  Future<Result<void, BackupStorageFailure>> commitAuthorization({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(null);
+
+  /// Signing in applies at once: there is no pending choice.
+  @override
+  Future<Result<bool, BackupStorageFailure>> isAuthorizationPending({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(true);
+
+  /// Signing in applies at once: there is no pending choice to drop.
+  @override
+  Future<Result<void, BackupStorageFailure>> discardAuthorization({
+    String scope = '',
+    required String pick,
+  }) async => const Ok(null);
+
+  /// Signing in keeps no state to settle.
+  @override
+  Future<Result<void, BackupStorageFailure>> reconcileAuthorization({
+    String scope = '',
+    String? selectedAccount,
+    Set<String> keepPicks = const {},
+  }) async => const Ok(null);
+
   /// Signs in to read another account's app folder. The sign-in owner is
   /// shared, so this never revokes a grant and never rewrites the backup
   /// selection: a different account only takes effect through an explicit
@@ -61,7 +91,7 @@ final class _DriveSession implements StorageSession {
   final StorageAccount account;
 
   _DriveSession(this._drive, String email)
-    : account = StorageAccount(id: email);
+    : account = StorageAccount(id: email, displayName: email);
 
   Future<Result<T, BackupStorageFailure>> _run<T>(
     Future<Result<T, GoogleDriveFailure>> Function() operation,
@@ -96,6 +126,43 @@ final class _DriveSession implements StorageSession {
       ],
     ),
   );
+
+  @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => _run(() async {
+    RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
+    final objects = <StoredObject>[];
+    final seenTokens = <String>{};
+    var remaining = maxObjects;
+    String? token;
+    do {
+      final page = await _drive.listPage(
+        pageToken: token,
+        mimeType: mimeType,
+        pageSize: remaining.clamp(1, 1000),
+      );
+      switch (page) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          for (final file in value.files.take(remaining)) {
+            if (namePrefix == null || file.name.startsWith(namePrefix)) {
+              objects.add(_object(file));
+            }
+          }
+          if (value.files.length > remaining) {
+            return Ok((objects: objects, truncated: true));
+          }
+          // Charge empty pages too, to bound calls even for a broken provider.
+          remaining -= value.files.isEmpty ? 1 : value.files.length;
+          token = value.nextPageToken;
+      }
+    } while (token != null && remaining > 0 && seenTokens.add(token));
+    return Ok((objects: objects, truncated: token != null));
+  });
 
   @override
   Future<Result<Uint8List, BackupStorageFailure>> read(

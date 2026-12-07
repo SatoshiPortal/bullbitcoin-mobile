@@ -282,8 +282,8 @@
         "was_declared_in_moor": false,
         "columns": [
           {
-            "name": "family",
-            "getter_name": "family",
+            "name": "server_url",
+            "getter_name": "serverUrl",
             "moor_type": "string",
             "nullable": false,
             "customConstraints": null,
@@ -320,7 +320,7 @@
         "without_rowid": false,
         "constraints": [],
         "explicit_pk": [
-          "family"
+          "server_url"
         ]
       }
     },
@@ -376,7 +376,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"recoverbull_permission_overrides\" (\"family\" TEXT NOT NULL, \"is_permission_granted\" INTEGER NOT NULL CHECK (\"is_permission_granted\" IN (0, 1)), \"revision\" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (\"family\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"recoverbull_permission_overrides\" (\"server_url\" TEXT NOT NULL, \"is_permission_granted\" INTEGER NOT NULL CHECK (\"is_permission_granted\" IN (0, 1)), \"revision\" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (\"server_url\"));"
         }
       ]
     },

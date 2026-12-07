@@ -6,13 +6,51 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:recoverbull/recoverbull.dart';
 import 'package:secrets/secrets.dart';
+import 'package:secrets/storage.dart';
 import 'package:secrets/src/crypto/crypto.dart' show Backup, Deriver;
 import 'package:secrets/src/data/data.dart' show SecretRepository;
 
 import 'fake_secure_storage_platform.dart';
 import 'result_helpers.dart';
+import 'support/open_inventory.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late SecretsInventory inventory;
+  late SessionAuthority authority;
+  late Set<String> registered;
+  setUp(() async {
+    final directory = await vaultTestDirectory('vault-inventory-');
+    final opened = await openFreshInventory(directory);
+    inventory = opened.inventory;
+    authority = opened.authority;
+    registered = {};
+    addTearDown(() async {
+      await inventory.close();
+      await opened.admission.close();
+      await directory.delete(recursive: true);
+    });
+  });
+
+  Future<({EncryptedVault vault, VaultKey key})> seal(
+    Secret secret, {
+    Map<String, dynamic> metadata = const {},
+  }) async {
+    if (registered.add(secret.id.hex)) {
+      valueOf(
+        await inventory.registerWallet(
+          localWallet(secret.id.hex, secret.id.hex),
+        ),
+      );
+    }
+    return ok(
+      await inventory.createRecoverbullBackup(
+        secret: secret,
+        metadata: metadata,
+      ),
+    );
+  }
+
   const words = [
     'abandon',
     'abandon',
@@ -37,10 +75,7 @@ void main() {
 
   Secrets secretsWith(FakeSecureStoragePlatform storage) {
     storage.install();
-    return Secrets(
-      authority: unlockedSessionAuthority(),
-      scratchDirectory: () async => '.',
-    );
+    return Secrets(authority: authority, scratchDirectory: () async => '.');
   }
 
   Future<Secret> secretIn(Secrets secrets) async =>
@@ -80,7 +115,7 @@ void main() {
     });
 
     test('returns ciphertext, never the words', () async {
-      final vault = ok(await (await secretIn(secrets)).backup.recoverbull());
+      final vault = await seal(await secretIn(secrets));
 
       // The property this whole group exists for: nothing a caller
       // receives contains the mnemonic.
@@ -92,7 +127,7 @@ void main() {
     });
 
     test('carries its derivation path so a restore can re-derive', () async {
-      final vault = ok(await (await secretIn(secrets)).backup.recoverbull());
+      final vault = await seal(await secretIn(secrets));
 
       expect(
         (jsonDecode(vault.vault.json) as Map<String, dynamic>)['path'],
@@ -102,8 +137,8 @@ void main() {
 
     test('two vaults of one secret never share a key', () async {
       final secret = await secretIn(secrets);
-      final first = ok(await secret.backup.recoverbull());
-      final second = ok(await secret.backup.recoverbull());
+      final first = await seal(secret);
+      final second = await seal(secret);
 
       expect(second.key.hex, isNot(first.key.hex));
       expect(
@@ -116,7 +151,8 @@ void main() {
       // A programmer error, not a runtime failure: the reserved key is documented, and `metadata` is the app's own fields. It throws, so it is caught in development rather than reported as a recoverable failure in production.
       final secret = await secretIn(secrets);
       await expectLater(
-        secret.backup.recoverbull(
+        seal(
+          secret,
           metadata: const {
             'mnemonic': <String>['attacker'],
           },
@@ -157,7 +193,7 @@ void main() {
       final secret = ok(await source.fetch(Fingerprint(passphraseFingerprint)));
       expect(ok(await secret.verify.passphrase('TREZOR')), isTrue);
       expect(ok(await secret.verify.passphrase('trezor')), isFalse);
-      final vault = ok(await secret.backup.recoverbull());
+      final vault = await seal(secret);
 
       final storage = FakeSecureStoragePlatform();
       final without = secretsWith(storage);
@@ -228,7 +264,7 @@ void main() {
           entries: {'seed_$plainFingerprint': mnemonicEntry},
         ),
       );
-      final backup = ok(await (await secretIn(source)).backup.recoverbull());
+      final backup = await seal(await secretIn(source));
       final document = jsonDecode(backup.vault.json) as Map<String, dynamic>
         ..remove('path');
       final storage = FakeSecureStoragePlatform();
@@ -247,7 +283,7 @@ void main() {
           entries: {'seed_$plainFingerprint': mnemonicEntry},
         ),
       );
-      final backup = ok(await (await secretIn(source)).backup.recoverbull());
+      final backup = await seal(await secretIn(source));
       final document = jsonDecode(backup.vault.json) as Map<String, dynamic>;
       document['path'] = document['path'] == "1608'/0'/0'"
           ? "1608'/0'/1'"
@@ -269,7 +305,7 @@ void main() {
             entries: {'seed_$plainFingerprint': mnemonicEntry},
           ),
         );
-        final backup = ok(await (await secretIn(secrets)).backup.recoverbull());
+        final backup = await seal(await secretIn(secrets));
         final historical = jsonEncode({
           'runtimeType': 'mnemonic',
           'passphrase': null,
@@ -305,9 +341,9 @@ void main() {
           entries: {'seed_$plainFingerprint': mnemonicEntry},
         ),
       );
-      final vault = ok(
-        await (await secretIn(source)).backup
-            .recoverbull(metadata: const {'isPhysicalBackupTested': true}),
+      final vault = await seal(
+        await secretIn(source),
+        metadata: const {'isPhysicalBackupTested': true},
       );
 
       // A fresh device: nothing stored yet.
@@ -332,7 +368,7 @@ void main() {
           entries: {'seed_$plainFingerprint': mnemonicEntry},
         ),
       );
-      final vault = ok(await (await secretIn(source)).backup.recoverbull());
+      final vault = await seal(await secretIn(source));
 
       final target = FakeSecureStoragePlatform();
       final result = await secretsWith(target).recoverbull
@@ -449,13 +485,12 @@ void main() {
             entries: {'seed_$plainFingerprint': mnemonicEntry},
           ),
         );
-        final backup = ok(
-          await (await secretIn(source)).backup.recoverbull(
-            metadata: const {
-              'fingerprint': 'deadbeef',
-              'masterFingerprint': 'deadbeef',
-            },
-          ),
+        final backup = await seal(
+          await secretIn(source),
+          metadata: const {
+            'fingerprint': 'deadbeef',
+            'masterFingerprint': 'deadbeef',
+          },
         );
         final storage = _UntouchedStorage();
         final secrets = secretsWith(storage);

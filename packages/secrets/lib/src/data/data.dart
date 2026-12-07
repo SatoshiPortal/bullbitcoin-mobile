@@ -15,7 +15,9 @@ export 'boundary.dart'
         viewNotOpenFailure,
         viewInUseFailure,
         secretNotInViewFailure,
+        incompatibleBip85ArchiveFailure,
         invalidBip85HexLengthFailure,
+        metadataBackupTooLargeFailure,
         unreadableBip85RecordFailure;
 export 'database_key_repository.dart' show DatabaseKeyRepository;
 export 'database_worker.dart' show captureDatabaseWorkerOpener;

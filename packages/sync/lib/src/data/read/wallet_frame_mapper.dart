@@ -147,6 +147,10 @@ WalletFrameData bitcoinFrameData(bdk.Wallet wallet, WalletRevision revision) {
     revision: revision,
     balances: balances,
     coins: CoinList(coins),
+    nativeFreezeLocks: Set.unmodifiable({
+      for (final outpoint in wallet.listLockedOutpoints())
+        (txId: _txid(outpoint.txid), vout: outpoint.vout),
+    }),
     transactions: ChainTransactionList(transactions),
     addresses: AddressBook(
       receiveIndex: receive.length - 1,
@@ -179,15 +183,6 @@ DerivedAddress bitcoinAddress(bdk.Wallet wallet, Keychain keychain, int index) {
     info.address.dispose();
   }
 }
-
-Future<BigInt> liquidPolicyBalance(
-  lwk.Wallet wallet, {
-  bool Function()? isCurrent,
-}) async => _liquidPolicyBalance(
-  wallet,
-  await wallet.policyAsset(),
-  isCurrent: isCurrent,
-);
 
 Future<BigInt> _liquidPolicyBalance(
   lwk.Wallet wallet,

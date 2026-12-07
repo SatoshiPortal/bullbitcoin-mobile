@@ -42,7 +42,6 @@ void registerSendQrNetworkRegression({
     Future<SendCubit> mount(
       WidgetTester tester,
       Environment environment, {
-      required bool autoContinue,
       Future<SettingsEntity> Function()? readSettings,
     }) async {
       final settings = _Settings();
@@ -76,9 +75,7 @@ void registerSendQrNetworkRegression({
             path: '/',
             builder: (_, _) => BlocProvider<SendCubit>.value(
               value: cubit,
-              child: Scaffold(
-                body: AddressField(multipleRecipients: !autoContinue),
-              ),
+              child: Scaffold(body: AddressField()),
             ),
           ),
         ],
@@ -105,7 +102,14 @@ void registerSendQrNetworkRegression({
 
     Future<QrScannerWidget> openCamera(WidgetTester tester) async {
       await tester.tap(find.text('Scan'));
-      await tester.pumpAndSettle();
+      // The viewfinder keeps scheduling frames after the route opens.
+      await tester.pump();
+      // A new route can be offstage on its first frame.
+      final scanner = find.byType(QrScannerWidget, skipOffstage: false);
+      final route = ModalRoute.of(tester.element(scanner));
+      if (route == null) fail('Expected the scanner to be on a route');
+      await tester.pump();
+      await tester.pump(route.transitionDuration);
       return tester.widget<QrScannerWidget>(find.byType(QrScannerWidget));
     }
 
@@ -141,43 +145,31 @@ void registerSendQrNetworkRegression({
       (Environment.testnet, regtest),
       (Environment.mainnet, 'ert1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg38u7fyc'),
     ]) {
-      for (final autoContinue in [false, true]) {
-        testWidgets(
-          '$environment refuses $foreign with autoContinue=$autoContinue',
-          (tester) async {
-            final cubit = await mount(
-              tester,
-              environment,
-              autoContinue: autoContinue,
-            );
-            final camera = await openCamera(tester);
-            final valid = switch (environment) {
-              Environment.mainnet => mainnet,
-              Environment.testnet => testnet,
-              Environment.regtest => regtest,
-            };
-            await tester.runAsync(() => cubit.onChangedText(valid));
-            await tester.pumpAndSettle();
-            expect(cubit.state.paymentRequest, isNotNull);
-            expect(cubit.state.failure, isNull);
-            verifyNoProgression();
+      testWidgets('$environment refuses $foreign', (tester) async {
+        final cubit = await mount(tester, environment);
+        final camera = await openCamera(tester);
+        final valid = switch (environment) {
+          Environment.mainnet => mainnet,
+          Environment.testnet => testnet,
+          Environment.regtest => regtest,
+        };
+        await tester.runAsync(() => cubit.onChangedText(valid));
+        await tester.pump();
+        expect(cubit.state.paymentRequest, isNotNull);
+        expect(cubit.state.failure, isNull);
+        verifyNoProgression();
 
-            await scan(tester, camera, cubit, foreign);
+        await scan(tester, camera, cubit, foreign);
 
-            expect(
-              cubit.state.failure,
-              isA<SendInvalidPaymentRequestFailure>(),
-            );
-            expect(cubit.state.paymentRequest, isNull);
-            expect(cubit.state.scannedRawPaymentRequest, foreign);
-            expect(cubit.state.recipientDrafts.single.isValid, isFalse);
-            expect(cubit.state.selectedWallet, isNull);
-            expect(cubit.state.loadingBestWallet, isFalse);
-            expect(cubit.state.step, SendStep.address);
-            verifyNoProgression();
-          },
-        );
-      }
+        expect(cubit.state.failure, isA<SendInvalidPaymentRequestFailure>());
+        expect(cubit.state.paymentRequest, isNull);
+        expect(cubit.state.scannedRawPaymentRequest, foreign);
+        expect(cubit.state.recipientDrafts.single.isValid, isFalse);
+        expect(cubit.state.selectedWallet, isNull);
+        expect(cubit.state.loadingBestWallet, isFalse);
+        expect(cubit.state.step, SendStep.address);
+        verifyNoProgression();
+      });
     }
 
     for (final (environment, address) in [
@@ -188,14 +180,14 @@ void registerSendQrNetworkRegression({
       testWidgets('$environment preserves scanned BIP21 like typed input', (
         tester,
       ) async {
-        final cubit = await mount(tester, environment, autoContinue: false);
+        final cubit = await mount(tester, environment);
         final camera = await openCamera(tester);
         final raw = 'bitcoin:$address?amount=0.000025&label=fixture&message=qr';
         await tester.runAsync(() => cubit.onChangedText(raw));
         final typed = cubit.state.paymentRequest;
         expect(typed, isA<Bip21PaymentRequest>());
         await tester.runAsync(() => cubit.onChangedText(''));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         await scan(tester, camera, cubit, raw);
 
@@ -222,7 +214,6 @@ void registerSendQrNetworkRegression({
         final cubit = await mount(
           tester,
           Environment.mainnet,
-          autoContinue: false,
           readSettings: () async {
             final pending = pendingSettings;
             if (pending == null) return settings;
@@ -232,7 +223,7 @@ void registerSendQrNetworkRegression({
         );
         final camera = await openCamera(tester);
         await tester.runAsync(() => cubit.onChangedText(mainnet));
-        await tester.pumpAndSettle();
+        await tester.pump();
         expect(cubit.state.paymentRequest, isNotNull);
         await tester.runAsync(() async {
           detectionStarted = Completer<void>();
@@ -266,11 +257,7 @@ void registerSendQrNetworkRegression({
     testWidgets(
       'malformed raw scan reports a failure without an uncaught value',
       (tester) async {
-        final cubit = await mount(
-          tester,
-          Environment.mainnet,
-          autoContinue: true,
-        );
+        final cubit = await mount(tester, Environment.mainnet);
         final camera = await openCamera(tester);
         final uncaught = <Object>[];
         await tester.runAsync(() async {

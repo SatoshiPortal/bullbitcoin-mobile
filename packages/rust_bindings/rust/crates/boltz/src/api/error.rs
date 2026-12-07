@@ -15,6 +15,13 @@ impl BoltzError {
     pub fn detail(&self) -> &str {
         &self.message
     }
+
+    pub(crate) fn missing_expected_amount() -> Self {
+        BoltzError::new(
+            "MissingExpectedAmount".to_string(),
+            "No expected lockup amount for this swap".to_string(),
+        )
+    }
 }
 
 impl From<Error> for BoltzError {

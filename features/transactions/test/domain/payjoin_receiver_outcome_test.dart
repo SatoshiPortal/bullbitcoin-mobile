@@ -28,32 +28,14 @@ void main() {
   PayjoinReceiverOutcome outcomeOf(
     PayjoinReceiverSession payjoin, {
     PayjoinStatus? displayStatus,
-    int? minimumAmountSat,
   }) => payjoinReceiverOutcome(
     payjoin,
     displayStatus: displayStatus ?? payjoin.status,
-    minimumAmountSat: minimumAmountSat,
     now: now,
   );
 
   group('payjoinReceiverOutcome', () {
-    test('explains a decline below the receive minimum', () {
-      final outcome = outcomeOf(
-        _receiver(status: PayjoinStatus.aborted, amountSat: 5000),
-        minimumAmountSat: 10000,
-      );
-      expect(outcome, PayjoinReceiverOutcome.belowMinimum);
-    });
-
-    test('does not claim a below-minimum decline at the threshold', () {
-      final outcome = outcomeOf(
-        _receiver(status: PayjoinStatus.aborted, amountSat: 10000),
-        minimumAmountSat: 10000,
-      );
-      expect(outcome, PayjoinReceiverOutcome.receivedWithoutPayjoin);
-    });
-
-    test('stays generic when the minimum is unknown: it cannot prove one', () {
+    test('explains the fallback without inferring its cause', () {
       final outcome = outcomeOf(
         _receiver(status: PayjoinStatus.aborted, amountSat: 5000),
       );
@@ -61,10 +43,7 @@ void main() {
     });
 
     test('stays generic when the declined session has no amount', () {
-      final outcome = outcomeOf(
-        _receiver(status: PayjoinStatus.aborted),
-        minimumAmountSat: 10000,
-      );
+      final outcome = outcomeOf(_receiver(status: PayjoinStatus.aborted));
       expect(outcome, PayjoinReceiverOutcome.receivedWithoutPayjoin);
     });
 
@@ -108,9 +87,8 @@ void main() {
       final outcome = outcomeOf(
         _receiver(status: PayjoinStatus.requested, amountSat: 5000),
         displayStatus: PayjoinStatus.aborted,
-        minimumAmountSat: 10000,
       );
-      expect(outcome, PayjoinReceiverOutcome.belowMinimum);
+      expect(outcome, PayjoinReceiverOutcome.receivedWithoutPayjoin);
     });
   });
 

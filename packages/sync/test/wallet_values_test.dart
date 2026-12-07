@@ -1,13 +1,19 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/storage.dart' show WalletCatalogueSignal;
+import 'package:sync/src/data/datasources/revision_store_datasource.dart';
+import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore, testWallet;
 import 'package:sync/src/data/freeze_authority.dart';
+
+import '../../secrets/test/support/open_inventory.dart';
 
 void main() {
   final key = WalletKey(id: 'values', network: BitcoinNetwork.testnet);
@@ -41,6 +47,40 @@ void main() {
       expect(balances.status, ValueStatus.unavailable);
       expect(balances.failure, isA<SyncBusyFailure>());
       expect(balances.data, isNull);
+    },
+  );
+
+  test(
+    'a failed load leaves the published values unavailable, not stale',
+    () async {
+      final handle = wallet();
+      await loaded(handle);
+      expect(handle.balances.now.status, ValueStatus.ready);
+      final maps = source.maps;
+
+      // Only a busy answer keeps the held frame; every other failure
+      // invalidates it and publishes the reason instead of an old total.
+      source.failure = const SyncStorageFailure();
+      expect(
+        await handle.load(),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncStorageFailure>(),
+        ),
+      );
+      final balances = handle.balances.now;
+      expect(balances.status, ValueStatus.unavailable);
+      expect(balances.data, isNull);
+      expect(balances.failure, isA<SyncStorageFailure>());
+      expect(handle.history.now.status, ValueStatus.unavailable);
+      expect(handle.addresses.book.now.status, ValueStatus.unavailable);
+
+      // Nothing changed at the revision: no failure starts a retry of its own.
+      await pump();
+      await pump();
+      expect(source.maps, maps);
+      expect(handle.balances.now.status, ValueStatus.unavailable);
     },
   );
 
@@ -278,6 +318,170 @@ void main() {
       ),
     ]);
   });
+
+  // The display contract of a pending sync: every ordinary value keeps the
+  // frame this isolate last published, at that frame's own revision, while
+  // exact queries stay busy. The fixture captures a live catalogue stamp, so
+  // the warm frame is catalogue-valid, and commits real revision metadata, so
+  // the pending write carries the intent a durable `WriteIntent` records. This
+  // is a projection-level proof, not evidence of a native writer lease.
+  group('a pending sync keeps the last published frame', () {
+    late _PendingWriteFixture fixture;
+
+    setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
+
+    setUp(() async {
+      final directory = Directory.systemTemp.createTempSync('sync-catalogue-');
+      final opened = await openFreshInventory(directory);
+      addTearDown(() async {
+        await opened.inventory.close();
+        await opened.admission.close();
+        directory.deleteSync(recursive: true);
+      });
+      final signal = opened.inventory.walletCatalogue;
+      if (signal.capture() == null) {
+        throw StateError('Expected a live catalogue stamp');
+      }
+      fixture = _PendingWriteFixture.open(
+        signal: signal,
+        catalog: _UnreadCatalog(),
+      );
+      addTearDown(fixture.close);
+    });
+
+    test(
+      'an ordinary load returns the funded frame at its own revision',
+      () async {
+        final handle = fixture.wallet;
+        final revision = fixture.stamp;
+        await fixture.fund();
+        final balances = handle.balances.now;
+        final history = handle.history.now;
+        final book = handle.addresses.book.now;
+        expect(balances.status, ValueStatus.ready);
+        expect(balances.data?.totalSat, BigInt.from(54321));
+        expect(history.data, hasLength(1));
+        expect(history.data?.single.txid, 'funding-tx');
+        expect(book.data?.receive.single.address, 'addr-external-0');
+        final maps = fixture.source.maps;
+
+        fixture.beginSync();
+        expect(fixture.admitSyncFrame(revision), isTrue);
+        fixture.source.busy = true;
+
+        final loaded = await handle.load();
+        expect(loaded, isA<Ok<WalletRevision, SyncFailure>>());
+        expect((loaded as Ok<WalletRevision, SyncFailure>).value, revision);
+
+        final afterBalances = handle.balances.now;
+        final afterHistory = handle.history.now;
+        final afterBook = handle.addresses.book.now;
+        // A held writer makes the published frame stale, never newer and never
+        // zero: the data and its own revision survive, the freshness does not.
+        expect(afterBalances.status, ValueStatus.stale);
+        expect(afterBalances.revision, revision);
+        expect(afterBalances.data, balances.data);
+        expect(afterHistory.status, ValueStatus.stale);
+        expect(afterHistory.revision, revision);
+        expect(afterHistory.data, history.data);
+        expect(afterBook.status, ValueStatus.stale);
+        expect(afterBook.revision, revision);
+        expect(afterBook.data, book.data);
+        final afterAddress = handle.addresses.at(0).now;
+        expect(afterAddress.status, ValueStatus.stale);
+        expect(afterAddress.revision, revision);
+        expect(afterAddress.data?.address, 'addr-external-0');
+        // No frame was mapped for the busy answer.
+        expect(fixture.source.maps, maps);
+      },
+    );
+
+    test('an exact query stays busy and keeps the frame', () async {
+      final handle = fixture.wallet;
+      final revision = fixture.stamp;
+      await fixture.fund();
+      fixture.beginSync();
+      expect(fixture.admitSyncFrame(revision), isTrue);
+      fixture.source.busy = true;
+
+      expect(
+        await handle.ownership(),
+        isA<Err<OwnershipIndex, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      expect(handle.balances.now.status, ValueStatus.stale);
+      expect(handle.balances.now.revision, revision);
+      expect(handle.balances.now.data?.totalSat, BigInt.from(54321));
+      expect(handle.history.now.status, ValueStatus.stale);
+      expect(handle.addresses.book.now.status, ValueStatus.stale);
+    });
+
+    test('another pending write does not keep the frame', () async {
+      final handle = fixture.wallet;
+      final revision = fixture.stamp;
+      await fixture.fund();
+      // Only a sync is continuity: a receive is a destructive lifecycle for
+      // the frame, exactly as any other non-sync write.
+      fixture.store.begin(fixture.key, WriteIntent.receive, candidate: 4);
+      expect(fixture.admitSyncFrame(revision), isFalse);
+      fixture.source.busy = true;
+
+      final loaded = await handle.load();
+      expect(
+        loaded,
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      final balances = handle.balances.now;
+      expect(balances.status, ValueStatus.unavailable);
+      expect(balances.data, isNull);
+      expect(balances.failure, isA<SyncBusyFailure>());
+      expect(handle.history.now.status, ValueStatus.unavailable);
+      expect(handle.addresses.book.now.status, ValueStatus.unavailable);
+    });
+
+    test(
+      'a cached frame is not readable once its stamp becomes repair',
+      () async {
+        final handle = fixture.wallet;
+        final revision = fixture.stamp;
+        await fixture.fund();
+        fixture.beginSync();
+        expect(fixture.admitSyncFrame(revision), isTrue);
+
+        // The reader serves its warm cache: the same mapped data, stale and
+        // never admitted. Between the initial witness and publication, the
+        // pending sync escalates to repair at the same stamp.
+        fixture.source.cachedOnly = true;
+        fixture.repairBeforeSettlement();
+
+        final loaded = await handle.load();
+        expect(
+          loaded,
+          isA<Err<WalletRevision, SyncFailure>>().having(
+            (err) => err.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        // The transition kept the stamp; only the intent made it ineligible.
+        expect(fixture.store.record(fixture.key)?.state.stamp, revision);
+        expect(fixture.admitSyncFrame(revision), isFalse);
+        final balances = handle.balances.now;
+        expect(balances.status, ValueStatus.unavailable);
+        expect(balances.data, isNull);
+        expect(balances.failure, isA<SyncBusyFailure>());
+        expect(handle.history.now.status, ValueStatus.unavailable);
+        expect(handle.addresses.book.now.status, ValueStatus.unavailable);
+      },
+    );
+  });
 }
 
 Future<void> pump() => Future<void>.delayed(Duration.zero);
@@ -422,4 +626,281 @@ final class _Source implements FrameSource {
         index: index,
         address: 'addr-${keychain.name}-$index',
       );
+}
+
+/// A wallet committed in a real revision store, framed by a source that answers
+/// a held wallet the two ways the snapshot reader does: busy, with a cold
+/// hydration cache and no cached snapshot, and its warm cache at the same
+/// revision, stale and never admitted. A live catalogue signal keeps the warm
+/// frame catalogue-valid. The persisted [WriteIntent] is the only metadata that
+/// tells a sync apart from another pending write; the fixture records it with
+/// `begin`, which alone does not prove a native writer lease.
+///
+/// [admitSyncFrame] models the internal synchronous admission dependency of
+/// [WalletProjections], including its full-stamp and intent checks.
+final class _PendingWriteFixture {
+  final WalletKey key;
+  final Directory directory;
+  final RevisionStoreDatasource store;
+  final _PendingWriteRevisions revisions;
+  final _PendingWriteSource source;
+  final WalletProjections projections;
+  final Wallet wallet;
+  final WalletRevision stamp;
+
+  _PendingWriteFixture._(
+    this.key,
+    this.directory,
+    this.store,
+    this.revisions,
+    this.source,
+    this.projections,
+    this.wallet,
+    this.stamp,
+  );
+
+  factory _PendingWriteFixture.open({
+    required WalletCatalogueSignal signal,
+    required WalletCatalogPort catalog,
+  }) {
+    final key = WalletKey(id: 'pending-sync', network: BitcoinNetwork.testnet);
+    final directory = Directory.systemTemp.createTempSync(
+      'sync-pending-write-',
+    );
+    final store = RevisionStoreDatasource.openForeground(
+      '${directory.path}/revisions.sqlite',
+    );
+    try {
+      store.begin(key, WriteIntent.create);
+      final stamp = store
+          .finish(
+            key,
+            initializedDescriptor: BitcoinWalletDescriptor(
+              key: key,
+              scriptType: ScriptType.bip84,
+              origin: key.id,
+              externalDescriptor: 'wpkh(public/0/*)',
+              internalDescriptor: 'wpkh(public/1/*)',
+            ),
+          )
+          .stamp;
+      final revisions = _PendingWriteRevisions(
+        SqliteWalletRevisionReader(store),
+      );
+      final source = _PendingWriteSource(stamp);
+      late final _PendingWriteFixture fixture;
+      final projections = WalletProjections(
+        freezes: FreezeAuthority(MemoryFreezeStore()),
+        revisions: revisions,
+        changes: revisions.changes,
+        source: source,
+        catalogueSignal: signal,
+        admitSyncFrame: (revision) => fixture.admitSyncFrame(revision),
+        bindCatalogue: (_) => catalog,
+      );
+      fixture = _PendingWriteFixture._(
+        key,
+        directory,
+        store,
+        revisions,
+        source,
+        projections,
+        walletOver(projections, key, stamp.generation),
+        stamp,
+      );
+      return fixture;
+    } on Object {
+      store.close();
+      directory.deleteSync(recursive: true);
+      rethrow;
+    }
+  }
+
+  /// A worker takes the wallet for a sync at the committed stamp.
+  void beginSync() {
+    revisions.resetReads();
+    store.begin(key, WriteIntent.sync);
+  }
+
+  /// Escalates the pending sync to repair after the load's initial witness,
+  /// while it settles its publication at the unchanged stamp.
+  void repairBeforeSettlement() {
+    revisions.beforeSecondRead = () => store.requireRepair(key);
+  }
+
+  /// Whether a sync holds the wallet at exactly [revision]. Reads the committed
+  /// record, so it answers for the frame's full stamp (key, generation,
+  /// revision), never a generation alone, and the same stamp stops qualifying
+  /// as soon as the intent becomes repair.
+  bool admitSyncFrame(WalletRevision revision) {
+    final record = store.record(key);
+    return record != null &&
+        record.intent == WriteIntent.sync &&
+        record.state.lifecycle == WalletLifecycle.pendingWrite &&
+        record.state.stamp == revision;
+  }
+
+  /// Publishes the funded frame once, through an ordinary load.
+  Future<void> fund() async {
+    expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
+  }
+
+  Future<void> close() async {
+    await projections.close();
+    await revisions.close();
+    store.close();
+    directory.deleteSync(recursive: true);
+  }
+}
+
+/// Delegates durable revision reads and can change the writer's intent between
+/// the load's initial witness and its final publication check.
+final class _PendingWriteRevisions implements WalletRevisionReaderPort {
+  final SqliteWalletRevisionReader _inner;
+  void Function()? beforeSecondRead;
+  int _reads = 0;
+
+  _PendingWriteRevisions(this._inner);
+
+  Stream<WalletRevisionState> get changes => _inner.changes;
+
+  void resetReads() {
+    _reads = 0;
+    beforeSecondRead = null;
+  }
+
+  @override
+  Future<Result<WalletRevisionState, SyncFailure>> read(WalletKey key) async {
+    final result = await _inner.read(key);
+    _reads++;
+    if (_reads == 2) {
+      final hook = beforeSecondRead;
+      beforeSecondRead = null;
+      hook?.call();
+    }
+    return result;
+  }
+
+  @override
+  Stream<WalletRevisionState> watch(WalletKey key) => _inner.watch(key);
+
+  Future<void> close() => _inner.close();
+}
+
+/// The fixture's bound catalogue. No frame is mapped through it, so nothing
+/// reads it; it answers empty rather than throwing if a slice does.
+final class _UnreadCatalog implements WalletCatalogPort {
+  @override
+  Future<Result<List<PublicWalletDescriptor>, SyncFailure>> list() async =>
+      const Ok([]);
+
+  @override
+  Future<Result<PublicWalletDescriptor, SyncFailure>> find(
+    WalletKey key,
+  ) async => const Err(SyncNotFoundFailure());
+}
+
+/// Maps one funded frame per fixture and answers as the reader does while a
+/// writer holds the wallet: busy with a cold cache, or its warm cache with the
+/// same mapped data, stale and never admitted.
+final class _PendingWriteSource implements FrameSource {
+  final WalletRevision _revision;
+  bool busy = false;
+  bool cachedOnly = false;
+  int maps = 0;
+  WalletFrameData? _mapped;
+
+  _PendingWriteSource(this._revision);
+
+  @override
+  Future<Result<LoadedFrame, SyncFailure>> load(
+    WalletKey key,
+    WalletFrame? current,
+  ) async {
+    if (cachedOnly) {
+      final data = _mapped;
+      if (data == null) return const Err(SyncBusyFailure());
+      return Ok((frame: WalletFrame(data, stale: true), admitted: false));
+    }
+    if (busy) return const Err(SyncBusyFailure());
+    final existing = current;
+    if (existing != null && existing.revision == _revision) {
+      _mapped = existing.data;
+      return Ok((frame: existing, admitted: true));
+    }
+    final frame = _frame(_revision);
+    _mapped = frame.data;
+    maps++;
+    return Ok((frame: frame, admitted: true));
+  }
+
+  @override
+  Future<Result<DerivedAddress, SyncFailure>> derive(
+    WalletKey key,
+    Keychain keychain,
+    int index,
+  ) async => Ok(
+    DerivedAddress(
+      keychain: keychain,
+      index: index,
+      address: 'addr-${keychain.name}-$index',
+    ),
+  );
+
+  static WalletFrame _frame(WalletRevision revision) => WalletFrame(
+    WalletFrameData(
+      revision: revision,
+      balances: Balances(
+        confirmedSat: BigInt.from(54321),
+        immatureSat: BigInt.zero,
+        trustedPendingSat: BigInt.zero,
+        untrustedPendingSat: BigInt.zero,
+        spendableSat: BigInt.from(54321),
+        totalSat: BigInt.from(54321),
+      ),
+      coins: CoinList(const []),
+      transactions: ChainTransactionList([_transaction()]),
+      addresses: AddressBook(
+        receiveIndex: 0,
+        changeIndex: -1,
+        receive: const [
+          DerivedAddress(
+            keychain: Keychain.external,
+            index: 0,
+            address: 'addr-external-0',
+          ),
+        ],
+        change: const [],
+      ),
+      ownership: OwnershipIndex(
+        revision: revision,
+        scripts: [
+          Uint8List.fromList([1, 2]),
+        ],
+        outpoints: const [],
+      ),
+    ),
+    stale: false,
+  );
+
+  static BitcoinTransaction _transaction() => BitcoinTransaction(
+    txid: 'funding-tx',
+    feeSat: 140,
+    vsize: 140,
+    confirmationTime: 1700000000,
+    inputs: const [],
+    outputs: [
+      BitcoinOutput(
+        vout: 0,
+        valueSat: BigInt.from(54321),
+        scriptPubkey: Uint8List(0),
+        address: 'addr-external-0',
+        isOwn: true,
+        isChange: false,
+      ),
+    ],
+    sentSat: 0,
+    receivedSat: 54321,
+    isExplicitlyRbf: false,
+  );
 }

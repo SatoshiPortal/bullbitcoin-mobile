@@ -28,14 +28,22 @@ const inventorySessionCheck = #secretsInventorySessionCheck;
 const inventoryCommitConfirmed = #secretsInventoryCommitConfirmed;
 const inventoryCatalogueCommitConfirmed =
     #secretsInventoryCatalogueCommitConfirmed;
+const inventoryDerivationsCommitConfirmed =
+    #secretsInventoryDerivationsCommitConfirmed;
 
 /// A transaction that refuses to commit after its session ended. The check is
 /// made inside the transaction, after the last write and before the commit:
 /// checking after an `await` outside would not undo anything.
+///
+/// [catalogueChanged] and [derivationsChanged] decide, after the commit of this
+/// transaction and never before it, whether the committed change invalidates
+/// the wallet catalogue or the BIP85 registry. A rolled-back transaction
+/// publishes neither.
 Future<T> guardedTransaction<T>(
   SecretsDatabase database,
   Future<T> Function() action, {
   bool Function(T)? catalogueChanged,
+  bool Function()? derivationsChanged,
 }) => _inventoryWrites.synchronized(() async {
   final result = await database.transaction(() async {
     final result = await action();
@@ -49,6 +57,12 @@ Future<T> guardedTransaction<T>(
   if (catalogueCommitted is void Function() &&
       catalogueChanged?.call(result) == true) {
     catalogueCommitted();
+  }
+  final derivationsCommitted =
+      Zone.current[inventoryDerivationsCommitConfirmed];
+  if (derivationsCommitted is void Function() &&
+      derivationsChanged?.call() == true) {
+    derivationsCommitted();
   }
   return result;
 });
@@ -117,7 +131,7 @@ final class BackupGuard {
   /// no verifier.
   Future<Result<List<Fingerprint>, SecretFailure>> missing(
     Iterable<Fingerprint> secrets, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
     Set<Fingerprint> newSecrets = const {},
   }) async {
     final pending = secrets.toSet();
@@ -151,7 +165,7 @@ final class BackupGuard {
   /// Refuses with [BackupRequiredFailure] unless every secret is verified.
   Future<SecretFailure?> require(
     Iterable<Fingerprint> secrets, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
     Set<Fingerprint> newSecrets = const {},
   }) async => switch (await missing(
     secrets,
@@ -215,7 +229,7 @@ final class BackupGuard {
   /// secret and must not require the legacy view to acquire new proofs.
   Future<SecretFailure?> requirePreserved(
     Iterable<Fingerprint> secrets, {
-    required ({String walletId, bool regtest}) replacingWallet,
+    required String replacingWallet,
   }) async {
     final surviving = await missing(secrets, replacingWallet: replacingWallet);
     if (surviving case Err(:final failure)) return failure;

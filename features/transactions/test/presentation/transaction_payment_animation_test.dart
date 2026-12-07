@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
@@ -18,7 +19,7 @@ LnSendSwap lnSend() => Swap.lnSend(
   keyIndex: 0,
   type: SwapType.bitcoinToLightning,
   status: SwapStatus.paid,
-  environment: SwapEnvironment.testnet,
+  network: BitcoinNetwork.testnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'wallet',
   invoice: 'lnbc',
@@ -37,7 +38,7 @@ ChainSwap chain({
   keyIndex: 0,
   type: SwapType.bitcoinToLiquid,
   status: status,
-  environment: SwapEnvironment.testnet,
+  network: BitcoinNetwork.testnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'source',
   receiveWalletId: receiveWalletId,
@@ -51,6 +52,16 @@ void main() {
   final labels = TransactionsLocalizationsEn();
 
   group('direct wallet transaction', () {
+    test('an unresolved wallet amount is omitted from the payment scene', () {
+      final wallet = walletTx('tx').copyWith(amountSat: 0);
+      final animation = transactionPaymentAnimation(
+        state(Transaction(walletTransaction: wallet)),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
+      expect(wallet.amountSat, 0);
+    });
+
     test('send waits for its confirmation, then succeeds', () {
       final pending = transactionPaymentAnimation(
         state(Transaction(walletTransaction: walletTx('tx'))),
@@ -62,6 +73,9 @@ void main() {
       expect(pending.progress.steps, ['Signing', 'Broadcasted', 'Confirmed']);
       expect(pending.progress.completed, 1);
       expect(pending.progress.currentState, BullPaymentStepState.broadcast);
+      expect(pending.progress.sentStep, 1);
+      expect(pending.progress.hasReachedSent, isTrue);
+      expect(pending.amountSat, 1000);
       expect(pending.status, 'Pending in the mempool');
 
       final confirmed = transactionPaymentAnimation(
@@ -86,6 +100,9 @@ void main() {
       )!;
       expect(fr.progress.steps, ['Paiement détecté', 'Confirmé']);
       expect(pending.progress.completed, 0);
+      expect(pending.progress.sentStep, 0);
+      expect(pending.progress.hasReachedSent, isTrue);
+      expect(pending.amountSat, 1000);
       expect(pending.phase, BullPaymentPhase.sending);
       final confirmed = transactionPaymentAnimation(
         state(
@@ -105,7 +122,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.lightningToBitcoin,
       status: SwapStatus.completed,
-      environment: SwapEnvironment.testnet,
+      network: BitcoinNetwork.testnet,
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'wallet',
       invoice: 'lnbc',
@@ -143,6 +160,8 @@ void main() {
         labels,
       )!;
       expect(animation.network, BullPaymentNetwork.boltz);
+      expect(animation.progress.sentStep, isNull);
+      expect(animation.amountSat, isNull); // No amount in the invoice fixture.
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
         'Sending lockup',
@@ -159,6 +178,7 @@ void main() {
       final waiting = transactionPaymentAnimation(state(transaction), labels)!;
       expect(waiting.progress.steps.last, 'Confirmed');
       expect(waiting.phase, BullPaymentPhase.sending);
+      expect(waiting.amountSat, 1000);
       final done = transactionPaymentAnimation(
         state(transaction),
         labels,
@@ -197,6 +217,18 @@ void main() {
   });
 
   group('Payjoin', () {
+    test('a zero Payjoin amount does not show a payment value', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            payjoin: receiverSession(PayjoinStatus.requested, amountSat: 0),
+          ),
+        ),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
+    });
+
     test('a completed send is confirmed by its observed transaction', () {
       final transaction = Transaction(
         payjoin: senderSession(PayjoinStatus.completed, txId: 'pj'),
@@ -206,15 +238,24 @@ void main() {
         labels,
       )!;
       expect(broadcast.network, BullPaymentNetwork.payjoin);
+      expect(broadcast.amountSat, 50000);
       expect(broadcast.direction, BullPaymentDirection.outgoing);
       expect(broadcast.progress.completed, 2);
       expect(broadcast.phase, BullPaymentPhase.sending);
+      expect(
+        (broadcast.fallbackChipLabel, broadcast.explanation),
+        (null, null),
+      );
       final confirmed = transactionPaymentAnimation(
         state(transaction),
         labels,
         settlement: walletTx('pj', confirmed: true),
       )!;
       expect(confirmed.phase, BullPaymentPhase.success);
+      expect(
+        (confirmed.fallbackChipLabel, confirmed.explanation),
+        (null, null),
+      );
     });
 
     test('an aborted send skips the proposal and settles on the original', () {
@@ -232,6 +273,93 @@ void main() {
         settlementTargetOf(transaction),
         const TransactionSettlementTarget(walletId: 'wallet', txId: 'original'),
       );
+    });
+
+    for (final (source, transaction) in [
+      ('session', Transaction(payjoin: senderSession(PayjoinStatus.aborted))),
+      (
+        'original txid',
+        Transaction(
+          payjoin: senderSession(PayjoinStatus.requested, txId: 'proposal'),
+          walletTransaction: walletTx('original'),
+        ),
+      ),
+    ]) {
+      test(
+        'an aborted send from $source projects the fallback chip and explanation',
+        () {
+          expect(transaction.displayPayjoinStatus, PayjoinStatus.aborted);
+          for (final (settlement, phase, headline) in [
+            (null, BullPaymentPhase.sending, 'Pending in the mempool'),
+            (
+              walletTx('original', confirmed: true),
+              BullPaymentPhase.success,
+              'Confirmed',
+            ),
+          ]) {
+            final animation = transactionPaymentAnimation(
+              state(transaction),
+              labels,
+              settlement: settlement,
+            );
+            expect(animation?.direction, BullPaymentDirection.outgoing);
+            expect(animation?.phase, phase);
+            expect(animation?.status, headline);
+            expect(animation?.progress.skippedAt, 1);
+            expect(animation?.progress.steps[1], 'Proposed');
+            expect(
+              (animation?.fallbackChipLabel, animation?.explanation),
+              (
+                'Without Payjoin',
+                'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
+              ),
+            );
+          }
+        },
+      );
+    }
+
+    test('an expired send without broadcast does not show a fallback', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(payjoin: senderSession(PayjoinStatus.expired))),
+        labels,
+      );
+      expect(animation?.status, labels.paymentStatusExpired);
+      expect(animation?.progress.currentState, BullPaymentStepState.held);
+      expect(animation?.progress.skippedAt, isNull);
+      expect(
+        (animation?.fallbackChipLabel, animation?.explanation),
+        (null, null),
+      );
+    });
+
+    test('an aborted receive keeps its own progress without sender copy', () {
+      final transaction = Transaction(
+        payjoin: receiverSession(PayjoinStatus.aborted),
+      );
+      for (final (settlement, phase, headline) in [
+        (null, BullPaymentPhase.sending, 'Pending in the mempool'),
+        (
+          walletTx('original', incoming: true, confirmed: true),
+          BullPaymentPhase.success,
+          'Confirmed',
+        ),
+      ]) {
+        final animation = transactionPaymentAnimation(
+          state(transaction),
+          labels,
+          settlement: settlement,
+        );
+        expect(animation?.direction, BullPaymentDirection.incoming);
+        expect(animation?.phase, phase);
+        expect(animation?.status, headline);
+        expect(animation?.progress.skippedAt, 1);
+        expect(animation?.progress.steps[1], 'Proposal sent');
+        expect(
+          (animation?.fallbackChipLabel, animation?.explanation),
+          (null, null),
+        );
+      }
     });
 
     test('the wallet transaction decides the displayed status', () {
@@ -366,6 +494,7 @@ void main() {
         labels,
       )!;
       expect(animation.progress.steps.first, 'Sending payin');
+      expect(animation.amountSat, 990);
     });
   });
 
@@ -377,6 +506,8 @@ void main() {
       )!;
       expect(animation.network, BullPaymentNetwork.bitcoin);
       expect(animation.direction, BullPaymentDirection.incoming);
+      expect(animation.progress.sentStep, isNull);
+      expect(animation.amountSat, 100000);
       expect(animation.progress.steps, [
         'Order placed',
         'Payout in progress',

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ class _Rows extends Mock implements SwapRowStore {}
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeSecureStoragePlatform storage;
+  late _Rows rows;
   late SwapStorage store;
   late SwapKeychain keychain;
   setUp(() {
@@ -19,19 +21,48 @@ void main() {
       authority: unlockedSessionAuthority(),
       scratchDirectory: () async => Directory.systemTemp.path,
     ).swapKeychain;
-    store = SwapStorage(rows: _Rows(), secrets: keychain);
+    rows = _Rows();
+    when(() => rows.fetchNetworkCodes(any())).thenAnswer((_) async => {});
+    store = SwapStorage(rows: rows, secrets: keychain);
   });
   test('the engine reaches exactly its own legacy entries', () async {
     storage.entries['swap_master_key_index_f00dbabe'] = '7';
     expect(await store.getSwapKeyIndex('f00dbabe'), 7);
     await store.setSwapKeyIndex('f00dbabe', 8);
     expect(storage.entries['swap_master_key_index_f00dbabe'], '8');
-    storage.entries['swap_regtest_abc'] = 'blob';
-    final regtest = store.regtestView(rows: _Rows());
-    await regtest.deleteFromSecureStorage('abc');
-    expect(storage.entries.containsKey('swap_regtest_abc'), false);
+    storage.entries['swap_bitcoinMainnet_abc'] = 'blob';
+    storage.entries['swap_liquidMainnet_abc'] = 'blob';
+    storage.entries['swap_abc'] = 'legacy-blob';
+    await store.deleteFromSecureStorage(BitcoinNetwork.mainnet, 'abc');
+    expect(storage.entries.containsKey('swap_bitcoinMainnet_abc'), false);
+    expect(storage.entries['swap_liquidMainnet_abc'], 'blob');
+    expect(
+      storage.entries['swap_abc'],
+      'legacy-blob',
+      reason: 'no row claims the id, so no network owns its published blob',
+    );
     expect(storage.entries['swap_master_key_index_f00dbabe'], '8');
   });
+
+  test('a published blob is adopted only for its row network', () async {
+    final rows = _Rows();
+    store = SwapStorage(rows: rows, secrets: keychain);
+    when(() => rows.fetchNetworkCodes('abc'))
+        .thenAnswer((_) async => {'bitcoinTestnet'});
+    storage.entries['swap_abc'] = 'not-a-native-blob';
+
+    expect(
+      await store.readSwapBlob(
+        BitcoinNetwork.testnet,
+        'abc',
+        onLoad: (blob) => blob,
+      ),
+      'not-a-native-blob',
+    );
+    expect(storage.entries['swap_bitcoinTestnet_abc'], 'not-a-native-blob');
+    expect(storage.entries.containsKey('swap_abc'), isFalse);
+  });
+
   test('foreign entries are refused before storage access', () async {
     for (final key in [
       'securityKey',

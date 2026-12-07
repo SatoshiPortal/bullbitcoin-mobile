@@ -3,11 +3,10 @@ import 'package:primitives/primitives.dart';
 
 import 'mempool_dao.dart';
 import 'tables/mempool_servers_table.drift.dart';
-import 'tables/mempool_settings_table.drift.dart';
 
 class MempoolSeeds {
-  /// The networks Mempool can reach with a public explorer. Seeds, settings and
-  /// import all cover exactly these four.
+  /// The networks Mempool can reach with a public explorer. Seeds and import
+  /// all cover exactly these four.
   static const supportedNetworks = <Network>[
     BitcoinNetwork.mainnet,
     BitcoinNetwork.testnet,
@@ -33,20 +32,6 @@ class MempoolSeeds {
               network: entry.key.persistenceCode,
               isCustom: false,
               enableSsl: true,
-            ),
-          );
-    }
-  }
-
-  static Future<void> seedDefaultSettings(GeneratedDatabase database) async {
-    final dao = MempoolDao(database);
-    for (final network in supportedNetworks) {
-      await dao
-          .into(dao.mempoolSettings)
-          .insertOnConflictUpdate(
-            MempoolSettingsRow(
-              network: network.persistenceCode,
-              useForFeeEstimation: true,
             ),
           );
     }

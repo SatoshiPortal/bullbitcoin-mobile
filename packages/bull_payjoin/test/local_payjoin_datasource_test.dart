@@ -6,6 +6,7 @@ import 'package:bull_payjoin/src/data/payjoin_database.dart';
 import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -29,7 +30,7 @@ void main() {
   }) => PayjoinModel.receiver(
     id: 'r1',
     address: 'bcrt1qaddress',
-    isTestnet: true,
+    network: BitcoinNetwork.testnet,
     receiver: '[]',
     walletId: 'w1',
     pjUri: 'bitcoin:bcrt1qaddress?pj=https://payjo.in/x',
@@ -46,7 +47,7 @@ void main() {
   PayjoinSenderModel sender({bool expired = false, bool completed = false}) =>
       PayjoinModel.sender(
         uri: 'bitcoin:tb1qsender?pj=https://payjo.in',
-        isTestnet: true,
+        network: BitcoinNetwork.testnet,
         sender: '[]',
         walletId: 'w1',
         originalPsbt: 'cHNidP8=',
@@ -102,7 +103,10 @@ void main() {
       );
 
       expect(await datasource.replaceExpiredSender(retry), isTrue);
-      final persisted = await datasource.fetchSender(retry.id);
+      final persisted = await datasource.fetchSender(
+        network: retry.network,
+        uri: retry.id,
+      );
       expect(persisted?.sender, '["retry"]');
       expect(persisted?.createdAt, 1800000000);
       expect(persisted?.isExpired, isFalse);
@@ -113,7 +117,13 @@ void main() {
       await datasource.storeSender(completed);
 
       expect(await datasource.replaceExpiredSender(sender()), isFalse);
-      expect((await datasource.fetchSender(completed.id))?.isCompleted, isTrue);
+      expect(
+        (await datasource.fetchSender(
+          network: completed.network,
+          uri: completed.id,
+        ))?.isCompleted,
+        isTrue,
+      );
     });
   });
 
@@ -161,7 +171,10 @@ void main() {
         second.markCompleted(model.copyWith(isCompleted: true)),
       ]);
 
-      final persisted = await first.fetchReceiver(model.id);
+      final persisted = await first.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
       expect(persisted?.isCompleted, isTrue);
       expect(persisted?.isExpired, isFalse);
     });
@@ -180,7 +193,10 @@ void main() {
         second.markAborted(model.copyWith(isAborted: true)),
       ]);
 
-      final persisted = await first.fetchSender(model.id);
+      final persisted = await first.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(persisted?.isAborted, isTrue);
       expect(persisted?.txId, isNull);
     });
@@ -196,7 +212,10 @@ void main() {
         ),
       ]);
 
-      final persisted = await first.fetchReceiver(model.id);
+      final persisted = await first.fetchReceiver(
+        network: model.network,
+        id: model.id,
+      );
       expect(persisted?.isCompleted, isTrue);
       expect(persisted?.isAborted, isFalse);
       expect(persisted?.txId, proposalTxId);
@@ -210,7 +229,10 @@ void main() {
       );
 
       expect(await first.markAborted(model.copyWith(isAborted: true)), isFalse);
-      final persisted = await first.fetchSender(model.id);
+      final persisted = await first.fetchSender(
+        network: model.network,
+        uri: model.id,
+      );
       expect(persisted?.isCompleted, isTrue);
       expect(persisted?.isAborted, isFalse);
       expect(persisted?.txId, proposalTxId);

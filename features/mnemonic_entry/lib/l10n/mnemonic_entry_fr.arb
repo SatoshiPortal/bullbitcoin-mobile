@@ -19,6 +19,7 @@
   "submitButton": "Soumettre",
   "mnemonicLanguageLabel": "Langue de la phrase de récupération",
   "mnemonicPossibleLastWords": "{count} derniers mots possibles",
+  "mnemonicLastWordNoMatch": "Aucun dernier mot ne correspond à ces lettres",
   "emptyMnemonicWordsError": "Entrez tous les mots de votre mnémonique",
   "mnemonicInvalidChecksumError": "Cette phrase de récupération n’est pas valide. Un mot est mal saisi ou mal placé.",
   "mnemonicUnknownWordError": "Certains mots ne figurent pas dans la liste de récupération — les numéros en rouge les indiquent.",

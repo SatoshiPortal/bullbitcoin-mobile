@@ -22,6 +22,7 @@ library;
 import 'package:secrets/src/crypto/backups/recoverbull_backup.dart';
 
 export 'recoverbull_backup.dart' show RecoverBullBackup;
+export 'metadata_backup.dart' show MetadataBackupCrypto, MetadataEnvelope;
 
 /// The backup formats, by name. Not instantiable; a namespace.
 abstract final class Backup {

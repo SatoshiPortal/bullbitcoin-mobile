@@ -143,15 +143,16 @@ void main() {
     final servers = await store.database
         .customSelect('SELECT * FROM mempool_servers')
         .get();
-    final settings = await store.database
-        .customSelect('SELECT * FROM mempool_settings')
+    final ownerSettingsTable = await store.database
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'mempool_settings'",
+        )
         .get();
+    expect(ownerSettingsTable, isEmpty);
     if (fresh) {
       expect(servers.length, 4);
-      expect(settings.length, 4);
     } else if (empty) {
       expect(servers, isEmpty);
-      expect(settings, isEmpty);
     } else {
       expect(servers.single.data, {
         'url': 'EXACT.example/path',
@@ -159,17 +160,13 @@ void main() {
         'is_custom': 1,
         'enable_ssl': 0,
       });
-      expect(settings.single.data, {
-        'network': 'unknown-future-network',
-        'use_for_fee_estimation': 0,
-      });
     }
     await shared.close();
   }
 
   for (final empty in [false, true]) {
     test(
-      'imports every column exactly, empty=$empty, receipt prevents source reread',
+      'imports every server column exactly, empty=$empty, receipt prevents source reread',
       () async {
         legacy(empty: empty);
         final lease = await gate.acquire(
@@ -182,6 +179,26 @@ void main() {
           16,
         );
         expect(await owner.importLegacy(source), isA<Ok>());
+        if (!empty) {
+          final retained = sqlite3.open(
+            source.file.path,
+            mode: OpenMode.readOnly,
+          );
+          try {
+            expect(
+              retained
+                  .select('SELECT * FROM mempool_settings')
+                  .map((row) => row.values.toList())
+                  .toList(),
+              [
+                ['unknown-future-network', 0],
+              ],
+              reason: 'the unread legacy setting stays verbatim in the source',
+            );
+          } finally {
+            retained.close();
+          }
+        }
         await source.file.delete();
         expect(await owner.importLegacy(source), isA<Ok>());
         expect(await owner.importLegacy(source), isA<Ok>());
@@ -333,16 +350,14 @@ void main() {
         final store = (opened as Ok<MempoolStore, DatabaseOpenFailure>).value;
         if (iteration == 0) {
           await store.database.customStatement(
-            'UPDATE mempool_settings SET use_for_fee_estimation = 1',
+            'UPDATE mempool_servers SET enable_ssl = 1',
           );
         }
         expect(
           (await store.database
-                  .customSelect(
-                    'SELECT use_for_fee_estimation FROM mempool_settings',
-                  )
+                  .customSelect('SELECT enable_ssl FROM mempool_servers')
                   .getSingle())
-              .read<int>('use_for_fee_estimation'),
+              .read<int>('enable_ssl'),
           1,
         );
         await lease.close();
@@ -458,7 +473,7 @@ void main() {
     await lease.close();
   }
 
-  Future<(List<List<Object?>>, List<List<Object?>>)> readImportedRows() async {
+  Future<(List<List<Object?>>, bool)> readImportedRows() async {
     final shared = await gate.acquire(
       exclusive: false,
       timeout: Duration.zero,
@@ -473,13 +488,15 @@ void main() {
     final servers = await store.database
         .customSelect('SELECT url, network FROM mempool_servers')
         .get();
-    final settings = await store.database
-        .customSelect('SELECT network FROM mempool_settings')
+    final ownerSettingsTable = await store.database
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'mempool_settings'",
+        )
         .get();
     await shared.close();
     return (
       [for (final row in servers) row.data.values.toList()],
-      [for (final row in settings) row.data.values.toList()],
+      ownerSettingsTable.isNotEmpty,
     );
   }
 
@@ -487,9 +504,9 @@ void main() {
     writeLegacyServers([('bad.example', 2, 0)]);
     await expectImportRejected();
 
-    final (servers, settings) = await readImportedRows();
+    final (servers, hasOwnerSettings) = await readImportedRows();
     expect(servers, isEmpty);
-    expect(settings, isEmpty);
+    expect(hasOwnerSettings, isFalse);
   });
 
   test('refuses a duplicated legacy (url, network) without writing', () async {
@@ -499,9 +516,9 @@ void main() {
     ], primaryKey: false);
     await expectImportRejected();
 
-    final (servers, settings) = await readImportedRows();
+    final (servers, hasOwnerSettings) = await readImportedRows();
     expect(servers, isEmpty);
-    expect(settings, isEmpty);
+    expect(hasOwnerSettings, isFalse);
   });
 
   test('imports the same URL under two distinct networks', () async {
@@ -533,7 +550,6 @@ void main() {
     'fresh-seeds',
     'fresh-receipt',
     'fresh-commit',
-    'import-settings-rows',
     'import-servers-rows',
     'import-verify',
     'import-commit',

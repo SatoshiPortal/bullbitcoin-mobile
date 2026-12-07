@@ -40,6 +40,74 @@ const splitV1Owners = <String>{
 
 enum OwnerOrigin { legacy, fresh }
 
+/// Receives synchronous, best-effort observations for one preparation attempt.
+/// Observers must not reenter storage operations.
+typedef StorageCutoverObserver = void Function(StorageCutoverProgress progress);
+
+/// An observation, not a durable receipt or a command.
+sealed class StorageCutoverProgress {
+  const StorageCutoverProgress();
+}
+
+final class StorageCutoverStarted extends StorageCutoverProgress {
+  final List<String> ownerIds;
+  final Set<String> admittedOwnerIds;
+
+  /// Whether the source existed when this cutover began, including on resume.
+  final bool legacyPresent;
+
+  StorageCutoverStarted(
+    Iterable<String> ownerIds,
+    this.legacyPresent, {
+    Iterable<String> admittedOwnerIds = const [],
+  }) : ownerIds = List.unmodifiable(ownerIds),
+       admittedOwnerIds = Set.unmodifiable(admittedOwnerIds);
+}
+
+final class StorageCutoverOwnerStarted extends StorageCutoverProgress {
+  final String ownerId;
+  const StorageCutoverOwnerStarted(this.ownerId);
+}
+
+final class StorageCutoverOwnerAdmitted extends StorageCutoverProgress {
+  final String ownerId;
+  final OwnerOrigin origin;
+  const StorageCutoverOwnerAdmitted(this.ownerId, this.origin);
+}
+
+final class StorageCutoverOwnerSkippedAdmitted extends StorageCutoverProgress {
+  final String ownerId;
+  const StorageCutoverOwnerSkippedAdmitted(this.ownerId);
+}
+
+final class StorageCutoverCompleted extends StorageCutoverProgress {
+  const StorageCutoverCompleted();
+}
+
+/// Display-only attribution; callers must use the result for recovery policy.
+enum StorageCutoverFailureStage {
+  unclassified,
+  lock,
+  cutover,
+  source,
+  finalAdmission,
+}
+
+final class StorageCutoverFailed extends StorageCutoverProgress {
+  final String? ownerId;
+  final StorageCutoverFailureStage stage;
+  const StorageCutoverFailed({
+    this.ownerId,
+    this.stage = StorageCutoverFailureStage.unclassified,
+  });
+}
+
+void _notify(StorageCutoverObserver? observer, StorageCutoverProgress event) {
+  try {
+    observer?.call(event);
+  } catch (_) {}
+}
+
 enum OwnerReadiness { pending, imported, initialized }
 
 final class LegacySource {
@@ -232,6 +300,7 @@ final class StorageCutover {
   @useResult
   Future<Result<RuntimeAdmission, LegacyImportFailure>> prepare({
     Duration timeout = const Duration(seconds: 2),
+    StorageCutoverObserver? observer,
   }) async {
     await _retryQuarantinedLeases(timeout: timeout);
     // Validate ready stores under a shared lease, even while WorkManager is
@@ -241,17 +310,25 @@ final class StorageCutover {
     if (ready is Ok<RuntimeAdmission, LegacyImportFailure>) return ready;
 
     LifecycleAdmission? held;
+    var attempted = false;
+    var completed = false;
+    String? currentOwner;
+    var stage = StorageCutoverFailureStage.lock;
     try {
       final LifecycleAdmission exclusive;
+      attempted = true;
       try {
         exclusive = await _gate.acquire(exclusive: true, timeout: timeout);
       } on LifecycleException catch (error) {
         if (error.reason != 'busy') rethrow;
         // A background isolate can hold a shared lease across startup.
         // Admission checks the source and receipts under its own shared lease.
-        return await admit(timeout: Duration.zero);
+        final fallback = await admit(timeout: Duration.zero);
+        completed = fallback is Ok<RuntimeAdmission, LegacyImportFailure>;
+        return fallback;
       }
       held = exclusive;
+      stage = StorageCutoverFailureStage.cutover;
       if (exclusive is! ExclusiveAdmission) {
         throw const LifecycleException('admission');
       }
@@ -282,13 +359,16 @@ final class StorageCutover {
             throw const LifecycleException('unclaimed_destination');
           }
         }
+        stage = StorageCutoverFailureStage.source;
         final hasMain = legacy.source.file.existsSync();
         _checkFamily(allowAbsent: true);
+        stage = StorageCutoverFailureStage.cutover;
         final active = participants.map((p) => p.ownerId).toSet();
         if (!expectedOwners.containsAll(active) ||
             active.length != participants.length) {
           throw const LifecycleException('manifest');
         }
+        stage = StorageCutoverFailureStage.source;
         for (final participant in participants) {
           if (participant case final SourceProvenanceCheck check) {
             final verified = await check.verifyInitialSource(
@@ -298,6 +378,7 @@ final class StorageCutover {
             if (verified case Err(:final failure)) return Err(failure);
           }
         }
+        stage = StorageCutoverFailureStage.cutover;
         marker = _CutoverMarker(
           sourceSchemaVersion: legacy.source.schemaVersion,
           initialFresh: !hasMain,
@@ -313,37 +394,57 @@ final class StorageCutover {
         await durableStep?.call('marker');
       }
       _validate(marker);
+      _notify(
+        observer,
+        StorageCutoverStarted(
+          participants.map((participant) => participant.ownerId),
+          !marker.initialFresh,
+          admittedOwnerIds: marker.admittedOwners,
+        ),
+      );
+      stage = StorageCutoverFailureStage.source;
       _checkFamily(allowAbsent: !marker.sourceEstablished);
+      stage = StorageCutoverFailureStage.unclassified;
       for (final participant in participants) {
         if (marker.admittedOwners.contains(participant.ownerId) &&
             !await participant.hasState()) {
           return Err(_missingAfterAdmission(participant.ownerId));
         }
       }
+      stage = StorageCutoverFailureStage.source;
       await legacy.prepare(exclusive);
       await durableStep?.call('source-prepared');
       if (!marker.sourceEstablished) {
         marker = marker.established();
+        stage = StorageCutoverFailureStage.cutover;
         await _publish(marker);
       }
       await durableStep?.call('source-established');
+      stage = StorageCutoverFailureStage.unclassified;
       var established = marker;
       for (final participant in participants) {
         final ownerId = participant.ownerId;
         // The legacy source no longer contains all writes to an admitted owner.
-        if (established.admittedOwners.contains(ownerId)) continue;
+        if (established.admittedOwners.contains(ownerId)) {
+          _notify(observer, StorageCutoverOwnerSkippedAdmitted(ownerId));
+          continue;
+        }
         // The first marker alone fixes an origin; a resume never rewrites it.
         final origin = established.origins[ownerId];
         if (origin == null) throw const LifecycleException('owner');
         // A marker published before this owner joined the manifest skipped
         // the first-marker check, so ask again before the owner is prepared.
         if (participant case final SourceProvenanceCheck check) {
+          stage = StorageCutoverFailureStage.source;
           final verified = await check.verifyInitialSource(
             exclusive,
             legacySqlitePresent: !established.initialFresh,
           );
           if (verified case Err(:final failure)) return Err(failure);
         }
+        stage = StorageCutoverFailureStage.unclassified;
+        currentOwner = ownerId;
+        _notify(observer, StorageCutoverOwnerStarted(ownerId));
         final prepared = await participant.prepare(exclusive, origin);
         if (prepared case Err(:final failure)) return Err(failure);
         final owner =
@@ -365,12 +466,19 @@ final class StorageCutover {
         if (closed case Err(:final failure)) return Err(failure);
         established = established.withAdmittedOwner(ownerId);
         await _publish(established, stage: 'owner-$ownerId');
+        _notify(observer, StorageCutoverOwnerAdmitted(ownerId, origin));
+        currentOwner = null;
       }
       await exclusive.close();
       held = null;
       // No handle survives this gap. Revalidate after acquiring the runtime
       // lease rather than assuming flock conversion is atomic.
+      stage = StorageCutoverFailureStage.finalAdmission;
       final admitted = await admit(timeout: timeout);
+      if (admitted is Ok<RuntimeAdmission, LegacyImportFailure>) {
+        completed = true;
+        _notify(observer, const StorageCutoverCompleted());
+      }
       return admitted;
     } on LifecycleException catch (error) {
       return switch (error.reason) {
@@ -388,6 +496,12 @@ final class StorageCutover {
     } on sqlite.SqliteException {
       return const Err(LegacyImportUnavailable());
     } finally {
+      if (attempted && !completed) {
+        _notify(
+          observer,
+          StorageCutoverFailed(ownerId: currentOwner, stage: stage),
+        );
+      }
       try {
         await held?.close();
       } on LifecycleException {
@@ -631,6 +745,17 @@ final class StorageCutover {
     } on Exception {
       return ['source_family'];
     }
+    // A quarantined wallet keeps the whole retirement closed before any owner
+    // destination is opened. The raw source is read independently of the
+    // shared Drift store; a partition this build cannot read fails closed
+    // rather than passing as an empty quarantine.
+    final LegacyWalletPartition partition;
+    try {
+      partition = _readWalletPartition(legacy.source.file);
+    } catch (_) {
+      return ['wallet_partition'];
+    }
+    if (partition.quarantinedIds.isNotEmpty) return ['wallet_quarantine'];
     for (final participant in participants) {
       final ownerId = participant.ownerId;
       final origin = marker.origins[ownerId];
@@ -676,6 +801,32 @@ final class StorageCutover {
     // Remain closed until the recovery journal has an independent verifier.
     blockers.add('recovery_provenance_unavailable');
     return blockers;
+  }
+
+  /// Classifies the raw source wallets without the shared Drift store.
+  ///
+  /// The read is immutable so it contributes no `-wal` or `-shm` sidecar of its
+  /// own: a retirement evaluation may not alter the source family it audits.
+  /// A non-empty write-ahead log or rollback journal still depends on frames an
+  /// immutable read would ignore, so it fails closed instead of classifying a
+  /// stale snapshot.
+  LegacyWalletPartition _readWalletPartition(File file) {
+    for (final suffix in const ['-wal', '-journal']) {
+      final pending = File('${file.path}$suffix');
+      if (pending.existsSync() && pending.lengthSync() > 0) {
+        throw const FormatException('unmerged source journal');
+      }
+    }
+    final native = sqlite.sqlite3.open(
+      '${Uri.file(file.path)}?immutable=1',
+      mode: sqlite.OpenMode.readOnly,
+      uri: true,
+    );
+    try {
+      return readLegacyWalletPartition(native);
+    } finally {
+      native.close();
+    }
   }
 
   Future<_CutoverMarker?> _read({bool recover = false}) async {

@@ -41,12 +41,9 @@ class CreateReceiveOrderSwapUsecase {
       return const Err(ReceiveSwapUnavailableFailure());
     }
     final isTestnet = wallet.network.env == NetworkEnv.testnet;
-    final environment = isTestnet
-        ? OrderSwapEnvironment.testnet
-        : OrderSwapEnvironment.mainnet;
 
     final quoteResult = await _swapFacade.getQuote(
-      environment: environment,
+      network: wallet.network,
       amountSat: BigInt.from(amountSat),
       isInAmountFixed: true,
       inNetwork: OrderSwapNetwork.lightning,
@@ -85,7 +82,7 @@ class CreateReceiveOrderSwapUsecase {
         destinationAddress: destination.address,
         fallbackAddress: null,
         purpose: OrderSwapPurpose.receiveLightning,
-        environment: environment,
+        network: wallet.network,
         destinationWalletId: wallet.id,
         quotedCounterpartAmountSat: quote.outAmountSat,
         note: note,

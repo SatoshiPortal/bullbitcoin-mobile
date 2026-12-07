@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullReceiveSendButtons;
+import 'package:bull_ui/bull_ui.dart'
+    show BullPullableBody, BullReceiveSendButtons;
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/catalogue.dart';
 import 'package:overview/detail.dart';
@@ -30,6 +31,7 @@ import '../../../../packages/sync/test/support/regtest_wallet.dart'
     show regtestDescriptor;
 import '../../../../packages/sync/test/support/second_revision_connection.dart';
 import '../../../support/preferences_database.dart';
+import '../support/balance_startup.dart';
 
 final class _Membership extends Fake implements WalletInventory {
   final SecretsInventory inventory;
@@ -49,6 +51,19 @@ final class _Membership extends Fake implements WalletInventory {
   }
 }
 
+final class _ReservedAddresses implements ReservedAddressPort {
+  Future<void> Function()? beforeCheck;
+
+  @override
+  Future<Result<bool, SyncFailure>> isReserved(
+    WalletKey key,
+    String address,
+  ) async {
+    await beforeCheck?.call();
+    return const Ok(false);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(BullSdk.init);
@@ -62,11 +77,12 @@ void main() {
   late BitcoinWalletDescriptor bitcoin;
   late WalletKey liquid;
   late Map<String, dynamic> fixture;
-  late Future<void> Function()? beforeHydration;
+  late Future<void> Function()? beforeLoad;
   late int opens;
-  late int hydrations;
+  late int loads;
   late bool refuseInitialization;
   late _Membership membership;
+  late _ReservedAddresses reserved;
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('overview-receipts-');
@@ -79,14 +95,15 @@ void main() {
     valueOf(await preferences.setIsSuperuser(true));
     valueOf(await preferences.setIsDevMode(true));
     valueOf(await preferences.setEnvironment(Environment.regtest));
-    beforeHydration = null;
+    beforeLoad = null;
     opens = 0;
-    hydrations = 0;
+    loads = 0;
     refuseInitialization = false;
     final connections = FixtureConnections([]);
+    reserved = _ReservedAddresses();
     native = WalletNativeRuntime.open(
       catalog: SecretsWalletCatalog.foreground(inventory),
-      reserved: const NoReservedAddresses(),
+      reserved: reserved,
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
       sync: ElectrumSync(
@@ -98,15 +115,20 @@ void main() {
       freezes: MemoryFreezeStore(),
       connections: connections,
       onStoresOpened: (_) => opens++,
-      beforeBalanceHydration: () async {
-        hydrations++;
-        await beforeHydration?.call();
-      },
     );
     final balances = ForegroundBalanceStartup.mount(
       runtime: () => native,
       inventory: inventory,
       preferences: preferences,
+      open: (key) => openWalletWithLoad(
+        native,
+        key,
+        around: (load) async {
+          loads++;
+          await beforeLoad?.call();
+          return load();
+        },
+      ),
     );
     startup = ForegroundWalletStartup(
       initialize: () async => refuseInitialization
@@ -308,12 +330,12 @@ void main() {
   });
 
   test(
-    'detail selection follows membership before and after receipts',
+    'detail selection follows membership before and after balances',
     () async {
       await registerBoth();
       final entered = Completer<void>();
       final release = Completer<void>();
-      beforeHydration = () async {
+      beforeLoad = () async {
         if (!entered.isCompleted) entered.complete();
         await release.future;
       };
@@ -341,7 +363,7 @@ void main() {
       } finally {
         release.complete();
       }
-      await until(() => btc.value?.revision != null);
+      await until(() => btc.value?.balanceSat != null);
       expect(btc.value?.key, bitcoin.key);
       expect(btc.value?.balanceSat, BigInt.zero);
     },
@@ -355,7 +377,7 @@ void main() {
       await until(
         () =>
             overview.snapshot.rows.isNotEmpty &&
-            row(bitcoin.key).revision != null,
+            row(bitcoin.key).balanceSat != null,
       );
       final controller = OverviewDetailController(
         catalogue: overview,
@@ -373,7 +395,7 @@ void main() {
       await until(
         () =>
             overview.snapshot.rows.isNotEmpty &&
-            row(bitcoin.key).revision != null,
+            row(bitcoin.key).balanceSat != null,
       );
       await until(() => controller.value != null);
       expect(controller.value?.key, bitcoin.key);
@@ -569,7 +591,7 @@ void main() {
   });
 
   test(
-    'imported watch-only detail uses its registration without a receipt',
+    'imported watch-only detail uses its registration without a balance',
     () async {
       final key = WalletKey(
         id: 'imported([01234567/84h/1h/0h]):regtest',
@@ -611,7 +633,7 @@ void main() {
         await until(
           () =>
               overview.snapshot.rows.isNotEmpty &&
-              row(bitcoin.key).revision != null,
+              row(bitcoin.key).balanceSat != null,
         );
       });
       final controller = OverviewDetailController(
@@ -666,6 +688,90 @@ void main() {
       expect(sent, isNull);
       await tester.pump();
       expect(find.byType(BullReceiveSendButtons), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a same-stamp pending sync keeps the detail body and history mounted',
+    (tester) async {
+      await tester.runAsync(() async {
+        await registerBoth();
+        valueOf(await native.initialize());
+        final store = SecondRevisionConnection(revisionStorePath(directory));
+        try {
+          await funded(store);
+        } finally {
+          store.close();
+        }
+        await startup.start();
+        await until(
+          () =>
+              overview.snapshot.rows.length == 2 &&
+              row(bitcoin.key).balanceSat == BigInt.from(54321),
+        );
+      });
+      final controller = OverviewDetailController(
+        catalogue: overview,
+        key: bitcoin.key,
+      );
+      addTearDown(controller.dispose);
+      const historySlot = SliverToBoxAdapter(child: SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.values.first),
+          home: OverviewSelectedWalletDetail(
+            controller: controller,
+            defaultBitcoinLabel: 'Default Bitcoin',
+            defaultLiquidLabel: 'Default Liquid',
+            unavailableMessage: 'Unavailable',
+            settings: const SizedBox(),
+            scopeWalletHistory: (_, child) => child,
+            refreshPrice: (_) async {},
+            refreshWalletHistory: (_) async {},
+            balanceCard: (_, wallet) => Text('balance ${wallet.balanceSat}'),
+            consolidation: (_, _) => const SizedBox(),
+            coinsEntry: (_, _) => const SizedBox(),
+            liquidDisclosure: (_, _) => const SizedBox(),
+            history: (_, _) => historySlot,
+            receiveLabel: 'Receive',
+            sendLabel: 'Send',
+            onReceive: (_) {},
+            onSend: (_) {},
+          ),
+        ),
+      );
+      expect(find.text('balance 54321'), findsOneWidget);
+      expect(find.byType(BullPullableBody), findsOneWidget);
+      expect(
+        tester
+            .widget<BullPullableBody>(find.byType(BullPullableBody))
+            .slivers
+            .last,
+        same(historySlot),
+      );
+
+      await tester.runAsync(() async {
+        final second = SecondRevisionConnection(revisionStorePath(directory));
+        addTearDown(second.close);
+        second.begin(bitcoin.key, WriteIntent.sync);
+        valueOf(await native.refresh(bitcoin.key));
+        await pumpEventQueue();
+      });
+      await tester.pump();
+
+      // A pending sync at the committed stamp does not turn admitted money
+      // into an unavailable wallet: the committed body and history stay.
+      expect(find.text('balance 54321'), findsOneWidget);
+      expect(find.text('Unavailable'), findsNothing);
+      expect(find.byType(BullPullableBody), findsOneWidget);
+      expect(
+        tester
+            .widget<BullPullableBody>(find.byType(BullPullableBody))
+            .slivers
+            .last,
+        same(historySlot),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 
@@ -746,7 +852,7 @@ void main() {
 
   for (final preload in [false, true]) {
     test(
-      'membership precedes first ${preload ? 'funded' : 'zero'} receipts on both chains',
+      'membership precedes first ${preload ? 'funded' : 'zero'} balances on both chains',
       () async {
         await registerBoth();
         if (preload) {
@@ -760,7 +866,7 @@ void main() {
         }
         final entered = Completer<void>();
         final release = Completer<void>();
-        beforeHydration = () async {
+        beforeLoad = () async {
           if (!entered.isCompleted) entered.complete();
           await release.future;
         };
@@ -777,9 +883,8 @@ void main() {
           ]);
           expect(row(bitcoin.key).entry.label, isNull);
           expect(row(liquid).entry.label, '  raw liquid  ');
-          expect(row(bitcoin.key).revision, isNull);
+          expect(row(bitcoin.key).balanceSat, isNull);
           expect(row(liquid).balanceSat, isNull);
-          expect(overview.selectLocal(row(bitcoin.key)), isNull);
         } finally {
           release.complete();
         }
@@ -788,90 +893,186 @@ void main() {
         );
         expect(row(bitcoin.key).balanceSat, BigInt.from(preload ? 54321 : 0));
         expect(row(liquid).balanceSat, BigInt.from(preload ? 12345 : 0));
-        expect(overview.selectLocal(row(bitcoin.key)), (
-          key: bitcoin.key,
-          label: null,
-          isDefault: true,
-        ));
-        expect(overview.selectLocal(row(liquid)), isNull);
         expect(opens, 1);
-        expect(hydrations, 2);
+        expect(loads, 2);
       },
     );
   }
 
-  test('same-stamp pending on another connection refuses old money and tap before wakeup', () async {
-    await registerBoth();
-    await startup.start();
-    await until(
-      () =>
-          overview.snapshot.rows.length == 2 &&
-          row(bitcoin.key).revision != null,
-    );
-    final old = row(bitcoin.key);
-    final witness = old.revision;
-    final detail = OverviewDetailController(
-      catalogue: overview,
-      key: bitcoin.key,
-    );
-    addTearDown(detail.dispose);
-    final membership = detail.value;
-    final path = revisionStorePath(directory);
-    final second = SecondRevisionConnection(path);
-    addTearDown(second.close);
-    final raw = sqlite3.open(path, mode: OpenMode.readWrite);
-    addTearDown(raw.close);
-    second.begin(bitcoin.key, WriteIntent.sync);
-    expect(second.stamp(bitcoin.key), witness);
-    expect(old.balanceSat, isNull);
-    expect(overview.selectLocal(old), isNull);
-    expect(overview.snapshot.rows, hasLength(2));
-    valueOf(await native.refresh(bitcoin.key));
-    await pumpEventQueue();
-    // Undo only the simulated pending intent, retaining the entire stamp.
-    raw.execute(
-      "UPDATE revisions SET lifecycle='active', intent=NULL, candidate=NULL WHERE wallet=?",
-      [bitcoin.key.id],
-    );
-    expect(second.stamp(bitcoin.key), witness);
-    valueOf(await native.refresh(bitcoin.key));
-    await until(() => row(bitcoin.key).revision != null);
-    expect(overview.selectLocal(old), isNull);
-    expect(overview.selectLocal(row(bitcoin.key)), isNotNull);
-    final beforeDelete = row(bitcoin.key);
-    second.begin(bitcoin.key, WriteIntent.delete);
-    second.finish(bitcoin.key);
-    expect(beforeDelete.balanceSat, isNull);
-    expect(overview.selectLocal(beforeDelete), isNull);
-    valueOf(await native.refresh(bitcoin.key));
-    second.begin(bitcoin.key, WriteIntent.create);
-    final recreated = second.finish(bitcoin.key, descriptor: bitcoin);
-    expect(recreated.generation, isNot(witness?.generation));
-    valueOf(await native.refresh(bitcoin.key));
-    await until(() => row(bitcoin.key).revision == recreated);
-    await until(() => detail.value?.revision == recreated);
-    expect(membership?.isCurrent, isTrue);
-    expect(detail.value?.key, bitcoin.key);
-    expect(overview.selectLocal(beforeDelete), isNull);
-    expect(overview.snapshot.rows, hasLength(2));
+  test(
+    'same-stamp sync on another connection keeps old money until wakeup',
+    () async {
+      await registerBoth();
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.length == 2 &&
+            row(bitcoin.key).balanceSat != null,
+      );
+      final old = row(bitcoin.key);
+      final detail = OverviewDetailController(
+        catalogue: overview,
+        key: bitcoin.key,
+      );
+      addTearDown(detail.dispose);
+      final membership = detail.value;
+      final path = revisionStorePath(directory);
+      final second = SecondRevisionConnection(path);
+      addTearDown(second.close);
+      final raw = sqlite3.open(path, mode: OpenMode.readWrite);
+      addTearDown(raw.close);
+      final committed = second.stamp(bitcoin.key);
+      if (committed == null) throw StateError('Missing revision');
+      final generation = committed.generation;
+      second.begin(bitcoin.key, WriteIntent.sync);
+      // The stamp is unchanged, so the committed zero stays displayable and is
+      // never replaced by a fabricated default.
+      expect(second.stamp(bitcoin.key)?.generation, generation);
+      expect(old.balanceSat, BigInt.zero);
+      expect(overview.snapshot.rows, hasLength(2));
+      valueOf(await native.refresh(bitcoin.key));
+      await pumpEventQueue();
+      // A pending sync at the committed stamp keeps the old total readable.
+      expect(old.balanceSat, BigInt.zero);
+      // Undo only the simulated pending intent, retaining the entire stamp.
+      raw.execute(
+        "UPDATE revisions SET lifecycle='active', intent=NULL, candidate=NULL WHERE wallet=?",
+        [bitcoin.key.id],
+      );
+      expect(second.stamp(bitcoin.key)?.generation, generation);
+      valueOf(await native.refresh(bitcoin.key));
+      await until(() => row(bitcoin.key).balanceSat != null);
+      expect(row(bitcoin.key).balanceSat, BigInt.zero);
+      final beforeDelete = row(bitcoin.key);
+      second.begin(bitcoin.key, WriteIntent.delete);
+      second.finish(bitcoin.key);
+      valueOf(await native.refresh(bitcoin.key));
+      await until(() => row(bitcoin.key).balanceSat == null);
+      expect(beforeDelete.balanceSat, isNull);
+      second.begin(bitcoin.key, WriteIntent.create);
+      final recreated = second.finish(bitcoin.key, descriptor: bitcoin);
+      expect(recreated.generation, isNot(generation));
+      valueOf(await native.refresh(bitcoin.key));
+      await until(() => row(bitcoin.key).balanceSat != null);
+      await until(() => detail.value?.balanceSat != null);
+      expect(membership?.isCurrent, isTrue);
+      expect(detail.value?.key, bitcoin.key);
+      expect(overview.snapshot.rows, hasLength(2));
 
-    final homonym = WalletKey(
-      id: bitcoin.key.id,
-      network: LiquidNetwork.regtest,
-    );
-    second.begin(homonym, WriteIntent.create);
-    second.finish(homonym);
-    final beforeHomonym = row(bitcoin.key);
-    final count = hydrations;
-    valueOf(await native.refresh(homonym));
-    await pumpEventQueue();
-    expect(overview.snapshot.rows.map((row) => row.entry.key), [
-      bitcoin.key,
-      liquid,
-    ]);
-    expect(beforeHomonym.revision, recreated);
-    expect(hydrations, count);
-  });
+      final homonym = WalletKey(
+        id: bitcoin.key.id,
+        network: LiquidNetwork.regtest,
+      );
+      second.begin(homonym, WriteIntent.create);
+      second.finish(homonym);
+      final beforeHomonym = row(bitcoin.key);
+      final count = loads;
+      valueOf(await native.refresh(homonym));
+      await pumpEventQueue();
+      expect(overview.snapshot.rows.map((row) => row.entry.key), [
+        bitcoin.key,
+        liquid,
+      ]);
+      expect(beforeHomonym.balanceSat, BigInt.zero);
+      expect(loads, count);
+    },
+  );
+
+  test(
+    'a local receive writer hides the Home balance while it holds the wallet',
+    () async {
+      await registerBoth();
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.length == 2 &&
+            row(bitcoin.key).balanceSat != null,
+      );
+      final held = row(bitcoin.key);
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      reserved.beforeCheck = () async {
+        if (!entered.isCompleted) entered.complete();
+        await release.future;
+      };
+      final receiving = native.receive(bitcoin.key, advance: true);
+      try {
+        await entered.future.timeout(const Duration(seconds: 5));
+        await pumpEventQueue();
+        expect(held.balanceSat, isNull);
+      } finally {
+        release.complete();
+        valueOf(await receiving);
+      }
+      await until(() => held.balanceSat != null);
+
+      final stamp = valueOf(await native.readRevision(bitcoin.key)).stamp;
+      valueOf(await native.resumeProvisioning());
+      await pumpEventQueue();
+      expect(
+        held.balanceSat,
+        BigInt.zero,
+        reason: 'a no-op restores the frame',
+      );
+      expect(valueOf(await native.readRevision(bitcoin.key)).stamp, stamp);
+    },
+  );
+
+  test(
+    'observed destructive intents hide Home balances before the write finishes',
+    () async {
+      await registerBoth();
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.length == 2 &&
+            row(bitcoin.key).balanceSat != null,
+      );
+      final held = row(bitcoin.key);
+      final second = SecondRevisionConnection(revisionStorePath(directory));
+      addTearDown(second.close);
+
+      second.begin(bitcoin.key, WriteIntent.repair);
+      valueOf(await native.refresh(bitcoin.key));
+      await pumpEventQueue();
+      expect(held.balanceSat, isNull, reason: 'repair is still pending');
+      second.finish(bitcoin.key);
+      valueOf(await native.refresh(bitcoin.key));
+      await until(() => held.balanceSat != null);
+
+      second.begin(bitcoin.key, WriteIntent.delete);
+      valueOf(await native.refresh(bitcoin.key));
+      await pumpEventQueue();
+      expect(held.balanceSat, isNull, reason: 'the tombstone precedes unlink');
+    },
+  );
+
+  test(
+    'a published frame reaches a returned row without another load',
+    () async {
+      await registerBoth();
+      await startup.start();
+      await until(
+        () =>
+            overview.snapshot.rows.any((row) => row.entry.key == bitcoin.key) &&
+            row(bitcoin.key).balanceSat == BigInt.zero,
+      );
+      final held = row(bitcoin.key);
+      final loadsBefore = loads;
+      final store = SecondRevisionConnection(revisionStorePath(directory));
+      try {
+        await funded(store);
+      } finally {
+        store.close();
+      }
+      valueOf(await native.refresh(bitcoin.key));
+      // Home re-reads the shared value on use: the row handed out before the
+      // reload shows the new total with no catalogue event and no second load.
+      await until(() => held.balanceSat == BigInt.from(54321));
+      expect(held.isCurrent, isTrue);
+      expect(loads, loadsBefore);
+    },
+  );
 
   test(
     'catalogue commit, environment A-B-A and grant changes retire old rows',
@@ -881,10 +1082,9 @@ void main() {
       await until(
         () =>
             overview.snapshot.rows.length == 2 &&
-            row(bitcoin.key).revision != null,
+            row(bitcoin.key).balanceSat != null,
       );
       final old = row(bitcoin.key);
-      final revision = old.revision;
       valueOf(
         await inventory.setWalletProperties(
           id: bitcoin.key.id,
@@ -894,19 +1094,16 @@ void main() {
         ),
       );
       expect(old.balanceSat, isNull);
-      expect(overview.selectLocal(old), isNull);
       await until(
         () =>
             overview.snapshot.rows.isNotEmpty &&
-            row(bitcoin.key).revision != null,
+            row(bitcoin.key).balanceSat != null,
       );
       final renamed = row(bitcoin.key);
-      expect(renamed.revision, revision);
       expect(renamed.entry.label, '  raw rename  ');
 
       final leave = preferences.setEnvironment(Environment.testnet);
       expect(renamed.balanceSat, isNull);
-      expect(overview.selectLocal(renamed), isNull);
       valueOf(await leave);
       await until(
         () => overview.snapshot.status == OverviewCatalogueStatus.empty,
@@ -915,25 +1112,23 @@ void main() {
       await until(
         () =>
             overview.snapshot.rows.isNotEmpty &&
-            row(bitcoin.key).revision != null,
+            row(bitcoin.key).balanceSat != null,
       );
       final returned = row(bitcoin.key);
-      expect(returned.revision, revision);
       expect(renamed.balanceSat, isNull);
       final locking = inventory.lock();
       expect(overview.snapshot.rows, isEmpty);
       expect(returned.balanceSat, isNull);
-      expect(overview.selectLocal(returned), isNull);
       expect(await locking, isTrue);
       valueOf(await inventory.resumeUnprotected());
       startup.confirmUnlock();
       await until(
         () =>
             overview.snapshot.rows.isNotEmpty &&
-            row(bitcoin.key).revision != null,
+            row(bitcoin.key).balanceSat != null,
       );
-      expect(overview.selectLocal(returned), isNull);
-      expect(overview.selectLocal(row(bitcoin.key)), isNotNull);
+      expect(returned.balanceSat, isNull);
+      expect(row(bitcoin.key).balanceSat, BigInt.zero);
     },
   );
 
@@ -990,11 +1185,11 @@ void main() {
         liquid,
       ]);
       expect(
-        overview.snapshot.rows.every((row) => row.revision == null),
+        overview.snapshot.rows.every((row) => row.balanceSat == null),
         isTrue,
       );
       expect(opens, 0);
-      expect(hydrations, 0);
+      expect(loads, 0);
     },
   );
 
@@ -1037,7 +1232,6 @@ void main() {
       ids[2],
       ids[1],
     ]);
-    expect(overview.snapshot.rows.every((row) => row.revision == null), isTrue);
   });
 
   test(
@@ -1065,7 +1259,7 @@ void main() {
         () => overview.snapshot.status == OverviewCatalogueStatus.unreadable,
       );
       expect(overview.snapshot.rows, isEmpty);
-      expect(hydrations, 0);
+      expect(loads, 0);
     },
   );
 }

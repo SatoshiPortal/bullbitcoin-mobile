@@ -54,7 +54,5 @@
   "notificationsTitle": "Bildirimler",
   "wizardBackgroundTasksDescription": "Uygulama kapalıyken ödemeleri kontrol eder.",
   "wizardNotificationsDescription": "Bir ödeme geldiğinde haberdar olun.",
-  "wizardSavingPreferences": "Tercihleriniz kaydediliyor…",
-  "wizardStartingWallet": "Cüzdanınız başlatılıyor…",
   "wizardSaveFailed": "Tercihleriniz kaydedilemedi."
 }

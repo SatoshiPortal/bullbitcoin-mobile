@@ -14,7 +14,6 @@ import 'package:transactions/src/domain/usecases/broadcast_original_transaction_
 import 'package:transactions/src/domain/usecases/delete_transaction_note_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
-import 'package:transactions/src/domain/usecases/get_payjoin_receive_minimum_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_note_suggestions_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_swap_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_usecase.dart';
@@ -53,7 +52,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required this._deleteTransactionNoteUsecase,
     required this._getTransactionNoteSuggestionsUsecase,
     required this._broadcastOriginalTransactionUsecase,
-    required this._getPayjoinReceiveMinimumUsecase,
     required this._retryPayjoinProposalUsecase,
     required this._retrySwapUsecase,
   }) : super(const TransactionDetailsState());
@@ -77,7 +75,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   _getTransactionNoteSuggestionsUsecase;
   final BroadcastOriginalTransactionUsecase
   _broadcastOriginalTransactionUsecase;
-  final GetPayjoinReceiveMinimumUsecase _getPayjoinReceiveMinimumUsecase;
   final RetryPayjoinProposalUsecase _retryPayjoinProposalUsecase;
   final RetrySwapUsecase _retrySwapUsecase;
 
@@ -101,10 +98,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   int _initGeneration = 0;
   int _walletLoadGeneration = 0;
   String? _watchedSwapId;
-
-  /// Whether the receive-side Payjoin minimum was read for this cubit (see
-  /// [_loadPayjoinReceiveMinimum]).
-  bool _payjoinReceiveMinimumRead = false;
 
   bool _superseded(int generation) => isClosed || generation != _initGeneration;
 
@@ -464,10 +457,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         failure: null,
       ),
     );
-    // A Payjoin receive opened from the transaction history still needs its
-    // receive minimum to explain a below-minimum decline.
-    unawaited(_loadPayjoinReceiveMinimum(transaction.payjoin));
-
     // If this transaction belongs to a payjoin session, keep the details
     // live on payjoin events too — not just on wallet syncs. The session's
     // terminal transitions (fallback broadcast, completion on broadcast)
@@ -481,6 +470,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         payjoinId: payjoin.id,
         txId: txId,
         walletId: walletId,
+        network: payjoin.network,
       );
     }
   }
@@ -522,12 +512,13 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required String payjoinId,
     required String txId,
     required String walletId,
+    required BitcoinNetwork network,
   }) {
     if (_watchedPayjoinId == payjoinId) return;
     _watchedPayjoinId = payjoinId;
     unawaited(_payjoinSubscription?.cancel());
     _payjoinSubscription = _watchPayjoinUsecase
-        .execute(ids: [payjoinId])
+        .execute(ids: [payjoinId], network: network)
         .listen((result) async {
           // The payjoin repository's timers outlive this cubit; an event can
           // arrive after close() (see ReceiveBloc/SendCubit's identical guard).
@@ -714,13 +705,27 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   }
 
   Future<void> initByPayjoinId(String payjoinId) async {
+    // Keep manual refresh available even when the initial read fails before a
+    // network-scoped watcher can be armed.
+    _reload ??= () => initByPayjoinId(payjoinId);
     // Cancel any prior subscription (a re-entry, or one armed by the
     //  by-wallet-tx path) before replacing it — otherwise the old listener
     //  leaks and keeps firing duplicate _loadDetailsByPayjoinId runs.
     _watchedPayjoinId = null;
     await _payjoinSubscription?.cancel();
+    final initial = await _getPayjoinByIdUsecase.execute(payjoinId);
+    final PayjoinSession initialPayjoin;
+    switch (initial) {
+      case Ok(:final value):
+        initialPayjoin = value;
+      case Err(:final failure):
+        if (isClosed) return;
+        emit(state.copyWith(failure: failure));
+        return;
+    }
+    if (isClosed) return;
     _payjoinSubscription = _watchPayjoinUsecase
-        .execute(ids: [payjoinId])
+        .execute(ids: [payjoinId], network: initialPayjoin.network)
         .listen((result) {
           if (isClosed) return;
           switch (result) {
@@ -731,29 +736,17 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
           }
         });
 
-    // Load the initial details of the payjoin.
+    // Read the render state after arming the watcher, as before network
+    // scoping: the prefetch above selects the filter, not the state to render.
     await _loadDetailsByPayjoinId(payjoinId);
-
-    _reload ??= () => _loadDetailsByPayjoinId(payjoinId);
   }
 
-  /// Reads the receive-side Payjoin minimum the first time a receiver session
-  /// is on screen. The details explain a below-minimum decline with it; one
-  /// read per cubit is enough, since the threshold cannot change what an
-  /// already-resolved session means.
-  Future<void> _loadPayjoinReceiveMinimum(PayjoinSession? payjoin) async {
-    if (_payjoinReceiveMinimumRead || payjoin is! PayjoinReceiverSession) {
-      return;
-    }
-    _payjoinReceiveMinimumRead = true;
-    final minimum = await _getPayjoinReceiveMinimumUsecase.execute();
-    if (isClosed || minimum == null) return;
-    emit(state.copyWith(payjoinReceiveMinimumSat: minimum));
-  }
-
-  Future<void> initByPayjoinTxId(String txId) async {
-    _reload ??= () => initByPayjoinTxId(txId);
-    switch (await _getPayjoinByTxIdUsecase.execute(txId)) {
+  Future<void> initByPayjoinTxId(
+    String txId, {
+    required String walletId,
+  }) async {
+    _reload ??= () => initByPayjoinTxId(txId, walletId: walletId);
+    switch (await _getPayjoinByTxIdUsecase.execute(txId, walletId: walletId)) {
       case Ok(:final value):
         await initByPayjoinId(value.id);
         return;
@@ -790,8 +783,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         failure: null,
       ),
     );
-    unawaited(_loadPayjoinReceiveMinimum(payjoin));
-
     var wallet = state.wallet;
     if (wallet == null) {
       switch (await _getTransactionWalletUsecase.execute(payjoin.walletId)) {

@@ -12,7 +12,7 @@ class ReceiveWithPayjoinUsecase {
   @useResult
   Future<Result<PayjoinReceiverSession, ReceiveFailure>> execute({
     required String walletId,
-    BitcoinNetwork network = BitcoinNetwork.mainnet,
+    required BitcoinNetwork network,
     required String address,
     int? expireAfterSec,
     int? amountSat,

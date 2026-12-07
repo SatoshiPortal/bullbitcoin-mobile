@@ -7,13 +7,13 @@ import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
-import 'package:sync/src/data/write/spend/native_spend.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
 
 import '../support/connections.dart';
 import '../support/funding_reservations.dart';
+import '../support/native_spend_fixture.dart';
 import '../support/regtest_wallet.dart';
 
 // The prototype's protocol on the real BDK builder: abandoned previews and
@@ -23,134 +23,6 @@ import '../support/regtest_wallet.dart';
 
 /// BIP173's regtest P2WPKH vector, outside the test wallet.
 const _recipient = 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080';
-
-/// The SDK sessions, with the signature check of the original answered
-/// valid: its verifier lives in the Rust library unit tests do not build.
-final class _Sessions implements NativeSpendSessions {
-  final SdkSpendSessions _sdk;
-  _Sessions(String root) : _sdk = SdkSpendSessions(root);
-
-  @override
-  Future<NativeBitcoinSpend> bitcoin(
-    BitcoinWalletDescriptor descriptor,
-  ) async => _Verified(await _sdk.bitcoin(descriptor));
-
-  @override
-  Future<NativeLiquidSpend> liquid(LiquidWalletDescriptor descriptor) =>
-      _sdk.liquid(descriptor);
-
-  @override
-  List<Outpoint> psetInputs(String pset) => _sdk.psetInputs(pset);
-
-  @override
-  Future<Result<LiquidNetwork, SyncFailure>> liquidAddressNetwork(
-    String address,
-  ) => _sdk.liquidAddressNetwork(address);
-}
-
-final class _Verified implements NativeBitcoinSpend {
-  final NativeBitcoinSpend _native;
-  _Verified(this._native);
-
-  @override
-  Future<SignatureCheck> originalSignatures(String txid) async =>
-      _native.transactionInputs(txid) == null
-      ? SignatureCheck.unverifiable
-      : SignatureCheck.valid;
-
-  @override
-  Set<Outpoint> unspent() => _native.unspent();
-  @override
-  List<Outpoint>? transactionInputs(String txid) =>
-      _native.transactionInputs(txid);
-  @override
-  BuiltTransaction build(BitcoinSpendRequest request, Set<Outpoint> excluded) =>
-      _native.build(request, excluded);
-  @override
-  BuiltTransaction bumpFee(String txid, SpendFeeRate fee) =>
-      _native.bumpFee(txid, fee);
-  @override
-  bool paysAsRequested(String psbt, BitcoinSpendRequest request) =>
-      _native.paysAsRequested(psbt, request);
-  @override
-  bool keepsPayees(String psbt, String txid) => _native.keepsPayees(psbt, txid);
-  @override
-  String annotate(String psbt) => _native.annotate(psbt);
-  @override
-  bool persist() => _native.persist();
-  @override
-  void close() => _native.close();
-}
-
-final class _NoReservations implements InputReservationPort {
-  @override
-  Future<Result<List<InputReservation>, SyncFailure>> reservations() async =>
-      const Ok([]);
-}
-
-/// A transaction paying [amounts] to [scripts], from an unknown outpoint.
-bdk.Transaction _funding(List<Uint8List> scripts, List<int> amounts) {
-  final bytes = BytesBuilder()
-    ..add([2, 0, 0, 0, 1])
-    ..add(List.filled(32, 0x11))
-    ..add([0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, scripts.length]);
-  for (var index = 0; index < scripts.length; index++) {
-    final value = ByteData(8)..setUint64(0, amounts[index], Endian.little);
-    bytes
-      ..add(value.buffer.asUint8List())
-      ..add([scripts[index].length])
-      ..add(scripts[index]);
-  }
-  bytes.add([0, 0, 0, 0]);
-  return bdk.Transaction(transactionBytes: bytes.toBytes());
-}
-
-/// Signs [psbt] with the published vector's keys, in memory.
-String _sign(String psbt) {
-  final mnemonic = bdk.Mnemonic.fromString(
-    mnemonic:
-        'abandon abandon abandon abandon abandon abandon abandon abandon '
-        'abandon abandon abandon about',
-  );
-  final secret = bdk.DescriptorSecretKey(
-    networkKind: bdk.NetworkKind.test,
-    mnemonic: mnemonic,
-    password: null,
-  );
-  bdk.Descriptor derive(bdk.KeychainKind keychain) => bdk.Descriptor.newBip84(
-    secretKey: secret,
-    keychainKind: keychain,
-    networkKind: bdk.NetworkKind.test,
-  );
-  final persister = bdk.Persister.newInMemory();
-  final wallet = bdk.Wallet(
-    descriptor: derive(bdk.KeychainKind.external_),
-    changeDescriptor: derive(bdk.KeychainKind.internal),
-    network: bdk.Network.regtest,
-    persister: persister,
-    lookahead: 25,
-  );
-  final parsed = bdk.Psbt(psbtBase64: psbt);
-  try {
-    wallet.sign(
-      psbt: parsed,
-      signOptions: bdk.SignOptions(
-        trustWitnessUtxo: true,
-        allowAllSighashes: false,
-        tryFinalize: true,
-        signWithTapInternalKey: false,
-        allowGrinding: true,
-      ),
-    );
-    return parsed.serialize();
-  } finally {
-    parsed.dispose();
-    wallet.dispose();
-    persister.dispose();
-    secret.dispose();
-    mnemonic.dispose();
-  }
-}
 
 void main() {
   late Directory dir;
@@ -210,10 +82,10 @@ void main() {
       catalog: SingleWalletCatalog(descriptor),
       reservedAddresses: NoReservedAddresses(),
       freezes: MemoryFreezeStore(),
-      inputReservations: _NoReservations(),
+      inputReservations: NoInputReservations(),
       fundingReservations: funding,
       connections: FixtureConnections(const []),
-      spendSessions: _Sessions(dir.path),
+      spendSessions: VerifiedSpendSessions(dir.path),
       spendTransport: (transaction, network) async {
         sent.add(transaction);
         return switch (transaction) {
@@ -237,7 +109,7 @@ void main() {
       wallet.applyUnconfirmedTxs(
         unconfirmedTxs: [
           bdk.UnconfirmedTx(
-            tx: _funding(scripts, [1000000, 400000]),
+            tx: fundingTransaction(scripts, [1000000, 400000]),
             lastSeen: 1,
           ),
         ],
@@ -264,7 +136,7 @@ void main() {
         catalog: SingleWalletCatalog(descriptor),
         reservedAddresses: NoReservedAddresses(),
         freezes: MemoryFreezeStore(),
-        inputReservations: _NoReservations(),
+        inputReservations: NoInputReservations(),
         fundingReservations: funding,
         connections: FixtureConnections(const []),
       );
@@ -297,7 +169,7 @@ void main() {
         parsed.dispose();
       }
       expect(funding.encoded, spend.encoded);
-      final signed = _sign(spend.encoded);
+      final signed = signWithVector(spend.encoded);
       expect(
         decodeBitcoinPsbt(signed).txid,
         decodeBitcoinPsbt(spend.encoded).txid,
@@ -346,7 +218,7 @@ void main() {
       await stores.spend.build(key, await generation(), request),
     );
     expect(changeScript(spend), first);
-    final signed = _sign(spend.encoded);
+    final signed = signWithVector(spend.encoded);
     final receipt = ok(
       await stores.spend.broadcast(spend.signed(SignedPsbt(signed))),
     );

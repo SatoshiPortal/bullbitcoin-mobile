@@ -43,6 +43,8 @@ import 'package:screen_privacy/screen_privacy.dart';
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
+import 'support/inventory.dart';
+
 void main() {
   final context = VaultContext(
     fingerprint: Fingerprint('73c5da0a'),
@@ -61,8 +63,9 @@ void main() {
 
   setUp(() async {
     FakeSecureStoragePlatform().install();
+    final fixture = await VaultInventoryFixture.open();
     final secrets = custody.Secrets(
-      authority: unlockedSessionAuthority(),
+      authority: fixture.authority,
       scratchDirectory: () async => '.',
     );
     // Published BIP39 test vector.
@@ -72,7 +75,8 @@ void main() {
         language: custody.Language.english,
       ),
     );
-    vaults = SecretsVaultRepository(secrets);
+    await fixture.add(context.fingerprint);
+    vaults = SecretsVaultRepository(secrets, fixture.inventory);
     wallets = _Wallets(context);
     files = _Files();
     server = _Server();
@@ -539,6 +543,7 @@ final class _Sessions implements KeyServerSessionRepository {
   @override
   Future<Result<KeyServerRepository, RecoverBullFailure>> open(
     Uri server, {
+    BitcoinNetwork? network,
     bool restartEmbedded = false,
     bool viaSnowflake = false,
   }) async {

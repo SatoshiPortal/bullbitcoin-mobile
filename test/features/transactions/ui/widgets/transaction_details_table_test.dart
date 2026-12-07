@@ -1,7 +1,7 @@
 import '../../support/transaction_ui_actions.dart';
 
 import 'package:preferences/preferences.dart' show Environment, SettingsEntity;
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:primitives/primitives.dart' show BitcoinUnit, LiquidNetwork;
 import 'package:bull_ui/app_theme.dart';
 import 'package:settings/testing.dart';
 import 'package:settings/settings.dart';
@@ -106,7 +106,7 @@ void main() {
 OrderSwapRecord _orderSwap() => OrderSwapRecord(
   localId: 'local-1',
   purpose: OrderSwapPurpose.receiveLightning,
-  environment: OrderSwapEnvironment.testnet,
+  network: LiquidNetwork.testnet,
   inNetwork: OrderSwapNetwork.lightning,
   outNetwork: OrderSwapNetwork.liquid,
   isInAmountFixed: true,

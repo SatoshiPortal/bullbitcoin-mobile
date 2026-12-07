@@ -137,7 +137,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:bull_recoverbull/migration.dart';
 final cutover = RecoverBullCutover.withTestExecutor(
-  file: File('owner'), standalone: File('source'), regtest: false,
+  file: File('owner'), standalone: File('source'),
   executor: NativeDatabase.memory,
 );
 ''');
@@ -257,6 +257,34 @@ Object sync(lwk.Wallet wallet) => wallet.sync_;
       );
     }
   });
+
+  test(
+    'outpoint locks are reserved for user freezes in the store datasource',
+    () async {
+      const source = '''
+import 'package:rust_bindings/bdk.dart' as bdk;
+void freeze(bdk.Wallet wallet, bdk.OutPoint outpoint) {
+  wallet.lockOutpoint(outpoint: outpoint);
+  wallet.unlockOutpoint(outpoint: outpoint);
+}
+Object tearOff(bdk.WalletInterface wallet) => wallet.lockOutpoint;
+''';
+      for (final path in [
+        'packages/sync/lib/src/data/write/spend/native_spend.dart',
+        'packages/sync/lib/src/data/write/writer_session.dart',
+        'packages/sync/lib/src/data/read/other.dart',
+        'packages/sync/lib/sync.dart',
+      ]) {
+        final violations = await inspect('locks', source, path: path);
+        expect(violations, contains(contains('lockOutpoint is reserved')));
+        expect(violations, contains(contains('unlockOutpoint is reserved')));
+      }
+      expect(
+        await inspect('datasource', source, path: freezeLockDatasource),
+        isEmpty,
+      );
+    },
+  );
 
   test('native file deletion and its sync variant are rejected', () async {
     final violations = await inspect('delete', '''

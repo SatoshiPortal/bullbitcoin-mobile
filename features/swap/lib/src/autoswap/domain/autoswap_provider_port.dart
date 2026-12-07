@@ -4,5 +4,8 @@ import 'package:meta/meta.dart';
 
 abstract interface class AutoswapProviderPort {
   @useResult
-  Future<Result<String, AutoswapFailure>> execute(AutoSwap settings);
+  Future<Result<String, AutoswapFailure>> execute(
+    AutoSwap settings, {
+    required LiquidNetwork network,
+  });
 }

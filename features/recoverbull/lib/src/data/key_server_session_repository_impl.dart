@@ -18,10 +18,11 @@ final class KeyServerSessionRepositoryImpl
   @override
   Future<Result<KeyServerRepository, RecoverBullFailure>> open(
     Uri server, {
+    BitcoinNetwork? network,
     bool restartEmbedded = false,
     bool viaSnowflake = false,
   }) async {
-    if (!isValidRecoverBullServerUrl(server)) {
+    if (!isValidRecoverBullServerUrl(server, network: network)) {
       return const Err(VaultInvalidFailure());
     }
     final result = await _routes.open(

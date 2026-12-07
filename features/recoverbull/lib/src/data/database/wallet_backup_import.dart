@@ -54,11 +54,14 @@ Future<Result<bool, LegacyImportFailure>> hasWalletBackupReceipt({
 
 /// The shared runtime admission keeps the legacy family alive while this
 /// synchronous read takes a snapshot of the retired wallet columns.
+///
+/// Every published `wallet_metadatas` row is imported once, whatever its
+/// network: one owner holds them all, and a seed is the same seed on every
+/// network.
 Future<void> importLegacyWalletBackupUsages(
   RecoverBullDatabase database,
-  LegacySource legacy, {
-  required bool regtest,
-}) => _importOnce(database, () {
+  LegacySource legacy,
+) => _importOnce(database, () {
   if (legacy.schemaVersion != splitV1SourceSchemaVersion) {
     throw const _BackupImportMismatch();
   }
@@ -71,17 +74,13 @@ Future<void> importLegacyWalletBackupUsages(
     if (source.userVersion != legacy.schemaVersion) {
       throw const _BackupImportMismatch();
     }
-    final rows = source.select(
-      '''
+    final rows = source.select('''
       SELECT id, CASE WHEN signer = 'local' THEN master_fingerprint END,
              is_encrypted_vault_tested, is_physical_backup_tested,
              latest_encrypted_backup, latest_physical_backup
       FROM wallet_metadatas
-      WHERE (network IN ('bitcoinRegtest', 'liquidRegtest')) = ?
       ORDER BY id
-    ''',
-      [regtest ? 1 : 0],
-    );
+    ''');
     return [
       for (final row in rows)
         switch (row.values.toList()) {

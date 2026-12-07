@@ -292,7 +292,7 @@ void main() {
         keyIndex: 0,
         type: SwapType.liquidToBitcoin,
         status: SwapStatus.completed,
-        environment: Environment.mainnet,
+        network: LiquidNetwork.mainnet,
         creationTime: DateTime(2026, 7),
         sendWalletId: 'w-liquid',
         paymentAddress: 'lq1lockup',
@@ -343,6 +343,46 @@ void main() {
       expect((result as Ok).value, same(stored));
       verify(() => watcher.ensureRunning()).called(1);
       verify(() => watcher.processSwap(rescued)).called(1);
+    });
+
+    test('the amount seen on chain reaches the resolver', () async {
+      final rescued = _MockChainSwap();
+      when(() => rescued.id).thenReturn('r1');
+      final restored = _restored('r1');
+      when(
+        () => resolver.rescue(
+          restored,
+          walletId: 'w-liquid',
+          confirmedLockupSat: 123,
+        ),
+      ).thenAnswer((_) async => Ok(rescued));
+      when(() => store.get('r1')).thenAnswer((_) async => Ok(rescued));
+
+      await RescueSwapUsecase(resolver, store, watcher).execute(
+        restored: restored,
+        selectedWalletId: 'w-liquid',
+        confirmedLockupSat: 123,
+      );
+
+      verify(
+        () => resolver.rescue(
+          restored,
+          walletId: 'w-liquid',
+          confirmedLockupSat: 123,
+        ),
+      ).called(1);
+    });
+
+    test('the lockup amounts are read from the resolver', () async {
+      final restored = _restored('r1');
+      const amounts = RescueLockupAmounts(providerLockupSat: 990);
+      when(() => resolver.rescueLockupAmounts(restored))
+          .thenAnswer((_) async => const Ok(amounts));
+
+      final result = await GetRescueLockupAmountsUsecase(resolver)
+          .execute(restored);
+
+      expect((result as Ok).value, same(amounts));
     });
 
     test('a refused rescue drives nothing', () async {

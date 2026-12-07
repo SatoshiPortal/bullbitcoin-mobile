@@ -6,7 +6,7 @@ What the package promises, how it is built and how to audit it. The [README](../
 
 **The lifecycle and secret handles carry no key material.** `Secrets` creates, imports, fetches, lists and deletes stored secrets. `Secret` holds a fingerprint, a metadata snapshot and access to operations on that entry. Each operation reads its material when needed; a handle is not a cached seed and does not guarantee future storage access.
 
-The grouped interface is the only public spelling: `secret.derive.xpub`, `secret.derive.descriptors.bitcoin`, `secret.sign.psbt`, `secret.backup.recoverbull`, `secret.verify.mnemonic` and `secret.widgets.mnemonicView`. Extension types forward directly to internal implementation methods on `Secret`. Those flat methods remain together for audit, but their `@internal` annotations exclude them from the consumer API. The forwarding invariant prevents the groups from implementing additional behavior or handling material themselves.
+The grouped interface includes `secret.derive.xpub`, `secret.derive.descriptors.bitcoin`, `secret.sign.psbt`, `secret.verify.mnemonic` and `secret.widgets.mnemonicView`. Extension types forward directly to internal implementation methods on `Secret`. Those flat methods remain together for audit, but their `@internal` annotations exclude them from the consumer API. The forwarding invariant prevents the groups from implementing additional behavior or handling material themselves. RecoverBull vault creation is bound to the inventory instead.
 
 `secrets.preview` is the one operation on words that are not stored. `bitcoinDescriptors` derives one seed from the candidate words in their own BIP39 language and with their passphrase, off the keystore and in a separate isolate, and returns only the public descriptors of each requested script type; it creates no handle, because a handle that held unstored words would be the cached material handles never are. The isolate zeroes the seed buffer before returning; copies inside bip32_keys, bdk and the master xprv string are immutable or library-internal, so their erasure cannot be guaranteed. The material it builds is seed-only, so no word-based library can run on it. The descriptors equal those of an import of the same words in the same language, since `import` and `contains` take the same `language` parameter. The wallet package scans with those descriptors before import and never receives the words.
 
@@ -54,7 +54,7 @@ Every new RecoverBull vault records its wordlist in the reserved `mnemonicLangua
 
 ## Recovery
 
-`secret.backup.recoverbull(metadata:)` returns `({EncryptedVault vault, VaultKey key})`. The vault exposes its encoded document through `json`; its derivation path is read from that document, never supplied as a second source of truth. It never contains the key. Both values redact their default string representation; their record does too. Keep the recovery key apart from the vault.
+`inventory.createRecoverbullBackup(secret:, metadata:)` reserves a path and returns `({EncryptedVault vault, VaultKey key})`. The vault exposes its encoded document through `json`; its derivation path is read from that document, never supplied as a second source of truth. It never contains the key. Both values redact their default string representation; their record does too. Keep the recovery key apart from the vault.
 
 `secrets.recoverbull.restore(vault:, key:)` decrypts and stores the words in the language the vault records internally, returning a `Secret` and the caller's metadata. Unlike direct import, restoration is idempotent when the same secret is already present; it returns the existing handle without overwriting the entry. `secrets.recoverbull.fingerprint(vault:, key:, passphrase:)` verifies the candidate against the key and returns its fingerprint without any keystore read or write. Inspection does not trust a fingerprint from metadata and never imports a temporary secret. RecoverBull presentation keeps a verification status, not a decrypted vault.
 
@@ -117,7 +117,7 @@ view key, with no spend authority. The package treats the same string as
 secret when lwk writes it to disk (§ The package owns the keystore);
 hosts should store and log it as private data.
 
-`backup.recoverbull` is not on this list, but note that its result pairs
+`inventory.createRecoverbullBackup` is not on this list, but note that its result pairs
 ciphertext with the key that opens it: hold both and you hold the
 mnemonic. Store them apart.
 

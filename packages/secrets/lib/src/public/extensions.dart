@@ -34,9 +34,6 @@ extension SecretExtension on Secret {
   /// Signatures.
   SecretSigning get sign => SecretSigning._(this);
 
-  /// Sealed backups. Produces ciphertext, never plaintext.
-  SecretBackup get backup => SecretBackup._(this);
-
   /// Compares user input without revealing the stored words or seed.
   SecretVerification get verify => SecretVerification._(this);
 
@@ -170,17 +167,17 @@ extension type const SecretVerification._(Secret _secret) {
       _secret.verifySeed(hex);
 }
 
-/// Sealed backups of this secret.
-extension type const SecretBackup._(Secret _secret) {
-  /// Seals words into a RecoverBull vault. Its key derivation honours the passphrase; the payload does not include it. Keep the returned key apart from the vault. See [Secret.backupRecoverbull].
-  @useResult
-  Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
-  recoverbull({Map<String, dynamic> metadata = const {}}) =>
-      _secret.backupRecoverbull(metadata: metadata);
-}
-
 /// The Silent Payments account, opened inside the package.
 extension type const SecretSilentPayments._(Secret _secret) {
+  /// Derives the public BIP352 account-0 address without opening or writing an account.
+  ///
+  /// Uses the full BIP39 seed, including its passphrase. The temporary Dart seed
+  /// is wiped after use; copies in the bridge and native code cannot be guaranteed erased.
+  @useResult
+  Future<Result<String, SecretFailure>> publicAddress({
+    required SpNetwork network,
+  }) => _secret.silentPaymentsPublicAddress(network: network);
+
   /// Opens the bwk account, which scans and signs while it lives. See [Secret.silentPaymentsAccount].
   @useResult
   Future<Result<SpAccount, SecretFailure>> account({

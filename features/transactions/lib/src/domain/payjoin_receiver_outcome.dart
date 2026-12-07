@@ -11,11 +11,6 @@ enum PayjoinReceiverOutcome {
   /// Nothing to explain: the Payjoin completed, or is still under way.
   none,
 
-  /// The engine declined the payment because it was below the configured
-  /// receive minimum, before any negotiation: the original was broadcast as a
-  /// regular transaction.
-  belowMinimum,
-
   /// No Payjoin completed and the original was broadcast instead, so the
   /// payment landed as a regular transaction.
   receivedWithoutPayjoin,
@@ -30,29 +25,16 @@ enum PayjoinReceiverOutcome {
 }
 
 /// The outcome to explain for a Payjoin receiver, from the status the details
-/// display (see `Transaction.displayPayjoinStatus`) and the current receive
-/// minimum.
-///
-/// [minimumAmountSat] is the stored receive policy minimum; a decline below it
-/// is the only way a receiver session aborts without a proposal. When the
-/// minimum is unknown ([minimumAmountSat] is null), the explanation falls back
-/// to the generic one rather than guessing that a payment was below it.
+/// display (see `Transaction.displayPayjoinStatus`). The current receive
+/// policy does not prove why a past session aborted.
 PayjoinReceiverOutcome payjoinReceiverOutcome(
   PayjoinReceiverSession payjoin, {
   required PayjoinStatus displayStatus,
-  required int? minimumAmountSat,
   required DateTime now,
 }) {
   switch (displayStatus) {
     case PayjoinStatus.aborted:
-      final amountSat = payjoin.amountSat;
-      final belowMinimum =
-          amountSat != null &&
-          minimumAmountSat != null &&
-          amountSat < minimumAmountSat;
-      return belowMinimum
-          ? PayjoinReceiverOutcome.belowMinimum
-          : PayjoinReceiverOutcome.receivedWithoutPayjoin;
+      return PayjoinReceiverOutcome.receivedWithoutPayjoin;
     case PayjoinStatus.expired:
       return payjoin.canManuallyBroadcastOriginalAt(now)
           ? PayjoinReceiverOutcome.expired

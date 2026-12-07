@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:spend/legacy_exceptions.dart';
 import 'package:send/src/payment/domain/usecases/read_send_recipient_amount_usecase.dart';
 import 'package:send/src/payment/domain/usecases/verify_chain_swap_amount_send_usecase.dart';
@@ -13,7 +14,7 @@ final _lnSend = Swap.lnSend(
   keyIndex: 0,
   type: SwapType.bitcoinToLightning,
   status: SwapStatus.pending,
-  environment: Environment.mainnet,
+  network: BitcoinNetwork.mainnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'w',
   invoice: 'lnbc1',
@@ -74,7 +75,7 @@ void main() {
       keyIndex: 0,
       type: SwapType.lightningToBitcoin,
       status: SwapStatus.pending,
-      environment: Environment.mainnet,
+      network: BitcoinNetwork.mainnet,
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'w',
       invoice: 'lnbc1',

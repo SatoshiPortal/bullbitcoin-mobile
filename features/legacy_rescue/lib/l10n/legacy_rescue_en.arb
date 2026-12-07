@@ -113,5 +113,29 @@
   "rescuePassphraseWarning": "A passphrase is also required to restore this wallet. The words alone are not enough.",
   "@rescuePassphraseWarning": {
     "description": "Caveat shown when a revealed recovery phrase also needs a passphrase; never displays the passphrase value"
+  },
+  "rescueRetry": "Try again",
+  "@rescueRetry": {
+    "description": "Reads the previous install's storage again after a failed attempt"
+  },
+  "rescueUnavailableTitle": "Your wallets could not be read",
+  "@rescueUnavailableTitle": {
+    "description": "Warning title when reading the previous install's storage failed and can be retried"
+  },
+  "rescueUnavailableMessage": "Try again. If this keeps happening, contact support. Do not uninstall the app, erase its data or reset your phone.",
+  "@rescueUnavailableMessage": {
+    "description": "Warning body when reading the previous install's storage failed and can be retried"
+  },
+  "rescueReinstallTitle": "Reinstall the app to continue",
+  "@rescueReinstallTitle": {
+    "description": "Title of the final step shown once every recovery phrase has been displayed"
+  },
+  "rescueReinstallMessage": "This version cannot open the wallets saved by your previous version. Check that every recovery phrase above is written down correctly. Then uninstall the app, install it again and restore each wallet from its recovery phrase.",
+  "@rescueReinstallMessage": {
+    "description": "Body of the final step shown once every recovery phrase has been displayed"
+  },
+  "rescueUnreadableWallet": "The recovery phrase of this wallet could not be read.",
+  "@rescueUnreadableWallet": {
+    "description": "Shown on the card of a wallet whose stored recovery phrase this version could not open"
   }
 }

@@ -85,7 +85,7 @@ void main() {
           'unexpected failure ${failure.runtimeType}',
         ),
       };
-      return (seeds.single, rescue);
+      return (seeds.seeds.single, rescue);
     });
     if (rescued == null) fail('the rescue returned no seed');
     return rescued;

@@ -50,6 +50,10 @@ final class _ScopedRepository {
   }) => _inner.useMnemonic(info, body, scope: _scope, discard: discard);
 }
 
+@internal
+bool secretBelongsToSession(Secret secret, SessionAuthority authority) =>
+    authority.isCurrent(secret._repository._scope.token);
+
 /// A stored secret, and everything that can be done with it.
 ///
 /// Obtained from `Secrets` — `generate`, `import` or `fetch` — and holds no key material of its own: [info] describes the secret, and every operation asks the repository to run a closure on material that exists only for that call.
@@ -223,6 +227,15 @@ final class Secret extends SecretEntry {
 
   // ------------------------------------------------------- silent payments
 
+  /// Derives the public BIP352 address without opening or writing an account.
+  @internal
+  Future<Result<String, SecretFailure>> silentPaymentsPublicAddress({
+    required SpNetwork network,
+  }) => _repository.useMnemonic(
+    info,
+    (m) => SilentPayments.publicAddress(m, network: network),
+  );
+
   /// Opens this secret's Silent Payments account (BIP352, account 0) in bwk, which scans and signs for it while the returned account lives. The caller owns it and calls `dispose()` then `release()` when the session ends.
   ///
   /// The full BIP39 seed, including the stored language and passphrase, reaches bwk inside this package. The returned native account retains signing capability until disposed and released. The temporary Dart copy is wiped after the call; erasure of all bridge and native copies cannot be guaranteed.
@@ -263,18 +276,25 @@ final class Secret extends SecretEntry {
 
   /// Seals this secret into a RecoverBull vault and returns its key separately. Store the two apart: together they recover the mnemonic.
   ///
-  /// [metadata] is returned by `secrets.recoverbull.restore`; it must not contain `mnemonic` or `mnemonicLanguage` entries; `language` stays free for the caller. Each backup derives its key at a fresh random BIP85 index. No network.
+  /// [metadata] is returned by `secrets.recoverbull.restore`; it must not contain `mnemonic` or `mnemonicLanguage` entries; `language` stays free for the caller. No network.
   ///
   /// The vault contains the words and their language, without the passphrase. Its encryption key derives from the original seed, including the passphrase. Restoring a passphrase-protected wallet requires that passphrase separately.
   @internal
   Future<Result<({EncryptedVault vault, VaultKey key}), SecretFailure>>
-  backupRecoverbull({Map<String, dynamic> metadata = const {}}) async {
+  backupRecoverbull({
+    required String path,
+    Map<String, dynamic> metadata = const {},
+  }) async {
+    final match = RegExp(r"^1608'/0'/(0|[1-9][0-9]{0,9})'$").firstMatch(path);
+    final index = match == null ? null : int.tryParse(match[1] ?? '');
+    if (index == null || index >= 0x80000000) {
+      throw ArgumentError.value(path, 'path', 'invalid backup reservation');
+    }
     // The repository awaits the keystore. Freeze the validated top-level
     // fields so the caller cannot inject a reserved key before sealing ends.
     final snapshot = Map<String, dynamic>.unmodifiable(metadata);
     _requireNoReservedMetadata(snapshot);
     return _repository.useMnemonic(info, (m) {
-      final path = Backup.recoverbull.newDerivationPath();
       final key = VaultKey(
         Backup.recoverbull.backupKey(
           masterXprv: Deriver.bip85.root(m),

@@ -16,7 +16,10 @@ class Swaps extends Table {
   TextColumn get type => text()();
   TextColumn get direction => textEnum<SwapRowDirection>()();
   TextColumn get status => text()();
-  BoolColumn get isTestnet => boolean()();
+
+  /// Chain-qualified persistence identity (`NetworkPersistenceCode`), never
+  /// the environment alone: the same swap id can exist on Bitcoin and Liquid.
+  TextColumn get network => text()();
   IntColumn get keyIndex => integer()();
   IntColumn get creationTime => integer()();
   IntColumn get completionTime => integer().nullable()();
@@ -36,6 +39,7 @@ class Swaps extends Table {
   IntColumn get claimFees => integer().nullable()();
   IntColumn get refundFees => integer().nullable()();
   IntColumn get serverNetworkFees => integer().nullable()();
+  IntColumn get expectedOnchainAmount => integer().nullable()();
   BoolColumn get wasDirectPayment =>
       boolean().withDefault(const Constant(false))();
   BoolColumn get recovered => boolean().withDefault(const Constant(false))();
@@ -44,7 +48,7 @@ class Swaps extends Table {
   TextColumn get provider => text().withDefault(const Constant('boltz'))();
 
   @override
-  Set<Column> get primaryKey => {id};
+  Set<Column> get primaryKey => {network, id};
 }
 
 /// One row per completed one-shot data migration (e.g. the legacy import

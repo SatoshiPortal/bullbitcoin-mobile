@@ -11,8 +11,12 @@ sealed class OnboardingFailure extends Failure {
 
 /// The wallet-setup step (creating or recovering the default wallets)
 /// failed.
+enum OnboardingWalletSetupStage { secret, bitcoin, liquid }
+
 final class OnboardingWalletSetupFailure extends OnboardingFailure {
-  const OnboardingWalletSetupFailure();
+  final OnboardingWalletSetupStage? stage;
+
+  const OnboardingWalletSetupFailure({this.stage});
 }
 
 /// The wallet itself was recovered successfully, but marking the physical

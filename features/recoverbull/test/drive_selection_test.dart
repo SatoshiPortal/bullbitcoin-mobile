@@ -32,6 +32,7 @@ final class _Drive extends Fake implements BackupStorage {
   @override
   Future<Result<StorageSession, BackupStorageFailure>> authorize({
     required bool interactive,
+    String scope = '',
   }) async => Ok(_Session(this, StorageAccount(id: account)));
 }
 

@@ -109,7 +109,11 @@ void main() {
       getSpActiveNetworkUsecase: active,
       createSpWalletUsecase: mockCreate,
       testSpBackendUsecase: TestSpBackendUsecase(probe: probe),
-      getSpBackendDefaultsUsecase: GetSpBackendDefaultsUsecase(probe: probe),
+      // No build define decides what this test sees.
+      getSpBackendDefaultsUsecase: GetSpBackendDefaultsUsecase(
+        probe: probe,
+        resolveRegtestProfile: () => null,
+      ),
     );
   }
 

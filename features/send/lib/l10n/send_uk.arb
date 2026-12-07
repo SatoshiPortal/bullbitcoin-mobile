@@ -66,9 +66,7 @@
   "coreWalletTransactionStatusConfirmed": "Підтвердження",
   "settingsCurrencyTitle": "Ціна",
   "sendTitle": "Відправити",
-  "sendAdvancedOptions": "Додаткові параметри",
   "sendReplaceByFeeActivated": "Замініть активоване",
-  "sendSelectCoinsManually": "Виберіть монети вручну",
   "sendRecipientAddress": "Адреса одержувача",
   "sendInsufficientBalance": "Недостатній баланс",
   "sendScanBitcoinQRCode": "Сканувати будь-який Bitcoin або Lightning QR код для оплати з Bitcoin.",
@@ -85,18 +83,13 @@
   "transactionNoteHint": "Зареєструватися",
   "sendPasteAddressOrInvoice": "Введіть адресу платежу або рахунок-фактуру",
   "sendContinue": "Продовжити",
-  "sendSelectAmount": "Оберіть розмір",
-  "sendAmountRequested": "За запитом: ",
   "sendDone": "Сонце",
   "sendSelectedUtxosInsufficient": "Вибраний utxos не покриває необхідну кількість",
   "sendCustomFee": "Спеціальний Fee",
   "sendSats": "атласне",
   "sendSatsPerVB": "сати/ВБ",
   "sendEstimatedDelivery10to30Minutes": "10-30 хвилин",
-  "sendAddress": "Адреса: ",
   "sendType": "Тип: ",
-  "sendReceive": "Отримати",
-  "sendChange": "Зареєструватися",
   "sendHighFeeWarning": "Попередження про збір",
   "sendSlowPaymentWarning": "Попередження про платежі",
   "sendSlowPaymentWarningDescription": "Біткойн-повідачі запрошують підтвердження.",
@@ -140,7 +133,6 @@
     }
   },
   "sendRefundProcessed": "Опрацьовується Ваше повернення.",
-  "sendUnconfirmed": "Підтвердити",
   "sendTransferFee": "Комісія обміну",
   "sendErrorSwapCreationFailed": "В'язаний для створення застібки.",
   "sendErrorHardwareWalletCannotSwap": "Апаратні гаманці не можна використовувати для обмінів.",
@@ -152,14 +144,6 @@
     "placeholders": {
       "feePercent": {
         "type": "String"
-      }
-    }
-  },
-  "sendCoinConfirmations": "{count} підтвердження",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

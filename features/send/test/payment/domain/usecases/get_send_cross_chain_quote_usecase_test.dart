@@ -43,14 +43,11 @@ void main() {
   }
 
   for (final isTestnet in [false, true]) {
-    final environment = isTestnet
-        ? OrderSwapEnvironment.testnet
-        : OrderSwapEnvironment.mainnet;
     final network = isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet;
-    test('$environment quotes Liquid to Bitcoin as exact output', () async {
+    test('$network quotes Liquid to Bitcoin as exact output', () async {
       when(
         () => swapFacade.getQuote(
-          environment: environment,
+          network: network,
           amountSat: BigInt.from(100000),
           isInAmountFixed: false,
           inNetwork: OrderSwapNetwork.liquid,
@@ -71,7 +68,7 @@ void main() {
   test('quotes Bitcoin to Liquid as exact output', () async {
     when(
       () => swapFacade.getQuote(
-        environment: OrderSwapEnvironment.testnet,
+        network: BitcoinNetwork.testnet,
         amountSat: BigInt.from(100000),
         isInAmountFixed: false,
         inNetwork: OrderSwapNetwork.bitcoin,

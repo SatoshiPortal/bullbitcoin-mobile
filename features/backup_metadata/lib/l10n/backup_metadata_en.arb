@@ -1,71 +1,5 @@
 {
   "@@locale": "en",
-  "dataBackup": "Data backup",
-  "intro": "BULL keeps an encrypted copy of your wallet data up to date after every change, so you can get it back on a new phone.",
-  "whatIsSaved": "What is saved",
-  "labels": "Labels",
-  "labelsDescription": "Your notes on transactions, addresses and coins, and which coins are frozen.",
-  "neverRecoveryPhrase": "Your recovery phrase is not retrieved from your wallet for this copy",
-  "physicalBackup": "Keep your physical backup: without the wallet, this copy can’t be opened.",
-  "whoCanRead": "Who can read it",
-  "privacy": "Encrypted on this phone. Anyone with the wallet’s recovery phrase or its public key (xpub) can open it.",
-  "where": "Where",
-  "googleDrive": "Google Drive",
-  "iCloud": "iCloud",
-  "customLocation": "Custom location",
-  "driveDescription": "Hidden app folder of your Google account",
-  "iCloudDescription": "Your iCloud Drive, in BULL’s folder",
-  "folderDescription": "A folder you choose: phone, SD card, USB drive or another app",
-  "continueAction": "Continue",
-  "walletsTitle": "Wallets to back up",
-  "walletsIntro": "One encrypted file per recovery phrase. Each one opens only with that wallet.",
-  "testBackup": "Test it",
-  "turnOn": "Turn on backup",
-  "unverified": "Physical backup not tested. Keep it available to recover this wallet.",
-  "publicKeyWarning": "Opens with its public key. Apps or servers that know it could read these labels.",
-  "unsupported": "This wallet is not supported.",
-  "wallets": "Wallets",
-  "upToDate": "Up to date",
-  "actionNeeded": "Action needed",
-  "backUpNow": "Back up now",
-  "destination": "Destination",
-  "restoreFromBackup": "Restore from backup",
-  "turnOff": "Turn off",
-  "turnOffTitle": "Turn off automatic backup?",
-  "turnOffMessage": "New changes will stay on this phone. To also delete existing backups created by this phone, select the option below.",
-  "alsoDelete": "Also delete the backups",
-  "cancel": "Cancel",
-  "restorePrompt": "Restore your labels?",
-  "restorePromptMessage": "If automatic data backup was on, your labels and frozen coins can come back. BULL looks for the backup of this wallet only.",
-  "lookInDrive": "Look in Google Drive",
-  "lookInICloud": "Look in iCloud",
-  "chooseFile": "Choose a backup file",
-  "notNow": "Not now",
-  "restoreLater": "You can do it later in Backup › Data backup.",
-  "restoreLabels": "Restore labels",
-  "version": "Version",
-  "changesTitle": "What changes on this phone",
-  "labelsToAdd": "Labels to add",
-  "coinsToFreeze": "Coins to freeze",
-  "alreadySame": "Already the same",
-  "different": "Different on this phone",
-  "nothingDeleted": "Nothing on this phone is deleted.",
-  "restore": "Restore",
-  "labelsRestored": "Labels restored",
-  "restorePartial": "Restore partially completed",
-  "freezePending": "{count, plural, one{1 coin has not been discovered yet.} other{{count} coins have not been discovered yet.}}",
-  "freezeFailed": "{count, plural, one{1 coin could not be frozen.} other{{count} coins could not be frozen.}}",
-  "retryFreezes": "Retry freezing coins",
-  "done": "Done",
-  "enableAfterRestore": "Turn on automatic backup",
-  "failureNotReady": "Open BULL and try again after it finishes starting.",
-  "failureStalePlan": "Your labels changed. Review the backup again before restoring.",
-  "failureTooLarge": "This backup is too large.",
-  "failureScopeChanged": "This view changed while the backup was running. Nothing was saved or restored.",
-  "failureIncompatible": "This backup does not match the data on this phone. Nothing was changed for that part.",
-  "defaultBitcoinWallet": "Default Bitcoin wallet",
-  "unnamedWallet": "Unnamed wallet",
-  "failureAccountChanged": "The account behind this backup changed. Choose it again to continue; nothing was sent.",
   "restoreSecretsFailed": "Your wallet details and BIP85 list could not be restored.",
   "restoreRegistryRefused": "The BIP85 list in this backup does not match the one on this phone, so it was not restored.",
   "restoreLabelsFailed": "Your labels and frozen coins could not be restored.",
@@ -86,27 +20,6 @@
       }
     }
   },
-  "confirmTitle": "Confirm your backup",
-  "confirmMessage": "BULL will save an encrypted copy of the data of these wallets to {provider}.",
-  "@confirmMessage": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "confirmAccount": "Account: {account}",
-  "@confirmAccount": {
-    "placeholders": {
-      "account": {
-        "type": "String"
-      }
-    }
-  },
-  "unknownAccount": "unknown",
-  "confirmAction": "Confirm and back up",
-  "statusOn": "On · no backup yet",
-  "excludedRecords": "{count, plural, one{1 text field resembled secret material and was filtered when preparing the backup.} other{{count} text fields resembled secret material and were filtered when preparing the backup.}} An ordinary note can resemble a recovery phrase. If appropriate, edit the local text before the next backup.",
   "restoreFilteredFields": "{count, plural, one{1 text field resembled secret material and was filtered when reading this archive.} other{{count} text fields resembled secret material and were filtered when reading this archive.}} An ordinary note can resemble a recovery phrase. This count does not include fields omitted before the archive was created.",
   "@restoreFilteredFields": {
     "placeholders": {
@@ -115,6 +28,7 @@
       }
     }
   },
+  "excludedRecords": "{count, plural, one{1 text field resembled secret material and was filtered when preparing the backup.} other{{count} text fields resembled secret material and were filtered when preparing the backup.}} An ordinary note can resemble a recovery phrase. If appropriate, edit the local text before the next backup.",
   "@excludedRecords": {
     "placeholders": {
       "count": {
@@ -122,82 +36,31 @@
       }
     }
   },
-  "failureUnexpected": "Something went wrong. Please try again.",
-  "privacyProvider": "{provider} can’t open it without those credentials.",
-  "@privacyProvider": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "backUpWallet": "Back up {wallet}",
-  "@backUpWallet": {
-    "placeholders": {
-      "wallet": {
-        "type": "String"
-      }
-    }
-  },
-  "unattributedLabels": "{count, plural, one{1 label without a wallet is not backed up.} other{{count} labels without a wallet are not backed up.}}",
-  "@unattributedLabels": {
+  "labelsRejected": "{count, plural, one{1 label could not be restored.} other{{count} labels could not be restored.}}",
+  "@labelsRejected": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "changesWaiting": "{count, plural, one{1 change waiting} other{{count} changes waiting}}",
-  "@changesWaiting": {
+  "freezePending": "{count, plural, one{1 coin has not been discovered yet.} other{{count} coins have not been discovered yet.}}",
+  "@freezePending": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "reconnect": "Reconnect {provider}",
-  "@reconnect": {
+  "freezeFailed": "{count, plural, one{1 coin could not be frozen.} other{{count} coins could not be frozen.}}",
+  "@freezeFailed": {
     "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "walletCount": "{selected} of {total}",
-  "@walletCount": {
-    "placeholders": {
-      "selected": {
-        "type": "int"
-      },
-      "total": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "foundIn": "Found in {provider}",
-  "@foundIn": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "keepLabel": "Keep « {label} »",
-  "@keepLabel": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "useBackupLabel": "Use backup « {label} »",
-  "@useBackupLabel": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
+  "retryFreezes": "Retry freezing coins",
   "restoredAmounts": "{labels, plural, one{1 label} other{{labels} labels}} · {coins, plural, one{1 coin frozen} other{{coins} coins frozen}}",
   "@restoredAmounts": {
     "placeholders": {
@@ -220,108 +83,379 @@
       }
     }
   },
-  "labelsRejected": "{count, plural, one{1 label could not be restored.} other{{count} labels could not be restored.}}",
-  "@labelsRejected": {
+  "failureNotReady": "Open BULL and try again after it finishes starting.",
+  "failureStalePlan": "Your labels changed. Review the backup again before restoring.",
+  "failureTooLarge": "This backup is too large.",
+  "failureScopeChanged": "This view changed while the backup was running. Nothing was saved or restored.",
+  "failureIncompatible": "This backup does not match the data on this phone. Nothing was changed for that part.",
+  "failureAccountChanged": "The account behind this backup changed. Choose it again to continue; nothing was sent.",
+  "failureUnexpected": "Something went wrong. Please try again.",
+  "defaultBitcoinWallet": "Default Bitcoin wallet",
+  "unnamedWallet": "Unnamed wallet",
+  "unattributedLabels": "{count, plural, one{1 label without a wallet is not backed up.} other{{count} labels without a wallet are not backed up.}}",
+  "@unattributedLabels": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "differencesResolved": "{count, plural, one{1 difference resolved as you chose.} other{{count} differences resolved as you chose.}}",
-  "@differencesResolved": {
+  "backUpWallet": "Back up {wallet}",
+  "@backUpWallet": {
     "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@freezePending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@freezeFailed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "handedTo": "Handed to {provider} {when}",
-  "@handedTo": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      },
-      "when": {
+      "wallet": {
         "type": "String"
       }
     }
   },
-  "pendingStatus": "Saved as soon as the phone is online. Last backup {when}.",
-  "@pendingStatus": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "reconnectStatus": "BULL can’t reach {provider} anymore. {count, plural, one{1 change is kept} other{{count} changes are kept}} on this phone until you reconnect.",
-  "@reconnectStatus": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "labelCount": "{count, plural, one{1 label} other{{count} labels}}",
-  "@labelCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "previousVersionKept": "{labels} · previous version kept",
-  "@previousVersionKept": {
-    "placeholders": {
-      "labels": {
-        "type": "String"
-      }
-    }
-  },
-  "latestVersion": "Latest · {date}",
-  "@latestVersion": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "previousVersion": "Previous · {date}",
-  "@previousVersion": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "sameRecoveryPhrase": "Same recovery phrase",
-  "importedPhrase": "Imported phrase",
-  "watchOnly": "Watch-only",
+  "unsupported": "This wallet is not supported.",
+  "googleDrive": "Google Drive",
+  "iCloud": "iCloud",
+  "customLocation": "Custom location",
+  "iCloudDescription": "Your iCloud Drive, in BULL’s folder",
+  "done": "Done",
+  "cancel": "Cancel",
+  "continueAction": "Continue",
+  "restore": "Restore",
+  "restorePrompt": "Restore your labels?",
+  "restorePromptMessage": "If automatic data backup was on, your labels and frozen coins can come back. BULL looks for the backup of this wallet only.",
+  "lookInDrive": "Look in Google Drive",
+  "lookInICloud": "Look in iCloud",
+  "chooseFile": "Choose a backup file",
+  "notNow": "Not now",
+  "restoreLater": "You can do it later in Backup › Data backup.",
   "off": "Off",
-  "recentStatus": "Up to date · {when}",
-  "@recentStatus": {
+  "backUpNow": "Back up now",
+  "turnOff": "Turn off",
+  "restoreFromBackup": "Restore from backup",
+  "metadataBackup": "Metadata backup",
+  "metadataBackupBar": "Metadata backup",
+  "whatIsSaved": "What is saved",
+  "labels": "Labels",
+  "labelsDescription": "Notes on transactions, addresses and coins, and which coins are frozen",
+  "walletNames": "Wallet names",
+  "derivedAccounts": "Derived accounts",
+  "neverSaved": "Never saved",
+  "recoveryPhrase": "Recovery phrase",
+  "keepPhysicalBackup": "Keep your physical backup.",
+  "whoCanRead": "Who can read it",
+  "scanIncomplete": "Only part of this location could be checked. Other backups may be present.",
+  "privacy": "The backup is encrypted on this phone. Only your wallet's seed can open it: its recovery phrase, plus its passphrase if it has one. Watch-only wallets are not backed up.",
+  "createBackup": "Create a backup",
+  "restoreBackup": "Restore a backup",
+  "whereToSave": "Where to save",
+  "restoreFromTitle": "Restore from",
+  "driveDescription": "Saved in your Google account.",
+  "folderDescription": "A folder you choose: phone, SD card, USB drive or another app.",
+  "folderExplorerNow": "Continue opens the system file explorer so you can pick the folder.",
+  "howToDecide": "How to decide?",
+  "howToDecideBody": "Google Drive: the easiest. The file is encrypted, and Google keeps it in your account.\n\nCustom location: you keep the file yourself. Pick a place that will outlive this phone, like an SD card, a USB drive or a synced folder.",
+  "close": "Close",
+  "chooseFolderTitle": "Choose a folder",
+  "explorerOpenHeading": "The file explorer is open",
+  "explorerOpenText": "Pick or create a folder for the backup, then confirm in the file explorer.",
+  "driveSigningHeading": "Signing in to Google…",
+  "driveSigningText": "Finish signing in in the Google window.",
+  "checkingAccessHeading": "Checking access…",
+  "checkingAccessText": "Your location is kept. No file explorer opens.",
+  "tryAgain": "Try again",
+  "back": "Back",
+  "walletsTitle": "Wallets to back up",
+  "chooseWhatToBackUp": "Choose what to back up",
+  "recoveryPhraseKind": "Recovery phrase",
+  "watchOnlyKind": "Watch-only",
+  "sharedKeyReason": "Multiple wallets match this account.",
+  "unverifiedWallet": "{wallet}: its physical backup is not tested yet. Test it so you can recover this wallet.",
+  "@unverifiedWallet": {
     "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "locationKept": "Your location, {place}, is kept. No file explorer opens.",
+  "@locationKept": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmTitle": "Confirm",
+  "confirmHeadline": "Back up {wallets} to {place}",
+  "@confirmHeadline": {
+    "placeholders": {
+      "wallets": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "factLocation": "Location",
+  "factAccount": "Account",
+  "factWallets": "Wallets",
+  "factLastVerified": "Last verified copy",
+  "factNone": "None yet",
+  "confirmRemember": "BULL remembers this location for this wallet view. Only choices you confirm change where backups go.",
+  "savesWhileOpen": "BULL saves changes while it is open and unlocked.",
+  "turnOn": "Turn on",
+  "saveChanges": "Save changes",
+  "firstBackupProgressTitle": "First backup in progress",
+  "firstBackupProgressText": "Saving and checking the first copy in {place}. Keep BULL open.",
+  "@firstBackupProgressText": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "firstBackupFailed": "The first copy could not be saved and checked in {place}. Nothing is backed up yet.",
+  "@firstBackupFailed": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "changeLocation": "Change location",
+  "successTitle": "Metadata backup is on",
+  "successText": "First copy verified in {place} at {when}.",
+  "@successText": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
       "when": {
         "type": "String"
       }
     }
-  }
+  },
+  "statusUpToDate": "On · Up to date",
+  "statusWaiting": "On · {count, plural, one{1 wallet waiting} other{{count} wallets waiting}}",
+  "@statusWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusBackingUp": "Backing up…",
+  "statusUnavailable": "Temporarily unavailable",
+  "actionNeeded": "Action needed",
+  "barWaiting": "Changes waiting for {count, plural, one{1 wallet} other{{count} wallets}}. BULL saves them while it is open and unlocked. Last verified copy {when}.",
+  "@barWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "barBackingUp": "Saving and checking a new copy. Keep BULL open.",
+  "barUnavailable": "{place} is temporarily unavailable. Your access is unchanged. BULL tries again while it is open and unlocked. Last verified copy {when}.",
+  "@barUnavailable": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "barAccessRemoved": "BULL can no longer reach {place}. Choose it again to continue.",
+  "@barAccessRemoved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "barSharedKey": "{wallet} matches more than one wallet in this view.",
+  "@barSharedKey": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseFolderAgain": "Choose folder again",
+  "reconnect": "Reconnect {provider}",
+  "@reconnect": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "changeWallets": "Change wallets",
+  "learnMore": "Learn more",
+  "sharedKeyTitle": "Ambiguous account",
+  "sharedKeyBody": "Multiple wallets have the same account descriptors. Review the wallets selected for backup.",
+  "turnOffTitle": "Turn off metadata backup?",
+  "turnOffKept": "BULL stops saving changes. Your backup files stay in {place}.",
+  "@turnOffKept": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "turnOffDeleted": "BULL stops saving changes and deletes the backup files it created in {place}. This can’t be undone.",
+  "@turnOffDeleted": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "alsoDeleteFiles": "Also delete the backup files BULL created",
+  "restoreChecking": "Checking backups…",
+  "restoreNoneTitle": "No backup found",
+  "restoreNone": "No backup for the wallets on this phone was found in {place}. BULL only lists backups it can open with a wallet on this phone. If the backup is for another wallet, import the wallet first, then search again.",
+  "@restoreNone": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreCheckFailedTitle": "Can’t check backups",
+  "restoreCheckFailed": "Some files could not be checked. Nothing was restored.",
+  "restoreCantTitle": "Can’t restore this backup",
+  "restoreCant": "Multiple wallets match this account. Its backup could not be restored.",
+  "chooseAnotherLocation": "Choose another location",
+  "backupsFound": "Backups found",
+  "inPlace": "In {place}",
+  "@inPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePreviewTitle": "Restore preview",
+  "changesSection": "Changes",
+  "labelsToAdd": "{count, plural, one{1 label to add} other{{count} labels to add}}",
+  "@labelsToAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsToFreeze": "{count, plural, one{1 coin to freeze} other{{count} coins to freeze}}",
+  "@coinsToFreeze": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadySame": "{count} already the same",
+  "@alreadySame": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "differentCount": "{count} different",
+  "@differentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keepLocal": "Keep: {label}",
+  "@keepLocal": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keepLocalNote": "The label on this phone",
+  "useBackup": "Use backup: {label}",
+  "@useBackup": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "useBackupNote": "The label in the backup",
+  "nothingDeleted": "Nothing is deleted from this phone. Your recovery phrase is not in this file.",
+  "restoredTitle": "Metadata restored",
+  "restoredPartialTitle": "Restored, with items waiting",
+  "differencesKept": "{count, plural, one{1 label kept as on this phone.} other{{count} labels kept as on this phone.}}",
+  "@differencesKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryOn": "On · {place} · Last backup {when}",
+  "@summaryOn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryOnNoBackup": "On · {place} · No backup yet",
+  "@summaryOnNoBackup": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "failureCancelled": "Cancelled. Nothing changed.",
+  "cancelledNothing": "Cancelled. Nothing changed.",
+  "authFailed": "{provider} could not be set up. Nothing changed. Check your connection and try again.",
+  "@authFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "backupsStillGoTo": "Backups still go to {place}.",
+  "@backupsStillGoTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "noLocationYet": "No location is chosen yet.",
+  "failureAccessLost": "BULL can no longer reach this location. Choose it again.",
+  "chooseLocationAgain": "Choose location again",
+  "accountTitle": "Use this Google account?",
+  "accountSavedHere": "Backups are saved in this account.",
+  "accountUse": "Use this account",
+  "accountUseAnother": "Use another account",
+  "networkBitcoin": "Bitcoin",
+  "networkBitcoinTestnet": "Bitcoin testnet",
+  "networkBitcoinSignet": "Bitcoin signet",
+  "networkBitcoinRegtest": "Bitcoin regtest",
+  "silentPaymentsWallet": "Silent Payments wallet",
+  "unsupportedWallet": "Unsupported wallet",
+  "restoreNothingToChange": "No label changes: this phone already has every label of this backup. Restore still brings back the wallet names and derived accounts it holds.",
+  "restoreEmptyBackup": "This backup has no labels to restore. Restore still brings back the wallet names and derived accounts it holds.",
+  "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment.",
+  "failureBusy": "Another BULL window is backing up data. Try again in a moment.",
+  "metadataBackupAlertTitle": "Metadata backup needs attention",
+  "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup."
 }

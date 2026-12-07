@@ -147,14 +147,6 @@
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
   },
-  "sendAmountRequested": "Montante solicitado: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
-  "sendAddress": "Endereço: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
   "sendShowPsbt": "Mostrar PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
@@ -162,10 +154,6 @@
   "sendTransferFeeDescription": "Esta é a taxa total deduzida do montante enviado",
   "@sendTransferFeeDescription": {
     "description": "Explanation of what the transfer fee represents"
-  },
-  "sendSelectAmount": "Selecione o valor",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
   },
   "sendSendAmount": "Enviar valor",
   "@sendSendAmount": {
@@ -178,10 +166,6 @@
   "sendErrorInsufficientFundsForFees": "Não há fundos suficientes para cobrir o montante e as taxas",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "sendChange": "Variação",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "sendSwapWillTakeTime": "Levará algum tempo para confirmar",
   "@sendSwapWillTakeTime": {
@@ -278,10 +262,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "sendUnconfirmed": "Sem confirmação",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
   "sendTransferFee": "Taxa de swap",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
@@ -327,15 +307,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "sendCoinConfirmations": "{count} confirmações",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendReceiveNetworkFee": "Receber Taxas de Rede",
   "@sendReceiveNetworkFee": {
     "description": "Label for network fee on receive side"
@@ -356,10 +327,6 @@
         "type": "String"
       }
     }
-  },
-  "sendSelectCoinsManually": "Selecione moedas manualmente",
-  "@sendSelectCoinsManually": {
-    "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
   "sendBroadcastTransaction": "Transação de transmissão",
   "@sendBroadcastTransaction": {
@@ -388,10 +355,6 @@
   "sendEconomyFee": "Economia",
   "@sendEconomyFee": {
     "description": "Lowest fee tier"
-  },
-  "sendReceive": "Receber",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
   },
   "exchangeDcaAddressLabelBitcoin": "Endereço de Bitcoin",
   "@exchangeDcaAddressLabelBitcoin": {
@@ -452,10 +415,6 @@
   "sendCoinControl": "Controle de moeda",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendAdvancedOptions": "Opções avançadas",
-  "@sendAdvancedOptions": {
-    "description": "Section header for advanced sending features"
   },
   "sendAmount": "Montante",
   "@sendAmount": {

@@ -228,8 +228,6 @@
   "transactionListPending": "Ausstehend",
   "copiedToClipboard": "In die Zwischenablage kopiert",
   "transactionListExchangeOrdersUnavailable": "Börsenaufträge konnten nicht geladen werden.",
-  "receivePayjoinBelowMinimum": "Betrag unter dem Payjoin-Mindestbetrag",
-  "receivePayjoinBelowMinimumSubtext": "Diese Zahlung lag unter deinem Payjoin-Mindestbetrag und wurde daher als reguläre Transaktion empfangen. Du kannst diesen Grenzwert in den Bitcoin-Einstellungen ändern.",
   "receivePayjoinExpired": "Payjoin-Zeitfenster abgelaufen",
   "receivePayjoinExpiredSubtext": "Das Payjoin-Zeitfenster wurde geschlossen. Die Zahlung wird stattdessen als reguläre Transaktion empfangen.",
   "receivePayjoinFallbackCompleted": "Ohne Payjoin empfangen",

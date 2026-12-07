@@ -1662,6 +1662,123 @@ void main() {
         },
       );
 
+      group('and the spend guard', () {
+        late ForegroundStores stores;
+        late Outpoint outpoint;
+        late String txid;
+
+        Future<void> targetedPass(SyncTransactionTarget target) async =>
+            completed(await sync.execute(descriptor, targets: [target]));
+
+        /// A pass over the tracked spend's own input.
+        SyncTransactionTarget own() =>
+            SyncTransactionTarget(txid: txid, spentOutpoints: [outpoint]);
+
+        Future<BitcoinSpendStatus> status() =>
+            stores.spendGate.check(descriptor.key);
+
+        // One unconfirmed spend broadcast through the wallet's own spend path,
+        // which is what records it for the guard, and served by the server.
+        setUp(() async {
+          final phase = await fixture.load('S1-reorg-reconfirmed', 0);
+          final initial = completed(await sync.execute(descriptor));
+          outpoint = input(phase.ids);
+          stores = openForeground(
+            documentsDirectory: dir.path,
+            catalog: SingleWalletCatalog(descriptor),
+            reservedAddresses: NoReservedAddresses(),
+            freezes: MemoryFreezeStore(),
+            inputReservations: _NoInputReservations(),
+            connections: connections,
+          );
+          addTearDown(() => stores.close());
+          final receipt = await stores.spend.broadcast(
+            signedForGeneration(
+              key: descriptor.key,
+              generation:
+                  initial.revision?.generation ?? fail('missing revision'),
+              transaction: SignedBitcoinTransaction(
+                _replacementSpend(path, outpoint, 5000),
+              ),
+            ),
+          );
+          txid = switch (receipt) {
+            Ok(:final value) => value.txid,
+            Err(:final failure) => fail('broadcast: ${failure.logCode}'),
+          };
+          await fixture.exposeBroadcasts(true);
+          expect(await status(), BitcoinSpendStatus.pending);
+        });
+
+        test('a pass that sees the tracked spend admits spending', () async {
+          await targetedPass(own());
+          expect(await status(), BitcoinSpendStatus.ready);
+        });
+
+        test('a pass over other scripts keeps the spend observed', () async {
+          completed(await sync.execute(descriptor));
+          expect(await status(), BitcoinSpendStatus.ready);
+
+          await targetedPass(
+            SyncTransactionTarget(
+              txid: '11' * 32,
+              outputScripts: [
+                Uint8List.fromList(
+                  _bytes(scripts['ext1'] ?? fail('missing ext1')),
+                ),
+              ],
+            ),
+          );
+
+          expect(await status(), BitcoinSpendStatus.ready);
+        });
+
+        test('a pass whose server no longer lists the spend blocks', () async {
+          completed(await sync.execute(descriptor));
+          expect(await status(), BitcoinSpendStatus.ready);
+          await fixture.exposeBroadcasts(false);
+
+          await targetedPass(own());
+
+          expect(await status(), BitcoinSpendStatus.pending);
+        });
+
+        test('a pass over the spend\'s script for another target blocks when '
+            'the server no longer lists the spend', () async {
+          completed(await sync.execute(descriptor));
+          expect(await status(), BitcoinSpendStatus.ready);
+          await fixture.exposeBroadcasts(false);
+
+          await targetedPass(
+            SyncTransactionTarget(txid: '22' * 32, spentOutpoints: [outpoint]),
+          );
+
+          expect(await status(), BitcoinSpendStatus.pending);
+        });
+
+        test('a pass that leaves the spend out of the wallet blocks', () async {
+          completed(await sync.execute(descriptor));
+          expect(await status(), BitcoinSpendStatus.ready);
+          // Evicted natively, newer than any sighting a pass can bring.
+          final stored = _Wallet.open(path);
+          final id = bdk.Txid.fromString(hex: txid);
+          try {
+            stored.wallet.applyEvictedTxs(
+              evictedTxs: [bdk.EvictedTx(txid: id, evictedAt: 0x7fffffff)],
+            );
+            stored.wallet.persist(persister: stored.persister);
+            expect(stored.wallet.getTx(txid: id), isNull);
+          } finally {
+            id.dispose();
+            stored.close();
+          }
+
+          await targetedPass(own());
+
+          expect(await status(), BitcoinSpendStatus.pending);
+        });
+      });
+
       test('an observed mempool transaction excluded from the wallet stays unknown', () async {
         final phase = await fixture.load('S1-reorg-reconfirmed', 0);
         completed(await sync.execute(descriptor));

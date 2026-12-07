@@ -10,6 +10,7 @@ class _MockCreateDefaultWalletsUsecase extends Mock
     implements DefaultWalletProvisioning {}
 
 void main() {
+  setUpAll(() => registerFallbackValue((DefaultWalletProgress _) {}));
   late _MockCreateDefaultWalletsUsecase createDefaultWalletsUsecase;
   late CreateOnboardingWalletUsecase usecase;
 
@@ -23,8 +24,11 @@ void main() {
   group('CreateOnboardingWalletUsecase', () {
     test('maps a foreign wallet-setup failure to OnboardingWalletSetupFailure '
         'without leaking the raw exception', () async {
-      when(() => createDefaultWalletsUsecase.execute())
-          .thenAnswer((_) async => const Err(DefaultWalletCreationFailure()));
+      when(
+        () => createDefaultWalletsUsecase.execute(
+          observer: any(named: 'observer'),
+        ),
+      ).thenAnswer((_) async => const Err(DefaultWalletCreationFailure()));
 
       final result = await usecase.execute();
 
@@ -37,8 +41,11 @@ void main() {
 
     test('reports success without exporting wallet objects', () async {
       final wallets = <WalletRegistration>[];
-      when(() => createDefaultWalletsUsecase.execute())
-          .thenAnswer((_) async => Ok(wallets));
+      when(
+        () => createDefaultWalletsUsecase.execute(
+          observer: any(named: 'observer'),
+        ),
+      ).thenAnswer((_) async => Ok(wallets));
 
       final result = await usecase.execute();
 

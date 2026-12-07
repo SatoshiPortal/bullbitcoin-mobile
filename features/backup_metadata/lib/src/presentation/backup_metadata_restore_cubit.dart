@@ -51,6 +51,19 @@ final class BackupMetadataRestoreReported extends BackupMetadataRestoreState {
     this.choices,
     this.report,
   );
+
+  /// The differences the apply left as they are on this phone: every conflict
+  /// of the applied plan the user did not resolve with the backup's label,
+  /// whether they chose to keep it or left the default. Zero when the labels
+  /// step did not run, since nothing was decided then.
+  int get labelsKept => report.labelsFailure != null
+      ? 0
+      : plan.conflicts
+            .where(
+              (conflict) =>
+                  choices.resolutions[conflict] != ConflictResolution.useBackup,
+            )
+            .length;
 }
 
 final class BackupMetadataRestoreFailed extends BackupMetadataRestoreState {

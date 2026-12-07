@@ -16,11 +16,15 @@ void main() {
     double elapsed = 3,
     double time = 0,
     BullPaymentRefund? refund,
+    bool framed = false,
+    bool reduced = true,
+    double? sentElapsed,
   }) async {
     final recorder = ui.PictureRecorder();
+    final height = framed ? 302 : 696;
     PaymentScenes().paint(
       ui.Canvas(recorder),
-      const ui.Size(336, 696),
+      ui.Size(336, height.toDouble()),
       network: network,
       direction: direction,
       phase: phase,
@@ -32,10 +36,12 @@ void main() {
       stepCount: 2,
       completed: phase == BullPaymentPhase.success ? 2 : 1,
       refund: refund,
-      reduced: true,
+      reduced: reduced,
+      framed: framed,
+      sentElapsed: sentElapsed,
     );
     final picture = recorder.endRecording();
-    final image = await picture.toImage(336, 696);
+    final image = await picture.toImage(336, height);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     image.dispose();
     picture.dispose();
@@ -144,13 +150,69 @@ void main() {
     }
   });
 
-  test('only success paints the green terminal badge', () async {
-    int greenPixels(Uint8List bytes) {
+  test(
+    'Bitcoin failure and refund draw distinct terminal cues after fading',
+    () async {
+      Future<Uint8List> failure(double t, [BullPaymentRefund? refund]) => paint(
+        BullPaymentNetwork.bitcoin,
+        BullPaymentDirection.incoming,
+        BullPaymentPhase.failed,
+        framed: true,
+        reduced: false,
+        elapsed: t,
+        refund: refund,
+      );
+      final initial = await failure(0);
+      final beforeBadge = await failure(1.5);
+      final failed = await failure(2);
+      final refunded = await failure(2, BullPaymentRefund.done);
+      final available = await failure(2, BullPaymentRefund.available);
+      int pixels(Uint8List bytes, bool Function(int, int, int) matches) {
+        var count = 0;
+        for (var y = 50; y < 245; y++) {
+          for (var x = 95; x < 305; x++) {
+            final i = (y * 336 + x) * 4;
+            if (matches(bytes[i], bytes[i + 1], bytes[i + 2])) count++;
+          }
+        }
+        return count;
+      }
+
+      bool red(int r, int g, int b) => r > 120 && r > g + 90 && r > b + 90;
+      bool white(int r, int g, int b) => r > 210 && g > 210 && b > 210;
+      bool bright(int r, int g, int b) => r > 115 && g > 115 && b > 115;
+      expect(
+        pixels(initial, bright),
+        greaterThan(pixels(beforeBadge, bright) + 100),
+      );
+      expect(pixels(beforeBadge, red), 0);
+      expect(pixels(failed, red), greaterThan(250));
+      expect(
+        pixels(failed, white),
+        greaterThan(20),
+      ); // Cross inside the red field.
+      expect(pixels(refunded, red), 0);
+      expect(
+        pixels(refunded, white),
+        greaterThan(pixels(available, white) + 250),
+      );
+      expect(pixels(available, red), 0);
+    },
+  );
+
+  test('cube V2 fills its front face without a success badge', () async {
+    int greenPixels(Uint8List bytes, {bool opaque = false}) {
+      final success = PaymentAnimationPalette.standard.success.toARGB32();
       var count = 0;
-      for (var y = 170; y < 470; y++) {
-        for (var x = 34; x < 302; x++) {
+      for (var y = 110; y < 195; y++) {
+        for (var x = 150; x < 270; x++) {
           final i = (y * 336 + x) * 4;
-          if (bytes[i] < 90 && bytes[i + 1] > 180 && bytes[i + 2] < 110) {
+          final red = bytes[i], green = bytes[i + 1], blue = bytes[i + 2];
+          if (opaque
+              ? red == ((success >> 16) & 255) &&
+                    green == ((success >> 8) & 255) &&
+                    blue == (success & 255)
+              : green > red + 15 && green > blue + 15) {
             count++;
           }
         }
@@ -162,27 +224,53 @@ void main() {
       BullPaymentNetwork.bitcoin,
       BullPaymentDirection.incoming,
       BullPaymentPhase.success,
+      framed: true,
     );
     final failure = await paint(
       BullPaymentNetwork.bitcoin,
       BullPaymentDirection.incoming,
       BullPaymentPhase.failed,
+      framed: true,
     );
     final refunded = await paint(
       BullPaymentNetwork.bitcoin,
       BullPaymentDirection.incoming,
       BullPaymentPhase.failed,
       refund: BullPaymentRefund.done,
+      framed: true,
     );
     final refundable = await paint(
       BullPaymentNetwork.bitcoin,
       BullPaymentDirection.incoming,
       BullPaymentPhase.failed,
       refund: BullPaymentRefund.available,
+      framed: true,
     );
     expect(greenPixels(success), greaterThan(100));
+    expect(greenPixels(success, opaque: true), 0);
     expect(greenPixels(failure), 0);
     expect(greenPixels(refunded), 0);
     expect(greenPixels(refundable), 0);
+
+    // The frame origin moved to the top of the illustration. A bright flash
+    // lights the area around the cube only at the observed sent moment.
+    final flash = await paint(
+      BullPaymentNetwork.bitcoin,
+      BullPaymentDirection.incoming,
+      BullPaymentPhase.sending,
+      framed: true,
+      reduced: false,
+      sentElapsed: .06,
+    );
+    final settled = await paint(
+      BullPaymentNetwork.bitcoin,
+      BullPaymentDirection.incoming,
+      BullPaymentPhase.sending,
+      framed: true,
+      sentElapsed: 2,
+    );
+    const outsideCube = (64 * 336 + 280) * 4;
+    expect(flash[outsideCube], greaterThan(settled[outsideCube] + 100));
+    expect(greenPixels(settled), greaterThan(100));
   });
 }

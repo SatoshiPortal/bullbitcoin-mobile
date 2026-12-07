@@ -141,29 +141,28 @@ abstract interface class SwapFeature implements SwapActivity {
       recordPending,
       dropPending,
       wallets,
-      preferences,
       spend,
       addresses,
       labels,
     );
     final exchangeAutoswap = ExchangeAutoswapProvider(
       wallets,
-      preferences,
       spend,
       addresses,
       orders,
       labels,
     );
     final autoswap = Autoswap.open(
-      readSettings: () async => (await swaps.readAutoSwap()).mapErr(
-        (failure) => switch (failure) {
-          SwapsUnsupportedNetworkFailure() =>
-            const AutoswapUnsupportedNetworkFailure(),
-          _ => AutoswapSettingsUnavailableFailure(
-            failure.runtimeType.toString(),
+      readSettings: (network) async =>
+          (await swaps.readAutoSwap(network: network)).mapErr(
+            (failure) => switch (failure) {
+              SwapsUnsupportedNetworkFailure() =>
+                const AutoswapUnsupportedNetworkFailure(),
+              _ => AutoswapSettingsUnavailableFailure(
+                failure.runtimeType.toString(),
+              ),
+            },
           ),
-        },
-      ),
       resolveRoute: swaps.resolveRoute,
       runBoltz: boltzAutoswap.execute,
       runExchange: exchangeAutoswap.execute,
@@ -227,6 +226,9 @@ abstract interface class SwapFeature implements SwapActivity {
           getRescueWalletsUsecase: GetSwapRescueWalletsUsecase(
             inventory: inventory,
             environment: preferences,
+          ),
+          getLockupAmountsUsecase: GetRescueLockupAmountsUsecase(
+            swaps.resolver,
           ),
           restored: restorable.swap,
         ),

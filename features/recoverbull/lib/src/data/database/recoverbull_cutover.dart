@@ -11,62 +11,59 @@ import 'package:secrets/secrets.dart';
 
 import 'recoverbull_database.dart';
 
+/// The one RecoverBull owner, shared by every network.
+///
+/// Network only selects the key server and its transport at each call; it
+/// never selects a database, a file family or a path.
 final class RecoverBullCutover {
   final File file;
   final File standalone;
-  final bool regtest;
   final QueryExecutor Function()? _testingExecutor;
 
-  const RecoverBullCutover({
-    required this.file,
-    required this.standalone,
-    required this.regtest,
-  }) : _testingExecutor = null;
+  const RecoverBullCutover({required this.file, required this.standalone})
+    : _testingExecutor = null;
 
   @internal
   const RecoverBullCutover.withTestExecutor({
     required this.file,
     required this.standalone,
-    required this.regtest,
     required QueryExecutor Function() executor,
   }) : _testingExecutor = executor;
 
-  String get ownerId => regtest ? 'recoverbull_regtest' : 'recoverbull';
+  String get ownerId => 'recoverbull';
 
   LegacyImportParticipant get participant => ProjectedOwner(
     ownerId: ownerId,
     file: file,
     tables: const <OwnerTableCopy>[],
     open: _open,
-    standalone: !regtest,
+    standalone: true,
     onRejected: _warnRejected,
     complete: (_, destination) async {
-      // Regtest deliberately starts with fresh settings and monitoring data.
-      if (!regtest &&
-          !await importStandaloneSource(standalone, destination, ownerId, (
-            source,
-          ) async {
-            if (source == null) return true;
-            // Standalone *source* version, independent of the owner schema:
-            // the Documents file keeps its own v1 format.
-            if (source.userVersion != 1) {
-              return _reject('standalone_schema_unsupported');
-            }
-            for (final table in _tables) {
-              if (!await table.copyAndVerify(source, destination)) {
-                return _reject('standalone_projection_mismatch');
-              }
-            }
-            for (final table in [
-              'recoverbull_own_operations',
-              'recoverbull_alerts',
-            ]) {
-              if (!await copySequence(source, destination, table)) {
-                return _reject('standalone_sequence_mismatch');
-              }
-            }
-            return true;
-          }, onRejected: _warnRejected)) {
+      if (!await importStandaloneSource(standalone, destination, ownerId, (
+        source,
+      ) async {
+        if (source == null) return true;
+        // Standalone *source* version, independent of the owner schema:
+        // the Documents file keeps its own v1 format.
+        if (source.userVersion != 1) {
+          return _reject('standalone_schema_unsupported');
+        }
+        for (final table in _tables) {
+          if (!await table.copyAndVerify(source, destination)) {
+            return _reject('standalone_projection_mismatch');
+          }
+        }
+        for (final table in [
+          'recoverbull_own_operations',
+          'recoverbull_alerts',
+        ]) {
+          if (!await copySequence(source, destination, table)) {
+            return _reject('standalone_sequence_mismatch');
+          }
+        }
+        return true;
+      }, onRejected: _warnRejected)) {
         return false;
       }
       final states = await destination
@@ -108,7 +105,7 @@ final class RecoverBullCutover {
       final readiness = await ownerReadiness(
         value.database,
         ownerId,
-        standalone: !regtest,
+        standalone: true,
       );
       if (readiness case Ok(
         value: OwnerReadiness.imported || OwnerReadiness.initialized,

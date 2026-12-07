@@ -108,6 +108,15 @@ class BtcLnSwap {
   Future<String> getPreimage() =>
       BullSdk.instance.api.boltzApiBtcLnBtcLnSwapGetPreimage(that: this);
 
+  /// Sats in the confirmed lockup output of this swap as the user's own
+  /// Electrum server reports it, or `None` while none is visible. Never asks
+  /// Boltz.
+  Future<BigInt?> lockupAmount({ElectrumSettings? electrumSettings}) =>
+      BullSdk.instance.api.boltzApiBtcLnBtcLnSwapLockupAmount(
+        that: this,
+        electrumSettings: electrumSettings,
+      );
+
   // HINT: Make it `#[frb(sync)]` to let it become the default constructor of Dart class.
   /// Manually create the class. Primarily used when recovering a swap.
   static Future<BtcLnSwap> newInstance({

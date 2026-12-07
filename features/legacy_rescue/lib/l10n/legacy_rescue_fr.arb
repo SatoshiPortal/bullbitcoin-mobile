@@ -24,5 +24,11 @@
   "rescueUnexpectedMessage": "Une erreur est survenue. Réessayez ou contactez le support.",
   "rescueShowPhrase": "Afficher la phrase de récupération",
   "rescueHidePhrase": "Masquer la phrase de récupération",
-  "rescuePassphraseWarning": "Une passphrase est aussi nécessaire pour restaurer ce portefeuille. Les mots seuls ne suffisent pas."
+  "rescuePassphraseWarning": "Une passphrase est aussi nécessaire pour restaurer ce portefeuille. Les mots seuls ne suffisent pas.",
+  "rescueRetry": "Réessayer",
+  "rescueUnavailableTitle": "Vos portefeuilles n'ont pas pu être lus",
+  "rescueUnavailableMessage": "Réessayez. Si le problème persiste, contactez le support. Ne désinstallez pas l'application, n'effacez pas ses données et ne réinitialisez pas votre téléphone.",
+  "rescueReinstallTitle": "Réinstallez l'application pour continuer",
+  "rescueReinstallMessage": "Cette version ne peut pas ouvrir les portefeuilles enregistrés par votre version précédente. Vérifiez que chaque phrase de récupération ci-dessus est correctement notée. Désinstallez ensuite l'application, installez-la de nouveau et restaurez chaque portefeuille à partir de sa phrase de récupération.",
+  "rescueUnreadableWallet": "La phrase de récupération de ce portefeuille n'a pas pu être lue."
 }

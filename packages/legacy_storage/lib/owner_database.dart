@@ -123,6 +123,37 @@ Future<DriftIsolate> _spawn(
   );
 });
 
+/// The rows a declaration-time [OwnerTableCopy.filter] selected, together with
+/// the source rows it removed from the destination.
+///
+/// Every source row is accounted for exactly once, so a filter cannot make a
+/// row disappear before the independent source count is checked.
+final class OwnerRowSelection {
+  /// The rows to copy, in the declaration's `orderBy` order.
+  final List<Row> rows;
+
+  /// Source rows proven to belong to an excluded, non-mainnet scope.
+  final int excluded;
+
+  /// Source rows whose ownership the source cannot prove.
+  final int quarantined;
+
+  const OwnerRowSelection(this.rows, {this.excluded = 0, this.quarantined = 0});
+
+  /// Whether [total] source rows are exactly imported, excluded and quarantined.
+  bool accountsFor(int total) => total == rows.length + excluded + quarantined;
+}
+
+/// Classifies the projected source rows of one table.
+///
+/// [projected] is the immutable-source [`ResultSet`] read with the projection's
+/// own query, and [source] is the same immutable connection, so a filter can
+/// read shared evidence such as the wallet partition exactly once.
+typedef OwnerRowFilter = OwnerRowSelection Function(
+  ResultSet projected,
+  Database source,
+);
+
 /// Copies one explicitly described projection from an immutable snapshot.
 /// By default the destination table must match exactly afterwards. If
 /// [mergeBy] identifies a primary key, unrelated target rows are allowed
@@ -134,12 +165,21 @@ final class OwnerTableCopy {
   final String? sourceQuery;
   final String? mergeBy;
 
+  /// Optional selection of the source rows this declaration copies. Without
+  /// it the whole projection is copied unchanged.
+  ///
+  /// A copy either selects through this declaration or receives an ad-hoc
+  /// filter, never both: an ad-hoc filter on a declared copy would bypass the
+  /// declared selection and its accounting.
+  final OwnerRowFilter? filter;
+
   const OwnerTableCopy(
     this.table,
     this.columns, {
     required this.orderBy,
     this.sourceQuery,
     this.mergeBy,
+    this.filter,
   });
 
   Future<bool> copyAndVerify(
@@ -147,11 +187,38 @@ final class OwnerTableCopy {
     GeneratedDatabase destination, {
     List<Row> Function(ResultSet)? filter,
   }) async {
+    if (filter != null && this.filter != null) {
+      // A programmer error, not a recoverable rejection: copying either
+      // selection alone would silently drop the declaration's guarantees.
+      throw ArgumentError(
+        'OwnerTableCopy for table "$table" declares a filter and was also '
+        'given an ad-hoc filter; a copy must have exactly one selection so '
+        'its declared accounting cannot be bypassed',
+      );
+    }
     final selection = 'SELECT $columns FROM $table ORDER BY $orderBy';
     final original = source.select(sourceQuery ?? selection);
     final columnNames = columns.split(',');
     if (original.columnNames.length != columnNames.length) return false;
-    final rows = filter?.call(original) ?? original.toList();
+    final declared = filter == null ? this.filter : null;
+    final List<Row> rows;
+    try {
+      if (declared == null) {
+        rows = filter?.call(original) ?? original.toList();
+      } else {
+        final selected = declared(original, source);
+        if (!selected.accountsFor(
+          _sourceCount(source, sourceQuery ?? selection),
+        )) {
+          return false;
+        }
+        rows = selected.rows;
+      }
+    } on FormatException {
+      // A classifier that cannot read the source evidence fails verification,
+      // so the copy rolls back instead of escaping or writing a receipt.
+      return false;
+    }
     final placeholders = List.filled(columnNames.length, '?').join(',');
     final key = mergeBy;
     final conflictClause = key == null ? '' : ' ON CONFLICT ($key) DO NOTHING';
@@ -184,6 +251,11 @@ final class OwnerTableCopy {
     return true;
   }
 }
+
+/// Counts the source rows of [query] independently of what a filter returned.
+int _sourceCount(Database source, String query) =>
+    source.select('SELECT COUNT(*) AS total FROM ($query)').single['total']
+        as int;
 
 bool sameSqliteValues(List<Object?> before, List<Object?> after) {
   if (before.length != after.length) return false;
@@ -475,6 +547,7 @@ final class _PreparedProjection<T extends GeneratedDatabase>
           }
           if (!await _empty()) return _reject('destination_not_empty');
           for (final table in owner.tables) {
+            // The copy applies its own declaration-time filter.
             if (!await table.copyAndVerify(source, store.database)) {
               return _reject('root_projection_mismatch');
             }

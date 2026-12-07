@@ -235,27 +235,13 @@ void main() {
       final recoverBull = RecoverBullCutover(
         file: ownerFile('recoverbull'),
         standalone: File('${appDirectory.path}/recoverbull-legacy.sqlite'),
-        regtest: false,
-      );
-      final regtestRecoverBull = RecoverBullCutover(
-        file: ownerFile('recoverbull_regtest'),
-        standalone: File(
-          '${appDirectory.path}/recoverbull-regtest-legacy.sqlite',
-        ),
-        regtest: true,
       );
       final prepared = await StorageCutover(
         directory: Directory('${appDirectory.path}/coordination'),
         legacy: legacy,
-        expectedOwners: const {
-          'secrets',
-          'signers',
-          'recoverbull',
-          'recoverbull_regtest',
-        },
+        expectedOwners: const {'secrets', 'signers', 'recoverbull'},
         participants: [
           recoverBull.participant,
-          regtestRecoverBull.participant,
           SecretsImport(file: inventoryFile),
           signersWalletMetadataImport(file: signersFile, keys: signerKeys),
         ],
@@ -275,7 +261,6 @@ void main() {
           signersFile: signersFile,
           signerKeys: signerKeys,
           recoverBull: recoverBull,
-          regtestRecoverBull: regtestRecoverBull,
         ),
         'open wallet inventory',
       );
@@ -335,7 +320,19 @@ void main() {
           throw StateError('setup already ran in this directory');
         }
         final parent = _ok(await runtimeSecrets.generate(), 'generate parent');
-        final sealed = _ok(await parent.backup.recoverbull(), 'seal parent');
+        _ok(
+          await locator<DefaultWalletProvisioning>().execute(
+            secret: parent,
+            expectedNetwork: NetworkEnv.regtest,
+          ),
+          'create wallets',
+        );
+        final sealed = _ok(
+          await locator<SecretsInventory>().createRecoverbullBackup(
+            secret: parent,
+          ),
+          'seal parent',
+        );
         _writePrivate(vaultFile, sealed.vault.json);
         _writePrivate(keyFile, sealed.key.hex);
         // The parent is recoverable from the private files before any
@@ -348,13 +345,6 @@ void main() {
           'verify recovery',
         );
         expect(recovered, parent.id);
-        _ok(
-          await locator<DefaultWalletProvisioning>().execute(
-            secret: parent,
-            expectedNetwork: NetworkEnv.regtest,
-          ),
-          'create wallets',
-        );
         final source = _ok(
           await locator<SecretsInventory>().listWallets(),
           'list provisioned wallets',

@@ -24,6 +24,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullFieldAction,
         BullDropdown,
+        BullSettingsEntryTile,
+        BullSwitch,
         bullUiLocalizationsDelegate;
 import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
@@ -180,7 +182,15 @@ void main() {
 
     expect(find.byType(SendAddressScreen), findsOneWidget);
     expect(find.text('Add'), findsNothing);
-    await tester.tap(find.byType(Switch));
+    // Multiple recipients lives in Advanced settings.
+    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is BullSwitch && !widget.value && widget.onChanged != null,
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Add'), findsOneWidget);
     // The step bar also reads "Recipient"; the add action is in the form.

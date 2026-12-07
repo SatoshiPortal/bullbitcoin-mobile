@@ -49,6 +49,7 @@ flowchart TD
   pkg_address_view --> pkg_scanning
   pkg_address_view --> pkg_silent
   pkg_all_seed_view --> pkg_access
+  pkg_backup_metadata --> pkg_silent
   pkg_backups --> pkg_access
   pkg_backups --> pkg_bull_recoverbull
   pkg_backups --> pkg_label_editor
@@ -179,6 +180,7 @@ flowchart TD
   pkg_background_tasks --> pkg_primitives
   pkg_background_tasks --> pkg_secrets
   pkg_background_tasks --> pkg_sync
+  pkg_backup_storage --> pkg_bull_logger
   pkg_backup_storage --> pkg_google_drive
   pkg_backup_storage --> pkg_primitives
   pkg_bbx_api --> pkg_primitives
@@ -190,6 +192,7 @@ flowchart TD
   pkg_bull_payjoin --> pkg_sync
   pkg_bull_pricer --> pkg_primitives
   pkg_bull_reporting --> pkg_bull_logger
+  pkg_bull_tor --> pkg_onion
   pkg_bull_tor --> pkg_rust_bindings
   pkg_bull_ui --> pkg_primitives
   pkg_bull_ui_catalogue --> pkg_bull_ui
@@ -285,7 +288,7 @@ flowchart TD
 | [`address_view`](features/address_view/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_ui`, `labels`, `mempool`, `preferences`, `primitives`, `satoshifier`, `secrets`, `sync` | — |
 | [`all_seed_view`](features/all_seed_view/pubspec.yaml) | `bull_logger`, `bull_ui`, `preferences`, `primitives`, `screen_privacy`, `secrets`, `swaps` | — |
 | [`announcements`](features/announcements/pubspec.yaml) | `bull_ui`, `legacy_storage`, `primitives`, `secrets` | — |
-| [`backup_metadata`](features/backup_metadata/pubspec.yaml) | `backup_storage`, `bull_ui`, `labels`, `primitives`, `rust_bindings`, `secrets` | `legacy_storage` |
+| [`backup_metadata`](features/backup_metadata/pubspec.yaml) | `backup_storage`, `bull_logger`, `bull_ui`, `labels`, `notifications`, `primitives`, `secrets` | `legacy_storage`, `rust_bindings` |
 | [`backups`](features/backups/pubspec.yaml) | `bull_logger`, `bull_ui`, `preferences`, `primitives`, `screen_privacy`, `secrets` | — |
 | [`bip85`](features/bip85/pubspec.yaml) | `bull_ui`, `preferences`, `primitives`, `screen_privacy`, `secrets` | — |
 | [`bitcoin_price`](features/bitcoin_price/pubspec.yaml) | `bull_logger`, `bull_pricer`, `bull_ui`, `preferences`, `primitives` | — |

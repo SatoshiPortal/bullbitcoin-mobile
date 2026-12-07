@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:bull_payjoin/src/data/payjoin_database.dart';
 import 'package:bull_payjoin/src/engine/payjoin.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:primitives/primitives.dart';
 
 part 'payjoin_model.freezed.dart';
 
@@ -10,8 +11,8 @@ part 'payjoin_model.freezed.dart';
 sealed class PayjoinModel with _$PayjoinModel {
   const factory PayjoinModel.receiver({
     required String id,
+    required BitcoinNetwork network,
     required String address,
-    required bool isTestnet,
     required String receiver,
     required String walletId,
     required String pjUri,
@@ -30,7 +31,7 @@ sealed class PayjoinModel with _$PayjoinModel {
   }) = PayjoinReceiverModel;
   const factory PayjoinModel.sender({
     required String uri,
-    required bool isTestnet,
+    required BitcoinNetwork network,
     required String sender,
     required String walletId,
     required String originalPsbt,
@@ -56,8 +57,8 @@ sealed class PayjoinModel with _$PayjoinModel {
   factory PayjoinModel.fromReceiverTable(PayjoinReceiverRow table) =>
       PayjoinReceiverModel(
         id: table.id,
+        network: _networkOf(table.network),
         address: table.address,
-        isTestnet: table.isTestnet,
         receiver: table.receiver,
         walletId: table.walletId,
         pjUri: table.pjUri,
@@ -78,7 +79,7 @@ sealed class PayjoinModel with _$PayjoinModel {
   factory PayjoinModel.fromSenderTable(PayjoinSenderRow table) =>
       PayjoinSenderModel(
         uri: table.uri,
-        isTestnet: table.isTestnet,
+        network: _networkOf(table.network),
         sender: table.sender,
         walletId: table.walletId,
         originalPsbt: table.originalPsbt,
@@ -147,7 +148,7 @@ sealed class PayjoinModel with _$PayjoinModel {
         return Payjoin.receiver(
           status: status,
           id: id,
-          isTestnet: receiver.isTestnet,
+          network: receiver.network,
           pjUri: receiver.pjUri,
           createdAt: DateTime.fromMillisecondsSinceEpoch(createdAt * 1000),
           expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000),
@@ -162,7 +163,7 @@ sealed class PayjoinModel with _$PayjoinModel {
         return Payjoin.sender(
           status: status,
           uri: sender.uri,
-          isTestnet: sender.isTestnet,
+          network: sender.network,
           createdAt: DateTime.fromMillisecondsSinceEpoch(createdAt * 1000),
           expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000),
           walletId: walletId,
@@ -176,6 +177,17 @@ sealed class PayjoinModel with _$PayjoinModel {
   }
 }
 
+/// The row's stored network code, decoded strictly: the database only ever
+/// holds a code this build understands (the migration validates them), so an
+/// unknown one is corruption rather than an old row to guess at.
+BitcoinNetwork _networkOf(String code) {
+  final network = tryNetworkFromPersistenceCode(code);
+  if (network is! BitcoinNetwork) {
+    throw StateError('Unknown persisted Payjoin network code');
+  }
+  return network;
+}
+
 extension PayjoinSenderAdmission on PayjoinSenderModel {
   /// A local marker, not a PDK event log (which is a JSON list). The
   /// reservation is durable before Sync returns, but this row cannot send.
@@ -187,8 +199,8 @@ extension PayjoinSenderAdmission on PayjoinSenderModel {
 extension PayjoinReceiverSqlite on PayjoinReceiverModel {
   PayjoinReceiverRow toSqlite() => PayjoinReceiverRow(
     id: id,
+    network: network.persistenceCode,
     address: address,
-    isTestnet: isTestnet,
     receiver: receiver,
     walletId: walletId,
     pjUri: pjUri,
@@ -210,7 +222,7 @@ extension PayjoinReceiverSqlite on PayjoinReceiverModel {
 extension PayjoinSenderSqlite on PayjoinSenderModel {
   PayjoinSenderRow toSqlite() => PayjoinSenderRow(
     uri: uri,
-    isTestnet: isTestnet,
+    network: network.persistenceCode,
     sender: sender,
     walletId: walletId,
     originalPsbt: originalPsbt,

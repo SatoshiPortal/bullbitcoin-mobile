@@ -1,13 +1,223 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:bull_ui/generated/l10n/bull_ui_localizations_en.dart';
 import 'package:bull_ui/generated/l10n/bull_ui_localizations_fr.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/payments/payment_scenes.dart' show PaymentSceneText;
+import 'package:bull_ui/src/payments/payment_node_layout.dart'
+    show layoutPayjoin, payjoinTraces;
+import 'package:bull_ui/src/payments/payment_scenes.dart'
+    show PaymentScenes, PaymentSceneText;
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart' show ByteData, FontLoader, TextSelection;
+import 'package:flutter/widgets.dart'
+    show CustomPaint, Size, TextScaler, TickerMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Locale, MaterialApp, MediaQueryData, Text;
+    show
+        Border,
+        BoxDecoration,
+        ColoredBox,
+        Container,
+        Locale,
+        MaterialApp,
+        MediaQueryData,
+        Text;
+
+BullSetupScene? setupDetails(BullPaymentNetwork network) => switch (network) {
+  BullPaymentNetwork.appSetup => BullAppSetupScene(
+    owners: const [
+      BullSetupOwner(
+        id: 'owner',
+        label: 'Owner',
+        state: BullSetupOwnerState.inFlight,
+      ),
+    ],
+    phases: const [],
+  ),
+  BullPaymentNetwork.walletSetup => BullWalletSetupScene(
+    accounts: const [
+      BullSetupAccount(
+        id: 'account',
+        label: 'Account',
+        accent: BullSetupAccent.orange,
+        state: BullSetupAccountState.creating,
+      ),
+    ],
+    backup: BullSetupBackupState.none,
+    secretState: BullSetupSecretState.resolved,
+    walletLabel: 'Wallet',
+    backupLabel: 'Backup',
+  ),
+  _ => null,
+};
 
 void main() {
+  const paymentPalette = PaymentAnimationPalette.standard;
+  const payjoinSteps = ['Requested', 'Proposed', 'Broadcasted', 'Confirmed'];
+
+  TestRecordingCanvas paintPayjoin(
+    BullPaymentPhase phase, {
+    int? skippedAt,
+    int? failedAt,
+    int completed = 2,
+    bool incoming = false,
+  }) {
+    final canvas = TestRecordingCanvas();
+    PaymentScenes().paint(
+      canvas,
+      const Size(336, 696),
+      network: BullPaymentNetwork.payjoin,
+      direction: incoming
+          ? BullPaymentDirection.incoming
+          : BullPaymentDirection.outgoing,
+      phase: phase,
+      elapsed: 1,
+      time: 1,
+      roll: 0,
+      springRoll: 0,
+      palette: paymentPalette,
+      stepCount: payjoinSteps.length,
+      completed: completed,
+      skippedAt: skippedAt,
+      failedAt: failedAt,
+      currentState: BullPaymentStepState.broadcast,
+    );
+    return canvas;
+  }
+
+  Iterable<(ui.Rect, ui.Paint)> rectangles(TestRecordingCanvas canvas) sync* {
+    for (final record in canvas.invocations) {
+      final call = record.invocation;
+      if (call.memberName != #drawRect) continue;
+      if (call.positionalArguments case [
+        final ui.Rect box,
+        final ui.Paint paint,
+      ]) {
+        yield (box, paint);
+      }
+    }
+  }
+
+  int nodeFill(TestRecordingCanvas canvas, ui.Offset center) =>
+      rectangles(canvas)
+          .singleWhere(
+            (entry) =>
+                entry.$1.center == center &&
+                entry.$1.width == 12 &&
+                entry.$2.style == ui.PaintingStyle.fill,
+          )
+          .$2
+          .color
+          .toARGB32();
+
+  Iterable<int> colors(TestRecordingCanvas canvas) => canvas.invocations.expand(
+    (record) => record.invocation.positionalArguments.whereType<ui.Paint>().map(
+      (paint) => paint.color.toARGB32() | 0xff000000,
+    ),
+  );
+
+  for (final phase in [BullPaymentPhase.sending, BullPaymentPhase.success]) {
+    test('the skipped Payjoin proposal leaves only an unlit receiver trace '
+        'in ${phase.name}', () {
+      final traces = payjoinTraces(incoming: false);
+      int strokesFrom(TestRecordingCanvas canvas, ui.Offset start) =>
+          canvas.invocations.where((record) {
+            final invocation = record.invocation;
+            if (invocation.memberName != #drawPath) return false;
+            final path = invocation.positionalArguments.first as ui.Path;
+            final metric = path.computeMetrics().firstOrNull;
+            final origin = metric?.getTangentForOffset(0)?.position;
+            return origin != null && (origin - start).distance < .01;
+          }).length;
+
+      // The base stroke stays visible; the second stroke lights the input.
+      final fallback = paintPayjoin(phase, skippedAt: 1);
+      expect(strokesFrom(paintPayjoin(phase), traces.receiver.first), 2);
+      expect(strokesFrom(fallback, traces.sender.first), 2);
+      expect(strokesFrom(fallback, traces.receiver.first), 1);
+    });
+  }
+
+  group('Payjoin fallback drawing', () {
+    final output = payjoinTraces(incoming: false).output;
+    final span = output.last - output.first;
+    final broadcast = output.first + span * .25;
+    final confirmation = output.first + span * .75;
+    for (final phase in [BullPaymentPhase.sending, BullPaymentPhase.success]) {
+      test('the broadcast node is orange in ${phase.name}', () {
+        expect(
+          nodeFill(paintPayjoin(phase, skippedAt: 1), broadcast),
+          paymentPalette.broadcast.toARGB32(),
+        );
+      });
+      test('the broadcast node only pulses while pending in ${phase.name}', () {
+        final canvas = paintPayjoin(phase, skippedAt: 1);
+        final rings = rectangles(canvas).where(
+          (entry) =>
+              entry.$1.center == broadcast &&
+              entry.$1.width > 12 &&
+              entry.$2.style == ui.PaintingStyle.stroke,
+        );
+        expect(rings, hasLength(phase == BullPaymentPhase.sending ? 1 : 0));
+      });
+      test(
+        'a skipped receive proposal keeps its normal nodes in ${phase.name}',
+        () {
+          final layout = layoutPayjoin(
+            count: 4,
+            incoming: true,
+            labels: const [],
+          );
+          final canvas = paintPayjoin(phase, skippedAt: 1, incoming: true);
+          final confirmed = phase == BullPaymentPhase.success;
+          expect(
+            nodeFill(canvas, layout.nodes[1]),
+            paymentPalette.background.toARGB32(),
+          );
+          expect(
+            nodeFill(canvas, layout.nodes[2]),
+            (confirmed ? paymentPalette.foreground : paymentPalette.broadcast)
+                .toARGB32(),
+          );
+          expect(
+            nodeFill(canvas, layout.nodes[3]),
+            (confirmed ? paymentPalette.success : paymentPalette.background)
+                .toARGB32(),
+          );
+        },
+      );
+    }
+    test('the confirmation node is green', () {
+      expect(
+        nodeFill(
+          paintPayjoin(BullPaymentPhase.success, skippedAt: 1),
+          confirmation,
+        ),
+        paymentPalette.success.toARGB32(),
+      );
+    });
+    test('a confirmed Payjoin without a skip has no orange', () {
+      expect(
+        colors(paintPayjoin(BullPaymentPhase.success)),
+        isNot(contains(paymentPalette.broadcast.toARGB32())),
+      );
+    });
+    test('a failed proposal uses red, not orange', () {
+      final canvas = paintPayjoin(
+        BullPaymentPhase.failed,
+        completed: 1,
+        failedAt: 1,
+      );
+      expect(colors(canvas), contains(paymentPalette.failure.toARGB32()));
+      expect(
+        colors(canvas),
+        isNot(contains(paymentPalette.broadcast.toARGB32())),
+      );
+    });
+  });
+
   test('success treatment is high contrast on the payment background', () {
     const palette = PaymentAnimationPalette.standard;
     final foreground = palette.success.computeLuminance();
@@ -42,9 +252,9 @@ void main() {
               ),
             ),
           );
-          expect(find.text('Diffusée'), findsOneWidget);
+          expect(find.text('DIFFUSÉE'), findsOneWidget);
           expect(find.text('En attente de confirmation'), findsOneWidget);
-          final headline = tester.widget<Text>(find.text('Diffusée'));
+          final headline = tester.widget<Text>(find.text('DIFFUSÉE'));
           expect(
             headline.style?.color,
             PaymentAnimationPalette.standard.success,
@@ -76,7 +286,7 @@ void main() {
         ),
       ),
     );
-    final headline = tester.widget<Text>(find.text('Refunded'));
+    final headline = tester.widget<Text>(find.text('REFUNDED'));
     expect(
       headline.style?.color,
       isNot(PaymentAnimationPalette.standard.success),
@@ -96,6 +306,13 @@ void main() {
               data: const MediaQueryData(disableAnimations: true),
               child: BullPaymentAnimation(
                 network: network,
+                progress: network.isSetup
+                    ? BullPaymentProgress(
+                        steps: const ['Setup'],
+                        completed: 0,
+                        setup: setupDetails(network),
+                      )
+                    : null,
                 phase: phase,
                 onDone: () => done++,
                 onImpact: () => impacts++,
@@ -137,6 +354,66 @@ void main() {
     expect(find.text('View status'), findsNothing);
   });
 
+  testWidgets(
+    'short viewports keep text scaling and the owner action reachable',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 320));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final semantics = tester.ensureSemantics();
+      var retries = 0;
+      var back = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.dark),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(2),
+            ),
+            child: BullPaymentTransition(
+              network: BullPaymentNetwork.payjoin,
+              phase: BullPaymentPhase.failed,
+              status:
+                  'The original transaction is still available to broadcast',
+              progress: BullPaymentProgress(
+                steps: const ['Requested', 'Proposed', 'Broadcasted'],
+                completed: 1,
+                failedAt: 1,
+              ),
+              onBack: () => back++,
+              onDone: () {},
+              bottom: BullButton.secondary(
+                label: 'Retry original',
+                onPressed: () => retries++,
+              ),
+            ),
+          ),
+        ),
+      );
+      final headline = find.text(
+        'THE ORIGINAL TRANSACTION IS STILL AVAILABLE TO BROADCAST',
+      );
+      expect(MediaQuery.textScalerOf(tester.element(headline)).scale(10), 20);
+      final backButton = find.byTooltip('Back');
+      expect(tester.getSize(backButton).shortestSide, greaterThanOrEqualTo(48));
+      expect(
+        tester.getRect(find.byType(BullPaymentAnimation)).bottom,
+        lessThan(tester.getRect(find.byType(BullPaymentStepRail)).top),
+      );
+      await tester.ensureVisible(find.text('Retry original'));
+      await tester.pump();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.tap(find.bySemanticsLabel('Retry original'));
+      expect(retries, 1);
+      await tester.tap(backButton);
+      expect(back, 1);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    },
+  );
+
   testWidgets('fast completion keeps the intro then plays one terminal phase', (
     tester,
   ) async {
@@ -155,10 +432,10 @@ void main() {
     await tester.pump();
     await tester.pumpWidget(screen(BullPaymentPhase.success));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Sending'), findsOneWidget);
+    expect(find.text('SENDING'), findsOneWidget);
     expect(done, 0);
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Sent'), findsOneWidget);
+    expect(find.text('SENT'), findsOneWidget);
     for (var frame = 0; frame < 50; frame++) {
       await tester.pump(const Duration(milliseconds: 40));
     }
@@ -190,24 +467,114 @@ void main() {
     expect(done, 1);
   });
 
+  for (final network in [
+    BullPaymentNetwork.appSetup,
+    BullPaymentNetwork.walletSetup,
+  ]) {
+    testWidgets(
+      '${network.name} resumes its finale after background and offstage pauses',
+      (tester) async {
+        var calls = 0;
+        Widget scene({required bool visible, bool reduced = false}) =>
+            MaterialApp(
+              home: TickerMode(
+                enabled: visible,
+                child: MediaQuery(
+                  data: MediaQueryData(disableAnimations: reduced),
+                  child: BullPaymentAnimation(
+                    network: network,
+                    phase: BullPaymentPhase.success,
+                    progress: BullPaymentProgress(
+                      steps: const ['Ready'],
+                      completed: 1,
+                      setup: setupDetails(network),
+                    ),
+                    onDone: () => calls++,
+                  ),
+                ),
+              ),
+            );
+        await tester.pumpWidget(scene(visible: true));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        expect(tester.binding.transientCallbackCount, 0);
+        await tester.pump(const Duration(seconds: 2));
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpWidget(scene(visible: false));
+        expect(tester.binding.transientCallbackCount, 0);
+        await tester.pump(const Duration(seconds: 2));
+        expect(calls, 0);
+        await tester.pumpWidget(scene(visible: true));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 299));
+        expect(calls, 0);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(calls, 1);
+        expect(tester.binding.transientCallbackCount, 0);
+        await tester.pumpWidget(scene(visible: true, reduced: true));
+        expect(calls, 1);
+      },
+    );
+
+    testWidgets(
+      '${network.name} reduced success notifies after its first frame',
+      (tester) async {
+        var calls = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: BullPaymentAnimation(
+                network: network,
+                phase: BullPaymentPhase.success,
+                progress: BullPaymentProgress(
+                  steps: const ['Ready'],
+                  completed: 1,
+                  setup: setupDetails(network),
+                ),
+                onDone: () => calls++,
+              ),
+            ),
+          ),
+        );
+        expect(calls, 1);
+        await tester.pump(const Duration(seconds: 1));
+        expect(calls, 1);
+        expect(tester.binding.transientCallbackCount, 0);
+      },
+    );
+  }
+
   const steps = ['Lockup sent', 'Boltz locked', 'Claimed'];
-  Widget host(Widget child, {Locale locale = const Locale('en')}) =>
-      MaterialApp(
-        locale: locale,
-        theme: AppTheme.themeData(AppThemeType.dark),
-        localizationsDelegates: bullUiLocalizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('fr'), Locale('es')],
-        home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: child,
-        ),
-      );
+  Widget host(
+    Widget child, {
+    Locale locale = const Locale('en'),
+    AppThemeType theme = AppThemeType.dark,
+    TextScaler textScaler = TextScaler.noScaling,
+  }) => MaterialApp(
+    locale: locale,
+    theme: AppTheme.themeData(theme),
+    localizationsDelegates: bullUiLocalizationsDelegates,
+    supportedLocales: const [Locale('en'), Locale('fr'), Locale('es')],
+    home: MediaQuery(
+      data: MediaQueryData(disableAnimations: true, textScaler: textScaler),
+      child: child,
+    ),
+  );
   BullPaymentTransition transition({
     BullPaymentNetwork network = BullPaymentNetwork.boltz,
     BullPaymentPhase phase = BullPaymentPhase.sending,
     BullPaymentDirection direction = BullPaymentDirection.outgoing,
     BullPaymentProgress? progress,
     String? statusTag,
+    String status = 'Sending',
     VoidCallback? onDone,
   }) => BullPaymentTransition(
     statusTag: statusTag,
@@ -215,7 +582,7 @@ void main() {
     phase: phase,
     direction: direction,
     progress: progress,
-    status: 'Sending',
+    status: status,
     onDone: onDone ?? () {},
   );
 
@@ -242,6 +609,7 @@ void main() {
                       statusTag: 'PAID',
                       progress: BullPaymentProgress(
                         steps: labels.take(nodes).toList(),
+                        setup: setupDetails(network),
                         completed: completed,
                         failedAt: phase == BullPaymentPhase.failed
                             ? completed.clamp(0, nodes - 1)
@@ -276,6 +644,7 @@ void main() {
                 direction: direction,
                 progress: BullPaymentProgress(
                   steps: labels.take(nodes).toList(),
+                  setup: setupDetails(network),
                   completed: 1,
                   skippedAt: 1,
                 ),
@@ -363,7 +732,108 @@ void main() {
       find.byType(BullPaymentAnimation),
     );
     expect(animation.descriptor, 'EXCHANGE // ORDER');
+    expect(find.text('EXCHANGE'), findsOneWidget);
   });
+
+  Finder chipFrame(Finder chip) => find.ancestor(
+    of: chip,
+    matching: find.byWidgetPredicate(
+      (widget) => widget is Container && widget.decoration is BoxDecoration,
+    ),
+  );
+
+  for (final (fallbackLabel, chipText, theme) in [
+    (null, 'PAYJOIN', AppThemeType.dark),
+    for (final theme in AppThemeType.values)
+      ('Without Payjoin', 'WITHOUT PAYJOIN', theme),
+  ]) {
+    testWidgets(
+      'a confirmed Payjoin transition displays $chipText in ${theme.name}',
+      (tester) async {
+        await tester.pumpWidget(
+          host(
+            BullPaymentTransition(
+              network: BullPaymentNetwork.payjoin,
+              phase: BullPaymentPhase.success,
+              fallbackChipLabel: fallbackLabel,
+              status: 'Confirmed',
+              onDone: () {},
+            ),
+            theme: theme,
+          ),
+        );
+        const palette = PaymentAnimationPalette.standard;
+        final chip = find.text(chipText);
+        expect(chip, findsOneWidget);
+        expect(
+          tester.widget<Text>(chip).style?.color,
+          fallbackLabel == null ? palette.foreground : palette.broadcast,
+        );
+        final frame = chipFrame(chip);
+        final dot = find.descendant(
+          of: frame,
+          matching: find.byType(ColoredBox),
+        );
+        expect(
+          tester.widget<ColoredBox>(dot).color,
+          fallbackLabel == null ? palette.payjoin : palette.broadcast,
+        );
+        final decoration = tester.widget<Container>(frame).decoration;
+        expect(
+          (decoration as BoxDecoration).border,
+          Border.all(color: palette.gray),
+        );
+        final animation = tester.widget<BullPaymentAnimation>(
+          find.byType(BullPaymentAnimation),
+        );
+        expect(animation.descriptor, isNull);
+      },
+    );
+  }
+
+  for (final descriptor in ['Order pending', ' // ORDER', 'EXCHANGE // ']) {
+    testWidgets('descriptor "$descriptor" does not replace the network chip', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          BullPaymentTransition(
+            network: BullPaymentNetwork.lightning,
+            phase: BullPaymentPhase.sending,
+            descriptor: descriptor,
+            status: 'Sending',
+            onDone: () {},
+          ),
+        ),
+      );
+      expect(find.text('LIGHTNING'), findsOneWidget);
+      expect(find.text('ORDER PENDING'), findsNothing);
+      expect(find.text('EXCHANGE'), findsNothing);
+    });
+  }
+
+  for (final network in [
+    BullPaymentNetwork.appSetup,
+    BullPaymentNetwork.walletSetup,
+  ]) {
+    test('$network does not expose technical setup corner text', () {
+      String tag(
+        BullPaymentPhase phase, {
+        String? observed,
+        List<String> steps = const [],
+      }) => PaymentSceneText.resolve(
+        BullUiLocalizationsFr(),
+        network: network,
+        phase: phase,
+        direction: BullPaymentDirection.outgoing,
+        statusTag: observed,
+        steps: steps,
+      ).tag;
+      for (final phase in BullPaymentPhase.values) {
+        expect(tag(phase, observed: 'STOCKAGE 7/15'), isEmpty);
+      }
+    });
+  }
 
   test('an Ark exit is never labelled sent or sending', () {
     PaymentSceneText resolve(BullPaymentPhase phase) =>
@@ -381,6 +851,7 @@ void main() {
   testWidgets('a refundable swap stays in progress and shows no result', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     var done = 0;
     await tester.pumpWidget(
       host(
@@ -401,10 +872,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(
-      find.text('Stopped before step 2 of 3 · Boltz locked'),
+      find.bySemanticsLabel('Stopped before step 2 of 3 · Boltz locked'),
       findsOneWidget,
     );
     expect(done, 0);
+    semantics.dispose();
   });
 
   testWidgets('a refunded swap plays one terminal result', (tester) async {
@@ -558,8 +1030,8 @@ void main() {
         transition(progress: BullPaymentProgress(steps: steps, completed: 1)),
       ),
     );
-    expect(find.text('Step 2 of 3 · Boltz locked'), findsOneWidget);
-    expect(find.text('1 step left'), findsOneWidget);
+    expect(find.text('Step 2 of 3 · Boltz locked'), findsNothing);
+    expect(find.text('1 step left'), findsNothing);
     expect(
       find.bySemanticsLabel('Step 2 of 3 · Boltz locked. 1 step left'),
       findsOneWidget,
@@ -574,29 +1046,38 @@ void main() {
   testWidgets('rail announces one step left in the plural form', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(progress: BullPaymentProgress(steps: steps, completed: 2)),
       ),
     );
-    expect(find.text('Step 3 of 3 · Claimed'), findsOneWidget);
-    expect(find.text('1 step left'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Step 3 of 3 · Claimed. 1 step left'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('rail is localized', (tester) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(progress: BullPaymentProgress(steps: steps, completed: 2)),
         locale: const Locale('fr'),
       ),
     );
-    expect(find.text('Étape 3 sur 3 · Claimed'), findsOneWidget);
-    expect(find.text('1 étape restante'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Étape 3 sur 3 · Claimed. 1 étape restante'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('rail reports the failed step without a remaining count', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(
@@ -610,20 +1091,23 @@ void main() {
       ),
     );
     expect(
-      find.text('Stopped before step 2 of 3 · Boltz locked'),
+      find.bySemanticsLabel('Stopped before step 2 of 3 · Boltz locked'),
       findsOneWidget,
     );
-    expect(find.textContaining('left'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('left')), findsNothing);
+    semantics.dispose();
   });
 
-  for (final refund in BullPaymentRefund.values) {
-    testWidgets('rail never paints a $refund refund red', (tester) async {
+  for (final refund in [null, ...BullPaymentRefund.values]) {
+    testWidgets('rail distinguishes a $refund refund from a loss', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         host(
           transition(
-            phase: refund == BullPaymentRefund.done
-                ? BullPaymentPhase.failed
-                : BullPaymentPhase.sending,
+            phase: refund == BullPaymentRefund.available
+                ? BullPaymentPhase.sending
+                : BullPaymentPhase.failed,
             progress: BullPaymentProgress(
               steps: steps,
               completed: 1,
@@ -639,7 +1123,78 @@ void main() {
             widget.color == PaymentAnimationPalette.standard.failure,
       );
       expect(find.byType(BullPaymentStepRail), findsOneWidget);
-      expect(red, findsNothing);
+      expect(red, refund == null ? findsOneWidget : findsNothing);
+      if (refund != null) {
+        const palette = PaymentAnimationPalette.standard;
+        final color = refund == BullPaymentRefund.available
+            ? palette.gray
+            : palette.foreground;
+        expect(
+          find.descendant(
+            of: find.byType(BullPaymentStepRail),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is Container && widget.color == color,
+            ),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+  }
+
+  for (final (locale, direction, labels, index, announcement) in [
+    (
+      const Locale('en'),
+      BullPaymentDirection.outgoing,
+      ['Signing', 'Broadcasted', 'Confirmed'],
+      1,
+      'Step 2 of 3 · Broadcasted. 1 step left',
+    ),
+    (
+      const Locale('fr'),
+      BullPaymentDirection.incoming,
+      ['Paiement détecté', 'Confirmé'],
+      0,
+      'Étape 1 sur 2 · Paiement détecté. 1 étape restante',
+    ),
+  ]) {
+    testWidgets('the $locale $direction rail announces the observed step', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        final progress = BullPaymentProgress(
+          steps: labels,
+          completed: index,
+          sentStep: index,
+          currentState: BullPaymentStepState.broadcast,
+        );
+        await tester.pumpWidget(
+          host(
+            transition(
+              network: BullPaymentNetwork.bitcoin,
+              direction: direction,
+              progress: progress,
+            ),
+            locale: locale,
+          ),
+        );
+        const palette = PaymentAnimationPalette.standard;
+        expect(
+          find.descendant(
+            of: find.byType(BullPaymentStepRail),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Container && widget.color == palette.success,
+            ),
+          ),
+          findsNWidgets(index + 1),
+        );
+        expect(find.bySemanticsLabel(announcement), findsOneWidget);
+        expect(progress.completed, index);
+      } finally {
+        semantics.dispose();
+      }
     });
   }
 
@@ -652,9 +1207,118 @@ void main() {
     expect(find.text('View status'), findsNothing);
   });
 
+  group('Payjoin fallback rail', () {
+    final rail = find.byType(BullPaymentStepRail);
+    final segments = find.descendant(
+      of: rail,
+      matching: find.byType(Container),
+    );
+    for (final phase in [BullPaymentPhase.sending, BullPaymentPhase.success]) {
+      for (final direction in BullPaymentDirection.values) {
+        testWidgets('the skipped ${direction.name} proposal is orange in '
+            '${phase.name}', (tester) async {
+          await tester.pumpWidget(
+            host(
+              transition(
+                network: BullPaymentNetwork.payjoin,
+                direction: direction,
+                phase: phase,
+                progress: BullPaymentProgress(
+                  steps: payjoinSteps,
+                  completed: 2,
+                  skippedAt: 1,
+                  currentState: BullPaymentStepState.broadcast,
+                ),
+              ),
+            ),
+          );
+
+          expect(segments, findsNWidgets(4));
+          final proposal = segments.at(1);
+          expect(
+            tester.widget<Container>(proposal).color,
+            paymentPalette.broadcast,
+          );
+          expect(tester.getSize(proposal).height, 4);
+          expect(tester.getSize(segments.first).height, 6);
+        });
+      }
+    }
+    testWidgets('a confirmed Payjoin without a skip has four green segments', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          transition(
+            network: BullPaymentNetwork.payjoin,
+            phase: BullPaymentPhase.success,
+            progress: BullPaymentProgress(steps: payjoinSteps, completed: 2),
+          ),
+        ),
+      );
+      expect(segments, findsNWidgets(4));
+      expect(
+        tester.widgetList<Container>(segments).map((segment) => segment.color),
+        everyElement(paymentPalette.success),
+      );
+    });
+    testWidgets('a Payjoin held for manual broadcast has a gray dashed step', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          transition(
+            network: BullPaymentNetwork.payjoin,
+            progress: BullPaymentProgress(
+              steps: payjoinSteps,
+              completed: 1,
+              currentState: BullPaymentStepState.held,
+            ),
+          ),
+        ),
+      );
+      final dashes = find.descendant(
+        of: rail,
+        matching: find.byType(CustomPaint),
+      );
+      final painter = tester.widget<CustomPaint>(dashes).painter;
+      if (painter == null) fail('The held step must have a dash painter.');
+      final canvas = TestRecordingCanvas();
+      painter.paint(canvas, const Size(16, 6));
+      expect(
+        rectangles(canvas)
+            .map((entry) => (entry.$1, entry.$2.color.toARGB32())),
+        [
+          (const ui.Rect.fromLTWH(0, 0, 4, 6), paymentPalette.gray.toARGB32()),
+          (const ui.Rect.fromLTWH(8, 0, 4, 6), paymentPalette.gray.toARGB32()),
+        ],
+      );
+    });
+    testWidgets('a failed Payjoin proposal remains red', (tester) async {
+      await tester.pumpWidget(
+        host(
+          transition(
+            network: BullPaymentNetwork.payjoin,
+            phase: BullPaymentPhase.failed,
+            progress: BullPaymentProgress(
+              steps: payjoinSteps,
+              completed: 1,
+              failedAt: 1,
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.widget<Container>(segments.at(1)).color,
+        paymentPalette.failure,
+      );
+    });
+  });
+
   testWidgets('complete progress never plays a result before the phase', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     var done = 0;
     await tester.pumpWidget(
       host(
@@ -666,11 +1330,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Complete'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Step 3 of 3 · Claimed. Complete'),
+      findsOneWidget,
+    );
     expect(done, 0);
+    semantics.dispose();
   });
 
-  testWidgets('a broadcast status is orange and never the completion', (
+  testWidgets('a broadcast without a sent milestone is live, not confirmed', (
     tester,
   ) async {
     const palette = PaymentAnimationPalette.standard;
@@ -686,41 +1354,100 @@ void main() {
         ),
       ),
     );
-    final label = tester.widget<Text>(find.text('Step 2 of 3 · Broadcasted'));
-    expect(label.style?.color, palette.broadcast);
-    expect(find.text('1 step left'), findsOneWidget);
-    expect(find.text('Complete'), findsNothing);
+    final rail = find.byType(BullPaymentStepRail);
+    expect(
+      find.descendant(
+        of: rail,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Container && widget.color == palette.foreground,
+        ),
+      ),
+      findsOneWidget,
+    );
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(
+      find.bySemanticsLabel('Step 2 of 3 · Broadcasted. 1 step left'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
-  testWidgets('the headline takes the broadcast colour with the rail text', (
-    tester,
-  ) async {
+  testWidgets('only success makes the on-chain headline green', (tester) async {
     const palette = PaymentAnimationPalette.standard;
-    Future<Color?> headline(BullPaymentStepState state) async {
+    Future<Color?> headline(BullPaymentPhase phase, String title) async {
       await tester.pumpWidget(
         host(
           transition(
             network: BullPaymentNetwork.bitcoin,
+            phase: phase,
+            status: 'Pending in the mempool',
             progress: BullPaymentProgress(
               steps: const ['Signing', 'Broadcasted', 'Confirmed'],
               completed: 1,
-              currentState: state,
+              currentState: BullPaymentStepState.broadcast,
+              sentStep: 1,
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      return tester.widget<Text>(find.text('Sending')).style?.color;
+      expect(find.text('BROADCASTED'), findsNothing);
+      return tester.widget<Text>(find.text(title)).style?.color;
     }
 
-    expect(await headline(BullPaymentStepState.broadcast), palette.broadcast);
-    expect(await headline(BullPaymentStepState.active), palette.foreground);
+    expect(
+      await headline(BullPaymentPhase.sending, 'PENDING IN THE MEMPOOL'),
+      palette.foreground,
+    );
+    expect(
+      await headline(BullPaymentPhase.success, 'CONFIRMED'),
+      palette.success,
+    );
   });
+
+  for (final (phase, refund, expectedImpacts) in [
+    (BullPaymentPhase.success, null, 0),
+    (BullPaymentPhase.failed, null, 1),
+    (BullPaymentPhase.failed, BullPaymentRefund.done, 1),
+    (BullPaymentPhase.failed, BullPaymentRefund.available, 0),
+  ]) {
+    testWidgets('Bitcoin $phase/$refund impacts only with a visible badge', (
+      tester,
+    ) async {
+      var impacts = 0;
+      var done = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BullPaymentAnimation(
+            network: BullPaymentNetwork.bitcoin,
+            phase: phase,
+            progress: BullPaymentProgress(
+              steps: const ['Signing', 'Broadcasted', 'Confirmed'],
+              completed: 1,
+              refund: refund,
+            ),
+            onImpact: () => impacts++,
+            onDone: () => done++,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1499));
+      if (phase == BullPaymentPhase.failed) expect(impacts, 0);
+      await tester.pump(const Duration(milliseconds: 2));
+      expect(impacts, expectedImpacts);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(impacts, expectedImpacts);
+      expect(done, 1);
+    });
+  }
 
   testWidgets('the last status turns green only with the success phase', (
     tester,
   ) async {
     const palette = PaymentAnimationPalette.standard;
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
         transition(
@@ -734,9 +1461,107 @@ void main() {
         ),
       ),
     );
-    final label = tester.widget<Text>(find.text('Step 3 of 3 · Confirmed'));
+    final label = tester.widget<Text>(find.text('CONFIRMED'));
     expect(label.style?.color, palette.success);
-    expect(find.text('Complete'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Step 3 of 3 · Confirmed. Complete'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('reduced motion consumes the observed Bitcoin flash only once', (
+    tester,
+  ) async {
+    Future<void> show({required bool reduced, required bool sent}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: BullPaymentAnimation(
+              network: BullPaymentNetwork.bitcoin,
+              phase: BullPaymentPhase.sending,
+              framed: true,
+              progress: BullPaymentProgress(
+                steps: const ['Signing', 'Broadcasted', 'Confirmed'],
+                completed: sent ? 1 : 0,
+                sentStep: 1,
+                currentState: sent
+                    ? BullPaymentStepState.broadcast
+                    : BullPaymentStepState.active,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Future<int?> brightness() async {
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byType(BullPaymentAnimation),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      return tester.runAsync<int?>(() async {
+        final recorder = ui.PictureRecorder();
+        paint.painter?.paint(ui.Canvas(recorder), const Size(336, 302));
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(336, 302);
+        try {
+          final bytes = await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          );
+          // A point outside the cube where the flash brightens the backdrop.
+          return bytes?.getUint8((64 * 336 + 280) * 4);
+        } finally {
+          image.dispose();
+          picture.dispose();
+        }
+      });
+    }
+
+    await show(reduced: true, sent: true);
+    final settled = await brightness();
+    await show(reduced: false, sent: true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(await brightness(), settled);
+
+    await show(reduced: false, sent: false);
+    await show(reduced: false, sent: true);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(await brightness(), greaterThan((settled ?? 255) + 100));
+  });
+
+  testWidgets('leaving reduced motion does not reintroduce the payment intro', (
+    tester,
+  ) async {
+    final progress = BullPaymentProgress(
+      steps: const ['Signing', 'Broadcasted', 'Confirmed'],
+      completed: 1,
+      sentStep: 1,
+      currentState: BullPaymentStepState.broadcast,
+    );
+    Widget view({required bool reduced}) => MaterialApp(
+      theme: AppTheme.themeData(AppThemeType.dark),
+      localizationsDelegates: bullUiLocalizationsDelegates,
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: transition(
+          network: BullPaymentNetwork.bitcoin,
+          progress: progress,
+        ),
+      ),
+    );
+    await tester.pumpWidget(view(reduced: true));
+    await tester.pumpWidget(view(reduced: false));
+    expect(
+      tester
+          .widget<BullPaymentAnimation>(find.byType(BullPaymentAnimation))
+          .phase,
+      BullPaymentPhase.sending,
+    );
   });
 
   testWidgets('the success phase still plays its single result', (
@@ -754,5 +1579,70 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(done, 1);
+  });
+
+  group('the fallback chip at 360 dp and 130% text size', () {
+    setUpAll(() async {
+      final font = [
+        File('assets/fonts/GolosText.ttf'),
+        File('../../assets/fonts/GolosText.ttf'),
+      ].firstWhere((file) => file.existsSync());
+      await (FontLoader(
+        BullTypography.fontFamily,
+      )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+    });
+
+    for (final (language, label) in [
+      ('en', 'Without Payjoin'),
+      ('fr', 'Sans Payjoin'),
+    ]) {
+      testWidgets('shows the full $language label', (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          host(
+            BullPaymentTransition(
+              network: BullPaymentNetwork.payjoin,
+              phase: BullPaymentPhase.success,
+              fallbackChipLabel: label,
+              status: 'Confirmed',
+              onBack: () {},
+              onDone: () {},
+            ),
+            locale: Locale(language),
+            textScaler: const TextScaler.linear(1.3),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final text = label.toUpperCase();
+        expect(find.bySemanticsLabel(text), findsOneWidget);
+        final chip = find.text(text);
+        final frame = tester.getRect(chipFrame(chip));
+        expect(frame.width, lessThanOrEqualTo(360 * .46 + .01));
+        final paragraph = tester.renderObject<RenderParagraph>(chip);
+        expect(paragraph.didExceedMaxLines, isFalse);
+        for (var index = 0; index < text.length; index++) {
+          if (text[index] == ' ') continue;
+          final boxes = paragraph.getBoxesForSelection(
+            TextSelection(baseOffset: index, extentOffset: index + 1),
+          );
+          expect(boxes, isNotEmpty, reason: 'Glyph at index $index');
+          for (final box in boxes) {
+            final rect = box.toRect();
+            expect(
+              frame.contains(paragraph.localToGlobal(rect.topLeft)),
+              isTrue,
+            );
+            expect(
+              frame.contains(paragraph.localToGlobal(rect.bottomRight)),
+              isTrue,
+            );
+          }
+        }
+      });
+    }
   });
 }

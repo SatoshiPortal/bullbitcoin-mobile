@@ -1,7 +1,7 @@
 import 'overview_catalogue.dart';
 
-/// One admitted wallet and the money already produced for it. `balanceSat` is
-/// null when no current receipt exists; null never means zero.
+/// One admitted wallet and the balance already published for it. `balanceSat`
+/// is null when no balance is available; null never means zero.
 typedef OverviewHomeWallet = ({OverviewCatalogueEntry entry, int? balanceSat});
 
 typedef OverviewHomeSnapshot = ({

@@ -9,15 +9,14 @@ import 'wallet_backup_import.dart';
 
 /// Retirement proof for the wallet-backup projection.
 ///
-/// The projection copies the retired wallet columns and records a secondary
-/// receipt in each network's own store. The legacy file may go only once both
-/// the mainnet and the regtest receipts exist; either one missing refuses.
-/// There is no keychain entry to delete.
+/// The one owner copies the retired wallet columns and records a secondary
+/// receipt in its own store. The legacy file may go only once that receipt
+/// exists; a missing store or receipt refuses. There is no keychain entry to
+/// delete.
 final class RecoverBullRetirement implements LegacyRetirementParticipant {
-  final RecoverBullCutover mainnet;
-  final RecoverBullCutover regtest;
+  final RecoverBullCutover owner;
 
-  const RecoverBullRetirement({required this.mainnet, required this.regtest});
+  const RecoverBullRetirement({required this.owner});
 
   @override
   String get ownerId => 'recoverbull';
@@ -28,40 +27,28 @@ final class RecoverBullRetirement implements LegacyRetirementParticipant {
     required OwnerOrigin origin,
     required LegacySource source,
   }) async {
-    if (mainnet.regtest || !regtest.regtest) {
-      return const Err(LegacyImportVerificationFailed());
-    }
     try {
-      if (await mainnet.file.resolveSymbolicLinks() ==
-          await regtest.file.resolveSymbolicLinks()) {
-        return const Err(LegacyImportVerificationFailed());
+      final stat = await owner.file.stat();
+      if (stat.type == FileSystemEntityType.notFound) {
+        // No owner store to read: the proof is unavailable, not disproved.
+        return const Err(LegacyImportUnavailable());
       }
-      final mainStat = await mainnet.file.stat();
-      final regtestStat = await regtest.file.stat();
-      if (mainStat.type != FileSystemEntityType.file ||
-          regtestStat.type != FileSystemEntityType.file ||
-          await FileSystemEntity.identical(
-            mainnet.file.path,
-            regtest.file.path,
-          )) {
+      if (stat.type != FileSystemEntityType.file) {
         return const Err(LegacyImportVerificationFailed());
       }
     } on FileSystemException {
       return const Err(LegacyImportUnavailable());
     }
-    for (final cutover in [mainnet, regtest]) {
-      switch (await hasWalletBackupReceipt(
-        cutover: cutover,
-        admission: admission,
-      )) {
-        case Ok(value: true):
-          break;
-        case Ok():
-          return const Err(LegacyImportVerificationFailed());
-        case Err(:final failure):
-          return Err(failure);
-      }
+    switch (await hasWalletBackupReceipt(
+      cutover: owner,
+      admission: admission,
+    )) {
+      case Ok(value: true):
+        return const Ok(null);
+      case Ok():
+        return const Err(LegacyImportVerificationFailed());
+      case Err(:final failure):
+        return Err(failure);
     }
-    return const Ok(null);
   }
 }

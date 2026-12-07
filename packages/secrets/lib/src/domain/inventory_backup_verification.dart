@@ -24,6 +24,6 @@ enum BackupProof {
 abstract interface class InventoryBackupVerification {
   Future<Result<BackupProof, SecretFailure>> verify(
     Fingerprint secret, {
-    ({String walletId, bool regtest})? replacingWallet,
+    String? replacingWallet,
   });
 }

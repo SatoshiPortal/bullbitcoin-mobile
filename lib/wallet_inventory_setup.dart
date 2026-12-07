@@ -21,7 +21,6 @@ Future<Result<SecretsInventory, Failure>> openWalletInventory(
   required File signersFile,
   required DatabaseKeys signerKeys,
   required RecoverBullCutover recoverBull,
-  required RecoverBullCutover regtestRecoverBull,
 }) async {
   // RecoverBull opens first: the inventory takes its backup verifier at open,
   // so the verifier exists before the capability does and nothing can bind or
@@ -36,26 +35,11 @@ Future<Result<SecretsInventory, Failure>> openWalletInventory(
   final mainBackups =
       (backups as Ok<RecoverBullWalletBackups, RecoverBullFailure>).value;
   services.registerSingleton(mainBackups, dispose: (value) => value.close());
-  final regtest = await RecoverBullWalletBackups.open(
-    cutover: regtestRecoverBull,
-    admission: admission,
-    legacy: legacy,
-  );
-  if (regtest case Err(:final failure)) return Err(failure);
-  final regtestBackups =
-      (regtest as Ok<RecoverBullWalletBackups, RecoverBullFailure>).value;
-  services.enableRegisteringMultipleInstancesOfOneType();
-  services.registerSingleton(
-    regtestBackups,
-    instanceName: 'regtest',
-    dispose: (value) => value.close(),
-  );
   // One reading of "is this secret backed up" for the whole foreground: the
   // inventory's protection gate and seed deletion judge the same evidence, so
   // a seed can never be deletable while unprotectable, or the reverse.
   final backupVerification = RecoverBullBackupVerification(
     backups: mainBackups,
-    regtestBackups: regtestBackups,
   );
   services.registerSingleton(backupVerification);
   final openedInventory = await SecretsInventory.open(
@@ -80,10 +64,7 @@ Future<Result<SecretsInventory, Failure>> openWalletInventory(
       (signers as Ok<SignerDevices, SignerDeviceFailure>).value;
   services.registerSingleton(signerDevices);
   services.registerLazySingleton(
-    () => RecoverBullWalletProperties(
-      backups: mainBackups,
-      regtestBackups: regtestBackups,
-    ),
+    () => RecoverBullWalletProperties(backups: mainBackups),
   );
   // RegisteredWallet is the only catalog. Feature stores own its decorations.
   return Ok(inventory);

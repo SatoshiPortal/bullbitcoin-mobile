@@ -528,6 +528,46 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
+  "torSettingsStatusNoInternet": "No internet connection",
+  "@torSettingsStatusNoInternet": {
+    "description": "Status title when Tor reports the device itself has no connectivity."
+  },
+  "torSettingsDescNoInternet": "Your device is not connected to the internet.",
+  "@torSettingsDescNoInternet": {
+    "description": "Description when the device has no internet connection at all, distinct from a network that blocks Tor."
+  },
+  "torSettingsStatusClockWrong": "Device clock is wrong",
+  "@torSettingsStatusClockWrong": {
+    "description": "Status title when Tor reports clock skew, which breaks certificate validation."
+  },
+  "torSettingsDescClockWrong": "Tor cannot verify relay certificates until your date and time settings are correct.",
+  "@torSettingsDescClockWrong": {
+    "description": "Description when the device clock is skewed: states the fix the user can apply."
+  },
+  "torSettingsStatusTorTimedOut": "Tor timed out",
+  "@torSettingsStatusTorTimedOut": {
+    "description": "Status title when the Tor bootstrap ran out of time."
+  },
+  "torSettingsDescTorTimedOut": "Tor did not become ready in time. The network may be blocking Tor, or be too slow.",
+  "@torSettingsDescTorTimedOut": {
+    "description": "Description for a bootstrap timeout: names both plausible causes without asserting one."
+  },
+  "torSettingsStatusTorCantStart": "Tor could not start on this device",
+  "@torSettingsStatusTorCantStart": {
+    "description": "Status title when Tor could not bind its local listener or storage."
+  },
+  "torSettingsDescTorCantStart": "This is a device problem, not a network problem. Restart Bull and try again.",
+  "@torSettingsDescTorCantStart": {
+    "description": "Description for a local Tor start failure: points at the device, not the network."
+  },
+  "torSettingsStatusTorNotConnected": "Tor did not connect",
+  "@torSettingsStatusTorNotConnected": {
+    "description": "Status title for a Tor failure with no more specific cause."
+  },
+  "torSettingsDescTorNotConnected": "Tor could not complete its connection. Try again.",
+  "@torSettingsDescTorNotConnected": {
+    "description": "Description for a Tor failure with no more specific cause."
+  },
   "statusCheckDisabled": "Disabled",
   "@statusCheckDisabled": {
     "description": "Status label on the service status page for a service the user has intentionally turned off (e.g. payjoin disabled in settings)."

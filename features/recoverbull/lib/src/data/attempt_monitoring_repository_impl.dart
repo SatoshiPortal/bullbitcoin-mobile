@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' show max;
 
 import 'package:bull_logger/bull_logger.dart';
@@ -26,12 +27,17 @@ final class AttemptMonitoringRepositoryImpl
   final Future<Result<BackupSettings, RecoverBullFailure>> Function()?
   _readLiveSettings;
 
+  /// Fires when the active endpoint may have changed without an owner write.
+  final Stream<void>? _endpointChanges;
+
   AttemptMonitoringRepositoryImpl(
     this._database, {
     required this._durable,
     this._unavailableFailure,
     this._readLiveSettings,
-  });
+    Stream<void>? endpointChanges,
+    // ignore: prefer_initializing_formals
+  }) : _endpointChanges = endpointChanges;
 
   Uint8List _digest(EncryptedVault vault) =>
       Uint8List.fromList(sha256.convert(hex.decode(vault.id)).bytes);
@@ -400,9 +406,9 @@ final class AttemptMonitoringRepositoryImpl
   }
 
   @override
-  Stream<Result<BackupMonitoring, RecoverBullFailure>> watchStatus() async* {
+  Stream<Result<BackupMonitoring, RecoverBullFailure>> watchStatus() {
     // The watched query establishes its subscription before the first read.
-    final changes = _database
+    final sqlChanges = _database
         .customSelect(
           'SELECT monitoring_revision FROM recoverbull_state',
           readsFrom: {
@@ -413,13 +419,82 @@ final class AttemptMonitoringRepositoryImpl
           },
         )
         .watch();
-    try {
-      await for (final _ in changes) {
-        yield await status();
+    final events =
+        StreamController<Result<BackupMonitoring, RecoverBullFailure>>();
+    StreamSubscription<void>? changes;
+    var reading = false;
+    var pending = false;
+    var cancelled = false;
+    var ended = false;
+
+    // A recoverable Exception from the merged source, whether the journal query
+    // or the endpoint, stays a typed failure: publish one Err and end, as the
+    // former `await for` boundary did. A dart:core Error remains a programmer
+    // error and is forwarded as one.
+    void fail(Object error, StackTrace stackTrace) {
+      if (cancelled || ended) return;
+      ended = true;
+      if (error is Exception) {
+        events.add(Err(recoverBullStorageFailure(error)));
+      } else {
+        events.addError(error, stackTrace);
       }
-    } on Exception catch (error) {
-      yield Err(recoverBullStorageFailure(error));
+      unawaited(events.close());
     }
+
+    // A generator suspended in `await for` never completes its cancellation on
+    // this toolchain, so closing the presenter would wait forever. Read into an
+    // explicit controller whose cancellation completes with its subscription.
+    Future<void> publish() async {
+      if (reading) {
+        pending = true;
+        return;
+      }
+      reading = true;
+      try {
+        do {
+          pending = false;
+          final result = await status();
+          if (cancelled || ended) return;
+          events.add(result);
+        } while (pending && !cancelled);
+      } on Exception catch (error, stackTrace) {
+        fail(error, stackTrace);
+      } finally {
+        reading = false;
+      }
+    }
+
+    events.onListen = () {
+      changes = _withEndpointChanges(sqlChanges)
+          .listen((_) => unawaited(publish()), onError: fail);
+    };
+    events.onCancel = () async {
+      cancelled = true;
+      final subscription = changes;
+      changes = null;
+      await subscription?.cancel();
+    };
+    return events.stream;
+  }
+
+  /// Re-reads and re-emits on an endpoint change even though no owner row
+  /// changed: switching network changes the resolved server, not the journal.
+  Stream<void> _withEndpointChanges(Stream<void> sqlChanges) {
+    final external = _endpointChanges;
+    if (external == null) return sqlChanges;
+    final controller = StreamController<void>();
+    StreamSubscription<void>? sql;
+    StreamSubscription<void>? endpoint;
+    controller.onListen = () {
+      sql = sqlChanges.listen(controller.add, onError: controller.addError);
+      endpoint = external.listen(controller.add, onError: controller.addError);
+    };
+    controller.onCancel = () async {
+      await sql?.cancel();
+      await endpoint?.cancel();
+    };
+    return controller.stream;
   }
 
   @override

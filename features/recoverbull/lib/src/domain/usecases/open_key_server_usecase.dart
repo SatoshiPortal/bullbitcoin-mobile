@@ -24,6 +24,7 @@ final class OpenKeyServerUsecase {
     if (!allowed) return const Err(VaultContextChangedFailure());
     final opened = await _sessions.open(
       expected.server,
+      network: expected.network,
       restartEmbedded: restartEmbedded,
       viaSnowflake: viaSnowflake,
     );

@@ -16,9 +16,9 @@ void storageContract(
   bool matchByExtension = false,
 }) {
   final prefix = matchByExtension ? "contract-'" : "contract-'\\";
-  final extension = matchByExtension ? '.bip138' : '.bin';
+  final extension = matchByExtension ? '.bullmeta' : '.bin';
   final mimeType = matchByExtension
-      ? 'application/vnd.bull.backup+bip138'
+      ? 'application/vnd.bull.metadata+json'
       : 'application/octet-stream';
   late StorageSession session;
   setUp(() async {
@@ -42,6 +42,15 @@ void storageContract(
       await session.list(mimeType: mimeType, namePrefix: prefix),
     );
     expect(listed.map((item) => item.id), contains(object.id));
+    final page = ok(
+      await session.listBounded(
+        mimeType: mimeType,
+        namePrefix: prefix,
+        maxObjects: 8,
+      ),
+    );
+    expect(page.objects.map((item) => item.id), contains(object.id));
+    expect(page.truncated, isFalse);
     final otherMime = ok(await session.list(mimeType: 'application/json'));
     if (matchByExtension) {
       expect(otherMime.map((item) => item.id), contains(object.id));
