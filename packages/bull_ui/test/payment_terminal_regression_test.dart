@@ -28,6 +28,7 @@ void main() {
       'payjoin': layoutPayjoin(count: 3, incoming: false, labels: labels),
       'arkExit': layoutArkExit(count: 3, labels: labels),
     };
+    const expectedWidths = {'First': 29.0, 'Second': 41.0, 'Final': 29.0};
     const expected = {
       'bitcoin': (
         [(44.0, 369.5), (44.0, 325.5), (44.0, 281.5)],
@@ -66,7 +67,10 @@ void main() {
         final rect = entry.value.labels[index];
         expect(rect.left, closeTo(coordinate.$1, .06), reason: entry.key);
         expect(rect.top, closeTo(coordinate.$2, .06), reason: entry.key);
-        expect(rect.width, closeTo(paymentLabelWidth(labels[index]), .01));
+        // Fixed widths of the pinned face (ceil(width) + 2), not the helper
+        // that measured them; a box is never wider than its cap.
+        expect(rect.width, expectedWidths[labels[index]], reason: entry.key);
+        expect(rect.width, lessThanOrEqualTo(100), reason: entry.key);
         expect(rect.height, 9);
       }
     }
