@@ -49,10 +49,15 @@ bool _listeningToFonts = false;
 
 /// A font change makes every cached width stale. The binding is only
 /// reachable once a label is measured, so the listener is registered then.
+/// Without a binding (a plain Dart test) there are no system fonts to follow.
 void _clearOnFontChange() {
   if (_listeningToFonts) return;
-  _listeningToFonts = true;
-  PaintingBinding.instance.systemFonts.addListener(_textWidths.clear);
+  try {
+    PaintingBinding.instance.systemFonts.addListener(_textWidths.clear);
+    _listeningToFonts = true;
+  } on Object {
+    // Registered by a later measurement, once a binding exists.
+  }
 }
 
 /// Entries held by the width cache, which never exceeds a fixed bound.
