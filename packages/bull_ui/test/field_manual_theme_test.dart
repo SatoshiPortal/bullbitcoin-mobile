@@ -84,17 +84,20 @@ void main() {
     expect(shapes.dot, 999);
   });
 
-  // The page is pure black on the dark side so OLED panels can switch those
-  // pixels off; panels and cards keep a lighter surface to stay legible.
-  test('the Field Manual dark page is OLED black', () {
+  // The page follows the app's own rule on both sides: pure black behind a
+  // dark theme so OLED panels can switch those pixels off, pure white behind a
+  // light one. Panels and cards keep their own surface, so the separation and
+  // the legibility do not depend on the page being tinted.
+  test('the Field Manual page is black or white, never tinted', () {
     expect(AppColors.fieldManualDark.background, const Color(0xFF000000));
+    expect(AppColors.fieldManualLight.background, const Color(0xFFFFFFFF));
     expect(
       AppTheme.fieldManual(AppThemeType.dark).scaffoldBackgroundColor,
       const Color(0xFF000000),
     );
     expect(
-      AppColors.fieldManualLight.background,
-      isNot(const Color(0xFF000000)),
+      AppTheme.fieldManual(AppThemeType.light).scaffoldBackgroundColor,
+      const Color(0xFFFFFFFF),
     );
   });
 

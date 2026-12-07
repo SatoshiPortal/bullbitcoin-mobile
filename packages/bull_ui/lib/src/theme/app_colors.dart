@@ -269,7 +269,7 @@ class AppColors {
     cardBorder: Color(0x00000000),
     homeHeaderBackground: Color(0xFF15171C),
     walletCardBackground: Color(0xFFEBE9E3),
-    background: Color(0xFFF5F4F0),
+    background: Color(0xFFFFFFFF),
     surface: Color(0xFFEBE9E3),
     surfaceContainer: Color(0xFFEBE9E3),
     surfaceContainerHighest: Color(0xFFDDD9D0), // derived
