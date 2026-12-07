@@ -76,6 +76,22 @@ class _DuplicateFeeLabelsDelegate
   bool shouldReload(_DuplicateFeeLabelsDelegate old) => false;
 }
 
+// By name: the page this guards against no longer exists.
+bool _isSendingScreen(Widget widget) =>
+    widget.runtimeType.toString() == 'SendSendingScreen';
+
+class _RouteLog extends NavigatorObserver {
+  final pushed = <String>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      pushed.add(route.settings.name ?? '?');
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      pushed.add('replace:${newRoute?.settings.name}');
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const RelativeFee(500));
@@ -2079,6 +2095,99 @@ void main() {
     expect(opened, hasLength(1));
     pending.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a Bitcoin send never stops on a sending or success page', (
+    tester,
+  ) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final base = state(step: SendStep.confirm)
+        .copyWith(sendType: SendType.bitcoin);
+    final cubit = await pump(
+      tester,
+      base,
+      updates: updates.stream,
+      router: router,
+    );
+    final pending = Completer<void>();
+    when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
+    tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+    await tester.pump();
+
+    // Signing and broadcasting happen on the review the user confirmed.
+    updates.add(base.copyWith(step: SendStep.sending));
+    await tester.pump();
+    expect(find.byWidgetPredicate(_isSendingScreen), findsNothing);
+    expect(find.byType(SendPaymentReview), findsOneWidget);
+    expect(find.text('Sending'), findsNothing);
+
+    updates.add(base.copyWith(step: SendStep.success, txId: 'broadcast-tx'));
+    await tester.pump();
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(log.pushed, ['/', TransactionsRoute.transactionDetails.name]);
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.byWidgetPredicate(_isSendingScreen), findsNothing);
+    expect(find.byType(SendSucessScreen), findsNothing);
+  });
+
+  testWidgets('a success the flow did not hand off still opens the details', (
+    tester,
+  ) async {
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await pump(
+      tester,
+      state(step: SendStep.success)
+          .copyWith(sendType: SendType.bitcoin, txId: 'resumed-tx'),
+      router: router,
+    );
+    expect(log.pushed, ['/', TransactionsRoute.transactionDetails.name]);
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.byType(SendSucessScreen), findsNothing);
+  });
+
+  testWidgets('a success naming nothing to open keeps the success page', (
+    tester,
+  ) async {
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [GoRoute(path: '/', builder: (_, _) => const SendScreen())],
+    );
+    addTearDown(router.dispose);
+    await pump(
+      tester,
+      state(step: SendStep.success).copyWith(sendType: SendType.bitcoin),
+      router: router,
+    );
+    expect(log.pushed, ['/']);
+    expect(find.byType(SendSucessScreen), findsOneWidget);
   });
 
   testWidgets('mono MAX review shows the actual drain recipient amount', (
