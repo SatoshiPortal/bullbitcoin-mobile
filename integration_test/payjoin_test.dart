@@ -42,6 +42,7 @@ Future<void> main({bool isInitialized = false}) async {
   Future<(Process, Directory)> startPeer(
     List<String> arguments, {
     Uri? relay,
+    int? maxFeeRateSatPerVb,
   }) async {
     final peer = Platform.environment['BULL_PAYJOIN_TEST_PEER'];
     final certificate = Platform.environment['BULL_PAYJOIN_TEST_CERT'];
@@ -50,6 +51,13 @@ Future<void> main({bool isInitialized = false}) async {
     }
     final directory = await Directory.systemTemp.createTemp('payjoin-peer-');
     try {
+      // The pinned payjoin-cli parses --max-fee-rate but reads the cap only
+      // from config.toml in its working directory, as a FeeRate in sat/kwu.
+      // Without it the receiver keeps PDK's 1 sat/vB default.
+      if (maxFeeRateSatPerVb != null) {
+        await File('${directory.path}/config.toml')
+            .writeAsString('max_fee_rate = ${maxFeeRateSatPerVb * 250}\n');
+      }
       final process = await Process.start(peer, [
         '--rpchost',
         'http://127.0.0.1:18443/wallet/ci',
@@ -223,7 +231,12 @@ Future<void> main({bool isInitialized = false}) async {
       'a regtest sender completes a Payjoin with an independent receiver',
       () async {
         final wallet = await fundedRegtestWallet();
-        final (process, directory) = await startPeer(['receive', '10000']);
+        // Our sender offers no fee contribution, so the receiver pays for the
+        // input it adds at the sender's 10 sat/vB and must allow that rate.
+        final (process, directory) = await startPeer([
+          'receive',
+          '10000',
+        ], maxFeeRateSatPerVb: 20);
         final uriReady = Completer<String>();
         final output = process.stdout
             .transform(utf8.decoder)

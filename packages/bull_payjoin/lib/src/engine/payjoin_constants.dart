@@ -27,11 +27,13 @@ abstract final class PayjoinConstants {
 
   // Bounds how much of the RECEIVER's own money a sender can push into miner
   // fees. The receiver's mandatory contribution is contributed weight x
-  // max(BROADCAST_MIN, sender minfeerate), debited from our change output and
-  // rejected only above contributed weight x maxEffectiveFeeRate. The sender's
-  // minfeerate is attacker-controlled, so maxEffectiveFeeRate is the only thing
-  // bounding the burn: at a hardcoded 10,000 sat/vB a ~100 vB contribution
-  // could cost the receiver ~1,000,000 sats.
+  // max(BROADCAST_MIN, sender minfeerate), less whatever the sender offered
+  // from its change, debited from our payment output (the one holding our
+  // contributed input's value) and rejected only above contributed weight x
+  // maxEffectiveFeeRate. The sender's minfeerate is attacker-controlled, so
+  // maxEffectiveFeeRate is the only thing bounding the burn: at a hardcoded
+  // 10,000 sat/vB a ~100 vB contribution could cost the receiver ~1,000,000
+  // sats.
   //
   // Do NOT "fix" this by also passing a minFeeRate: the crate takes
   // max(ourMinFeeRate, senderMinFeeRate), so a floor of ours can only raise the
