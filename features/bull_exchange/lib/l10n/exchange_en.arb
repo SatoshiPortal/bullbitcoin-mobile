@@ -2856,14 +2856,6 @@
   "@buyPayoutAddressUnavailable": {
     "description": "Under the buy payout wallet dropdown when the picked app wallet gave no receive address; the wallet stays selected and nothing was ordered"
   },
-  "buyPayoutFailed": "The exchange could not complete this payout. Open the order details or contact support.",
-  "@buyPayoutFailed": {
-    "description": "On the buy success page when the confirmed order was then cancelled or its payout failed"
-  },
-  "buyPayoutStillPending": "Your payout is still on its way. You can follow it in the order details.",
-  "@buyPayoutStillPending": {
-    "description": "On the buy success page when the payout could not be read for a while or is taking longer than expected; the order is confirmed"
-  },
   "buyStepOrderPlaced": "Order placed",
   "@buyStepOrderPlaced": {
     "description": "Label of the first status of a buy payment rail: the order is confirmed and the payout has not started"

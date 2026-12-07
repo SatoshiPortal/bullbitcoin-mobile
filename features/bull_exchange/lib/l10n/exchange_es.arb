@@ -961,8 +961,6 @@
   "exchangePayinReceived": "El exchange recibió tu pago",
   "exchangePayinCoinsUnavailable": "No se pudieron cargar las monedas de tu billetera. Inténtalo de nuevo.",
   "buyPayoutAddressUnavailable": "No se pudo obtener una dirección de recepción de esta billetera. Elígela de nuevo o elige otra billetera.",
-  "buyPayoutFailed": "El exchange no pudo completar este pago. Abre los detalles de la orden o contacta con soporte.",
-  "buyPayoutStillPending": "Tu pago sigue en camino. Puedes seguirlo en los detalles de la orden.",
   "buyStepOrderPlaced": "Orden realizada",
   "buyStepPayoutInProgress": "Pago en curso",
   "buyStepPayoutBroadcast": "Pago difundido",

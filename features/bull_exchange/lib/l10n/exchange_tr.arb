@@ -1441,8 +1441,6 @@
   "exchangePayinReceived": "Borsa ödemenizi aldı",
   "exchangePayinCoinsUnavailable": "Cüzdanınızdaki paralar yüklenemedi. Tekrar deneyin.",
   "buyPayoutAddressUnavailable": "Bu cüzdandan alım adresi alınamadı. Yeniden seçin veya başka bir cüzdan seçin.",
-  "buyPayoutFailed": "Borsa bu ödemeyi tamamlayamadı. Emir ayrıntılarını açın veya destekle iletişime geçin.",
-  "buyPayoutStillPending": "Ödemeniz hâlâ yolda. Emir ayrıntılarından takip edebilirsiniz.",
   "limitOrdersOverBalanceWarning": "Bu, kullanılabilir bakiyenizden fazla. Emir gerçekleştiğinde, o anda bakiyenizde ne varsa onunla alım yapar.",
   "autoBuyAlreadyActive": "Otomatik Alım hesabınızda zaten etkin.",
   "recipientsValidationEmailInvalid": "Geçerli bir e-posta adresi girin",

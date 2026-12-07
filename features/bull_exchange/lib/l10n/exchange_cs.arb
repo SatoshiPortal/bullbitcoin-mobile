@@ -1441,8 +1441,6 @@
   "exchangePayinReceived": "Burza přijala vaši platbu",
   "exchangePayinCoinsUnavailable": "Mince vaší peněženky se nepodařilo načíst. Zkuste to znovu.",
   "buyPayoutAddressUnavailable": "Z této peněženky se nepodařilo získat adresu pro příjem. Vyberte ji znovu nebo zvolte jinou peněženku.",
-  "buyPayoutFailed": "Burza tuto výplatu nemohla dokončit. Otevřete detail objednávky nebo kontaktujte podporu.",
-  "buyPayoutStillPending": "Vaše výplata je stále na cestě. Můžete ji sledovat v detailu objednávky.",
   "limitOrdersOverBalanceWarning": "To je více než váš dostupný zůstatek. Až se objednávka provede, nakoupí za to, co v té chvíli na zůstatku bude.",
   "autoBuyAlreadyActive": "Automatický nákup už je na vašem účtu aktivní.",
   "recipientsValidationEmailInvalid": "Zadejte platnou e-mailovou adresu",

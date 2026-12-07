@@ -1441,8 +1441,6 @@
   "exchangePayinReceived": "A exchange recebeu seu pagamento",
   "exchangePayinCoinsUnavailable": "Não foi possível carregar as moedas da sua carteira. Tente novamente.",
   "buyPayoutAddressUnavailable": "Não foi possível obter um endereço de recebimento desta carteira. Selecione-a de novo ou escolha outra carteira.",
-  "buyPayoutFailed": "A exchange não conseguiu concluir este pagamento. Abra os detalhes da ordem ou fale com o suporte.",
-  "buyPayoutStillPending": "Seu pagamento ainda está a caminho. Você pode acompanhá-lo nos detalhes da ordem.",
   "limitOrdersOverBalanceWarning": "Isso é mais do que seu saldo disponível. Quando a ordem for executada, ela compra com o que estiver no seu saldo naquele momento.",
   "autoBuyAlreadyActive": "A compra automática já está ativa na sua conta.",
   "recipientsValidationEmailInvalid": "Insira um endereço de e-mail válido",

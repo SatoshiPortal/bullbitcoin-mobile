@@ -947,8 +947,6 @@
   "exchangePayinReceived": "La plateforme a reçu votre paiement",
   "exchangePayinCoinsUnavailable": "Les pièces de votre portefeuille n'ont pas pu être chargées. Réessayez.",
   "buyPayoutAddressUnavailable": "Impossible d'obtenir une adresse de réception depuis ce portefeuille. Sélectionnez-le à nouveau ou choisissez-en un autre.",
-  "buyPayoutFailed": "La plateforme n'a pas pu finaliser ce paiement. Ouvrez les détails de l'ordre ou contactez le support.",
-  "buyPayoutStillPending": "Votre paiement est toujours en cours d'acheminement. Vous pouvez le suivre dans les détails de l'ordre.",
   "buyStepOrderPlaced": "Ordre passé",
   "buyStepPayoutInProgress": "Paiement en cours",
   "buyStepPayoutBroadcast": "Paiement diffusé",
