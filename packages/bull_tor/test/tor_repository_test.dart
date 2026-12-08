@@ -588,6 +588,154 @@ void main() {
           },
         );
 
+        for (final (stalledAt, remembered) in [
+          (0.0, true),
+          (0.075, true),
+          (0.15, false),
+          (0.85, true),
+        ]) {
+          test(
+            'a direct stall at $stalledAt ${remembered ? 'remembers' : 'does not remember'} Snowflake',
+            () async {
+              await repository.close();
+              embedded = _FakeEmbeddedTor();
+              final persisted = <TorTransport>[];
+              repository = TorRepositoryImpl(
+                embedded,
+                network: network,
+                stallFallbackAfter: const Duration(milliseconds: 30),
+                onSuccessfulTransport: (transport) async =>
+                    persisted.add(transport),
+              );
+              final pending = repository.ensureReady();
+              await Future<void>.delayed(Duration.zero);
+              embedded.events.add(
+                EmbeddedTorConnecting(
+                  progress: stalledAt,
+                  transport: TorTransport.direct,
+                ),
+              );
+              await Future<void>.delayed(const Duration(milliseconds: 80));
+              expect(embedded.startedTransports, [
+                TorTransport.direct,
+                TorTransport.snowflake,
+              ]);
+              embedded.starts.last.complete(
+                TorProxyEndpoint(host: '127.0.0.1', port: 41004),
+              );
+              final state = await pending as TorReady;
+              await Future<void>.delayed(Duration.zero);
+
+              expect(state.route.transport, TorTransport.snowflake);
+              expect(
+                persisted,
+                remembered ? [TorTransport.snowflake] : isEmpty,
+              );
+            },
+          );
+        }
+
+        group('after a slow direct attempt', () {
+          late List<TorTransport> persisted;
+
+          Future<TorReady> handOverFromSlowDirect() async {
+            await repository.close();
+            embedded = _FakeEmbeddedTor();
+            persisted = [];
+            repository = TorRepositoryImpl(
+              embedded,
+              network: network,
+              stallFallbackAfter: const Duration(milliseconds: 30),
+              onSuccessfulTransport: (transport) async =>
+                  persisted.add(transport),
+            );
+            final pending = repository.ensureReady();
+            await Future<void>.delayed(Duration.zero);
+            embedded.events.add(
+              const EmbeddedTorConnecting(
+                progress: 0.15,
+                transport: TorTransport.direct,
+              ),
+            );
+            await Future<void>.delayed(const Duration(milliseconds: 80));
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41004),
+            );
+            final state = await pending as TorReady;
+            await Future<void>.delayed(Duration.zero);
+            return state;
+          }
+
+          test('a reconnect on Snowflake still does not remember it', () async {
+            await handOverFromSlowDirect();
+
+            embedded.alive = false;
+            final restarted = repository.ensureReady();
+            await Future<void>.delayed(Duration.zero);
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41005),
+            );
+            final state = await restarted as TorReady;
+            await Future<void>.delayed(Duration.zero);
+
+            expect(state.route.transport, TorTransport.snowflake);
+            expect(embedded.startedTransports.last, TorTransport.snowflake);
+            expect(persisted, isEmpty);
+          });
+
+          test('an explicit Snowflake retry remembers it', () async {
+            await handOverFromSlowDirect();
+
+            final retried = repository.retry(snowflake: true);
+            await Future<void>.delayed(Duration.zero);
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41005),
+            );
+            await retried;
+            await Future<void>.delayed(Duration.zero);
+
+            expect(persisted, [TorTransport.snowflake]);
+          });
+        });
+
+        test(
+          'a censorship verdict at 0.15 still remembers Snowflake',
+          () async {
+            await repository.close();
+            embedded = _FakeEmbeddedTor();
+            final persisted = <TorTransport>[];
+            repository = TorRepositoryImpl(
+              embedded,
+              network: network,
+              stallFallbackAfter: const Duration(seconds: 5),
+              censorshipFallbackAfter: const Duration(milliseconds: 30),
+              onSuccessfulTransport: (transport) async =>
+                  persisted.add(transport),
+            );
+            final pending = repository.ensureReady();
+            await Future<void>.delayed(Duration.zero);
+            embedded.events.add(
+              const EmbeddedTorConnecting(
+                progress: 0.15,
+                transport: TorTransport.direct,
+                diagnostic: TorDiagnostic.offline,
+              ),
+            );
+            await Future<void>.delayed(const Duration(milliseconds: 80));
+            expect(embedded.startedTransports, [
+              TorTransport.direct,
+              TorTransport.snowflake,
+            ]);
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41004),
+            );
+            await pending;
+            await Future<void>.delayed(Duration.zero);
+
+            expect(persisted, [TorTransport.snowflake]);
+          },
+        );
+
         test('a direct bootstrap that never reports hands over too', () async {
           unawaited(repository.ensureReady());
           await Future<void>.delayed(const Duration(milliseconds: 80));
