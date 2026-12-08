@@ -159,6 +159,7 @@ Future<BackgroundTaskHandler> setupBackgroundWalletTask(
       );
       if (opened is! Ok<Electrum, ElectrumFailure>) return null;
       final electrum = opened.value;
+      resources.onClose(electrum.close);
       final openedDescriptors = await BackgroundWalletDescriptors.open(
         file: File(p.join(support.path, 'databases', 'secrets.sqlite')),
         admission: admission,
