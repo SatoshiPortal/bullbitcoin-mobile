@@ -56,7 +56,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = 'com.bullbitcoin.mobile'
+        applicationId = 'app.bitcoinjungle.mobile'
         minSdkVersion project.properties['android.minSdk'].toInteger()
         targetSdkVersion project.properties['android.targetSdk'].toInteger()
         versionCode flutterVersionCode.toInteger()
@@ -169,7 +169,7 @@ android {
         }
     }
 
-    namespace 'com.bullbitcoin.mobile'
+    namespace 'app.bitcoinjungle.mobile'
 }
 
 flutter {

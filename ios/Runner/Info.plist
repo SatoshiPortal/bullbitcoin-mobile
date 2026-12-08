@@ -3,7 +3,7 @@
 <plist version="1.0">
 	<dict>
 		<key>BUNDLE_ID</key>
-		<string>com.bullbitcoin.app</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
@@ -19,7 +19,7 @@
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>CFBundleName</key>
-		<string>com.bullbitcoin.app</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>

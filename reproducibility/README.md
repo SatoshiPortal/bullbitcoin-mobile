@@ -87,10 +87,10 @@ A workspace directory `bullbitcoin_<version>_verification/` is created next to t
 ## Extracting split APKs from a device (Play Store path)
 
 ```bash
-adb shell pm path com.bullbitcoin.mobile
-# outputs something like: package:/data/app/com.bullbitcoin.mobile-.../base.apk
-adb pull /data/app/com.bullbitcoin.mobile-.../base.apk ~/bullbitcoin-splits/
-adb pull /data/app/com.bullbitcoin.mobile-.../split_config.arm64_v8a.apk ~/bullbitcoin-splits/
+adb shell pm path app.bitcoinjungle.mobile
+# outputs something like: package:/data/app/app.bitcoinjungle.mobile-.../base.apk
+adb pull /data/app/app.bitcoinjungle.mobile-.../base.apk ~/bullbitcoin-splits/
+adb pull /data/app/app.bitcoinjungle.mobile-.../split_config.arm64_v8a.apk ~/bullbitcoin-splits/
 # pull any other split_config.*.apk files listed
 ```
 

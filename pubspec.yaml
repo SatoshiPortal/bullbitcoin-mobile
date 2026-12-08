@@ -1,7 +1,7 @@
 name: bb_mobile
-description: Bull Bitcoin Mobile Wallet
+description: Bitcoin Jungle Mobile Wallet
 publish_to: "none"
-version: 27.01.0+250
+version: 2.0.0+500
 
 
 environment:
