@@ -128,6 +128,7 @@ jobs:
           echo "$HOME/fvm/bin" >> "$GITHUB_PATH"
 
       - name: Install pinned Rust toolchains
+        timeout-minutes: 15
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup component add --toolchain "$RUST_VERSION" clippy rustfmt
@@ -148,17 +149,17 @@ jobs:
           # bypassed, which is why serializing appeared to change nothing.
           # Newer images make ~/.cargo/bin/rustup a symlink to the Homebrew
           # rustup, so a wrapper calling a neighbouring "rustup.real" can reach
-          # another wrapper and exec itself forever. Point every wrapper at one
-          # absolute binary instead, copied aside only if we are about to
-          # replace it; "exec -a" keeps cargo -> rustup links dispatching.
+          # another wrapper and exec itself forever. Copy Homebrew's native
+          # binary (bin/rustup is an env script in front of it) aside before
+          # touching anything and point every wrapper at that copy; "exec -a"
+          # keeps cargo -> rustup proxy links dispatching.
+          native_rustup="$(brew --prefix rustup)/libexec/bin/rustup"
+          test -x "$native_rustup"
+          real_rustup="$RUNNER_TEMP/rustup"
+          cp "$native_rustup" "$real_rustup"
           # Collect the list before touching anything, since replacing a
           # binary changes what a later lookup resolves to.
           rustup_paths="$(printf '%s\n' $(type -a -p rustup) "$HOME/.cargo/bin/rustup" | sort -u)"
-          real_rustup="$(realpath "$(command -v rustup)")"
-          if printf '%s\n' $rustup_paths | grep -qxF "$real_rustup"; then
-            cp "$real_rustup" "$RUNNER_TEMP/rustup"
-            real_rustup="$RUNNER_TEMP/rustup"
-          fi
           wrapped=0
           for rustup_path in $rustup_paths; do
             [ -x "$rustup_path" ] || continue
@@ -187,6 +188,11 @@ jobs:
             "$rustup_path" run stable rustc --version | grep -F "rustc $RUST_VERSION"
           done
           rustup run "$BDK_RUST_VERSION" rustc --version | grep -F "rustc $BDK_RUST_VERSION"
+          # Proxies must still dispatch as themselves through the wrappers.
+          for proxy in "$HOME/.cargo/bin/cargo" "$HOME/.cargo/bin/rustc"; do
+            [ -e "$proxy" ] || continue
+            "$proxy" --version | grep -F " $RUST_VERSION "
+          done
 
       - name: Install Flutter and generate sources
         run: |
