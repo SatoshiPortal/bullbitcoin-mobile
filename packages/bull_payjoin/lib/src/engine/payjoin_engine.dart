@@ -656,6 +656,10 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         // expired one) is left alone. A kept row is reported under its own
         // exception so the caller can settle it at once; every other failure
         // keeps its type.
+        //
+        // A row that is gone or unreadable is not provably this attempt's:
+        // nothing is armed, and the caller is told the publication is unknown
+        // so it fails closed instead of re-arming the payment.
         PayjoinSenderModel? stored;
         try {
           stored = await _fetchSender(ref);

@@ -89,6 +89,7 @@ class _GatedLocalPayjoinDatasource extends LocalPayjoinDatasource {
   Completer<void>? receiverSnapshotRead;
   Completer<void>? receiverSnapshotGate;
   Future<void> Function()? afterReceiverStored;
+  Object? fetchSenderError;
 
   _GatedLocalPayjoinDatasource({required super.db});
 
@@ -105,6 +106,15 @@ class _GatedLocalPayjoinDatasource extends LocalPayjoinDatasource {
     receiverSnapshotRead?.complete();
     await receiverSnapshotGate?.future;
     return snapshot;
+  }
+
+  @override
+  Future<PayjoinSenderModel?> fetchSender({
+    required BitcoinNetwork network,
+    required String uri,
+  }) async {
+    if (fetchSenderError case final error?) throw error;
+    return super.fetchSender(network: network, uri: uri);
   }
 
   @override
@@ -2101,6 +2111,56 @@ void main() {
     );
     verify(() => pdk.startListeningForProposal(kept)).called(1);
     verify(() => transactions.watchWallet(prePost.walletId)).called(1);
+  });
+
+  test('a failed re-read after a failed POST reports an unknown '
+      'publication without arming anything', () async {
+    final gated = await useGatedLocal();
+    final prePost = sender().copyWith(sender: '["pre-post"]');
+    registerFallbackValue(prePost);
+    when(
+      () => pdk.createSender(
+        walletId: any(named: 'walletId'),
+        network: any(named: 'network'),
+        request: any(named: 'request'),
+        originalPsbt: any(named: 'originalPsbt'),
+        networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
+        amountSat: any(named: 'amountSat'),
+        expireAfterSec: any(named: 'expireAfterSec'),
+        persistBeforePost: any(named: 'persistBeforePost'),
+      ),
+    ).thenAnswer((inv) async {
+      final persist =
+          inv.namedArguments[#persistBeforePost]
+              as Future<void> Function(PayjoinSenderModel);
+      await persist(prePost);
+      gated.fetchSenderError = StateError('storage unavailable');
+      throw SendCreationException('directory unreachable');
+    });
+
+    await expectLater(
+      engine.createPayjoinSender(
+        walletId: prePost.walletId,
+        network: BitcoinNetwork.testnet,
+        bip21: prePost.id,
+        originalPsbt: prePost.originalPsbt,
+        amountSat: prePost.amountSat,
+        networkFeesSatPerVb: 1,
+      ),
+      throwsA(
+        isA<PayjoinSenderKeptException>().having(
+          (error) => error.publicationUnknown,
+          'publication unknown',
+          true,
+        ),
+      ),
+    );
+
+    // The row cannot be read back, so nothing proves it is this attempt's.
+    // Arming a poll would drive a session the engine cannot check, and the
+    // caller must fail closed instead of re-arming the payment.
+    verifyNever(() => pdk.startListeningForProposal(any()));
+    verifyNever(() => transactions.watchWallet(prePost.walletId));
   });
 
   test('a failed POST that outlasted the session window still arms the '
