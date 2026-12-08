@@ -439,18 +439,11 @@ jobs:
       # stopped unexpectedly / Unable to start the app on the device").
       # xvfb-run gives it a virtual X server. dbus-run-session + an
       # unlocked gnome-keyring provide the Secret Service flutter_secure_storage needs.
-      # Tests read the mnemonics via Platform.environment, so the secrets are
-      # exported as real env vars (not a .env file, which nothing loads). When a
-      # secret is unset (e.g. on forks) the var is empty and the funded-testnet
-      # groups skip themselves — "use the mnemonic if available".
+      # Live-network fixtures are off: the funded groups skip here and run
+      # against the disposable regtest stacks in the two steps below, so a
+      # public testnet Electrum outage can no longer fail the job
+      # (SyncConnectionFailure on run 47857078318, PR #3635).
       - name: Integration tests (Linux desktop)
-        env:
-          TEST_ALICE_MNEMONIC: ${{ secrets.ENV_TEST_ALICE_MNEMONIC }}
-          TEST_BOB_MNEMONIC: ${{ secrets.ENV_TEST_BOB_MNEMONIC }}
-          # The fixture spends from these two shared wallets. It runs as a final
-          # delivery gate on PRs to main, rather than for every develop PR in a
-          # stack, and can still be run manually for an arbitrary branch.
-          RUN_FUNDED_PAYJOIN_TEST: ${{ github.base_ref == 'main' || github.event_name == 'workflow_dispatch' }}
         run: |
           xvfb-run -a dbus-run-session -- bash -c '
             echo "" | gnome-keyring-daemon --unlock --daemonize --components=secrets

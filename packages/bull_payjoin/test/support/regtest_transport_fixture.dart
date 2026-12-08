@@ -23,7 +23,7 @@ final class RegtestTlsFixture {
   );
 
   PayjoinRegtestProfile get profile => PayjoinRegtestProfile(
-    hostProfile: fixtureHost(host),
+    buildProfile: fixtureHost(host),
     certificateDer: certificate,
     approvedCertificateSha256: sha256.convert(certificate).toString(),
   );
@@ -98,6 +98,7 @@ final class RegtestTlsFixture {
 final class TestConnectRelay {
   final SecureServerSocket server;
   final String physicalHost;
+  final int directoryPort;
   final List<int> earlyBytes;
   final bool reverse;
   final List<Socket> sockets = [];
@@ -107,22 +108,21 @@ final class TestConnectRelay {
   TestConnectRelay._(
     this.server,
     this.physicalHost,
+    this.directoryPort,
     this.earlyBytes,
     this.reverse,
   );
 
   static Future<TestConnectRelay> start(
     RegtestTlsFixture fixture, {
+    required int directoryPort,
     List<int> earlyBytes = const [],
     bool reverse = false,
   }) async {
     final relay = TestConnectRelay._(
-      await SecureServerSocket.bind(
-        fixture.host,
-        reverse ? 8040 : 8041,
-        fixture.serverContext,
-      ),
+      await SecureServerSocket.bind(fixture.host, 0, fixture.serverContext),
       fixture.host,
+      directoryPort,
       earlyBytes,
       reverse,
     );
@@ -156,10 +156,7 @@ final class TestConnectRelay {
         }
         subscription?.pause();
         try {
-          final target = await Socket.connect(
-            physicalHost,
-            reverse ? 8041 : 8040,
-          );
+          final target = await Socket.connect(physicalHost, directoryPort);
           if (_closed) {
             target.destroy();
             return;
@@ -209,9 +206,13 @@ void _observeFixtureClose(Socket socket) {
   );
 }
 
-LocalRegtestHost fixtureHost(String host) {
-  final profile = RegtestHostProfile.forNetwork(NetworkEnv.regtest, host: host);
-  if (profile is! LocalRegtestHost) {
+RegtestProfile fixtureHost(String host) {
+  final profile = RegtestProfile.forNetwork(
+    NetworkEnv.regtest,
+    host: host,
+    defines: const {},
+  );
+  if (profile == null || !profile.usesLocalFixture) {
     throw StateError('Regtest host unavailable');
   }
   return profile;

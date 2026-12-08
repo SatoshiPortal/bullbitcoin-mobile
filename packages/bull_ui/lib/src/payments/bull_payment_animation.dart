@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart';
@@ -11,6 +12,8 @@ import '../../generated/l10n/bull_ui_localizations.dart';
 import '../../generated/l10n/bull_ui_localizations_en.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
+import 'exchange_mark.dart';
+import 'payment_node_layout.dart' show followSystemFontsForPaymentLabels;
 import 'payment_scenes.dart';
 
 export 'payment_scenes.dart' show BullPaymentNetwork, BullPaymentPhase;
@@ -65,6 +68,11 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   StreamSubscription<AccelerometerEvent>? _motion;
   bool _visible = false;
   bool _reduced = false;
+  ui.Image? _mark;
+
+  /// Whether this network already tried the mark, so a permanently failing
+  /// asset is not reloaded on every parent rebuild.
+  bool _markTried = false;
   bool _impacted = false;
   bool _done = false;
   Duration? _lastTick;
@@ -89,6 +97,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       BullPaymentPhase.success,
     ) =>
       .4,
+    (BullPaymentNetwork.exchange, BullPaymentPhase.success) => 1.1,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
     (BullPaymentNetwork.bitcoin, BullPaymentPhase.failed) =>
@@ -106,8 +115,16 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   @override
   void initState() {
     super.initState();
+    followSystemFontsForPaymentLabels();
     _ticker = createTicker(_tick);
     _lifecycle = AppLifecycleListener(onStateChange: (_) => _updateActivity());
+    if (widget.network == BullPaymentNetwork.exchange) unawaited(_loadMark());
+  }
+
+  Future<void> _loadMark() async {
+    _markTried = true;
+    final mark = await loadExchangeMark();
+    if (mounted && mark != null) setState(() => _mark = mark);
   }
 
   @override
@@ -135,6 +152,16 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     if (setup != null && setup != previous) {
       _frame.previousSetup = previous;
       if (widget.phase != BullPaymentPhase.success) _frame.elapsed = 0;
+    }
+    if (widget.network != oldWidget.network &&
+        (widget.network == BullPaymentNetwork.exchange ||
+            oldWidget.network == BullPaymentNetwork.exchange)) {
+      _markTried = false;
+    }
+    if (widget.network == BullPaymentNetwork.exchange &&
+        _mark == null &&
+        !_markTried) {
+      unawaited(_loadMark());
     }
     if (widget.phase != oldWidget.phase ||
         widget.network != oldWidget.network ||
@@ -254,6 +281,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     statusTag: widget.statusTag,
     descriptor: widget.descriptor,
     steps: widget.progress?.steps ?? const [],
+    exchange: widget.progress?.exchange,
   );
 
   @override
@@ -262,6 +290,11 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     assert(
       widget.network.isSetup == (widget.progress?.setup != null),
       'Only setup networks take setup details.',
+    );
+    assert(
+      (widget.network == BullPaymentNetwork.exchange) ==
+          (widget.progress?.exchange != null),
+      'Only the exchange network takes exchange details.',
     );
     return ExcludeSemantics(
       child: IgnorePointer(
@@ -277,6 +310,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
               _reduced,
               widget.framed,
               _sentAt,
+              _mark,
               Theme.of(context).extension<PaymentAnimationPalette>() ??
                   PaymentAnimationPalette.standard,
             ),
@@ -314,6 +348,7 @@ class _PaymentPainter extends CustomPainter {
   final bool reduced;
   final bool framed;
   final double? sentAt;
+  final ui.Image? mark;
   final PaymentAnimationPalette palette;
 
   _PaymentPainter(
@@ -326,6 +361,7 @@ class _PaymentPainter extends CustomPainter {
     this.reduced,
     this.framed,
     this.sentAt,
+    this.mark,
     this.palette,
   ) : super(repaint: frame);
 
@@ -357,7 +393,14 @@ class _PaymentPainter extends CustomPainter {
       currentFraction: progress?.currentFraction,
       setup: progress?.setup,
       previousSetup: frame.previousSetup,
-      text: framed ? const PaymentSceneText() : text,
+      exchange: progress?.exchange,
+      exchangeMark: mark,
+      // Framed scenes keep the step labels and the captions of the diagram's
+      // own ends; the header above the frame already carries the descriptor
+      // and the tag.
+      text: framed
+          ? PaymentSceneText(steps: text.steps, ends: text.ends)
+          : text,
       reduced: settled,
       framed: framed,
       sentElapsed: switch (sentAt) {
@@ -378,5 +421,6 @@ class _PaymentPainter extends CustomPainter {
       oldDelegate.reduced != reduced ||
       oldDelegate.framed != framed ||
       oldDelegate.sentAt != sentAt ||
+      oldDelegate.mark != mark ||
       oldDelegate.palette != palette;
 }

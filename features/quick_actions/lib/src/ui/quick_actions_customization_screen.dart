@@ -157,6 +157,7 @@ class _QuickActionsCustomizationScreenState
     final editor = QuickActionsEditorLayout(
       selection: current,
       available: widget.cubit.state.available,
+      moreOrder: widget.cubit.state.surface.moreOrder,
     );
     return SingleChildScrollView(
       key: const ValueKey('quick-actions-list'),
@@ -172,11 +173,11 @@ class _QuickActionsCustomizationScreenState
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BullText(l10n.dragHint, style: null),
+              BullText(_dragHint(l10n), style: null),
               const SizedBox(height: 16),
               Semantics(
                 header: true,
-                child: BullText(l10n.onHome, style: null),
+                child: BullText(_onScreen(l10n), style: null),
               ),
               const SizedBox(height: 8),
               _zone(
@@ -244,6 +245,19 @@ class _QuickActionsCustomizationScreenState
     );
   }
 
+  bool get _onExchange =>
+      widget.cubit.state.surface == QuickActionsSurface.exchange;
+
+  /// The screen the row sits on, named as the user knows it.
+  String _onScreen(QuickActionsLocalizations l10n) =>
+      _onExchange ? l10n.onExchange : l10n.onHome;
+
+  String _moveToScreen(QuickActionsLocalizations l10n) =>
+      _onExchange ? l10n.moveToExchange : l10n.moveToHome;
+
+  String _dragHint(QuickActionsLocalizations l10n) =>
+      _onExchange ? l10n.dragHintExchange : l10n.dragHint;
+
   /// Dropping on a zone outside any tile appends to that zone.
   Widget _zone(
     QuickActionsEditorLayout editor, {
@@ -279,7 +293,7 @@ class _QuickActionsCustomizationScreenState
           CustomSemanticsAction(label: l10n.moveDown): () =>
               _apply(editor.move(index, index + 1)),
         if (!saving && !onHome)
-          CustomSemanticsAction(label: l10n.moveToHome): () =>
+          CustomSemanticsAction(label: _moveToScreen(l10n)): () =>
               _apply(editor.moveToHome(action)),
         if (!saving && onHome)
           CustomSemanticsAction(label: l10n.moveToMore): () =>

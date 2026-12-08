@@ -33,7 +33,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinForTesting({
   required PayjoinLogPort log,
   required PayjoinCodecPort codec,
   PayjoinRegtestProfile? regtestProfile,
-  RegtestHostProfile? regtestHostProfile,
+  RegtestProfile? buildRegtestProfile,
   OhttpKeysFetcher? ohttpKeysFetcher,
 }) => openPayjoinWithStorage(
   // One store for every network, exactly like the app's owner file.
@@ -67,6 +67,6 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinForTesting({
   log: log,
   codec: codec,
   regtestProfile: regtestProfile,
-  regtestHostProfile: regtestHostProfile,
+  buildRegtestProfile: buildRegtestProfile,
   ohttpKeysFetcher: ohttpKeysFetcher,
 );

@@ -257,6 +257,14 @@
   "paymentStatusOrderPlaced": "Ordre passé",
   "paymentStatusBuyPayoutInProgress": "Paiement en cours",
   "paymentStatusBuyPayoutBroadcast": "Paiement diffusé",
+  "paymentStatusPayingInvoice": "Paiement de la facture",
+  "paymentStatusPayinReceived": "Paiement reçu",
+  "paymentStatusPayinConfirmed": "Paiement confirmé",
+  "paymentStatusFiatCredited": "Fiat crédité",
+  "paymentStatusRecipientPaid": "Destinataire payé",
+  "paymentTitleBuy": "Achat",
+  "paymentTitleSell": "Vente",
+  "paymentTitlePay": "Paiement",
   "paymentStatusBuyPayoutSent": "Paiement envoyé",
   "paymentStatusPaid": "Payé",
   "paymentStatusFailed": "Échec",
@@ -282,5 +290,6 @@
   "receivePayjoinExpiredNoPayment": "Le délai Payjoin est écoulé et aucun paiement n’est arrivé.",
   "receivePayjoinFallbackCompletedSubtext": "Le Payjoin n’a pas pu aboutir. Le paiement a donc été reçu sous forme de transaction classique.",
   "transactionPayjoinFallbackBroadcast": "Le Payjoin n’a pas abouti : une transaction Bitcoin classique a été diffusée à la place.",
-  "transactionPayjoinWithoutChip": "Sans Payjoin"
+  "transactionPayjoinWithoutChip": "Sans Payjoin",
+  "transactionPayjoinReceiveFallbackStandard": "Le Payjoin n’a pas abouti : le paiement est arrivé sous forme de transaction Bitcoin classique."
 }

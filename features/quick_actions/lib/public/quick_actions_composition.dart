@@ -16,8 +16,9 @@ QuickActionsCubit createQuickActionsCubit({
   required Stream<bool> exchangeVisible,
   Stream<bool> exchangeEntry = const Stream.empty(),
   List<QuickAction> defaults = QuickActionsLayout.defaults,
+  QuickActionsSurface surface = QuickActionsSurface.wallet,
 }) {
-  final repository = QuickActionsRepositoryImpl(storage);
+  final repository = QuickActionsRepositoryImpl(storage, surface: surface);
   return QuickActionsCubit(
     load: LoadQuickActionsUsecase(repository),
     save: SaveQuickActionsUsecase(repository),
@@ -26,6 +27,7 @@ QuickActionsCubit createQuickActionsCubit({
     exchangeVisible: exchangeVisible,
     exchangeEntry: exchangeEntry,
     defaults: defaults,
+    surface: surface,
   );
 }
 

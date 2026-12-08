@@ -28,12 +28,31 @@ final class SwapServerControl implements SwapServerSettings {
   final SwapServerSettingRepository _servers;
   final SwapEngineSwitcher _switcher;
   final SwapStore _store;
+  final RegtestProfile? Function() _regtestProfileResolver;
 
   const SwapServerControl({
     required Preferences settingsRepository,
     required SwapServerSettingRepository swapServerSettingRepository,
     required SwapEngineSwitcher swapEngineSwitcher,
     required SwapStore swapStore,
+    @visibleForTesting
+    RegtestProfile? Function() regtestProfileResolver =
+        RegtestProfile.fromBuildEnvironment,
+  }) : this.forRuntime(
+         settingsRepository: settingsRepository,
+         swapServerSettingRepository: swapServerSettingRepository,
+         swapEngineSwitcher: swapEngineSwitcher,
+         swapStore: swapStore,
+         regtestProfileResolver: regtestProfileResolver,
+       );
+
+  @internal
+  const SwapServerControl.forRuntime({
+    required Preferences settingsRepository,
+    required SwapServerSettingRepository swapServerSettingRepository,
+    required SwapEngineSwitcher swapEngineSwitcher,
+    required SwapStore swapStore,
+    required this._regtestProfileResolver,
   }) : _preferences = settingsRepository,
        _servers = swapServerSettingRepository,
        _switcher = swapEngineSwitcher,
@@ -45,22 +64,15 @@ final class SwapServerControl implements SwapServerSettings {
   readServer() async {
     try {
       final environment = await readSwapEnvironment(_preferences);
-      if (environment == NetworkEnv.regtest &&
-          !RegtestHostProfile.isConfigured) {
-        return const Err(SwapsUnsupportedNetworkFailure());
-      }
-      final profile = RegtestBoltzProfile.forNetwork(environment);
-      if (profile != null) {
-        final server = SwapServer.parse(
-          profile.api.toString(),
-          isTestnet: true,
+      if (environment == NetworkEnv.regtest) {
+        final profile = RegtestBoltzProfile.forNetwork(
+          environment,
+          resolveProfile: _regtestProfileResolver,
         );
-        if (server == null) {
-          return const Err(
-            SwapsInvalidServerFailure('invalid regtest endpoint'),
-          );
+        if (profile == null) {
+          return const Err(SwapsUnsupportedNetworkFailure());
         }
-        return Ok((server: server, environment: environment));
+        return Ok((server: profile.server, environment: environment));
       }
       if (environment == NetworkEnv.signet) {
         return const Err(SwapsUnsupportedNetworkFailure());

@@ -727,5 +727,7 @@
   "transactionPayjoinOriginalUnavailable": "Η αρχική συναλλαγή δεν είναι πλέον διαθέσιμη για μετάδοση.",
   "transactionLabelLimitReached": "Μπορείτε να έχετε έως 10 ετικέτες.",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
-  "transactionListExchangeOrdersUnavailable": "Δεν ήταν δυνατή η φόρτωση των εντολών του ανταλλακτηρίου."
+  "transactionListExchangeOrdersUnavailable": "Δεν ήταν δυνατή η φόρτωση των εντολών του ανταλλακτηρίου.",
+  "paymentTitleSell": "Πώληση",
+  "paymentTitlePay": "Πληρωμή"
 }

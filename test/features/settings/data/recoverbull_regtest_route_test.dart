@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, RegtestHostedDefines;
+    show BitcoinNetwork, BitcoinUnit, NetworkEnv, RegtestProfile;
 
 import '../../../support/preferences_database.dart';
 
@@ -44,26 +44,18 @@ const _fixtureOnion = 'http://regtest.recoverbull.onion:3000';
 const _defaultUrl =
     'http://5m7enm5y77tdgmaf3d5xuwa5c7fjma7v5ljtwxu4q5jtq6b5utspmpyd.onion';
 
-const _hosted = RegtestHostedDefines(
-  electrumBitcoin: 'ssl://electrum.example:443',
-  electrumLiquid: 'ssl://electrum.example:8443',
-  esploraBitcoin: 'https://esplora.example',
-  esploraLiquid: 'https://liquid.example',
-  boltzApi: 'https://boltz.example/v2',
-  boltzWebSocket: 'wss://boltz.example/v2/ws',
-  recoverBull: _onion,
-);
+const _explicit = {
+  'BULL_REGTEST_ELECTRUM_BITCOIN': 'ssl://electrum.example:443',
+  'BULL_REGTEST_ELECTRUM_LIQUID': 'ssl://electrum.example:8443',
+  'BULL_REGTEST_ESPLORA_BITCOIN': 'https://esplora.example',
+  'BULL_REGTEST_ESPLORA_LIQUID': 'https://liquid.example',
+  'BULL_REGTEST_BOLTZ_API': 'https://boltz.example/v2',
+  'BULL_REGTEST_BOLTZ_WS': 'wss://boltz.example/v2/ws',
+  'BULL_REGTEST_RECOVERBULL': _onion,
+};
 
-/// The same hosted stack with the HTTPS key server the build profile accepts.
-const _hostedHttps = RegtestHostedDefines(
-  electrumBitcoin: 'ssl://electrum.example:443',
-  electrumLiquid: 'ssl://electrum.example:8443',
-  esploraBitcoin: 'https://esplora.example',
-  esploraLiquid: 'https://liquid.example',
-  boltzApi: 'https://boltz.example/v2',
-  boltzWebSocket: 'wss://boltz.example/v2/ws',
-  recoverBull: 'https://keyserver.example',
-);
+final _explicitHttps = {..._explicit}
+  ..['BULL_REGTEST_RECOVERBULL'] = 'https://keyserver.example';
 
 TorReady _ready(TorProxyEndpoint endpoint) => TorReady(
   TorRoute(
@@ -115,15 +107,18 @@ void main() {
   });
   RecoverBullSettingsAdapter adapter({
     String? regtestHost,
-    RegtestHostedDefines? regtestHosted,
+    Map<String, String>? regtestDefines,
   }) {
     final value = RecoverBullSettingsAdapter(
       settings,
       PreferencesTesting.fromDao(PreferencesDao(database)).recoverBull,
       embedded,
       tor,
-      regtestHost: regtestHost,
-      regtestHosted: regtestHosted,
+      regtestProfileResolver: () => RegtestProfile.forNetwork(
+        NetworkEnv.regtest,
+        host: regtestHost ?? '',
+        defines: regtestDefines ?? (regtestHost == null ? _explicit : const {}),
+      ),
     );
     adapters.add(value);
     return value;
@@ -224,13 +219,13 @@ void main() {
     verifyZeroInteractions(embedded);
   });
 
-  group('hosted regtest stack', () {
+  group('explicit regtest key server', () {
     test('reaches its onion service over the embedded Tor route', () async {
       selected = _selected(Environment.regtest, useProxy: false);
       when(() => embedded.mode).thenReturn(TorTransportMode.automatic);
       const states = Stream<TorConnectionState>.empty();
       when(() => embedded.states).thenAnswer((_) => states);
-      final value = adapter(regtestHosted: _hosted);
+      final value = adapter(regtestDefines: _explicit);
       final consent =
           await value.readPermission()
               as Ok<RecoverBullEndpointConsent, RecoverBullFailure>;
@@ -248,10 +243,10 @@ void main() {
     });
 
     test(
-      'resolves the hosted HTTPS key server the build profile accepts',
+      'explicit HTTPS uses embedded Tor despite the loopback preference',
       () async {
-        selected = _selected(Environment.regtest, useProxy: false);
-        final value = adapter(regtestHosted: _hostedHttps);
+        selected = _selected(Environment.regtest);
+        final value = adapter(regtestDefines: _explicitHttps);
         expect(
           await value.readPermission(),
           isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
@@ -266,6 +261,39 @@ void main() {
                 BitcoinNetwork.regtest,
               ),
         );
+        expect(
+          await value.open(),
+          isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
+        );
+        verify(() => embedded.ensureReady()).called(1);
+        verifyNever(() => external.verify(any()));
+      },
+    );
+
+    test(
+      'an explicit onion uses embedded Tor even with a local host',
+      () async {
+        selected = _selected(Environment.regtest);
+        when(() => embedded.mode).thenReturn(TorTransportMode.automatic);
+        final value = adapter(
+          regtestHost: 'stack.example',
+          regtestDefines: const {'BULL_REGTEST_RECOVERBULL': _onion},
+        );
+        expect(
+          await value.readPermission(),
+          isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+            (result) => result.value.server.toString(),
+            'server',
+            _onion,
+          ),
+        );
+        expect(value.snowflakeAvailable, isTrue);
+        expect(
+          await value.open(),
+          isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
+        );
+        verify(() => embedded.ensureReady()).called(1);
+        verifyNever(() => external.verify(any()));
       },
     );
 
@@ -276,7 +304,7 @@ void main() {
         '(server_url, is_permission_granted) VALUES (?, 1)',
         [_onion],
       );
-      final value = adapter(regtestHosted: _hosted);
+      final value = adapter(regtestDefines: _explicit);
       expect(
         await value.readPermission(),
         isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
@@ -324,47 +352,43 @@ void main() {
     );
   });
 
-  test(
-    'default regtest resolves its documented server without inherited consent',
-    () async {
-      // A mainnet decision on the shared default server never follows the
-      // developer onto the hosted regtest stack's own server.
-      selected = _selected(Environment.mainnet);
-      final value = adapter();
-      expect(
-        await value.savePermission(Uri.parse(_defaultUrl), true),
-        isA<Ok<void, RecoverBullFailure>>(),
-      );
-      expect(
-        await value.readPermission(),
-        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
-          (r) => r.value.granted,
-          'mainnet consent',
-          isTrue,
-        ),
-      );
+  test('an explicit regtest server does not inherit mainnet consent', () async {
+    // A mainnet decision on the shared default server never follows the
+    // developer onto the regtest profile's own server.
+    selected = _selected(Environment.mainnet);
+    final value = adapter();
+    expect(
+      await value.savePermission(Uri.parse(_defaultUrl), true),
+      isA<Ok<void, RecoverBullFailure>>(),
+    );
+    expect(
+      await value.readPermission(),
+      isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>().having(
+        (r) => r.value.granted,
+        'mainnet consent',
+        isTrue,
+      ),
+    );
 
-      // With no fixture seam the build's one default profile applies, and it
-      // starts without a decision of its own.
-      selected = _selected(Environment.regtest, useProxy: false);
-      expect(
-        await value.readPermission(),
-        isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
-            .having(
-              (r) => r.value.server.toString(),
-              'default hosted server',
-              _onion,
-            )
-            .having((r) => r.value.granted, 'no inherited consent', isFalse),
-      );
-      expect(
-        await value.open(),
-        isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
-      );
-      verify(() => embedded.ensureReady()).called(1);
-      verifyNever(() => external.verify(any()));
-    },
-  );
+    // The configured server starts without a decision of its own.
+    selected = _selected(Environment.regtest, useProxy: false);
+    expect(
+      await value.readPermission(),
+      isA<Ok<RecoverBullEndpointConsent, RecoverBullFailure>>()
+          .having(
+            (r) => r.value.server.toString(),
+            'explicit regtest server',
+            _onion,
+          )
+          .having((r) => r.value.granted, 'no inherited consent', isFalse),
+    );
+    expect(
+      await value.open(),
+      isA<Err<RecoverBullRoute, RecoverBullFailure>>(),
+    );
+    verify(() => embedded.ensureReady()).called(1);
+    verifyNever(() => external.verify(any()));
+  });
 
   test(
     'a delayed consent for the server we left never reaches the new one',
@@ -515,7 +539,10 @@ void main() {
           when(() => embedded.mode).thenReturn(TorTransportMode.automatic);
           final pending = Completer<TorConnectionState>();
           when(() => external.verify(any())).thenAnswer((_) => pending.future);
-          final value = adapter(regtestHosted: _hosted);
+          final isRegtest = environment == Environment.regtest;
+          final value = adapter(
+            regtestHost: isRegtest ? 'stack.example' : null,
+          );
           final states = <TorConnectionState>[];
           final subscription = value.watch().listen(states.add);
           addTearDown(subscription.cancel);
@@ -532,7 +559,11 @@ void main() {
             );
           await pumpEventQueue();
           pending.complete(
-            _ready(TorProxyEndpoint(host: '127.0.0.1', port: 9151)),
+            _ready(
+              isRegtest
+                  ? TorProxyEndpoint(host: 'stack.example', port: 59051)
+                  : TorProxyEndpoint(host: '127.0.0.1', port: 9151),
+            ),
           );
           expect(
             await attempt,
@@ -561,7 +592,7 @@ void main() {
           final engine = engineStates();
           when(() => embedded.states).thenAnswer((_) => engine.stream);
           when(() => embedded.mode).thenReturn(mode);
-          final value = adapter(regtestHosted: _hosted);
+          final value = adapter(regtestDefines: _explicit);
           final states = <TorConnectionState>[];
           final subscription = value.watch().listen(states.add);
           addTearDown(subscription.cancel);
@@ -861,7 +892,11 @@ void main() {
       services.registerSingleton<Tor>(tor);
       await SettingsRecoverBullBindings.setup(
         services,
-        regtestHost: 'stack.example',
+        regtestProfileResolver: () => RegtestProfile.forNetwork(
+          NetworkEnv.regtest,
+          host: 'stack.example',
+          defines: const {},
+        ),
       );
       expect(
         identical(

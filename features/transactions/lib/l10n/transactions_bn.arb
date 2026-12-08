@@ -752,5 +752,8 @@
   "transactionPayjoinOriginalUnavailable": "মূল লেনদেনটি আর সম্প্রচারের জন্য উপলব্ধ নয়।",
   "transactionLabelLimitReached": "আপনি সর্বাধিক ১০টি লেবেল রাখতে পারেন।",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
-  "transactionListExchangeOrdersUnavailable": "এক্সচেঞ্জের অর্ডার লোড করা যায়নি।"
+  "transactionListExchangeOrdersUnavailable": "এক্সচেঞ্জের অর্ডার লোড করা যায়নি।",
+  "paymentTitleBuy": "ক্রয়",
+  "paymentTitleSell": "বিক্রি",
+  "paymentTitlePay": "পরিশোধ"
 }

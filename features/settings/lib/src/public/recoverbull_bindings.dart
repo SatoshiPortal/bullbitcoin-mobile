@@ -4,6 +4,7 @@ import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:get_it/get_it.dart';
 import 'package:meta/meta.dart' show visibleForTesting;
+import 'package:primitives/primitives.dart';
 
 /// Registers the one RecoverBull settings adapter for every network.
 ///
@@ -12,14 +13,14 @@ import 'package:meta/meta.dart' show visibleForTesting;
 final class SettingsRecoverBullBindings {
   static Future<void> setup(
     GetIt locator, {
-    @visibleForTesting String? regtestHost,
+    @visibleForTesting RegtestProfile? Function()? regtestProfileResolver,
   }) async {
     final adapter = RecoverBullSettingsAdapter(
       locator<Preferences>(),
       locator<RecoverBullPreferences>(),
       locator<Tor>().embedded,
       locator<Tor>(),
-      regtestHost: regtestHost,
+      regtestProfileResolver: regtestProfileResolver,
     );
     locator.registerSingleton<RecoverBullRoutePort>(
       adapter,

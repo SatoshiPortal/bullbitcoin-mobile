@@ -16,7 +16,7 @@ void main() {
         homePath: '/',
         onExit: (_) {},
         onOpenSettings: (_) {},
-        onAction: (_, _) {},
+        quickActions: (_) => const SizedBox.shrink(),
         brandAssetPath: '',
         settingsAssetPath: '',
         purchases: (

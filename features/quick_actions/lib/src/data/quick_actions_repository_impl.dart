@@ -6,18 +6,25 @@ import '../domain/quick_actions_repository.dart';
 import 'quick_actions_model.dart';
 
 final class QuickActionsRepositoryImpl implements QuickActionsRepository {
-  const QuickActionsRepositoryImpl(this._storage);
+  const QuickActionsRepositoryImpl(
+    this._storage, {
+    this.surface = QuickActionsSurface.wallet,
+  });
 
-  static const key = 'quick_actions';
   static const exchangePromptKey = 'quick_actions_exchange_prompt_dismissed';
   final QuickActionsStorage _storage;
+
+  /// The screen whose selection this saves, under its own key.
+  final QuickActionsSurface surface;
+
+  String get key => surface.storageKey;
 
   @override
   Future<Result<QuickActionSelection?, QuickActionsFailure>> load() async {
     try {
       final raw = await _storage.read(key);
       return Ok(
-        raw == null ? null : QuickActionsModel.decode(raw).toSelection(),
+        raw == null ? null : QuickActionsModel.decode(raw).toSelection(surface),
       );
     } on Exception {
       return const Err(QuickActionsStorageFailure('read'));

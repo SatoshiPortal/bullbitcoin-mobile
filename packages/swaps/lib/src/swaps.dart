@@ -94,6 +94,9 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
     required Future<SwapWalletTx?> Function(String, {required String walletId})
     walletTx,
     required Future<List<SwapWalletTx>> Function(String, {bool sync}) walletTxs,
+    @visibleForTesting
+    RegtestProfile? Function() regtestProfileResolver =
+        RegtestProfile.fromBuildEnvironment,
   }) async {
     final servers = SwapServerSettingRepositoryImpl(
       secrets: secrets.swapKeychain,
@@ -114,11 +117,13 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
       if (!NetworkCapabilities.supports(bitcoin, NetworkCapability.swaps)) {
         throw const SwapsUnsupportedNetworkFailure();
       }
-      if (environment == NetworkEnv.regtest &&
-          !RegtestHostProfile.isConfigured) {
+      final profile = RegtestBoltzProfile.forNetwork(
+        environment,
+        resolveProfile: regtestProfileResolver,
+      );
+      if (environment == NetworkEnv.regtest && profile == null) {
         throw const SwapsUnsupportedNetworkFailure();
       }
-      final profile = RegtestBoltzProfile.forNetwork(environment);
       final isTestnet = environment == NetworkEnv.testnet;
       final String url;
       SwapServerCredentials? credentials;
@@ -128,7 +133,7 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
         url = server.host;
         credentials = server.credentials;
       } else {
-        url = profile.api.toString();
+        url = profile.server.host;
       }
       return (
         store: SwapStoreImpl(storage: storage, environment: environment),
@@ -183,11 +188,12 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
       );
       return Ok(
         Swaps._(
-          SwapServerControl(
+          SwapServerControl.forRuntime(
             settingsRepository: preferences,
             swapServerSettingRepository: servers,
             swapEngineSwitcher: switcher,
             swapStore: engine,
+            regtestProfileResolver: regtestProfileResolver,
           ),
           AutoSwapSettingsRepositoryImpl(database),
           StoredSwapRouting(SwapRouteSettingRepositoryImpl(), preferences),

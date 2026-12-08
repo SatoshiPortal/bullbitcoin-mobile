@@ -1,5 +1,7 @@
 import 'package:primitives/primitives.dart';
 
+import 'swap_server.dart';
+
 /// Swap service roles for the explicitly selected regtest backend.
 /// Stack selection and validation belong to the shared regtest profile.
 final class RegtestBoltzProfile {
@@ -17,37 +19,23 @@ final class RegtestBoltzProfile {
     required this.liquidExplorer,
   });
 
-  factory RegtestBoltzProfile._of(RegtestHostProfile profile) =>
-      switch (profile) {
-        LocalRegtestHost(:final host) => RegtestBoltzProfile._(
-          api: Uri(scheme: 'http', host: host, port: 9001, path: '/v2'),
-          webSocket: Uri(scheme: 'ws', host: host, port: 9004),
-          bitcoinExplorer: Uri(scheme: 'http', host: host, port: 3000),
-          liquidExplorer: Uri(scheme: 'http', host: host, port: 3001),
-        ),
-        HostedRegtestStack(:final endpoints) => RegtestBoltzProfile._(
-          api: endpoints.boltzApi,
-          webSocket: _webSocketBase(endpoints.boltzWebSocket),
-          bitcoinExplorer: endpoints.esploraBitcoin,
-          liquidExplorer: endpoints.esploraLiquid,
-        ),
-      };
-
-  /// The shared profile guarantees the `/ws` route this strips.
-  static Uri _webSocketBase(Uri stream) => stream.replace(
-    path: stream.path.substring(0, stream.path.length - '/ws'.length),
-  );
+  factory RegtestBoltzProfile.of(RegtestProfile profile) =>
+      RegtestBoltzProfile._(
+        api: profile.boltzApi,
+        webSocket: profile.boltzWebSocket,
+        bitcoinExplorer: profile.esploraBitcoin,
+        liquidExplorer: profile.esploraLiquid,
+      );
 
   static RegtestBoltzProfile? forNetwork(
     NetworkEnv environment, {
-    String? host,
-    RegtestHostedDefines? hosted,
+    RegtestProfile? Function() resolveProfile =
+        RegtestProfile.fromBuildEnvironment,
   }) {
-    final profile = RegtestHostProfile.forNetwork(
-      environment,
-      host: host ?? const String.fromEnvironment('BULL_REGTEST_HOST'),
-      hosted: hosted ?? const RegtestHostedDefines(),
-    );
-    return profile == null ? null : RegtestBoltzProfile._of(profile);
+    if (environment != NetworkEnv.regtest) return null;
+    final profile = resolveProfile();
+    return profile == null ? null : RegtestBoltzProfile.of(profile);
   }
+
+  SwapServer get server => SwapServer.fromRegtestApi(api);
 }

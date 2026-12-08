@@ -26,7 +26,7 @@ import 'support/inventory_fixture.dart';
 import 'package:primitives/primitives.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:electrum/electrum.dart'
-    show ElectrumFailure, ElectrumSaveFailure;
+    show ElectrumFailure, ElectrumLoadFailure, ElectrumSaveFailure;
 import 'package:electrum/setup.dart' show RegtestElectrumProfile;
 
 import 'dart:io';
@@ -631,86 +631,106 @@ void main() {
       expect(await catalog.find(key), isA<Ok>());
     },
   );
-  test('regtest provisioning failure returns a typed Err before wallet runtime registration', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'app_locator_failure_',
-    );
-    final previousPaths = PathProviderPlatform.instance;
-    PathProviderPlatform.instance = _Paths(directory.path);
-    FakeSecureStoragePlatform().install();
-    SharedPreferences.setMockInitialValues({});
-    final database = SqliteDatabase(NativeDatabase.memory());
-    final electrumDatabase = ElectrumTestDatabase(NativeDatabase.memory());
-    final locator = GetIt.asNewInstance();
-    registerTestOwnerDatabases(locator);
-    final inventoryFixture = await InventoryFixture.compose(directory, locator);
-    locator.registerSingleton<TorNativeInitializer>(_NativeTor());
-    addTearDown(() async {
-      await locator.reset();
-      await inventoryFixture.close();
-      await electrumDatabase.close();
-      await database.close();
-      PathProviderPlatform.instance = previousPaths;
-      await directory.delete(recursive: true);
-    });
-    await database.select(database.settings).get();
-    await database
-        .update(database.settings)
-        .write(
-          const SettingsCompanion(
-            environment: Value('regtest'),
-            isSuperuser: Value(true),
-            isDevModeEnabled: Value(true),
-          ),
+  for (final withProfile in [true, if (!RegtestProfile.isConfigured) false]) {
+    test(
+      withProfile
+          ? 'regtest provisioning failure returns a typed Err before wallet runtime registration'
+          : 'a saved regtest environment without a profile fails startup with a typed Err',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'app_locator_failure_',
         );
-    await electrumDatabase.customStatement(
-      "CREATE TRIGGER fail_boot_regtest BEFORE INSERT ON electrum_servers WHEN NEW.network = 'liquidRegtest' BEGIN SELECT RAISE(ABORT, 'fixture provisioning failure'); END",
+        final previousPaths = PathProviderPlatform.instance;
+        PathProviderPlatform.instance = _Paths(directory.path);
+        FakeSecureStoragePlatform().install();
+        SharedPreferences.setMockInitialValues({});
+        final database = SqliteDatabase(NativeDatabase.memory());
+        final electrumDatabase = ElectrumTestDatabase(NativeDatabase.memory());
+        final locator = GetIt.asNewInstance();
+        registerTestOwnerDatabases(locator);
+        final inventoryFixture = await InventoryFixture.compose(
+          directory,
+          locator,
+        );
+        locator.registerSingleton<TorNativeInitializer>(_NativeTor());
+        addTearDown(() async {
+          await locator.reset();
+          await inventoryFixture.close();
+          await electrumDatabase.close();
+          await database.close();
+          PathProviderPlatform.instance = previousPaths;
+          await directory.delete(recursive: true);
+        });
+        await database.select(database.settings).get();
+        await database
+            .update(database.settings)
+            .write(
+              const SettingsCompanion(
+                environment: Value('regtest'),
+                isSuperuser: Value(true),
+                isDevModeEnabled: Value(true),
+              ),
+            );
+        if (withProfile) {
+          await electrumDatabase.customStatement(
+            "CREATE TRIGGER fail_boot_regtest BEFORE INSERT ON electrum_servers WHEN NEW.network = 'liquidRegtest' BEGIN SELECT RAISE(ABORT, 'fixture provisioning failure'); END",
+          );
+        }
+        final result = await AppLocator.setup(
+          locator,
+          openLabels: (listFreezes, freeze, openWallet) async => Ok(
+            createLabelsForTesting(
+              database: database,
+              listAttributedFreezes: listFreezes,
+              freezeAttributedOutpoints: freeze,
+              openWallet: openWallet,
+            ),
+          ),
+          openElectrum: (readPreferences, tor) async => Ok(
+            createElectrumForTesting(
+              database: electrumDatabase,
+              readPreferences: readPreferences,
+              tor: tor,
+            ),
+          ),
+          openPreferences: () => _openTestPreferences(database),
+          openMempool: (tor, http) async => Ok(
+            createMempoolForTesting(
+              database: database,
+              tor: tor,
+              torHttp: http,
+            ),
+          ),
+          startPayjoinRecovery: false,
+          startOrderSwapWatcher: false,
+          startAutoswapWatcher: false,
+          regtestProfile: withProfile
+              ? RegtestElectrumProfile(host: '127.0.0.1')
+              : null,
+        );
+        expect(result, isA<Err<void, ElectrumFailure>>());
+        expect(
+          (result as Err<void, ElectrumFailure>).failure,
+          withProfile ? isA<ElectrumSaveFailure>() : isA<ElectrumLoadFailure>(),
+        );
+        expect(locator.isRegistered<WalletCatalogPort>(), isFalse);
+        expect(locator.isRegistered<WalletNativeRuntime>(), isFalse);
+        expect(locator.isRegistered<OverviewHomeController>(), isFalse);
+        expect(locator.isRegistered<OverviewSynchronization>(), isFalse);
+        expect(locator.isRegistered<SilentFeature>(), isFalse);
+        expect(
+          await electrumDatabase.select(electrumDatabase.electrumServers).get(),
+          isEmpty,
+        );
+        expect(
+          await electrumDatabase
+              .select(electrumDatabase.electrumSettings)
+              .get(),
+          isEmpty,
+        );
+      },
     );
-    final result = await AppLocator.setup(
-      locator,
-      openLabels: (listFreezes, freeze, openWallet) async => Ok(
-        createLabelsForTesting(
-          database: database,
-          listAttributedFreezes: listFreezes,
-          freezeAttributedOutpoints: freeze,
-          openWallet: openWallet,
-        ),
-      ),
-      openElectrum: (readPreferences, tor) async => Ok(
-        createElectrumForTesting(
-          database: electrumDatabase,
-          readPreferences: readPreferences,
-          tor: tor,
-        ),
-      ),
-      openPreferences: () => _openTestPreferences(database),
-      openMempool: (tor, http) async => Ok(
-        createMempoolForTesting(database: database, tor: tor, torHttp: http),
-      ),
-      startPayjoinRecovery: false,
-      startOrderSwapWatcher: false,
-      startAutoswapWatcher: false,
-      regtestProfile: RegtestElectrumProfile(host: '127.0.0.1'),
-    );
-    expect(result, isA<Err<void, ElectrumFailure>>());
-    expect(
-      (result as Err<void, ElectrumFailure>).failure,
-      isA<ElectrumSaveFailure>(),
-    );
-    expect(locator.isRegistered<WalletCatalogPort>(), isFalse);
-    expect(locator.isRegistered<WalletNativeRuntime>(), isFalse);
-    expect(locator.isRegistered<OverviewHomeController>(), isFalse);
-    expect(locator.isRegistered<OverviewSynchronization>(), isFalse);
-    expect(locator.isRegistered<SilentFeature>(), isFalse);
-    expect(
-      await electrumDatabase.select(electrumDatabase.electrumServers).get(),
-      isEmpty,
-    );
-    expect(
-      await electrumDatabase.select(electrumDatabase.electrumSettings).get(),
-      isEmpty,
-    );
-  });
+  }
 }
 
 void dispatcher() {}

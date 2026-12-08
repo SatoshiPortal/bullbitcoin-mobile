@@ -101,12 +101,12 @@ def main():
     with open(sys.argv[1], encoding="utf-8") as config:
         defines = json.load(config)
     checks = [
-        ("Esplora Bitcoin", tip, defines["BULL_REGTEST_HOSTED_ESPLORA_BITCOIN"]),
-        ("Esplora Liquid", tip, defines["BULL_REGTEST_HOSTED_ESPLORA_LIQUID"]),
-        ("Electrum Bitcoin", electrum_tip, defines["BULL_REGTEST_HOSTED_ELECTRUM_BITCOIN"]),
-        ("Electrum Liquid", electrum_tip, defines["BULL_REGTEST_HOSTED_ELECTRUM_LIQUID"]),
-        ("Boltz API", boltz, defines["BULL_REGTEST_HOSTED_BOLTZ_API"]),
-        ("Boltz websocket", websocket, defines["BULL_REGTEST_HOSTED_BOLTZ_WS"]),
+        ("Esplora Bitcoin", tip, defines["BULL_REGTEST_ESPLORA_BITCOIN"]),
+        ("Esplora Liquid", tip, defines["BULL_REGTEST_ESPLORA_LIQUID"]),
+        ("Electrum Bitcoin", electrum_tip, defines["BULL_REGTEST_ELECTRUM_BITCOIN"]),
+        ("Electrum Liquid", electrum_tip, defines["BULL_REGTEST_ELECTRUM_LIQUID"]),
+        ("Boltz API", boltz, defines["BULL_REGTEST_BOLTZ_API"]),
+        ("Boltz websocket", websocket, defines["BULL_REGTEST_BOLTZ_WS"]),
         ("Ark server", ark, defines["BULL_ARK_REGTEST_URL"]),
     ]
     failed = False
@@ -117,7 +117,7 @@ def main():
             failed = True
             print(f"FAIL {name} ({url}): {error}")
     proxy = os.environ.get("TOR_SOCKS")
-    url = defines["BULL_REGTEST_HOSTED_RECOVERBULL"]
+    url = defines["BULL_REGTEST_RECOVERBULL"]
     if proxy:
         try:
             print(f"ok   RecoverBull: {recoverbull(url, proxy)}")

@@ -33,5 +33,10 @@
   "hideAmounts": "Masquer les montants",
   "showAmounts": "Afficher les montants",
   "hide": "Masquer",
-  "show": "Afficher"
+  "show": "Afficher",
+  "buy": "Acheter",
+  "sell": "Vendre",
+  "onExchange": "Sur l’échange",
+  "moveToExchange": "Déplacer sur l’échange",
+  "dragHintExchange": "Appuyez longuement sur une action pour la déplacer. L’échange contient jusqu’à 3 actions."
 }

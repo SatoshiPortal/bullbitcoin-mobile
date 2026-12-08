@@ -7,6 +7,7 @@ library;
 
 export 'src/buttons/bull_field_action.dart';
 export 'src/chrome/bull_step_bar.dart';
+export 'src/payments/bull_action_bar.dart';
 export 'src/payments/bull_payment_animation.dart';
 export 'src/payments/bull_payment_progress.dart';
 export 'src/payments/bull_payment_step_rail.dart';

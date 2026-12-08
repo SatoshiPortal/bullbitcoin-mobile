@@ -111,7 +111,7 @@ void main() {
     mountPayjoin(
       locator,
       startRecovery: false,
-      regtestHostProfileResolver: () => throw ArgumentError('bad host'),
+      regtestProfileResolver: () => throw ArgumentError('bad host'),
     );
 
     final result = await locator<PayjoinLifecycle>().resume();

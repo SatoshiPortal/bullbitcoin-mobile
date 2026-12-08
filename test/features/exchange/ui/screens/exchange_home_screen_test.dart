@@ -76,7 +76,6 @@ Future<void> _expectExitLeadsHome(
             homeCards: const [],
             onHomeRefresh: () {},
             onOpenSettings: () {},
-            onAction: (_) {},
             onExit: () => exits++,
           ),
         ),
@@ -94,12 +93,10 @@ ExchangeHomeScreen _dashboard({
   required List<Widget> homeCards,
   required VoidCallback onHomeRefresh,
   required VoidCallback onOpenSettings,
-  required void Function(ExchangeHomeAction) onAction,
   required VoidCallback onExit,
   Future<void> Function()? refreshAccount,
 }) => ExchangeHomeScreen(
   watchDashboard: ExchangeSessionScope.watchDashboard,
-  watchUnreadSupportMessages: (_) => 0,
   exchange: () => locator<Exchange>(),
   preferences: () => locator<Preferences>(),
   brandAsset: Assets.logos.bbLogoSmall.path,
@@ -108,12 +105,12 @@ ExchangeHomeScreen _dashboard({
   stopDca: () async {},
   onOpenDca: () {},
   onWithdraw: () {},
-  onHistory: () {},
   failureMessage: (context, failure) => failure.toTranslated(context),
   homeCards: homeCards,
   onHomeRefresh: onHomeRefresh,
   onOpenSettings: onOpenSettings,
-  onAction: onAction,
+  // The host's row; Wallet Home's quick actions are tested in their feature.
+  quickActions: (_) => const SizedBox.shrink(),
   onExit: onExit,
 );
 
@@ -152,7 +149,6 @@ void main() {
               refreshAccount: () async => refreshes++,
               onHomeRefresh: () {},
               onOpenSettings: () {},
-              onAction: (_) {},
               onExit: () {},
             ),
           ),
@@ -192,7 +188,6 @@ void main() {
                 homeCards: const [],
                 onHomeRefresh: () {},
                 onOpenSettings: () {},
-                onAction: (_) {},
                 onExit: () {},
               ),
             ),
@@ -232,7 +227,6 @@ void main() {
               homeCards: const [],
               onHomeRefresh: () {},
               onOpenSettings: () {},
-              onAction: (_) {},
               onExit: () {},
             ),
           ),
@@ -240,12 +234,16 @@ void main() {
       ),
     );
     await tester.pump();
-    for (final tooltip in [
-      'Back',
+    // As on Wallet Home, the chart, history and support moved to the quick
+    // actions; the bar keeps only the way back and settings.
+    for (final moved in [
       'Show price chart',
       'Transaction History',
-      'Settings',
+      'Support Chat',
     ]) {
+      expect(find.byTooltip(moved), findsNothing, reason: moved);
+    }
+    for (final tooltip in ['Back', 'Settings']) {
       expect(find.byTooltip(tooltip), findsOneWidget, reason: tooltip);
       final button = find
           .ancestor(

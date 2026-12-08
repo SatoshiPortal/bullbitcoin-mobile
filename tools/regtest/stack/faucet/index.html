@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bull Bitcoin Regtest Faucet</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem system-ui, sans-serif; }
+  body { max-width: 35rem; margin: 3rem auto; padding: 0 1rem; }
+  label { display: block; margin-block: 1rem; }
+  input, select, button { box-sizing: border-box; width: 100%; min-height: 3rem; font: inherit; padding: .5rem; }
+  .actions { display: flex; gap: .75rem; }
+  output { display: block; margin-block: 1rem; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>Regtest faucet</h1>
+  <p>Send test coins only. Each chain mines a block automatically.</p>
+  <form id="faucet">
+    <label>Chain <select name="chain"><option value="btc">Bitcoin</option><option value="liquid">Liquid</option></select></label>
+    <label>Regtest address <input name="address" required autocomplete="off" spellcheck="false"></label>
+    <label>Amount <input name="amount" required inputmode="decimal" value="1"></label>
+    <div class="actions">
+      <button type="submit">Send test coins</button>
+      <button type="button" id="mine">Mine 1 block</button>
+    </div>
+  </form>
+  <output id="result" aria-live="polite"></output>
+</main>
+<script>
+  const form = document.querySelector('#faucet');
+  const result = document.querySelector('#result');
+  const buttons = form.querySelectorAll('button');
+  async function run(action, body) {
+    for (const button of buttons) button.disabled = true;
+    result.textContent = action === 'fund' ? 'Sending…' : 'Mining…';
+    try {
+      const response = await fetch(`/api/${action}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Request failed');
+      result.textContent = data.txid ? `TXID: ${data.txid}` : `Block: ${data.blockhash}`;
+    } catch (error) {
+      result.textContent = error.message;
+    } finally {
+      for (const button of buttons) button.disabled = false;
+    }
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    run('fund', Object.fromEntries(new FormData(form)));
+  });
+  document.querySelector('#mine').addEventListener('click', () => {
+    run('mine', {chain: form.elements.chain.value});
+  });
+</script>

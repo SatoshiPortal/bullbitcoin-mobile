@@ -13,7 +13,7 @@ void main() {
           homePath: '/wallet',
           onExit: (_) => _unexpected(),
           onOpenSettings: (_) => _unexpected(),
-          onAction: (_, _) => _unexpected(),
+          quickActions: (_) => _unexpected(),
           brandAssetPath: '',
           settingsAssetPath: '',
           payins: payins,

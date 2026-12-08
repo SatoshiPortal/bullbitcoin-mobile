@@ -53,6 +53,23 @@ BullSetupScene? setupDetails(BullPaymentNetwork network) => switch (network) {
   _ => null,
 };
 
+/// The exchange network draws an order scene with one leg per step.
+BullExchangeScene? exchangeDetails(BullPaymentNetwork network, int steps) =>
+    network == BullPaymentNetwork.exchange
+    ? BullExchangeScene(
+        kind: BullExchangeKind.sell,
+        wallet: BullExchangeWallet.bitcoin,
+        legs: [
+          for (var i = 0; i < steps; i++)
+            i == 0
+                ? BullExchangeLeg.payin
+                : i == steps - 1
+                ? BullExchangeLeg.payout
+                : BullExchangeLeg.seal,
+        ],
+      )
+    : null;
+
 void main() {
   const paymentPalette = PaymentAnimationPalette.standard;
   const payjoinSteps = ['Requested', 'Proposed', 'Broadcasted', 'Confirmed'];
@@ -146,10 +163,11 @@ void main() {
     final broadcast = output.first + span * .25;
     final confirmation = output.first + span * .75;
     for (final phase in [BullPaymentPhase.sending, BullPaymentPhase.success]) {
-      test('the broadcast node is orange in ${phase.name}', () {
+      test('the broadcast node is white, never orange, in ${phase.name}', () {
+        final fill = nodeFill(paintPayjoin(phase, skippedAt: 1), broadcast);
         expect(
-          nodeFill(paintPayjoin(phase, skippedAt: 1), broadcast),
-          paymentPalette.broadcast.toARGB32(),
+          fill & 0xffffff,
+          paymentPalette.foreground.toARGB32() & 0xffffff,
         );
       });
       test('the broadcast node only pulses while pending in ${phase.name}', () {
@@ -177,25 +195,24 @@ void main() {
             paymentPalette.background.toARGB32(),
           );
           expect(
-            nodeFill(canvas, layout.nodes[2]),
-            (confirmed ? paymentPalette.foreground : paymentPalette.broadcast)
-                .toARGB32(),
+            nodeFill(canvas, layout.nodes[2]) & 0xffffff,
+            paymentPalette.foreground.toARGB32() & 0xffffff,
           );
           expect(
             nodeFill(canvas, layout.nodes[3]),
-            (confirmed ? paymentPalette.success : paymentPalette.background)
+            (confirmed ? paymentPalette.foreground : paymentPalette.background)
                 .toARGB32(),
           );
         },
       );
     }
-    test('the confirmation node is green', () {
+    test('the confirmation node is solid white, not green', () {
       expect(
         nodeFill(
           paintPayjoin(BullPaymentPhase.success, skippedAt: 1),
           confirmation,
         ),
-        paymentPalette.success.toARGB32(),
+        paymentPalette.foreground.toARGB32(),
       );
     });
     test('a confirmed Payjoin without a skip has no orange', () {
@@ -311,6 +328,12 @@ void main() {
                         steps: const ['Setup'],
                         completed: 0,
                         setup: setupDetails(network),
+                      )
+                    : network == BullPaymentNetwork.exchange
+                    ? BullPaymentProgress(
+                        steps: const ['Order'],
+                        completed: 0,
+                        exchange: exchangeDetails(network, 1),
                       )
                     : null,
                 phase: phase,
@@ -610,6 +633,7 @@ void main() {
                       progress: BullPaymentProgress(
                         steps: labels.take(nodes).toList(),
                         setup: setupDetails(network),
+                        exchange: exchangeDetails(network, nodes),
                         completed: completed,
                         failedAt: phase == BullPaymentPhase.failed
                             ? completed.clamp(0, nodes - 1)
@@ -645,6 +669,7 @@ void main() {
                 progress: BullPaymentProgress(
                   steps: labels.take(nodes).toList(),
                   setup: setupDetails(network),
+                  exchange: exchangeDetails(network, nodes),
                   completed: 1,
                   skippedAt: 1,
                 ),

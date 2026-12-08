@@ -226,5 +226,7 @@
   "transactionPayjoinOriginalUnavailable": "Исходная транзакция больше недоступна для отправки.",
   "transactionLabelLimitReached": "Можно добавить не более 10 меток.",
   "copiedToClipboard": "Скопировано в буфер обмена",
-  "transactionListExchangeOrdersUnavailable": "Не удалось загрузить ордера биржи."
+  "transactionListExchangeOrdersUnavailable": "Не удалось загрузить ордера биржи.",
+  "paymentTitleBuy": "Купить",
+  "paymentTitlePay": "Оплата"
 }

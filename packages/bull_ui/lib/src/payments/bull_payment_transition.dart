@@ -30,6 +30,10 @@ class BullPaymentTransition extends StatefulWidget {
   /// Translated chip override in the form `NETWORK // DETAIL` (both parts nonempty).
   /// Only the network part is shown; otherwise the chip uses the default network descriptor.
   final String? descriptor;
+
+  /// Translated title replacing the direction's own ("Send", "Receive"), for
+  /// a flow with its own name such as an Exchange order.
+  final String? title;
   final String status;
 
   /// Owner-formatted, privacy-aware payment value and fiat equivalent.
@@ -54,6 +58,7 @@ class BullPaymentTransition extends StatefulWidget {
     this.statusTag,
     this.fallbackChipLabel,
     this.descriptor,
+    this.title,
     required this.status,
     this.amount,
     this.fiat,
@@ -129,6 +134,8 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
 
   String _title(BullUiLocalizations l10n) {
     if (widget.network.isSetup) return l10n.setupHeader;
+    final title = widget.title;
+    if (title != null && title.isNotEmpty) return title;
     if (widget.network == BullPaymentNetwork.arkExit) {
       return l10n.paymentTitleExit;
     }
@@ -167,6 +174,13 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     BullPaymentNetwork.ark || BullPaymentNetwork.arkExit => p.ark,
     BullPaymentNetwork.boltz => p.boltz,
     BullPaymentNetwork.payjoin => p.payjoin,
+    BullPaymentNetwork.exchange => switch (widget.progress?.exchange?.wallet) {
+      BullExchangeWallet.bitcoin => p.bitcoin,
+      BullExchangeWallet.liquid => p.liquid,
+      BullExchangeWallet.lightning => p.lightning,
+      BullExchangeWallet.ark => p.ark,
+      null => p.gray,
+    },
     BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup => p.gray,
   };
 
@@ -380,12 +394,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                           color: successful
                                               ? palette.success
                                               : failed
-                                              ? Color.alphaBlend(
-                                                  palette.foreground.withValues(
-                                                    alpha: .55,
-                                                  ),
-                                                  palette.failure,
-                                                )
+                                              ? palette.failure
                                               : palette.foreground,
                                         ),
                                       ),

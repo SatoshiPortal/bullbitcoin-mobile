@@ -162,20 +162,19 @@ final class _SigningWallet extends _WalletPort {
   }
 }
 
-/// The hosted regtest stack a build selects by default: no OHTTP relay serves
-/// it, so it carries no regtest Payjoin transport.
-RegtestHostProfile? _hostedStack() => RegtestHostProfile.forNetwork(
+/// Explicit services without a local host carry no Payjoin fixture transport.
+RegtestProfile? _explicitProfile() => RegtestProfile.forNetwork(
   NetworkEnv.regtest,
   host: '',
-  hosted: const RegtestHostedDefines(
-    electrumBitcoin: 'ssl://electrum.example:443',
-    electrumLiquid: 'ssl://electrum.example:8443',
-    esploraBitcoin: 'https://esplora.example',
-    esploraLiquid: 'https://liquid.example',
-    boltzApi: 'https://boltz.example/v2',
-    boltzWebSocket: 'wss://boltz.example/v2/ws',
-    recoverBull: 'http://keyserver.onion',
-  ),
+  defines: const {
+    'BULL_REGTEST_ELECTRUM_BITCOIN': 'ssl://electrum.example:443',
+    'BULL_REGTEST_ELECTRUM_LIQUID': 'ssl://electrum.example:8443',
+    'BULL_REGTEST_ESPLORA_BITCOIN': 'https://esplora.example',
+    'BULL_REGTEST_ESPLORA_LIQUID': 'https://liquid.example',
+    'BULL_REGTEST_BOLTZ_API': 'https://boltz.example/v2',
+    'BULL_REGTEST_BOLTZ_WS': 'wss://boltz.example/v2/ws',
+    'BULL_REGTEST_RECOVERBULL': 'http://keyserver.onion',
+  },
 );
 
 final class _GatedFees extends _FeesPort {
@@ -240,13 +239,13 @@ void main() {
     PayjoinWalletPort? wallet,
     PayjoinFeesPort? fees,
     PayjoinRegtestProfile? profile,
-    RegtestHostProfile? host,
+    RegtestProfile? host,
     PayjoinLegacyDataPort? legacy,
     OhttpKeysFetcher? ohttpKeysFetcher,
   }) {
     return openPayjoinForTesting(
       regtestProfile: profile,
-      regtestHostProfile: host,
+      buildRegtestProfile: host,
       ohttpKeysFetcher: ohttpKeysFetcher,
       codec: const TestPayjoinCodec(),
       databasePath: '${directory.path}/payjoin.sqlite',
@@ -371,16 +370,16 @@ void main() {
   });
 
   test(
-    'a hosted regtest configuration leaves the other networks available',
+    'explicit regtest services without a host leave other networks available',
     () async {
       final log = _LogPort();
-      final runtime = switch (await open(host: _hostedStack(), log: log)) {
+      final runtime = switch (await open(host: _explicitProfile(), log: log)) {
         Ok(:final value) => value,
         Err(:final failure) => throw failure,
       };
       addTearDown(runtime.dispose);
 
-      // The hosted stack can reach no regtest operator, which says nothing
+      // The explicit profile has no local Payjoin host, which says nothing
       // about the production directories this build still serves.
       final mainnet = await runtime.payjoin.receiver.start(
         StartPayjoinReceiver(
@@ -420,12 +419,12 @@ void main() {
   );
 
   test(
-    'a hosted regtest stack refuses regtest operations, not the store',
+    'a profile without a local host refuses regtest operations, not the store',
     () async {
       final production = File('${directory.path}/payjoin.sqlite');
       final legacy = _CountingLegacy();
       final runtime = switch (await open(
-        host: _hostedStack(),
+        host: _explicitProfile(),
         legacy: legacy,
       )) {
         Ok(:final value) => value,
@@ -443,7 +442,11 @@ void main() {
       );
       expect(
         (receiver as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
-        isA<PayjoinUnavailableFailure>(),
+        isA<PayjoinUnavailableFailure>().having(
+          (failure) => failure.logMessage,
+          'message',
+          'Payjoin is unavailable without a local regtest stack',
+        ),
       );
       final sender = await runtime.payjoin.sender.start(
         StartPayjoinSender(
@@ -484,7 +487,7 @@ void main() {
     final production = File('${directory.path}/payjoin.sqlite');
     final legacy = _CountingLegacy();
     final runtime = switch (await open(
-      host: fixture.profile.hostProfile,
+      host: fixture.profile.buildProfile,
       legacy: legacy,
     )) {
       Ok(:final value) => value,
@@ -548,7 +551,7 @@ void main() {
     );
     await database.close();
     final reopened = switch (await open(
-      host: fixture.profile.hostProfile,
+      host: fixture.profile.buildProfile,
       legacy: legacy,
     )) {
       Ok(:final value) => value,

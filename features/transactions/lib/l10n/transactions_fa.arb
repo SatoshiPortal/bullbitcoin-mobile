@@ -727,5 +727,8 @@
   "transactionPayjoinOriginalUnavailable": "تراکنش اصلی دیگر برای انتشار در دسترس نیست.",
   "transactionLabelLimitReached": "حداکثر می‌توانید ۱۰ برچسب داشته باشید.",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
-  "transactionListExchangeOrdersUnavailable": "بارگذاری سفارش‌های صرافی ممکن نشد."
+  "transactionListExchangeOrdersUnavailable": "بارگذاری سفارش‌های صرافی ممکن نشد.",
+  "paymentTitleBuy": "خرید",
+  "paymentTitleSell": "فروش",
+  "paymentTitlePay": "پرداخت"
 }

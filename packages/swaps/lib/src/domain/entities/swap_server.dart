@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:meta/meta.dart';
 import 'package:swaps/setup.dart';
 
 /// HTTP basic authentication for a Boltz backend behind an access gate.
@@ -50,6 +51,13 @@ class SwapServer {
   final SwapServerCredentials? credentials;
 
   const SwapServer._(this.host, {this.credentials});
+
+  /// Translates a validated regtest API URL to the engine's server form.
+  @internal
+  SwapServer.fromRegtestApi(Uri api)
+    : this._(
+        api.scheme == 'http' ? api.toString() : '${api.authority}${api.path}',
+      );
 
   static const mainnetDefault = SwapServer._(
     SwapServiceDefaults.boltzMainnetUrlPath,

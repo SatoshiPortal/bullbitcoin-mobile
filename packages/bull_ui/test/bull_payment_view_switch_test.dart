@@ -5,6 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
+/// WCAG contrast ratio between two opaque colours.
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.computeLuminance();
+  final lighter = first > second ? first : second;
+  final darker = first > second ? second : first;
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 void main() {
   testWidgets(
     'small scaled payment keeps both controls and content reachable',
@@ -117,16 +126,15 @@ void main() {
 
   group('BullPaymentViews', () {
     for (final themeType in [AppThemeType.light, AppThemeType.dark]) {
-      testWidgets('switch strip follows $themeType and the selected view', (
+      testWidgets('bar follows $themeType and the selected view', (
         tester,
       ) async {
         tester.view.physicalSize = const Size(400, 800);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final theme = AppTheme.themeData(themeType);
-        final colors = theme.extension<BullTheme>();
-        if (colors == null) fail('BullTheme is missing');
-        final palette = colors;
+        final themeColors = theme.extension<BullTheme>()!;
+        const dark = AppColors.dark;
         Widget screen(bool showingStatus) => MaterialApp(
           theme: theme,
           home: BullPaymentViews(
@@ -152,7 +160,16 @@ void main() {
                 .ancestor(of: switchFinder, matching: find.byType(ColoredBox))
                 .first,
           );
-          expect(surface.color, palette.background);
+          // Status: OLED black in both themes. Details: the theme background.
+          expect(
+            surface.color,
+            showingStatus ? dark.background : themeColors.background,
+          );
+          expect(dark.background, const Color(0xFF000000));
+          // The buttons are dark on the scene, themed on Details.
+          final palette = showingStatus
+              ? AppTheme.themeData(AppThemeType.dark).extension<BullTheme>()!
+              : themeColors;
           final selected = showingStatus ? 'Status' : 'Details';
           final secondary = showingStatus ? 'Details' : 'Status';
           Material materialFor(String label) => tester.widget<Material>(
@@ -164,24 +181,48 @@ void main() {
                 .first,
           );
           expect(materialFor(selected).color, palette.primary);
+          expect(palette.primary, const Color(0xFFC50909));
           expect(
             tester.widget<Text>(find.text(selected)).style?.color,
             palette.onPrimary,
           );
-          final secondaryColor = materialFor(secondary).color;
-          expect(secondaryColor, palette.textMuted.withValues(alpha: 0.12));
-          final text = tester.widget<Text>(find.text(secondary));
-          expect(text.style?.color, palette.text);
-          final blended = Color.alphaBlend(
+          expect(
+            materialFor(secondary).color,
             palette.textMuted.withValues(alpha: 0.12),
-            surface.color,
           );
-          final foreground = palette.text.computeLuminance();
-          final background = blended.computeLuminance();
-          final contrast = foreground > background
-              ? (foreground + 0.05) / (background + 0.05)
-              : (background + 0.05) / (foreground + 0.05);
-          expect(contrast, greaterThanOrEqualTo(4.5));
+          expect(
+            tester.widget<Text>(find.text(secondary)).style?.color,
+            palette.text,
+          );
+          // Each label reads against what is really behind it: the button
+          // fill composited over the bar surface.
+          for (final (label, foreground) in [
+            (selected, palette.onPrimary),
+            (secondary, palette.text),
+          ]) {
+            final fill = materialFor(label).color ?? surface.color;
+            final background = Color.alphaBlend(fill, surface.color);
+            expect(
+              _contrast(foreground, background),
+              greaterThanOrEqualTo(4.5),
+              reason: '$label on $themeType, showingStatus $showingStatus',
+            );
+          }
+          // No surface, hairline or shadow around the bar.
+          expect(
+            find.descendant(
+              of: find.byType(BullPaymentViews),
+              matching: find.byType(PhysicalModel),
+            ),
+            findsNothing,
+          );
+          expect(
+            find.descendant(
+              of: find.byType(BullPaymentViews),
+              matching: find.byType(Divider),
+            ),
+            findsNothing,
+          );
           final nextSelector = tester.getRect(switchFinder);
           final nextScene = tester.getRect(find.byKey(const ValueKey('scene')));
           if (selectorRect != null) {
@@ -235,6 +276,84 @@ void main() {
       // Centred, above the bottom inset.
       expect(onStatus.center.dx, closeTo(400 / 2, .5));
       expect(onStatus.bottom, lessThanOrEqualTo(800 - 30));
+    });
+
+    testWidgets('the bar surface reaches the screen edge, buttons stop above '
+        'the inset and are at least 48 dp', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(views(showingStatus: true));
+      final surface = find.ancestor(
+        of: find.byType(BullPaymentViewSwitch),
+        matching: find.byType(ColoredBox),
+      );
+      expect(tester.getRect(surface.first).bottom, 800);
+      final buttons = find.byType(BullToolButton);
+      expect(tester.getRect(buttons.first).bottom, lessThanOrEqualTo(800 - 30));
+      final a = tester.getRect(buttons.at(0));
+      final b = tester.getRect(buttons.at(1));
+      expect(a.width, b.width);
+      for (final r in [a, b]) {
+        expect(r.width, greaterThanOrEqualTo(48));
+        expect(r.height, greaterThanOrEqualTo(48));
+      }
+    });
+
+    testWidgets('BullActionBar equal buttons, selection and disabled state', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final taps = <String>[];
+      await tester.pumpWidget(
+        wrapWithTheme(
+          BullActionBar(
+            onScene: true,
+            items: [
+              BullActionBarItem(
+                label: 'New route',
+                icon: BullIcons.history,
+                disabled: true,
+                onPressed: () => taps.add('route'),
+              ),
+              BullActionBarItem(
+                label: 'Snowflake',
+                icon: BullIcons.showChart,
+                selected: true,
+                onPressed: () => taps.add('snow'),
+              ),
+              BullActionBarItem(
+                label: 'Vault key',
+                icon: BullIcons.receiptLong,
+                onPressed: () => taps.add('key'),
+              ),
+            ],
+          ),
+        ),
+      );
+      final widths = [
+        for (final r in find.byType(BullToolButton).evaluate())
+          tester.getSize(find.byWidget(r.widget)).width,
+      ];
+      expect(widths.toSet(), hasLength(1));
+      await tester.tap(find.text('New route'), warnIfMissed: false);
+      await tester.tap(find.text('Snowflake'));
+      expect(taps, ['snow']);
+      expect(
+        tester.getSemantics(find.text('Snowflake')),
+        matchesSemantics(
+          label: 'Snowflake',
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+        ),
+      );
+      handle.dispose();
     });
 
     testWidgets('the strip takes the bottom inset, not the views', (

@@ -10,17 +10,19 @@ import 'package:crypto/crypto.dart';
 final class PayjoinRegtestProfile {
   static const maximumCertificateBytes = 16 * 1024;
 
-  /// Physical route only; protocol origins and TLS names remain logical.
-  final LocalRegtestHost hostProfile;
+  /// The build's shared profile; Payjoin uses only its fixture host.
+  final RegtestProfile buildProfile;
+  final String host;
 
   final Uint8List certificateDer;
   final String certificateSha256;
 
   PayjoinRegtestProfile({
-    required this.hostProfile,
+    required this.buildProfile,
     required List<int> certificateDer,
     required String approvedCertificateSha256,
-  }) : certificateDer = Uint8List.fromList(certificateDer).asUnmodifiableView(),
+  }) : host = _requireHost(buildProfile),
+       certificateDer = Uint8List.fromList(certificateDer).asUnmodifiableView(),
        certificateSha256 = sha256.convert(certificateDer).toString() {
     if (certificateDer.isEmpty ||
         certificateDer.length > maximumCertificateBytes ||
@@ -30,9 +32,9 @@ final class PayjoinRegtestProfile {
   }
 
   factory PayjoinRegtestProfile.fromBuildEnvironment({
-    required LocalRegtestHost hostProfile,
+    required RegtestProfile buildProfile,
   }) => PayjoinRegtestProfile(
-    hostProfile: hostProfile,
+    buildProfile: buildProfile,
     certificateDer: base64Decode(
       const String.fromEnvironment('BULL_PAYJOIN_CERT_DER_BASE64'),
     ),
@@ -41,7 +43,11 @@ final class PayjoinRegtestProfile {
     ),
   );
 
-  String get host => hostProfile.host;
+  static String _requireHost(RegtestProfile profile) {
+    final host = profile.host;
+    if (host != null) return host;
+    throw const FormatException('Payjoin requires a local regtest stack');
+  }
 
   List<Uri> get servers => List.unmodifiable([
     Uri(scheme: 'https', host: 'localhost', port: 8040),

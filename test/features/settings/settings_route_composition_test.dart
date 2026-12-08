@@ -62,7 +62,7 @@ void main() {
           homePath: '/',
           onExit: AppRouter.exitExchange,
           onOpenSettings: (_) {},
-          onAction: (_, _) {},
+          quickActions: (_) => const SizedBox.shrink(),
           brandAssetPath: 'unused',
           settingsAssetPath: 'unused',
           settings: optional
@@ -77,6 +77,8 @@ void main() {
                 ),
         );
         final children = AppRouter.settingsChildren(
+          exchangeQuickActions: () =>
+              fail('Unexpected Exchange Quick Actions resolution'),
           quickActions: () =>
               throw StateError('Quick Actions resolved during mount'),
           priceRoutes: [_marker('price')],
@@ -122,6 +124,7 @@ void main() {
             ('appSettings', 'app-settings'),
             ('price', 'price'),
             ('quickActions', 'quick-actions'),
+            ('exchangeQuickActions', 'exchange-quick-actions'),
             if (optional) ...[
               ('defaultWallets', 'exchange-bitcoin-wallets'),
               ('exchangeAccess', 'exchange-access'),
@@ -167,6 +170,8 @@ void main() {
     addTearDown(owner.close);
     var resolutions = 0;
     final children = AppRouter.settingsChildren(
+      exchangeQuickActions: () =>
+          fail('Unexpected Exchange Quick Actions resolution'),
       quickActions: () {
         resolutions++;
         return owner.quickActions;

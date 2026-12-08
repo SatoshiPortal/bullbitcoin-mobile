@@ -2,8 +2,6 @@ import '../exchange_l10n.dart';
 
 import 'package:exchange/exchange.dart' show UserBalance;
 
-import 'exchange_home_actions.dart';
-
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -11,12 +9,13 @@ import 'package:bull_ui/bull_ui.dart'
 
 class ExchangeHomeTopSection extends StatelessWidget {
   const ExchangeHomeTopSection({
-    required this.onAction,
+    required this.actions,
     required this.balances,
     super.key,
   });
 
-  final void Function(ExchangeHomeAction) onAction;
+  /// The quick action card, straddling the bottom edge of the dark area.
+  final Widget actions;
   final List<UserBalance> balances;
 
   /// Height of the dark balance area.
@@ -90,7 +89,7 @@ class ExchangeHomeTopSection extends StatelessWidget {
             right: 0,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 13.0),
-              child: ExchangeHomeActions(onAction: onAction),
+              child: actions,
             ),
           ),
         ],

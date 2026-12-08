@@ -752,5 +752,8 @@
   "transactionPayjoinOriginalUnavailable": "Original transaction ab broadcast ke liye available nahin hai.",
   "transactionLabelLimitReached": "Aap zyada se zyada 10 labels rakh sakte hain.",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
-  "transactionListExchangeOrdersUnavailable": "Exchange orders load nahi ho sake."
+  "transactionListExchangeOrdersUnavailable": "Exchange orders load nahi ho sake.",
+  "paymentTitleBuy": "Kharido",
+  "paymentTitleSell": "Becho",
+  "paymentTitlePay": "Pay karo"
 }

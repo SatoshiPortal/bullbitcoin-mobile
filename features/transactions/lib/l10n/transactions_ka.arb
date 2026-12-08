@@ -292,5 +292,8 @@
   "transactionPayjoinOriginalUnavailable": "საწყისი ტრანზაქცია აღარ არის ხელმისაწვდომი გასავრცელებლად.",
   "transactionLabelLimitReached": "შეგიძლიათ გქონდეთ მაქსიმუმ 10 იარლიყი.",
   "copiedToClipboard": "დაკოპირდა ბუფერში",
-  "transactionListExchangeOrdersUnavailable": "ბირჟის შეკვეთების ჩატვირთვა ვერ მოხერხდა."
+  "transactionListExchangeOrdersUnavailable": "ბირჟის შეკვეთების ჩატვირთვა ვერ მოხერხდა.",
+  "paymentTitleBuy": "ყიდვა",
+  "paymentTitleSell": "გაყიდვა",
+  "paymentTitlePay": "გადახდა"
 }

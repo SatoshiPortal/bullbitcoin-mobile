@@ -1,0 +1,354 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:bull_ui/generated/l10n/bull_ui_localizations_en.dart' as en;
+import 'package:bull_ui/src/payments/bull_payment_progress.dart';
+import 'package:bull_ui/src/payments/payment_scenes.dart';
+import 'package:bull_ui/src/theme/payment_animation_palette.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+BullExchangeScene _scene(
+  BullExchangeKind kind,
+  BullExchangeWallet? wallet, {
+  bool lightning = false,
+}) {
+  final legs = switch (kind) {
+    BullExchangeKind.buy => [
+      BullExchangeLeg.seal,
+      BullExchangeLeg.seal,
+      BullExchangeLeg.payout,
+      if (!lightning) BullExchangeLeg.payout,
+    ],
+    _ => [
+      BullExchangeLeg.payin,
+      if (!lightning) BullExchangeLeg.payin,
+      BullExchangeLeg.seal,
+      BullExchangeLeg.payout,
+    ],
+  };
+  return BullExchangeScene(
+    kind: kind,
+    wallet: wallet,
+    legs: legs,
+    broadcastSteps: lightning ? const {} : const {1},
+  );
+}
+
+BullPaymentProgress _progress(
+  BullExchangeScene scene, {
+  int completed = 1,
+  int? failedAt,
+  BullPaymentStepState state = BullPaymentStepState.active,
+  BullPaymentRefund? refund,
+}) => BullPaymentProgress(
+  steps: [for (var i = 0; i < scene.legs.length; i++) 'step $i'],
+  completed: completed,
+  failedAt: failedAt,
+  currentState: state,
+  refund: refund,
+  exchange: scene,
+);
+
+Future<Uint8List> _paint(
+  BullPaymentProgress progress,
+  BullPaymentPhase phase, {
+  bool incoming = false,
+  double elapsed = 3,
+  bool reduced = false,
+  ui.Image? mark,
+}) async {
+  final recorder = ui.PictureRecorder();
+  PaymentScenes().paint(
+    ui.Canvas(recorder),
+    const ui.Size(336, 696),
+    network: BullPaymentNetwork.exchange,
+    direction: incoming
+        ? BullPaymentDirection.incoming
+        : BullPaymentDirection.outgoing,
+    phase: phase,
+    elapsed: elapsed,
+    time: reduced ? 0 : 1.3,
+    roll: 0,
+    springRoll: 0,
+    palette: PaymentAnimationPalette.standard,
+    stepCount: progress.total,
+    completed: progress.completed,
+    failedAt: progress.failedAt,
+    refund: progress.refund,
+    currentState: progress.currentState,
+    exchange: progress.exchange,
+    exchangeMark: mark,
+    text: PaymentSceneText(
+      steps: progress.steps,
+      ends: const ['SOURCE', 'DESTINATION'],
+    ),
+    reduced: reduced,
+  );
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(336, 696);
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  image.dispose();
+  picture.dispose();
+  if (bytes == null) throw StateError('Could not read scene pixels');
+  return bytes.buffer.asUint8List();
+}
+
+/// Pixels of the scene frame whose colour is exactly [color] (ARGB).
+int _count(Uint8List bytes, ui.Color color) {
+  final r = (color.r * 255).round(),
+      g = (color.g * 255).round(),
+      b = (color.b * 255).round();
+  var count = 0;
+  for (var i = 0; i < bytes.length; i += 4) {
+    if (bytes[i] == r && bytes[i + 1] == g && bytes[i + 2] == b) count++;
+  }
+  return count;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('painter smoke', () {
+    for (final kind in BullExchangeKind.values) {
+      for (final wallet in [...BullExchangeWallet.values, null]) {
+        if (wallet == null &&
+            (kind == BullExchangeKind.buy ||
+                kind == BullExchangeKind.orderSwap)) {
+          continue;
+        }
+        final lightning = wallet == BullExchangeWallet.lightning;
+        test('${kind.name} ${wallet?.name}: every state paints', () async {
+          final scene = _scene(kind, wallet, lightning: lightning);
+          final last = scene.legs.length;
+          final states = <(BullPaymentPhase, BullPaymentProgress)>[
+            (BullPaymentPhase.initiated, _progress(scene, completed: 0)),
+            for (var i = 0; i < last; i++) ...[
+              (BullPaymentPhase.sending, _progress(scene, completed: i)),
+              (
+                BullPaymentPhase.sending,
+                _progress(
+                  scene,
+                  completed: i,
+                  state: BullPaymentStepState.broadcast,
+                ),
+              ),
+              (
+                BullPaymentPhase.sending,
+                _progress(
+                  scene,
+                  completed: i,
+                  state: BullPaymentStepState.held,
+                ),
+              ),
+              if (i > 0)
+                (
+                  BullPaymentPhase.failed,
+                  _progress(scene, completed: i, failedAt: i),
+                ),
+            ],
+            (BullPaymentPhase.success, _progress(scene, completed: last)),
+            (
+              BullPaymentPhase.failed,
+              _progress(
+                scene,
+                completed: 1,
+                failedAt: 1,
+                refund: BullPaymentRefund.available,
+              ),
+            ),
+            (
+              BullPaymentPhase.failed,
+              _progress(
+                scene,
+                completed: 1,
+                failedAt: 1,
+                refund: BullPaymentRefund.done,
+              ),
+            ),
+          ];
+          for (final (phase, progress) in states) {
+            for (final incoming in [false, true]) {
+              final bytes = await _paint(progress, phase, incoming: incoming);
+              expect(bytes, isNotEmpty);
+            }
+          }
+          // Reduced motion paints the still pose.
+          await _paint(
+            _progress(scene, completed: 1),
+            BullPaymentPhase.sending,
+            reduced: true,
+          );
+        });
+      }
+    }
+
+    test('a scene without exchange details paints only the chrome', () async {
+      final recorder = ui.PictureRecorder();
+      PaymentScenes().paint(
+        ui.Canvas(recorder),
+        const ui.Size(336, 696),
+        network: BullPaymentNetwork.exchange,
+        phase: BullPaymentPhase.sending,
+        elapsed: 1,
+        time: 1,
+        roll: 0,
+        springRoll: 0,
+        palette: PaymentAnimationPalette.standard,
+      );
+      recorder.endRecording().dispose();
+    });
+
+    test('the Bull logo is drawn when it is loaded', () async {
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder).drawRect(
+        const ui.Rect.fromLTWH(0, 0, 10, 12),
+        ui.Paint()..color = const ui.Color(0xffffffff),
+      );
+      final mark = await recorder.endRecording().toImage(10, 12);
+      final scene = _scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin);
+      final progress = _progress(scene, completed: 2);
+      final without = await _paint(
+        progress,
+        BullPaymentPhase.sending,
+        incoming: true,
+        reduced: true,
+      );
+      final withMark = await _paint(
+        progress,
+        BullPaymentPhase.sending,
+        incoming: true,
+        reduced: true,
+        mark: mark,
+      );
+      expect(withMark, isNot(without));
+      mark.dispose();
+    });
+  });
+
+  group('colours', () {
+    test(
+      'a failed leg and the seal are the failure colour, never other',
+      () async {
+        final scene = _scene(BullExchangeKind.sell, BullExchangeWallet.bitcoin);
+        final failed = await _paint(
+          _progress(scene, completed: 2, failedAt: 2),
+          BullPaymentPhase.failed,
+          reduced: true,
+        );
+        final ok = await _paint(
+          _progress(scene, completed: 2),
+          BullPaymentPhase.sending,
+          reduced: true,
+        );
+        final red = PaymentAnimationPalette.standard.failure;
+        expect(_count(failed, red), greaterThan(_count(ok, red)));
+      },
+    );
+
+    test('success draws the success tick', () async {
+      final scene = _scene(
+        BullExchangeKind.pay,
+        BullExchangeWallet.lightning,
+        lightning: true,
+      );
+      final done = await _paint(
+        _progress(scene, completed: 3),
+        BullPaymentPhase.success,
+        reduced: true,
+      );
+      final green = PaymentAnimationPalette.standard.success;
+      expect(_count(done, green), greaterThan(300));
+    });
+  });
+
+  group('captions', () {
+    final l10n = en.BullUiLocalizationsEn();
+
+    PaymentSceneText resolve(BullExchangeScene scene) =>
+        PaymentSceneText.resolve(
+          l10n,
+          network: BullPaymentNetwork.exchange,
+          phase: BullPaymentPhase.sending,
+          direction: BullPaymentDirection.outgoing,
+          exchange: scene,
+        );
+
+    test('the descriptor reads EXCHANGE', () {
+      expect(
+        resolve(_scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin))
+            .descriptor,
+        'EXCHANGE',
+      );
+    });
+
+    test('the ends follow the order kind, source first', () {
+      expect(
+        resolve(_scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin)).ends,
+        ['FIAT BALANCE', 'BITCOIN WALLET'],
+      );
+      expect(
+        resolve(
+          _scene(
+            BullExchangeKind.sell,
+            BullExchangeWallet.lightning,
+            lightning: true,
+          ),
+        ).ends,
+        ['LIGHTNING WALLET', 'FIAT BALANCE'],
+      );
+      expect(
+        resolve(_scene(BullExchangeKind.pay, BullExchangeWallet.liquid)).ends,
+        ['LIQUID WALLET', 'RECIPIENT'],
+      );
+      expect(resolve(_scene(BullExchangeKind.pay, null)).ends, [
+        'FIAT BALANCE',
+        'RECIPIENT',
+      ]);
+      expect(
+        resolve(
+          BullExchangeScene(
+            kind: BullExchangeKind.pay,
+            wallet: null,
+            fiatBalance: false,
+            legs: const [
+              BullExchangeLeg.payin,
+              BullExchangeLeg.seal,
+              BullExchangeLeg.payout,
+            ],
+          ),
+        ).ends,
+        ['BANK', 'RECIPIENT'],
+      );
+      expect(
+        resolve(_scene(BullExchangeKind.orderSwap, BullExchangeWallet.liquid))
+            .ends,
+        ['YOUR WALLET', 'LIQUID'],
+      );
+    });
+  });
+
+  group('model', () {
+    test('an exchange scene needs one leg per step', () {
+      final scene = _scene(BullExchangeKind.sell, BullExchangeWallet.bitcoin);
+      expect(
+        () => BullPaymentProgress(
+          steps: const ['a', 'b'],
+          completed: 0,
+          exchange: scene,
+        ),
+        throwsAssertionError,
+      );
+    });
+
+    test('scenes compare by value', () {
+      expect(
+        _scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin),
+        _scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin),
+      );
+      expect(
+        _scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin),
+        isNot(_scene(BullExchangeKind.buy, BullExchangeWallet.liquid)),
+      );
+    });
+  });
+}

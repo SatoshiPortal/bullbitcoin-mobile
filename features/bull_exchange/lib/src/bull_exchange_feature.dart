@@ -17,7 +17,6 @@ import 'package:transactions/transactions.dart';
 
 import 'autobuy/autobuy_mount.dart';
 import 'dashboard/exchange_dashboard_route.dart';
-import 'dashboard/exchange_home_actions.dart';
 import 'dca/ui/dca_router.dart';
 import 'exchange_failure_l10n.dart';
 import 'exchange_l10n.dart';
@@ -119,7 +118,7 @@ final class BullExchangeFeature {
     required String homePath,
     required void Function(BuildContext) onExit,
     required void Function(BuildContext) onOpenSettings,
-    required void Function(BuildContext, ExchangeHomeAction) onAction,
+    required Widget Function(BuildContext) quickActions,
     required String brandAssetPath,
     required String settingsAssetPath,
     ExchangeSettingsHost? settings,
@@ -190,15 +189,12 @@ final class BullExchangeFeature {
         currentAccess: () => exchange().currentAccess,
         watchAccess: () => exchange().watchAccess(),
         watchDashboard: ExchangeSessionScope.watchDashboard,
-        watchUnreadSupportMessages:
-            ExchangeSessionScope.watchUnreadSupportMessages,
         refreshAccount: ExchangeSessionScope.refresh,
         stopDca: ExchangeSessionScope.stopDca,
         onOpenSettings: onOpenSettings,
         onOpenDca: (context) => context.pushNamed(DcaRoute.dca.name),
         onWithdraw: (context) => context.pushNamed(WithdrawRoute.withdraw.name),
-        onHistory: TransactionsNavigation.openHistory,
-        onAction: onAction,
+        quickActions: quickActions,
         failureMessage: failureMessage,
         settingsAsset: settingsAssetPath,
       ),
