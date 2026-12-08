@@ -146,15 +146,22 @@ class _PasswordInputPageState extends State<PasswordInputPage>
       );
       return;
     }
+    final keyReady = ValueNotifier(false);
+    final withVaultKey = _inputType == InputType.vaultKey;
     final outcome = startVaultKeyFetch(
       context,
       input: _inputController.text,
       inputType: _inputType,
+      keyReady: keyReady,
     );
     _inputController.clear();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => FetchVaultKeyPage(outcome: outcome),
+        builder: (_) => FetchVaultKeyPage(
+          outcome: outcome,
+          keyReady: keyReady,
+          withVaultKey: withVaultKey,
+        ),
       ),
     );
   }

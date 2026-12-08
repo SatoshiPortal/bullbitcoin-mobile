@@ -1,0 +1,172 @@
+import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/recoverbull_failure.dart';
+import '../../l10n/context_localizations.dart';
+import '../recoverbull_flow_navigator.dart';
+import 'recoverbull_widgets.dart';
+
+typedef VaultCaption = ({String title, String description});
+
+/// The localized rail labels and captions of a vault animation.
+({List<String> steps, List<VaultCaption> captions}) vaultAnimationText(
+  BuildContext context,
+  BullVaultFlow flow,
+) {
+  final loc = context.loc;
+  final create = <(String, VaultCaption)>[
+    (
+      loc.recoverbullStepVaultKey,
+      (
+        title: loc.recoverbullStepVaultKey,
+        description: loc.recoverbullStepVaultKeyDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepEncryptedVault,
+      (
+        title: loc.recoverbullStepEncryptedVault,
+        description: loc.recoverbullStepEncryptedVaultDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepVaultSaved,
+      (
+        title: loc.recoverbullStepSavingVault,
+        description: loc.recoverbullStepVaultSavedDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepEncryptionKey,
+      (
+        title: loc.recoverbullStepEncryptionKey,
+        description: loc.recoverbullStepEncryptionKeyDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepVaultKeyEncrypted,
+      (
+        title: loc.recoverbullStepVaultKeyEncrypted,
+        description: loc.recoverbullStepVaultKeyEncryptedDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepVaultKeySaved,
+      (
+        title: loc.recoverbullStepSavingVaultKey,
+        description: loc.recoverbullStepVaultKeySavedDescription,
+      ),
+    ),
+  ];
+  final key = <(String, VaultCaption)>[
+    (
+      loc.recoverbullStepEncryptionKey,
+      (
+        title: loc.recoverbullStepEncryptionKey,
+        description: loc.recoverbullStepEncryptionKeyDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepVaultKeyFetched,
+      (
+        title: loc.recoverbullStepFetchingVaultKey,
+        description: loc.recoverbullStepVaultKeyFetchedDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepVaultKeyDecrypted,
+      (
+        title: loc.recoverbullStepVaultKeyDecrypted,
+        description: loc.recoverbullStepVaultKeyDecryptedDescription,
+      ),
+    ),
+  ];
+  final vault = <(String, VaultCaption)>[
+    (
+      loc.recoverbullStepVaultFetched,
+      (
+        title: loc.recoverbullStepFetchingVault,
+        description: loc.recoverbullStepVaultFetchedDescription,
+      ),
+    ),
+    (
+      loc.recoverbullStepVaultDecrypted,
+      (
+        title: loc.recoverbullStepVaultDecrypted,
+        description: loc.recoverbullStepVaultDecryptedDescription,
+      ),
+    ),
+  ];
+  final recovered = (
+    loc.recoverbullStepWalletRecovered,
+    (
+      title: loc.recoverbullStepRecoveringWallet,
+      description: loc.recoverbullStepWalletRecoveredDescription,
+    ),
+  );
+  final verified = (
+    loc.recoverbullStepBackupVerified,
+    (
+      title: loc.recoverbullStepVerifying,
+      description: loc.recoverbullStepBackupVerifiedDescription,
+    ),
+  );
+  final rows = switch (flow) {
+    BullVaultFlow.create => create,
+    BullVaultFlow.recover => [...key, ...vault, recovered],
+    BullVaultFlow.test => [...key, ...vault, verified],
+    BullVaultFlow.revealKey => key,
+    BullVaultFlow.unlockWithKey => [...vault, recovered],
+    BullVaultFlow.verifyWithKey => [...vault, verified],
+  };
+  return (
+    steps: [for (final (label, _) in rows) label],
+    captions: [for (final (_, caption) in rows) caption],
+  );
+}
+
+/// Where the scene draws a failure of the real work.
+BullVaultFailure vaultAnimationFailure(
+  RecoverBullFailure failure, {
+  bool storage = false,
+}) {
+  if (storage) return BullVaultFailure.storage;
+  return switch (failure) {
+    KeyServerFailure(kind: KeyServerFailureKind.credentials) =>
+      BullVaultFailure.wrongPassword,
+    KeyServerFailure(kind: KeyServerFailureKind.locked) =>
+      BullVaultFailure.rateLimited,
+    KeyServerFailure() ||
+    ExternalTorProxyUnavailableFailure() => BullVaultFailure.keyServer,
+    VaultDecryptionFailure() => BullVaultFailure.decrypt,
+    _ => BullVaultFailure.other,
+  };
+}
+
+/// The page around a vault animation, laid out like the connection page.
+class VaultAnimationScaffold extends StatelessWidget {
+  final Widget child;
+
+  const VaultAnimationScaffold({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = RecoverBullFlowScope.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        title: const Text('RecoverBull'),
+        leading: const RecoverBullBackButton(),
+      ),
+      body: SafeArea(
+        child: TickerMode(
+          enabled: scope.routeIsCurrent,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}

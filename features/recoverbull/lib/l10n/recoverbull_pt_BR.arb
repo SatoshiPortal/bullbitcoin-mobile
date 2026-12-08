@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Fetching Vault Chaveiro",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "Proteja seu backup",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "Criando criptografia Vault",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "O Tor não conseguiu conectar agora. Tente novamente.",
   "recoverbullDecryptVault": "Descriptografar cofre",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault criado com sucesso",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Confirmação",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "Falhado em se conectar ao servidor de chaves de destino. Por favor, tente novamente mais tarde!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Fetch Vault Chaveiro",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "Leve o seu tempo",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,35 @@
   "recoverbullDiscardPendingBackup": "Descartar e recomeçar",
   "recoverbullRecoveryIncompleteTitle": "Carteiras ainda não criadas",
   "recoverbullRecoveryIncompleteDescription": "Seu backup foi importado, mas não foi possível criar as carteiras. Tente novamente para concluir a recuperação.",
-  "recoverbullServerStep": "Servidor"
+  "recoverbullServerStep": "Servidor",
+  "recoverbullStepVaultKey": "Chave do cofre",
+  "recoverbullStepEncryptedVault": "Cofre criptografado",
+  "recoverbullStepVaultSaved": "Cofre salvo",
+  "recoverbullStepEncryptionKey": "Chave de criptografia",
+  "recoverbullStepVaultKeyEncrypted": "Chave do cofre criptografada",
+  "recoverbullStepVaultKeySaved": "Chave do cofre salva",
+  "recoverbullStepVaultKeyFetched": "Chave do cofre obtida",
+  "recoverbullStepVaultKeyDecrypted": "Chave do cofre descriptografada",
+  "recoverbullStepVaultFetched": "Cofre obtido",
+  "recoverbullStepVaultDecrypted": "Cofre descriptografado",
+  "recoverbullStepWalletRecovered": "Carteira recuperada",
+  "recoverbullStepBackupVerified": "Backup verificado",
+  "recoverbullStepSavingVault": "Salvando cofre",
+  "recoverbullStepSavingVaultKey": "Salvando chave do cofre",
+  "recoverbullStepFetchingVaultKey": "Obtendo chave do cofre",
+  "recoverbullStepFetchingVault": "Obtendo cofre",
+  "recoverbullStepRecoveringWallet": "Recuperando carteira",
+  "recoverbullStepVerifying": "Verificando",
+  "recoverbullStepVaultKeyDescription": "Uma chave do cofre é derivada da sua frase de recuperação.",
+  "recoverbullStepEncryptedVaultDescription": "A chave do cofre criptografa a sua frase de recuperação. Este é o seu cofre criptografado.",
+  "recoverbullStepVaultSavedDescription": "Seu cofre criptografado é salvo no seu local de armazenamento.",
+  "recoverbullStepEncryptionKeyDescription": "Uma chave de criptografia é derivada da sua senha.",
+  "recoverbullStepVaultKeyEncryptedDescription": "A chave de criptografia criptografa a sua chave do cofre. Ela nunca é armazenada.",
+  "recoverbullStepVaultKeySavedDescription": "Sua chave do cofre criptografada é salva no servidor de chaves RecoverBull.",
+  "recoverbullStepVaultKeyFetchedDescription": "Sua chave do cofre criptografada volta do servidor de chaves RecoverBull.",
+  "recoverbullStepVaultKeyDecryptedDescription": "A chave de criptografia descriptografa a sua chave do cofre.",
+  "recoverbullStepVaultFetchedDescription": "Seu cofre criptografado volta do seu local de armazenamento.",
+  "recoverbullStepVaultDecryptedDescription": "A chave do cofre descriptografa o seu cofre: sua frase de recuperação.",
+  "recoverbullStepWalletRecoveredDescription": "Sua carteira é restaurada a partir da sua frase de recuperação.",
+  "recoverbullStepBackupVerifiedDescription": "Verificamos se esta frase de recuperação corresponde à sua carteira. Nada é importado."
 }

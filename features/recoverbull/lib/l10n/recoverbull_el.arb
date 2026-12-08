@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Fetching Vault Key Key Key",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "Εξασφαλίστε το εφεδρικό σας",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "Δημιουργία κρυπτογράφησης Vault",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Το Tor δεν μπόρεσε να συνδεθεί αυτή τη στιγμή. Δοκιμάστε ξανά.",
   "recoverbullDecryptVault": "Decrypt Monkey",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Η Vault δημιούργησε με επιτυχία",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Επιβεβαίωση",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "Απέτυχε να συνδεθεί με τον βασικό διακομιστή-στόχο. Παρακαλώ δοκιμάστε ξανά αργότερα!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Fetch Vault Key Key Key",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "Πάρτε το χρόνο σας",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,35 @@
   "recoverbullDiscardPendingBackup": "Απόρριψη και επανεκκίνηση",
   "recoverbullRecoveryIncompleteTitle": "Τα πορτοφόλια δεν έχουν δημιουργηθεί ακόμη",
   "recoverbullRecoveryIncompleteDescription": "Το αντίγραφο ασφαλείας εισήχθη, αλλά τα πορτοφόλια του δεν δημιουργήθηκαν. Δοκιμάστε ξανά για να ολοκληρωθεί η ανάκτηση.",
-  "recoverbullServerStep": "Διακομιστής"
+  "recoverbullServerStep": "Διακομιστής",
+  "recoverbullStepVaultKey": "Κλειδί θησαυροφυλακίου",
+  "recoverbullStepEncryptedVault": "Κρυπτογραφημένο θησαυροφυλάκιο",
+  "recoverbullStepVaultSaved": "Το θησαυροφυλάκιο αποθηκεύτηκε",
+  "recoverbullStepEncryptionKey": "Κλειδί κρυπτογράφησης",
+  "recoverbullStepVaultKeyEncrypted": "Το κλειδί θησαυροφυλακίου κρυπτογραφήθηκε",
+  "recoverbullStepVaultKeySaved": "Το κλειδί θησαυροφυλακίου αποθηκεύτηκε",
+  "recoverbullStepVaultKeyFetched": "Το κλειδί θησαυροφυλακίου ανακτήθηκε",
+  "recoverbullStepVaultKeyDecrypted": "Το κλειδί θησαυροφυλακίου αποκρυπτογραφήθηκε",
+  "recoverbullStepVaultFetched": "Το θησαυροφυλάκιο ανακτήθηκε",
+  "recoverbullStepVaultDecrypted": "Το θησαυροφυλάκιο αποκρυπτογραφήθηκε",
+  "recoverbullStepWalletRecovered": "Το πορτοφόλι ανακτήθηκε",
+  "recoverbullStepBackupVerified": "Το αντίγραφο ασφαλείας επαληθεύτηκε",
+  "recoverbullStepSavingVault": "Αποθήκευση θησαυροφυλακίου",
+  "recoverbullStepSavingVaultKey": "Αποθήκευση κλειδιού θησαυροφυλακίου",
+  "recoverbullStepFetchingVaultKey": "Ανάκτηση κλειδιού θησαυροφυλακίου",
+  "recoverbullStepFetchingVault": "Ανάκτηση θησαυροφυλακίου",
+  "recoverbullStepRecoveringWallet": "Ανάκτηση πορτοφολιού",
+  "recoverbullStepVerifying": "Επαλήθευση",
+  "recoverbullStepVaultKeyDescription": "Ένα κλειδί θησαυροφυλακίου παράγεται από τη φράση ανάκτησής σας.",
+  "recoverbullStepEncryptedVaultDescription": "Το κλειδί θησαυροφυλακίου κρυπτογραφεί τη φράση ανάκτησής σας. Αυτό είναι το κρυπτογραφημένο θησαυροφυλάκιό σας.",
+  "recoverbullStepVaultSavedDescription": "Το κρυπτογραφημένο θησαυροφυλάκιό σας αποθηκεύεται στη θέση αποθήκευσής σας.",
+  "recoverbullStepEncryptionKeyDescription": "Ένα κλειδί κρυπτογράφησης παράγεται από τον κωδικό πρόσβασής σας.",
+  "recoverbullStepVaultKeyEncryptedDescription": "Το κλειδί κρυπτογράφησης κρυπτογραφεί το κλειδί θησαυροφυλακίου σας. Δεν αποθηκεύεται ποτέ.",
+  "recoverbullStepVaultKeySavedDescription": "Το κρυπτογραφημένο κλειδί θησαυροφυλακίου σας αποθηκεύεται στον διακομιστή κλειδιών του RecoverBull.",
+  "recoverbullStepVaultKeyFetchedDescription": "Το κρυπτογραφημένο κλειδί θησαυροφυλακίου σας επιστρέφει από τον διακομιστή κλειδιών του RecoverBull.",
+  "recoverbullStepVaultKeyDecryptedDescription": "Το κλειδί κρυπτογράφησης αποκρυπτογραφεί το κλειδί θησαυροφυλακίου σας.",
+  "recoverbullStepVaultFetchedDescription": "Το κρυπτογραφημένο θησαυροφυλάκιό σας επιστρέφει από τη θέση αποθήκευσής σας.",
+  "recoverbullStepVaultDecryptedDescription": "Το κλειδί θησαυροφυλακίου αποκρυπτογραφεί το θησαυροφυλάκιό σας: τη φράση ανάκτησής σας.",
+  "recoverbullStepWalletRecoveredDescription": "Το πορτοφόλι σας επαναφέρεται από τη φράση ανάκτησής σας.",
+  "recoverbullStepBackupVerifiedDescription": "Ελέγχεται ότι αυτή η φράση ανάκτησης ανήκει στο πορτοφόλι σας. Τίποτα δεν εισάγεται."
 }

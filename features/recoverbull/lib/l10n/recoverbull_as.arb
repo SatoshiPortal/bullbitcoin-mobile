@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Vault কী আনা হৈছে",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "আপোনাৰ বেকআপ সুৰক্ষিত কৰক",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -206,10 +202,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "এনক্ৰিপ্টেড Vault তৈয়াৰ কৰা হৈছে",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "এতিয়া Tor সংযোগ কৰিব পৰা নাই। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "recoverbullDecryptVault": "Vault ডিক্ৰিপ্ট কৰক",
   "@recoverbullDecryptVault": {
@@ -305,10 +297,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault সফলভাৱে তৈয়াৰ হৈছে",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "নিশ্চিত কৰক",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -354,10 +342,6 @@
   "recoverbullErrorConnectionFailed": "লক্ষ্য key server-ত সংযোগ কৰিবলৈ বিফল হৈছে। অনুগ্ৰহ কৰি পিছত পুনৰ চেষ্টা কৰক!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Vault কী আনক",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "সময় লওক",
   "@recoverbullSelectTakeYourTime": {
@@ -604,5 +588,35 @@
   "recoverbullDiscardPendingBackup": "বাতিল কৰি পুনৰ আৰম্ভ কৰক",
   "recoverbullRecoveryIncompleteTitle": "ৱালেট এতিয়াও সৃষ্টি হোৱা নাই",
   "recoverbullRecoveryIncompleteDescription": "আপোনাৰ বেকআপ ইমপৰ্ট হ'ল, কিন্তু ইয়াৰ ৱালেট সৃষ্টি কৰিব পৰা নগ'ল। পুনৰুদ্ধাৰ সম্পূৰ্ণ কৰিবলৈ পুনৰ চেষ্টা কৰক।",
-  "recoverbullServerStep": "চাৰ্ভাৰ"
+  "recoverbullServerStep": "চাৰ্ভাৰ",
+  "recoverbullStepVaultKey": "Vault Key",
+  "recoverbullStepEncryptedVault": "এনক্ৰিপ্টেড Vault",
+  "recoverbullStepVaultSaved": "Vault সংৰক্ষিত",
+  "recoverbullStepEncryptionKey": "এনক্ৰিপশ্যন Key",
+  "recoverbullStepVaultKeyEncrypted": "Vault Key এনক্ৰিপ্ট হ'ল",
+  "recoverbullStepVaultKeySaved": "Vault Key সংৰক্ষিত",
+  "recoverbullStepVaultKeyFetched": "Vault Key অনা হ'ল",
+  "recoverbullStepVaultKeyDecrypted": "Vault Key ডিক্ৰিপ্ট হ'ল",
+  "recoverbullStepVaultFetched": "Vault অনা হ'ল",
+  "recoverbullStepVaultDecrypted": "Vault ডিক্ৰিপ্ট হ'ল",
+  "recoverbullStepWalletRecovered": "ৱালেট পুনৰুদ্ধাৰ হ'ল",
+  "recoverbullStepBackupVerified": "বেকআপ সত্যাপিত",
+  "recoverbullStepSavingVault": "Vault সংৰক্ষণ হৈ আছে",
+  "recoverbullStepSavingVaultKey": "Vault Key সংৰক্ষণ হৈ আছে",
+  "recoverbullStepFetchingVaultKey": "Vault Key অনা হৈছে",
+  "recoverbullStepFetchingVault": "Vault অনা হৈছে",
+  "recoverbullStepRecoveringWallet": "ৱালেট পুনৰুদ্ধাৰ হৈ আছে",
+  "recoverbullStepVerifying": "সত্যাপন হৈ আছে",
+  "recoverbullStepVaultKeyDescription": "আপোনাৰ ৰিকভাৰী ফ্ৰেজৰ পৰা এটা Vault Key তৈয়াৰ কৰা হয়।",
+  "recoverbullStepEncryptedVaultDescription": "Vault Key এ আপোনাৰ ৰিকভাৰী ফ্ৰেজ এনক্ৰিপ্ট কৰে। এইটোৱেই আপোনাৰ এনক্ৰিপ্টেড Vault।",
+  "recoverbullStepVaultSavedDescription": "আপোনাৰ এনক্ৰিপ্টেড Vault আপোনাৰ ষ্ট'ৰেজ ঠাইত সংৰক্ষিত হয়।",
+  "recoverbullStepEncryptionKeyDescription": "আপোনাৰ পাছৱৰ্ডৰ পৰা এটা এনক্ৰিপশ্যন Key তৈয়াৰ কৰা হয়।",
+  "recoverbullStepVaultKeyEncryptedDescription": "এনক্ৰিপশ্যন Key এ আপোনাৰ Vault Key এনক্ৰিপ্ট কৰে। ই কেতিয়াও সংৰক্ষিত নহয়।",
+  "recoverbullStepVaultKeySavedDescription": "আপোনাৰ এনক্ৰিপ্টেড Vault Key RecoverBull Key Server ত সংৰক্ষিত হয়।",
+  "recoverbullStepVaultKeyFetchedDescription": "আপোনাৰ এনক্ৰিপ্টেড Vault Key RecoverBull Key Server ৰ পৰা ঘূৰি আহে।",
+  "recoverbullStepVaultKeyDecryptedDescription": "এনক্ৰিপশ্যন Key এ আপোনাৰ Vault Key ডিক্ৰিপ্ট কৰে।",
+  "recoverbullStepVaultFetchedDescription": "আপোনাৰ এনক্ৰিপ্টেড Vault আপোনাৰ ষ্ট'ৰেজ ঠাইৰ পৰা ঘূৰি আহে।",
+  "recoverbullStepVaultDecryptedDescription": "Vault Key এ আপোনাৰ Vault ডিক্ৰিপ্ট কৰে: আপোনাৰ ৰিকভাৰী ফ্ৰেজ।",
+  "recoverbullStepWalletRecoveredDescription": "আপোনাৰ ৰিকভাৰী ফ্ৰেজৰ পৰা আপোনাৰ ৱালেট পুনৰুদ্ধাৰ কৰা হয়।",
+  "recoverbullStepBackupVerifiedDescription": "এই ৰিকভাৰী ফ্ৰেজ আপোনাৰ ৱালেটৰ নেকি পৰীক্ষা কৰা হৈছে। একো ইম্প'ৰ্ট নহয়।"
 }

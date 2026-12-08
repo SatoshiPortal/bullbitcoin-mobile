@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Fetching Vault कुंजी",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "अपने बैकअप को सुरक्षित रखें",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "एन्क्रिप्टेड बनाना वॉल्ट",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Tor अभी कनेक्ट नहीं हो सका। कृपया फिर कोशिश करें।",
   "recoverbullDecryptVault": "डिक्रिप्ट वॉल्ट",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "वॉल्ट ने सफलतापूर्वक बनाया",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "पुष्टि",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "लक्ष्य कुंजी सर्वर से कनेक्ट करने में विफल रहा। बाद में फिर से प्रयास करें!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Fetch Vault कुंजी",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "अपना समय ले लो",
   "@recoverbullSelectTakeYourTime": {
@@ -652,5 +636,35 @@
   "recoverbullDiscardPendingBackup": "छोड़ें और फिर से शुरू करें",
   "recoverbullRecoveryIncompleteTitle": "वॉलेट अभी तक नहीं बने",
   "recoverbullRecoveryIncompleteDescription": "आपका बैकअप इंपोर्ट हो गया, लेकिन उसके वॉलेट नहीं बन सके। रिकवरी पूरी करने के लिए फिर से कोशिश करें।",
-  "recoverbullServerStep": "सर्वर"
+  "recoverbullServerStep": "सर्वर",
+  "recoverbullStepVaultKey": "वॉल्ट कुंजी",
+  "recoverbullStepEncryptedVault": "एन्क्रिप्टेड वॉल्ट",
+  "recoverbullStepVaultSaved": "वॉल्ट सेव हुआ",
+  "recoverbullStepEncryptionKey": "एन्क्रिप्शन कुंजी",
+  "recoverbullStepVaultKeyEncrypted": "वॉल्ट कुंजी एन्क्रिप्ट हुई",
+  "recoverbullStepVaultKeySaved": "वॉल्ट कुंजी सेव हुई",
+  "recoverbullStepVaultKeyFetched": "वॉल्ट कुंजी प्राप्त हुई",
+  "recoverbullStepVaultKeyDecrypted": "वॉल्ट कुंजी डिक्रिप्ट हुई",
+  "recoverbullStepVaultFetched": "वॉल्ट प्राप्त हुआ",
+  "recoverbullStepVaultDecrypted": "वॉल्ट डिक्रिप्ट हुआ",
+  "recoverbullStepWalletRecovered": "वॉलेट रिकवर हुआ",
+  "recoverbullStepBackupVerified": "बैकअप सत्यापित",
+  "recoverbullStepSavingVault": "वॉल्ट सेव हो रहा है",
+  "recoverbullStepSavingVaultKey": "वॉल्ट कुंजी सेव हो रही है",
+  "recoverbullStepFetchingVaultKey": "वॉल्ट कुंजी प्राप्त हो रही है",
+  "recoverbullStepFetchingVault": "वॉल्ट प्राप्त हो रहा है",
+  "recoverbullStepRecoveringWallet": "वॉलेट रिकवर हो रहा है",
+  "recoverbullStepVerifying": "सत्यापित हो रहा है",
+  "recoverbullStepVaultKeyDescription": "आपके रिकवरी फ़्रेज़ से एक वॉल्ट कुंजी बनाई जाती है।",
+  "recoverbullStepEncryptedVaultDescription": "वॉल्ट कुंजी आपके रिकवरी फ़्रेज़ को एन्क्रिप्ट करती है। यही आपका एन्क्रिप्टेड वॉल्ट है।",
+  "recoverbullStepVaultSavedDescription": "आपका एन्क्रिप्टेड वॉल्ट आपके स्टोरेज स्थान पर सेव होता है।",
+  "recoverbullStepEncryptionKeyDescription": "आपके पासवर्ड से एक एन्क्रिप्शन कुंजी बनाई जाती है।",
+  "recoverbullStepVaultKeyEncryptedDescription": "एन्क्रिप्शन कुंजी आपकी वॉल्ट कुंजी को एन्क्रिप्ट करती है। इसे कभी स्टोर नहीं किया जाता।",
+  "recoverbullStepVaultKeySavedDescription": "आपकी एन्क्रिप्टेड वॉल्ट कुंजी RecoverBull कुंजी सर्वर पर सेव होती है।",
+  "recoverbullStepVaultKeyFetchedDescription": "आपकी एन्क्रिप्टेड वॉल्ट कुंजी RecoverBull कुंजी सर्वर से वापस आती है।",
+  "recoverbullStepVaultKeyDecryptedDescription": "एन्क्रिप्शन कुंजी आपकी वॉल्ट कुंजी को डिक्रिप्ट करती है।",
+  "recoverbullStepVaultFetchedDescription": "आपका एन्क्रिप्टेड वॉल्ट आपके स्टोरेज स्थान से वापस आता है।",
+  "recoverbullStepVaultDecryptedDescription": "वॉल्ट कुंजी आपके वॉल्ट को डिक्रिप्ट करती है: आपका रिकवरी फ़्रेज़।",
+  "recoverbullStepWalletRecoveredDescription": "आपका वॉलेट आपके रिकवरी फ़्रेज़ से रिस्टोर होता है।",
+  "recoverbullStepBackupVerifiedDescription": "जाँचा जा रहा है कि यह रिकवरी फ़्रेज़ आपके वॉलेट का है। कुछ भी इम्पोर्ट नहीं होता।"
 }

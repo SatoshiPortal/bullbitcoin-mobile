@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "خزينة الصيد المفتاح",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "أمن دعمك",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "الإبداع المشفرة القبو",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "تعذّر على Tor الاتصال الآن. أعد المحاولة.",
   "recoverbullDecryptVault": "الخزنة المشفرة",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "الخزنة المُنشأة بنجاح",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Confirm",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "فشل في التواصل مع الخادم الرئيسي المستهدف أرجوك حاول مرة أخرى!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "خزائن المفتاح",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "خذ وقتك",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,35 @@
   "recoverbullDiscardPendingBackup": "تجاهل والبدء من جديد",
   "recoverbullRecoveryIncompleteTitle": "لم يتم إنشاء المحافظ بعد",
   "recoverbullRecoveryIncompleteDescription": "تم استيراد نسختك الاحتياطية، لكن تعذّر إنشاء محافظها. أعد المحاولة لإكمال الاسترداد.",
-  "recoverbullServerStep": "خادم"
+  "recoverbullServerStep": "خادم",
+  "recoverbullStepVaultKey": "مفتاح القبو",
+  "recoverbullStepEncryptedVault": "القبو المشفّر",
+  "recoverbullStepVaultSaved": "تم حفظ القبو",
+  "recoverbullStepEncryptionKey": "مفتاح التشفير",
+  "recoverbullStepVaultKeyEncrypted": "تم تشفير مفتاح القبو",
+  "recoverbullStepVaultKeySaved": "تم حفظ مفتاح القبو",
+  "recoverbullStepVaultKeyFetched": "تم جلب مفتاح القبو",
+  "recoverbullStepVaultKeyDecrypted": "تم فك تشفير مفتاح القبو",
+  "recoverbullStepVaultFetched": "تم جلب القبو",
+  "recoverbullStepVaultDecrypted": "تم فك تشفير القبو",
+  "recoverbullStepWalletRecovered": "تمت استعادة المحفظة",
+  "recoverbullStepBackupVerified": "تم التحقق من النسخة الاحتياطية",
+  "recoverbullStepSavingVault": "جارٍ حفظ القبو",
+  "recoverbullStepSavingVaultKey": "جارٍ حفظ مفتاح القبو",
+  "recoverbullStepFetchingVaultKey": "جارٍ جلب مفتاح القبو",
+  "recoverbullStepFetchingVault": "جارٍ جلب القبو",
+  "recoverbullStepRecoveringWallet": "جارٍ استعادة المحفظة",
+  "recoverbullStepVerifying": "جارٍ التحقق",
+  "recoverbullStepVaultKeyDescription": "يُشتق مفتاح القبو من عبارة الاسترداد الخاصة بك.",
+  "recoverbullStepEncryptedVaultDescription": "يشفّر مفتاح القبو عبارة الاسترداد الخاصة بك. هذا هو قبوك المشفّر.",
+  "recoverbullStepVaultSavedDescription": "يُحفظ قبوك المشفّر في موقع التخزين الخاص بك.",
+  "recoverbullStepEncryptionKeyDescription": "يُشتق مفتاح التشفير من كلمة المرور الخاصة بك.",
+  "recoverbullStepVaultKeyEncryptedDescription": "يشفّر مفتاح التشفير مفتاح القبو الخاص بك. ولا يُخزَّن أبدًا.",
+  "recoverbullStepVaultKeySavedDescription": "يُحفظ مفتاح القبو المشفّر الخاص بك على خادم مفاتيح RecoverBull.",
+  "recoverbullStepVaultKeyFetchedDescription": "يعود مفتاح القبو المشفّر الخاص بك من خادم مفاتيح RecoverBull.",
+  "recoverbullStepVaultKeyDecryptedDescription": "يفك مفتاح التشفير تشفير مفتاح القبو الخاص بك.",
+  "recoverbullStepVaultFetchedDescription": "يعود قبوك المشفّر من موقع التخزين الخاص بك.",
+  "recoverbullStepVaultDecryptedDescription": "يفك مفتاح القبو تشفير قبوك: عبارة الاسترداد الخاصة بك.",
+  "recoverbullStepWalletRecoveredDescription": "تتم استعادة محفظتك من عبارة الاسترداد الخاصة بك.",
+  "recoverbullStepBackupVerifiedDescription": "يجري التحقق من أن عبارة الاسترداد هذه تخص محفظتك. لا يتم استيراد أي شيء."
 }

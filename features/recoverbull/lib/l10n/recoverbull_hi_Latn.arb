@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Vault Key Fetch Ho Rahi Hai",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "Backup secure karo",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "Encrypted Vault Ban Raha Hai",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Tor abhi connect nahi ho paaya. Kripya dobara koshish karein.",
   "recoverbullDecryptVault": "Vault decrypt karo",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault kamyabi se ban gayi",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Confirm Karo",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "Target key server se connect nahi ho paya. Baad mein phir try karo!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Vault Key Fetch Karo",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "Apna waqt lo",
   "@recoverbullSelectTakeYourTime": {
@@ -609,5 +593,35 @@
   "recoverbullDiscardPendingBackup": "Chhodein aur phir se shuru karein",
   "recoverbullRecoveryIncompleteTitle": "Wallet abhi tak nahin bane",
   "recoverbullRecoveryIncompleteDescription": "Aapka backup import ho gaya, lekin uske wallet nahin ban sake. Recovery poori karne ke liye phir se koshish karein.",
-  "recoverbullServerStep": "Server"
+  "recoverbullServerStep": "Server",
+  "recoverbullStepVaultKey": "Vault Key",
+  "recoverbullStepEncryptedVault": "Encrypted Vault",
+  "recoverbullStepVaultSaved": "Vault save hua",
+  "recoverbullStepEncryptionKey": "Encryption Key",
+  "recoverbullStepVaultKeyEncrypted": "Vault Key encrypt hui",
+  "recoverbullStepVaultKeySaved": "Vault Key save hui",
+  "recoverbullStepVaultKeyFetched": "Vault Key mil gayi",
+  "recoverbullStepVaultKeyDecrypted": "Vault Key decrypt hui",
+  "recoverbullStepVaultFetched": "Vault mil gaya",
+  "recoverbullStepVaultDecrypted": "Vault decrypt hua",
+  "recoverbullStepWalletRecovered": "Wallet recover hua",
+  "recoverbullStepBackupVerified": "Backup verify hua",
+  "recoverbullStepSavingVault": "Vault save ho raha hai",
+  "recoverbullStepSavingVaultKey": "Vault Key save ho rahi hai",
+  "recoverbullStepFetchingVaultKey": "Vault Key fetch ho rahi hai",
+  "recoverbullStepFetchingVault": "Vault fetch ho raha hai",
+  "recoverbullStepRecoveringWallet": "Wallet recover ho raha hai",
+  "recoverbullStepVerifying": "Verify ho raha hai",
+  "recoverbullStepVaultKeyDescription": "Aapke recovery phrase se ek Vault Key banti hai.",
+  "recoverbullStepEncryptedVaultDescription": "Vault Key aapke recovery phrase ko encrypt karti hai. Yahi aapka encrypted vault hai.",
+  "recoverbullStepVaultSavedDescription": "Aapka encrypted vault aapke storage location par save hota hai.",
+  "recoverbullStepEncryptionKeyDescription": "Aapke password se ek encryption key banti hai.",
+  "recoverbullStepVaultKeyEncryptedDescription": "Encryption key aapki Vault Key ko encrypt karti hai. Ise kabhi store nahin kiya jaata.",
+  "recoverbullStepVaultKeySavedDescription": "Aapki encrypted Vault Key RecoverBull key server par save hoti hai.",
+  "recoverbullStepVaultKeyFetchedDescription": "Aapki encrypted Vault Key RecoverBull key server se wapas aati hai.",
+  "recoverbullStepVaultKeyDecryptedDescription": "Encryption key aapki Vault Key ko decrypt karti hai.",
+  "recoverbullStepVaultFetchedDescription": "Aapka encrypted vault aapke storage location se wapas aata hai.",
+  "recoverbullStepVaultDecryptedDescription": "Vault Key aapke vault ko decrypt karti hai: aapka recovery phrase.",
+  "recoverbullStepWalletRecoveredDescription": "Aapka wallet aapke recovery phrase se restore hota hai.",
+  "recoverbullStepBackupVerifiedDescription": "Check kiya ja raha hai ki yeh recovery phrase aapke wallet ka hai. Kuch import nahin hota."
 }

@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Fetching Vault Anahtar Anahtar Anahtar Anahtar",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "Backup your backup",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "Encrypted Oluşturma Pencere",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Tor şu anda bağlanamadı. Lütfen tekrar deneyin.",
   "recoverbullDecryptVault": "Decryptob",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault başarıyla oluşturuldu",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Onay Onay Onay Onaylandı",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "Hedef anahtar sunucuya bağlanmak için başarısız oldu. Lütfen daha sonra tekrar deneyin!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Fetch Vault Anahtar Anahtar Anahtar Anahtar",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "Zamanınızı alın",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,35 @@
   "recoverbullDiscardPendingBackup": "Vazgeç ve baştan başla",
   "recoverbullRecoveryIncompleteTitle": "Cüzdanlar henüz oluşturulmadı",
   "recoverbullRecoveryIncompleteDescription": "Yedeğiniz içe aktarıldı ancak cüzdanları oluşturulamadı. Kurtarmayı tamamlamak için yeniden deneyin.",
-  "recoverbullServerStep": "Sunucu"
+  "recoverbullServerStep": "Sunucu",
+  "recoverbullStepVaultKey": "Kasa anahtarı",
+  "recoverbullStepEncryptedVault": "Şifrelenmiş kasa",
+  "recoverbullStepVaultSaved": "Kasa kaydedildi",
+  "recoverbullStepEncryptionKey": "Şifreleme anahtarı",
+  "recoverbullStepVaultKeyEncrypted": "Kasa anahtarı şifrelendi",
+  "recoverbullStepVaultKeySaved": "Kasa anahtarı kaydedildi",
+  "recoverbullStepVaultKeyFetched": "Kasa anahtarı alındı",
+  "recoverbullStepVaultKeyDecrypted": "Kasa anahtarının şifresi çözüldü",
+  "recoverbullStepVaultFetched": "Kasa alındı",
+  "recoverbullStepVaultDecrypted": "Kasanın şifresi çözüldü",
+  "recoverbullStepWalletRecovered": "Cüzdan kurtarıldı",
+  "recoverbullStepBackupVerified": "Yedek doğrulandı",
+  "recoverbullStepSavingVault": "Kasa kaydediliyor",
+  "recoverbullStepSavingVaultKey": "Kasa anahtarı kaydediliyor",
+  "recoverbullStepFetchingVaultKey": "Kasa anahtarı alınıyor",
+  "recoverbullStepFetchingVault": "Kasa alınıyor",
+  "recoverbullStepRecoveringWallet": "Cüzdan kurtarılıyor",
+  "recoverbullStepVerifying": "Doğrulanıyor",
+  "recoverbullStepVaultKeyDescription": "Kasa anahtarı, kurtarma ifadenizden türetilir.",
+  "recoverbullStepEncryptedVaultDescription": "Kasa anahtarı kurtarma ifadenizi şifreler. Bu, şifrelenmiş kasanızdır.",
+  "recoverbullStepVaultSavedDescription": "Şifrelenmiş kasanız depolama konumunuza kaydedilir.",
+  "recoverbullStepEncryptionKeyDescription": "Şifreleme anahtarı parolanızdan türetilir.",
+  "recoverbullStepVaultKeyEncryptedDescription": "Şifreleme anahtarı kasa anahtarınızı şifreler. Asla saklanmaz.",
+  "recoverbullStepVaultKeySavedDescription": "Şifrelenmiş kasa anahtarınız RecoverBull anahtar sunucusuna kaydedilir.",
+  "recoverbullStepVaultKeyFetchedDescription": "Şifrelenmiş kasa anahtarınız RecoverBull anahtar sunucusundan geri gelir.",
+  "recoverbullStepVaultKeyDecryptedDescription": "Şifreleme anahtarı kasa anahtarınızın şifresini çözer.",
+  "recoverbullStepVaultFetchedDescription": "Şifrelenmiş kasanız depolama konumunuzdan geri gelir.",
+  "recoverbullStepVaultDecryptedDescription": "Kasa anahtarı kasanızın şifresini çözer: kurtarma ifadenizi.",
+  "recoverbullStepWalletRecoveredDescription": "Cüzdanınız kurtarma ifadenizden geri yüklenir.",
+  "recoverbullStepBackupVerifiedDescription": "Bu kurtarma ifadesinin cüzdanınıza ait olduğu kontrol ediliyor. Hiçbir şey içe aktarılmaz."
 }

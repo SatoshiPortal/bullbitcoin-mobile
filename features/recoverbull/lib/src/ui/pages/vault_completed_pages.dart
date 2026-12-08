@@ -9,7 +9,11 @@ import '../../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
 
-List<Widget> _notices(BuildContext context, VaultCompletion completion) => [
+/// Warnings a finished vault operation leaves for the user.
+List<Widget> vaultCompletionNotices(
+  BuildContext context,
+  VaultCompletion completion,
+) => [
   if (completion.recovery case VaultRecoveryNeedsWallets(:final failure))
     _Notice(failure.toTranslated(context)),
   if (completion.warning case final warning?)
@@ -30,24 +34,6 @@ class _Notice extends StatelessWidget {
       bgColor: context.bull.warningContainer,
     ),
   );
-}
-
-/// A new vault is sealed and saved; the next step is to test it.
-class VaultCreatedPage extends StatelessWidget {
-  final VaultCompletion completion;
-
-  const VaultCreatedPage({super.key, required this.completion});
-
-  @override
-  Widget build(BuildContext context) {
-    return RecoverBullStatusScreen(
-      title: context.loc.recoverbullEncryptedVaultCreated,
-      description: context.loc.recoverbullTestBackupDescription,
-      buttonText: context.loc.recoverbullTestRecovery,
-      onTap: RecoverBullFlowScope.of(context).onTestVault,
-      extras: _notices(context, completion),
-    );
-  }
 }
 
 /// A test, or a recovery that still needs attention, finished.
@@ -83,7 +69,7 @@ class VaultVerifiedPage extends StatelessWidget {
         onTap: busy
             ? () {}
             : () => context.read<VaultFlowCubit>().retryWallets(completion),
-        extras: _notices(context, completion),
+        extras: vaultCompletionNotices(context, completion),
       );
     }
     final recovered = completion.recovery != null;
@@ -96,7 +82,7 @@ class VaultVerifiedPage extends StatelessWidget {
       onPressed: () => recovered
           ? (scope.onRecovered ?? scope.onFinished)()
           : scope.onFinished(),
-      extras: _notices(context, completion),
+      extras: vaultCompletionNotices(context, completion),
     );
   }
 }
