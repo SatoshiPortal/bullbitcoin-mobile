@@ -146,43 +146,23 @@ jobs:
           # first one on this step's PATH left cargokit reaching the other:
           # `stable` stayed floating (it pulled 1.97.1) and the mutex was
           # bypassed, which is why serializing appeared to change nothing.
-          # Collect the list before touching anything, since moving a binary
-          # changes what a later lookup resolves to.
           # Newer images make ~/.cargo/bin/rustup a symlink to the Homebrew
-          # rustup. A wrapper that execs a relative "rustup.real" then follows
-          # that symlink back into a wrapper and execs itself forever. Resolve
-          # every binary to an absolute path before changing anything, and keep
-          # argv[0] so multicall links such as cargo -> rustup still dispatch.
-          paths=()
-          reals=()
-          for rustup_path in $(type -a -p rustup | sort -u) "$HOME/.cargo/bin/rustup"; do
-            case "$rustup_path" in *.real) continue;; esac
-            [ -x "$rustup_path" ] || continue
-            [ -e "$rustup_path.real" ] && continue
-            for known in ${paths[@]+"${paths[@]}"}; do
-              [ "$known" = "$rustup_path" ] && continue 2
-            done
-            paths+=("$rustup_path")
-            reals+=("$(realpath "$rustup_path")")
-          done
-
-          # A regular file is the binary itself: keep it beside its wrapper.
-          for i in "${!paths[@]}"; do
-            if [ "${reals[$i]}" = "${paths[$i]}" ]; then
-              mv "${paths[$i]}" "${paths[$i]}.real"
-            fi
-          done
-
+          # rustup, so a wrapper calling a neighbouring "rustup.real" can reach
+          # another wrapper and exec itself forever. Point every wrapper at one
+          # absolute binary instead, copied aside only if we are about to
+          # replace it; "exec -a" keeps cargo -> rustup links dispatching.
+          # Collect the list before touching anything, since replacing a
+          # binary changes what a later lookup resolves to.
+          rustup_paths="$(printf '%s\n' $(type -a -p rustup) "$HOME/.cargo/bin/rustup" | sort -u)"
+          real_rustup="$(realpath "$(command -v rustup)")"
+          if printf '%s\n' $rustup_paths | grep -qxF "$real_rustup"; then
+            cp "$real_rustup" "$RUNNER_TEMP/rustup"
+            real_rustup="$RUNNER_TEMP/rustup"
+          fi
           wrapped=0
-          for i in "${!paths[@]}"; do
-            rustup_path="${paths[$i]}"
-            real_path="${reals[$i]}"
-            # Follow a binary that was just renamed, never a wrapper.
-            for j in "${!paths[@]}"; do
-              [ "$real_path" = "${paths[$j]}" ] && real_path="${paths[$j]}.real"
-            done
-            # A symlink is replaced by the wrapper; its target stays in place.
-            [ -L "$rustup_path" ] && rm "$rustup_path"
+          for rustup_path in $rustup_paths; do
+            [ -x "$rustup_path" ] || continue
+            rm "$rustup_path"
             cat > "$rustup_path" <<EOF
           #!/bin/bash
           args=()
@@ -190,7 +170,7 @@ jobs:
             [ "\$arg" = "stable" ] && arg="$RUST_VERSION"
             args+=("\$arg")
           done
-          exec -a "\$0" "$real_path" "\${args[@]}"
+          exec -a "\$0" "$real_rustup" "\${args[@]}"
           EOF
             chmod +x "$rustup_path"
             wrapped=$((wrapped + 1))
@@ -202,7 +182,8 @@ jobs:
           fi
 
           # Assert the pin through every wrapper, not just the one on this PATH.
-          for rustup_path in "${paths[@]}"; do
+          for rustup_path in $rustup_paths; do
+            [ -x "$rustup_path" ] || continue
             "$rustup_path" run stable rustc --version | grep -F "rustc $RUST_VERSION"
           done
           rustup run "$BDK_RUST_VERSION" rustc --version | grep -F "rustc $BDK_RUST_VERSION"
