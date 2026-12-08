@@ -134,6 +134,9 @@ abstract class SendState with _$SendState {
     // (see [isPayjoinAvailable]) and still deliberately not attempted. Reset
     // is not needed — the cubit lives per send flow.
     @Default(false) bool payjoinOptedOut,
+    // Sticky for this flow: async updates can clear or replace failure, but
+    // the original may still be published. Only leaving Send resets this.
+    @Default(false) bool payjoinPublicationUnknown,
     @Default('') String amount,
     @Default({}) Map<SupportedCurrency, BitcoinPrice> amountQuotes,
     SendAmountConversion? amountConversion,
@@ -738,10 +741,14 @@ abstract class SendState with _$SendState {
         lightningSwap?.status == SwapStatus.completed;
   }
 
+  /// The original may still pay this recipient; a missing row is not a reason to build or send a replacement.
+  bool get hasUnknownPayjoinPublication => payjoinPublicationUnknown;
+
   bool get disableConfirmSend =>
       buildingTransaction ||
       signingTransaction ||
       broadcastingTransaction ||
+      hasUnknownPayjoinPublication ||
       failure is SendTransactionBuildFailure ||
       failure is SendInsufficientBalanceFailure ||
       failure is SendInsufficientFundsForFeesFailure ||

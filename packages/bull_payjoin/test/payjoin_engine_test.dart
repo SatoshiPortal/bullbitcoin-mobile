@@ -18,13 +18,15 @@ import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:drift/native.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:payjoin/payjoin.dart' show OhttpKeys;
+import 'package:payjoin/payjoin.dart' show OhttpKeys, PjUri;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
 import 'support/test_codec.dart';
 
 class _MockPdkPayjoinDatasource extends Mock implements PdkPayjoinDatasource {}
+
+class _FakePjUri extends Fake implements PjUri {}
 
 class _MockWalletPort extends Mock implements PayjoinWalletPort {}
 
@@ -87,6 +89,7 @@ class _GatedLocalPayjoinDatasource extends LocalPayjoinDatasource {
   Completer<void>? receiverSnapshotRead;
   Completer<void>? receiverSnapshotGate;
   Future<void> Function()? afterReceiverStored;
+  Object? fetchSenderError;
 
   _GatedLocalPayjoinDatasource({required super.db});
 
@@ -103,6 +106,15 @@ class _GatedLocalPayjoinDatasource extends LocalPayjoinDatasource {
     receiverSnapshotRead?.complete();
     await receiverSnapshotGate?.future;
     return snapshot;
+  }
+
+  @override
+  Future<PayjoinSenderModel?> fetchSender({
+    required BitcoinNetwork network,
+    required String uri,
+  }) async {
+    if (fetchSenderError case final error?) throw error;
+    return super.fetchSender(network: network, uri: uri);
   }
 
   @override
@@ -151,6 +163,7 @@ void main() {
     registerFallbackValue(<PayjoinTransaction>[]);
     registerFallbackValue((PayjoinReceiverModel _) async {});
     registerFallbackValue(directory());
+    registerFallbackValue(PreparedSenderRequest(id: '', pjUri: _FakePjUri()));
   });
 
   PayjoinReceiverModel receiver({
@@ -278,6 +291,12 @@ void main() {
           ),
         );
     pdk = _MockPdkPayjoinDatasource();
+    when(() => pdk.prepareSenderRequest(any())).thenAnswer(
+      (invocation) => PreparedSenderRequest(
+        id: invocation.positionalArguments.single as String,
+        pjUri: _FakePjUri(),
+      ),
+    );
     when(
       () => pdk.isPolling(
         network: any(named: 'network'),
@@ -334,14 +353,16 @@ void main() {
   });
 
   /// Swaps the engine for one whose local datasource can hold its writes.
-  Future<_GatedLocalPayjoinDatasource> useGatedLocal() async {
+  Future<_GatedLocalPayjoinDatasource> useGatedLocal({
+    PayjoinLogger log = PayjoinLogger.silent,
+  }) async {
     await engine.dispose();
     final gated = _GatedLocalPayjoinDatasource(db: database);
     engine = PayjoinRepositoryImpl(
       codec: const TestPayjoinCodec(),
       localPayjoinDatasource: gated,
       pdkPayjoinDatasource: pdk,
-      log: PayjoinLogger.silent,
+      log: log,
       wallet: _MockWalletPort(),
       blockchain: blockchain,
       transactions: transactions,
@@ -380,7 +401,7 @@ void main() {
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
         network: any(named: 'network'),
-        bip21: any(named: 'bip21'),
+        request: any(named: 'request'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
         amountSat: any(named: 'amountSat'),
@@ -395,6 +416,182 @@ void main() {
       return posted;
     });
   }
+
+  group('sender request aliases', () {
+    const alias = 'bitcoin:tb1qsender?pjos=1&pj=https://payjo.in';
+    const canonical = 'bitcoin:tb1qsender?pj=HTTPS://PAYJO.IN';
+    late PayjoinSenderModel model;
+    late int builds;
+    late int posts;
+    late Future<void> Function() post;
+
+    setUp(() {
+      model = sender(uri: canonical).copyWith(sender: '["pre-post"]');
+      builds = posts = 0;
+      post = () async {};
+      when(
+        () => pdk.prepareSenderRequest(alias),
+      ).thenReturn(PreparedSenderRequest(id: canonical, pjUri: _FakePjUri()));
+      when(
+        () => pdk.createSender(
+          walletId: any(named: 'walletId'),
+          network: any(named: 'network'),
+          request: any(named: 'request'),
+          originalPsbt: any(named: 'originalPsbt'),
+          networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
+          amountSat: any(named: 'amountSat'),
+          expireAfterSec: any(named: 'expireAfterSec'),
+          persistBeforePost: any(named: 'persistBeforePost'),
+        ),
+      ).thenAnswer((invocation) async {
+        final request =
+            invocation.namedArguments[#request] as PreparedSenderRequest;
+        expect(request.id, canonical);
+        builds++;
+        final persist =
+            invocation.namedArguments[#persistBeforePost]
+                as Future<void> Function(PayjoinSenderModel);
+        await persist(model);
+        posts++;
+        await post();
+        return model.copyWith(sender: '["posted"]');
+      });
+    });
+
+    Future<internal.PayjoinSender> create(String request) =>
+        engine.createPayjoinSender(
+          walletId: model.walletId,
+          network: model.network,
+          bip21: request,
+          originalPsbt: model.originalPsbt,
+          amountSat: model.amountSat,
+          networkFeesSatPerVb: 1,
+        );
+
+    Future<PayjoinSenderModel?> row() =>
+        local.fetchSender(network: model.network, uri: canonical);
+
+    test('arms a canonical row after ambiguous publication', () async {
+      post = () async => throw SendCreationException('relay down');
+      await expectLater(
+        create(alias),
+        throwsA(
+          isA<PayjoinSenderKeptException>().having(
+            (error) => error.publicationUnknown,
+            'publication unknown',
+            true,
+          ),
+        ),
+      );
+      final stored = model.copyWith(hasNetworkEvidence: true);
+      expect(await row(), stored);
+      expect(
+        await local.fetchSender(network: model.network, uri: alias),
+        isNull,
+      );
+      verify(() => pdk.startListeningForProposal(stored)).called(1);
+      verify(() => transactions.watchWallet(model.walletId)).called(1);
+    });
+
+    test('rejects a live duplicate before building or posting', () async {
+      await local.storeSender(model);
+      final rejection = await create(alias)
+          .then<Object?>((value) => value, onError: (Object error) => error);
+      expect(builds, 0);
+      expect(posts, 0);
+      expect(
+        rejection,
+        isA<PayjoinSessionConflictException>().having(
+          (error) => error.id,
+          'existing id',
+          canonical,
+        ),
+      );
+      expect(await row(), model);
+    });
+
+    test('replaces an expired row without evidence', () async {
+      await local.storeSender(
+        model.copyWith(isExpired: true, originalTxId: 'expired-tx'),
+      );
+      expect((await create(alias)).id, canonical);
+      expect((await row())?.originalTxId, model.originalTxId);
+      expect((await row())?.isExpired, isFalse);
+      expect(posts, 1);
+      expect(await local.fetchSenders(), hasLength(1));
+    });
+
+    test('serializes concurrent starts on one row', () async {
+      final enteredPost = Completer<void>();
+      final releasePost = Completer<void>();
+      post = () async {
+        enteredPost.complete();
+        await releasePost.future;
+      };
+      final first = create(canonical);
+      await enteredPost.future;
+      final second = create(alias)
+          .then<Object?>((value) => value, onError: (Object error) => error);
+      await settle();
+      final buildsWhilePosting = builds;
+      releasePost.complete();
+      expect((await first).id, canonical);
+      final rejection = await second;
+      expect(buildsWhilePosting, 1);
+      expect(builds, 1);
+      expect(posts, 1);
+      expect(
+        rejection,
+        isA<PayjoinSessionConflictException>().having(
+          (error) => error.id,
+          'existing id',
+          canonical,
+        ),
+      );
+      expect(await local.fetchSenders(), hasLength(1));
+    });
+
+    test(
+      'withdraws evidence on proven non-delivery and arms the row',
+      () async {
+        bool? evidenceBeforePost;
+        post = () async {
+          evidenceBeforePost = (await row())?.hasNetworkEvidence;
+          throw SendCreationException(
+            'request did not leave the device',
+            originalMayBeDelivered: false,
+          );
+        };
+        final rejection = await create(alias)
+            .then<Object?>((value) => value, onError: (Object error) => error);
+        expect(evidenceBeforePost, isTrue);
+        expect((await row())?.hasNetworkEvidence, isFalse);
+        expect(
+          rejection,
+          isA<PayjoinSenderKeptException>().having(
+            (error) => error.publicationUnknown,
+            'publication unknown',
+            false,
+          ),
+        );
+        verify(() => pdk.startListeningForProposal(model)).called(1);
+      },
+    );
+
+    test('logs the canonical session reference after a failed post', () async {
+      post = () async => throw SendCreationException('relay down');
+      await expectLater(
+        create(alias),
+        throwsA(isA<PayjoinSenderKeptException>()),
+      );
+      expect(
+        logs
+            .withCode(PayjoinLogCode.senderKeptAfterPostFailure)
+            .map((event) => event.sessionRef),
+        [internal.Payjoin.logRefForId(canonical)],
+      );
+    });
+  });
 
   test('receiver creation persists before returning', () async {
     final model = receiver();
@@ -1271,8 +1468,8 @@ void main() {
     final model = sender();
     await local.storeSender(model);
 
-    expect(
-      () => engine.createPayjoinSender(
+    await expectLater(
+      engine.createPayjoinSender(
         walletId: model.walletId,
         network: model.network,
         bip21: model.id,
@@ -1280,13 +1477,19 @@ void main() {
         amountSat: model.amountSat,
         networkFeesSatPerVb: 1,
       ),
-      throwsStateError,
+      throwsA(
+        isA<PayjoinSessionConflictException>().having(
+          (error) => error.id,
+          'existing id',
+          model.id,
+        ),
+      ),
     );
     verifyNever(
       () => pdk.createSender(
         walletId: model.walletId,
         network: model.network,
-        bip21: model.id,
+        request: any(named: 'request'),
         originalPsbt: model.originalPsbt,
         networkFeesSatPerVb: 1,
         amountSat: model.amountSat,
@@ -1688,7 +1891,7 @@ void main() {
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
           network: any(named: 'network'),
-          bip21: any(named: 'bip21'),
+          request: any(named: 'request'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
           amountSat: any(named: 'amountSat'),
@@ -1745,7 +1948,7 @@ void main() {
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
         network: any(named: 'network'),
-        bip21: any(named: 'bip21'),
+        request: any(named: 'request'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
         amountSat: any(named: 'amountSat'),
@@ -1870,7 +2073,7 @@ void main() {
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
         network: any(named: 'network'),
-        bip21: any(named: 'bip21'),
+        request: any(named: 'request'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
         amountSat: any(named: 'amountSat'),
@@ -1912,6 +2115,69 @@ void main() {
     verify(() => transactions.watchWallet(prePost.walletId)).called(1);
   });
 
+  test('a failed re-read after a failed POST reports an unknown '
+      'publication without arming anything', () async {
+    final gated = await useGatedLocal(log: PayjoinLogger(logs));
+    final readError = StateError('storage unavailable');
+    final prePost = sender().copyWith(sender: '["pre-post"]');
+    registerFallbackValue(prePost);
+    when(
+      () => pdk.createSender(
+        walletId: any(named: 'walletId'),
+        network: any(named: 'network'),
+        request: any(named: 'request'),
+        originalPsbt: any(named: 'originalPsbt'),
+        networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
+        amountSat: any(named: 'amountSat'),
+        expireAfterSec: any(named: 'expireAfterSec'),
+        persistBeforePost: any(named: 'persistBeforePost'),
+      ),
+    ).thenAnswer((inv) async {
+      final persist =
+          inv.namedArguments[#persistBeforePost]
+              as Future<void> Function(PayjoinSenderModel);
+      await persist(prePost);
+      gated.fetchSenderError = readError;
+      throw SendCreationException('directory unreachable');
+    });
+
+    await expectLater(
+      engine.createPayjoinSender(
+        walletId: prePost.walletId,
+        network: BitcoinNetwork.testnet,
+        bip21: prePost.id,
+        originalPsbt: prePost.originalPsbt,
+        amountSat: prePost.amountSat,
+        networkFeesSatPerVb: 1,
+      ),
+      throwsA(
+        isA<PayjoinSenderKeptException>().having(
+          (error) => error.publicationUnknown,
+          'publication unknown',
+          true,
+        ),
+      ),
+    );
+
+    // The row cannot be read back, so nothing proves it is this attempt's.
+    // Arming a poll would drive a session the engine cannot check, and the
+    // caller must fail closed instead of re-arming the payment.
+    verifyNever(() => pdk.startListeningForProposal(any()));
+    verifyNever(() => transactions.watchWallet(prePost.walletId));
+    expect(logs.withCode(PayjoinLogCode.storageFailure), [
+      isA<PayjoinLogEvent>()
+          .having((event) => event.level, 'level', PayjoinLogLevel.warning)
+          .having((event) => event.role, 'role', PayjoinLogRole.sender)
+          .having(
+            (event) => event.sessionRef,
+            'reference',
+            prePost.toEntity().logRef,
+          )
+          .having((event) => event.error, 'error', same(readError))
+          .having((event) => event.trace, 'trace', isA<StackTrace>()),
+    ]);
+  });
+
   test('a failed POST that outlasted the session window still arms the '
       'stored session', () async {
     final prePost = sender().copyWith(
@@ -1922,7 +2188,7 @@ void main() {
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
         network: any(named: 'network'),
-        bip21: any(named: 'bip21'),
+        request: any(named: 'request'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
         amountSat: any(named: 'amountSat'),
@@ -1972,7 +2238,7 @@ void main() {
       () => pdk.createSender(
         walletId: any(named: 'walletId'),
         network: any(named: 'network'),
-        bip21: any(named: 'bip21'),
+        request: any(named: 'request'),
         originalPsbt: any(named: 'originalPsbt'),
         networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
         amountSat: any(named: 'amountSat'),
@@ -3136,7 +3402,7 @@ void main() {
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
           network: any(named: 'network'),
-          bip21: any(named: 'bip21'),
+          request: any(named: 'request'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
           amountSat: any(named: 'amountSat'),
@@ -3875,7 +4141,7 @@ void main() {
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
           network: any(named: 'network'),
-          bip21: any(named: 'bip21'),
+          request: any(named: 'request'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
           amountSat: any(named: 'amountSat'),
@@ -4125,7 +4391,7 @@ void main() {
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
           network: any(named: 'network'),
-          bip21: any(named: 'bip21'),
+          request: any(named: 'request'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
           amountSat: any(named: 'amountSat'),
@@ -4170,7 +4436,7 @@ void main() {
         () => pdk.createSender(
           walletId: any(named: 'walletId'),
           network: any(named: 'network'),
-          bip21: any(named: 'bip21'),
+          request: any(named: 'request'),
           originalPsbt: any(named: 'originalPsbt'),
           networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
           amountSat: any(named: 'amountSat'),
@@ -4236,7 +4502,7 @@ void main() {
           () => pdk.createSender(
             walletId: any(named: 'walletId'),
             network: any(named: 'network'),
-            bip21: any(named: 'bip21'),
+            request: any(named: 'request'),
             originalPsbt: any(named: 'originalPsbt'),
             networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
             amountSat: any(named: 'amountSat'),

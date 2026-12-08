@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:bull_pricer/bull_pricer.dart';
 
 import 'package:send/src/payment/ui/widgets/send_whole_balance_dialog.dart';
@@ -20,6 +21,7 @@ import 'package:send/src/payment/ui/send_payment_ui.dart';
 import 'package:fees/fees.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:send/src/payment/domain/send_amount_conversion.dart';
+import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:primitives/primitives.dart' show Sats;
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
@@ -109,8 +111,12 @@ void main() {
     SendState value, {
     Stream<SendState>? updates,
     bool dark = false,
+    Size size = const Size(390, 844),
+    double textScale = 1,
+    Locale? locale,
+    bool onRoute = false,
   }) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final cubit = _Cubit();
@@ -126,6 +132,16 @@ void main() {
     when(() => cubit.preparedMaxAmountSat)
         .thenReturn(value.isMaxSend ? 80000 : null);
     when(() => cubit.customFeesChanged(any())).thenAnswer((_) async {});
+    final send = SendPaymentUi(
+      openHome: (_) {},
+      openCoins: (_, _) {},
+      orderUnderReview: (_) => const SizedBox.shrink(),
+      successImage: MemoryImage(_successBytes),
+      child: BlocProvider<SendCubit>.value(
+        value: cubit,
+        child: const SendScreen(),
+      ),
+    );
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -137,20 +153,80 @@ void main() {
           ...sendTestLocalizationsDelegates,
         ],
         supportedLocales: SendLocalizations.supportedLocales,
-        home: SendPaymentUi(
-          openHome: (_) {},
-          openCoins: (_, _) {},
-          orderUnderReview: (_) => const SizedBox.shrink(),
-          successImage: MemoryImage(_successBytes),
-          child: BlocProvider<SendCubit>.value(
-            value: cubit,
-            child: const SendScreen(),
-          ),
+        locale: locale,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
         ),
+        home: onRoute ? const Scaffold(body: Text('Previous route')) : send,
+        initialRoute: onRoute ? '/send' : null,
+        routes: onRoute ? {'/send': (_) => send} : const {},
       ),
     );
     await tester.pumpAndSettle();
     return cubit;
+  }
+
+  final unknownPayjoin = state(step: SendStep.confirm).copyWith(
+    paymentRequest: const PaymentRequest.bip21(
+      network: BitcoinNetwork.mainnet,
+      uri: 'bitcoin:bc1qfixture?amount=0.0001&pj=https://payjo.in',
+      address: 'bc1qfixture',
+      amountSat: 10000,
+      pj: 'https://payjo.in',
+    ),
+    payjoinGloballyEnabled: true,
+    isToSelf: false,
+    payjoinPublicationUnknown: true,
+    failure: const SendTransactionConfirmationFailure(
+      payjoinPublicationUnknown: true,
+    ),
+  );
+
+  for (final language in ['en', 'fr', 'es']) {
+    testWidgets('unknown Payjoin warning fits at 200% ($language)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        unknownPayjoin,
+        size: const Size(320, 640),
+        textScale: 2,
+        locale: Locale(language),
+      );
+
+      final context = tester.element(find.byType(SendConfirmScreen));
+      final copy = SendLocalizations.of(context).sendPayjoinPublicationUnknown;
+      final warning = tester.renderObject<RenderParagraph>(find.text(copy));
+      expect(warning.didExceedMaxLines, isFalse, reason: copy);
+    });
+  }
+
+  for (final (review, value) in [
+    ('classic', unknownPayjoin.copyWith(failure: null)),
+    (
+      'mono',
+      state(step: SendStep.confirm).copyWith(payjoinPublicationUnknown: true),
+    ),
+  ]) {
+    testWidgets('back exits $review review after unknown Payjoin publication', (
+      tester,
+    ) async {
+      final cubit = await pump(tester, value, onRoute: true);
+      final context = tester.element(find.byType(SendScreen));
+      final copy = SendLocalizations.of(context).sendPayjoinPublicationUnknown;
+      expect(find.text(copy), findsOneWidget);
+
+      await tester.tap(
+        find.byTooltip(MaterialLocalizations.of(context).backButtonTooltip),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SendScreen), findsNothing);
+      expect(find.text('Previous route'), findsOneWidget);
+      verifyNever(cubit.backClicked);
+    });
   }
 
   final at = DateTime.utc(2026, 11, 19, 14, 32);

@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:bull_payjoin/bull_payjoin.dart'
+    show PayjoinLogCode, PayjoinLogEvent, PayjoinLogPort;
 import 'package:bull_payjoin/src/data/payjoin_model.dart';
+import 'package:bull_payjoin/src/engine/payjoin.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:dio/dio.dart';
@@ -18,7 +21,64 @@ const _originalPsbt =
 const _ohttpKeys =
     'AQAWBFJz2qj2TN+Ajx6UA5gJ9kf8Icposr0x5zCpxX3zaISy54JuL6GtK58jiBV2WqZ7H1bMcsZpg0BpiYaHgO5Zmx8ABAABAAM=';
 
+final class _CaptureLogPort implements PayjoinLogPort {
+  final events = <PayjoinLogEvent>[];
+
+  @override
+  void write(PayjoinLogEvent event) => events.add(event);
+}
+
+final class _OfflinePost extends PdkPayjoinDatasource {
+  _OfflinePost({required super.log, required super.dio})
+    : super(codec: const TestPayjoinCodec());
+
+  @override
+  Future<void> postOriginalProposal(
+    pdk.WithReplyKey withReplyKey,
+    InMemoryJsonSenderSessionPersister persister,
+    PayjoinSenderModel senderModel,
+  ) async {}
+}
+
 void main() {
+  test(
+    'the original post is logged under the persisted canonical id',
+    () async {
+      final receiver = pdk.ReceiverBuilder(
+        address: '2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7',
+        directory: 'https://directory.example.com',
+        ohttpKeys: pdk.OhttpKeys.decode(bytes: base64Decode(_ohttpKeys)),
+      ).build().save(persister: InMemoryJsonReceiverSessionPersister());
+      final request = receiver.pjUri().asString();
+      final alias = request.replaceFirst(
+        'HTTPS://DIRECTORY.EXAMPLE.COM',
+        'https://directory.example.com',
+      );
+      expect(alias, isNot(request));
+      final log = _CaptureLogPort();
+      final dio = Dio();
+      addTearDown(dio.close);
+      final datasource = _OfflinePost(log: PayjoinLogger(log), dio: dio);
+      addTearDown(datasource.dispose);
+      final model = await datasource.createSender(
+        walletId: 'fixture-wallet',
+        network: BitcoinNetwork.testnet,
+        request: datasource.prepareSenderRequest(alias),
+        originalPsbt: _originalPsbt,
+        amountSat: 10000,
+        networkFeesSatPerVb: 4,
+        persistBeforePost: (row) async => expect(row.id, request),
+      );
+      expect(model.id, request);
+      expect(
+        log.events
+            .singleWhere((event) => event.code == PayjoinLogCode.originalPosted)
+            .sessionRef,
+        Payjoin.logRefForId(request),
+      );
+    },
+  );
+
   test('the sender leaves the receiver to pay for its own input', () async {
     final receiver = pdk.ReceiverBuilder(
       address: '2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7',
@@ -50,7 +110,7 @@ void main() {
         datasource.createSender(
           walletId: 'fixture-wallet',
           network: BitcoinNetwork.testnet,
-          bip21: receiver.pjUri().asString(),
+          request: datasource.prepareSenderRequest(receiver.pjUri().asString()),
           originalPsbt: _originalPsbt,
           amountSat: 10000,
           networkFeesSatPerVb: 4,

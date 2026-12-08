@@ -305,5 +305,6 @@
   "sendHighProviderFeeWarning": "La comisión del proveedor de intercambio es alta",
   "sendHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
   "sendClearAmountRequest": "¿Borrar esta solicitud de pago?",
-  "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe."
+  "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe.",
+  "sendPayjoinPublicationUnknown": "El pago aún puede completarse. Revisa Transacciones antes de volver a pagar."
 }

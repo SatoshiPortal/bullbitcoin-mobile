@@ -84,6 +84,12 @@ final class _UnavailablePayjoinSessions implements PayjoinSessions {
   ) async => Err(_failure);
 
   @override
+  Future<Result<PayjoinSenderSession?, PayjoinFailure>> senderByRequestUri({
+    required BitcoinNetwork network,
+    required String requestUri,
+  }) async => Err(_failure);
+
+  @override
   Future<Result<List<PayjoinSession>, PayjoinFailure>> byTransactionId(
     String transactionId,
   ) async => Err(_failure);

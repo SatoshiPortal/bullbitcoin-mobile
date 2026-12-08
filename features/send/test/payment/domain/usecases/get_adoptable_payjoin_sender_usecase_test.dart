@@ -7,14 +7,16 @@ import 'package:primitives/primitives.dart';
 class _MockPayjoinSessions extends Mock implements PayjoinSessions {}
 
 const _uri = 'bitcoin:bc1qaddr?amount=0.0005&pj=https://payjo.in';
+const _canonicalUri = 'bitcoin:bc1qaddr?amount=0.0005&pj=HTTPS://PAYJO.IN';
 
 PayjoinSenderSession _session({
+  String uri = _uri,
   PayjoinStatus status = PayjoinStatus.requested,
   String walletId = 'w1',
   int amountSat = 50000,
 }) => PayjoinSenderSession(
   status: status,
-  uri: _uri,
+  uri: uri,
   network: BitcoinNetwork.mainnet,
   walletId: walletId,
   originalTransactionId: 'sender-orig-txid',
@@ -32,13 +34,29 @@ void main() {
     usecase = GetAdoptablePayjoinSenderUsecase(sessions);
   });
 
-  Future<PayjoinSenderSession?> run() =>
-      usecase.execute(sessionId: _uri, walletId: 'w1', amountSat: 50000);
+  Future<Result<PayjoinSenderSession?, PayjoinFailure>> read() => sessions
+      .senderByRequestUri(network: BitcoinNetwork.mainnet, requestUri: _uri);
+
+  Future<PayjoinSenderSession?> run() => usecase.execute(
+    network: BitcoinNetwork.mainnet,
+    requestUri: _uri,
+    walletId: 'w1',
+    amountSat: 50000,
+  );
+
+  test('adopts a session stored under the canonical request uri', () async {
+    final session = _session(uri: _canonicalUri);
+    when(read).thenAnswer((_) async => Ok(session));
+
+    expect(await run(), session);
+    verify(read).called(1);
+    verifyNever(() => sessions.byId(_uri));
+  });
 
   for (final status in [PayjoinStatus.requested, PayjoinStatus.proposed]) {
     test('returns this payment\'s ${status.name} session', () async {
       final session = _session(status: status);
-      when(() => sessions.byId(_uri)).thenAnswer((_) async => Ok(session));
+      when(read).thenAnswer((_) async => Ok(session));
 
       expect(await run(), session);
     });
@@ -47,9 +65,10 @@ void main() {
   for (final expectedId in ['sender-orig-txid', 'other-original']) {
     test('retained original identity must match $expectedId', () async {
       final session = _session();
-      when(() => sessions.byId(_uri)).thenAnswer((_) async => Ok(session));
+      when(read).thenAnswer((_) async => Ok(session));
       final actual = await usecase.execute(
-        sessionId: _uri,
+        network: BitcoinNetwork.mainnet,
+        requestUri: _uri,
         walletId: 'w1',
         amountSat: 50000,
         expectedOriginalTxId: expectedId,
@@ -59,13 +78,13 @@ void main() {
   }
 
   test('returns null when nothing is persisted', () async {
-    when(() => sessions.byId(_uri)).thenAnswer((_) async => const Ok(null));
+    when(read).thenAnswer((_) async => const Ok(null));
 
     expect(await run(), isNull);
   });
 
   test('maps a storage read failure to null', () async {
-    when(() => sessions.byId(_uri)).thenAnswer(
+    when(read).thenAnswer(
       (_) async => const Err(PayjoinUnavailableFailure('storage locked')),
     );
 
@@ -80,8 +99,7 @@ void main() {
     PayjoinStatus.aborted,
   ]) {
     test('does not return a ${status.name} session', () async {
-      when(() => sessions.byId(_uri))
-          .thenAnswer((_) async => Ok(_session(status: status)));
+      when(read).thenAnswer((_) async => Ok(_session(status: status)));
 
       expect(await run(), isNull);
     });
@@ -91,15 +109,13 @@ void main() {
   // earlier payment on the same link from another wallet or for another
   // amount. Adopting it would report this amount as sent.
   test('does not return a live session of another wallet', () async {
-    when(() => sessions.byId(_uri))
-        .thenAnswer((_) async => Ok(_session(walletId: 'w2')));
+    when(read).thenAnswer((_) async => Ok(_session(walletId: 'w2')));
 
     expect(await run(), isNull);
   });
 
   test('does not return a live session for another amount', () async {
-    when(() => sessions.byId(_uri))
-        .thenAnswer((_) async => Ok(_session(amountSat: 40000)));
+    when(read).thenAnswer((_) async => Ok(_session(amountSat: 40000)));
 
     expect(await run(), isNull);
   });

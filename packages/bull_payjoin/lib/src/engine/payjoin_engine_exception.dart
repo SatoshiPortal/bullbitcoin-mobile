@@ -7,19 +7,26 @@ class PayjoinEngineException implements Exception {
   String toString() => message;
 }
 
-/// A sender start that failed after its session was persisted: the
-/// directory post did not go through, the row keeps the signed original and
-/// its poll and fallback watcher are armed. Distinct from every other start
-/// failure so a caller can tell "my post failed, the session is mine" from a
-/// rejection on behalf of another live session for the same payment.
+final class PayjoinSessionConflictException extends PayjoinEngineException {
+  final String id;
+
+  const PayjoinSessionConflictException(this.id)
+    : super('A Payjoin session already exists for this payment');
+}
+
+/// A sender start that failed after its session was persisted.
+/// The row keeps the signed original; its poll and fallback watcher can drive it if the row is readable.
+/// This distinguishes a retained original from a conflict with another live session for the same payment.
 class PayjoinSenderKeptException extends PayjoinEngineException {
   final String originalTxId;
   final Object cause;
+  final String sessionRef;
   final bool publicationUnknown;
 
   PayjoinSenderKeptException(
     this.originalTxId,
     this.cause, {
+    required this.sessionRef,
     this.publicationUnknown = false,
   }) : super('Sender retained after directory publication failed');
 }

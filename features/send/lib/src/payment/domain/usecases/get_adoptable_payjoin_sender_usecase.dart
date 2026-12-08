@@ -1,16 +1,10 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart';
 
-/// The persisted Payjoin sender session a payment may adopt after its start
-/// failed, or null (a sender's session id is the payment's bip21 URI).
+/// The persisted Payjoin sender session a payment may adopt after its start failed, looked up by payment request on the paying wallet's network.
 ///
-/// The engine persists the session — signed original included — BEFORE
-/// posting to the directory, and a post failure deliberately keeps the row
-/// so the expiry fallback can settle the payment. Whether that row exists is
-/// therefore the difference between "this payment is in flight and will be
-/// broadcast at the deadline" (adopt and watch it) and "nothing was
-/// committed" (safe to re-arm Confirm). [WatchPayjoinUsecase] cannot answer
-/// that question — its stream is simply silent for an absent session.
+/// The engine persists the session — signed original included — before posting to the directory, and a post failure deliberately keeps the row so the expiry fallback can settle the payment.
+/// A session watch alone cannot tell the caller whether there is a row to adopt.
 ///
 /// Only a session that is this payment's is adoptable: an ongoing sender
 /// session for the same wallet and amount. A terminal row (completed,
@@ -23,22 +17,24 @@ class GetAdoptablePayjoinSenderUsecase {
   const GetAdoptablePayjoinSenderUsecase(this._sessions);
 
   /// A retained start can require its persisted original transaction identity.
-  /// A storage read failure also returns null: the caller falls back to the
-  /// plain error path, where any retry is fail-closed anyway — with payjoin
-  /// storage unreadable, coin selection refuses to build a transaction at
-  /// all rather than risk double-spending reserved inputs.
+  /// A storage read failure also returns null.
+  /// An absent or unreadable row is not proof that an original with unknown publication was never sent.
   Future<PayjoinSenderSession?> execute({
-    required String sessionId,
+    required BitcoinNetwork network,
+    required String requestUri,
     required String walletId,
     required int? amountSat,
     String? expectedOriginalTxId,
   }) async {
-    final result = await _sessions.byId(sessionId);
+    final result = await _sessions.senderByRequestUri(
+      network: network,
+      requestUri: requestUri,
+    );
     final session = switch (result) {
       Ok(:final value) => value,
       Err() => null,
     };
-    if (session is! PayjoinSenderSession ||
+    if (session == null ||
         !session.isOngoing ||
         session.walletId != walletId ||
         session.amountSat != amountSat ||

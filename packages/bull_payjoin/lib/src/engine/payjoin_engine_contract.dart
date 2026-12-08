@@ -19,6 +19,10 @@ abstract class PayjoinRepository {
     BitcoinNetwork? network,
   });
   Future<Payjoin?> getPayjoinById(String payjoinId);
+  Future<PayjoinSender?> senderByRequestUri({
+    required BitcoinNetwork network,
+    required String requestUri,
+  });
   Future<List<Payjoin>> getPayjoinsByTxId(String txId);
 
   /// The outpoints [network]'s unfinished sessions hold.
