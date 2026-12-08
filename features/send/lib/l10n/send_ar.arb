@@ -347,10 +347,6 @@
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
   },
-  "sendSwapInProgressBitcoin": "المبادلة جارية صفقات (بيتكوين) قد تستغرق وقتاً لتأكيدها يمكنك العودة للمنزل والانتظار.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "المعاملات الموقعة بنجاح مع ليدجر",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -459,10 +455,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendSwapInProgressInvoice": "المبادلة جارية الفاتورة ستدفع خلال ثواني.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "sendScanBitcoinQRCode": "إفحص أيّ شفرة (بيتكوين) أو (لايتنغ كي آر) لتدفع مع (بيتكوين).",
   "@sendScanBitcoinQRCode": {
     "description": "Instructions for scanning a QR code to make a Bitcoin payment"
@@ -506,7 +498,6 @@
     }
   },
   "sendSelfTransfer": "تحويل ذاتي",
-  "sendCoordinatingPayjoinTransaction": "جارٍ تنسيق معاملة Payjoin.",
   "sendErrorInvoiceExpired": "انتهت صلاحية هذه الفاتورة. اطلب من المستلم فاتورة جديدة.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "فكّر في تمويل محفظة المدفوعات الفورية لإجراء مدفوعات أصغر.",
   "sendErrorInsufficientBalanceFrozenHint": "الرصيد القابل للإنفاق غير كافٍ — {amount} مجمّد. أزِل التجميد عن العملات من إدارة العملات لاستخدامها.",

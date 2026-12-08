@@ -426,6 +426,37 @@ void main() {
       );
     });
 
+    test('back while the send broadcasts keeps the signed payment', () {
+      const sending = SendState(
+        step: SendStep.sending,
+        unsignedPsbt: 'cHNidP8BAHECAAAA-unsigned',
+        signedBitcoinPsbt: 'cHNidP8BAHECAAAA-signed',
+        broadcastingTransaction: true,
+      );
+      cubit.seed(sending);
+
+      cubit.backClicked();
+
+      // The payment may already be on the network: nothing is dropped.
+      expect(cubit.state.step, SendStep.sending);
+      expect(cubit.state.signedBitcoinPsbt, 'cHNidP8BAHECAAAA-signed');
+      expect(cubit.state.unsignedPsbt, 'cHNidP8BAHECAAAA-unsigned');
+    });
+
+    test('the Payjoin choice cannot change while the send broadcasts', () {
+      cubit.seed(
+        const SendState(
+          step: SendStep.sending,
+          signedBitcoinPsbt: 'cHNidP8BAHECAAAA-signed',
+          broadcastingTransaction: true,
+        ),
+      );
+
+      cubit.togglePayjoin(false);
+
+      expect(cubit.state.payjoinOptedOut, isFalse);
+    });
+
     test('changing the amount drops the signed BDK PSBT', () async {
       cubit.seed(
         const SendState(

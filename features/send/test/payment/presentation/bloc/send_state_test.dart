@@ -953,4 +953,11 @@ void main() {
       expect(state.showsRecipientAmountList, isTrue);
     });
   });
+
+  test('the review cannot confirm again until the send leaves it', () {
+    // The broadcast flags clear before the details take over: the step alone
+    // still holds the button.
+    expect(const SendState(step: SendStep.sending).disableConfirmSend, isTrue);
+    expect(const SendState(step: SendStep.confirm).disableConfirmSend, isFalse);
+  });
 }

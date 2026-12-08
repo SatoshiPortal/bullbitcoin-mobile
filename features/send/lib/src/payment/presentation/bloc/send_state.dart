@@ -481,6 +481,22 @@ abstract class SendState with _$SendState {
       .where((recipient) => !recipient.receivesRemainder)
       .fold(0, (sum, recipient) => sum + recipientAmountSat(recipient));
 
+  /// The amount the review shows and the payment sends: a MAX to a single
+  /// recipient sends what the drain left, otherwise the confirmed amount.
+  int get reviewedAmountSat => isMaxSend && recipientAmountsSat.length == 1
+      ? recipientAmountsSat.single
+      : confirmedAmountSat ?? effectiveAmountSat;
+
+  /// The address a single-recipient payment pays; null for several, or when
+  /// the review has none.
+  String? get reviewedRecipient {
+    if (hasMultipleRecipients) return null;
+    final address = usesRecipientList
+        ? recipientDrafts.firstOrNull?.address
+        : paymentRequestAddress;
+    return address == null || address.isEmpty ? null : address;
+  }
+
   int get effectiveAmountSat {
     final embedded = paymentRequest?.amountSat ?? 0;
     return embedded > 0 ? embedded : inputAmountSat;
@@ -744,10 +760,15 @@ abstract class SendState with _$SendState {
   /// The original may still pay this recipient; a missing row is not a reason to build or send a replacement.
   bool get hasUnknownPayjoinPublication => payjoinPublicationUnknown;
 
+  /// The confirmed send is signing or broadcasting: the review stays on screen
+  /// with its Confirm loading until the details take over.
+  bool get isSending =>
+      step == SendStep.sending || signingTransaction || broadcastingTransaction;
+
+  /// It must not confirm again before the details take over.
   bool get disableConfirmSend =>
+      isSending ||
       buildingTransaction ||
-      signingTransaction ||
-      broadcastingTransaction ||
       hasUnknownPayjoinPublication ||
       failure is SendTransactionBuildFailure ||
       failure is SendInsufficientBalanceFailure ||

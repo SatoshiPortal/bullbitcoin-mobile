@@ -85,7 +85,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullBorderedTile,
         BullBottomSheet,
         BullButton,
-        BullCountdown,
         BullConfirmDialog,
         BullPaymentDestinationInput,
         BullTypographyX,
@@ -109,10 +108,16 @@ String _sendFlowTitle(BuildContext context) {
   return isSweep ? context.loc.coinsSweepTitle : context.loc.sendTitle;
 }
 
+/// Back within Send. A Payjoin whose publication is unknown leaves the flow;
+/// a send that is signing and broadcasting has nothing left to edit, so back
+/// leaves to Home, as closing the sending page did, and the payment carries
+/// on. Otherwise back edits the payment.
 void _backWithinSend(BuildContext context) {
   final cubit = context.read<SendCubit>();
   if (cubit.state.hasUnknownPayjoinPublication) {
     unawaited(Navigator.maybePop(context));
+  } else if (cubit.state.step == SendStep.sending) {
+    SendPaymentUi.of(context).openHome(context);
   } else {
     cubit.backClicked();
   }
@@ -171,6 +176,9 @@ class _SendScreenState extends State<SendScreen> {
   bool _awaitingDetails = false;
   bool _awaitingPayjoinDetails = false;
   bool _awaitingSpDetails = false;
+
+  /// A plain send whose details opened before its broadcast returned.
+  PendingBroadcast? _pendingBroadcast;
   String? _baselineOrderId;
   String? _baselineOrderPayinTxId;
   String? _baselineSwapId;
@@ -254,6 +262,9 @@ class _SendScreenState extends State<SendScreen> {
         cubit.state.lightningOrder != null ||
         cubit.state.boltzSendSwap != null;
     _awaitingDetails = true;
+    // The details open on the tap itself: building and signing happen behind
+    // their status, which waits at signing until the broadcast returns.
+    _openPendingBroadcast(cubit.state);
     try {
       await cubit.onConfirmTransactionClicked();
     } finally {
@@ -261,6 +272,13 @@ class _SendScreenState extends State<SendScreen> {
       if (mounted) {
         final state = cubit.state;
         _openDetailsWithoutTransition(state);
+        // Finished without sending anything (a stale or abandoned build):
+        // nothing is coming for the open details. A request that went out
+        // reaches the network; its details keep waiting for the wallet.
+        if (_pendingBroadcast?.stage.value == PendingBroadcastStage.signing &&
+            _receipt(state) == null) {
+          _failPendingBroadcast();
+        }
         final uncertain = _isUncertain(state);
         if (_awaitingDetails &&
             (uncertain ||
@@ -299,6 +317,10 @@ class _SendScreenState extends State<SendScreen> {
       _openPayjoinDetails(state);
       return;
     }
+    if (_pendingBroadcast case final pending?) {
+      _settlePendingBroadcast(pending, state);
+      return;
+    }
     if (!_awaitingDetails || _isUncertain(state)) return;
     if (!_hasBroadcastEvidence(state)) return;
     final target = _detailsTarget(state);
@@ -318,6 +340,61 @@ class _SendScreenState extends State<SendScreen> {
             : state.selectedWallet?.isLiquid,
       ),
     );
+  }
+
+  /// A plain send opens its details on the confirmation tap: the status view
+  /// plays the payment from signing (or, with animations off, the details view
+  /// waits), so nothing waits on the review. Swaps, orders, Payjoin and Silent
+  /// Payments keep their own handoffs.
+  void _openPendingBroadcast(SendState state) {
+    final wallet = state.selectedWallet;
+    if (_expectsSwap ||
+        state.payjoinSender != null ||
+        _payment.cubit.isSpMode ||
+        wallet == null ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    final pending = PendingBroadcast(
+      walletId: wallet.id,
+      isLiquid: wallet.isLiquid,
+      amountSat: state.reviewedAmountSat,
+      feeSat: state.absoluteFees,
+      recipient: state.reviewedRecipient,
+      fromWallet: wallet.displayLabel(context),
+    );
+    _pendingBroadcast = pending;
+    unawaited(
+      TransactionsNavigation.openPendingBroadcast(
+        context,
+        pending,
+        view: _showAnimations
+            ? TransactionDetailsView.status
+            : TransactionDetailsView.details,
+      ),
+    );
+  }
+
+  /// The broadcast of a send whose details already opened: the request going
+  /// out lets the user leave them, its receipt names the transaction there,
+  /// and a failure without a receipt closes them, back to the review and its
+  /// error. The details close themselves: nothing here depends on the route.
+  void _settlePendingBroadcast(PendingBroadcast pending, SendState state) {
+    final receipt = _receipt(state);
+    if (receipt != null && !_isUncertain(state)) {
+      _awaitingDetails = false;
+      pending.broadcast(receipt);
+    } else if (state.failure != null || _isUncertain(state)) {
+      _failPendingBroadcast();
+    } else if (state.broadcastingTransaction) {
+      // A plain send raises the flag right before its broadcast request.
+      pending.sending();
+    }
+  }
+
+  void _failPendingBroadcast() {
+    _pendingBroadcast?.fail();
+    _pendingBroadcast = null;
   }
 
   /// A Payjoin send hands off to the transaction details as soon as its
@@ -580,7 +657,14 @@ class _SendScreenState extends State<SendScreen> {
   }
 
   Widget _content(BuildContext context, SendState state) {
-    final step = state.step;
+    // While the confirmed send signs and broadcasts, the review stays on
+    // screen until the transaction details take over with the payment
+    // animation; a Payjoin's progress and recovery live there too. Only
+    // Silent Payments, whose details have no animation yet, keeps the
+    // sending page.
+    final staysOnReview =
+        state.step == SendStep.sending && !_payment.cubit.isSpMode;
+    final step = staysOnReview ? SendStep.confirm : state.step;
     if (!multipleRecipients &&
         _payment.supports(state) &&
         (step == SendStep.address ||
@@ -2235,11 +2319,15 @@ class ConfirmSendButton extends StatelessWidget {
     final disableSendButton = context.select(
       (SendCubit cubit) => cubit.state.disableConfirmSend,
     );
+    final sending = context.select((SendCubit cubit) => cubit.state.isSending);
     final owner = context.findAncestorStateOfType<_SendScreenState>();
     return BullButton.primary(
-      label: hasFinalizedTx
+      label: sending
+          ? context.loc.sendSending
+          : hasFinalizedTx
           ? context.loc.sendBroadcastTransaction
           : context.loc.sendConfirm,
+      loading: sending,
       onPressed: disableSendButton
           ? null
           : () {
@@ -3092,68 +3180,14 @@ class SendConfirmTopArea extends StatelessWidget {
   }
 }
 
+/// The Silent Payments send while it broadcasts: its payment details have no
+/// payment animation yet, so the loader stands in until they open. Every other
+/// send keeps its review on screen and hands off to the transaction details.
 class SendSendingScreen extends StatelessWidget {
   const SendSendingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isLnPaid = context.select(
-      (SendCubit cubit) =>
-          cubit.state.lightningOrder?.localStatus ==
-              OrderSwapLocalStatus.completed ||
-          cubit.state.lightningSwap?.status == SwapStatus.completed,
-    );
-    final isLnSwap = context.select(
-      (SendCubit cubit) =>
-          cubit.state.lightningOrder != null ||
-          cubit.state.lightningSwap != null,
-    );
-    final isLiquid = context.select(
-      (SendCubit cubit) => cubit.state.selectedWallet!.isLiquid,
-    );
-    final isPayjoin = context.select(
-      (SendCubit cubit) => cubit.state.payjoinSender != null,
-    );
-    final payjoinStatus = context.select(
-      (SendCubit cubit) => cubit.state.payjoinSender?.status,
-    );
-    final pausedFailure = context.select(
-      (SendCubit cubit) => cubit.state.failure is SendPayjoinPausedFailure
-          ? cubit.state.failure
-          : null,
-    );
-    final payjoinProgress = payjoinPaymentProgress(
-      steps: [
-        context.loc.paymentStepRequested,
-        context.loc.paymentStepProposed,
-        context.loc.paymentStepBroadcasted,
-        context.loc.paymentStepConfirmed,
-      ],
-      status: payjoinStatus,
-      paused: pausedFailure != null,
-    );
-    final payjoinStep = payjoinProgress.steps[payjoinProgress.completed];
-    final canRetryProposal = context.select(
-      (SendCubit cubit) => cubit.state.payjoinSender?.canRetryProposal ?? false,
-    );
-    // Same canonical getter the manual-fallback button on the transaction
-    // details screen is gated on (Payjoin.canManuallyBroadcastOriginal) —
-    // reusing it here, rather than a hand-rolled `proposalPsbt == null`
-    // check, means this countdown can never linger past the point where a
-    // proposal has arrived or the session has expired.
-    final showFallbackCountdown = context.select(
-      (SendCubit cubit) =>
-          cubit.state.payjoinSender?.canManuallyBroadcastOriginal ?? false,
-    );
-    final payjoinExpiresAt = context.select(
-      (SendCubit cubit) => cubit.state.payjoinSender?.expiresAt,
-    );
-    // Computed once per build — acceptable, the screen rebuilds on each cubit
-    // emit; deliberately not adding a ticker to the bloc for this.
-    final isImminent =
-        payjoinExpiresAt != null &&
-        payjoinExpiresAt.difference(DateTime.now()) <= const Duration(hours: 1);
-
     return Scaffold(
       appBar: AppBar(
         forceMaterialTransparency: true,
@@ -3170,117 +3204,26 @@ class SendSendingScreen extends StatelessWidget {
         child: Align(
           child: Column(
             children: [
-              // No embedded miniature: with animations on the full-screen
-              // payment transition covers this page, and without them the
-              // progress text below is the whole status.
               const Gap(192),
-              if (pausedFailure == null) const BullLoader.large(),
-              if (!isLnSwap && !isPayjoin) ...[
-                const Gap(8),
-                BullText(
-                  context.loc.sendSending,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              const BullLoader.large(),
+              const Gap(8),
+              BullText(
+                context.loc.sendSending,
+                style: context.bullType.subtitle.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-                const Gap(8),
-                BullText(
-                  context.loc.sendBroadcastingTransaction,
-                  style: context.bullType.body,
-                  maxLines: 4,
-                  textAlign: .center,
-                ),
-              ],
-              if (isLnSwap && !isLnPaid) ...[
-                const Gap(8),
-                BullText(
-                  context.loc.sendSending,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Gap(8),
-                if (isLiquid)
-                  BullText(
-                    context.loc.sendSwapInProgressInvoice,
-                    style: context.bullType.body,
-                    maxLines: 4,
-                    textAlign: .center,
-                  )
-                else
-                  BullText(
-                    context.loc.sendSwapInProgressBitcoin,
-                    style: context.bullType.body,
-                    maxLines: 4,
-                    textAlign: .center,
-                  ),
-              ],
-              if (isPayjoin) ...[
-                Semantics(
-                  liveRegion: true,
-                  child: BullText(
-                    BullUiLocalizations.of(context).paymentStepOf(
-                      payjoinProgress.completed + 1,
-                      payjoinProgress.total,
-                      payjoinStep,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const Gap(8),
-                BullText(
-                  context.loc.sendSending,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Gap(8),
-                BullText(
-                  pausedFailure?.toTranslated(context) ??
-                      context.loc.sendCoordinatingPayjoinTransaction,
-                  style: context.bullType.body,
-                  maxLines: 10,
-                  textAlign: TextAlign.center,
-                ),
-                if (pausedFailure != null && canRetryProposal) ...[
-                  const Gap(16),
-                  BullButton.secondary(
-                    onPressed: () =>
-                        context.read<SendCubit>().retryPayjoinProposal(),
-                    label: context.loc.retry,
-                  ),
-                ],
-                if (pausedFailure == null &&
-                    showFallbackCountdown &&
-                    payjoinExpiresAt != null &&
-                    isImminent) ...[
-                  const Gap(8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      BullText(
-                        context.loc.sendPayjoinFallbackCountdown,
-                        style: context.bullType.body,
-                        color: context.appColors.secondary,
-                      ),
-                      const Gap(4),
-                      BullCountdown(until: payjoinExpiresAt),
-                    ],
-                  ),
-                ],
-              ],
+              ),
+              const Gap(8),
+              BullText(
+                context.loc.sendBroadcastingTransaction,
+                style: context.bullType.body,
+                maxLines: 4,
+                textAlign: .center,
+              ),
             ],
           ),
         ),
       ),
-
-      // const Spacer(flex: 2),
-      // BullButton.big(
-      //   label: 'Go home',
-      //   onPressed: () {},
-      //   bgColor: context.colour.secondary,
-      //   textColor: context.colour.onSecondary,
-      // ),
     );
   }
 }

@@ -135,7 +135,6 @@
   "sendReceiveNetworkFee": "Netzwerkgebühren (Empfangen)",
   "transactionNetworkBitcoin": "Bitcoin",
   "sendBroadcastTransaction": "Transaktion senden",
-  "sendSwapInProgressBitcoin": "Der Swap läuft. Bitcoin-Transaktionen können eine Weile zur Bestätigung benötigen. Du kannst zum Startbildschirm zurückkehren und warten.",
   "sendTransactionSignedLedger": "Deine Transaktion wurde erfolgreich mit Ledger signiert.",
   "sendEconomyFee": "Günstig",
   "sendEstimatedDelivery10to30Minutes": "10–30 Minuten",
@@ -162,7 +161,6 @@
   "transactionNetworkLiquid": "Liquid",
   "coreWalletTransactionStatusConfirmed": "Bestätigt",
   "sendErrorBuildFailed": "Transaktion konnte nicht erstellt werden.",
-  "sendSwapInProgressInvoice": "Der Swap läuft. Die Invoice wird in wenigen Sekunden bezahlt.",
   "sendScanBitcoinQRCode": "Scanne einen beliebigen Bitcoin- oder Lightning-QR-Code, um mit Bitcoin zu bezahlen.",
   "sendConfirm": "Bestätigen",
   "sendSuccessfullySent": "Erfolgreich gesendet",
@@ -178,7 +176,6 @@
     "description": "Generic retry button label"
   },
   "sendSelfTransfer": "Eigentransfer",
-  "sendCoordinatingPayjoinTransaction": "Payjoin-Transaktion wird koordiniert.",
   "sendErrorInvoiceExpired": "Diese Invoice ist abgelaufen. Bitte den Empfänger um eine neue Invoice.",
   "bitcoinPriceExchangeRateUnavailable": "Wechselkurs nicht verfügbar. Bitte später erneut versuchen.",
   "sendEstimatedDeliveryHours": "Stunden",
@@ -192,7 +189,6 @@
     }
   },
   "sendPayjoinLabel": "Payjoin",
-  "sendPayjoinFallbackCountdown": "Wechsel zu einer regulären Zahlung in",
   "feePrioritySlow": "Langsam",
   "sendSwapExpiredTitle": "Auftrag abgelaufen",
   "sendSwapExpiredMessage": "Dieser Auftrag ist abgelaufen, bevor Guthaben gesendet wurde. Aus deiner Wallet wurde nichts gesendet.",

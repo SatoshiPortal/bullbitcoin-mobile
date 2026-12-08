@@ -76,6 +76,25 @@ class _DuplicateFeeLabelsDelegate
   bool shouldReload(_DuplicateFeeLabelsDelegate old) => false;
 }
 
+/// The details a plain send opens on its confirmation, recorded with the
+/// announcement it hands them.
+GoRoute _pendingDetailsRoute(
+  List<PendingBroadcast> pendings, [
+  List<Uri>? uris,
+]) => GoRoute(
+  name: TransactionsRoute.pendingTransactionDetails.name,
+  path: TransactionsRoute.pendingTransactionDetails.path,
+  builder: (_, routeState) {
+    // A rebuild of the same page is not another opening.
+    final pending = routeState.extra as PendingBroadcast;
+    if (!pendings.any((opened) => identical(opened, pending))) {
+      pendings.add(pending);
+      uris?.add(routeState.uri);
+    }
+    return const Scaffold(body: Text('Pending details'));
+  },
+);
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const RelativeFee(500));
@@ -145,6 +164,8 @@ void main() {
     bool silent = false,
     Locale? locale,
     LocalizationsDelegate<SendLocalizations>? localizationOverride,
+    // The loader loops: it never settles.
+    bool settle = true,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -187,6 +208,7 @@ void main() {
                       child: const SendScreen(),
                     ),
                   ),
+                  _pendingDetailsRoute([]),
                 ],
               ),
           theme: ThemeData(
@@ -202,7 +224,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
     return cubit;
   }
 
@@ -1315,8 +1341,63 @@ void main() {
     await pump(
       tester,
       state(step: SendStep.confirm).copyWith(signingTransaction: true),
+      settle: false,
     );
+    final button = tester.widget<BullButton>(find.byType(BullButton));
+    expect(button.disabled, isTrue);
+    // A payment in progress shows it is working, not a frozen button.
+    expect(button.loading, isTrue);
+    expect(button.label, 'Sending');
+  });
+
+  testWidgets('mono review stays on screen while the send broadcasts', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/send',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('Home')),
+        ),
+        GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+    final cubit = await pump(
+      tester,
+      state(step: SendStep.sending).copyWith(broadcastingTransaction: true),
+      router: router,
+      settle: false,
+    );
+
+    // No sending page with the loader: the review holds the payment until
+    // the transaction details take over with the payment animation.
+    expect(find.byType(SendSendingScreen), findsNothing);
+    expect(find.byType(BullLoader), findsNothing);
+    expect(find.byType(SendPaymentReview), findsOneWidget);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
+
+    // Nothing is left to edit: back leaves to Home, as closing the sending
+    // page did, and never edits the payment being broadcast.
+    await tester.tap(find.byTooltip('Back').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    verifyNever(cubit.backClicked);
+  });
+
+  testWidgets('Silent Payments keep the sending page and its loader', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      state(step: SendStep.sending).copyWith(broadcastingTransaction: true),
+      silent: true,
+      settle: false,
+    );
+
+    expect(find.byType(SendSendingScreen), findsOneWidget);
+    expect(find.byType(BullLoader), findsOneWidget);
   });
 
   testWidgets('mono Confirm starts one confirmation for repeated taps', (
@@ -1350,9 +1431,12 @@ void main() {
       final updates = StreamController<SendState>.broadcast();
       addTearDown(updates.close);
       final detailsViews = <String>[];
+      final pendings = <PendingBroadcast>[];
+      final pendingUris = <Uri>[];
       final router = GoRouter(
         routes: [
           GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+          _pendingDetailsRoute(pendings, pendingUris),
           GoRoute(
             name: TransactionsRoute.transactionDetails.name,
             path: TransactionsRoute.transactionDetails.path,
@@ -1386,9 +1470,13 @@ void main() {
       pending.complete();
       await tester.pumpAndSettle();
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.text('Details'), findsOneWidget);
-      expect(detailsViews, hasLength(1));
-      expect(detailsViews.single, contains('view=details'));
+      // The details opened on the tap, on their details view, and received
+      // the transaction: one page, never a second one.
+      expect(find.text('Pending details'), findsOneWidget);
+      expect(pendings, hasLength(1));
+      expect(pendingUris.single.queryParameters['view'], 'details');
+      expect(pendings.single.txId.value, 'broadcast-tx');
+      expect(detailsViews, isEmpty);
     },
   );
 
@@ -1410,9 +1498,13 @@ void main() {
       return record;
     }
 
-    GoRouter routerFor(List<String> opened) => GoRouter(
+    GoRouter routerFor(
+      List<String> opened, [
+      List<PendingBroadcast>? pendings,
+    ]) => GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        _pendingDetailsRoute(pendings ?? []),
         GoRoute(
           name: TransactionsRoute.orderSwapTransactionDetails.name,
           path: TransactionsRoute.orderSwapTransactionDetails.path,
@@ -1562,7 +1654,8 @@ void main() {
       final updates = StreamController<SendState>.broadcast();
       addTearDown(updates.close);
       final opened = <String>[];
-      final router = routerFor(opened);
+      final pendings = <PendingBroadcast>[];
+      final router = routerFor(opened, pendings);
       addTearDown(router.dispose);
       final base = state(step: SendStep.confirm)
           .copyWith(sendType: SendType.bitcoin);
@@ -1584,8 +1677,12 @@ void main() {
       await tester.pumpAndSettle();
       pending.complete();
       await tester.pumpAndSettle();
+      // The details opened on the tap; the broadcast only names their
+      // transaction and never navigates over the page the user went to.
+      expect(find.text('Other'), findsOneWidget);
+      expect(pendings, hasLength(1));
+      expect(pendings.single.txId.value, 'broadcast-tx');
       expect(opened, isEmpty);
-      expect(find.text('Details'), findsNothing);
     });
 
     PayjoinSenderSession sender(PayjoinStatus status, {String? txId}) =>
@@ -1600,6 +1697,25 @@ void main() {
           expiresAt: DateTime.now().add(const Duration(hours: 5)),
           transactionId: txId,
         );
+
+    testWidgets('a Payjoin keeps the review while it sends', (tester) async {
+      await pump(
+        tester,
+        state(step: SendStep.sending).copyWith(
+          sendType: SendType.bitcoin,
+          payjoinSender: sender(PayjoinStatus.requested),
+        ),
+        settle: false,
+      );
+
+      // Its progress, retry and countdown live on the transaction details.
+      expect(find.byType(SendSendingScreen), findsNothing);
+      expect(find.byType(BullLoader), findsNothing);
+      expect(
+        tester.widget<BullButton>(find.byType(BullButton)).disabled,
+        isTrue,
+      );
+    });
 
     testWidgets('Payjoin shows plain progress and hands off once settled', (
       tester,
@@ -1713,7 +1829,8 @@ void main() {
         final updates = StreamController<SendState>.broadcast();
         addTearDown(updates.close);
         final opened = <String>[];
-        final router = routerFor(opened);
+        final pendings = <PendingBroadcast>[];
+        final router = routerFor(opened, pendings);
         addTearDown(router.dispose);
         final base = state(step: SendStep.confirm)
             .copyWith(sendType: SendType.bitcoin);
@@ -1737,6 +1854,7 @@ void main() {
         pending.complete();
         await tester.pumpAndSettle();
         expect(opened, isEmpty);
+        expect(pendings, isEmpty);
 
         // The retry is a plain send: it still hands off to its details.
         pending = Completer<void>();
@@ -1746,8 +1864,9 @@ void main() {
         await tester.pump();
         updates.add(base.copyWith(txId: 'broadcast-tx'));
         await tester.pumpAndSettle();
-        expect(opened, hasLength(1));
-        expect(opened.single, contains('/transaction/broadcast-tx'));
+        expect(pendings, hasLength(1));
+        expect(pendings.single.txId.value, 'broadcast-tx');
+        expect(opened, isEmpty);
         pending.complete();
         await tester.pumpAndSettle();
       },
@@ -1807,9 +1926,12 @@ void main() {
     final updates = StreamController<SendState>.broadcast();
     addTearDown(updates.close);
     final opened = <String>[];
+    final pendings = <PendingBroadcast>[];
+    final pendingUris = <Uri>[];
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        _pendingDetailsRoute(pendings, pendingUris),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
@@ -1837,15 +1959,18 @@ void main() {
           .copyWith(sendType: SendType.bitcoin, txId: ''),
     );
     await tester.pump();
-    expect(opened, isEmpty);
+    // An empty receipt names nothing yet.
+    expect(pendings.single.txId.value, isNull);
     updates.add(
       state(step: SendStep.confirm)
           .copyWith(sendType: SendType.bitcoin, txId: 'broadcast-tx'),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(opened, hasLength(1));
-    expect(opened.single, isNot(contains('view=details')));
+    expect(pendings, hasLength(1));
+    expect(pendingUris.single.queryParameters['view'], isNull);
+    expect(pendings.single.txId.value, 'broadcast-tx');
+    expect(opened, isEmpty);
     pending.complete();
     await tester.pumpAndSettle();
   });
@@ -1858,9 +1983,12 @@ void main() {
       addTearDown(updates.close);
       final extras = <Object?>[];
       final uris = <Uri>[];
+      final pendings = <PendingBroadcast>[];
+      final pendingUris = <Uri>[];
       final router = GoRouter(
         routes: [
           GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+          _pendingDetailsRoute(pendings, pendingUris),
           GoRoute(
             name: TransactionsRoute.transactionDetails.name,
             path: TransactionsRoute.transactionDetails.path,
@@ -1888,12 +2016,21 @@ void main() {
       updates.add(base.copyWith(txId: 'liquid-tx'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(extras, [(txId: 'liquid-tx', walletId: 'liquid', isLiquid: true)]);
-      expect(uris.single.queryParameters.containsKey('isLiquid'), isFalse);
+      // The wallet and its network travel in memory, never in the URL.
+      expect(pendings, hasLength(1));
+      expect(pendings.single.walletId, 'liquid');
+      expect(pendings.single.isLiquid, isTrue);
+      expect(pendings.single.txId.value, 'liquid-tx');
       expect(
-        uris.single.queryParameters['view'],
+        pendingUris.single.queryParameters.containsKey('isLiquid'),
+        isFalse,
+      );
+      expect(
+        pendingUris.single.queryParameters['view'],
         animations ? isNull : 'details',
       );
+      expect(extras, isEmpty);
+      expect(uris, isEmpty);
       pending.complete();
       await tester.pump();
     });
@@ -1905,6 +2042,7 @@ void main() {
     final updates = StreamController<SendState>.broadcast();
     addTearDown(updates.close);
     final opened = <String>[];
+    final pendings = <PendingBroadcast>[];
     final router = GoRouter(
       initialLocation: '/send',
       routes: [
@@ -1916,6 +2054,7 @@ void main() {
             GoRoute(path: 'send', builder: (_, _) => const SendScreen()),
           ],
         ),
+        _pendingDetailsRoute(pendings),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
@@ -1944,6 +2083,8 @@ void main() {
     updates.add(base.copyWith(txId: 'broadcast-tx'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    // The details opened on the tap; the broadcast opens nothing more.
+    expect(pendings, hasLength(1));
     expect(opened, isEmpty);
     pending.complete();
     await tester.pump();
@@ -2018,15 +2159,241 @@ void main() {
     expect(find.byType(SendSucessScreen), findsNothing);
   });
 
+  group('the details open as soon as a plain send is confirmed', () {
+    late List<PendingBroadcast> pendings;
+    late List<String> pendingUris;
+    late List<String> opened;
+
+    GoRouter router() => GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: TransactionsRoute.pendingTransactionDetails.name,
+          path: TransactionsRoute.pendingTransactionDetails.path,
+          builder: (_, routeState) {
+            pendings.add(routeState.extra as PendingBroadcast);
+            pendingUris.add(routeState.uri.toString());
+            return const Scaffold(body: Text('Pending details'));
+          },
+        ),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, routeState) {
+            opened.add(routeState.uri.toString());
+            return const Scaffold(body: Text('Details'));
+          },
+        ),
+      ],
+    );
+
+    Future<(StreamController<SendState>, SendState, Completer<void>)> confirm(
+      WidgetTester tester, {
+      bool animations = true,
+      SendState? failingOnTap,
+    }) async {
+      pendings = [];
+      pendingUris = [];
+      opened = [];
+      final updates = StreamController<SendState>.broadcast();
+      addTearDown(updates.close);
+      final routes = router();
+      addTearDown(routes.dispose);
+      final base = state(step: SendStep.confirm)
+          .copyWith(sendType: SendType.bitcoin);
+      final cubit = await pump(
+        tester,
+        base,
+        updates: updates.stream,
+        router: routes,
+        animations: animations,
+      );
+      final pending = Completer<void>();
+      addTearDown(() {
+        if (!pending.isCompleted) pending.complete();
+      });
+      when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
+      tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+      // A failure can land in the same frame as the tap.
+      if (failingOnTap != null) updates.add(failingOnTap);
+      await tester.pump();
+      return (updates, base, pending);
+    }
+
+    testWidgets('they open on the tap and receive the broadcast transaction', (
+      tester,
+    ) async {
+      final (updates, base, _) = await confirm(tester);
+
+      // Before any building, signing or broadcasting state arrives.
+      await tester.pumpAndSettle();
+      expect(pendings, hasLength(1));
+      expect(find.text('Pending details'), findsOneWidget);
+      // The details show what the review proved until the wallet loads it.
+      final announced = pendings.single;
+      expect(announced.walletId, base.selectedWallet?.id);
+      expect(announced.isLiquid, isFalse);
+      expect(announced.amountSat, base.reviewedAmountSat);
+      expect(announced.feeSat, base.absoluteFees);
+      expect(announced.recipient, base.reviewedRecipient);
+
+      expect(pendings.single.stage.value, PendingBroadcastStage.signing);
+      updates.add(
+        base.copyWith(step: SendStep.sending, broadcastingTransaction: true),
+      );
+      await tester.pumpAndSettle();
+      expect(pendings, hasLength(1));
+      expect(pendingUris.single, isNot(contains('view=details')));
+      expect(pendings.single.txId.value, isNull);
+      // The request went out: the details may now be left.
+      expect(pendings.single.stage.value, PendingBroadcastStage.sending);
+      expect(find.text('Pending details'), findsOneWidget);
+
+      updates.add(base.copyWith(step: SendStep.sending, txId: 'broadcast-tx'));
+      await tester.pumpAndSettle();
+      // The open details continue with the transaction: never a second page.
+      expect(pendings.single.txId.value, 'broadcast-tx');
+      expect(pendings, hasLength(1));
+      expect(opened, isEmpty);
+      expect(find.text('Pending details'), findsOneWidget);
+    });
+
+    testWidgets('a failed broadcast closes them, back to the review', (
+      tester,
+    ) async {
+      final (updates, base, _) = await confirm(tester);
+      updates.add(
+        base.copyWith(step: SendStep.sending, broadcastingTransaction: true),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Pending details'), findsOneWidget);
+
+      updates.add(
+        base.copyWith(
+          failure: const SendTransactionConfirmationFailure(
+            isBroadcastFailure: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The details close themselves on this, back to the review.
+      expect(pendings.single.stage.value, PendingBroadcastStage.failed);
+      expect(pendings.single.txId.value, isNull);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('a failure before the broadcast closes them too', (
+      tester,
+    ) async {
+      final (updates, base, _) = await confirm(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Pending details'), findsOneWidget);
+
+      updates.add(
+        base.copyWith(
+          failure: const SendTransactionConfirmationFailure(
+            logMessage: 'signing failed',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(pendings.single.stage.value, PendingBroadcastStage.failed);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('a failure in the same frame as the tap fails them', (
+      tester,
+    ) async {
+      final failed = state(step: SendStep.confirm).copyWith(
+        sendType: SendType.bitcoin,
+        failure: const SendTransactionConfirmationFailure(
+          logMessage: 'build failed',
+        ),
+      );
+      await confirm(tester, failingOnTap: failed);
+      await tester.pumpAndSettle();
+
+      expect(pendings, hasLength(1));
+      expect(pendings.single.stage.value, PendingBroadcastStage.failed);
+    });
+
+    testWidgets('a failure while the send is still sending fails them', (
+      tester,
+    ) async {
+      final (updates, base, _) = await confirm(tester);
+      await tester.pumpAndSettle();
+
+      updates.add(
+        base.copyWith(
+          step: SendStep.sending,
+          failure: const SendTransactionConfirmationFailure(
+            logMessage: 'payin not persisted',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(pendings.single.stage.value, PendingBroadcastStage.failed);
+    });
+
+    testWidgets('finishing before anything went out fails them', (
+      tester,
+    ) async {
+      final (_, _, pending) = await confirm(tester);
+      await tester.pumpAndSettle();
+
+      // A stale or abandoned build: no receipt, no failure, no request.
+      pending.complete();
+      await tester.pumpAndSettle();
+
+      expect(pendings.single.stage.value, PendingBroadcastStage.failed);
+    });
+
+    testWidgets('finishing after the request went out keeps them waiting', (
+      tester,
+    ) async {
+      final (updates, base, pending) = await confirm(tester);
+      await tester.pumpAndSettle();
+      updates.add(
+        base.copyWith(step: SendStep.sending, broadcastingTransaction: true),
+      );
+      await tester.pumpAndSettle();
+
+      // The request reaches the network: the wallet will show the payment.
+      pending.complete();
+      await tester.pumpAndSettle();
+
+      expect(pendings.single.stage.value, PendingBroadcastStage.sending);
+    });
+
+    testWidgets('without animations they open on the details view', (
+      tester,
+    ) async {
+      final (updates, base, _) = await confirm(tester, animations: false);
+
+      updates.add(
+        base.copyWith(step: SendStep.sending, broadcastingTransaction: true),
+      );
+      await tester.pumpAndSettle();
+
+      expect(pendingUris.single, contains('view=details'));
+    });
+  });
+
   testWidgets('Bitcoin broadcast and confirmation navigate only once', (
     tester,
   ) async {
     final updates = StreamController<SendState>.broadcast();
     addTearDown(updates.close);
     final opened = <String>[];
+    final pendings = <PendingBroadcast>[];
+    final pendingUris = <Uri>[];
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        _pendingDetailsRoute(pendings, pendingUris),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
           path: TransactionsRoute.transactionDetails.path,
@@ -2054,8 +2421,9 @@ void main() {
     updates.add(base.copyWith(txId: 'broadcast-tx'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(opened, hasLength(1));
-    expect(opened.single, isNot(contains('view=details')));
+    expect(pendings, hasLength(1));
+    expect(pendingUris.single.queryParameters['view'], isNull);
+    expect(pendings.single.txId.value, 'broadcast-tx');
 
     updates.add(
       base.copyWith(
@@ -2076,7 +2444,9 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(opened, hasLength(1));
+    // The confirmation opens nothing more: the details already show it.
+    expect(pendings, hasLength(1));
+    expect(opened, isEmpty);
     pending.complete();
     await tester.pumpAndSettle();
   });
@@ -2159,7 +2529,7 @@ void main() {
             .copyWith(failure: const SendInsufficientFundsForFeesFailure()),
       ]) {
         await tester.pumpWidget(const SizedBox());
-        await pump(tester, value);
+        await pump(tester, value, settle: false);
         expect(
           tester.widget<BullButton>(find.byType(BullButton)).disabled,
           isTrue,
