@@ -288,5 +288,11 @@
   "receivePayjoinExpiredSubtext": "La ventana del payjoin se ha cerrado. El pago se está recibiendo como una transacción normal.",
   "receivePayjoinFallbackCompleted": "Recibido sin Payjoin",
   "receivePayjoinExpiredNoPayment": "La ventana del payjoin se cerró y no llegó ningún pago.",
-  "receivePayjoinFallbackCompletedSubtext": "Esta vez no se pudo completar un Payjoin, así que el pago se recibió como una transacción normal."
+  "receivePayjoinFallbackCompletedSubtext": "Esta vez no se pudo completar un Payjoin, así que el pago se recibió como una transacción normal.",
+  "transactionBuyPayjoinInProgress": "Payjoin en curso",
+  "transactionBuyPayjoinSucceeded": "Payjoin completado",
+  "transactionBuyPayjoinRegularSend": "Bitcoin enviado a tu billetera mediante un envío normal",
+  "transactionBuyPayoutFailed": "El exchange no pudo completar este pago. Contacta con soporte.",
+  "transactionBuyPayoutScheduledAt": "Su pago será enviado a las {time}",
+  "transactionBuyPayoutScheduledOn": "Su pago será enviado el {date}"
 }

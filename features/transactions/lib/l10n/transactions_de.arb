@@ -233,6 +233,12 @@
   "receivePayjoinFallbackCompleted": "Ohne Payjoin empfangen",
   "receivePayjoinExpiredNoPayment": "Das Payjoin-Zeitfenster wurde geschlossen und es ist keine Zahlung eingegangen.",
   "receivePayjoinFallbackCompletedSubtext": "Payjoin konnte dieses Mal nicht abgeschlossen werden. Daher wurde die Zahlung als reguläre Transaktion empfangen.",
+  "transactionBuyPayjoinInProgress": "Payjoin wird durchgeführt…",
+  "transactionBuyPayjoinSucceeded": "Payjoin erfolgreich abgeschlossen",
+  "transactionBuyPayjoinRegularSend": "Bitcoin per regulärer Transaktion an Ihre Wallet gesendet.",
+  "transactionBuyPayoutFailed": "Die Börse konnte diese Auszahlung nicht abschließen. Kontaktiere den Support.",
+  "transactionBuyPayoutScheduledAt": "Die Auszahlung erfolgt um {time}",
+  "transactionBuyPayoutScheduledOn": "Die Auszahlung erfolgt am {date}",
   "paymentTitleSell": "Verkauf",
   "paymentTitlePay": "Zahlen",
   "paymentTitleBuy": "Kauf"

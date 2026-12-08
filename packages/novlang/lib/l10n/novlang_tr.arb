@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Transfer zaman aşımına uğradı",
   "app__sendSwapId_apple": "Transfer ID",
   "app__sendTransferFee_apple": "Transfer Ücreti",
-  "app__sendSwapInProgressInvoice_apple": "Transfer devam ediyor. Fatura birkaç saniye içinde ödenecektir.",
-  "app__sendSwapInProgressBitcoin_apple": "Transfer devam ediyor. Bitcoin işlemlerinin onaylanması biraz zaman alabilir. Ana sayfaya dönüp bekleyebilirsiniz.",
   "app__sendSwapRefundInProgress_apple": "Transfer İadesi Devam Ediyor",
   "app__sendSwapFailed_apple": "Transfer başarısız oldu. İadeniz kısa süre içinde işlenecektir.",
   "app__sendSwapRefundCompleted_apple": "Transfer İadesi Tamamlandı",

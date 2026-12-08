@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "ส่งคำขอลบบัญชีแล้ว",
   "deleteAccountSuccessDescription": "คำขอลบบัญชีของคุณถูกส่งแล้ว จะดำเนินการภายใน 5 วันทำการ",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "การจ่ายเงินของคุณจะถูกส่ง ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "เลือก Bitcoin Wallet",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"
@@ -650,15 +646,6 @@
   "buyConfirmationTime": "การยืนยัน",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "คุณซื้อ {amount} ด้วย {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "คํานวณการทําธุรกรรม",
   "@buyAccelerateTransaction": {
@@ -1181,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "รายละเอียด",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "เครือข่ายของเหลว",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1438,11 +1421,8 @@
   "exchangePayinRefusedByExchange": "แพลตฟอร์มซื้อขายไม่รับการชำระเงินนี้ โปรดติดต่อฝ่ายสนับสนุนพร้อมหมายเลขคำสั่ง",
   "exchangePayinOrderEnded": "คำสั่งนี้สิ้นสุดก่อนที่จะส่งการชำระเงินของคุณ ไม่มีสิ่งใดถูกส่ง",
   "exchangePayinDepositRefused": "ไม่สามารถชำระคำสั่งนี้จากกระเป๋าเงินนี้ได้ ไม่มีสิ่งใดถูกส่ง",
-  "exchangePayinReceived": "แพลตฟอร์มซื้อขายได้รับการชำระเงินของคุณแล้ว",
   "exchangePayinCoinsUnavailable": "ไม่สามารถโหลดเหรียญในกระเป๋าเงินของคุณได้ ลองอีกครั้ง",
   "buyPayoutAddressUnavailable": "ไม่สามารถรับที่อยู่สำหรับรับจากกระเป๋านี้ได้ เลือกอีกครั้งหรือเลือกกระเป๋าอื่น",
-  "buyPayoutFailed": "ตลาดแลกเปลี่ยนไม่สามารถดำเนินการจ่ายเงินนี้ให้เสร็จได้ เปิดรายละเอียดคำสั่งหรือติดต่อฝ่ายสนับสนุน",
-  "buyPayoutStillPending": "การจ่ายเงินของคุณยังอยู่ระหว่างทาง คุณติดตามได้ในรายละเอียดคำสั่ง",
   "limitOrdersOverBalanceWarning": "จำนวนนี้มากกว่ายอดคงเหลือที่ใช้ได้ของคุณ เมื่อคำสั่งทำงาน จะซื้อด้วยยอดที่มีในขณะนั้น",
   "autoBuyAlreadyActive": "ซื้ออัตโนมัติเปิดใช้งานในบัญชีของคุณอยู่แล้ว",
   "recipientsValidationEmailInvalid": "กรอกที่อยู่อีเมลที่ถูกต้อง",

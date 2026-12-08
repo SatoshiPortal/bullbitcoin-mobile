@@ -10,13 +10,13 @@ import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/ui/screens/sell_amount_page.dart';
 import 'package:bull_exchange/src/sell/ui/screens/sell_payout_page.dart';
 import 'package:bull_exchange/src/sell/ui/sell_flow_shell.dart';
-import 'package:bull_ui/bull_ui.dart' show BullQrCode;
+import 'package:bull_ui/bull_ui.dart' show BullQrCode, BullSuccessScreen;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount, LiquidNetwork;
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:sync/sync.dart' show WalletKey;
 
 import '../sell_fixtures.dart';
@@ -268,28 +268,10 @@ void main() {
     tester,
   ) async {
     final opened = <String>[];
-    final labels = await _pump(tester, sellDoneState, opened: opened);
+    await _pump(tester, sellDoneState, opened: opened);
     expect(opened, ['s-1']);
-    // The success content stays in place under the details.
-    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
-  });
-
-  testWidgets('done says the payment was received', (tester) async {
-    final labels = await _pump(tester, sellDoneState);
-    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
-    // The received page is terminal: no status or details detour.
-    expect(find.text('View details'), findsNothing);
-    expect(find.text('View status'), findsNothing);
-    expect(
-      find.text(
-        labels.sellYouSold(
-          FormatAmount.btc(0.0002),
-          FormatAmount.fiat(10, 'CAD'),
-        ),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text(labels.sellBalanceWillBeCredited), findsOneWidget);
+    // No success page of its own: the details own the outcome.
+    expect(find.byType(BullSuccessScreen), findsNothing);
   });
 
   for (final (name, state) in [

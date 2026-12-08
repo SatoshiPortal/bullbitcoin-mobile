@@ -2,7 +2,14 @@ import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
-import 'package:exchange/exchange.dart' show BuyOrder, Order;
+import 'package:exchange/exchange.dart'
+    show
+        BuyOrder,
+        BuyPayjoinWindow,
+        Order,
+        OrderPayjoinOutcome,
+        OrderPayoutStatus;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -62,6 +69,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   TransactionDetailsState state,
   TransactionsLocalizations labels, {
   WalletTransaction? settlement,
+  String? dateLocale,
 }) {
   final transaction = state.transaction;
   if (transaction == null) return null;
@@ -97,7 +105,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
     return _payjoin(transaction, payjoin, labels, confirmed: confirmed);
   }
   final order = transaction.order;
-  if (order is BuyOrder) return _buy(order, labels);
+  if (order is BuyOrder) return _buy(order, labels, dateLocale);
   if (order != null) return _payinOrder(order, labels);
   final walletTransaction = transaction.walletTransaction;
   if (walletTransaction != null) return _wallet(walletTransaction, labels);
@@ -410,6 +418,7 @@ String _payjoinStatus(
 TransactionPaymentAnimation _buy(
   BuyOrder order,
   TransactionsLocalizations labels,
+  String? dateLocale,
 ) {
   final lightning = buyPaymentNetwork(order) == BullPaymentNetwork.lightning;
   final steps = [
@@ -430,8 +439,72 @@ TransactionPaymentAnimation _buy(
     progress: progress,
     status: _status(progress, phase, labels),
     title: labels.paymentTitleBuy,
+    explanation: _buyExplanation(order, phase, labels, dateLocale),
     amountSat: _orderDisplaySats(order),
   );
+}
+
+/// What the Buy success page used to say beside the status, now carried by the
+/// status view: a failed payout points to support; otherwise, one line each for
+/// a payout still scheduled for later and for the Payjoin outcome, in that
+/// order. A cancelled or expired order says nothing more than its status.
+String? _buyExplanation(
+  BuyOrder order,
+  BullPaymentPhase phase,
+  TransactionsLocalizations labels,
+  String? dateLocale,
+) {
+  if (order.payoutStatus == OrderPayoutStatus.failed) {
+    return labels.transactionBuyPayoutFailed;
+  }
+  if (phase == BullPaymentPhase.failed) return null;
+  final lines = [?_scheduledPayout(order, labels, dateLocale)];
+  final payjoin = switch (order.payjoinOutcome) {
+    OrderPayjoinOutcome.succeeded => labels.transactionBuyPayjoinSucceeded,
+    // Past its window the payout goes out as an ordinary transaction, which
+    // the exchange reports only once sent.
+    OrderPayjoinOutcome.inProgress
+        when order.isAwaitingPayjoinAt(clock.now()) =>
+      labels.transactionBuyPayjoinInProgress,
+    OrderPayjoinOutcome.plainSend => labels.transactionBuyPayjoinRegularSend,
+    OrderPayjoinOutcome.inProgress ||
+    OrderPayjoinOutcome.none ||
+    OrderPayjoinOutcome.abandoned => null,
+  };
+  if (payjoin != null) lines.add(payjoin);
+  return lines.isEmpty ? null : lines.join('\n');
+}
+
+/// When a payout still to come will be sent. Nothing once the payout was sent,
+/// and nothing for a time already past: "will be sent" would be untrue and the
+/// order's own status says where the payout stands.
+String? _scheduledPayout(
+  BuyOrder order,
+  TransactionsLocalizations labels,
+  String? dateLocale,
+) {
+  final scheduled = order.scheduledPayoutTime;
+  if (scheduled == null ||
+      order.payoutStatus == OrderPayoutStatus.completed ||
+      order.transactionId != null ||
+      !scheduled.isAfter(clock.now())) {
+    return null;
+  }
+  final local = scheduled.toLocal();
+  final today = clock.now().toLocal();
+  final sameDay =
+      local.year == today.year &&
+      local.month == today.month &&
+      local.day == today.day;
+  // The time alone for today, the date and the time for any other day, as the
+  // details table writes dates.
+  return sameDay
+      ? labels.transactionBuyPayoutScheduledAt(
+          DateFormat.jm(dateLocale).format(local),
+        )
+      : labels.transactionBuyPayoutScheduledOn(
+          DateFormat.yMMMd(dateLocale).add_jm().format(local),
+        );
 }
 
 /// An order with no dedicated scene (funding, withdraw, reward, …) keeps the

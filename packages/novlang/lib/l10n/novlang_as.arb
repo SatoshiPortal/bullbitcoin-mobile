@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "ট্ৰান্সফাৰ টাইমআউট হ'ল",
   "app__sendSwapId_apple": "ট্ৰান্সফাৰ আইডি",
   "app__sendTransferFee_apple": "ট্ৰান্সফাৰ ফী",
-  "app__sendSwapInProgressInvoice_apple": "ট্ৰান্সফাৰ চলি আছে। কেইছেকেণ্ডমানৰ ভিতৰত ইনভইচ পৰিশোধ কৰা হ'ব।",
-  "app__sendSwapInProgressBitcoin_apple": "ট্ৰান্সফাৰ চলি আছে। Bitcoin ট্ৰেঞ্জেকচন নিশ্চিত হ'বলৈ কিছু সময় লাগিব পাৰে। আপুনি হোমলৈ উভতি গৈ অপেক্ষা কৰিব পাৰে।",
   "app__sendSwapRefundInProgress_apple": "ট্ৰান্সফাৰ ৰিফাণ্ড চলি আছে",
   "app__sendSwapFailed_apple": "ট্ৰান্সফাৰ বিফল হ'ল। আপোনাৰ ৰিফাণ্ড সোনকালে প্ৰক্ৰিয়া কৰা হ'ব।",
   "app__sendSwapRefundCompleted_apple": "ট্ৰান্সফাৰ ৰিফাণ্ড সম্পন্ন হ'ল",

@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Transfer timeout ho gaya",
   "app__sendSwapId_apple": "Transfer ID",
   "app__sendTransferFee_apple": "Transfer Fee",
-  "app__sendSwapInProgressInvoice_apple": "Transfer chal raha hai. Invoice kuch seconds mein pay ho jayega.",
-  "app__sendSwapInProgressBitcoin_apple": "Transfer chal raha hai. Bitcoin transactions confirm hone mein waqt lagta hai. Aap home par wapas ja ke intezaar kar sakte ho.",
   "app__sendSwapRefundInProgress_apple": "Transfer Refund Chal Raha Hai",
   "app__sendSwapFailed_apple": "Transfer fail ho gaya. Aapka refund jald process hoga.",
   "app__sendSwapRefundCompleted_apple": "Transfer Refund Poora Hua",

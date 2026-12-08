@@ -728,6 +728,8 @@
   "transactionLabelLimitReached": "라벨은 최대 10개까지 추가할 수 있습니다.",
   "copiedToClipboard": "클립보드에 복사되었습니다",
   "transactionListExchangeOrdersUnavailable": "거래소 주문 내역을 불러올 수 없습니다.",
+  "transactionBuyPayoutScheduledAt": "지불금은 {time}에 전송됩니다",
+  "transactionBuyPayoutScheduledOn": "지불금은 {date}에 전송됩니다",
   "paymentTitleBuy": "구매하기",
   "paymentTitlePay": "결제"
 }

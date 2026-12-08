@@ -76,6 +76,18 @@ class _DuplicateFeeLabelsDelegate
   bool shouldReload(_DuplicateFeeLabelsDelegate old) => false;
 }
 
+class _RouteLog extends NavigatorObserver {
+  final pushed = <String>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      pushed.add(route.settings.name ?? '?');
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      pushed.add('replace:${newRoute?.settings.name}');
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const RelativeFee(500));
@@ -2079,6 +2091,206 @@ void main() {
     expect(opened, hasLength(1));
     pending.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a Bitcoin send never stops on a sending or success page', (
+    tester,
+  ) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final base = state(step: SendStep.confirm)
+        .copyWith(sendType: SendType.bitcoin);
+    final cubit = await pump(
+      tester,
+      base,
+      updates: updates.stream,
+      router: router,
+    );
+    final pending = Completer<void>();
+    when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
+    tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+    await tester.pump();
+
+    // Signing and broadcasting happen on the review the user confirmed.
+    updates.add(base.copyWith(step: SendStep.sending));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    // Still the review of the confirmed payment, on the one route, with no
+    // page of another step in its place.
+    expect(log.pushed, ['/']);
+    expect(find.byType(SendPaymentReview), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsNothing);
+    expect(find.byType(SendSucessScreen), findsNothing);
+    expect(find.text('Sending'), findsNothing);
+
+    updates.add(base.copyWith(step: SendStep.success, txId: 'broadcast-tx'));
+    await tester.pump();
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(log.pushed, ['/', TransactionsRoute.transactionDetails.name]);
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.byType(SendPaymentReview), findsNothing);
+    expect(find.byType(SendSucessScreen), findsNothing);
+  });
+
+  testWidgets('the review is inert while the send is sending', (tester) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('Home')),
+        GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final base = state(step: SendStep.confirm)
+        .copyWith(sendType: SendType.bitcoin);
+    final cubit = await pump(
+      tester,
+      base,
+      updates: updates.stream,
+      router: router,
+    );
+    unawaited(router.push('/send'));
+    await tester.pumpAndSettle();
+    final pending = Completer<void>();
+    when(cubit.onConfirmTransactionClicked).thenAnswer((_) => pending.future);
+    tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+    await tester.pump();
+
+    // The cubit keeps sending after the confirmation call stopped waiting.
+    updates.add(base.copyWith(step: SendStep.sending));
+    await tester.pump();
+    pending.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SendPaymentReview), findsOneWidget);
+    final confirm = find.widgetWithText(BullButton, 'Confirm');
+    expect(tester.widget<BullButton>(confirm).disabled, isTrue);
+    await tester.tap(confirm, warnIfMissed: false);
+    await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
+    await tester.pump();
+    verifyNever(cubit.backClicked);
+    verify(cubit.onConfirmTransactionClicked).called(1);
+
+    // The system back gesture does not leave the review either.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(SendPaymentReview), findsOneWidget);
+    expect(find.text('Home'), findsNothing);
+
+    updates.add(base.copyWith(step: SendStep.success, txId: 'broadcast-tx'));
+    await tester.pumpAndSettle();
+    expect(log.pushed.last, TransactionsRoute.transactionDetails.name);
+    expect(find.text('Details'), findsOneWidget);
+  });
+
+  testWidgets('a handoff covered by another route runs once it is back', (
+    tester,
+  ) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/cover', builder: (_, _) => const Text('Cover')),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final base = state(step: SendStep.confirm)
+        .copyWith(sendType: SendType.bitcoin);
+    await pump(tester, base, updates: updates.stream, router: router);
+    unawaited(router.push('/cover'));
+    await tester.pumpAndSettle();
+
+    updates.add(base.copyWith(step: SendStep.success, txId: 'late-tx'));
+    await tester.pumpAndSettle();
+    expect(log.pushed, ['/', '/cover']);
+
+    // What waits under the covering route is never a dead end.
+    final bar = find.descendant(
+      of: find.byType(SendScreen, skipOffstage: false),
+      matching: find.byType(BullTopBar, skipOffstage: false),
+      skipOffstage: false,
+    );
+    expect(tester.widget<BullTopBar>(bar).onAction, isNotNull);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(log.pushed.last, TransactionsRoute.transactionDetails.name);
+    expect(find.text('Details'), findsOneWidget);
+  });
+
+  testWidgets('a success the flow did not hand off still opens the details', (
+    tester,
+  ) async {
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(
+          name: TransactionsRoute.transactionDetails.name,
+          path: TransactionsRoute.transactionDetails.path,
+          builder: (_, _) => const Scaffold(body: Text('Details')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await pump(
+      tester,
+      state(step: SendStep.success)
+          .copyWith(sendType: SendType.bitcoin, txId: 'resumed-tx'),
+      router: router,
+    );
+    expect(log.pushed, ['/', TransactionsRoute.transactionDetails.name]);
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.byType(SendSucessScreen), findsNothing);
+  });
+
+  testWidgets('a success naming nothing to open keeps the success page', (
+    tester,
+  ) async {
+    final log = _RouteLog();
+    final router = GoRouter(
+      observers: [log],
+      routes: [GoRoute(path: '/', builder: (_, _) => const SendScreen())],
+    );
+    addTearDown(router.dispose);
+    await pump(
+      tester,
+      state(step: SendStep.success).copyWith(sendType: SendType.bitcoin),
+      router: router,
+    );
+    expect(log.pushed, ['/']);
+    expect(find.byType(SendSucessScreen), findsOneWidget);
   });
 
   testWidgets('mono MAX review shows the actual drain recipient amount', (

@@ -728,6 +728,7 @@
   "transactionLabelLimitReached": "คุณสามารถมีป้ายกำกับได้สูงสุด 10 รายการ",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "transactionListExchangeOrdersUnavailable": "ไม่สามารถโหลดคำสั่งซื้อขายของ Exchange ได้",
+  "transactionBuyPayoutScheduledAt": "การจ่ายเงินของคุณจะถูกส่งเวลา {time}",
   "paymentTitleBuy": "ซื้อ",
   "paymentTitleSell": "ขาย",
   "paymentTitlePay": "จ่ายเงิน"

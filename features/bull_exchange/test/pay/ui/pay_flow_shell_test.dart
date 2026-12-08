@@ -12,6 +12,7 @@ import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.da
 import 'package:bull_exchange/src/recipients/public/recipient_pick_screen.dart';
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSuccessScreen;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -140,9 +141,7 @@ void main() {
     );
   });
 
-  testWidgets('Confirm sends its time; done says the payment was received', (
-    tester,
-  ) async {
+  testWidgets('Confirm sends its time', (tester) async {
     final events = <PayFlowEvent>[];
     final labels = await _pump(tester, payReviewState, events: events);
     expect(find.text(labels.payPriceRefreshIn), findsOneWidget);
@@ -156,40 +155,6 @@ void main() {
       events.single,
       isA<PayConfirmPressed>().having((e) => e.at, 'at', payNow),
     );
-    await _pump(tester, payDoneState);
-    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
-    // The received page is terminal: no status or details detour.
-    expect(find.text('View details'), findsNothing);
-    expect(find.text('View status'), findsNothing);
-    final done = payDoneState.order as FiatPaymentOrder;
-    expect(
-      find.text(
-        labels.payPaymentInProgressDescriptionDetails(
-          done.payoutAmountToDisplay,
-          done.recipientToDisplay ?? labels.payNotAvailable,
-        ),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('a stalled receipt watch offers Check again', (tester) async {
-    final events = <PayFlowEvent>[];
-    final receipt = payReceiptState;
-    final labels = await _pump(
-      tester,
-      PayDone(
-        receipt.open,
-        receipt.order,
-        receipt.txid,
-        WatchTimedOut<Order>(receipt.order, 2),
-      ),
-      events: events,
-    );
-    final checkAgain = find.text(labels.exchangeStepCheckAgain);
-    await tester.ensureVisible(checkAgain);
-    await tester.tap(checkAgain);
-    expect(events.single, isA<PayRetryPressed>());
   });
 
   // Pay opens on the recipient list, alone in the flow's navigator: its
@@ -209,23 +174,21 @@ void main() {
     });
   }
 
-  testWidgets('done hands the payment to its transaction details', (
-    tester,
-  ) async {
-    final opened = <String>[];
-    final labels = await _pump(tester, payDoneState, opened: opened);
-    expect(opened, ['p-1']);
-    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
-  });
-
-  testWidgets('a SINPE receipt keeps the receipt under the details', (
-    tester,
-  ) async {
-    final opened = <String>[];
-    await _pump(tester, payReceiptState, opened: opened);
-    expect(opened, ['p-1']);
-    expect(find.byType(SinpeReceiptCard), findsOneWidget);
-  });
+  for (final (name, state) in [
+    ('done', payDoneState),
+    ('a SINPE receipt', payReceiptState),
+  ]) {
+    testWidgets('$name hands the payment to its transaction details', (
+      tester,
+    ) async {
+      final opened = <String>[];
+      await _pump(tester, state, opened: opened);
+      expect(opened, ['p-1']);
+      // No success or receipt page of its own: the details own the outcome.
+      expect(find.byType(BullSuccessScreen), findsNothing);
+      expect(find.byType(SinpeReceiptCard), findsNothing);
+    });
+  }
 
   testWidgets('an order limit refusal shows the amount page with the limit', (
     tester,

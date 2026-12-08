@@ -114,10 +114,6 @@
   "sendTransferFeeDescription": "Il s'agit des frais totaux déduits du montant envoyé",
   "sendReceiveNetworkFee": "Frais de réseau de réception",
   "sendServerNetworkFees": "Frais de réseau du serveur",
-  "sendSending": "Envoi en cours",
-  "sendBroadcastingTransaction": "Diffusion de la transaction.",
-  "sendSwapInProgressInvoice": "L'échange est en cours. La facture sera payée dans quelques secondes.",
-  "sendSwapInProgressBitcoin": "L'échange est en cours. Les transactions Bitcoin peuvent prendre du temps à confirmer. Vous pouvez retourner à l'accueil et attendre.",
   "sendSwapRefundInProgress": "Remboursement d'échange en cours",
   "sendSwapFailed": "L'échange a échoué. Votre remboursement sera traité sous peu.",
   "sendSwapRefundCompleted": "Remboursement d'échange terminé",
@@ -195,7 +191,6 @@
       }
     }
   },
-  "sendCoordinatingPayjoinTransaction": "Coordination d'une transaction Payjoin.",
   "sendErrorInvoiceExpired": "Cette facture a expiré. Demandez une nouvelle facture au destinataire.",
   "sendErrorInsufficientBalanceFrozenHint": "Solde disponible insuffisant — {amount} est gelé. Dégelez des pièces dans Gérer les pièces pour l'utiliser.",
   "sendPayjoinLabel": "Payjoin",
@@ -292,7 +287,6 @@
   "replaceByFeeReportToSupport": "Signaler à l’assistance",
   "replaceByFeeUnverifiableTransaction": "Cette transaction n’a pas encore pu être vérifiée. L’accélération est donc désactivée. Attendez la fin de la synchronisation du portefeuille.",
   "feePrioritySlow": "Lente",
-  "sendPayjoinFallbackCountdown": "Passage à un paiement classique dans",
   "walletSpTitle": "Silent Payments",
   "sendErrorAddressNetworkMismatch": "Cette adresse appartient à un autre réseau que celui de votre portefeuille.",
   "coinsSweepTitle": "Transférer les fonds des pièces sélectionnées",

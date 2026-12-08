@@ -122,6 +122,10 @@ PayjoinReceiverSession receiverSession(
 BuyOrder buyOrder({
   OrderPayoutStatus payout = OrderPayoutStatus.inProgress,
   OrderPaymentMethod method = OrderPaymentMethod.bitcoin,
+  String? payjoinEndpoint,
+  String? payjoinTxid,
+  String? payoutTransactionId,
+  DateTime? scheduledPayout,
 }) => Order.buy(
   orderId: 'buy',
   orderType: OrderType.buy,
@@ -138,6 +142,12 @@ BuyOrder buyOrder({
   payoutStatus: payout,
   createdAt: DateTime.utc(2026),
   isTestnet: true,
+  scheduledPayoutTime: scheduledPayout,
+  bip21URI: payjoinEndpoint,
+  bitcoinTransactionId: payoutTransactionId,
+  payjoinDetails: payjoinTxid == null
+      ? null
+      : OrderPayjoinDetails(txid: payjoinTxid),
 ) as BuyOrder;
 
 Order sellOrder({

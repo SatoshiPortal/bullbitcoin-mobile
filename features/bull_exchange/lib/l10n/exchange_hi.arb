@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "खाता हटाने का अनुरोध किया गया",
   "deleteAccountSuccessDescription": "आपका खाता हटाने का अनुरोध कर दिया गया है। इसे 5 कार्य दिवसों के भीतर संसाधित किया जाएगा।",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "आपका भुगतान भेजा जाएगा ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "बिटकॉइन वॉलेट चुनें",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"
@@ -650,15 +646,6 @@
   "buyConfirmationTime": "पुष्टि समय",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "आपने {fiatAmount} में {amount} खरीदा",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "लेनदेन तेज़ करें",
   "@buyAccelerateTransaction": {
@@ -1181,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "आदेश विवरण",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1441,11 +1424,8 @@
   "exchangePayinRefusedByExchange": "एक्सचेंज ने यह भुगतान स्वीकार नहीं किया। ऑर्डर नंबर के साथ सहायता से संपर्क करें।",
   "exchangePayinOrderEnded": "आपका भुगतान भेजे जाने से पहले यह ऑर्डर समाप्त हो गया। कुछ नहीं भेजा गया।",
   "exchangePayinDepositRefused": "इस ऑर्डर का भुगतान इस वॉलेट से नहीं किया जा सकता। कुछ नहीं भेजा गया।",
-  "exchangePayinReceived": "एक्सचेंज को आपका भुगतान मिल गया",
   "exchangePayinCoinsUnavailable": "आपके वॉलेट की मुद्राएं लोड नहीं हो सकीं। फिर से कोशिश करें।",
   "buyPayoutAddressUnavailable": "इस वॉलेट से रिसीव पता नहीं मिल सका। इसे फिर से चुनें या कोई दूसरा वॉलेट चुनें।",
-  "buyPayoutFailed": "एक्सचेंज यह भुगतान पूरा नहीं कर सका। ऑर्डर विवरण खोलें या सहायता से संपर्क करें।",
-  "buyPayoutStillPending": "आपका भुगतान अभी रास्ते में है। आप इसे ऑर्डर विवरण में देख सकते हैं।",
   "limitOrdersOverBalanceWarning": "यह आपके उपलब्ध बैलेंस से अधिक है। ऑर्डर पूरा होने पर उस समय बैलेंस में जितना होगा, उतने से खरीदा जाएगा।",
   "autoBuyAlreadyActive": "आपके खाते पर स्वचालित खरीद पहले से सक्रिय है।",
   "recipientsValidationEmailInvalid": "एक मान्य ईमेल पता दर्ज करें",

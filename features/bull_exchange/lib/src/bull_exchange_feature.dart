@@ -38,6 +38,7 @@ import 'limit_orders/limit_order_creation_route.dart';
 import 'limit_orders/limit_orders_management.dart';
 import 'pay/mount_pay.dart';
 import 'payin/exchange_payin_host.dart';
+import 'payin/open_order_details.dart';
 import 'sell/mount_sell.dart';
 import 'settings/ui/exchange_settings_router.dart';
 import 'support_chat/exchange_support_chat_navigation.dart';
@@ -166,10 +167,7 @@ final class BullExchangeFeature {
               payoutField: exchangePurchasePayoutField,
               bitcoinAsset: purchases.bitcoinAsset,
               onClose: purchases.onClose,
-              openOrder: (context, id) => TransactionsNavigation.openDetails(
-                context,
-                TransactionDetailsTarget.order(id),
-              ),
+              openOrder: openOrderDetails,
             ),
       payins: payins,
       auth: exchangeAuthHost(exchange),

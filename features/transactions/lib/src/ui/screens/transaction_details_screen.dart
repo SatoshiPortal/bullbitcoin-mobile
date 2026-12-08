@@ -34,6 +34,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
+        bullDateLocale,
         BullErrorState,
         BullFadingLinearProgress,
         BullPaymentDirection,
@@ -189,6 +190,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           detailsState,
           context.loc,
           settlement: statusState.settlement,
+          dateLocale: bullDateLocale(context),
         ) ??
         (waiting
             ? TransactionPaymentAnimation(

@@ -103,10 +103,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "Излъчване на транзакцията.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "globalDefaultBitcoinWalletLabel": "Безопасен Биткойн",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -292,10 +288,6 @@
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
   },
-  "sendSwapInProgressBitcoin": "Обменът е в ход. Биткойн транзакциите могат да отнемат известно време за потвърждение. Можете да се върнете у дома и да изчакате.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "Транзакцията е успешно подписана с Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -352,10 +344,6 @@
   "@sendSwapRefundCompleted": {
     "description": "Title when refund has completed"
   },
-  "sendSending": "Изпращане",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "sendErrorConfirmationFailed": "Потвърждението се провали",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
@@ -391,10 +379,6 @@
   "sendErrorBuildFailed": "Това плащане не можа да бъде подготвено. Моля, опитайте отново.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "sendSwapInProgressInvoice": "Обменът е в ход. Инвойсът ще бъде платен след няколко секунди.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
   },
   "sendScanBitcoinQRCode": "Сканирайте QR код за Bitcoin или Lightning, за да платите с биткойн.",
   "@sendScanBitcoinQRCode": {
@@ -436,7 +420,6 @@
     }
   },
   "sendSelfTransfer": "Прехвърляне към себе си",
-  "sendCoordinatingPayjoinTransaction": "Координиране на Payjoin транзакция.",
   "sendErrorInvoiceExpired": "Тази фактура е изтекла. Помолете получателя за нова фактура.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Помислете за захранване на Instant Payments за по-малки плащания.",
   "addressViewBalance": "Баланс",

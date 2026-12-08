@@ -135,10 +135,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "การทําธุรกรรม.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "รับจํานวนเงิน",
   "swapInsufficientFunds": "เงินทุนไม่เพียงพอ",
   "@swapReceiveExactAmountLabel": {
@@ -2176,10 +2172,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "บันทึกในความคืบหน้า การทําธุรกรรม Bitcoin สามารถฝากเงินได้ คุณสามารถคืนบ้านและรอ.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "ระบุที่อยู่บน Ledger",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2977,10 +2969,6 @@
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
   },
-  "sendSending": "ส่ง",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "backupButton": "การสํารองข้อมูล",
   "@backupButton": {
     "description": "Button label to start backup process"
@@ -3747,10 +3735,6 @@
       }
     }
   },
-  "sendSwapInProgressInvoice": "บันทึกในความคืบหน้า ใบแจ้งหนี้จะชําระเงินในไม่กี่วินาที.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "backupWalletSavingToDeviceTitle": "ประหยัดพลังงานของคุณ.",
   "@backupWalletSavingToDeviceTitle": {
     "description": "Loading screen title when saving to custom location"
@@ -4240,7 +4224,6 @@
   "deleteLogsTitle": "ลบบันทึก",
   "logsDeletedMessage": "ลบบันทึกแล้ว",
   "sendSelfTransfer": "โอนให้ตัวเอง",
-  "sendCoordinatingPayjoinTransaction": "กำลังประสานงานธุรกรรม Payjoin",
   "sendErrorInvoiceExpired": "ใบแจ้งหนี้นี้หมดอายุแล้ว กรุณาขอใบแจ้งหนี้ใหม่จากผู้รับ",
   "sendErrorAmountBelowSwapLimitsBitcoin": "ลองพิจารณาเติมเงินเข้า Instant Payments เพื่อทำการชำระเงินจำนวนน้อยลง",
   "broadcastSignedTxNfcButton": "NFC",

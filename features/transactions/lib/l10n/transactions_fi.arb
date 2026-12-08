@@ -225,6 +225,8 @@
   "transactionLabelLimitReached": "Voit lisätä enintään 10 tunnistetta.",
   "copiedToClipboard": "Kopioitu leikepöydälle",
   "transactionListExchangeOrdersUnavailable": "Pörssin toimeksiantoja ei voitu ladata.",
+  "transactionBuyPayoutScheduledAt": "Maksusi lähetetään {time}",
+  "transactionBuyPayoutScheduledOn": "Maksusi lähetetään {date}",
   "paymentTitleBuy": "Osto",
   "paymentTitleSell": "Myynti",
   "paymentTitlePay": "Maksu"

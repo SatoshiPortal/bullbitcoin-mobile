@@ -1,20 +1,22 @@
-import 'package:flutter/widgets.dart';
+import 'package:bull_ui/bull_ui.dart' show PaymentAnimationPalette;
+import 'package:material_ui/material_ui.dart';
 
-/// Opens the order's transaction details once, after the first frame, so a
-/// finished exchange payment lands on the app's Status | Details bar instead
-/// of stopping on a success page of its own. Payout-watch updates rebuild the
-/// page without re-running this.
+/// Replaces a finished exchange payment's flow with the order's transaction
+/// details once, after the first frame: the details own the payment status
+/// behind the app's Status | Details bar, so the flow never stops on a success
+/// page of its own, and back from the details leaves to where the flow was
+/// opened from. The page shows only the OLED black of the status view until
+/// the details cover it; payout-watch updates rebuild it without re-running
+/// the handoff.
 class ExchangeDoneHandoff extends StatefulWidget {
   const ExchangeDoneHandoff({
     super.key,
     required this.orderId,
     required this.openOrder,
-    required this.child,
   });
 
   final String orderId;
   final void Function(BuildContext context, String orderId) openOrder;
-  final Widget child;
 
   @override
   State<ExchangeDoneHandoff> createState() => _ExchangeDoneHandoffState();
@@ -30,5 +32,12 @@ class _ExchangeDoneHandoffState extends State<ExchangeDoneHandoff> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    // The status view that replaces this page is black in both themes: a
+    // themed frame here would flash light before it.
+    final palette =
+        Theme.of(context).extension<PaymentAnimationPalette>() ??
+        PaymentAnimationPalette.standard;
+    return Scaffold(backgroundColor: palette.background);
+  }
 }

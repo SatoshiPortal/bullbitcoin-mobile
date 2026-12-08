@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "계정 삭제 요청됨",
   "deleteAccountSuccessDescription": "계정 삭제 요청이 접수되었습니다. 5 영업일 이내에 처리됩니다.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "당신의 지불금은 보내질 것입니다 ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "비트코인 지갑 선택",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"
@@ -650,15 +646,6 @@
   "buyConfirmationTime": "확인 시간",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "{fiatAmount}으로 {amount}을 구매했습니다",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "계정 만들기",
   "@buyAccelerateTransaction": {
@@ -1181,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "주문 세부 사항",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "액체 네트워크",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1438,11 +1421,8 @@
   "exchangePayinRefusedByExchange": "거래소가 이 결제를 받지 않았습니다. 주문 번호와 함께 고객 지원에 문의하세요.",
   "exchangePayinOrderEnded": "결제를 보내기 전에 이 주문이 종료되었습니다. 아무것도 전송되지 않았습니다.",
   "exchangePayinDepositRefused": "이 주문은 이 지갑으로 결제할 수 없습니다. 아무것도 전송되지 않았습니다.",
-  "exchangePayinReceived": "거래소가 결제를 받았습니다",
   "exchangePayinCoinsUnavailable": "지갑의 코인을 불러오지 못했습니다. 다시 시도하세요.",
   "buyPayoutAddressUnavailable": "이 지갑에서 수신 주소를 가져오지 못했습니다. 다시 선택하거나 다른 지갑을 선택하세요.",
-  "buyPayoutFailed": "거래소가 이 지급을 완료하지 못했습니다. 주문 상세를 열거나 고객지원에 문의하세요.",
-  "buyPayoutStillPending": "지급이 아직 진행 중입니다. 주문 상세에서 확인할 수 있습니다.",
   "limitOrdersOverBalanceWarning": "사용 가능한 잔액보다 많습니다. 주문이 체결될 때 그 시점의 잔액으로 매수합니다.",
   "autoBuyAlreadyActive": "자동 매수가 이미 계정에서 활성화되어 있습니다.",
   "recipientsValidationEmailInvalid": "올바른 이메일 주소를 입력하세요",

@@ -224,6 +224,7 @@
   "transactionLabelLimitReached": "Ви можете мати щонайбільше 10 міток.",
   "copiedToClipboard": "Скопійовано в буфер обміну",
   "transactionListExchangeOrdersUnavailable": "Не вдалося завантажити ордери біржі.",
+  "transactionBuyPayoutScheduledAt": "Ваша виплата буде відправлена о {time}",
   "paymentTitleBuy": "Купити",
   "paymentTitleSell": "Продати",
   "paymentTitlePay": "Оплата"

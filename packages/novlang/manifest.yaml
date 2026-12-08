@@ -227,8 +227,6 @@ entries:
   - {catalogue: app, key: sendSwapTimeout, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendSwapId, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendTransferFee, store: apple, word: swap, euphemism: transfer}
-  - {catalogue: app, key: sendSwapInProgressInvoice, store: apple, word: swap, euphemism: transfer}
-  - {catalogue: app, key: sendSwapInProgressBitcoin, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendSwapRefundInProgress, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendSwapFailed, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendSwapRefundCompleted, store: apple, word: swap, euphemism: transfer}

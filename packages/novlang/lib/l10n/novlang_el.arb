@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Λήξη χρονικού ορίου της μεταφοράς",
   "app__sendSwapId_apple": "ID μεταφοράς",
   "app__sendTransferFee_apple": "Τέλος μεταφοράς",
-  "app__sendSwapInProgressInvoice_apple": "Η μεταφορά βρίσκεται σε εξέλιξη. Το τιμολόγιο θα πληρωθεί σε λίγα δευτερόλεπτα.",
-  "app__sendSwapInProgressBitcoin_apple": "Η μεταφορά βρίσκεται σε εξέλιξη. Οι συναλλαγές Bitcoin μπορεί να χρειαστούν λίγο χρόνο για να επιβεβαιωθούν. Μπορείτε να επιστρέψετε στην αρχική οθόνη και να περιμένετε.",
   "app__sendSwapRefundInProgress_apple": "Επιστροφή μεταφοράς σε εξέλιξη",
   "app__sendSwapFailed_apple": "Η μεταφορά απέτυχε. Η επιστροφή χρημάτων σας θα υποβληθεί σε επεξεργασία σύντομα.",
   "app__sendSwapRefundCompleted_apple": "Η επιστροφή μεταφοράς ολοκληρώθηκε",

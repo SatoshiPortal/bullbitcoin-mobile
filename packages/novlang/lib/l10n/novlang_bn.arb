@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "ট্রান্সফারের সময় শেষ হয়েছে",
   "app__sendSwapId_apple": "ট্রান্সফার ID",
   "app__sendTransferFee_apple": "ট্রান্সফার ফি",
-  "app__sendSwapInProgressInvoice_apple": "ট্রান্সফার প্রক্রিয়াধীন। ইনভয়েসটি কয়েক সেকেন্ডের মধ্যে পরিশোধ করা হবে।",
-  "app__sendSwapInProgressBitcoin_apple": "ট্রান্সফার প্রক্রিয়াধীন। Bitcoin ট্রানজেকশন নিশ্চিত হতে কিছু সময় লাগতে পারে। আপনি হোমে ফিরে অপেক্ষা করতে পারেন।",
   "app__sendSwapRefundInProgress_apple": "ট্রান্সফার রিফান্ড প্রক্রিয়াধীন",
   "app__sendSwapFailed_apple": "ট্রান্সফার ব্যর্থ হয়েছে। আপনার রিফান্ড শীঘ্রই প্রক্রিয়া করা হবে।",
   "app__sendSwapRefundCompleted_apple": "ট্রান্সফার রিফান্ড সম্পন্ন",

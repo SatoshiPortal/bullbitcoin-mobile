@@ -561,7 +561,6 @@
   "deleteAccountSuccessTitle": "Eliminazione dell'account richiesta",
   "deleteAccountSuccessDescription": "La richiesta di eliminazione del tuo account è stata inviata. Verrà elaborata entro 5 giorni lavorativi.",
   "deleteAccountSuccessClose": "Chiudi",
-  "buyPayoutWillBeSentIn": "Il pagamento verrà inviato tra ",
   "dcaChooseWalletTitle": "Scegli il portafoglio Bitcoin",
   "buyConfirmExternalWallet": "Portafoglio Bitcoin esterno",
   "buyConfirmExpressWithdrawal": "Conferma l'invio rapido",
@@ -592,14 +591,6 @@
   "buyInputContinue": "Continua",
   "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
   "buyConfirmationTime": "Tempi di conferma",
-  "buyYouBought": "Hai comprato {amount} con {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Accelera la transazione",
   "buyMax": "Max",
   "buyInputTitle": "Acquista Bitcoin",
@@ -693,9 +684,6 @@
     "description": "Generic retry button label"
   },
   "limitOrdersLightningAddressHint": "tu@dominio.com",
-  "payjoinBuyRegularSend": "Bitcoin inviati al tuo portafoglio con un invio normale",
-  "payjoinInProgress": "Payjoin in corso",
-  "payjoinSucceeded": "Payjoin riuscito",
   "payjoinUseToggle": "Usa Payjoin",
   "buyQuoteExpiredError": "Questo prezzo è scaduto. Ne stiamo caricando uno nuovo: controllalo prima di confermare.",
   "exchangeQuoteUnavailableError": "Non siamo riusciti a ottenere un prezzo aggiornato. Riprova, oppure torna indietro e crea un nuovo ordine.",
@@ -761,7 +749,6 @@
   "sellSelectCoinsManually": "Seleziona le monete manualmente",
   "payNotAvailable": "N/A",
   "payFastest": "Più veloce",
-  "payOrderDetails": "Dettagli dell'ordine",
   "sellLiquidNetwork": "Rete Liquid",
   "payAdvancedOptions": "Opzioni avanzate",
   "sellOrderNumber": "Numero d'ordine",
@@ -776,15 +763,10 @@
   "copiedToClipboard": "Copiato negli appunti",
   "sellPayoutBalance": "Aggiungi al saldo del mio account",
   "sellPayoutTitle": "Seleziona destinatario",
-  "payjoinViaPayjoin": "con Payjoin",
-  "payjoinViaRegularSend": "con invio normale",
   "sellDepositAddress": "Indirizzo di deposito",
-  "sellYouSold": "Hai venduto {amount} per {fiatAmount}",
   "exchangePaymentSentLeave": "Esci",
   "exchangePaymentSentRefreshingOrder": "Pagamento inviato, aggiornamento dell'ordine in corso…",
   "payDepositAddress": "Indirizzo di deposito",
-  "payPaymentInProgressDescriptionDetails": "Il pagamento di {fiatAmount} a {recipient} verrà inviato quando la tua transazione avrà ricevuto 1 conferma on-chain.",
-  "payPaymentPayinConfirmedDescriptionDetails": "La tua transazione è confermata. Il pagamento di {fiatAmount} a {recipient} è in elaborazione.",
   "payErrorFeesUnavailable": "Impossibile caricare le commissioni di rete. Controlla la connessione e riprova.",
   "broadcastSignedTxErrorOutcomeUnknown": "Non è stato possibile confermare che la transazione sia stata trasmessa. Controlla un block explorer prima di riprovare.",
   "sendSelectedUtxosInsufficient": "Gli UTXO selezionate non coprono l'importo richiesto",
@@ -958,11 +940,8 @@
   "exchangePayinRefusedByExchange": "L'exchange non ha accettato questo pagamento. Contatta l'assistenza indicando il numero d'ordine.",
   "exchangePayinOrderEnded": "Questo ordine è terminato prima dell'invio del pagamento. Non è stato inviato nulla.",
   "exchangePayinDepositRefused": "Questo ordine non può essere pagato da questo portafoglio. Non è stato inviato nulla.",
-  "exchangePayinReceived": "L'exchange ha ricevuto il tuo pagamento",
   "exchangePayinCoinsUnavailable": "Non è stato possibile caricare le monete del tuo portafoglio. Riprova.",
   "buyPayoutAddressUnavailable": "Impossibile ottenere un indirizzo di ricezione da questo portafoglio. Selezionalo di nuovo o scegline un altro.",
-  "buyPayoutFailed": "L'exchange non è riuscito a completare questo pagamento. Apri i dettagli dell'ordine o contatta l'assistenza.",
-  "buyPayoutStillPending": "Il tuo pagamento è ancora in arrivo. Puoi seguirlo nei dettagli dell'ordine.",
   "limitOrdersOverBalanceWarning": "È più del tuo saldo disponibile. Quando l'ordine viene eseguito, acquista con ciò che c'è in quel momento sul tuo saldo.",
   "autoBuyAlreadyActive": "L'Acquisto Automatico è già attivo sul tuo account.",
   "recipientsValidationEmailInvalid": "Inserisci un indirizzo email valido",

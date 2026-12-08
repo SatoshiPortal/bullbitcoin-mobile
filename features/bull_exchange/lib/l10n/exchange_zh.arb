@@ -559,7 +559,6 @@
   "deleteAccountSuccessTitle": "账户删除请求已提交",
   "deleteAccountSuccessDescription": "您的账户删除请求已提交，将在 5 个工作日内处理完成。",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "您的付款将在 ",
   "dcaChooseWalletTitle": "选择比特币钱包",
   "buyConfirmExternalWallet": "外部比特币钱包",
   "buyConfirmExpressWithdrawal": "2. 确认明示退出",
@@ -590,14 +589,6 @@
   "buyInputContinue": "继续",
   "dcaWalletTypeBitcoin": "图瓦卢",
   "buyConfirmationTime": "认可时间",
-  "buyYouBought": "您用 {fiatAmount} 购买了 {amount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "加速交易",
   "buyMax": "Max",
   "buyInputTitle": "采购",
@@ -752,7 +743,6 @@
   "sellSelectCoinsManually": "手工选编",
   "payNotAvailable": "N/A",
   "payFastest": "快速",
-  "payOrderDetails": "命令细节",
   "sellLiquidNetwork": "流动网络",
   "payAdvancedOptions": "A. 先进选择",
   "sellOrderNumber": "命令号数",
@@ -933,11 +923,8 @@
   "exchangePayinRefusedByExchange": "交易平台未接受此付款。请携带订单号联系客服。",
   "exchangePayinOrderEnded": "此订单在您的付款发送前已结束。未发送任何内容。",
   "exchangePayinDepositRefused": "此订单无法使用此钱包支付。未发送任何内容。",
-  "exchangePayinReceived": "交易平台已收到您的付款",
   "exchangePayinCoinsUnavailable": "无法加载您钱包中的币。请重试。",
   "buyPayoutAddressUnavailable": "无法从此钱包获取收款地址。请重新选择，或选择其他钱包。",
-  "buyPayoutFailed": "交易所无法完成这笔付款。请打开订单详情或联系客服。",
-  "buyPayoutStillPending": "你的付款仍在途中。你可以在订单详情中查看进度。",
   "limitOrdersOverBalanceWarning": "这超过了你的可用余额。订单执行时，将使用届时余额中的资金买入。",
   "autoBuyAlreadyActive": "你的账户已开启自动买入。",
   "recipientsValidationEmailInvalid": "请输入有效的电子邮箱地址",

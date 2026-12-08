@@ -143,10 +143,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "Διατυπώνοντας τη συναλλαγή.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "globalDefaultBitcoinWalletLabel": "Secure Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -344,10 +340,6 @@
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
   },
-  "sendSwapInProgressBitcoin": "Η ανταλλαγή βρίσκεται σε εξέλιξη. Οι συναλλαγές Bitcoin μπορούν να πάρουν λίγο χρόνο για να επιβεβαιώσουν. Μπορείτε να επιστρέψετε στο σπίτι και να περιμένετε.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "Η συναλλαγή υπέγραψε με επιτυχία με τον Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -412,10 +404,6 @@
   "@sendSwapRefundCompleted": {
     "description": "Title when refund has completed"
   },
-  "sendSending": "Αποστολή",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "sendErrorConfirmationFailed": "Επιβεβαίωση",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
@@ -455,10 +443,6 @@
   "sendErrorBuildFailed": "Αυτή η πληρωμή δεν μπόρεσε να προετοιμαστεί. Δοκιμάστε ξανά.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "sendSwapInProgressInvoice": "Η ανταλλαγή βρίσκεται σε εξέλιξη. Το τιμολόγιο θα πληρωθεί σε λίγα δευτερόλεπτα.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
   },
   "sendScanBitcoinQRCode": "Βάλτε οποιονδήποτε κωδικό Bitcoin ή Lightning QR για να πληρώσει με bitcoin.",
   "@sendScanBitcoinQRCode": {
@@ -503,7 +487,6 @@
     }
   },
   "sendSelfTransfer": "Αυτομεταφορά",
-  "sendCoordinatingPayjoinTransaction": "Συντονισμός συναλλαγής Payjoin.",
   "sendErrorInvoiceExpired": "Αυτό το invoice έχει λήξει. Ζητήστε ένα νέο invoice από τον παραλήπτη.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Σκεφτείτε να χρηματοδοτήσετε το Instant Payments για να κάνετε μικρότερες πληρωμές.",
   "sendErrorInsufficientBalanceFrozenHint": "Δεν υπάρχει αρκετό διαθέσιμο υπόλοιπο — {amount} είναι παγωμένα. Ξεπαγώστε νομίσματα στη Διαχείριση νομισμάτων για να τα χρησιμοποιήσετε.",

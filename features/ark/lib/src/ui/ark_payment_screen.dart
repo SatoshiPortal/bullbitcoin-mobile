@@ -143,7 +143,8 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     }
   }
 
-  /// Like the app's other completed flows.
+  /// The payment's page with payment animations off; with them on, the scene
+  /// and the Details view of its Status | Details bar own the outcome.
   Widget _success(ArkAccountId account, ArkOperation operation) {
     final l10n = context.loc;
     final completed =
@@ -517,12 +518,6 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
         ArkOperationStatus.conflicted => BullPaymentPhase.failed,
         _ => BullPaymentPhase.sending,
       };
-      void dismiss() {
-        if (_owns(owner, account) && _transitionId == transitionId) {
-          setState(() => _showTransition = false);
-        }
-      }
-
       final progress = arkPaymentProgress(
         operation?.status,
         steps: [l10n.operationPending, l10n.operationCompleted],
@@ -546,8 +541,11 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
                   widget.displayData?.price,
                   approximate: true,
                 ),
-          onBackdropTap: dismiss,
-          onDone: dismiss,
+          // The scene holds its final pose: it never gives way to a success
+          // page of its own, and the user leaves from it (or from the
+          // Details view) when done.
+          onBackdropTap: _home,
+          onDone: () {},
         ),
         operation,
       );

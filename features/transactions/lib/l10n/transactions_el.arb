@@ -728,6 +728,7 @@
   "transactionLabelLimitReached": "Μπορείτε να έχετε έως 10 ετικέτες.",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "transactionListExchangeOrdersUnavailable": "Δεν ήταν δυνατή η φόρτωση των εντολών του ανταλλακτηρίου.",
+  "transactionBuyPayoutScheduledAt": "Η πληρωμή σας θα σταλεί στις {time}",
   "paymentTitleSell": "Πώληση",
   "paymentTitlePay": "Πληρωμή"
 }

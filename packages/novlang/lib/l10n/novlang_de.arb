@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Zeitüberschreitung beim Transfer",
   "app__sendSwapId_apple": "Transfer-ID",
   "app__sendTransferFee_apple": "Transfergebühr",
-  "app__sendSwapInProgressInvoice_apple": "Der Transfer läuft. Die Invoice wird in wenigen Sekunden bezahlt.",
-  "app__sendSwapInProgressBitcoin_apple": "Der Transfer läuft. Bitcoin-Transaktionen können eine Weile zur Bestätigung benötigen. Sie können zum Startbildschirm zurückkehren und warten.",
   "app__sendSwapRefundInProgress_apple": "Transfer-Rückerstattung läuft",
   "app__sendSwapFailed_apple": "Der Transfer ist fehlgeschlagen. Ihre Rückerstattung wird in Kürze bearbeitet.",
   "app__sendSwapRefundCompleted_apple": "Transfer-Rückerstattung abgeschlossen",

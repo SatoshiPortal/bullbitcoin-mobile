@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Tiempo de espera de la transferencia agotado",
   "app__sendSwapId_apple": "ID de transferencia",
   "app__sendTransferFee_apple": "Comisión de transferencia",
-  "app__sendSwapInProgressInvoice_apple": "La transferencia está en curso. La factura se pagará en unos segundos.",
-  "app__sendSwapInProgressBitcoin_apple": "La transferencia está en curso. Las transacciones de Bitcoin pueden tardar en confirmarse. Puede volver al inicio y esperar.",
   "app__sendSwapRefundInProgress_apple": "Reembolso de transferencia en curso",
   "app__sendSwapFailed_apple": "La transferencia falló. Su reembolso se procesará en breve.",
   "app__sendSwapRefundCompleted_apple": "Reembolso de transferencia completado",

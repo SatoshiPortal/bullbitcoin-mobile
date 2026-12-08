@@ -143,10 +143,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "การทําธุรกรรม.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "globalDefaultBitcoinWalletLabel": "รักษาความปลอดภัย Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -344,10 +340,6 @@
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
   },
-  "sendSwapInProgressBitcoin": "บันทึกในความคืบหน้า การทําธุรกรรม Bitcoin สามารถฝากเงินได้ คุณสามารถคืนบ้านและรอ.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "การทําธุรกรรมที่ประสบความสําเร็จกับ Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -412,10 +404,6 @@
   "@sendSwapRefundCompleted": {
     "description": "Title when refund has completed"
   },
-  "sendSending": "ส่ง",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "sendErrorConfirmationFailed": "การยืนยัน",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
@@ -455,10 +443,6 @@
   "sendErrorBuildFailed": "ไม่สามารถเตรียมการชำระเงินนี้ได้ โปรดลองอีกครั้ง",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "sendSwapInProgressInvoice": "บันทึกในความคืบหน้า ใบแจ้งหนี้จะชําระเงินในไม่กี่วินาที.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
   },
   "sendScanBitcoinQRCode": "การสแกน Bitcoin หรือ QR.",
   "@sendScanBitcoinQRCode": {
@@ -503,7 +487,6 @@
     }
   },
   "sendSelfTransfer": "โอนให้ตัวเอง",
-  "sendCoordinatingPayjoinTransaction": "กำลังประสานงานธุรกรรม Payjoin",
   "sendErrorInvoiceExpired": "ใบแจ้งหนี้นี้หมดอายุแล้ว กรุณาขอใบแจ้งหนี้ใหม่จากผู้รับ",
   "sendErrorAmountBelowSwapLimitsBitcoin": "ลองพิจารณาเติมเงินเข้า Instant Payments เพื่อทำการชำระเงินจำนวนน้อยลง",
   "sendErrorInsufficientBalanceFrozenHint": "ยอดคงเหลือที่ใช้ได้ไม่เพียงพอ — {amount} ถูกแช่แข็งไว้ ปลดการแช่แข็งเหรียญใน \"จัดการเหรียญ\" เพื่อใช้งาน",

@@ -8,7 +8,6 @@ import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow_bloc.dart';
 import 'package:bull_exchange/src/pay/ui/screens/pay_amount_page.dart';
-import 'package:bull_exchange/src/pay/ui/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
@@ -22,8 +21,6 @@ import 'package:bull_exchange/src/sell/ui/sell_flow_shell.dart'
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullScrollableColumn, BullSuccessScreen, Gap;
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -450,45 +447,12 @@ List<Page<void>> payPagesFor(
         ),
       },
     ],
-    PayDone(receipt: null, :final order) => [
+    PayDone(:final order) => [
       page(
         _endKey,
         Builder(
-          builder: (context) => ExchangeDoneHandoff(
-            orderId: order.orderId,
-            openOrder: openOrder,
-            child: BullSuccessScreen(
-              title: context.loc.payTitle,
-              headline: context.loc.exchangePayinReceived,
-              onClose: () => onEvent(const PayDonePressed()),
-              message: payinDoneMessage(
-                context,
-                order,
-                balanceNote: order is FiatPaymentOrder
-                    ? (order.isPayinCompleted
-                          ? context
-                                .loc
-                                .payPaymentPayinConfirmedDescriptionDetails
-                          : context.loc.payPaymentInProgressDescriptionDetails)(
-                        order.payoutAmountToDisplay,
-                        order.recipientToDisplay ?? context.loc.payNotAvailable,
-                      )
-                    : null,
-              ),
-            ),
-          ),
-        ),
-      ),
-    ],
-    final PayDone done => [
-      page(
-        _endKey,
-        Builder(
-          builder: (context) => ExchangeDoneHandoff(
-            orderId: done.order.orderId,
-            openOrder: openOrder,
-            child: _ReceiptPage(done: done, onEvent: onEvent),
-          ),
+          builder: (context) =>
+              ExchangeDoneHandoff(orderId: order.orderId, openOrder: openOrder),
         ),
       ),
     ],
@@ -506,69 +470,4 @@ List<Page<void>> payPagesFor(
     ],
     PayClosed() => [status(_endKey)],
   };
-}
-
-/// A SINPE payment's receipt, updated by the bounded receipt watch; a watch
-/// that timed out or could not read offers Check again.
-class _ReceiptPage extends StatelessWidget {
-  const _ReceiptPage({required this.done, required this.onEvent});
-
-  final PayDone done;
-  final void Function(PayFlowEvent event) onEvent;
-
-  @override
-  Widget build(BuildContext context) {
-    final latest = done.latest;
-    final stalled = switch (done.receipt) {
-      WatchUnreadable() || WatchTimedOut() => true,
-      null ||
-      WatchWatching() ||
-      WatchPaused() ||
-      WatchDone() ||
-      WatchReceipt() ||
-      WatchFailed() ||
-      WatchSessionEnded() ||
-      WatchLeft() => false,
-    };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.payOrderDetails),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            tooltip: context.loc.closeDialogButton,
-            icon: const Icon(Icons.close),
-            onPressed: () => onEvent(const PayDonePressed()),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: BullScrollableColumn(
-          children: [
-            if (latest is FiatPaymentOrder)
-              SinpeReceiptCard(
-                order: latest,
-                // "Sent" only once the payout completed, as before C5a.
-                showSuccessAnimation:
-                    latest.payoutStatus == OrderPayoutStatus.completed,
-              ),
-            const Gap(24),
-            const Spacer(),
-            if (stalled) ...[
-              BullButton.secondary(
-                label: context.loc.exchangeStepCheckAgain,
-                onPressed: () => onEvent(const PayRetryPressed()),
-              ),
-              const Gap(8),
-            ],
-            BullButton.primary(
-              label: context.loc.payDone,
-              onPressed: () => onEvent(const PayDonePressed()),
-            ),
-            const Gap(24),
-          ],
-        ),
-      ),
-    );
-  }
 }

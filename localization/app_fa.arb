@@ -355,10 +355,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "معامله را پخش کنید.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "دریافت مقدار دقیق",
   "swapInsufficientFunds": "وجوه ناکافی",
   "@swapReceiveExactAmountLabel": {
@@ -2044,10 +2040,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "مبادله در حال پیشرفت است. معاملات بیت کوین می تواند مدتی طول بکشد تا تایید شود. می توانید به خانه برگردید و صبر کنید.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "بررسی آدرس در Ledger",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2679,10 +2671,6 @@
   "sendConfirmSwap": "تایید تغییرات",
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
-  },
-  "sendSending": "ارسال",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
   },
   "backupButton": "پشتیبان گیری",
   "@backupButton": {
@@ -3328,10 +3316,6 @@
         "type": "String"
       }
     }
-  },
-  "sendSwapInProgressInvoice": "مبادله در حال پیشرفت است. این فاکتور در چند ثانیه پرداخت خواهد شد.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
   },
   "backupWalletSavingToDeviceTitle": "پس انداز برای دستگاه شما.",
   "@backupWalletSavingToDeviceTitle": {
@@ -4252,7 +4236,6 @@
   "deleteLogsTitle": "حذف گزارش‌ها",
   "logsDeletedMessage": "گزارش‌ها حذف شدند",
   "sendSelfTransfer": "انتقال به خود",
-  "sendCoordinatingPayjoinTransaction": "در حال هماهنگی یک تراکنش Payjoin.",
   "sendErrorInvoiceExpired": "این invoice منقضی شده است. از گیرنده یک invoice جدید بخواهید.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "برای انجام پرداخت‌های کوچک‌تر، واریز به کیف پول پرداخت فوری را در نظر بگیرید.",
   "broadcastSignedTxNfcButton": "NFC",

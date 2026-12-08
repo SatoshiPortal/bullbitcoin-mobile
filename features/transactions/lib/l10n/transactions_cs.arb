@@ -728,6 +728,7 @@
   "transactionLabelLimitReached": "Můžete mít nejvýše 10 štítků.",
   "copiedToClipboard": "Zkopírováno do schránky",
   "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst.",
+  "transactionBuyPayoutScheduledAt": "Vaše platba bude zaslána v {time}",
   "paymentTitleBuy": "Koupit",
   "paymentTitleSell": "Prodej",
   "paymentTitlePay": "Platba"

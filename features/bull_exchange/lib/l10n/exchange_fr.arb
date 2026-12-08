@@ -590,15 +590,6 @@
   "buySelectWallet": "Sélectionner le portefeuille",
   "buyEnterBitcoinAddress": "Entrez l'adresse Bitcoin",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "buyYouBought": "Vous avez acheté {amount} pour {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "buyPayoutWillBeSentIn": "Votre paiement sera envoyé dans ",
   "buyAccelerateTransaction": "Accélérer la transaction",
   "buyGetConfirmedFaster": "Faites-la confirmer plus rapidement",
   "buyConfirmExpressWithdrawal": "Confirmer le retrait express",
@@ -715,9 +706,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "payjoinInProgress": "Payjoin en cours",
-  "payjoinSucceeded": "Payjoin réussi",
-  "payjoinBuyRegularSend": "Bitcoin envoyé à votre portefeuille par une transaction ordinaire",
   "payjoinUseToggle": "Utiliser Payjoin",
   "exchangeQuoteUnavailableError": "Impossible d'obtenir un nouveau prix. Réessayez, ou revenez en arrière pour créer un nouvel ordre.",
   "buyQuoteExpiredError": "Ce prix a expiré. Un nouveau prix est en cours de chargement ; vérifiez-le avant de confirmer.",
@@ -776,7 +764,6 @@
   "payShowQrCode": "Afficher le code QR",
   "payQrCode": "Code QR",
   "paySinpeEnviado": "SINPE ENVIADO !",
-  "payOrderDetails": "Détails de la commande",
   "paySinpeMonto": "Montant",
   "paySinpeNumeroOrden": "Numéro de commande",
   "paySinpeNumeroComprobante": "Numéro de référence",
@@ -794,8 +781,6 @@
   "viewerTapToCopy": "Appuyez pour copier",
   "invoiceViewerTitle": "Facture",
   "paySinpeReceipt": "Reçu SINPE",
-  "payjoinViaPayjoin": "via Payjoin",
-  "payjoinViaRegularSend": "par une transaction ordinaire",
   "sellDepositAddress": "Adresse de dépôt",
   "payDepositAddress": "Adresse de dépôt",
   "sellErrorFeesUnavailable": "Les frais de réseau n'ont pas pu être chargés. Vérifiez votre connexion et réessayez.",
@@ -944,11 +929,8 @@
   "exchangePayinRefusedByExchange": "La plateforme n’a pas accepté ce paiement. Contactez le support avec le numéro d’ordre.",
   "exchangePayinOrderEnded": "Cet ordre a pris fin avant l’envoi de votre paiement. Rien n’a été envoyé.",
   "exchangePayinDepositRefused": "Cet ordre ne peut pas être payé depuis ce portefeuille. Rien n’a été envoyé.",
-  "exchangePayinReceived": "La plateforme a reçu votre paiement",
   "exchangePayinCoinsUnavailable": "Les pièces de votre portefeuille n'ont pas pu être chargées. Réessayez.",
   "buyPayoutAddressUnavailable": "Impossible d'obtenir une adresse de réception depuis ce portefeuille. Sélectionnez-le à nouveau ou choisissez-en un autre.",
-  "buyPayoutFailed": "La plateforme n'a pas pu finaliser ce paiement. Ouvrez les détails de l'ordre ou contactez le support.",
-  "buyPayoutStillPending": "Votre paiement est toujours en cours d'acheminement. Vous pouvez le suivre dans les détails de l'ordre.",
   "buyStepOrderPlaced": "Ordre passé",
   "buyStepPayoutInProgress": "Paiement en cours",
   "buyStepPayoutBroadcast": "Paiement diffusé",
@@ -966,9 +948,6 @@
   "recipientsErrorFieldsRefused": "Certaines informations n’ont pas été acceptées : {fields}",
   "limitOrderDetailsEstimatedBitcoin": "Quantité estimée de bitcoins",
   "limitOrdersLightningAddressHint": "vous@exemple.com",
-  "sellYouSold": "Vous avez vendu {amount} pour {fiatAmount}",
-  "payPaymentInProgressDescriptionDetails": "Le paiement de {fiatAmount} à {recipient} sera envoyé après la première confirmation de votre transaction sur la chaîne.",
-  "payPaymentPayinConfirmedDescriptionDetails": "Votre transaction est confirmée. Le paiement de {fiatAmount} à {recipient} est en cours de traitement.",
   "exchangePaymentSentRefreshingOrder": "Paiement envoyé, actualisation de votre ordre…",
   "payErrorFeesUnavailable": "Impossible de charger les frais de réseau. Vérifiez votre connexion et réessayez.",
   "limitOrdersYourWalletsTitle": "Vos portefeuilles",

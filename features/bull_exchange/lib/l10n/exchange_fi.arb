@@ -565,15 +565,6 @@
   "buySelectWallet": "Valitse lompakko",
   "buyEnterBitcoinAddress": "Syötä Bitcoin-osoite",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "buyYouBought": "Ostit {amount} hintaan {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "buyPayoutWillBeSentIn": "Maksusi lähetetään ",
   "buyAccelerateTransaction": "Kiihdytä transaktiota",
   "buyGetConfirmedFaster": "Saat vahvistuksen nopeammin",
   "buyConfirmExpressWithdrawal": "Vahvista pikanosto",
@@ -745,7 +736,6 @@
   "payShowQrCode": "Näytä QR-koodi",
   "payQrCode": "QR-koodi",
   "paySinpeEnviado": "SINPE LÄHETETTY!",
-  "payOrderDetails": "Tilaustiedot",
   "paySinpeMonto": "Määrä",
   "paySinpeNumeroOrden": "Tilausnumero",
   "paySinpeNumeroComprobante": "Viitenumero",
@@ -933,11 +923,8 @@
   "exchangePayinRefusedByExchange": "Pörssi ei hyväksynyt tätä maksua. Ota yhteyttä tukeen ja kerro tilausnumero.",
   "exchangePayinOrderEnded": "Tämä tilaus päättyi ennen kuin maksusi lähetettiin. Mitään ei lähetetty.",
   "exchangePayinDepositRefused": "Tätä tilausta ei voi maksaa tästä lompakosta. Mitään ei lähetetty.",
-  "exchangePayinReceived": "Pörssi vastaanotti maksusi",
   "exchangePayinCoinsUnavailable": "Lompakkosi kolikoita ei voitu ladata. Yritä uudelleen.",
   "buyPayoutAddressUnavailable": "Tästä lompakosta ei saatu vastaanotto-osoitetta. Valitse se uudelleen tai valitse toinen lompakko.",
-  "buyPayoutFailed": "Pörssi ei voinut suorittaa tätä maksua loppuun. Avaa tilauksen tiedot tai ota yhteyttä tukeen.",
-  "buyPayoutStillPending": "Maksusi on vielä matkalla. Voit seurata sitä tilauksen tiedoissa.",
   "limitOrdersOverBalanceWarning": "Tämä ylittää käytettävissä olevan saldosi. Kun tilaus toteutuu, se ostaa sillä, mitä saldollasi silloin on.",
   "autoBuyAlreadyActive": "Automaattinen osto on jo käytössä tililläsi.",
   "recipientsValidationEmailInvalid": "Anna kelvollinen sähköpostiosoite",

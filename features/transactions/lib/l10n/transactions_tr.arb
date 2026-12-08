@@ -728,5 +728,7 @@
   "transactionLabelLimitReached": "En fazla 10 etiketiniz olabilir.",
   "copiedToClipboard": "Panoya kopyalandı",
   "transactionListExchangeOrdersUnavailable": "Borsa emirleri yüklenemedi.",
+  "transactionBuyPayoutScheduledAt": "Ödemeniz şu zamanda gönderilecek: {time}",
+  "transactionBuyPayoutScheduledOn": "Ödemeniz şu zamanda gönderilecek: {date}",
   "paymentTitlePay": "Öde"
 }

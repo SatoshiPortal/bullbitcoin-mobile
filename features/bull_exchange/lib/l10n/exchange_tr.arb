@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "Hesap Silme Talep Edildi",
   "deleteAccountSuccessDescription": "Hesap silme talebiniz alındı. 5 iş günü içinde işleme konulacaktır.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "Ödemeniz gönderilir ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "dcaChooseWalletTitle": "Bitcoin Cüzdanı seçin",
   "@dcaChooseWalletTitle": {
     "description": "AppBar title for wallet selection screen"
@@ -650,15 +646,6 @@
   "buyConfirmationTime": "Onay zamanı",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "{fiatAmount} karşılığında {amount} satın aldınız",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "Hız İşlemleri",
   "@buyAccelerateTransaction": {
@@ -1181,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "Sipariş Detayları",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Sıvı Ağ Ağı",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1438,11 +1421,8 @@
   "exchangePayinRefusedByExchange": "Borsa bu ödemeyi kabul etmedi. Emir numarasıyla destekle iletişime geçin.",
   "exchangePayinOrderEnded": "Bu emir, ödemeniz gönderilmeden önce sona erdi. Hiçbir şey gönderilmedi.",
   "exchangePayinDepositRefused": "Bu emir bu cüzdandan ödenemez. Hiçbir şey gönderilmedi.",
-  "exchangePayinReceived": "Borsa ödemenizi aldı",
   "exchangePayinCoinsUnavailable": "Cüzdanınızdaki paralar yüklenemedi. Tekrar deneyin.",
   "buyPayoutAddressUnavailable": "Bu cüzdandan alım adresi alınamadı. Yeniden seçin veya başka bir cüzdan seçin.",
-  "buyPayoutFailed": "Borsa bu ödemeyi tamamlayamadı. Emir ayrıntılarını açın veya destekle iletişime geçin.",
-  "buyPayoutStillPending": "Ödemeniz hâlâ yolda. Emir ayrıntılarından takip edebilirsiniz.",
   "limitOrdersOverBalanceWarning": "Bu, kullanılabilir bakiyenizden fazla. Emir gerçekleştiğinde, o anda bakiyenizde ne varsa onunla alım yapar.",
   "autoBuyAlreadyActive": "Otomatik Alım hesabınızda zaten etkin.",
   "recipientsValidationEmailInvalid": "Geçerli bir e-posta adresi girin",

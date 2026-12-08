@@ -221,6 +221,7 @@
   "transactionLabelLimitReached": "Bạn chỉ có thể có tối đa 10 nhãn.",
   "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
   "transactionListExchangeOrdersUnavailable": "Không thể tải lệnh của sàn giao dịch.",
+  "transactionBuyPayoutScheduledAt": "Khoản chi trả của bạn sẽ được gửi lúc {time}",
   "paymentTitleBuy": "Mua",
   "paymentTitleSell": "Bán",
   "paymentTitlePay": "Thanh toán"

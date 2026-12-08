@@ -13,6 +13,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountSnapshot,
         BullButton,
         BullInputText,
+        BullSuccessScreen,
         BullPaymentTransition,
         BullPaymentDestinationInput,
         BullTopBar,
@@ -216,9 +217,10 @@ void main() {
     expect(find.text('Details'), findsOneWidget);
     expect(find.text('View status'), findsNothing);
     expect(find.text('View details'), findsNothing);
-    await tester.tapAt(const Offset(100, 100));
-    await frame(tester);
-    expect(find.text('Pending'), findsOneWidget);
+    // The scene holds its final pose: it never gives way to the success page.
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    expect(find.byType(BullSuccessScreen), findsNothing);
     expect(find.text('Payment sent'), findsNothing);
     expect(find.widgetWithText(BullButton, 'View details'), findsNothing);
     expect(find.widgetWithText(BullButton, 'Operation details'), findsNothing);
@@ -280,6 +282,39 @@ void main() {
       },
     );
   }
+
+  testWidgets('a completed payment keeps its scene, never a success page', (
+    tester,
+  ) async {
+    final r = PaymentRig();
+    r.client.submitted = Ok(
+      ArkOperation(
+        id: 'payment-1',
+        kind: ArkOperationKind.payment,
+        status: ArkOperationStatus.succeeded,
+        chainSource: Uri.parse('http://localhost:3000'),
+        configGeneration: 1,
+      ),
+    );
+    await tester.pumpWidget(
+      app(
+        ArkPaymentScreen(
+          cubit: r.cubit,
+          initialDestination: destination,
+          onReconcile: () {},
+        ),
+      ),
+    );
+    await r.ready();
+    await frame(tester);
+    action(tester, 'Confirm').onPressed();
+    await frame(tester);
+    // Long past the scene's end: it holds its final pose.
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
+    expect(find.byType(BullSuccessScreen), findsNothing);
+    expect(find.text('Payment sent'), findsNothing);
+  });
 
   testWidgets('the bar opens the payment facts beside its status', (
     tester,

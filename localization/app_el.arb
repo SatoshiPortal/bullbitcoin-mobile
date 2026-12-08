@@ -123,10 +123,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "Διατυπώνοντας τη συναλλαγή.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "Λήψη ακριβούς ποσότητας",
   "swapInsufficientFunds": "Ανεπαρκή κεφάλαια",
   "@swapReceiveExactAmountLabel": {
@@ -1734,10 +1730,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "Η ανταλλαγή βρίσκεται σε εξέλιξη. Οι συναλλαγές Bitcoin μπορούν να πάρουν λίγο χρόνο για να επιβεβαιώσουν. Μπορείτε να επιστρέψετε στο σπίτι και να περιμένετε.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "Verify Address on Ledger",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2330,10 +2322,6 @@
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
   },
-  "sendSending": "Αποστολή",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "backupButton": "Backup",
   "@backupButton": {
     "description": "Button label to start backup process"
@@ -2857,10 +2845,6 @@
   "receiveContinue": "Συνεχίστε να συνεχίζετε",
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
-  },
-  "sendSwapInProgressInvoice": "Η ανταλλαγή βρίσκεται σε εξέλιξη. Το τιμολόγιο θα πληρωθεί σε λίγα δευτερόλεπτα.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
   },
   "transactionFilterSend": "Αποστολή αποστολής",
   "@transactionFilterSend": {
@@ -4232,7 +4216,6 @@
   "deleteLogsTitle": "Διαγραφή αρχείων καταγραφής",
   "logsDeletedMessage": "Τα αρχεία καταγραφής διαγράφηκαν",
   "sendSelfTransfer": "Αυτομεταφορά",
-  "sendCoordinatingPayjoinTransaction": "Συντονισμός συναλλαγής Payjoin.",
   "sendErrorInvoiceExpired": "Αυτό το invoice έχει λήξει. Ζητήστε ένα νέο invoice από τον παραλήπτη.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Σκεφτείτε να χρηματοδοτήσετε το Instant Payments για να κάνετε μικρότερες πληρωμές.",
   "broadcastSignedTxNfcButton": "NFC",

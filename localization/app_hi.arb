@@ -136,10 +136,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "लेनदेन का प्रसारण करना।।",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "सटीक राशि प्राप्त करें",
   "swapInsufficientFunds": "अपर्याप्त धनराशि",
   "@swapReceiveExactAmountLabel": {
@@ -2177,10 +2173,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "स्वैप प्रगति पर है। बिटकॉइन लेनदेन की पुष्टि करने में कुछ समय लग सकता है। आप घर लौट सकते हैं और इंतजार कर सकते हैं।।",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "Ledger पर पता सत्यापित करें",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2978,10 +2970,6 @@
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
   },
-  "sendSending": "भेजना",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "backupButton": "बैकअप",
   "@backupButton": {
     "description": "Button label to start backup process"
@@ -3748,10 +3736,6 @@
       }
     }
   },
-  "sendSwapInProgressInvoice": "स्वैप प्रगति पर है। चालान कुछ सेकंड में भुगतान किया जाएगा।।",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "backupWalletSavingToDeviceTitle": "अपने डिवाइस पर बचत।।",
   "@backupWalletSavingToDeviceTitle": {
     "description": "Loading screen title when saving to custom location"
@@ -4242,10 +4226,6 @@
   "sendSelfTransfer": "स्व-स्थानांतरण",
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
-  },
-  "sendCoordinatingPayjoinTransaction": "Payjoin लेनदेन समन्वयित किया जा रहा है।",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
   },
   "sendErrorAmountBelowSwapLimitsBitcoin": "छोटे भुगतान करने के लिए Instant Payments को फ़ंड करने पर विचार करें।",
   "@sendErrorAmountBelowSwapLimitsBitcoin": {

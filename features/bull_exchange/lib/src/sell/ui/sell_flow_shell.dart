@@ -20,8 +20,7 @@ import 'package:bull_exchange/src/sell/ui/screens/sell_payout_page.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullDetailsTableItem, BullSuccessScreen;
+import 'package:bull_ui/bull_ui.dart' show BullDetailsTableItem;
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -483,26 +482,8 @@ List<Page<void>> sellPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => ExchangeDoneHandoff(
-            orderId: order.orderId,
-            openOrder: openOrder,
-            child: BullSuccessScreen(
-              title: context.loc.sellTitle,
-              headline: context.loc.exchangePayinReceived,
-              onClose: () => onEvent(const SellDonePressed()),
-              amountLine: context.loc.sellYouSold(
-                FormatAmount.btc(order.payinAmount),
-                FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
-              ),
-              message: payinDoneMessage(
-                context,
-                order,
-                balanceNote: order.isBalancePayout
-                    ? context.loc.sellBalanceWillBeCredited
-                    : null,
-              ),
-            ),
-          ),
+          builder: (context) =>
+              ExchangeDoneHandoff(orderId: order.orderId, openOrder: openOrder),
         ),
       ),
     ],

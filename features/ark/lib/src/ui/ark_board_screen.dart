@@ -370,14 +370,6 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
         ArkOperationStatus.conflicted => BullPaymentPhase.failed,
         _ => BullPaymentPhase.sending,
       };
-      void dismiss() {
-        if (mounted &&
-            identical(owner, widget.cubit) &&
-            _transitionId == transitionId) {
-          setState(() => _showTransition = false);
-        }
-      }
-
       final l10n = arkLocalizationsOf(context);
       // An unknown outcome is not evidence of a broadcast.
       final fundingStatus = switch (operation?.status) {
@@ -413,8 +405,11 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
                   widget.displayData?.price,
                   approximate: true,
                 ),
-          onBackdropTap: dismiss,
-          onDone: dismiss,
+          // The scene holds its final pose: it never gives way to a success
+          // page of its own, and the user leaves from it (or from the
+          // Details view) when done.
+          onBackdropTap: widget.onClose ?? () => Navigator.pop(context),
+          onDone: () {},
         ),
         operation,
       );

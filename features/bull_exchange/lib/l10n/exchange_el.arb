@@ -559,10 +559,6 @@
   "deleteAccountSuccessTitle": "Ζητήθηκε Διαγραφή Λογαριασμού",
   "deleteAccountSuccessDescription": "Το αίτημά σας για διαγραφή λογαριασμού έχει υποβληθεί. Θα επεξεργαστεί εντός 5 εργάσιμων ημερών.",
   "deleteAccountSuccessClose": "Close",
-  "buyPayoutWillBeSentIn": "Η πληρωμή σας θα σταλεί ",
-  "@buyPayoutWillBeSentIn": {
-    "description": "Text before countdown timer for payout"
-  },
   "buyConfirmExternalWallet": "Εξωτερικό Bitcoin πορτοφόλι",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"
@@ -633,15 +629,6 @@
   "buyConfirmationTime": "Επιβεβαίωση χρόνου επιβεβαίωσης",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "Αγοράσατε {amount} με {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "Επιτυχημένη συναλλαγή",
   "@buyAccelerateTransaction": {
@@ -1181,10 +1168,6 @@
   "@payFastest": {
     "description": "Display text for fastest fee option"
   },
-  "payOrderDetails": "Λεπτομέρειες παραγγελίας",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -1438,11 +1421,8 @@
   "exchangePayinRefusedByExchange": "Το ανταλλακτήριο δεν αποδέχτηκε αυτή την πληρωμή. Επικοινωνήστε με την υποστήριξη αναφέροντας τον αριθμό εντολής.",
   "exchangePayinOrderEnded": "Αυτή η εντολή έληξε πριν σταλεί η πληρωμή σας. Δεν στάλθηκε τίποτα.",
   "exchangePayinDepositRefused": "Αυτή η εντολή δεν μπορεί να πληρωθεί από αυτό το πορτοφόλι. Δεν στάλθηκε τίποτα.",
-  "exchangePayinReceived": "Το ανταλλακτήριο έλαβε την πληρωμή σας",
   "exchangePayinCoinsUnavailable": "Δεν ήταν δυνατή η φόρτωση των νομισμάτων του πορτοφολιού σας. Δοκιμάστε ξανά.",
   "buyPayoutAddressUnavailable": "Δεν ήταν δυνατή η λήψη διεύθυνσης παραλαβής από αυτό το πορτοφόλι. Επιλέξτε το ξανά ή επιλέξτε άλλο πορτοφόλι.",
-  "buyPayoutFailed": "Το ανταλλακτήριο δεν μπόρεσε να ολοκληρώσει αυτή την πληρωμή. Ανοίξτε τις λεπτομέρειες της εντολής ή επικοινωνήστε με την υποστήριξη.",
-  "buyPayoutStillPending": "Η πληρωμή σας είναι ακόμα καθ' οδόν. Μπορείτε να την παρακολουθήσετε στις λεπτομέρειες της εντολής.",
   "limitOrdersOverBalanceWarning": "Αυτό υπερβαίνει το διαθέσιμο υπόλοιπό σας. Όταν εκτελεστεί η εντολή, αγοράζει με ό,τι υπάρχει τότε στο υπόλοιπό σας.",
   "autoBuyAlreadyActive": "Η αυτόματη αγορά είναι ήδη ενεργή στον λογαριασμό σας.",
   "recipientsValidationEmailInvalid": "Εισαγάγετε μια έγκυρη διεύθυνση email",

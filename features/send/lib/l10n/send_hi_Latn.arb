@@ -327,26 +327,6 @@
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
   },
-  "sendSending": "Bheja Ja Raha Hai",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
-  "sendBroadcastingTransaction": "Transaction broadcast ho rahi hai.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
-  "sendCoordinatingPayjoinTransaction": "Payjoin transaction coordinate ho rahi hai.",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
-  },
-  "sendSwapInProgressInvoice": "Swap chal raha hai. Invoice kuch seconds mein pay ho jayega.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
-  "sendSwapInProgressBitcoin": "Swap chal raha hai. Bitcoin transactions confirm hone mein waqt lagta hai. Aap home par wapas ja ke intezaar kar sakte ho.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendSwapRefundInProgress": "Swap Refund Chal Raha Hai",
   "@sendSwapRefundInProgress": {
     "description": "Title when swap failed and refund is processing"

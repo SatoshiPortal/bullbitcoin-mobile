@@ -213,10 +213,6 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "sendBroadcastingTransaction": "Излъчване на транзакцията.",
-  "@sendBroadcastingTransaction": {
-    "description": "Message shown while broadcasting transaction to network"
-  },
   "swapReceiveExactAmountLabel": "Получете точната сума",
   "swapInsufficientFunds": "Недостатъчни средства",
   "@swapReceiveExactAmountLabel": {
@@ -1831,10 +1827,6 @@
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "sendSwapInProgressBitcoin": "Обменът е в ход. Биткойн транзакциите могат да отнемат известно време за потвърждение. Можете да се върнете у дома и да изчакате.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "receiveVerifyAddressOnLedger": "Потвърдете адреса на Ledger",
   "@receiveVerifyAddressOnLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -2456,10 +2448,6 @@
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
   },
-  "sendSending": "Изпращане",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "backupButton": "Резервно копие",
   "@backupButton": {
     "description": "Button label to start backup process"
@@ -3071,10 +3059,6 @@
       }
     }
   },
-  "sendSwapInProgressInvoice": "Обменът е в ход. Инвойсът ще бъде платен след няколко секунди.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "backupWalletSavingToDeviceTitle": "Запазване на вашето устройство.",
   "@backupWalletSavingToDeviceTitle": {
     "description": "Loading screen title when saving to custom location"
@@ -3531,7 +3515,6 @@
   "deleteLogsTitle": "Изтрий логовете",
   "logsDeletedMessage": "Логовете са изтрити",
   "sendSelfTransfer": "Прехвърляне към себе си",
-  "sendCoordinatingPayjoinTransaction": "Координиране на Payjoin транзакция.",
   "sendErrorInvoiceExpired": "Тази фактура е изтекла. Помолете получателя за нова фактура.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Помислете за захранване на Instant Payments за по-малки плащания.",
   "broadcastSignedTxTitle": "Излъчи транзакция",

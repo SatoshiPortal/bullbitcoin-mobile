@@ -118,10 +118,6 @@
   "sendTransferFeeDescription": "Esta es la comisión total deducida de la cantidad enviada",
   "sendReceiveNetworkFee": "Comisión de red de recepción",
   "sendServerNetworkFees": "Comisiones de red del servidor",
-  "sendSending": "Enviando",
-  "sendBroadcastingTransaction": "Transmitiendo la transacción.",
-  "sendSwapInProgressInvoice": "El intercambio está en curso. La factura se pagará en unos segundos.",
-  "sendSwapInProgressBitcoin": "El intercambio está en curso. Las transacciones de Bitcoin pueden tardar en confirmarse. Puede volver al inicio y esperar.",
   "sendSwapRefundInProgress": "Reembolso de intercambio en curso",
   "sendSwapFailed": "El intercambio falló. Su reembolso se procesará en breve.",
   "sendSwapRefundCompleted": "Reembolso de intercambio completado",
@@ -198,11 +194,9 @@
       }
     }
   },
-  "sendCoordinatingPayjoinTransaction": "Coordinando una transacción Payjoin.",
   "sendErrorInvoiceExpired": "Esta factura ha expirado. Solicite una nueva factura al destinatario.",
   "sendErrorInsufficientBalanceFrozenHint": "Saldo disponible insuficiente — {amount} está congelado. Descongele monedas en Gestionar monedas para usarlo.",
   "sendPayjoinLabel": "Payjoin",
-  "sendPayjoinFallbackCountdown": "Se enviará como pago normal en",
   "sendUnconfidentialLiquidWarning": "Monto público",
   "sendUnconfidentialLiquidWarningDescription": "Esta dirección Liquid no admite transacciones confidenciales. El monto que envíes será visible públicamente en la blockchain.",
   "sendSwapExpiredTitle": "Orden expirada",

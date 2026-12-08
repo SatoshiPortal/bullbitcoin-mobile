@@ -144,8 +144,6 @@
   "app__sendSwapTimeout_apple": "Délai du transfert expiré",
   "app__sendSwapId_apple": "ID de transfert",
   "app__sendTransferFee_apple": "Frais de transfert",
-  "app__sendSwapInProgressInvoice_apple": "Le transfert est en cours. La facture sera payée dans quelques secondes.",
-  "app__sendSwapInProgressBitcoin_apple": "Le transfert est en cours. Les transactions Bitcoin peuvent prendre du temps à confirmer. Vous pouvez retourner à l'accueil et attendre.",
   "app__sendSwapRefundInProgress_apple": "Remboursement de transfert en cours",
   "app__sendSwapFailed_apple": "Le transfert a échoué. Votre remboursement sera traité sous peu.",
   "app__sendSwapRefundCompleted_apple": "Remboursement de transfert terminé",
