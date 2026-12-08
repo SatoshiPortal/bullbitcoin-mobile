@@ -73,13 +73,15 @@ class VaultVerifiedPage extends StatelessWidget {
       );
     }
     final recovered = completion.recovery != null;
-    return RecoverBullSuccessScreen(
+    return RecoverBullStatusScreen(
       title: recovered
           ? context.loc.recoverbullVaultImportedSuccess
           : context.loc.recoverbullTestCompletedTitle,
-      message: recovered ? '' : context.loc.recoverbullTestSuccessDescription,
-      buttonLabel: context.loc.recoverbullGotIt,
-      onPressed: () => recovered
+      description: recovered
+          ? ''
+          : context.loc.recoverbullTestSuccessDescription,
+      buttonText: context.loc.recoverbullGotIt,
+      onTap: () => recovered
           ? (scope.onRecovered ?? scope.onFinished)()
           : scope.onFinished(),
       extras: vaultCompletionNotices(context, completion),
