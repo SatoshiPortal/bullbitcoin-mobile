@@ -479,6 +479,9 @@ class PdkPayjoinDatasource {
     }
   }
 
+  /// The canonical payment request is the sender session's primary key, so a
+  /// rust-payjoin bump that changes `asString()` needs a row migration, not a
+  /// new expectation in `prepared sender request identity`.
   PreparedSenderRequest prepareSenderRequest(String bip21) {
     try {
       final parsedUri = Uri.parse(uri: bip21);
