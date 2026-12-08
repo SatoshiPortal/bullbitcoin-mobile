@@ -1,7 +1,9 @@
 import 'package:meta/meta.dart';
+import 'package:primitives/primitives.dart';
 
 import 'exchange_access.dart';
 import 'exchange_environment.dart';
+import 'exchange_failure.dart';
 
 /// The financial writes that share one gate per account: at most one of them
 /// runs at a time, across every flow.
@@ -39,24 +41,6 @@ final class WriteGateBusy extends WriteGateRefusal {
   int get hashCode => Object.hash(WriteGateBusy, inFlight);
 }
 
-/// What the gate did with a write: ran it and returned its [result], or
-/// refused it.
-sealed class GatedWrite<T> {
-  const GatedWrite();
-}
-
-final class GateAdmitted<T> extends GatedWrite<T> {
-  final T result;
-
-  const GateAdmitted(this.result);
-}
-
-final class GateRefused<T> extends GatedWrite<T> {
-  final WriteGateRefusal refusal;
-
-  const GateRefused(this.refusal);
-}
-
 /// One financial write at a time per account. A second write while one is in
 /// flight is refused, never queued: the flow shows the refusal and the user
 /// decides again.
@@ -73,21 +57,29 @@ final class ExchangeWriteGate {
   FinancialWriteKind? inFlight(ExchangeEnvironment environment) =>
       _inFlight[environment];
 
-  /// Runs [write] for [session]'s account unless the gate is held. An error
-  /// thrown by [write] releases the gate and is rethrown.
-  Future<GatedWrite<T>> run<T>(
+  /// Runs [write] for [session]'s account unless the gate is held; a held
+  /// gate answers [refused] of its refusal instead, in the write's own answer
+  /// type, so a write has one answer. An error thrown by [write] releases the
+  /// gate and is rethrown.
+  Future<A> run<A>(
     ExchangeSession session,
     FinancialWriteKind kind,
-    Future<T> Function() write,
-  ) async {
+    Future<A> Function() write, {
+    required A Function(WriteGateRefusal refusal) refused,
+  }) async {
     final account = session.environment;
     final busy = _inFlight[account];
-    if (busy != null) return GateRefused(WriteGateBusy(busy));
+    if (busy != null) return refused(WriteGateBusy(busy));
     _inFlight[account] = kind;
     try {
-      return GateAdmitted(await write());
+      return await write();
     } finally {
       _inFlight.remove(account);
     }
   }
 }
+
+/// The answer of a `Result` write the gate refused.
+Result<T, ExchangeGatedWriteFailure> refusedWrite<T>(
+  WriteGateRefusal refusal,
+) => Err(ExchangeWriteBusyFailure(refusal));

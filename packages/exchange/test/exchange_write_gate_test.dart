@@ -15,6 +15,9 @@ const _test = ExchangeSession(
   sessionId: 'b',
 );
 
+/// The gate's answer in these tests: the write's value, or the refusal.
+Object _refused(WriteGateRefusal refusal) => refusal;
+
 void main() {
   test('a write runs when the gate is free and releases it', () async {
     final gate = ExchangeWriteGate();
@@ -22,8 +25,9 @@ void main() {
       _main,
       FinancialWriteKind.orderConfirm,
       () async => 'done',
+      refused: _refused,
     );
-    expect((answer as GateAdmitted<String>).result, 'done');
+    expect(answer, 'done');
     expect(gate.inFlight(ExchangeEnvironment.mainnet), isNull);
   });
 
@@ -36,31 +40,30 @@ void main() {
         _main,
         FinancialWriteKind.orderCreate,
         () => first.future,
+        refused: _refused,
       );
       var secondSent = false;
       final second = await gate.run(_main, FinancialWriteKind.payin, () async {
         secondSent = true;
         return 'second';
-      });
+      }, refused: _refused);
       expect(secondSent, isFalse);
-      expect(
-        (second as GateRefused<String>).refusal,
-        const WriteGateBusy(FinancialWriteKind.orderCreate),
-      );
+      expect(second, const WriteGateBusy(FinancialWriteKind.orderCreate));
       expect(
         gate.inFlight(ExchangeEnvironment.mainnet),
         FinancialWriteKind.orderCreate,
       );
 
       first.complete('first');
-      expect((await running as GateAdmitted<String>).result, 'first');
+      expect((await running), 'first');
       expect(gate.inFlight(ExchangeEnvironment.mainnet), isNull);
       final third = await gate.run(
         _main,
         FinancialWriteKind.payin,
         () async => 'third',
+        refused: _refused,
       );
-      expect(third, isA<GateAdmitted<String>>());
+      expect(third, isA<String>());
     },
   );
 
@@ -71,13 +74,15 @@ void main() {
       _main,
       FinancialWriteKind.orderCreate,
       () => first.future,
+      refused: _refused,
     );
     final other = await gate.run(
       _test,
       FinancialWriteKind.withdrawal,
       () async => 'other',
+      refused: _refused,
     );
-    expect((other as GateAdmitted<String>).result, 'other');
+    expect(other, 'other');
     first.complete('first');
     await running;
   });
@@ -85,10 +90,11 @@ void main() {
   test('a write that throws releases the gate', () async {
     final gate = ExchangeWriteGate();
     await expectLater(
-      gate.run<String>(
+      gate.run<Object>(
         _main,
         FinancialWriteKind.preferenceWrite,
         () async => throw StateError('bug'),
+        refused: _refused,
       ),
       throwsStateError,
     );

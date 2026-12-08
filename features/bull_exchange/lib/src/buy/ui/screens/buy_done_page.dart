@@ -1,5 +1,5 @@
 import 'package:bull_exchange/src/buy/domain/buy_payjoin_window.dart';
-import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
+import 'package:bull_exchange/src/buy/domain/buy_state.dart';
 import 'package:bull_exchange/src/buy/ui/buy_flow_shell.dart';
 import 'package:bull_exchange/src/buy/ui/widgets/accelerate_transaction_list_tile.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
