@@ -238,7 +238,7 @@ workDir=$(cd "$workDir" && pwd)
 echo "Workspace: $workDir"
 
 # Extract metadata from official APK (device mode)
-appId="com.bullbitcoin.mobile"
+appId="app.bitcoinjungle.mobile"
 officialVersion="$appVersion"
 versionCode=""
 appHash=""
@@ -253,7 +253,7 @@ if [[ "$verificationMode" == "device" ]]; then
     versionCode=$(grep 'versionCode' "$tempDir/apktool.yml" | awk '{print $2}' | tr -d "'")
     rm -rf "$tempDir"
 
-    if [[ "$appId" != "com.bullbitcoin.mobile" ]]; then
+    if [[ "$appId" != "app.bitcoinjungle.mobile" ]]; then
         echo -e "${RED}Error: Unexpected appId: $appId${NC}"
         exit 2
     fi
