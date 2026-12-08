@@ -6,7 +6,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, BitcoinUnit;
 import 'dart:async';
 
 import 'package:preferences/preferences.dart';
-import 'package:swaps/swaps.dart' show SwapStore;
+import 'package:swaps/swaps.dart' show Swap, SwapStore, SwapsFailure;
 import 'package:transactions/testing.dart';
 import 'package:sync/sync.dart'
     show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
@@ -16,9 +16,18 @@ import 'package:mocktail/mocktail.dart';
 
 class _Settings extends Mock implements Preferences {}
 
-class _Swaps extends Fake implements SwapStore {}
+class _Swaps extends Fake implements SwapStore {
+  @override
+  Future<Result<List<Swap>, SwapsFailure>> all({String? walletId}) async =>
+      const Ok([]);
+}
 
-class _Payjoins extends Fake implements PayjoinSessions {}
+class _Payjoins extends Fake implements PayjoinSessions {
+  @override
+  Future<Result<List<PayjoinSession>, PayjoinFailure>> list(
+    PayjoinSessionFilter filter,
+  ) async => const Ok([]);
+}
 
 class _Orders extends Fake implements ExchangeOrders {}
 
