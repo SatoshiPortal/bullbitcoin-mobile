@@ -1,96 +1,73 @@
-# About BULL Wallet
+# Bitcoin Jungle Wallet
 
-BULL Wallet is a self-custodial Bitcoin and Liquid Network wallet which offers non-custodial atomic swaps across Bitcoin, Lightning and Liquid. The wallet philosophy is to provide advanced features that give users the maximum control, while still being easy to use for beginners. Our goal is to make sure that anyone can take self-custody of their Bitcoin, even in a high fee environment. Our driving principle is to create a user experience which nudges the user into implementing best practices.
+Bitcoin Jungle Wallet is the mobile wallet of [Bitcoin Jungle](https://bitcoinjungle.app), the Bitcoin circular economy in Costa Rica. Version 2 is a ground-up rewrite: a self-custodial Bitcoin, Lightning and Liquid wallet built on the open-source [BULL Wallet](https://github.com/SatoshiPortal/bullbitcoin-mobile) by Bull Bitcoin.
 
-Following the cypherpunk ethos, the BULL Wallet is fully open-source and trustless.
+The v1 wallet lives at [Bitcoin-Jungle/bitcoin-jungle-mobile](https://github.com/Bitcoin-Jungle/bitcoin-jungle-mobile). v2 ships as an update to the same App Store and Google Play listings, so existing users upgrade in place rather than installing a new app.
 
 ## Wallet basics
 
-During setup, BULL creates two default wallets that share the same mnemonic:
+On setup the wallet creates two default wallets that share one mnemonic:
 
 - **Secure Bitcoin Wallet**: a Bitcoin wallet using native SegWit addresses.
 - **Instant Payments Wallet**: a Liquid wallet using confidential SegWit addresses.
 
-Lightning invoices can be paid from either wallet; incoming Lightning payments are received into the Instant Payments Wallet. These payments and Bitcoin/Liquid transfers use the [configured swap service](packages/swaps/lib/setup.dart).
+Lightning invoices can be paid from either wallet; incoming Lightning payments land in the Instant Payments Wallet. Lightning payments and Bitcoin/Liquid transfers use the [configured swap service](packages/swaps/lib/setup.dart).
 
-## Features
+- Create, import and switch between multiple Bitcoin and Liquid wallets, including BIP39 passphrase wallets.
+- Pay Lightning invoices, LNURL-pay requests and Lightning addresses.
+- Display amounts in BTC, sats or a fiat currency.
+- Optional 4-to-8-digit PIN; keys and passphrases are held in the device's secure storage.
+- Back up the recovery phrase manually or as an encrypted vault in Google Drive or a file.
+- Watch-only wallets, hardware wallets (Ledger, BitBox, Coldcard, Jade, Passport, Keystone, SeedSigner, Specter, Krux) and PSBT flows.
+- Coin control, BIP-329 labels, RBF, Payjoin v2 and custom Electrum servers, including `.onion` servers over embedded Tor.
 
-- Create, import and switch between multiple Bitcoin and Liquid wallets, including wallets with BIP39 passphrases.
-- View amounts in BTC, sats or your preferred fiat currency.
-- Send and receive Lightning payments through swap services, including payments to LNURL-pay requests and Lightning addresses.
-- Transfer between Bitcoin and Liquid, including external wallet destinations.
-- Configure automatic transfers of excess funds from the default Liquid wallet to a Bitcoin wallet, with balance and fee limits.
-- Export wallet transaction history as CSV.
+## App identity and the v1 upgrade path
 
-### Transaction fees
+Both stores only treat a build as an update when it matches the existing listing's identity. These values are inherited from v1 and must not change:
 
-Bitcoin fee estimates come from the source chosen under Settings → Wallet → Bitcoin fee source: your configured Electrum server, which is the default, or your configured Mempool server. Either gives three presets (Fast, Economy and Slow) and a custom fee; when the selected source cannot answer, the estimate is reported as unavailable instead of being taken from the other source. Liquid transactions use the network's 0.1 sat/vB minimum relay rate. Use replace-by-fee (RBF) to increase fees on eligible unconfirmed Bitcoin transactions. Warnings highlight high fees and potentially slow Bitcoin-funded Lightning payments.
+| | Android | iOS |
+| --- | --- | --- |
+| App identifier | `app.bitcoinjungle.mobile` | `app.bitcoinjungle.ios` |
+| Signing | v1 Play upload key (`android/key.properties`) | Apple team `QU8N6UZ5LD` |
+| Launcher component | `app.bitcoinjungle.mobile.MainActivity` | — |
 
-## Wallet security
+Versioning lives in `pubspec.yaml` (`version: <name>+<build>`), which Flutter maps to `versionName`/`versionCode` and `CFBundleShortVersionString`/`CFBundleVersion`. v1's last release was `1.4.8` build `449`; v2 starts at `2.0.0+500`, leaving room for v1 hotfixes in builds `450`–`499`. Build numbers only ever go up and are shared by both platforms.
 
-- Protect access to the app with an optional 4-to-8-digit PIN.
-- Private keys and BIP39 passphrases are stored in secure storage on the device.
-- Back up recovery phrases manually, or save an encrypted RecoverBull vault of the default mnemonic to Google Drive or a file.
-- Sensitive mnemonic screens have screen-capture protection enabled by default; phrase entry uses an in-app keyboard.
+- The Android launcher activity keeps v1's class name so home-screen shortcuts pinned by v1 users survive the update.
+- Android `minSdk` is 26 (v1 was 24). Devices on Android 7.x stay on the last v1 release.
+- Debug builds install as `app.bitcoinjungle.mobile.debug`; the beta channel (`make android beta`) as `app.bitcoinjungle.mobile.beta`, alongside the store app.
 
-RecoverBull stores the encrypted vault separately from its password-encrypted vault key, which is kept on a key server accessed over Tor.
+## Development
 
-### Hardware wallets and watch-only wallets
+The toolchain is pinned with [FVM](https://fvm.app) (see [`.fvmrc`](.fvmrc)); always use `fvm flutter` / `fvm dart`.
 
-- Import watch-only wallets using QR codes or extended public keys (xpub/ypub/zpub).
-- Connect supported Ledger and BitBox devices directly via USB or Bluetooth, depending on the device and platform.
-- Create partially signed Bitcoin transactions (PSBTs) for external signing, then import and broadcast signed transactions. QR-based workflows support Coldcard, Jade, Passport, Keystone, SeedSigner, Specter and Krux; supported Coldcard models also offer NFC.
+```sh
+make setup      # first-time setup: deps, codegen, translations, git hooks
+make checks     # analyze, format, custody and unit-test checks (what CI runs)
+fvm flutter run  # Android; defaults to the production flavor
+make android    # reproducible Android release build
+```
 
-### Privacy and UTXO management (coin selection)
+- [AGENTS.md](AGENTS.md): toolchain, conventions, commit and test rules.
+- [ARCHITECTURE.md](ARCHITECTURE.md): layer model and design rules.
+- [WORKSPACE.md](WORKSPACE.md) and [DEPENDENCIES.md](DEPENDENCIES.md): workspace graph and external dependencies.
+- Translations live in [`localization/`](localization/); see the [translation tooling guide](tools/README.md).
+- Default [Electrum](packages/electrum/lib/setup.dart), [Mempool](packages/mempool/lib/migration.dart) and [swap](packages/swaps/lib/setup.dart) endpoints.
 
-- Label addresses and transactions, and import or export labels using BIP-329.
-- Select the UTXOs to spend or freeze coins to exclude them from automatic selection.
-- Send the full wallet balance or sweep selected UTXOs, deducting fees from the amount sent.
-- Use Payjoin v2 for Bitcoin payments and supported exchange interactions.
-- Connect to custom Electrum servers, including `.onion` servers through embedded Tor or a local SOCKS5 proxy. RecoverBull key-server connections also use Tor.
+## Tracking upstream
 
-## Integration with the Bull Bitcoin exchange
+This repository follows [SatoshiPortal/bullbitcoin-mobile](https://github.com/SatoshiPortal/bullbitcoin-mobile). Add it as `upstream` and merge `upstream/develop` regularly:
 
-Our mission is to facilitate and encourage the self-custody of Bitcoin by providing an integrated experience that combines a Bitcoin Wallet, Bitcoin Payments service and a Bitcoin Exchange (on-ramp, off-ramp). For this reason, the wallet will be fully integrated with the Bull Bitcoin API. Users will be able to manage their Bull Bitcoin accounts, buy Bitcoin and sell Bitcoin. This integration will be fully open-source. Use of the Bull Bitcoin exchange is fully optional. Users do not need to register for a Bull Bitcoin account to use all wallet features.
+```sh
+git remote add upstream https://github.com/SatoshiPortal/bullbitcoin-mobile.git
+git fetch upstream && git merge upstream/develop
+```
 
-Non-custodial Bitcoin exchanges and payment processors such as Bull Bitcoin have existed for over a decade. When a user purchases Bitcoin, the user must first provide a Bitcoin address to the exchange. The exchange will send the Bitcoin directly to the user’s own Bitcoin wallet as soon as the Bitcoin purchase is confirmed.
+To keep those merges cheap, only store-facing identity is rebranded. Internal identifiers stay as upstream ships them: the Dart package name `bb_mobile`, `com.bullbitcoin.*` plugin channels, the secure-storage key namespace and background-task IDs.
 
-The primary issue with non-custodial exchanges is that they require users to set up a Bitcoin Wallet using a separate mobile, desktop or web app before being able to purchase Bitcoin. This creates a sub-optimal and confusing user experience, forcing the end-user to use two separate applications, sharing data (bitcoin addresses) back-and-forth between the two.  Custodial exchanges provide a cleaner and more friendly user experience by providing a Bitcoin balance, a fiat balance, and a mechanism to move funds from a fiat balance to a Bitcoin balance within the same user interface. BULL Wallet solves the problem of having a single, integrated experience within a single mobile application without requiring the user to give up self-custody.
+## License and credits
 
-When installing the BULL Wallet app, a self-custodial wallet will be created, regardless of whether the user is a Bull Bitcoin user or not. The user will access the Bull Bitcoin exchange from the same application. When purchasing Bitcoin, the mobile app will automatically create a Bitcoin receiving address and provide it to Bull Bitcoin’s servers as a new payout address and Bull Bitcoin will send the Bitcoin directly to the mobile wallet. There is no need to share the xpub of the wallet to Bull Bitcoin’s servers. Users of BULL Wallet can also specify an external Bitcoin address, they do not need to use the Bull Bitcoin wallet. 
-
-When spending or selling Bitcoin, the exchange will create a payment invoice (BIP21) that will automatically be opened by the same application. All the user has to do is to confirm or reject that transaction. The experience will be functionally the same as that of a custodial exchange, with the exception that the user will have to do a backup of the Bitcoin wallet.
-
-## Roadmap
-
-Development is tracked in [GitHub issues](https://github.com/SatoshiPortal/bullbitcoin-mobile/issues). To suggest a feature or report a bug, see the [contribution guidelines](CONTRIBUTING.md).
-
-## Technical resources
-
-- [Architecture](ARCHITECTURE.md), [workspace dependency graphs](WORKSPACE.md), and [direct external dependencies](DEPENDENCIES.md).
-- [Toolchain, setup and development conventions](AGENTS.md). Start with an issue before implementation work; see [CONTRIBUTING.md](CONTRIBUTING.md).
-- Translations are AI-generated and community-reviewed. See the [translation tooling guide](tools/README.md) for changes to [`localization/`](localization/).
-- [Dependencies](pubspec.yaml) and default [Electrum](packages/electrum/lib/setup.dart), [Mempool](packages/mempool/lib/migration.dart) and [swap](packages/swaps/lib/setup.dart) endpoints.
-- [Android reproducible build and verification instructions](reproducibility/) and [BULL Wallet on WalletScrutiny](https://walletscrutiny.com/mobile/com.bullbitcoin.mobile/).
-- Releases are signed with the GPG key in [`keys/i5hi.asc`](keys/i5hi.asc), signing subkey fingerprint `7247 8AF1 8BD0 F955 3A16  B9F1 9F4E 17C3 203E 0D49`. See [verifying the release signature](reproducibility/README.md#verifying-the-release-signature).
-- Report vulnerabilities privately using the [security policy](SECURITY.md).
-- Licensed under [MIT](LICENSE).
-- [AI-generated code documentation on DeepWiki](https://deepwiki.com/SatoshiPortal/bullbitcoin-mobile).
-
-## Acknowledgements
-
-- Fully funded by [Bull Bitcoin](https://bullbitcoin.com)
-- Created by Francis Pouliot and Vishal Menon
-- Maintainers: [i5hi](https://github.com/i5hi), [ethicnology](https://github.com/ethicnology)
-- Collaborators: [mocodesmo](https://github.com/mocodesmo), [kiranmetri](https://github.com/kiranmetri), [thibistaken](https://github.com/thibistaken), [basantagoswami](https://github.com/basantagoswami), [wired-pasteque](https://github.com/wired-pasteque)
-- Thanks to all [contributors](https://github.com/SatoshiPortal/bullbitcoin-mobile/graphs/contributors)
-- Thanks to Raj for his work on Boltz-rust
-- Thanks to the BDK team: BitcoinZavior and ThunderBiscuit
-- Eternal gratitude to the Boltz team Michael and Killian
-- Thanks to Riccardo and the LWK team
-- Thanks to Blockstream for developing the Liquid Network 
-
-![image](https://github.com/BullishNode/bullbitcoin-mobile/assets/75800272/a61e4ccc-897d-410f-b97b-37a7c2b240cb)
+MIT, see [LICENSE](LICENSE). Bitcoin Jungle Wallet is built on BULL Wallet, created by Francis Pouliot and Vishal Menon and funded by [Bull Bitcoin](https://bullbitcoin.com), with thanks to its [contributors](https://github.com/SatoshiPortal/bullbitcoin-mobile/graphs/contributors) and to the Boltz, BDK and LWK teams.
 
 ## Regtest profile
 
