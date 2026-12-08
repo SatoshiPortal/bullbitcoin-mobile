@@ -306,5 +306,5 @@
   "sendHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
   "sendClearAmountRequest": "¿Borrar esta solicitud de pago?",
   "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe.",
-  "sendPayjoinPublicationUnknown": "Este pago Payjoin aún puede completarse: su original se guardó antes de que el servidor respondiera. Revisa Transacciones antes de volver a pagar y no lo envíes por segunda vez."
+  "sendPayjoinPublicationUnknown": "El pago aún puede completarse. Revisa Transacciones antes de volver a pagar."
 }

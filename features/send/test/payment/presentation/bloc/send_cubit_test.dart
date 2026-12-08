@@ -5830,6 +5830,30 @@ void main() {
               network: any(named: 'network'),
             ),
           );
+          final quote = _MockOrderSwapQuote();
+          final quoteWallet = _bitcoinLocalWallet();
+          final quoteAmount = BigInt.from(50000);
+          when(
+            () => getSendSwapQuoteUsecase.execute(
+              wallet: quoteWallet,
+              amountSat: quoteAmount,
+            ),
+          ).thenAnswer((_) async => Ok(quote));
+
+          expect(
+            await cubit.loadSendSwapQuote(
+              wallet: quoteWallet,
+              amountSat: quoteAmount,
+            ),
+            isTrue,
+          );
+
+          expect(cubit.state.lightningQuote, same(quote));
+          expect(cubit.state.failure, isNull);
+          expect(cubit.state.hasUnknownPayjoinPublication, isTrue);
+          expect(cubit.state.disableConfirmSend, isTrue);
+          cubit.backClicked();
+          expect(cubit.state.step, SendStep.confirm);
         },
       );
     }

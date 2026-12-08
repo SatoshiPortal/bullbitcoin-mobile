@@ -4059,7 +4059,14 @@ class SendCubit extends Cubit<SendState>
               );
               if (persisted == null) {
                 emit(
-                  state.copyWith(failure: failure, signingTransaction: false),
+                  state.copyWith(
+                    failure: failure,
+                    signingTransaction: false,
+                    payjoinPublicationUnknown:
+                        state.hasUnknownPayjoinPublication ||
+                        (failure is SendTransactionConfirmationFailure &&
+                            failure.payjoinPublicationUnknown),
+                  ),
                 );
                 return;
               }
@@ -4758,7 +4765,8 @@ class SendCubit extends Cubit<SendState>
         }
         await signTransaction();
         if (isStale()) return;
-        if ((state.failure == null ||
+        if (!state.hasUnknownPayjoinPublication &&
+            (state.failure == null ||
                 state.failure is SendPayjoinPausedFailure) &&
             (!orderNeedsPayin ||
                 state.lightningOrder?.hasPreparedPayin == true)) {

@@ -109,6 +109,15 @@ String _sendFlowTitle(BuildContext context) {
   return isSweep ? context.loc.coinsSweepTitle : context.loc.sendTitle;
 }
 
+void _backWithinSend(BuildContext context) {
+  final cubit = context.read<SendCubit>();
+  if (cubit.state.hasUnknownPayjoinPublication) {
+    unawaited(Navigator.maybePop(context));
+  } else {
+    cubit.backClicked();
+  }
+}
+
 /// A plain Liquid payment signed here: confirmed on the same review as
 /// Bitcoin. Swaps, several recipients, coin control and wallets that sign
 /// elsewhere (the review has no PSBT or device action) keep the classic screens.
@@ -1101,7 +1110,7 @@ class _SendAmountScreenState extends State<SendAmountScreen> {
         automaticallyImplyLeading: false,
         flexibleSpace: BullTopBar(
           title: _sendFlowTitle(context),
-          onBack: () => context.read<SendCubit>().backClicked(),
+          onBack: () => _backWithinSend(context),
         ),
       ),
       body: Column(
@@ -1916,7 +1925,7 @@ class SendConfirmScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         flexibleSpace: BullTopBar(
           title: _sendFlowTitle(context),
-          onBack: () => context.read<SendCubit>().backClicked(),
+          onBack: () => _backWithinSend(context),
         ),
       ),
       body: Column(
@@ -2055,6 +2064,18 @@ class _SendError extends StatelessWidget {
       (SendCubit cubit) => cubit.state.frozenBalanceHint,
     );
 
+    if (publicationUnknown) {
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: BullText(
+          context.loc.sendPayjoinPublicationUnknown,
+          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          color: context.appColors.error,
+          maxLines: 5,
+          textAlign: .center,
+        ),
+      );
+    }
     if (buildError && failure != null) {
       return Padding(
         padding: const EdgeInsets.all(8.0),
@@ -2063,18 +2084,6 @@ class _SendError extends StatelessWidget {
             context,
             formattedFrozenBalance: frozenBalanceHint,
           ),
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          color: context.appColors.error,
-          maxLines: 5,
-          textAlign: .center,
-        ),
-      );
-    }
-    if (publicationUnknown && failure != null) {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: BullText(
-          failure.toTranslated(context),
           style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           color: context.appColors.error,
           maxLines: 5,

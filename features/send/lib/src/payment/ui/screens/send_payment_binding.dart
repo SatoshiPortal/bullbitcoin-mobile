@@ -1006,7 +1006,9 @@ final class _SendPaymentSession {
               ),
             ),
       totalEquivalent: fee == null ? null : fiat(state, sats + fee),
-      error: state.failure == null ? null : const _SendError(),
+      error: state.failure != null || state.hasUnknownPayjoinPublication
+          ? const _SendError()
+          : null,
       feeWarning:
           state.showFeeWarning ||
               state.showProviderFeeWarning ||
@@ -1025,7 +1027,7 @@ final class _SendPaymentSession {
             )
           : null,
       confirmLabel: context.loc.sendConfirm,
-      onBack: cubit.backClicked,
+      onBack: () => _backWithinSend(context),
       onNote: () async {
         final note = await LabelEditor.label(
           context,

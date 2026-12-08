@@ -203,7 +203,7 @@ void main() {
 
       expect(
         message,
-        'This Payjoin payment may still complete: its original was saved before the server answered. Check Transactions before paying again, and do not send it a second time.',
+        'Payment may still complete. Check Transactions before paying again.',
       );
       expect(message, isNot(contains(_rawReason)));
     });

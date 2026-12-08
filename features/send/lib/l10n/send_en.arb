@@ -1114,7 +1114,7 @@
   "@sendClearAmountRequestMessage": {
     "description": "Body of the dialog shown when the user turns on Multiple recipients while the payment request sets its own amount; confirming clears the address and the amount"
   },
-  "sendPayjoinPublicationUnknown": "This Payjoin payment may still complete: its original was saved before the server answered. Check Transactions before paying again, and do not send it a second time.",
+  "sendPayjoinPublicationUnknown": "Payment may still complete. Check Transactions before paying again.",
   "@sendPayjoinPublicationUnknown": {
     "description": "Shown on the confirm step when a Payjoin original was persisted but the directory answer is unknown, so the original may still settle."
   }
