@@ -47,6 +47,57 @@ void main() {
     expect(fixture.networkReads, [_bitcoin, _liquid]);
   });
 
+  test('an unreadable server catalog retries instead of skipping', () async {
+    // A failed read says nothing about the user's Tor settings, so the run must
+    // not be acknowledged as done: the next attempt re-reads the catalog.
+    final fixture = _Run(onionFailure: const ElectrumLoadFailure());
+    final result = await fixture.run();
+
+    expect(
+      (result.status, result.shouldRetry, fixture.syncCalls),
+      (BackgroundTaskExecutionStatus.retry, true, 0),
+    );
+  });
+
+  test('no wallet keys still runs the ordinary sync', () async {
+    final fixture = _Run(networks: const []);
+    await fixture.run();
+
+    expect(fixture.networkReads, isEmpty);
+    expect(fixture.syncCalls, 1);
+  });
+
+  test('signet keys are never probed and never block the sync', () async {
+    // Signet has no Electrum catalog and wallet sync already refuses it; the
+    // admission must not turn that refusal into a skipped clearnet run.
+    final fixture = _Run(networks: [BitcoinNetwork.signet]);
+    await fixture.run();
+
+    expect(fixture.networkReads, isEmpty);
+    expect(fixture.syncCalls, 1);
+  });
+
+  test('testnet networks of both chains are probed separately', () async {
+    final fixture = _Run(
+      networks: [BitcoinNetwork.testnet, LiquidNetwork.testnet],
+      servers: {
+        ElectrumServerNetwork.bitcoinTestnet: const [
+          ElectrumServerUrl('ssl://electrum.example:50002'),
+        ],
+        ElectrumServerNetwork.liquidTestnet: const [
+          ElectrumServerUrl('ssl://hidden.onion:50002'),
+        ],
+      },
+    );
+    await fixture.run();
+
+    expect(fixture.networkReads, [
+      ElectrumServerNetwork.bitcoinTestnet,
+      ElectrumServerNetwork.liquidTestnet,
+    ]);
+    expect(fixture.syncCalls, 0);
+  });
+
   for (final downstream in [
     const BackgroundTaskExecutionResult.success(),
     const BackgroundTaskExecutionResult.retry(),
@@ -86,6 +137,7 @@ final class _Run {
   final List<Network> networks;
   final Map<ElectrumServerNetwork, List<ElectrumServerUrl>> servers;
   final BackgroundTaskExecutionResult downstream;
+  final ElectrumFailure? onionFailure;
   final networkReads = <ElectrumServerNetwork>[];
   int inputReads = 0;
   int queueOpens = 0;
@@ -95,6 +147,7 @@ final class _Run {
     this.networks = const [BitcoinNetwork.mainnet],
     this.servers = const {},
     this.downstream = const BackgroundTaskExecutionResult.retry(),
+    this.onionFailure,
   });
 
   Future<BackgroundTaskExecutionResult> run({bool useTorProxy = false}) async {
@@ -109,6 +162,8 @@ final class _Run {
           ],
           hasOnionServer: ({required ElectrumServerNetwork network}) async {
             networkReads.add(network);
+            final failure = onionFailure;
+            if (failure != null) return Err<bool, ElectrumFailure>(failure);
             return Ok<bool, ElectrumFailure>(
               servers[network]?.any((url) => url.isOnion) ?? false,
             );
