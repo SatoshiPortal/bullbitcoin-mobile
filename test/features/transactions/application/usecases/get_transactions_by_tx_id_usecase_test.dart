@@ -40,6 +40,7 @@ void main() {
   late _MockPayjoinSessions payjoinSessions;
   late _MockExchangeOrders mainnetOrderRepository;
   late _MockExchangeOrders testnetOrderRepository;
+  late List<ExchangeEnvironment> exchangeOrdersRequests;
   late _MockGetTransactionOrderSwapsUsecase getTransactionOrderSwapsUsecase;
   late GetTransactionsByTxIdUsecase usecase;
 
@@ -50,6 +51,7 @@ void main() {
     payjoinSessions = _MockPayjoinSessions();
     mainnetOrderRepository = _MockExchangeOrders();
     testnetOrderRepository = _MockExchangeOrders();
+    exchangeOrdersRequests = [];
     getTransactionOrderSwapsUsecase = _MockGetTransactionOrderSwapsUsecase();
     usecase = GetTransactionsByTxIdUsecase(
       settingsRepository: settingsRepository,
@@ -57,9 +59,12 @@ void main() {
       swapStore: swapStore,
       payjoinSessions: payjoinSessions,
       exchange: exchangeForTesting(
-        orders: (environment) => environment == ExchangeEnvironment.testnet
-            ? testnetOrderRepository
-            : mainnetOrderRepository,
+        orders: (environment) {
+          exchangeOrdersRequests.add(environment);
+          return environment == ExchangeEnvironment.testnet
+              ? testnetOrderRepository
+              : mainnetOrderRepository;
+        },
       ),
       getTransactionOrderSwapsUsecase: getTransactionOrderSwapsUsecase,
     );
@@ -79,7 +84,7 @@ void main() {
   });
 
   test(
-    'regtest tx lookup never queries public network feature histories',
+    'regtest tx lookup keeps the indexed swap lockup without querying Exchange',
     () async {
       when(settingsRepository.fetch).thenAnswer(
         (_) async => Ok(
@@ -90,24 +95,60 @@ void main() {
           ),
         ),
       );
+      const walletTx = WalletTransaction(
+        walletId: 'bitcoin-wallet',
+        network: BitcoinNetwork.regtest,
+        direction: WalletTransactionDirection.outgoing,
+        status: WalletTransactionStatus.pending,
+        txId: _txId,
+        amountSat: 50000,
+        feeSat: 1,
+        vsize: 100,
+        inputs: [],
+        outputs: [],
+        isRbf: false,
+      );
+      final swap = Swap.chain(
+        id: 'chain-swap',
+        keyIndex: 0,
+        type: SwapType.bitcoinToLiquid,
+        status: SwapStatus.paid,
+        network: BitcoinNetwork.regtest,
+        creationTime: DateTime.utc(2026),
+        sendWalletId: walletTx.walletId,
+        paymentAddress: 'bcrt1qlockup',
+        paymentAmount: walletTx.amountSat,
+        sendTxid: walletTx.txId,
+        receiveWalletId: 'liquid-wallet',
+      );
       when(
         () => walletTransactionRepository.getWalletTransactions(
           txId: _txId,
           environment: Environment.regtest,
         ),
-      ).thenAnswer((_) async => Ok([]));
-      expect(unwrap(await usecase.execute(_txId)), isEmpty);
+      ).thenAnswer((_) async => Ok([walletTx]));
+      when(() => swapStore.byTxId(_txId)).thenAnswer((_) async => Ok(swap));
+      when(() => payjoinSessions.byTransactionId(_txId))
+          .thenAnswer((_) async => const Ok([]));
+
+      final transaction = unwrap(await usecase.execute(_txId)).single;
+
+      expect(transaction.walletTransaction, walletTx);
+      expect(transaction.swap, same(swap));
+      expect(transaction.order, isNull);
+      expect(transaction.orderSwap, isNull);
       verify(
         () => walletTransactionRepository.getWalletTransactions(
           txId: _txId,
           environment: Environment.regtest,
         ),
       ).called(1);
+      expect(exchangeOrdersRequests, isEmpty);
       verifyZeroInteractions(mainnetOrderRepository);
       verifyZeroInteractions(testnetOrderRepository);
-      verifyZeroInteractions(payjoinSessions);
-      verifyZeroInteractions(swapStore);
-      verifyZeroInteractions(getTransactionOrderSwapsUsecase);
+      verify(() => payjoinSessions.byTransactionId(_txId)).called(1);
+      verify(() => swapStore.byTxId(_txId)).called(1);
+      verify(() => getTransactionOrderSwapsUsecase.execute()).called(1);
     },
   );
 

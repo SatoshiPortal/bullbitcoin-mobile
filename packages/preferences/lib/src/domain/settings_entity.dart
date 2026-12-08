@@ -1,4 +1,5 @@
-import 'package:primitives/primitives.dart' show BitcoinUnit, NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, NetworkEnv;
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -21,6 +22,12 @@ enum Environment {
     Environment.mainnet => NetworkEnv.mainnet,
     Environment.testnet => NetworkEnv.testnet,
     Environment.regtest => NetworkEnv.regtest,
+  };
+
+  BitcoinNetwork get bitcoinNetwork => switch (this) {
+    Environment.mainnet => BitcoinNetwork.mainnet,
+    Environment.testnet => BitcoinNetwork.testnet,
+    Environment.regtest => BitcoinNetwork.regtest,
   };
 
   bool get isMainnet => this == Environment.mainnet;

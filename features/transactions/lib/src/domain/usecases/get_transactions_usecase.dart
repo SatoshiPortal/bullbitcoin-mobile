@@ -50,46 +50,30 @@ class GetTransactionsUsecase {
           );
       }
       final environment = settings.environment;
-      if (environment.networkEnv == NetworkEnv.regtest) {
-        final walletResult = await _walletTransactionRepository
-            .getWalletTransactions(
-              walletId: walletId,
-              sync: sync,
-              environment: environment,
-            );
-        if (walletResult case Err(:final failure)) return Err(failure);
-        return Ok(
-          TransactionHistory(
-            transactions:
-                (walletResult
-                        as Ok<List<WalletTransaction>, TransactionFailure>)
-                    .value
-                    .map(
-                      (transaction) =>
-                          Transaction(walletTransaction: transaction),
-                    )
-                    .toList(),
-            exchangeOrders: const ExchangeOrdersNotOffered(),
-          ),
-        );
-      }
-      final exchangeOrders = _exchange.orders(
-        environment.requireHistoricalTestnet()
-            ? ExchangeEnvironment.testnet
-            : ExchangeEnvironment.mainnet,
-      );
-
       final List<Order> orders;
       final ExchangeOrdersInHistory exchangeOrdersRead;
-      switch (await exchangeOrders.getOrders()) {
-        case Ok(:final value):
-          orders = value;
-          exchangeOrdersRead = const ExchangeOrdersMerged();
-          await _labelExchangeOrdersUsecase.execute(orders: orders);
-        case Err(:final failure):
-          log.warning('Exchange orders unavailable: ${failure.runtimeType}');
-          orders = const <Order>[];
-          exchangeOrdersRead = ExchangeOrdersInHistory.ofFailure(failure);
+      if (NetworkCapabilities.supports(
+        environment.bitcoinNetwork,
+        NetworkCapability.exchange,
+      )) {
+        final exchangeOrders = _exchange.orders(
+          environment.requireHistoricalTestnet()
+              ? ExchangeEnvironment.testnet
+              : ExchangeEnvironment.mainnet,
+        );
+        switch (await exchangeOrders.getOrders()) {
+          case Ok(:final value):
+            orders = value;
+            exchangeOrdersRead = const ExchangeOrdersMerged();
+            await _labelExchangeOrdersUsecase.execute(orders: orders);
+          case Err(:final failure):
+            log.warning('Exchange orders unavailable: ${failure.runtimeType}');
+            orders = const <Order>[];
+            exchangeOrdersRead = ExchangeOrdersInHistory.ofFailure(failure);
+        }
+      } else {
+        orders = const <Order>[];
+        exchangeOrdersRead = const ExchangeOrdersNotOffered();
       }
 
       // Labels must exist before wallet transactions are hydrated.
@@ -107,9 +91,7 @@ class GetTransactionsUsecase {
         _payjoinSessions.list(
           PayjoinSessionFilter(
             walletId: walletId,
-            network: environment.requireHistoricalTestnet()
-                ? BitcoinNetwork.testnet
-                : BitcoinNetwork.mainnet,
+            network: environment.bitcoinNetwork,
           ),
         ),
         _swapStore.all(walletId: walletId),
