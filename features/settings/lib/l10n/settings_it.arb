@@ -187,5 +187,6 @@
   "permissionsTitle": "Autorizzazioni",
   "settingsSearchPermissionsKeywords": "notifiche|attività in background|batteria|avvisi",
   "errorReportingConsentTitle": "Invia segnalazioni di errore",
-  "errorReportingConsentDescription": "Invia segnalazioni di errore e registri diagnostici anonimizzati per aiutarci a risolvere i problemi."
+  "errorReportingConsentDescription": "Invia segnalazioni di errore e registri diagnostici anonimizzati per aiutarci a risolvere i problemi.",
+  "supportWhatsAppDefaultMessage": "Ciao! Ho bisogno di aiuto con Bitcoin Jungle Wallet"
 }

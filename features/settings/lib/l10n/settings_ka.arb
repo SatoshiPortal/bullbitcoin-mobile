@@ -130,5 +130,6 @@
   "permissionsTitle": "ნებართვები",
   "settingsSearchPermissionsKeywords": "შეტყობინებები|ფონური ამოცანები|ბატარეა|გაფრთხილებები",
   "errorReportingConsentTitle": "შეცდომის ანგარიშების გაგზავნა",
-  "errorReportingConsentDescription": "პრობლემების გამოსწორებაში დასახმარებლად გაგზავნეთ ანონიმიზებული შეცდომის ანგარიშები და დიაგნოსტიკის ჟურნალები."
+  "errorReportingConsentDescription": "პრობლემების გამოსწორებაში დასახმარებლად გაგზავნეთ ანონიმიზებული შეცდომის ანგარიშები და დიაგნოსტიკის ჟურნალები.",
+  "supportWhatsAppDefaultMessage": "გამარჯობა! Bitcoin Jungle Wallet-თან დახმარება მჭირდება"
 }

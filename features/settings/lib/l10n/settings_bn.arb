@@ -344,5 +344,6 @@
   "permissionsTitle": "অনুমতি",
   "settingsSearchPermissionsKeywords": "বিজ্ঞপ্তি|ব্যাকগ্রাউন্ড কাজ|ব্যাটারি|সতর্কতা",
   "errorReportingConsentTitle": "ত্রুটির প্রতিবেদন পাঠান",
-  "errorReportingConsentDescription": "সমস্যা সমাধানে সাহায্য করতে পরিচয়বিহীন ত্রুটির প্রতিবেদন ও ডায়াগনস্টিক লগ পাঠান।"
+  "errorReportingConsentDescription": "সমস্যা সমাধানে সাহায্য করতে পরিচয়বিহীন ত্রুটির প্রতিবেদন ও ডায়াগনস্টিক লগ পাঠান।",
+  "supportWhatsAppDefaultMessage": "হ্যালো! Bitcoin Jungle Wallet নিয়ে আমার সাহায্য দরকার"
 }

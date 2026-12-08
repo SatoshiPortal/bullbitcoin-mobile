@@ -313,5 +313,6 @@
   "permissionsTitle": "권한",
   "settingsSearchPermissionsKeywords": "알림|백그라운드 작업|배터리|경고",
   "errorReportingConsentTitle": "오류 보고서 보내기",
-  "errorReportingConsentDescription": "문제 해결에 도움이 되도록 익명 처리된 오류 보고서와 진단 로그를 보냅니다."
+  "errorReportingConsentDescription": "문제 해결에 도움이 되도록 익명 처리된 오류 보고서와 진단 로그를 보냅니다.",
+  "supportWhatsAppDefaultMessage": "안녕하세요! Bitcoin Jungle Wallet 관련 도움이 필요해요"
 }

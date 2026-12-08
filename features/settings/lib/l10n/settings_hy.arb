@@ -130,5 +130,6 @@
   "permissionsTitle": "Թույլտվություններ",
   "settingsSearchPermissionsKeywords": "ծանուցումներ|ֆոնային առաջադրանքներ|մարտկոց|ազդանշաններ",
   "errorReportingConsentTitle": "Ուղարկել սխալների հաշվետվություններ",
-  "errorReportingConsentDescription": "Ուղարկեք ապանձնավորված սխալների հաշվետվություններ և ախտորոշման մատյաններ՝ խնդիրները շտկելուն օգնելու համար։"
+  "errorReportingConsentDescription": "Ուղարկեք ապանձնավորված սխալների հաշվետվություններ և ախտորոշման մատյաններ՝ խնդիրները շտկելուն օգնելու համար։",
+  "supportWhatsAppDefaultMessage": "Բարև։ Ինձ օգնություն է պետք Bitcoin Jungle Wallet-ի հետ"
 }

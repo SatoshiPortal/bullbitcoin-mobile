@@ -193,5 +193,6 @@
   "permissionsTitle": "অনুমতি",
   "settingsSearchPermissionsKeywords": "জাননী|নেপথ্যৰ কাম|বেটাৰী|সতৰ্কবাণী",
   "errorReportingConsentTitle": "ত্ৰুটিৰ প্ৰতিবেদন পঠিয়াওক",
-  "errorReportingConsentDescription": "সমস্যা সমাধানত সহায় কৰিবলৈ পৰিচয়বিহীন ত্ৰুটিৰ প্ৰতিবেদন আৰু ডায়েগনষ্টিক লগ পঠিয়াওক।"
+  "errorReportingConsentDescription": "সমস্যা সমাধানত সহায় কৰিবলৈ পৰিচয়বিহীন ত্ৰুটিৰ প্ৰতিবেদন আৰু ডায়েগনষ্টিক লগ পঠিয়াওক।",
+  "supportWhatsAppDefaultMessage": "নমস্কাৰ! Bitcoin Jungle Wallet-ৰ বিষয়ে মোক সহায় লাগে"
 }

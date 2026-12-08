@@ -313,5 +313,6 @@
   "permissionsTitle": "مجوزها",
   "settingsSearchPermissionsKeywords": "اعلان‌ها|وظایف پس‌زمینه|باتری|هشدارها",
   "errorReportingConsentTitle": "ارسال گزارش‌های خطا",
-  "errorReportingConsentDescription": "برای کمک به رفع مشکلات، گزارش‌های خطا و گزارش‌های تشخیصی ناشناس ارسال کنید."
+  "errorReportingConsentDescription": "برای کمک به رفع مشکلات، گزارش‌های خطا و گزارش‌های تشخیصی ناشناس ارسال کنید.",
+  "supportWhatsAppDefaultMessage": "سلام! برای Bitcoin Jungle Wallet به کمک نیاز دارم"
 }

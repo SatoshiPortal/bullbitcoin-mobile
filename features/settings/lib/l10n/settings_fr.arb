@@ -207,5 +207,6 @@
   "networkRestartDialogTitle": "Redémarrage requis",
   "networkRestartDialogAction": "Fermer l’application",
   "errorReportingConsentTitle": "Envoyer des rapports d’erreur",
-  "errorReportingConsentDescription": "Envoyez des rapports d’erreur et des journaux de diagnostic anonymisés pour aider à corriger les problèmes."
+  "errorReportingConsentDescription": "Envoyez des rapports d’erreur et des journaux de diagnostic anonymisés pour aider à corriger les problèmes.",
+  "supportWhatsAppDefaultMessage": "Bonjour ! J'ai besoin d'aide avec Bitcoin Jungle Wallet"
 }

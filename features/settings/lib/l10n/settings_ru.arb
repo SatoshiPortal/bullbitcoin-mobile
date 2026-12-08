@@ -160,5 +160,6 @@
   "permissionsTitle": "Разрешения",
   "settingsSearchPermissionsKeywords": "уведомления|фоновые задачи|батарея|оповещения",
   "errorReportingConsentTitle": "Отправлять отчёты об ошибках",
-  "errorReportingConsentDescription": "Отправляйте обезличенные отчёты об ошибках и диагностические журналы, чтобы помочь исправить неполадки."
+  "errorReportingConsentDescription": "Отправляйте обезличенные отчёты об ошибках и диагностические журналы, чтобы помочь исправить неполадки.",
+  "supportWhatsAppDefaultMessage": "Здравствуйте! Мне нужна помощь с Bitcoin Jungle Wallet"
 }
