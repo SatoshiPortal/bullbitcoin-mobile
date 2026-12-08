@@ -1,4 +1,8 @@
 import 'package:access/access.dart';
+import 'package:bull_logger/bull_logger.dart';
+
+import 'domain/app_startup_failure.dart';
+
 import 'package:bull_logs/bull_logs.dart' show LogsFacade;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_tor/tor.dart';
@@ -19,9 +23,15 @@ import 'presentation/bloc/app_startup_bloc.dart';
 import 'ui/app_startup_widget.dart';
 
 final class StartupFeature {
-  final AppStartupBloc Function() _createBloc;
+  final PrepareWalletStartupUsecase _prepareWalletStartup;
+  final RestoreMissingDefaultSecretUsecase _restoreMissingDefaultSecret;
+  Future<void>? _preparing;
+  Result<WalletStartup, AppStartupFailure>? _prepared;
 
-  const StartupFeature._(this._createBloc);
+  StartupFeature._(
+    this._prepareWalletStartup,
+    this._restoreMissingDefaultSecret,
+  );
 
   static StartupFeature mount({
     required Preferences preferences,
@@ -32,45 +42,77 @@ final class StartupFeature {
     required Tor tor,
     required SwapStartup swapStartup,
   }) => StartupFeature._(
-    () => AppStartupBloc(
-      prepareWalletStartup: PrepareWalletStartupUsecase(
-        const GetStartupPinStatusUsecase(Access()),
-        CheckForExistingDefaultWalletsUsecase(
-          preferences: preferences,
-          inventory: inventory,
-          hasWallets: inventory.hasWallets,
-          secrets: secrets,
-          repair: repair,
-        ),
-        swapStartup,
-        InitializeRequiredTorUsecase(
-          backupLookup.hasEncryptedBackup,
-          preferences,
-          tor,
-        ),
-      ),
-      restoreMissingDefaultSecretUsecase: RestoreMissingDefaultSecretUsecase(
+    PrepareWalletStartupUsecase(
+      const GetStartupPinStatusUsecase(Access()),
+      CheckForExistingDefaultWalletsUsecase(
+        preferences: preferences,
+        inventory: inventory,
+        hasWallets: inventory.hasWallets,
         secrets: secrets,
-        recoveryWallets: inventory.recoveryWallets,
+        repair: repair,
+      ),
+      swapStartup,
+      InitializeRequiredTorUsecase(
+        backupLookup.hasEncryptedBackup,
+        preferences,
+        tor,
       ),
     ),
+    RestoreMissingDefaultSecretUsecase(
+      secrets: secrets,
+      recoveryWallets: inventory.recoveryWallets,
+    ),
   );
+
+  /// Decides what the app shows first (PIN gate, wallets or onboarding)
+  /// before it is shown, while the host still covers startup. The first
+  /// [scope] then opens on that destination instead of a loading screen.
+  /// Idempotent; an unexpected error leaves the decision to the app.
+  Future<void> prepare() => _preparing ??= () async {
+    try {
+      _prepared = await _prepareWalletStartup.execute(authenticated: false);
+    } on Object catch (error, trace) {
+      log.warning(
+        'Startup decision deferred to the app',
+        error: error,
+        trace: trace,
+      );
+    }
+  }();
+
+  AppStartupBloc _createBloc() {
+    final prepared = _prepared;
+    _prepared = null;
+    return AppStartupBloc(
+      prepareWalletStartup: _prepareWalletStartup,
+      restoreMissingDefaultSecretUsecase: _restoreMissingDefaultSecret,
+      prepared: prepared,
+    );
+  }
 
   Widget scope({
     required Widget child,
     required void Function(BuildContext context) onWalletsReady,
   }) => BlocProvider(
-    create: (_) => _createBloc()..add(const AppStartupStarted()),
-    child: BlocListener<AppStartupBloc, AppStartupState>(
-      listenWhen: (previous, current) =>
-          previous != current &&
-          current is AppStartupSuccess &&
-          current.hasDefaultWallets &&
-          !current.isPinCodeSet,
-      listener: (context, _) => onWalletsReady(context),
+    create: (_) {
+      final bloc = _createBloc();
+      if (bloc.state is AppStartupInitial) bloc.add(const AppStartupStarted());
+      return bloc;
+    },
+    child: StartupDecisionListener(
+      decided: _walletsReady,
+      when: (state) =>
+          state is AppStartupSuccess &&
+          state.hasDefaultWallets &&
+          !state.isPinCodeSet,
+      // Wallet refreshes may notify other blocs: never during a build.
+      afterFrame: true,
+      onDecision: onWalletsReady,
       child: child,
     ),
   );
+
+  static final _walletsReady = Expando<bool>('walletsReady');
 
   Widget gate({
     required Widget app,

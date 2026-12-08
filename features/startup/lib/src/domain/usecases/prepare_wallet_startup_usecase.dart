@@ -10,6 +10,9 @@ import 'check_for_existing_default_wallets_usecase.dart';
 import 'get_startup_pin_status_usecase.dart';
 import 'initialize_required_tor_usecase.dart';
 
+/// What the app shows first: the PIN gate, the wallets or the onboarding.
+typedef WalletStartup = ({bool requiresPin, bool hasDefaultWallets});
+
 class PrepareWalletStartupUsecase {
   final GetStartupPinStatusUsecase _checkPin;
   final CheckForExistingDefaultWalletsUsecase _checkWallets;
@@ -24,10 +27,9 @@ class PrepareWalletStartupUsecase {
   );
 
   @useResult
-  Future<
-    Result<({bool requiresPin, bool hasDefaultWallets}), AppStartupFailure>
-  >
-  execute({required bool authenticated}) async {
+  Future<Result<WalletStartup, AppStartupFailure>> execute({
+    required bool authenticated,
+  }) async {
     if (!authenticated) {
       switch (await _checkPin.execute()) {
         case Ok(value: true):
