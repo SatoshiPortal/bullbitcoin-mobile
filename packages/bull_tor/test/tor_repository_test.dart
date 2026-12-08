@@ -520,6 +520,34 @@ void main() {
         expect(await pending, isA<TorReady>());
       });
 
+      for (final (appearsAt, fallsBackAt) in [(8, 17), (15, 20)]) {
+        testWidgets(
+          'a network appearing at ${appearsAt}s gets direct until ${fallsBackAt}s',
+          (tester) async {
+            network.present = false;
+            final pending = repository.ensureReady();
+            await tester.pump();
+            await tester.pump(Duration(seconds: appearsAt));
+            network.present = true;
+            const tick = Duration(milliseconds: 1);
+            await tester.pump(
+              Duration(seconds: fallsBackAt - appearsAt) - tick,
+            );
+            expect(embedded.startedTransports, [TorTransport.direct]);
+            await tester.pump(tick);
+            expect(embedded.startedTransports, [
+              TorTransport.direct,
+              TorTransport.snowflake,
+            ]);
+            embedded.starts.last.complete(
+              TorProxyEndpoint(host: '127.0.0.1', port: 41003),
+            );
+            await tester.pump();
+            expect(await pending, isA<TorReady>());
+          },
+        );
+      }
+
       group('without a blockage verdict', () {
         setUp(() async {
           await repository.close();
@@ -778,10 +806,24 @@ final class _FakeExternalTor implements ExternalTorPort {
 }
 
 final class _FakeNetwork implements NetworkPresencePort {
-  bool present = true;
+  final StreamController<bool> _changes = StreamController<bool>.broadcast(
+    sync: true,
+  );
+  bool _present = true;
+
+  bool get present => _present;
+
+  set present(bool value) {
+    if (value == _present) return;
+    _present = value;
+    _changes.add(value);
+  }
 
   @override
-  bool get hasNetwork => present;
+  bool get hasNetwork => _present;
+
+  @override
+  Stream<bool> get changes => _changes.stream;
 }
 
 final class _FakeEmbeddedTor implements EmbeddedTorPort {
