@@ -24,6 +24,12 @@ const defaultSnowflakeBudget = Duration(minutes: 10);
 /// long hands a direct attempt that has a fallback over to Snowflake.
 const defaultStallFallbackAfter = Duration(seconds: 20);
 
+/// Arti's progress once a relay handshake completed and before any directory
+/// progress: its connection part weighs 0.15 and the directory part 0.85
+/// (`BootstrapStatus::as_frac`). Direct stalled here is downloading the
+/// consensus over a slow network, not blocked.
+const _consensusDownloadProgress = 0.15;
+
 /// Marks a direct attempt ended by a persistent censorship verdict.
 final _censoredOutcome = Object();
 
@@ -301,9 +307,15 @@ final class TorRepositoryImpl implements TorRepository {
     });
 
     final attempts = _attempts();
+    // Whether the abandoned direct attempt stalled while downloading the
+    // consensus: relays answered, so the network is slow rather than blocked.
+    var directWasSlow = false;
     for (var index = 0; index < attempts.length; index++) {
       final transport = attempts[index];
       final hasFallback = index + 1 < attempts.length;
+      if (index > 0 && attempts[index - 1] == TorTransport.direct) {
+        directWasSlow = (best - _consensusDownloadProgress).abs() < 0.001;
+      }
       censorshipTimer?.cancel();
       censorshipTimer = null;
       final pendingCensorship = hasFallback ? Completer<void>() : null;
@@ -358,7 +370,11 @@ final class TorRepositoryImpl implements TorRepository {
         final endpoint = outcome! as TorProxyEndpoint;
 
         _lastSuccessfulTransport = transport;
-        unawaited(_onSuccessfulTransport?.call(transport));
+        // Remembering Snowflake after a slow but open direct attempt would
+        // skip direct on every later launch.
+        if (transport != TorTransport.snowflake || !directWasSlow) {
+          unawaited(_onSuccessfulTransport?.call(transport));
+        }
         final ready = _readyOn(endpoint, transport);
         _emit(ready);
         return ready;

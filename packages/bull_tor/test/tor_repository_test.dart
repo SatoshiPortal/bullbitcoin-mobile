@@ -492,6 +492,53 @@ void main() {
           },
         );
 
+        for (final (stalledAt, remembered) in [
+          (0.0, true),
+          (0.075, true),
+          (0.15, false),
+          (0.85, true),
+        ]) {
+          test(
+            'a direct stall at $stalledAt ${remembered ? 'remembers' : 'does not remember'} Snowflake',
+            () async {
+              await repository.close();
+              embedded = _FakeEmbeddedTor();
+              final persisted = <TorTransport>[];
+              repository = TorRepositoryImpl(
+                embedded,
+                network: network,
+                stallFallbackAfter: const Duration(milliseconds: 30),
+                onSuccessfulTransport: (transport) async =>
+                    persisted.add(transport),
+              );
+              final pending = repository.ensureReady();
+              await Future<void>.delayed(Duration.zero);
+              embedded.events.add(
+                EmbeddedTorConnecting(
+                  progress: stalledAt,
+                  transport: TorTransport.direct,
+                ),
+              );
+              await Future<void>.delayed(const Duration(milliseconds: 80));
+              expect(embedded.startedTransports, [
+                TorTransport.direct,
+                TorTransport.snowflake,
+              ]);
+              embedded.starts.last.complete(
+                TorProxyEndpoint(host: '127.0.0.1', port: 41004),
+              );
+              final state = await pending as TorReady;
+              await Future<void>.delayed(Duration.zero);
+
+              expect(state.route.transport, TorTransport.snowflake);
+              expect(
+                persisted,
+                remembered ? [TorTransport.snowflake] : isEmpty,
+              );
+            },
+          );
+        }
+
         test('a direct bootstrap that never reports hands over too', () async {
           unawaited(repository.ensureReady());
           await Future<void>.delayed(const Duration(milliseconds: 80));
