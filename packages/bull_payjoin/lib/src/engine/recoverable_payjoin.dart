@@ -320,6 +320,18 @@ final class _RecoverablePayjoinSessions implements PayjoinSessions {
   }
 
   @override
+  Future<Result<PayjoinSenderSession?, PayjoinFailure>> senderByRequestUri({
+    required BitcoinNetwork network,
+    required String requestUri,
+  }) async {
+    final payjoin = await _owner._admit();
+    return payjoin.sessions.senderByRequestUri(
+      network: network,
+      requestUri: requestUri,
+    );
+  }
+
+  @override
   Future<Result<List<PayjoinSession>, PayjoinFailure>> byTransactionId(
     String transactionId,
   ) async {

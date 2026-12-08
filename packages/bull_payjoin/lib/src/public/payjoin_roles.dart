@@ -43,6 +43,14 @@ abstract interface class PayjoinSessions {
   @useResult
   Future<Result<PayjoinSession?, PayjoinFailure>> byId(String sessionId);
 
+  /// Looks up a sender by its payment request on [network], including aliases of the stored URI.
+  /// An invalid request is treated as not found.
+  @useResult
+  Future<Result<PayjoinSenderSession?, PayjoinFailure>> senderByRequestUri({
+    required BitcoinNetwork network,
+    required String requestUri,
+  });
+
   @useResult
   Future<Result<List<PayjoinSession>, PayjoinFailure>> byTransactionId(
     String transactionId,

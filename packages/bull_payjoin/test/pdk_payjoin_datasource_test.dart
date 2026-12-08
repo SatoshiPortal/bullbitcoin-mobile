@@ -116,6 +116,59 @@ final _ohttpKeysBytes = Uint8List.fromList([
 OhttpKeys _fakeOhttpKeys() => OhttpKeys.decode(bytes: _ohttpKeysBytes);
 
 void main() {
+  group('prepared sender request identity', () {
+    const address = '2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7';
+    const fragment =
+        'EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV';
+    late PdkPayjoinDatasource datasource;
+
+    setUp(() {
+      final dio = Dio();
+      addTearDown(dio.close);
+      datasource = PdkPayjoinDatasource(
+        codec: const TestPayjoinCodec(),
+        log: PayjoinLogger.silent,
+        dio: dio,
+      );
+      addTearDown(datasource.dispose);
+    });
+
+    for (final (description, request, expected) in [
+      (
+        'uppercases the scheme and host without folding the path',
+        'pj=https://payjo.in/MixedCase',
+        'pj=HTTPS://PAYJO.IN/MixedCase',
+      ),
+      (
+        'omits pjos=1 and alternative payment methods',
+        'pjos=1&pj=https://payjo.in/MixedCase&lightning=lnbc1fixture&lno=lno1fixture',
+        'pj=HTTPS://PAYJO.IN/MixedCase',
+      ),
+      (
+        'preserves pjos=0, an explicit port and an encoded fragment',
+        'pjos=0&pj=https://payjo.in:443/TXJCGKTKXLUUZ%23$fragment',
+        'pjos=0&pj=HTTPS://PAYJO.IN:443/TXJCGKTKXLUUZ%23$fragment',
+      ),
+    ]) {
+      test(description, () {
+        final prepared = datasource.prepareSenderRequest(
+          'bitcoin:$address?$request',
+        );
+        expect(prepared.id, 'bitcoin:$address?$expected');
+        expect(datasource.prepareSenderRequest(prepared.id).id, prepared.id);
+      });
+    }
+
+    test('rejects invalid and non-payjoin requests', () {
+      for (final uri in ['not a bitcoin request', 'bitcoin:$address']) {
+        expect(
+          () => datasource.prepareSenderRequest(uri),
+          throwsA(isA<NoValidPayjoinBip21Exception>()),
+        );
+      }
+    });
+  });
+
   group('JSON session persisters', () {
     test('receiver events round-trip and are exposed read-only', () {
       final persister = InMemoryJsonReceiverSessionPersister()
