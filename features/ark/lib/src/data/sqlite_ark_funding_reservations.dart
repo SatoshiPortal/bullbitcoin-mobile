@@ -282,6 +282,31 @@ final class SqliteArkFundingReservations
         utf8.encode(context).length > 4096) {
       return const Err(SyncSpendRefusedFailure());
     }
+    return _retryContention(
+      () => _beginRequestWrite(
+        operationId: operationId,
+        accountIdentity: accountIdentity,
+        sourceParent: sourceParent,
+        key: key,
+        generation: generation,
+        context: context,
+        exclusiveAccount: exclusiveAccount,
+        network: network,
+      ),
+    );
+  }
+
+  /// One whole initial journal attempt; a contended lock retries it whole.
+  Result<void, SyncFailure> _beginRequestWrite({
+    required String operationId,
+    required String accountIdentity,
+    required Fingerprint sourceParent,
+    required WalletKey key,
+    required int generation,
+    required String context,
+    required bool exclusiveAccount,
+    required BitcoinNetwork network,
+  }) {
     var transaction = false;
     try {
       _db.execute('BEGIN IMMEDIATE');
@@ -333,7 +358,11 @@ final class SqliteArkFundingReservations
       _db.execute('COMMIT');
       transaction = false;
       return const Ok(null);
-    } on Exception catch (_) {
+    } on _FundingRefusal catch (error) {
+      return Err(error.failure);
+    } on SqliteException catch (error) {
+      return Err(_contendedFailure(error));
+    } on Exception {
       return const Err(SyncStorageFailure());
     } finally {
       if (transaction && !_db.autocommit) _db.execute('ROLLBACK');
@@ -359,6 +388,27 @@ final class SqliteArkFundingReservations
         utf8.encode(context).length > 4096) {
       return const Err(SyncSpendRefusedFailure());
     }
+    // A concurrent signing handoff owns the file for the length of one write.
+    // Wait it out rather than refuse a reservation it never decided.
+    return _retryContention(
+      () => _reserve(
+        key: key,
+        spend: spend,
+        context: context,
+        owner: owner,
+        network: network,
+      ),
+    );
+  }
+
+  /// One whole reservation attempt, codec checks and write included.
+  Result<void, SyncFailure> _reserve({
+    required WalletKey key,
+    required UnsignedSpend spend,
+    required String context,
+    required SpendOwner owner,
+    required BitcoinNetwork network,
+  }) {
     var transaction = false;
     try {
       // Pure public codec, no wallet open. Sync independently validates actual
@@ -457,9 +507,13 @@ final class SqliteArkFundingReservations
       _db.execute('COMMIT');
       transaction = false;
       return const Ok(null);
+    } on _FundingRefusal catch (error) {
+      return Err(error.failure);
     } on FormatException {
       return const Err(SyncInvalidTransactionFailure());
-    } on Exception catch (_) {
+    } on SqliteException catch (error) {
+      return Err(_contendedFailure(error));
+    } on Exception {
       return const Err(SyncStorageFailure());
     } finally {
       if (transaction && !_db.autocommit) _db.execute('ROLLBACK');
@@ -474,6 +528,14 @@ final class SqliteArkFundingReservations
     String signedPsbt,
   ) async {
     if (_closed) return const Err(SyncClosedFailure());
+    return _retryContention(() => _recordSigned(operationId, signedPsbt));
+  }
+
+  /// One whole signature record attempt; a contended lock retries it whole.
+  Result<void, SyncFailure> _recordSigned(
+    String operationId,
+    String signedPsbt,
+  ) {
     var transaction = false;
     try {
       final decoded = decodeBitcoinPsbt(signedPsbt);
@@ -553,9 +615,13 @@ final class SqliteArkFundingReservations
       _db.execute('COMMIT');
       transaction = false;
       return const Ok(null);
+    } on _FundingRefusal catch (error) {
+      return Err(error.failure);
     } on FormatException {
       return const Err(SyncInvalidTransactionFailure());
-    } on Exception catch (_) {
+    } on SqliteException catch (error) {
+      return Err(_contendedFailure(error));
+    } on Exception {
       return const Err(SyncStorageFailure());
     } finally {
       if (transaction && !_db.autocommit) _db.execute('ROLLBACK');
@@ -1724,7 +1790,22 @@ final class SqliteArkFundingReservations
     return true;
   }
 
-  Result<T, SyncFailure> _run<T>(T Function() action, {bool write = false}) {
+  /// Reads never wait: `busy_timeout = 0` keeps a reader off a writer's lock.
+  /// A write is retried as one whole attempt, so nothing ever commits half a
+  /// statement sequence.
+  Future<Result<T, SyncFailure>> _run<T>(
+    T Function() action, {
+    bool write = false,
+  }) async => write
+      ? _retryContention(() => _transaction(action, write: true))
+      : _transaction(action);
+
+  /// One complete transaction, never awaited: no other work on this
+  /// connection may interleave between BEGIN and COMMIT.
+  Result<T, SyncFailure> _transaction<T>(
+    T Function() action, {
+    bool write = false,
+  }) {
     if (_closed) return const Err(SyncClosedFailure());
     try {
       _db.execute(write ? 'BEGIN IMMEDIATE' : 'BEGIN');
@@ -1735,6 +1816,8 @@ final class SqliteArkFundingReservations
       return Err(error.failure);
     } on FormatException {
       return const Err(SyncInvalidTransactionFailure());
+    } on SqliteException catch (error) {
+      return Err(_contendedFailure(error));
     } on Exception {
       return const Err(SyncStorageFailure());
     } finally {
@@ -1748,6 +1831,43 @@ final class SqliteArkFundingReservations
       }
     }
   }
+
+  // The sync writer lock also keeps `busy_timeout = 0` and waits in Dart for
+  // its lock. These are single-row durable writes that measure well under a
+  // millisecond uncontended, so a second is already pathological.
+  static const _contentionLimit = Duration(milliseconds: 1000);
+  static const _contentionStepsMs = [10, 20, 50, 100];
+  static const _sqliteBusy = 5;
+
+  /// A lost write lock is contention, not a damaged store. Retrying the whole
+  /// attempt lets the racer that lost wait for the winner to commit instead of
+  /// failing beside it, and lets the winner's COMMIT outlive a reader that
+  /// holds the shared lock for the length of a failed BEGIN. Exhausting the
+  /// wait returns [SyncBusyFailure], which the caller may retry.
+  Future<Result<T, SyncFailure>> _retryContention<T>(
+    Result<T, SyncFailure> Function() attempt,
+  ) async {
+    final waited = Stopwatch()..start();
+    var step = 0;
+    while (true) {
+      final result = attempt();
+      if (result case Err(failure: SyncBusyFailure())) {
+        final remaining = _contentionLimit - waited.elapsed;
+        if (remaining <= Duration.zero) return result;
+        final delay = Duration(milliseconds: _contentionStepsMs[step]);
+        await Future<void>.delayed(delay < remaining ? delay : remaining);
+        if (step + 1 < _contentionStepsMs.length) step++;
+      } else {
+        return result;
+      }
+    }
+  }
+
+  /// Contention and damage are different facts about the store.
+  static SyncFailure _contendedFailure(SqliteException error) =>
+      error.resultCode == _sqliteBusy
+      ? const SyncBusyFailure()
+      : const SyncStorageFailure();
 
   String _networkName(WalletKey key) {
     final network = key.network;

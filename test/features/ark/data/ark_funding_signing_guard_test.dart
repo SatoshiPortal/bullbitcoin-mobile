@@ -331,6 +331,30 @@ void main() {
       }
     },
   );
+  test('a shared reader delays, never decides, a durable admission', () async {
+    final reader = sqlite3.open(fixture.path);
+    try {
+      // A read transaction holds the shared lock and blocks only COMMIT, which
+      // is how a racing worker's failed BEGIN blocks the winner's own write.
+      reader.execute('BEGIN');
+      expect(reader.select('SELECT * FROM ark_ordinary_signing'), isEmpty);
+      final release = Future<void>.delayed(
+        const Duration(milliseconds: 100),
+        () => reader.execute('COMMIT'),
+      );
+      expect(
+        await _admit(
+          ArkFundingSigningGuard(authority: fixture.store),
+          fundingKey,
+        ),
+        isA<Ok>(),
+      );
+      await release;
+      expect(reader.select('SELECT * FROM ark_ordinary_signing'), hasLength(1));
+    } finally {
+      reader.close();
+    }
+  });
   for (final foreground in [false, true]) {
     for (final initializeNew in [false, true]) {
       test(
