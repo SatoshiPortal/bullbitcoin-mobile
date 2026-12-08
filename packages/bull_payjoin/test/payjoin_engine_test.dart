@@ -353,14 +353,16 @@ void main() {
   });
 
   /// Swaps the engine for one whose local datasource can hold its writes.
-  Future<_GatedLocalPayjoinDatasource> useGatedLocal() async {
+  Future<_GatedLocalPayjoinDatasource> useGatedLocal({
+    PayjoinLogger log = PayjoinLogger.silent,
+  }) async {
     await engine.dispose();
     final gated = _GatedLocalPayjoinDatasource(db: database);
     engine = PayjoinRepositoryImpl(
       codec: const TestPayjoinCodec(),
       localPayjoinDatasource: gated,
       pdkPayjoinDatasource: pdk,
-      log: PayjoinLogger.silent,
+      log: log,
       wallet: _MockWalletPort(),
       blockchain: blockchain,
       transactions: transactions,
@@ -2115,7 +2117,8 @@ void main() {
 
   test('a failed re-read after a failed POST reports an unknown '
       'publication without arming anything', () async {
-    final gated = await useGatedLocal();
+    final gated = await useGatedLocal(log: PayjoinLogger(logs));
+    final readError = StateError('storage unavailable');
     final prePost = sender().copyWith(sender: '["pre-post"]');
     registerFallbackValue(prePost);
     when(
@@ -2134,7 +2137,7 @@ void main() {
           inv.namedArguments[#persistBeforePost]
               as Future<void> Function(PayjoinSenderModel);
       await persist(prePost);
-      gated.fetchSenderError = StateError('storage unavailable');
+      gated.fetchSenderError = readError;
       throw SendCreationException('directory unreachable');
     });
 
@@ -2161,6 +2164,18 @@ void main() {
     // caller must fail closed instead of re-arming the payment.
     verifyNever(() => pdk.startListeningForProposal(any()));
     verifyNever(() => transactions.watchWallet(prePost.walletId));
+    expect(logs.withCode(PayjoinLogCode.storageFailure), [
+      isA<PayjoinLogEvent>()
+          .having((event) => event.level, 'level', PayjoinLogLevel.warning)
+          .having((event) => event.role, 'role', PayjoinLogRole.sender)
+          .having(
+            (event) => event.sessionRef,
+            'reference',
+            prePost.toEntity().logRef,
+          )
+          .having((event) => event.error, 'error', same(readError))
+          .having((event) => event.trace, 'trace', isA<StackTrace>()),
+    ]);
   });
 
   test('a failed POST that outlasted the session window still arms the '

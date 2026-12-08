@@ -663,7 +663,14 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         PayjoinSenderModel? stored;
         try {
           stored = await _fetchSender(ref);
-        } catch (_) {
+        } catch (e, st) {
+          _log.warning(
+            code: api.PayjoinLogCode.storageFailure,
+            role: api.PayjoinLogRole.sender,
+            sessionRef: Payjoin.logRefForId(ref.id),
+            error: e,
+            trace: st,
+          );
           stored = null;
         }
         if (attempt != null &&
