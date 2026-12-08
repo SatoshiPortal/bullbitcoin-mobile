@@ -215,8 +215,8 @@ jobs:
             echo "::error::Simulator build number is $actual_build; expected $BUILD_NUMBER."
             exit 1
           fi
-          if [ "$actual_bundle" != "com.bullbitcoin.app" ]; then
-            echo "::error::Simulator bundle identifier is $actual_bundle; expected com.bullbitcoin.app."
+          if [ "$actual_bundle" != "app.bitcoinjungle.ios" ]; then
+            echo "::error::Simulator bundle identifier is $actual_bundle; expected app.bitcoinjungle.ios."
             exit 1
           fi
 
@@ -257,8 +257,8 @@ jobs:
           profile_uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$profile_plist")"
           app_identifier="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$profile_plist")"
           get_task_allow="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:get-task-allow' "$profile_plist")"
-          if [ "$app_identifier" != "BX99T32YGS.com.bullbitcoin.app" ] || [ "$get_task_allow" != "false" ]; then
-            echo "::error::The provisioning profile is not an App Store profile for com.bullbitcoin.app."
+          if [ "$app_identifier" != "QU8N6UZ5LD.app.bitcoinjungle.ios" ] || [ "$get_task_allow" != "false" ]; then
+            echo "::error::The provisioning profile is not an App Store profile for app.bitcoinjungle.ios."
             exit 1
           fi
           if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$profile_plist" >/dev/null 2>&1; then
@@ -312,12 +312,12 @@ jobs:
             <key>signingCertificate</key>
             <string>Apple Distribution</string>
             <key>teamID</key>
-            <string>BX99T32YGS</string>
+            <string>QU8N6UZ5LD</string>
             <key>manageAppVersionAndBuildNumber</key>
             <false/>
             <key>provisioningProfiles</key>
             <dict>
-              <key>com.bullbitcoin.app</key>
+              <key>app.bitcoinjungle.ios</key>
               <string>$IOS_PROVISIONING_PROFILE_UUID</string>
             </dict>
           </dict>
@@ -360,8 +360,8 @@ jobs:
             echo "::error::IPA build number is $actual_build; expected $BUILD_NUMBER."
             exit 1
           fi
-          if [ "$actual_bundle" != "com.bullbitcoin.app" ]; then
-            echo "::error::IPA bundle identifier is $actual_bundle; expected com.bullbitcoin.app."
+          if [ "$actual_bundle" != "app.bitcoinjungle.ios" ]; then
+            echo "::error::IPA bundle identifier is $actual_bundle; expected app.bitcoinjungle.ios."
             exit 1
           fi
 
