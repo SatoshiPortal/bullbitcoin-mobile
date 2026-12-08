@@ -172,7 +172,6 @@ flowchart TD
   pkg_sync["sync"]
   pkg_ark --> pkg_primitives
   pkg_background_tasks --> pkg_bull_logger
-  pkg_background_tasks --> pkg_bull_tor
   pkg_background_tasks --> pkg_electrum
   pkg_background_tasks --> pkg_legacy_storage
   pkg_background_tasks --> pkg_notifications

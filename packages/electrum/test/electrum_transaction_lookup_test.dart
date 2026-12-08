@@ -1,10 +1,11 @@
 import 'package:electrum/testing.dart';
 import 'package:drift/native.dart';
 import 'package:electrum/electrum.dart';
+import 'package:electrum/setup.dart';
 import 'package:electrum/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show BitcoinTx;
+import 'package:sync/sync.dart' show BitcoinTx, SyncConnectionFailure;
 
 import 'electrum_test_database.dart';
 
@@ -58,15 +59,62 @@ void main() {
     expect(updates, [expected]);
   });
 
+  for (final (url, externalTor, allowsConnection) in [
+    ('ssl://electrum.example:50002', false, true),
+    ('ssl://electrum.example:50002', true, false),
+    ('ssl://custom.onion.:50002', false, false),
+  ]) {
+    test('explicit no-Tor mode: $url, external Tor=$externalTor', () async {
+      await database
+          .into(database.electrumServers)
+          .insert(
+            ElectrumServerRow(
+              url: url,
+              network: network.storageName,
+              priority: 0,
+              isCustom: true,
+            ),
+          );
+      final headless = createElectrumForTesting(
+        database: database,
+        readPreferences: () async => Ok((
+          isSuperuser: false,
+          isDevModeEnabled: false,
+          useTorProxy: externalTor,
+          torProxyPort: 9050,
+        )),
+        tor: null,
+      );
+      final attempts = <String>[];
+      final result = await headless.walletConnections.run<void>(
+        network: BitcoinNetwork.mainnet,
+        operation: (connection) async {
+          attempts.add(connection.url);
+          expect(connection.socks5, isNull);
+          return const Ok(null);
+        },
+        mayRetry: (_) => false,
+      );
+      expect(attempts, allowsConnection ? [url] : isEmpty);
+      if (allowsConnection) {
+        expect(result, isA<Ok>());
+      } else {
+        expect(
+          result,
+          isA<Err>().having(
+            (e) => e.failure,
+            'failure',
+            isA<SyncConnectionFailure>(),
+          ),
+        );
+      }
+    });
+  }
+
   test(
     'detects a custom onion on the requested Bitcoin network only',
     () async {
       const fixtures = [
-        (
-          'ssl://default.onion:50002',
-          ElectrumServerNetwork.bitcoinMainnet,
-          false,
-        ),
         (
           'ssl://custom.example:50002',
           ElectrumServerNetwork.bitcoinMainnet,
@@ -89,6 +137,12 @@ void main() {
             ),
           );
 
+      Future<bool?> hasActiveOnion() async =>
+          (await electrum.servers.hasActiveOnionServer(network: network))
+              .fold((value) => value, (_) => null);
+      await seed('ssl://default.onion:50002', network, false);
+      expect(await hasActiveOnion(), isTrue);
+
       for (final (url, network, isCustom) in fixtures) {
         await seed(url, network, isCustom);
       }
@@ -96,12 +150,14 @@ void main() {
         network: network,
       );
       expect(without.fold((value) => value, (_) => null), isFalse);
+      expect(await hasActiveOnion(), isFalse);
 
       await seed('ssl://custom.onion.:50002', network, true);
       final withOnion = await electrum.servers.hasCustomOnionServer(
         network: network,
       );
       expect(withOnion.fold((value) => value, (_) => null), isTrue);
+      expect(await hasActiveOnion(), isTrue);
     },
   );
 

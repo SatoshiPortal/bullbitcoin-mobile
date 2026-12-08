@@ -14,17 +14,17 @@ import 'package:notifications/notifications.dart';
 import 'wallet_payment_observer.dart';
 
 import 'package:bull_logger/bull_logger.dart';
-import 'package:bull_tor/tor.dart';
-import 'package:bull_tor/tor_adapter.dart';
-import 'package:get_it/get_it.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart' show BackgroundWalletDescriptors;
 import 'package:sync/inventory.dart';
+import 'package:sync/sync.dart' show WalletConnectionPort, WalletKey;
 import 'package:sync/write.dart';
 import 'package:electrum/electrum.dart';
 import 'package:electrum/setup.dart';
+
+import 'wallet_run_admission.dart';
 
 const _queueFilename = 'wallet_transaction_sync_queue.sqlite';
 
@@ -92,94 +92,97 @@ Future<BackgroundTaskHandler> setupBackgroundWalletTask(
     (value) => value,
     (failure) => throw Exception('Preferences read failed'),
   );
-  final torLocator = GetIt.asNewInstance();
-  resources.onClose(torLocator.reset);
-  await TorLocator.registerDatasources(torLocator);
-  TorLocator.registerRepositories(
-    torLocator,
-    initialMode: preferences.torTransportMode,
-    lastSuccessfulTransport: preferences.lastSuccessfulTorTransport,
-  );
-  TorLocator.registerUsecases(torLocator);
-  final tor = torLocator<Tor>();
-  resources.onClose(tor.dispose);
-  final support = await getApplicationSupportDirectory();
-  final opened = await Electrum.open(
-    file: File(p.join(support.path, 'databases', 'electrum.sqlite')),
-    admission: admission,
-    readPreferences: settings.readConnectionPreferences,
-    tor: () => tor,
-  );
-  if (opened case Err()) {
-    return () async => const BackgroundTaskExecutionResult.retry();
-  }
-  final connections =
-      (opened as Ok<Electrum, ElectrumFailure>).value.walletConnections;
-  final openedDescriptors = await BackgroundWalletDescriptors.open(
-    file: File(p.join(support.path, 'databases', 'secrets.sqlite')),
-    admission: admission,
-  );
-  final descriptorsStore = switch (openedDescriptors) {
-    Ok(:final value) => value,
-    Err() => null,
-  };
-  if (descriptorsStore == null) {
-    return () async => const BackgroundTaskExecutionResult.retry();
-  }
-  resources.onClose(descriptorsStore.close);
-  final catalog = SecretsWalletCatalog.background(descriptorsStore);
-  final ExistingStores stores;
-  try {
-    stores = openExisting(documents.path);
-  } on Exception {
-    log.fine('Background wallet task deferred: writer metadata unavailable');
-    return () async => const BackgroundTaskExecutionResult.success();
-  }
-  resources.onClose(stores.close);
-  final WalletSyncJobQueueRepository queue;
-  switch (openBackgroundWalletSyncQueue(documents.path)) {
-    case Ok(:final value):
-      queue = value;
-    case Err():
-      log.fine('Background wallet task deferred: queue unavailable');
+
+  Future<BackgroundTaskHandler> setupSync(
+    SecretsWalletCatalog catalog,
+    WalletConnectionPort connections,
+    Iterable<WalletKey> keys,
+  ) async {
+    final ExistingStores stores;
+    try {
+      stores = openExisting(documents.path);
+    } on Exception {
+      log.fine('Background wallet task deferred: writer metadata unavailable');
       return () async => const BackgroundTaskExecutionResult.success();
+    }
+    resources.onClose(stores.close);
+    final WalletSyncJobQueueRepository queue;
+    switch (openBackgroundWalletSyncQueue(documents.path)) {
+      case Ok(:final value):
+        queue = value;
+      case Err():
+        log.fine('Background wallet task deferred: queue unavailable');
+        return () async => const BackgroundTaskExecutionResult.success();
+    }
+    resources.onClose(queue.close);
+    final notifications = await openNotifications(
+      documents.path,
+      preferences.language,
+      resources,
+    );
+    final sync = ElectrumSync(
+      connections: connections,
+      documentsDirectory: () async => documents.path,
+      readRevision: stores.revisions.read,
+    );
+    final usecase = RunWalletSyncJobsUsecase(
+      wallets: BackgroundWalletSyncImpl(
+        catalog,
+        sync,
+        collectIncoming: notifications != null,
+      ),
+      revisions: stores.revisions,
+      keys: keys,
+      queue: queue,
+      intervals: intervals,
+      announcements: notifications == null
+          ? null
+          : WalletPaymentObserver.background(
+              () async => notifications,
+              copy: paymentCopy(preferences.language),
+            ),
+      logger: LoggerBackgroundTaskLogger(log),
+      runBudget: backgroundRunBudget,
+    );
+    return () => usecase.execute(clock: clock);
   }
-  resources.onClose(queue.close);
-  final notifications = await openNotifications(
-    documents.path,
-    preferences.language,
-    resources,
+
+  return setupWalletRun(
+    useTorProxy: preferences.useTorProxy,
+    readInputs: () async {
+      final support = await getApplicationSupportDirectory();
+      final opened = await Electrum.open(
+        file: File(p.join(support.path, 'databases', 'electrum.sqlite')),
+        admission: admission,
+        readPreferences: settings.readConnectionPreferences,
+        tor: null,
+      );
+      if (opened is! Ok<Electrum, ElectrumFailure>) return null;
+      final electrum = opened.value;
+      resources.onClose(electrum.close);
+      final openedDescriptors = await BackgroundWalletDescriptors.open(
+        file: File(p.join(support.path, 'databases', 'secrets.sqlite')),
+        admission: admission,
+      );
+      final descriptorsStore = switch (openedDescriptors) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+      if (descriptorsStore == null) return null;
+      resources.onClose(descriptorsStore.close);
+      final catalog = SecretsWalletCatalog.background(descriptorsStore);
+      final descriptors = switch (await catalog.list()) {
+        Ok(:final value) => value,
+        Err() => throw const _CatalogStartupFailure(),
+      };
+      final keys = descriptors.map((descriptor) => descriptor.key);
+      return (
+        keys: keys,
+        hasOnionServer: electrum.servers.hasActiveOnionServer,
+        setupSync: () => setupSync(catalog, electrum.walletConnections, keys),
+      );
+    },
   );
-  final catalogResult = await catalog.list();
-  final descriptors = switch (catalogResult) {
-    Ok(:final value) => value,
-    Err() => throw const _CatalogStartupFailure(),
-  };
-  final sync = ElectrumSync(
-    connections: connections,
-    documentsDirectory: () async => documents.path,
-    readRevision: stores.revisions.read,
-  );
-  final usecase = RunWalletSyncJobsUsecase(
-    wallets: BackgroundWalletSyncImpl(
-      catalog,
-      sync,
-      collectIncoming: notifications != null,
-    ),
-    revisions: stores.revisions,
-    keys: descriptors.map((descriptor) => descriptor.key),
-    queue: queue,
-    intervals: intervals,
-    announcements: notifications == null
-        ? null
-        : WalletPaymentObserver.background(
-            () async => notifications,
-            copy: paymentCopy(preferences.language),
-          ),
-    logger: LoggerBackgroundTaskLogger(log),
-    runBudget: backgroundRunBudget,
-  );
-  return () => usecase.execute(clock: clock);
 }
 
 /// The queue the foreground created; a missing, older or newer one is refused.

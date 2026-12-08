@@ -67,12 +67,13 @@ class Electrum {
   });
 
   /// Opens only a prepared owner store; callbacks remain lazy until use.
+  /// Passing [tor] as null refuses all onion and explicit Tor proxy routes.
   @useResult
   static Future<Result<Electrum, ElectrumFailure>> open({
     required File file,
     required RuntimeAdmission admission,
     required ReadElectrumPreferences readPreferences,
-    required Tor Function() tor,
+    required Tor Function()? tor,
   }) async {
     try {
       final opened = await ElectrumStore.open(file, admission, existing: true);
@@ -124,7 +125,7 @@ class Electrum {
   static Electrum _usingDatabase({
     required GeneratedDatabase database,
     required ReadElectrumPreferences readPreferences,
-    required Tor Function() tor,
+    required Tor Function()? tor,
     ElectrumStore? store,
   }) {
     final servers = DriftElectrumServerRepository(
@@ -139,7 +140,9 @@ class Electrum {
     );
     final connector = ElectrumSocketConnector();
     final status = ServerStatusAdapter(connector);
-    final torSessions = ElectrumTorSessionAdapter(tor);
+    final ElectrumTorSessionPort torSessions = tor == null
+        ? const RefusingElectrumTorSessionAdapter()
+        : ElectrumTorSessionAdapter(tor);
     final runner = ElectrumServersAdapter(
       serverRepository: servers,
       settingsRepository: options,
@@ -207,6 +210,14 @@ class ElectrumServers {
     (servers) => servers.any(
       (server) => server.isCustom && ElectrumServerUrl(server.url).isOnion,
     ),
+  );
+
+  /// Checks the same persisted server set used for connection fallback.
+  @useResult
+  Future<Result<bool, ElectrumFailure>> hasActiveOnionServer({
+    required ElectrumServerNetwork network,
+  }) async => (await _repository.fetchActiveServers(network: network)).map(
+    (servers) => servers.any((server) => ElectrumServerUrl(server.url).isOnion),
   );
 
   @useResult
@@ -375,7 +386,7 @@ class ElectrumTransactions {
 Electrum createElectrumForTesting({
   required GeneratedDatabase database,
   required ReadElectrumPreferences readPreferences,
-  required Tor Function() tor,
+  required Tor Function()? tor,
 }) => Electrum._usingDatabase(
   database: database,
   readPreferences: readPreferences,
