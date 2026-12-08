@@ -425,7 +425,10 @@ class SendCubit extends Cubit<SendState>
     };
   }
 
-  void clearFailure() => emit(state.copyWith(failure: null));
+  void clearFailure() {
+    if (state.hasUnknownPayjoinPublication) return;
+    emit(state.copyWith(failure: null));
+  }
 
   int _startNewPaymentRequestInput() {
     cancelPendingInternalRecipient();
@@ -449,6 +452,12 @@ class SendCubit extends Cubit<SendState>
   }
 
   void backClicked() {
+    // A Payjoin whose publication is unknown, or a send signing and
+    // broadcasting: going back would drop a payment that may already be on
+    // the network.
+    if (state.hasUnknownPayjoinPublication || state.step == SendStep.sending) {
+      return;
+    }
     _lightningInvoiceAttempt++;
     cancelPendingInternalRecipient();
     _invalidateSignedTransaction();
@@ -2912,11 +2921,13 @@ class SendCubit extends Cubit<SendState>
     final loadGeneration = ++_utxoLoadGeneration;
     bool isStale() =>
         isClosed ||
+        state.hasUnknownPayjoinPublication ||
         loadGeneration != _utxoLoadGeneration ||
         state.selectedWallet?.id != wallet.id ||
         (transactionGeneration != null &&
             transactionGeneration != _transactionGeneration);
 
+    if (isStale()) return;
     try {
       final loaded = await _loadCoins.execute(wallet.id);
       if (isStale()) return;
@@ -3077,9 +3088,11 @@ class SendCubit extends Cubit<SendState>
     final wallet = state.selectedWallet;
     if (wallet == null) return;
     bool isStale() =>
+        state.hasUnknownPayjoinPublication ||
         (inputGeneration != null &&
             inputGeneration != _paymentRequestInputGeneration) ||
         state.selectedWallet?.network != wallet.network;
+    if (isStale()) return;
     try {
       final bitcoinResult = await _loadNetworkFeesUsecase.execute(
         walletNetwork: wallet.network,
@@ -3481,6 +3494,7 @@ class SendCubit extends Cubit<SendState>
   // type the dummies in Step 2a must be updated to match, otherwise Step 3b
   // will fire.
   Future<bool> createTransaction() async {
+    if (state.hasUnknownPayjoinPublication) return false;
     // A lockup whose broadcast is still being confirmed may already be on
     // chain: building another payment to the same swap could fund it twice.
     if (state.boltzSendSwap?.hasPendingLockup ?? false) {
@@ -3907,7 +3921,12 @@ class SendCubit extends Cubit<SendState>
   /// a plain transaction. Ignored once signing has started — the decision is
   /// consumed by [signTransaction]'s payjoin branch.
   void togglePayjoin(bool attempt) {
-    if (state.signingTransaction || state.txId != null) return;
+    if (state.signingTransaction ||
+        state.step == SendStep.sending ||
+        state.txId != null ||
+        state.hasUnknownPayjoinPublication) {
+      return;
+    }
     emit(state.copyWith(payjoinOptedOut: !attempt));
   }
 
@@ -3938,6 +3957,7 @@ class SendCubit extends Cubit<SendState>
   }
 
   Future<void> signTransaction() async {
+    if (state.hasUnknownPayjoinPublication) return;
     final generation = _transactionGeneration;
     bool isStale() => isClosed || generation != _transactionGeneration;
     final wallet = state.selectedWallet;
@@ -4037,14 +4057,22 @@ class SendCubit extends Cubit<SendState>
                   ? failure.keptPayjoinOriginalTxId
                   : null;
               final persisted = await _getAdoptablePayjoinSenderUsecase.execute(
-                sessionId: paymentRequest.uri,
+                network: network,
+                requestUri: paymentRequest.uri,
                 walletId: wallet.id,
                 amountSat: state.confirmedAmountSat,
                 expectedOriginalTxId: keptOriginal,
               );
               if (persisted == null) {
                 emit(
-                  state.copyWith(failure: failure, signingTransaction: false),
+                  state.copyWith(
+                    failure: failure,
+                    signingTransaction: false,
+                    payjoinPublicationUnknown:
+                        state.hasUnknownPayjoinPublication ||
+                        (failure is SendTransactionConfirmationFailure &&
+                            failure.payjoinPublicationUnknown),
+                  ),
                 );
                 return;
               }
@@ -4203,6 +4231,7 @@ class SendCubit extends Cubit<SendState>
   }
 
   Future<void> broadcastTransaction({bool isPsbt = true}) async {
+    if (state.hasUnknownPayjoinPublication) return;
     try {
       if (state.txId != null || state.broadcastingTransaction) {
         log.warning('Transaction already being broadcast or broadcasted');
@@ -4681,6 +4710,7 @@ class SendCubit extends Cubit<SendState>
   }
 
   Future<void> onConfirmTransactionClicked() async {
+    if (state.hasUnknownPayjoinPublication) return;
     var generation = _transactionGeneration;
     bool isStale() => isClosed || generation != _transactionGeneration;
     // Needed even though createTransaction() also clears: the payjoin-only
@@ -4741,7 +4771,8 @@ class SendCubit extends Cubit<SendState>
         }
         await signTransaction();
         if (isStale()) return;
-        if ((state.failure == null ||
+        if (!state.hasUnknownPayjoinPublication &&
+            (state.failure == null ||
                 state.failure is SendPayjoinPausedFailure) &&
             (!orderNeedsPayin ||
                 state.lightningOrder?.hasPreparedPayin == true)) {

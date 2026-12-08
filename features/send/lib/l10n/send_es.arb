@@ -120,8 +120,6 @@
   "sendServerNetworkFees": "Comisiones de red del servidor",
   "sendSending": "Enviando",
   "sendBroadcastingTransaction": "Transmitiendo la transacción.",
-  "sendSwapInProgressInvoice": "El intercambio está en curso. La factura se pagará en unos segundos.",
-  "sendSwapInProgressBitcoin": "El intercambio está en curso. Las transacciones de Bitcoin pueden tardar en confirmarse. Puede volver al inicio y esperar.",
   "sendSwapRefundInProgress": "Reembolso de intercambio en curso",
   "sendSwapFailed": "El intercambio falló. Su reembolso se procesará en breve.",
   "sendSwapRefundCompleted": "Reembolso de intercambio completado",
@@ -198,11 +196,9 @@
       }
     }
   },
-  "sendCoordinatingPayjoinTransaction": "Coordinando una transacción Payjoin.",
   "sendErrorInvoiceExpired": "Esta factura ha expirado. Solicite una nueva factura al destinatario.",
   "sendErrorInsufficientBalanceFrozenHint": "Saldo disponible insuficiente — {amount} está congelado. Descongele monedas en Gestionar monedas para usarlo.",
   "sendPayjoinLabel": "Payjoin",
-  "sendPayjoinFallbackCountdown": "Se enviará como pago normal en",
   "sendUnconfidentialLiquidWarning": "Monto público",
   "sendUnconfidentialLiquidWarningDescription": "Esta dirección Liquid no admite transacciones confidenciales. El monto que envíes será visible públicamente en la blockchain.",
   "sendSwapExpiredTitle": "Orden expirada",
@@ -284,14 +280,10 @@
   "closeDialogButton": "Cerrar",
   "paymentStepSigning": "Firmando",
   "paymentStepSendingPayin": "Enviando pago",
-  "paymentStepBroadcasted": "Difundida",
-  "paymentStepConfirmed": "Confirmada",
   "paymentStepSendingLockup": "Enviando depósito",
   "paymentStepLockupSent": "Depósito enviado",
   "paymentStepInvoicePaid": "Factura pagada",
   "paymentStepClaimable": "Reclamable",
-  "paymentStepRequested": "Solicitud enviada",
-  "paymentStepProposed": "Propuesta recibida",
   "paymentStepPayinBroadcast": "Pago difundido",
   "paymentStepCompleted": "Completado",
   "paymentStepClaimBroadcast": "Reclamación difundida",
@@ -305,5 +297,6 @@
   "sendHighProviderFeeWarning": "La comisión del proveedor de intercambio es alta",
   "sendHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
   "sendClearAmountRequest": "¿Borrar esta solicitud de pago?",
-  "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe."
+  "sendClearAmountRequestMessage": "Con varios destinatarios no se puede mantener un importe fijado por la solicitud. Se borrarán la dirección y el importe.",
+  "sendPayjoinPublicationUnknown": "El pago aún puede completarse. Revisa Transacciones antes de volver a pagar."
 }

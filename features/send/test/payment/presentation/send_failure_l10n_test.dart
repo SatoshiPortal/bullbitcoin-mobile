@@ -67,6 +67,10 @@ final _everyFailure = <SendFailure>[
     isBroadcastFailure: true,
     logMessage: _rawReason,
   ),
+  const SendTransactionConfirmationFailure(
+    payjoinPublicationUnknown: true,
+    logMessage: _rawReason,
+  ),
   const SendUnexpectedFailure(_rawReason),
 ];
 
@@ -183,6 +187,25 @@ void main() {
       );
 
       expect(confirm, isNot(broadcast));
+    });
+
+    testWidgets('unknown payjoin publication warns against paying again', (
+      tester,
+    ) async {
+      final message = await _translate(
+        tester,
+        const SendTransactionConfirmationFailure(
+          payjoinPublicationUnknown: true,
+          logMessage: _rawReason,
+        ),
+        locale: const Locale('en'),
+      );
+
+      expect(
+        message,
+        'Payment may still complete. Check Transactions before paying again.',
+      );
+      expect(message, isNot(contains(_rawReason)));
     });
 
     // #1895: "Build Failed" used to be shown for ten unrelated causes, several

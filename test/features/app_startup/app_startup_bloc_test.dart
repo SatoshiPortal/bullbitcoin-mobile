@@ -445,4 +445,112 @@ void main() {
       );
     });
   });
+
+  group('a decision prepared under the setup animation', () {
+    test('starts on the destination without running the startup again', () {
+      final bloc = AppStartupBloc(
+        prepareWalletStartup: PrepareWalletStartupUsecase(
+          GetStartupPinStatusUsecase(checkPinCodeExists),
+          checkDefaultWallets,
+          startSwapEngine,
+          initializeRequiredTor,
+        ),
+        restoreMissingDefaultSecretUsecase: restoreSecret,
+        prepared: const Ok((requiresPin: false, hasDefaultWallets: false)),
+      );
+      addTearDown(bloc.close);
+
+      expect(
+        bloc.state,
+        const AppStartupState.success(
+          isPinCodeSet: false,
+          hasDefaultWallets: false,
+        ),
+      );
+      verifyNever(() => checkPinCodeExists.checkPinCodeExists());
+      verifyNever(() => checkDefaultWallets.execute());
+    });
+
+    test('a locked keychain is not a decision', () {
+      final bloc = AppStartupBloc(
+        prepareWalletStartup: PrepareWalletStartupUsecase(
+          GetStartupPinStatusUsecase(checkPinCodeExists),
+          checkDefaultWallets,
+          startSwapEngine,
+          initializeRequiredTor,
+        ),
+        restoreMissingDefaultSecretUsecase: restoreSecret,
+        prepared: const Err(AppStartupKeychainLockedFailure()),
+      );
+      addTearDown(bloc.close);
+
+      expect(bloc.state, const AppStartupState.initial());
+    });
+
+    testWidgets('opens the onboarding before the default route is built, '
+        'once per decision', (tester) async {
+      final bloc = AppStartupBloc(
+        prepareWalletStartup: PrepareWalletStartupUsecase(
+          GetStartupPinStatusUsecase(checkPinCodeExists),
+          checkDefaultWallets,
+          startSwapEngine,
+          initializeRequiredTor,
+        ),
+        restoreMissingDefaultSecretUsecase: restoreSecret,
+        prepared: const Ok((requiresPin: false, hasDefaultWallets: false)),
+      );
+      addTearDown(bloc.close);
+      var homeBuilds = 0;
+      var opened = 0;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) {
+              homeBuilds++;
+              return const SizedBox.shrink();
+            },
+          ),
+          GoRoute(
+            path: '/onboarding',
+            builder: (_, _) => const Text('onboarding'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      Widget app(Key key) => BlocProvider.value(
+        value: bloc,
+        child: MaterialApp.router(
+          routerConfig: router,
+          builder: (_, child) => KeyedSubtree(
+            key: key,
+            child: AppStartupWidget(
+              app: child ?? const SizedBox.shrink(),
+              splash: const Text('splash'),
+              openOnboarding: () {
+                opened++;
+                router.go('/onboarding');
+              },
+              logs: () => throw StateError('No failure in this flow'),
+              onUnlocked: () async {},
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(app(const ValueKey(1)));
+      expect(find.text('onboarding'), findsOneWidget);
+      expect(find.text('splash'), findsNothing);
+      expect(homeBuilds, 0);
+      expect(opened, 1);
+
+      // A remount (the network banner wraps the app) keeps the user where
+      // they are instead of sending them back to the onboarding.
+      router.go('/');
+      await tester.pumpWidget(app(const ValueKey(2)));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+      expect(find.text('onboarding'), findsNothing);
+    });
+  });
 }

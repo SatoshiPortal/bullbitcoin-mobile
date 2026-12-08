@@ -2,9 +2,14 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions/src/ui/widgets/exchange_order_fiat_amount.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:transactions/src/ui/transactions_navigation.dart'
+    show PendingBroadcast;
 
 class TransactionDetailsAmount extends StatelessWidget {
-  const TransactionDetailsAmount({super.key});
+  /// A send the wallet has not loaded yet: headlined with its reviewed amount.
+  final PendingBroadcast? pending;
+
+  const TransactionDetailsAmount({super.key, this.pending});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +29,7 @@ class TransactionDetailsAmount extends StatelessWidget {
     );
     final amountSat = isRecoveredSwap
         ? recoveredReceivedSat
-        : tx?.swapDisplayAmountSat;
+        : tx?.swapDisplayAmountSat ?? pending?.amountSat;
     final orderAmountAndCurrency = tx?.order?.amountAndCurrencyToDisplay();
     final showOrderInFiat = isOrder && tx?.order?.displaysFiatAmount == true;
 

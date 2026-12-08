@@ -344,10 +344,6 @@
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
   },
-  "sendSwapInProgressBitcoin": "스왑은 진행 중입니다. Bitcoin 거래는 확인하는 동안 걸릴 수 있습니다. 집과 대기를 반환 할 수 있습니다.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendTransactionSignedLedger": "Transaction은 Ledger와 성공적으로 서명했습니다",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -456,10 +452,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendSwapInProgressInvoice": "스왑은 진행 중입니다. 송장은 몇 초 안에 지급됩니다.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
   "sendScanBitcoinQRCode": "Bitcoin 또는 Lightning QR 코드를 스캔하여 Bitcoin으로 지불하십시오.",
   "@sendScanBitcoinQRCode": {
     "description": "Instructions for scanning a QR code to make a Bitcoin payment"
@@ -503,7 +495,6 @@
     }
   },
   "sendSelfTransfer": "자체 전송",
-  "sendCoordinatingPayjoinTransaction": "Payjoin 트랜잭션을 조율하고 있습니다.",
   "sendErrorInvoiceExpired": "이 인보이스는 만료되었습니다. 수취인에게 새 인보이스를 요청하세요.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "더 작은 금액을 결제하려면 Instant Payment Wallet에 자금을 충전하는 것을 고려해 보세요.",
   "sendErrorInsufficientBalanceFrozenHint": "사용 가능한 잔액이 부족합니다 — 동결된 금액: {amount}. 코인 관리에서 동결을 해제하여 사용하세요.",

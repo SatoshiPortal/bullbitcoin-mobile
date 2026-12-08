@@ -148,7 +148,6 @@
     }
   },
   "sendReceiveNetworkFee": "Отримувати Мережі",
-  "sendSwapInProgressBitcoin": "Ведуться ковпа. Біткойн-транзакції можуть зайняти під час підтвердження. Ви можете повернутися додому і чекати.",
   "sendTransactionSignedLedger": "Заява, підписана успішно з Ledger",
   "sendEconomyFee": "Економ",
   "sendFastFee": "Швидкий",
@@ -166,7 +165,6 @@
   "sendErrorAmountBelowSwapLimitsBitcoin": "Розгляньте поповнення Миттєвих Платежів для менших платежів.",
   "sendCoinControl": "Монета управління",
   "sendErrorBuildFailed": "Не вдалося підготувати цей платіж. Будь ласка, спробуйте ще раз.",
-  "sendSwapInProgressInvoice": "Ведуться ковпа. Оплатити рахунок за кілька секунд.",
   "sendSuccessfullySent": "Успішно",
   "sendSwapFailed": "Не вдалося. Ваше повернення буде оброблятися найближчим часом.",
   "exchangeDcaAddressLabelLightning": "Адреса блискавки",
@@ -188,7 +186,6 @@
       }
     }
   },
-  "sendCoordinatingPayjoinTransaction": "Узгодження транзакції Payjoin.",
   "sendErrorInvoiceExpired": "Термін дії цього рахунку минув. Попросіть отримувача створити новий рахунок.",
   "sendErrorInsufficientBalanceFrozenHint": "Недостатньо доступного для витрат балансу — {amount} заморожено. Розморозьте монети в розділі «Керувати монетами», щоб використати їх.",
   "sendPayjoinLabel": "Payjoin",

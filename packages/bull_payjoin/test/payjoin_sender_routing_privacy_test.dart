@@ -56,7 +56,7 @@ void main() {
         datasource.createSender(
           walletId: 'fixture-wallet',
           network: BitcoinNetwork.testnet,
-          bip21: _expiredBip21,
+          request: datasource.prepareSenderRequest(_expiredBip21),
           originalPsbt: _originalPsbt,
           amountSat: 10000,
           networkFeesSatPerVb: 4,
@@ -178,7 +178,7 @@ Future<void> _expectSenderRoutes({
         datasource.createSender(
           walletId: 'fixture-wallet',
           network: BitcoinNetwork.testnet,
-          bip21: receiver.pjUri().asString(),
+          request: datasource.prepareSenderRequest(receiver.pjUri().asString()),
           originalPsbt: _originalPsbt,
           amountSat: 10000,
           networkFeesSatPerVb: 4,

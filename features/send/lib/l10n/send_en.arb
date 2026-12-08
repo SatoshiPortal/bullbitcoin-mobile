@@ -488,18 +488,6 @@
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
   },
-  "sendCoordinatingPayjoinTransaction": "Coordinating a Payjoin transaction.",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
-  },
-  "sendSwapInProgressInvoice": "The swap is in progress. The invoice will be paid in a few seconds.",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
-  "sendSwapInProgressBitcoin": "The swap is in progress. Bitcoin transactions can take a while to confirm. You can return home and wait.",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendSwapRefundInProgress": "Swap Refund In Progress",
   "@sendSwapRefundInProgress": {
     "description": "Title when swap failed and refund is processing"
@@ -718,10 +706,6 @@
   "sendPayjoinLabel": "Payjoin",
   "@sendPayjoinLabel": {
     "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
-  },
-  "sendPayjoinFallbackCountdown": "Falling back to a normal payment in",
-  "@sendPayjoinFallbackCountdown": {
-    "description": "Sending-screen countdown label before the payjoin fallback to a normal payment."
   },
   "sendUnconfidentialLiquidWarning": "Public amount",
   "@sendUnconfidentialLiquidWarning": {
@@ -1079,14 +1063,10 @@
   },
   "paymentStepSigning": "Signing",
   "paymentStepSendingPayin": "Sending payin",
-  "paymentStepBroadcasted": "Broadcasted",
-  "paymentStepConfirmed": "Confirmed",
   "paymentStepSendingLockup": "Sending lockup",
   "paymentStepLockupSent": "Lockup sent",
   "paymentStepInvoicePaid": "Invoice paid",
   "paymentStepClaimable": "Claimable",
-  "paymentStepRequested": "Requested",
-  "paymentStepProposed": "Proposed",
   "paymentStepPayinBroadcast": "Payin broadcast",
   "paymentStepCompleted": "Completed",
   "paymentStepClaimBroadcast": "Claim broadcast",
@@ -1113,5 +1093,9 @@
   "sendClearAmountRequestMessage": "Multiple recipients can't keep an amount set by the request. The address and the amount will be cleared.",
   "@sendClearAmountRequestMessage": {
     "description": "Body of the dialog shown when the user turns on Multiple recipients while the payment request sets its own amount; confirming clears the address and the amount"
+  },
+  "sendPayjoinPublicationUnknown": "Payment may still complete. Check Transactions before paying again.",
+  "@sendPayjoinPublicationUnknown": {
+    "description": "Shown on the confirm step when a Payjoin original was persisted but the directory answer is unknown, so the original may still settle."
   }
 }

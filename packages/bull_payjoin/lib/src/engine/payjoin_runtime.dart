@@ -225,6 +225,10 @@ abstract interface class _PayjoinRuntimeContract {
   Future<Result<void, PayjoinFailure>> cancel(String id);
   Future<Result<void, PayjoinFailure>> disableAll();
   Future<Result<PayjoinSession?, PayjoinFailure>> byId(String id);
+  Future<Result<PayjoinSenderSession?, PayjoinFailure>> senderByRequestUri({
+    required BitcoinNetwork network,
+    required String requestUri,
+  });
   Future<Result<List<PayjoinSession>, PayjoinFailure>> byTransactionId(
     String transactionId,
   );
@@ -369,6 +373,7 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
       _log.warning(
         code: PayjoinLogCode.sessionStartFailed,
         role: PayjoinLogRole.sender,
+        sessionRef: error.sessionRef,
         error: error.cause,
         trace: trace,
       );
@@ -387,6 +392,21 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
       // Only the refused network's operation fails (a regtest build whose
       // pinned trust is missing or stale); the store keeps serving the rest.
       return Err(PayjoinUnavailableFailure(error.message));
+    } on NoValidPayjoinBip21Exception catch (error, trace) {
+      _log.warning(
+        code: PayjoinLogCode.sessionStartFailed,
+        role: PayjoinLogRole.sender,
+        error: error,
+        trace: trace,
+      );
+      return Err(PayjoinInvalidInputFailure(error.message));
+    } on PayjoinSessionConflictException catch (error) {
+      final sessionRef = engine.Payjoin.logRefForId(error.id);
+      return Err(
+        PayjoinInvalidSessionTransitionFailure(
+          'Sender session $sessionRef already exists',
+        ),
+      );
     } catch (error, trace) {
       // The failure handed back is deliberately generic; without this the
       // cause of a payment falling back to a plain transaction is lost.
@@ -597,6 +617,24 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
       return Ok(value == null ? null : _toSession(value));
     } catch (_) {
       return const Err(PayjoinStorageFailure('Session lookup failed'));
+    }
+  }
+
+  @override
+  Future<Result<PayjoinSenderSession?, PayjoinFailure>> senderByRequestUri({
+    required BitcoinNetwork network,
+    required String requestUri,
+  }) async {
+    try {
+      final value = await _engine.senderByRequestUri(
+        network: network,
+        requestUri: requestUri,
+      );
+      return Ok(
+        value == null ? null : _toSession(value) as PayjoinSenderSession,
+      );
+    } catch (_) {
+      return const Err(PayjoinStorageFailure('Sender session lookup failed'));
     }
   }
 
@@ -856,6 +894,12 @@ final class _SessionsRole implements PayjoinSessions {
   @override
   Future<Result<PayjoinSession?, PayjoinFailure>> byId(String id) =>
       _runtime.byId(id);
+
+  @override
+  Future<Result<PayjoinSenderSession?, PayjoinFailure>> senderByRequestUri({
+    required BitcoinNetwork network,
+    required String requestUri,
+  }) => _runtime.senderByRequestUri(network: network, requestUri: requestUri);
 
   @override
   Future<Result<List<PayjoinSession>, PayjoinFailure>> byTransactionId(

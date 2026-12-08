@@ -31,6 +31,13 @@ void main() {
     await _expectFailure(payjoin.receiver.disableAll(), failure);
     await _expectFailure(payjoin.sessions.byId('session'), failure);
     await _expectFailure(
+      payjoin.sessions.senderByRequestUri(
+        network: senderRequest.network,
+        requestUri: senderRequest.bip21Uri,
+      ),
+      failure,
+    );
+    await _expectFailure(
       payjoin.sessions.byTransactionId('transaction'),
       failure,
     );

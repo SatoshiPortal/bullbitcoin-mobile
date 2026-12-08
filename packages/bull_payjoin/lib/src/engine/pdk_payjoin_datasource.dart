@@ -43,6 +43,13 @@ typedef OhttpKeysFetcher = Future<OhttpKeys> Function({
 /// again, so key discovery can run alongside the live fee estimate.
 typedef ReceiverDirectory = ({OhttpKeys keys, String directory});
 
+final class PreparedSenderRequest {
+  final String id;
+  final PjUri pjUri;
+
+  const PreparedSenderRequest({required this.id, required this.pjUri});
+}
+
 class PdkPayjoinDatasource {
   // The production fleet: mainnet and testnet share one set of directories,
   // one client and one key fetcher.
@@ -472,10 +479,24 @@ class PdkPayjoinDatasource {
     }
   }
 
+  /// The canonical payment request is the sender session's primary key, so a
+  /// rust-payjoin bump that changes `asString()` needs a row migration, not a
+  /// new expectation in `prepared sender request identity`.
+  PreparedSenderRequest prepareSenderRequest(String bip21) {
+    try {
+      final parsedUri = Uri.parse(uri: bip21);
+      final pjUri = parsedUri.checkPjSupported();
+      // Match the serialization already stored in the sender's primary key.
+      return PreparedSenderRequest(id: parsedUri.asString(), pjUri: pjUri);
+    } catch (_) {
+      throw const NoValidPayjoinBip21Exception();
+    }
+  }
+
   Future<PayjoinSenderModel> createSender({
     required String walletId,
     required BitcoinNetwork network,
-    required String bip21,
+    required PreparedSenderRequest request,
     required String originalPsbt,
     required int amountSat,
     required double networkFeesSatPerVb,
@@ -483,18 +504,9 @@ class PdkPayjoinDatasource {
     int? expireAfterSec,
   }) async {
     final expirySec = expireAfterSec ?? PayjoinConstants.defaultExpireAfterSec;
-    final senderLogRef = Payjoin.logRefForId(bip21);
+    final senderLogRef = Payjoin.logRefForId(request.id);
 
-    PjUri pjUri;
-    final Uri parsedUri;
-    try {
-      parsedUri = Uri.parse(uri: bip21);
-      pjUri = parsedUri.checkPjSupported();
-    } catch (e) {
-      throw NoValidPayjoinBip21Exception(e.toString());
-    }
-
-    var sendBuilder = SenderBuilder(psbt: originalPsbt, uri: pjUri);
+    final sendBuilder = SenderBuilder(psbt: originalPsbt, uri: request.pjUri);
     final persister = InMemoryJsonSenderSessionPersister();
     final minFeeRateSatPerKwu = (networkFeesSatPerVb * 250).round();
     WithReplyKey? withReplyKey;
@@ -511,7 +523,7 @@ class PdkPayjoinDatasource {
     // Create the model with the data needed to keep track of the payjoin
     // session BEFORE publishing anything.
     final model = PayjoinModel.sender(
-      uri: parsedUri.asString(),
+      uri: request.id,
       network: network,
       sender: persister.toJson(),
       walletId: walletId,
@@ -586,6 +598,7 @@ class PdkPayjoinDatasource {
       _log.warning(
         code: PayjoinLogCode.relayFailure,
         role: PayjoinLogRole.sender,
+        sessionRef: Payjoin.logRefForId(senderModel.id),
         error: e,
       );
       throw SendCreationException(
@@ -1401,7 +1414,8 @@ class ReceiveCreationException extends PayjoinEngineException {
 }
 
 class NoValidPayjoinBip21Exception extends PayjoinEngineException {
-  NoValidPayjoinBip21Exception(super.message);
+  const NoValidPayjoinBip21Exception()
+    : super('Invalid Payjoin payment request');
 }
 
 class PayjoinExpiredException extends PayjoinEngineException {

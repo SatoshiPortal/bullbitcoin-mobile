@@ -222,18 +222,6 @@
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
   },
-  "sendCoordinatingPayjoinTransaction": "Payjoin লেনদেন সমন্বয় কৰা হৈছে।",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
-  },
-  "sendSwapInProgressInvoice": "Swap চলি আছে। Invoice কেইছেকেণ্ডমানৰ ভিতৰত পৰিশোধ কৰা হ'ব।",
-  "@sendSwapInProgressInvoice": {
-    "description": "Message for Liquid swap in progress"
-  },
-  "sendSwapInProgressBitcoin": "Swap চলি আছে। Bitcoin লেনদেন নিশ্চিত হ'বলৈ অলপ সময় লাগিব পাৰে। আপুনি ঘৰলৈ উভতি আহি অপেক্ষা কৰিব পাৰে।",
-  "@sendSwapInProgressBitcoin": {
-    "description": "Message for Bitcoin swap in progress"
-  },
   "sendSwapRefundInProgress": "Swap ঘূৰাই দিয়া চলি আছে",
   "@sendSwapRefundInProgress": {
     "description": "Title when swap failed and refund is processing"

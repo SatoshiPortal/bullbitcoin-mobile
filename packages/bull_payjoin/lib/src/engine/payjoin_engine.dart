@@ -293,6 +293,22 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   @override
+  Future<PayjoinSender?> senderByRequestUri({
+    required primitives.BitcoinNetwork network,
+    required String requestUri,
+  }) async {
+    final PreparedSenderRequest request;
+    try {
+      request = _pdkPayjoinDatasource.prepareSenderRequest(requestUri);
+    } on NoValidPayjoinBip21Exception {
+      return null;
+    }
+    final model = await _fetchSender((network: network, id: request.id));
+    if (model == null || model.isAwaitingAdmission) return null;
+    return model.toEntity() as PayjoinSender;
+  }
+
+  @override
   Future<List<Payjoin>> getPayjoins({
     String? walletId,
     bool onlyOngoing = false,
@@ -484,12 +500,12 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     required double networkFeesSatPerVb,
     int? expireAfterSec,
     api.PayjoinOriginalAdmission? admitOriginal,
-  }) {
-    final ref = (network: network, id: bip21);
+  }) async {
+    final request = _pdkPayjoinDatasource.prepareSenderRequest(bip21);
+    final ref = (network: network, id: request.id);
     return _withSessionLock(ref, () async {
-      // A sender id is the payment request itself. Reject a live or resolved
-      // duplicate before posting another original proposal to the directory;
-      // only an expired payment with no known broadcast outcome is retryable.
+      // A sender id is the canonical payment request.
+      // Reject a live or resolved duplicate before posting another original proposal to the directory; only an expired payment with no known broadcast outcome is retryable.
       final existing = await _fetchSender(ref);
       final canRetry =
           existing != null &&
@@ -498,7 +514,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           !existing.isCompleted &&
           !existing.isAborted;
       if (existing != null && !canRetry) {
-        throw StateError('A Payjoin session already exists for this payment');
+        throw PayjoinSessionConflictException(existing.id);
       }
 
       final PayjoinSenderModel model;
@@ -509,7 +525,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         model = await _pdkPayjoinDatasource.createSender(
           walletId: walletId,
           network: network,
-          bip21: bip21,
+          request: request,
           originalPsbt: originalPsbt,
           networkFeesSatPerVb: networkFeesSatPerVb,
           amountSat: amountSat,
@@ -624,7 +640,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
             _log.warning(
               code: api.PayjoinLogCode.storageFailure,
               role: api.PayjoinLogRole.sender,
-              sessionRef: Payjoin.logRefForId(bip21),
+              sessionRef: attempt.toEntity().logRef,
               error: e,
               trace: st,
             );
@@ -640,10 +656,21 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         // expired one) is left alone. A kept row is reported under its own
         // exception so the caller can settle it at once; every other failure
         // keeps its type.
+        //
+        // A row that is gone or unreadable is not provably this attempt's:
+        // nothing is armed, and the caller is told the publication is unknown
+        // so it fails closed instead of re-arming the payment.
         PayjoinSenderModel? stored;
         try {
           stored = await _fetchSender(ref);
-        } catch (_) {
+        } catch (e, st) {
+          _log.warning(
+            code: api.PayjoinLogCode.storageFailure,
+            role: api.PayjoinLogRole.sender,
+            sessionRef: Payjoin.logRefForId(ref.id),
+            error: e,
+            trace: st,
+          );
           stored = null;
         }
         if (attempt != null &&
@@ -652,6 +679,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           throw PayjoinSenderKeptException(
             attempt.originalTxId,
             error,
+            sessionRef: attempt.toEntity().logRef,
             publicationUnknown: true,
           );
         }
@@ -677,6 +705,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
           throw PayjoinSenderKeptException(
             stored.originalTxId,
             error,
+            sessionRef: stored.toEntity().logRef,
             publicationUnknown:
                 error is! SendCreationException || error.originalMayBeDelivered,
           );
@@ -703,6 +732,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         throw PayjoinSenderKeptException(
           model.originalTxId,
           error,
+          sessionRef: model.toEntity().logRef,
           publicationUnknown: true,
         );
       } finally {

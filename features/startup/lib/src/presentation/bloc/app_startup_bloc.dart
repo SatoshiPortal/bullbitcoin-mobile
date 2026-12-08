@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
@@ -17,14 +19,31 @@ part 'app_startup_state.dart';
 
 class AppStartupBloc extends Bloc<AppStartupEvent, AppStartupState>
     with WidgetsBindingObserver {
+  /// [prepared] is a startup decision already taken while the host covered
+  /// the wait (the setup animation): the bloc then starts in that state, so
+  /// no loading screen appears between the cover and the destination. A
+  /// locked keychain is not a decision and starts the ordinary flow.
   AppStartupBloc({
     required this._prepareWalletStartup,
     required this._restoreMissingDefaultSecretUsecase,
-  }) : super(const AppStartupState.initial()) {
+    Result<WalletStartup, AppStartupFailure>? prepared,
+  }) : super(_decided(prepared) ?? const AppStartupState.initial()) {
     on<AppStartupStarted>(_onAppStartupStarted);
     on<AppStartupUnlocked>(_onAppStartupUnlocked);
     WidgetsBinding.instance.addObserver(this);
+    if (state is! AppStartupInitial) unawaited(_logAppVersion());
   }
+
+  static AppStartupState? _decided(
+    Result<WalletStartup, AppStartupFailure>? prepared,
+  ) => switch (prepared) {
+    null || Err(failure: AppStartupKeychainLockedFailure()) => null,
+    Ok(:final value) => AppStartupState.success(
+      isPinCodeSet: value.requiresPin,
+      hasDefaultWallets: value.hasDefaultWallets,
+    ),
+    Err(:final failure) => AppStartupState.failure(failure),
+  };
 
   final PrepareWalletStartupUsecase _prepareWalletStartup;
   final RestoreMissingDefaultSecretUsecase _restoreMissingDefaultSecretUsecase;

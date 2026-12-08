@@ -25,6 +25,7 @@ class SendPaymentReview extends StatelessWidget {
     required this.onBack,
     required this.onNote,
     required this.onConfirm,
+    this.confirming = false,
     this.totalEquivalent,
     this.enteredDetail,
     this.error,
@@ -64,6 +65,9 @@ class SendPaymentReview extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onNote;
   final VoidCallback? onConfirm;
+
+  /// The confirmed payment is being sent: the button shows it is working.
+  final bool confirming;
 
   @override
   Widget build(BuildContext context) => BullScaffold(
@@ -234,6 +238,7 @@ class SendPaymentReview extends StatelessWidget {
               width: double.infinity,
               child: BullButton.primary(
                 label: confirmLabel,
+                loading: confirming,
                 onPressed: onConfirm,
               ),
             ),

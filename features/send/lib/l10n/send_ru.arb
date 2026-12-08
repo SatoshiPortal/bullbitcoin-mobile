@@ -133,7 +133,6 @@
   "sendReceiveNetworkFee": "Получение сетевой платы",
   "transactionNetworkBitcoin": "Bitcoin",
   "sendBroadcastTransaction": "Трансляция",
-  "sendSwapInProgressBitcoin": "Свопа продолжается. Биткойн-транзакции могут занять некоторое время, чтобы подтвердить. Вы можете вернуться домой и подождать.",
   "sendTransactionSignedLedger": "Сделка успешно подписана с Ledger",
   "sendEconomyFee": "Экономика",
   "sendEstimatedDelivery10to30Minutes": "10-30 минут",
@@ -162,7 +161,6 @@
   "transactionNetworkLiquid": "Жидкость",
   "coreWalletTransactionStatusConfirmed": "Подтверждено",
   "sendErrorBuildFailed": "Не удалось подготовить этот платёж. Пожалуйста, попробуйте снова.",
-  "sendSwapInProgressInvoice": "Свопа продолжается. Счет будет оплачен через несколько секунд.",
   "sendScanBitcoinQRCode": "Сканируйте любой код Bitcoin или Lightning QR, чтобы заплатить с биткойном.",
   "sendConfirm": "Подтверждение",
   "sendSuccessfullySent": "Успешное направление",
@@ -194,7 +192,6 @@
       }
     }
   },
-  "sendCoordinatingPayjoinTransaction": "Согласование транзакции Payjoin.",
   "sendErrorInvoiceExpired": "Срок действия этого счета-фактуры истек. Попросите получателя выставить новый.",
   "sendErrorInsufficientBalanceFrozenHint": "Недостаточно доступного баланса — {amount} заморожено. Разморозьте монеты в разделе «Управление монетами», чтобы использовать их.",
   "sendPayjoinLabel": "Payjoin",

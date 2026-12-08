@@ -112,8 +112,6 @@
   "sendServerNetworkFees": "Palvelimen verkkokulut",
   "sendSending": "Lähetetään",
   "sendBroadcastingTransaction": "Lähetetään transaktiota.",
-  "sendSwapInProgressInvoice": "Swap on käynnissä. Lasku maksetaan muutamassa sekunnissa.",
-  "sendSwapInProgressBitcoin": "Swap on käynnissä. Bitcoin-transaktion vahvistuminen voi kestää hetken. Voit palata kotiin ja odottaa.",
   "sendSwapRefundInProgress": "Swapin hyvitys on käynnissä",
   "sendSwapFailed": "Swap epäonnistui. Hyvityksesi käsitellään pian.",
   "sendSwapRefundCompleted": "Swap hyvitys on suoritettu",
@@ -189,7 +187,6 @@
       }
     }
   },
-  "sendCoordinatingPayjoinTransaction": "Koordinoidaan Payjoin-transaktiota.",
   "sendErrorInvoiceExpired": "Tämä lasku on vanhentunut. Pyydä vastaanottajalta uusi lasku.",
   "sendErrorInsufficientBalanceFrozenHint": "Käytettävissä oleva saldo ei riitä — {amount} on jäädytetty. Vapauta kolikot kohdassa Hallinnoi kolikoita käyttääksesi niitä.",
   "sendPayjoinLabel": "Payjoin",

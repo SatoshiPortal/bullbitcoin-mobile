@@ -165,9 +165,15 @@ void _generate(_Catalogue c, List<_Entry> entries) {
     ..writeln('  @override')
     ..writeln('  bool isSupported(Locale locale) => base.isSupported(locale);')
     ..writeln()
+    ..writeln(
+      '  // Chained with then, not awaited: a synchronous base load stays',
+    )
+    ..writeln(
+      '  // synchronous, so Localizations shows no empty frame while loading.',
+    )
     ..writeln('  @override')
-    ..writeln('  Future<$cls> load(Locale locale) async {')
-    ..writeln('    final loaded = await base.load(locale);')
+    ..writeln('  Future<$cls> load(Locale locale) =>')
+    ..writeln('      base.load(locale).then((loaded) {')
     ..writeln('    if (!_constrainedPolicies.contains(policy)) return loaded;')
     ..writeln('    final novlang = lookupNovlangLocalizations(locale);')
     ..writeln('    return switch (loaded.localeName) {');
@@ -182,7 +188,7 @@ void _generate(_Catalogue c, List<_Entry> entries) {
       "\${loaded.localeName}'),",
     )
     ..writeln('    };')
-    ..writeln('  }')
+    ..writeln('  });')
     ..writeln()
     ..writeln('  @override')
     ..writeln(

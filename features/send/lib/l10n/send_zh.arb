@@ -135,7 +135,6 @@
   "sendReceiveNetworkFee": "接待网",
   "transactionNetworkBitcoin": "页: 1",
   "sendBroadcastTransaction": "广播交易",
-  "sendSwapInProgressBitcoin": "交易正在进行中。比特币交易需要一些时间才能确认。你可以回到主页稍候片刻",
   "sendTransactionSignedLedger": "与Ledger成功签署的交易",
   "sendEconomyFee": "经济",
   "sendEstimatedDelivery10to30Minutes": "10-30分钟",
@@ -164,7 +163,6 @@
   "transactionNetworkLiquid": "流动资金",
   "coreWalletTransactionStatusConfirmed": "1. 确认",
   "sendErrorBuildFailed": "无法准备此支付。请重试。",
-  "sendSwapInProgressInvoice": "该轮车正在铺设。 发票将分几秒支付.",
   "sendScanBitcoinQRCode": "页: 1.",
   "sendConfirm": "执 行",
   "sendSuccessfullySent": "成功",
@@ -188,7 +186,6 @@
       }
     }
   },
-  "sendCoordinatingPayjoinTransaction": "正在协调 Payjoin 交易。",
   "sendErrorInvoiceExpired": "该发票已过期，请向收款人索取新的发票。",
   "sendErrorInsufficientBalanceFrozenHint": "可用余额不足 — {amount} 已被冻结。请在“管理币”中解冻后使用。",
   "sendPayjoinLabel": "Payjoin",

@@ -88,24 +88,79 @@ class AppStartupListener extends StatelessWidget {
   final Widget child;
   final VoidCallback openOnboarding;
 
+  static final _onboardingOpened = Expando<bool>('onboardingOpened');
+
   @override
   Widget build(BuildContext context) {
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<AppStartupBloc, AppStartupState>(
-          listenWhen: (previous, current) =>
-              current is AppStartupSuccess &&
-              !current.isPinCodeSet &&
-              !current.hasDefaultWallets &&
-              previous != current,
-          listener: (context, state) {
-            openOnboarding();
-          },
-        ),
-      ],
+    // A prepared decision is already the state when this mounts: navigating
+    // before the router below is mounted opens it on the onboarding directly,
+    // without building the default route first.
+    return StartupDecisionListener(
+      decided: _onboardingOpened,
+      when: (state) =>
+          state is AppStartupSuccess &&
+          !state.isPinCodeSet &&
+          !state.hasDefaultWallets,
+      onDecision: (_) => openOnboarding(),
       child: child,
     );
   }
+}
+
+/// Runs [onDecision] when the startup reaches a state matching [when],
+/// including a state the bloc already holds when this mounts.
+///
+/// [decided] marks the bloc whose state was already handled, so a remount of
+/// this subtree never repeats the action for the same startup decision.
+/// [afterFrame] defers the mount-time action until after the first frame.
+class StartupDecisionListener extends StatefulWidget {
+  const StartupDecisionListener({
+    super.key,
+    required this.decided,
+    required this.when,
+    required this.onDecision,
+    required this.child,
+    this.afterFrame = false,
+  });
+
+  final Expando<bool> decided;
+  final bool Function(AppStartupState state) when;
+  final void Function(BuildContext context) onDecision;
+  final bool afterFrame;
+  final Widget child;
+
+  @override
+  State<StartupDecisionListener> createState() =>
+      _StartupDecisionListenerState();
+}
+
+class _StartupDecisionListenerState extends State<StartupDecisionListener> {
+  @override
+  void initState() {
+    super.initState();
+    final bloc = context.read<AppStartupBloc>();
+    if (widget.decided[bloc] == true || !widget.when(bloc.state)) return;
+    widget.decided[bloc] = true;
+    if (!widget.afterFrame) {
+      widget.onDecision(context);
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onDecision(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocListener<AppStartupBloc, AppStartupState>(
+        listenWhen: (previous, current) =>
+            previous != current && widget.when(current),
+        listener: (context, _) {
+          widget.decided[context.read<AppStartupBloc>()] = true;
+          widget.onDecision(context);
+        },
+        child: widget.child,
+      );
 }
 
 class AppStartupFailureScreen extends StatefulWidget {

@@ -403,9 +403,10 @@ void main() {
           feeRate: FeeRate(2),
         ),
       );
+      // A request without a Payjoin endpoint is invalid input, not a rejection from the server.
       expect(
         (testnet as Err<PayjoinSenderSession, PayjoinFailure>).failure,
-        isA<PayjoinProtocolRejectedFailure>(),
+        isA<PayjoinInvalidInputFailure>(),
         reason: 'the engine answered for testnet, not the regtest stack',
       );
       // Both operations reached the engine, which recorded why they failed.
@@ -722,6 +723,192 @@ void main() {
     expect(event.level, PayjoinLogLevel.warning);
     expect(event.role, PayjoinLogRole.sender);
     expect(event.error, isNotNull);
+  });
+
+  group('sender request lookup', () {
+    const address = '2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7';
+    const alias = 'bitcoin:$address?pjos=1&pj=https://payjo.in/Path';
+    const canonical = 'bitcoin:$address?pj=HTTPS://PAYJO.IN/Path';
+    late PayjoinDatabase database;
+    late LocalPayjoinDatasource local;
+    late PayjoinLifecycle lifecycle;
+    late _LogPort log;
+
+    setUp(() async {
+      database = PayjoinDatabase.forTesting(NativeDatabase.memory());
+      final policy = PayjoinPolicyStore(database);
+      await policy.ensureDefaults();
+      local = LocalPayjoinDatasource(db: database);
+      log = _LogPort();
+      final opened = await openPayjoinWithStorage(
+        openStorage: () async =>
+            Ok((database: database, close: database.close)),
+        wallet: _WalletPort(),
+        blockchain: _BlockchainPort(),
+        fees: _FeesPort(),
+        transactions: _TransactionPort(),
+        labels: _LabelsPort(),
+        log: log,
+        codec: const TestPayjoinCodec(),
+      );
+      lifecycle = switch (opened) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      addTearDown(lifecycle.dispose);
+    });
+
+    Future<void> seed(BitcoinNetwork network) => local.storeSender(
+      PayjoinSenderModel(
+        uri: canonical,
+        network: network,
+        sender: '[]',
+        walletId: 'wallet-${network.name}',
+        originalPsbt: 'cHNidP8=',
+        originalTxId: 'original-${network.name}',
+        amountSat: 50000,
+        createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        expireAfterSec: 3600,
+      ),
+    );
+
+    Future<Result<PayjoinSenderSession, PayjoinFailure>> start(String uri) =>
+        lifecycle.payjoin.sender.start(
+          StartPayjoinSender(
+            walletId: 'wallet-testnet',
+            network: BitcoinNetwork.testnet,
+            bip21Uri: uri,
+            unsignedOriginalPsbt: 'cHNidP8=',
+            amount: Sats.fromInt(50000),
+            feeRate: FeeRate(2),
+          ),
+        );
+
+    test(
+      'finds the same session by alias without changing exact byId',
+      () async {
+        await seed(BitcoinNetwork.testnet);
+        final sessions = lifecycle.payjoin.sessions;
+        final exact = switch (await sessions.byId(canonical)) {
+          Ok(:final value?) => value,
+          final result => fail('missing canonical row: ${result.runtimeType}'),
+        };
+        expect(
+          await sessions.byId(alias),
+          isA<Ok<PayjoinSession?, PayjoinFailure>>().having(
+            (result) => result.value,
+            'exact lookup of the alias',
+            isNull,
+          ),
+        );
+        expect(
+          await sessions.senderByRequestUri(
+            network: BitcoinNetwork.testnet,
+            requestUri: alias,
+          ),
+          isA<Ok<PayjoinSenderSession?, PayjoinFailure>>().having(
+            (result) => (
+              result.value?.id,
+              result.value?.network,
+              result.value?.originalTxId,
+            ),
+            'stored identity',
+            (exact.id, exact.network, exact.originalTxId),
+          ),
+        );
+      },
+    );
+
+    test('resolves aliases within their requested network', () async {
+      await seed(BitcoinNetwork.testnet);
+      await seed(BitcoinNetwork.regtest);
+      final sessions = lifecycle.payjoin.sessions;
+      expect(
+        await sessions.byId(canonical),
+        isA<Err<PayjoinSession?, PayjoinFailure>>(),
+      );
+      for (final network in [BitcoinNetwork.testnet, BitcoinNetwork.regtest]) {
+        expect(
+          await sessions.senderByRequestUri(
+            network: network,
+            requestUri: alias,
+          ),
+          isA<Ok<PayjoinSenderSession?, PayjoinFailure>>().having(
+            (result) => result.value?.walletId,
+            'wallet on ${network.name}',
+            'wallet-${network.name}',
+          ),
+        );
+      }
+    });
+
+    test(
+      'invalid requests are not found and storage errors remain failures',
+      () async {
+        final sessions = lifecycle.payjoin.sessions;
+        await database.customStatement('DROP TABLE payjoin_senders');
+        expect(
+          await sessions.senderByRequestUri(
+            network: BitcoinNetwork.testnet,
+            requestUri: 'not a bitcoin request',
+          ),
+          isA<Ok<PayjoinSenderSession?, PayjoinFailure>>().having(
+            (result) => result.value,
+            'session',
+            isNull,
+          ),
+        );
+        expect(
+          await sessions.senderByRequestUri(
+            network: BitcoinNetwork.testnet,
+            requestUri: alias,
+          ),
+          isA<Err<PayjoinSenderSession?, PayjoinFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<PayjoinStorageFailure>(),
+          ),
+        );
+      },
+    );
+
+    test(
+      'sender start maps invalid input without including the request',
+      () async {
+        const invalid = 'not a bitcoin request';
+        expect(
+          await start(invalid),
+          isA<Err<PayjoinSenderSession, PayjoinFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<PayjoinInvalidInputFailure>().having(
+              (failure) => failure.logMessage,
+              'message',
+              isNot(contains(invalid)),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'sender start maps a canonical duplicate to a typed transition failure',
+      () async {
+        await seed(BitcoinNetwork.testnet);
+        expect(
+          await start(alias),
+          isA<Err<PayjoinSenderSession, PayjoinFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<PayjoinInvalidSessionTransitionFailure>().having(
+              (failure) => failure.logMessage,
+              'message',
+              isNot(contains(canonical)),
+            ),
+          ),
+        );
+      },
+    );
   });
 
   test(
