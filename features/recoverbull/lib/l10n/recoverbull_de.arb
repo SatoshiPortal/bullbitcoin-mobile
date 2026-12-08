@@ -5,13 +5,13 @@
   "recoverbullVaultKeyInput": "Tresor-Schlüssel",
   "recoverbullSwitchToPassword": "Stattdessen ein Passwort wählen",
   "recoverbullLongestStep": "Dies ist der längste Schritt. Der erste Start kann länger als eine Minute dauern.",
-  "recoverbullVaultImportedSuccess": "Ihr Tresor wurde erfolgreich importiert",
+  "recoverbullVaultImportedSuccess": "Dein Tresor wurde erfolgreich importiert",
   "recoverbullPasswordTooShort": "Passwort muss mindestens 6 Zeichen lang sein",
   "recoverbullFetchingVaultKey": "Tresor-Schlüssel wird abgerufen",
-  "recoverbullSecureBackup": "Sichern Sie Ihr Backup",
-  "backupWalletHowToDecideVaultCloudRecommendationText": "Sie möchten sicherstellen, dass Sie nie den Zugriff auf Ihre Tresordatei verlieren, auch wenn Sie Ihre Geräte verlieren.",
+  "recoverbullSecureBackup": "Schütze deine Sicherung",
+  "backupWalletHowToDecideVaultCloudRecommendationText": "Du möchtest sicherstellen, dass du nie den Zugriff auf deine Tresordatei verlierst, auch wenn du deine Geräte verlierst.",
   "recoverbullPassword": "Passwort",
-  "recoverbullReenterRequired": "Geben Sie Ihren {inputType} erneut ein.",
+  "recoverbullReenterRequired": "Gib deinen {inputType} erneut ein.",
   "@recoverbullReenterRequired": {
     "placeholders": {
       "inputType": {
@@ -19,9 +19,9 @@
       }
     }
   },
-  "backupWalletHowToDecideVaultCustomRecommendationText": "Sie sind zuversichtlich, dass Sie die Tresor-Datei nicht verlieren werden und diese noch zugänglich sein wird, wenn Sie Ihr Telefon verlieren.",
+  "backupWalletHowToDecideVaultCustomRecommendationText": "Du bist zuversichtlich, dass du die Tresordatei nicht verlieren wirst und dass du dafür sorgen kannst, dass sie weiterhin zugänglich bleibt, auch wenn du dein Telefon verlierst.",
   "recoverbullSelectGoogleDrive": "Google Drive",
-  "recoverbullEnterInput": "Geben Sie Ihre {inputType} ein.",
+  "recoverbullEnterInput": "Gib deine {inputType} ein.",
   "@recoverbullEnterInput": {
     "placeholders": {
       "inputType": {
@@ -40,10 +40,10 @@
   "recoverbullFailed": "Fehlgeschlagen",
   "recoverbullConnectionFailed": "Verbindung fehlgeschlagen",
   "backupWalletHowToDecideVaultCustomRecommendation": "Benutzerdefinierter Speicherort:",
-  "recoverbullSwitchToPIN": "Wählen Sie stattdessen eine PIN.",
-  "recoverbullPleaseWait": "Bitte warten Sie, während eine sichere Verbindung aufgebaut wird…",
+  "recoverbullSwitchToPIN": "Wähle stattdessen eine PIN.",
+  "recoverbullPleaseWait": "Bitte warte, während eine sichere Verbindung aufgebaut wird…",
   "recoverbullPhaseNetworkInfo": "Netzwerkinformationen werden abgerufen",
-  "recoverbullReenterConfirm": "Bitte geben Sie Ihre {inputType} erneut ein, um zu bestätigen.",
+  "recoverbullReenterConfirm": "Bitte gib deine {inputType} erneut ein, um zu bestätigen.",
   "@recoverbullReenterConfirm": {
     "placeholders": {
       "inputType": {
@@ -51,11 +51,11 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
+  "recoverbullAttemptMonitoringServicePressure": "Der Sicherungsdienst ist ausgelastet. Bitte versuche es später erneut.",
   "recoverbullPasswordMismatch": "Passwörter stimmen nicht überein",
   "recoverbullErrorDecryptFailed": "Fehler beim Entschlüsseln des Tresors.",
   "recoverbullGoogleDriveErrorExportFailed": "Fehler beim Export aus Google Drive.",
-  "recoverbullTestSuccessDescription": "Sie können den Zugriff auf eine verlorene Bitcoin-Wallet wiederherstellen.",
+  "recoverbullTestSuccessDescription": "Du kannst den Zugriff zu einer verlorenen Bitcoin-Wallet wiederherstellen.",
   "recoverbullPasswordRequired": "Passwort ist erforderlich",
   "durationSeconds": "{seconds} Sekunden",
   "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
@@ -67,9 +67,9 @@
     }
   },
   "recoverbullErrorVaultCreationFailed": "Tresor-Erstellung fehlgeschlagen. Möglicherweise liegt ein Problem mit der Datei oder dem Schlüssel vor.",
-  "recoverbullSelectBackupFileNotValidError": "RecoverBull Sicherungs-Datei ist nicht gültig.",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull Sicherungsdatei ist nicht gültig.",
   "recoverbullErrorFetchKeyFailed": "Fehler beim Abrufen des Tresorschlüssels vom Server.",
-  "recoverbullEnterToView": "Bitte geben Sie Ihre {inputType} ein, um Ihren Tresor-Schlüssel anzuzeigen.",
+  "recoverbullEnterToView": "Bitte gib deine {inputType} ein, um deinen Tresor-Schlüssel anzuzeigen.",
   "@recoverbullEnterToView": {
     "placeholders": {
       "inputType": {
@@ -78,12 +78,12 @@
     }
   },
   "recoverbullSelectQuickAndEasy": "Schnell und einfach",
-  "recoverbullTorClockSkewed": "Die Uhr Ihres Geräts ist falsch eingestellt. Daher kann Tor die Zertifikate der Relays nicht überprüfen. Überprüfen Sie Ihre Datums- und Uhrzeiteinstellungen.",
-  "recoverbullGoogleDriveDeleteConfirmation": "Sind Sie sicher, dass Sie diese Tresorsicherung löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-  "recoverbullSelectVaultProvider": "Wählen Sie Tresor-Anbieter.",
+  "recoverbullTorClockSkewed": "Die Uhr deines Geräts ist falsch eingestellt. Daher kann Tor die Zertifikate der Relays nicht überprüfen. Überprüfe deine Datums- und Uhrzeiteinstellungen.",
+  "recoverbullGoogleDriveDeleteConfirmation": "Bist du sicher, dass du diese Tresorsicherung löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
+  "recoverbullSelectVaultProvider": "Wähle Tresor-Anbieter.",
   "recoverbullContinue": "Fortfahren",
   "recoverbullSettingsSave": "Speichern",
-  "recoverbullEnterToTest": "Bitte geben Sie Ihre {inputType} ein, um Ihren Tresor zu testen.",
+  "recoverbullEnterToTest": "Bitte gib deine {inputType} ein, um deinen Tresor zu testen.",
   "@recoverbullEnterToTest": {
     "placeholders": {
       "inputType": {
@@ -91,15 +91,15 @@
       }
     }
   },
-  "backupWalletHowToDecideVaultCloudSecurity": "Cloud-Speicheranbieter wie Google oder Apple haben keinen Zugriff auf Ihre Bitcoin, da das Verschlüsselungspasswort sehr sicher ist. Sie können nur dann auf Ihre Bitcoin zugreifen, wenn sie im unwahrscheinlichen Fall mit dem Schlüsselserver zusammenarbeiten (dem Online-Dienst, der Ihr Verschlüsselungspasswort speichert). Sollte der Schlüsselserver jemals gehackt werden, könnte Ihr Bitcoin in der Google- oder Apple-Cloud gefährdet sein.",
+  "backupWalletHowToDecideVaultCloudSecurity": "Speicheranbieter wie Google-Cloud oder Apple-iCloud haben keinen Zugriff auf deine Bitcoin, da das Verschlüsselungspasswort zu stark ist. Sie könnten höchstens auf deine Bitcoin zugreifen, wenn sie sich mit dem Betreiber des Schlüsselserver (den Online-Dienst, der dein Verschlüsselungspasswort speichert) gegen dich verschwören. Wenn der Schlüsselserver jemals gehackt wird, können deine Bitcoin bei Google-Cloud oder Apple iCloud gefährdet sein.",
   "recoverbullErrorVaultNotSet": "Vault ist nicht ausgewählt.",
   "recoverbullCreatingVault": "Verschlüsselten Tresor erstellen",
-  "recoverbullTorCantStart": "Tor konnte derzeit keine Verbindung herstellen. Bitte versuchen Sie es erneut.",
+  "recoverbullTorCantStart": "Tor konnte derzeit keine Verbindung herstellen. Bitte versuche es erneut.",
   "recoverbullDecryptVault": "Tresor entschlüsseln",
   "recoverbullErrorSelectVault": "Nicht verfügbar",
   "recoverbullSettingsUrlMustBeOnion": "URL muss mit .onion enden",
   "recoverbullServerConfirmTitle": "Tresor-Wiederherstellungsserver",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
+  "recoverbullAttemptMonitoringLockoutTitle": "Zugriff auf die Sicherung vorübergehend eingeschränkt",
   "recoverbullTestCompletedTitle": "Test erfolgreich abgeschlossen!",
   "recoverbullGoogleDriveErrorFetchFailed": "Tresore konnten nicht von Google Drive abgerufen werden.",
   "recoverbullSettingsEdit": "Bearbeiten",
@@ -110,19 +110,19 @@
   "recoverbullGoBackEdit": "<< Zurück und bearbeiten",
   "recoverbullGoogleDriveExportButton": "Exportieren",
   "recoverbullSeeMoreVaults": "Mehr Tresore anzeigen",
-  "recoverbullServerCustomWarning": "Sie verwenden einen benutzerdefinierten Recoverbull-Server. Stellen Sie sicher, dass Sie diesem Server vertrauen.",
+  "recoverbullServerCustomWarning": "Du verwendest einen benutzerdefinierten Recoverbull-Server. Stelle sicher, dass du diesem Server vertrauen kannst.",
   "recoverbullTestRecovery": "Wiederherstellung testen",
   "recoverbullServerUrlLabel": "Server-URL:",
   "recoverbullTorNetwork": "Tor-Netzwerk",
   "recoverbullSettingsTitle": "Recoverbull-Einstellungen",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
+  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Die Überwachung der Sicherung ist vorübergehend nicht verfügbar.",
   "recoverbullRecoverBullServer": "RecoverBull-Server",
   "recoverbullTorOffline": "Es scheint keine Internetverbindung zu bestehen.",
   "recoverbullServerUsingDefault": "Standardserver wird verwendet",
-  "recoverbullTestBackupDescription": "Jetzt testen wir Ihr Backup, um sicherzustellen, dass alles richtig gemacht wurde.",
+  "recoverbullTestBackupDescription": "Jetzt testen wir deine Sicherung, um sicherzustellen, dass alles korrekt ist.",
   "recoverbullErrorPasswordNotSet": "Passwort nicht festgelegt.",
   "recoverbullEncryptedVaultCreated": "Verschlüsselter Tresor erstellt!",
-  "recoverbullErrorRateLimited": "Anfragelimit erreicht. Bitte versuchen Sie es erneut in {retryIn}.",
+  "recoverbullErrorRateLimited": "Anfragelimit erreicht. Bitte versuch es erneut in {retryIn}.",
   "@recoverbullErrorRateLimited": {
     "placeholders": {
       "retryIn": {
@@ -130,14 +130,14 @@
       }
     }
   },
-  "recoverbullEnterVaultKeyInstead": "Geben Sie stattdessen einen Tresor-Schlüssel ein.",
+  "recoverbullEnterVaultKeyInstead": "Gib stattdessen einen Tresor-Schlüssel ein.",
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "Mehr über Recoverbull erfahren",
   "recoverbullGoogleDriveErrorDeleteFailed": "Fehler beim Löschen aus Google Drive.",
   "recoverbullVaultCreatedSuccess": "Tresor erfolgreich erstellt",
   "recoverbullConfirm": "Bestätigen",
   "recoverbullWaiting": "Warten…",
-  "backupWalletHowToDecideVaultMoreInfo": "Besuchen Sie recoverbull.com für weitere Informationen.",
+  "backupWalletHowToDecideVaultMoreInfo": "Besuche recoverbull.com für weitere Informationen.",
   "recoverbullVaultSelected": "Tresor ausgewählt",
   "recoverbullSettingsCancel": "Abbrechen",
   "backupWalletHowToDecideVaultCloudRecommendation": "Google oder Apple Cloud:",
@@ -151,11 +151,11 @@
   },
   "recoverbullConnected": "Verbunden",
   "recoverbullGoogleDriveDeleteButton": "Löschen",
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
+  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unerwartete Sicherungsversuche",
   "recoverbullVaultKey": "Tresor-Schlüssel",
-  "recoverbullErrorConnectionFailed": "Keine Verbindung zum Ziel-Schlüsselserver. Bitte versuchen Sie es später erneut.",
+  "recoverbullErrorConnectionFailed": "Keine Verbindung zum Ziel-Schlüsselserver. Bitte versuch es später erneut.",
   "recoverbullFetchVaultKey": "Tresor-Schlüssel abrufen",
-  "recoverbullSelectTakeYourTime": "Nehmen Sie sich die Zeit",
+  "recoverbullSelectTakeYourTime": "Lass dir Zeit",
   "recoverbullConfirmInput": "{inputType} bestätigen",
   "@recoverbullConfirmInput": {
     "placeholders": {
@@ -164,7 +164,7 @@
       }
     }
   },
-  "recoverbullMemorizeWarning": "Sie müssen sich diesen {inputType} merken, um wieder Zugriff auf Ihre Wallet zu erhalten. Er muss mindestens 6 Ziffern lang sein. Wenn Sie diesen {inputType} vergessen, können Sie Ihre Sicherung nicht wiederherstellen.",
+  "recoverbullMemorizeWarning": "Du musst dir diese {inputType} merken, um wieder Zugriff auf deine Wallet zu erhalten. Sie muss mindestens 6 Ziffern lang sein. Wenn du diese {inputType} vergisst, kannst du deine Sicherung nicht wiederherstellen.",
   "@recoverbullMemorizeWarning": {
     "placeholders": {
       "inputType": {
@@ -174,10 +174,10 @@
   },
   "recoverbullSettingsUrlMustBeHttp": "URL muss HTTP sein",
   "recoverbullGotIt": "Verstanden",
-  "recoverbullPasswordTooCommon": "Dieses Passwort ist zu geläufig. Bitte wählen Sie ein anderes.",
+  "recoverbullPasswordTooCommon": "Dieses Passwort ist zu geläufig. Bitte wähle ein anderes.",
   "recoverbullServerTorNotice": "Wir verbinden uns über Tor mit diesem Server",
-  "backupWalletHowToDecideVaultCustomLocation": "Ein benutzerdefinierter Speicherort kann viel sicherer sein, je nachdem, welchen Ort Sie wählen. Sie müssen auch sicherstellen, dass Sie die Sicherungsdatei nicht verlieren oder das Gerät verlieren, auf dem Ihre Sicherungsdatei gespeichert ist.",
-  "recoverbullEnterToDecrypt": "Bitte geben Sie Ihre {inputType} ein, um Ihren Tresor zu entschlüsseln.",
+  "backupWalletHowToDecideVaultCustomLocation": "Ein benutzerdefinierter Speicherort kann viel sicherer sein, je nachdem, welchen Ort du wählst. Du musst auch sicherstellen, dass du die Sicherungsdatei nicht verlierst oder das Gerät verlierst, auf dem deine Sicherungsdatei gespeichert ist.",
+  "recoverbullEnterToDecrypt": "Bitte gib deine {inputType} ein, um deinen Tresor zu entschlüsseln.",
   "@recoverbullEnterToDecrypt": {
     "placeholders": {
       "inputType": {
@@ -186,7 +186,7 @@
     }
   },
   "recoverbullSelectAppleIcloud": "Apple iCloud",
-  "recoverbullServerUnreachableTorOk": "Tor funktioniert, aber der Backup-Server hat nicht geantwortet. Direkt nach dem ersten Start kann dies einen Moment dauern.",
+  "recoverbullServerUnreachableTorOk": "Tor funktioniert, aber der Sicherungsserver hat nicht geantwortet. Direkt nach dem ersten Start kann dies einen Moment dauern.",
   "durationMinutes": "{minutes} Minuten",
   "@durationMinutes": {
     "placeholders": {
@@ -202,7 +202,7 @@
   "recoverbullMonitoringDisableCancel": "Abbrechen",
   "recoverbullReconnecting": "Verbindung wird wiederhergestellt",
   "recoverbullMonitoringServerUnsupported": "Dieser Server unterstützt keine Überwachung der Versuche. Tresore können weiterhin gesichert und wiederhergestellt werden.",
-  "recoverbullTemporaryStorageNotice": "Einstellungen und die Überprüfung von Sicherungen können derzeit nicht gespeichert werden. Sie können den Server bestätigen und einen Tresor wiederherstellen.",
+  "recoverbullTemporaryStorageNotice": "Einstellungen und die Überprüfung von Sicherungen können derzeit nicht gespeichert werden. Du kannst den Server bestätigen und einen Tresor wiederherstellen.",
   "recoverbullGoogleDriveErrorDisplay": "Fehler: {error}",
   "@recoverbullGoogleDriveErrorDisplay": {
     "placeholders": {
@@ -211,7 +211,7 @@
       }
     }
   },
-  "recoverbullSelectVaultImportSuccess": "Ihr Tresor wurde erfolgreich importiert",
+  "recoverbullSelectVaultImportSuccess": "Dein Tresor wurde erfolgreich importiert",
   "recoverbullSelectErrorPrefix": "Fehler:",
   "recoverbullRecoveryBalanceLabel": "Guthaben: {amount}",
   "@recoverbullRecoveryBalanceLabel": {
@@ -221,10 +221,10 @@
       }
     }
   },
-  "recoverbullErrorMissingBytes": "Fehlende Bytes in der Tor-Antwort. Bitte versuchen Sie es erneut. Sollte das Problem weiterhin bestehen, handelt es sich um ein bekanntes Problem bei einigen Geräten mit Tor.",
-  "recoverbullRecoveryErrorWalletMismatch": "Es existiert bereits eine andere Standard-Wallet. Sie können nur eine Standard-Wallet haben.",
+  "recoverbullErrorMissingBytes": "Fehlende Bytes in der Tor-Antwort. Bitte versuche es erneut. Sollte das Problem weiterhin bestehen, handelt es sich um ein bekanntes Problem bei einigen Geräten mit Tor.",
+  "recoverbullRecoveryErrorWalletMismatch": "Es existiert bereits eine andere Standard-Wallet. Du kannst nur eine Standard-Wallet haben.",
   "recoverbullRecoveryTitle": "RecoverBull Tresor-Wiederherstellung",
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Lokale Sicherungschlüssel-Ableitung fehlgeschlagen.",
+  "recoverbullRecoveryErrorKeyDerivationFailed": "Lokale Sicherungsschlüssel-Ableitung fehlgeschlagen.",
   "recoverbullSelectFileNotSelectedError": "Keine Datei ausgewählt.",
   "recoverbullSelectVaultSelected": "Tresor ausgewählt",
   "recoverbullSelectEnterBackupKeyManually": "Sicherungsschlüssel manuell eingeben >>",
@@ -234,12 +234,12 @@
   "recoverbullSelectCustomLocationError": "Datei vom benutzerdefinierten Speicherort konnte nicht ausgewählt werden.",
   "recoverbullSelectNoBackupsFound": "Keine Sicherungen gefunden",
   "recoverbullVaultRecoveryTitle": "RecoverBull Tresor-Wiederherstellung",
-  "recoverbullErrorServiceUnavailable": "Service nicht verfügbar. Bitte überprüfen Sie Ihre Verbindung.",
+  "recoverbullErrorServiceUnavailable": "Service nicht verfügbar. Bitte überprüfe deine Verbindung.",
   "recoverbullRecoveryContinueButton": "Fortfahren",
   "recoverbullSelectDecryptVault": "Tresor entschlüsseln",
   "recoverbullUnexpectedError": "Unerwarteter Fehler",
   "recoverbullRecoveryLoadingMessage": "Suche nach Guthaben und Transaktionen…",
-  "recoverbullGoogleDriveErrorGeneric": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+  "recoverbullGoogleDriveErrorGeneric": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
   "recoverbullErrorVaultCreatedKeyNotStored": "Fehler: Vault-Datei erstellt, aber Schlüssel nicht auf dem Server gespeichert.",
   "recoverbullRecoveryErrorWalletExists": "Diese Wallet existiert bereits.",
   "recoverbullErrorUnexpected": "Unerwarteter Fehler, siehe Protokolle.",
@@ -257,9 +257,9 @@
   "recoverbullSelectRecoverWallet": "Wallet wiederherstellen",
   "recoverbullSelectCustomLocation": "Benutzerdefinierter Ort",
   "recoverbullGoogleDriveErrorSelectFailed": "Tresor wurde nicht aus Google Drive ausgewählt.",
-  "backupKeyWarningMessage": "Warnung: Seien Sie vorsichtig, wo Sie den Sicherungsschlüssel speichern.",
-  "backupKeySeparationWarning": "Es ist kritisch wichtig, dass Sie den Sicherungsschlüssel nicht an derselben Stelle speichern, wo Sie Ihre Sicherungsdatei speichern. Speichern Sie sie immer auf separaten Geräten oder separaten Cloud-Anbietern.",
-  "backupKeyExampleWarning": "Zum Beispiel, wenn Sie Google Drive für Ihre Backup-Datei verwendet haben, verwenden Sie nicht Google Drive für Ihren Backup-Schlüssel.",
+  "backupKeyWarningMessage": "Warnung: Sei vorsichtig, wo du den Sicherungsschlüssel speicherst.",
+  "backupKeySeparationWarning": "Es ist extrem wichtig, dass du den Sicherungsschlüssel nicht am selben Ort speicherst, an dem du deine Sicherungsdatei speicherst. Bewahre sie stets auf separaten Geräten oder bei separaten Cloud-Anbietern auf.",
+  "backupKeyExampleWarning": "Wenn du zum Beispiel Google Drive für deine Sicherungsdatei verwendet hast, verwende Google Drive nicht auch noch für deinen Sicherungsschlüssel.",
   "torSettingsModeDirectDescription": "Stellt ohne zusätzliches Transportprotokoll eine direkte Verbindung zum Tor-Netzwerk her.",
   "torSettingsDescCensored": "Tor konnte das Netzwerk nicht erreichen. Das deutet oft auf eine gefilterte Verbindung hin.",
   "torSettingsModeAutomaticDescription": "Versucht zunächst, eine direkte Tor-Verbindung herzustellen, und verwendet Snowflake, wenn das Netzwerk Tor zu blockieren scheint.",
@@ -281,6 +281,6 @@
   "recoverbullTorReady": "Bereit",
   "recoverbullDiscardPendingBackup": "Verwerfen und neu beginnen",
   "recoverbullRecoveryIncompleteTitle": "Wallets noch nicht erstellt",
-  "recoverbullRecoveryIncompleteDescription": "Dein Backup wurde importiert, aber seine Wallets konnten nicht erstellt werden. Versuche es erneut, um die Wiederherstellung abzuschließen.",
+  "recoverbullRecoveryIncompleteDescription": "Deine Sicherung wurde importiert, aber ihre Wallets konnten nicht erstellt werden. Versuche es erneut, um die Wiederherstellung abzuschließen.",
   "recoverbullServerStep": "Server"
 }

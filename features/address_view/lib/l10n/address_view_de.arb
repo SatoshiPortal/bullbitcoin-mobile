@@ -24,12 +24,12 @@
   "viewerAddressTab": "Adresse",
   "viewerPaymentUriTab": "Zahlungs-URI",
   "addressViewErrorWalletNotFound": "Diese Wallet konnte nicht gefunden werden.",
-  "addressViewErrorLoadFailed": "Ihre Adressen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+  "addressViewErrorLoadFailed": "Deine Adressen konnten nicht geladen werden. Bitte versuche es erneut.",
   "copiedToClipboard": "In die Zwischenablage kopiert",
   "comingSoonTitle": "Funktion demnächst verfügbar",
   "sendErrorInvalidAddressOrInvoice": "Ungültige Bitcoin-Adresse oder Invoice.",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin-Adresse",
   "exchangeDcaAddressLabelLiquid": "Liquid-Adresse",
   "exchangeDcaAddressLabelLightning": "Lightning-Adresse",
-  "destinationExpectedType": "Geben Sie eine gültige {type} ein oder scannen Sie sie."
+  "destinationExpectedType": "Gib eine gültige {type} ein oder scanne sie."
 }

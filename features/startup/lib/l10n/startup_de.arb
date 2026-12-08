@@ -1,5 +1,5 @@
 {
-  "appStartupErrorMessage": "Die App konnte nicht gestartet werden. Versuchen Sie, sie vollständig zu schließen und neu zu starten. Wenn der Fehler weiterhin besteht, kontaktieren Sie den Support und teilen Sie Ihre Protokolle.",
+  "appStartupErrorMessage": "Die App konnte nicht gestartet werden. Versuche, sie vollständig zu schließen und neu zu starten. Wenn der Fehler weiterhin besteht, kontaktiere den Support und übermittle deine Protokolle.",
   "errorSharingLogsMessage": "Fehler beim Teilen der Protokolle: {error}.",
   "@errorSharingLogsMessage": {
     "placeholders": {
@@ -16,11 +16,11 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "appInitErrorHasBackupTitle": "Nutzen Sie Ihr Backup",
+  "appInitErrorHasBackupTitle": "Nutze deine Sicherung",
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Dank Ihrer Sicherung ist Ihr Guthaben sicher.\nVersuchen Sie zuerst, die App neu zu starten. Wenn sie weiterhin nicht startet, installieren Sie sie neu und stellen Sie sie mit Ihrer Sicherung wieder her.",
+  "appInitErrorHasBackupMessage": "Dank deiner Sicherung ist dein Guthaben sicher.\nVersuche zuerst, die App neu zu starten. Wenn sie weiterhin nicht startet, installiere sie neu und stelle sie mit deiner Sicherung wieder her.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -28,7 +28,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Löschen Sie die App nicht.\nKontaktieren Sie unser Kundenbetreuungsteam, um einen Rettungsversuch zu starten.",
+  "appInitErrorNoBackupMessage": "Lösche die App nicht.\nKontaktiere unser Kundenbetreuungsteam, um einen Rettungsversuch zu starten.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -40,7 +40,7 @@
   "@appInitErrorDetailsToggle": {
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
-  "appStartupContactSupportMessage": "Kontaktieren Sie die Kundenbetreuung unter app.bullbitcoin.com/support.",
+  "appStartupContactSupportMessage": "Kontaktiere die Kundenbetreuung unter app.bullbitcoin.com/support.",
   "deleteLogsTitle": "Logs löschen",
   "logsDeletedMessage": "Logs gelöscht",
   "appInitErrorTitle": "App konnte nicht gestartet werden",
@@ -48,7 +48,7 @@
   "logsShareOptionExport": "Exportieren",
   "logsExportedMessage": "Protokolle (Logs)erfolgreich exportiert",
   "logsExportFailedMessage": "Export der Protokolle (Logs) fehlgeschlagen",
-  "appStartupMissingSecretMessage": "Dieses Gerät enthält die Wiederherstellungsphrase Ihrer Wallet nicht mehr. Geben Sie sie erneut ein, um Ihre Wallet zurückzuerhalten.",
-  "appStartupRestoreSecretButton": "Meine Wiederherstellungsphrase eingeben",
-  "appStartupRestoreMismatch": "Diese Wiederherstellungsphrase gehört zu einer anderen Wallet. Geben Sie die Phrase der Wallet auf diesem Gerät ein."
+  "appStartupMissingSecretMessage": "Dieses Gerät enthält die Seedphrase deiner Wallet nicht mehr. Gib sie erneut ein, um deine Wallet zurückzuerhalten.",
+  "appStartupRestoreSecretButton": "Meine Seedphrase eingeben",
+  "appStartupRestoreMismatch": "Diese Seedphrase gehört zu einer anderen Wallet. Gib die Phrase der Wallet auf diesem Gerät ein."
 }

@@ -9,7 +9,7 @@
   "logsViewerFilterByDate": "Nach Datum filtern",
   "copiedToClipboardMessage": "In die Zwischenablage kopiert.",
   "logsViewerDeleteTitle": "Logs löschen",
-  "logsViewerDeleteConfirmation": "Möchten Sie wirklich alle Logs löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+  "logsViewerDeleteConfirmation": "Möchtest du wirklich alle Logs löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
   "logsDeletedMessage": "Logs gelöscht",
   "logsViewerCancelButton": "Abbrechen",
   "logsShareOptionShare": "Teilen",

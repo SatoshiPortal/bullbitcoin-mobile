@@ -195,7 +195,7 @@ The shared design-system package is [`bull_ui`](packages/bull_ui/README.md). Its
 1. **Search `packages/bull_ui` first.** Reuse an existing component. Add a variant when the same component needs another supported presentation.
 2. **Put genuinely shared UI in `bull_ui`.** Give the component localized copy, app assets and actions through parameters. Keep feature services, state and navigation with the caller.
 3. **Put feature-specific widgets in the owning feature's `ui/`.** Publish a component through `public/` only when another feature needs it.
-4. **Localize user-facing copy.** Use `context.loc.<key>` in the app and pass translated labels into shared components. Manage app keys with [`tools/arb.dart`](tools/README.md) and run `make translations`.
+4. **Localize user-facing copy.** Use `context.loc.<key>` in the app and pass translated labels into shared components. Manage app keys with [`tools/arb.dart`](tools/README.md) and run `make translations`. German (`*_de.arb`) addresses the user with the informal "du" (lowercase `du`/`dein`/`dir`/`dich`, imperatives such as "Gib … ein"), never the formal "Sie": write new and updated German strings that way and keep existing ones informal.
 5. **Use theme tokens for color, spacing and typography.** See rule #10 and the design-system documentation.
 
 When you spot a feature duplicating a Bull UI component, record a scoped follow-up in the PR description.

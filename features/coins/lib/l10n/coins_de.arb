@@ -167,11 +167,11 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Eingefrorene Coins bleiben in Ihrer Wallet, werden aber von Ausgaben ausgeschlossen, bis Sie sie auftauen.",
+  "coinsFreezeConfirmBody": "Eingefrorene Coins bleiben in deiner Wallet, können aber nicht ausgegeben werden, bis du sie freigibst.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Das Einfrieren dieser Coins lässt Sie ohne verfügbares Guthaben zurück.",
+  "coinsFreezeZeroWarning": "Das Einfrieren dieser Coins lässt dich ohne verfügbares Guthaben zurück.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
@@ -210,7 +210,7 @@
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "Coins erscheinen hier, sobald Sie Bitcoin empfangen.",
+  "coinsEmptyBody": "Coins erscheinen hier, sobald du Bitcoin empfängst.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
@@ -230,19 +230,19 @@
   "@coinsSwipeHint": {
     "description": "Footer hint shown when not selecting"
   },
-  "coinsErrorLoadFailed": "Ihre Coins konnten nicht geladen werden. Ziehen Sie zum Aktualisieren, um es erneut zu versuchen.",
+  "coinsErrorLoadFailed": "Deine Coins konnten nicht geladen werden. Zum Aktualisieren ziehen, um es erneut zu versuchen.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "Die ausgewählten Coins konnten nicht eingefroren werden. Bitte versuchen Sie es erneut.",
+  "coinsErrorFreezeFailed": "Die ausgewählten Coins konnten nicht eingefroren werden. Bitte versuch es erneut.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "Die ausgewählten Coins konnten nicht aufgetaut werden. Bitte versuchen Sie es erneut.",
+  "coinsErrorUnfreezeFailed": "Die ausgewählten Coins konnten nicht aufgetaut werden. Bitte versuch es erneut.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+  "coinsErrorUnexpected": "Etwas ist schiefgelaufen. Bitte versuch es erneut.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
