@@ -135,7 +135,7 @@ action-pins-check:
 
 pr-governance-ci-test:
 	@echo "🛡️ Testing PR governance and custody policy (CI only)"
-	@node --test tools/pr_governance/policy.test.js tools/pr_governance/custody.test.js
+	@node --test tools/pr_governance/policy.test.js tools/pr_governance/custody.test.js tools/pr_governance/run_pull_requests.test.js
 
 # Regenerate the flutter_rust_bridge bindings after changing a Rust API. Needs
 # flutter_rust_bridge_codegen 2.13.0, the Flutter of .fvmrc on PATH and libclang
