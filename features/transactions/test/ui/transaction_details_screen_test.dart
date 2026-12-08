@@ -19,6 +19,8 @@ import 'package:swaps/order_swaps.dart'
     show OrderSwapLocalStatus, OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
+import 'package:transactions/routes.dart'
+    show PendingBroadcast, PendingBroadcastStage;
 import 'package:transactions/setup.dart' show TransactionUiActions;
 import 'package:transactions/testing.dart';
 
@@ -30,6 +32,13 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   int refreshes = 0;
   int payjoinRetries = 0;
+  final loaded = <(String, String)>[];
+
+  @override
+  Future<void> initByWalletTxId(
+    String txId, {
+    required String walletId,
+  }) async => loaded.add((txId, walletId));
 
   @override
   Future<Result<bool, TransactionFailure>>
@@ -80,6 +89,9 @@ class _AnimationsOn implements PaymentAnimationPreferencesReader {
 class _MockActions {
   static int homes = 0;
 
+  /// The addresses shown through the app's address viewer.
+  static final viewed = <String>[];
+
   static final actions = TransactionUiActions(
     openExchange: (_) {},
     openWalletHome: (context) {
@@ -91,8 +103,10 @@ class _MockActions {
     showReceipt: (_, _) {},
     accelerateWalletTransaction: (_, _) {},
     orderSwapUnderReview: (_) => const SizedBox.shrink(),
-    addressViewer: (address, {required style, required color}) =>
-        Text(address, style: style.copyWith(color: color)),
+    addressViewer: (address, {required style, required color}) {
+      viewed.add(address);
+      return Text(address, style: style.copyWith(color: color));
+    },
   );
 }
 
@@ -144,6 +158,7 @@ void main() {
     )..observed.clear();
     polls = [];
     _MockActions.homes = 0;
+    _MockActions.viewed.clear();
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -283,10 +298,9 @@ void main() {
       );
       expect(find.byType(AppBar), animated ? findsNothing : findsOneWidget);
       expect(
+        // Broadcast already: the scene is in the mempool, the details wait.
         find.text(
-          animated
-              ? 'WAITING FOR THE TRANSACTION'
-              : 'Waiting for the transaction',
+          animated ? 'PENDING IN THE MEMPOOL' : 'Waiting for the transaction',
         ),
         findsOneWidget,
       );
@@ -320,6 +334,259 @@ void main() {
     expect(find.text('Waiting for the transaction'), findsOneWidget);
   });
 
+  group('a send announced before its broadcast', () {
+    /// The steps the scene has completed; null when it tracks none.
+    int? completed(WidgetTester tester) => tester
+        .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
+        .progress
+        ?.completed;
+
+    testWidgets('waits at signing with both views, without polling', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(walletId: 'w1', isLiquid: false);
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true',
+        extra: pending,
+        detailsState: const TransactionDetailsState(),
+      );
+
+      expect(find.text('WAITING FOR THE TRANSACTION'), findsOneWidget);
+      expect(completed(tester), 0);
+      expect(find.byType(BullPaymentViewSwitch), findsOneWidget);
+      await tester.tap(find.widgetWithText(BullToolButton, 'Details'));
+      await tester.pump();
+      expect(find.text('Waiting for the transaction'), findsOneWidget);
+      // Nothing to look for until the broadcast names the transaction.
+      await tester.pump(const Duration(seconds: 5));
+      expect(polls, isEmpty);
+      expect(details.loaded, isEmpty);
+    });
+
+    testWidgets('its details show what the review proved at once', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(
+        walletId: 'w1',
+        isLiquid: false,
+        amountSat: 50000,
+        feeSat: 420,
+        recipient: 'bc1qrecipient',
+        fromWallet: 'Secure Bitcoin',
+      );
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true&view=details',
+        extra: pending,
+        detailsState: const TransactionDetailsState(),
+      );
+
+      // The page of any sent transaction's details: its headline and amount
+      // above the rows, its close button instead of a bare back arrow.
+      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(find.text('Send'), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+      // The status row, not the Status | Details switch below.
+      expect(
+        find.widgetWithText(BullDetailsTableItem, 'Status'),
+        findsOneWidget,
+      );
+      expect(find.text('Waiting for the transaction'), findsOneWidget);
+      expect(find.text('Amount sent'), findsOneWidget);
+      expect(find.text('Transaction Fee'), findsOneWidget);
+      // The recipient reads as on any sent transaction: the address viewer
+      // shortens it, the copy action keeps the whole address.
+      expect(find.text('Address'), findsOneWidget);
+      expect(find.text('Recipient Address'), findsNothing);
+      expect(_MockActions.viewed.toSet(), {'bc1qrecipient'});
+      expect(find.text('From wallet'), findsOneWidget);
+      expect(find.text('Secure Bitcoin'), findsOneWidget);
+      // The transaction id only comes with the broadcast.
+      expect(find.text('Transaction ID'), findsNothing);
+      // The rows keep the order of the full details.
+      final labels = [
+        'From wallet',
+        'Address',
+        'Amount sent',
+        'Transaction Fee',
+        'Status',
+      ];
+      final tops = [
+        for (final label in labels)
+          tester
+              .getTopLeft(find.widgetWithText(BullDetailsTableItem, label))
+              .dy,
+      ];
+      expect(tops, [...tops]..sort());
+    });
+
+    testWidgets('continues with the transaction the broadcast returns', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(walletId: 'w1', isLiquid: false);
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true',
+        extra: pending,
+        detailsState: const TransactionDetailsState(),
+      );
+      final scene = tester.state(find.byType(BullPaymentTransition));
+
+      pending.broadcast('tx');
+      await tester.pump();
+
+      expect(details.loaded, [('tx', 'w1')]);
+      expect(completed(tester), 1);
+      expect(find.text('WAITING FOR THE TRANSACTION'), findsNothing);
+      expect(find.text('PENDING IN THE MEMPOOL'), findsOneWidget);
+      // The same scene moves on: no new page, no restart.
+      expect(tester.state(find.byType(BullPaymentTransition)), same(scene));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(polls, ['w1']);
+    });
+
+    testWidgets('a transaction not found yet keeps waiting, not an error', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(
+        walletId: 'w1',
+        isLiquid: false,
+        amountSat: 50000,
+        fromWallet: 'Secure Bitcoin',
+      );
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true&view=details',
+        extra: pending,
+        detailsState: const TransactionDetailsState(),
+      );
+      pending.broadcast('tx');
+      await tester.pump();
+      // The wallet has not indexed the broadcast yet.
+      details.emit(
+        const TransactionDetailsState(failure: TransactionNotFoundFailure()),
+      );
+      await tester.pump();
+
+      expect(find.text('Could not load transaction'), findsNothing);
+      // Broadcast already: in the mempool until the wallet loads it.
+      expect(find.text('Pending in the mempool'), findsOneWidget);
+      expect(find.text('Secure Bitcoin'), findsOneWidget);
+      // No note until the transaction exists, nor its placeholder.
+      expect(find.text('Add note'), findsNothing);
+      expect(find.byType(BullShimmerLine), findsNothing);
+    });
+
+    testWidgets('cannot be left while the phone signs, only until it sends', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(walletId: 'w1', isLiquid: false);
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true',
+        extra: pending,
+        detailsState: const TransactionDetailsState(),
+      );
+
+      // Leaving now would close the send before anything went out.
+      await tester.tap(find.byType(BackButton));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(_MockActions.homes, 0);
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+
+      // The request went out: it reaches the network even if left, however
+      // long the broadcast takes.
+      pending.sending();
+      await tester.pump();
+      await tester.tap(find.byType(BackButton));
+      await tester.pump();
+      expect(_MockActions.homes, 1);
+    });
+
+    testWidgets('a failed send closes them, back to the sender', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(walletId: 'w1', isLiquid: false);
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true',
+        extra: pending,
+        detailsState: const TransactionDetailsState(),
+        routeBelow: true,
+      );
+      await tester.tap(find.text('below'));
+      // The scene loops: let the push land rather than wait for it to settle.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+
+      pending.fail();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(BullPaymentTransition), findsNothing);
+      expect(find.text('below'), findsOneWidget);
+      expect(_MockActions.homes, 0);
+    });
+
+    test('a broadcast transaction can no longer fail', () {
+      final pending = PendingBroadcast(walletId: 'w1', isLiquid: false)
+        ..broadcast('tx')
+        ..fail();
+      expect(pending.stage.value, PendingBroadcastStage.sending);
+      expect(pending.txId.value, 'tx');
+    });
+
+    testWidgets('its details offer Retry when the wallet wait expires', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(walletId: 'w1', isLiquid: false)
+        ..broadcast('tx');
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true&view=details',
+        extra: pending,
+        detailsState: const TransactionDetailsState(
+          failure: TransactionNotFoundFailure(),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pump(const Duration(minutes: 2));
+      expect(polls, ['w1', 'w1', 'w1']);
+
+      expect(
+        find.text(
+          'The transaction has been broadcast but is not yet available. '
+          'Try again.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      expect(polls, hasLength(4));
+    });
+
+    testWidgets('picks up a broadcast that returned before it opened', (
+      tester,
+    ) async {
+      final pending = PendingBroadcast(walletId: 'w1', isLiquid: true)
+        ..broadcast('tx');
+      await pump(
+        tester,
+        query: '?walletId=w1&returnHome=true',
+        extra: pending,
+        detailsState: const TransactionDetailsState(),
+      );
+      await tester.pump();
+
+      expect(details.loaded, [('tx', 'w1')]);
+    });
+  });
+
   testWidgets('a proven broadcast waits and syncs its wallet', (tester) async {
     await pump(
       tester,
@@ -330,7 +597,7 @@ void main() {
       ),
     );
     expect(polls, ['w1']);
-    expect(find.text('WAITING FOR THE TRANSACTION'), findsOneWidget);
+    expect(find.text('PENDING IN THE MEMPOOL'), findsOneWidget);
     expect(find.text('Could not load transaction'), findsNothing);
   });
 

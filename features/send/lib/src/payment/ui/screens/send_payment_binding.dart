@@ -232,7 +232,9 @@ final class _SendPaymentSession {
           BitcoinUnit.btc;
       _initializedUnit = true;
     }
-    if (state.step == SendStep.confirm) return review(context, state);
+    if (state.step == SendStep.confirm || state.step == SendStep.sending) {
+      return review(context, state);
+    }
     final ready = state.step == SendStep.amount;
     final fixedInvoice =
         state.paymentRequest is Bolt11PaymentRequest &&
@@ -926,9 +928,7 @@ final class _SendPaymentSession {
   }
 
   Widget review(BuildContext context, SendState state) {
-    final sats = state.isMaxSend && state.recipientAmountsSat.length == 1
-        ? state.recipientAmountsSat.single
-        : state.confirmedAmountSat ?? state.effectiveAmountSat;
+    final sats = state.reviewedAmountSat;
     final fee = state.absoluteFees;
     final entered = state.confirmedConversion;
     final quoteTime = entered?.quotedAt.toLocal();
@@ -1026,9 +1026,14 @@ final class _SendPaymentSession {
               ],
             )
           : null,
-      confirmLabel: context.loc.sendConfirm,
+      confirmLabel: state.isSending
+          ? context.loc.sendSending
+          : context.loc.sendConfirm,
+      confirming: state.isSending,
       onBack: () => _backWithinSend(context),
       onNote: () async {
+        // The note belongs to the payment this send is broadcasting.
+        if (cubit.state.step == SendStep.sending) return;
         final note = await LabelEditor.label(
           context,
           title: context.loc.transactionNoteAddTitle,

@@ -452,7 +452,12 @@ class SendCubit extends Cubit<SendState>
   }
 
   void backClicked() {
-    if (state.hasUnknownPayjoinPublication) return;
+    // A Payjoin whose publication is unknown, or a send signing and
+    // broadcasting: going back would drop a payment that may already be on
+    // the network.
+    if (state.hasUnknownPayjoinPublication || state.step == SendStep.sending) {
+      return;
+    }
     _lightningInvoiceAttempt++;
     cancelPendingInternalRecipient();
     _invalidateSignedTransaction();
@@ -3917,6 +3922,7 @@ class SendCubit extends Cubit<SendState>
   /// consumed by [signTransaction]'s payjoin branch.
   void togglePayjoin(bool attempt) {
     if (state.signingTransaction ||
+        state.step == SendStep.sending ||
         state.txId != null ||
         state.hasUnknownPayjoinPublication) {
       return;
