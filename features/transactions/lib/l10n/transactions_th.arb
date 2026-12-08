@@ -727,5 +727,8 @@
   "transactionPayjoinOriginalUnavailable": "ธุรกรรมต้นฉบับไม่สามารถเผยแพร่ได้อีกต่อไป",
   "transactionLabelLimitReached": "คุณสามารถมีป้ายกำกับได้สูงสุด 10 รายการ",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
-  "transactionListExchangeOrdersUnavailable": "ไม่สามารถโหลดคำสั่งซื้อขายของ Exchange ได้"
+  "transactionListExchangeOrdersUnavailable": "ไม่สามารถโหลดคำสั่งซื้อขายของ Exchange ได้",
+  "paymentTitleBuy": "ซื้อ",
+  "paymentTitleSell": "ขาย",
+  "paymentTitlePay": "จ่ายเงิน"
 }

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/painting.dart' show PaintingBinding;
+
 /// The frame the diagrams live in (the four corner brackets), in the
 /// 336 × 696 canvas space. Labels never leave it.
 const paymentFrame = Rect.fromLTRB(34, 170, 302, 470);
@@ -34,10 +37,65 @@ final List<Rect> paymentBrackets = [
 /// Where a label sits relative to its node.
 enum PaymentLabelSide { above, below, left, right }
 
-/// Estimated width of an uppercase label at the painter's 9 px bold face. The
-/// painter and the layout tests use the same estimate.
+const _textWidthFont = 'League Spartan';
+const _textWidthCacheLimit = 256;
+
+/// Measured widths by (text, size, font). A scene paints every frame and asks
+/// again for the same few labels: building a paragraph for each would be the
+/// painter's main cost. Insertion order makes the oldest entry the one to drop.
+final _textWidths = <(String, double, String), double>{};
+
+bool _followingSystemFonts = false;
+
+/// A font change makes every cached width stale: clears the cache when the
+/// system fonts change. Called by the widgets that draw labels, where a
+/// binding exists; registers once per process.
+void followSystemFontsForPaymentLabels() {
+  if (_followingSystemFonts) return;
+  _followingSystemFonts = true;
+  PaintingBinding.instance.systemFonts.addListener(clearPaymentTextWidthCache);
+}
+
+/// Entries held by the width cache, which never exceeds a fixed bound.
+@visibleForTesting
+int get paymentTextWidthCacheSize => _textWidths.length;
+
+/// Empties the width cache; the fonts listener and tests call it.
+@visibleForTesting
+void clearPaymentTextWidthCache() => _textWidths.clear();
+
+/// Width of an uppercase label at [size], measured with the face the painter
+/// draws it in, so a fallback font is accounted for instead of estimated.
+double paymentTextWidth(String text, double size) {
+  final key = (text, size, _textWidthFont);
+  final cached = _textWidths[key];
+  if (cached != null) return cached;
+  final paragraph =
+      (ParagraphBuilder(
+              ParagraphStyle(
+                fontFamily: _textWidthFont,
+                fontSize: size,
+                fontWeight: FontWeight.w700,
+                maxLines: 1,
+              ),
+            )
+            ..pushStyle(TextStyle(color: const Color(0xFFFFFFFF)))
+            ..addText(text.toUpperCase()))
+          .build()
+        ..layout(const ParagraphConstraints(width: double.infinity));
+  final width = paragraph.longestLine;
+  // Only the width is kept: the paragraph owns native memory.
+  paragraph.dispose();
+  if (_textWidths.length >= _textWidthCacheLimit) {
+    _textWidths.remove(_textWidths.keys.first);
+  }
+  return _textWidths[key] = width;
+}
+
+/// Width of a label at the painter's 9 px bold face, measured like the
+/// reference (`ceil(width) + 2`) and capped at [max].
 double paymentLabelWidth(String text, {double max = 100}) =>
-    math.min(max, text.length * 5.8);
+    math.min(max, paymentTextWidth(text, 9).ceilToDouble() + 2);
 
 double polylineLength(List<Offset> points) {
   var length = 0.0;
@@ -316,7 +374,7 @@ Offset _mirror180(Offset o) => Offset(336 - o.dx, 640 - o.dy);
 /// Horizontal position of the step column used where the geometry cannot
 /// host labels cleanly: nodes on a spine at the left of the frame, each label
 /// to the right of its node.
-const paymentColumnX = 44.0;
+const paymentColumnX = 30.0;
 
 PaymentNodeLayout _column({
   required List<double> rows,
@@ -643,13 +701,36 @@ const bitcoinCubeObstacle = Rect.fromLTRB(
 
 /// The block and its traces fill the right of the frame; the step column
 /// takes the left. A label that fits nowhere at full width is shortened.
+/// Sending puts the first status at the bottom, as the value travels up;
+/// receiving reads top to bottom (reference `layoutBitcoin`).
 PaymentNodeLayout layoutBitcoin({
+  required int count,
+  required List<String> labels,
+  bool incoming = false,
+}) => _column(
+  rows: incoming
+      ? paymentColumnRows(count)
+      : paymentColumnRows(count).reversed.toList(),
+  labels: labels,
+  obstacles: const [bitcoinCubeObstacle],
+  strokes: const [],
+);
+
+// ------------------------------------------------------------- Exchange
+
+/// Centre line of the Exchange order diagram: two end tiles and the Bull seal
+/// between them, on the right of the frame.
+const exchangeCenterX = 226.0;
+
+/// The step column on the left; the tiles, the seal and their captions take
+/// the right of the frame.
+PaymentNodeLayout layoutExchange({
   required int count,
   required List<String> labels,
 }) => _column(
   rows: paymentColumnRows(count),
   labels: labels,
-  obstacles: const [bitcoinCubeObstacle],
+  obstacles: const [Rect.fromLTRB(150, 176, 302, 464)],
   strokes: const [],
 );
 

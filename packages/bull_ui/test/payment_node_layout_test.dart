@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:bull_ui/src/payments/payment_node_layout.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
 const _long = ['Lockup sent', 'Boltz lockup', 'Claim broadcast', 'Completed'];
@@ -270,5 +271,45 @@ void main() {
         });
       }
     }
+  });
+
+  group('paymentTextWidth cache', () {
+    setUp(clearPaymentTextWidthCache);
+
+    test('measures a label once per text and size', () {
+      expect(paymentTextWidthCacheSize, 0);
+      final first = paymentTextWidth('Lockup sent', 9);
+      expect(paymentTextWidthCacheSize, 1);
+      expect(paymentTextWidth('Lockup sent', 9), first);
+      expect(paymentTextWidthCacheSize, 1);
+      paymentTextWidth('Lockup sent', 8.5);
+      paymentTextWidth('Completed', 9);
+      expect(paymentTextWidthCacheSize, 3);
+    });
+
+    test('stays bounded however many labels are asked for', () {
+      for (var i = 0; i < 1000; i++) {
+        paymentTextWidth('label $i', 9);
+      }
+      expect(paymentTextWidthCacheSize, lessThanOrEqualTo(256));
+      // An evicted label is measured again to the same width.
+      final again = paymentTextWidth('label 0', 9);
+      clearPaymentTextWidthCache();
+      expect(paymentTextWidth('label 0', 9), again);
+    });
+
+    testWidgets('is cleared when the system fonts change', (tester) async {
+      paymentTextWidth('Completed', 9);
+      expect(paymentTextWidthCacheSize, 1);
+      followSystemFontsForPaymentLabels();
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'flutter/system',
+        SystemChannels.system.codec.encodeMessage(<String, dynamic>{
+          'type': 'fontsChange',
+        }),
+        (_) {},
+      );
+      expect(paymentTextWidthCacheSize, 0);
+    });
   });
 }

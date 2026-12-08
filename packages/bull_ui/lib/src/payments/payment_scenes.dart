@@ -6,6 +6,7 @@ import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
 import 'payment_node_layout.dart';
 
+part 'exchange_scene.dart';
 part 'recoverbull_onion_scene.dart';
 
 /// The diagram played for a payment. [boltz] stages a swap through Boltz
@@ -13,6 +14,9 @@ part 'recoverbull_onion_scene.dart';
 ///
 /// [arkExit] draws an Ark unilateral exit: the round tree unrolls to the
 /// chain, a timelock runs, then the claim lands on the base line.
+///
+/// [exchange] draws an Exchange order (Buy, Sell, Pay or order swap) through
+/// Bull; it takes a [BullExchangeScene] in its progress.
 enum BullPaymentNetwork {
   bitcoin,
   lightning,
@@ -21,6 +25,7 @@ enum BullPaymentNetwork {
   boltz,
   payjoin,
   arkExit,
+  exchange,
   appSetup,
   walletSetup;
 
@@ -146,10 +151,14 @@ class PaymentSceneText {
   final String tag;
   final List<String> steps;
 
+  /// Captions of the two ends of an Exchange order scene, source first.
+  final List<String> ends;
+
   const PaymentSceneText({
     this.descriptor = '',
     this.tag = '',
     this.steps = const [],
+    this.ends = const [],
   });
 
   /// Resolves the descriptor and the status tag: a caller [descriptor]
@@ -165,6 +174,7 @@ class PaymentSceneText {
     String? statusTag,
     String? descriptor,
     List<String> steps = const [],
+    BullExchangeScene? exchange,
   }) {
     final incoming = direction == BullPaymentDirection.incoming;
     final exiting = network == BullPaymentNetwork.arkExit;
@@ -201,6 +211,7 @@ class PaymentSceneText {
               BullPaymentNetwork.arkExit => l10n.paymentNetworkArkExit,
               BullPaymentNetwork.boltz => l10n.paymentNetworkBoltz,
               BullPaymentNetwork.payjoin => l10n.paymentNetworkPayjoin,
+              BullPaymentNetwork.exchange => l10n.paymentNetworkExchange,
             },
       tag: network.isSetup
           ? ''
@@ -208,6 +219,7 @@ class PaymentSceneText {
           ? fallback
           : statusTag,
       steps: steps,
+      ends: exchange == null ? const [] : _exchangeCaptions(l10n, exchange),
     );
   }
 
@@ -218,10 +230,14 @@ class PaymentSceneText {
       other.tag == tag &&
       other.steps.length == steps.length &&
       [for (var i = 0; i < steps.length; i++) steps[i] == other.steps[i]]
+          .every((same) => same) &&
+      other.ends.length == ends.length &&
+      [for (var i = 0; i < ends.length; i++) ends[i] == other.ends[i]]
           .every((same) => same);
 
   @override
-  int get hashCode => Object.hash(descriptor, tag, Object.hashAll(steps));
+  int get hashCode =>
+      Object.hash(descriptor, tag, Object.hashAll(steps), Object.hashAll(ends));
 }
 
 /// Set while painting the still (reduced-motion) pose: no travelling comets or
@@ -250,6 +266,8 @@ class PaymentScenes {
     double? currentFraction,
     BullSetupScene? setup,
     BullSetupScene? previousSetup,
+    BullExchangeScene? exchange,
+    Image? exchangeMark,
     PaymentSceneText text = const PaymentSceneText(),
     bool reduced = false,
     bool framed = false,
@@ -384,6 +402,20 @@ class PaymentScenes {
         _boltz(canvas, phase, elapsed, time, gx, palette, steps, incoming);
       case BullPaymentNetwork.payjoin:
         _payjoin(canvas, phase, elapsed, time, gx, palette, steps, incoming);
+      case BullPaymentNetwork.exchange:
+        _exchange(
+          canvas,
+          phase,
+          elapsed,
+          time,
+          gx,
+          palette,
+          steps,
+          incoming,
+          exchange,
+          text.ends,
+          exchangeMark,
+        );
       case BullPaymentNetwork.arkExit:
         _arkExit(
           canvas,
@@ -467,32 +499,32 @@ void _text(
   c.drawParagraph(paragraph, Offset(at.dx - dx, at.dy - size));
 }
 
-/// A step node: done white by default, awaited a pulsing white outline, broadcast filled
-/// orange, confirmed filled green, held a grey outline with a dot, later a
-/// grey outline, failed red with a cross, skipped grey struck through.
+/// A step node (reference `drawNode`): there is no orange and no green on a
+/// node. Done and confirmed are solid white, awaited and broadcast a pulsing
+/// white square with a halo, held a grey outline with a dot, later a grey
+/// outline, failed red with a cross, skipped grey struck through.
 void _node(
   Canvas c,
   Offset at,
-  _NodeState state,
+  _NodeState node,
   PaymentAnimationPalette p,
   Color signal,
   double pulse, {
   double size = 10,
-  Color? doneColor,
 }) {
+  final state = switch (node) {
+    _NodeState.broadcast => _NodeState.awaited,
+    _NodeState.confirmed => _NodeState.done,
+    _ => node,
+  };
   final box = Rect.fromCenter(center: at, width: size, height: size);
-  if (state == _NodeState.broadcast || state == _NodeState.confirmed) {
-    final color = state == _NodeState.broadcast ? p.broadcast : p.success;
-    c.drawRect(box, _fill(color));
-    if (state == _NodeState.broadcast) {
-      c.drawRect(box.inflate(3.5), _stroke(_alpha(color, pulse * .6), 1));
-    }
-    return;
-  }
-  final completedColor = doneColor ?? p.foreground;
   c.drawRect(
     box,
-    _fill(state == _NodeState.done ? completedColor : p.background),
+    _fill(switch (state) {
+      _NodeState.done => p.foreground,
+      _NodeState.awaited => _alpha(p.foreground, .35 + .65 * pulse),
+      _ => p.background,
+    }),
   );
   if (state == _NodeState.awaited) {
     c.drawRect(box.inflate(3.5), _stroke(_alpha(p.foreground, pulse * .5), 1));
@@ -506,13 +538,10 @@ void _node(
   c.drawRect(
     box,
     _stroke(switch (state) {
-      _NodeState.done => completedColor,
-      _NodeState.awaited => _alpha(p.foreground, pulse),
-      _NodeState.broadcast => p.broadcast,
-      _NodeState.confirmed => p.success,
+      _NodeState.done || _NodeState.awaited => p.foreground,
       _NodeState.later => _alpha(p.gray, .7),
       _NodeState.failed => p.failure,
-      _NodeState.held || _NodeState.skipped => _alpha(p.gray, .9),
+      _ => _alpha(p.gray, .9),
     }, state == _NodeState.awaited ? 2 : 1.5),
   );
   final half = size / 2 - 2;
@@ -550,13 +579,21 @@ void _labelBox(
   PaymentLabelSide side,
   _NodeState state,
   PaymentAnimationPalette p,
+  double pulse,
 ) {
   if (box.isEmpty) return;
+  // reference-oled.html lblBox: done, confirmed, failed and held are white,
+  // the current step pulses white between .45 and 1, the rest is grey.
+  final breathing = _still
+      ? 1.0
+      : .45 + .55 * (.5 + .5 * ((pulse - .55) / .45).clamp(-1.0, 1.0));
   final color = switch (state) {
-    _NodeState.done => _alpha(p.foreground, .95),
-    _NodeState.broadcast => p.broadcast,
-    _NodeState.confirmed => p.success,
-    _NodeState.awaited || _NodeState.held || _NodeState.failed => p.foreground,
+    _NodeState.done ||
+    _NodeState.confirmed ||
+    _NodeState.held ||
+    _NodeState.failed => p.foreground,
+    _NodeState.broadcast ||
+    _NodeState.awaited => _alpha(p.foreground, breathing),
     _NodeState.later || _NodeState.skipped => _alpha(p.gray, .9),
   };
   final (x, align) = switch (side) {
@@ -565,12 +602,19 @@ void _labelBox(
     PaymentLabelSide.right => (box.left, _Align.left),
     PaymentLabelSide.left => (box.right, _Align.right),
   };
+  final upper = label.toUpperCase();
+  // A label that does not fit its box shrinks to a floor of 6.5 px before it
+  // is ellipsized.
+  var size = 9.0;
+  while (size > 6.5 && paymentTextWidth(upper, size) > box.width + 2) {
+    size -= .5;
+  }
   _text(
     c,
-    label.toUpperCase(),
+    upper,
     Offset(x, box.bottom),
     color,
-    size: 9,
+    size: size,
     align: align,
     width: box.width + 2,
   );
@@ -595,9 +639,13 @@ void _chrome(
     grid.moveTo(0, y + .5);
     grid.lineTo(336, y + .5);
   }
-  c.drawPath(grid, _stroke(_alpha(p.foreground, .045), 1));
   final left = framed ? 22.0 : 34.0;
   final right = 336 - left;
+  // The grid fills the frame between the corners, whichever the scene draws.
+  c.save();
+  c.clipRect(Rect.fromLTRB(left, 170, right, 470));
+  c.drawPath(grid, _stroke(p.grid, 1));
+  c.restore();
   final corners = [
     (left, 170.0, 1.0, 1.0),
     (right, 170.0, -1.0, 1.0),
@@ -781,6 +829,7 @@ void _drawColumn(
       layout.sides[k],
       state,
       p,
+      pulse,
     );
   }
 }
@@ -1142,7 +1191,7 @@ void _bitcoin(
     }
   }
 
-  final layout = layoutBitcoin(count: n, labels: s.labels);
+  final layout = layoutBitcoin(count: n, labels: s.labels, incoming: incoming);
   if (s.tracked) {
     _drawColumn(
       c,
@@ -1574,7 +1623,15 @@ void _lightning(
     for (var k = 0; k < s.count; k++) {
       final state = s.node(k, phase);
       _node(c, layout.nodes[k], state, p, p.lightning, pulse, size: 12);
-      _labelBox(c, s.label(k), layout.labels[k], layout.sides[k], state, p);
+      _labelBox(
+        c,
+        s.label(k),
+        layout.labels[k],
+        layout.sides[k],
+        state,
+        p,
+        pulse,
+      );
     }
   }
   final remaining = length * base - lit;
@@ -1691,7 +1748,15 @@ void _boltz(
     if (i != layout.lockIndex) {
       _node(c, layout.nodes[i], state, p, p.boltz, pulse);
     }
-    _labelBox(c, s.label(i), layout.labels[i], layout.sides[i], state, p);
+    _labelBox(
+      c,
+      s.label(i),
+      layout.labels[i],
+      layout.sides[i],
+      state,
+      p,
+      pulse,
+    );
   }
   if (s.refund case final refund?) {
     final back = boltzRefundPath(incoming: incoming, gx: gx);
@@ -1857,11 +1922,16 @@ void _payjoin(
         ((i + .5) / s.count * 3) < 1 ? p.payjoin : p.foreground,
         pulse,
         size: 12,
-        doneColor: bypassReceiver && s.count == 4 && i == 2
-            ? p.broadcast
-            : null,
       );
-      _labelBox(c, s.label(i), layout.labels[i], layout.sides[i], state, p);
+      _labelBox(
+        c,
+        s.label(i),
+        layout.labels[i],
+        layout.sides[i],
+        state,
+        p,
+        pulse,
+      );
     }
   }
   _badge(

@@ -737,5 +737,8 @@
   "transactionPayjoinOriginalUnavailable": "मूल लेन-देन अब प्रसारण के लिए उपलब्ध नहीं है।",
   "transactionLabelLimitReached": "आप अधिकतम 10 लेबल रख सकते हैं।",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
-  "transactionListExchangeOrdersUnavailable": "एक्सचेंज ऑर्डर लोड नहीं हो सके।"
+  "transactionListExchangeOrdersUnavailable": "एक्सचेंज ऑर्डर लोड नहीं हो सके।",
+  "paymentTitleBuy": "खरीदें",
+  "paymentTitleSell": "बेचें",
+  "paymentTitlePay": "भुगतान"
 }

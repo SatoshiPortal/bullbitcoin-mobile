@@ -1020,6 +1020,38 @@
   "@paymentStatusOrderPlaced": {
     "description": "Buy order status: the order was placed"
   },
+  "paymentStatusPayingInvoice": "Paying invoice",
+  "@paymentStatusPayingInvoice": {
+    "description": "Exchange sell or pay order status: the app is paying the Lightning invoice Bull issued"
+  },
+  "paymentStatusPayinReceived": "Payin received",
+  "@paymentStatusPayinReceived": {
+    "description": "Exchange sell or pay order status: Bull received the Lightning or fiat payin"
+  },
+  "paymentStatusPayinConfirmed": "Payin confirmed",
+  "@paymentStatusPayinConfirmed": {
+    "description": "Exchange sell or pay order status: the on-chain payin is confirmed"
+  },
+  "paymentStatusFiatCredited": "Fiat credited",
+  "@paymentStatusFiatCredited": {
+    "description": "Exchange sell order status: the fiat balance was credited"
+  },
+  "paymentStatusRecipientPaid": "Recipient paid",
+  "@paymentStatusRecipientPaid": {
+    "description": "Exchange pay order status: the recipient was paid"
+  },
+  "paymentTitleBuy": "Buy",
+  "@paymentTitleBuy": {
+    "description": "Title of the payment status view of an Exchange buy order"
+  },
+  "paymentTitleSell": "Sell",
+  "@paymentTitleSell": {
+    "description": "Title of the payment status view of an Exchange sell order"
+  },
+  "paymentTitlePay": "Pay",
+  "@paymentTitlePay": {
+    "description": "Title of the payment status view of an Exchange pay order"
+  },
   "paymentStatusBuyPayoutInProgress": "Payout in progress",
   "@paymentStatusBuyPayoutInProgress": {
     "description": "Buy order status: the payout is in progress"
@@ -1095,5 +1127,9 @@
   "transactionPayjoinWithoutChip": "Without Payjoin",
   "@transactionPayjoinWithoutChip": {
     "description": "Short payment status chip for a standard Bitcoin transaction sent after a Payjoin fallback."
+  },
+  "transactionPayjoinReceiveFallbackStandard": "The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.",
+  "@transactionPayjoinReceiveFallbackStandard": {
+    "description": "Status explanation for an incoming aborted Payjoin, whichever side broadcast the original Bitcoin transaction."
   }
 }

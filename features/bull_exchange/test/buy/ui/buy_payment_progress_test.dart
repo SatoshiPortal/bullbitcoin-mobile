@@ -67,13 +67,14 @@ void main() {
           final progress = _progress(order);
           final reached = switch (payout) {
             OrderPayoutStatus.inProgress ||
-            OrderPayoutStatus.awaitingClaim => 1,
+            OrderPayoutStatus.awaitingClaim ||
+            // A payout that stopped had started: it fails the next status.
+            OrderPayoutStatus.canceled ||
+            OrderPayoutStatus.failed => 1,
             // Completed ends the watch too: the rail reports it delivered.
             OrderPayoutStatus.completed => 4,
             OrderPayoutStatus.notStarted ||
             OrderPayoutStatus.scheduled ||
-            OrderPayoutStatus.canceled ||
-            OrderPayoutStatus.failed ||
             OrderPayoutStatus.unknown => 0,
           };
           final stopped =
@@ -173,8 +174,8 @@ void main() {
             expect(progress.isComplete, isTrue, reason: reason);
           case OrderPayoutStatus.canceled || OrderPayoutStatus.failed:
             expect(_phase(order), BullPaymentPhase.failed, reason: reason);
-            expect(progress.failedAt, 1, reason: reason);
-            expect(progress.completed, 1, reason: reason);
+            expect(progress.failedAt, 2, reason: reason);
+            expect(progress.completed, 2, reason: reason);
           case OrderPayoutStatus.inProgress || OrderPayoutStatus.awaitingClaim:
             expect(_phase(order), BullPaymentPhase.sending, reason: reason);
             expect(progress.completed, 1, reason: reason);
@@ -224,7 +225,7 @@ void main() {
       test('${entry.key} never turns a stopped payout into held', () {
         final failed = _order(payout: OrderPayoutStatus.failed);
         expect(_phase(failed, entry.value(failed)), BullPaymentPhase.failed);
-        expect(_progress(failed, entry.value(failed)).failedAt, 1);
+        expect(_progress(failed, entry.value(failed)).failedAt, 2);
       });
     }
 

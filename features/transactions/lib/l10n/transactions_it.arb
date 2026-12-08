@@ -235,5 +235,8 @@
   "receivePayjoinExpiredSubtext": "Il tempo per il Payjoin è scaduto. Il pagamento verrà ricevuto come transazione normale.",
   "receivePayjoinFallbackCompleted": "Ricevuto senza Payjoin",
   "receivePayjoinExpiredNoPayment": "Il tempo per il Payjoin è scaduto e non è arrivato alcun pagamento.",
-  "receivePayjoinFallbackCompletedSubtext": "Questa volta non è stato possibile completare un Payjoin, quindi il pagamento è stato ricevuto come transazione normale."
+  "receivePayjoinFallbackCompletedSubtext": "Questa volta non è stato possibile completare un Payjoin, quindi il pagamento è stato ricevuto come transazione normale.",
+  "paymentTitleBuy": "Acquisto",
+  "paymentTitleSell": "Vendita",
+  "paymentTitlePay": "Pagamento"
 }

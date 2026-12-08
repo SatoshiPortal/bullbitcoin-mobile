@@ -3,7 +3,6 @@ import 'package:bull_payjoin/bull_payjoin.dart'
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart' show BuyOrder, Order;
-import 'package:swaps/order_swaps.dart' show OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -23,6 +22,10 @@ final class TransactionPaymentAnimation {
   /// Headline: the real status in words.
   final String status;
 
+  /// Translated title replacing the direction's own, when the flow has its
+  /// own name (an Exchange buy, sell or pay).
+  final String? title;
+
   /// Localized label for the fallback chip.
   final String? fallbackChipLabel;
 
@@ -38,6 +41,7 @@ final class TransactionPaymentAnimation {
     required this.phase,
     required this.progress,
     required this.status,
+    this.title,
     this.fallbackChipLabel,
     this.explanation,
     int? amountSat,
@@ -45,7 +49,7 @@ final class TransactionPaymentAnimation {
 }
 
 /// Maps the transaction on screen to its payment animation, or null when it has
-/// none (Ark movements, fiat-only orders, legacy items, a transaction still
+/// none (Ark movements, fiat-only orders with no dedicated scene, legacy items, a transaction still
 /// loading): the screen then shows the details alone.
 ///
 /// A transaction can hold several records; the first that applies wins: order
@@ -214,11 +218,7 @@ TransactionPaymentAnimation? _orderSwap(
   );
   final phase = orderSwapDetailsPhase(record: record, confirmed: confirmed);
   return TransactionPaymentAnimation(
-    network: switch (record.outNetwork) {
-      OrderSwapNetwork.bitcoin => BullPaymentNetwork.bitcoin,
-      OrderSwapNetwork.lightning => BullPaymentNetwork.lightning,
-      OrderSwapNetwork.liquid => BullPaymentNetwork.liquid,
-    },
+    network: BullPaymentNetwork.exchange,
     direction: BullPaymentDirection.outgoing,
     phase: phase,
     progress: progress,
@@ -359,12 +359,17 @@ TransactionPaymentAnimation _payjoin(
       confirmed: confirmed,
     );
     final phase = receivePayjoinPhase(status: status, confirmed: confirmed);
+    final fellBack = status == PayjoinStatus.aborted;
     return TransactionPaymentAnimation(
       network: BullPaymentNetwork.payjoin,
       direction: BullPaymentDirection.incoming,
       phase: phase,
       progress: progress,
       status: _payjoinStatus(progress, phase, status, labels),
+      fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
+      explanation: fellBack
+          ? labels.transactionPayjoinReceiveFallbackStandard
+          : null,
       amountSat: payjoin.amountSat,
     );
   }
@@ -406,11 +411,11 @@ TransactionPaymentAnimation _buy(
   BuyOrder order,
   TransactionsLocalizations labels,
 ) {
-  final network = buyPaymentNetwork(order);
+  final lightning = buyPaymentNetwork(order) == BullPaymentNetwork.lightning;
   final steps = [
     labels.paymentStatusOrderPlaced,
     labels.paymentStatusBuyPayoutInProgress,
-    if (network != BullPaymentNetwork.lightning) ...[
+    if (!lightning) ...[
       labels.paymentStatusBuyPayoutBroadcast,
       labels.paymentStatusBuyPayoutSent,
     ] else
@@ -419,23 +424,23 @@ TransactionPaymentAnimation _buy(
   final progress = buyOrderPaymentProgress(steps: steps, order: order);
   final phase = buyOrderPaymentPhase(order);
   return TransactionPaymentAnimation(
-    network: network,
+    network: BullPaymentNetwork.exchange,
     direction: BullPaymentDirection.incoming,
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
+    title: labels.paymentTitleBuy,
     amountSat: _orderDisplaySats(order),
   );
 }
 
-/// A sell or a pay: the user's funds leave for the exchange, which then pays
-/// the order out. Both legs are read from the order alone; a fiat-only order
-/// has no chain to draw and falls back to the details.
-TransactionPaymentAnimation? _payinOrder(
+/// An order with no dedicated scene (funding, withdraw, reward, …) keeps the
+/// generic network scene, or the details alone when both legs are fiat.
+TransactionPaymentAnimation? _genericOrder(
   Order order,
   TransactionsLocalizations labels,
 ) {
-  final network = payinOrderPaymentNetwork(order);
+  final network = genericOrderPaymentNetwork(order);
   if (network == null) return null;
   final steps = [
     labels.paymentStatusOrderPlaced,
@@ -445,7 +450,7 @@ TransactionPaymentAnimation? _payinOrder(
         ? labels.paymentStatusPaid
         : labels.paymentStatusCompleted,
   ];
-  final progress = payinOrderPaymentProgress(steps: steps, order: order);
+  final progress = genericOrderPaymentProgress(steps: steps, order: order);
   final phase = payinOrderPaymentPhase(order);
   return TransactionPaymentAnimation(
     network: network,
@@ -453,6 +458,54 @@ TransactionPaymentAnimation? _payinOrder(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
+    amountSat: _orderDisplaySats(order),
+  );
+}
+
+/// A sell or a pay: the user's funds leave for the exchange, which then pays
+/// the order out. Both legs are read from the order alone.
+TransactionPaymentAnimation? _payinOrder(
+  Order order,
+  TransactionsLocalizations labels,
+) {
+  final kind = payinOrderKind(order);
+  if (kind == null) return _genericOrder(order, labels);
+  final wallet = payinOrderWallet(order);
+  // A sell credits a fiat balance, or is paid out to a bank account.
+  final last = kind == BullExchangeKind.sell
+      ? (order.isBalancePayout
+            ? labels.paymentStatusFiatCredited
+            : labels.paymentStatusPaid)
+      : labels.paymentStatusRecipientPaid;
+  final steps = switch (wallet) {
+    BullExchangeWallet.lightning => [
+      labels.paymentStatusPayingInvoice,
+      labels.paymentStatusPayinReceived,
+      last,
+    ],
+    null => [
+      labels.paymentStatusOrderPlaced,
+      labels.paymentStatusPayinReceived,
+      last,
+    ],
+    _ => [
+      labels.paymentStatusSigning,
+      labels.paymentStatusPayinBroadcast,
+      labels.paymentStatusPayinConfirmed,
+      last,
+    ],
+  };
+  final progress = payinOrderPaymentProgress(steps: steps, order: order);
+  final phase = payinOrderPaymentPhase(order);
+  return TransactionPaymentAnimation(
+    network: BullPaymentNetwork.exchange,
+    direction: BullPaymentDirection.outgoing,
+    phase: phase,
+    progress: progress,
+    status: _status(progress, phase, labels),
+    title: kind == BullExchangeKind.sell
+        ? labels.paymentTitleSell
+        : labels.paymentTitlePay,
     amountSat: _orderDisplaySats(order),
   );
 }

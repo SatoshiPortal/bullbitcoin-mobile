@@ -220,5 +220,8 @@
   "transactionPayjoinOriginalUnavailable": "Սկզբնական գործարքն այլևս հասանելի չէ հեռարձակման համար։",
   "transactionLabelLimitReached": "Կարող եք ունենալ առավելագույնը 10 պիտակ։",
   "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
-  "transactionListExchangeOrdersUnavailable": "Չհաջողվեց բեռնել բորսայի պատվերները։"
+  "transactionListExchangeOrdersUnavailable": "Չհաջողվեց բեռնել բորսայի պատվերները։",
+  "paymentTitleBuy": "Գնել",
+  "paymentTitleSell": "Վաճառել",
+  "paymentTitlePay": "Վճարել"
 }

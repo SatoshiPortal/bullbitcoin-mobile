@@ -301,6 +301,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                       : BullPaymentTransition(
                           network: animation.network,
                           direction: animation.direction,
+                          title: animation.title,
                           phase: animation.phase,
                           progress: animation.progress,
                           status: animation.status,

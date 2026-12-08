@@ -232,5 +232,8 @@
   "receivePayjoinExpiredSubtext": "Das Payjoin-Zeitfenster wurde geschlossen. Die Zahlung wird stattdessen als reguläre Transaktion empfangen.",
   "receivePayjoinFallbackCompleted": "Ohne Payjoin empfangen",
   "receivePayjoinExpiredNoPayment": "Das Payjoin-Zeitfenster wurde geschlossen und es ist keine Zahlung eingegangen.",
-  "receivePayjoinFallbackCompletedSubtext": "Payjoin konnte dieses Mal nicht abgeschlossen werden. Daher wurde die Zahlung als reguläre Transaktion empfangen."
+  "receivePayjoinFallbackCompletedSubtext": "Payjoin konnte dieses Mal nicht abgeschlossen werden. Daher wurde die Zahlung als reguläre Transaktion empfangen.",
+  "paymentTitleSell": "Verkauf",
+  "paymentTitlePay": "Zahlen",
+  "paymentTitleBuy": "Kauf"
 }

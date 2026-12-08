@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../buttons/bull_tool_button.dart';
 import '../theme/bull_icon.dart';
-import '../theme/bull_theme.dart';
-import '../theme/bull_tokens.dart';
+import 'bull_action_bar.dart';
 
 /// Status | Details: switches between the two views of a payment. The shown
 /// view's button is primary. Labels are supplied by the owner.
@@ -29,50 +27,23 @@ class BullPaymentViewSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button(
-      bool selected,
-      String label,
-      IconData icon,
-      VoidCallback onPressed,
-    ) {
-      // One node per view: the selected state belongs to the button itself.
-      return MergeSemantics(
-        child: Semantics(
-          selected: selected,
-          button: true,
-          child: BullToolButton(
-            label: label,
-            icon: icon,
-            primary: selected,
-            onPressed: onPressed,
-          ),
-        ),
-      );
-    }
-
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: semanticsLabel,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: button(
-              showingStatus,
-              statusLabel,
-              BullIcons.showChart,
-              onStatus,
-            ),
+      child: BullActionButtons(
+        items: [
+          BullActionBarItem(
+            label: statusLabel,
+            icon: BullIcons.showChart,
+            selected: showingStatus,
+            onPressed: onStatus,
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: button(
-              !showingStatus,
-              detailsLabel,
-              BullIcons.receiptLong,
-              onDetails,
-            ),
+          BullActionBarItem(
+            label: detailsLabel,
+            icon: BullIcons.receiptLong,
+            selected: !showingStatus,
+            onPressed: onDetails,
           ),
         ],
       ),
@@ -81,7 +52,9 @@ class BullPaymentViewSwitch extends StatelessWidget {
 }
 
 /// The two views of a payment above one fixed [switcher] strip: the switch
-/// sits at the same place whichever view is shown. The strip takes the
+/// sits at the same place whichever view is shown. The strip is a
+/// [BullActionBarSurface]: OLED black and dark on the Status view, the theme
+/// background on Details. The strip takes the
 /// bottom safe area, so the views lay out without it. With no [switcher],
 /// [views] fills the space alone.
 class BullPaymentViews extends StatelessWidget {
@@ -109,22 +82,7 @@ class BullPaymentViews extends StatelessWidget {
             child: views,
           ),
         ),
-        // Keep the tool buttons on their theme's surface in both views.
-        ColoredBox(
-          color: context.bull.background,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                BullSpacing.md,
-                BullSpacing.xs,
-                BullSpacing.md,
-                BullSpacing.md,
-              ),
-              child: Center(child: switcher),
-            ),
-          ),
-        ),
+        BullActionBarSurface(onScene: showingStatus, child: switcher),
       ],
     );
   }
