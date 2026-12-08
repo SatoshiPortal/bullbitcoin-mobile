@@ -1,4 +1,4 @@
-import 'package:startup/setup.dart' show AppBlocObserver;
+import 'package:startup/setup.dart' show AppBlocObserver, StartupFeature;
 import 'package:labels/labels.dart';
 import 'package:labels/migration.dart';
 import 'package:electrum/electrum.dart';
@@ -425,6 +425,9 @@ class Bull {
         // Statistics are optional and must not block wallet startup.
       }
       await Report.recordMigration();
+      // Last, under the setup animation: the app then opens on its first
+      // destination instead of a loading screen.
+      await locator<StartupFeature>().prepare();
       initialized = true;
       return const Ok(null);
     } finally {
