@@ -82,7 +82,11 @@ class GetTransactionsByTxIdUsecase {
         _payjoinSessions.byTransactionId(txId),
         exchangeOrders?.getOrderByTxId(txId) ??
             Future<Result<Order?, ExchangeFailure>?>.value(null),
-        _getTransactionOrderSwapsUsecase.execute(),
+        exchangeOrders != null
+            ? _getTransactionOrderSwapsUsecase.execute()
+            : Future.value(
+                const Ok<List<OrderSwapRecord>, TransactionFailure>([]),
+              ),
       ).wait;
       if (walletResult case Err(:final failure)) return Err(failure);
       final walletTransactions =
@@ -124,14 +128,9 @@ class GetTransactionsByTxIdUsecase {
         Ok(:final value) => value,
         Err() => const <OrderSwapRecord>[],
       };
-      final orderSwap = exchangeOrders == null
-          ? null
-          : resolvedOrderSwaps
-                .where(
-                  (candidate) =>
-                      orderSwapReferencesTransaction(candidate, txId),
-                )
-                .firstOrNull;
+      final orderSwap = resolvedOrderSwaps
+          .where((candidate) => orderSwapReferencesTransaction(candidate, txId))
+          .firstOrNull;
 
       if (walletTransactions.isNotEmpty) {
         return Ok(

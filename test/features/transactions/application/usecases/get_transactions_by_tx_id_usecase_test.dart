@@ -148,6 +148,44 @@ void main() {
       verifyZeroInteractions(testnetOrderRepository);
       verify(() => payjoinSessions.byTransactionId(_txId)).called(1);
       verify(() => swapStore.byTxId(_txId)).called(1);
+      verifyZeroInteractions(getTransactionOrderSwapsUsecase);
+    },
+  );
+
+  test(
+    'mainnet tx lookup joins an order swap to its wallet transaction',
+    () async {
+      const walletTx = WalletTransaction(
+        walletId: 'bitcoin-wallet',
+        network: BitcoinNetwork.mainnet,
+        direction: WalletTransactionDirection.outgoing,
+        status: WalletTransactionStatus.pending,
+        txId: _txId,
+        amountSat: 50000,
+        feeSat: 1,
+        vsize: 100,
+        inputs: [],
+        outputs: [],
+        isRbf: false,
+      );
+      final orderSwap = _sendOrderSwap(walletTx);
+      when(
+        () => walletTransactionRepository.getWalletTransactions(
+          txId: _txId,
+          environment: Environment.mainnet,
+        ),
+      ).thenAnswer((_) async => Ok([walletTx]));
+      when(() => payjoinSessions.byTransactionId(_txId))
+          .thenAnswer((_) async => const Ok([]));
+      when(() => mainnetOrderRepository.getOrderByTxId(_txId))
+          .thenAnswer((_) async => const Ok(null));
+      when(() => getTransactionOrderSwapsUsecase.execute())
+          .thenAnswer((_) async => Ok([orderSwap]));
+
+      final transaction = unwrap(await usecase.execute(_txId)).single;
+
+      expect(transaction.walletTransaction, walletTx);
+      expect(transaction.orderSwap, same(orderSwap));
       verify(() => getTransactionOrderSwapsUsecase.execute()).called(1);
     },
   );
@@ -206,6 +244,41 @@ SettingsEntity _settings() => const SettingsEntity(
   environment: Environment.mainnet,
   bitcoinUnit: BitcoinUnit.btc,
   currencyCode: 'CAD',
+);
+
+OrderSwapRecord _sendOrderSwap(WalletTransaction walletTx) => OrderSwapRecord(
+  localId: 'send-order',
+  purpose: OrderSwapPurpose.sendLightning,
+  network: BitcoinNetwork.mainnet,
+  inNetwork: OrderSwapNetwork.bitcoin,
+  outNetwork: OrderSwapNetwork.lightning,
+  isInAmountFixed: true,
+  requestedAmountSat: BigInt.from(walletTx.amountSat),
+  sourceWalletId: walletTx.walletId,
+  destination: 'lightning-invoice',
+  fallback: 'bitcoin-address',
+  localPayinTransactionId: walletTx.txId,
+  order: OrderSwap(
+    orderId: 'send-server-order',
+    orderNumber: 1,
+    inNetwork: OrderSwapNetwork.bitcoin,
+    outNetwork: OrderSwapNetwork.lightning,
+    payinAmountSat: BigInt.from(walletTx.amountSat),
+    payoutAmountSat: BigInt.from(49900),
+    payinCurrency: 'BTC',
+    payoutCurrency: 'BTC',
+    payinMethod: 'bitcoin',
+    payoutMethod: 'lightning',
+    orderType: 'Swap',
+    orderStatus: 'In Progress',
+    payinStatus: 'Pending',
+    payoutStatus: 'Pending',
+    messageCode: '',
+    createdAt: DateTime.utc(2026),
+    confirmationDeadline: DateTime.utc(2026, 1, 1, 0, 5),
+  ),
+  createdAt: DateTime.utc(2026),
+  localStatus: OrderSwapLocalStatus.payinBroadcast,
 );
 
 PayjoinSession _payjoinSession() => PayjoinReceiverSession(

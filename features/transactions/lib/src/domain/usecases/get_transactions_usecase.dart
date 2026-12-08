@@ -50,12 +50,13 @@ class GetTransactionsUsecase {
           );
       }
       final environment = settings.environment;
-      final List<Order> orders;
-      final ExchangeOrdersInHistory exchangeOrdersRead;
-      if (NetworkCapabilities.supports(
+      final supportsExchange = NetworkCapabilities.supports(
         environment.bitcoinNetwork,
         NetworkCapability.exchange,
-      )) {
+      );
+      final List<Order> orders;
+      final ExchangeOrdersInHistory exchangeOrdersRead;
+      if (supportsExchange) {
         final exchangeOrders = _exchange.orders(
           environment.requireHistoricalTestnet()
               ? ExchangeEnvironment.testnet
@@ -95,7 +96,12 @@ class GetTransactionsUsecase {
           ),
         ),
         _swapStore.all(walletId: walletId),
-        _getTransactionOrderSwapsUsecase.execute(walletId: walletId),
+        // The order-swap store is not scoped to the active network.
+        supportsExchange
+            ? _getTransactionOrderSwapsUsecase.execute(walletId: walletId)
+            : Future.value(
+                const Ok<List<OrderSwapRecord>, TransactionFailure>([]),
+              ),
       ).wait;
       if (walletResult case Err(:final failure)) return Err(failure);
       final walletTransactions =

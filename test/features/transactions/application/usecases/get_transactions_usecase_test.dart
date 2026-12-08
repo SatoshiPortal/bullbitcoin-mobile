@@ -157,7 +157,7 @@ void main() {
   });
 
   test(
-    'regtest history merges local records without querying Exchange',
+    'regtest history keeps wallet swaps without reading Exchange order swaps',
     () async {
       when(settingsRepository.fetch).thenAnswer(
         (_) async => Ok(
@@ -195,11 +195,15 @@ void main() {
           .thenAnswer((_) async => Ok([swap]));
       when(() => payjoinSessions.list(any()))
           .thenAnswer((_) async => const Ok([]));
+      final orderSwap = _receiveOrderSwap(destinationWalletId: walletId);
+      when(() => getOrderSwaps.execute(walletId: any(named: 'walletId')))
+          .thenAnswer((_) async => Ok([orderSwap]));
 
       final history = historyOf(await usecase.execute(walletId: walletId));
 
       final rows = history.transactions;
       expect(history.exchangeOrders, isA<ExchangeOrdersNotOffered>());
+      expect(rows.map((row) => row.orderSwap?.localId), everyElement(isNull));
       expect(rows.single.walletTransaction, walletTx);
       expect(rows.single.swap, same(swap));
       expect(rows.single.supportsPublicExplorer, false);
@@ -213,7 +217,7 @@ void main() {
       expect(filter.network, BitcoinNetwork.regtest);
       expect(filter.walletId, walletId);
       verify(() => swapStore.all(walletId: walletId)).called(1);
-      verify(() => getOrderSwaps.execute(walletId: walletId)).called(1);
+      verifyZeroInteractions(getOrderSwaps);
     },
   );
 
@@ -317,7 +321,7 @@ void main() {
     },
   );
 
-  test('joins a receive swap to its payout transaction', () async {
+  test('mainnet history joins a receive order swap to its payout', () async {
     final payout = _walletTransaction(
       txId: 'payout-tx',
       walletId: 'destination-wallet',
@@ -344,6 +348,7 @@ void main() {
     expect(transactions, hasLength(1));
     expect(transactions.single.walletTransaction?.txId, 'payout-tx');
     expect(transactions.single.orderSwap?.localId, 'receive-order');
+    verify(() => getOrderSwaps.execute(walletId: null)).called(1);
   });
 
   test('binds a buy the exchange still knows only by its payjoin txid', () async {
@@ -929,7 +934,9 @@ Order _buyOrder({
   isTestnet: false,
 );
 
-OrderSwapRecord _receiveOrderSwap() => OrderSwapRecord(
+OrderSwapRecord _receiveOrderSwap({
+  String destinationWalletId = 'destination-wallet',
+}) => OrderSwapRecord(
   localId: 'receive-order',
   requestId: 'receive-request',
   purpose: OrderSwapPurpose.receiveLightning,
@@ -938,7 +945,7 @@ OrderSwapRecord _receiveOrderSwap() => OrderSwapRecord(
   outNetwork: OrderSwapNetwork.liquid,
   isInAmountFixed: true,
   requestedAmountSat: BigInt.from(1000),
-  destinationWalletId: 'destination-wallet',
+  destinationWalletId: destinationWalletId,
   destination: 'liquid-address',
   fallback: 'liquid-address',
   order: _order(
