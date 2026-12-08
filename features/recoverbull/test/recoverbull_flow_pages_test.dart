@@ -191,9 +191,14 @@ void main() {
         builder: (_) => FetchVaultKeyPage(outcome: pending.future),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
     final oldState = tester.state(find.byType(FetchVaultKeyPage));
     pending.complete(await outcome);
+    // The vault animation reaches the revealed key before it leads on.
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
     await tester.pumpAndSettle();
     expect(oldState.mounted, isFalse);
     final route = observer.replacement;
@@ -206,6 +211,195 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ViewVaultKeyPage), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(app(const SizedBox.shrink()));
+    await presentation.close();
+  });
+
+  /// Mounts a reveal-key flow whose first page pushes [FetchVaultKeyPage].
+  Future<VaultFlowPresentation> pumpFetchPage(
+    WidgetTester tester, {
+    RecoverBullFailure? serverFailure,
+    ValueNotifier<bool>? keyReady,
+    Future<VaultKeyOutcome>? outcome,
+    VoidCallback? onOpenTorSettings,
+  }) async {
+    usePhoneScreen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (_) async => true,
+    );
+    final metadata = _Metadata();
+    final monitoring = _FetchMonitoring();
+    final fetch = FetchVaultKeyUsecase(monitoring);
+    final complete = CompleteVaultUsecase(
+      TestVaultUsecase(_Vaults(), _Wallets()),
+      RestoreVaultUsecase(_Vaults(), _Wallets()),
+      null,
+      null,
+    );
+    final presentation = flow(
+      session: ManageVaultSessionUsecase(
+        metadata,
+        OpenKeyServerUsecase(metadata, _KeySessions(failure: serverFailure)),
+        fetch,
+        CreateAndStoreVaultUsecase(
+          CreateVaultUsecase(_Vaults(), _Wallets()),
+          SaveVaultUsecase(_Files(), _Drive()),
+          metadata,
+          monitoring,
+          fetch,
+        ),
+        complete,
+      ),
+    );
+    await tester.pumpWidget(
+      app(
+        BlocProvider.value(
+          value: presentation.cubit,
+          child: RecoverBullFlowScope(
+            flow: RecoverBullFlow.viewVaultKey,
+            presentation: presentation,
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+            onOpenTorSettings: onOpenTorSettings,
+            child: Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    onPressed: () => unawaited(
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => FetchVaultKeyPage(
+                            keyReady: keyReady,
+                            outcome:
+                                outcome ??
+                                startVaultKeyFetch(
+                                  context,
+                                  input: 'placeholder',
+                                  inputType: InputType.password,
+                                  keyReady: keyReady,
+                                ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    child: const Text('Fetch'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Fetch'));
+    await tester.pump();
+    await tester.pump();
+    return presentation;
+  }
+
+  testWidgets(
+    'a key server failure is shown only once the animation got there',
+    (tester) async {
+      var torSettings = 0;
+      final presentation = await pumpFetchPage(
+        tester,
+        serverFailure: const KeyServerFailure(KeyServerFailureKind.credentials),
+        onOpenTorSettings: () => torSettings++,
+      );
+      final retry = find.widgetWithText(BullButton, 'Retry');
+      expect(find.byType(FetchVaultKeyPage), findsOneWidget);
+      // The failure is known, but the animation has not reached its step.
+      expect(find.text('Failed'), findsNothing);
+      expect(retry, findsNothing);
+
+      for (var i = 0; i < 80 && retry.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(find.text('Failed'), findsOneWidget);
+      expect(retry, findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.ensureVisible(retry);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(find.byType(FetchVaultKeyPage), findsNothing);
+      expect(find.text('Fetch'), findsOneWidget);
+      expect(torSettings, 0);
+      await tester.pumpWidget(app(const SizedBox.shrink()));
+      await presentation.close();
+    },
+  );
+
+  testWidgets('an unreachable own proxy sends Retry to the Tor settings', (
+    tester,
+  ) async {
+    var torSettings = 0;
+    final presentation = await pumpFetchPage(
+      tester,
+      serverFailure: const ExternalTorProxyUnavailableFailure(),
+      onOpenTorSettings: () => torSettings++,
+    );
+    final retry = find.widgetWithText(BullButton, 'Retry');
+    for (var i = 0; i < 80 && retry.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(torSettings, 0);
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(find.byType(FetchVaultKeyPage), findsNothing);
+    expect(torSettings, 1);
+    await tester.pumpWidget(app(const SizedBox.shrink()));
+    await presentation.close();
+  });
+
+  testWidgets('the key answering releases the animation but not its end', (
+    tester,
+  ) async {
+    final keyReady = ValueNotifier(false);
+    addTearDown(keyReady.dispose);
+    final pending = Completer<VaultKeyOutcome>();
+    final presentation = await pumpFetchPage(
+      tester,
+      keyReady: keyReady,
+      outcome: pending.future,
+    );
+    BullVaultProgress progress() => tester
+        .widget<BullRecoverBullVault>(find.byType(BullRecoverBullVault))
+        .progress;
+    expect(progress(), BullVaultProgress.working);
+
+    // The gate holds the animation while the key server is silent.
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(progress(), BullVaultProgress.working);
+
+    keyReady.value = true;
+    await tester.pump();
+    expect(progress(), BullVaultProgress.keyReady);
+    // Released, yet it still waits for the real outcome: no terminal pose.
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(find.byType(FetchVaultKeyPage), findsOneWidget);
+    expect(find.byType(ViewVaultKeyPage), findsNothing);
+    expect(find.text('Failed'), findsNothing);
+
+    pending.complete(
+      await startVaultKeyFetch(
+        tester.element(find.byType(FetchVaultKeyPage)),
+        input: 'placeholder',
+        inputType: InputType.password,
+      ),
+    );
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(ViewVaultKeyPage), findsOneWidget);
     await tester.pumpWidget(app(const SizedBox.shrink()));
     await presentation.close();
   });
@@ -580,21 +774,30 @@ final class _FetchMonitoring extends Fake
 }
 
 final class _KeySessions extends Fake implements KeyServerSessionRepository {
+  final RecoverBullFailure? failure;
+  _KeySessions({this.failure});
+
   @override
   Future<Result<KeyServerRepository, RecoverBullFailure>> open(
     Uri server, {
     BitcoinNetwork? network,
     bool restartEmbedded = false,
     bool viaSnowflake = false,
-  }) async => Ok(_KeyServer());
+  }) async => Ok(_KeyServer(failure));
 }
 
 final class _KeyServer extends Fake implements KeyServerRepository {
+  final RecoverBullFailure? failure;
+  _KeyServer([this.failure]);
+
   @override
   Future<Result<VaultKeyFetch, RecoverBullFailure>> fetch(
     EncryptedVault vault,
     String password,
-  ) async => Ok(VaultKeyFetch(VaultKey('ab' * 32), null));
+  ) async => switch (failure) {
+    final failure? => Err(failure),
+    null => Ok(VaultKeyFetch(VaultKey('ab' * 32), null)),
+  };
 
   @override
   Future<void> close() async {}
