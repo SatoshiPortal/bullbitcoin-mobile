@@ -92,6 +92,19 @@ class TransactionsRouter {
       },
     ),
     GoRoute(
+      name: TransactionsRoute.pendingTransactionDetails.name,
+      path: TransactionsRoute.pendingTransactionDetails.path,
+      // The announcement lives in memory only: without it there is no
+      // payment to wait for, so the history is the place to look.
+      redirect: (context, state) => state.extra is PendingBroadcast
+          ? null
+          : TransactionsRoute.transactions.path,
+      // The details cubit starts empty: the screen gives it the transaction
+      // once the broadcast names it.
+      builder: (context, state) =>
+          _details(() => locator<TransactionDetailsCubit>()),
+    ),
+    GoRoute(
       name: TransactionsRoute.payjoinTransactionDetailsByTxId.name,
       path: TransactionsRoute.payjoinTransactionDetailsByTxId.path,
       builder: (context, state) {

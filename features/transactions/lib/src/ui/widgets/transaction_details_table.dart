@@ -12,6 +12,7 @@ import 'package:primitives/primitives.dart' show StringFormatting;
 import 'package:secrets/secrets.dart';
 
 import '../transaction_ui_actions.dart';
+import '../transactions_navigation.dart' show PendingBroadcast;
 
 import 'package:mempool/mempool.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -44,7 +45,15 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 class TransactionDetailsTable extends StatelessWidget {
   final TransactionUiActions actions;
 
-  const TransactionDetailsTable({super.key, required this.actions});
+  /// A send whose transaction the wallet has not loaded yet: its reviewed
+  /// facts fill the rows until it does; the id comes with the transaction.
+  final PendingBroadcast? pending;
+
+  const TransactionDetailsTable({
+    super.key,
+    required this.actions,
+    this.pending,
+  });
 
   static String _walletLabel(BuildContext context, WalletRegistration wallet) =>
       !wallet.isDefault
@@ -115,6 +124,7 @@ class TransactionDetailsTable extends StatelessWidget {
     final transaction = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.transaction,
     );
+    final pendingSend = transaction == null ? pending : null;
     final txId = transaction?.txId;
     final explorerNetwork = transaction?.supportsPublicExplorer == true
         ? transaction?.explorerNetwork
@@ -123,7 +133,9 @@ class TransactionDetailsTable extends StatelessWidget {
     final wallet = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.wallet,
     );
-    final walletLabel = wallet != null ? _walletLabel(context, wallet) : '';
+    final walletLabel = wallet != null
+        ? _walletLabel(context, wallet)
+        : pendingSend?.fromWallet ?? '';
 
     final counterpartWallet = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.counterpartWallet,
@@ -140,7 +152,8 @@ class TransactionDetailsTable extends StatelessWidget {
     final toAddress =
         swap?.receiveAddress ??
         transaction?.orderSwapDestinationAddress ??
-        transaction?.toAddress;
+        transaction?.toAddress ??
+        pendingSend?.recipient;
     final payjoin = transaction?.payjoin;
     final payjoinDisplayStatus = transaction?.displayPayjoinStatus;
     final receiverOutcome =
@@ -152,7 +165,10 @@ class TransactionDetailsTable extends StatelessWidget {
           )
         : null;
     final order = transaction?.order;
-    final txFee = transaction?.payjoinSenderFeeSat ?? walletTransaction?.feeSat;
+    final txFee =
+        transaction?.payjoinSenderFeeSat ??
+        walletTransaction?.feeSat ??
+        pendingSend?.feeSat;
     final swapSendNetworkFee = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.swapSendNetworkFeeSat,
     );
@@ -162,9 +178,11 @@ class TransactionDetailsTable extends StatelessWidget {
     );
     // Null when the sent amount is genuinely unknown (e.g. a recovered swap
     // whose lockup leg isn't linked) — the row is hidden rather than showing 0.
-    final displayAmountSent = context.select(
-      (TransactionDetailsCubit cubit) => cubit.state.displayAmountSentSat,
-    );
+    final displayAmountSent =
+        context.select(
+          (TransactionDetailsCubit cubit) => cubit.state.displayAmountSentSat,
+        ) ??
+        pendingSend?.amountSat;
     final amountReceived = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.getAmountReceived(),
     );
@@ -264,8 +282,9 @@ class TransactionDetailsTable extends StatelessWidget {
               textAlign: TextAlign.end,
             ),
           ),
-        if (walletTransaction != null) ...[
-          if (walletTransaction.isToSelf == true)
+        // A pending send has its reviewed fee and waits for its transaction.
+        if (walletTransaction != null || pendingSend != null) ...[
+          if (walletTransaction?.isToSelf == true)
             BullDetailsTableItem(
               label: context.loc.transactionDetailLabelAmountReceived,
               displayWidget: BullAmount.signedSats(
@@ -279,7 +298,9 @@ class TransactionDetailsTable extends StatelessWidget {
                 textAlign: TextAlign.end,
               ),
             ),
-          if (transaction?.isOutgoing == true && transaction?.isSwap != true)
+          if (pendingSend != null
+              ? txFee != null
+              : transaction?.isOutgoing == true && transaction?.isSwap != true)
             BullDetailsTableItem(
               label: context.loc.transactionDetailLabelTransactionFee,
               displayWidget: BullAmount.signedSats(
@@ -295,14 +316,16 @@ class TransactionDetailsTable extends StatelessWidget {
             ),
           BullDetailsTableItem(
             label: context.loc.transactionDetailLabelStatus,
-            displayValue: walletTransaction.status.displayName(context),
+            displayValue:
+                walletTransaction?.status.displayName(context) ??
+                (pendingSend?.txId.value == null
+                    ? context.loc.transactionBroadcastWaiting
+                    : context.loc.paymentStatusPendingMempool),
           ),
-          if (walletTransaction.confirmationTime != null)
+          if (walletTransaction?.confirmationTime case final confirmedAt?)
             BullDetailsTableItem(
               label: context.loc.transactionDetailLabelConfirmationTime,
-              displayValue: dateTime.format(
-                walletTransaction.confirmationTime!,
-              ),
+              displayValue: dateTime.format(confirmedAt),
             ),
         ],
         if (orderSwap != null) ...[

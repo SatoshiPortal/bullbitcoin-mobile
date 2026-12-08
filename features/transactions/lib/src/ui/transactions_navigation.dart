@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,6 +7,7 @@ enum TransactionsRoute {
   exchangeTransactions('/transactions/exchange'),
   exportTransactions('/transactions/export'),
   transactionDetails('/transaction/:txId'),
+  pendingTransactionDetails('/transaction-pending'),
   swapTransactionDetails('/transaction/swap/:swapId'),
   payjoinTransactionDetails('/transaction/payjoin/:payjoinId'),
   payjoinTransactionDetailsByTxId('/transaction/payjoin/tx/:txId'),
@@ -101,6 +103,74 @@ final class TransactionDetailsTarget {
   }
 }
 
+/// Where a [PendingBroadcast] stands before its broadcast returns.
+enum PendingBroadcastStage {
+  /// Built and signed on the phone: leaving now would abandon the payment.
+  signing,
+
+  /// The broadcast request went out: it reaches the network even if the
+  /// details are left.
+  sending,
+
+  /// Nothing went out: the details close, back to the sender and its error.
+  failed,
+}
+
+/// A plain send announced before its broadcast is proven. The transaction
+/// details open on it at once, at signing, and continue as soon as
+/// [broadcast] names the transaction; [fail] closes them.
+///
+/// The sender built the transaction itself, so the details show what its
+/// review proved until the wallet loads the transaction.
+final class PendingBroadcast {
+  final String walletId;
+  final bool isLiquid;
+
+  /// What the review showed, each absent when it did not know it: the sent
+  /// amount and fee, the recipient of a single-recipient send, the wallet.
+  final int? amountSat;
+  final int? feeSat;
+  final String? recipient;
+  final String? fromWallet;
+
+  final ValueNotifier<String?> _txId = ValueNotifier(null);
+  final ValueNotifier<PendingBroadcastStage> _stage = ValueNotifier(
+    PendingBroadcastStage.signing,
+  );
+
+  PendingBroadcast({
+    required this.walletId,
+    required this.isLiquid,
+    this.amountSat,
+    this.feeSat,
+    this.recipient,
+    this.fromWallet,
+  });
+
+  /// The broadcast transaction, null until the broadcast returns it.
+  ValueListenable<String?> get txId => _txId;
+
+  ValueListenable<PendingBroadcastStage> get stage => _stage;
+
+  /// The broadcast request went out.
+  void sending() {
+    if (_stage.value == PendingBroadcastStage.signing) {
+      _stage.value = PendingBroadcastStage.sending;
+    }
+  }
+
+  /// The broadcast succeeded and returned [txId].
+  void broadcast(String txId) {
+    sending();
+    _txId.value = txId;
+  }
+
+  /// Nothing will be broadcast for this send.
+  void fail() {
+    if (_txId.value == null) _stage.value = PendingBroadcastStage.failed;
+  }
+}
+
 abstract final class TransactionsNavigation {
   static Future<void> openHistory(
     BuildContext context, {
@@ -134,6 +204,23 @@ abstract final class TransactionsNavigation {
       view: view,
     ),
     extra: target._broadcastExtra(provenBroadcastIsLiquid),
+  );
+
+  /// Opens the details of a plain send whose broadcast is still running; see
+  /// [PendingBroadcast]. The returned future completes when the screen closes.
+  static Future<void> openPendingBroadcast(
+    BuildContext context,
+    PendingBroadcast pending, {
+    TransactionDetailsView view = TransactionDetailsView.status,
+  }) => context.pushNamed<void>(
+    TransactionsRoute.pendingTransactionDetails.name,
+    queryParameters: {
+      'walletId': pending.walletId,
+      if (view == TransactionDetailsView.details)
+        TransactionDetailsView.queryParameter: view.name,
+      'returnHome': 'true',
+    },
+    extra: pending,
   );
 
   static void goToDetails(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:exchange/exchange.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 
@@ -84,6 +86,64 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
   int _broadcastSyncAttempts = 0;
   static const _maxBroadcastSyncAttempts = 3;
 
+  /// The send this screen was opened on before its broadcast returned.
+  PendingBroadcast? _pending;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final extra = GoRouterState.of(context).extra;
+    final pending = extra is PendingBroadcast ? extra : null;
+    if (identical(pending, _pending)) return;
+    _pending?.txId.removeListener(_onPendingBroadcast);
+    _pending?.stage.removeListener(_onPendingStage);
+    _pending = pending;
+    pending?.txId.addListener(_onPendingBroadcast);
+    pending?.stage.addListener(_onPendingStage);
+    // The broadcast may have returned, or failed, before this screen built.
+    if (pending?.stage.value == PendingBroadcastStage.failed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onPendingStage());
+    } else if (pending?.txId.value != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _onPendingBroadcast(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _pending?.txId.removeListener(_onPendingBroadcast);
+    _pending?.stage.removeListener(_onPendingStage);
+    super.dispose();
+  }
+
+  /// Leaving is safe once the request went out; a failed send closes these
+  /// details, back to the sender and its error.
+  void _onPendingStage() {
+    if (!mounted) return;
+    if (_pending?.stage.value == PendingBroadcastStage.failed) {
+      if (context.canPop()) context.pop();
+      return;
+    }
+    setState(() {});
+  }
+
+  /// The broadcast returned its transaction: load it, then wait for the
+  /// wallet to see it as for any proven broadcast.
+  void _onPendingBroadcast() {
+    final pending = _pending;
+    final txId = pending?.txId.value;
+    if (!mounted || pending == null || txId == null) return;
+    // Rebuild at broadcasted, and start looking for the transaction.
+    setState(() {});
+    unawaited(
+      context.read<TransactionDetailsCubit>().initByWalletTxId(
+        txId,
+        walletId: pending.walletId,
+      ),
+    );
+  }
+
   Future<void> _syncBroadcast(
     String walletId, {
     required bool Function() isActive,
@@ -139,6 +199,9 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     final actions = widget.actions;
 
     void closeScreen() {
+      // Leaving while the phone still signs would abandon the payment
+      // unseen; once the request went out it reaches the network anyway.
+      if (_pending?.stage.value == PendingBroadcastStage.signing) return;
       if (returnToExchange) {
         actions.openExchange(context);
       } else if (returnHome) {
@@ -162,13 +225,23 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     final statusState = context.watch<TransactionStatusCubit>().state;
     final route = GoRouterState.of(context);
     final extra = route.extra;
-    final broadcast =
+    final pending = _pending;
+    // A pending broadcast waits like a proven one, at signing until the
+    // broadcast returns its transaction.
+    final notBroadcastYet = pending != null && pending.txId.value == null;
+    final ({String txId, String walletId, bool isLiquid})? broadcast =
         extra is ({String txId, String walletId, bool isLiquid}) &&
             route.name == TransactionsRoute.transactionDetails.name &&
             route.pathParameters['txId'] == extra.txId &&
             route.uri.queryParameters['walletId'] == extra.walletId
         ? extra
-        : null;
+        : pending == null
+        ? null
+        : (
+            txId: pending.txId.value ?? '',
+            walletId: pending.walletId,
+            isLiquid: pending.isLiquid,
+          );
     final failure = detailsState.loadFailure;
     final waiting =
         broadcast != null &&
@@ -197,14 +270,20 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                     : BullPaymentNetwork.bitcoin,
                 direction: BullPaymentDirection.outgoing,
                 phase: BullPaymentPhase.sending,
-                status: waitingMessage,
+                // Each step in its own words: waiting until the broadcast
+                // returns, then in the mempool until the wallet loads it.
+                status: notBroadcastYet
+                    ? context.loc.transactionBroadcastWaiting
+                    : expired
+                    ? context.loc.transactionBroadcastWaitExpired
+                    : context.loc.paymentStatusPendingMempool,
                 progress: directPaymentProgress(
                   steps: [
                     context.loc.paymentStatusSigning,
                     context.loc.paymentStatusBroadcasted,
                     context.loc.paymentStatusConfirmed,
                   ],
-                  broadcast: true,
+                  broadcast: !notBroadcastYet,
                   failed: false,
                 ),
               )
@@ -278,7 +357,10 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
         walletId: waiting ? broadcast.walletId : target?.walletId,
         // Settlement is observed while either view is shown: the details
         // display it too, and a user may stay there until it confirms.
-        active: waiting ? !expired : statusState.settlementPending,
+        // Nothing to look for until the broadcast names the transaction.
+        active: waiting
+            ? !expired && !notBroadcastYet
+            : statusState.settlementPending,
         isLiquid: waiting ? broadcast.isLiquid : (target?.isLiquid ?? false),
         poll: waiting ? _syncBroadcast : widget.pollSettlement,
         child: PopScope(
@@ -325,7 +407,17 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                 ),
                 TickerMode(
                   enabled: view == TransactionDetailsView.details,
-                  child: waiting
+                  // A send announced before its broadcast shows the normal
+                  // details from what its review proved, without an id yet.
+                  child: waiting && pending != null
+                      ? _details(
+                          context,
+                          closeScreen: closeScreen,
+                          canPopBack: canPopBack,
+                          pending: pending,
+                          pendingRetry: retry,
+                        )
+                      : waiting
                       ? Scaffold(
                           appBar: AppBar(
                             title: Text(context.loc.transactionDetailTitle),
@@ -372,6 +464,8 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     required VoidCallback closeScreen,
     required bool canPopBack,
     Widget? payjoinRecovery,
+    PendingBroadcast? pending,
+    Widget? pendingRetry,
   }) {
     final actions = widget.actions;
     final isLoading = context.select(
@@ -410,14 +504,19 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                 ? context.loc.transactionDetailTransferProgress
                 : context.loc.transactionDetailSwapProgress)
           : context.loc.transactionDetailTitle,
-      isLoading: isLoading,
+      // A pending send already has its reviewed facts to show.
+      isLoading: isLoading && pending == null,
       isIncoming: isIncoming ?? false,
       isSwap: isChainSwap,
       canPopBack: canPopBack,
       handlesBack: false,
       onClose: closeScreen,
       onRefresh: () => context.read<TransactionDetailsCubit>().refresh(),
-      errorContent: hasLoadError ? const _LoadErrorContent() : null,
+      // A send just broadcast is not found until the wallet syncs it: that is
+      // the wait its status shows, not a load error.
+      errorContent: hasLoadError && pending == null
+          ? const _LoadErrorContent()
+          : null,
       appBarBottom: PreferredSize(
         preferredSize: const Size.fromHeight(3.0),
         child: BullFadingLinearProgress(
@@ -445,11 +544,21 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           SwapProgressIndicator(swap: swap),
         ],
       ],
-      amount: const TransactionDetailsAmount(),
+      amount: TransactionDetailsAmount(pending: pending),
       beforeDetails: [
         // Placed before the details rows so the paused reason and its retry
         // are the first thing read, not a row buried under amounts.
         if (payjoinRecovery != null) ...[payjoinRecovery, const Gap(16)],
+        // The wallet did not see a pending send in time: say so and retry.
+        if (pendingRetry != null) ...[
+          Text(
+            context.loc.transactionBroadcastWaitExpired,
+            textAlign: TextAlign.center,
+          ),
+          const Gap(16),
+          pendingRetry,
+          const Gap(16),
+        ],
         if (isOngoingSwap == true && swap != null) ...[
           SwapStatusDescription(swap: swap),
           if (swap.requiresAction) ...[
@@ -472,7 +581,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           const Gap(16),
         ],
       ],
-      details: TransactionDetailsTable(actions: actions),
+      details: TransactionDetailsTable(actions: actions, pending: pending),
       afterDetails: [
         if (order is FiatPaymentOrder &&
             order.payoutMethod == OrderPaymentMethod.sinpe &&
@@ -488,7 +597,10 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       ],
       footer: [
         if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
-        if (isLoading)
+        // A note belongs to a transaction: none until the wallet has it.
+        if (pending != null)
+          const SizedBox.shrink()
+        else if (isLoading)
           const BullShimmerLine(height: 40)
         else
           BullButton.secondary(
