@@ -24,6 +24,10 @@ const defaultSnowflakeBudget = Duration(minutes: 10);
 /// long hands a direct attempt that has a fallback over to Snowflake.
 const defaultStallFallbackAfter = Duration(seconds: 20);
 
+/// Give Direct less time to make its first progress when a device network
+/// exists. Once Direct advances at all, the full stall window applies.
+const _directNoProgressFallbackAfter = Duration(seconds: 9);
+
 /// Marks a direct attempt ended by a persistent censorship verdict.
 final _censoredOutcome = Object();
 
@@ -246,15 +250,54 @@ final class TorRepositoryImpl implements TorRepository {
     // Stall watch: Arti's progress is not monotonic, so only a new best counts.
     var best = -1.0;
     Timer? stallTimer;
-    void watchProgress(double progress) {
+    // The no-progress window of a direct attempt, and the presence changes
+    // that restart it.
+    Timer? noProgressTimer;
+    StreamSubscription<bool>? presence;
+    void stopStallWatch() {
+      stallTimer?.cancel();
+      stallTimer = null;
+      noProgressTimer?.cancel();
+      noProgressTimer = null;
+      unawaited(presence?.cancel());
+      presence = null;
+    }
+
+    void watchProgress(double progress, TorTransport transport) {
       final pending = censored;
       if (pending == null || pending.isCompleted) return;
       if (progress <= best && stallTimer != null) return;
       best = progress > best ? progress : best;
-      stallTimer?.cancel();
-      stallTimer = Timer(_stallFallbackAfter, () {
+      stopStallWatch();
+      void expire() {
         if (!pending.isCompleted) pending.complete();
+      }
+
+      // The full window bounds every attempt, with or without a network.
+      stallTimer = Timer(_stallFallbackAfter, expire);
+      final network = _network;
+      if (network == null ||
+          transport != TorTransport.direct ||
+          best != 0 ||
+          _directNoProgressFallbackAfter >= _stallFallbackAfter) {
+        return;
+      }
+      // The short window counts from when the device has a network: one that
+      // appears late in the attempt must still give direct its full chance.
+      void armNoProgress() {
+        noProgressTimer?.cancel();
+        noProgressTimer = Timer(_directNoProgressFallbackAfter, expire);
+      }
+
+      presence = network.changes.listen((present) {
+        if (present) {
+          armNoProgress();
+        } else {
+          noProgressTimer?.cancel();
+          noProgressTimer = null;
+        }
       });
+      if (network.hasNetwork) armNoProgress();
     }
 
     void watchCensorship(TorDiagnostic? diagnostic) {
@@ -280,7 +323,7 @@ final class TorRepositoryImpl implements TorRepository {
         ):
           final classified = _classify(diagnostic);
           watchCensorship(classified);
-          watchProgress(progress);
+          watchProgress(progress, transport);
           _emit(
             TorConnecting(
               source: TorSource.embedded,
@@ -309,10 +352,9 @@ final class TorRepositoryImpl implements TorRepository {
       final pendingCensorship = hasFallback ? Completer<void>() : null;
       censored = pendingCensorship;
       // Armed before the first event: a bootstrap that never reports is a stall too.
-      stallTimer?.cancel();
-      stallTimer = null;
+      stopStallWatch();
       best = -1;
-      watchProgress(0);
+      watchProgress(0, transport);
       final budget = transport == TorTransport.snowflake
           ? _snowflakeBudget
           : _directBudget;
@@ -374,8 +416,7 @@ final class TorRepositoryImpl implements TorRepository {
         budgetTimer.cancel();
         censorshipTimer?.cancel();
         censorshipTimer = null;
-        stallTimer?.cancel();
-        stallTimer = null;
+        stopStallWatch();
       }
     }
     return _fail(
