@@ -13,9 +13,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// reintroduction there fails here instead of on a phone.
 void main() {
   test('the headless composition never reaches the Tor bridge', () {
+    // Add a task's setup library here whenever `background_bootstrap.dart`
+    // composes another headless task, so the guard follows the composition
+    // instead of only the entry point.
     const entries = [
       'lib/background_entrypoint.dart',
       'lib/background_bootstrap.dart',
+      'features/ark/lib/src/ark_background_setup.dart',
     ];
     const markers = ['package:bull_tor/', 'TorLocator', 'OnionCore'];
 
