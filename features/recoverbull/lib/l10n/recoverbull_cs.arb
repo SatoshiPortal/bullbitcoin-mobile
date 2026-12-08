@@ -603,12 +603,12 @@
   "torSettingsTitle": "Nastavení Toru",
   "torSettingsStatusNoInternetOrBlocked": "Bez internetu nebo cenzurovaná síť",
   "torSettingsDescNoInternetOrBlocked": "Tato síť nemá přístup k internetu, nebo blokuje Tor.",
-  "recoverbullUseSnowflake": "Použít Snowflake",
   "recoverbullSnowflakeSlow": "Na filtrované síti může Snowflake trvat několik minut. Nechte aplikaci otevřenou.",
   "torSettingsExternalProxyUnavailableDescription": "Bull se nepodařilo připojit k nastavenému proxy SOCKS5.",
   "recoverbullTorReady": "Připraveno",
   "recoverbullDiscardPendingBackup": "Zahodit a začít znovu",
   "recoverbullRecoveryIncompleteTitle": "Peněženky zatím nebyly vytvořeny",
   "recoverbullRecoveryIncompleteDescription": "Záloha byla importována, ale její peněženky se nepodařilo vytvořit. Zkuste to znovu a dokončete obnovu.",
-  "recoverbullServerStep": "Server"
+  "recoverbullServerStep": "Server",
+  "recoverbullVaultKey": "Vault key"
 }

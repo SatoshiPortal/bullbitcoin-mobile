@@ -942,8 +942,6 @@
   "@torSettingsStatusNoInternetOrBlocked": {"description": "Status title when the device has a network but Tor gets no connection: no internet access or a network blocking Tor"},
   "torSettingsDescNoInternetOrBlocked": "This network has no internet access, or it blocks Tor.",
   "@torSettingsDescNoInternetOrBlocked": {"description": "Status description when the device has a network but Tor gets no connection: no internet access or a network blocking Tor"},
-  "recoverbullUseSnowflake": "Use Snowflake",
-  "@recoverbullUseSnowflake": {"description": "Button restarting Tor through Snowflake from the connection failure panel"},
   "recoverbullDiscardPendingBackup": "Discard and start over",
   "@recoverbullDiscardPendingBackup": {"description": "Button discarding a sealed backup whose save did not complete, so the user can choose a new password"},
   "recoverbullRecoveryIncompleteTitle": "Wallets not created yet",
@@ -955,5 +953,7 @@
   "recoverbullServerStep": "Server",
   "@recoverbullServerStep": {
     "description": "Short server stage label in the RecoverBull connection scene. The screen already names RecoverBull."
-  }
+  },
+  "recoverbullVaultKey": "Vault key",
+  "@recoverbullVaultKey": {"description": "Short label of the connection screen bar button that enters a vault key instead of reaching the key server"}
 }

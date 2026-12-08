@@ -35,6 +35,10 @@ final class VaultFlowState {
   /// Failed key-server attempts on the current route; a new route starts again from zero.
   final int keyServerFailures;
 
+  /// Number of the connect request in progress or last made. A superseding
+  /// attempt keeps the status `connecting`, so this is what tells it apart.
+  final int keyServerAttempt;
+
   /// When the running key-server probe gives up; null while none runs.
   final DateTime? keyServerDeadline;
   final TorConnectionState tor;
@@ -49,6 +53,7 @@ final class VaultFlowState {
     this.busy = false,
     this.keyServer = KeyServerStatus.unknown,
     this.keyServerFailures = 0,
+    this.keyServerAttempt = 0,
     this.keyServerDeadline,
     this.tor = const TorUninitialized(),
     this.hasPendingProviderSave = false,
@@ -83,6 +88,8 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   /// a Tor bootstrap can take minutes, and recovering with the vault key needs
   /// no server, so it must not wait for it.
   bool _connecting = false;
+  bool _connectingViaSnowflake = false;
+  int _attempt = 0;
 
   VaultFlowCubit(
     this._settings,
@@ -114,6 +121,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   VaultFlowState _copy({
     KeyServerStatus? keyServer,
     int? keyServerFailures,
+    int? keyServerAttempt,
     TorConnectionState? tor,
     bool? hasPendingProviderSave,
     RecoverBullFailure? Function()? failure,
@@ -122,6 +130,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     busy: state.busy,
     keyServer: keyServer ?? state.keyServer,
     keyServerFailures: keyServerFailures ?? state.keyServerFailures,
+    keyServerAttempt: keyServerAttempt ?? state.keyServerAttempt,
     keyServerDeadline: keyServerDeadline == null
         ? state.keyServerDeadline
         : keyServerDeadline(),
@@ -149,6 +158,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         busy: busy,
         keyServer: state.keyServer,
         keyServerFailures: state.keyServerFailures,
+        keyServerAttempt: state.keyServerAttempt,
         keyServerDeadline: state.keyServerDeadline,
         tor: state.tor,
         hasPendingProviderSave: _session?.hasPendingProviderSave ?? false,
@@ -247,12 +257,20 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     bool restartTor = false,
     bool viaSnowflake = false,
   }) async {
-    if (_connecting || _closing || isClosed) return;
+    if (_closing || isClosed) return;
+    // Only Snowflake interrupts: the user is done waiting on the route in
+    // flight, so it is superseded and its late result ignored.
+    if (_connecting && !viaSnowflake) return;
+    // Already on Snowflake: restarting it would only throw the progress away.
+    if (_connecting && _connectingViaSnowflake) return;
+    final attempt = ++_attempt;
     _connecting = true;
+    _connectingViaSnowflake = viaSnowflake;
     emit(
       _copy(
         keyServer: KeyServerStatus.connecting,
         keyServerFailures: newRoute || restartTor || viaSnowflake ? 0 : null,
+        keyServerAttempt: attempt,
         failure: () => null,
         keyServerDeadline: () => null,
       ),
@@ -265,15 +283,15 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
                 restartTor: restartTor,
                 viaSnowflake: viaSnowflake,
                 onProbe: (deadline) {
-                  if (_closing || isClosed) return;
+                  if (attempt != _attempt || _closing || isClosed) return;
                   emit(_copy(keyServerDeadline: () => deadline));
                 },
               ) ??
               Future.value(Err<void, RecoverBullFailure>(unavailable)));
     } finally {
-      _connecting = false;
+      if (attempt == _attempt) _connecting = false;
     }
-    if (_closing || isClosed) return;
+    if (attempt != _attempt || _closing || isClosed) return;
     emit(switch (result) {
       Ok() => _copy(
         keyServer: KeyServerStatus.online,

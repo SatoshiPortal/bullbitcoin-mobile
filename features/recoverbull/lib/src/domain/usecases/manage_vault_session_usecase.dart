@@ -26,6 +26,11 @@ final class ManageVaultSessionUsecase {
   KeyServerRepository? _server;
   BackupSettings? _settings;
   Completer<void>? _active;
+  // Whether _active is a connect, the only run Snowflake may supersede.
+  bool _activeIsConnect = false;
+  final Set<Completer<void>> _pending = {};
+  // Bumped by a superseding connect; an older run then abandons its work.
+  int _epoch = 0;
   bool _closed = false;
   Future<void>? _closing;
 
@@ -43,6 +48,10 @@ final class ManageVaultSessionUsecase {
   /// does when Tor is not ready; [viaSnowflake] restarts it through Snowflake.
   /// New route only replaces this flow's circuit. [onProbe] receives when the
   /// key-server probe will give up, once Tor has delivered a route.
+  ///
+  /// [viaSnowflake] supersedes a connect still in flight: the older attempt
+  /// stops, closes anything it opened and reports a cancellation, so its late
+  /// result never lands.
   Future<Result<void, RecoverBullFailure>> connect({
     bool newRoute = false,
     bool restartTor = false,
@@ -56,6 +65,8 @@ final class ManageVaultSessionUsecase {
     newRoute: newRoute || restartTor || viaSnowflake,
     restartTor: restartTor || viaSnowflake,
     viaSnowflake: viaSnowflake,
+    supersede: viaSnowflake,
+    isConnect: true,
   );
 
   Future<Result<VaultCompletion, RecoverBullFailure>> create({
@@ -85,11 +96,14 @@ final class ManageVaultSessionUsecase {
     if (_active != null) return const Err(VaultContextChangedFailure());
     final active = Completer<void>();
     _active = active;
+    _activeIsConnect = false;
+    _pending.add(active);
     try {
       // Saving an already sealed vault needs neither consent nor a Tor route.
       return await _create.retryProviderSave(provider);
     } finally {
-      _active = null;
+      if (identical(_active, active)) _active = null;
+      _pending.remove(active);
       active.complete();
     }
   }
@@ -185,11 +199,21 @@ final class ManageVaultSessionUsecase {
     bool newRoute = false,
     bool restartTor = false,
     bool viaSnowflake = false,
+    bool supersede = false,
+    bool isConnect = false,
   }) async {
     if (_closed) return const Err(VaultCancelledFailure());
-    if (_active != null) return const Err(VaultContextChangedFailure());
+    // A supersede only replaces a connect; creating, verifying or revealing
+    // is never abandoned by it.
+    if (_active != null && !(supersede && _activeIsConnect)) {
+      return const Err(VaultContextChangedFailure());
+    }
+    final mine = supersede ? ++_epoch : _epoch;
+    bool stale() => mine != _epoch;
     final active = Completer<void>();
     _active = active;
+    _activeIsConnect = isConnect;
+    _pending.add(active);
     try {
       final BackupSettings settings;
       switch (await _metadata.settings()) {
@@ -201,7 +225,7 @@ final class ManageVaultSessionUsecase {
       if (!settings.permissionGranted) {
         return const Err(VaultContextChangedFailure());
       }
-      if (_closed) return const Err(VaultCancelledFailure());
+      if (_closed || stale()) return const Err(VaultCancelledFailure());
       var server = _server;
       if (server != null &&
           (newRoute ||
@@ -211,7 +235,7 @@ final class ManageVaultSessionUsecase {
         await server.close();
         server = null;
       }
-      if (_closed) return const Err(VaultCancelledFailure());
+      if (_closed || stale()) return const Err(VaultCancelledFailure());
       if (server == null) {
         switch (await _open.execute(
           expected: settings,
@@ -221,13 +245,20 @@ final class ManageVaultSessionUsecase {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
+            // Never store a handle nobody will close: a stale or closing run
+            // releases what it opened before anything can overwrite _server.
+            if (stale() || _closed) {
+              await value.close();
+              return const Err(VaultCancelledFailure());
+            }
             server = value;
             _server = value;
             _settings = settings;
         }
       }
-      if (_closed) return const Err(VaultCancelledFailure());
+      if (_closed || stale()) return const Err(VaultCancelledFailure());
       final result = await action(server, settings);
+      if (stale()) return const Err(VaultCancelledFailure());
       // A dead local Tor session never recovers: the next action opens a new one.
       if (result
           case Err(
@@ -241,7 +272,8 @@ final class ManageVaultSessionUsecase {
       }
       return result;
     } finally {
-      _active = null;
+      if (identical(_active, active)) _active = null;
+      _pending.remove(active);
       active.complete();
     }
   }
@@ -253,7 +285,7 @@ final class ManageVaultSessionUsecase {
   }
 
   Future<void> _close() async {
-    await _active?.future;
+    await Future.wait(_pending.map((run) => run.future).toList());
     final server = _server;
     _server = null;
     _settings = null;

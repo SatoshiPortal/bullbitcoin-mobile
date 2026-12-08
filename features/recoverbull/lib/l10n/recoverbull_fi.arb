@@ -273,12 +273,12 @@
   "torSettingsTitle": "Tor-asetukset",
   "torSettingsStatusNoInternetOrBlocked": "Ei internetiä tai sensuroitu verkko",
   "torSettingsDescNoInternetOrBlocked": "Tällä verkolla ei ole internetyhteyttä, tai se estää Torin.",
-  "recoverbullUseSnowflake": "Käytä Snowflakea",
   "recoverbullSnowflakeSlow": "Suodatetussa verkossa Snowflake voi kestää useita minuutteja. Pidä sovellus auki.",
   "torSettingsExternalProxyUnavailableDescription": "Bull ei saanut yhteyttä määritettyyn SOCKS5-välityspalvelimeen.",
   "recoverbullTorReady": "Valmis",
   "recoverbullDiscardPendingBackup": "Hylkää ja aloita alusta",
   "recoverbullRecoveryIncompleteTitle": "Lompakoita ei ole vielä luotu",
   "recoverbullRecoveryIncompleteDescription": "Varmuuskopio tuotiin, mutta sen lompakoita ei voitu luoda. Yritä uudelleen palautuksen viimeistelemiseksi.",
-  "recoverbullServerStep": "Palvelin"
+  "recoverbullServerStep": "Palvelin",
+  "recoverbullVaultKey": "Vault key"
 }

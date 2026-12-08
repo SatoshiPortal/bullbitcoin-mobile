@@ -30,19 +30,23 @@ class VaultKeyInsteadButton extends StatelessWidget {
       label: context.loc.recoverbullEnterVaultKeyInstead,
       textStyle: context.bullType.label,
       wrapLabel: onLeave != null,
-      onPressed: () {
-        onLeave?.call();
-        final vault = context.read<VaultFlowCubit>().state.vault;
-        unawaited(
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute<void>(
-              builder: (_) => vault != null
-                  ? const PasswordInputPage(vaultKeyOnly: true)
-                  : const VaultProviderSelectionPage(vaultKeyOnly: true),
-            ),
-          ),
-        );
-      },
+      onPressed: () => openVaultKeyInstead(context, onLeave: onLeave),
     );
   }
+}
+
+/// Leaves for the vault-key-only path; shared by the button and the
+/// connection screen's bottom bar.
+void openVaultKeyInstead(BuildContext context, {VoidCallback? onLeave}) {
+  onLeave?.call();
+  final vault = context.read<VaultFlowCubit>().state.vault;
+  unawaited(
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => vault != null
+            ? const PasswordInputPage(vaultKeyOnly: true)
+            : const VaultProviderSelectionPage(vaultKeyOnly: true),
+      ),
+    ),
+  );
 }

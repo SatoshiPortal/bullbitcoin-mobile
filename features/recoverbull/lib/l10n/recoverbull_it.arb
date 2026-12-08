@@ -275,11 +275,11 @@
   "torSettingsExternalProxyUnavailableDescription": "Bull non è riuscito a connettersi al proxy SOCKS5 configurato.",
   "torSettingsStatusNoInternetOrBlocked": "Nessuna connessione internet o rete censurata",
   "torSettingsDescNoInternetOrBlocked": "Questa rete non ha accesso a internet oppure blocca Tor.",
-  "recoverbullUseSnowflake": "Usa Snowflake",
   "recoverbullSnowflakeSlow": "Snowflake può richiedere alcuni minuti su una rete filtrata. Tieni l’app aperta.",
   "recoverbullTorReady": "Pronto",
   "recoverbullDiscardPendingBackup": "Annulla e ricomincia",
   "recoverbullRecoveryIncompleteTitle": "Wallet non ancora creati",
   "recoverbullRecoveryIncompleteDescription": "Il backup è stato importato, ma non è stato possibile creare i suoi wallet. Riprova per completare il ripristino.",
-  "recoverbullServerStep": "Server"
+  "recoverbullServerStep": "Server",
+  "recoverbullVaultKey": "Vault key"
 }

@@ -602,12 +602,12 @@
   "torSettingsTitle": "Tor Settings",
   "torSettingsStatusNoInternetOrBlocked": "Internet nahin hai ya network censored hai",
   "torSettingsDescNoInternetOrBlocked": "Is network mein internet nahin hai, ya yeh Tor ko block karta hai.",
-  "recoverbullUseSnowflake": "Snowflake use karein",
   "recoverbullSnowflakeSlow": "Filtered network par Snowflake mein kai minute lag sakte hain. App khula rakhein.",
   "torSettingsExternalProxyUnavailableDescription": "Bull configured SOCKS5 proxy se connect nahin kar saka.",
   "recoverbullTorReady": "Taiyaar",
   "recoverbullDiscardPendingBackup": "Chhodein aur phir se shuru karein",
   "recoverbullRecoveryIncompleteTitle": "Wallet abhi tak nahin bane",
   "recoverbullRecoveryIncompleteDescription": "Aapka backup import ho gaya, lekin uske wallet nahin ban sake. Recovery poori karne ke liye phir se koshish karein.",
-  "recoverbullServerStep": "Server"
+  "recoverbullServerStep": "Server",
+  "recoverbullVaultKey": "Vault key"
 }

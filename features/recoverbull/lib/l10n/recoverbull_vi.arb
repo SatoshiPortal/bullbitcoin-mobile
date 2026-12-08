@@ -168,12 +168,12 @@
   "torSettingsTitle": "Cài đặt Tor",
   "torSettingsStatusNoInternetOrBlocked": "Không có internet hoặc mạng bị kiểm duyệt",
   "torSettingsDescNoInternetOrBlocked": "Mạng này không có truy cập internet, hoặc đang chặn Tor.",
-  "recoverbullUseSnowflake": "Dùng Snowflake",
   "recoverbullSnowflakeSlow": "Trên mạng bị lọc, Snowflake có thể mất vài phút. Hãy giữ ứng dụng mở.",
   "torSettingsExternalProxyUnavailableDescription": "Bull không thể kết nối tới proxy SOCKS5 đã cấu hình.",
   "recoverbullTorReady": "Sẵn sàng",
   "recoverbullDiscardPendingBackup": "Hủy và bắt đầu lại",
   "recoverbullRecoveryIncompleteTitle": "Chưa tạo ví",
   "recoverbullRecoveryIncompleteDescription": "Bản sao lưu đã được nhập, nhưng không thể tạo ví. Hãy thử lại để hoàn tất khôi phục.",
-  "recoverbullServerStep": "Máy chủ"
+  "recoverbullServerStep": "Máy chủ",
+  "recoverbullVaultKey": "Vault key"
 }

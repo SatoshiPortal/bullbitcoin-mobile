@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_tor/tor.dart';
+import 'package:bull_ui/app_theme.dart' show AppTheme, AppThemeType;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +32,8 @@ class ConnectingPage extends StatefulWidget {
 }
 
 class _ConnectingPageState extends State<ConnectingPage> {
+  static final _darkTheme = AppTheme.themeData(AppThemeType.dark);
+
   final _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
   Timer? _clock;
@@ -67,8 +70,7 @@ class _ConnectingPageState extends State<ConnectingPage> {
   void _observe(BuildContext context, VaultFlowState state) {
     if (_leaving) return;
     final before = _prior;
-    final fresh =
-        state.keyServer == .connecting && before?.keyServer != .connecting;
+    final fresh = startsAttempt(before, state);
     final evidence = observeRecoverBullConnection(_evidence, before, state);
     final diagnostic = state.keyServer == .connecting
         ? evidence.diagnostic
@@ -181,16 +183,84 @@ class _ConnectingPageState extends State<ConnectingPage> {
     super.dispose();
   }
 
+  RecoverBullConnectionProjection _project(
+    VaultFlowCubit cubit,
+    VaultFlowState state,
+  ) => projectRecoverBullConnection(
+    state,
+    _evidence,
+    diagnosticSettled: _diagnosticSettled,
+    snowflakeAvailable: cubit.snowflakeAvailable,
+  );
+
+  /// The scene is OLED black and dark in both app themes.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Theme(
+    data: _darkTheme,
+    child: Builder(builder: _scene),
+  );
+
+  Widget _scene(BuildContext context) {
     final scope = RecoverBullFlowScope.of(context);
     return BlocListener<VaultFlowCubit, VaultFlowState>(
       listener: _observe,
       child: Scaffold(
+        backgroundColor: context.bull.background,
         appBar: AppBar(
           forceMaterialTransparency: true,
           title: const Text('RecoverBull'),
           leading: RecoverBullBackButton(onLeave: _leave),
+          actions: [
+            // Always offered: the settings are harmless to open at any time
+            // and the route suspends the handoff until the user returns.
+            if (scope.onOpenTorSettings case final onSettings?)
+              IconButton(
+                tooltip: context.loc.torSettingsTitle,
+                icon: const BullIcon(BullIcons.settings),
+                onPressed: onSettings,
+              ),
+          ],
+        ),
+        bottomNavigationBar: BlocBuilder<VaultFlowCubit, VaultFlowState>(
+          builder: (context, state) {
+            final cubit = context.read<VaultFlowCubit>();
+            final projection = _project(cubit, state);
+            final busy = state.keyServer == .connecting;
+            final onNewRoute = projection.showActions && !busy
+                ? () => unawaited(
+                    cubit.connect(
+                      newRoute: true,
+                      restartTor: state.tor is! TorReady,
+                    ),
+                  )
+                : null;
+            final loc = context.loc;
+            return BullActionBar(
+              onScene: true,
+              items: [
+                BullActionBarItem(
+                  label: loc.recoverbullNewRoute,
+                  icon: BullIcons.sync,
+                  disabled: onNewRoute == null,
+                  onPressed: onNewRoute ?? () {},
+                ),
+                BullActionBarItem(
+                  label: loc.torSettingsModeSnowflake,
+                  icon: BullIcons.acUnit,
+                  selected: projection.route == .snowflake,
+                  disabled: !projection.offerSnowflake,
+                  onPressed: () => unawaited(cubit.connect(viaSnowflake: true)),
+                ),
+                if (VaultKeyInsteadButton.offeredFor(scope.flow))
+                  BullActionBarItem(
+                    label: loc.recoverbullVaultKey,
+                    icon: BullIcons.lockOpen,
+                    onPressed: () =>
+                        openVaultKeyInstead(context, onLeave: _leave),
+                  ),
+              ],
+            );
+          },
         ),
         body: SafeArea(
           child: BlocBuilder<VaultFlowCubit, VaultFlowState>(
@@ -222,7 +292,6 @@ class _ConnectingPageState extends State<ConnectingPage> {
                           evidence: _evidence,
                           diagnosticSettled: _diagnosticSettled,
                           elapsed: DateTime.now().difference(_startedAt),
-                          onLeave: _leave,
                         ),
                       ],
                     ),
@@ -244,7 +313,6 @@ class _ConnectionBody extends StatelessWidget {
   final RecoverBullConnectionEvidence evidence;
   final bool diagnosticSettled;
   final Duration elapsed;
-  final VoidCallback onLeave;
 
   const _ConnectionBody({
     required this.attempt,
@@ -253,22 +321,19 @@ class _ConnectionBody extends StatelessWidget {
     required this.evidence,
     required this.diagnosticSettled,
     required this.elapsed,
-    required this.onLeave,
   });
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<VaultFlowCubit>();
     final loc = context.loc;
+    final scope = RecoverBullFlowScope.of(context);
     final projection = projectRecoverBullConnection(
       state,
       evidence,
       diagnosticSettled: diagnosticSettled,
       snowflakeAvailable: cubit.snowflakeAvailable,
     );
-    final busy = state.keyServer == .connecting;
-    final scope = RecoverBullFlowScope.of(context);
-    final onSettings = scope.onOpenTorSettings;
     final status = switch (projection.pose) {
       BullConnectionPose.idle ||
       BullConnectionPose.held => loc.recoverbullCheckingConnection,
@@ -354,41 +419,6 @@ class _ConnectionBody extends StatelessWidget {
             },
           ),
         ),
-        if (projection.showActions) ...[
-          const Gap(24),
-          BullButton.primary(
-            label: loc.recoverbullNewRoute,
-            wrapLabel: true,
-            onPressed: busy
-                ? null
-                : () => unawaited(
-                    cubit.connect(
-                      newRoute: true,
-                      restartTor: state.tor is! TorReady,
-                    ),
-                  ),
-          ),
-          if (projection.offerSnowflake) ...[
-            const Gap(12),
-            BullButton.secondary(
-              label: loc.recoverbullUseSnowflake,
-              wrapLabel: true,
-              onPressed: busy
-                  ? null
-                  : () => unawaited(cubit.connect(viaSnowflake: true)),
-            ),
-          ],
-          if (projection.offerSettings && onSettings != null) ...[
-            const Gap(12),
-            BullButton.secondary(
-              label: loc.torSettingsTitle,
-              wrapLabel: true,
-              onPressed: onSettings,
-            ),
-          ],
-        ],
-        const Gap(16),
-        VaultKeyInsteadButton(onLeave: onLeave),
       ],
     );
   }

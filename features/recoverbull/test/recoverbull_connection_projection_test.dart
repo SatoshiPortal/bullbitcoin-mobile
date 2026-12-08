@@ -177,10 +177,12 @@ void main() {
       expect(probing.pose, BullConnectionPose.probing);
       expect(probing.server, BullConnectionStepState.active);
       expect(probing.route, BullConnectionRoute.neutral);
+      expect(probing.offerSnowflake, isTrue, reason: 'the user is waiting');
       final online = _project(const VaultFlowState(keyServer: .online));
       expect(online.pose, BullConnectionPose.connected);
       expect(online.tor, BullConnectionStepState.done);
       expect(online.server, BullConnectionStepState.done);
+      expect(online.offerSnowflake, isFalse, reason: 'already connected');
     },
   );
 
@@ -260,7 +262,6 @@ void main() {
         expect(terminal.tor, BullConnectionStepState.failed);
         expect(terminal.server, BullConnectionStepState.waiting);
         expect(terminal.offerSnowflake, isTrue);
-        expect(terminal.offerSettings, isTrue);
       },
     );
   }
@@ -326,7 +327,6 @@ void main() {
     expect(proxy.tor, isNull);
     expect(proxy.server, isNull);
     expect(proxy.offerSnowflake, isFalse);
-    expect(proxy.offerSettings, isTrue);
     final externalPending = _project(
       _watch(
         const TorUnavailable(
@@ -359,7 +359,7 @@ void main() {
       expect(state.route, BullConnectionRoute.neutral);
       expect(state.tor, BullConnectionStepState.done);
       expect(state.server, BullConnectionStepState.failed);
-      expect(state.offerSnowflake, isFalse);
+      expect(state.offerSnowflake, isTrue);
     });
   }
 
@@ -462,4 +462,23 @@ void main() {
       expect(next.tor, BullConnectionStepState.active);
     },
   );
+
+  test('a superseding attempt on the same status forgets the dead one', () {
+    final first = VaultFlowState(
+      keyServer: .connecting,
+      tor: _direct,
+      keyServerAttempt: 1,
+    );
+    final evidence = observeRecoverBullConnection(
+      noConnectionEvidence,
+      null,
+      first,
+    );
+    expect(evidence.transport, TorTransport.direct);
+    const second = VaultFlowState(keyServer: .connecting, keyServerAttempt: 2);
+    expect(
+      observeRecoverBullConnection(evidence, first, second),
+      noConnectionEvidence,
+    );
+  });
 }
