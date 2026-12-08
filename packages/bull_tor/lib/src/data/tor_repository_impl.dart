@@ -70,6 +70,11 @@ final class TorRepositoryImpl implements TorRepository {
   /// The user asked for Snowflake from a failure screen; cleared by a mode change.
   bool _snowflakeRequested = false;
 
+  /// Snowflake took over from a direct attempt that was slow rather than
+  /// blocked: it serves this process without being remembered. An explicit
+  /// transport choice clears it.
+  bool _snowflakeUnremembered = false;
+
   /// Bumped by every start. A connection whose generation is stale must stay
   /// silent: a newer one owns the published state.
   int _generation = 0;
@@ -152,6 +157,7 @@ final class TorRepositoryImpl implements TorRepository {
     final inFlight = _inFlight;
     if (snowflake && !_snowflakeRequested) {
       _snowflakeRequested = true;
+      _snowflakeUnremembered = false;
       // A retry already running on the direct path must not absorb this one.
       return _begin(retry: true);
     }
@@ -165,6 +171,7 @@ final class TorRepositoryImpl implements TorRepository {
     if (_mode == mode) return ensureReady();
     _mode = mode;
     _snowflakeRequested = false;
+    _snowflakeUnremembered = false;
     return retry();
   }
 
@@ -256,6 +263,9 @@ final class TorRepositoryImpl implements TorRepository {
     // Stall watch: Arti's progress is not monotonic, so only a new best counts.
     var best = -1.0;
     Timer? stallTimer;
+    // Whether the stall watch, rather than a censorship verdict, a failure or
+    // the budget, ended the current attempt.
+    var stalled = false;
     // The no-progress window of a direct attempt, and the presence changes
     // that restart it.
     Timer? noProgressTimer;
@@ -276,7 +286,9 @@ final class TorRepositoryImpl implements TorRepository {
       best = progress > best ? progress : best;
       stopStallWatch();
       void expire() {
-        if (!pending.isCompleted) pending.complete();
+        if (pending.isCompleted) return;
+        stalled = true;
+        pending.complete();
       }
 
       // The full window bounds every attempt, with or without a network.
@@ -357,8 +369,10 @@ final class TorRepositoryImpl implements TorRepository {
       final transport = attempts[index];
       final hasFallback = index + 1 < attempts.length;
       if (index > 0 && attempts[index - 1] == TorTransport.direct) {
-        directWasSlow = (best - _consensusDownloadProgress).abs() < 0.001;
+        directWasSlow =
+            stalled && (best - _consensusDownloadProgress).abs() < 0.001;
       }
+      stalled = false;
       censorshipTimer?.cancel();
       censorshipTimer = null;
       final pendingCensorship = hasFallback ? Completer<void>() : null;
@@ -413,8 +427,14 @@ final class TorRepositoryImpl implements TorRepository {
 
         _lastSuccessfulTransport = transport;
         // Remembering Snowflake after a slow but open direct attempt would
-        // skip direct on every later launch.
-        if (transport != TorTransport.snowflake || !directWasSlow) {
+        // skip direct on every later launch, including after a reconnect in
+        // this process.
+        if (transport == TorTransport.snowflake) {
+          if (directWasSlow) _snowflakeUnremembered = true;
+        } else {
+          _snowflakeUnremembered = false;
+        }
+        if (transport != TorTransport.snowflake || !_snowflakeUnremembered) {
           unawaited(_onSuccessfulTransport?.call(transport));
         }
         final ready = _readyOn(endpoint, transport);
