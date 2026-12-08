@@ -67,6 +67,8 @@ extension SendFailureL10n on SendFailure {
     SendFeesUnavailableFailure() => context.loc.sendErrorFeesUnavailable,
     SendExchangeOrderMismatchFailure() =>
       context.loc.sendErrorExchangeOrderMismatch,
+    SendTransactionConfirmationFailure(payjoinPublicationUnknown: true) =>
+      context.loc.sendPayjoinPublicationUnknown,
     SendTransactionConfirmationFailure(:final isBroadcastFailure) =>
       isBroadcastFailure
           ? context.loc.sendErrorBroadcastFailed

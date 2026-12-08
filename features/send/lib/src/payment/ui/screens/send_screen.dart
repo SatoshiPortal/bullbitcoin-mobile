@@ -2045,6 +2045,9 @@ class _SendError extends StatelessWidget {
     final confirmError = context.select(
       (SendCubit cubit) => cubit.state.hasConfirmFailure,
     );
+    final publicationUnknown = context.select(
+      (SendCubit cubit) => cubit.state.hasUnknownPayjoinPublication,
+    );
     final broadcastError = context.select(
       (SendCubit cubit) => cubit.state.hasBroadcastFailure,
     );
@@ -2060,6 +2063,18 @@ class _SendError extends StatelessWidget {
             context,
             formattedFrozenBalance: frozenBalanceHint,
           ),
+          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          color: context.appColors.error,
+          maxLines: 5,
+          textAlign: .center,
+        ),
+      );
+    }
+    if (publicationUnknown && failure != null) {
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: BullText(
+          failure.toTranslated(context),
           style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           color: context.appColors.error,
           maxLines: 5,

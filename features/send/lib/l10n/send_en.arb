@@ -1113,5 +1113,9 @@
   "sendClearAmountRequestMessage": "Multiple recipients can't keep an amount set by the request. The address and the amount will be cleared.",
   "@sendClearAmountRequestMessage": {
     "description": "Body of the dialog shown when the user turns on Multiple recipients while the payment request sets its own amount; confirming clears the address and the amount"
+  },
+  "sendPayjoinPublicationUnknown": "This Payjoin payment may still complete: its original was saved before the server answered. Check Transactions before paying again, and do not send it a second time.",
+  "@sendPayjoinPublicationUnknown": {
+    "description": "Shown on the confirm step when a Payjoin original was persisted but the directory answer is unknown, so the original may still settle."
   }
 }

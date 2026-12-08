@@ -306,5 +306,6 @@
   "sendHighProviderFeeWarning": "Les frais du fournisseur de swaps sont élevés",
   "sendHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude.",
   "sendClearAmountRequest": "Effacer cette demande de paiement ?",
-  "sendClearAmountRequestMessage": "Plusieurs destinataires ne peuvent pas garder un montant fixé par la demande. L'adresse et le montant seront effacés."
+  "sendClearAmountRequestMessage": "Plusieurs destinataires ne peuvent pas garder un montant fixé par la demande. L'adresse et le montant seront effacés.",
+  "sendPayjoinPublicationUnknown": "Ce paiement Payjoin peut encore aboutir : son original a été enregistré avant la réponse du serveur. Vérifiez Transactions avant de payer à nouveau, et ne l’envoyez pas une seconde fois."
 }

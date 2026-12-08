@@ -738,10 +738,17 @@ abstract class SendState with _$SendState {
         lightningSwap?.status == SwapStatus.completed;
   }
 
+  /// The original may still pay this recipient; a missing row is not a reason to build or send a replacement.
+  bool get hasUnknownPayjoinPublication => switch (failure) {
+    SendTransactionConfirmationFailure(payjoinPublicationUnknown: true) => true,
+    _ => false,
+  };
+
   bool get disableConfirmSend =>
       buildingTransaction ||
       signingTransaction ||
       broadcastingTransaction ||
+      hasUnknownPayjoinPublication ||
       failure is SendTransactionBuildFailure ||
       failure is SendInsufficientBalanceFailure ||
       failure is SendInsufficientFundsForFeesFailure ||

@@ -451,15 +451,19 @@ Bip21PaymentRequest _payjoinBip21() => const PaymentRequest.bip21(
   pj: 'https://payjo.in',
 ) as Bip21PaymentRequest;
 
+const _canonicalSenderUri =
+    'bitcoin:bc1qaddr?amount=0.0005&pj=HTTPS://PAYJO.IN';
+
 PayjoinSenderSession _sender({
   required PayjoinStatus status,
+  String uri = 'bitcoin:bc1qaddr?amount=0.0005&pj=https://payjo.in',
   String? txId,
   String originalTxId = 'sender-orig-txid',
   PayjoinSpendBlockedFailure? spendFailure,
 }) => PayjoinSenderSession(
   spendFailure: spendFailure,
   status: status,
-  uri: 'bitcoin:bc1qaddr?amount=0.0005&pj=https://payjo.in',
+  uri: uri,
   network: BitcoinNetwork.mainnet,
   walletId: 'w1',
   originalTransactionId: originalTxId,
@@ -566,6 +570,7 @@ void main() {
     PrepareSpPaymentForSendUsecase? prepareSpPaymentForSendUsecase,
     SendSpPaymentForSendUsecase? sendSpPaymentForSendUsecase,
     ValidateSpRecipientForSendUsecase? validateSpRecipientForSendUsecase,
+    GetAdoptablePayjoinSenderUsecase? adoptPayjoinSender,
   }) {
     if (wallet != null) {
       when(() => loadSources.read(wallet.id))
@@ -610,7 +615,8 @@ void main() {
       validateBitcoinSelectionUsecase: validateBitcoinSelectionUsecase,
       sendWithPayjoinUsecase: sendWithPayjoinUsecase,
       watchPayjoinUsecase: watchPayjoinUsecase,
-      getAdoptablePayjoinSenderUsecase: getAdoptablePayjoinSenderUsecase,
+      getAdoptablePayjoinSenderUsecase:
+          adoptPayjoinSender ?? getAdoptablePayjoinSenderUsecase,
       broadcastPayjoinOriginalUsecase: broadcastPayjoinOriginalUsecase,
       getVisiblePayjoinTransactionUsecase: getVisiblePayjoinTransactionUsecase,
       retryPayjoinProposalUsecase: retryPayjoinProposalUsecase,
@@ -760,7 +766,8 @@ void main() {
     getAdoptablePayjoinSenderUsecase = _MockGetAdoptablePayjoinSenderUsecase();
     when(
       () => getAdoptablePayjoinSenderUsecase.execute(
-        sessionId: any(named: 'sessionId'),
+        network: any(named: 'network'),
+        requestUri: any(named: 'requestUri'),
         walletId: any(named: 'walletId'),
         amountSat: any(named: 'amountSat'),
         expectedOriginalTxId: any(named: 'expectedOriginalTxId'),
@@ -5664,6 +5671,169 @@ void main() {
   });
 
   group('SendCubit._watchPayjoin', () {
+    for (final (cause, failure, settleImmediately) in [
+      (
+        'unknown publication',
+        const SendTransactionConfirmationFailure(
+          keptPayjoinOriginalTxId: 'sender-orig-txid',
+          payjoinPublicationUnknown: true,
+        ),
+        false,
+      ),
+      (
+        'proven non-delivery of its original',
+        const SendTransactionConfirmationFailure(
+          keptPayjoinOriginalTxId: 'sender-orig-txid',
+        ),
+        true,
+      ),
+      (
+        'a duplicate refusal',
+        const SendTransactionConfirmationFailure(
+          logMessage: 'A Payjoin session already exists for this payment',
+        ),
+        false,
+      ),
+    ]) {
+      test('adopts the canonical session after $cause', () async {
+        final cubit = buildCubit(
+          adoptPayjoinSender: GetAdoptablePayjoinSenderUsecase(payjoinSessions),
+        );
+        addTearDown(cubit.close);
+        final sender = _sender(
+          status: PayjoinStatus.requested,
+          uri: _canonicalSenderUri,
+        );
+        when(
+          () => payjoinSessions.senderByRequestUri(
+            network: BitcoinNetwork.mainnet,
+            requestUri: _payjoinBip21().uri,
+          ),
+        ).thenAnswer((_) async => Ok(sender));
+        when(
+          () => sendWithPayjoinUsecase.execute(
+            walletId: any(named: 'walletId'),
+            network: any(named: 'network'),
+            bip21: _payjoinBip21().uri,
+            prepared: any(named: 'prepared'),
+            amountSat: any(named: 'amountSat'),
+            networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
+          ),
+        ).thenAnswer((_) async => Err(failure));
+        cubit.setStateForTest(
+          payjoinReadyState().copyWith(
+            signedBitcoinPsbt: 'signed-regular-psbt',
+          ),
+        );
+
+        await cubit.onConfirmTransactionClicked();
+
+        expect(cubit.state.step, SendStep.sending);
+        expect(cubit.state.payjoinSender, sender);
+        verify(
+          () => watchPayjoinUsecase.execute(
+            ids: [_canonicalSenderUri],
+            network: BitcoinNetwork.mainnet,
+          ),
+        ).called(1);
+        if (settleImmediately) {
+          verify(
+            () => broadcastPayjoinOriginalUsecase.execute(_canonicalSenderUri),
+          ).called(1);
+          verifyNoMoreInteractions(broadcastPayjoinOriginalUsecase);
+        } else {
+          verifyNever(() => broadcastPayjoinOriginalUsecase.execute(any()));
+        }
+        verifyNever(
+          () => broadcastBitcoinTxUsecase.execute(
+            any(),
+            isPsbt: any(named: 'isPsbt'),
+            network: any(named: 'network'),
+          ),
+        );
+      });
+    }
+
+    for (final (label, lookup) in [
+      (
+        'no row is found',
+        const Ok<PayjoinSenderSession?, PayjoinFailure>(null),
+      ),
+      (
+        'the lookup fails',
+        const Err<PayjoinSenderSession?, PayjoinFailure>(
+          PayjoinStorageFailure('session lookup failed'),
+        ),
+      ),
+    ]) {
+      test(
+        'keeps confirm disabled when publication is unknown and $label',
+        () async {
+          final cubit = buildCubit(
+            adoptPayjoinSender: GetAdoptablePayjoinSenderUsecase(
+              payjoinSessions,
+            ),
+          );
+          addTearDown(cubit.close);
+          when(
+            () => payjoinSessions.senderByRequestUri(
+              network: BitcoinNetwork.mainnet,
+              requestUri: _payjoinBip21().uri,
+            ),
+          ).thenAnswer((_) async => lookup);
+          when(
+            () => sendWithPayjoinUsecase.execute(
+              walletId: any(named: 'walletId'),
+              network: any(named: 'network'),
+              bip21: any(named: 'bip21'),
+              prepared: any(named: 'prepared'),
+              amountSat: any(named: 'amountSat'),
+              networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
+            ),
+          ).thenAnswer(
+            (_) async => const Err(
+              SendTransactionConfirmationFailure(
+                keptPayjoinOriginalTxId: 'sender-orig-txid',
+                payjoinPublicationUnknown: true,
+              ),
+            ),
+          );
+          cubit.setStateForTest(
+            payjoinReadyState().copyWith(
+              signedBitcoinPsbt: 'signed-regular-psbt',
+            ),
+          );
+
+          await cubit.onConfirmTransactionClicked();
+
+          expect(cubit.state.step, SendStep.confirm);
+          expect(cubit.state.payjoinSender, isNull);
+          expect(cubit.state.disableConfirmSend, isTrue);
+          cubit.clearFailure();
+          await cubit.onConfirmTransactionClicked();
+          expect(cubit.state.disableConfirmSend, isTrue);
+          verify(
+            () => sendWithPayjoinUsecase.execute(
+              walletId: any(named: 'walletId'),
+              network: any(named: 'network'),
+              bip21: any(named: 'bip21'),
+              prepared: any(named: 'prepared'),
+              amountSat: any(named: 'amountSat'),
+              networkFeesSatPerVb: any(named: 'networkFeesSatPerVb'),
+            ),
+          ).called(1);
+          verifyNever(() => broadcastPayjoinOriginalUsecase.execute(any()));
+          verifyNever(
+            () => broadcastBitcoinTxUsecase.execute(
+              any(),
+              isPsbt: any(named: 'isPsbt'),
+              network: any(named: 'network'),
+            ),
+          );
+        },
+      );
+    }
+
     test(
       'drops a second proposal retry while the first is in flight',
       () async {
@@ -5909,7 +6079,8 @@ void main() {
       );
       when(
         () => getAdoptablePayjoinSenderUsecase.execute(
-          sessionId: _payjoinBip21().uri,
+          network: BitcoinNetwork.mainnet,
+          requestUri: _payjoinBip21().uri,
           walletId: 'w1',
           amountSat: 50000,
           expectedOriginalTxId: 'sender-orig-txid',
@@ -5961,7 +6132,8 @@ void main() {
       );
       when(
         () => getAdoptablePayjoinSenderUsecase.execute(
-          sessionId: _payjoinBip21().uri,
+          network: BitcoinNetwork.mainnet,
+          requestUri: _payjoinBip21().uri,
           walletId: 'w1',
           amountSat: 50000,
           expectedOriginalTxId: 'other-original',
@@ -6003,7 +6175,8 @@ void main() {
       );
       when(
         () => getAdoptablePayjoinSenderUsecase.execute(
-          sessionId: _payjoinBip21().uri,
+          network: BitcoinNetwork.mainnet,
+          requestUri: _payjoinBip21().uri,
           walletId: 'w1',
           amountSat: 50000,
           expectedOriginalTxId: 'sender-orig-txid',
@@ -6056,7 +6229,8 @@ void main() {
       );
       when(
         () => getAdoptablePayjoinSenderUsecase.execute(
-          sessionId: _payjoinBip21().uri,
+          network: BitcoinNetwork.mainnet,
+          requestUri: _payjoinBip21().uri,
           walletId: 'w1',
           amountSat: 50000,
           expectedOriginalTxId: null,
@@ -6100,7 +6274,8 @@ void main() {
         );
         when(
           () => getAdoptablePayjoinSenderUsecase.execute(
-            sessionId: _payjoinBip21().uri,
+            network: BitcoinNetwork.mainnet,
+            requestUri: _payjoinBip21().uri,
             walletId: 'w1',
             amountSat: 50000,
           ),
