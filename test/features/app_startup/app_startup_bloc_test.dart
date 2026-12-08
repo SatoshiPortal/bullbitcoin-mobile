@@ -48,7 +48,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   PackageInfo.setMockInitialValues(
     appName: 'Bull Bitcoin',
-    packageName: 'com.bullbitcoin.mobile',
+    packageName: 'app.bitcoinjungle.mobile',
     version: '6.13.0',
     buildNumber: '200',
     buildSignature: '',
