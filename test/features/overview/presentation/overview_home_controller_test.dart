@@ -793,9 +793,8 @@ void main() {
       expect(h.controller.current.backupCard, isTrue);
       expect(h.controller.current.backupWarning, isTrue);
 
-      final successPhysical = Completer<bool?>();
-      h.queuedPhysicalBackupAnswers.add(successPhysical.future);
-      h.backupAnswer = false;
+      h.backupAnswer = null;
+      h.physicalBackups[bitcoinKey.id] = true;
       await h.controller.verifyBackup();
       expect(h.controller.current.backupCard, isFalse);
       expect(h.controller.current.backupWarning, isFalse);
@@ -821,8 +820,6 @@ void main() {
 
       h.backupReads.single.complete(null);
       syncPhysical.complete(true);
-      await flushEvents();
-      successPhysical.complete(true);
       await flushEvents();
       expect(pendingDecision, (false, false));
       expect(emissions, isNotEmpty);
