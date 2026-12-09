@@ -77,22 +77,28 @@ class FundMethodsPage extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
+          // Full width from the first frame: while loading only the header
+          // is there, and a column as wide as its title sat off-centre.
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Gap(24.0),
-              CircleAvatar(
-                radius: 32,
-                backgroundColor: context.appColors.surfaceContainer,
-                child: Icon(
-                  Icons.account_balance,
-                  size: 24,
-                  color: context.appColors.onSurface,
+              Center(
+                child: CircleAvatar(
+                  radius: 32,
+                  backgroundColor: context.appColors.surfaceContainer,
+                  child: Icon(
+                    Icons.account_balance,
+                    size: 24,
+                    color: context.appColors.onSurface,
+                  ),
                 ),
               ),
               const Gap(8.0),
               BullText(
                 context.loc.fundExchangeAccountTitle,
                 style: context.bullType.headline,
+                textAlign: TextAlign.center,
               ),
               const Gap(8.0),
               ...switch (view) {
@@ -132,6 +138,7 @@ class FundMethodsPage extends StatelessWidget {
     BullText(
       context.loc.fundExchangeAccountSubtitle,
       style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w400),
+      textAlign: TextAlign.center,
     ),
     const Gap(24.0),
     FundExchangeJurisdictionDropdown(
