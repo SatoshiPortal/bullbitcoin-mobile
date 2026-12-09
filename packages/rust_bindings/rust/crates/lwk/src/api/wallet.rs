@@ -8,8 +8,11 @@ use lwk_wollet::elements::{
     pset::PartiallySignedTransaction, Address as LwkAddress, AssetId as LwkAssetId,
     OutPoint as LwkOutPoint, Txid as LwkTxid,
 };
-use lwk_wollet::AddressResult;
-use lwk_wollet::WolletDescriptor;
+use lwk_wollet::{
+    hashes::Hash, AddressResult, DirectoryIdHash, ElectrumClient, Error as WolletError, Update,
+    WolletBuilder, WolletDescriptor,
+};
+use std::path::Path;
 use std::str::FromStr;
 pub use std::sync::Mutex;
 use std::sync::MutexGuard;
@@ -102,6 +105,39 @@ pub struct Wallet {
     pub(crate) inner: RustOpaque<Mutex<lwk_wollet::Wollet>>,
 }
 
+type DetachedScan =
+    dyn Fn(&mut ElectrumClient, u32) -> Result<Option<Vec<u8>>, LwkError> + Send + Sync;
+
+/// An in-memory scan base. Does not own a wallet, store, or connection.
+#[flutter_rust_bridge::frb(opaque)]
+pub struct LiquidScanState {
+    status: u64,
+    network: LiquidNetwork,
+    scan: Box<DetachedScan>,
+}
+
+impl LiquidScanState {
+    /// Fetch through the issued index on both chains, without opening a wallet.
+    /// The update crosses the bridge encrypted with the wallet descriptor.
+    pub fn fetch_update(
+        &self,
+        electrum_url: String,
+        stop_at_index: Option<u32>,
+        timeout: Option<u8>,
+    ) -> anyhow::Result<Option<Vec<u8>>, LwkError> {
+        super::ensure_crypto_provider();
+        let mut client = super::blockchain::electrum_client(self.network, &electrum_url, timeout)?;
+        (self.scan)(&mut client, stop_at_index.unwrap_or(0))
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LiquidScanApply {
+    Applied,
+    Unchanged,
+    Stale,
+}
+
 /// UTXO count above which consolidation is offered
 pub const HIGH_UTXO_THRESHOLD: u32 = 125;
 /// Max inputs per consolidation tx (safety margin under the 256 hard limit)
@@ -143,12 +179,87 @@ impl Wallet {
         let network = network.elements_network(policy_asset)?;
         let desc_str = descriptor.ct_descriptor;
         let descriptor = WolletDescriptor::from_str(&desc_str)?;
-        let wollet = lwk_wollet::WolletBuilder::new(network, descriptor)
+        let wollet = WolletBuilder::new(network, descriptor)
             .with_legacy_fs_store(dbpath.clone())?
             .build()?;
         let opaque = RustOpaque::new(Mutex::new(wollet));
         let wallet = Wallet { inner: opaque };
         Ok(wallet)
+    }
+
+    /// Reopen an existing wallet under writer admission, without creating its store.
+    pub fn open_existing(
+        network: LiquidNetwork,
+        dbpath: String,
+        descriptor: Descriptor,
+        policy_asset: Option<String>,
+    ) -> anyhow::Result<Option<Wallet>, LwkError> {
+        let network = network.elements_network(policy_asset)?;
+        let descriptor = WolletDescriptor::from_str(&descriptor.ct_descriptor)?;
+        // The pinned legacy builder creates missing directories, but only
+        // replays updates in memory for an existing cache (merging is off).
+        let directory_id = DirectoryIdHash::hash(descriptor.to_string().as_bytes());
+        let path = Path::new(&dbpath)
+            .join(network.as_str())
+            .join("enc_cache")
+            .join(directory_id.to_string());
+        match path.symlink_metadata() {
+            Ok(metadata) if metadata.is_dir() => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            _ => {
+                return Err("Could not open existing Liquid wallet cache"
+                    .to_owned()
+                    .into())
+            }
+        }
+        let wollet = WolletBuilder::new(network, descriptor)
+            .with_legacy_fs_store(dbpath)?
+            .build()?;
+        Ok(Some(Wallet {
+            inner: RustOpaque::new(Mutex::new(wollet)),
+        }))
+    }
+
+    /// Capture the SDK's concise state; the caller can close this wallet before fetch.
+    pub fn prepare_scan(&self) -> anyhow::Result<LiquidScanState, LwkError> {
+        let wallet = self.get_wallet()?;
+        let state = wallet.state();
+        let descriptor = wallet.wollet_descriptor();
+        Ok(LiquidScanState {
+            status: wallet.status(),
+            network: LiquidNetwork::from(wallet.network()),
+            // Upstream returns WolletConciseState from state(), but does not
+            // export its name. Capture only that value and its encryption key source.
+            scan: Box::new(move |client, index| {
+                client
+                    .full_scan_to_index(&state, index)?
+                    .map(|update| update.serialize_encrypted(&descriptor))
+                    .transpose()
+                    .map_err(Into::into)
+            }),
+        })
+    }
+
+    /// Validate the original base even for a scan without an update. Only a
+    /// live status mismatch is stale; open/replay and other failures are errors.
+    pub fn apply_scan(
+        &self,
+        state: &LiquidScanState,
+        encrypted_update: Option<Vec<u8>>,
+    ) -> anyhow::Result<LiquidScanApply, LwkError> {
+        let mut wallet = self.get_wallet()?;
+        if wallet.status() != state.status {
+            return Ok(LiquidScanApply::Stale);
+        }
+        let Some(bytes) = encrypted_update else {
+            return Ok(LiquidScanApply::Unchanged);
+        };
+        let update = Update::deserialize_decrypted(&bytes, &wallet.wollet_descriptor())?;
+        match wallet.apply_update(update) {
+            Ok(()) => Ok(LiquidScanApply::Applied),
+            Err(WolletError::UpdateOnDifferentStatus { .. }) => Ok(LiquidScanApply::Stale),
+            Err(error) => Err(error.into()),
+        }
     }
 
     /// Syncs the wallet db with its latest state fetched from the electrum server
