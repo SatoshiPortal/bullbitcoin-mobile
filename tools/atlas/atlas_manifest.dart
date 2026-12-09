@@ -219,24 +219,53 @@ List<String> compareRouteTable({
     actualRoutes.putIfAbsent(route.identity, () => route);
   }
 
+  final declared = _DeclaredPaths.of(actualRoutes.values);
+
   final matched = <String>{};
+  final claimed = <String, String>{};
   for (final entry in manifestRoutes) {
     final candidates = <String, AtlasRouteEntry>{};
+    final wrongKind = <AtlasRouteEntry>[];
     for (final MapEntry(key: identity, value: route) in actualRoutes.entries) {
       if ((route.name ?? '') != (entry.name ?? '')) continue;
-      if (!_pathMatches(entry.path, route.path)) continue;
+      if (!declared.matches(entry.path, route.path)) continue;
+      if (route.kind != entry.kind) {
+        wrongKind.add(route);
+        continue;
+      }
       candidates[identity] = route;
     }
     if (candidates.isEmpty) {
+      if (wrongKind.isNotEmpty) {
+        problems.add(
+          '$manifestPath entry `${entry.id}` declares kind `${entry.kind}`, '
+          'but the code has a `${wrongKind.first.kind}` constructor with that '
+          'name and path at `${wrongKind.first.source}`. Fix the kind, or the '
+          'route.',
+        );
+        continue;
+      }
       problems.add(
         '$manifestPath entry `${entry.id}` '
         '(${_describe(entry.name, entry.path)}) has no routing-table '
-        'constructor: the code declares no GoRoute with that name and path. '
-        'Remove the entry, or point it at the current route.',
+        'constructor: the code declares no ${entry.kind} with that name and '
+        'path. Remove the entry, or point it at the current route.',
       );
-    } else {
-      matched.addAll(candidates.keys);
+      continue;
     }
+    for (final identity in candidates.keys) {
+      final owner = claimed[identity];
+      if (owner == null) {
+        claimed[identity] = entry.id;
+        continue;
+      }
+      problems.add(
+        '$manifestPath declares `${entry.id}` and `$owner` for the same '
+        'routing-table entry (${_describe(entry.name, entry.path)}): keep one '
+        'record, or give each route its own name and path.',
+      );
+    }
+    matched.addAll(candidates.keys);
   }
 
   for (final MapEntry(key: identity, value: route) in actualRoutes.entries) {
@@ -252,13 +281,60 @@ List<String> compareRouteTable({
   return problems;
 }
 
-bool _pathMatches(String? manifestPath, String? actualPath) {
-  final expected = manifestPath ?? '';
-  final declared = actualPath ?? '';
-  if (declared.startsWith('/')) return declared == expected;
-  // A relative segment is reachable at every parent that mounts it; the
-  // manifest records one full path and the constructor only its suffix.
-  return expected.endsWith('/$declared');
+/// The paths the scanned table declares, in the two shapes it writes them.
+///
+/// A constructor writes either the full path (`/settings`) or only its own
+/// segment (`logs`), which its parent mounts. Comparing a manifest path with a
+/// relative constructor therefore means checking the suffix *and* that every
+/// prefix above it is mounted somewhere, so a nested route cannot be recorded
+/// under a parent that does not exist.
+final class _DeclaredPaths {
+  const _DeclaredPaths(this.absolute, this.segments);
+
+  factory _DeclaredPaths.of(Iterable<AtlasRouteEntry> routes) {
+    final absolute = <String>{};
+    final segments = <String>{};
+    for (final route in routes) {
+      final path = route.path;
+      if (path == null || path.isEmpty) continue;
+      if (path.startsWith('/')) {
+        absolute.add(path);
+      } else {
+        segments.add(path);
+      }
+    }
+    return _DeclaredPaths(absolute, segments);
+  }
+
+  /// Full paths written in the code.
+  final Set<String> absolute;
+
+  /// Relative segments written in the code.
+  final Set<String> segments;
+
+  /// Whether [manifestPath] records the [declared] constructor path.
+  bool matches(String? manifestPath, String? declared) {
+    final expected = manifestPath ?? '';
+    final segment = declared ?? '';
+    if (segment.startsWith('/')) return segment == expected;
+    if (!expected.endsWith('/$segment')) return false;
+    return _mounted(
+      expected.substring(0, expected.length - segment.length - 1),
+    );
+  }
+
+  /// Whether [path] is a path the table mounts, resolving the chain of
+  /// relative segments above it.
+  bool _mounted(String path) {
+    if (absolute.contains(path)) return true;
+    for (final segment in segments) {
+      if (!path.endsWith('/$segment')) continue;
+      if (_mounted(path.substring(0, path.length - segment.length - 1))) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
 
 String _describe(String? name, String? path) =>
@@ -307,12 +383,15 @@ void _checkShape(
         '`path`; only shells may omit it.',
       );
     }
-    if (entry.status == 'excluded' &&
-        (entry.note == null || entry.note!.isEmpty)) {
-      problems.add(
-        '$manifestPath entry `${entry.id}` is excluded without a `note`: say '
-        'why the atlas cannot present it, so the exclusion can be revisited.',
-      );
+    if (entry.status == 'excluded') {
+      final note = entry.note;
+      if (note == null || note.isEmpty) {
+        problems.add(
+          '$manifestPath entry `${entry.id}` is excluded without a `note`: '
+          'say why the atlas cannot present it, so the exclusion can be '
+          'revisited.',
+        );
+      }
     }
   }
 }
@@ -350,7 +429,7 @@ void _compareShells(
   final shells = [
     for (final route in routes)
       if (route.kind == 'shell') route,
-  ]..sort((a, b) => a.source.compareTo(b.source));
+  ]..sort((a, b) => _compareSources(a.source, b.source));
   for (final shell in shells) {
     final file = _fileOf(shell.source);
     final ordinal = ordinals.update(
@@ -395,4 +474,20 @@ void _compareShells(
 String _fileOf(String source) {
   final separator = source.lastIndexOf(':');
   return separator < 0 ? source : source.substring(0, separator);
+}
+
+/// Orders two `file:line` sources, comparing the line as a number.
+///
+/// Ordering the raw strings would put `router.dart:9` after `router.dart:10`,
+/// which would shift the ordinal used to match shells.
+int _compareSources(String a, String b) {
+  final byFile = _fileOf(a).compareTo(_fileOf(b));
+  if (byFile != 0) return byFile;
+  return _lineOf(a).compareTo(_lineOf(b));
+}
+
+int _lineOf(String source) {
+  final separator = source.lastIndexOf(':');
+  if (separator < 0) return 0;
+  return int.tryParse(source.substring(separator + 1)) ?? 0;
 }
