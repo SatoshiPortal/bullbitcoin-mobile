@@ -472,6 +472,58 @@ void main() {
     });
   }
 
+  testWidgets('going back after the import still finishes the recovery', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (_) async => true,
+    );
+    final vaults = _PlainVaults();
+    final presentation = flow(
+      vaults: vaults,
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+    );
+    var recovered = 0;
+    await tester.pumpWidget(
+      app(
+        RecoverBullFlowHost(
+          flow: RecoverBullFlow.recoverVault,
+          presentation: presentation,
+          page: const PasswordInputPage(),
+          copiedMessage: 'Copied',
+          onTestVault: () {},
+          onFinished: () {},
+          onRecovered: () => recovered++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(BullButton, 'Enter a vault key instead'),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '33' * 32);
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(vaults.imported, 1);
+    // The wallet is imported while the animation still plays.
+    expect(find.byType(FetchVaultKeyPage), findsOneWidget);
+    expect(recovered, 0);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(recovered, 1);
+    await tester.pumpWidget(app(const SizedBox.shrink()));
+    await presentation.close();
+  });
+
   for (final mode in ['pending', 'refused', 'throws']) {
     testWidgets(
       'password and manual key input wait for effective protection: $mode',
@@ -706,6 +758,21 @@ final class _PassphraseVaults extends Fake implements VaultRepository {
     }
     imported++;
     lastUnverified = allowUnverified;
+    return Ok(Fingerprint('73c5da0a'));
+  }
+}
+
+final class _PlainVaults extends Fake implements VaultRepository {
+  int imported = 0;
+
+  @override
+  Future<Result<Fingerprint, RecoverBullFailure>> restore(
+    EncryptedVault vault,
+    VaultKey key, {
+    String passphrase = '',
+    bool allowUnverified = false,
+  }) async {
+    imported++;
     return Ok(Fingerprint('73c5da0a'));
   }
 }

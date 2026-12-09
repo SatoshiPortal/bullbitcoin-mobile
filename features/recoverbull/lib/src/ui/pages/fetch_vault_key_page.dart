@@ -183,6 +183,9 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
   Future<void> Function()? _next;
   bool _finished = false;
 
+  /// The wallet is imported: [_next] must run even if the user goes back.
+  bool _committed = false;
+
   @override
   void initState() {
     super.initState();
@@ -285,7 +288,11 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
     if (completion.recovery is VaultRecovered &&
         completion.warning == null &&
         scope.onRecovered != null) {
-      _settle(BullVaultProgress.done, () async => scope.onRecovered?.call());
+      _settle(
+        BullVaultProgress.done,
+        () async => scope.onRecovered?.call(),
+        committed: true,
+      );
       return;
     }
     // The seed is imported but its wallets are missing: that screen lets the
@@ -297,7 +304,7 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
             builder: (_) => VaultVerifiedPage(completion: completion),
           ),
         );
-      });
+      }, committed: true);
       return;
     }
     setState(() {
@@ -322,10 +329,15 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
   }
 
   /// Records the outcome; [next] runs once the animation has shown it.
-  void _settle(BullVaultProgress progress, Future<void> Function() next) {
+  void _settle(
+    BullVaultProgress progress,
+    Future<void> Function() next, {
+    bool committed = false,
+  }) {
     setState(() {
       _progress = progress;
       _next = next;
+      _committed = committed;
     });
     if (_finished) unawaited(_runNext());
   }
@@ -338,7 +350,7 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
   Future<void> _runNext() async {
     final next = _next;
     if (next == null || !mounted) return;
-    _next = null;
+    setState(() => _next = null);
     await next();
   }
 
@@ -347,6 +359,9 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
     final flow = _flow;
     final text = vaultAnimationText(context, flow);
     return VaultAnimationScaffold(
+      // The outcome is committed: going back skips to what follows instead
+      // of dropping it.
+      onBack: _committed && _next != null ? () => unawaited(_runNext()) : null,
       child: ScreenAwakeScope(
         enabled: _failure == null && _outcome == null,
         child: BullRecoverBullVault(

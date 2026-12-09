@@ -147,23 +147,35 @@ BullVaultFailure vaultAnimationFailure(
 class VaultAnimationScaffold extends StatelessWidget {
   final Widget child;
 
-  const VaultAnimationScaffold({super.key, required this.child});
+  /// Replaces going back, from the app bar or the system, when set.
+  final VoidCallback? onBack;
+
+  const VaultAnimationScaffold({super.key, required this.child, this.onBack});
 
   @override
   Widget build(BuildContext context) {
     final scope = RecoverBullFlowScope.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        title: const Text('RecoverBull'),
-        leading: const RecoverBullBackButton(),
-      ),
-      body: SafeArea(
-        child: TickerMode(
-          enabled: scope.routeIsCurrent,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: child,
+    final onBack = this.onBack;
+    return PopScope(
+      canPop: onBack == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack?.call();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          forceMaterialTransparency: true,
+          title: const Text('RecoverBull'),
+          leading: onBack == null
+              ? const RecoverBullBackButton()
+              : BackButton(onPressed: onBack),
+        ),
+        body: SafeArea(
+          child: TickerMode(
+            enabled: scope.routeIsCurrent,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              child: child,
+            ),
           ),
         ),
       ),
