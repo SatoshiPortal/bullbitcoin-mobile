@@ -22,6 +22,7 @@ import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart'
     show PendingBroadcast, PendingBroadcastStage;
 import 'package:transactions/setup.dart' show TransactionUiActions;
+import 'package:transactions/src/ui/widgets/tx_list_item.dart';
 import 'package:transactions/testing.dart';
 
 import '../presentation/animation_fixtures.dart';
@@ -146,6 +147,7 @@ void main() {
     bool reducedMotion = false,
     Locale? locale,
     bool routeBelow = false,
+    bool fromHistory = false,
     TransactionStatusCubit? statusOverride,
   }) async {
     details = _FakeDetailsCubit(
@@ -163,7 +165,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final router = GoRouter(
-      initialLocation: routeBelow ? '/below' : '/transaction/tx$query',
+      initialLocation: routeBelow || fromHistory
+          ? '/below'
+          : '/transaction/tx$query',
       initialExtra: extra,
       routes: [
         GoRoute(
@@ -179,11 +183,17 @@ void main() {
         GoRoute(
           path: '/below',
           builder: (context, _) => Scaffold(
-            body: TextButton(
-              onPressed: () =>
-                  context.push('/transaction/tx$query', extra: extra),
-              child: const Text('below'),
-            ),
+            body: fromHistory
+                ? TransactionListItem.transaction(
+                    transaction ?? pendingSend(),
+                    onDetailsClosed: () {},
+                    walletScoped: true,
+                  )
+                : TextButton(
+                    onPressed: () =>
+                        context.push('/transaction/tx$query', extra: extra),
+                    child: const Text('below'),
+                  ),
           ),
         ),
         GoRoute(
@@ -788,6 +798,24 @@ void main() {
   }
 
   group('initial view', () {
+    testWidgets(
+      'history tap routes to the wallet transaction and opens Status',
+      (tester) async {
+        await pump(tester, fromHistory: true);
+        await tester.tap(find.byType(TransactionListItem));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        final screen = find.byType(TransactionDetailsScreen);
+        expect(screen, findsOneWidget);
+        final destination = GoRouterState.of(tester.element(screen));
+        expect(destination.pathParameters, {'txId': 'tx'});
+        expect(destination.uri.queryParameters['walletId'], 'wallet');
+        expect(find.byType(BullPaymentTransition), findsOneWidget);
+        expect(selected(tester, 'Status'), isTrue);
+        expect(destination.uri.queryParameters.containsKey('view'), isFalse);
+      },
+    );
+
     testWidgets('opens on the payment status by default', (tester) async {
       await pump(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
@@ -798,6 +826,11 @@ void main() {
       await pump(tester, query: '?view=details');
       expect(find.byType(BullPaymentTransition), findsNothing);
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(selected(tester, 'Details'), isTrue);
+      await tester.tap(button('Status'));
+      await tester.pump();
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      expect(selected(tester, 'Status'), isTrue);
     });
 
     testWidgets('view=status opens on the payment status', (tester) async {
@@ -866,34 +899,42 @@ void main() {
       expect(find.byType(BullPaymentTransition), findsOneWidget);
     });
 
-    testWidgets('a transaction without an animation shows details alone', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        transaction: Transaction(
-          order: Order.funding(
-            orderId: 'funding',
-            orderType: OrderType.funding,
-            message: OrderMessage(code: '', message: ''),
-            orderNumber: 4,
-            payinAmount: 100,
-            payinCurrency: 'CAD',
-            payoutAmount: 100,
-            payoutCurrency: 'CAD',
-            payinMethod: OrderPaymentMethod.eTransfer,
-            payoutMethod: OrderPaymentMethod.cadBalance,
-            orderStatus: OrderStatus.inProgress,
-            payinStatus: OrderPayinStatus.completed,
-            payoutStatus: OrderPayoutStatus.inProgress,
-            createdAt: DateTime.utc(2026),
-            isTestnet: true,
-          ),
-        ),
+    for (final completed in [false, true]) {
+      testWidgets(
+        'a funding order without animation shows details alone (completed=$completed)',
+        (tester) async {
+          await pump(
+            tester,
+            transaction: Transaction(
+              order: Order.funding(
+                orderId: 'funding',
+                orderType: OrderType.funding,
+                message: OrderMessage(code: '', message: ''),
+                orderNumber: 4,
+                payinAmount: 100,
+                payinCurrency: 'CAD',
+                payoutAmount: 100,
+                payoutCurrency: 'CAD',
+                payinMethod: OrderPaymentMethod.eTransfer,
+                payoutMethod: OrderPaymentMethod.cadBalance,
+                orderStatus: completed
+                    ? OrderStatus.completed
+                    : OrderStatus.inProgress,
+                payinStatus: OrderPayinStatus.completed,
+                payoutStatus: completed
+                    ? OrderPayoutStatus.completed
+                    : OrderPayoutStatus.inProgress,
+                createdAt: DateTime.utc(2026),
+                isTestnet: true,
+              ),
+            ),
+          );
+          expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+          expect(find.byType(BullToolButton), findsNothing);
+          expect(find.byType(BullPaymentTransition), findsNothing);
+        },
       );
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(find.byType(BullToolButton), findsNothing);
-    });
+    }
   });
 
   group('system back', () {

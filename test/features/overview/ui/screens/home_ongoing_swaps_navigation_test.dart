@@ -180,10 +180,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(details?.pathParameters, {'swapId': 'second'});
-    expect(details?.uri.queryParameters, {
-      'walletId': 'wallet-second',
-      'view': 'details',
-    });
+    expect(details?.uri.queryParameters, {'walletId': 'wallet-second'});
     expect(router.canPop(), isTrue);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
