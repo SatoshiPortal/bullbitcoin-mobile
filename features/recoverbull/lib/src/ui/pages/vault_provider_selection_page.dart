@@ -68,6 +68,10 @@ class _VaultProviderSelectionPageState
 
   /// Set while the creation animation covers the page, until it has led on.
   bool _animating = false;
+
+  /// The vault is already sealed and on the key server: only the write to the
+  /// storage is retried.
+  bool _resume = false;
   BullVaultProgress _progress = BullVaultProgress.working;
   BullVaultFailure? _failure;
   VaultCaption? _outcome;
@@ -196,13 +200,17 @@ class _VaultProviderSelectionPageState
     });
   }
 
-  /// Plays the creation animation over [work], which creates the vault or
-  /// saves a pending one again.
-  Future<void> _animateCreation(Future<void> Function() work) async {
+  /// Plays the creation animation over [work], which creates the vault or,
+  /// with [resume], saves a pending one again.
+  Future<void> _animateCreation(
+    Future<void> Function() work, {
+    bool resume = false,
+  }) async {
     final cubit = context.read<VaultFlowCubit>();
     setState(() {
       _creating = true;
       _animating = true;
+      _resume = resume;
       _progress = BullVaultProgress.working;
       _failure = null;
       _outcome = null;
@@ -286,6 +294,7 @@ class _VaultProviderSelectionPageState
             captions: text.captions,
             outcome: _outcome,
             actions: _actions,
+            resume: _resume,
           ),
         ),
       );
@@ -326,6 +335,7 @@ class _VaultProviderSelectionPageState
                                   () => context
                                       .read<VaultFlowCubit>()
                                       .retryProviderSave(_provider),
+                                  resume: true,
                                 ),
                         ),
                       ],

@@ -33,6 +33,7 @@ import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/ui/pages/vault_provider_selection_page.dart';
 import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
@@ -298,8 +299,15 @@ void main() {
         await tester.tap(find.text('Retry saving backup'));
         await completed;
       });
-      // The animation plays again over the retry and only its terminal pose
+      // The animation resumes at the storage write and only its terminal pose
       // offers the test.
+      await tester.pump();
+      expect(
+        tester
+            .widget<BullRecoverBullVault>(find.byType(BullRecoverBullVault))
+            .resume,
+        isTrue,
+      );
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Test Recovery'), findsNothing);
       await _pumpUntilFound(tester, find.text('Test Recovery'));
