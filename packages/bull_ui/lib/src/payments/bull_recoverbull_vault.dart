@@ -42,6 +42,10 @@ class BullRecoverBullVault extends StatefulWidget {
   /// Shown under the explanation once the terminal pose is reached.
   final List<Widget> actions;
 
+  /// Starts at the last confirmation with every earlier step done, when the
+  /// owner only retries the final write (create: saving the vault again).
+  final bool resume;
+
   BullRecoverBullVault({
     super.key,
     required this.flow,
@@ -52,6 +56,7 @@ class BullRecoverBullVault extends StatefulWidget {
     this.outcome,
     this.onFinished,
     this.actions = const [],
+    this.resume = false,
   }) : assert(
          steps.length ==
              switch (flow) {
@@ -86,7 +91,10 @@ class _BullRecoverBullVaultState extends State<BullRecoverBullVault>
   @override
   void initState() {
     super.initState();
-    _timeline = _frame.timeline = VaultTimeline(widget.flow);
+    _timeline = _frame.timeline = VaultTimeline(
+      widget.flow,
+      resume: widget.resume,
+    );
     _ticker = createTicker(_tick);
     _lifecycle = AppLifecycleListener(onStateChange: (_) => _syncTicker());
   }
@@ -124,7 +132,10 @@ class _BullRecoverBullVaultState extends State<BullRecoverBullVault>
     _timer = null;
     _finished = false;
     _lastTick = null;
-    _timeline = _frame.timeline = VaultTimeline(widget.flow);
+    _timeline = _frame.timeline = VaultTimeline(
+      widget.flow,
+      resume: widget.resume,
+    );
     if (_reduced) _settle();
     _frame.repaint();
   }

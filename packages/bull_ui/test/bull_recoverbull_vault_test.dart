@@ -137,6 +137,26 @@ void main() {
     freezes(.create, .keyServer, 9.75, 5);
     freezes(.create, .storage, 10.7, 2, explicit: true);
 
+    test('a resumed create replays only the final write', () {
+      final timeline = VaultTimeline(.create, resume: true);
+      expect(timeline.playhead, closeTo(10.1, 1e-6));
+      expect(timeline.nodes.take(5), everyElement(VaultNodeState.done));
+      expect(timeline.nodes[5], VaultNodeState.current);
+      play(timeline, 30);
+      expect(timeline.playhead, closeTo(10.1, 1e-6));
+      expect(timeline.terminal, VaultTerminal.none);
+      play(timeline, 30, failure: .storage);
+      expect(timeline.terminal, VaultTerminal.failure);
+      expect(timeline.nodes[2], VaultNodeState.failed);
+
+      final retried = VaultTimeline(.create, resume: true);
+      play(retried, 30, progress: .done);
+      expect(retried.terminal, VaultTerminal.success);
+      expect(retried.playhead, closeTo(10.9, 1e-6));
+      retried.settle(.working, null);
+      expect(retried.playhead, greaterThanOrEqualTo(10.1 - 1e-6));
+    });
+
     test('create keyServer does not show the vault as saved', () {
       final timeline = VaultTimeline(.create);
       play(timeline, 30, failure: .keyServer);

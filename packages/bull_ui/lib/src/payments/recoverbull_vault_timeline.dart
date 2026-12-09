@@ -185,7 +185,17 @@ class VaultTimeline {
   bool _explicitMark = false;
   int? _skip;
 
-  VaultTimeline(this.flow) : playhead = _timing(flow).starts[_first(flow)];
+  /// Where the playhead starts: [begin], or the final gate when resuming.
+  final double start;
+
+  /// [resume] starts at the final gate, every earlier step already done: the
+  /// owner only retries the last confirmation (create: the storage write).
+  VaultTimeline(this.flow, {bool resume = false})
+    : start = _startOf(flow, resume),
+      playhead = _startOf(flow, resume);
+
+  static double _startOf(BullVaultFlow flow, bool resume) =>
+      resume ? _timing(flow).finalGate : _timing(flow).starts[_first(flow)];
 
   static _Timing _timing(BullVaultFlow flow) =>
       flow == .create ? _createTiming : _recoverTiming;
@@ -351,13 +361,17 @@ class VaultTimeline {
   void settle(BullVaultProgress progress, BullVaultFailure? failure) {
     terminal = .none;
     held = false;
-    playhead = begin;
+    playhead = start;
     final goal = _goal(progress, failure);
     if (goal.reach == .none) {
       final step = stepAt(goal.limit - 1e-6);
       final timing = _timing(flow);
       final still = timing.stills[step] ?? starts[step + 1] - .05;
-      playhead = still < goal.limit ? still : goal.limit;
+      playhead = still < start
+          ? start
+          : still < goal.limit
+          ? still
+          : goal.limit;
       since = 0;
     } else {
       playhead = goal.plan?.at ?? goal.limit;
