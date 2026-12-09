@@ -1,9 +1,12 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:primitives/primitives.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../../domain/public_wallet_descriptor.dart';
+import '../../bitcoin_transaction_decoder.dart';
 import '../../freeze_authority.dart' show NativeFreezeLockStore;
 import 'electrum_cache_datasource.dart';
 import 'native_store_errors.dart';
@@ -131,6 +134,35 @@ final class BdkWalletStoreDatasource implements NativeFreezeLockStore {
     ]) {
       _deleteSqlite(base);
     }
+  }
+
+  /// Returns spent outpoint keys (`txid:vout`) for [txids] stored in the
+  /// wallet's transaction graph, including non-canonical unconfirmed transactions.
+  static Set<String> storedSpentOutpoints(String path, Set<String> txids) {
+    if (txids.isEmpty || !File(path).existsSync()) return const {};
+    final spent = <String>{};
+    Database? db;
+    try {
+      db = sqlite3.open(path, mode: OpenMode.readOnly);
+      for (final txid in txids) {
+        final rows = db.select('SELECT raw_tx FROM bdk_txs WHERE txid = ?', [
+          txid.toLowerCase(),
+        ]);
+        if (rows.isEmpty) continue;
+        final raw = rows.first['raw_tx'];
+        if (raw is Uint8List) {
+          final decoded = decodeBitcoinTransaction(raw);
+          for (final input in decoded.inputs) {
+            spent.add('${input.txId}:${input.vout}');
+          }
+        }
+      }
+    } on Exception {
+      // Best-effort read of stored non-canonical transactions.
+    } finally {
+      db?.close();
+    }
+    return spent;
   }
 
   static void _deleteSqlite(String path) {

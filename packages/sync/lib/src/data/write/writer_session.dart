@@ -322,25 +322,46 @@ final class WriterSession {
         refetchAllowed = stale;
       }
       value(result);
-      if (key.network is BitcoinNetwork) {
+      final coversFullWallet = switch (operation) {
+        final WriterSyncLocalBroadcasts observer => observer.coversFullWallet,
+        _ => true,
+      };
+      var keepNeedsSync = false;
+      if (key.network is BitcoinNetwork && coversFullWallet) {
         if (operation case final WriterSyncLocalBroadcasts observer) {
           if (observer.observedListedTxids case final listedTxids?) {
+            final conflictTxids = observer.observedConflictTxids;
             revisions.pruneLocalBroadcasts(
               key,
               observedTxids: listedTxids,
+              conflictTxids: conflictTxids,
+              cutoffEpochSeconds: cutoffEpochSeconds,
+            );
+            keepNeedsSync = revisions.hasUnsettledUnpersistedBroadcasts(
+              key,
+              observedTxids: listedTxids,
+              conflictTxids: conflictTxids,
               cutoffEpochSeconds: cutoffEpochSeconds,
             );
           }
         }
       }
-      if (operation case WriterSyncChanges(hasChanges: false)
-          when !record.needsSync && !record.state.syncFailed) {
+      if (operation case WriterSyncChanges(:final hasChanges)
+          when !keepNeedsSync &&
+              !hasChanges &&
+              !record.needsSync &&
+              !record.state.syncFailed) {
         cancelUnchanged(key, record, syncSucceeded: true);
-        settledCallback?.call(key);
+        if (coversFullWallet) settledCallback?.call(key);
         return WriterUnchanged(record.state.stamp);
       }
-      final committed = finish(key, needsSync: false);
-      settledCallback?.call(key);
+      final committed = finish(
+        key,
+        needsSync: coversFullWallet ? keepNeedsSync : null,
+      );
+      if (coversFullWallet && !keepNeedsSync) {
+        settledCallback?.call(key);
+      }
       return WriterCommitted(committed);
     }, reconcile: reconcile);
     return switch (result) {
@@ -382,6 +403,7 @@ final class WriterSession {
               WriteIntent.delete => LeaseIntent.delete,
               WriteIntent.repair || WriteIntent.rebuild => LeaseIntent.repair,
               WriteIntent.load => LeaseIntent.reconcile,
+              WriteIntent.broadcast => LeaseIntent.spend,
               WriteIntent.sync => LeaseIntent.sync,
             },
       scope: leaseScope,
@@ -495,11 +517,13 @@ final class WriterSession {
       );
     } on NativeStoreMissing {
       if (record.state.initializedSchema == 0 &&
-          record.intent == WriteIntent.load) {
+          (record.intent == WriteIntent.load ||
+              record.intent == WriteIntent.broadcast)) {
         cancelUnchanged(key, null);
         return;
       }
       if (record.intent != WriteIntent.load &&
+          record.intent != WriteIntent.broadcast &&
           !_canRebuildInterruptedLiquidCache(descriptor, record)) {
         rethrow;
       }
@@ -534,6 +558,7 @@ final class WriterSession {
       // unblock post-repair receive or produce any payment-seen receipt.
       finish(
         key,
+        needsSync: record.intent == WriteIntent.broadcast ? true : null,
         issued: highestIndex(
           highestIndex(record.issued, candidate),
           await session.lastIssuedIndex(),

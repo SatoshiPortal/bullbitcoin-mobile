@@ -68,8 +68,7 @@ final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
   }
 
   /// Through `wallet.tx.broadcast`, as session [sessionId]: the only one
-  /// that may spend the inputs it reserved. The guard is held until the
-  /// receipt.
+  /// that may spend the inputs it reserved.
   @override
   Future<void> broadcastPsbt({
     required String walletId,
@@ -85,8 +84,8 @@ final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
     );
     switch (result) {
       case Ok():
-        // Accepted, durably recorded or not: the guard keeps blocking
-        // further spends meanwhile. Never a failure for the fallback.
+        // Accepted, durably recorded or not (if not durable, the wallet is
+        // marked needsSync until reconciled). Never a failure for the fallback.
         return;
       case Err(failure: SyncSpendBlockedFailure()):
         throw const PayjoinSpendBlockedException();

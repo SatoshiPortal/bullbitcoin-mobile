@@ -15,10 +15,19 @@ import '../../domain/wallet_revision.dart';
 const writerSchemaVersion = 1;
 
 /// SQL layout of the revision store. Unpublished layouts are not migrated.
-const revisionStoreVersion = 1;
+const revisionStoreVersion = 2;
 
 /// Intents contain no descriptors, addresses, endpoints or key material.
-enum WriteIntent { create, load, receive, sync, delete, repair, rebuild }
+enum WriteIntent {
+  create,
+  load,
+  broadcast,
+  receive,
+  sync,
+  delete,
+  repair,
+  rebuild,
+}
 
 final class RevisionRecord {
   final WalletRevisionState state;
@@ -134,6 +143,7 @@ final class RevisionStoreDatasource {
     CREATE TABLE local_broadcasts (
     wallet TEXT NOT NULL, network TEXT NOT NULL,
     txid TEXT NOT NULL, broadcast_at INTEGER NOT NULL,
+    persisted INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY(wallet, network, txid))''';
 
   static String _network(WalletKey key) => switch (key.network) {
@@ -317,6 +327,7 @@ final class RevisionStoreDatasource {
         previous.state.lifecycle == WalletLifecycle.active &&
         previous.state.stamp == pending?.state.stamp;
     if (intent != WriteIntent.load &&
+        intent != WriteIntent.broadcast &&
         intent != WriteIntent.sync &&
         !unusedReceive) {
       throw StateError('Only a non-mutating intent may be cancelled');
@@ -373,6 +384,7 @@ final class RevisionStoreDatasource {
               : {
                   WriteIntent.create,
                   WriteIntent.load,
+                  WriteIntent.broadcast,
                   WriteIntent.repair,
                   WriteIntent.rebuild,
                 }.contains(old.intent)
@@ -414,11 +426,13 @@ final class RevisionStoreDatasource {
     return state;
   }
 
-  /// Marks [key] as needing sync reconciliation before the next Bitcoin spend.
+  /// Marks [key] as needing sync reconciliation before the next Bitcoin spend
+  /// and advances its revision so concurrent detached syncs refetch.
   @internal
   void markNeedsSync(WalletKey key) {
     _db.execute(
-      'UPDATE revisions SET needs_sync = 1 WHERE wallet = ? AND network = ?',
+      'UPDATE revisions SET revision = revision + 1, needs_sync = 1 '
+      'WHERE wallet = ? AND network = ?',
       [key.id, _network(key)],
     );
   }
@@ -429,14 +443,25 @@ final class RevisionStoreDatasource {
   void recordLocalBroadcast(
     WalletKey key,
     String txid,
-    int broadcastAtEpochSeconds,
-  ) {
+    int broadcastAtEpochSeconds, {
+    bool persisted = true,
+  }) {
     _db.execute(
-      '''INSERT INTO local_broadcasts (wallet, network, txid, broadcast_at)
-      VALUES (?, ?, ?, ?)
+      '''INSERT INTO local_broadcasts (wallet, network, txid, broadcast_at, persisted)
+      VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(wallet, network, txid) DO UPDATE SET
-        broadcast_at = MAX(local_broadcasts.broadcast_at, excluded.broadcast_at)''',
-      [key.id, _network(key), txid.toLowerCase(), broadcastAtEpochSeconds],
+        broadcast_at = MAX(local_broadcasts.broadcast_at, excluded.broadcast_at),
+        persisted = CASE
+          WHEN excluded.persisted = 1 THEN 1
+          ELSE local_broadcasts.persisted
+        END''',
+      [
+        key.id,
+        _network(key),
+        txid.toLowerCase(),
+        broadcastAtEpochSeconds,
+        persisted ? 1 : 0,
+      ],
     );
   }
 
@@ -462,15 +487,21 @@ final class RevisionStoreDatasource {
     return {for (final row in rows) row['txid'] as String};
   }
 
-  /// Prunes local broadcasts already observed in [observedTxids] or expired
-  /// before [cutoffEpochSeconds].
+  /// Prunes local broadcasts already observed in [observedTxids], displaced by
+  /// [conflictTxids], or expired before [cutoffEpochSeconds]. Unpersisted
+  /// (`persisted = 0`) broadcasts within the grace window are retained until
+  /// observed, conflicted, or expired.
   @internal
   void pruneLocalBroadcasts(
     WalletKey key, {
     required Set<String> observedTxids,
+    Set<String> conflictTxids = const {},
     required int cutoffEpochSeconds,
   }) {
-    final normalized = {for (final txid in observedTxids) txid.toLowerCase()};
+    final normalized = {
+      for (final txid in observedTxids) txid.toLowerCase(),
+      for (final txid in conflictTxids) txid.toLowerCase(),
+    };
     _db.execute('BEGIN IMMEDIATE');
     try {
       _db.execute(
@@ -491,6 +522,51 @@ final class RevisionStoreDatasource {
         }
       }
       _db.execute('COMMIT');
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
+
+  /// Prunes settled or expired unpersisted (`persisted = 0`) local broadcasts
+  /// and returns whether any unsettled unpersisted broadcast remains within
+  /// the grace window (requiring `needsSync` to stay `true`).
+  @internal
+  bool hasUnsettledUnpersistedBroadcasts(
+    WalletKey key, {
+    required Set<String> observedTxids,
+    required Set<String> conflictTxids,
+    required int cutoffEpochSeconds,
+  }) {
+    final settled = {
+      for (final txid in observedTxids) txid.toLowerCase(),
+      for (final txid in conflictTxids) txid.toLowerCase(),
+    };
+    _db.execute('BEGIN IMMEDIATE');
+    try {
+      _db.execute(
+        'DELETE FROM local_broadcasts '
+        'WHERE wallet = ? AND network = ? AND persisted = 0 AND broadcast_at <= ?',
+        [key.id, _network(key), cutoffEpochSeconds],
+      );
+      final remaining = _db.select(
+        'SELECT txid FROM local_broadcasts WHERE wallet = ? AND network = ? AND persisted = 0',
+        [key.id, _network(key)],
+      );
+      var unsettled = false;
+      for (final row in remaining) {
+        final txid = row['txid'] as String;
+        if (settled.contains(txid)) {
+          _db.execute(
+            'DELETE FROM local_broadcasts WHERE wallet = ? AND network = ? AND txid = ?',
+            [key.id, _network(key), txid],
+          );
+        } else {
+          unsettled = true;
+        }
+      }
+      _db.execute('COMMIT');
+      return unsettled;
     } on Object {
       _db.execute('ROLLBACK');
       rethrow;

@@ -823,6 +823,9 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
       mode == SyncMode.targeted && coveredTargets.isEmpty;
 
   @override
+  bool get coversFullWallet => mode != SyncMode.targeted && !_noOwnedTarget;
+
+  @override
   Future<Result<void, SyncFailure>> fetch() async {
     if (_noOwnedTarget) return const Ok(null);
     bdk.SyncRequest? followUp;
@@ -912,8 +915,9 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   /// Recheck the canonical graph after evictions: a previously hidden conflict
   /// can surface even if neither request knew to expect it. Each txid is
   /// attempted once to bound the loop.
-  void _applyAbsences(
+  Set<String> _applyAbsences(
     bdk.Wallet wallet,
+    String walletPath,
     Set<String> rejectedInputs, {
     required Set<String> protectedLocalBroadcasts,
     Map<
@@ -924,9 +928,11 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         const {},
   }) {
     final observations = _finalObservations;
-    if (observations == null) return;
+    if (observations == null) return const {};
     final listed = {for (final txid in observations.listed) txid.toLowerCase()};
     final listedSpentOutpoints = <String>{};
+    final foundListedTxids = <String>{};
+    final conflictTxids = <String>{};
     if (protectedLocalBroadcasts.isNotEmpty) {
       final staged = wallet.staged();
       try {
@@ -934,7 +940,9 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         if (graph != null) {
           for (final tx in graph.txs) {
             try {
-              if (listed.contains(_txid(tx))) {
+              final txid = _txid(tx);
+              if (listed.contains(txid)) {
+                foundListedTxids.add(txid);
                 listedSpentOutpoints.addAll(_spentOutpoints(tx));
               }
             } finally {
@@ -962,6 +970,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         staged?.dispose();
       }
     }
+    var checkedStoredConflicts = false;
     final attempted = <String>{};
     while (true) {
       final canonical = wallet.transactions();
@@ -969,8 +978,22 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
       try {
         if (protectedLocalBroadcasts.isNotEmpty) {
           for (final tx in canonical) {
-            if (listed.contains(_txid(tx.transaction))) {
+            final txid = _txid(tx.transaction);
+            if (listed.contains(txid)) {
+              foundListedTxids.add(txid);
               listedSpentOutpoints.addAll(_spentOutpoints(tx.transaction));
+            }
+          }
+          if (!checkedStoredConflicts) {
+            checkedStoredConflicts = true;
+            final missingListed = listed.difference(foundListedTxids);
+            if (missingListed.isNotEmpty) {
+              listedSpentOutpoints.addAll(
+                BdkWalletStoreDatasource.storedSpentOutpoints(
+                  walletPath,
+                  missingListed,
+                ),
+              );
             }
           }
         }
@@ -983,12 +1006,27 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
           if (inputs.any(rejectedInputs.contains)) {
             continue;
           }
-          if (protectedLocalBroadcasts.contains(txid) &&
-              !inputs.any(listedSpentOutpoints.contains)) {
-            continue;
+          var isProtectedConflict = false;
+          if (protectedLocalBroadcasts.contains(txid)) {
+            if (!inputs.any(listedSpentOutpoints.contains)) {
+              continue;
+            }
+            conflictTxids.add(txid);
+            isProtectedConflict = true;
           }
+          final timestamp = switch (tx.chainPosition) {
+            bdk.UnconfirmedChainPosition(:final timestamp) => timestamp,
+            _ => null,
+          };
           final id = bdk.Txid.fromString(hex: txid);
-          evicted.add(bdk.EvictedTx(txid: id, evictedAt: startTime));
+          evicted.add(
+            bdk.EvictedTx(
+              txid: id,
+              evictedAt: isProtectedConflict
+                  ? math.max(startTime, timestamp ?? startTime)
+                  : startTime,
+            ),
+          );
         }
         if (evicted.isEmpty) break;
         wallet.applyEvictedTxs(evictedTxs: evicted);
@@ -1014,7 +1052,10 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         for (final candidate in sparedCandidates.values) {
           if (canonicalTxids.contains(candidate.txid)) continue;
           if (listed.contains(candidate.txid)) continue;
-          if (candidate.inputs.any(listedSpentOutpoints.contains)) continue;
+          if (candidate.inputs.any(listedSpentOutpoints.contains)) {
+            conflictTxids.add(candidate.txid);
+            continue;
+          }
           toRestore.add(
             bdk.UnconfirmedTx(
               tx: bdk.Transaction(transactionBytes: candidate.bytes),
@@ -1031,6 +1072,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         }
       }
     }
+    return conflictTxids;
   }
 
   @override
@@ -1041,6 +1083,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
     required void Function(bool) reportChanges,
     Set<String> protectedLocalBroadcasts = const {},
     void Function(Set<String> listedTxids)? reportListedTxids,
+    void Function(Set<String> conflictTxids)? reportConflictTxids,
   }) async {
     if (descriptor is! BitcoinWalletDescriptor) {
       return SyncPassOutcome.failed(const SyncInvalidCatalogFailure());
@@ -1128,8 +1171,9 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         needsRefetch = true;
         return SyncPassOutcome.failed(const SyncBusyFailure());
       }
-      _applyAbsences(
+      final conflictTxids = _applyAbsences(
         wallet,
+        path,
         finalRejection?.rejectedInputs ?? const {},
         protectedLocalBroadcasts: protectedLocalBroadcasts,
         sparedCandidates: sparedCandidates,
@@ -1137,6 +1181,7 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
       reportChanges(fresh.persist());
       if (_finalObservations case final finalObservations?) {
         reportListedTxids?.call(finalObservations.listed.toSet());
+        reportConflictTxids?.call(conflictTxids);
       }
       if (observations != null) {
         final presence = _targetPresence(wallet, coveredTargets, observations);

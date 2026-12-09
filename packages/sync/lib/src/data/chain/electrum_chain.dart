@@ -86,7 +86,8 @@ Future<Result<String, SyncFailure>> _send(
 });
 
 /// Sends a signed PSET through the servers [connections] selects. Liquid has
-/// no spend gate: nothing here protects a concurrent spend of its inputs.
+/// no local broadcast persistence or eviction protection: concurrent spends
+/// of its inputs are checked only against freezes and reservations.
 ///
 /// ⚠️ LWK connects directly, without the SOCKS route.
 Future<Result<String, SyncFailure>> broadcastLiquidTransaction(

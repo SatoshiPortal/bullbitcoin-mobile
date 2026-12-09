@@ -44,6 +44,8 @@ abstract interface class WriterSyncChanges {
 /// Optional hook for Bitcoin passes to protect recent local broadcasts from
 /// premature absence eviction and prune observed/expired entries on commit.
 abstract interface class WriterSyncLocalBroadcasts {
+  bool get coversFullWallet;
   void setProtectedLocalBroadcasts(Set<String> txids);
   Set<String>? get observedListedTxids;
+  Set<String> get observedConflictTxids;
 }

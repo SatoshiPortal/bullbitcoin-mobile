@@ -134,6 +134,9 @@ final class _PreparedLiquidSync implements PreparedSyncPass {
   }
 
   @override
+  bool get coversFullWallet => true;
+
+  @override
   Future<SyncPassOutcome> commit(
     PublicWalletDescriptor descriptor,
     int? issued, {
@@ -141,6 +144,7 @@ final class _PreparedLiquidSync implements PreparedSyncPass {
     required void Function(bool) reportChanges,
     Set<String> protectedLocalBroadcasts = const {},
     void Function(Set<String> listedTxids)? reportListedTxids,
+    void Function(Set<String> conflictTxids)? reportConflictTxids,
   }) async {
     if (!_fetched) return SyncPassOutcome.failed(const SyncStorageFailure());
     // Deriving a Liquid receive address does not change the SDK's status. The

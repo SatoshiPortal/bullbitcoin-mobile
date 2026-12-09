@@ -9,6 +9,10 @@ import 'sync_pass.dart';
 abstract interface class PreparedSyncPass {
   Future<Result<void, SyncFailure>> fetch();
 
+  /// Whether this pass covered the full wallet (as opposed to targeted or
+  /// no-owned-target passes) and may clear `needsSync`.
+  bool get coversFullWallet;
+
   Future<SyncPassOutcome> commit(
     PublicWalletDescriptor descriptor,
     int? issuedReceiveIndex, {
@@ -16,6 +20,7 @@ abstract interface class PreparedSyncPass {
     required void Function(bool) reportChanges,
     Set<String> protectedLocalBroadcasts = const {},
     void Function(Set<String> listedTxids)? reportListedTxids,
+    void Function(Set<String> conflictTxids)? reportConflictTxids,
   });
 
   /// Commit rejected the fetched update as stale without persisting it. Only

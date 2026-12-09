@@ -53,6 +53,7 @@ final class ElectrumSync {
   final _started = StreamController<WalletKey>.broadcast();
   final _runsStarted = StreamController<SyncStarted>.broadcast();
   final _finished = StreamController<SyncFinished>.broadcast();
+  final _settled = StreamController<WalletKey>.broadcast();
 
   ElectrumSync({
     required this._connections,
@@ -65,6 +66,8 @@ final class ElectrumSync {
   Stream<WalletKey> get started => _started.stream;
   Stream<SyncStarted> get runsStarted => _runsStarted.stream;
   Stream<SyncFinished> get finished => _finished.stream;
+  @internal
+  Stream<WalletKey> get settled => _settled.stream;
 
   bool isSyncing({String? walletId}) => walletId == null
       ? _active.isNotEmpty
@@ -301,6 +304,7 @@ final class ElectrumSync {
           );
           retryable = attempt.retryable;
           if (attempt.cacheDiagnostics case final summary?) onCache(summary);
+          if (attempt.settled) _settled.add(descriptor.key);
           // Capture foreground visibility immediately on native completion,
           // before Tor teardown or diagnostic flushing can yield to lifecycle changes.
           if (attempt.result case Ok(:final value) when onCompletion != null) {
@@ -382,6 +386,7 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
     return SyncPassOutcome.failed(SyncStorageFailure());
   }
   final reader = SqliteWalletRevisionReader(revisions);
+  var settled = false;
   final writer = WriterSession.worker(
     documentsDirectory: params.root,
     revisions: revisions,
@@ -389,6 +394,7 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
     sessions: SdkWriteSessions(params.root),
     descriptor: params.descriptor,
     leaseScope: params.headless ? LeaseScope.headless : LeaseScope.compute,
+    onSyncSettled: (_) => settled = true,
     diagnostics: (level, message) => params.diagnostics.send((
       level,
       message.startsWith('event=lease_')
@@ -397,7 +403,8 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
     )),
   );
   try {
-    return await _dispatchSyncPass(params, reader, writer);
+    final outcome = await _dispatchSyncPass(params, reader, writer);
+    return outcome.withSettled(settled);
   } finally {
     await reader.close();
     revisions.close();
@@ -615,6 +622,11 @@ final class _NativeSyncOperation
         WriterSyncLocalBroadcasts {
   Set<String> _protectedLocalBroadcasts = const {};
   Set<String>? _observedListedTxids;
+  Set<String> _observedConflictTxids = const {};
+
+  @override
+  bool get coversFullWallet =>
+      prepared?.coversFullWallet ?? params.targets.isEmpty;
 
   @override
   void setProtectedLocalBroadcasts(Set<String> txids) {
@@ -623,6 +635,9 @@ final class _NativeSyncOperation
 
   @override
   Set<String>? get observedListedTxids => _observedListedTxids;
+
+  @override
+  Set<String> get observedConflictTxids => _observedConflictTxids;
 
   @override
   bool mayHaveMutated = false;
@@ -657,6 +672,7 @@ final class _NativeSyncOperation
         reportChanges: (changed) => hasChanges = changed,
         protectedLocalBroadcasts: _protectedLocalBroadcasts,
         reportListedTxids: (listed) => _observedListedTxids = listed,
+        reportConflictTxids: (conflicts) => _observedConflictTxids = conflicts,
       );
       result = outcome.result;
       cacheDiagnostics = outcome.cacheDiagnostics;

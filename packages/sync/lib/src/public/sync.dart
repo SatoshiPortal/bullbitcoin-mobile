@@ -378,8 +378,8 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
 /// and records short-lived eviction protection; Liquid has no local broadcast
 /// persistence (`durable: false`), and only freezes are checked at broadcast.
 extension type const WalletTxGroup._(Wallet _wallet) {
-  /// Builds once on a native wallet opened for this command, after the
-  /// guard admits the spend, and persists the change it reveals before
+  /// Builds once on a native wallet opened for this command, after health
+  /// admission approves the spend, and persists the change it reveals before
   /// handing the transaction out. Refuses an input that is frozen or
   /// reserved by another session ([SyncProtectedInputsFailure]).
   @useResult

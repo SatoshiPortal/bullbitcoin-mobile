@@ -51,7 +51,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   final WalletConnectionPort _connections;
   final ElectrumSync _sync;
   final void Function(WalletKey key)? _onBroadcastAccepted;
-  late final StreamSubscription<SyncFinished> _syncFinished;
+  late final StreamSubscription<WalletKey> _syncSettled;
   ForegroundLifetime<_RevisionMount>? _revisionLifetime;
   Future<void> Function()? _afterRevisionRead;
   final _scopedRequests = <Future<void>>{};
@@ -72,14 +72,12 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     this._onBroadcastAccepted,
     @visibleForTesting this._onStoresOpened,
   }) {
-    _syncFinished = _sync.finished.listen((event) {
-      if (event.result is Ok && _opening != null) {
-        _opening?.then((services) {
-          if (_closing == null) {
-            services.stores.spend.clearUnpersistedBroadcast(event.key);
-          }
-        }, onError: (Object _) {});
-      }
+    _syncSettled = _sync.settled.listen((key) {
+      _opening?.then((services) {
+        if (_closing == null) {
+          services.stores.spend.clearUnpersistedBroadcast(key);
+        }
+      }, onError: (Object _) {});
     });
   }
 
@@ -268,7 +266,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   ) async {
     late final Result<void, SyncFailure> closed;
     try {
-      await _syncFinished.cancel();
+      await _syncSettled.cancel();
     } finally {
       closed = await lifetime.stop();
       await _changes.close();
@@ -872,7 +870,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
 
   Future<void> _close() async {
     try {
-      await _syncFinished.cancel();
+      await _syncSettled.cancel();
     } finally {
       await Future.wait(_scopedRequests);
       final opening = _opening;

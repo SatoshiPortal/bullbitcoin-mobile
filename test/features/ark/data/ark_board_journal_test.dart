@@ -142,6 +142,21 @@ void main() {
         ),
         isA<Err>(),
       );
+      expect(
+        await reopened.finishBoardBroadcast(
+          'op',
+          SpendReceipt(binding.unsignedTxid, durable: false),
+        ),
+        isA<Err<void, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncSpendRefusedFailure>(),
+        ),
+      );
+      expect(
+        sourceOk(await reopened.readBoardReview('op')).phase,
+        'broadcasting',
+      );
       sourceOk(
         await reopened.finishBoardBroadcast(
           'op',

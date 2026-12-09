@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/sync.dart';
@@ -67,7 +68,7 @@ void main() {
   test('the foreground creates the revision store before any pass', () async {
     final stores = foreground();
     try {
-      expect(userVersion(revisionStorePath(dir.path)), 1);
+      expect(userVersion(revisionStorePath(dir.path)), revisionStoreVersion);
       final db = sqlite3.open(
         revisionStorePath(dir.path),
         mode: OpenMode.readOnly,
@@ -89,7 +90,7 @@ void main() {
     // A second opening is no migration: the existing store is kept.
     final again = foreground();
     await again.close();
-    expect(userVersion(revisionStorePath(dir.path)), 1);
+    expect(userVersion(revisionStorePath(dir.path)), revisionStoreVersion);
   });
 
   test('opening existing stores never creates them', () {
@@ -100,7 +101,11 @@ void main() {
     expect(dir.listSync(), isEmpty);
   });
 
-  for (final (name, version) in [('older', 0), ('newer', 2)]) {
+  for (final (name, version) in [
+    ('older', 0),
+    ('v1', 1),
+    ('newer', revisionStoreVersion + 1),
+  ]) {
     test('opening existing stores refuses a $name layout unchanged', () {
       final path = revisionStorePath(dir.path);
       File(path).parent.createSync(recursive: true);
@@ -171,7 +176,7 @@ void main() {
     try {
       expect(stores.recoveredMetadata, isTrue);
       expect(File(recoveryMarkerPath(dir.path)).existsSync(), isTrue);
-      expect(userVersion(path), 1);
+      expect(userVersion(path), revisionStoreVersion);
       final key = WalletKey(id: 'w', network: BitcoinNetwork.testnet);
       expect(
         (await stores.spend.check(key, 0) as Err).failure,

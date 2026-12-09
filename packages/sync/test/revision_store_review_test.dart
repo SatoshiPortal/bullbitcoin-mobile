@@ -188,4 +188,36 @@ void main() {
       }
     },
   );
+
+  test('v1 revision store without local_broadcasts is rejected with RevisionStoreUnavailable', () {
+    final directory = Directory.systemTemp.createTempSync('revision-v1-');
+    final path = '${directory.path}/revisions.sqlite';
+    final legacyDb = sqlite3.open(path);
+    try {
+      legacyDb.execute('''CREATE TABLE revisions (
+          wallet TEXT NOT NULL, network TEXT NOT NULL,
+          generation INTEGER NOT NULL, revision INTEGER NOT NULL,
+          lifecycle TEXT NOT NULL, intent TEXT, candidate INTEGER,
+          issued INTEGER, needs_sync INTEGER NOT NULL DEFAULT 0,
+          initialized_schema INTEGER NOT NULL DEFAULT 0,
+          descriptor_hash TEXT, liquid_cache_path TEXT,
+          sync_failed INTEGER NOT NULL DEFAULT 0,
+          PRIMARY KEY(wallet, network))''');
+      legacyDb.userVersion = 1;
+    } finally {
+      legacyDb.close();
+    }
+    try {
+      expect(
+        () => RevisionStoreDatasource.openForeground(path),
+        throwsA(isA<RevisionStoreUnavailable>()),
+      );
+      expect(
+        () => RevisionStoreDatasource.openExisting(path),
+        throwsA(isA<RevisionStoreUnavailable>()),
+      );
+    } finally {
+      directory.deleteSync(recursive: true);
+    }
+  });
 }

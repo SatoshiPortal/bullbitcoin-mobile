@@ -1008,48 +1008,49 @@ final class SpendWriter implements WalletSpender {
     }),
   );
 
-  Future<bool> hasTransaction(WalletKey key, String txid) async {
-    if (_closed() || key.network is! BitcoinNetwork) return false;
-    final acquisition = await WriterLock.acquireWriter(
-      _session.documentsDirectory,
-      key,
-      diagnostics: LeaseDiagnostics(
-        role: LeaseRole.writer,
-        intent: LeaseIntent.spend,
-        scope: _session.leaseScope,
-        sink: _session.diagnostics,
-      ),
-    );
-    if (acquisition case Err()) return false;
-    final lock = (acquisition as Ok<WriterLock, SyncFailure>).value;
-    try {
-      if (_closed()) return false;
-      final admitted = await _admitHealth(key);
-      if (admitted case Err()) return false;
-      final descriptor =
-          (admitted
-                  as Ok<
-                    ({
-                      RevisionRecord record,
-                      PublicWalletDescriptor descriptor,
-                    }),
-                    SyncFailure
-                  >)
-              .value
-              .descriptor;
-      if (descriptor is! BitcoinWalletDescriptor) return false;
-      final native = await _natives.bitcoin(descriptor);
-      try {
-        return native.hasTx(txid);
-      } finally {
-        native.close();
-      }
-    } on Exception {
-      return false;
-    } finally {
-      lock.release();
-    }
-  }
+  Future<bool> hasTransaction(WalletKey key, String txid) =>
+      _trackRequest(() async {
+        if (_closed() || key.network is! BitcoinNetwork) return false;
+        final acquisition = await WriterLock.acquireWriter(
+          _session.documentsDirectory,
+          key,
+          diagnostics: LeaseDiagnostics(
+            role: LeaseRole.writer,
+            intent: LeaseIntent.spend,
+            scope: _session.leaseScope,
+            sink: _session.diagnostics,
+          ),
+        );
+        if (acquisition case Err()) return false;
+        final lock = (acquisition as Ok<WriterLock, SyncFailure>).value;
+        try {
+          if (_closed()) return false;
+          final admitted = await _admitHealth(key);
+          if (admitted case Err()) return false;
+          final descriptor =
+              (admitted
+                      as Ok<
+                        ({
+                          RevisionRecord record,
+                          PublicWalletDescriptor descriptor,
+                        }),
+                        SyncFailure
+                      >)
+                  .value
+                  .descriptor;
+          if (descriptor is! BitcoinWalletDescriptor) return false;
+          final native = await _natives.bitcoin(descriptor);
+          try {
+            return native.hasTx(txid);
+          } finally {
+            native.close();
+          }
+        } on Exception {
+          return false;
+        } finally {
+          lock.release();
+        }
+      });
 
   Future<SyncFailure?> _generationFailure(WalletKey key, int generation) async {
     switch (await _session.reader.read(key)) {
@@ -1147,12 +1148,25 @@ final class SpendWriter implements WalletSpender {
           if (policy.check(inputs, exempt: policy.owned) case final hit?) {
             return Err<SpendReceipt, SyncFailure>(hit);
           }
-          _revisions.begin(key, WriteIntent.load);
+          _revisions.begin(key, WriteIntent.broadcast);
           final Result<String, SyncFailure> sent;
           try {
             sent = await _send(transaction, network);
           } on Exception catch (error) {
-            _session.cancelUnchanged(key, record);
+            try {
+              _session.finish(key, needsSync: true);
+            } on Exception {
+              try {
+                _session.cancelUnchanged(key, record);
+              } on Exception {
+                // Leave intent for reconciliation if revisions.sqlite is unavailable.
+              }
+              try {
+                _revisions.markNeedsSync(key);
+              } on Exception {
+                _unpersistedBroadcasts.add(key);
+              }
+            }
             return Err<SpendReceipt, SyncFailure>(
               WriterSession.mapFailure(error),
             );
@@ -1165,6 +1179,7 @@ final class SpendWriter implements WalletSpender {
           final nowEpochSeconds =
               clock.now().millisecondsSinceEpoch ~/
               Duration.millisecondsPerSecond;
+          var durable = false;
           try {
             if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(txid)) {
               throw const FormatException('Invalid txid');
@@ -1191,35 +1206,56 @@ final class SpendWriter implements WalletSpender {
             } finally {
               native.close();
             }
-            _revisions.recordLocalBroadcast(key, txid, nowEpochSeconds);
+            _revisions.recordLocalBroadcast(
+              key,
+              txid,
+              nowEpochSeconds,
+              persisted: true,
+            );
             if (spend.replacing case final replacingTxid?) {
               _revisions.removeLocalBroadcast(key, replacingTxid);
             }
             _session.finish(key);
+            durable = true;
             log.fine('Bitcoin accepted spend recorded');
-            onBroadcastAccepted?.call(key);
-            return Ok<SpendReceipt, SyncFailure>(
-              SpendReceipt(txid, durable: true),
-            );
           } on Exception {
             try {
-              _session.cancelUnchanged(key, record);
+              _revisions.recordLocalBroadcast(
+                key,
+                txid,
+                nowEpochSeconds,
+                persisted: false,
+              );
             } on Exception {
-              // Leave intent for reconciliation if revisions.sqlite is unavailable.
+              // Continue marking needsSync even if local_broadcasts insert fails.
             }
             try {
-              _revisions.markNeedsSync(key);
+              _session.finish(key, needsSync: true);
             } on Exception {
-              _unpersistedBroadcasts.add(key);
+              try {
+                _session.cancelUnchanged(key, record);
+              } on Exception {
+                // Leave intent for reconciliation if revisions.sqlite is unavailable.
+              }
+              try {
+                _revisions.markNeedsSync(key);
+              } on Exception {
+                _unpersistedBroadcasts.add(key);
+              }
             }
             log.warning(
               'Bitcoin accepted spend recording pending category=storage',
             );
-            onBroadcastAccepted?.call(key);
-            return Ok<SpendReceipt, SyncFailure>(
-              SpendReceipt(txid, durable: false),
-            );
           }
+          try {
+            onBroadcastAccepted?.call(key);
+          } catch (_) {
+            // Notification failure must never turn an accepted broadcast into
+            // an error or clear its durability receipt.
+          }
+          return Ok<SpendReceipt, SyncFailure>(
+            SpendReceipt(txid, durable: durable),
+          );
         });
         return switch (guarded) {
           Ok(:final value) => value,

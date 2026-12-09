@@ -1049,7 +1049,7 @@ final class SqliteArkFundingReservations
     );
   }, write: true);
 
-  /// A single signer admission under the source spend gate. Once sealed, a
+  /// A single signer admission under the source revision admission. Once sealed, a
   /// crash is ambiguous and may only be recovered using existing signed bytes.
   @useResult
   Future<Result<void, SyncFailure>> admitExitReserveSigning({

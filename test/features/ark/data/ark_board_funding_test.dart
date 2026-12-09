@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:ark/ark.dart';
 import 'package:fees/fees.dart';
@@ -61,6 +62,7 @@ void main() {
   late WalletNativeRuntime runtime;
   late _Catalog catalog;
   late _Freezes freezes;
+  late _Connections connections;
   Future<Result<void, SyncFailure>> Function(WalletKey) syncSource = (
     _,
   ) async => const Ok(null);
@@ -111,7 +113,7 @@ void main() {
       authority: unlockedSessionAuthority(),
       scratchDirectory: () async => fixture.directory.path,
     );
-    final connections = _Connections();
+    connections = _Connections();
     final engine = ElectrumSync(
       connections: connections,
       documentsDirectory: () async => fixture.directory.path,
@@ -863,5 +865,109 @@ void main() {
       throwsStateError,
     );
     expect(keystore.reads, 0);
+  });
+
+  test('exit reserve broadcast refuses a non-durable receipt and leaves wallet needing sync', () async {
+    await openNativeSource();
+    final output = sourceOk(inspectBitcoinPsbt(publicFundingPsbt))
+        .outputs
+        .single;
+    final address = sourceOk(
+      bitcoinScriptAddress(output.scriptPubkey, account.network),
+    );
+    final chain = Uri.parse('http://chain.invalid');
+    final id = 'exit-reserve-${sha256.convert(utf8.encode(account.canonical))}';
+    final context = jsonEncode({
+      'version': 1,
+      'type': 'exitReserve',
+      'account': account.canonical,
+      'ids': ['fixture'],
+      'destination': address,
+      'reserveAddress': address,
+      'chainSource': chain.toString(),
+      'sats': output.valueSat.toString(),
+    });
+    sourceOk(
+      await fixture.store.beginExitReserveRequest(
+        operationId: id,
+        accountIdentity: account.canonical,
+        sourceParent: account.parent,
+        key: fundingKey,
+        generation: 1,
+        context: context,
+      ),
+    );
+    sourceOk(
+      await fixture.store.reserve(
+        key: fundingKey,
+        spend: UnsignedSpend(
+          revision: fundingStamp,
+          encoded: publicFundingPsbt,
+          inputs: decodeBitcoinPsbt(publicFundingPsbt).inputs,
+          owner: SpendOwner(protocol: 'ark', session: id),
+        ),
+        context: context,
+      ),
+    );
+    final binding = sourceOk(await fixture.store.readBinding(id));
+    sourceOk(
+      await fixture.store.admitExitReserveSigning(
+        expected: binding,
+        admittedRevision: fundingStamp,
+      ),
+    );
+    sourceOk(await fixture.store.recordSigned(id, structuralFinalWitness()));
+    when(
+      () => connections.run<String>(
+        network: BitcoinNetwork.regtest,
+        operation: any(named: 'operation'),
+        mayRetry: any(named: 'mayRetry'),
+      ),
+    ).thenAnswer((_) async {
+      // Delete the native BDK store after relay so persistence fails and
+      // SpendWriter returns Ok(SpendReceipt(txid, durable: false)).
+      File(nativeWalletStoragePath(fixture.directory.path, fundingKey))
+          .deleteSync();
+      return Ok(binding.unsignedTxid);
+    });
+    final result = await actor.fundInitialExit(
+      ArkQuote(
+        id: 'fixture',
+        account: account,
+        generation: 1,
+        chainSource: chain,
+        configGeneration: 1,
+        kind: ArkOperationKind.emergencyExit,
+        amount: Sats.fromInt(output.valueSat),
+        fee: Sats.fromInt(output.valueSat - 1000),
+        net: Sats.fromInt(1000),
+        selectedIds: ['fixture'],
+        destination: address,
+        observedTip: 1,
+        validUntil: DateTime.utc(2100),
+      ),
+      address,
+      isCurrent: () => true,
+    );
+    expect(
+      result,
+      isA<Err<ArkExitReserveFunding, ArkFailure>>().having(
+        (err) => err.failure,
+        'refuses non-durable receipt',
+        isA<ArkInvalidRequestFailure>(),
+      ),
+    );
+    expect(
+      await runtime.checkSpendAdmission(fundingKey),
+      isA<Err<void, SyncFailure>>().having(
+        (err) => err.failure,
+        'needsSync',
+        isA<SyncSpendBlockedFailure>().having(
+          (f) => f.needsSync,
+          'needsSync',
+          isTrue,
+        ),
+      ),
+    );
   });
 }

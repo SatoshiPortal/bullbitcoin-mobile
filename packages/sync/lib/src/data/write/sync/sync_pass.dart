@@ -54,14 +54,26 @@ final class SyncPassOutcome {
   /// Cache counts for the sync log line; never part of the public completion.
   final String? cacheDiagnostics;
 
+  /// Whether the pass settled `needsSync` / unpersisted broadcasts.
+  final bool settled;
+
   const SyncPassOutcome(
     this.result, {
     required this.retryable,
     this.cacheDiagnostics,
+    this.settled = false,
   });
 
   SyncPassOutcome.failed(SyncFailure failure)
     : result = Err(failure),
       retryable = false,
-      cacheDiagnostics = null;
+      cacheDiagnostics = null,
+      settled = false;
+
+  SyncPassOutcome withSettled(bool settled) => SyncPassOutcome(
+    result,
+    retryable: retryable,
+    cacheDiagnostics: cacheDiagnostics,
+    settled: settled,
+  );
 }
