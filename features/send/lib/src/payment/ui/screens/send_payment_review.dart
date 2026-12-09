@@ -63,7 +63,7 @@ class SendPaymentReview extends StatelessWidget {
   final String? totalEquivalent;
   final String confirmLabel;
   final VoidCallback onBack;
-  final VoidCallback onNote;
+  final VoidCallback? onNote;
   final VoidCallback? onConfirm;
 
   /// The confirmed payment is being sent: the button shows it is working.
@@ -154,6 +154,7 @@ class SendPaymentReview extends StatelessWidget {
                           _ReviewFact(label: label, child: destination),
                         Semantics(
                           button: true,
+                          enabled: onNote != null,
                           label: noteLabel,
                           value: note,
                           excludeSemantics: true,
