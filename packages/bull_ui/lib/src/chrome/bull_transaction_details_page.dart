@@ -33,7 +33,9 @@ class BullTransactionDetailsPage extends StatelessWidget {
   final bool isLoading;
   final bool isIncoming;
   final bool isSwap;
-  final VoidCallback onClose;
+
+  /// Null hides Close while nothing may leave the page yet.
+  final VoidCallback? onClose;
   final PreferredSizeWidget? appBarBottom;
   final Widget status;
   final Widget amount;
@@ -139,7 +141,7 @@ class BullTransactionDetailsPage extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
 
-        onClose();
+        onClose?.call();
       },
       child: page,
     );

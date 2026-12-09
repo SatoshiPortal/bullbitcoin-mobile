@@ -164,8 +164,13 @@ class TransactionsRouter {
         final orderId = state.pathParameters['orderId'];
         if (orderId == null) return const SizedBox.shrink();
         final extra = state.extra;
-        // An order the caller knows renders at once.
+        // An order the caller knows renders at once. One still confirming
+        // loads once confirmed: an earlier read would show it unconfirmed.
         return switch (extra) {
+          PendingOrder(:final order) when order.value.orderId == orderId =>
+            _details(
+              () => locator<TransactionDetailsCubit>()..showOrder(order.value),
+            ),
           Order(orderId: final id) when id == orderId => _details(
             () => locator<TransactionDetailsCubit>()
               ..showOrder(extra)

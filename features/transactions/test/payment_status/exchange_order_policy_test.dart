@@ -66,6 +66,24 @@ void main() {
   });
 
   group('sell and pay with an on-chain payin', () {
+    test('a payin this app sent is broadcast before the exchange sees it', () {
+      final order = _sell(payin: OrderPayinStatus.notStarted);
+      final sent = payinOrderPaymentProgress(
+        steps: _four,
+        order: order,
+        payinSent: true,
+      );
+      expect(sent.completed, 1);
+      expect(sent.currentState, BullPaymentStepState.broadcast);
+      // Never moves an order the exchange already took further back.
+      final received = payinOrderPaymentProgress(
+        steps: _four,
+        order: _sell(payin: OrderPayinStatus.completed),
+        payinSent: true,
+      );
+      expect(received.completed, 2);
+    });
+
     for (final (name, order) in [('sell', _sell()), ('pay', _pay())]) {
       test('$name has four statuses over four legs', () {
         final progress = _progress(order);
@@ -161,6 +179,19 @@ void main() {
   });
 
   group('sell and pay with a Lightning payin', () {
+    test('a sent payin waits for the exchange to receive it', () {
+      final order = _sell(
+        payin: OrderPayinStatus.notStarted,
+        method: OrderPaymentMethod.lnInvoice,
+      );
+      final sent = payinOrderPaymentProgress(
+        steps: _three,
+        order: order,
+        payinSent: true,
+      );
+      expect(sent.completed, 0);
+    });
+
     final method = OrderPaymentMethod.lnInvoice;
 
     test('three statuses, no broadcast', () {
