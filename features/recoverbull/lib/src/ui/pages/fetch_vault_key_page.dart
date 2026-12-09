@@ -190,6 +190,7 @@ class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
   void initState() {
     super.initState();
     widget.keyReady?.addListener(_onKeyReady);
+    if (widget.keyReady?.value ?? false) _progress = BullVaultProgress.keyReady;
     unawaited(widget.outcome.then(_show));
   }
 
