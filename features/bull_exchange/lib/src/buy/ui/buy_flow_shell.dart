@@ -27,7 +27,7 @@ import 'package:primitives/primitives.dart'
 typedef BuyFlowUi = ({
   ExchangePayoutField payoutField,
   String bitcoinAsset,
-  void Function(BuildContext context, String orderId) openOrder,
+  void Function(BuildContext context, Order order) openOrder,
 });
 
 /// The buy flow's one screen: its page stack is a function of the flow
@@ -381,7 +381,7 @@ List<Page<void>> buyPagesFor(
             unit: unit,
             now: now,
             onClose: () => onEvent(const BuyDonePressed()),
-            openOrder: (orderId) => ui.openOrder(context, orderId),
+            openOrder: (order) => ui.openOrder(context, order),
             onAccelerate: (orderId) => context.pushNamed(
               BuyRoute.buyAccelerate.name,
               pathParameters: {'orderId': orderId},

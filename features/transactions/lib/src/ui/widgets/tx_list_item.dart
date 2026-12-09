@@ -156,9 +156,7 @@ class TransactionListItem extends StatelessWidget {
       Transaction(payjoin: final payjoin?) => TransactionDetailsTarget.payjoin(
         payjoin.id,
       ),
-      Transaction(order: final order?) => TransactionDetailsTarget.order(
-        order.orderId,
-      ),
+      Transaction(order: final order?) => TransactionDetailsTarget.order(order),
       _ => null,
     };
     if (target == null) return;

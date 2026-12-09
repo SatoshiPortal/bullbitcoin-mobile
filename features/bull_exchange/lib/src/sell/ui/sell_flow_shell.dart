@@ -38,7 +38,7 @@ class SellFlowShell extends StatefulWidget {
   final ExchangePayinUi ui;
 
   /// Opens an order's transaction details, where the payment continues.
-  final void Function(BuildContext context, String orderId) openOrder;
+  final void Function(BuildContext context, Order order) openOrder;
 
   @override
   State<SellFlowShell> createState() => _SellFlowShellState();
@@ -138,7 +138,7 @@ const _endKey = ValueKey('sell-end');
 List<Page<void>> sellPagesFor(
   SellFlowState state, {
   required ExchangePayinUi ui,
-  required void Function(BuildContext context, String orderId) openOrder,
+  required void Function(BuildContext context, Order order) openOrder,
   required void Function(SellFlowEvent event) onEvent,
   required DateTime Function() now,
   Stream<SellFlowState> states = const Stream.empty(),
@@ -484,7 +484,7 @@ List<Page<void>> sellPagesFor(
         _endKey,
         Builder(
           builder: (context) => ExchangeDoneHandoff(
-            orderId: order.orderId,
+            order: order,
             openOrder: openOrder,
             child: BullSuccessScreen(
               title: context.loc.sellTitle,

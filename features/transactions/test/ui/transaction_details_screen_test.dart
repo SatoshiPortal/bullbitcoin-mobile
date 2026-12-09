@@ -144,6 +144,7 @@ void main() {
     TransactionDetailsState? detailsState,
     bool? animationsEnabled = true,
     String query = '?returnHome=true',
+    String path = '/transaction/tx',
     TransactionStatusState? statusState,
     Object? extra,
     SettlementPoll? pollOverride,
@@ -189,9 +190,7 @@ void main() {
           ),
         );
     final router = GoRouter(
-      initialLocation: routeBelow || fromHistory
-          ? '/below'
-          : '/transaction/tx$query',
+      initialLocation: routeBelow || fromHistory ? '/below' : '$path$query',
       initialExtra: extra,
       routes: [
         GoRoute(
@@ -224,6 +223,7 @@ void main() {
           TransactionsRoute.transactionDetails,
           TransactionsRoute.swapTransactionDetails,
           TransactionsRoute.orderSwapTransactionDetails,
+          TransactionsRoute.orderTransactionDetails,
         ])
           GoRoute(name: route.name, path: route.path, builder: buildDetails),
       ],
@@ -1017,6 +1017,38 @@ void main() {
       expect(find.byType(BullPaymentTransition), findsNothing);
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
     });
+
+    for (final animated in [true, false]) {
+      testWidgets(
+        'a known order waits for the preference without a loader: $animated',
+        (tester) async {
+          final order = sellOrder();
+          // The route seeds the details with the order it carries.
+          await pump(
+            tester,
+            path: '/transaction/order/${order.orderId}',
+            extra: order,
+            animationsEnabled: null,
+            detailsState: TransactionDetailsState(
+              transaction: Transaction(order: order),
+            ),
+          );
+          final scene = find.byType(BullPaymentTransition);
+          final detailsPage = find.byType(BullTransactionDetailsPage);
+          // Neither view shows before the preference: no flash of the scene
+          // with animations off, and no loader for a frame or two.
+          expect(find.byType(BullLoader), findsNothing);
+          expect(scene, findsNothing);
+          expect(detailsPage, findsNothing);
+
+          status.emit(TransactionStatusState(animationsEnabled: animated));
+          await tester.pump();
+          await tester.pump();
+          expect(scene, animated ? findsOneWidget : findsNothing);
+          expect(detailsPage, animated ? findsNothing : findsOneWidget);
+        },
+      );
+    }
 
     testWidgets('waits for the preference before choosing', (tester) async {
       await pump(tester, animationsEnabled: null);

@@ -39,7 +39,7 @@ class PayFlowShell extends StatefulWidget {
   final ExchangePayinUi ui;
 
   /// Opens an order's transaction details, where the payment continues.
-  final void Function(BuildContext context, String orderId) openOrder;
+  final void Function(BuildContext context, Order order) openOrder;
 
   @override
   State<PayFlowShell> createState() => _PayFlowShellState();
@@ -137,7 +137,7 @@ const _endKey = ValueKey('pay-end');
 List<Page<void>> payPagesFor(
   PayFlowState state, {
   required ExchangePayinUi ui,
-  required void Function(BuildContext context, String orderId) openOrder,
+  required void Function(BuildContext context, Order order) openOrder,
   required void Function(PayFlowEvent event) onEvent,
   required DateTime Function() now,
   Stream<PayFlowState> states = const Stream.empty(),
@@ -455,7 +455,7 @@ List<Page<void>> payPagesFor(
         _endKey,
         Builder(
           builder: (context) => ExchangeDoneHandoff(
-            orderId: order.orderId,
+            order: order,
             openOrder: openOrder,
             child: BullSuccessScreen(
               title: context.loc.payTitle,
@@ -485,7 +485,7 @@ List<Page<void>> payPagesFor(
         _endKey,
         Builder(
           builder: (context) => ExchangeDoneHandoff(
-            orderId: done.order.orderId,
+            order: done.order,
             openOrder: openOrder,
             child: _ReceiptPage(done: done, onEvent: onEvent),
           ),

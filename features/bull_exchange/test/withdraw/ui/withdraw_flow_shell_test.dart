@@ -45,7 +45,7 @@ Future<ExchangeLocalizations> _pump(
             state,
             brandAsset: 'assets/none.png',
             onEvent: (event) => events?.add(event),
-            openOrder: (id) => opened?.add(id),
+            openOrder: (order) => opened?.add(order.orderId),
           ),
           onDidRemovePage: (_) {},
         ),

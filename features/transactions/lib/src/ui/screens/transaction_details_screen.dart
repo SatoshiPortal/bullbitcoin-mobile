@@ -245,6 +245,11 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
             walletId: pending.walletId,
             isLiquid: pending.isLiquid,
           );
+    // An order opened with what its flow knows only waits for the animation
+    // preference, a frame or two: no loader for that.
+    final knownOrder =
+        extra is Order &&
+        route.name == TransactionsRoute.orderTransactionDetails.name;
     final failure = detailsState.loadFailure;
     final waiting =
         broadcast != null &&
@@ -452,7 +457,9 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                               child: SizedBox.shrink(),
                             ),
                           ),
-                          body: const Center(child: BullLoader.large()),
+                          body: knownOrder
+                              ? null
+                              : const Center(child: BullLoader.large()),
                         )
                       : waiting && pending != null
                       ? _details(

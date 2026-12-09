@@ -166,9 +166,9 @@ final class BullExchangeFeature {
               payoutField: exchangePurchasePayoutField,
               bitcoinAsset: purchases.bitcoinAsset,
               onClose: purchases.onClose,
-              openOrder: (context, id) => TransactionsNavigation.openDetails(
+              openOrder: (context, order) => TransactionsNavigation.openDetails(
                 context,
-                TransactionDetailsTarget.order(id),
+                TransactionDetailsTarget.order(order),
               ),
             ),
       payins: payins,
@@ -177,9 +177,9 @@ final class BullExchangeFeature {
       withdrawal: (
         exchange: exchange,
         preferences: preferences,
-        openOrder: (context, orderId) => TransactionsNavigation.openDetails(
+        openOrder: (context, order) => TransactionsNavigation.openDetails(
           context,
-          TransactionDetailsTarget.order(orderId),
+          TransactionDetailsTarget.order(order),
           returnToExchange: true,
         ),
       ),

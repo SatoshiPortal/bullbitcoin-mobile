@@ -31,7 +31,7 @@ class WithdrawFlowShell extends StatefulWidget {
   });
 
   final String brandAsset;
-  final void Function(BuildContext, String) openOrder;
+  final void Function(BuildContext, Order) openOrder;
 
   @override
   State<WithdrawFlowShell> createState() => _WithdrawFlowShellState();
@@ -94,7 +94,7 @@ class _WithdrawFlowShellState extends State<WithdrawFlowShell> {
           state,
           brandAsset: widget.brandAsset,
           onEvent: bloc.add,
-          openOrder: (orderId) => widget.openOrder(context, orderId),
+          openOrder: (order) => widget.openOrder(context, order),
         );
         return PopScope(
           canPop: state is WithdrawClosed,
@@ -129,7 +129,7 @@ List<Page<void>> withdrawPagesFor(
   WithdrawFlowState state, {
   required String brandAsset,
   required void Function(WithdrawFlowEvent event) onEvent,
-  required void Function(String orderId) openOrder,
+  required void Function(Order order) openOrder,
 }) {
   Page<void> page(LocalKey key, Widget child) =>
       MaterialPage(key: key, child: child);
@@ -320,7 +320,7 @@ List<Page<void>> withdrawPagesFor(
             actions: [
               BullButton.secondary(
                 label: context.loc.withdrawSuccessOrderDetails,
-                onPressed: () => openOrder(order.orderId),
+                onPressed: () => openOrder(order),
               ),
             ],
           ),

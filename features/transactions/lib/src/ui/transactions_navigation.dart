@@ -1,3 +1,4 @@
+import 'package:exchange/exchange.dart' show Order;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,7 @@ final class TransactionDetailsTarget {
   final String _parameter;
   final String _id;
   final String? _walletId;
+  final Order? _order;
 
   const TransactionDetailsTarget.wallet(String txId, {required String walletId})
     : this._(TransactionsRoute.transactionDetails, 'txId', txId, walletId);
@@ -70,15 +72,21 @@ final class TransactionDetailsTarget {
   const TransactionDetailsTarget.orderSwap(String localId)
     : this._(TransactionsRoute.orderSwapTransactionDetails, 'localId', localId);
 
-  const TransactionDetailsTarget.order(String orderId)
-    : this._(TransactionsRoute.orderTransactionDetails, 'orderId', orderId);
+  /// The order travels with the route, as a send's broadcast does, so the
+  /// status scene plays from the first frame while the details load.
+  TransactionDetailsTarget.order(Order order)
+    : _route = TransactionsRoute.orderTransactionDetails,
+      _parameter = 'orderId',
+      _id = order.orderId,
+      _walletId = null,
+      _order = order;
 
   const TransactionDetailsTarget._(
     this._route,
     this._parameter,
     this._id, [
     this._walletId,
-  ]);
+  ]) : _order = null;
 
   Map<String, String> _query({
     required bool returnHome,
@@ -92,7 +100,8 @@ final class TransactionDetailsTarget {
     if (returnToExchange) 'returnToExchange': 'true',
   };
 
-  Object? _broadcastExtra(bool? isLiquid) {
+  Object? _extra(bool? isLiquid) {
+    if (_order case final order?) return order;
     final walletId = _walletId;
     if (isLiquid == null ||
         walletId == null ||
@@ -203,7 +212,7 @@ abstract final class TransactionsNavigation {
       returnToExchange: returnToExchange,
       view: view,
     ),
-    extra: target._broadcastExtra(provenBroadcastIsLiquid),
+    extra: target._extra(provenBroadcastIsLiquid),
   );
 
   /// Opens the details of a plain send whose broadcast is still running; see
