@@ -1242,6 +1242,31 @@ void main() {
     }
   }
 
+  testWidgets('Status header and close track the top safe inset exactly', (
+    tester,
+  ) async {
+    final bar = find.byType(BullTopBar);
+    final close = find.byTooltip('Close');
+    Future<(double, double)> measure(double top) async {
+      await pump(
+        tester,
+        size: const Size(336, 696),
+        safeInsets: EdgeInsets.only(top: top, bottom: 16),
+        transaction: Transaction(
+          walletTransaction: walletTx('tx', confirmed: true),
+        ),
+      );
+      expect(selected(tester, 'Status'), isTrue);
+      return (tester.getRect(bar).top, tester.getRect(close).top);
+    }
+
+    final (flatHeader, flatClose) = await measure(0);
+    await tester.pumpWidget(const SizedBox.shrink());
+    final (insetHeader, insetClose) = await measure(28);
+    expect(insetHeader - flatHeader, closeTo(28, 0.01));
+    expect(insetClose - flatClose, closeTo(28, 0.01));
+  });
+
   group('payjoin outcome', () {
     const explanation =
         'Sent without Payjoin: the recipient did not complete the Payjoin, '
