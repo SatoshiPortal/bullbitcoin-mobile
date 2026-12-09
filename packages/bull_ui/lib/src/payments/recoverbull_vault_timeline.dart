@@ -360,7 +360,7 @@ class VaultTimeline {
       playhead = still < goal.limit ? still : goal.limit;
       since = 0;
     } else {
-      playhead = goal.plan?.at ?? begin;
+      playhead = goal.plan?.at ?? goal.limit;
       _reach(goal, late: false);
       since = goal.reach == .failure ? 1.5 : 10;
     }

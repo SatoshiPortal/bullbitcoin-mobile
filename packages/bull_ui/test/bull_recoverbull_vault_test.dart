@@ -185,8 +185,12 @@ void main() {
       expect(timeline.terminal, VaultTerminal.none);
       timeline.settle(.keyReady, null);
       expect(timeline.playhead, closeTo(8.7, 1e-6));
+      timeline.settle(.vaultOpened, null);
+      expect(timeline.terminal, VaultTerminal.opened);
+      expect(timeline.playhead, closeTo(8.6, 1e-6));
       timeline.settle(.done, null);
       expect(timeline.terminal, VaultTerminal.success);
+      expect(timeline.playhead, closeTo(10.4, 1e-6));
       expect(timeline.playhead, closeTo(10.4, 1e-6));
       timeline.settle(.working, .wrongPassword);
       expect(timeline.terminal, VaultTerminal.failure);
