@@ -1,4 +1,4 @@
-part of 'payment_scenes.dart';
+part of '../payment_scenes.dart';
 
 enum BullConnectionPose { idle, searching, held, probing, connected, failed }
 

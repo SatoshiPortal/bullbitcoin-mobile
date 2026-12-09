@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/payments/payment_scenes.dart' show PaymentScenes;
+import 'package:bull_ui/src/animations/payment_scenes.dart' show PaymentScenes;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<ByteData> raster(

@@ -98,3 +98,17 @@ The canvas is excluded from semantics. Supply a localized, actionable announceme
 On success the scene plays a short finale without flashing or redrawing acquired wallet marks, stops its ticker and calls `onDone` once. Reduced motion shows the final pose immediately; the caller owns any additional hold.
 
 The animation palette is the same in light and dark themes.
+
+### Animation sources
+
+The animations live in `lib/src/animations/`, one file per scene:
+
+| Folder | Scenes |
+|---|---|
+| `payment/` | Bitcoin, Lightning, Liquid, Boltz, Payjoin |
+| `ark/` | Ark, Ark exit |
+| `onboarding/` | App setup, wallet setup, and the label placement both share |
+| `exchange/` | Exchange order and its mark |
+| `recoverbull/` | Tor connection and vault: widgets, vault timeline and scenes |
+
+The scenes are parts of `payment_scenes.dart`, which chooses the scene for a network and keeps the drawing helpers several scenes use. To redraw a scene with the same states, change only its file and keep its function name and signature. A new network, new steps or a longer finale also touch the dispatch, the step labels, `payment_node_layout.dart` geometry or the timing in `bull_payment_animation.dart`. The library shares one reduced-motion flag and the setup caches, so a scene is not a pure function.

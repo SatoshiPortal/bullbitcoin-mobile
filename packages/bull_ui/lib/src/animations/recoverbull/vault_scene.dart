@@ -1,4 +1,4 @@
-part of 'payment_scenes.dart';
+part of '../payment_scenes.dart';
 
 /// Paints the RecoverBull vault scene at the playhead of [scene].
 /// The authored frame is the rectangle (22, 170)-(314, 470), like the other

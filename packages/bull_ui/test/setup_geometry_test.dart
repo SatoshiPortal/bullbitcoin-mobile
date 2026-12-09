@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/payments/payment_node_layout.dart';
-import 'package:bull_ui/src/payments/payment_scenes.dart';
+import 'package:bull_ui/src/animations/payment_node_layout.dart';
+import 'package:bull_ui/src/animations/payment_scenes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
