@@ -115,23 +115,132 @@ void main() {
     expect(h.controller.current.backupWarning, isTrue);
   });
 
-  test('pending backup read immediately publishes physical fallback', () async {
-    h.backupAnswer = false;
-    h.physicalBackups['default'] = false;
-    h.source.publish(
-      snapshot(OverviewCatalogueStatus.ready, [
-        homeWallet('default', isDefault: true, balanceSat: 10),
-      ]),
+  for (final userRefresh in [true, false]) {
+    for (final needed in [true, false]) {
+      test(
+        'backup reread keeps $needed through '
+        '${userRefresh ? 'refresh' : 'sync finish'} until fallback completes',
+        () async {
+          h.backupAnswer = needed;
+          h.physicalBackups[bitcoinKey.id] = needed;
+          h.source.publish(
+            snapshot(OverviewCatalogueStatus.ready, [
+              homeWallet(bitcoinKey.id, isDefault: true, balanceSat: 10),
+            ]),
+          );
+          await flushEvents();
+          expect(h.controller.current.backupWarning, needed);
+
+          final emissions = <(bool, bool)>[];
+          h.controller.addListener(() {
+            final state = h.controller.current;
+            emissions.add((state.backupCard, state.backupWarning));
+          });
+          h.manualBackups = true;
+          h.manualPhysicalBackups = true;
+          if (userRefresh) {
+            await h.controller.refresh();
+          } else {
+            h.started.add((key: bitcoinKey, runId: 1));
+            await flushEvents();
+            h.finished.add(bitcoinKey);
+          }
+          await flushEvents();
+          h.backupReads.single.complete(null);
+          await flushEvents();
+          expect(emissions, isNotEmpty);
+          expect(emissions, everyElement((needed, needed)));
+
+          emissions.clear();
+          h.pendingPhysicalBackups.single.complete(needed);
+          await flushEvents();
+          expect(emissions, isNotEmpty);
+          expect(emissions, everyElement((!needed, !needed)));
+
+          emissions.clear();
+          final pending = h.controller.verifyBackup();
+          h.pendingPhysicalBackups.last.complete(!needed);
+          await flushEvents();
+          expect(emissions, everyElement((!needed, !needed)));
+          h.backupReads.last.complete(needed);
+          await pending;
+          expect(emissions, isNotEmpty);
+          expect(emissions, everyElement((needed, needed)));
+        },
+      );
+    }
+  }
+
+  for (final change in [
+    'wallet',
+    'network',
+    'member',
+    'default',
+    'empty',
+    'revoked',
+  ]) {
+    test(
+      'backup reread discards decisions and late reads on $change',
+      () async {
+        final first = homeWallet('first', isDefault: true, balanceSat: 10);
+        h.source.publish(snapshot(OverviewCatalogueStatus.ready, [first]));
+        await flushEvents();
+        expect(h.controller.current.backupWarning, isTrue);
+        h.manualBackups = true;
+        h.manualPhysicalBackups = true;
+        final pending = h.controller.verifyBackup();
+        final emissions = <(bool, bool)>[];
+        h.controller.addListener(() {
+          final state = h.controller.current;
+          emissions.add((state.backupCard, state.backupWarning));
+        });
+
+        h.source.publish(switch (change) {
+          'wallet' => snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet('new', isDefault: true, balanceSat: 10),
+          ]),
+          'network' => snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet(
+              'first',
+              network: BitcoinNetwork.testnet,
+              isDefault: true,
+              balanceSat: 10,
+            ),
+          ]),
+          'member' => snapshot(OverviewCatalogueStatus.ready, [
+            first,
+            homeWallet('additional'),
+          ]),
+          'default' => snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet('first', balanceSat: 10),
+          ]),
+          'empty' => emptySnapshot,
+          _ => snapshot(OverviewCatalogueStatus.revoked, []),
+        });
+        await flushEvents();
+        h.backupReads.first.complete(null);
+        h.pendingPhysicalBackups.first.complete(false);
+        await pending;
+        await flushEvents();
+        expect(emissions, isNotEmpty);
+        expect(emissions, everyElement((false, false)));
+
+        if (change == 'empty' || change == 'revoked') {
+          expect(h.backupReads, hasLength(1));
+        } else {
+          expect(h.backupReads, hasLength(2));
+          h.backupReads.last.complete(false);
+          // Authoritative RecoverBull answer takes precedence even if the
+          // current physical check finishes later and reports unverified.
+          if (change != 'default') {
+            h.pendingPhysicalBackups.last.complete(false);
+          }
+          await flushEvents();
+          expect(emissions, everyElement((false, false)));
+        }
+      },
     );
-    await flushEvents();
-    expect(h.controller.current.backupCard, isFalse);
-    h.manualBackups = true;
-    final pending = h.controller.verifyBackup();
-    expect(h.controller.current.backupCard, isTrue);
-    h.backupReads.last.complete(false);
-    await pending;
-    expect(h.controller.current.backupCard, isFalse);
-  });
+  }
 
   test(
     'replacement resets backup and uses new default physical facts',
