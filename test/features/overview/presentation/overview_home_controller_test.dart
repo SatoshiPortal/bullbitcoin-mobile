@@ -793,9 +793,8 @@ void main() {
       expect(h.controller.current.backupCard, isTrue);
       expect(h.controller.current.backupWarning, isTrue);
 
-      final successPhysical = Completer<bool?>();
-      h.queuedPhysicalBackupAnswers.add(successPhysical.future);
-      h.backupAnswer = false;
+      h.backupAnswer = null;
+      h.physicalBackups[bitcoinKey.id] = true;
       await h.controller.verifyBackup();
       expect(h.controller.current.backupCard, isFalse);
       expect(h.controller.current.backupWarning, isFalse);
@@ -819,10 +818,11 @@ void main() {
         h.controller.current.backupWarning,
       );
 
-      h.backupReads.single.complete(null);
-      syncPhysical.complete(true);
+      // An unavailable physical reread is not a decision while the primary
+      // read is pending. Keep the warning hidden after physical success.
+      syncPhysical.complete(null);
       await flushEvents();
-      successPhysical.complete(true);
+      h.backupReads.single.complete(false);
       await flushEvents();
       expect(pendingDecision, (false, false));
       expect(emissions, isNotEmpty);
