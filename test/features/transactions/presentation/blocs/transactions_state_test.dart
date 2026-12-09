@@ -60,7 +60,16 @@ void main() {
       ]) {
         test('includes completed ${swap.type.name}', () {
           final tx = Transaction(swap: swap);
-          expect(_swapRows([tx]), [tx]);
+          expect(_filteredRows([tx]), [tx]);
+          final sending = swap.type == send;
+          expect(
+            _filteredRows([tx], filter: TransactionsFilter.send),
+            sending ? [tx] : isEmpty,
+          );
+          expect(
+            _filteredRows([tx], filter: TransactionsFilter.receive),
+            sending ? isEmpty : [tx],
+          );
         });
       }
     }
@@ -72,7 +81,7 @@ void main() {
           outNetwork: OrderSwapNetwork.lightning,
         ),
       );
-      expect(_swapRows([tx]), [tx]);
+      expect(_filteredRows([tx]), [tx]);
     });
 
     test('includes a completed Exchange swap from Lightning', () {
@@ -82,7 +91,7 @@ void main() {
           inNetwork: OrderSwapNetwork.lightning,
         ),
       );
-      expect(_swapRows([tx]), [tx]);
+      expect(_filteredRows([tx]), [tx]);
     });
 
     test('includes a Lightning swap joined to its wallet transaction', () {
@@ -114,7 +123,7 @@ void main() {
           sendTxid: 'lockup',
         ),
       );
-      expect(_swapRows([tx]), [tx]);
+      expect(_filteredRows([tx]), [tx]);
     });
 
     test('keeps internal chain swaps, not transfers, orders or Payjoins', () {
@@ -133,6 +142,12 @@ void main() {
         receiveTxid: 'claim',
       );
       final internal = Transaction(swap: chain);
+      for (final direction in [
+        TransactionsFilter.send,
+        TransactionsFilter.receive,
+      ]) {
+        expect(_filteredRows([internal], filter: direction), isEmpty);
+      }
       final payjoin = PayjoinSenderSession(
         status: PayjoinStatus.completed,
         uri: 'bitcoin:test-address?pj=https://example.com',
@@ -145,7 +160,7 @@ void main() {
         transactionId: 'proposal',
       );
       expect(
-        _swapRows([
+        _filteredRows([
           internal,
           const Transaction(
             walletTransaction: WalletTransaction(
@@ -201,8 +216,30 @@ void main() {
             funded: false,
           ),
         );
-        expect(_swapRows([tx]), isEmpty);
+        expect(_filteredRows([tx]), isEmpty);
       });
+    }
+    for (final status in [SwapStatus.failed, SwapStatus.expired]) {
+      test(
+        'excludes a ${status.name} Boltz Lightning swap without movement',
+        () {
+          final tx = Transaction(
+            swap: Swap.lnSend(
+              id: 'unfunded-lightning',
+              keyIndex: 0,
+              type: SwapType.bitcoinToLightning,
+              status: status,
+              network: BitcoinNetwork.mainnet,
+              creationTime: timestamp,
+              sendWalletId: 'wallet-1',
+              invoice: 'test-invoice',
+              paymentAddress: 'test-address',
+              paymentAmount: 1000,
+            ),
+          );
+          expect(_filteredRows([tx]), isEmpty);
+        },
+      );
     }
   });
 
@@ -233,7 +270,7 @@ void main() {
             [];
         expect(history, evidence == 'none' ? isEmpty : [transaction]);
         expect(
-          _swapRows([transaction]),
+          _filteredRows([transaction]),
           evidence == 'none' ? isEmpty : [transaction],
         );
       });
@@ -381,10 +418,13 @@ void main() {
   });
 }
 
-Iterable<Transaction> _swapRows(List<Transaction> transactions) =>
+Iterable<Transaction> _filteredRows(
+  List<Transaction> transactions, {
+  TransactionsFilter filter = TransactionsFilter.swap,
+}) =>
     TransactionsState(
       transactions: transactions,
-      filter: TransactionsFilter.swap,
+      filter: filter,
     ).filteredTransactionsByDay?.values.expand((items) => items) ??
     const [];
 
