@@ -1215,7 +1215,11 @@ void main() {
     );
     final signed = signWithVector(spend.encoded);
     final decoded = decodeBitcoinPsbt(signed);
-    final beforeRev = revisions.record(key)!.state.stamp.revision;
+    final before = revisions.record(key);
+    if (before == null) {
+      fail('Expected revision record before markNeedsSync test');
+    }
+    final beforeRev = before.state.stamp.revision;
 
     // Make finish(needsSync: true) fail on initialized_schema while allowing markNeedsSync's UPDATE.
     final db = sqlite3.open(revisionStorePath(dir.path));
