@@ -14,6 +14,7 @@ import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:clock/clock.dart';
 import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
 import 'package:exchange/exchange.dart';
@@ -178,8 +179,7 @@ List<Page<void>> buyPagesFor(
   required void Function(BuyFlowEvent event) onEvent,
   required DateTime Function() now,
 }) {
-  Page<void> page(LocalKey key, Widget child) =>
-      MaterialPage(key: key, child: child);
+  Page<void> page(LocalKey key, Widget child) => flowPage(key, child);
   Page<void> status(
     LocalKey key, {
     String Function(BuildContext)? headline,
@@ -317,8 +317,9 @@ List<Page<void>> buyPagesFor(
     ],
     BuyLoading() => [status(_entryKey, busy: true)],
     final BuyEntry entry => entryPages(entry),
-    BuyOrdering(:final open, :final request, :final order) => [
-      entryUnder(open, request),
+    // Creating the order keeps the entry on screen, then the review.
+    BuyOrdering(:final open, :final request, :final order) => stepPages(
+      [entryUnder(open, request)],
       switch (order) {
         OrderWriteRefused(:final refusal) => status(
           _orderKey,
@@ -356,9 +357,9 @@ List<Page<void>> buyPagesFor(
         OrderCommitted() ||
         OrderSessionEnded() ||
         OrderAmountRefused() ||
-        OrderLeft() => status(_orderKey, busy: true),
+        OrderLeft() => null,
       },
-    ],
+    ),
     BuyReview(:final open, :final request, :final quote, :final notice) => [
       entryUnder(open, request),
       review(open, request, quote, notice: notice),

@@ -10,6 +10,7 @@ import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter/services.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,6 +73,24 @@ WithdrawConfirming _confirming(WithdrawConfirmState confirm) {
 }
 
 void main() {
+  test('creating the order keeps the recipient step, held busy', () {
+    final creating = applyWithdraw(withdrawRecipientState, [
+      WithdrawRecipientPicked(withdrawBankRecipient),
+    ]);
+    expect(creating, isA<WithdrawOrdering>());
+    final pages = withdrawPagesFor(
+      creating,
+      brandAsset: 'assets/none.png',
+      onEvent: (_) {},
+      openOrder: (_) {},
+    );
+    expect(pages.last.key, const ValueKey('withdraw-recipient'));
+    expect(switch (pages.last) {
+      MaterialPage<void>(child: FlowBusy(:final busy)) => busy,
+      _ => false,
+    }, isTrue);
+  });
+
   testWidgets('the amount page sends the typed text and Continue', (
     tester,
   ) async {

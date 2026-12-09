@@ -21,6 +21,7 @@ import 'package:bull_exchange/src/sell/ui/screens/sell_payout_page.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullDetailsTableItem, BullSuccessScreen;
 import 'package:clock/clock.dart';
@@ -186,8 +187,7 @@ List<Page<void>> sellPagesFor(
     SellSessionEnded() ||
     SellClosed() => const SpendOptionsNone(),
   };
-  Page<void> page(LocalKey key, Widget child) =>
-      MaterialPage(key: key, child: child);
+  Page<void> page(LocalKey key, Widget child) => flowPage(key, child);
   Page<void> status(
     LocalKey key, {
     String Function(BuildContext)? headline,
@@ -336,9 +336,9 @@ List<Page<void>> sellPagesFor(
         ),
       ),
     ],
-    SellOrdering(:final open, :final request, :final order, :final spend) => [
-      ...orderBase(open, request),
-      switch (order) {
+    // Creating the order keeps the page that asked for it, then the review.
+    SellOrdering(:final open, :final request, :final order, :final spend) =>
+      stepPages(orderBase(open, request), switch (order) {
         OrderQuoted(:final quoted, :final status) => page(
           _orderKey,
           Builder(
@@ -443,9 +443,8 @@ List<Page<void>> sellPagesFor(
         OrderCommitted() ||
         OrderSessionEnded() ||
         OrderAmountRefused() ||
-        OrderLeft() => status(_orderKey, busy: true),
-      },
-    ],
+        OrderLeft() => null,
+      }),
     SellPaying(:final payin) => [
       switch (payin) {
         PayinRefusedByExchange(:final order, :final txid) => status(

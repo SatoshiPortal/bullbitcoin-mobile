@@ -7,6 +7,7 @@ import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10
 import 'package:bull_exchange/src/recipients/public/recipient_pick_screen.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow_bloc.dart';
@@ -131,8 +132,7 @@ List<Page<void>> withdrawPagesFor(
   required void Function(WithdrawFlowEvent event) onEvent,
   required void Function(Order order) openOrder,
 }) {
-  Page<void> page(LocalKey key, Widget child) =>
-      MaterialPage(key: key, child: child);
+  Page<void> page(LocalKey key, Widget child) => flowPage(key, child);
   Page<void> status(
     LocalKey key,
     String Function(BuildContext) title, {
@@ -244,8 +244,9 @@ List<Page<void>> withdrawPagesFor(
         ),
       ),
     ],
-    WithdrawOrdering(:final open, :final amount, :final order) => [
-      ...pickPages(open, amount),
+    // Creating the order keeps the page that asked for it, then the review.
+    WithdrawOrdering(:final open, :final amount, :final order) => stepPages(
+      pickPages(open, amount),
       switch (order) {
         OrderWriteRefused(:final refusal) => status(
           _orderingKey,
@@ -282,9 +283,9 @@ List<Page<void>> withdrawPagesFor(
         OrderCommitted() ||
         OrderSessionEnded() ||
         OrderAmountRefused() ||
-        OrderLeft() => status(_orderingKey, title, busy: true),
+        OrderLeft() => null,
       },
-    ],
+    ),
     WithdrawReview(:final recipient, :final order) => [
       page(
         _reviewKey,
