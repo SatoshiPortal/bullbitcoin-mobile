@@ -7,7 +7,6 @@ import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 
 import 'package:bull_ui/bull_ui.dart' show BullThemeX;
-import 'package:bull_ui/app_theme.dart' show AppTheme, AppThemeType;
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinSenderSession;
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/domain/transaction_failure.dart';
@@ -393,13 +392,10 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                                       kToolbarHeight) +
                                   _progressBarHeight,
                             ),
-                            child: Theme(
-                              data: AppTheme.themeData(AppThemeType.dark),
-                              child: BullTopBar(
-                                title: title,
-                                onAction: closeScreen,
-                                fullSizeAction: true,
-                              ),
+                            child: BullTopBar(
+                              title: title,
+                              onAction: closeScreen,
+                              fullSizeAction: true,
                             ),
                           ),
                           phase: animation.phase,

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
 import '../../generated/l10n/bull_ui_localizations_en.dart';
+import '../theme/app_theme.dart' show AppTheme, AppThemeType;
 import '../theme/bull_shapes.dart';
 import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
@@ -37,7 +38,8 @@ class BullPaymentTransition extends StatefulWidget {
   final String status;
 
   /// An optional full-width page header using the resolved [title]. It moves
-  /// the network badge into its own row above the scene.
+  /// the network badge into its own row above the scene. The returned header
+  /// is rendered under the dark scene theme and owns its dismissal action.
   final PreferredSizeWidget Function(BuildContext context, String title)?
   headerBuilder;
 
@@ -73,7 +75,10 @@ class BullPaymentTransition extends StatefulWidget {
     this.onBackdropTap,
     this.onBack,
     required this.onDone,
-  });
+  }) : assert(
+         headerBuilder == null || onBack == null,
+         'A page header replaces the default onBack control',
+       );
 
   @override
   State<BullPaymentTransition> createState() => _BullPaymentTransitionState();
@@ -202,6 +207,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     final hasFallback = fallbackLabel.isNotEmpty;
     final accent = hasFallback ? palette.broadcast : null;
     return Container(
+      // At 360 dp, the fallback needs 132.42 dp of text plus 30 dp of chrome.
       constraints: BoxConstraints(maxWidth: width * (hasFallback ? .46 : .42)),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -468,7 +474,10 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                     children: [
                       SizedBox(
                         height: header.preferredSize.height,
-                        child: header,
+                        child: Theme(
+                          data: AppTheme.themeData(AppThemeType.dark),
+                          child: header,
+                        ),
                       ),
                       Expanded(child: scene),
                     ],
