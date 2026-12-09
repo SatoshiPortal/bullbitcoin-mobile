@@ -42,17 +42,20 @@ is how the manifest surfaced the unused legacy `walletDetailRoute` in
 | `title` | Frame caption, sentence case. |
 | `kind` | `route` (has `builder`/`pageBuilder`), `redirect_only` (redirect only), `shell`. |
 | `name` | The resolved `name:` argument, `null` when the constructor declares none (Ark host routes) or for shells. |
-| `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`. |
-| `source` | `file:line` of the constructor. Informational: matching uses `name`/`path` (routes) or file and order (shells), so a shifted line does not fail the check. |
+| `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`; the prefix above the segment must itself be a path the table mounts, so a nested route cannot be recorded under an invented parent. |
+| `source` | `file:line` of the constructor. Informational for routes: matching uses `name`, `path` and `kind`, so a shifted line does not fail the check. Shells are matched by file and by their ordinal among the shells of that file. |
 | `status` | `covered` (a self-contained screen), `placeholder` (redirect-first, conditionally mounted, or a flow shell), `excluded` (cannot be presented; a `note` is then required). |
 | `note` | Why an entry is a placeholder or excluded, or what a shell hosts. |
 
 Entries are ordered by `flow` (in the order above), then by `path`. The check
 enforces it.
 
-Shells declare no `name` and no `path`; their `note` says what they host. They
-are matched by file and order of appearance within that file, because a
-`ShellRoute` has no other identity.
+Shells declare no `name` and no `path`; their `note` says what they host.
+A `ShellRoute` has no other identity than its file and its position, so shells
+are matched by file and by their ordinal among the shells of that file, in
+source order. Adding or removing a shell in the middle of a file therefore
+means adding or removing its record at the same position of the shell flow; the
+check reports the first position that no longer lines up.
 
 ## Adding a route
 
@@ -66,8 +69,11 @@ are matched by file and order of appearance within that file, because a
    agree in both directions.
 
 The check also fails when a manifest record no longer has a constructor, when
-an `id` is duplicated, when a flow/kind/status is unknown, when an `excluded`
-entry has no `note`, and when the file is not ordered by flow then path.
+its `kind` disagrees with the constructor (a route that lost its builder, say),
+when two records describe the same routing-table entry, when a nested route is
+recorded under a parent the table does not mount, when an `id` is duplicated,
+when a flow/kind/status is unknown, when an `excluded` entry has no `note`, and
+when the file is not ordered by flow then path.
 
 To watch it fail: delete any entry and run the check (it reports the route
 without a record), or add a fabricated record (it reports a record without a
@@ -82,6 +88,14 @@ route), then restore the file.
   constructors spelled `GoRoute(...)`/`ShellRoute(...)`.
 - The manifest lists constructors, not runtime reachability: a constructor that
   is declared but never mounted is still a record (with its own `source`).
+- A nested route is checked by suffix plus the prefixes the table mounts; the
+  scan does not rebuild the mount chain, so a chain of relative segments is
+  accepted on its suffixes alone. A parent that no constructor declares is
+  still rejected.
+- `name` and `path` are resolved through literals, constants, static members,
+  `const` iterables and enum fields filled by a positional `this.x` constructor
+  parameter. An argument that is a function parameter, a local variable or an
+  enum field the constructor fills another way is an error, not a guess.
 
 ## What is intentionally excluded
 

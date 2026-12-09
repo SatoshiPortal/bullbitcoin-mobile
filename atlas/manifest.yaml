@@ -530,7 +530,7 @@ entries:
     kind: 'route'
     name: 'quickActions'
     path: '/settings/quick-actions'
-    source: 'lib/router.dart:251'
+    source: 'lib/router.dart:289'
     status: 'covered'
   - id: 'settings-search'
     flow: 'settings'
@@ -1140,6 +1140,6 @@ entries:
     kind: 'shell'
     name: null
     path: null
-    source: 'lib/router.dart:439'
+    source: 'lib/router.dart:481'
     status: 'placeholder'
     note: 'Hosts the wallet home and exchange dashboard tabs, the shared app bar and the back-to-home pop.'
