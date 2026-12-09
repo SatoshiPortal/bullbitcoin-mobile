@@ -156,11 +156,9 @@ abstract class TransactionsState with _$TransactionsState {
           return false;
         }
 
-        // A chain swap is already deduped to a single row upstream (its lockup
-        // leg). An internal chain swap (receiveWalletId set) moves funds between
-        // the user's own wallets, so it belongs under Transfer only — not Send
-        // or Receive. An external chain swap (receiveWalletId == null) leaves the
-        // wallet, so it counts as a Send.
+        // Swap includes both chain and Lightning swaps. Internal chain swaps
+        // are deduped upstream and move funds between the user's own wallets,
+        // so only they are excluded from Send and Receive among swaps.
         final isInternalChainSwap =
             tx.isChainSwap &&
             (tx.swap?.isChainSwapInternal == true ||
