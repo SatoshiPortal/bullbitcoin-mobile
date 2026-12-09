@@ -17,6 +17,42 @@ Future<void> pumpStoryboard(WidgetTester tester, Widget storyboard) async {
 }
 
 void main() {
+  group('auto replay', () {
+    Future<List<Key>> keysBuilt(
+      WidgetTester tester, {
+      required bool auto,
+      bool reduced = false,
+    }) async {
+      final keys = <Key>[];
+      await tester.pumpWidget(
+        AnimationLoop(
+          knobs: (auto: auto, period: 2, reduced: reduced, replay: 0),
+          builder: (key) {
+            if (!keys.contains(key)) keys.add(key);
+            return SizedBox(key: key);
+          },
+        ),
+      );
+      for (var i = 0; i < 9; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await tester.pumpWidget(const SizedBox());
+      return keys;
+    }
+
+    testWidgets('restarts the animation every loop', (tester) async {
+      expect(await keysBuilt(tester, auto: true), hasLength(3));
+    });
+
+    testWidgets('plays once when off', (tester) async {
+      expect(await keysBuilt(tester, auto: false), hasLength(1));
+    });
+
+    testWidgets('holds the still pose under reduced motion', (tester) async {
+      expect(await keysBuilt(tester, auto: true, reduced: true), hasLength(1));
+    });
+  });
+
   group('storyboards', () {
     for (final network in BullPaymentNetwork.values) {
       testWidgets('payment storyboard of ${network.name}', (tester) async {

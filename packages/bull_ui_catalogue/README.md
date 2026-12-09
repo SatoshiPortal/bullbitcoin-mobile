@@ -27,8 +27,10 @@ acceptable here in dev-only code, keeping `bull_ui` itself literal-free.
 RecoverBull). Each family has three use cases that share the same state knobs
 (network, phase, steps, failure, direction, flow, pose...):
 
-- **Live**: the real widget playing from its start. Change `replay` to restart
-  it; `reduced motion` shows the still pose.
+- **Live**: the real widget playing from its start. `auto replay`, on by
+  default, starts it again every loop (`loop every`, or for the vault its
+  timeline plus `pause between loops`). Change `replay` to restart it by hand;
+  `reduced motion` shows the still pose.
 - **Frame**: one frozen instant. Move the time slider to scrub.
 - **Storyboard**: a scrollable grid of frozen key frames with their time and
   step. The vault storyboard lists the instants of the chosen flow and failure,
