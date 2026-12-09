@@ -113,7 +113,7 @@ class Bull {
         return Err(failure);
     }
     const reportingDsn =
-        'https://b6a8d5134da043eda72f231891c6e51a@cc.bullbitcoin.com/1';
+        'https://178023ff05d24ffbaec9f12353793f42@cc.bullbitcoin.com/2';
     await Report.init(dsn: reportingDsn, wizardConsent: consent);
     await initFlutterRustBridgeDependencies();
 
