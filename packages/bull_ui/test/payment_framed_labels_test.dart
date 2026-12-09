@@ -2,9 +2,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/payments/payment_scenes.dart'
+import 'package:bull_ui/src/animations/payment_scenes.dart'
     show PaymentSceneText, PaymentScenes;
-import 'package:bull_ui/src/payments/payment_node_layout.dart'
+import 'package:bull_ui/src/animations/payment_node_layout.dart'
     show layoutBitcoin, paymentColumnX;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

@@ -4,12 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/bull_typography.dart';
-import '../theme/payment_animation_palette.dart';
-import 'payment_scenes.dart';
-import 'recoverbull_vault_timeline.dart';
+import '../../theme/bull_typography.dart';
+import '../../theme/payment_animation_palette.dart';
+import '../payment_scenes.dart';
+import 'vault_timeline.dart';
 
-export 'recoverbull_vault_timeline.dart'
+export 'vault_timeline.dart'
     show BullVaultFailure, BullVaultFlow, BullVaultProgress;
 
 /// The RecoverBull vault story: what is encrypted, what travels where.
