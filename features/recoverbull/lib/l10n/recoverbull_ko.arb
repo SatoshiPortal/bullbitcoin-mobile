@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Fetching 볼트 이름 *",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "백업 보안",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "암호화 만들기 볼트",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "지금은 Tor가 연결하지 못했습니다. 다시 시도해 주세요.",
   "recoverbullDecryptVault": "암호 해독",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault는 성공적으로 만들었습니다",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "제품정보",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "대상 키 서버에 연결 실패. 나중에 다시 시도하십시오!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Fetch 볼트 이름 *",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "자주 묻는 질문",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,36 @@
   "recoverbullDiscardPendingBackup": "취소하고 다시 시작",
   "recoverbullRecoveryIncompleteTitle": "지갑이 아직 생성되지 않았습니다",
   "recoverbullRecoveryIncompleteDescription": "백업을 가져왔지만 지갑을 생성하지 못했습니다. 복구를 마치려면 다시 시도하세요.",
-  "recoverbullServerStep": "서버"
+  "recoverbullServerStep": "서버",
+  "recoverbullStepVaultKey": "Vault 키",
+  "recoverbullStepEncryptedVault": "암호화된 Vault",
+  "recoverbullStepVaultSaved": "Vault 저장됨",
+  "recoverbullStepEncryptionKey": "암호화 키",
+  "recoverbullStepVaultKeyEncrypted": "Vault 키 암호화됨",
+  "recoverbullStepVaultKeySaved": "Vault 키 저장됨",
+  "recoverbullStepVaultKeyFetched": "Vault 키 가져옴",
+  "recoverbullStepVaultKeyDecrypted": "Vault 키 복호화됨",
+  "recoverbullStepVaultFetched": "Vault 가져옴",
+  "recoverbullStepVaultDecrypted": "Vault 복호화됨",
+  "recoverbullStepWalletRecovered": "지갑 복구됨",
+  "recoverbullStepBackupVerified": "백업 확인됨",
+  "recoverbullStepSavingVault": "Vault 저장 중",
+  "recoverbullStepSavingVaultKey": "Vault 키 저장 중",
+  "recoverbullStepFetchingVaultKey": "Vault 키 가져오는 중",
+  "recoverbullStepFetchingVault": "Vault 가져오는 중",
+  "recoverbullStepRecoveringWallet": "지갑 복구 중",
+  "recoverbullStepVerifying": "확인 중",
+  "recoverbullStepVaultKeyDescription": "복구 문구에서 Vault 키가 생성됩니다.",
+  "recoverbullStepEncryptedVaultDescription": "Vault 키가 복구 문구를 암호화합니다. 이것이 암호화된 Vault입니다.",
+  "recoverbullStepVaultSavedDescription": "암호화된 Vault가 저장 위치에 저장됩니다.",
+  "recoverbullStepEncryptionKeyDescription": "비밀번호에서 암호화 키가 생성됩니다.",
+  "recoverbullStepVaultKeyEncryptedDescription": "암호화 키가 Vault 키를 암호화합니다. 이 키는 저장되지 않습니다.",
+  "recoverbullStepVaultKeySavedDescription": "암호화된 Vault 키가 RecoverBull 키 서버에 저장됩니다.",
+  "recoverbullStepVaultKeyFetchedDescription": "암호화된 Vault 키가 RecoverBull 키 서버에서 돌아옵니다.",
+  "recoverbullStepVaultKeyDecryptedDescription": "암호화 키가 Vault 키를 복호화합니다.",
+  "recoverbullStepVaultFetchedDescription": "암호화된 Vault가 저장 위치에서 돌아옵니다.",
+  "recoverbullStepVaultDecryptedDescription": "Vault 키가 Vault를 복호화합니다: 바로 복구 문구입니다.",
+  "recoverbullStepWalletRecoveredDescription": "복구 문구로 지갑이 복원됩니다.",
+  "recoverbullStepBackupVerifiedDescription": "이 복구 문구가 내 지갑의 것인지 확인합니다. 아무것도 가져오지 않습니다.",
+  "recoverbullTitle": "RecoverBull"
 }

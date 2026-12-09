@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "دانلود فیلم Fetching Vault کلید کلیدی",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "پشتیبان گیری خود را امن کنید",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "ایجاد رمزگذاری Vault Vault",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Tor در حال حاضر نتوانست متصل شود. دوباره تلاش کنید.",
   "recoverbullDecryptVault": "آرشیوهای برچسب: Decrypt",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault موفق شد",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "تایید",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "شکست برای اتصال به سرور کلید هدف لطفا دوباره امتحان کنید!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Fetch Vault کلید کلیدی",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "زمان خود را در نظر بگیرید",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,36 @@
   "recoverbullDiscardPendingBackup": "کنار گذاشتن و شروع دوباره",
   "recoverbullRecoveryIncompleteTitle": "کیف‌پول‌ها هنوز ساخته نشده‌اند",
   "recoverbullRecoveryIncompleteDescription": "پشتیبان شما وارد شد، اما کیف‌پول‌های آن ساخته نشد. برای تکمیل بازیابی دوباره تلاش کنید.",
-  "recoverbullServerStep": "سرور"
+  "recoverbullServerStep": "سرور",
+  "recoverbullStepVaultKey": "کلید خزانه",
+  "recoverbullStepEncryptedVault": "خزانه رمزگذاری‌شده",
+  "recoverbullStepVaultSaved": "خزانه ذخیره شد",
+  "recoverbullStepEncryptionKey": "کلید رمزگذاری",
+  "recoverbullStepVaultKeyEncrypted": "کلید خزانه رمزگذاری شد",
+  "recoverbullStepVaultKeySaved": "کلید خزانه ذخیره شد",
+  "recoverbullStepVaultKeyFetched": "کلید خزانه دریافت شد",
+  "recoverbullStepVaultKeyDecrypted": "رمز کلید خزانه گشوده شد",
+  "recoverbullStepVaultFetched": "خزانه دریافت شد",
+  "recoverbullStepVaultDecrypted": "رمز خزانه گشوده شد",
+  "recoverbullStepWalletRecovered": "کیف پول بازیابی شد",
+  "recoverbullStepBackupVerified": "پشتیبان تأیید شد",
+  "recoverbullStepSavingVault": "در حال ذخیره خزانه",
+  "recoverbullStepSavingVaultKey": "در حال ذخیره کلید خزانه",
+  "recoverbullStepFetchingVaultKey": "در حال دریافت کلید خزانه",
+  "recoverbullStepFetchingVault": "در حال دریافت خزانه",
+  "recoverbullStepRecoveringWallet": "در حال بازیابی کیف پول",
+  "recoverbullStepVerifying": "در حال تأیید",
+  "recoverbullStepVaultKeyDescription": "کلید خزانه از عبارت بازیابی شما ساخته می‌شود.",
+  "recoverbullStepEncryptedVaultDescription": "کلید خزانه عبارت بازیابی شما را رمزگذاری می‌کند. این خزانه رمزگذاری‌شده شماست.",
+  "recoverbullStepVaultSavedDescription": "خزانه رمزگذاری‌شده شما در محل ذخیره‌سازی شما ذخیره می‌شود.",
+  "recoverbullStepEncryptionKeyDescription": "کلید رمزگذاری از رمز عبور شما ساخته می‌شود.",
+  "recoverbullStepVaultKeyEncryptedDescription": "کلید رمزگذاری، کلید خزانه شما را رمزگذاری می‌کند. این کلید هرگز ذخیره نمی‌شود.",
+  "recoverbullStepVaultKeySavedDescription": "کلید خزانه رمزگذاری‌شده شما روی سرور کلید RecoverBull ذخیره می‌شود.",
+  "recoverbullStepVaultKeyFetchedDescription": "کلید خزانه رمزگذاری‌شده شما از سرور کلید RecoverBull برمی‌گردد.",
+  "recoverbullStepVaultKeyDecryptedDescription": "کلید رمزگذاری، رمز کلید خزانه شما را می‌گشاید.",
+  "recoverbullStepVaultFetchedDescription": "خزانه رمزگذاری‌شده شما از محل ذخیره‌سازی شما برمی‌گردد.",
+  "recoverbullStepVaultDecryptedDescription": "کلید خزانه، رمز خزانه شما را می‌گشاید: عبارت بازیابی شما.",
+  "recoverbullStepWalletRecoveredDescription": "کیف پول شما از عبارت بازیابی شما بازیابی می‌شود.",
+  "recoverbullStepBackupVerifiedDescription": "بررسی می‌شود که این عبارت بازیابی متعلق به کیف پول شماست. چیزی وارد نمی‌شود.",
+  "recoverbullTitle": "RecoverBull"
 }

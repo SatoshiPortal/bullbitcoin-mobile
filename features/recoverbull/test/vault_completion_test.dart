@@ -33,6 +33,7 @@ import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/ui/pages/vault_provider_selection_page.dart';
 import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
@@ -201,6 +202,7 @@ void main() {
           null,
         ),
       );
+      var testRuns = 0;
       final sealing = SealingPassword('public test password');
       final sessions = _Sessions(server);
       final session = ManageVaultSessionUsecase(
@@ -238,7 +240,7 @@ void main() {
             presentation: presentation,
             page: VaultProviderSelectionPage(password: sealing),
             copiedMessage: 'Copied',
-            onTestVault: () {},
+            onTestVault: () => testRuns++,
             onFinished: () {},
           ),
         ),
@@ -255,6 +257,13 @@ void main() {
         // Wait for the real flow result, not a fabricated cubit state.
         await cubit.stream.firstWhere((state) => !state.busy);
       });
+      if (result is Err<bool, FileSystemFailure>) {
+        // A real failure is shown on the animation once it reaches that step;
+        // "Got it" brings the page back with the pending save.
+        await _pumpUntilFound(tester, find.text('Got it'));
+        expect(find.text('Failed'), findsOneWidget);
+        await tester.tap(find.text('Got it'));
+      }
       await tester.pumpAndSettle();
       expect(find.text('Custom location'), findsNothing);
       expect(find.text('Retry saving backup'), findsOneWidget);
@@ -290,6 +299,23 @@ void main() {
         await tester.tap(find.text('Retry saving backup'));
         await completed;
       });
+      // The animation resumes at the storage write and only its terminal pose
+      // offers the test.
+      await tester.pump();
+      expect(
+        tester
+            .widget<BullRecoverBullVault>(find.byType(BullRecoverBullVault))
+            .resume,
+        isTrue,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Test Recovery'), findsNothing);
+      await _pumpUntilFound(tester, find.text('Test Recovery'));
+      expect(find.text('Encrypted Vault created!'), findsOneWidget);
+      expect(testRuns, 0);
+      await tester.ensureVisible(find.text('Test Recovery'));
+      await tester.tap(find.text('Test Recovery'));
+      expect(testRuns, 1);
       await tester.pumpAndSettle();
       expect(cubit.state.hasPendingProviderSave, isFalse);
       expect(cubit.state.completion, isNotNull);
@@ -550,4 +576,12 @@ final class _Sessions implements KeyServerSessionRepository {
     opens++;
     return Ok(this.server);
   }
+}
+
+/// Plays the vault animation frame by frame until [finder] shows.
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 80 && finder.evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  expect(finder, findsOneWidget);
 }

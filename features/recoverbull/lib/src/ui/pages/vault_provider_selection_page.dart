@@ -17,6 +17,7 @@ import '../../presentation/vault_flow_cubit.dart';
 import '../../presentation/vault_selection_machine.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
+import '../widgets/vault_animation.dart';
 import 'vault_completed_pages.dart';
 import 'vault_selected_page.dart';
 
@@ -64,6 +65,17 @@ class _VaultProviderSelectionPageState
   /// Set while this page creates the vault, so a key-server probe started
   /// elsewhere is not shown as vault creation.
   bool _creating = false;
+
+  /// Set while the creation animation covers the page, until it has led on.
+  bool _animating = false;
+
+  /// The vault is already sealed and on the key server: only the write to the
+  /// storage is retried.
+  bool _resume = false;
+  BullVaultProgress _progress = BullVaultProgress.working;
+  BullVaultFailure? _failure;
+  VaultCaption? _outcome;
+  List<Widget> _actions = const [];
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -106,18 +118,13 @@ class _VaultProviderSelectionPageState
       setState(() => _provider = provider);
       final password = widget.password?.value;
       if (password == null) return;
-      setState(() => _creating = true);
-      await cubit.create(
-        provider,
-        password,
-        passphraseWarningAccepted: widget.passphraseWarningAccepted,
+      await _animateCreation(
+        () => cubit.create(
+          provider,
+          password,
+          passphraseWarningAccepted: widget.passphraseWarningAccepted,
+        ),
       );
-      // Once sealed, a retry saves the same vault and needs no password.
-      if (cubit.state.hasPendingProviderSave ||
-          cubit.state.completion != null) {
-        widget.password?.forget();
-      }
-      if (mounted) setState(() => _creating = false);
       return;
     }
     final attempt = ++_attempt;
@@ -193,57 +200,113 @@ class _VaultProviderSelectionPageState
     });
   }
 
-  void _onState(BuildContext context, VaultFlowState state) {
-    if (ModalRoute.of(context)?.isCurrent != true) return;
+  /// Plays the creation animation over [work], which creates the vault or,
+  /// with [resume], saves a pending one again.
+  Future<void> _animateCreation(
+    Future<void> Function() work, {
+    bool resume = false,
+  }) async {
+    final cubit = context.read<VaultFlowCubit>();
+    setState(() {
+      _creating = true;
+      _animating = true;
+      _resume = resume;
+      _progress = BullVaultProgress.working;
+      _failure = null;
+      _outcome = null;
+      _actions = const [];
+    });
+    await work();
+    // Once sealed, a retry saves the same vault and needs no password.
+    if (cubit.state.hasPendingProviderSave || cubit.state.completion != null) {
+      widget.password?.forget();
+    }
+    if (!mounted) return;
+    _settleCreation(cubit.state);
+    setState(() => _creating = false);
+  }
+
+  /// Lets the animation reach what the creation ended with.
+  void _settleCreation(VaultFlowState state) {
+    final cubit = context.read<VaultFlowCubit>();
+    final scope = RecoverBullFlowScope.of(context);
+    final loc = context.loc;
+    final completion = state.completion;
     final failure = state.failure;
-    if (failure != null) {
-      // Closing the file picker is a choice, not an error.
-      if (failure is! VaultCancelledFailure) {
-        BullSnackBar.show(context, message: failure.toTranslated(context));
-      }
-      context.read<VaultFlowCubit>().clearFailure();
-      return;
-    }
-    final flow = RecoverBullFlowScope.of(context).flow;
-    if (flow == RecoverBullFlow.secureVault) {
-      final completion = state.completion;
-      if (completion == null) return;
-      BullSnackBar.show(
-        context,
-        message: context.loc.recoverbullVaultCreatedSuccess,
-      );
-      unawaited(
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => VaultCreatedPage(completion: completion),
+    if (completion != null && failure == null) {
+      // The animation ends on the created vault and leads to its test.
+      setState(() {
+        _progress = BullVaultProgress.done;
+        _outcome = (
+          title: loc.recoverbullEncryptedVaultCreated,
+          description: loc.recoverbullTestBackupDescription,
+        );
+        _actions = [
+          ...vaultCompletionNotices(context, completion),
+          const Gap(16),
+          BullButton.secondary(
+            label: loc.recoverbullTestRecovery,
+            onPressed: scope.onTestVault,
           ),
-        ),
-      );
+        ];
+      });
       return;
     }
+    // Closing the file picker is a choice, not an error: back on the page, the
+    // pending save offers its retry.
+    if (failure == null || failure is VaultCancelledFailure) {
+      cubit.clearFailure();
+      setState(() => _animating = false);
+      return;
+    }
+    cubit.clearFailure();
+    setState(() {
+      _failure = vaultAnimationFailure(
+        failure,
+        storage: state.hasPendingProviderSave,
+      );
+      _outcome = (
+        title: loc.recoverbullFailed,
+        description: failure.toTranslated(context),
+      );
+      _actions = [
+        BullButton.secondary(
+          label: loc.recoverbullGotIt,
+          onPressed: () => setState(() => _animating = false),
+        ),
+      ];
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final flow = RecoverBullFlowScope.of(context).flow;
+    if (_animating) {
+      final text = vaultAnimationText(context, BullVaultFlow.create);
+      return VaultAnimationScaffold(
+        child: ScreenAwakeScope(
+          enabled: _creating,
+          child: BullRecoverBullVault(
+            flow: BullVaultFlow.create,
+            progress: _progress,
+            failure: _failure,
+            steps: text.steps,
+            captions: text.captions,
+            outcome: _outcome,
+            actions: _actions,
+            resume: _resume,
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: RecoverBullAppBar(
         title: context.loc.recoverbullSelectVaultProvider,
       ),
-      body: BlocConsumer<VaultFlowCubit, VaultFlowState>(
-        listenWhen: (previous, current) =>
-            (current.failure != null && previous.failure != current.failure) ||
-            (current.vault != null && previous.vault != current.vault) ||
-            (current.completion != null &&
-                previous.completion != current.completion),
-        listener: (context, state) {
-          if (flow == RecoverBullFlow.secureVault) _onState(context, state);
-        },
+      body: BlocBuilder<VaultFlowCubit, VaultFlowState>(
         builder: (context, state) {
-          final creating =
-              flow == RecoverBullFlow.secureVault && _creating && state.busy;
           return ScreenAwakeScope(
-            enabled: creating,
+            enabled: flow == RecoverBullFlow.secureVault && _creating,
             child: Column(
               children: [
                 BullFadingLinearProgress(
@@ -252,14 +315,7 @@ class _VaultProviderSelectionPageState
                   foregroundColor: context.bull.primary,
                   height: 2,
                 ),
-                if (creating)
-                  Center(
-                    child: RecoverBullProgress(
-                      title: context.loc.recoverbullCreatingVault,
-                      description: context.loc.recoverbullConnectingTor,
-                    ),
-                  )
-                else if (state.hasPendingProviderSave)
+                if (state.hasPendingProviderSave)
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -275,9 +331,12 @@ class _VaultProviderSelectionPageState
                           label: context.loc.recoverbullRetryProviderSave,
                           onPressed: (state.busy)
                               ? null
-                              : () => context
-                                    .read<VaultFlowCubit>()
-                                    .retryProviderSave(_provider),
+                              : () => _animateCreation(
+                                  () => context
+                                      .read<VaultFlowCubit>()
+                                      .retryProviderSave(_provider),
+                                  resume: true,
+                                ),
                         ),
                       ],
                     ),

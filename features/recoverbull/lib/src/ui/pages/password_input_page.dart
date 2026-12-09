@@ -146,17 +146,28 @@ class _PasswordInputPageState extends State<PasswordInputPage>
       );
       return;
     }
+    final keyReady = ValueNotifier(false);
+    final withVaultKey = _inputType == InputType.vaultKey;
     final outcome = startVaultKeyFetch(
       context,
       input: _inputController.text,
       inputType: _inputType,
+      keyReady: keyReady,
     );
     _inputController.clear();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => FetchVaultKeyPage(outcome: outcome),
+        builder: (_) => FetchVaultKeyPage(
+          outcome: outcome,
+          keyReady: keyReady,
+          withVaultKey: withVaultKey,
+        ),
       ),
     );
+    // The fetch may still signal after the page is gone: release the notifier
+    // once it has answered. Its errors are reported by the page.
+    await outcome.then<void>((_) {}, onError: (Object _) {});
+    keyReady.dispose();
   }
 
   @override

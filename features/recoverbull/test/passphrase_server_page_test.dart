@@ -319,13 +319,14 @@ final class _Sessions extends Fake implements KeyServerSessionRepository {
 }
 
 /// Alternates real time and frames until [done]: the fetch finishes on the
-/// real event loop, then hands its outcome to the progress page.
+/// real event loop, then the vault animation plays on frame time (about ten
+/// seconds) before it hands its outcome on.
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 200 && !done(); i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
   }
   expect(done(), isTrue);
 }
