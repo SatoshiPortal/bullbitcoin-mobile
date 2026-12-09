@@ -217,7 +217,6 @@ final class OverviewHomeController
     if (_closed) return Future.value();
     final generation = ++_refreshGeneration;
     _swapsReadVersion++;
-    _backupReadVersion++;
     _isRefreshing = true;
     _publish();
     unawaited(_checkSwapServer());
