@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import '../../tools/atlas/atlas_manifest.dart';
 import '../../tools/atlas/route_table.dart';
@@ -122,6 +125,81 @@ void main() {
       );
 
       expect(problems, isEmpty);
+    });
+  });
+
+  group('the resolver', () {
+    /// Scans a throwaway tree: `lib/routes.dart` holds [source].
+    List<AtlasRouteEntry> scan(String source) {
+      final directory = Directory.systemTemp.createTempSync('atlas_scan');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      File(p.join(directory.path, 'lib', 'routes.dart'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(source);
+      return scanRouteTable(rootDirectory: directory.path);
+    }
+
+    test('refuses an argument that is a function parameter', () {
+      expect(
+        () => scan('''
+import 'package:go_router/go_router.dart';
+
+GoRoute build(String path) => GoRoute(path: path);
+'''),
+        throwsA(
+          isA<AtlasRouteException>().having(
+            (error) => error.message,
+            'message',
+            contains('is a function parameter in scope'),
+          ),
+        ),
+      );
+    });
+
+    test('refuses an argument that is a local variable', () {
+      expect(
+        () => scan('''
+import 'package:go_router/go_router.dart';
+
+GoRoute build() {
+  const path = '/local';
+  return GoRoute(path: path);
+}
+'''),
+        throwsA(
+          isA<AtlasRouteException>().having(
+            (error) => error.message,
+            'message',
+            contains('is a local variable in scope'),
+          ),
+        ),
+      );
+    });
+
+    test('reads an enum field through its constructor position', () {
+      // The field order differs from the constructor's on purpose: the
+      // resolver must follow the parameter list, not the field declarations.
+      final routes = scan('''
+import 'package:go_router/go_router.dart';
+
+enum Step {
+  first('/a', 'a');
+
+  final String name;
+  final String path;
+
+  const Step(this.path, this.name);
+}
+
+List<GoRoute> build() => [
+  for (final step in Step.values)
+    GoRoute(name: step.name, path: step.path),
+];
+''');
+
+      expect(routes, hasLength(1));
+      expect(routes.single.name, 'first');
+      expect(routes.single.path, '/a');
     });
   });
 }

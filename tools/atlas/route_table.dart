@@ -86,7 +86,13 @@ final class _Unit {
 }
 
 final class _EnumInfo {
-  _EnumInfo(this.name, this.file, this.constants, this.fields);
+  _EnumInfo(
+    this.name,
+    this.file,
+    this.constants,
+    this.fields,
+    this.argumentIndex,
+  );
   final String name;
   final String file;
 
@@ -95,6 +101,13 @@ final class _EnumInfo {
 
   /// Declared instance field names, in declaration order.
   final List<String> fields;
+
+  /// Field name -> position of the constructor parameter that fills it.
+  ///
+  /// Built from the enum's own constant constructor, so a field declared in a
+  /// different order from the constructor parameters is still read correctly
+  /// and a field the constructor does not fill is not read at all.
+  final Map<String, int> argumentIndex;
 }
 
 final class _EnumValue {
@@ -284,11 +297,10 @@ final class _Scanner {
     _registerType(name);
     final constants = <String, List<Expression>>{};
     for (final constant in declaration.body.constants) {
-      final arguments = <Expression>[
-        if (constant.arguments != null)
-          ...constant.arguments!.argumentList.arguments.whereType<Expression>(),
-      ];
-      constants[constant.name.lexeme] = arguments;
+      final argumentList = constant.arguments?.argumentList;
+      constants[constant.name.lexeme] = argumentList == null
+          ? const []
+          : argumentList.arguments.whereType<Expression>().toList();
     }
     final fields = <String>[];
     for (final member in declaration.body.members) {
@@ -298,8 +310,21 @@ final class _Scanner {
         }
       }
     }
+    final argumentIndex = <String, int>{};
+    for (final member in declaration.body.members) {
+      if (member is! ConstructorDeclaration) continue;
+      if (member.factoryKeyword != null) continue;
+      final parameters = member.parameters.parameters;
+      if (parameters.any((parameter) => parameter.isNamed)) break;
+      for (final (index, parameter) in parameters.indexed) {
+        if (parameter is FieldFormalParameter) {
+          argumentIndex[parameter.name.lexeme] = index;
+        }
+      }
+      break;
+    }
     final candidates = _enums[name] ??= [];
-    candidates.add(_EnumInfo(name, file, constants, fields));
+    candidates.add(_EnumInfo(name, file, constants, fields, argumentIndex));
   }
 
   // -------------------------------------------------------------------------
@@ -391,6 +416,15 @@ final class _Scanner {
     final bound = env[identifier.name];
     if (bound != null) return _force(bound.value, unit, context);
 
+    final shadowing = _shadowedLocal(identifier);
+    if (shadowing != null) {
+      throw AtlasRouteException(
+        '$context: ${identifier.name} is a $shadowing in scope, and the atlas '
+        'resolver reads sources without running them. Pass a literal or a '
+        'constant to the route constructor.',
+      );
+    }
+
     final enclosing = _enclosingClass(identifier);
     if (enclosing != null) {
       final constant = _classConstant(
@@ -431,9 +465,89 @@ final class _Scanner {
     }
     throw AtlasRouteException(
       '$context: cannot resolve identifier ${identifier.name} '
-      '(function parameter or unindexed constant?)',
+      '(unindexed constant?)',
     );
   }
+
+  /// Describes the parameter or local variable that shadows [identifier].
+  ///
+  /// The resolver reads sources without running them, so it cannot know the
+  /// value of a parameter or of a variable declared in an enclosing body.
+  /// Naming it keeps the resolver from falling back to an unrelated top-level
+  /// constant that happens to share the name.
+  String? _shadowedLocal(SimpleIdentifier identifier) {
+    final name = identifier.name;
+    AstNode child = identifier;
+    for (
+      AstNode? current = identifier.parent;
+      current != null;
+      current = current.parent
+    ) {
+      if (current is Block && _blockDeclaresBefore(current, name, child)) {
+        return 'local variable';
+      }
+      if (current is ForStatement &&
+          _forPartsDeclare(current.forLoopParts, name)) {
+        return 'loop variable';
+      }
+      if (current is CatchClause && _catchDeclares(current, name)) {
+        return 'catch parameter';
+      }
+      final parameters = switch (current) {
+        FunctionExpression(:final parameters) => parameters,
+        MethodDeclaration(:final parameters) => parameters,
+        ConstructorDeclaration(:final parameters) => parameters,
+        _ => null,
+      };
+      if (parameters != null && _parametersDeclare(parameters, name)) {
+        return 'function parameter';
+      }
+      child = current;
+    }
+    return null;
+  }
+
+  bool _blockDeclaresBefore(Block block, String name, AstNode reference) {
+    for (final statement in block.statements) {
+      if (identical(statement, reference)) return false;
+      if (statement is! VariableDeclarationStatement) continue;
+      for (final variable in statement.variables.variables) {
+        if (variable.name.lexeme == name) return true;
+      }
+    }
+    return false;
+  }
+
+  bool _forPartsDeclare(ForLoopParts parts, String name) {
+    if (parts is ForPartsWithDeclarations) {
+      return parts.variables.variables.any(
+        (variable) => variable.name.lexeme == name,
+      );
+    }
+    if (parts is ForEachPartsWithDeclaration) {
+      return parts.loopVariable.name.lexeme == name;
+    }
+    if (parts is ForEachPartsWithIdentifier) {
+      return parts.identifier.name == name;
+    }
+    return false;
+  }
+
+  bool _catchDeclares(CatchClause clause, String name) {
+    final exception = clause.exceptionParameter;
+    if (exception != null && exception.name.lexeme == name) return true;
+    final stackTrace = clause.stackTraceParameter;
+    return stackTrace != null && stackTrace.name.lexeme == name;
+  }
+
+  bool _parametersDeclare(FormalParameterList parameters, String name) {
+    for (final parameter in parameters.parameters) {
+      if (_parameterName(parameter) == name) return true;
+    }
+    return false;
+  }
+
+  String? _parameterName(FormalParameter parameter) => parameter.name?.lexeme;
 
   _Value _resolvePrefixed(
     PrefixedIdentifier expression,
@@ -565,10 +679,17 @@ final class _Scanner {
     String context,
   ) {
     if (member == 'name') return _StringValue(value.constant);
-    final index = value.info.fields.indexOf(member);
-    if (index < 0) {
+    if (!value.info.fields.contains(member)) {
       throw AtlasRouteException(
         '$context: ${value.info.name}.$member is not a declared field',
+      );
+    }
+    final index = value.info.argumentIndex[member];
+    if (index == null) {
+      throw AtlasRouteException(
+        '$context: ${value.info.name}.$member is not filled by a positional '
+        '`this.$member` constructor parameter, so the atlas resolver cannot '
+        'tell which constant argument holds it',
       );
     }
     final arguments = value.info.constants[value.constant] ?? const [];
@@ -868,12 +989,14 @@ final class _Scanner {
         ? null
         : loops.map(_loopDescription).join(' nested in ');
     for (final env in envs) {
-      final path = named['path'] == null
+      final pathExpression = named['path'];
+      final nameExpression = named['name'];
+      final path = pathExpression == null
           ? null
-          : _resolveString(named['path']!, env, unit, source);
-      final name = named['name'] == null
+          : _resolveString(pathExpression, env, unit, source);
+      final name = nameExpression == null
           ? null
-          : _resolveString(named['name']!, env, unit, source);
+          : _resolveString(nameExpression, env, unit, source);
       final hasBuilder =
           named.containsKey('builder') || named.containsKey('pageBuilder');
       final routeKind = kind == 'shell'
