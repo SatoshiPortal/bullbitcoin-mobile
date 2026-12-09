@@ -130,5 +130,6 @@
   "permissionsTitle": "Quyền",
   "settingsSearchPermissionsKeywords": "thông báo|tác vụ nền|pin|cảnh báo",
   "errorReportingConsentTitle": "Gửi báo cáo lỗi",
-  "errorReportingConsentDescription": "Gửi báo cáo lỗi và nhật ký chẩn đoán đã được ẩn danh để giúp khắc phục sự cố."
+  "errorReportingConsentDescription": "Gửi báo cáo lỗi và nhật ký chẩn đoán đã được ẩn danh để giúp khắc phục sự cố.",
+  "supportWhatsAppDefaultMessage": "Xin chào! Tôi cần trợ giúp về Bitcoin Jungle Wallet"
 }

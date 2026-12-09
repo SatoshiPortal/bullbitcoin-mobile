@@ -699,5 +699,9 @@
   "errorReportingConsentTitle": "Send error reports",
   "@errorReportingConsentTitle": {},
   "errorReportingConsentDescription": "Send anonymized error reports and diagnostic logs to help fix issues.",
-  "@errorReportingConsentDescription": {}
+  "@errorReportingConsentDescription": {},
+  "supportWhatsAppDefaultMessage": "Hey there! I need some help with Bitcoin Jungle Wallet",
+  "@supportWhatsAppDefaultMessage": {
+    "description": "Default message pre-filled in WhatsApp when the user contacts support"
+  }
 }

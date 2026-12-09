@@ -161,5 +161,6 @@
   "permissionsTitle": "Käyttöoikeudet",
   "settingsSearchPermissionsKeywords": "ilmoitukset|taustatehtävät|akku|hälytykset",
   "errorReportingConsentTitle": "Lähetä virheraportteja",
-  "errorReportingConsentDescription": "Lähetä anonymisoituja virheraportteja ja diagnostiikkalokeja ongelmien korjaamisen tueksi."
+  "errorReportingConsentDescription": "Lähetä anonymisoituja virheraportteja ja diagnostiikkalokeja ongelmien korjaamisen tueksi.",
+  "supportWhatsAppDefaultMessage": "Hei! Tarvitsen apua Bitcoin Jungle Walletin kanssa"
 }

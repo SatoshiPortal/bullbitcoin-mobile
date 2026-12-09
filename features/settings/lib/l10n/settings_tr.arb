@@ -313,5 +313,6 @@
   "permissionsTitle": "İzinler",
   "settingsSearchPermissionsKeywords": "bildirimler|arka plan görevleri|pil|uyarılar",
   "errorReportingConsentTitle": "Hata raporlarını gönder",
-  "errorReportingConsentDescription": "Sorunların giderilmesine yardımcı olmak için anonimleştirilmiş hata raporları ve tanılama günlükleri gönderin."
+  "errorReportingConsentDescription": "Sorunların giderilmesine yardımcı olmak için anonimleştirilmiş hata raporları ve tanılama günlükleri gönderin.",
+  "supportWhatsAppDefaultMessage": "Merhaba! Bitcoin Jungle Wallet ile ilgili yardıma ihtiyacım var"
 }
