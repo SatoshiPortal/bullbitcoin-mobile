@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
@@ -733,6 +735,100 @@ void main() {
     await flushEvents();
     expect(h.controller.current.backupWarning, isTrue);
   });
+
+  test(
+    'physical backup success ignores an older read for the same default',
+    () async {
+      // A verified vault can already suppress the warning before any physical
+      // backup has been tested.
+      h.backupAnswer = false;
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet(bitcoinKey.id, isDefault: true, balanceSat: 100),
+        ]),
+      );
+      await flushEvents();
+      expect(h.controller.current.backupCard, isFalse);
+      expect(h.controller.current.backupWarning, isFalse);
+
+      final emissions = <(bool, bool)>[];
+      h.controller.addListener(() {
+        final state = h.controller.current;
+        emissions.add((state.backupCard, state.backupWarning));
+      });
+      h.backupAnswer = null;
+      final beforeWrite = Completer<bool?>();
+      h.queuedPhysicalBackupAnswers.add(beforeWrite.future);
+      final oldRead = h.controller.verifyBackup();
+      await flushEvents();
+      expect(h.queuedPhysicalBackupAnswers, isEmpty);
+
+      // The success callback rereads the committed physical verification.
+      h.physicalBackups[bitcoinKey.id] = true;
+      await h.controller.verifyBackup();
+      await flushEvents();
+      expect(h.controller.current.backupCard, isFalse);
+      expect(h.controller.current.backupWarning, isFalse);
+      expect(h.physicalBackupReads, List.filled(3, bitcoinKey.id));
+      expect(emissions, isNotEmpty);
+      final emissionsAfterSuccess = emissions.length;
+
+      beforeWrite.complete(false);
+      await oldRead;
+      await flushEvents();
+      expect(emissions, hasLength(emissionsAfterSuccess));
+      expect(emissions, everyElement((false, false)));
+    },
+  );
+
+  test(
+    'physical backup success stays hidden during the next sync reread',
+    () async {
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet(bitcoinKey.id, isDefault: true, balanceSat: 100),
+        ]),
+      );
+      await flushEvents();
+      expect(h.controller.current.backupCard, isTrue);
+      expect(h.controller.current.backupWarning, isTrue);
+
+      final successPhysical = Completer<bool?>();
+      h.queuedPhysicalBackupAnswers.add(successPhysical.future);
+      h.backupAnswer = false;
+      await h.controller.verifyBackup();
+      expect(h.controller.current.backupCard, isFalse);
+      expect(h.controller.current.backupWarning, isFalse);
+
+      final emissions = <(bool, bool)>[];
+      h.controller.addListener(() {
+        final state = h.controller.current;
+        emissions.add((state.backupCard, state.backupWarning));
+      });
+      final syncPhysical = Completer<bool?>();
+      h.queuedPhysicalBackupAnswers.add(syncPhysical.future);
+      h.manualBackups = true;
+      h.started.add((key: bitcoinKey, runId: 1));
+      await flushEvents();
+      h.finished.add(bitcoinKey);
+      await flushEvents();
+      expect(h.backupReads, hasLength(1));
+      expect(h.queuedPhysicalBackupAnswers, isEmpty);
+      final pendingDecision = (
+        h.controller.current.backupCard,
+        h.controller.current.backupWarning,
+      );
+
+      h.backupReads.single.complete(null);
+      syncPhysical.complete(true);
+      await flushEvents();
+      successPhysical.complete(true);
+      await flushEvents();
+      expect(pendingDecision, (false, false));
+      expect(emissions, isNotEmpty);
+      expect(emissions, everyElement((false, false)));
+    },
+  );
 
   test(
     'backup warning needs funds and stays dismissed for the session',

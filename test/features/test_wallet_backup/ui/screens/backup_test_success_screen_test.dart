@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:backups/testing.dart';
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:overview/overview.dart' show OverviewCatalogueStatus;
 import 'package:overview/routes.dart';
 
 import '../../../overview/support/overview_home_harness.dart';
@@ -20,9 +21,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final home = OverviewHomeHarness();
-      await tester.runAsync(home.mount);
-      final readsBefore = home.backupReadsStarted;
       addTearDown(home.close);
+      await tester.runAsync(() async {
+        home.source.publish(
+          snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+          ]),
+        );
+        await home.mount();
+      });
+      final readsBefore = home.backupReadsStarted;
       final router = GoRouter(
         routes: [
           GoRoute(

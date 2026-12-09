@@ -2031,7 +2031,9 @@ class SendConfirmScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         flexibleSpace: BullTopBar(
           title: _sendFlowTitle(context),
-          onBack: () => _backWithinSend(context),
+          onBack: () {
+            if (!awaitingSwapFallback) _backWithinSend(context);
+          },
         ),
       ),
       body: Column(

@@ -1045,7 +1045,9 @@ final class _SendPaymentSession {
           : null,
       confirmLabel: sending ? context.loc.sendSending : context.loc.sendConfirm,
       confirming: sending,
-      onBack: () => _backWithinSend(context),
+      onBack: () {
+        if (!awaitingSwapFallback) _backWithinSend(context);
+      },
       onNote: state.step == SendStep.sending || awaitingSwapFallback
           ? null
           : () async {
