@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:bull_ui/src/payments/payment_node_layout.dart';
+import 'package:bull_ui/src/animations/payment_node_layout.dart';
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 

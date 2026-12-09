@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:bull_ui/src/payments/bull_payment_progress.dart';
-import 'package:bull_ui/src/payments/payment_scenes.dart';
+import 'package:bull_ui/src/animations/bull_payment_progress.dart';
+import 'package:bull_ui/src/animations/payment_scenes.dart';
 import 'package:bull_ui/src/theme/payment_animation_palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 

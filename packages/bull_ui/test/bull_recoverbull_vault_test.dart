@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/payments/recoverbull_vault_timeline.dart';
+import 'package:bull_ui/src/animations/recoverbull/vault_timeline.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

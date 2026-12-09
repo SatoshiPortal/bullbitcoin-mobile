@@ -12,7 +12,7 @@ import '../../generated/l10n/bull_ui_localizations.dart';
 import '../../generated/l10n/bull_ui_localizations_en.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
-import 'exchange_mark.dart';
+import 'exchange/exchange_mark.dart';
 import 'payment_node_layout.dart' show followSystemFontsForPaymentLabels;
 import 'payment_scenes.dart';
 

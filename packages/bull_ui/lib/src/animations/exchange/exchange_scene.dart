@@ -1,4 +1,4 @@
-part of 'payment_scenes.dart';
+part of '../payment_scenes.dart';
 
 /// Exchange order scene (Buy, Sell, Pay, order swap): a fiat, recipient or
 /// wallet tile, the Bull seal, and a wallet tile, joined by two legs that light
