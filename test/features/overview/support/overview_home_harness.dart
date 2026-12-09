@@ -236,6 +236,7 @@ final class OverviewHomeHarness {
   bool automaticBackupStart = true;
   bool? backupAnswer = true;
   final physicalBackups = <String, bool>{};
+  final queuedPhysicalBackupAnswers = <Future<bool?>>[];
   final physicalBackupReads = <String>[];
   final pendingPhysicalBackups = <Completer<bool?>>[];
   bool manualPhysicalBackups = false;
@@ -259,6 +260,9 @@ final class OverviewHomeHarness {
     },
     readPhysicalBackup: (key) {
       physicalBackupReads.add(key.id);
+      if (queuedPhysicalBackupAnswers.isNotEmpty) {
+        return queuedPhysicalBackupAnswers.removeAt(0);
+      }
       if (!manualPhysicalBackups) {
         return Future.value(physicalBackups[key.id] ?? false);
       }
