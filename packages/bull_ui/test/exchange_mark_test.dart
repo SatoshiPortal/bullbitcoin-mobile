@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:bull_ui/src/payments/exchange_mark.dart';
+import 'package:bull_ui/src/animations/exchange/exchange_mark.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

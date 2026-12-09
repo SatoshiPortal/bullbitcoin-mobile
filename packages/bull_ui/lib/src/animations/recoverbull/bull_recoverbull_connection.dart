@@ -1,11 +1,11 @@
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/bull_typography.dart';
-import '../theme/payment_animation_palette.dart';
-import 'payment_scenes.dart';
+import '../../theme/bull_typography.dart';
+import '../../theme/payment_animation_palette.dart';
+import '../payment_scenes.dart';
 
-export 'payment_scenes.dart'
+export '../payment_scenes.dart'
     show
         BullConnectionPose,
         BullConnectionRoute,

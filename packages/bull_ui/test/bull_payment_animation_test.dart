@@ -5,9 +5,9 @@ import 'package:bull_ui/generated/l10n/bull_ui_localizations_en.dart';
 import 'package:bull_ui/generated/l10n/bull_ui_localizations_fr.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/payments/payment_node_layout.dart'
+import 'package:bull_ui/src/animations/payment_node_layout.dart'
     show layoutPayjoin, payjoinTraces;
-import 'package:bull_ui/src/payments/payment_scenes.dart'
+import 'package:bull_ui/src/animations/payment_scenes.dart'
     show PaymentScenes, PaymentSceneText;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show ByteData, FontLoader, TextSelection;
