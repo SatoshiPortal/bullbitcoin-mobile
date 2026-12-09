@@ -181,7 +181,10 @@ class AnimationStoryCard extends m.StatelessWidget {
       child: m.Column(
         crossAxisAlignment: m.CrossAxisAlignment.start,
         children: [
-          m.ClipRRect(borderRadius: m.BorderRadius.circular(8), child: frame),
+          m.ClipRRect(
+            borderRadius: m.BorderRadius.circular(context.bullShapes.card),
+            child: frame,
+          ),
           const m.SizedBox(height: 4),
           m.Text(
             caption,
