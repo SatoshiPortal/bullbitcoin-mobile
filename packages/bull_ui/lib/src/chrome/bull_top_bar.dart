@@ -14,6 +14,7 @@ class BullTopBar extends StatelessWidget {
     this.actionIcon,
     this.actionBadge = false,
     this.actionTooltip,
+    this.fullSizeAction = false,
     this.color,
     this.titleWidget,
   }) : assert(
@@ -40,6 +41,9 @@ class BullTopBar extends StatelessWidget {
   /// Accessible name of the trailing action. Defaults to the localized
   /// "Close" when [actionIcon] is null; required with a custom [actionIcon].
   final String? actionTooltip;
+
+  /// Use a 48 dp action target instead of the compact default.
+  final bool fullSizeAction;
 
   /// Optional background colour. Transparent when null.
   final Color? color;
@@ -68,7 +72,7 @@ class BullTopBar extends StatelessWidget {
               visualDensity: VisualDensity.compact,
             )
           else if (onAction != null)
-            const SizedBox(width: 40),
+            SizedBox(width: fullSizeAction ? 48 : 40),
           Expanded(
             child: Container(
               padding: const EdgeInsets.only(bottom: 8),
@@ -100,7 +104,15 @@ class BullTopBar extends StatelessWidget {
                   onPressed: onAction,
                   iconSize: 24,
                   color: colors.text,
-                  visualDensity: VisualDensity.compact,
+                  visualDensity: fullSizeAction
+                      ? VisualDensity.standard
+                      : VisualDensity.compact,
+                  style: fullSizeAction
+                      ? IconButton.styleFrom(
+                          minimumSize: const Size.square(48),
+                          padding: const EdgeInsets.all(12),
+                        )
+                      : null,
                 ),
                 if (actionBadge)
                   Positioned(
