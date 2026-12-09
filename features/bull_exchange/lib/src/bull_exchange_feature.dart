@@ -169,6 +169,7 @@ final class BullExchangeFeature {
               openOrder: (context, order) => TransactionsNavigation.openDetails(
                 context,
                 TransactionDetailsTarget.order(order),
+                returnToExchange: true,
               ),
             ),
       payins: payins,

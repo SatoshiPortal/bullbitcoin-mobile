@@ -11,6 +11,7 @@ import 'package:bull_exchange/src/pay/ui/screens/pay_amount_page.dart';
 import 'package:bull_exchange/src/pay/ui/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
+import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
 import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
@@ -51,9 +52,27 @@ class _PayFlowShellState extends State<PayFlowShell> {
     onHide: () => _visible(false),
   );
 
+  late final OrderDetailsHandoff _handoff = OrderDetailsHandoff.of(
+    () => context,
+  );
+
   void _visible(bool visible) {
     final bloc = context.read<PayFlowBloc>();
     if (!bloc.isClosed) bloc.add(PayVisibilityChanged(visible: visible));
+  }
+
+  /// An app-wallet payin plays in the transaction details from its first
+  /// state: the payment status replaces the flow's waiting pages.
+  void _follow(PayFlowState state) {
+    switch (state) {
+      case PayPaying(:final payin, :final request)
+          when request.source is PayinFromAppWallet:
+        _handoff.paying(payin);
+      case PayDone(:final latest, :final txid):
+        _handoff.confirmed(latest, payinTxId: txid);
+      case _:
+        _handoff.fail();
+    }
   }
 
   @override
@@ -70,6 +89,13 @@ class _PayFlowShellState extends State<PayFlowShell> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<PayFlowBloc, PayFlowState>(
+      listener: (context, state) => _follow(state),
+      child: _flow(context),
+    );
+  }
+
+  Widget _flow(BuildContext context) {
     return BlocConsumer<PayFlowBloc, PayFlowState>(
       listenWhen: (previous, current) =>
           (current is PayClosed && previous is! PayClosed) ||
@@ -100,7 +126,10 @@ class _PayFlowShellState extends State<PayFlowShell> {
         final pages = payPagesFor(
           state,
           ui: widget.ui,
-          openOrder: widget.openOrder,
+          // Details opened on Confirm already follow the payment.
+          openOrder: (context, order) {
+            if (!_handoff.isOpen) widget.openOrder(context, order);
+          },
           onEvent: bloc.add,
           now: clock.now,
           states: bloc.stream,

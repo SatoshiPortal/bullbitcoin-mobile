@@ -8,4 +8,5 @@ void openOrderDetails(BuildContext context, Order order) =>
     TransactionsNavigation.openDetails(
       context,
       TransactionDetailsTarget.order(order),
+      returnToExchange: true,
     );
