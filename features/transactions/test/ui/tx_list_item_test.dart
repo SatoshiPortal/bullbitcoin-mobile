@@ -1,6 +1,7 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,8 @@ import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart' show TransactionsRoute;
 import 'package:transactions/src/ui/widgets/tx_list_item.dart';
 import 'package:transactions/testing.dart';
+
+import '../presentation/animation_fixtures.dart' show orderSwap;
 
 WalletTransaction _walletTx({
   required String txId,
@@ -79,6 +82,24 @@ void main() {
     amount: Sats.fromInt(1000),
     transactionId: 'payjoin-tx',
   );
+  final exchangeSwap = orderSwap();
+  final funding = Order.funding(
+    orderId: 'funding-fixture',
+    orderType: OrderType.funding,
+    message: OrderMessage(code: '', message: ''),
+    orderNumber: 4,
+    payinAmount: 100,
+    payinCurrency: 'CAD',
+    payoutAmount: 100,
+    payoutCurrency: 'CAD',
+    payinMethod: OrderPaymentMethod.eTransfer,
+    payoutMethod: OrderPaymentMethod.cadBalance,
+    orderStatus: OrderStatus.completed,
+    payinStatus: OrderPayinStatus.completed,
+    payoutStatus: OrderPayoutStatus.completed,
+    createdAt: DateTime.utc(2026),
+    isTestnet: true,
+  );
   for (final (label, transaction, expectedRoute, path, query) in [
     (
       'swap only',
@@ -86,6 +107,33 @@ void main() {
       TransactionsRoute.swapTransactionDetails,
       {'swapId': swap.id},
       {'walletId': 'swap-wallet'},
+    ),
+    (
+      'swap with a wallet transaction',
+      Transaction(
+        swap: swap,
+        walletTransaction: _walletTx(txId: 'lockup', amountSat: 1000),
+      ),
+      TransactionsRoute.transactionDetails,
+      {'txId': 'lockup'},
+      {'walletId': 'w1'},
+    ),
+    (
+      'Exchange swap with a wallet transaction',
+      Transaction(
+        orderSwap: exchangeSwap,
+        walletTransaction: _walletTx(txId: 'payin', amountSat: 1000),
+      ),
+      TransactionsRoute.orderSwapTransactionDetails,
+      {'localId': exchangeSwap.localId},
+      <String, String>{},
+    ),
+    (
+      'Exchange order only',
+      Transaction(order: funding),
+      TransactionsRoute.orderTransactionDetails,
+      {'orderId': funding.orderId},
+      <String, String>{},
     ),
     (
       'payjoin with a wallet transaction',
@@ -125,6 +173,8 @@ void main() {
             TransactionsRoute.transactionDetails,
             TransactionsRoute.swapTransactionDetails,
             TransactionsRoute.payjoinTransactionDetails,
+            TransactionsRoute.orderSwapTransactionDetails,
+            TransactionsRoute.orderTransactionDetails,
           ])
             GoRoute(
               name: route.name,
