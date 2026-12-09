@@ -236,7 +236,10 @@ final class OverviewHomeHarness {
   bool automaticBackupStart = true;
   bool? backupAnswer = true;
   final physicalBackups = <String, bool>{};
+  final queuedPhysicalBackupAnswers = <Future<bool?>>[];
   final physicalBackupReads = <String>[];
+  final pendingPhysicalBackups = <Completer<bool?>>[];
+  bool manualPhysicalBackups = false;
   bool proxyNeedsAttention = false;
   bool manualProxy = false;
   final proxyReads = <Completer<bool>>[];
@@ -255,9 +258,17 @@ final class OverviewHomeHarness {
       backupReads.add(completer);
       return completer.future;
     },
-    readPhysicalBackup: (key) async {
+    readPhysicalBackup: (key) {
       physicalBackupReads.add(key.id);
-      return physicalBackups[key.id] ?? false;
+      if (queuedPhysicalBackupAnswers.isNotEmpty) {
+        return queuedPhysicalBackupAnswers.removeAt(0);
+      }
+      if (!manualPhysicalBackups) {
+        return Future.value(physicalBackups[key.id] ?? false);
+      }
+      final completer = Completer<bool?>();
+      pendingPhysicalBackups.add(completer);
+      return completer.future;
     },
     proxyNeedsAttention: () {
       if (!manualProxy) return Future.value(proxyNeedsAttention);

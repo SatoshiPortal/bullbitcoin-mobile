@@ -38,6 +38,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullErrorState,
         BullFadingLinearProgress,
+        BullLoader,
         BullPaymentDirection,
         BullPaymentNetwork,
         BullPaymentPhase,
@@ -47,6 +48,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullPaymentViewSwitch,
         BullShimmerLine,
         BullSnackBar,
+        BullTopBar,
         BullTransactionDetailsPage,
         Gap;
 import 'package:go_router/go_router.dart';
@@ -85,6 +87,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
 
   int _broadcastSyncAttempts = 0;
   static const _maxBroadcastSyncAttempts = 3;
+  static const _progressBarHeight = 3.0;
 
   /// The send this screen was opened on before its broadcast returned.
   PendingBroadcast? _pending;
@@ -307,15 +310,27 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
         MediaQuery.reduceMotionOf(context);
     final switchable =
         animation != null && animationsEnabled == true && !reduced;
+    final requestedView = TransactionDetailsView.fromQuery(query);
+    final recoveryPending = transactionHasPendingRecovery(
+      detailsState.transaction,
+    );
     if (_view == null && loaded && animationsEnabled != null) {
       _view =
-          TransactionDetailsView.fromQuery(query) ==
-                  TransactionDetailsView.status &&
+          requestedView == TransactionDetailsView.status &&
               switchable &&
-              !transactionHasPendingRecovery(detailsState.transaction)
+              !recoveryPending
           ? TransactionDetailsView.status
           : TransactionDetailsView.details;
     }
+    // A Status entry can still resolve to Details. Wait without mounting the
+    // Details page until the transaction and its animation preference decide.
+    final awaitingInitialStatus =
+        _view == null &&
+        requestedView == TransactionDetailsView.status &&
+        animationsEnabled != false &&
+        !reduced &&
+        !recoveryPending &&
+        (!loaded || animation != null);
     final view = switchable
         ? (_view ?? TransactionDetailsView.details)
         : TransactionDetailsView.details;
@@ -384,6 +399,18 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           network: animation.network,
                           direction: animation.direction,
                           title: animation.title,
+                          headerBuilder: (context, title) => PreferredSize(
+                            preferredSize: Size.fromHeight(
+                              (AppBarTheme.of(context).toolbarHeight ??
+                                      kToolbarHeight) +
+                                  _progressBarHeight,
+                            ),
+                            child: BullTopBar(
+                              title: title,
+                              onAction: closeScreen,
+                              fullSizeAction: true,
+                            ),
+                          ),
                           phase: animation.phase,
                           progress: animation.progress,
                           status: animation.status,
@@ -401,7 +428,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             _ => null,
                           },
                           bottom: waiting ? retry : payjoinRecoveryBottom,
-                          onBack: closeScreen,
                           onDone: () {},
                         ),
                 ),
@@ -409,7 +435,26 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                   enabled: view == TransactionDetailsView.details,
                   // A send announced before its broadcast shows the normal
                   // details from what its review proved, without an id yet.
-                  child: waiting && pending != null
+                  child: awaitingInitialStatus
+                      ? Scaffold(
+                          appBar: AppBar(
+                            forceMaterialTransparency: true,
+                            automaticallyImplyLeading: false,
+                            flexibleSpace: BullTopBar(
+                              title: context.loc.transactionDetailTitle,
+                              onAction: closeScreen,
+                              fullSizeAction: true,
+                            ),
+                            bottom: const PreferredSize(
+                              preferredSize: Size.fromHeight(
+                                _progressBarHeight,
+                              ),
+                              child: SizedBox.shrink(),
+                            ),
+                          ),
+                          body: const Center(child: BullLoader.large()),
+                        )
+                      : waiting && pending != null
                       ? _details(
                           context,
                           closeScreen: closeScreen,
@@ -420,10 +465,17 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                       : waiting
                       ? Scaffold(
                           appBar: AppBar(
-                            title: Text(context.loc.transactionDetailTitle),
-                            leading: BackButton(onPressed: closeScreen),
+                            forceMaterialTransparency: true,
+                            automaticallyImplyLeading: false,
+                            flexibleSpace: BullTopBar(
+                              title: context.loc.transactionDetailTitle,
+                              onAction: closeScreen,
+                              fullSizeAction: true,
+                            ),
                             bottom: PreferredSize(
-                              preferredSize: const Size.fromHeight(3.0),
+                              preferredSize: const Size.fromHeight(
+                                _progressBarHeight,
+                              ),
                               child: BullFadingLinearProgress(
                                 trigger: !expired,
                                 backgroundColor: context.bull.onPrimary,
@@ -511,6 +563,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       canPopBack: canPopBack,
       handlesBack: false,
       onClose: closeScreen,
+      fullSizeClose: true,
       onRefresh: () => context.read<TransactionDetailsCubit>().refresh(),
       // A send just broadcast is not found until the wallet syncs it: that is
       // the wait its status shows, not a load error.
@@ -518,7 +571,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           ? const _LoadErrorContent()
           : null,
       appBarBottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3.0),
+        preferredSize: const Size.fromHeight(_progressBarHeight),
         child: BullFadingLinearProgress(
           trigger: isBroadcastingPayjoinOriginalTx || retryingSwap,
           backgroundColor: context.bull.onPrimary,

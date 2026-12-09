@@ -268,10 +268,14 @@ class _SendScreenState extends State<SendScreen> {
     try {
       await cubit.onConfirmTransactionClicked();
     } finally {
+      final heldReview = mounted && _holdsSwapFallback(cubit.state);
       _confirmInFlight = false;
       if (mounted) {
         final state = cubit.state;
-        _openDetailsWithoutTransition(state);
+        final opened = _openDetailsWithoutTransition(state);
+        if (heldReview && !opened) {
+          setState(() => _awaitingDetails = false);
+        }
         // Finished without sending anything (a stale or abandoned build):
         // nothing is coming for the open details. A request that went out
         // reaches the network; its details keep waiting for the wallet.
@@ -312,21 +316,21 @@ class _SendScreenState extends State<SendScreen> {
   /// attempt has broadcast evidence and the Send route is still current. An
   /// order or swap that already existed before the attempt never counts, and a
   /// failure before broadcast keeps the user in the flow with its error.
-  void _openDetailsWithoutTransition(SendState state) {
+  bool _openDetailsWithoutTransition(SendState state) {
     if (_awaitingPayjoinDetails) {
       _openPayjoinDetails(state);
-      return;
+      return false;
     }
     if (_pendingBroadcast case final pending?) {
       _settlePendingBroadcast(pending, state);
-      return;
+      return false;
     }
-    if (!_awaitingDetails || _isUncertain(state)) return;
-    if (!_hasBroadcastEvidence(state)) return;
+    if (!_awaitingDetails || _isUncertain(state)) return false;
+    if (!_hasBroadcastEvidence(state)) return false;
     final target = _detailsTarget(state);
-    if (target == null) return;
+    if (target == null) return false;
     _awaitingDetails = false;
-    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return false;
     unawaited(
       TransactionsNavigation.openDetails(
         context,
@@ -340,6 +344,7 @@ class _SendScreenState extends State<SendScreen> {
             : state.selectedWallet?.isLiquid,
       ),
     );
+    return true;
   }
 
   /// A plain send opens its details on the confirmation tap: the status view
@@ -530,15 +535,10 @@ class _SendScreenState extends State<SendScreen> {
     final receipt = _receipt(state);
     final order = state.lightningOrder;
     if (order != null) {
-      // The order carries the payin only once its write succeeded; a receipt
-      // it never learned is still the wallet transaction that went out.
       if (receipt == null || order.localPayinTransactionId == receipt) {
         return TransactionDetailsTarget.orderSwap(order.localId);
       }
-      return _walletTarget(state, receipt);
-    }
-    final swap = state.boltzSendSwap;
-    if (swap != null) {
+    } else if (state.boltzSendSwap case final swap?) {
       final sendTxId = switch (swap) {
         LnSendSwap(:final sendTxid) || ChainSwap(:final sendTxid) => sendTxid,
         _ => null,
@@ -546,9 +546,14 @@ class _SendScreenState extends State<SendScreen> {
       if (receipt == null || sendTxId == receipt) {
         return TransactionDetailsTarget.swap(swap.id, walletId: swap.walletId);
       }
-      return _walletTarget(state, receipt);
+    } else if (_expectsSwap) {
+      return null;
     }
-    if (_expectsSwap) return null;
+    // The receipt arrives before its swap link. If confirmation finishes
+    // without a matching link, the receipt still proves the native broadcast.
+    if ((order != null || state.boltzSendSwap != null) && _confirmInFlight) {
+      return null;
+    }
     return receipt == null ? null : _walletTarget(state, receipt);
   }
 
@@ -656,26 +661,43 @@ class _SendScreenState extends State<SendScreen> {
     setState(() => multipleRecipients = value);
   }
 
+  // A swap may report success before confirmation returns, even if its link
+  // could not be stored. Keep the sending review until the handoff settles.
+  bool _holdsSwapFallback(SendState state) =>
+      state.step == SendStep.success &&
+      _expectsSwap &&
+      _awaitingDetails &&
+      _confirmInFlight &&
+      _receipt(state) != null;
+
   Widget _content(BuildContext context, SendState state) {
     // While the confirmed send signs and broadcasts, the review stays on
     // screen until the transaction details take over with the payment
     // animation; a Payjoin's progress and recovery live there too. Only
     // Silent Payments, whose details have no animation yet, keeps the
     // sending page.
+    final awaitingSwapFallback = _holdsSwapFallback(state);
     final staysOnReview =
-        state.step == SendStep.sending && !_payment.cubit.isSpMode;
+        (state.step == SendStep.sending && !_payment.cubit.isSpMode) ||
+        awaitingSwapFallback;
     final step = staysOnReview ? SendStep.confirm : state.step;
     if (!multipleRecipients &&
         _payment.supports(state) &&
         (step == SendStep.address ||
             step == SendStep.amount ||
             step == SendStep.confirm)) {
-      return _payment.build(context, state);
+      return awaitingSwapFallback
+          ? _payment.review(context, state, awaitingSwapFallback: true)
+          : _payment.build(context, state);
     }
     if (step == SendStep.confirm &&
         (_payment.supportsLiquidReview(state) ||
             _payment.supportsMultipleReview(state))) {
-      return _payment.review(context, state);
+      return _payment.review(
+        context,
+        state,
+        awaitingSwapFallback: awaitingSwapFallback,
+      );
     }
     switch (step) {
       case SendStep.address:
@@ -694,7 +716,7 @@ class _SendScreenState extends State<SendScreen> {
           advancedSettings: _advancedSettings(context, state),
         );
       case SendStep.confirm:
-        return const SendConfirmScreen();
+        return SendConfirmScreen(awaitingSwapFallback: awaitingSwapFallback);
       case SendStep.sending:
         return const SendSendingScreen();
       case SendStep.success:
@@ -1979,7 +2001,9 @@ class NetworkDisplay extends StatelessWidget {
 }
 
 class SendConfirmScreen extends StatelessWidget {
-  const SendConfirmScreen({super.key});
+  const SendConfirmScreen({super.key, this.awaitingSwapFallback = false});
+
+  final bool awaitingSwapFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -2009,7 +2033,9 @@ class SendConfirmScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         flexibleSpace: BullTopBar(
           title: _sendFlowTitle(context),
-          onBack: () => _backWithinSend(context),
+          onBack: () {
+            if (!awaitingSwapFallback) _backWithinSend(context);
+          },
         ),
       ),
       body: Column(
@@ -2109,14 +2135,17 @@ class SendConfirmScreen extends StatelessWidget {
           ),
           // Pinned under the details, so Confirm sits at the bottom of the
           // screen however short the review is.
-          const SafeArea(
+          SafeArea(
             top: false,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(8, 8, 8, 24),
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [_SendError(), _BottomButtons()],
+                children: [
+                  const _SendError(),
+                  _BottomButtons(awaitingSwapFallback: awaitingSwapFallback),
+                ],
               ),
             ),
           ),
@@ -2274,7 +2303,9 @@ class _SlowPaymentWarning extends StatelessWidget {
 }
 
 class _BottomButtons extends StatelessWidget {
-  const _BottomButtons();
+  const _BottomButtons({required this.awaitingSwapFallback});
+
+  final bool awaitingSwapFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -2301,7 +2332,7 @@ class _BottomButtons extends StatelessWidget {
               _ => const ShowPsbtButton(),
             }
           else
-            const ConfirmSendButton(),
+            ConfirmSendButton(awaitingSwapFallback: awaitingSwapFallback),
         ],
       ),
     );
@@ -2309,7 +2340,9 @@ class _BottomButtons extends StatelessWidget {
 }
 
 class ConfirmSendButton extends StatelessWidget {
-  const ConfirmSendButton({super.key});
+  const ConfirmSendButton({super.key, this.awaitingSwapFallback = false});
+
+  final bool awaitingSwapFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -2319,7 +2352,9 @@ class ConfirmSendButton extends StatelessWidget {
     final disableSendButton = context.select(
       (SendCubit cubit) => cubit.state.disableConfirmSend,
     );
-    final sending = context.select((SendCubit cubit) => cubit.state.isSending);
+    final sending =
+        context.select((SendCubit cubit) => cubit.state.isSending) ||
+        awaitingSwapFallback;
     final owner = context.findAncestorStateOfType<_SendScreenState>();
     return BullButton.primary(
       label: sending
@@ -2328,7 +2363,7 @@ class ConfirmSendButton extends StatelessWidget {
           ? context.loc.sendBroadcastTransaction
           : context.loc.sendConfirm,
       loading: sending,
-      onPressed: disableSendButton
+      onPressed: disableSendButton || awaitingSwapFallback
           ? null
           : () {
               if (owner != null) {
