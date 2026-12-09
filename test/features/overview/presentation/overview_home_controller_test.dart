@@ -171,6 +171,37 @@ void main() {
     }
   }
 
+  test('refresh keeps an in-flight backup decision until sync ends', () async {
+    h.backupAnswer = false;
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet(bitcoinKey.id, isDefault: true, balanceSat: 10),
+      ]),
+    );
+    await flushEvents();
+    expect(h.controller.current.backupWarning, isFalse);
+
+    h.manualBackups = true;
+    h.manualPhysicalBackups = true;
+    final verification = h.controller.verifyBackup();
+    h.sync.autoComplete = false;
+    final refresh = h.controller.refresh();
+    try {
+      h.backupReads.single.complete(null);
+      await flushEvents();
+      h.pendingPhysicalBackups.single.complete(false);
+      await verification;
+      expect(h.controller.current.isRefreshing, isTrue);
+      expect(h.controller.current.backupCard, isTrue);
+      expect(h.controller.current.backupWarning, isTrue);
+    } finally {
+      h.manualBackups = false;
+      h.manualPhysicalBackups = false;
+      h.sync.completeAt(0, HomeSyncOutcome.completed);
+      await refresh;
+    }
+  });
+
   for (final change in [
     'wallet',
     'network',
