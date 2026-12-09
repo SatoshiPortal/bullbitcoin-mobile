@@ -662,15 +662,26 @@ class _SendScreenState extends State<SendScreen> {
     // animation; a Payjoin's progress and recovery live there too. Only
     // Silent Payments, whose details have no animation yet, keeps the
     // sending page.
+    // A swap may report success before confirmation returns, even if its
+    // link could not be stored. Keep the review until details take over.
+    final awaitingSwapFallback =
+        state.step == SendStep.success &&
+        _expectsSwap &&
+        _awaitingDetails &&
+        _confirmInFlight &&
+        _receipt(state) != null;
     final staysOnReview =
-        state.step == SendStep.sending && !_payment.cubit.isSpMode;
+        (state.step == SendStep.sending && !_payment.cubit.isSpMode) ||
+        awaitingSwapFallback;
     final step = staysOnReview ? SendStep.confirm : state.step;
     if (!multipleRecipients &&
         _payment.supports(state) &&
         (step == SendStep.address ||
             step == SendStep.amount ||
             step == SendStep.confirm)) {
-      return _payment.build(context, state);
+      return awaitingSwapFallback
+          ? _payment.review(context, state)
+          : _payment.build(context, state);
     }
     if (step == SendStep.confirm &&
         (_payment.supportsLiquidReview(state) ||
