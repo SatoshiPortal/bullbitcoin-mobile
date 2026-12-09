@@ -530,15 +530,10 @@ class _SendScreenState extends State<SendScreen> {
     final receipt = _receipt(state);
     final order = state.lightningOrder;
     if (order != null) {
-      // The order carries the payin only once its write succeeded; a receipt
-      // it never learned is still the wallet transaction that went out.
       if (receipt == null || order.localPayinTransactionId == receipt) {
         return TransactionDetailsTarget.orderSwap(order.localId);
       }
-      return _walletTarget(state, receipt);
-    }
-    final swap = state.boltzSendSwap;
-    if (swap != null) {
+    } else if (state.boltzSendSwap case final swap?) {
       final sendTxId = switch (swap) {
         LnSendSwap(:final sendTxid) || ChainSwap(:final sendTxid) => sendTxid,
         _ => null,
@@ -546,9 +541,14 @@ class _SendScreenState extends State<SendScreen> {
       if (receipt == null || sendTxId == receipt) {
         return TransactionDetailsTarget.swap(swap.id, walletId: swap.walletId);
       }
-      return _walletTarget(state, receipt);
+    } else if (_expectsSwap) {
+      return null;
     }
-    if (_expectsSwap) return null;
+    // The receipt arrives before its swap link. If confirmation finishes
+    // without a matching link, the receipt still proves the native broadcast.
+    if ((order != null || state.boltzSendSwap != null) && _confirmInFlight) {
+      return null;
+    }
     return receipt == null ? null : _walletTarget(state, receipt);
   }
 
