@@ -33,7 +33,6 @@ dependencies:
   screen_privacy:
   flutter_bloc: ^9.1.1
   go_router: ^18.1.4
-  gif: ^2.3.0
   http: ^1.2.2
   flutter_localizations:
     sdk: flutter

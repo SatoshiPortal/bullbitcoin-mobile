@@ -28,10 +28,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Fetching Vault Key",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "Secure your backup",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -242,10 +238,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "Creating Encrypted Vault",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Tor could not connect right now. Please try again.",
   "@recoverbullTorCantStart": {
     "description": "Generic Tor bootstrap failure, for blockages with no actionable cause."
@@ -397,10 +389,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault created successfully",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Confirm",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -450,10 +438,6 @@
   "recoverbullErrorConnectionFailed": "Failed to connect to the target key server. Please try again later!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Fetch Vault Key",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "Take your time",
   "@recoverbullSelectTakeYourTime": {
@@ -955,5 +939,129 @@
   "recoverbullServerStep": "Server",
   "@recoverbullServerStep": {
     "description": "Short server stage label in the RecoverBull connection scene. The screen already names RecoverBull."
+  },
+  "recoverbullStepVaultKey": "Vault key",
+  "@recoverbullStepVaultKey": {
+    "description": "Step of the RecoverBull vault animation: a vault key is derived from the recovery phrase"
+  },
+  "recoverbullStepEncryptedVault": "Encrypted vault",
+  "@recoverbullStepEncryptedVault": {
+    "description": "Step of the RecoverBull vault animation: the recovery phrase is encrypted with the vault key"
+  },
+  "recoverbullStepVaultSaved": "Vault saved",
+  "@recoverbullStepVaultSaved": {
+    "description": "Step of the RecoverBull vault animation: the encrypted vault is saved to the user's storage location"
+  },
+  "recoverbullStepEncryptionKey": "Encryption key",
+  "@recoverbullStepEncryptionKey": {
+    "description": "Step of the RecoverBull vault animation: an encryption key is derived from the password"
+  },
+  "recoverbullStepVaultKeyEncrypted": "Vault key encrypted",
+  "@recoverbullStepVaultKeyEncrypted": {
+    "description": "Step of the RecoverBull vault animation: the vault key is encrypted with the encryption key"
+  },
+  "recoverbullStepVaultKeySaved": "Vault key saved",
+  "@recoverbullStepVaultKeySaved": {
+    "description": "Step of the RecoverBull vault animation: the encrypted vault key is stored on the RecoverBull key server"
+  },
+  "recoverbullStepVaultKeyFetched": "Vault key fetched",
+  "@recoverbullStepVaultKeyFetched": {
+    "description": "Step of the RecoverBull vault animation: the encrypted vault key comes back from the key server"
+  },
+  "recoverbullStepVaultKeyDecrypted": "Vault key decrypted",
+  "@recoverbullStepVaultKeyDecrypted": {
+    "description": "Step of the RecoverBull vault animation: the encryption key decrypts the vault key"
+  },
+  "recoverbullStepVaultFetched": "Vault fetched",
+  "@recoverbullStepVaultFetched": {
+    "description": "Step of the RecoverBull vault animation: the encrypted vault comes back from the user's storage location"
+  },
+  "recoverbullStepVaultDecrypted": "Vault decrypted",
+  "@recoverbullStepVaultDecrypted": {
+    "description": "Step of the RecoverBull vault animation: the vault key decrypts the vault, giving back the recovery phrase"
+  },
+  "recoverbullStepWalletRecovered": "Wallet recovered",
+  "@recoverbullStepWalletRecovered": {
+    "description": "Step of the RecoverBull vault animation: the wallet is restored from the recovery phrase"
+  },
+  "recoverbullStepBackupVerified": "Backup verified",
+  "@recoverbullStepBackupVerified": {
+    "description": "Step of the RecoverBull vault animation: the backup test checks the recovery phrase without importing it"
+  },
+  "recoverbullStepSavingVault": "Saving vault",
+  "@recoverbullStepSavingVault": {
+    "description": "Headline while the encrypted vault is being saved to the user's storage location"
+  },
+  "recoverbullStepSavingVaultKey": "Saving vault key",
+  "@recoverbullStepSavingVaultKey": {
+    "description": "Headline while the encrypted vault key is being stored on the RecoverBull key server"
+  },
+  "recoverbullStepFetchingVaultKey": "Fetching vault key",
+  "@recoverbullStepFetchingVaultKey": {
+    "description": "Headline while the encrypted vault key is being fetched from the RecoverBull key server"
+  },
+  "recoverbullStepFetchingVault": "Fetching vault",
+  "@recoverbullStepFetchingVault": {
+    "description": "Headline while the encrypted vault comes back from the user's storage location"
+  },
+  "recoverbullStepRecoveringWallet": "Recovering wallet",
+  "@recoverbullStepRecoveringWallet": {
+    "description": "Headline while the wallet is being restored from the recovery phrase"
+  },
+  "recoverbullStepVerifying": "Verifying",
+  "@recoverbullStepVerifying": {
+    "description": "Headline while a backup test checks the recovery phrase"
+  },
+  "recoverbullStepVaultKeyDescription": "A vault key is derived from your recovery phrase.",
+  "@recoverbullStepVaultKeyDescription": {
+    "description": "Explanation under the vault key step of the RecoverBull vault animation"
+  },
+  "recoverbullStepEncryptedVaultDescription": "The vault key encrypts your recovery phrase. This is your encrypted vault.",
+  "@recoverbullStepEncryptedVaultDescription": {
+    "description": "Explanation under the encrypted vault step of the RecoverBull vault animation"
+  },
+  "recoverbullStepVaultSavedDescription": "Your encrypted vault goes to your storage location.",
+  "@recoverbullStepVaultSavedDescription": {
+    "description": "Explanation under the vault saved step of the RecoverBull vault animation"
+  },
+  "recoverbullStepEncryptionKeyDescription": "An encryption key is derived from your password.",
+  "@recoverbullStepEncryptionKeyDescription": {
+    "description": "Explanation under the encryption key step of the RecoverBull vault animation"
+  },
+  "recoverbullStepVaultKeyEncryptedDescription": "The encryption key encrypts your vault key. It is never stored.",
+  "@recoverbullStepVaultKeyEncryptedDescription": {
+    "description": "Explanation under the vault key encrypted step of the RecoverBull vault animation; 'It' is the encryption key"
+  },
+  "recoverbullStepVaultKeySavedDescription": "Your encrypted vault key goes to the RecoverBull key server.",
+  "@recoverbullStepVaultKeySavedDescription": {
+    "description": "Explanation under the vault key saved step of the RecoverBull vault animation"
+  },
+  "recoverbullStepVaultKeyFetchedDescription": "Your encrypted vault key comes back from the RecoverBull key server.",
+  "@recoverbullStepVaultKeyFetchedDescription": {
+    "description": "Explanation under the vault key fetched step of the RecoverBull vault animation"
+  },
+  "recoverbullStepVaultKeyDecryptedDescription": "The encryption key decrypts your vault key.",
+  "@recoverbullStepVaultKeyDecryptedDescription": {
+    "description": "Explanation under the vault key decrypted step of the RecoverBull vault animation"
+  },
+  "recoverbullStepVaultFetchedDescription": "Your encrypted vault comes back from your storage location.",
+  "@recoverbullStepVaultFetchedDescription": {
+    "description": "Explanation under the vault fetched step of the RecoverBull vault animation"
+  },
+  "recoverbullStepVaultDecryptedDescription": "The vault key decrypts your vault: your recovery phrase.",
+  "@recoverbullStepVaultDecryptedDescription": {
+    "description": "Explanation under the vault decrypted step of the RecoverBull vault animation"
+  },
+  "recoverbullStepWalletRecoveredDescription": "Your wallet is restored from your recovery phrase.",
+  "@recoverbullStepWalletRecoveredDescription": {
+    "description": "Explanation under the wallet recovered step of the RecoverBull vault animation"
+  },
+  "recoverbullStepBackupVerifiedDescription": "Checking that this recovery phrase is your wallet. Nothing is imported.",
+  "@recoverbullStepBackupVerifiedDescription": {
+    "description": "Explanation under the backup verified step of the RecoverBull vault animation"
+  },
+  "recoverbullTitle": "RecoverBull",
+  "@recoverbullTitle": {
+    "description": "Title of the RecoverBull connection and vault animation pages; brand name, not translated"
   }
 }

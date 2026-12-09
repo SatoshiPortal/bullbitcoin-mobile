@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Изтегляне на ключа за сейфа",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "Защитете вашето резервно копие",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "Създаване на криптирано хранилище",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "В момента Tor не успя да се свърже. Опитайте отново.",
   "recoverbullDecryptVault": "Дешифрирайте сейфа",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Хранилището е успешно създадено",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Потвърди",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "Не успя да се свърже към целевия сървър за ключове. Моля, опитайте отново по-късно!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Изтеглете ключа за сейфа",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "Вземете си нужното време",
   "@recoverbullSelectTakeYourTime": {
@@ -598,5 +582,36 @@
   "recoverbullDiscardPendingBackup": "Откажи и започни отначало",
   "recoverbullRecoveryIncompleteTitle": "Портфейлите още не са създадени",
   "recoverbullRecoveryIncompleteDescription": "Резервното копие е импортирано, но портфейлите не можаха да бъдат създадени. Опитайте отново, за да завършите възстановяването.",
-  "recoverbullServerStep": "Сървър"
+  "recoverbullServerStep": "Сървър",
+  "recoverbullStepVaultKey": "Ключ на сейфа",
+  "recoverbullStepEncryptedVault": "Криптиран сейф",
+  "recoverbullStepVaultSaved": "Сейфът е запазен",
+  "recoverbullStepEncryptionKey": "Ключ за криптиране",
+  "recoverbullStepVaultKeyEncrypted": "Ключът на сейфа е криптиран",
+  "recoverbullStepVaultKeySaved": "Ключът на сейфа е запазен",
+  "recoverbullStepVaultKeyFetched": "Ключът на сейфа е изтеглен",
+  "recoverbullStepVaultKeyDecrypted": "Ключът на сейфа е декриптиран",
+  "recoverbullStepVaultFetched": "Сейфът е изтеглен",
+  "recoverbullStepVaultDecrypted": "Сейфът е декриптиран",
+  "recoverbullStepWalletRecovered": "Портфейлът е възстановен",
+  "recoverbullStepBackupVerified": "Резервното копие е проверено",
+  "recoverbullStepSavingVault": "Запазване на сейфа",
+  "recoverbullStepSavingVaultKey": "Запазване на ключа на сейфа",
+  "recoverbullStepFetchingVaultKey": "Изтегляне на ключа на сейфа",
+  "recoverbullStepFetchingVault": "Изтегляне на сейфа",
+  "recoverbullStepRecoveringWallet": "Възстановяване на портфейла",
+  "recoverbullStepVerifying": "Проверка",
+  "recoverbullStepVaultKeyDescription": "От вашата фраза за възстановяване се извежда ключ на сейфа.",
+  "recoverbullStepEncryptedVaultDescription": "Ключът на сейфа криптира вашата фраза за възстановяване. Това е вашият криптиран сейф.",
+  "recoverbullStepVaultSavedDescription": "Вашият криптиран сейф се запазва на избраното от вас място за съхранение.",
+  "recoverbullStepEncryptionKeyDescription": "От вашата парола се извежда ключ за криптиране.",
+  "recoverbullStepVaultKeyEncryptedDescription": "Ключът за криптиране криптира ключа на вашия сейф. Той никога не се съхранява.",
+  "recoverbullStepVaultKeySavedDescription": "Вашият криптиран ключ на сейфа се запазва на сървъра за ключове на RecoverBull.",
+  "recoverbullStepVaultKeyFetchedDescription": "Вашият криптиран ключ на сейфа се връща от сървъра за ключове на RecoverBull.",
+  "recoverbullStepVaultKeyDecryptedDescription": "Ключът за криптиране декриптира ключа на вашия сейф.",
+  "recoverbullStepVaultFetchedDescription": "Вашият криптиран сейф се връща от мястото ви за съхранение.",
+  "recoverbullStepVaultDecryptedDescription": "Ключът на сейфа декриптира вашия сейф: вашата фраза за възстановяване.",
+  "recoverbullStepWalletRecoveredDescription": "Вашият портфейл се възстановява от вашата фраза за възстановяване.",
+  "recoverbullStepBackupVerifiedDescription": "Проверява се дали тази фраза за възстановяване принадлежи на вашия портфейл. Нищо не се импортира.",
+  "recoverbullTitle": "RecoverBull"
 }

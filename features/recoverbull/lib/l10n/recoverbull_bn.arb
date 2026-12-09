@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "ভল্ট কী আনা হচ্ছে",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "আপনার ব্যাকআপ সুরক্ষিত রাখুন",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -206,10 +202,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "এনক্রিপ্টেড ভল্ট তৈরি হচ্ছে",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Tor এখন সংযোগ করতে পারেনি। আবার চেষ্টা করুন।",
   "recoverbullDecryptVault": "ভল্ট ডিক্রিপ্ট করুন",
   "@recoverbullDecryptVault": {
@@ -305,10 +297,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "ভল্ট সফলভাবে তৈরি হয়েছে",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "নিশ্চিত করুন",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -354,10 +342,6 @@
   "recoverbullErrorConnectionFailed": "লক্ষ্য কী সার্ভারের সাথে সংযোগ স্থাপন ব্যর্থ হয়েছে। দয়া করে পরে আবার চেষ্টা করুন!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "ভল্ট কী সংগ্রহ",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "সময় নিয়ে নিন।",
   "@recoverbullSelectTakeYourTime": {
@@ -649,5 +633,36 @@
   "recoverbullDiscardPendingBackup": "বাতিল করে আবার শুরু করুন",
   "recoverbullRecoveryIncompleteTitle": "ওয়ালেট এখনো তৈরি হয়নি",
   "recoverbullRecoveryIncompleteDescription": "আপনার ব্যাকআপ ইমপোর্ট হয়েছে, কিন্তু এর ওয়ালেট তৈরি করা যায়নি। পুনরুদ্ধার শেষ করতে আবার চেষ্টা করুন।",
-  "recoverbullServerStep": "সার্ভার"
+  "recoverbullServerStep": "সার্ভার",
+  "recoverbullStepVaultKey": "ভল্ট কী",
+  "recoverbullStepEncryptedVault": "এনক্রিপ্টেড ভল্ট",
+  "recoverbullStepVaultSaved": "ভল্ট সংরক্ষিত",
+  "recoverbullStepEncryptionKey": "এনক্রিপশন কী",
+  "recoverbullStepVaultKeyEncrypted": "ভল্ট কী এনক্রিপ্ট হয়েছে",
+  "recoverbullStepVaultKeySaved": "ভল্ট কী সংরক্ষিত",
+  "recoverbullStepVaultKeyFetched": "ভল্ট কী আনা হয়েছে",
+  "recoverbullStepVaultKeyDecrypted": "ভল্ট কী ডিক্রিপ্ট হয়েছে",
+  "recoverbullStepVaultFetched": "ভল্ট আনা হয়েছে",
+  "recoverbullStepVaultDecrypted": "ভল্ট ডিক্রিপ্ট হয়েছে",
+  "recoverbullStepWalletRecovered": "ওয়ালেট পুনরুদ্ধার হয়েছে",
+  "recoverbullStepBackupVerified": "ব্যাকআপ যাচাই হয়েছে",
+  "recoverbullStepSavingVault": "ভল্ট সংরক্ষণ হচ্ছে",
+  "recoverbullStepSavingVaultKey": "ভল্ট কী সংরক্ষণ হচ্ছে",
+  "recoverbullStepFetchingVaultKey": "ভল্ট কী আনা হচ্ছে",
+  "recoverbullStepFetchingVault": "ভল্ট আনা হচ্ছে",
+  "recoverbullStepRecoveringWallet": "ওয়ালেট পুনরুদ্ধার হচ্ছে",
+  "recoverbullStepVerifying": "যাচাই হচ্ছে",
+  "recoverbullStepVaultKeyDescription": "আপনার রিকভারি ফ্রেজ থেকে একটি ভল্ট কী তৈরি হয়।",
+  "recoverbullStepEncryptedVaultDescription": "ভল্ট কী আপনার রিকভারি ফ্রেজ এনক্রিপ্ট করে। এটিই আপনার এনক্রিপ্টেড ভল্ট।",
+  "recoverbullStepVaultSavedDescription": "আপনার এনক্রিপ্টেড ভল্ট আপনার স্টোরেজ লোকেশনে সংরক্ষিত হয়।",
+  "recoverbullStepEncryptionKeyDescription": "আপনার পাসওয়ার্ড থেকে একটি এনক্রিপশন কী তৈরি হয়।",
+  "recoverbullStepVaultKeyEncryptedDescription": "এনক্রিপশন কী আপনার ভল্ট কী এনক্রিপ্ট করে। এটি কখনও সংরক্ষিত হয় না।",
+  "recoverbullStepVaultKeySavedDescription": "আপনার এনক্রিপ্টেড ভল্ট কী RecoverBull কী সার্ভারে সংরক্ষিত হয়।",
+  "recoverbullStepVaultKeyFetchedDescription": "আপনার এনক্রিপ্টেড ভল্ট কী RecoverBull কী সার্ভার থেকে ফিরে আসে।",
+  "recoverbullStepVaultKeyDecryptedDescription": "এনক্রিপশন কী আপনার ভল্ট কী ডিক্রিপ্ট করে।",
+  "recoverbullStepVaultFetchedDescription": "আপনার এনক্রিপ্টেড ভল্ট আপনার স্টোরেজ লোকেশন থেকে ফিরে আসে।",
+  "recoverbullStepVaultDecryptedDescription": "ভল্ট কী আপনার ভল্ট ডিক্রিপ্ট করে: আপনার রিকভারি ফ্রেজ।",
+  "recoverbullStepWalletRecoveredDescription": "আপনার রিকভারি ফ্রেজ থেকে আপনার ওয়ালেট পুনরুদ্ধার হয়।",
+  "recoverbullStepBackupVerifiedDescription": "এই রিকভারি ফ্রেজ আপনার ওয়ালেটের কি না তা যাচাই করা হচ্ছে। কিছুই ইমপোর্ট হয় না।",
+  "recoverbullTitle": "RecoverBull"
 }
