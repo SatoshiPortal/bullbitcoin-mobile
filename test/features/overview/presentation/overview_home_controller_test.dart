@@ -818,8 +818,11 @@ void main() {
         h.controller.current.backupWarning,
       );
 
-      h.backupReads.single.complete(null);
-      syncPhysical.complete(true);
+      // An unavailable physical reread is not a decision while the primary
+      // read is pending. Keep the warning hidden after physical success.
+      syncPhysical.complete(null);
+      await flushEvents();
+      h.backupReads.single.complete(false);
       await flushEvents();
       expect(pendingDecision, (false, false));
       expect(emissions, isNotEmpty);
