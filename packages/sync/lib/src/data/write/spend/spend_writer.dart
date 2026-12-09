@@ -584,18 +584,14 @@ final class SpendWriter implements WalletSpender {
     int generation,
     Set<Outpoint> inputs,
     String sessionId,
-    Future<void> Function() persist, {
-    WalletRevision? expectedRevision,
-    bool Function()? catalogueIsCurrent,
-  }) {
+    Future<void> Function() persist,
+  ) {
     final operation = _reservePayjoinInputs(
       key,
       generation,
       Set.unmodifiable(inputs),
       sessionId,
       persist,
-      expectedRevision,
-      catalogueIsCurrent,
     );
     late final Future<void> tracked;
     tracked = operation
@@ -611,8 +607,6 @@ final class SpendWriter implements WalletSpender {
     Set<Outpoint> inputs,
     String sessionId,
     Future<void> Function() persist,
-    WalletRevision? expectedRevision,
-    bool Function()? catalogueIsCurrent,
   ) async {
     if (_closed()) return const Err(SyncClosedFailure());
     if (key.network is! BitcoinNetwork || inputs.isEmpty || sessionId.isEmpty) {
@@ -632,36 +626,14 @@ final class SpendWriter implements WalletSpender {
       if (lease.revision.generation != generation) {
         return const Err(SyncNotFoundFailure());
       }
-      if (expectedRevision != null && lease.revision != expectedRevision) {
-        return const Err(SyncNotFoundFailure());
-      }
-      if (catalogueIsCurrent?.call() == false) {
-        return const Err(SyncClosedFailure());
-      }
       final descriptor = await _session.descriptor(key);
-      if (catalogueIsCurrent?.call() == false) {
-        return const Err(SyncClosedFailure());
-      }
       if (descriptor is! BitcoinWalletDescriptor) {
         return const Err(SyncSpendRefusedFailure());
       }
       // Under the lease, before the queue the reservation is written in.
-      final reconciled = await _syncLocksBeforeGuard(
-        key,
-        generation,
-        descriptor,
-      );
-      // Reconciling locks can itself commit a new native revision. From here
-      // to persist(), the remaining checks only read under this same lease.
-      if (expectedRevision != null &&
-          reconciled.state.stamp != expectedRevision) {
-        return const Err(SyncNotFoundFailure());
-      }
+      await _syncLocksBeforeGuard(key, generation, descriptor);
       return await _freezes.guard<void>((frozen) async {
         final policy = await _policyWith(key, null, frozen);
-        if (catalogueIsCurrent?.call() == false) {
-          throw const WriterRefusal(SyncClosedFailure());
-        }
         if (policy.check(inputs) case final failure?) {
           throw WriterRefusal(failure);
         }
@@ -672,9 +644,6 @@ final class SpendWriter implements WalletSpender {
           }
         } finally {
           native.close();
-        }
-        if (catalogueIsCurrent?.call() == false) {
-          throw const WriterRefusal(SyncClosedFailure());
         }
         await persist();
         final published = await _policyWith(
@@ -687,9 +656,6 @@ final class SpendWriter implements WalletSpender {
         }
         if (!published.owned.containsAll(inputs)) {
           throw const WriterRefusal(SyncSpendRefusedFailure());
-        }
-        if (catalogueIsCurrent?.call() == false) {
-          throw const WriterRefusal(SyncClosedFailure());
         }
       });
     } on Exception catch (error) {

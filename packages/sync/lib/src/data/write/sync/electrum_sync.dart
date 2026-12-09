@@ -28,6 +28,7 @@ import '../../../domain/sync_failure.dart';
 import '../../../domain/sync_transaction_target.dart';
 import '../../../domain/public_wallet_descriptor.dart';
 import '../../../domain/ports/wallet_connection_port.dart';
+import '../../../domain/ports/wallet_revision_reader_port.dart';
 import '../../../domain/wallet_key.dart';
 import '../datasources/bdk_electrum_datasource.dart';
 import '../datasources/native_store_errors.dart';
@@ -396,66 +397,7 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
     )),
   );
   try {
-    final current = await reader.read(params.descriptor.key);
-    if (current case Ok(value: final state)
-        when state.lifecycle == WalletLifecycle.deleted) {
-      return SyncPassOutcome(
-        const Err<SyncCompletion, SyncFailure>(SyncNotFoundFailure()),
-        retryable: false,
-      );
-    }
-    final adopt =
-        current is Err ||
-        (current as Ok<WalletRevisionState, SyncFailure>)
-                .value
-                .initializedSchema !=
-            writerSchemaVersion;
-    if (adopt) {
-      if (params.headless) {
-        LeaseDiagnostics(
-          role: LeaseRole.writer,
-          intent: LeaseIntent.sync,
-          scope: LeaseScope.headless,
-          sink: (level, message) => params.diagnostics.send((level, message)),
-        ).busy(switch (current) {
-          Err(failure: SyncBusyFailure()) => LeaseBusySource.revisionRead,
-          _ => LeaseBusySource.schemaGate,
-        });
-        return SyncPassOutcome(
-          const Err<SyncCompletion, SyncFailure>(SyncBusyFailure()),
-          retryable: false,
-        );
-      }
-    }
-    if (!adopt) {
-      return await _performDetachedSync(params, writer);
-    }
-    final operation = _NativeSyncOperation(params);
-    // The foreground adopts, then syncs, under one writer lock acquisition.
-    final result = await writer.sync(
-      params.descriptor.key,
-      expectedGeneration: params.generation,
-      operation: operation,
-      reconcile: !params.headless,
-      adopt: adopt,
-      preflight: params.allowInitialScan
-          ? null
-          : () => checkInitialScan(params),
-    );
-    return switch (result) {
-      Err(:final failure) => SyncPassOutcome(
-        Err<SyncCompletion, SyncFailure>(failure),
-        retryable: false,
-      ),
-      Ok(:final value) => SyncPassOutcome(
-        operation.result?.map(
-              (completion) => completion.committed(value.revision),
-            ) ??
-            const Err<SyncCompletion, SyncFailure>(SyncStorageFailure()),
-        retryable: false,
-        cacheDiagnostics: operation.cacheDiagnostics,
-      ),
-    };
+    return await _dispatchSyncPass(params, reader, writer);
   } finally {
     await reader.close();
     revisions.close();
@@ -466,6 +408,87 @@ Future<SyncPassOutcome> _performSync(SyncParams params) async {
     await acknowledged.first;
     acknowledged.close();
   }
+}
+
+@visibleForTesting
+Future<SyncPassOutcome> dispatchSyncPassForTesting(
+  SyncParams params,
+  WalletRevisionReaderPort reader,
+  WriterSession writer,
+) => _dispatchSyncPass(params, reader, writer);
+
+Future<SyncPassOutcome> _dispatchSyncPass(
+  SyncParams params,
+  WalletRevisionReaderPort reader,
+  WriterSession writer,
+) async {
+  final current = await reader.read(params.descriptor.key);
+  final bool adopt;
+  switch (current) {
+    case Ok(value: final state) when state.lifecycle == WalletLifecycle.deleted:
+      return SyncPassOutcome(
+        const Err<SyncCompletion, SyncFailure>(SyncNotFoundFailure()),
+        retryable: false,
+      );
+    case Ok(value: final state):
+      adopt = state.initializedSchema != writerSchemaVersion;
+    case Err(failure: SyncNotFoundFailure()):
+      adopt = true;
+    case Err(:final failure):
+      if (failure is SyncBusyFailure) {
+        LeaseDiagnostics(
+          role: LeaseRole.writer,
+          intent: LeaseIntent.sync,
+          scope: params.headless ? LeaseScope.headless : LeaseScope.compute,
+          sink: (level, message) => params.diagnostics.send((level, message)),
+        ).busy(LeaseBusySource.revisionRead);
+      }
+      return SyncPassOutcome(
+        Err<SyncCompletion, SyncFailure>(failure),
+        retryable: false,
+      );
+  }
+  if (adopt) {
+    if (params.headless) {
+      LeaseDiagnostics(
+        role: LeaseRole.writer,
+        intent: LeaseIntent.sync,
+        scope: LeaseScope.headless,
+        sink: (level, message) => params.diagnostics.send((level, message)),
+      ).busy(LeaseBusySource.schemaGate);
+      return SyncPassOutcome(
+        const Err<SyncCompletion, SyncFailure>(SyncBusyFailure()),
+        retryable: false,
+      );
+    }
+  }
+  if (!adopt) {
+    return await _performDetachedSync(params, writer);
+  }
+  final operation = _NativeSyncOperation(params);
+  // The foreground adopts, then syncs, under one writer lock acquisition.
+  final result = await writer.sync(
+    params.descriptor.key,
+    expectedGeneration: params.generation,
+    operation: operation,
+    reconcile: !params.headless,
+    adopt: adopt,
+    preflight: params.allowInitialScan ? null : () => checkInitialScan(params),
+  );
+  return switch (result) {
+    Err(:final failure) => SyncPassOutcome(
+      Err<SyncCompletion, SyncFailure>(failure),
+      retryable: false,
+    ),
+    Ok(:final value) => SyncPassOutcome(
+      operation.result?.map(
+            (completion) => completion.committed(value.revision),
+          ) ??
+          const Err<SyncCompletion, SyncFailure>(SyncStorageFailure()),
+      retryable: false,
+      cacheDiagnostics: operation.cacheDiagnostics,
+    ),
+  };
 }
 
 typedef _PreparedScan = ({

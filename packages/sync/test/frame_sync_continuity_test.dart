@@ -1368,48 +1368,6 @@ void main() {
     },
   );
 
-  for (final replacesGrant in [false, true]) {
-    test(
-      'Payjoin reservation rejects a ${replacesGrant ? 'revoked grant' : 'changed catalogue'} at the same native revision',
-      () async {
-        final key = bitcoin.key;
-        await fund(key, () async => fundBitcoinNativeStore(directory, bitcoin));
-        final wallet = valueOf(await runtime.wallet(key));
-        final signal = opened.inventory.walletCatalogue;
-        final stamp = signal.capture();
-        if (stamp == null) fail('Expected a catalogue stamp');
-        final coins = valueOf(await wallet.unspent());
-        final input = coins.where((c) => !c.frozen).single.outpoint;
-        final revision = valueOf(await runtime.readRevision(key)).stamp;
-
-        if (replacesGrant) {
-          expect(await opened.inventory.lock(), isTrue);
-          valueOf(await opened.inventory.resumeUnprotected());
-        } else {
-          valueOf(await opened.inventory.removeWallet(liquid.id));
-        }
-        expect(signal.isCurrent(stamp), isFalse);
-        expect(valueOf(await runtime.readRevision(key)).stamp, revision);
-        expect(
-          await runtime.reservePayjoinInputs(
-            key,
-            inputs: {input},
-            sessionId: 'stale-catalogue',
-            expectedGeneration: revision.generation,
-            expectedRevision: revision,
-            expectedCatalogue: stamp,
-            persist: () async => fail('A stale capture must not persist'),
-          ),
-          isA<Err<void, SyncFailure>>().having(
-            (result) => result.failure,
-            'failure',
-            isA<SyncClosedFailure>(),
-          ),
-        );
-      },
-    );
-  }
-
   test('runtime catalogue restore publishes after receive with no observer at release', () async {
     final key = bitcoin.key;
     final initial = await fund(

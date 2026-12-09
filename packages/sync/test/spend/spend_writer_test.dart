@@ -528,17 +528,11 @@ void main() {
     );
   });
 
-  for (final (advancesRevision, revisionBound) in [
-    (false, true),
-    (true, true),
-    (true, false),
-  ]) {
+  for (final advancesRevision in [false, true]) {
     test(
-      switch ((advancesRevision, revisionBound)) {
-        (true, true) => 'Payjoin refuses when lock reconciliation advances the captured revision',
-        (true, false) => 'Payjoin sender still reserves after lock reconciliation advances the revision',
-        _ => 'Payjoin reserves at the same revision after reconciling locks',
-      },
+      advancesRevision
+          ? 'Payjoin sender still reserves after lock reconciliation advances the revision'
+          : 'Payjoin reserves at the same revision after reconciling locks',
       () async {
         final key = bitcoin.key;
         final record = revisions.record(key);
@@ -559,7 +553,6 @@ void main() {
             callbacks++;
             reservations.held = [reservation(_a, owner)];
           },
-          expectedRevision: revisionBound ? captured : null,
         );
 
         expect(natives.locked, {_b});
@@ -571,15 +564,9 @@ void main() {
         } else {
           expect(current, captured);
         }
-        if (advancesRevision && revisionBound) {
-          expect(callbacks, 0);
-          expect(reservations.held, isEmpty);
-          expect(err(result), isA<SyncNotFoundFailure>());
-        } else {
-          expect(callbacks, 1);
-          expect(reservations.held.single.outpoint, _a);
-          ok(result);
-        }
+        expect(callbacks, 1);
+        expect(reservations.held.single.outpoint, _a);
+        ok(result);
       },
     );
   }
