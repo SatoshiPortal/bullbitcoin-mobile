@@ -879,6 +879,53 @@ void main() {
   }
 
   group('initial view', () {
+    for (final transactionFirst in [true, false]) {
+      testWidgets(
+        'history Status waits without painting Details (transaction first=$transactionFirst)',
+        (tester) async {
+          await pump(
+            tester,
+            fromHistory: true,
+            animationsEnabled: null,
+            detailsState: const TransactionDetailsState(),
+          );
+          await tester.tap(find.byType(TransactionListItem));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(find.byType(TransactionDetailsScreen), findsOneWidget);
+          final detailsPage = find.byType(BullTransactionDetailsPage);
+          final scene = find.byType(BullPaymentTransition);
+          expect(detailsPage, findsNothing);
+          expect(scene, findsNothing);
+
+          void transactionArrives() =>
+              details.emit(TransactionDetailsState(transaction: pendingSend()));
+          void preferenceArrives() => status.emit(
+            const TransactionStatusState(animationsEnabled: true),
+          );
+          if (transactionFirst) {
+            transactionArrives();
+          } else {
+            preferenceArrives();
+          }
+          await tester.pump();
+          await tester.pump();
+          expect(detailsPage, findsNothing);
+          expect(scene, findsNothing);
+          if (transactionFirst) {
+            preferenceArrives();
+          } else {
+            transactionArrives();
+          }
+          await tester.pump();
+          await tester.pump();
+          expect(scene, findsOneWidget);
+          expect(detailsPage, findsNothing);
+          expect(selected(tester, 'Status'), isTrue);
+        },
+      );
+    }
+
     testWidgets(
       'history tap routes to the wallet transaction and opens Status',
       (tester) async {

@@ -38,6 +38,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullErrorState,
         BullFadingLinearProgress,
+        BullLoader,
         BullPaymentDirection,
         BullPaymentNetwork,
         BullPaymentPhase,
@@ -309,15 +310,27 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
         MediaQuery.reduceMotionOf(context);
     final switchable =
         animation != null && animationsEnabled == true && !reduced;
+    final requestedView = TransactionDetailsView.fromQuery(query);
+    final recoveryPending = transactionHasPendingRecovery(
+      detailsState.transaction,
+    );
     if (_view == null && loaded && animationsEnabled != null) {
       _view =
-          TransactionDetailsView.fromQuery(query) ==
-                  TransactionDetailsView.status &&
+          requestedView == TransactionDetailsView.status &&
               switchable &&
-              !transactionHasPendingRecovery(detailsState.transaction)
+              !recoveryPending
           ? TransactionDetailsView.status
           : TransactionDetailsView.details;
     }
+    // A Status entry can still resolve to Details. Wait without mounting the
+    // Details page until the transaction and its animation preference decide.
+    final awaitingInitialStatus =
+        _view == null &&
+        requestedView == TransactionDetailsView.status &&
+        animationsEnabled != false &&
+        !reduced &&
+        !recoveryPending &&
+        (!loaded || animation != null);
     final view = switchable
         ? (_view ?? TransactionDetailsView.details)
         : TransactionDetailsView.details;
@@ -422,7 +435,19 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                   enabled: view == TransactionDetailsView.details,
                   // A send announced before its broadcast shows the normal
                   // details from what its review proved, without an id yet.
-                  child: waiting && pending != null
+                  child: awaitingInitialStatus
+                      ? Scaffold(
+                          appBar: AppBar(
+                            forceMaterialTransparency: true,
+                            automaticallyImplyLeading: false,
+                            flexibleSpace: BullTopBar(
+                              title: context.loc.transactionDetailTitle,
+                              onAction: closeScreen,
+                            ),
+                          ),
+                          body: const Center(child: BullLoader.large()),
+                        )
+                      : waiting && pending != null
                       ? _details(
                           context,
                           closeScreen: closeScreen,

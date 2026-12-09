@@ -13,6 +13,7 @@ import 'package:send/src/payment/domain/send_source.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dart:async';
+import 'dart:ui' show SemanticsAction, Tristate;
 
 // The legacy screen already has a public shell import target.
 import 'package:send/src/payment/ui/screens/send_payment_page.dart';
@@ -1637,6 +1638,45 @@ void main() {
               expect(opened, isEmpty);
               expect(find.byType(SendSucessScreen), findsNothing);
               expect(find.byType(SendPaymentReview), findsOneWidget);
+              final semantics = tester.ensureSemantics();
+              try {
+                await tester.pump();
+                final loc = SendLocalizations.of(
+                  tester.element(find.byType(SendPaymentReview)),
+                );
+                final sendingButton = find.widgetWithText(
+                  BullButton,
+                  loc.sendSending,
+                );
+                expect(sendingButton, findsOneWidget);
+                expect(
+                  tester.widget<BullButton>(sendingButton).disabled,
+                  isTrue,
+                );
+                final sendingNode = find.semantics
+                    .byPredicate(
+                      (node) =>
+                          node.label == loc.sendSending &&
+                          node.flagsCollection.isButton,
+                    )
+                    .evaluate()
+                    .single;
+                expect(sendingNode.flagsCollection.isEnabled, Tristate.isFalse);
+                expect(
+                  sendingNode.getSemanticsData().hasAction(SemanticsAction.tap),
+                  isFalse,
+                );
+                await tester.tap(sendingButton, warnIfMissed: false);
+                await tester.tap(
+                  find.text(loc.transactionNoteHint),
+                  warnIfMissed: false,
+                );
+                await tester.pump();
+                verify(cubit.onConfirmTransactionClicked).called(1);
+                verifyNever(cubit.fetchDistinctLabels);
+              } finally {
+                semantics.dispose();
+              }
             }
             confirmation.complete();
             await tester.pumpAndSettle();
@@ -1659,6 +1699,38 @@ void main() {
         );
       }
     }
+
+    testWidgets(
+      'held swap review leaves when confirmation returns without a target',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.lightning);
+        final cubit = await pump(
+          tester,
+          base,
+          updates: updates.stream,
+          router: router,
+        );
+        final confirmation = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => confirmation.future);
+        await tester.tap(find.byType(BullButton));
+        updates.add(
+          base.copyWith(step: SendStep.success, txId: 'receipt-without-link'),
+        );
+        await tester.pump();
+        expect(find.byType(SendSucessScreen), findsNothing);
+        confirmation.complete();
+        await tester.pump();
+        expect(opened, isEmpty);
+        expect(find.byType(SendSucessScreen), findsOneWidget);
+      },
+    );
 
     testWidgets('a pre-existing order and a signing failure stay in the flow', (
       tester,
@@ -1763,7 +1835,8 @@ void main() {
             failure: const SendTransactionConfirmationFailure(),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        expect(opened, isEmpty);
         pending.complete();
         await tester.pumpAndSettle();
         expect(opened, hasLength(1));
