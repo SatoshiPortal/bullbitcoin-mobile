@@ -14,7 +14,7 @@ import 'domain/spend_failure.dart';
 part 'spend_operations.dart';
 part 'spend_testing.dart';
 
-typedef SpendBroadcastReceipt = ({String txid, bool guarded, bool durable});
+typedef SpendBroadcastReceipt = ({String txid, bool durable});
 typedef BitcoinSpendPreview = ({PreparedBitcoinSpend prepared, Sats fee});
 
 final class PreparedBitcoinSpend {

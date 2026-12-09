@@ -168,14 +168,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       failure is SpendSelectedInputsUnavailableFailure;
 
   SwapFailure _spendFailure(SpendFailure failure) => switch (failure) {
-    SpendUnavailableFailure(:final busy, :final replacementPending) =>
-      SwapSpendBlockedFailure(
-        busy
-            ? BitcoinSpendStatus.busy
-            : replacementPending
-            ? BitcoinSpendStatus.replacementPending
-            : BitcoinSpendStatus.unavailable,
-      ),
+    SpendUnavailableFailure(:final busy) => SwapSpendBlockedFailure(busy: busy),
     SpendBroadcastOutcomeUnknownFailure() ||
     SpendAlreadyInChainFailure() => const SwapLockupPendingFailure(),
     SpendSignedTransactionMismatchFailure() => const SwapOrderMismatchFailure(),

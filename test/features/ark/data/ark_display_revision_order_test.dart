@@ -130,13 +130,12 @@ void main() {
           final wallet = _value(await fixture.runtime.wallet(fixture.key));
           final entered = Completer<void>();
           final release = Completer<void>();
-          final writer = fixture.runtime.withBitcoinRevisionAdmission(
-            fixture.key,
-            (_) async {
-              entered.complete();
-              await release.future;
-            },
-          );
+          final writer = fixture.runtime.withRevisionAdmission(fixture.key, (
+            _,
+          ) async {
+            entered.complete();
+            await release.future;
+          });
           try {
             await Future.any([
               entered.future,
@@ -159,7 +158,7 @@ void main() {
               ),
             );
             expect(
-              await fixture.runtime.withBitcoinRevisionAdmission(
+              await fixture.runtime.withRevisionAdmission(
                 fixture.key,
                 (_) async => fail('A display cannot authorize an effect'),
               ),

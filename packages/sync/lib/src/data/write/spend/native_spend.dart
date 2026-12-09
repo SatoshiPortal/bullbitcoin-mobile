@@ -130,6 +130,19 @@ abstract interface class NativeBitcoinSpend implements NativeFreezeLockStore {
   /// owns. Signs nothing: the wallet holds no key.
   String annotate(String psbt);
 
+  /// Inserts an accepted unconfirmed transaction into the native graph.
+  void applyUnconfirmedTx(
+    Uint8List transactionBytes, {
+    required int lastSeenEpochSeconds,
+  });
+
+  /// Returns the `lastSeen` epoch seconds of an unconfirmed canonical [txid],
+  /// or null when absent or confirmed.
+  int? unconfirmedLastSeen(String txid);
+
+  /// Whether [txid] is currently canonical in the native wallet.
+  bool hasTx(String txid);
+
   /// Persists staged native changes. True when something was written.
   @override
   bool persist();
@@ -540,6 +553,66 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
       return parsed.serialize();
     } finally {
       parsed.dispose();
+    }
+  }
+
+  @override
+  void applyUnconfirmedTx(
+    Uint8List transactionBytes, {
+    required int lastSeenEpochSeconds,
+  }) {
+    final tx = bdk.Transaction(transactionBytes: transactionBytes);
+    try {
+      _wallet.applyUnconfirmedTxs(
+        unconfirmedTxs: [
+          bdk.UnconfirmedTx(tx: tx, lastSeen: lastSeenEpochSeconds),
+        ],
+      );
+    } finally {
+      tx.dispose();
+    }
+  }
+
+  @override
+  int? unconfirmedLastSeen(String txid) {
+    final native = bdk.Txid.fromString(hex: txid);
+    try {
+      final canonical = _wallet.getTx(txid: native);
+      if (canonical == null) return null;
+      try {
+        return switch (canonical.chainPosition) {
+          bdk.UnconfirmedChainPosition(:final timestamp) => timestamp,
+          _ => null,
+        };
+      } finally {
+        _disposeCanonical(canonical);
+      }
+    } finally {
+      native.dispose();
+    }
+  }
+
+  @override
+  bool hasTx(String txid) {
+    final native = bdk.Txid.fromString(hex: txid);
+    try {
+      final canonical = _wallet.getTx(txid: native);
+      if (canonical == null) return false;
+      _disposeCanonical(canonical);
+      return true;
+    } finally {
+      native.dispose();
+    }
+  }
+
+  static void _disposeCanonical(bdk.CanonicalTx canonical) {
+    canonical.transaction.dispose();
+    if (canonical.chainPosition case bdk.ConfirmedChainPosition(
+      :final confirmationBlockTime,
+      :final transitively,
+    )) {
+      confirmationBlockTime.blockId.hash.dispose();
+      transitively?.dispose();
     }
   }
 

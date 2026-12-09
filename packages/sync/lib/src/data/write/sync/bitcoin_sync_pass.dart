@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:primitives/primitives.dart';
 
@@ -23,10 +25,8 @@ import 'sync_pass.dart';
 Future<SyncPassOutcome> bitcoinSyncPass(
   SyncParams params,
   BitcoinWalletDescriptor descriptor, {
-  required Map<String, Set<String>> trackedSpends,
   required void Function() markMutation,
   required void Function(bool) reportChanges,
-  required void Function(SyncSpendEvidence) reportSpendEvidence,
 }) async {
   final watch = Stopwatch()..start();
   final connection = params.connection;
@@ -73,9 +73,6 @@ Future<SyncPassOutcome> bitcoinSyncPass(
     final batchSize = (connection.stopGap ~/ 4).clamp(50, 1000);
     // Keep the existing adoption sequence: revealed-script observations,
     // then discovery past the revealed range when requested.
-    final before = wallet.staged();
-    final cleanStage = before == null;
-    before?.dispose();
     if (targeted) {
       // A targeted pass covers the wallet's own indices only, and judges its
       // targets from the canonical transactions it applies, never from the id
@@ -121,24 +118,7 @@ Future<SyncPassOutcome> bitcoinSyncPass(
         update.dispose();
       }
       final presence = _targetPresence(wallet, coverage.targets, observations);
-      // As in a whole-wallet pass, spend evidence reads this pass's staged
-      // deltas, so it is taken before they are persisted.
-      final evidence = cleanStage
-          ? _spendEvidence(wallet, trackedSpends, null)
-          : null;
       reportChanges(store.persist());
-      // Deltas left by an earlier write prove nothing about this pass, and a
-      // pass over part of the wallet starts no spend from nothing: without
-      // evidence it withdraws every observation, as a whole-wallet pass does.
-      reportSpendEvidence(
-        evidence ??
-            (
-              observed: const {},
-              inputs: const {},
-              settled: const {},
-              absent: trackedSpends.keys.toSet(),
-            ),
-      );
       return SyncPassOutcome(
         Ok(
           SyncCompletion(
@@ -180,13 +160,7 @@ Future<SyncPassOutcome> bitcoinSyncPass(
         scanned.dispose();
       }
     }
-    // Spend evidence reads this pass's staged deltas from both updates and the
-    // final canonical state, and is reported only once the pass persisted.
-    final evidence = cleanStage
-        ? _spendEvidence(wallet, trackedSpends, null)
-        : null;
     reportChanges(store.persist());
-    if (evidence != null) reportSpendEvidence(evidence);
     final parents = cache == null
         ? null
         : rememberParents(cache, electrum, wallet);
@@ -513,138 +487,6 @@ _UpdateRejection _releaseWalletEvents(List<bdk.WalletEvent> events) {
   return (rejectedTxids: rejectedTxids, rejectedInputs: rejectedInputs);
 }
 
-/// Returns the outpoints [tx] spends and frees its native handles.
-Set<String> _takeInputs(bdk.CanonicalTx tx) {
-  final inputs = _spentOutpoints(tx.transaction);
-  tx.transaction.dispose();
-  if (tx.chainPosition case bdk.ConfirmedChainPosition(
-    :final confirmationBlockTime,
-    :final transitively,
-  )) {
-    confirmationBlockTime.blockId.hash.dispose();
-    transitively?.dispose();
-  }
-  return inputs;
-}
-
-/// No local insertion is performed. Only an advancing server response can
-/// prove unconfirmed visibility; canonical confirmation is separate chain
-/// evidence. A tracked spend that left the canonical set is settled, for this
-/// pass only, when a canonical transaction spends one of its recorded inputs
-/// and is confirmed. An unconfirmed replacement, tracked or foreign, and an
-/// eviction are insufficient: like any absence, they settle nothing.
-///
-/// [finalObservations] is the response of a whole-wallet pass's last request.
-/// It is then the only source of positive unconfirmed evidence: a transaction
-/// the wallet still holds as canonical, because a lost anchor or an
-/// ineffective eviction keeps it there, proves nothing about this pass. A
-/// raw anchor is never evidence by itself, and a listed body the native layer
-/// rejected is not one either. [finalRejectedTxids] carries those rejections;
-/// a canonically confirmed transaction is observed regardless. Pass null when
-/// the pass has no final whole-wallet response (targeted or full-scan-only);
-/// its evidence keeps reading the staged deltas, and the rejected ids have no
-/// effect.
-SyncSpendEvidence _spendEvidence(
-  bdk.Wallet wallet,
-  Map<String, Set<String>> tracked,
-  bdk.UpdateTransactionObservations? finalObservations, [
-  Set<String> finalRejectedTxids = const {},
-]) {
-  final observed = <String>{};
-  final inputs = <String, Set<String>>{};
-  final settled = <String>{};
-  final absent = <String>{};
-  if (tracked.isEmpty) {
-    return (
-      observed: observed,
-      inputs: inputs,
-      settled: settled,
-      absent: absent,
-    );
-  }
-  bdk.ChangeSet? staged;
-  final positive = <String>{};
-  try {
-    if (finalObservations == null) {
-      staged = wallet.staged();
-      final graph = staged?.txGraphChangeset();
-      if (graph != null) {
-        positive.addAll(graph.lastSeen.keys.map((id) => id.toString()));
-        positive.addAll(graph.anchors.map((anchor) => anchor.txid.toString()));
-        for (final tx in graph.txs) {
-          tx.dispose();
-        }
-        for (final entry in graph.txouts.entries) {
-          entry.key.dispose();
-          entry.value.scriptPubkey.dispose();
-          entry.value.value.dispose();
-        }
-        for (final id in {
-          ...graph.lastSeen.keys,
-          ...graph.firstSeen.keys,
-          ...graph.lastEvicted.keys,
-        }) {
-          id.dispose();
-        }
-        for (final anchor in graph.anchors) {
-          anchor.txid.dispose();
-          anchor.confirmationBlockTime.blockId.hash.dispose();
-        }
-      }
-    } else {
-      // Only the final response proves unconfirmed visibility, and only for a
-      // transaction it still lists and the native layer did not reject: the
-      // wallet can keep a transaction the server's invalid body failed to
-      // replace, and that is not an observation. Anchors are not evidence
-      // here either; confirmation comes from the canonical chain below.
-      for (final id in finalObservations.unconfirmed) {
-        if (!finalRejectedTxids.contains(id)) positive.add(id);
-      }
-    }
-    final displaced = <String>{};
-    for (final id in tracked.keys) {
-      final txid = bdk.Txid.fromString(hex: id);
-      try {
-        final tx = wallet.getTx(txid: txid);
-        if (tx == null) {
-          absent.add(id);
-          if (tracked[id]?.isNotEmpty ?? false) displaced.add(id);
-          continue;
-        }
-        if (positive.contains(id) ||
-            tx.chainPosition is bdk.ConfirmedChainPosition) {
-          observed.add(id);
-        }
-        final spent = _takeInputs(tx);
-        if (tracked[id]?.isEmpty ?? true) inputs[id] = spent;
-      } finally {
-        txid.dispose();
-      }
-    }
-    if (displaced.isNotEmpty) {
-      // Only positive canonical confirmation settles an absent transaction.
-      final spent = <String>{};
-      for (final tx in wallet.transactions()) {
-        final confirmed = tx.chainPosition is bdk.ConfirmedChainPosition;
-        final outpoints = _takeInputs(tx);
-        if (confirmed) spent.addAll(outpoints);
-      }
-      settled.addAll(
-        displaced.where((id) => tracked[id]?.any(spent.contains) ?? false),
-      );
-    }
-    absent.removeAll(settled);
-    return (
-      observed: observed,
-      inputs: inputs,
-      settled: settled,
-      absent: absent,
-    );
-  } finally {
-    staged?.dispose();
-  }
-}
-
 String _txid(bdk.Transaction tx) {
   final id = tx.computeTxid();
   try {
@@ -823,7 +665,7 @@ PreparedSyncPass prepareBitcoinSync(
   bdk.Wallet? scratch;
   var canonical = <bdk.CanonicalTx>[];
   final startTime =
-      DateTime.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+      clock.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
   try {
     final BdkWalletStoreDatasource store;
     try {
@@ -961,7 +803,6 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   ElectrumCachePrefill? prefill;
   ElectrumCacheParents? parents;
   List<bdk.CanonicalTx>? committedTransactions;
-  Map<String, Set<String>> trackedSpends = const {};
   bdk.UpdateTransactionObservations? _finalObservations;
 
   _PreparedBitcoinSync({
@@ -1064,26 +905,86 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
   /// is what BDK chose to keep against an invalid conflict. An earlier
   /// update's rejection does not protect it.
   ///
+  /// Transactions in [protectedLocalBroadcasts] are spared eviction during
+  /// their post-broadcast grace window unless a listed transaction in
+  /// [observations] spends one of their inputs.
+  ///
   /// Recheck the canonical graph after evictions: a previously hidden conflict
-  /// can surface even if neither request knew to expect it. An eviction older
-  /// than a saved sighting does not unseat its transaction; that sighting is
-  /// then still no evidence, which the spend gate reads from the final
-  /// observations. Each txid is attempted once to bound the loop.
-  void _applyAbsences(bdk.Wallet wallet, Set<String> rejectedInputs) {
+  /// can surface even if neither request knew to expect it. Each txid is
+  /// attempted once to bound the loop.
+  void _applyAbsences(
+    bdk.Wallet wallet,
+    Set<String> rejectedInputs, {
+    required Set<String> protectedLocalBroadcasts,
+    Map<
+          String,
+          ({String txid, Uint8List bytes, int? lastSeen, Set<String> inputs})
+        >
+        sparedCandidates =
+        const {},
+  }) {
     final observations = _finalObservations;
     if (observations == null) return;
-    final listed = observations.listed.toSet();
+    final listed = {for (final txid in observations.listed) txid.toLowerCase()};
+    final listedSpentOutpoints = <String>{};
+    if (protectedLocalBroadcasts.isNotEmpty) {
+      final staged = wallet.staged();
+      try {
+        final graph = staged?.txGraphChangeset();
+        if (graph != null) {
+          for (final tx in graph.txs) {
+            try {
+              if (listed.contains(_txid(tx))) {
+                listedSpentOutpoints.addAll(_spentOutpoints(tx));
+              }
+            } finally {
+              tx.dispose();
+            }
+          }
+          for (final entry in graph.txouts.entries) {
+            entry.key.dispose();
+            entry.value.scriptPubkey.dispose();
+            entry.value.value.dispose();
+          }
+          for (final id in {
+            ...graph.lastSeen.keys,
+            ...graph.firstSeen.keys,
+            ...graph.lastEvicted.keys,
+          }) {
+            id.dispose();
+          }
+          for (final anchor in graph.anchors) {
+            anchor.txid.dispose();
+            anchor.confirmationBlockTime.blockId.hash.dispose();
+          }
+        }
+      } finally {
+        staged?.dispose();
+      }
+    }
     final attempted = <String>{};
     while (true) {
       final canonical = wallet.transactions();
       final evicted = <bdk.EvictedTx>[];
       try {
+        if (protectedLocalBroadcasts.isNotEmpty) {
+          for (final tx in canonical) {
+            if (listed.contains(_txid(tx.transaction))) {
+              listedSpentOutpoints.addAll(_spentOutpoints(tx.transaction));
+            }
+          }
+        }
         for (final tx in canonical) {
           if (tx.chainPosition is! bdk.UnconfirmedChainPosition) continue;
           final txid = _txid(tx.transaction);
           if (!attempted.add(txid)) continue;
           if (listed.contains(txid)) continue;
-          if (_spentOutpoints(tx.transaction).any(rejectedInputs.contains)) {
+          final inputs = _spentOutpoints(tx.transaction);
+          if (inputs.any(rejectedInputs.contains)) {
+            continue;
+          }
+          if (protectedLocalBroadcasts.contains(txid) &&
+              !inputs.any(listedSpentOutpoints.contains)) {
             continue;
           }
           final id = bdk.Txid.fromString(hex: txid);
@@ -1098,33 +999,38 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         _disposeCanonical(canonical);
       }
     }
-  }
-
-  /// Settles the staged native graph and captures evidence before persistence.
-  /// Only a final whole-wallet reply can evict absences. Targeted and full-scan-only passes use staged deltas; neither has a whole-wallet reply to settle against.
-  SyncSpendEvidence? _settleBitcoinSpendEvidence(
-    bdk.Wallet wallet,
-    _UpdateRejection? finalRejection, {
-    required bool cleanStage,
-    required bool targeted,
-  }) {
-    _applyAbsences(wallet, finalRejection?.rejectedInputs ?? const {});
-    if (cleanStage) {
-      return _spendEvidence(
-        wallet,
-        trackedSpends,
-        _finalObservations,
-        finalRejection?.rejectedTxids ?? const {},
-      );
+    if (sparedCandidates.isNotEmpty) {
+      final remaining = wallet.transactions();
+      final canonicalTxids = <String>{};
+      try {
+        for (final tx in remaining) {
+          canonicalTxids.add(_txid(tx.transaction));
+        }
+      } finally {
+        _disposeCanonical(remaining);
+      }
+      final toRestore = <bdk.UnconfirmedTx>[];
+      try {
+        for (final candidate in sparedCandidates.values) {
+          if (canonicalTxids.contains(candidate.txid)) continue;
+          if (listed.contains(candidate.txid)) continue;
+          if (candidate.inputs.any(listedSpentOutpoints.contains)) continue;
+          toRestore.add(
+            bdk.UnconfirmedTx(
+              tx: bdk.Transaction(transactionBytes: candidate.bytes),
+              lastSeen: math.max(candidate.lastSeen ?? 0, startTime + 1),
+            ),
+          );
+        }
+        if (toRestore.isNotEmpty) {
+          wallet.applyUnconfirmedTxs(unconfirmedTxs: toRestore);
+        }
+      } finally {
+        for (final entry in toRestore) {
+          entry.tx.dispose();
+        }
+      }
     }
-    // A dirty stage does not distinguish this fetch from older work. Whole-wallet admission already withdrew all observations; targeted admission must withdraw them explicitly.
-    if (!targeted) return null;
-    return (
-      observed: const {},
-      inputs: const {},
-      settled: const {},
-      absent: trackedSpends.keys.toSet(),
-    );
   }
 
   @override
@@ -1133,7 +1039,8 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
     int? issuedReceiveIndex, {
     required void Function() markMutation,
     required void Function(bool) reportChanges,
-    required void Function(SyncSpendEvidence) reportSpendEvidence,
+    Set<String> protectedLocalBroadcasts = const {},
+    void Function(Set<String> listedTxids)? reportListedTxids,
   }) async {
     if (descriptor is! BitcoinWalletDescriptor) {
       return SyncPassOutcome.failed(const SyncInvalidCatalogFailure());
@@ -1162,10 +1069,34 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
           (mode == SyncMode.targeted && observations == null)) {
         return SyncPassOutcome.failed(const SyncStorageFailure());
       }
-      final before = wallet.staged();
-      final cleanStage = before == null;
-      before?.dispose();
       markMutation();
+      final sparedCandidates =
+          <
+            String,
+            ({String txid, Uint8List bytes, int? lastSeen, Set<String> inputs})
+          >{};
+      if (protectedLocalBroadcasts.isNotEmpty && _finalObservations != null) {
+        final existing = wallet.transactions();
+        try {
+          for (final tx in existing) {
+            if (tx.chainPosition case bdk.UnconfirmedChainPosition(
+              :final timestamp,
+            )) {
+              final txid = _txid(tx.transaction);
+              if (protectedLocalBroadcasts.contains(txid)) {
+                sparedCandidates[txid] = (
+                  txid: txid,
+                  bytes: tx.transaction.serialize(),
+                  lastSeen: timestamp,
+                  inputs: _spentOutpoints(tx.transaction),
+                );
+              }
+            }
+          }
+        } finally {
+          _disposeCanonical(existing);
+        }
+      }
       _UpdateRejection? finalRejection;
       try {
         int? fullScanTip;
@@ -1197,14 +1128,16 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
         needsRefetch = true;
         return SyncPassOutcome.failed(const SyncBusyFailure());
       }
-      final evidence = _settleBitcoinSpendEvidence(
+      _applyAbsences(
         wallet,
-        finalRejection,
-        cleanStage: cleanStage,
-        targeted: observations != null,
+        finalRejection?.rejectedInputs ?? const {},
+        protectedLocalBroadcasts: protectedLocalBroadcasts,
+        sparedCandidates: sparedCandidates,
       );
       reportChanges(fresh.persist());
-      if (evidence != null) reportSpendEvidence(evidence);
+      if (_finalObservations case final finalObservations?) {
+        reportListedTxids?.call(finalObservations.listed.toSet());
+      }
       if (observations != null) {
         final presence = _targetPresence(wallet, coveredTargets, observations);
         return SyncPassOutcome(
@@ -1245,11 +1178,6 @@ final class _PreparedBitcoinSync implements PreparedSyncPass {
     } finally {
       fresh?.close();
     }
-  }
-
-  @override
-  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) {
-    trackedSpends = inputsByTxid;
   }
 
   @override

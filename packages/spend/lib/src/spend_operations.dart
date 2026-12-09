@@ -415,13 +415,7 @@ final class _Spend extends _SpendPreviews {
     if (signed == null) return const Err(SpendInvalidRequestFailure());
     try {
       return (await _sync.broadcastSigned(signed))
-          .map(
-            (value) => (
-              txid: value.txid,
-              guarded: value.guarded,
-              durable: value.durable,
-            ),
-          )
+          .map((value) => (txid: value.txid, durable: value.durable))
           .mapErr(_syncFailure);
     } on Exception {
       return const Err(SpendBroadcastOutcomeUnknownFailure());
@@ -932,10 +926,7 @@ SpendFailure _syncFailure(SyncFailure failure) => switch (failure) {
   SyncInvalidTransactionFailure() ||
   SyncNotFinalizableFailure() => const SpendInvalidTransactionFailure(),
   SyncBusyFailure() => const SpendUnavailableFailure(busy: true),
-  SyncSpendBlockedFailure(:final status) => SpendUnavailableFailure(
-    busy: status == BitcoinSpendStatus.busy,
-    replacementPending: status == BitcoinSpendStatus.replacementPending,
-  ),
+  SyncSpendBlockedFailure() ||
   SyncNotFoundFailure() ||
   SyncStorageFailure() ||
   SyncClosedFailure() ||

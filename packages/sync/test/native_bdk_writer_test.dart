@@ -1,4 +1,3 @@
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
@@ -64,7 +63,6 @@ void main() {
         final revisions = RevisionStoreDatasource.openForeground(
           '${dir.path}/revisions.sqlite',
         );
-        SpendGateStoreDatasource.provision(spendGateStorePath(dir.path));
         final sessions = SdkWriteSessions(dir.path);
         final writer = NativeWalletWriterRepository(
           revisions: revisions,
@@ -125,7 +123,6 @@ void main() {
     final directory = Directory.systemTemp.createTempSync('native-bdk-writer-');
     final metadataPath = '${directory.path}/revisions.sqlite';
     var revisions = RevisionStoreDatasource.openForeground(metadataPath);
-    SpendGateStoreDatasource.provision(spendGateStorePath(directory.path));
     final reserved = _Reserved();
     NativeWalletWriterRepository writer() => NativeWalletWriterRepository(
       revisions: revisions,

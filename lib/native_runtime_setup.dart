@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:background_tasks/background_tasks.dart';
 import 'package:background_tasks/wallet_jobs.dart' show WalletPaymentObserver;
 import 'package:bull_ark/ark_wallet_setup.dart';
@@ -25,14 +27,6 @@ void registerNativeRuntime(
   GetIt locator, {
   required OverviewSynchronization Function() overview,
 }) {
-  locator.registerLazySingleton<BroadcastObservationFollowUp>(
-    () => BroadcastObservationFollowUp(
-      spendStatus: (id) => locator<WalletNativeRuntime>().spendStatusOf(id),
-      pollWallet: (id, {required isActive}) =>
-          overview().coordinator.pollWallet(id, isActive: isActive),
-    ),
-    dispose: (followUp) => followUp.dispose(),
-  );
   locator.registerLazySingleton<WalletProvisioning>(() {
     final native = locator<WalletNativeRuntime>();
     return WalletProvisioning.open(
@@ -71,7 +65,9 @@ void registerNativeRuntime(
           (await getApplicationDocumentsDirectory()).path,
       freezes: locator<FreezeStorePort>(),
       connections: locator<WalletConnectionPort>(),
-      broadcastObservation: locator<BroadcastObservationFollowUp>(),
+      onBroadcastAccepted: (key) => unawaited(
+        overview().coordinator.pollWallet(key.id, isActive: () => true),
+      ),
       fundingReservations: locator.isRegistered<SqliteArkFundingReservations>()
           ? locator<SqliteArkFundingReservations>()
           : null,

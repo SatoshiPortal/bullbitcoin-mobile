@@ -47,7 +47,6 @@ void main() {
             ],
           ),
         ),
-        (_) async => BitcoinSpendStatus.ready,
         inventory,
         const ArkFundingSigningGuard(authority: null),
       );

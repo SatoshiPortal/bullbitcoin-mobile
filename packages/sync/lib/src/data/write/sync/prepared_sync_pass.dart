@@ -4,18 +4,9 @@ import '../../../domain/public_wallet_descriptor.dart';
 import '../../../domain/sync_failure.dart';
 import 'sync_pass.dart';
 
-typedef SyncSpendEvidence = ({
-  Set<String> observed,
-  Map<String, Set<String>> inputs,
-  Set<String> settled,
-  Set<String> absent,
-});
-
 /// A chain scan prepared under writer admission and fetched without the
 /// writer lease. [commit] reopens the authoritative wallet under a new lease.
 abstract interface class PreparedSyncPass {
-  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid);
-
   Future<Result<void, SyncFailure>> fetch();
 
   Future<SyncPassOutcome> commit(
@@ -23,7 +14,8 @@ abstract interface class PreparedSyncPass {
     int? issuedReceiveIndex, {
     required void Function() markMutation,
     required void Function(bool) reportChanges,
-    required void Function(SyncSpendEvidence) reportSpendEvidence,
+    Set<String> protectedLocalBroadcasts = const {},
+    void Function(Set<String> listedTxids)? reportListedTxids,
   });
 
   /// Commit rejected the fetched update as stale without persisting it. Only

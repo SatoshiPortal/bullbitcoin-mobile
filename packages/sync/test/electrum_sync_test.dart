@@ -6,7 +6,6 @@ import 'dart:typed_data';
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/lease_diagnostics.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -225,7 +224,7 @@ void main() {
 
   for (final failure in [const SyncBusyFailure(), const SyncStorageFailure()]) {
     test(
-      'foreground sync dispatch refuses ${failure.runtimeType} from revision read without adopting or invalidating the spend gate',
+      'foreground sync dispatch refuses ${failure.runtimeType} from revision read without adopting',
       () async {
         final dir = Directory.systemTemp.createTempSync('electrum-dispatch-');
         addTearDown(() => dir.deleteSync(recursive: true));
@@ -233,22 +232,12 @@ void main() {
           revisionStorePath(dir.path),
         );
         addTearDown(revisions.close);
-        SpendGateStoreDatasource.provision(spendGateStorePath(dir.path));
-        final gate = SpendGateStoreDatasource.openExisting(
-          spendGateStorePath(dir.path),
-        );
-        addTearDown(gate.close);
 
         revisions.begin(descriptor.key, WriteIntent.create);
         final active = revisions.finish(
           descriptor.key,
           initializedDescriptor: descriptor,
         );
-        final txid = 'a' * 64;
-        gate.accepted(descriptor, active.stamp.generation, txid);
-        gate.observed(descriptor, active.stamp.generation, {txid});
-        expect(gate.isObserved(descriptor.key, txid), isTrue);
-        expect(gate.blocked(descriptor), isFalse);
 
         final diagnostics = ReceivePort();
         final messages = <String>[];
@@ -310,12 +299,6 @@ void main() {
             failure.runtimeType,
           ),
         );
-        expect(
-          gate.isObserved(descriptor.key, txid),
-          isTrue,
-          reason: 'must never call _invalidateSpendGate via adopt: true',
-        );
-        expect(gate.blocked(descriptor), isFalse);
         final record = revisions.record(descriptor.key);
         expect(record?.intent, isNull);
         expect(record?.state.stamp, active.stamp);

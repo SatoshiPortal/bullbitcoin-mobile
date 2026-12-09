@@ -1,8 +1,6 @@
 import 'package:sync/src/data/write/datasources/bdk_electrum_datasource.dart';
 import 'package:sync/src/data/write/sync/bitcoin_sync_pass.dart';
 import 'package:sync/src/data/write/sync/sync_pass.dart';
-import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
@@ -14,7 +12,6 @@ import 'support/connections.dart';
 import 'support/regtest_wallet.dart';
 
 import 'package:sync/write.dart';
-import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
@@ -1023,15 +1020,6 @@ void main() {
         final phase = await fixture.load('S10-no-change', 0);
         final funding = phase.ids['T1'] ?? fail('Missing funding');
         completed(await sync.execute(descriptor));
-        final revisions = RevisionStoreDatasource.openExisting(
-          revisionStorePath(dir.path),
-        );
-        addTearDown(revisions.close);
-        final gate = BitcoinSpendGate(
-          documentsDirectory: dir.path,
-          revisions: revisions,
-          catalog: SingleWalletCatalog(descriptor),
-        );
         final client = bdk.ElectrumClient(
           url: fixture.url,
           socks5: null,
@@ -1048,14 +1036,6 @@ void main() {
         final id = client.transactionBroadcast(tx: spend);
         addTearDown(id.dispose);
         final txid = id.toString();
-        final admission = await gate.acquire(descriptor.key);
-        expect(admission, isA<BitcoinSpendAdmission>());
-        final lease = admission as BitcoinSpendAdmission;
-        try {
-          expect(lease.accepted(txid, inputs: [input]).durable, isTrue);
-        } finally {
-          lease.close();
-        }
         final installed = _Wallet.open(path);
         final seen =
             DateTime.now()
@@ -1070,7 +1050,6 @@ void main() {
         } finally {
           installed.close();
         }
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
         await fixture.confirmBroadcast(txid);
         await fixture.reorgTipAfterScans(1);
         await fixture.requests();
@@ -1091,238 +1070,188 @@ void main() {
           // The stale anchor left by the reorg keeps the transaction canonical,
           // but no block of the final chain confirms it.
           expect(_observe(read.wallet, {'A': txid}), {'A': 'mempool'});
-          // Canonicality is not fresh evidence. The final REVEALED response
-          // neither confirmed the spend nor listed it in its mempool, so this
-          // pass observed nothing and must not release the spend gate.
-          expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
         } finally {
           read.close();
         }
       },
     );
 
-    test('an anchor on a replaced block does not observe a spend', () async {
-      final phase = await fixture.load('S10-no-change', 0);
-      final funding = phase.ids['T1'] ?? fail('Missing funding');
-      completed(await sync.execute(descriptor));
-      final revisions = RevisionStoreDatasource.openExisting(
-        revisionStorePath(dir.path),
-      );
-      addTearDown(revisions.close);
-      final gate = BitcoinSpendGate(
-        documentsDirectory: dir.path,
-        revisions: revisions,
-        catalog: SingleWalletCatalog(descriptor),
-      );
-      final client = bdk.ElectrumClient(
-        url: fixture.url,
-        socks5: null,
-        timeout: 5,
-        retry: 0,
-        validateDomain: false,
-      );
-      addTearDown(client.dispose);
-      final input = (txId: funding, vout: 0);
-      final receive = _walletScripts()['ext0'] ?? fail('Missing script');
-      final spend = bdk.Transaction(
-        transactionBytes: _replacementSpend(
-          path,
-          input,
-          99000,
-          scriptHex: receive,
-        ),
-      );
-      addTearDown(spend.dispose);
-      final id = client.transactionBroadcast(tx: spend);
-      addTearDown(id.dispose);
-      final txid = id.toString();
-      final admission = await gate.acquire(descriptor.key);
-      expect(admission, isA<BitcoinSpendAdmission>());
-      final lease = admission as BitcoinSpendAdmission;
-      try {
-        expect(lease.accepted(txid, inputs: [input]).durable, isTrue);
-      } finally {
-        lease.close();
-      }
-      // Nothing has observed the spend yet: the gate blocks.
-      expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-
-      // The server mines the spend, then serves a replaced block at the tip:
-      // that block's header and the spend's merkle proof still validate, but
-      // the header chain the wallet follows no longer carries the block.
-      await fixture.confirmBroadcast(txid);
-      await fixture.staleTipConfirmation();
-      await fixture.requests();
-      // The response itself calls this spend anchored and never unconfirmed.
-      final reference = _Wallet.open(path);
-      try {
-        final builder = reference.wallet.startSyncWithRevealedSpks();
-        final request = builder.build();
-        try {
-          final update = BdkElectrumDatasource(client)
-              .syncRequest(request, fetchPrevTxouts: true, batchSize: 50);
-          try {
-            final observations = update.transactionObservations();
-            expect(observations.unconfirmed, isNot(contains(txid)));
-            expect(observations.anchored, contains(txid));
-          } finally {
-            update.dispose();
-          }
-        } finally {
-          request.dispose();
-          builder.dispose();
-        }
-      } finally {
-        reference.close();
-      }
-      completed(await sync.execute(descriptor));
-      final requests = await fixture.requests();
-      expect(
-        requests.counts['blockchain.transaction.get_merkle'],
-        greaterThanOrEqualTo(1),
-      );
-      final read = _Wallet.open(path);
-      try {
-        // The off-chain anchor leaves the spend canonical but unconfirmed:
-        // nothing in the wallet's chain confirms it, and it is not listed in
-        // the response's mempool either.
-        expect(_observe(read.wallet, {'A': txid}), {'A': 'mempool'});
-      } finally {
-        read.close();
-      }
-      // The response only called this spend anchored, on a block the chain
-      // does not hold. That is not an observation of an unconfirmed spend,
-      // so it must not release the gate.
-      expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-
-      // The next pass finds the spend in a block the chain does hold, and
-      // only that confirmation observes it.
-      await fixture.confirmBroadcast(txid);
-      completed(await sync.execute(descriptor));
-      expect(await gate.check(descriptor.key), BitcoinSpendStatus.ready);
-    });
-
-    test('a listing never observes a spend whose body was rejected', () async {
-      final phase = await fixture.load('S10-no-change', 0);
-      final funding = phase.ids['T1'] ?? fail('Missing funding');
-      completed(await sync.execute(descriptor));
-      final revisions = RevisionStoreDatasource.openExisting(
-        revisionStorePath(dir.path),
-      );
-      addTearDown(revisions.close);
-      final gate = BitcoinSpendGate(
-        documentsDirectory: dir.path,
-        revisions: revisions,
-        catalog: SingleWalletCatalog(descriptor),
-      );
-      final client = bdk.ElectrumClient(
-        url: fixture.url,
-        socks5: null,
-        timeout: 5,
-        retry: 0,
-        validateDomain: false,
-      );
-      addTearDown(client.dispose);
-      final input = (txId: funding, vout: 0);
-      final receive = _walletScripts()['ext0'] ?? fail('Missing script');
-      final raw = _replacementSpend(path, input, 99000, scriptHex: receive);
-      final spend = bdk.Transaction(transactionBytes: raw);
-      addTearDown(spend.dispose);
-      final id = client.transactionBroadcast(tx: spend);
-      addTearDown(id.dispose);
-      final txid = id.toString();
-      final admission = await gate.acquire(descriptor.key);
-      expect(admission, isA<BitcoinSpendAdmission>());
-      final lease = admission as BitcoinSpendAdmission;
-      try {
-        expect(lease.accepted(txid, inputs: [input]).durable, isTrue);
-      } finally {
-        lease.close();
-      }
-      // The spend reaches the wallet as an unconfirmed transaction of its
-      // own graph, without any pass having observed it yet: the gate blocks.
-      expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-      final installed = _Wallet.open(path);
-      try {
-        installed.wallet.applyUnconfirmedTxs(
-          unconfirmedTxs: [bdk.UnconfirmedTx(tx: spend, lastSeen: 1)],
+    test(
+      'an anchor on a replaced block leaves spend unconfirmed until confirmed',
+      () async {
+        final phase = await fixture.load('S10-no-change', 0);
+        final funding = phase.ids['T1'] ?? fail('Missing funding');
+        completed(await sync.execute(descriptor));
+        final client = bdk.ElectrumClient(
+          url: fixture.url,
+          socks5: null,
+          timeout: 5,
+          retry: 0,
+          validateDomain: false,
         );
-        installed.wallet.persist(persister: installed.persister);
-        expect(_observe(installed.wallet, {'A': txid}), {'A': 'mempool'});
-      } finally {
-        installed.close();
-      }
-      await fixture.exposeBroadcasts(true);
+        addTearDown(client.dispose);
+        final input = (txId: funding, vout: 0);
+        final receive = _walletScripts()['ext0'] ?? fail('Missing script');
+        final spend = bdk.Transaction(
+          transactionBytes: _replacementSpend(
+            path,
+            input,
+            99000,
+            scriptHex: receive,
+          ),
+        );
+        addTearDown(spend.dispose);
+        final id = client.transactionBroadcast(tx: spend);
+        addTearDown(id.dispose);
+        final txid = id.toString();
 
-      // The server keeps listing the spend as unconfirmed but serves a body
-      // whose witness does not verify. A transaction id does not commit to
-      // its witness, so the server is still answering for the same spend.
-      await fixture.replaceTxBody(txid, _hex(_invalidWitnessCopy(raw)));
-
-      // Native behaviour on a detached copy of the same wallet: the response
-      // marks the spend unconfirmed, and applying it rejects the copy the
-      // server served while the wallet keeps the valid one it already held.
-      await fixture.requests();
-      final reference = _Wallet.open(path);
-      try {
-        final builder = reference.wallet.startSyncWithRevealedSpks();
-        final request = builder.build();
+        // The server mines the spend, then serves a replaced block at the tip:
+        // that block's header and the spend's merkle proof still validate, but
+        // the header chain the wallet follows no longer carries the block.
+        await fixture.confirmBroadcast(txid);
+        await fixture.staleTipConfirmation();
+        await fixture.requests();
+        final reference = _Wallet.open(path);
         try {
-          final update = BdkElectrumDatasource(client)
-              .syncRequest(request, fetchPrevTxouts: true, batchSize: 50);
+          final builder = reference.wallet.startSyncWithRevealedSpks();
+          final request = builder.build();
           try {
-            expect(
-              update.transactionObservations().unconfirmed,
-              contains(txid),
-            );
-            final events = reference.wallet.applyUpdateEvents(update: update);
+            final update = BdkElectrumDatasource(client)
+                .syncRequest(request, fetchPrevTxouts: true, batchSize: 50);
             try {
-              final rejected = events.whereType<bdk.TxRejectedWalletEvent>();
-              expect(rejected.map((event) => event.txid.toString()), [txid]);
-              expect(rejected.map((event) => event.reason), [
-                isA<bdk.InvalidInputTxRejectedReason>(),
-              ]);
-              expect(_observe(reference.wallet, {'A': txid}), {'A': 'mempool'});
+              final observations = update.transactionObservations();
+              expect(observations.unconfirmed, isNot(contains(txid)));
+              expect(observations.anchored, contains(txid));
             } finally {
-              _disposeWalletEvents(events);
+              update.dispose();
             }
           } finally {
-            update.dispose();
+            request.dispose();
+            builder.dispose();
           }
         } finally {
-          request.dispose();
-          builder.dispose();
+          reference.close();
         }
-      } finally {
-        reference.close();
-      }
+        completed(await sync.execute(descriptor));
+        final requests = await fixture.requests();
+        expect(
+          requests.counts['blockchain.transaction.get_merkle'],
+          greaterThanOrEqualTo(1),
+        );
+        final read = _Wallet.open(path);
+        try {
+          expect(_observe(read.wallet, {'A': txid}), {'A': 'mempool'});
+        } finally {
+          read.close();
+        }
 
-      // The same response reaches the production pass. Its prefill sidecar
-      // is optional: with it, the client answers a known txid from the
-      // wallet's own body and the server's rejected variant never reaches
-      // the update. Block it so this pass takes the documented no-prefill
-      // path and applies the body the server serves.
-      for (final suffix in const ['', '-journal', '-wal', '-shm']) {
-        final file = File('$path.parents.sqlite$suffix');
-        if (file.existsSync()) file.deleteSync();
-      }
-      Directory('$path.parents.sqlite').createSync();
-      await fixture.requests();
-      completed(await sync.execute(descriptor));
-      expect((await fixture.requests()).fetchedTxids, contains(txid));
-      final read = _Wallet.open(path);
-      try {
-        // The invalid copy was refused; the wallet still holds the spend it
-        // already had, unconfirmed.
-        expect(_observe(read.wallet, {'A': txid}), {'A': 'mempool'});
-      } finally {
-        read.close();
-      }
-      // The server listed the spend, but the only body it served for it was
-      // invalid and the native layer refused it. That listing is not an
-      // observation, so it must not release the gate.
-      expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-    });
+        // The next pass finds the spend in a block the chain does hold, and
+        // confirms it.
+        await fixture.confirmBroadcast(txid);
+        completed(await sync.execute(descriptor));
+        final confirmedRead = _Wallet.open(path);
+        try {
+          expect(
+            _observe(confirmedRead.wallet, {'A': txid})['A'],
+            startsWith('confirmed@'),
+          );
+        } finally {
+          confirmedRead.close();
+        }
+      },
+    );
+
+    test(
+      'a listing whose body was rejected keeps the existing valid copy',
+      () async {
+        final phase = await fixture.load('S10-no-change', 0);
+        final funding = phase.ids['T1'] ?? fail('Missing funding');
+        completed(await sync.execute(descriptor));
+        final client = bdk.ElectrumClient(
+          url: fixture.url,
+          socks5: null,
+          timeout: 5,
+          retry: 0,
+          validateDomain: false,
+        );
+        addTearDown(client.dispose);
+        final input = (txId: funding, vout: 0);
+        final receive = _walletScripts()['ext0'] ?? fail('Missing script');
+        final raw = _replacementSpend(path, input, 99000, scriptHex: receive);
+        final spend = bdk.Transaction(transactionBytes: raw);
+        addTearDown(spend.dispose);
+        final id = client.transactionBroadcast(tx: spend);
+        addTearDown(id.dispose);
+        final txid = id.toString();
+        final installed = _Wallet.open(path);
+        try {
+          installed.wallet.applyUnconfirmedTxs(
+            unconfirmedTxs: [bdk.UnconfirmedTx(tx: spend, lastSeen: 1)],
+          );
+          installed.wallet.persist(persister: installed.persister);
+          expect(_observe(installed.wallet, {'A': txid}), {'A': 'mempool'});
+        } finally {
+          installed.close();
+        }
+        await fixture.exposeBroadcasts(true);
+
+        // The server keeps listing the spend as unconfirmed but serves a body
+        // whose witness does not verify.
+        await fixture.replaceTxBody(txid, _hex(_invalidWitnessCopy(raw)));
+
+        await fixture.requests();
+        final reference = _Wallet.open(path);
+        try {
+          final builder = reference.wallet.startSyncWithRevealedSpks();
+          final request = builder.build();
+          try {
+            final update = BdkElectrumDatasource(client)
+                .syncRequest(request, fetchPrevTxouts: true, batchSize: 50);
+            try {
+              expect(
+                update.transactionObservations().unconfirmed,
+                contains(txid),
+              );
+              final events = reference.wallet.applyUpdateEvents(update: update);
+              try {
+                final rejected = events.whereType<bdk.TxRejectedWalletEvent>();
+                expect(rejected.map((event) => event.txid.toString()), [txid]);
+                expect(rejected.map((event) => event.reason), [
+                  isA<bdk.InvalidInputTxRejectedReason>(),
+                ]);
+                expect(_observe(reference.wallet, {'A': txid}), {
+                  'A': 'mempool',
+                });
+              } finally {
+                _disposeWalletEvents(events);
+              }
+            } finally {
+              update.dispose();
+            }
+          } finally {
+            request.dispose();
+            builder.dispose();
+          }
+        } finally {
+          reference.close();
+        }
+
+        for (final suffix in const ['', '-journal', '-wal', '-shm']) {
+          final file = File('$path.parents.sqlite$suffix');
+          if (file.existsSync()) file.deleteSync();
+        }
+        Directory('$path.parents.sqlite').createSync();
+        await fixture.requests();
+        completed(await sync.execute(descriptor));
+        expect((await fixture.requests()).fetchedTxids, contains(txid));
+        final read = _Wallet.open(path);
+        try {
+          expect(_observe(read.wallet, {'A': txid}), {'A': 'mempool'});
+        } finally {
+          read.close();
+        }
+      },
+    );
 
     test('a rejection only the full scan saw does not protect the absences of '
         'the final response', () async {
@@ -2144,74 +2073,79 @@ void main() {
       skip: Platform.isLinux ? false : 'Requires /proc/self/fd',
     );
 
-    test(
-      'a same-revision broadcast during fetch forces fresh spend evidence',
-      () async {
-        sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
-        final phase = await fixture.load('S1-reorg-reconfirmed', 0);
-        final initial = completed(await sync.execute(descriptor));
-        final before = initial.revision ?? fail('missing revision');
-        final input = (txId: phase.ids['T1'] ?? fail('missing T1'), vout: 0);
-        final signed = SignedBitcoinTransaction(
-          _replacementSpend(path, input, 5000),
+    test('a broadcast during detached fetch advances revision and triggers refetch', () async {
+      sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
+      final phase = await fixture.load('S1-reorg-reconfirmed', 0);
+      final initial = completed(await sync.execute(descriptor));
+      final before = initial.revision ?? fail('missing revision');
+      final input = (txId: phase.ids['T1'] ?? fail('missing T1'), vout: 0);
+      final signed = SignedBitcoinTransaction(
+        _replacementSpend(path, input, 5000),
+      );
+      final stores = openForeground(
+        documentsDirectory: dir.path,
+        catalog: SingleWalletCatalog(descriptor),
+        reservedAddresses: NoReservedAddresses(),
+        freezes: MemoryFreezeStore(),
+        inputReservations: _NoInputReservations(),
+        connections: connections,
+      );
+      addTearDown(stores.close);
+      final revisions = RevisionStoreDatasource.openExisting(
+        revisionStorePath(dir.path),
+      );
+      addTearDown(revisions.close);
+      await fixture.requests();
+      final pause = await fixture.pauseNextHistory();
+      final syncing = sync.execute(descriptor);
+      String? txid;
+      WalletRevision? afterBroadcast;
+      try {
+        await pause.reached.timeout(const Duration(seconds: 5));
+        final receipt = await stores.spend.broadcast(
+          signedForGeneration(
+            key: descriptor.key,
+            generation: before.generation,
+            transaction: signed,
+          ),
         );
-        final stores = openForeground(
-          documentsDirectory: dir.path,
-          catalog: SingleWalletCatalog(descriptor),
-          reservedAddresses: NoReservedAddresses(),
-          freezes: MemoryFreezeStore(),
-          inputReservations: _NoInputReservations(),
-          connections: connections,
-        );
-        addTearDown(stores.close);
-        final revisions = RevisionStoreDatasource.openExisting(
-          revisionStorePath(dir.path),
-        );
-        addTearDown(revisions.close);
-        await fixture.requests();
-        final pause = await fixture.pauseNextHistory();
-        final syncing = sync.execute(descriptor);
-        String? txid;
-        WalletRevision? afterBroadcast;
-        BitcoinSpendStatus? afterAcceptance;
-        try {
-          await pause.reached.timeout(const Duration(seconds: 5));
-          final receipt = await stores.spend.broadcast(
-            signedForGeneration(
-              key: descriptor.key,
-              generation: before.generation,
-              transaction: signed,
-            ),
-          );
-          txid = switch (receipt) {
-            Ok(:final value) => value.txid,
-            Err(:final failure) => fail('broadcast: ${failure.logCode}'),
-          };
-          afterBroadcast = revisions.record(descriptor.key)?.state.stamp;
-          afterAcceptance = await stores.spendGate.check(descriptor.key);
-          // Snapshot the first request's reply before allowing the server to
-          // expose the broadcast to the refetch.
-          await fixture.exposeBroadcastsAfterHistories(4, true);
-        } finally {
-          await pause.resume();
-        }
-        completed(await syncing);
+        txid = switch (receipt) {
+          Ok(:final value) => value.txid,
+          Err(:final failure) => fail('broadcast: ${failure.logCode}'),
+        };
+        afterBroadcast = revisions.record(descriptor.key)?.state.stamp;
         expect(
-          afterBroadcast,
-          before,
-          reason: 'revision alone cannot detect acceptance',
+          revisions.protectedLocalBroadcasts(
+            descriptor.key,
+            cutoffEpochSeconds: 0,
+          ),
+          {txid},
         );
-        expect(afterAcceptance, BitcoinSpendStatus.pending);
-        expect(
-          await stores.spendGate.check(descriptor.key),
-          BitcoinSpendStatus.ready,
-        );
-        expect((await fixture.requests()).fetchedTxids, contains(txid));
-      },
-    );
+        // Snapshot the first request's reply before allowing the server to
+        // expose the broadcast to the refetch.
+        await fixture.exposeBroadcastsAfterHistories(4, true);
+      } finally {
+        await pause.resume();
+      }
+      final completion = completed(await syncing);
+      expect(afterBroadcast?.revision, before.revision + 1);
+      expect(
+        completion.revision?.revision,
+        greaterThanOrEqualTo(afterBroadcast!.revision),
+      );
+      final reqs = await fixture.requests();
+      expect(reqs.counts['blockchain.headers.subscribe'], 2);
+      expect(
+        revisions.protectedLocalBroadcasts(
+          descriptor.key,
+          cutoffEpochSeconds: 0,
+        ),
+        isEmpty,
+      );
+    });
 
     test(
-      'two wallets refetch after receive and preserve durable spend gates',
+      'two wallets refetch after receive and preserve local broadcasts',
       () async {
         final other = BitcoinWalletDescriptor(
           key: WalletKey(id: 'second-wallet', network: descriptor.key.network),
@@ -2302,10 +2236,6 @@ void main() {
               Ok(:final value) => value.txid,
               Err(:final failure) => fail('broadcast: ${failure.logCode}'),
             };
-            expect(
-              await stores.spendGate.check(lane.wallet.key),
-              BitcoinSpendStatus.pending,
-            );
             prepares.add((stamp: stamp, phase: phase, spend: spend));
           } finally {
             await stores.close();
@@ -2347,29 +2277,21 @@ void main() {
           revisionStorePath(dir.path),
         );
         addTearDown(durable.close);
-        final obligations = SpendGateStoreDatasource.openExisting(
-          spendGateStorePath(dir.path),
-        );
-        addTearDown(obligations.close);
         for (final (index, lane) in lanes.indexed) {
           final completion = completed(results[index]);
           final expected = prepares[index];
           final record = durable.record(lane.wallet.key);
           expect(record?.state.stamp, completion.revision);
-          expect(record?.state.stamp.revision, expected.stamp.revision + 2);
+          expect(record?.state.stamp.revision, expected.stamp.revision + 3);
           expect(record?.issued, 3);
           expect(record?.intent, isNull);
-          expect(obligations.tracked(lane.wallet), [expected.spend]);
           expect(
-            obligations.isObserved(lane.wallet.key, expected.spend),
-            isFalse,
+            durable.protectedLocalBroadcasts(
+              lane.wallet.key,
+              cutoffEpochSeconds: 0,
+            ),
+            contains(expected.spend),
           );
-          final gate = BitcoinSpendGate(
-            documentsDirectory: dir.path,
-            revisions: durable,
-            catalog: lane.catalog,
-          );
-          expect(await gate.check(lane.wallet.key), BitcoinSpendStatus.pending);
           final stored = _Wallet.open(lane.path);
           try {
             expect(
@@ -2381,6 +2303,12 @@ void main() {
             expect(
               _observe(stored.wallet, expected.phase.ids),
               expected.phase.truth,
+            );
+            expect(
+              stored.wallet.getTx(
+                txid: bdk.Txid.fromString(hex: expected.spend),
+              ),
+              isNotNull,
             );
           } finally {
             stored.close();
@@ -2403,11 +2331,6 @@ void main() {
           revisionStorePath(dir.path),
         );
         addTearDown(revisions.close);
-        final gate = BitcoinSpendGate(
-          documentsDirectory: dir.path,
-          revisions: revisions,
-          catalog: SingleWalletCatalog(descriptor),
-        );
         await fixture.requests();
         final pause = await fixture.pauseNextHistory();
         final syncing = sync.execute(descriptor);
@@ -2428,13 +2351,13 @@ void main() {
               db.close();
             }
           }
-          final admitted = await gate.acquire(descriptor.key);
-          if (admitted is! BitcoinSpendAdmission) {
-            fail('could not acquire spend lease');
-          }
+          final lock = switch (WriterLock.acquire(dir.path, descriptor.key)) {
+            Ok(:final value) => value,
+            Err(:final failure) => fail('could not acquire lock: $failure'),
+          };
           try {
             // Model only the durable index side effect of a refused build using
-            // the actual spend lease and native SQLite wallet, no revision bump.
+            // the actual writer lock and native SQLite wallet, no revision bump.
             final store = _Wallet.open(path);
             try {
               final revealed = store.wallet.revealAddressesTo(
@@ -2453,7 +2376,7 @@ void main() {
               initial.revision,
             );
           } finally {
-            admitted.close();
+            lock.release();
           }
         } finally {
           await pause.resume();
@@ -3386,7 +3309,6 @@ void main() {
           }
         })();
         addTearDown(pass.close);
-        pass.trackSpendTransactions({'ab' * 32: {}});
         expect(await pass.fetch(), isA<Ok<void, SyncFailure>>());
 
         final committing = acquire();
@@ -3402,8 +3324,8 @@ void main() {
             null,
             markMutation: () => staged = true,
             reportChanges: (_) => fail('Persist did not return changes'),
-            reportSpendEvidence: (_) =>
-                fail('Unpersisted evidence was published'),
+            reportListedTxids: (_) =>
+                fail('Unpersisted listed txids were published'),
           );
           expect(staged, isTrue);
           expect(
@@ -3466,672 +3388,6 @@ void main() {
         }
       },
     );
-
-    for (final scenario in [
-      'confirmed conflict',
-      'unconfirmed conflict',
-      'confirmed nonconflict',
-      'unknown replacement',
-      'legacy missing inputs',
-    ]) {
-      test('never-observed accepted spend: $scenario', () async {
-        // T1 and T2 provide independent confirmed coins in this wallet.
-        final phase = await fixture.load('S5-incoming-older-revealed', 1);
-        final initial = completed(await sync.execute(descriptor));
-        final input = (txId: phase.ids['T1'] ?? fail('missing T1'), vout: 0);
-        final independent = (
-          txId: phase.ids['T2'] ?? fail('missing T2'),
-          vout: 0,
-        );
-        final original = _replacementSpend(path, input, 90000);
-        final native = bdk.Transaction(transactionBytes: original);
-        final txid = native.computeTxid();
-        final originalId = txid.toString();
-        txid.dispose();
-        native.dispose();
-        ForegroundStores openStores() => openForeground(
-          documentsDirectory: dir.path,
-          catalog: SingleWalletCatalog(descriptor),
-          reservedAddresses: NoReservedAddresses(),
-          freezes: MemoryFreezeStore(),
-          inputReservations: _NoInputReservations(),
-          connections: connections,
-        );
-        var stores = openStores();
-        addTearDown(() => stores.close());
-        final receipt = await stores.spend.broadcast(
-          signedForGeneration(
-            key: descriptor.key,
-            generation: initial.revision!.generation,
-            transaction: SignedBitcoinTransaction(original),
-          ),
-        );
-        expect(receipt, isA<Ok<SpendReceipt, SyncFailure>>());
-        expect(
-          (receipt as Ok<SpendReceipt, SyncFailure>).value.durable,
-          isTrue,
-        );
-        expect(
-          await stores.spendGate.check(descriptor.key),
-          BitcoinSpendStatus.pending,
-        );
-        if (scenario == 'legacy missing inputs') {
-          final db = sqlite3.open(spendGateStorePath(dir.path));
-          db.execute('UPDATE broadcasts SET inputs=NULL WHERE txid=?', [
-            originalId,
-          ]);
-          db.close();
-        }
-
-        // Bull never imports T. Only another application's R is returned by
-        // subsequent history requests, and no absence cancels T's obligation.
-        await fixture.dropBroadcasts();
-        String? replacementId;
-        if (scenario != 'unknown replacement') {
-          final replacement = bdk.Transaction(
-            transactionBytes: _replacementSpend(
-              path,
-              scenario == 'confirmed nonconflict' ? independent : input,
-              scenario == 'confirmed nonconflict' ? 40000 : 80000,
-            ),
-          );
-          final client = bdk.ElectrumClient(
-            url: fixture.url,
-            socks5: null,
-            timeout: 5,
-            retry: 0,
-            validateDomain: false,
-          );
-          try {
-            final id = client.transactionBroadcast(tx: replacement);
-            try {
-              replacementId = id.toString();
-              if (scenario != 'unconfirmed conflict') {
-                await fixture.confirmBroadcast(id.toString());
-              } else {
-                await fixture.exposeBroadcasts(true);
-              }
-            } finally {
-              id.dispose();
-            }
-          } finally {
-            client.dispose();
-            replacement.dispose();
-          }
-        }
-        completed(await sync.execute(descriptor, discover: true));
-        final ready = scenario == 'confirmed conflict';
-        final expected = ready
-            ? BitcoinSpendStatus.ready
-            : BitcoinSpendStatus.pending;
-
-        Future<void> assertReopened() async {
-          final wallet = _Wallet.open(path);
-          final originalTxid = bdk.Txid.fromString(hex: originalId);
-          try {
-            expect(
-              wallet.wallet.getTx(txid: originalTxid),
-              isNull,
-              reason:
-                  'T must never have been imported, including after restart',
-            );
-            if (replacementId case final id?) {
-              final nativeId = bdk.Txid.fromString(hex: id);
-              final replacement = wallet.wallet.getTx(txid: nativeId);
-              nativeId.dispose();
-              expect(replacement, isNotNull);
-              if (replacement case final transaction?) {
-                expect(
-                  transaction.chainPosition is bdk.ConfirmedChainPosition,
-                  scenario != 'unconfirmed conflict',
-                );
-              }
-            }
-            if (ready) {
-              final coins = wallet.wallet.listUnspent();
-              try {
-                expect(
-                  coins.any(
-                    (coin) =>
-                        coin.outpoint.txid.toString() == independent.txId &&
-                        coin.outpoint.vout == independent.vout,
-                  ),
-                  isTrue,
-                );
-              } finally {
-                for (final coin in coins) {
-                  coin.outpoint.txid.dispose();
-                  coin.txout.scriptPubkey.dispose();
-                  coin.txout.value.dispose();
-                  if (coin.chainPosition case bdk.ConfirmedChainPosition(
-                    :final confirmationBlockTime,
-                    :final transitively,
-                  )) {
-                    confirmationBlockTime.blockId.hash.dispose();
-                    transitively?.dispose();
-                  }
-                }
-              }
-            }
-          } finally {
-            originalTxid.dispose();
-            wallet.close();
-          }
-          final revisions = RevisionStoreDatasource.openExisting(
-            revisionStorePath(dir.path),
-          );
-          try {
-            final reopened = BitcoinSpendGate(
-              documentsDirectory: dir.path,
-              revisions: revisions,
-              catalog: SingleWalletCatalog(descriptor),
-            );
-            expect(
-              await reopened.check(descriptor.key),
-              expected,
-              reason:
-                  'Only a positive confirmed input conflict settles absent T',
-            );
-          } finally {
-            revisions.close();
-          }
-        }
-
-        // This is separate from receipt/input SQL assertions: on baseline it
-        // exposes the wallet-wide refusal even after R actually confirmed.
-        await assertReopened();
-        expect(await stores.spendGate.check(descriptor.key), expected);
-        await stores.close();
-        stores = openStores();
-        expect(await stores.spendGate.check(descriptor.key), expected);
-        await assertReopened();
-        if (ready) {
-          final wallet = _Wallet.open(path);
-          final recipient = wallet.wallet
-              .peekAddress(keychain: bdk.KeychainKind.external_, index: 2)
-              .address;
-          final address = recipient.toString();
-          recipient.dispose();
-          wallet.close();
-          for (var run = 0; run < 2; run++) {
-            final built = await stores.spend.build(
-              descriptor.key,
-              initial.revision!.generation,
-              BitcoinSpendRequest(
-                recipients: [SpendRecipient(address, amountSat: 1000)],
-                fee: SpendAbsoluteFee(1000),
-                selected: [independent],
-                selectedOnly: true,
-              ),
-            );
-            expect(built, isA<Ok<UnsignedSpend, SyncFailure>>());
-            expect((built as Ok<UnsignedSpend, SyncFailure>).value.inputs, [
-              independent,
-            ]);
-            await assertReopened();
-            await stores.close();
-            stores = openStores();
-          }
-        }
-      });
-    }
-
-    for (final visible in [true, false]) {
-      test('chained send diagnostic: broadcast visible=$visible', () async {
-        await fixture.load('S10-no-change', 0);
-        completed(await sync.execute(descriptor));
-        final revisions = RevisionStoreDatasource.openForeground(
-          revisionStorePath(dir.path),
-        );
-        addTearDown(revisions.close);
-        final writer = NativeWalletWriterRepository(
-          revisions: revisions,
-          reader: SqliteWalletRevisionReader(revisions),
-          documentsDirectory: dir.path,
-          catalog: SingleWalletCatalog(descriptor),
-          reservedAddresses: NoReservedAddresses(),
-        );
-        final reader = WalletSnapshotReader(
-          documentsDirectory: dir.path,
-          readiness: PersistedWalletReadiness(revisions),
-          requiredSchemaVersion: writerSchemaVersion,
-          revisions: SqliteWalletRevisionReader(revisions),
-          liquidAdmission: writer,
-        );
-        Future<WalletReadSnapshot<bdk.Wallet>> read() async =>
-            switch (await reader.bitcoin(descriptor)) {
-              Ok(:final value) => value,
-              Err(:final failure) => throw StateError('$failure'),
-            };
-        final mnemonic = bdk.Mnemonic.fromString(mnemonic: _testMnemonic);
-        final secret = bdk.DescriptorSecretKey(
-          networkKind: bdk.NetworkKind.test,
-          mnemonic: mnemonic,
-          password: null,
-        );
-        addTearDown(mnemonic.dispose);
-        addTearDown(secret.dispose);
-        final signers = [
-          for (final keychain in [
-            bdk.KeychainKind.external_,
-            bdk.KeychainKind.internal,
-          ])
-            bdk.SignersContainer.fromDescriptor(
-              descriptor: bdk.Descriptor.newBip84(
-                secretKey: secret,
-                keychainKind: keychain,
-                networkKind: bdk.NetworkKind.test,
-              ),
-            ),
-        ];
-        for (final signer in signers) {
-          addTearDown(signer.dispose);
-        }
-        bdk.Transaction build(bdk.Wallet wallet, {int sats = 10000}) {
-          final recipient = bdk.Script(
-            rawOutputScript: Uint8List.fromList([
-              0,
-              20,
-              ...List.filled(20, 0xab),
-            ]),
-          );
-          final psbt = bdk.TxBuilder()
-              .addRecipient(
-                script: recipient,
-                amount: bdk.Amount.fromSat(satoshi: sats),
-              )
-              .feeAbsolute(feeAmount: bdk.Amount.fromSat(satoshi: 1000))
-              .finish(wallet: wallet);
-          try {
-            expect(
-              wallet.signWithSigners(
-                psbt: psbt,
-                signers: signers,
-                signOptions: null,
-              ),
-              isTrue,
-            );
-            return psbt.extractTx();
-          } finally {
-            psbt.dispose();
-            recipient.dispose();
-          }
-        }
-
-        Set<(String, int)> inputs(bdk.Transaction tx) => {
-          for (final input in tx.input())
-            (input.previousOutput.txid.toString(), input.previousOutput.vout),
-        };
-        String change(bdk.Transaction tx, bdk.Wallet wallet) => _hex(
-          tx
-              .output()
-              .singleWhere((o) => wallet.isMine(script: o.scriptPubkey))
-              .scriptPubkey
-              .toBytes(),
-        );
-
-        final before = await read();
-        final a = build(before.wallet);
-        addTearDown(a.dispose);
-        final aId = a.computeTxid().toString();
-        final aInputs = inputs(a);
-        final aChange = change(a, before.wallet);
-        expect(aInputs, hasLength(1));
-        await fixture.exposeBroadcasts(visible);
-        final client = bdk.ElectrumClient(
-          url: fixture.url,
-          socks5: null,
-          timeout: 5,
-          retry: 0,
-          validateDomain: false,
-        );
-        final gate = BitcoinSpendGate(
-          documentsDirectory: dir.path,
-          revisions: revisions,
-          catalog: SingleWalletCatalog(descriptor),
-        );
-        final admitted = await gate.acquire(descriptor.key);
-        expect(admitted, isA<BitcoinSpendAdmission>());
-        final admission = admitted as BitcoinSpendAdmission;
-        try {
-          expect(client.transactionBroadcast(tx: a).toString(), aId);
-          expect(admission.accepted(aId).durable, isTrue);
-        } finally {
-          admission.close();
-          client.dispose();
-        }
-        // A real unrelated checkpoint update forces revision publication even
-        // when the accepted broadcast is missing from script histories.
-        await fixture.advanceTip();
-        final completion = completed(await sync.execute(descriptor));
-        final after = await read();
-        expect(after.revision.revision, greaterThan(before.revision.revision));
-        expect(after.revision, completion.revision);
-        expect(after.stale, isFalse);
-        expect(identical(after.wallet, before.wallet), isFalse);
-        final canonical = after.wallet.getTx(
-          txid: bdk.Txid.fromString(hex: aId),
-        );
-        expect(canonical != null, visible);
-        if (!visible) {
-          expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-          // Restart reads durable state, not a Cubit flag. No second build is
-          // admitted until a subsequent successful pass observes the payment.
-          final restartedRevisions = RevisionStoreDatasource.openExisting(
-            revisionStorePath(dir.path),
-          );
-          final restarted = BitcoinSpendGate(
-            documentsDirectory: dir.path,
-            revisions: restartedRevisions,
-            catalog: SingleWalletCatalog(descriptor),
-          );
-          expect(
-            await restarted.check(descriptor.key),
-            BitcoinSpendStatus.pending,
-          );
-          restartedRevisions.close();
-          await fixture.exposeBroadcasts(true);
-          completed(await sync.execute(descriptor));
-        }
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.ready);
-        final spending = await read();
-        final b = build(spending.wallet);
-        addTearDown(b.dispose);
-        final overlap = inputs(b).intersection(aInputs);
-        // Only synthetic booleans/counts: no production wallet data.
-        print(
-          'CHAINED visible=$visible canonical=${canonical != null} '
-          'revisionAdvanced=true fresh=${!after.stale} '
-          'overlap=${overlap.length} '
-          'spendsChange=${inputs(b).any((i) => i.$1 == aId)} '
-          'distinctChange=${change(b, spending.wallet) != aChange}',
-        );
-        expect(
-          overlap,
-          isEmpty,
-          reason: 'An accepted own broadcast must protect its inputs',
-        );
-        if (visible) {
-          expect(inputs(b).any((i) => i.$1 == aId), isTrue);
-          expect(change(b, spending.wallet), isNot(aChange));
-        }
-        // Later canonical loss must restore the durable barrier, including if
-        // the new endpoint omits a previously observed transaction.
-        await fixture.exposeBroadcasts(false);
-        completed(await sync.execute(descriptor));
-        // The native wallet would now spend the payment's input again: only
-        // the gate stands between an endpoint's omission and a chained spend.
-        final withheld = await read();
-        final again = build(withheld.wallet);
-        final c = build(withheld.wallet, sats: 11000);
-        final d = build(withheld.wallet, sats: 12000);
-        for (final tx in [again, c, d]) {
-          addTearDown(tx.dispose);
-          expect(inputs(tx).intersection(aInputs), isNotEmpty);
-        }
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-        expect(await gate.acquire(descriptor.key), isA<BitcoinSpendRefused>());
-        // Repetition, another endpoint and a discovery scan prove nothing more.
-        completed(await sync.execute(descriptor));
-        final fallback = foregroundSync(
-          dir.path,
-          FixtureConnections(['tcp://127.0.0.1:1', fixture.url]),
-        );
-        completed(await fallback.execute(descriptor));
-        completed(await sync.execute(descriptor, discover: true));
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-
-        bool settled(String txid) {
-          final store = SpendGateStoreDatasource.openExisting(
-            spendGateStorePath(dir.path),
-          );
-          try {
-            expect(store.tracked(descriptor), contains(txid));
-            return store.isObserved(descriptor.key, txid);
-          } finally {
-            store.close();
-          }
-        }
-
-        // Seeing the payment again lifts the barrier; it is then replaced.
-        // BDK timestamps in seconds: a sighting must postdate the eviction.
-        await Future<void>.delayed(const Duration(milliseconds: 1100));
-        await fixture.exposeBroadcasts(true);
-        completed(await sync.execute(descriptor));
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.ready);
-        final cId = c.computeTxid().toString();
-        final dId = d.computeTxid().toString();
-        final rival = bdk.ElectrumClient(
-          url: fixture.url,
-          socks5: null,
-          timeout: 5,
-          retry: 0,
-          validateDomain: false,
-        );
-        addTearDown(rival.dispose);
-        final replacing = await gate.acquire(descriptor.key);
-        try {
-          await fixture.dropBroadcasts();
-          await fixture.exposeBroadcasts(true);
-          expect(rival.transactionBroadcast(tx: c).toString(), cId);
-          expect(
-            (replacing as BitcoinSpendAdmission).accepted(cId).durable,
-            isTrue,
-          );
-        } finally {
-          if (replacing case final BitcoinSpendAdmission lease) lease.close();
-        }
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-        // An observed but unconfirmed replacement does not settle the absent
-        // predecessor, so ordinary spends and another fee bump stay blocked.
-        completed(await sync.execute(descriptor));
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-        expect(
-          await gate.check(descriptor.key, replacing: cId),
-          BitcoinSpendStatus.pending,
-        );
-        expect(settled(aId), isFalse);
-        expect(settled(cId), isTrue);
-        // The conflict is no longer seen: protection of both is reinstated.
-        await fixture.exposeBroadcasts(false);
-        completed(await sync.execute(descriptor));
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-        expect(settled(aId), isFalse);
-        expect(settled(cId), isFalse);
-
-        // A discovery scan carries no eviction delta: a confirmed conflict
-        // from another device still settles both.
-        expect(rival.transactionBroadcast(tx: d).toString(), dId);
-        await fixture.confirmBroadcast(dId);
-        completed(await sync.execute(descriptor, discover: true));
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.ready);
-        expect(settled(aId), isTrue);
-        expect(settled(cId), isTrue);
-        // Its block is reorganized away: an unconfirmed foreign conflict
-        // settles nothing.
-        await fixture.reorgTip();
-        completed(await sync.execute(descriptor));
-        expect(await gate.check(descriptor.key), BitcoinSpendStatus.pending);
-        expect(settled(aId), isFalse);
-      });
-    }
-
-    // Discovery reports spend evidence from the complete final observation,
-    // not from FULL's transient view.
-    for (final scenario in [
-      'revealedOnly',
-      'fullOnly',
-      'neither',
-      'revealedFails',
-    ]) {
-      test('discovery spend evidence: broadcast seen $scenario', () async {
-        await fixture.load('S10-no-change', 0);
-        completed(await sync.execute(descriptor));
-        final revisions = RevisionStoreDatasource.openForeground(
-          revisionStorePath(dir.path),
-        );
-        addTearDown(revisions.close);
-        final writer = NativeWalletWriterRepository(
-          revisions: revisions,
-          reader: SqliteWalletRevisionReader(revisions),
-          documentsDirectory: dir.path,
-          catalog: SingleWalletCatalog(descriptor),
-          reservedAddresses: NoReservedAddresses(),
-        );
-        final reader = WalletSnapshotReader(
-          documentsDirectory: dir.path,
-          readiness: PersistedWalletReadiness(revisions),
-          requiredSchemaVersion: writerSchemaVersion,
-          revisions: SqliteWalletRevisionReader(revisions),
-          liquidAdmission: writer,
-        );
-        Future<WalletReadSnapshot<bdk.Wallet>> read() async =>
-            switch (await reader.bitcoin(descriptor)) {
-              Ok(:final value) => value,
-              Err(:final failure) => throw StateError('$failure'),
-            };
-        final mnemonic = bdk.Mnemonic.fromString(mnemonic: _testMnemonic);
-        final secret = bdk.DescriptorSecretKey(
-          networkKind: bdk.NetworkKind.test,
-          mnemonic: mnemonic,
-          password: null,
-        );
-        addTearDown(mnemonic.dispose);
-        addTearDown(secret.dispose);
-        final signers = [
-          for (final keychain in [
-            bdk.KeychainKind.external_,
-            bdk.KeychainKind.internal,
-          ])
-            bdk.SignersContainer.fromDescriptor(
-              descriptor: bdk.Descriptor.newBip84(
-                secretKey: secret,
-                keychainKind: keychain,
-                networkKind: bdk.NetworkKind.test,
-              ),
-            ),
-        ];
-        for (final signer in signers) {
-          addTearDown(signer.dispose);
-        }
-        final before = await read();
-        final recipient = bdk.Script(
-          rawOutputScript: Uint8List.fromList([
-            0,
-            20,
-            ...List.filled(20, 0xab),
-          ]),
-        );
-        addTearDown(recipient.dispose);
-        final psbt = bdk.TxBuilder()
-            .addRecipient(
-              script: recipient,
-              amount: bdk.Amount.fromSat(satoshi: 10000),
-            )
-            .feeAbsolute(feeAmount: bdk.Amount.fromSat(satoshi: 1000))
-            .finish(wallet: before.wallet);
-        addTearDown(psbt.dispose);
-        expect(
-          before.wallet.signWithSigners(
-            psbt: psbt,
-            signers: signers,
-            signOptions: null,
-          ),
-          isTrue,
-        );
-        final a = psbt.extractTx();
-        addTearDown(a.dispose);
-        final aId = a.computeTxid().toString();
-        await fixture.exposeBroadcasts(
-          scenario == 'fullOnly' || scenario == 'revealedFails',
-        );
-        final client = bdk.ElectrumClient(
-          url: fixture.url,
-          socks5: null,
-          timeout: 5,
-          retry: 0,
-          validateDomain: false,
-        );
-        final gate = BitcoinSpendGate(
-          documentsDirectory: dir.path,
-          revisions: revisions,
-          catalog: SingleWalletCatalog(descriptor),
-        );
-        final admission =
-            await gate.acquire(descriptor.key) as BitcoinSpendAdmission;
-        try {
-          expect(client.transactionBroadcast(tx: a).toString(), aId);
-          expect(admission.accepted(aId).durable, isTrue);
-        } finally {
-          admission.close();
-          client.dispose();
-        }
-        await fixture.advanceTip();
-        switch (scenario) {
-          case 'revealedOnly':
-            await fixture.replaceMempoolAfterScans(1, [aId]);
-          case 'fullOnly':
-            await fixture.replaceMempoolAfterScans(1, []);
-        }
-        final failRevealed = scenario == 'revealedFails';
-        final connection = _PausedFixtureConnection(fixture.url);
-        final engine = foregroundSync(dir.path, connection);
-        final pause = failRevealed
-            ? await fixture.pauseNextHistory(scan: 2)
-            : null;
-        final fetching = engine.execute(descriptor, discover: true);
-        if (pause != null) {
-          try {
-            await pause.reached.timeout(const Duration(seconds: 5));
-            await fixture.failHistoriesAfter(0);
-          } finally {
-            await pause.resume();
-          }
-        }
-        final result = await fetching;
-        if (failRevealed) {
-          expect(result, isA<Err<SyncCompletion, SyncFailure>>());
-          // The second fetch failed before any native mutation. Writer
-          // admission records the failure, but there is no new native stamp.
-          final after = await read();
-          expect(after.stale, isTrue);
-          expect(after.revision, before.revision);
-          expect(
-            after.wallet.getTx(txid: bdk.Txid.fromString(hex: aId)),
-            isNull,
-          );
-          // No evidence from the first update leaked through the failed pass.
-          expect(
-            await gate.check(descriptor.key),
-            BitcoinSpendStatus.unavailable,
-          );
-          // A later complete pass recovers.
-          await fixture.failHistoriesAfter(null);
-          completed(await sync.execute(descriptor, discover: true));
-          expect(await gate.check(descriptor.key), BitcoinSpendStatus.ready);
-          return;
-        }
-        completed(result);
-        final after = await read();
-        final canonical =
-            after.wallet.getTx(txid: bdk.Txid.fromString(hex: aId)) != null;
-        final expected = scenario == 'revealedOnly';
-        expect(canonical, expected);
-        if (scenario == 'fullOnly') {
-          final transient = _mempoolTimes(path, aId);
-          expect(
-            transient.seen,
-            isNotNull,
-            reason: 'FULL must actually see it',
-          );
-          expect(transient.evicted, transient.seen);
-        }
-        expect(
-          await gate.check(descriptor.key),
-          expected ? BitcoinSpendStatus.ready : BitcoinSpendStatus.pending,
-        );
-      });
-    }
 
     test('unchanged revealed scripts preserve revision; changed scripts advance it', () async {
       await fixture.load('S10-no-change', 0);
@@ -4398,23 +3654,10 @@ void main() {
         },
       );
 
-      group('and the spend guard', () {
+      group('and writer admission', () {
         late ForegroundStores stores;
         late Outpoint outpoint;
-        late String txid;
 
-        Future<void> targetedPass(SyncTransactionTarget target) async =>
-            completed(await sync.execute(descriptor, targets: [target]));
-
-        /// A pass over the tracked spend's own input.
-        SyncTransactionTarget own() =>
-            SyncTransactionTarget(txid: txid, spentOutpoints: [outpoint]);
-
-        Future<BitcoinSpendStatus> status() =>
-            stores.spendGate.check(descriptor.key);
-
-        // One unconfirmed spend broadcast through the wallet's own spend path,
-        // which is what records it for the guard, and served by the server.
         setUp(() async {
           final phase = await fixture.load('S1-reorg-reconfirmed', 0);
           final initial = completed(await sync.execute(descriptor));
@@ -4438,57 +3681,9 @@ void main() {
               ),
             ),
           );
-          txid = switch (receipt) {
-            Ok(:final value) => value.txid,
-            Err(:final failure) => fail('broadcast: ${failure.logCode}'),
-          };
+          expect(receipt, isA<Ok<SpendReceipt, SyncFailure>>());
           await fixture.exposeBroadcasts(true);
-          expect(await status(), BitcoinSpendStatus.pending);
         });
-
-        test('a pass that sees the tracked spend admits spending', () async {
-          await targetedPass(own());
-          expect(await status(), BitcoinSpendStatus.ready);
-        });
-
-        test(
-          'a failed whole-wallet fetch withdraws prior spend evidence',
-          () async {
-            final before = completed(await sync.execute(descriptor));
-            expect(await status(), BitcoinSpendStatus.ready);
-            final revisions = RevisionStoreDatasource.openExisting(
-              revisionStorePath(dir.path),
-            );
-            addTearDown(revisions.close);
-            final gate = SpendGateStoreDatasource.openExisting(
-              spendGateStorePath(dir.path),
-            );
-            addTearDown(gate.close);
-            expect(gate.isObserved(descriptor.key, txid), isTrue);
-            await fixture.failHistoriesAfter(0);
-            try {
-              expect(
-                await sync.execute(descriptor),
-                isA<Err<SyncCompletion, SyncFailure>>().having(
-                  (result) => result.failure,
-                  'failure',
-                  isA<SyncConnectionFailure>(),
-                ),
-              );
-              final failed = revisions.record(descriptor.key);
-              expect(failed?.intent, isNull);
-              expect(failed?.state.stamp, before.revision);
-              expect(failed?.state.syncFailed, isTrue);
-              expect(gate.isObserved(descriptor.key, txid), isFalse);
-              expect(await status(), BitcoinSpendStatus.unavailable);
-            } finally {
-              await fixture.failHistoriesAfter(null);
-            }
-            await fixture.confirmBroadcast(txid);
-            completed(await sync.execute(descriptor));
-            expect(await status(), BitcoinSpendStatus.ready);
-          },
-        );
 
         for (final scenario in ['released', 'exhausted', 'finish']) {
           test(
@@ -4497,7 +3692,10 @@ void main() {
               final before =
                   completed(await sync.execute(descriptor)).revision ??
                   fail('missing revision');
-              expect(await status(), BitcoinSpendStatus.ready);
+              expect(
+                await stores.spend.check(descriptor.key, before.generation),
+                isA<Ok<void, SyncFailure>>(),
+              );
               final metadata = revisionStorePath(dir.path);
               final revisions = RevisionStoreDatasource.openExisting(metadata);
               addTearDown(revisions.close);
@@ -4512,11 +3710,6 @@ void main() {
                 diagnostics: (_, _) {},
                 leaseScope: LeaseScope.compute,
               );
-              final gate = SpendGateStoreDatasource.openExisting(
-                spendGateStorePath(dir.path),
-              );
-              addTearDown(gate.close);
-              expect(gate.isObserved(descriptor.key, txid), isTrue);
               await fixture.advanceTip();
               final client = BdkElectrumDatasource.connect(
                 WalletConnection(
@@ -4568,8 +3761,6 @@ void main() {
                 }),
               );
               if (scenario == 'released') {
-                // The same isolate cannot release this holder until the writer
-                // yields after the first busy INSERT.
                 await Future<void>.delayed(const Duration(milliseconds: 100));
                 expect(persists, 0);
                 expect(intents, 0);
@@ -4578,8 +3769,6 @@ void main() {
               }
               final result = await passing;
               if (scenario != 'released') blocker.execute('ROLLBACK');
-              expect(gate.tracked(descriptor), [txid]);
-              expect(gate.isObserved(descriptor.key, txid), isFalse);
               final after = revisions.record(descriptor.key);
               if (scenario == 'released') {
                 expect(result, isA<Ok<WriterOutcome, SyncFailure>>());
@@ -4606,7 +3795,10 @@ void main() {
               }
               expect(after?.intent, WriteIntent.sync);
               expect(persists, 1);
-              expect(await status(), isNot(BitcoinSpendStatus.ready));
+              expect(
+                await stores.spend.check(descriptor.key, before.generation),
+                isA<Err<void, SyncFailure>>(),
+              );
               final recovered = await writer.prepareSync(
                 descriptor.key,
                 expectedGeneration: before.generation,
@@ -4620,27 +3812,25 @@ void main() {
                 before.revision + 1,
               );
               expect(persists, 1);
-              expect(gate.isObserved(descriptor.key, txid), isFalse);
             },
           );
         }
 
-        test('a failed native open invalidates prior spend evidence', () async {
+        test('a failed native open marks syncFailed', () async {
           final before = completed(await sync.execute(descriptor));
-          expect(await status(), BitcoinSpendStatus.ready);
+          expect(
+            await stores.spend.check(
+              descriptor.key,
+              before.revision!.generation,
+            ),
+            isA<Ok<void, SyncFailure>>(),
+          );
           final revisions = RevisionStoreDatasource.openExisting(
             revisionStorePath(dir.path),
           );
           addTearDown(revisions.close);
-          final gate = SpendGateStoreDatasource.openExisting(
-            spendGateStorePath(dir.path),
-          );
-          addTearDown(gate.close);
-          expect(gate.isObserved(descriptor.key, txid), isTrue);
           await fixture.requests();
 
-          // Keep the installed wallet path and revision intact, but make the
-          // BDK persister fail to load its SQLite database.
           const corrupt = 'not a SQLite wallet';
           File(path).writeAsStringSync(corrupt, flush: true);
           expect(
@@ -4656,77 +3846,18 @@ void main() {
           expect(failed?.state.lifecycle, WalletLifecycle.active);
           expect(failed?.state.stamp, before.revision);
           expect(failed?.state.syncFailed, isTrue);
-          expect(gate.tracked(descriptor), contains(txid));
-          expect(gate.isObserved(descriptor.key, txid), isFalse);
-          expect(await status(), isNot(BitcoinSpendStatus.ready));
+          expect(
+            await stores.spend.check(
+              descriptor.key,
+              before.revision!.generation,
+            ),
+            isA<Err<void, SyncFailure>>(),
+          );
           expect(File(path).readAsStringSync(), corrupt);
           expect(
             (await fixture.requests()).counts,
             isNot(contains('blockchain.scripthash.get_history')),
           );
-        });
-
-        test('a pass over other scripts keeps the spend observed', () async {
-          completed(await sync.execute(descriptor));
-          expect(await status(), BitcoinSpendStatus.ready);
-
-          await targetedPass(
-            SyncTransactionTarget(
-              txid: '11' * 32,
-              outputScripts: [
-                Uint8List.fromList(
-                  _bytes(scripts['ext1'] ?? fail('missing ext1')),
-                ),
-              ],
-            ),
-          );
-
-          expect(await status(), BitcoinSpendStatus.ready);
-        });
-
-        test('a pass whose server no longer lists the spend blocks', () async {
-          completed(await sync.execute(descriptor));
-          expect(await status(), BitcoinSpendStatus.ready);
-          await fixture.exposeBroadcasts(false);
-
-          await targetedPass(own());
-
-          expect(await status(), BitcoinSpendStatus.pending);
-        });
-
-        test('a pass over the spend\'s script for another target blocks when '
-            'the server no longer lists the spend', () async {
-          completed(await sync.execute(descriptor));
-          expect(await status(), BitcoinSpendStatus.ready);
-          await fixture.exposeBroadcasts(false);
-
-          await targetedPass(
-            SyncTransactionTarget(txid: '22' * 32, spentOutpoints: [outpoint]),
-          );
-
-          expect(await status(), BitcoinSpendStatus.pending);
-        });
-
-        test('a pass that leaves the spend out of the wallet blocks', () async {
-          completed(await sync.execute(descriptor));
-          expect(await status(), BitcoinSpendStatus.ready);
-          // Evicted natively, newer than any sighting a pass can bring.
-          final stored = _Wallet.open(path);
-          final id = bdk.Txid.fromString(hex: txid);
-          try {
-            stored.wallet.applyEvictedTxs(
-              evictedTxs: [bdk.EvictedTx(txid: id, evictedAt: 0x7fffffff)],
-            );
-            stored.wallet.persist(persister: stored.persister);
-            expect(stored.wallet.getTx(txid: id), isNull);
-          } finally {
-            id.dispose();
-            stored.close();
-          }
-
-          await targetedPass(own());
-
-          expect(await status(), BitcoinSpendStatus.pending);
         });
       });
 

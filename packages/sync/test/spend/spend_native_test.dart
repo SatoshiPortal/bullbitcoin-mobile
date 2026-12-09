@@ -4,8 +4,6 @@ import 'dart:typed_data';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -213,7 +211,7 @@ void main() {
     }
     expect(changeIndex(), 0);
 
-    // The 101st is signed and broadcast; a sync then sees it.
+    // The 101st is signed and broadcast; broadcast persists it to BDK directly.
     final spend = ok(
       await stores.spend.build(key, await generation(), request),
     );
@@ -224,24 +222,6 @@ void main() {
     );
     expect(receipt.durable, isTrue);
     final transaction = decodeBitcoinPsbt(signed);
-    onStore(
-      (wallet) => wallet.applyUnconfirmedTxs(
-        unconfirmedTxs: [
-          bdk.UnconfirmedTx(
-            tx: bdk.Transaction(transactionBytes: transaction.bytes),
-            lastSeen: 2,
-          ),
-        ],
-      ),
-    );
-    final gate = SpendGateStoreDatasource.openExisting(
-      spendGateStorePath(dir.path),
-    );
-    try {
-      gate.observed(descriptor, spend.revision.generation, {receipt.txid});
-    } finally {
-      gate.close();
-    }
 
     // Thirty abandoned replacements, then their check.
     final bumps = [

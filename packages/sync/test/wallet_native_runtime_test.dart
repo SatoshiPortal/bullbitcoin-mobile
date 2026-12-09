@@ -481,11 +481,7 @@ void main() {
         isA<Err<SpendReceipt, SyncFailure>>().having(
           (err) => err.failure,
           'failure',
-          isA<SyncSpendBlockedFailure>().having(
-            (blocked) => blocked.status,
-            'status',
-            BitcoinSpendStatus.unavailable,
-          ),
+          isA<SyncSpendBlockedFailure>(),
         ),
       );
     } finally {

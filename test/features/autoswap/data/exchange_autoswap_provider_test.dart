@@ -328,9 +328,8 @@ void main() {
     ).thenAnswer((_) async => Ok(prepared));
     when(() => swapFacade.markBroadcastUnknown('local-id'))
         .thenAnswer((_) async => Ok(broadcasting));
-    when(() => spend.broadcastLiquid(signedPset)).thenAnswer(
-      (_) async => const Ok((txid: 'txid', durable: false, guarded: false)),
-    );
+    when(() => spend.broadcastLiquid(signedPset))
+        .thenAnswer((_) async => const Ok((txid: 'txid', durable: false)));
     when(
       () => swapFacade.markPayinBroadcast(
         localId: 'local-id',
@@ -382,9 +381,8 @@ void main() {
         .thenAnswer((_) async => Ok([prepared]));
     when(() => swapFacade.markBroadcastUnknown('local-id'))
         .thenAnswer((_) async => Ok(broadcasting));
-    when(() => resume()).thenAnswer(
-      (_) async => const Ok((txid: 'txid', durable: false, guarded: false)),
-    );
+    when(() => resume())
+        .thenAnswer((_) async => const Ok((txid: 'txid', durable: false)));
     when(
       () => swapFacade.markPayinBroadcast(
         localId: 'local-id',
@@ -477,9 +475,8 @@ void main() {
         .thenAnswer((_) async => Ok(uncertain));
     when(() => swapFacade.markBroadcastUnknown('local-id'))
         .thenAnswer((_) async => Ok(uncertain));
-    when(() => resume()).thenAnswer(
-      (_) async => const Ok((txid: 'txid', durable: false, guarded: false)),
-    );
+    when(() => resume())
+        .thenAnswer((_) async => const Ok((txid: 'txid', durable: false)));
     when(
       () => swapFacade.markPayinBroadcast(
         localId: 'local-id',

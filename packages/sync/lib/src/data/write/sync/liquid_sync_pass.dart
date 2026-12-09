@@ -139,7 +139,8 @@ final class _PreparedLiquidSync implements PreparedSyncPass {
     int? issued, {
     required void Function() markMutation,
     required void Function(bool) reportChanges,
-    required void Function(SyncSpendEvidence) reportSpendEvidence,
+    Set<String> protectedLocalBroadcasts = const {},
+    void Function(Set<String> listedTxids)? reportListedTxids,
   }) async {
     if (!_fetched) return SyncPassOutcome.failed(const SyncStorageFailure());
     // Deriving a Liquid receive address does not change the SDK's status. The
@@ -211,9 +212,6 @@ final class _PreparedLiquidSync implements PreparedSyncPass {
     needsRefetch = true;
     return SyncPassOutcome.failed(const SyncBusyFailure());
   }
-
-  @override
-  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) {}
 
   @override
   Future<void> finishCache() async {}

@@ -159,10 +159,11 @@ void main() {
       };
       expect(wallet.snapshot?.ownsScript(script), isTrue);
       expect(await wallet.ownership(), isA<Ok>());
+      expect(await wallet.tx.check(), isA<Ok<void, SyncFailure>>());
 
       final entered = Completer<void>();
       final release = Completer<void>();
-      final admission = runtime.withBitcoinRevisionAdmission(_key, (_) async {
+      final admission = runtime.withRevisionAdmission(_key, (_) async {
         entered.complete();
         await release.future;
       });
@@ -172,6 +173,14 @@ void main() {
           admission.then((_) => fail('The writer admission did not hold')),
         ]);
         expect(wallet.snapshot?.ownsScript(script), isTrue);
+        expect(
+          await wallet.tx.check(),
+          isA<Err<void, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
         expect(
           await wallet.ownership(),
           isA<Err<OwnershipIndex, SyncFailure>>().having(

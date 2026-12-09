@@ -87,11 +87,8 @@ class BumpFeeUsecase {
       case SpendFeeRateTooLowFailure():
         log.warning('Replacement fee rate below the original');
         return const ReplaceByFeeFeeRateTooLowFailure();
-      case SpendUnavailableFailure(:final replacementPending, :final busy):
-        return ReplaceByFeeSpendBlockedFailure(
-          replacementPending: replacementPending,
-          busy: busy,
-        );
+      case SpendUnavailableFailure(:final busy):
+        return ReplaceByFeeSpendBlockedFailure(busy: busy);
       case _:
         log.warning('Bump fee refused category=${failure.runtimeType}');
         return const ReplaceByFeeUnexpectedFailure();

@@ -11,13 +11,10 @@ import '../data/native_store_paths.dart';
 import '../data/read/native_snapshot_source.dart';
 import '../data/secrets_wallet_catalog.dart';
 import '../data/wallet_projections.dart';
-import '../data/datasources/spend_gate_store_datasource.dart'
-    show BitcoinSpendGateUnavailable;
 import '../data/write/sync/electrum_sync.dart';
 import '../data/write/spend/spend_writer.dart';
 import '../data/write/writer_stores.dart' as stores_;
 import '../data/write/writer_stores.dart' show ExistingStores, ForegroundStores;
-import '../domain/bitcoin_spend.dart';
 import '../domain/coin_freezes.dart';
 import '../domain/observed.dart';
 import '../domain/ports/freeze_store_port.dart';
@@ -165,8 +162,6 @@ final class Sync {
     if (_projections.isClosed) return const Err(SyncClosedFailure());
     try {
       _stores.completeRecovery();
-    } on BitcoinSpendGateUnavailable {
-      return const Err(SyncStorageFailure());
     } on FileSystemException {
       return const Err(SyncStorageFailure());
     }
@@ -379,9 +374,9 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
 /// caller, through `secrets` or a hardware signer, between build and
 /// broadcast; no lock is held meanwhile.
 ///
-/// ⚠️ Bitcoin only is guarded from admission to the receipt. Liquid has no
-/// spend guard yet: its receipts say `guarded: false`, and only freezes are
-/// checked at its broadcast.
+/// ⚠️ Bitcoin persists accepted broadcasts into the local native wallet store
+/// and records short-lived eviction protection; Liquid has no local broadcast
+/// persistence (`durable: false`), and only freezes are checked at broadcast.
 extension type const WalletTxGroup._(Wallet _wallet) {
   /// Builds once on a native wallet opened for this command, after the
   /// guard admits the spend, and persists the change it reveals before
@@ -420,9 +415,9 @@ extension type const WalletTxGroup._(Wallet _wallet) {
   ) => _wallet._spender.consolidate(_wallet.key, _wallet.generation, request);
 
   /// Broadcasts [spend] after checking its generation and its inputs again,
-  /// reservations included, under the guard. Bitcoin keeps the guard until
-  /// the receipt; a receipt that is not durable keeps refusing spends in
-  /// this process. A chain failure may leave the transaction relayed.
+  /// reservations included, under the writer lock. For Bitcoin, a receipt with
+  /// `durable: false` marks the wallet `needsSync` (or blocks in-memory) until
+  /// a sync reconciles. A chain failure may leave the transaction relayed.
   @useResult
   Future<Result<SpendReceipt, SyncFailure>> broadcast(SignedSpend spend) =>
       _wallet._spender.broadcast(spend);
@@ -441,21 +436,11 @@ extension type const WalletTxGroup._(Wallet _wallet) {
     replacing: replacing,
   );
 
-  /// The guard's last verdict, without IO. Scheduled on first demand and
-  /// asked again after every revision of the wallet, and published by
-  /// [check] and the spend commands. Never a permission: [build] and
-  /// [broadcast] check again.
-  Observed<WalletValue<BitcoinSpendStatus>> get readiness =>
-      _wallet._spender.readiness(_wallet.key);
-
-  /// Asks the guard now, under the writer lock, and publishes its verdict.
+  /// Checks whether this wallet can currently admit a Bitcoin spend under the
+  /// writer lock.
   @useResult
-  Future<Result<BitcoinSpendStatus, SyncFailure>> check({String? replacing}) =>
-      _wallet._spender.check(
-        _wallet.key,
-        _wallet.generation,
-        replacing: replacing,
-      );
+  Future<Result<void, SyncFailure>> check() =>
+      _wallet._spender.check(_wallet.key, _wallet.generation);
 
   /// Whether the wallet's own inputs of its stored [txid] carry valid
   /// signatures: a replacement is only built on a valid one.
@@ -681,15 +666,8 @@ final class _NoSpender implements WalletSpender {
       _refused();
 
   @override
-  Future<Result<BitcoinSpendStatus, SyncFailure>> check(
-    WalletKey key,
-    int generation, {
-    String? replacing,
-  }) => _refused();
-
-  @override
-  Observed<WalletValue<BitcoinSpendStatus>> readiness(WalletKey key) =>
-      _Cell(const WalletValue.unavailable(SyncUnsupportedNetworkFailure()));
+  Future<Result<void, SyncFailure>> check(WalletKey key, int generation) =>
+      _refused();
 
   @override
   Future<Result<SignatureCheck, SyncFailure>> originalSignatures(

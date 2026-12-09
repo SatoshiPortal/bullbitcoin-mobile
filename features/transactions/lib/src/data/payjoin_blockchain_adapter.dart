@@ -1,6 +1,7 @@
 import 'package:sync/sync.dart'
     show
         SignedPsbt,
+        SignedTransaction,
         SpendOwner,
         SpendReceipt,
         SyncFailure,
@@ -11,16 +12,24 @@ import 'package:sync/sync.dart'
         SyncNotFoundFailure,
         SyncProtectedInputsFailure,
         SyncSpendBlockedFailure,
-        SyncUnsupportedNetworkFailure;
-import 'package:sync/write.dart' show BroadcastSpend;
+        SyncUnsupportedNetworkFailure,
+        UnsignedSpend;
 
 import 'dart:typed_data';
 
 import 'package:bull_payjoin/bull_payjoin.dart';
-import 'package:primitives/primitives.dart' hide Network;
+import 'package:primitives/primitives.dart';
 
 final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
-  final BroadcastSpend _broadcast;
+  final Future<Result<SpendReceipt, SyncFailure>> Function(
+    String walletId,
+    SignedTransaction transaction, {
+    required Network network,
+    UnsignedSpend? built,
+    SpendOwner? owner,
+    String? replacing,
+  })
+  _broadcast;
   final Future<Result<String, SyncFailure>> Function(
     List<int> transaction, {
     required BitcoinNetwork network,

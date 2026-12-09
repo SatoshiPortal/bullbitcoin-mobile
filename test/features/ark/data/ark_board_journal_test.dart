@@ -145,7 +145,7 @@ void main() {
       sourceOk(
         await reopened.finishBoardBroadcast(
           'op',
-          SpendReceipt(binding.unsignedTxid, durable: true, guarded: true),
+          SpendReceipt(binding.unsignedTxid, durable: true),
         ),
       );
       expect(sourceOk(await reopened.readBoardReview('op')).phase, 'broadcast');

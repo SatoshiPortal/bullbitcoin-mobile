@@ -185,7 +185,7 @@ void main() {
         await proof.runtime.unfreezeOutpoints([point]),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.withBitcoinRevisionAdmission(
+        await proof.runtime.withRevisionAdmission(
           visible,
           (_) async => fail('A raw spend admission escaped the proof'),
         ),

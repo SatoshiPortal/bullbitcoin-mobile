@@ -2,7 +2,7 @@ import 'package:ark/funding.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sync/sync.dart' show BitcoinSpendStatus, WalletKey;
+import 'package:sync/sync.dart' show WalletKey;
 import 'package:sync/sync.dart' as sync;
 
 final class PayjoinWalletAdapter implements PayjoinWalletPort {
@@ -10,31 +10,14 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
   final ArkFundingSigningGuard _arkFundingGuard;
   final Future<Result<sync.Wallet, sync.SyncFailure>> Function(WalletKey)
   _wallet;
-  final Future<BitcoinSpendStatus> Function(WalletKey key) _spendStatus;
   final WalletInventory _inventory;
 
-  /// [_spendStatus] asks the guard through `wallet.tx.check`.
   const PayjoinWalletAdapter(
     this._secrets,
     this._wallet,
-    this._spendStatus,
     this._inventory,
     this._arkFundingGuard,
   );
-
-  /// Contention is transient and each check already waits for the wallet:
-  /// a few attempts outlast a routine sync instead of pausing the proposal.
-  Future<void> _requireSpend(WalletKey key) async {
-    for (var attempt = 1; ; attempt++) {
-      final status = await _spendStatus(key);
-      if (status == BitcoinSpendStatus.ready) return;
-      if (status != BitcoinSpendStatus.busy || attempt == 5) {
-        throw PayjoinSpendBlockedException(
-          busy: status == BitcoinSpendStatus.busy,
-        );
-      }
-    }
-  }
 
   @override
   Future<String> signPsbt({
@@ -43,7 +26,6 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     required String psbt,
   }) async {
     final key = WalletKey(id: walletId, network: network);
-    await _requireSpend(key);
     final metadata = await _loadMetadata(walletId, network);
     final fingerprint = metadata.secretFingerprint;
     if (metadata.signer != WalletSigner.local || fingerprint == null) {
@@ -100,7 +82,6 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     required BitcoinNetwork network,
   }) async {
     final key = WalletKey(id: walletId, network: network);
-    await _requireSpend(key);
     await _loadMetadata(walletId, network);
     final handle = await _openWallet(key);
     final utxos = _syncValue(await _retryBusyRead(handle.unspent));

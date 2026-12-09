@@ -130,7 +130,11 @@ final class RevisionStoreDatasource {
     initialized_schema INTEGER NOT NULL DEFAULT 0,
     descriptor_hash TEXT, liquid_cache_path TEXT,
     sync_failed INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY(wallet, network))''';
+    PRIMARY KEY(wallet, network));
+    CREATE TABLE local_broadcasts (
+    wallet TEXT NOT NULL, network TEXT NOT NULL,
+    txid TEXT NOT NULL, broadcast_at INTEGER NOT NULL,
+    PRIMARY KEY(wallet, network, txid))''';
 
   static String _network(WalletKey key) => switch (key.network) {
     BitcoinNetwork() => 'bitcoin/${key.network.env.name}',
@@ -395,6 +399,12 @@ final class RevisionStoreDatasource {
       );
       final committed = record(key);
       if (committed == null) throw StateError('Missing revision');
+      if (deleted) {
+        _db.execute(
+          'DELETE FROM local_broadcasts WHERE wallet=? AND network=?',
+          [key.id, _network(key)],
+        );
+      }
       state = committed.state;
       _db.execute('COMMIT');
     } on Object {
@@ -402,6 +412,89 @@ final class RevisionStoreDatasource {
       rethrow;
     }
     return state;
+  }
+
+  /// Marks [key] as needing sync reconciliation before the next Bitcoin spend.
+  @internal
+  void markNeedsSync(WalletKey key) {
+    _db.execute(
+      'UPDATE revisions SET needs_sync = 1 WHERE wallet = ? AND network = ?',
+      [key.id, _network(key)],
+    );
+  }
+
+  /// Records a locally accepted Bitcoin broadcast so immediate syncs within the
+  /// grace window do not prematurely evict it before Electrum indexes it.
+  @internal
+  void recordLocalBroadcast(
+    WalletKey key,
+    String txid,
+    int broadcastAtEpochSeconds,
+  ) {
+    _db.execute(
+      '''INSERT INTO local_broadcasts (wallet, network, txid, broadcast_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(wallet, network, txid) DO UPDATE SET
+        broadcast_at = MAX(local_broadcasts.broadcast_at, excluded.broadcast_at)''',
+      [key.id, _network(key), txid.toLowerCase(), broadcastAtEpochSeconds],
+    );
+  }
+
+  /// Removes a local broadcast protection (for example when replaced via RBF).
+  @internal
+  void removeLocalBroadcast(WalletKey key, String txid) {
+    _db.execute(
+      'DELETE FROM local_broadcasts WHERE wallet = ? AND network = ? AND txid = ?',
+      [key.id, _network(key), txid.toLowerCase()],
+    );
+  }
+
+  /// Returns locally broadcast txids still within the grace window.
+  @internal
+  Set<String> protectedLocalBroadcasts(
+    WalletKey key, {
+    required int cutoffEpochSeconds,
+  }) {
+    final rows = _db.select(
+      'SELECT txid FROM local_broadcasts WHERE wallet = ? AND network = ? AND broadcast_at >= ?',
+      [key.id, _network(key), cutoffEpochSeconds],
+    );
+    return {for (final row in rows) row['txid'] as String};
+  }
+
+  /// Prunes local broadcasts already observed in [observedTxids] or expired
+  /// before [cutoffEpochSeconds].
+  @internal
+  void pruneLocalBroadcasts(
+    WalletKey key, {
+    required Set<String> observedTxids,
+    required int cutoffEpochSeconds,
+  }) {
+    final normalized = {for (final txid in observedTxids) txid.toLowerCase()};
+    _db.execute('BEGIN IMMEDIATE');
+    try {
+      _db.execute(
+        'DELETE FROM local_broadcasts WHERE wallet = ? AND network = ? AND broadcast_at < ?',
+        [key.id, _network(key), cutoffEpochSeconds],
+      );
+      final remaining = _db.select(
+        'SELECT txid FROM local_broadcasts WHERE wallet = ? AND network = ?',
+        [key.id, _network(key)],
+      );
+      for (final row in remaining) {
+        final txid = row['txid'] as String;
+        if (normalized.contains(txid)) {
+          _db.execute(
+            'DELETE FROM local_broadcasts WHERE wallet = ? AND network = ? AND txid = ?',
+            [key.id, _network(key), txid],
+          );
+        }
+      }
+      _db.execute('COMMIT');
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
   }
 
   void close() => _db.close();

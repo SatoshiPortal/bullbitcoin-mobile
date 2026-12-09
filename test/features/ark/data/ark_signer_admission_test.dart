@@ -32,7 +32,6 @@ void main() {
       nativeAccesses++;
       throw StateError('annotation must not occur');
     },
-    (_) async => BitcoinSpendStatus.ready,
     inventory,
     guard,
   );
@@ -194,7 +193,6 @@ void main() {
         opens++;
         return const Err(SyncStorageFailure());
       },
-      (_) async => BitcoinSpendStatus.ready,
       inventory,
       guard,
     );

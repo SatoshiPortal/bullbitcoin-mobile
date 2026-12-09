@@ -58,6 +58,18 @@ final class _Verified implements NativeBitcoinSpend {
   @override
   String annotate(String psbt) => _native.annotate(psbt);
   @override
+  void applyUnconfirmedTx(
+    Uint8List transactionBytes, {
+    required int lastSeenEpochSeconds,
+  }) => _native.applyUnconfirmedTx(
+    transactionBytes,
+    lastSeenEpochSeconds: lastSeenEpochSeconds,
+  );
+  @override
+  int? unconfirmedLastSeen(String txid) => _native.unconfirmedLastSeen(txid);
+  @override
+  bool hasTx(String txid) => _native.hasTx(txid);
+  @override
   Set<Outpoint> lockedOutpoints() => _native.lockedOutpoints();
   @override
   Set<Outpoint> ownedOutputs() => _native.ownedOutputs();

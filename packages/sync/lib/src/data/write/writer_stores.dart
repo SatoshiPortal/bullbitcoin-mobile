@@ -20,8 +20,6 @@ import '../../domain/wallet_key.dart';
 import '../../domain/wallet_revision.dart';
 import '../read/persisted_wallet_readiness.dart';
 import '../read/wallet_snapshot_reader.dart';
-import 'bitcoin_spend_gate.dart';
-import '../datasources/spend_gate_store_datasource.dart';
 import '../native_store_paths.dart';
 import 'native_freeze_leases.dart';
 import 'native_wallet_writer_repository.dart';
@@ -43,7 +41,6 @@ final class ForegroundStores {
   /// Hydrates native handles for sync's own projections; never lent out.
   @internal
   final WalletSnapshotReader reader;
-  final BitcoinSpendGate spendGate;
 
   /// The freezes, kept by the app. Spend construction checks its effective
   /// inputs against [FreezeAuthority.forbiddenInputs], under
@@ -65,7 +62,6 @@ final class ForegroundStores {
     this._writer,
     this._revisions,
     this.reader,
-    this.spendGate,
     this.freezes,
     this._freezeLeases,
     this.inputReservations,
@@ -154,17 +150,8 @@ final class ForegroundStores {
   /// No Bitcoin spend is admitted meanwhile.
   bool get recoveredMetadata => _recovering;
 
-  /// Invalidates every retained spend observation, then lifts the recovery
-  /// barrier. In that order, so no obligation survives unverified.
+  /// Lifts the global recovery barrier once every catalog wallet has an outcome.
   void completeRecovery() {
-    final gates = SpendGateStoreDatasource.openExisting(
-      spendGateStorePath(documentsDirectory),
-    );
-    try {
-      gates.requireRecoveryValidation();
-    } finally {
-      gates.close();
-    }
     File(recoveryMarkerPath(documentsDirectory)).deleteSync();
     _recovering = false;
   }
@@ -205,8 +192,8 @@ final class ExistingStores {
   }
 }
 
-/// Opens or creates the revision store and the spend gate, quarantining
-/// unreadable revision metadata, and assembles the writer and reader.
+/// Opens or creates the revision store, quarantining unreadable revision
+/// metadata, and assembles the writer and reader.
 /// [freezes] is the app's store; nothing reads it here.
 ForegroundStores openForeground({
   required String documentsDirectory,
@@ -216,19 +203,12 @@ ForegroundStores openForeground({
   required InputReservationPort inputReservations,
   FundingReservationPort? fundingReservations,
   required WalletConnectionPort connections,
+  void Function(WalletKey key)? onBroadcastAccepted,
   @visibleForTesting NativeSpendSessions? spendSessions,
   @visibleForTesting SpendTransport? spendTransport,
 }) {
   final store = _openOrQuarantine(documentsDirectory);
   try {
-    try {
-      SpendGateStoreDatasource.provision(
-        spendGateStorePath(documentsDirectory),
-      );
-    } on BitcoinSpendGateUnavailable {
-      // Bitcoin spends and writes then fail closed; Liquid and reads go on.
-      log.warning('Bitcoin spend gate unavailable category=storage');
-    }
     final revisions = SqliteWalletRevisionReader(store);
     final authority = FreezeAuthority(freezes);
     final writer = NativeWalletWriterRepository(
@@ -239,22 +219,19 @@ ForegroundStores openForeground({
       reservedAddresses: reservedAddresses,
       freezes: authority,
     );
-    final gate = BitcoinSpendGate(
-      revisions: store,
-      documentsDirectory: documentsDirectory,
-      catalog: catalog,
-    );
     final reservations = CombinedInputReservations(
       inputReservations,
       fundingReservations,
     );
     final natives = spendSessions ?? SdkSpendSessions(documentsDirectory);
+    late final SpendWriter spend;
     final spendSession = WriterSession.app(
       documentsDirectory: documentsDirectory,
       revisions: store,
       reader: revisions,
       sessions: SdkWriteSessions(documentsDirectory),
       catalog: catalog,
+      onSyncSettled: (key) => spend.clearUnpersistedBroadcast(key),
     );
     late final ForegroundStores stores;
     final freezeLeases = NativeFreezeLeases(
@@ -264,6 +241,16 @@ ForegroundStores openForeground({
       closed: () => stores._closed,
     );
     authority.attach(freezeLeases);
+    spend = SpendWriter(
+      session: spendSession,
+      freezes: authority,
+      reservations: reservations,
+      fundingReservations: fundingReservations,
+      natives: natives,
+      send: spendTransport ?? SpendWriter.transport(connections),
+      closed: () => stores._closed,
+      onBroadcastAccepted: onBroadcastAccepted,
+    );
     stores = ForegroundStores._(
       documentsDirectory,
       writer,
@@ -275,20 +262,10 @@ ForegroundStores openForeground({
         revisions: revisions,
         liquidAdmission: writer,
       ),
-      gate,
       authority,
       freezeLeases,
       reservations,
-      SpendWriter(
-        session: spendSession,
-        gate: gate,
-        freezes: authority,
-        reservations: reservations,
-        fundingReservations: fundingReservations,
-        natives: natives,
-        send: spendTransport ?? SpendWriter.transport(connections),
-        closed: () => stores._closed,
-      ),
+      spend,
       store,
       File(recoveryMarkerPath(documentsDirectory)).existsSync(),
     );

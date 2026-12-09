@@ -217,9 +217,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
             if (tx.txid != binding.unsignedTxid) continue;
             if ((tx.confirmationTime ?? 0) > 0) {
               _sync(
-                await _runtime.withBitcoinRevisionAdmission(key, (
-                  revision,
-                ) async {
+                await _runtime.withRevisionAdmission(key, (revision) async {
                   _require(revision == loaded);
                   _sync(
                     await _authority.observe(
@@ -256,7 +254,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           ownership,
         );
         _sync(
-          await _runtime.withBitcoinRevisionAdmission(key, (revision) async {
+          await _runtime.withRevisionAdmission(key, (revision) async {
             _require(revision == loaded);
             _sync(
               await _authority.admitExitReserveSigning(
@@ -292,11 +290,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           ),
         ),
       );
-      _require(
-        receipt.durable &&
-            receipt.guarded &&
-            receipt.txid == binding.unsignedTxid,
-      );
+      _require(receipt.durable && receipt.txid == binding.unsignedTxid);
       return const Err(ArkOperationBusyFailure());
     } catch (error) {
       if (error is Error) rethrow;
@@ -642,7 +636,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         ownership,
       );
       _sync(
-        await _runtime.withBitcoinRevisionAdmission(entry.binding.key, (
+        await _runtime.withRevisionAdmission(entry.binding.key, (
           revision,
         ) async {
           _require(revision == loaded);
@@ -699,11 +693,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           built: built,
         ),
       );
-      _require(
-        receipt.guarded &&
-            receipt.durable &&
-            receipt.txid == entry.binding.unsignedTxid,
-      );
+      _require(receipt.durable && receipt.txid == entry.binding.unsignedTxid);
       _sync(await _authority.finishBoardBroadcast(operationId, receipt));
       return Ok(_packageOperation(_ark(await _client.read(account)), review));
     } catch (error) {
@@ -767,11 +757,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           built: built,
         ),
       );
-      _require(
-        receipt.guarded &&
-            receipt.durable &&
-            receipt.txid == entry.binding.unsignedTxid,
-      );
+      _require(receipt.durable && receipt.txid == entry.binding.unsignedTxid);
       _sync(await _authority.finishBoardBroadcast(operationId, receipt));
       log.fine('Ark board delivered after signing');
       return const Ok(null);
@@ -835,7 +821,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
             history.data != null,
       );
       _sync(
-        await _runtime.withBitcoinRevisionAdmission(key, (revision) async {
+        await _runtime.withRevisionAdmission(key, (revision) async {
           _require(revision == loaded);
           if (request != null) {
             _sync(

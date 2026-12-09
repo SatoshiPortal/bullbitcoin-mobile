@@ -21,12 +21,7 @@ import 'package:spend/legacy_exceptions.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:send/src/payment/domain/usecases/watch_wallet_revisions_usecase.dart';
 import 'package:sync/sync.dart'
-    show
-        BitcoinSpendStatus,
-        WalletKey,
-        WalletLifecycle,
-        WalletRevision,
-        WalletRevisionState;
+    show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
 import 'package:secrets/secrets.dart' show WalletSigner;
 
 import 'dart:async';
@@ -6729,9 +6724,7 @@ void main() {
           isPsbt: true,
           network: BitcoinNetwork.mainnet,
         ),
-      ).thenThrow(
-        const WalletSpendBlockedException(BitcoinSpendStatus.pending),
-      );
+      ).thenThrow(const WalletSpendBlockedException());
       cubit.setStateForTest(plainSignedState());
 
       await cubit.broadcastTransaction();
@@ -6759,7 +6752,7 @@ void main() {
           isPsbt: true,
           network: BitcoinNetwork.mainnet,
         ),
-      ).thenThrow(const WalletSpendBlockedException(BitcoinSpendStatus.busy));
+      ).thenThrow(const WalletSpendBlockedException(busy: true));
       cubit.setStateForTest(plainSignedState());
 
       await cubit.broadcastTransaction();

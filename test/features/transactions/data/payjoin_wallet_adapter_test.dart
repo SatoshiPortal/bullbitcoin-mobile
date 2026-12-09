@@ -18,10 +18,8 @@ class _Metadata extends Mock implements WalletInventory {}
 
 void main() {
   late _Metadata metadata;
-  late int checks;
 
-  PayjoinWalletAdapter adapter(
-    sync.BitcoinSpendStatus Function(int) status, {
+  PayjoinWalletAdapter adapter({
     Future<Result<sync.Wallet, sync.SyncFailure>> Function(sync.WalletKey)?
     loadWallet,
   }) => PayjoinWalletAdapter(
@@ -30,7 +28,6 @@ void main() {
       scratchDirectory: () async => '/tmp',
     ),
     loadWallet ?? (_) async => throw StateError('no wallet handle expected'),
-    (_) async => status(++checks),
     metadata,
     const ArkFundingSigningGuard(authority: null),
   );
@@ -41,27 +38,40 @@ void main() {
   );
 
   setUp(() {
-    checks = 0;
     metadata = _Metadata();
     when(
       () => metadata.readWallet(any()),
     ).thenAnswer((_) async => const Err(WalletRegistrationNotFoundFailure()));
   });
 
-  test('brief contention does not pause a proposal', () async {
-    final wallet = adapter(
-      (check) => check < 3
-          ? sync.BitcoinSpendStatus.busy
-          : sync.BitcoinSpendStatus.ready,
+  test('a busy wallet resolution stays a typed refusal', () async {
+    const network = BitcoinNetwork.mainnet;
+    final key = sync.WalletKey(id: 'wallet', network: network);
+    final registration = walletRegistrationForTesting(
+      id: key.id,
+      network: network,
     );
-    // Admitted: the adapter went on to read the wallet.
-    await expectLater(utxos(wallet), throwsStateError);
-    expect(checks, 3);
-    verify(() => metadata.readWallet('wallet')).called(1);
-  });
+    when(() => metadata.readWallet(key.id))
+        .thenAnswer((_) async => Ok(registration));
+    final coin = sync.BitcoinCoin(
+      outpoint: (txId: '11' * 32, vout: 0),
+      amountSat: BigInt.from(10000),
+      scriptPubkey: Uint8List.fromList([0, 20, ...List.filled(20, 1)]),
+      address: null,
+      keychain: sync.Keychain.external,
+      confirmations: 1,
+    );
+    final handle = await testWallet(key: key, coins: [coin]);
+    var resolutions = 0;
+    final wallet = adapter(
+      loadWallet: (requested) async {
+        expect(requested, key);
+        return ++resolutions == 1
+            ? const Err(sync.SyncBusyFailure())
+            : Ok(handle);
+      },
+    );
 
-  test('lasting contention pauses after a bounded wait', () async {
-    final wallet = adapter((_) => sync.BitcoinSpendStatus.busy);
     await expectLater(
       utxos(wallet),
       throwsA(
@@ -72,79 +82,16 @@ void main() {
         ),
       ),
     );
-    expect(checks, 5);
-    verifyNever(() => metadata.readWallet(any()));
-  });
+    expect(resolutions, 1);
 
-  test('an unobserved payment pauses without retrying', () async {
-    final wallet = adapter((_) => sync.BitcoinSpendStatus.pending);
-    await expectLater(
-      utxos(wallet),
-      throwsA(
-        isA<PayjoinSpendBlockedException>().having(
-          (e) => e.busy,
-          'busy',
-          isFalse,
-        ),
-      ),
+    // The adapter exposes the refusal; the caller, not the adapter, retries.
+    final coins = await wallet.spendableUtxos(
+      walletId: key.id,
+      network: network,
     );
-    expect(checks, 1);
+    expect(coins.single.outpoint, coin.outpoint);
+    expect(resolutions, 2);
   });
-
-  test(
-    'a busy wallet resolution after admission stays a typed refusal',
-    () async {
-      const network = BitcoinNetwork.mainnet;
-      final key = sync.WalletKey(id: 'wallet', network: network);
-      final registration = walletRegistrationForTesting(
-        id: key.id,
-        network: network,
-      );
-      when(() => metadata.readWallet(key.id))
-          .thenAnswer((_) async => Ok(registration));
-      final coin = sync.BitcoinCoin(
-        outpoint: (txId: '11' * 32, vout: 0),
-        amountSat: BigInt.from(10000),
-        scriptPubkey: Uint8List.fromList([0, 20, ...List.filled(20, 1)]),
-        address: null,
-        keychain: sync.Keychain.external,
-        confirmations: 1,
-      );
-      final handle = await testWallet(key: key, coins: [coin]);
-      var resolutions = 0;
-      final wallet = adapter(
-        (_) => sync.BitcoinSpendStatus.ready,
-        loadWallet: (requested) async {
-          expect(requested, key);
-          return ++resolutions == 1
-              ? const Err(sync.SyncBusyFailure())
-              : Ok(handle);
-        },
-      );
-
-      await expectLater(
-        utxos(wallet),
-        throwsA(
-          isA<PayjoinSpendBlockedException>().having(
-            (e) => e.busy,
-            'busy',
-            isTrue,
-          ),
-        ),
-      );
-      expect(resolutions, 1);
-      expect(checks, 1);
-
-      // The adapter exposes the refusal; the caller, not the adapter, retries.
-      final coins = await wallet.spendableUtxos(
-        walletId: key.id,
-        network: network,
-      );
-      expect(coins.single.outpoint, coin.outpoint);
-      expect(resolutions, 2);
-      expect(checks, 2);
-    },
-  );
 
   for (final recovers in [false, true]) {
     test(
@@ -192,7 +139,6 @@ void main() {
           async.flushMicrotasks();
           contend = true;
           final wallet = adapter(
-            (_) => sync.BitcoinSpendStatus.ready,
             loadWallet: (requested) async {
               expect(requested, key);
               resolutions++;
@@ -217,7 +163,6 @@ void main() {
           async.elapse(const Duration(seconds: 10));
           expect(readTimes, [0, 250, 750, 1500, 2500]);
           expect(resolutions, 1);
-          expect(checks, 1);
           expect(async.pendingTimers, isEmpty);
         });
         if (recovers) {
@@ -273,7 +218,6 @@ void main() {
         contend = true;
         var resolutions = 0;
         final wallet = adapter(
-          (_) => fail('Ownership does not check spend status'),
           loadWallet: (requested) async {
             expect(requested, key);
             resolutions++;

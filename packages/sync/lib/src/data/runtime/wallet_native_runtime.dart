@@ -49,7 +49,9 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   final void Function(ForegroundStores)? _onStoresOpened;
   final FreezeStorePort _freezes;
   final WalletConnectionPort _connections;
-  final BroadcastObservationFollowUp? _broadcastObservation;
+  final ElectrumSync _sync;
+  final void Function(WalletKey key)? _onBroadcastAccepted;
+  late final StreamSubscription<SyncFinished> _syncFinished;
   ForegroundLifetime<_RevisionMount>? _revisionLifetime;
   Future<void> Function()? _afterRevisionRead;
   final _scopedRequests = <Future<void>>{};
@@ -63,13 +65,23 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     required this._inputReservations,
     this._fundingReservations,
     required this._deleteCatalogEntry,
-    required ElectrumSync sync,
+    required this._sync,
     required this._documentsDirectory,
     required this._freezes,
     required this._connections,
-    this._broadcastObservation,
+    this._onBroadcastAccepted,
     @visibleForTesting this._onStoresOpened,
-  });
+  }) {
+    _syncFinished = _sync.finished.listen((event) {
+      if (event.result is Ok && _opening != null) {
+        _opening?.then((services) {
+          if (_closing == null) {
+            services.stores.spend.clearUnpersistedBroadcast(event.key);
+          }
+        }, onError: (Object _) {});
+      }
+    });
+  }
 
   /// Opt-in proof of the first scoped slice, not an app composition path.
   /// The tracked owner can also serve as the eventual locator disposer.
@@ -166,29 +178,19 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
       _result(() => _issuedReceiveIndex(key));
   Future<Result<sync.Wallet, SyncFailure>> wallet(WalletKey key) =>
       _result(() => _wallet(key));
-  Future<Result<BitcoinSpendStatus, SyncFailure>> spendStatus(
-    WalletKey key, {
-    String? replacing,
-  }) => _result(() => _spendStatus(key, replacing: replacing));
 
-  /// The spend readiness of [walletId] as the catalog resolves it. A wallet
-  /// the catalog cannot resolve, or whose state is unreadable, is never ready.
-  Future<BitcoinSpendStatus> spendStatusOf(String walletId) async {
-    final WalletKey key;
-    switch (await _catalog.list()) {
-      case Ok(:final value):
-        final found = value
-            .where((descriptor) => descriptor.key.id == walletId)
-            .firstOrNull;
-        if (found == null) return BitcoinSpendStatus.unavailable;
-        key = found.key;
-      case Err():
-        return BitcoinSpendStatus.unavailable;
+  /// Checks whether [key] can currently admit a Bitcoin spend.
+  @useResult
+  Future<Result<void, SyncFailure>> checkSpendAdmission(WalletKey key) async {
+    if (_closing != null || _revisionLifetime != null) {
+      return const Err(SyncClosedFailure());
     }
-    return switch (await spendStatus(key)) {
-      Ok(:final value) => value,
-      Err() => BitcoinSpendStatus.unavailable,
-    };
+    switch (await wallet(key)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        return value.tx.check();
+    }
   }
 
   Future<Result<bool, SyncFailure>> protectObservedSpend(
@@ -264,34 +266,30 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   Future<Result<void, SyncFailure>> _closeRevisionProof(
     ForegroundLifetime<_RevisionMount> lifetime,
   ) async {
-    final closed = await lifetime.stop();
-    await _changes.close();
+    late final Result<void, SyncFailure> closed;
+    try {
+      await _syncFinished.cancel();
+    } finally {
+      closed = await lifetime.stop();
+      await _changes.close();
+    }
     return closed;
   }
 
   /// Live revision events from the mounted Sync, without replay.
   SyncChanges get changes => SyncChanges.fromStream(_changes.stream);
 
-  /// Runs the durable callback under the normal Bitcoin spend admission.
+  /// Runs the durable callback under the normal spend/writer health admission.
   /// Only the admitted revision is lent; the lease closes before this returns.
   /// The callback must not reenter Sync or close this runtime, sign, do
   /// network work, or detach work. Its exceptions propagate unchanged.
   @useResult
-  Future<Result<void, SyncFailure>> withBitcoinRevisionAdmission(
+  Future<Result<void, SyncFailure>> withRevisionAdmission(
     WalletKey key,
     Future<void> Function(WalletRevision) use,
-  ) => _withScopedServices((services) async {
-    final admission = await services.stores.spendGate.acquire(key);
-    if (admission is! BitcoinSpendAdmission) {
-      return const Err(SyncBusyFailure());
-    }
-    try {
-      await use(admission.revision);
-      return const Ok(null);
-    } finally {
-      admission.close();
-    }
-  });
+  ) => _withScopedServices(
+    (services) => services.stores.spend.withRevisionAdmission(key, use),
+  );
 
   /// Combined ordinary and funding reservations, without owner metadata.
   /// A typed reservation read failure means unknown, not an empty snapshot.
@@ -450,8 +448,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   /// Broadcasts a spend that already carries its original wallet generation.
-  /// Refreshes accepted broadcasts even if recording is not yet durable;
-  /// only guarded Bitcoin broadcasts need follow-up observation.
   @useResult
   Future<Result<SpendReceipt, SyncFailure>> broadcastSigned(
     SignedSpend signed,
@@ -460,15 +456,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        final result = await value.tx.broadcast(signed);
-        if (result case Ok(value: SpendReceipt(:final guarded))) {
-          _broadcastObservation?.start(
-            signed.key.id,
-            guarded: guarded,
-            pollImmediately: true,
-          );
-        }
-        return result;
+        return value.tx.broadcast(signed);
     }
   }
 
@@ -549,6 +537,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
 
   Future<_NativeServices> _open() async {
     final sync = _openSync(await _documentsDirectory(), _catalog);
+    sync.stores.spend.onBroadcastAccepted = _onBroadcastAccepted;
     StreamSubscription<WalletRevisionState>? subscription;
     try {
       subscription = sync.changes.stream.listen(_changes.add);
@@ -754,9 +743,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     return state?.issuedReceiveIndex;
   }
 
-  Future<BitcoinSpendGate> get _spendGate async =>
-      (await _services).stores.spendGate;
-
   /// Returns a handle for an exact network and generation.
   Future<sync.Wallet> _wallet(WalletKey key) async {
     await _initializeBestEffort();
@@ -768,28 +754,11 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     return _value(await (await _services).sync.wallet(key));
   }
 
-  /// The Bitcoin guard's verdict, asked now under the writer lock.
-  Future<BitcoinSpendStatus> _spendStatus(
-    WalletKey key, {
-    String? replacing,
-  }) async {
-    try {
-      return switch (await (await _wallet(key)).tx
-          .check(replacing: replacing)) {
-        Ok(:final value) => value,
-        Err(failure: SyncBusyFailure()) => BitcoinSpendStatus.busy,
-        Err() => BitcoinSpendStatus.unavailable,
-      };
-    } on Exception {
-      return BitcoinSpendStatus.unavailable;
-    }
-  }
-
   /// Broadcasts [transaction] for [key] through `wallet.tx`, which
-  /// checks its generation and inputs again under the guard. [built] carries
-  /// the generation it was built at; without it, the current one is used.
-  /// A wallet of another [network] than the one expected is refused before
-  /// any admission or server.
+  /// checks its generation and inputs again under the writer lock. [built]
+  /// carries the generation it was built at; without it, the current one is
+  /// used. A wallet of another [network] than the one expected is refused
+  /// before any admission or server.
   Future<Result<SpendReceipt, SyncFailure>> broadcast(
     WalletKey key,
     SignedTransaction transaction, {
@@ -811,7 +780,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     }
     // Never admitted nor sent on a network the caller did not expect.
     if (handle.key.network != network) {
-      return const Err(SyncSpendBlockedFailure(BitcoinSpendStatus.unavailable));
+      return const Err(SyncSpendBlockedFailure());
     }
     return handle.tx.broadcast(
       built?.signed(transaction) ??
@@ -823,14 +792,8 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   Future<bool> _protectObservedSpend(WalletKey key, String txid) async {
     try {
       if (key.network is! BitcoinNetwork) return false;
-      _value(await _catalog.find(key));
-      final admission = await (await _spendGate).acquire(key, handoff: true);
-      if (admission is! BitcoinSpendAdmission) return false;
-      try {
-        return admission.accepted(txid).durable;
-      } finally {
-        admission.close();
-      }
+      final services = await _services;
+      return await services.stores.spend.hasTransaction(key, txid);
     } on Exception {
       return false;
     }
@@ -908,17 +871,21 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   }
 
   Future<void> _close() async {
-    await Future.wait(_scopedRequests);
-    final opening = _opening;
-    if (opening != null) {
-      final services = await opening;
-      try {
-        await services.subscription.cancel();
-      } finally {
-        await services.sync.close();
+    try {
+      await _syncFinished.cancel();
+    } finally {
+      await Future.wait(_scopedRequests);
+      final opening = _opening;
+      if (opening != null) {
+        final services = await opening;
+        try {
+          await services.subscription.cancel();
+        } finally {
+          await services.sync.close();
+        }
       }
+      await _changes.close();
     }
-    await _changes.close();
   }
 
   static T _value<T>(Result<T, SyncFailure> result) => switch (result) {

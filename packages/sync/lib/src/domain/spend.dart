@@ -273,16 +273,15 @@ SignedSpend signedForGeneration({
 
 /// The network accepted [txid].
 ///
-/// [durable] says whether the Bitcoin guard recorded it: until it does, the
-/// wallet keeps refusing spends in this process. [guarded] is false for
-/// Liquid, which has no spend guard yet: nothing protects a concurrent spend
-/// of its inputs, and nothing is recorded.
+/// [durable] says whether the native store recorded the broadcast (Bitcoin):
+/// if false, the wallet requires a sync to reconcile before admitting further
+/// Bitcoin spends. Liquid does not persist broadcasts locally and always
+/// returns `durable: false`.
 final class SpendReceipt {
   final String txid;
   final bool durable;
-  final bool guarded;
 
-  const SpendReceipt(this.txid, {required this.durable, required this.guarded});
+  const SpendReceipt(this.txid, {required this.durable});
 }
 
 /// Whether the wallet's own inputs of a stored transaction carry valid

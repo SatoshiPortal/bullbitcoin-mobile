@@ -490,7 +490,7 @@ void main() {
       if (hold == 'spend') {
         final entered = Completer<void>();
         final leave = Completer<void>();
-        final spend = runtime.withBitcoinRevisionAdmission(key, (stamp) async {
+        final spend = runtime.withRevisionAdmission(key, (stamp) async {
           entered.complete();
           expect(stamp, revisions.state.stamp);
           await leave.future;
@@ -801,9 +801,7 @@ void main() {
         if (mode == 'spend with Labels') {
           final entered = Completer<WalletRevision>();
           final leave = Completer<void>();
-          final spend = runtime.withBitcoinRevisionAdmission(key, (
-            stamp,
-          ) async {
+          final spend = runtime.withRevisionAdmission(key, (stamp) async {
             entered.complete(stamp);
             await leave.future;
           });
@@ -1018,7 +1016,7 @@ void main() {
       } else {
         final entered = Completer<WalletRevision>();
         final leave = Completer<void>();
-        final spend = runtime.withBitcoinRevisionAdmission(key, (stamp) async {
+        final spend = runtime.withRevisionAdmission(key, (stamp) async {
           entered.complete(stamp);
           await leave.future;
         });

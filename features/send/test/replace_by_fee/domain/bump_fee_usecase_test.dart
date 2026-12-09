@@ -16,7 +16,6 @@ class _Spend extends FakeSpend {
   Result<SpendBroadcastReceipt, SpendFailure> replacement = const Ok((
     txid: 'replacement',
     durable: false,
-    guarded: true,
   ));
   RelativeFee? rate;
 
@@ -116,7 +115,7 @@ void main() {
     });
   }
 
-  test('preserves busy and pending replacement refusals', () async {
+  test('preserves busy and blocked refusals', () async {
     spend.replacement = const Err(SpendUnavailableFailure(busy: true));
     expect(
       (await replace() as Err).failure,
@@ -126,15 +125,13 @@ void main() {
         true,
       ),
     );
-    spend.replacement = const Err(
-      SpendUnavailableFailure(replacementPending: true),
-    );
+    spend.replacement = const Err(SpendUnavailableFailure());
     expect(
       (await replace() as Err).failure,
       isA<ReplaceByFeeSpendBlockedFailure>().having(
-        (f) => f.replacementPending,
-        'pending',
-        true,
+        (f) => f.busy,
+        'busy',
+        false,
       ),
     );
   });

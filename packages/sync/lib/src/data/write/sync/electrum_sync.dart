@@ -491,19 +491,15 @@ Future<SyncPassOutcome> _dispatchSyncPass(
   };
 }
 
-typedef _PreparedScan = ({
-  PreparedSyncPass pass,
-  BitcoinSyncBasis? bitcoinBasis,
-});
-
 Future<SyncPassOutcome> _performDetachedSync(
   SyncParams params,
   WriterSession writer,
 ) async {
   final key = params.descriptor.key;
+  final isBitcoin = params.descriptor is BitcoinWalletDescriptor;
   for (var attempt = 0; attempt < 2; attempt++) {
     final operation = _NativeSyncOperation(params);
-    _PreparedScan? prepared;
+    PreparedSyncPass? prepared;
     WalletRevision? preparedStamp;
     var nativePreparationFailed = false;
     try {
@@ -528,33 +524,16 @@ Future<SyncPassOutcome> _performDetachedSync(
             };
           } on Exception catch (error) {
             // Record provenance before WriterSession maps the exception.
-            // Refusals, spend-gate errors and Liquid replay/repair never use
-            // the generic failed-sync admission below.
+            // Refusals and Liquid replay/repair never use the generic
+            // failed-sync admission below.
             nativePreparationFailed = _isNativePreparationFailure(
               descriptor,
               error,
             );
             rethrow;
           }
-          BitcoinSyncBasis? bitcoinBasis;
-          if (descriptor is BitcoinWalletDescriptor) {
-            try {
-              final gate = writer.openSpendGate();
-              try {
-                bitcoinBasis = BitcoinSyncBasis(
-                  record.state.stamp,
-                  gate.trackedInputs(descriptor),
-                );
-              } finally {
-                gate.close();
-              }
-            } on Object {
-              pass.close();
-              rethrow;
-            }
-          }
           // Own the pass before the writer's post-operation bookkeeping.
-          prepared = (pass: pass, bitcoinBasis: bitcoinBasis);
+          prepared = pass;
           return pass;
         },
       );
@@ -574,16 +553,15 @@ Future<SyncPassOutcome> _performDetachedSync(
             operation.failureBeforeApply = failure;
           }
       }
-      final bitcoinBasis = prepared?.bitcoinBasis;
       final verdict = await writer.commitDetached(
         key,
         expectedGeneration: params.generation,
         operation: operation,
         reconcile: !params.headless,
-        bitcoinBasis: bitcoinBasis,
-        // A failed pass without a Bitcoin basis uses the existing stamp-only
-        // preflight. Successful Liquid applies check their own cache basis.
-        preflight: operation.failureBeforeApply == null || bitcoinBasis != null
+        expectedRevision: isBitcoin ? preparedStamp : null,
+        // Successful Liquid applies check their own cache basis; failed Liquid
+        // passes check the prepared stamp.
+        preflight: isBitcoin || operation.failureBeforeApply == null
             ? null
             : () async =>
                   writer.active(key, params.generation).state.stamp ==
@@ -593,14 +571,14 @@ Future<SyncPassOutcome> _performDetachedSync(
       );
       switch (verdict) {
         case DetachedSyncCommitted(:final outcome):
-          await prepared?.pass.finishCache();
+          await prepared?.finishCache();
           return SyncPassOutcome(
             operation.result?.map(
                   (completion) => completion.committed(outcome.revision),
                 ) ??
                 const Err(SyncStorageFailure()),
             retryable: false,
-            cacheDiagnostics: prepared?.pass.cacheDiagnostics,
+            cacheDiagnostics: prepared?.cacheDiagnostics,
           );
         case DetachedSyncRefetchAllowed(:final failure):
           // A stale basis did not prevent an apply if fetch already failed.
@@ -614,7 +592,7 @@ Future<SyncPassOutcome> _performDetachedSync(
       }
     } finally {
       operation.prepared = null;
-      prepared?.pass.close();
+      prepared?.close();
     }
   }
   return SyncPassOutcome.failed(const SyncBusyFailure());
@@ -634,29 +612,22 @@ final class _NativeSyncOperation
         WriterDetachedSyncOperation,
         WriterSyncMutation,
         WriterSyncChanges,
-        WriterSyncSpendObservation,
-        WriterSyncCoverage {
-  Map<String, Set<String>> _trackedSpends = {};
+        WriterSyncLocalBroadcasts {
+  Set<String> _protectedLocalBroadcasts = const {};
+  Set<String>? _observedListedTxids;
+
   @override
-  Set<String> observedSpendTransactions = {};
-  @override
-  Map<String, Set<String>> spendTransactionInputs = {};
-  @override
-  Set<String> settledSpendTransactions = {};
-  @override
-  void trackSpendTransactions(Map<String, Set<String>> inputsByTxid) {
-    _trackedSpends = inputsByTxid;
-    prepared?.trackSpendTransactions(inputsByTxid);
+  void setProtectedLocalBroadcasts(Set<String> txids) {
+    _protectedLocalBroadcasts = txids;
   }
+
+  @override
+  Set<String>? get observedListedTxids => _observedListedTxids;
 
   @override
   bool mayHaveMutated = false;
   @override
   bool hasChanges = true;
-  @override
-  bool get coversPartOfWallet => params.targets.isNotEmpty;
-  @override
-  Set<String> absentSpendTransactions = {};
   final SyncParams params;
   PreparedSyncPass? prepared;
   SyncFailure? failureBeforeApply;
@@ -668,13 +639,6 @@ final class _NativeSyncOperation
   bool get rejectedFetchedUpdate =>
       result is Err<SyncCompletion, SyncFailure> &&
       (prepared?.needsRefetch ?? false);
-
-  void reportSpendEvidence(SyncSpendEvidence evidence) {
-    observedSpendTransactions = evidence.observed;
-    spendTransactionInputs = evidence.inputs;
-    settledSpendTransactions = evidence.settled;
-    absentSpendTransactions = evidence.absent;
-  }
 
   @override
   Future<Result<void, SyncFailure>> execute(
@@ -691,7 +655,8 @@ final class _NativeSyncOperation
         issuedReceiveIndex,
         markMutation: () => mayHaveMutated = true,
         reportChanges: (changed) => hasChanges = changed,
-        reportSpendEvidence: reportSpendEvidence,
+        protectedLocalBroadcasts: _protectedLocalBroadcasts,
+        reportListedTxids: (listed) => _observedListedTxids = listed,
       );
       result = outcome.result;
       cacheDiagnostics = outcome.cacheDiagnostics;
@@ -710,10 +675,8 @@ final class _NativeSyncOperation
       BitcoinWalletDescriptor() => await bitcoinSyncPass(
         params,
         descriptor,
-        trackedSpends: _trackedSpends,
         markMutation: () => mayHaveMutated = true,
         reportChanges: (changed) => hasChanges = changed,
-        reportSpendEvidence: reportSpendEvidence,
       ),
     };
     result = attempt.result;

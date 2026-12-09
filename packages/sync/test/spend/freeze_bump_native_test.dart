@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart' show spendGateStorePath;
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -144,25 +142,6 @@ void main() {
       await stores.spend.broadcast(spend.signed(SignedPsbt(signed))),
     );
     originalTxid = receipt.txid;
-    final transaction = decodeBitcoinPsbt(signed);
-    onStore(
-      (store) => store.wallet.applyUnconfirmedTxs(
-        unconfirmedTxs: [
-          bdk.UnconfirmedTx(
-            tx: bdk.Transaction(transactionBytes: transaction.bytes),
-            lastSeen: 2,
-          ),
-        ],
-      ),
-    );
-    final gate = SpendGateStoreDatasource.openExisting(
-      spendGateStorePath(dir.path),
-    );
-    try {
-      gate.observed(wallet, spend.revision.generation, {receipt.txid});
-    } finally {
-      gate.close();
-    }
   }
 
   Future<Result<UnsignedSpend, SyncFailure>> bump() async => stores.spend.bump(

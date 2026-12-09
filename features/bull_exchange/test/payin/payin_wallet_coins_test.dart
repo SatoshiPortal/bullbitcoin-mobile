@@ -73,7 +73,7 @@ void main() {
 
       final entered = Completer<void>();
       final release = Completer<void>();
-      final writer = runtime.withBitcoinRevisionAdmission(fixture.key, (
+      final writer = runtime.withRevisionAdmission(fixture.key, (
         current,
       ) async {
         expect(current, stamp);

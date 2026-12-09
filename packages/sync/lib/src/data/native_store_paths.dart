@@ -43,9 +43,6 @@ String revisionStorePath(String documentsDirectory) =>
 String recoveryMarkerPath(String documentsDirectory) =>
     '${revisionStorePath(documentsDirectory)}.recovery';
 
-String spendGateStorePath(String documentsDirectory) =>
-    '${_directory(documentsDirectory)}/spend_gate.sqlite';
-
 /// The lock is named after the native store it protects, so two keys that
 /// resolve to the same store share one lock. An unsupported key is refused
 /// before any path is derived.

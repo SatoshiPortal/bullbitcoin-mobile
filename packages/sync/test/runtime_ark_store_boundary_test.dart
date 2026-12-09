@@ -253,7 +253,7 @@ void main() {
       if (!finishRead.isCompleted) finishRead.complete();
       if (!finishArk.isCompleted) finishArk.complete();
     });
-    final ark = sync.withBitcoinRevisionAdmission(descriptor.key, (_) async {
+    final ark = sync.withRevisionAdmission(descriptor.key, (_) async {
       arkEntered.complete();
       await finishArk.future;
       journal.add('ark settled');
@@ -295,7 +295,7 @@ void main() {
         addTearDown(() {
           if (!release.isCompleted) release.complete();
         });
-        final effect = sync.withBitcoinRevisionAdmission(descriptor.key, (
+        final effect = sync.withRevisionAdmission(descriptor.key, (
           actual,
         ) async {
           journal.add('callback');
@@ -321,7 +321,7 @@ void main() {
         });
         expectClosed(await sync.readReservedOutpointsForDisplay());
         expectClosed(
-          await sync.withBitcoinRevisionAdmission(
+          await sync.withRevisionAdmission(
             descriptor.key,
             (_) async => fail('A late callback was admitted'),
           ),
@@ -337,26 +337,29 @@ void main() {
     );
   }
 
-  test('a normal refusal is busy and does not invoke the callback', () async {
-    final sync = runtime();
-    final missing = WalletKey(
-      id: 'not-registered:regtest',
-      network: BitcoinNetwork.regtest,
-    );
-    final result = await sync.withBitcoinRevisionAdmission(
-      missing,
-      (_) async => fail('Refusal invoked the callback'),
-    );
-    expect(
-      result,
-      isA<Err>().having(
-        (err) => err.failure,
-        'failure',
-        isA<SyncBusyFailure>(),
-      ),
-    );
-    expect(await _probe(directory.path, missing), isNull);
-  });
+  test(
+    'a normal refusal is blocked and does not invoke the callback',
+    () async {
+      final sync = runtime();
+      final missing = WalletKey(
+        id: 'not-registered:regtest',
+        network: BitcoinNetwork.regtest,
+      );
+      final result = await sync.withRevisionAdmission(
+        missing,
+        (_) async => fail('Refusal invoked the callback'),
+      );
+      expect(
+        result,
+        isA<Err>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncSpendBlockedFailure>(),
+        ),
+      );
+      expect(await _probe(directory.path, missing), isNull);
+    },
+  );
 
   test(
     'a reservation read already admitted before opening delays close',

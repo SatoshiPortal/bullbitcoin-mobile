@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' hide Network;
 import 'package:sync/sync.dart'
     show
-        BitcoinSpendStatus,
         SignedPsbt,
         SpendOwner,
         SpendReceipt,
@@ -80,9 +79,7 @@ void main() {
       );
 
   test('an accepted spend completes, durable or not', () async {
-    await broadcast(
-      const Ok(SpendReceipt('txid', durable: false, guarded: true)),
-    );
+    await broadcast(const Ok(SpendReceipt('txid', durable: false)));
   });
 
   for (final failure in <SyncFailure>[
@@ -99,7 +96,7 @@ void main() {
   }
 
   for (final (failure, busy) in <(SyncFailure, bool)>[
-    (const SyncSpendBlockedFailure(BitcoinSpendStatus.pending), false),
+    (const SyncSpendBlockedFailure(), false),
     (const SyncBusyFailure(), true),
   ]) {
     test('a ${failure.logCode} refusal stays a spend refusal', () async {
@@ -145,7 +142,7 @@ void main() {
 
     const busy = Err<SpendReceipt, SyncFailure>(SyncBusyFailure());
     const accepted = Ok<SpendReceipt, SyncFailure>(
-      SpendReceipt('txid', durable: true, guarded: true),
+      SpendReceipt('txid', durable: true),
     );
 
     test('is asked again until the spend is accepted', () async {

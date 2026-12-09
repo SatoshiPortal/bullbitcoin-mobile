@@ -1,6 +1,5 @@
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -50,7 +49,6 @@ final class FixtureConnections implements WalletConnectionPort {
 /// does before any pass; the stores close with the current test.
 ElectrumSync foregroundSync(String root, WalletConnectionPort connections) {
   final store = RevisionStoreDatasource.openForeground(revisionStorePath(root));
-  SpendGateStoreDatasource.provision(spendGateStorePath(root));
   final reader = SqliteWalletRevisionReader(store);
   addTearDown(() async {
     await reader.close();

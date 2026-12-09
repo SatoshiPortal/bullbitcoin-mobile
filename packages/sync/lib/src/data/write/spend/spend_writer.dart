@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:bull_logger/bull_logger.dart';
+import 'package:clock/clock.dart';
 import 'package:primitives/primitives.dart';
 
-import '../../../domain/bitcoin_spend.dart';
 import '../../../domain/ports/input_reservation_port.dart';
 import '../../../domain/ports/funding_reservation_port.dart';
 import '../../../domain/native_network_policy.dart';
@@ -14,14 +16,14 @@ import '../../../domain/spend.dart';
 import '../../../domain/sync_failure.dart';
 import '../../../domain/wallet_key.dart';
 import '../../../domain/wallet_revision.dart';
-import '../../../domain/wallet_values.dart';
-import '../../../domain/observed.dart';
 import '../../bitcoin_transaction_decoder.dart';
 import '../../chain/electrum_chain.dart';
 import '../../datasources/revision_store_datasource.dart';
 import '../../freeze_authority.dart';
 import '../../lease_diagnostics.dart';
-import '../bitcoin_spend_gate.dart';
+import '../../native_store_paths.dart';
+import '../../store_identity.dart';
+import '../writer_lock.dart';
 import '../writer_session.dart';
 import 'native_spend.dart';
 
@@ -57,12 +59,7 @@ abstract interface class WalletSpender {
     ConsolidationRequest request,
   );
   Future<Result<SpendReceipt, SyncFailure>> broadcast(SignedSpend spend);
-  Future<Result<BitcoinSpendStatus, SyncFailure>> check(
-    WalletKey key,
-    int generation, {
-    String? replacing,
-  });
-  Observed<WalletValue<BitcoinSpendStatus>> readiness(WalletKey key);
+  Future<Result<void, SyncFailure>> check(WalletKey key, int generation);
   Future<Result<SignatureCheck, SyncFailure>> originalSignatures(
     WalletKey key,
     int generation,
@@ -129,44 +126,52 @@ final class _Policy {
 
 /// Native spends, as commands of the single writer.
 ///
-/// Each command follows one order: admission of the writer and of the
-/// generation (and, for Bitcoin, of the spend guard) → writer lock → durable
-/// intent → native wallet opened fresh from its store → freezes and
-/// reservations read → one build → check of the effective inputs, outputs,
-/// network and owner → persistence of the native changes, refused build
-/// included → native close → release → hand-out. A persistence failure
+/// Each command follows one order: health admission and generation check →
+/// writer lock → durable intent → native wallet opened fresh from its store →
+/// freezes and reservations read → one build → check of the effective inputs,
+/// outputs, network and owner → persistence of the native changes, refused
+/// build included → native close → release → hand-out. A persistence failure
 /// never hands a transaction out; no native wallet outlives its command.
 final class SpendWriter implements WalletSpender {
   final WriterSession _session;
-  final BitcoinSpendGate _gate;
   final FreezeAuthority _freezes;
   final InputReservationPort _reservations;
   final FundingReservationPort? _fundingReservations;
   final NativeSpendSessions _natives;
   final SpendTransport _send;
   final bool Function() _closed;
-  final Map<WalletKey, _ReadinessCell> _readiness = {};
+  void Function(WalletKey key)? onBroadcastAccepted;
 
-  /// Guard requests and funding commands in flight, awaited by [close].
+  /// Keys whose post-broadcast persistence AND fallback `markNeedsSync` both
+  /// failed, blocked in-memory until a sync settles with `needsSync == false`.
+  final Set<WalletKey> _unpersistedBroadcasts = {};
+
+  /// Commands in flight outside [WriterSession.run], awaited by [close].
   final Set<Future<void>> _requests = {};
-  late final StreamSubscription<WalletRevisionState> _changes;
 
   SpendWriter({
     required this._session,
-    required this._gate,
     required this._freezes,
     required this._reservations,
     this._fundingReservations,
     required this._natives,
     required this._send,
     required this._closed,
-  }) {
-    // A new revision may settle or create an obligation: ask the guard again
-    // for every wallet whose readiness was asked for.
-    _changes = _session.reader.changes.listen((state) {
-      final cell = _readiness[state.stamp.key];
-      if (cell != null) _refresh(state.stamp.key, cell);
-    });
+    this.onBroadcastAccepted,
+  });
+
+  /// Clears an in-memory post-broadcast block after a settled sync.
+  void clearUnpersistedBroadcast(WalletKey key) =>
+      _unpersistedBroadcasts.remove(key);
+
+  Future<T> _trackRequest<T>(Future<T> Function() action) {
+    final future = action();
+    late final Future<void> tracked;
+    tracked = future
+        .then<void>((_) {}, onError: (Object _, StackTrace _) {})
+        .whenComplete(() => _requests.remove(tracked));
+    _requests.add(tracked);
+    return future;
   }
 
   /// Broadcasts through the servers [connections] selects.
@@ -216,12 +221,103 @@ final class SpendWriter implements WalletSpender {
     return _Policy(frozen, reserved, owned);
   }
 
-  /// Refuses while the Bitcoin guard does, and publishes its verdict.
-  Future<void> _admitBitcoin(WalletKey key, {String? replacing}) async {
-    final status = await _gate.statusUnderLock(key, replacing: replacing);
-    _publish(key, status);
-    if (status != BitcoinSpendStatus.ready) {
-      throw WriterRefusal(SyncSpendBlockedFailure(status));
+  Future<Result<T, SyncFailure>> _withSpendLock<T>(
+    WalletKey key,
+    Future<Result<T, SyncFailure>> Function() operation,
+  ) async {
+    if (_closed()) return const Err(SyncClosedFailure());
+    if (nativeKeyFailure(key) case final failure?) return Err(failure);
+    final acquisition = await WriterLock.acquireWriter(
+      _session.documentsDirectory,
+      key,
+      diagnostics: LeaseDiagnostics(
+        role: LeaseRole.writer,
+        intent: LeaseIntent.spend,
+        scope: _session.leaseScope,
+        sink: _session.diagnostics,
+      ),
+    );
+    if (acquisition case Err(:final failure)) return Err(failure);
+    final lock = (acquisition as Ok<WriterLock, SyncFailure>).value;
+    try {
+      return await operation();
+    } finally {
+      lock.release();
+      _revisions.onWriteReleased?.call(key);
+    }
+  }
+
+  /// Health admission under an already-held [WriterLock].
+  Future<
+    Result<
+      ({RevisionRecord record, PublicWalletDescriptor descriptor}),
+      SyncFailure
+    >
+  >
+  _admitHealth(
+    WalletKey key, {
+    int? expectedGeneration,
+    bool requireBitcoin = true,
+  }) async {
+    if (requireBitcoin && key.network is! BitcoinNetwork) {
+      return const Err(SyncUnsupportedNetworkFailure());
+    }
+    if (File(recoveryMarkerPath(_session.documentsDirectory)).existsSync()) {
+      return const Err(SyncSpendBlockedFailure());
+    }
+    if (_unpersistedBroadcasts.contains(key)) {
+      return const Err(SyncSpendBlockedFailure(needsSync: true));
+    }
+    final record = _revisions.record(key);
+    if (expectedGeneration != null &&
+        ((record?.state.stamp.generation ?? 0) != expectedGeneration ||
+            record?.state.lifecycle == WalletLifecycle.deleted)) {
+      return const Err(SyncNotFoundFailure());
+    }
+    if (record == null || record.state.lifecycle == WalletLifecycle.deleted) {
+      return const Err(SyncSpendBlockedFailure());
+    }
+    if (record.needsSync || record.state.syncFailed) {
+      return const Err(SyncSpendBlockedFailure(needsSync: true));
+    }
+    if (record.intent != null ||
+        record.state.lifecycle != WalletLifecycle.active ||
+        record.state.initializedSchema != writerSchemaVersion) {
+      return const Err(SyncSpendBlockedFailure());
+    }
+    final PublicWalletDescriptor descriptor;
+    try {
+      descriptor = await _session.descriptor(key);
+    } on WriterRefusal {
+      return const Err(SyncSpendBlockedFailure());
+    }
+    if (record.descriptorHash != descriptorDigest(descriptor)) {
+      return const Err(SyncSpendBlockedFailure());
+    }
+    return Ok((record: record, descriptor: descriptor));
+  }
+
+  /// Health admission inside [_run], where [WriterSession.run] already holds
+  /// the writer lock and resolved [descriptor].
+  void _admitBitcoinUnderLock(
+    WalletKey key,
+    RevisionRecord record,
+    BitcoinWalletDescriptor descriptor,
+  ) {
+    if (File(recoveryMarkerPath(_session.documentsDirectory)).existsSync()) {
+      throw const WriterRefusal(SyncSpendBlockedFailure());
+    }
+    if (_unpersistedBroadcasts.contains(key)) {
+      throw const WriterRefusal(SyncSpendBlockedFailure(needsSync: true));
+    }
+    if (record.needsSync || record.state.syncFailed) {
+      throw const WriterRefusal(SyncSpendBlockedFailure(needsSync: true));
+    }
+    if (record.intent != null ||
+        record.state.lifecycle != WalletLifecycle.active ||
+        record.state.initializedSchema != writerSchemaVersion ||
+        record.descriptorHash != descriptorDigest(descriptor)) {
+      throw const WriterRefusal(SyncSpendBlockedFailure());
     }
   }
 
@@ -272,13 +368,18 @@ final class SpendWriter implements WalletSpender {
     WalletKey key,
     int generation,
     Future<T> Function(RevisionRecord record, PublicWalletDescriptor descriptor)
-    operation,
-  ) async {
+    operation, {
+    bool checkSpendHealth = false,
+  }) async {
     if (_closed()) return const Err(SyncClosedFailure());
     return _session.run(key, generation, WriteIntent.load, () async {
       final record = _session.active(key, generation);
       if (record.needsSync) {
-        throw const WriterRefusal(SyncNeedsRepairFailure());
+        throw WriterRefusal(
+          checkSpendHealth
+              ? const SyncSpendBlockedFailure(needsSync: true)
+              : const SyncNeedsRepairFailure(),
+        );
       }
       return operation(record, await _session.descriptor(key));
     }, spend: true);
@@ -337,7 +438,7 @@ final class SpendWriter implements WalletSpender {
         final BitcoinWalletDescriptor bitcoin,
         final BitcoinSpendRequest request,
       ):
-        await _admitBitcoin(key);
+        _admitBitcoinUnderLock(key, record, bitcoin);
         return _buildBitcoin(
           key,
           record,
@@ -394,7 +495,7 @@ final class SpendWriter implements WalletSpender {
       case _:
         throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
-  });
+  }, checkSpendHealth: key.network is BitcoinNetwork);
 
   /// The durable native stage shared by ordinary builds and funding. It
   /// assumes the caller already owns the wallet writer lease and policy.
@@ -466,26 +567,15 @@ final class SpendWriter implements WalletSpender {
     int generation,
     BitcoinSpendRequest request, {
     required String context,
-  }) {
-    // close() must await funding too: its stores cannot be disposed while
-    // an admitted reservation is still completing.
-    final operation = _prepareFunding(key, generation, request, context).then((
-      result,
-    ) {
-      if (result case Err(:final failure)) {
-        _session.reportSpendFailure(key, failure);
-      } else {
-        _session.reportSpendSuccess(key);
-      }
-      return result;
-    });
-    late final Future<void> tracked;
-    tracked = operation
-        .then<void>((_) {}, onError: (Object _, StackTrace _) {})
-        .whenComplete(() => _requests.remove(tracked));
-    _requests.add(tracked);
-    return operation;
-  }
+  }) => _trackRequest(() async {
+    final result = await _prepareFunding(key, generation, request, context);
+    if (result case Err(:final failure)) {
+      _session.reportSpendFailure(key, failure);
+    } else {
+      _session.reportSpendSuccess(key);
+    }
+    return result;
+  });
 
   Future<Result<UnsignedSpend, SyncFailure>> _prepareFunding(
     WalletKey key,
@@ -508,73 +598,65 @@ final class SpendWriter implements WalletSpender {
             (request.selected == null || request.selected?.isEmpty == true))) {
       return const Err(SyncSpendRefusedFailure());
     }
-    final admission = await _gate.acquire(
-      key,
-      diagnostics: LeaseDiagnostics(
-        role: LeaseRole.writer,
-        intent: LeaseIntent.spend,
-        scope: _session.leaseScope,
-        sink: _session.diagnostics,
-      ),
-    );
-    if (admission case BitcoinSpendRefused(:final status)) {
-      return Err(
-        status == BitcoinSpendStatus.busy
-            ? const SyncBusyFailure()
-            : SyncSpendBlockedFailure(status),
-      );
-    }
-    final lease = admission as BitcoinSpendAdmission;
-    try {
-      if (_closed()) return const Err(SyncClosedFailure());
-      if (lease.revision.generation != generation) {
-        return const Err(SyncNotFoundFailure());
-      }
-      final descriptor = await _session.descriptor(key);
-      if (descriptor is! BitcoinWalletDescriptor ||
-          descriptor.scriptType != ScriptType.bip84 ||
-          !descriptor.externalDescriptor.startsWith('wpkh(') ||
-          !descriptor.internalDescriptor.startsWith('wpkh(')) {
-        return const Err(SyncSpendRefusedFailure());
-      }
-      // Under the lease, before the queue: the build below runs inside it.
-      final record = await _syncLocksBeforeGuard(key, generation, descriptor);
-      // Same lock order as broadcast. Never call _policy(), build(),
-      // WriterSession.run() or another freeze read inside this callback.
-      return await _freezes.guard((frozen) async {
-        final policy = await _policyWith(key, request.owner, frozen);
-        final spend = await _buildBitcoin(
+    return _withSpendLock(key, () async {
+      try {
+        if (_closed()) return const Err(SyncClosedFailure());
+        final admitted = await _admitHealth(
           key,
-          record,
-          descriptor,
-          request,
-          policy,
-          funding: true,
+          expectedGeneration: generation,
         );
-        WriterSession.value(
-          await funding.reserve(key: key, spend: spend, context: context),
-        );
-        // External protocols can publish a reservation without taking our
-        // writer lease. A late overlap must refuse hand-out, retaining both
-        // durable obligations for host reconciliation.
-        final reserved = await _policyWith(key, request.owner, frozen);
-        if (reserved.check(spend.inputs, exempt: reserved.owned)
-            case final hit?) {
-          throw WriterRefusal(hit);
+        if (admitted case Err(:final failure)) return Err(failure);
+        final descriptor =
+            (admitted
+                    as Ok<
+                      ({
+                        RevisionRecord record,
+                        PublicWalletDescriptor descriptor,
+                      }),
+                      SyncFailure
+                    >)
+                .value
+                .descriptor;
+        if (descriptor is! BitcoinWalletDescriptor ||
+            descriptor.scriptType != ScriptType.bip84 ||
+            !descriptor.externalDescriptor.startsWith('wpkh(') ||
+            !descriptor.internalDescriptor.startsWith('wpkh(')) {
+          return const Err(SyncSpendRefusedFailure());
         }
-        if (!reserved.owned.containsAll(spend.inputs)) {
-          throw const WriterRefusal(SyncSpendRefusedFailure());
-        }
-        return spend;
-      });
-    } on Exception catch (error) {
-      return Err(WriterSession.mapFailure(error));
-    } finally {
-      lease.close();
-      if (_readiness[key] case final cell?) {
-        _refresh(key, cell);
+        // Under the lease, before the queue: the build below runs inside it.
+        final record = await _syncLocksBeforeGuard(key, generation, descriptor);
+        // Same lock order as broadcast. Never call _policy(), build(),
+        // WriterSession.run() or another freeze read inside this callback.
+        return await _freezes.guard((frozen) async {
+          final policy = await _policyWith(key, request.owner, frozen);
+          final spend = await _buildBitcoin(
+            key,
+            record,
+            descriptor,
+            request,
+            policy,
+            funding: true,
+          );
+          WriterSession.value(
+            await funding.reserve(key: key, spend: spend, context: context),
+          );
+          // External protocols can publish a reservation without taking our
+          // writer lease. A late overlap must refuse hand-out, retaining both
+          // durable obligations for host reconciliation.
+          final reserved = await _policyWith(key, request.owner, frozen);
+          if (reserved.check(spend.inputs, exempt: reserved.owned)
+              case final hit?) {
+            throw WriterRefusal(hit);
+          }
+          if (!reserved.owned.containsAll(spend.inputs)) {
+            throw const WriterRefusal(SyncSpendRefusedFailure());
+          }
+          return spend;
+        });
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
       }
-    }
+    });
   }
 
   /// Publishes a protocol reservation while the exact coins are still
@@ -585,21 +667,15 @@ final class SpendWriter implements WalletSpender {
     Set<Outpoint> inputs,
     String sessionId,
     Future<void> Function() persist,
-  ) {
-    final operation = _reservePayjoinInputs(
+  ) => _trackRequest(
+    () => _reservePayjoinInputs(
       key,
       generation,
       Set.unmodifiable(inputs),
       sessionId,
       persist,
-    );
-    late final Future<void> tracked;
-    tracked = operation
-        .then<void>((_) {}, onError: (Object _, StackTrace _) {})
-        .whenComplete(() => _requests.remove(tracked));
-    _requests.add(tracked);
-    return operation;
-  }
+    ),
+  );
 
   Future<Result<void, SyncFailure>> _reservePayjoinInputs(
     WalletKey key,
@@ -612,57 +688,61 @@ final class SpendWriter implements WalletSpender {
     if (key.network is! BitcoinNetwork || inputs.isEmpty || sessionId.isEmpty) {
       return const Err(SyncSpendRefusedFailure());
     }
-    final admission = await _gate.acquire(key);
-    if (admission case BitcoinSpendRefused(:final status)) {
-      return Err(
-        status == BitcoinSpendStatus.busy
-            ? const SyncBusyFailure()
-            : SyncSpendBlockedFailure(status),
-      );
-    }
-    final lease = admission as BitcoinSpendAdmission;
-    try {
-      if (_closed()) return const Err(SyncClosedFailure());
-      if (lease.revision.generation != generation) {
-        return const Err(SyncNotFoundFailure());
-      }
-      final descriptor = await _session.descriptor(key);
-      if (descriptor is! BitcoinWalletDescriptor) {
-        return const Err(SyncSpendRefusedFailure());
-      }
-      // Under the lease, before the queue the reservation is written in.
-      await _syncLocksBeforeGuard(key, generation, descriptor);
-      return await _freezes.guard<void>((frozen) async {
-        final policy = await _policyWith(key, null, frozen);
-        if (policy.check(inputs) case final failure?) {
-          throw WriterRefusal(failure);
-        }
-        final native = await _natives.bitcoin(descriptor);
-        try {
-          if (!native.unspent().containsAll(inputs)) {
-            throw const WriterRefusal(SyncNoSpendableInputsFailure());
-          }
-        } finally {
-          native.close();
-        }
-        await persist();
-        final published = await _policyWith(
+    return _withSpendLock(key, () async {
+      try {
+        if (_closed()) return const Err(SyncClosedFailure());
+        final admitted = await _admitHealth(
           key,
-          SpendOwner(protocol: 'payjoin', session: sessionId),
-          frozen,
+          expectedGeneration: generation,
         );
-        if (published.check(inputs, exempt: published.owned) case final hit?) {
-          throw WriterRefusal(hit);
+        if (admitted case Err(:final failure)) return Err(failure);
+        final descriptor =
+            (admitted
+                    as Ok<
+                      ({
+                        RevisionRecord record,
+                        PublicWalletDescriptor descriptor,
+                      }),
+                      SyncFailure
+                    >)
+                .value
+                .descriptor;
+        if (descriptor is! BitcoinWalletDescriptor) {
+          return const Err(SyncSpendRefusedFailure());
         }
-        if (!published.owned.containsAll(inputs)) {
-          throw const WriterRefusal(SyncSpendRefusedFailure());
-        }
-      });
-    } on Exception catch (error) {
-      return Err(WriterSession.mapFailure(error));
-    } finally {
-      lease.close();
-    }
+        // Under the lease, before the queue the reservation is written in.
+        await _syncLocksBeforeGuard(key, generation, descriptor);
+        return await _freezes.guard<void>((frozen) async {
+          final policy = await _policyWith(key, null, frozen);
+          if (policy.check(inputs) case final failure?) {
+            throw WriterRefusal(failure);
+          }
+          final native = await _natives.bitcoin(descriptor);
+          try {
+            if (!native.unspent().containsAll(inputs)) {
+              throw const WriterRefusal(SyncNoSpendableInputsFailure());
+            }
+          } finally {
+            native.close();
+          }
+          await persist();
+          final published = await _policyWith(
+            key,
+            SpendOwner(protocol: 'payjoin', session: sessionId),
+            frozen,
+          );
+          if (published.check(inputs, exempt: published.owned)
+              case final hit?) {
+            throw WriterRefusal(hit);
+          }
+          if (!published.owned.containsAll(inputs)) {
+            throw const WriterRefusal(SyncSpendRefusedFailure());
+          }
+        });
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
+      }
+    });
   }
 
   List<Outpoint> _liquidInputs(String pset) => _natives.psetInputs(pset);
@@ -684,7 +764,7 @@ final class SpendWriter implements WalletSpender {
     if (descriptor is! BitcoinWalletDescriptor) {
       throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
-    await _admitBitcoin(key, replacing: request.txid);
+    _admitBitcoinUnderLock(key, record, descriptor);
     final policy = await _policy(key, request.owner);
     var original = const <Outpoint>{};
     final built = await _command(
@@ -739,7 +819,7 @@ final class SpendWriter implements WalletSpender {
       owner: request.owner,
       replacing: request.txid,
     );
-  });
+  }, checkSpendHealth: true);
 
   @override
   Future<Result<List<UnsignedSpend>, SyncFailure>> consolidate(
@@ -874,21 +954,101 @@ final class SpendWriter implements WalletSpender {
   });
 
   @override
-  Future<Result<BitcoinSpendStatus, SyncFailure>> check(
+  Future<Result<void, SyncFailure>> check(WalletKey key, int generation) =>
+      _trackRequest(() {
+        if (_closed()) return Future.value(const Err(SyncClosedFailure()));
+        if (key.network is! BitcoinNetwork) {
+          return Future.value(const Err(SyncUnsupportedNetworkFailure()));
+        }
+        return _withSpendLock(key, () async {
+          if (_closed()) return const Err(SyncClosedFailure());
+          try {
+            return (await _admitHealth(
+              key,
+              expectedGeneration: generation,
+            )).map((_) {});
+          } on Exception catch (error) {
+            return Err(WriterSession.mapFailure(error));
+          }
+        });
+      });
+
+  Future<Result<void, SyncFailure>> withRevisionAdmission(
     WalletKey key,
-    int generation, {
-    String? replacing,
-  }) async {
-    if (_closed()) return const Err(SyncClosedFailure());
-    if (key.network is! BitcoinNetwork) {
-      return const Err(SyncUnsupportedNetworkFailure());
+    Future<void> Function(WalletRevision) use,
+  ) => _trackRequest(
+    () => _withSpendLock(key, () async {
+      if (_closed()) return const Err(SyncClosedFailure());
+      final Result<
+        ({RevisionRecord record, PublicWalletDescriptor descriptor}),
+        SyncFailure
+      >
+      admitted;
+      try {
+        admitted = await _admitHealth(key, requireBitcoin: false);
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
+      }
+      if (admitted case Err(:final failure)) return Err(failure);
+      final revision =
+          (admitted
+                  as Ok<
+                    ({
+                      RevisionRecord record,
+                      PublicWalletDescriptor descriptor,
+                    }),
+                    SyncFailure
+                  >)
+              .value
+              .record
+              .state
+              .stamp;
+      await use(revision);
+      return const Ok(null);
+    }),
+  );
+
+  Future<bool> hasTransaction(WalletKey key, String txid) async {
+    if (_closed() || key.network is! BitcoinNetwork) return false;
+    final acquisition = await WriterLock.acquireWriter(
+      _session.documentsDirectory,
+      key,
+      diagnostics: LeaseDiagnostics(
+        role: LeaseRole.writer,
+        intent: LeaseIntent.spend,
+        scope: _session.leaseScope,
+        sink: _session.diagnostics,
+      ),
+    );
+    if (acquisition case Err()) return false;
+    final lock = (acquisition as Ok<WriterLock, SyncFailure>).value;
+    try {
+      if (_closed()) return false;
+      final admitted = await _admitHealth(key);
+      if (admitted case Err()) return false;
+      final descriptor =
+          (admitted
+                  as Ok<
+                    ({
+                      RevisionRecord record,
+                      PublicWalletDescriptor descriptor,
+                    }),
+                    SyncFailure
+                  >)
+              .value
+              .descriptor;
+      if (descriptor is! BitcoinWalletDescriptor) return false;
+      final native = await _natives.bitcoin(descriptor);
+      try {
+        return native.hasTx(txid);
+      } finally {
+        native.close();
+      }
+    } on Exception {
+      return false;
+    } finally {
+      lock.release();
     }
-    if (await _generationFailure(key, generation) case final failure?) {
-      return Err(failure);
-    }
-    final status = await _gate.check(key, replacing: replacing);
-    _publish(key, status);
-    return Ok(status);
   }
 
   Future<SyncFailure?> _generationFailure(WalletKey key, int generation) async {
@@ -902,66 +1062,6 @@ final class SpendWriter implements WalletSpender {
       case Err(:final failure):
         return failure;
     }
-  }
-
-  @override
-  Observed<WalletValue<BitcoinSpendStatus>> readiness(WalletKey key) =>
-      _cell(key);
-
-  /// The first demand schedules the guard's verdict; `now` never asks it.
-  _ReadinessCell _cell(WalletKey key) => _readiness.putIfAbsent(key, () {
-    late final _ReadinessCell cell;
-    cell = _ReadinessCell(() => _refresh(key, cell));
-    _refresh(key, cell);
-    return cell;
-  });
-
-  /// Asks the guard outside `now`, one request per wallet at a time, and
-  /// publishes its verdict unless a command published a newer one meanwhile.
-  void _refresh(WalletKey key, _ReadinessCell cell) {
-    if (_closed() || cell.closed) return;
-    if (cell.refreshing) {
-      cell.again = true;
-      return;
-    }
-    cell.refreshing = true;
-    late final Future<void> request;
-    request = Future.microtask(() async {
-      try {
-        do {
-          cell.again = false;
-          final published = cell.publications;
-          if (key.network is! BitcoinNetwork) {
-            cell.set(
-              const WalletValue<BitcoinSpendStatus>.unavailable(
-                SyncUnsupportedNetworkFailure(),
-              ),
-            );
-            return;
-          }
-          final status = await _gate.check(key);
-          if (_closed() || cell.closed) return;
-          if (cell.publications == published) _publish(key, status);
-        } while (cell.again);
-      } finally {
-        cell.refreshing = false;
-        _requests.remove(request);
-      }
-    });
-    _requests.add(request);
-  }
-
-  void _publish(WalletKey key, BitcoinSpendStatus status) {
-    final stamp = _revisions.record(key)?.state.stamp;
-    final cell = _cell(key);
-    cell.publications++;
-    cell.set(
-      stamp == null
-          ? WalletValue<BitcoinSpendStatus>.unavailable(
-              const SyncNotFoundFailure(),
-            )
-          : WalletValue.ready(status, stamp),
-    );
   }
 
   @override
@@ -1000,90 +1100,139 @@ final class SpendWriter implements WalletSpender {
     }
   }
 
-  /// The guard is held from admission to the receipt; the protections are
-  /// read again under it, in the queue freezes change through.
   Future<Result<SpendReceipt, SyncFailure>> _broadcastBitcoin(
     SignedSpend spend,
     BitcoinNetwork network,
     List<Outpoint> inputs,
     SignedBitcoinTransaction transaction,
-  ) async {
-    final key = spend.key;
-    final admission = await _gate.acquire(key, replacing: spend.replacing);
-    if (admission case BitcoinSpendRefused(:final status)) {
-      _publish(key, status);
-      return Err(
-        status == BitcoinSpendStatus.busy
-            ? const SyncBusyFailure()
-            : SyncSpendBlockedFailure(status),
-      );
-    }
-    final lease = admission as BitcoinSpendAdmission;
-    var accepted = false;
-    try {
-      if (lease.revision.generation != spend.generation) {
-        return const Err(SyncNotFoundFailure());
-      }
-      // Reconcile the admitted wallet under its lease, before entering the
-      // queue. The effective inputs may include spent or non-wallet outputs;
-      // admission checks protections, not ownership.
+  ) => _trackRequest(
+    () => _withSpendLock(spend.key, () async {
+      final key = spend.key;
       try {
-        final descriptor = await _session.descriptor(key);
+        if (_closed()) return const Err(SyncClosedFailure());
+        final admitted = await _admitHealth(
+          key,
+          expectedGeneration: spend.generation,
+        );
+        if (admitted case Err(:final failure)) return Err(failure);
+        final descriptor =
+            (admitted
+                    as Ok<
+                      ({
+                        RevisionRecord record,
+                        PublicWalletDescriptor descriptor,
+                      }),
+                      SyncFailure
+                    >)
+                .value
+                .descriptor;
         if (descriptor is! BitcoinWalletDescriptor) {
           return const Err(SyncInvalidCatalogFailure());
         }
-        await _syncLocksBeforeGuard(key, spend.generation, descriptor);
+        // Reconcile the admitted wallet under its lease, before entering the
+        // queue. The effective inputs may include spent or non-wallet outputs;
+        // admission checks protections, not ownership.
+        final record = await _syncLocksBeforeGuard(
+          key,
+          spend.generation,
+          descriptor,
+        );
+        final guarded = await _freezes.guard((frozen) async {
+          final _Policy policy;
+          try {
+            policy = await _policyWith(key, spend.owner, frozen);
+          } on WriterRefusal catch (error) {
+            return Err<SpendReceipt, SyncFailure>(error.failure);
+          }
+          if (policy.check(inputs, exempt: policy.owned) case final hit?) {
+            return Err<SpendReceipt, SyncFailure>(hit);
+          }
+          _revisions.begin(key, WriteIntent.load);
+          final Result<String, SyncFailure> sent;
+          try {
+            sent = await _send(transaction, network);
+          } on Exception catch (error) {
+            _session.cancelUnchanged(key, record);
+            return Err<SpendReceipt, SyncFailure>(
+              WriterSession.mapFailure(error),
+            );
+          }
+          if (sent case Err(:final failure)) {
+            _session.cancelUnchanged(key, record);
+            return Err<SpendReceipt, SyncFailure>(failure);
+          }
+          final txid = (sent as Ok<String, SyncFailure>).value;
+          final nowEpochSeconds =
+              clock.now().millisecondsSinceEpoch ~/
+              Duration.millisecondsPerSecond;
+          try {
+            if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(txid)) {
+              throw const FormatException('Invalid txid');
+            }
+            final native = await _natives.bitcoin(descriptor);
+            try {
+              var broadcastLastSeen = nowEpochSeconds;
+              if (spend.replacing case final replacingTxid?) {
+                final originalLastSeen = native.unconfirmedLastSeen(
+                  replacingTxid,
+                );
+                if (originalLastSeen != null) {
+                  broadcastLastSeen = math.max(
+                    nowEpochSeconds,
+                    originalLastSeen + 1,
+                  );
+                }
+              }
+              native.applyUnconfirmedTx(
+                transaction.bytes,
+                lastSeenEpochSeconds: broadcastLastSeen,
+              );
+              native.persist();
+            } finally {
+              native.close();
+            }
+            _revisions.recordLocalBroadcast(key, txid, nowEpochSeconds);
+            if (spend.replacing case final replacingTxid?) {
+              _revisions.removeLocalBroadcast(key, replacingTxid);
+            }
+            _session.finish(key);
+            log.fine('Bitcoin accepted spend recorded');
+            onBroadcastAccepted?.call(key);
+            return Ok<SpendReceipt, SyncFailure>(
+              SpendReceipt(txid, durable: true),
+            );
+          } on Exception {
+            try {
+              _session.cancelUnchanged(key, record);
+            } on Exception {
+              // Leave intent for reconciliation if revisions.sqlite is unavailable.
+            }
+            try {
+              _revisions.markNeedsSync(key);
+            } on Exception {
+              _unpersistedBroadcasts.add(key);
+            }
+            log.warning(
+              'Bitcoin accepted spend recording pending category=storage',
+            );
+            onBroadcastAccepted?.call(key);
+            return Ok<SpendReceipt, SyncFailure>(
+              SpendReceipt(txid, durable: false),
+            );
+          }
+        });
+        return switch (guarded) {
+          Ok(:final value) => value,
+          Err(:final failure) => Err(failure),
+        };
       } on Exception catch (error) {
         return Err(WriterSession.mapFailure(error));
       }
-      final guarded = await _freezes.guard((frozen) async {
-        final _Policy policy;
-        try {
-          policy = await _policyWith(key, spend.owner, frozen);
-        } on WriterRefusal catch (error) {
-          return Err<SpendReceipt, SyncFailure>(error.failure);
-        }
-        if (policy.check(inputs, exempt: policy.owned) case final hit?) {
-          return Err<SpendReceipt, SyncFailure>(hit);
-        }
-        final sent = await _send(transaction, network);
-        if (sent case Err(:final failure)) {
-          return Err<SpendReceipt, SyncFailure>(failure);
-        }
-        accepted = true;
-        final receipt = lease.accepted(
-          (sent as Ok<String, SyncFailure>).value,
-          inputs: inputs,
-        );
-        if (receipt.durable) {
-          log.fine('Bitcoin accepted spend recorded');
-        } else {
-          log.warning(
-            'Bitcoin accepted spend recording pending category=storage',
-          );
-        }
-        return Ok<SpendReceipt, SyncFailure>(
-          SpendReceipt(receipt.txid, durable: receipt.durable, guarded: true),
-        );
-      });
-      return switch (guarded) {
-        Ok(:final value) => value,
-        Err(:final failure) => Err(failure),
-      };
-    } finally {
-      try {
-        lease.close();
-      } on Exception {
-        if (!accepted) rethrow;
-        log.warning('Bitcoin accepted spend cleanup pending category=storage');
-      }
-      // The guard is pending after an acceptance: say so.
-      if (accepted) _publish(key, BitcoinSpendStatus.pending);
-    }
-  }
+    }),
+  );
 
-  /// Liquid has no guard: the freezes are checked in their queue, and
-  /// nothing is recorded.
+  /// Liquid has no local persistence: the freezes are checked in their queue,
+  /// and nothing is recorded.
   Future<Result<SpendReceipt, SyncFailure>> _broadcastLiquid(
     SignedSpend spend,
     LiquidNetwork network,
@@ -1103,9 +1252,12 @@ final class SpendWriter implements WalletSpender {
       final hit = _Policy(frozen, const {}, const {}).check(inputs);
       if (hit != null) return Err<SpendReceipt, SyncFailure>(hit);
       return switch (await _send(transaction, network)) {
-        Ok(:final value) => Ok<SpendReceipt, SyncFailure>(
-          SpendReceipt(value, durable: false, guarded: false),
-        ),
+        Ok(:final value) => () {
+          onBroadcastAccepted?.call(key);
+          return Ok<SpendReceipt, SyncFailure>(
+            SpendReceipt(value, durable: false),
+          );
+        }(),
         Err(:final failure) => Err<SpendReceipt, SyncFailure>(failure),
       };
     });
@@ -1115,75 +1267,8 @@ final class SpendWriter implements WalletSpender {
     };
   }
 
-  /// Closes every readiness value, then waits for the guard requests in
-  /// flight, so none reads a store closed under it.
+  /// Waits for spend/admission requests in flight before stores close.
   Future<void> close() async {
-    for (final cell in _readiness.values) {
-      cell.close();
-    }
-    await _changes.cancel();
     await Future.wait(_requests.toList());
-  }
-}
-
-/// The guard's last verdict for one wallet, published without IO.
-final class _ReadinessCell
-    implements Observed<WalletValue<BitcoinSpendStatus>> {
-  WalletValue<BitcoinSpendStatus> _value = const WalletValue.notLoaded();
-  final _changes = StreamController<WalletValue<BitcoinSpendStatus>>.broadcast(
-    sync: true,
-  );
-
-  /// Schedules the guard's verdict; never runs it inline.
-  final void Function() _demand;
-
-  /// Counts the verdicts published, so an older request never overwrites
-  /// one a command published meanwhile.
-  int publications = 0;
-  bool refreshing = false;
-  bool again = false;
-
-  _ReadinessCell(this._demand);
-
-  bool get closed => _changes.isClosed;
-
-  void set(WalletValue<BitcoinSpendStatus> value) {
-    if (value.samePublication(_value) && value.revision == _value.revision) {
-      return;
-    }
-    _value = value;
-    _changes.add(value);
-  }
-
-  void close() {
-    _value = const WalletValue.closed();
-    _changes.add(_value);
-    unawaited(_changes.close());
-  }
-
-  @override
-  WalletValue<BitcoinSpendStatus> get now => _value;
-
-  @override
-  Stream<WalletValue<BitcoinSpendStatus>> get stream {
-    late final StreamController<WalletValue<BitcoinSpendStatus>> controller;
-    StreamSubscription<WalletValue<BitcoinSpendStatus>>? subscription;
-    controller = StreamController(
-      onListen: () {
-        // Subscribe in the same turn as the first value: nothing is lost.
-        controller.add(_value);
-        if (_changes.isClosed) {
-          unawaited(controller.close());
-          return;
-        }
-        subscription = _changes.stream.listen(
-          controller.add,
-          onDone: controller.close,
-        );
-        if (_value.status == ValueStatus.notLoaded && !refreshing) _demand();
-      },
-      onCancel: () => subscription?.cancel(),
-    );
-    return controller.stream;
   }
 }

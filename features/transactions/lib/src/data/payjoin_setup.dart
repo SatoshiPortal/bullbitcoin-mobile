@@ -54,22 +54,20 @@ void mountPayjoin(
       WalletKey key,
     ) async => locator<WalletCatalogPort>().find(key);
     late final blockchain = AppPayjoinBlockchainAdapter(
-      locator<BroadcastObservationFollowUp>().wrap(
-        (id, transaction, {required network, built, owner, replacing}) async =>
-            switch (payjoinBroadcastWallet(
-              await locator<SecretsInventory>().readWallet(id),
-            )) {
-              Ok(:final value) => locator<WalletNativeRuntime>().broadcast(
-                value,
-                transaction,
-                network: network,
-                built: built,
-                owner: owner,
-                replacing: replacing,
-              ),
-              Err(:final failure) => Err(failure),
-            },
-      ),
+      (id, transaction, {required network, built, owner, replacing}) async =>
+          switch (payjoinBroadcastWallet(
+            await locator<SecretsInventory>().readWallet(id),
+          )) {
+            Ok(:final value) => locator<WalletNativeRuntime>().broadcast(
+              value,
+              transaction,
+              network: network,
+              built: built,
+              owner: owner,
+              replacing: replacing,
+            ),
+            Err(:final failure) => Err(failure),
+          },
       broadcastImportedBitcoin: (transaction, {required network}) =>
           locator<WalletNativeRuntime>().broadcastImportedBitcoin(
             transaction,
@@ -86,9 +84,6 @@ void mountPayjoin(
       wallet: PayjoinWalletAdapter(
         locator<Secrets>(),
         locator<WalletNativeRuntime>().wallet,
-        (key) async =>
-            (await locator<WalletNativeRuntime>().spendStatus(key))
-                .fold((value) => value, (_) => BitcoinSpendStatus.unavailable),
         locator<SecretsInventory>(),
         locator<ArkFundingSigningGuard>(),
       ),

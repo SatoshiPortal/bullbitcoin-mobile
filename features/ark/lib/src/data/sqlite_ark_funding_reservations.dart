@@ -1404,8 +1404,7 @@ final class SqliteArkFundingReservations
     final row = _operation(operationId),
         binding = _binding(_operation(operationId));
     final phase = _boardReview(operationId)['phase'];
-    if (!receipt.guarded ||
-        !receipt.durable ||
+    if (!receipt.durable ||
         receipt.txid != binding.unsignedTxid ||
         _state(row) != 'signed' ||
         row['signed_psbt'] is! String ||

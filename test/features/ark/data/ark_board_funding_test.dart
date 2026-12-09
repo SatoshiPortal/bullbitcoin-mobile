@@ -303,9 +303,7 @@ void main() {
       // Reacquire the actual spend gate at the first read of the signer key.
       // The previous gate must already be released, and the CAS already durable.
       sourceOk(
-        await runtime.withBitcoinRevisionAdmission(fundingKey, (
-          admitted,
-        ) async {
+        await runtime.withRevisionAdmission(fundingKey, (admitted) async {
           expect(admitted, stamp);
           expect(
             await fixture.store.admitExitReserveSigning(

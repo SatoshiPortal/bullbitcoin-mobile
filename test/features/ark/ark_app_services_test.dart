@@ -100,7 +100,7 @@ final class _Spend extends FakeSpend {
     expect(signed, same(this.signed));
     return switch (broadcastFailure) {
       final failure? => Err(failure),
-      null => const Ok((txid: 'published', guarded: true, durable: true)),
+      null => const Ok((txid: 'published', durable: true)),
     };
   }
 }

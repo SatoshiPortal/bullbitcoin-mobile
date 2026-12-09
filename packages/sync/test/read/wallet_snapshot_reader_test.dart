@@ -1,4 +1,3 @@
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/read/native_snapshot_source.dart';
@@ -140,7 +139,6 @@ void main() {
     final store = RevisionStoreDatasource.openForeground(
       revisionStorePath(documents.path),
     );
-    SpendGateStoreDatasource.provision(spendGateStorePath(documents.path));
     final writer = NativeWalletWriterRepository(
       revisions: store,
       reader: SqliteWalletRevisionReader(store),
@@ -212,7 +210,6 @@ void main() {
     final revisions = RevisionStoreDatasource.openForeground(
       revisionStorePath(documents.path),
     );
-    SpendGateStoreDatasource.provision(spendGateStorePath(documents.path));
     final writer = NativeWalletWriterRepository(
       revisions: revisions,
       reader: SqliteWalletRevisionReader(revisions),

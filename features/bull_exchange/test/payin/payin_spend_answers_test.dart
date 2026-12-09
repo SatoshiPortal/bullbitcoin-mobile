@@ -39,7 +39,7 @@ void main() {
     test('an accepted broadcast carries the receipt txid', () {
       expect(
         payinBroadcastOf(
-          const Ok((txid: 'tx-node', guarded: true, durable: true)),
+          const Ok((txid: 'tx-node', durable: true)),
           txid: 'tx1',
         ),
         const PayinBroadcastAccepted('tx-node'),

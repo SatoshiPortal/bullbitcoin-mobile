@@ -225,7 +225,6 @@ void main() {
         scratchDirectory: () async => root.path,
       ),
       runtime.wallet,
-      (key) async => _value(await runtime.spendStatus(key)),
       _Inventory(),
       const ArkFundingSigningGuard(authority: null),
     );
@@ -370,13 +369,6 @@ void main() {
     final locator = GetIt.asNewInstance();
     addTearDown(locator.reset);
     locator.registerSingleton(runtime);
-    locator.registerSingleton(
-      BroadcastObservationFollowUp(
-        spendStatus: (_) => fail('Unexpected PSBT spend check'),
-        pollWallet: (_, {required isActive}) => fail('Unexpected PSBT poll'),
-      ),
-      dispose: (followUp) => followUp.dispose(),
-    );
     locator.registerLazySingleton<RuntimeAdmission>(
       () => throw StateError('Payjoin storage is outside this fixture'),
     );
