@@ -13,6 +13,8 @@
 
 import 'package:bull_ui_catalogue/amount_use_cases.dart'
     as _bull_ui_catalogue_amount_use_cases;
+import 'package:bull_ui_catalogue/use_cases/animations.dart'
+    as _bull_ui_catalogue_use_cases_animations;
 import 'package:bull_ui_catalogue/use_cases/foundation.dart'
     as _bull_ui_catalogue_use_cases_foundation;
 import 'package:bull_ui_catalogue/use_cases/use_cases.dart'
@@ -60,6 +62,156 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'TextStyles',
             builder: _bull_ui_catalogue_use_cases_foundation
                 .foundationTextStylesUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookCategory(
+    name: 'Animations',
+    children: [
+      _widgetbook.WidgetbookFolder(
+        name: 'Ark',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'BullPaymentTransition',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Frame',
+                builder:
+                    _bull_ui_catalogue_use_cases_animations.animationsArkFrame,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Live',
+                builder:
+                    _bull_ui_catalogue_use_cases_animations.animationsArkLive,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Storyboard',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsArkStoryboard,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'Exchange',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'BullPaymentTransition',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Frame',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsExchangeFrame,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Live',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsExchangeLive,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Storyboard',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsExchangeStoryboard,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'Onboarding',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'BullPaymentTransition',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Frame',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsOnboardingFrame,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Live',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsOnboardingLive,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Storyboard',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsOnboardingStoryboard,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'Payment',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'BullPaymentTransition',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Frame',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsPaymentFrame,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Live',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsPaymentLive,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Storyboard',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsPaymentStoryboard,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'RecoverBull',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'BullRecoverBullConnection',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Frame',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsConnectionFrame,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Live',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsConnectionLive,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Storyboard',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsConnectionStoryboard,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'BullRecoverBullVault',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Frame',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsVaultFrame,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Live',
+                builder:
+                    _bull_ui_catalogue_use_cases_animations.animationsVaultLive,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Storyboard',
+                builder: _bull_ui_catalogue_use_cases_animations
+                    .animationsVaultStoryboard,
+              ),
+            ],
           ),
         ],
       ),

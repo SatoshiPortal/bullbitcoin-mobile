@@ -20,6 +20,23 @@ This package must not import the app, so `lib/catalogue_theme.dart` holds small
 **catalogue-local** sample light/dark palettes mirroring the app — literals are
 acceptable here in dev-only code, keeping `bull_ui` itself literal-free.
 
+## Animation workshop
+
+`lib/use_cases/animations.dart` holds the `[Animations]` folders, which mirror
+`packages/bull_ui/lib/src/animations/` (Payment, Ark, Onboarding, Exchange,
+RecoverBull). Each family has three use cases that share the same state knobs
+(network, phase, steps, failure, direction, flow, pose...):
+
+- **Live**: the real widget playing from its start. Change `replay` to restart
+  it; `reduced motion` shows the still pose.
+- **Frame**: one frozen instant. Move the time slider to scrub.
+- **Storyboard**: a scrollable grid of frozen key frames with their time and
+  step. The vault storyboard lists the instants of the chosen flow and failure,
+  taken from the vault timeline.
+
+Frames and storyboards paint with the production painters through
+`package:bull_ui/preview.dart`; no backend, sensor or haptic is involved.
+
 ## Run locally
 
 ```bash
