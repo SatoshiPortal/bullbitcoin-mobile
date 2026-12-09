@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_tor/tor.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -186,45 +187,49 @@ class _ConnectingPageState extends State<ConnectingPage> {
     final scope = RecoverBullFlowScope.of(context);
     return BlocListener<VaultFlowCubit, VaultFlowState>(
       listener: _observe,
-      child: Scaffold(
-        appBar: AppBar(
-          forceMaterialTransparency: true,
-          title: Text(context.loc.recoverbullTitle),
-          leading: RecoverBullBackButton(onLeave: _leave),
-        ),
-        body: SafeArea(
-          child: BlocBuilder<VaultFlowCubit, VaultFlowState>(
-            builder: (context, state) => ScreenAwakeScope(
-              // Screen lock would background Tor and stall its bootstrap.
-              enabled: state.keyServer == .connecting,
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context)
-                    .copyWith(scrollbars: false),
-                child: Scrollbar(
-                  controller: _scroll,
-                  thumbVisibility: true,
-                  child: SingleChildScrollView(
+      // The scene is always dark, so the page is dark in either app theme.
+      child: Theme(
+        data: AppTheme.themeData(AppThemeType.dark),
+        child: Scaffold(
+          appBar: AppBar(
+            forceMaterialTransparency: true,
+            title: Text(context.loc.recoverbullTitle),
+            leading: RecoverBullBackButton(onLeave: _leave),
+          ),
+          body: SafeArea(
+            child: BlocBuilder<VaultFlowCubit, VaultFlowState>(
+              builder: (context, state) => ScreenAwakeScope(
+                // Screen lock would background Tor and stall its bootstrap.
+                enabled: state.keyServer == .connecting,
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: Scrollbar(
                     controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (scope.presentation.monitoring
-                            case final monitoring?)
-                          BackupMonitoringPanel(
-                            cubit: monitoring,
-                            alertsOnly: true,
+                    thumbVisibility: true,
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (scope.presentation.monitoring
+                              case final monitoring?)
+                            BackupMonitoringPanel(
+                              cubit: monitoring,
+                              alertsOnly: true,
+                            ),
+                          _ConnectionBody(
+                            attempt: _attempt,
+                            settleFinale: _finaleReady,
+                            state: state,
+                            evidence: _evidence,
+                            diagnosticSettled: _diagnosticSettled,
+                            elapsed: DateTime.now().difference(_startedAt),
+                            onLeave: _leave,
                           ),
-                        _ConnectionBody(
-                          attempt: _attempt,
-                          settleFinale: _finaleReady,
-                          state: state,
-                          evidence: _evidence,
-                          diagnosticSettled: _diagnosticSettled,
-                          elapsed: DateTime.now().difference(_startedAt),
-                          onLeave: _leave,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
