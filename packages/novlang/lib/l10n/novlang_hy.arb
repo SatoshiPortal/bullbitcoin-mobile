@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Փոխանցումը ստուգման փուլում է",
   "app__swapUnderReviewDescription_apple": "Այս փոխանցումը պահանջում է ձեռքով ստուգում։ Օգնության համար դիմեք աջակցությանը։ Եթե աջակցության հաշիվ չունեք, պարզապես ստեղծեք այն. KYC չի պահանջվում։",
   "app__swapUnderReviewSupportMessage_apple": "Փոխանցումը ստուգման փուլում է\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning վճարման և փոխանցման ծառայությունից օգտվելու համար թարմացրեք BULL բջջային հավելվածը նոր տարբերակով։",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning վճարման և փոխանցման ծառայությունից օգտվելու համար թարմացրեք Bitcoin Jungle բջջային հավելվածը նոր տարբերակով։",
   "app__swapErrorRouteUnavailableGeneric_apple": "Այս փոխանցումը հասանելի չէ։",
   "app__allSeedViewSwapMnemonicTitle_apple": "Փոխանցման mnemonic",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Ջնջե՞լ փոխանցման mnemonic-ը",

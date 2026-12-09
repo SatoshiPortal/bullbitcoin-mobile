@@ -204,7 +204,8 @@ void main() {
                   )
                   .decoration
               as BoxDecoration;
-      expect(resetDecoration.color, testBullTheme.secondary);
+      // A secondary action is drawn as an outline in the primary colour.
+      expect(resetDecoration.color, testBullTheme.transparent);
       expect(
         tester.getRect(find.text(l10n.reset)).bottom,
         lessThanOrEqualTo(

@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "انتقال در حال بررسی",
   "app__swapUnderReviewDescription_apple": "این انتقال به بررسی دستی نیاز دارد. برای دریافت کمک با پشتیبانی تماس بگیرید. اگر حساب پشتیبانی ندارید، فقط کافی است یکی بسازید؛ KYC لازم نیست.",
   "app__swapUnderReviewSupportMessage_apple": "انتقال در حال بررسی\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "برای استفاده از سرویس پرداخت Lightning و انتقال، لطفاً برنامه موبایل BULL را به نسخه جدید به‌روزرسانی کنید.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "برای استفاده از سرویس پرداخت Lightning و انتقال، لطفاً برنامه موبایل Bitcoin Jungle را به نسخه جدید به‌روزرسانی کنید.",
   "app__swapErrorRouteUnavailableGeneric_apple": "این انتقال در دسترس نیست.",
   "app__allSeedViewSwapMnemonicTitle_apple": "عبارت یادآور انتقال",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "عبارت یادآور انتقال حذف شود؟",

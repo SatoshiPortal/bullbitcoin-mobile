@@ -328,12 +328,9 @@ void main() {
         }
         await pump(tester, value, dark: dark);
         if (scene == 'amount') {
-          final expectedBorder = dark
-              ? const Color(0xFF58585A)
-              : const Color(0xFFC9CACD);
-          final expectedFill = dark
-              ? const Color(0xFF1C1C1E)
-              : const Color(0xFFF5F5F5);
+          final colors = dark ? AppColors.dark : AppColors.light;
+          final expectedBorder = colors.border;
+          final expectedFill = colors.surface;
           for (final field in [
             find.byType(BullBorderedTile).first,
             find.byType(BullAmountInput),

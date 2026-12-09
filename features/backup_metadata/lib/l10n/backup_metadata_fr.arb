@@ -14,7 +14,7 @@
   "retryFreezes": "Réessayer de geler les pièces",
   "restoredAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce gelée} other{{coins} pièces gelées}}",
   "pendingAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce en attente} other{{coins} pièces en attente}}",
-  "failureNotReady": "Ouvrez BULL et réessayez une fois le démarrage terminé.",
+  "failureNotReady": "Ouvrez Bitcoin Jungle et réessayez une fois le démarrage terminé.",
   "failureStalePlan": "Vos libellés ont changé. Vérifiez à nouveau la sauvegarde avant de restaurer.",
   "failureTooLarge": "Cette sauvegarde est trop volumineuse.",
   "failureScopeChanged": "La vue a changé pendant l'opération. Rien n'a été sauvegardé ni restauré.",
@@ -29,13 +29,13 @@
   "googleDrive": "Google Drive",
   "iCloud": "iCloud",
   "customLocation": "Emplacement personnalisé",
-  "iCloudDescription": "Le dossier de BULL dans votre iCloud Drive",
+  "iCloudDescription": "Le dossier de Bitcoin Jungle dans votre iCloud Drive",
   "done": "Terminé",
   "cancel": "Annuler",
   "continueAction": "Continuer",
   "restore": "Restaurer",
   "restorePrompt": "Restaurer vos libellés ?",
-  "restorePromptMessage": "Si la sauvegarde automatique était activée, vous pouvez retrouver vos libellés et vos pièces gelées. BULL recherche uniquement la sauvegarde de ce portefeuille.",
+  "restorePromptMessage": "Si la sauvegarde automatique était activée, vous pouvez retrouver vos libellés et vos pièces gelées. Bitcoin Jungle recherche uniquement la sauvegarde de ce portefeuille.",
   "lookInDrive": "Chercher dans Google Drive",
   "lookInICloud": "Chercher dans iCloud",
   "chooseFile": "Choisir un fichier de sauvegarde",
@@ -115,12 +115,12 @@
   "factWallets": "Portefeuilles",
   "factLastVerified": "Dernière copie vérifiée",
   "factNone": "Aucune pour le moment",
-  "confirmRemember": "BULL mémorise cet emplacement pour cette vue du portefeuille. Seuls les choix que vous confirmez changent la destination des sauvegardes.",
-  "savesWhileOpen": "BULL enregistre les changements tant qu’il est ouvert et déverrouillé.",
+  "confirmRemember": "Bitcoin Jungle mémorise cet emplacement pour cette vue du portefeuille. Seuls les choix que vous confirmez changent la destination des sauvegardes.",
+  "savesWhileOpen": "Bitcoin Jungle enregistre les changements tant qu’il est ouvert et déverrouillé.",
   "turnOn": "Activer",
   "saveChanges": "Enregistrer",
   "firstBackupProgressTitle": "Première sauvegarde en cours",
-  "firstBackupProgressText": "Enregistrement et vérification de la première copie dans {place}. Gardez BULL ouvert.",
+  "firstBackupProgressText": "Enregistrement et vérification de la première copie dans {place}. Gardez Bitcoin Jungle ouvert.",
   "@firstBackupProgressText": {
     "placeholders": {
       "place": {
@@ -162,7 +162,7 @@
   "statusBackingUp": "Sauvegarde en cours…",
   "statusUnavailable": "Temporairement indisponible",
   "actionNeeded": "Action requise",
-  "barWaiting": "Changements en attente pour {count, plural, one{1 portefeuille} other{{count} portefeuilles}}. BULL les enregistre tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
+  "barWaiting": "Changements en attente pour {count, plural, one{1 portefeuille} other{{count} portefeuilles}}. Bitcoin Jungle les enregistre tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
   "@barWaiting": {
     "placeholders": {
       "count": {
@@ -173,8 +173,8 @@
       }
     }
   },
-  "barBackingUp": "Enregistrement et vérification d’une nouvelle copie. Gardez BULL ouvert.",
-  "barUnavailable": "{place} est temporairement indisponible. Votre accès n’a pas changé. BULL réessaie tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
+  "barBackingUp": "Enregistrement et vérification d’une nouvelle copie. Gardez Bitcoin Jungle ouvert.",
+  "barUnavailable": "{place} est temporairement indisponible. Votre accès n’a pas changé. Bitcoin Jungle réessaie tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
   "@barUnavailable": {
     "placeholders": {
       "place": {
@@ -185,7 +185,7 @@
       }
     }
   },
-  "barAccessRemoved": "BULL n’a plus accès à {place}. Choisissez-le à nouveau pour continuer.",
+  "barAccessRemoved": "Bitcoin Jungle n’a plus accès à {place}. Choisissez-le à nouveau pour continuer.",
   "@barAccessRemoved": {
     "placeholders": {
       "place": {
@@ -215,7 +215,7 @@
   "sharedKeyTitle": "Compte ambigu",
   "sharedKeyBody": "Plusieurs portefeuilles ont les mêmes descripteurs de compte. Vérifiez les portefeuilles sélectionnés pour la sauvegarde.",
   "turnOffTitle": "Désactiver la sauvegarde des métadonnées ?",
-  "turnOffKept": "BULL arrête d’enregistrer les changements. Vos fichiers de sauvegarde restent dans {place}.",
+  "turnOffKept": "Bitcoin Jungle arrête d’enregistrer les changements. Vos fichiers de sauvegarde restent dans {place}.",
   "@turnOffKept": {
     "placeholders": {
       "place": {
@@ -223,7 +223,7 @@
       }
     }
   },
-  "turnOffDeleted": "BULL arrête d’enregistrer les changements et supprime les fichiers de sauvegarde qu’il a créés dans {place}. Cette action est irréversible.",
+  "turnOffDeleted": "Bitcoin Jungle arrête d’enregistrer les changements et supprime les fichiers de sauvegarde qu’il a créés dans {place}. Cette action est irréversible.",
   "@turnOffDeleted": {
     "placeholders": {
       "place": {
@@ -231,10 +231,10 @@
       }
     }
   },
-  "alsoDeleteFiles": "Supprimer aussi les fichiers de sauvegarde créés par BULL",
+  "alsoDeleteFiles": "Supprimer aussi les fichiers de sauvegarde créés par Bitcoin Jungle",
   "restoreChecking": "Vérification des sauvegardes…",
   "restoreNoneTitle": "Aucune sauvegarde trouvée",
-  "restoreNone": "Aucune sauvegarde des portefeuilles de ce téléphone n’a été trouvée dans {place}. BULL ne liste que les sauvegardes qu’il peut ouvrir avec un portefeuille de ce téléphone. Si la sauvegarde concerne un autre portefeuille, importez d’abord le portefeuille, puis relancez la recherche.",
+  "restoreNone": "Aucune sauvegarde des portefeuilles de ce téléphone n’a été trouvée dans {place}. Bitcoin Jungle ne liste que les sauvegardes qu’il peut ouvrir avec un portefeuille de ce téléphone. Si la sauvegarde concerne un autre portefeuille, importez d’abord le portefeuille, puis relancez la recherche.",
   "@restoreNone": {
     "placeholders": {
       "place": {
@@ -357,7 +357,7 @@
     }
   },
   "noLocationYet": "Aucun emplacement n’est choisi.",
-  "failureAccessLost": "BULL n’a plus accès à cet emplacement. Choisissez-le à nouveau.",
+  "failureAccessLost": "Bitcoin Jungle n’a plus accès à cet emplacement. Choisissez-le à nouveau.",
   "chooseLocationAgain": "Choisir à nouveau l’emplacement",
   "accountTitle": "Utiliser ce compte Google ?",
   "accountSavedHere": "Les sauvegardes seront enregistrées dans ce compte.",
@@ -371,8 +371,8 @@
   "unsupportedWallet": "Portefeuille non pris en charge",
   "restoreNothingToChange": "Aucun changement d’étiquette : ce téléphone a déjà toutes les étiquettes de cette sauvegarde. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
   "restoreEmptyBackup": "Cette sauvegarde ne contient aucune étiquette à restaurer. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
-  "failurePickBusy": "Une autre fenêtre BULL est en train de choisir un emplacement. Réessayez dans un instant.",
-  "failureBusy": "Une autre fenêtre BULL sauvegarde les données. Réessayez dans un instant.",
+  "failurePickBusy": "Une autre fenêtre Bitcoin Jungle est en train de choisir un emplacement. Réessayez dans un instant.",
+  "failureBusy": "Une autre fenêtre Bitcoin Jungle sauvegarde les données. Réessayez dans un instant.",
   "metadataBackupAlertTitle": "La sauvegarde des métadonnées demande votre attention",
-  "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde."
+  "metadataBackupAlertBody": "Bitcoin Jungle n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez Bitcoin Jungle pour vérifier votre sauvegarde."
 }

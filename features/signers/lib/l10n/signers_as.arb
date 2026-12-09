@@ -341,7 +341,7 @@
   "@psbtFlowClickScan": {
     "description": "Instruction to click scan button on device"
   },
-  "psbtFlowScanQrShown": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
+  "psbtFlowScanQrShown": "Bitcoin Jungle wallet ত দেখুওৱা QR code স্কেন কৰক",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -397,11 +397,11 @@
       }
     }
   },
-  "psbtFlowClickDone": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
+  "psbtFlowClickDone": "Bitcoin Jungle wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
-  "psbtFlowScanDeviceQr": "Bull Bitcoin wallet এ আপোনাক {device} ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
+  "psbtFlowScanDeviceQr": "Bitcoin Jungle wallet এ আপোনাক {device} ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -410,7 +410,7 @@
       }
     }
   },
-  "psbtFlowTransactionImported": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
+  "psbtFlowTransactionImported": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -438,7 +438,7 @@
   "@kruxStep4": {
     "description": "Krux instruction step 4"
   },
-  "kruxStep5": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
+  "kruxStep5": "Bitcoin Jungle wallet ত দেখুওৱা QR code স্কেন কৰক",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
@@ -470,15 +470,15 @@
   "@kruxStep12": {
     "description": "Krux instruction about signed PSBT QR"
   },
-  "kruxStep13": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
+  "kruxStep13": "Bitcoin Jungle wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
-  "kruxStep14": "Bull Bitcoin wallet এ আপোনাক Krux ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
+  "kruxStep14": "Bitcoin Jungle wallet এ আপোনাক Krux ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "kruxStep15": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
+  "kruxStep15": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -498,7 +498,7 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "keystoneStep3": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
+  "keystoneStep3": "Bitcoin Jungle wallet ত দেখুওৱা QR code স্কেন কৰক",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -530,15 +530,15 @@
   "@keystoneStep10": {
     "description": "Keystone instruction about signed PSBT QR"
   },
-  "keystoneStep11": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
+  "keystoneStep11": "Bitcoin Jungle wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
-  "keystoneStep12": "Bull Bitcoin wallet এ আপোনাক Keystone ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
+  "keystoneStep12": "Bitcoin Jungle wallet এ আপোনাক Keystone ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
-  "keystoneStep13": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
+  "keystoneStep13": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -558,7 +558,7 @@
   "@passportStep2": {
     "description": "Passport instruction step 2"
   },
-  "passportStep3": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
+  "passportStep3": "Bitcoin Jungle wallet ত দেখুওৱা QR code স্কেন কৰক",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -590,15 +590,15 @@
   "@passportStep10": {
     "description": "Passport instruction about signed PSBT QR"
   },
-  "passportStep11": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
+  "passportStep11": "Bitcoin Jungle wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "passportStep12": "Bull Bitcoin wallet এ আপোনাক Passport ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
+  "passportStep12": "Bitcoin Jungle wallet এ আপোনাক Passport ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
-  "passportStep13": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
+  "passportStep13": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -618,7 +618,7 @@
   "@seedsignerStep2": {
     "description": "SeedSigner instruction step 2"
   },
-  "seedsignerStep3": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
+  "seedsignerStep3": "Bitcoin Jungle wallet ত দেখুওৱা QR code স্কেন কৰক",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -650,15 +650,15 @@
   "@seedsignerStep10": {
     "description": "SeedSigner instruction about signed PSBT QR"
   },
-  "seedsignerStep11": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
+  "seedsignerStep11": "Bitcoin Jungle wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
-  "seedsignerStep12": "Bull Bitcoin wallet এ আপোনাক SeedSigner ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
+  "seedsignerStep12": "Bitcoin Jungle wallet এ আপোনাক SeedSigner ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
-  "seedsignerStep13": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
+  "seedsignerStep13": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -682,7 +682,7 @@
   "@jadeStep3": {
     "description": "Jade instruction step 3"
   },
-  "jadeStep4": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
+  "jadeStep4": "Bitcoin Jungle wallet ত দেখুওৱা QR code স্কেন কৰক",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -714,15 +714,15 @@
   "@jadeStep11": {
     "description": "Jade instruction about signed PSBT QR"
   },
-  "jadeStep12": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
+  "jadeStep12": "Bitcoin Jungle wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
-  "jadeStep13": "Bull Bitcoin wallet এ আপোনাক Jade ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
+  "jadeStep13": "Bitcoin Jungle wallet এ আপোনাক Jade ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
-  "jadeStep14": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
+  "jadeStep14": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
@@ -973,7 +973,7 @@
   "psbtFlowColdcardQStep3": "আপোনাৰ পছন্দৰ স্বাক্ষৰ পদ্ধতি বাছনি কৰক:",
   "psbtFlowColdcardQStep4": "QR code ৰ বাবে:",
   "psbtFlowColdcardQStep5": "   - আপোনাৰ Coldcard Q ত \"Scan any QR code\" বাছনি কৰক",
-  "psbtFlowColdcardQStep6": "   - Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
+  "psbtFlowColdcardQStep6": "   - Bitcoin Jungle wallet ত দেখুওৱা QR code স্কেন কৰক",
   "psbtFlowColdcardQStep7": "   - স্কেন কৰিবলৈ সমস্যা হ'লে:",
   "psbtFlowColdcardQStep8": "     - আপোনাৰ ডিভাইচৰ স্ক্ৰীনৰ উজ্জ্বলতা বঢ়াওক",
   "psbtFlowColdcardQStep9": "     - QR code ৰ ওপৰেদি ৰঙা লেজাৰটো ওপৰ-তললৈ লৰাওক",
@@ -985,11 +985,11 @@
   "psbtFlowColdcardQStep15": "আপোনাৰ Coldcard Q ত লেনদেনটো আমদানি হোৱাৰ পিছত, গন্তব্য ঠিকনা আৰু পৰিমাণ পৰীক্ষা কৰক।",
   "psbtFlowColdcardQStep16": "আপোনাৰ Coldcard Q ত লেনদেনত স্বাক্ষৰ কৰিবলৈ বুটামবোৰ ক্লিক কৰক।",
   "psbtFlowColdcardQStep17": "Coldcard Q এ তেতিয়া এটা স্বাক্ষৰিত লেনদেনৰ QR code দেখুৱাব বা NFC স্থানান্তৰৰ বাবে সাজু হ'ব।",
-  "psbtFlowColdcardQStep18": "যদি আপুনি QR ৰে স্বাক্ষৰ কৰিছে, Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
-  "psbtFlowColdcardQStep19": "Bull Bitcoin wallet এ আপোনাক স্বাক্ষৰিত লেনদেনৰ QR code স্কেন কৰিবলৈ বা ইয়াক ৰিচিভ কৰিবলৈ NFC ব্যৱহাৰ কৰিবলৈ ক'ব।",
+  "psbtFlowColdcardQStep18": "যদি আপুনি QR ৰে স্বাক্ষৰ কৰিছে, Bitcoin Jungle wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
+  "psbtFlowColdcardQStep19": "Bitcoin Jungle wallet এ আপোনাক স্বাক্ষৰিত লেনদেনৰ QR code স্কেন কৰিবলৈ বা ইয়াক ৰিচিভ কৰিবলৈ NFC ব্যৱহাৰ কৰিবলৈ ক'ব।",
   "psbtFlowColdcardQStep20": "   - QR ৰ বাবে: Coldcard Q ত থকা QR code স্কেন কৰক",
   "psbtFlowColdcardQStep21": "   - NFC ৰ বাবে: আপোনাৰ ফোন Coldcard Q ত টেপ কৰক",
-  "psbtFlowColdcardQStep22": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
+  "psbtFlowColdcardQStep22": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
   "psbtFlowColdcardQStep23": "এতিয়া প্ৰচাৰ কৰিবলৈ সাজু। আপুনি প্ৰচাৰ ক্লিক কৰামাত্ৰে, লেনদেনটো Bitcoin নেটৱৰ্কত প্ৰকাশিত হ'ব।",
   "psbtFlowColdcardMk4Step1": "আপোনাৰ Coldcard Mk4 ডিভাইচত লগইন কৰক",
   "psbtFlowColdcardMk4Step2": "যদি আপোনাৰ কাছফ্ৰেজ আছে তেন্তে যোগ কৰক (ঐচ্ছিক)",
@@ -999,10 +999,10 @@
   "psbtFlowColdcardMk4Step6": "আপোনাৰ Coldcard Mk4 ত লেনদেনটো আমদানি হোৱাৰ পিছত, গন্তব্য ঠিকনা আৰু পৰিমাণ পৰীক্ষা কৰক।",
   "psbtFlowColdcardMk4Step7": "আপোনাৰ Coldcard Mk4 ত লেনদেনত স্বাক্ষৰ কৰিবলৈ বুটামবোৰ ক্লিক কৰক।",
   "psbtFlowColdcardMk4Step8": "Coldcard Mk4 এ তেতিয়া স্বাক্ষৰিত লেনদেনটো NFC স্থানান্তৰৰ বাবে সাজু কৰিব।",
-  "psbtFlowColdcardMk4Step9": "Bull Bitcoin wallet ত, প্ৰচাৰ স্ক্ৰীনত NFC টেপ কৰক।",
+  "psbtFlowColdcardMk4Step9": "Bitcoin Jungle wallet ত, প্ৰচাৰ স্ক্ৰীনত NFC টেপ কৰক।",
   "psbtFlowColdcardMk4Step10": "স্বাক্ষৰিত লেনদেনটো ৰিচিভ কৰিবলৈ আপোনাৰ ফোন Coldcard Mk4 ত টেপ কৰক।",
-  "psbtFlowColdcardMk4Step11": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
-  "psbtFlowColdcardMk4Step12": "Bull Bitcoin wallet ত লেনদেনৰ বিৱৰণ পৰীক্ষা কৰক।",
+  "psbtFlowColdcardMk4Step11": "লেনদেনটো Bitcoin Jungle wallet ত আমদানি কৰা হ'ব।",
+  "psbtFlowColdcardMk4Step12": "Bitcoin Jungle wallet ত লেনদেনৰ বিৱৰণ পৰীক্ষা কৰক।",
   "psbtFlowColdcardMk4Step13": "এতিয়া প্ৰচাৰ কৰিবলৈ সাজু। আপুনি প্ৰচাৰ ক্লিক কৰামাত্ৰে, লেনদেনটো Bitcoin নেটৱৰ্কত প্ৰকাশিত হ'ব।",
   "bitboxErrorBluetoothPermissionDenied": "আপোনাৰ BitBox02 Nova ৰ সৈতে সংযোগ কৰিবলৈ Bluetooth অনুমতিৰ প্ৰয়োজন।",
   "bitboxErrorBluetoothUnavailable": "Bluetooth উপলব্ধ নাই। Bluetooth অন কৰক আৰু পুনৰ চেষ্টা কৰক।",

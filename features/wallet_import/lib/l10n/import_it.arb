@@ -38,7 +38,7 @@
   "importQrDevicePassportStep4": "Seleziona \"Connect Wallet\"",
   "requiredHint": "Obbligatorio",
   "importQrDevicePassportStep7": "Seleziona \"QR Code\"",
-  "importQrDeviceKeystoneStep8": "Nel portafoglio BULL, scegli il tipo di derivazione preferito. Se non sei sicuro, seleziona \"Segwit (BIP84)\"",
+  "importQrDeviceKeystoneStep8": "Nel portafoglio Bitcoin Jungle, scegli il tipo di derivazione preferito. Se non sei sicuro, seleziona \"Segwit (BIP84)\"",
   "importQrDeviceSeedsignerStep6": "Seleziona \"Animated\" come opzione di esportazione. Con le versioni precedenti del firmware SeedSigner, seleziona \"Sparrow\".",
   "importQrDeviceSeedsignerStep3": "Scansiona un SeedQR o inserisci la tua frase di recupero di 12 o 24 parole",
   "importQrDeviceKruxStep1": "Accendi il tuo Krux",
@@ -92,7 +92,7 @@
   "importQrDeviceJadeStep4": "Seleziona \"Options\" dal menu principale",
   "importQrDeviceJadeInstructionsTitle": "Istruzioni Blockstream Jade",
   "importQrDeviceKeystoneStep1": "Accendi il tuo Keystone",
-  "importQrDeviceKeystoneStep10": "Il tuo Keystone è ora collegato e pronto all'uso con BULL Wallet.",
+  "importQrDeviceKeystoneStep10": "Il tuo Keystone è ora collegato e pronto all'uso con Bitcoin Jungle Wallet.",
   "@importQrDeviceKeystoneStep10": {
     "description": "Keystone instruction step 10"
   },

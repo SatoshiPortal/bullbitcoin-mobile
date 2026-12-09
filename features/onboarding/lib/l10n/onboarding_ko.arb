@@ -36,11 +36,11 @@
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
   },
-  "onboardingBullBitcoin": "비트코인",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
-  "onboardingOwnYourMoney": "당신의 돈을 소유",
+  "onboardingOwnYourMoney": "Pura Vida",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },

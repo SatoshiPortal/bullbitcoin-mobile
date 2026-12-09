@@ -237,7 +237,7 @@
   "statusCheckResultsMayBeOutdated": "Результати можуть бути застарілими",
   "torSettingsStatusNoInternetOrBlocked": "Немає інтернету або мережа під цензурою",
   "torSettingsDescNoInternetOrBlocked": "Ця мережа не має доступу до інтернету або блокує Tor.",
-  "torSettingsExternalProxyUnavailableDescription": "Bull не вдалося підключитися до налаштованого проксі SOCKS5.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle не вдалося підключитися до налаштованого проксі SOCKS5.",
   "serverEncrypted": "Зашифровано",
   "serverUnencrypted": "Не зашифровано"
 }

@@ -123,7 +123,9 @@ void main() {
                 )
                 .decoration
             as BoxDecoration;
-    expect(fill.color, colors.secondary);
+    // A secondary action is drawn as an outline in the primary colour.
+    expect(fill.color, colors.transparent);
+    expect((fill.border as Border?)?.top.color, colors.primary);
   });
 
   testWidgets('activating needs the name to be confirmed first', (

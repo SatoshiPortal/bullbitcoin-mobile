@@ -237,7 +237,7 @@
   "statusCheckResultsMayBeOutdated": "结果可能已过时",
   "torSettingsStatusNoInternetOrBlocked": "无法连接互联网或网络受审查",
   "torSettingsDescNoInternetOrBlocked": "此网络无法访问互联网，或屏蔽了 Tor。",
-  "torSettingsExternalProxyUnavailableDescription": "Bull 无法连接到已配置的 SOCKS5 代理。",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle 无法连接到已配置的 SOCKS5 代理。",
   "serverEncrypted": "已加密",
   "serverUnencrypted": "未加密"
 }

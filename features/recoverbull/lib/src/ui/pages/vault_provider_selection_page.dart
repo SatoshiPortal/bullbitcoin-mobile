@@ -254,7 +254,9 @@ class _VaultProviderSelectionPageState
                 ),
                 if (creating)
                   Center(
+                    // The line under the top bar already shows the progress.
                     child: RecoverBullProgress(
+                      isLoading: false,
                       title: context.loc.recoverbullCreatingVault,
                       description: context.loc.recoverbullConnectingTor,
                     ),

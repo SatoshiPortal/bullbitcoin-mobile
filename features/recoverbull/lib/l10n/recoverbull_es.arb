@@ -340,7 +340,7 @@
   "torSettingsDescNoInternetOrBlocked": "Esta red no tiene acceso a internet o bloquea Tor.",
   "recoverbullUseSnowflake": "Usar Snowflake",
   "recoverbullSnowflakeSlow": "Snowflake puede tardar varios minutos en una red filtrada. Mantén la app abierta.",
-  "torSettingsExternalProxyUnavailableDescription": "Bull no pudo conectarse al proxy SOCKS5 configurado.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle no pudo conectarse al proxy SOCKS5 configurado.",
   "recoverbullTorReady": "Listo",
   "recoverbullStorageFull": "El almacenamiento de tu teléfono está lleno. Libera espacio y vuelve a intentarlo. Aun así, puedes recuperar con tu clave de la bóveda.",
   "recoverbullStorageDamaged": "Los datos locales de la copia de seguridad están dañados. Puedes seguir recuperando con tu clave de la bóveda.",

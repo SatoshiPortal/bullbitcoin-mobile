@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "ট্রান্সফার পর্যালোচনাধীন",
   "app__swapUnderReviewDescription_apple": "এই ট্রান্সফারের জন্য ম্যানুয়াল পর্যালোচনা প্রয়োজন। সহায়তার জন্য সাপোর্টে যোগাযোগ করুন। আপনার সাপোর্ট অ্যাকাউন্ট না থাকলে শুধু একটি তৈরি করুন; KYC প্রয়োজন নেই।",
   "app__swapUnderReviewSupportMessage_apple": "ট্রান্সফার পর্যালোচনাধীন\nঅর্ডার ID: {orderId}\nঅনুরোধ ID: {requestId}\nঅর্ডার নম্বর: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning পেমেন্ট ও ট্রান্সফার সেবা ব্যবহার করতে অনুগ্রহ করে BULL মোবাইল অ্যাপ নতুন ভার্সনে আপডেট করুন।",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning পেমেন্ট ও ট্রান্সফার সেবা ব্যবহার করতে অনুগ্রহ করে Bitcoin Jungle মোবাইল অ্যাপ নতুন ভার্সনে আপডেট করুন।",
   "app__swapErrorRouteUnavailableGeneric_apple": "এই ট্রান্সফারটি উপলব্ধ নেই।",
   "app__allSeedViewSwapMnemonicTitle_apple": "ট্রান্সফার মনেমনিক",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "ট্রান্সফার মনেমনিক মুছবেন?",

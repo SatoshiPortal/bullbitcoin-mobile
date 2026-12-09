@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Transfer wird geprüft",
   "app__swapUnderReviewDescription_apple": "Dieser Transfer muss manuell geprüft werden. Wende dich an den Support. Falls du noch kein Supportkonto hast, musst du lediglich eines erstellen; eine Identitätsprüfung (KYC) ist nicht erforderlich.",
   "app__swapUnderReviewSupportMessage_apple": "Transfer wird geprüft\nAuftrags-ID: {orderId}\nAnfrage-ID: {requestId}\nAuftragsnummer: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Um Lightning-Zahlungen und den Transfer-Dienst zu nutzen, aktualisiere die BULL-App bitte auf die neue Version.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Um Lightning-Zahlungen und den Transfer-Dienst zu nutzen, aktualisiere die Bitcoin Jungle-App bitte auf die neue Version.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Dieser Transfer ist nicht verfügbar.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Transfer-Seedphrase",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Transfer-Seedphrase löschen?",

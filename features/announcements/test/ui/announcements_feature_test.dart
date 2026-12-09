@@ -44,7 +44,7 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(dismissals.read).called(1);
-      expect(find.text('Update BULL'), findsOneWidget);
+      expect(find.text('Update Bitcoin Jungle'), findsOneWidget);
       expect(updates.hasListener, isTrue);
 
       final now = DateTime.now().toUtc();
@@ -55,7 +55,7 @@ void main() {
       updates.add(updateRequired);
       await tester.pumpAndSettle();
 
-      expect(find.text('Update BULL'), findsNothing);
+      expect(find.text('Update Bitcoin Jungle'), findsNothing);
       verify(dismissals.read).called(1);
 
       when(dismissals.read).thenAnswer(
@@ -69,7 +69,7 @@ void main() {
       updates.add(updateRequired);
       await tester.pumpAndSettle();
 
-      expect(find.text('Update BULL'), findsOneWidget);
+      expect(find.text('Update Bitcoin Jungle'), findsOneWidget);
       verify(dismissals.read).called(1);
 
       await tester.pumpWidget(const SizedBox.shrink());

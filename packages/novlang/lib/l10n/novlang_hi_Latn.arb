@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Transfer under review",
   "app__swapUnderReviewDescription_apple": "Is transfer ki manual review ki zaroorat hai. Madad ke liye support se sampark karo. Agar aapke paas support account nahi hai, toh bas ek bana lo; KYC ki zaroorat nahi hai.",
   "app__swapUnderReviewSupportMessage_apple": "Transfer under review\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning payment aur transfer service use karne ke liye, kripya BULL mobile app ko naye version par update karo.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning payment aur transfer service use karne ke liye, kripya Bitcoin Jungle mobile app ko naye version par update karo.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Yeh transfer uplabdh nahi hai.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Transfer mnemonic",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Transfer mnemonic delete karein?",

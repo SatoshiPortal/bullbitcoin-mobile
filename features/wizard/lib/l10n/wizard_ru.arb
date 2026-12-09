@@ -1,8 +1,8 @@
 {
   "onboardingSplashDescription": "Суверенная самоопека Bitcoin кошелёк и сервис обмена только Bitcoin.",
   "settingsLanguageTitle": "Язык",
-  "onboardingBullBitcoin": "Bitcoin",
-  "onboardingOwnYourMoney": "Иметь свои деньги",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
+  "onboardingOwnYourMoney": "Pura Vida",
   "getStartedButton": "Начать",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
@@ -11,13 +11,13 @@
   "wizardPageIndicator": "СТРАНИЦА {current} / {total}",
   "wizardNextButton": "Далее",
   "wizardCustomizeTitle": "Настройте под себя",
-  "wizardCustomizeBody": "Используйте BULL так, как удобно вам, с этими настройками.",
+  "wizardCustomizeBody": "Используйте Bitcoin Jungle так, как удобно вам, с этими настройками.",
   "wizardCustomizeDefaultCurrency": "Валюта по умолчанию",
-  "wizardMissionTitle": "Поддержите миссию Bull",
+  "wizardMissionTitle": "Поддержите миссию Bitcoin Jungle",
   "wizardMissionBody1": "Чтобы помочь нам улучшать программу и обеспечивать высочайший уровень безопасности, конфиденциальности и удобства, ваше приложение может отправлять нам отчёты об ошибках, которые позволяют нам быстро находить и устранять проблемы в следующих обновлениях. Также могут отправляться диагностические журналы.",
   "wizardMissionBody2": "Эти журналы анонимны, не связаны с вашим IP-адресом и никогда не передают информацию о ваших транзакциях или личности. Они носят чисто технический характер и не подвергают вас риску. Это очень помогает нам и ничего не стоит вам.",
   "wizardJourneyTitle": "Развивайтесь на своём пути",
-  "wizardJourneyBody": "Если вы новичок в кошельке BULL, вот несколько функций, которыми вы можете воспользоваться для повышения конфиденциальности, безопасности и удобства использования.",
+  "wizardJourneyBody": "Если вы новичок в кошельке Bitcoin Jungle, вот несколько функций, которыми вы можете воспользоваться для повышения конфиденциальности, безопасности и удобства использования.",
   "wizardJourneyTip1": "Добавьте PIN-код для разблокировки кошелька",
   "wizardJourneyTip2": "Попробуйте зашифрованную резервную копию хранилища",
   "wizardJourneyTip3": "Подключитесь к собственному узлу Bitcoin",

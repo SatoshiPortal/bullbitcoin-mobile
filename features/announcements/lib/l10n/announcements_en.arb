@@ -28,11 +28,11 @@
   "@announcementDismissConfirmRead": {
     "description": "Button in the announcement dismiss dialog that opens the announcement linked page instead of dismissing."
   },
-  "announcementAppUpdateRequiredTitle": "Update BULL",
+  "announcementAppUpdateRequiredTitle": "Update Bitcoin Jungle",
   "@announcementAppUpdateRequiredTitle": {
     "description": "Title for the wallet home announcement shown when swap services require an app update"
   },
-  "announcementAppUpdateRequiredDescription": "To use the Lightning payment and swap service, please update the BULL mobile app with the new version.",
+  "announcementAppUpdateRequiredDescription": "To use the Lightning payment and swap service, please update the Bitcoin Jungle mobile app with the new version.",
   "@announcementAppUpdateRequiredDescription": {
     "description": "Description shown after the swap API reports that this app version is no longer supported"
   }

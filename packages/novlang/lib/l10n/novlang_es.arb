@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Transferencia en revisión",
   "app__swapUnderReviewDescription_apple": "Esta transferencia requiere una revisión manual. Contacte con soporte para obtener ayuda. Si no tiene una cuenta de soporte, solo necesita crear una; no se requiere KYC.",
   "app__swapUnderReviewSupportMessage_apple": "Transferencia en revisión\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Para usar el servicio de pagos Lightning y de transferencias, actualice la aplicación móvil BULL a la nueva versión.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Para usar el servicio de pagos Lightning y de transferencias, actualice la aplicación móvil Bitcoin Jungle a la nueva versión.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Esta transferencia no está disponible.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Frase mnemónica de transferencia",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "¿Eliminar la frase mnemónica de transferencia?",

@@ -16,13 +16,13 @@ class WelcomeBgPattern extends StatelessWidget {
         Positioned.fill(
           child: ColoredBox(color: context.appColors.primaryFixed),
         ),
+        // BJ launch background; anchored to the bottom so the palms stay
+        // in view on any screen height.
         Positioned.fill(
-          child: Opacity(
-            opacity: 0.2,
-            child: Transform.rotate(
-              angle: 3.141,
-              child: Image(image: pattern, fit: BoxFit.cover),
-            ),
+          child: Image(
+            image: pattern,
+            fit: BoxFit.cover,
+            alignment: Alignment.bottomCenter,
           ),
         ),
       ],

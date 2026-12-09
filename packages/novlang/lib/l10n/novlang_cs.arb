@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Převod je v kontrole",
   "app__swapUnderReviewDescription_apple": "Tento převod vyžaduje ruční kontrolu. Obraťte se na podporu. Pokud nemáte účet podpory, stačí si jej vytvořit; KYC není vyžadováno.",
   "app__swapUnderReviewSupportMessage_apple": "Převod je v kontrole\nID objednávky: {orderId}\nID požadavku: {requestId}\nČíslo objednávky: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Pro používání služby plateb přes Lightning a převodů aktualizujte prosím mobilní aplikaci BULL na novou verzi.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Pro používání služby plateb přes Lightning a převodů aktualizujte prosím mobilní aplikaci Bitcoin Jungle na novou verzi.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Tento převod není k dispozici.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Mnemotechnická fráze převodů",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Smazat mnemotechnickou frázi převodů?",

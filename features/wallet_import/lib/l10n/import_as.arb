@@ -170,7 +170,7 @@
   "@importQrDeviceKeystoneStep7": {
     "description": "Keystone instruction step 7"
   },
-  "importQrDeviceKeystoneStep8": "BULL wallet ত, আপোনাৰ পছন্দৰ derivation ধৰণ বাছনি কৰক। নিশ্চিত নহ'লে, \"Segwit (BIP84)\" বাছনি কৰক",
+  "importQrDeviceKeystoneStep8": "Bitcoin Jungle wallet ত, আপোনাৰ পছন্দৰ derivation ধৰণ বাছনি কৰক। নিশ্চিত নহ'লে, \"Segwit (BIP84)\" বাছনি কৰক",
   "@importQrDeviceKeystoneStep8": {
     "description": "Keystone instruction step 8"
   },
@@ -178,7 +178,7 @@
   "@importQrDeviceKeystoneStep9": {
     "description": "Keystone instruction step 9"
   },
-  "importQrDeviceKeystoneStep10": "আপোনাৰ Keystone এতিয়া BULL Wallet ৰ সৈতে সংযুক্ত আৰু ব্যৱহাৰৰ বাবে সাজু।",
+  "importQrDeviceKeystoneStep10": "আপোনাৰ Keystone এতিয়া Bitcoin Jungle Wallet ৰ সৈতে সংযুক্ত আৰু ব্যৱহাৰৰ বাবে সাজু।",
   "@importQrDeviceKeystoneStep10": {
     "description": "Keystone instruction step 10"
   },

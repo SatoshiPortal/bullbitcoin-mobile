@@ -12,7 +12,7 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "jadeStep13": "- Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на Jade. Сканирайте го.",
+  "jadeStep13": "- Портфейлът Bitcoin Jungle ще ви помоли да сканирате QR кода на Jade. Сканирайте го.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -52,7 +52,7 @@
   "@jadeStep8": {
     "description": "Jade troubleshooting tip 3"
   },
-  "seedsignerStep12": "Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на SeedSigner. Сканирайте го.",
+  "seedsignerStep12": "Портфейлът Bitcoin Jungle ще ви помоли да сканирате QR кода на SeedSigner. Сканирайте го.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -96,11 +96,11 @@
   "@jadeStep6": {
     "description": "Jade troubleshooting tip 1"
   },
-  "kruxStep14": "Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на Krux. Сканирайте го.",
+  "kruxStep14": "Портфейлът Bitcoin Jungle ще ви помоли да сканирате QR кода на Krux. Сканирайте го.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "passportStep12": "Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на Passport. Сканирайте го.",
+  "passportStep12": "Портфейлът Bitcoin Jungle ще ви помоли да сканирате QR кода на Passport. Сканирайте го.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
@@ -108,11 +108,11 @@
   "@bitboxScreenEnterPasswordSubtext": {
     "description": "Subtext when waiting for password"
   },
-  "passportStep11": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
+  "passportStep11": "Натисни \"Готов съм\" в портфейла Bitcoin Jungle.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "psbtFlowScanDeviceQr": "Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на {device}. Сканирайте го.",
+  "psbtFlowScanDeviceQr": "Портфейлът Bitcoin Jungle ще ви помоли да сканирате QR кода на {device}. Сканирайте го.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -121,7 +121,7 @@
       }
     }
   },
-  "passportStep13": "Транзакцията ще бъде импортирана в портфейла Bull Bitcoin.",
+  "passportStep13": "Транзакцията ще бъде импортирана в портфейла Bitcoin Jungle.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -166,7 +166,7 @@
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
   },
-  "kruxStep15": "Транзакцията ще бъде импортирана в портфейла Bull Bitcoin.",
+  "kruxStep15": "Транзакцията ще бъде импортирана в портфейла Bitcoin Jungle.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -226,11 +226,11 @@
   "@kruxStep2": {
     "description": "Krux instruction step 2"
   },
-  "kruxStep5": "Сканирай QR кода, показан в портфейла Bull Bitcoin.",
+  "kruxStep5": "Сканирай QR кода, показан в портфейла Bitcoin Jungle.",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
-  "seedsignerStep11": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
+  "seedsignerStep11": "Натисни \"Готов съм\" в портфейла Bitcoin Jungle.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
@@ -250,7 +250,7 @@
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
   },
-  "seedsignerStep3": "Сканирай QR кода, показан в портфейла Bull Bitcoin.",
+  "seedsignerStep3": "Сканирай QR кода, показан в портфейла Bitcoin Jungle.",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -327,7 +327,7 @@
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
   },
-  "keystoneStep13": "Транзакцията ще бъде импортирана в портфейла Bull Bitcoin.",
+  "keystoneStep13": "Транзакцията ще бъде импортирана в портфейла Bitcoin Jungle.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -347,11 +347,11 @@
   "@bitboxActionImportWalletSuccess": {
     "description": "Success text for import wallet"
   },
-  "jadeStep14": "Транзакцията ще бъде импортирана в портфейла Bull Bitcoin.",
+  "jadeStep14": "Транзакцията ще бъде импортирана в портфейла Bitcoin Jungle.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
-  "kruxStep13": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
+  "kruxStep13": "Натисни \"Готов съм\" в портфейла Bitcoin Jungle.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -371,7 +371,7 @@
   "@bitboxScreenUnknownError": {
     "description": "Fallback error message"
   },
-  "psbtFlowTransactionImported": "Транзакцията ще бъде импортирана в портфейла Bull Bitcoin.",
+  "psbtFlowTransactionImported": "Транзакцията ще бъде импортирана в портфейла Bitcoin Jungle.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -399,7 +399,7 @@
   "@seedsignerStep6": {
     "description": "SeedSigner troubleshooting tip 2"
   },
-  "psbtFlowScanQrShown": "Сканирай QR кода, показан в портфейла Bull Bitcoin.",
+  "psbtFlowScanQrShown": "Сканирай QR кода, показан в портфейла Bitcoin Jungle.",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -427,7 +427,7 @@
   "@bitboxScreenTryAgainButton": {
     "description": "Button to retry failed action"
   },
-  "psbtFlowClickDone": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
+  "psbtFlowClickDone": "Натисни \"Готов съм\" в портфейла Bitcoin Jungle.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -465,7 +465,7 @@
   "@keystoneStep7": {
     "description": "Keystone troubleshooting tip 3"
   },
-  "passportStep3": "Сканирай QR кода, показан в портфейла Bull Bitcoin.",
+  "passportStep3": "Сканирай QR кода, показан в портфейла Bitcoin Jungle.",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -477,7 +477,7 @@
   "@bitboxScreenTroubleshootingStep3": {
     "description": "Troubleshooting step 3"
   },
-  "keystoneStep12": "Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на Keystone. Сканирайте го.",
+  "keystoneStep12": "Портфейлът Bitcoin Jungle ще ви помоли да сканирате QR кода на Keystone. Сканирайте го.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -525,7 +525,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "Сканирай QR кода, показан в портфейла Bull Bitcoin.",
+  "keystoneStep3": "Сканирай QR кода, показан в портфейла Bitcoin Jungle.",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -545,7 +545,7 @@
   "@bitboxActionImportWalletButton": {
     "description": "Button text for import wallet"
   },
-  "jadeStep4": "Сканирай QR кода, показан в портфейла Bull Bitcoin.",
+  "jadeStep4": "Сканирай QR кода, показан в портфейла Bitcoin Jungle.",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -622,7 +622,7 @@
   "@bitboxErrorInvalidResponse": {
     "description": "Error when BitBox returns an invalid response"
   },
-  "jadeStep12": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
+  "jadeStep12": "Натисни \"Готов съм\" в портфейла Bitcoin Jungle.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -634,7 +634,7 @@
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
   },
-  "keystoneStep11": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
+  "keystoneStep11": "Натисни \"Готов съм\" в портфейла Bitcoin Jungle.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -690,7 +690,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "Транзакцията ще бъде импортирана в портфейла Bull Bitcoin.",
+  "seedsignerStep13": "Транзакцията ще бъде импортирана в портфейла Bitcoin Jungle.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -740,7 +740,7 @@
   "psbtFlowColdcardQStep3": "Изберете предпочитания от вас метод за подписване:",
   "psbtFlowColdcardQStep4": "За QR код:",
   "psbtFlowColdcardQStep5": "   - Изберете „Сканирай произволен QR код“ на вашия Coldcard Q",
-  "psbtFlowColdcardQStep6": "   - Сканирайте QR кода, показан в портфейла Bull",
+  "psbtFlowColdcardQStep6": "   - Сканирайте QR кода, показан в портфейла Bitcoin Jungle",
   "psbtFlowColdcardQStep7": "   - Ако имате проблем със сканирането:",
   "psbtFlowColdcardQStep8": "     - Увеличете яркостта на екрана на устройството си",
   "psbtFlowColdcardQStep9": "     - Движете червения лазер нагоре-надолу над QR кода",
@@ -752,11 +752,11 @@
   "psbtFlowColdcardQStep15": "Веднага щом транзакцията бъде импортирана в Coldcard Q, прегледайте адреса на получателя и сумата.",
   "psbtFlowColdcardQStep16": "Натиснете бутоните, за да подпишете транзакцията на вашия Coldcard Q.",
   "psbtFlowColdcardQStep17": "Coldcard Q след това ще покаже QR код на подписаната транзакция или ще подготви NFC прехвърляне.",
-  "psbtFlowColdcardQStep18": "Ако сте подписали с QR, натиснете „Готово съм“ в портфейла Bull Bitcoin.",
-  "psbtFlowColdcardQStep19": "Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на подписаната транзакция или да използвате NFC, за да я получите.",
+  "psbtFlowColdcardQStep18": "Ако сте подписали с QR, натиснете „Готово съм“ в портфейла Bitcoin Jungle.",
+  "psbtFlowColdcardQStep19": "Портфейлът Bitcoin Jungle ще ви помоли да сканирате QR кода на подписаната транзакция или да използвате NFC, за да я получите.",
   "psbtFlowColdcardQStep20": "   - За QR: сканирайте QR кода на Coldcard Q",
   "psbtFlowColdcardQStep21": "   - За NFC: докоснете телефона си до Coldcard Q",
-  "psbtFlowColdcardQStep22": "Подписаната транзакция ще бъде импортирана в портфейла Bull Bitcoin.",
+  "psbtFlowColdcardQStep22": "Подписаната транзакция ще бъде импортирана в портфейла Bitcoin Jungle.",
   "psbtFlowColdcardQStep23": "Сега е готово за излъчване! Веднага щом кликнете върху „Излъчване“, транзакцията ще бъде публикувана в мрежата на Bitcoin.",
   "psbtFlowColdcardMk4Step1": "Влезте в устройството си Coldcard Mk4",
   "psbtFlowColdcardMk4Step2": "Добавете passphrase, ако имате такава (по избор)",
@@ -766,10 +766,10 @@
   "psbtFlowColdcardMk4Step6": "Веднага щом транзакцията бъде импортирана в Coldcard Mk4, прегледайте адреса на получателя и сумата.",
   "psbtFlowColdcardMk4Step7": "Натиснете бутоните, за да подпишете транзакцията на вашия Coldcard Mk4.",
   "psbtFlowColdcardMk4Step8": "Coldcard Mk4 след това ще подготви подписаната транзакция за NFC прехвърляне.",
-  "psbtFlowColdcardMk4Step9": "В портфейла Bull Bitcoin натиснете NFC на екрана за излъчване.",
+  "psbtFlowColdcardMk4Step9": "В портфейла Bitcoin Jungle натиснете NFC на екрана за излъчване.",
   "psbtFlowColdcardMk4Step10": "Докоснете телефона си до Coldcard Mk4, за да получите подписаната транзакция.",
-  "psbtFlowColdcardMk4Step11": "Подписаната транзакция ще бъде импортирана в портфейла Bull Bitcoin.",
-  "psbtFlowColdcardMk4Step12": "Прегледайте детайлите на транзакцията в портфейла Bull Bitcoin.",
+  "psbtFlowColdcardMk4Step11": "Подписаната транзакция ще бъде импортирана в портфейла Bitcoin Jungle.",
+  "psbtFlowColdcardMk4Step12": "Прегледайте детайлите на транзакцията в портфейла Bitcoin Jungle.",
   "psbtFlowColdcardMk4Step13": "Сега е готово за излъчване! Веднага щом кликнете върху „Излъчване“, транзакцията ще бъде публикувана в мрежата на Bitcoin.",
   "ledgerImportTitle": "Импортирай Ledger портфейл",
   "ledgerSignTitle": "Подпиши транзакция",

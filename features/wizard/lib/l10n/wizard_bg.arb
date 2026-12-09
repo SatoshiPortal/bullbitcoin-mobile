@@ -7,11 +7,11 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
-  "onboardingOwnYourMoney": "Притежавайте парите си.",
+  "onboardingOwnYourMoney": "Pura Vida",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },
@@ -23,13 +23,13 @@
   "wizardPageIndicator": "СТРАНИЦА {current} / {total}",
   "wizardNextButton": "Напред",
   "wizardCustomizeTitle": "Персонализирайте изживяването си",
-  "wizardCustomizeBody": "Използвайте BULL по ваш начин с тези настройки.",
+  "wizardCustomizeBody": "Използвайте Bitcoin Jungle по ваш начин с тези настройки.",
   "wizardCustomizeDefaultCurrency": "Валута по подразбиране",
-  "wizardMissionTitle": "Подкрепете мисията на Bull",
+  "wizardMissionTitle": "Подкрепете мисията на Bitcoin Jungle",
   "wizardMissionBody1": "За да ни помогнете да подобрим софтуера си и да гарантираме най-високо ниво на сигурност, поверителност и удобство, приложението ви може да ни изпраща отчети за грешки, които ни позволяват да откриваме и поправяме проблеми бързо в следващите ни актуализации. Може да се изпращат и диагностични журнали.",
   "wizardMissionBody2": "Тези дневници са анонимизирани, не са свързани с вашия IP адрес и никога не споделят информация за транзакциите или самоличността ви. Те са чисто технически и не ви излагат на никакъв риск. Това ни помага много и не ви струва нищо.",
   "wizardJourneyTitle": "Напредвайте по пътя си",
-  "wizardJourneyBody": "Ако сте нови в портфейла BULL, ето няколко функции, които можете да използвате, за да подобрите поверителността, сигурността и потребителското си изживяване.",
+  "wizardJourneyBody": "Ако сте нови в портфейла Bitcoin Jungle, ето няколко функции, които можете да използвате, за да подобрите поверителността, сигурността и потребителското си изживяване.",
   "wizardJourneyTip1": "Добавете ПИН за сигурност, за да отключите портфейла си",
   "wizardJourneyTip2": "Опитайте криптираното резервно копие на хранилището",
   "wizardJourneyTip3": "Свържете се със собствен Bitcoin възел",

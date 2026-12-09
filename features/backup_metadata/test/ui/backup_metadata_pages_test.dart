@@ -407,14 +407,14 @@ void main() {
       );
       expect(
         find.text(
-          'BULL stops saving changes. Your backup files stay in Custom location.',
+          'Bitcoin Jungle stops saving changes. Your backup files stay in Custom location.',
         ),
         findsOneWidget,
       );
       expect(
         tester
             .getSemantics(
-              find.text('Also delete the backup files BULL created'),
+              find.text('Also delete the backup files Bitcoin Jungle created'),
             )
             .getSemanticsData()
             .flagsCollection

@@ -50,7 +50,7 @@
   "exchangeTestnetBasicAuthClearButton": "清除",
   "exchangeTestnetBasicAuthSaveButton": "保存",
   "electrumMainnet": "Mainnet",
-  "onboardingBullBitcoin": "页: 1",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "transactionHistoryTitle": "交易记录",
   "allSeedViewTitle": "Seed Viewer",
   "settingsSuperuserModeDisabledMessage": "超级用户模式残疾.",
@@ -76,7 +76,7 @@
   "@errorReportingProgramTitle": {
     "description": "Title for the error reporting program explanation bottom sheet"
   },
-  "errorReportingProgramDescriptionP1": "通过参与我们的错误报告计划来帮助改进 Bull Bitcoin。它直接帮助我们为所有人改进 Bull Bitcoin。",
+  "errorReportingProgramDescriptionP1": "通过参与我们的错误报告计划来帮助改进 Bitcoin Jungle。它直接帮助我们为所有人改进 Bitcoin Jungle。",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

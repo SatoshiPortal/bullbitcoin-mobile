@@ -556,7 +556,7 @@
   "@torSettingsStatusTorCantStart": {
     "description": "Status title when Tor could not bind its local listener or storage."
   },
-  "torSettingsDescTorCantStart": "This is a device problem, not a network problem. Restart Bull and try again.",
+  "torSettingsDescTorCantStart": "This is a device problem, not a network problem. Restart Bitcoin Jungle and try again.",
   "@torSettingsDescTorCantStart": {
     "description": "Description for a local Tor start failure: points at the device, not the network."
   },
@@ -597,7 +597,7 @@
   "@torSettingsEmbeddedTitle": {
     "description": "Heading for embedded Tor settings"
   },
-  "torSettingsEmbeddedDescription": "Bull’s built-in Tor routing protects RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.",
+  "torSettingsEmbeddedDescription": "Bitcoin Jungle’s built-in Tor routing protects RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.",
   "@torSettingsEmbeddedDescription": {
     "description": "Explains which traffic uses embedded Tor"
   },
@@ -650,7 +650,7 @@
   "@torSettingsExternalProxyChecking": {
     "description": "Status title while checking the external SOCKS5 proxy"
   },
-  "torSettingsExternalProxyCheckingDescription": "Bull is checking the configured SOCKS5 proxy.",
+  "torSettingsExternalProxyCheckingDescription": "Bitcoin Jungle is checking the configured SOCKS5 proxy.",
   "@torSettingsExternalProxyCheckingDescription": {
     "description": "Status description while checking the external SOCKS5 proxy"
   },
@@ -658,7 +658,7 @@
   "@torSettingsExternalProxyUnavailable": {
     "description": "Status title when the external SOCKS5 proxy is unavailable"
   },
-  "torSettingsExternalProxyUnavailableDescription": "Bull could not connect to the configured SOCKS5 proxy.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle could not connect to the configured SOCKS5 proxy.",
   "@torSettingsExternalProxyUnavailableDescription": {
     "description": "Status description when the external SOCKS5 proxy is unavailable"
   },
@@ -666,7 +666,7 @@
   "@torSettingsExternalProxyNotChecked": {
     "description": "Status title before the external SOCKS5 proxy is checked"
   },
-  "torSettingsExternalProxyNotCheckedDescription": "Bull has not checked the configured SOCKS5 proxy yet.",
+  "torSettingsExternalProxyNotCheckedDescription": "Bitcoin Jungle has not checked the configured SOCKS5 proxy yet.",
   "@torSettingsExternalProxyNotCheckedDescription": {
     "description": "Status description before the external SOCKS5 proxy is checked"
   },
@@ -686,7 +686,7 @@
   "@torSettingsLocalProxyTitle": {
     "description": "Heading for the optional user-managed local SOCKS5 proxy."
   },
-  "torSettingsLocalProxyDescription": "You can use Orbot in VPN mode to route Bull’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.",
+  "torSettingsLocalProxyDescription": "You can use Orbot in VPN mode to route Bitcoin Jungle’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.",
   "@torSettingsLocalProxyDescription": {
     "description": "Explains how Orbot VPN mode and the configured SOCKS port route traffic through Tor."
   },

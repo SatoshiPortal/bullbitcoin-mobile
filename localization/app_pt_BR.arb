@@ -1814,7 +1814,7 @@
   "@backupWalletHowToDecideBackupPhysicalRecommendation": {
     "description": "Bold label for physical backup recommendation"
   },
-  "backupInstruction2": "Sem um backup, se você perder ou quebrar seu telefone, ou se você desinstalar o aplicativo Bull Bitcoin, seus bitcoins serão perdidos para sempre.",
+  "backupInstruction2": "Sem um backup, se você perder ou quebrar seu telefone, ou se você desinstalar o aplicativo Bitcoin Jungle, seus bitcoins serão perdidos para sempre.",
   "@backupInstruction2": {
     "description": "Second backup instruction warning about losing phone or app"
   },
@@ -1826,7 +1826,7 @@
   "@nextButton": {
     "description": "Button label to go to next step"
   },
-  "importQrDevicePassportStep10": "No aplicativo de carteira BULL, selecione \"Segwit (BIP84)\" como a opção de derivação",
+  "importQrDevicePassportStep10": "No aplicativo de carteira Bitcoin Jungle, selecione \"Segwit (BIP84)\" como a opção de derivação",
   "@importQrDevicePassportStep10": {
     "description": "Passport instruction step 10"
   },
@@ -2328,7 +2328,7 @@
   "@swapProgressPending": {
     "description": "Pending transfer status"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -3017,7 +3017,7 @@
   "@logSettingsErrorLoadingMessage": {
     "description": "Error message displayed when logs fail to load"
   },
-  "backupWalletInstructionLosePhone": "Sem um backup, se você perder ou quebrar seu telefone, ou se você desinstalar o aplicativo Bull Bitcoin, seus bitcoins serão perdidos para sempre.",
+  "backupWalletInstructionLosePhone": "Sem um backup, se você perder ou quebrar seu telefone, ou se você desinstalar o aplicativo Bitcoin Jungle, seus bitcoins serão perdidos para sempre.",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -4329,7 +4329,7 @@
   "broadcastSignedTxErrorOutcomeUnknown": "Não foi possível confirmar que sua transação foi transmitida. Verifique em um explorador de blocos antes de tentar novamente.",
   "broadcastSignedTxErrorNetworkNotEnabled": "A transmissão nesta rede não está ativada nas configurações atuais.",
   "settingsDarkModeTitle": "Modo escuro",
-  "torSettingsExternalProxyUnavailableDescription": "O Bull não conseguiu se conectar ao proxy SOCKS5 configurado.",
+  "torSettingsExternalProxyUnavailableDescription": "O Bitcoin Jungle não conseguiu se conectar ao proxy SOCKS5 configurado.",
   "backgroundTasksTitle": "Tarefas em segundo plano",
   "blockedInSystemSettings": "Bloqueado nas configurações do sistema",
   "notificationsTitle": "Notificações",

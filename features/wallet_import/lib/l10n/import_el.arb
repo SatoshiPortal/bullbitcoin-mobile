@@ -71,7 +71,7 @@
   "@importQrDeviceSpecterStep1": {
     "description": "Specter instruction step 1"
   },
-  "importQrDeviceKeystoneStep10": "Το Keystone σας είναι τώρα συνδεδεμένο και έτοιμο να χρησιμοποιήσει με το BULL Wallet.",
+  "importQrDeviceKeystoneStep10": "Το Keystone σας είναι τώρα συνδεδεμένο και έτοιμο να χρησιμοποιήσει με το Bitcoin Jungle Wallet.",
   "@importQrDeviceKeystoneStep10": {
     "description": "Keystone instruction step 10"
   },
@@ -136,7 +136,7 @@
   "@importQrDevicePassportStep7": {
     "description": "Passport instruction step 7"
   },
-  "importQrDeviceKeystoneStep8": "Στο πορτοφόλι BULL, επιλέξτε τον προτιμώμενο τύπο διάθεσης. Αν δεν είστε σίγουροι, επιλέξτε \"Segwit (BIP84)\"",
+  "importQrDeviceKeystoneStep8": "Στο πορτοφόλι Bitcoin Jungle, επιλέξτε τον προτιμώμενο τύπο διάθεσης. Αν δεν είστε σίγουροι, επιλέξτε \"Segwit (BIP84)\"",
   "@importQrDeviceKeystoneStep8": {
     "description": "Keystone instruction step 8"
   },

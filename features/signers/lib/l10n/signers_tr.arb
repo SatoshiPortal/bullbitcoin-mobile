@@ -7,7 +7,7 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "jadeStep13": "Bull Bitcoin cüzdanı, Jade'deki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
+  "jadeStep13": "Bitcoin Jungle cüzdanı, Jade'deki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -64,7 +64,7 @@
       }
     }
   },
-  "seedsignerStep12": "Bull Bitcoin cüzdanı, SeedSigner'deki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
+  "seedsignerStep12": "Bitcoin Jungle cüzdanı, SeedSigner'deki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -128,11 +128,11 @@
   "@ledgerVerifyButton": {
     "description": "Button label to start address verification on Ledger"
   },
-  "kruxStep14": "Bull Bitcoin cüzdanı, Krux'taki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
+  "kruxStep14": "Bitcoin Jungle cüzdanı, Krux'taki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "passportStep12": "Bull Bitcoin cüzdanı, Pasaportdaki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
+  "passportStep12": "Bitcoin Jungle cüzdanı, Pasaportdaki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
@@ -140,11 +140,11 @@
   "@bitboxScreenEnterPasswordSubtext": {
     "description": "Subtext when waiting for password"
   },
-  "passportStep11": "Bull Bitcoin cüzdanında \"Yapacağım\" tıklayın.",
+  "passportStep11": "Bitcoin Jungle cüzdanında \"Yapacağım\" tıklayın.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "psbtFlowScanDeviceQr": "Bull Bitcoin cüzdanı, QR kodunu {device} taramanızı isteyecektir. Bunu yorumlayın.",
+  "psbtFlowScanDeviceQr": "Bitcoin Jungle cüzdanı, QR kodunu {device} taramanızı isteyecektir. Bunu yorumlayın.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -153,7 +153,7 @@
       }
     }
   },
-  "passportStep13": "İşlem Bull Bitcoin cüzdanında ithal edilecek.",
+  "passportStep13": "İşlem Bitcoin Jungle cüzdanında ithal edilecek.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -230,7 +230,7 @@
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
   },
-  "kruxStep15": "İşlem Bull Bitcoin cüzdanında ithal edilecek.",
+  "kruxStep15": "İşlem Bitcoin Jungle cüzdanında ithal edilecek.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -298,11 +298,11 @@
   "@kruxStep2": {
     "description": "Krux instruction step 2"
   },
-  "kruxStep5": "Bull cüzdanında gösterilen QR kodu",
+  "kruxStep5": "Bitcoin Jungle cüzdanında gösterilen QR kodu",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
-  "seedsignerStep11": "Bull Bitcoin cüzdanında \"Yapacağım\" tıklayın.",
+  "seedsignerStep11": "Bitcoin Jungle cüzdanında \"Yapacağım\" tıklayın.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
@@ -326,7 +326,7 @@
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
   },
-  "seedsignerStep3": "Bull cüzdanında gösterilen QR kodu",
+  "seedsignerStep3": "Bitcoin Jungle cüzdanında gösterilen QR kodu",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -435,7 +435,7 @@
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
   },
-  "keystoneStep13": "İşlem Bull Bitcoin cüzdanında ithal edilecek.",
+  "keystoneStep13": "İşlem Bitcoin Jungle cüzdanında ithal edilecek.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -459,11 +459,11 @@
   "@ledgerSignButton": {
     "description": "Button label to start signing transaction with Ledger"
   },
-  "jadeStep14": "İşlem Bull Bitcoin cüzdanında ithal edilecek.",
+  "jadeStep14": "İşlem Bitcoin Jungle cüzdanında ithal edilecek.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
-  "kruxStep13": "Bull Bitcoin cüzdanında \"Yapacağım\" tıklayın.",
+  "kruxStep13": "Bitcoin Jungle cüzdanında \"Yapacağım\" tıklayın.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -496,7 +496,7 @@
   "@bitboxScreenUnknownError": {
     "description": "Fallback error message"
   },
-  "psbtFlowTransactionImported": "İşlem Bull Bitcoin cüzdanında ithal edilecek.",
+  "psbtFlowTransactionImported": "İşlem Bitcoin Jungle cüzdanında ithal edilecek.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -532,7 +532,7 @@
   "@ledgerHelpStep5": {
     "description": "Fifth troubleshooting step for Ledger connection issues"
   },
-  "psbtFlowScanQrShown": "Bull cüzdanında gösterilen QR kodu",
+  "psbtFlowScanQrShown": "Bitcoin Jungle cüzdanında gösterilen QR kodu",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -568,7 +568,7 @@
   "@bitboxScreenTryAgainButton": {
     "description": "Button to retry failed action"
   },
-  "psbtFlowClickDone": "Bull Bitcoin cüzdanında \"Yapacağım\" tıklayın.",
+  "psbtFlowClickDone": "Bitcoin Jungle cüzdanında \"Yapacağım\" tıklayın.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -606,7 +606,7 @@
   "@keystoneStep7": {
     "description": "Keystone troubleshooting tip 3"
   },
-  "passportStep3": "Bull cüzdanında gösterilen QR kodu",
+  "passportStep3": "Bitcoin Jungle cüzdanında gösterilen QR kodu",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -618,7 +618,7 @@
   "@bitboxScreenTroubleshootingStep3": {
     "description": "Troubleshooting step 3"
   },
-  "keystoneStep12": "Bull Bitcoin cüzdanı, Anahtarstone üzerindeki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
+  "keystoneStep12": "Bitcoin Jungle cüzdanı, Anahtarstone üzerindeki QR kodunu taramanızı isteyecektir. Bunu yorumlayın.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -686,7 +686,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "Bull cüzdanında gösterilen QR kodu",
+  "keystoneStep3": "Bitcoin Jungle cüzdanında gösterilen QR kodu",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -722,7 +722,7 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "jadeStep4": "Bull cüzdanında gösterilen QR kodu",
+  "jadeStep4": "Bitcoin Jungle cüzdanında gösterilen QR kodu",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -831,7 +831,7 @@
   "@bitboxErrorInvalidResponse": {
     "description": "Error when BitBox returns an invalid response"
   },
-  "jadeStep12": "Bull Bitcoin cüzdanında \"Yapacağım\" tıklayın.",
+  "jadeStep12": "Bitcoin Jungle cüzdanında \"Yapacağım\" tıklayın.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -843,7 +843,7 @@
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
   },
-  "keystoneStep11": "Bull Bitcoin cüzdanında \"Yapacağım\" tıklayın.",
+  "keystoneStep11": "Bitcoin Jungle cüzdanında \"Yapacağım\" tıklayın.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -907,7 +907,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "İşlem Bull Bitcoin cüzdanında ithal edilecek.",
+  "seedsignerStep13": "İşlem Bitcoin Jungle cüzdanında ithal edilecek.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -973,7 +973,7 @@
   "psbtFlowColdcardQStep3": "Tercih ettiğiniz imzalama yöntemini seçin:",
   "psbtFlowColdcardQStep4": "QR kodu için:",
   "psbtFlowColdcardQStep5": "   - Coldcard Q'nuzda \"Scan any QR code\" seçeneğini seçin",
-  "psbtFlowColdcardQStep6": "   - Bull cüzdanında gösterilen QR kodunu tarayın",
+  "psbtFlowColdcardQStep6": "   - Bitcoin Jungle cüzdanında gösterilen QR kodunu tarayın",
   "psbtFlowColdcardQStep7": "   - Taramada sorun yaşarsanız:",
   "psbtFlowColdcardQStep8": "     - Cihazınızın ekran parlaklığını artırın",
   "psbtFlowColdcardQStep9": "     - Kırmızı lazeri QR kodunun üzerinde yukarı aşağı hareket ettirin",
@@ -985,11 +985,11 @@
   "psbtFlowColdcardQStep15": "İşlem Coldcard Q'nuza aktarıldıktan sonra, hedef adresi ve miktarı gözden geçirin.",
   "psbtFlowColdcardQStep16": "İşlemi Coldcard Q'nuzda imzalamak için düğmelere tıklayın.",
   "psbtFlowColdcardQStep17": "Coldcard Q daha sonra imzalanmış işlemin QR kodunu gösterecek veya NFC aktarımını hazırlayacaktır.",
-  "psbtFlowColdcardQStep18": "QR ile imzaladıysanız, Bull Bitcoin cüzdanında \"Ben yaptım\"a tıklayın.",
-  "psbtFlowColdcardQStep19": "Bull Bitcoin cüzdanı, imzalanmış işlemin QR kodunu taramanızı veya NFC ile almanızı isteyecektir.",
+  "psbtFlowColdcardQStep18": "QR ile imzaladıysanız, Bitcoin Jungle cüzdanında \"Ben yaptım\"a tıklayın.",
+  "psbtFlowColdcardQStep19": "Bitcoin Jungle cüzdanı, imzalanmış işlemin QR kodunu taramanızı veya NFC ile almanızı isteyecektir.",
   "psbtFlowColdcardQStep20": "   - QR için: Coldcard Q'daki QR kodunu tarayın",
   "psbtFlowColdcardQStep21": "   - NFC için: telefonunuzu Coldcard Q'ya dokundurun",
-  "psbtFlowColdcardQStep22": "İmzalanmış işlem Bull Bitcoin cüzdanına aktarılacaktır.",
+  "psbtFlowColdcardQStep22": "İmzalanmış işlem Bitcoin Jungle cüzdanına aktarılacaktır.",
   "psbtFlowColdcardQStep23": "Artık yayınlanmaya hazır. Yayınla'ya tıkladığınız anda, işlem Bitcoin ağında yayınlanacaktır.",
   "psbtFlowColdcardMk4Step1": "Coldcard Mk4 cihazınıza giriş yapın",
   "psbtFlowColdcardMk4Step2": "Bir geçiş parolanız varsa ekleyin (isteğe bağlı)",
@@ -999,10 +999,10 @@
   "psbtFlowColdcardMk4Step6": "İşlem Coldcard Mk4'ünüze aktarıldıktan sonra, hedef adresi ve miktarı gözden geçirin.",
   "psbtFlowColdcardMk4Step7": "İşlemi Coldcard Mk4'ünüzde imzalamak için düğmelere tıklayın.",
   "psbtFlowColdcardMk4Step8": "Coldcard Mk4 daha sonra imzalanmış işlemi NFC aktarımı için hazırlayacaktır.",
-  "psbtFlowColdcardMk4Step9": "Bull Bitcoin cüzdanında, yayın ekranında NFC'ye dokunun.",
+  "psbtFlowColdcardMk4Step9": "Bitcoin Jungle cüzdanında, yayın ekranında NFC'ye dokunun.",
   "psbtFlowColdcardMk4Step10": "İmzalanmış işlemi almak için telefonunuzu Coldcard Mk4'e dokundurun.",
-  "psbtFlowColdcardMk4Step11": "İmzalanmış işlem Bull Bitcoin cüzdanına aktarılacaktır.",
-  "psbtFlowColdcardMk4Step12": "Bull Bitcoin cüzdanında işlem detaylarını gözden geçirin.",
+  "psbtFlowColdcardMk4Step11": "İmzalanmış işlem Bitcoin Jungle cüzdanına aktarılacaktır.",
+  "psbtFlowColdcardMk4Step12": "Bitcoin Jungle cüzdanında işlem detaylarını gözden geçirin.",
   "psbtFlowColdcardMk4Step13": "Artık yayınlanmaya hazır. Yayınla'ya tıkladığınız anda, işlem Bitcoin ağında yayınlanacaktır.",
   "bitboxErrorBluetoothPermissionDenied": "BitBox02 Nova'nıza bağlanmak için Bluetooth izni gereklidir.",
   "bitboxErrorBluetoothUnavailable": "Bluetooth kullanılamıyor. Bluetooth'u açın ve tekrar deneyin.",

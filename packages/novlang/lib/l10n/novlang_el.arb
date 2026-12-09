@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Μεταφορά υπό έλεγχο",
   "app__swapUnderReviewDescription_apple": "Αυτή η μεταφορά απαιτεί χειροκίνητο έλεγχο. Επικοινωνήστε με την υποστήριξη για βοήθεια. Εάν δεν έχετε λογαριασμό υποστήριξης, χρειάζεται μόνο να δημιουργήσετε έναν· δεν απαιτείται KYC.",
   "app__swapUnderReviewSupportMessage_apple": "Μεταφορά υπό έλεγχο\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Για να χρησιμοποιήσετε την υπηρεσία πληρωμών Lightning και μεταφορών, ενημερώστε την εφαρμογή BULL mobile στη νέα έκδοση.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Για να χρησιμοποιήσετε την υπηρεσία πληρωμών Lightning και μεταφορών, ενημερώστε την εφαρμογή Bitcoin Jungle mobile στη νέα έκδοση.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Αυτή η μεταφορά δεν είναι διαθέσιμη.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Μνημονική φράση μεταφοράς",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Διαγραφή μνημονικής φράσης μεταφοράς;",

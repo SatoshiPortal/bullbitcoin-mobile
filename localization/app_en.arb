@@ -317,7 +317,7 @@
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -976,7 +976,7 @@
   "@backupInstruction1": {
     "description": "First backup instruction warning about losing 12 word backup"
   },
-  "backupInstruction2": "Without a backup, if you lose or break your phone, or if you uninstall the Bull Bitcoin app, your bitcoins will be lost forever.",
+  "backupInstruction2": "Without a backup, if you lose or break your phone, or if you uninstall the Bitcoin Jungle app, your bitcoins will be lost forever.",
   "@backupInstruction2": {
     "description": "Second backup instruction warning about losing phone or app"
   },
@@ -2997,7 +2997,7 @@
   "@backupWalletInstructionLoseBackup": {
     "description": "Warning instruction about losing backup"
   },
-  "backupWalletInstructionLosePhone": "Without a backup, if you lose or break your phone, or if you uninstall the Bull Bitcoin app, your bitcoins will be lost forever.",
+  "backupWalletInstructionLosePhone": "Without a backup, if you lose or break your phone, or if you uninstall the Bitcoin Jungle app, your bitcoins will be lost forever.",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -3701,7 +3701,7 @@
   "@importQrDeviceImport": {
     "description": "Button to confirm import from QR device"
   },
-  "importQrDevicePassportStep10": "In the BULL wallet app, select \"Segwit (BIP84)\" as the derivation option",
+  "importQrDevicePassportStep10": "In the Bitcoin Jungle wallet app, select \"Segwit (BIP84)\" as the derivation option",
   "@importQrDevicePassportStep10": {
     "description": "Passport instruction step 10"
   },
@@ -4516,7 +4516,7 @@
   "@torSettingsExternalProxyTitle": {
     "description": "Heading for the optional Orbot override"
   },
-  "torSettingsExternalProxyDescription": "You can use Orbot in VPN mode to route Bull’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.",
+  "torSettingsExternalProxyDescription": "You can use Orbot in VPN mode to route Bitcoin Jungle’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.",
   "@torSettingsExternalProxyDescription": {
     "description": "Explains the scope of the external Tor proxy override: Bitcoin Electrum (onion and clearnet) plus the RecoverBull key server, never Liquid"
   },
@@ -4593,7 +4593,7 @@
   "@torSettingsExternalProxyUnavailable": {
     "description": "Status title when the external SOCKS5 proxy is unavailable"
   },
-  "torSettingsExternalProxyUnavailableDescription": "Bull could not connect to the configured SOCKS5 proxy.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle could not connect to the configured SOCKS5 proxy.",
   "@torSettingsExternalProxyUnavailableDescription": {
     "description": "Status description when the external SOCKS5 proxy is unavailable"
   },

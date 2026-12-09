@@ -4,11 +4,11 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
-  "onboardingOwnYourMoney": "Apna Paisa Apna",
+  "onboardingOwnYourMoney": "Pura Vida",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },
@@ -44,7 +44,7 @@
   "@wizardCustomizeTitle": {
     "description": "Title of the wizard's settings/customize page"
   },
-  "wizardCustomizeBody": "In settings ke saath BULL ko apni shartein par use karein.",
+  "wizardCustomizeBody": "In settings ke saath Bitcoin Jungle ko apni shartein par use karein.",
   "@wizardCustomizeBody": {
     "description": "Subtitle on the wizard's settings/customize page"
   },
@@ -52,7 +52,7 @@
   "@wizardCustomizeDefaultCurrency": {
     "description": "Label for the default fiat currency row on the wizard customize page"
   },
-  "wizardMissionTitle": "Bull mission mein madad karein",
+  "wizardMissionTitle": "Bitcoin Jungle mission mein madad karein",
   "@wizardMissionTitle": {
     "description": "Title of the wizard's error-reporting consent page"
   },
@@ -68,7 +68,7 @@
   "@wizardJourneyTitle": {
     "description": "Title of the wizard's final tips page"
   },
-  "wizardJourneyBody": "Agar aap BULL wallet mein naye hain, toh yahan kuch features hain jinka faayda aap apni privacy, security aur user experience ko behtar banane ke liye utha sakte hain.",
+  "wizardJourneyBody": "Agar aap Bitcoin Jungle wallet mein naye hain, toh yahan kuch features hain jinka faayda aap apni privacy, security aur user experience ko behtar banane ke liye utha sakte hain.",
   "@wizardJourneyBody": {
     "description": "Intro paragraph on the wizard journey/tips page"
   },

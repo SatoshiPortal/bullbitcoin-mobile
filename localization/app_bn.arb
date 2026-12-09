@@ -1777,7 +1777,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "backupInstruction2": "ব্যাকআপ ছাড়া, যদি আপনি আপনার ফোন হারিয়ে ফেলেন বা ভেঙে ফেলেন, অথবা Bull Bitcoin অ্যাপটি আনইনস্টল করেন, আপনার বিটকয়েন চিরতরে হারিয়ে যাবে।",
+  "backupInstruction2": "ব্যাকআপ ছাড়া, যদি আপনি আপনার ফোন হারিয়ে ফেলেন বা ভেঙে ফেলেন, অথবা Bitcoin Jungle অ্যাপটি আনইনস্টল করেন, আপনার বিটকয়েন চিরতরে হারিয়ে যাবে।",
   "@backupInstruction2": {
     "description": "Second backup instruction warning about losing phone or app"
   },
@@ -2382,7 +2382,7 @@
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -3482,7 +3482,7 @@
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "ব্যাকআপ ছাড়া, যদি আপনি আপনার ফোন হারিয়ে ফেলেন বা ভেঙে ফেলেন, অথবা Bull Bitcoin অ্যাপটি আনইনস্টল করেন, আপনার বিটকয়েন চিরতরে হারিয়ে যাবে।",
+  "backupWalletInstructionLosePhone": "ব্যাকআপ ছাড়া, যদি আপনি আপনার ফোন হারিয়ে ফেলেন বা ভেঙে ফেলেন, অথবা Bitcoin Jungle অ্যাপটি আনইনস্টল করেন, আপনার বিটকয়েন চিরতরে হারিয়ে যাবে।",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -4392,7 +4392,7 @@
   "broadcastSignedTxErrorOutcomeUnknown": "আপনার লেনদেন সম্প্রচারিত হয়েছে কি না আমরা নিশ্চিত করতে পারিনি। আবার চেষ্টা করার আগে একটি ব্লক এক্সপ্লোরারে দেখে নিন।",
   "broadcastSignedTxErrorNetworkNotEnabled": "বর্তমান সেটিংসে এই নেটওয়ার্কে সম্প্রচার চালু নেই।",
   "settingsDarkModeTitle": "ডার্ক মোড",
-  "torSettingsExternalProxyUnavailableDescription": "Bull কনফিগার করা SOCKS5 প্রক্সিতে সংযোগ করতে পারেনি।",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle কনফিগার করা SOCKS5 প্রক্সিতে সংযোগ করতে পারেনি।",
   "backgroundTasksTitle": "ব্যাকগ্রাউন্ড কাজ",
   "blockedInSystemSettings": "সিস্টেম সেটিংসে ব্লক করা",
   "notificationsTitle": "বিজ্ঞপ্তি",
@@ -4468,7 +4468,7 @@
   },
   "destinationExpectedType": "একটি বৈধ {type} লিখুন বা স্ক্যান করুন।",
   "exchangeAccessSignIn": "সাইন ইন করুন বা অ্যাকাউন্ট তৈরি করুন",
-  "importQrDevicePassportStep10": "BULL Wallet অ্যাপে, ডিরিভেশন অপশন হিসেবে \"Segwit (BIP84)\" নির্বাচন করুন",
+  "importQrDevicePassportStep10": "Bitcoin Jungle Wallet অ্যাপে, ডিরিভেশন অপশন হিসেবে \"Segwit (BIP84)\" নির্বাচন করুন",
   "importQrDevicePassportStep11": "Passport ওয়ালেট-এর জন্য একটি লেবেল লিখুন এবং \"ইমপোর্ট\" চাপুন",
   "importQrDevicePassportStep12": "সেটআপ সম্পন্ন।",
   "mempoolErrorTorNotRunning": ".onion ঠিকানায় পৌঁছানো যাচ্ছে না। নিশ্চিত করুন Tor/Orbot চালু আছে এবং আবার চেষ্টা করুন।",

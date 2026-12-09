@@ -1745,7 +1745,9 @@ void main() {
           payjoinSender: sender(PayjoinStatus.requested),
         ),
       );
-      await tester.pumpAndSettle();
+      // A loader is on screen and never settles: pump through instead.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.byType(BullPaymentAnimation), findsNothing);
       expect(find.byType(BullPaymentTransition), findsNothing);
       // The session exists before the payjoin transaction does: its original

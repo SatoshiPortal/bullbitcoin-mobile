@@ -7,6 +7,6 @@
   "announcementDismissConfirmBody": "Léelo para saber más o descártalo para ocultarlo. Los anuncios descartados no se vuelven a mostrar.",
   "announcementDismissConfirmAction": "Descartar",
   "announcementDismissConfirmRead": "Leer",
-  "announcementAppUpdateRequiredTitle": "Actualiza BULL",
-  "announcementAppUpdateRequiredDescription": "Para usar el servicio de pagos Lightning y de intercambios, actualiza la app móvil BULL a la nueva versión."
+  "announcementAppUpdateRequiredTitle": "Actualiza Bitcoin Jungle",
+  "announcementAppUpdateRequiredDescription": "Para usar el servicio de pagos Lightning y de intercambios, actualiza la app móvil Bitcoin Jungle a la nueva versión."
 }

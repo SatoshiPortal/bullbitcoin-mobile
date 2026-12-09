@@ -52,7 +52,7 @@
   "exchangeTestnetBasicAuthClearButton": "Очистити",
   "exchangeTestnetBasicAuthSaveButton": "Зберегти",
   "currencySettingsDefaultFiatCurrencyLabel": "Валюта за замовчуванням",
-  "onboardingBullBitcoin": "Bitcoin у USD",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "settingsDevModeUnderstandButton": "Я розумію",
   "settingsSuperuserModeDisabledMessage": "Відключений режим суперкористувача.",
   "settingsSuperuserModeUnlockedMessage": "Режим суперкористувацького розблокування!",
@@ -76,7 +76,7 @@
   "@errorReportingProgramTitle": {
     "description": "Title for the error reporting program explanation bottom sheet"
   },
-  "errorReportingProgramDescriptionP1": "Допоможіть нам поліпшити Bull Bitcoin, беручи участь у нашій програмі звітування про помилки. Це безпосередньо допомагає нам зробити Bull Bitcoin кращим для всіх.",
+  "errorReportingProgramDescriptionP1": "Допоможіть нам поліпшити Bitcoin Jungle, беручи участь у нашій програмі звітування про помилки. Це безпосередньо допомагає нам зробити Bitcoin Jungle кращим для всіх.",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

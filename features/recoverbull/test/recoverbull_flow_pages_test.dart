@@ -191,7 +191,10 @@ void main() {
         builder: (_) => FetchVaultKeyPage(outcome: pending.future),
       ),
     );
-    await tester.pumpAndSettle();
+    // The fetch page's loader animates until the outcome arrives, so the page
+    // never settles: pump through the route transition instead.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     final oldState = tester.state(find.byType(FetchVaultKeyPage));
     pending.complete(await outcome);
     await tester.pumpAndSettle();

@@ -1810,7 +1810,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "backupInstruction2": "Bir yedekleme olmadan, telefonunuzu kaybeder veya kırarsanız veya Bull Bitcoin uygulamasını kaldırsanız, bitcoinleriniz sonsuza kadar kaybolur.",
+  "backupInstruction2": "Bir yedekleme olmadan, telefonunuzu kaybeder veya kırarsanız veya Bitcoin Jungle uygulamasını kaldırsanız, bitcoinleriniz sonsuza kadar kaybolur.",
   "@backupInstruction2": {
     "description": "Second backup instruction warning about losing phone or app"
   },
@@ -2431,7 +2431,7 @@
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
   },
-  "onboardingBullBitcoin": "Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -3541,7 +3541,7 @@
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "Bir yedekleme olmadan, telefonunuzu kaybeder veya kırarsanız veya Bull Bitcoin uygulamasını kaldırsanız, bitcoinleriniz sonsuza kadar kaybolur.",
+  "backupWalletInstructionLosePhone": "Bir yedekleme olmadan, telefonunuzu kaybeder veya kırarsanız veya Bitcoin Jungle uygulamasını kaldırsanız, bitcoinleriniz sonsuza kadar kaybolur.",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -4314,7 +4314,7 @@
   "broadcastSignedTxErrorOutcomeUnknown": "İşleminizin yayınlandığını doğrulayamadık. Tekrar denemeden önce bir blok gezgininde kontrol edin.",
   "broadcastSignedTxErrorNetworkNotEnabled": "Bu ağda yayınlama mevcut ayarlarda etkin değil.",
   "settingsDarkModeTitle": "Karanlık mod",
-  "torSettingsExternalProxyUnavailableDescription": "Bull, yapılandırılan SOCKS5 proxy'sine bağlanamadı.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle, yapılandırılan SOCKS5 proxy'sine bağlanamadı.",
   "backgroundTasksTitle": "Arka plan görevleri",
   "blockedInSystemSettings": "Sistem ayarlarında engellendi",
   "notificationsTitle": "Bildirimler",

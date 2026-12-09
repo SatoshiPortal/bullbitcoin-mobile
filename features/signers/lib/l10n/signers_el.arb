@@ -7,7 +7,7 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "jadeStep13": "Το πορτοφόλι Bitcoin Bull θα σας ζητήσει να σαρώσετε τον κωδικό QR στο Jade. Βάλτε το.",
+  "jadeStep13": "Το πορτοφόλι Bitcoin Bitcoin Jungle θα σας ζητήσει να σαρώσετε τον κωδικό QR στο Jade. Βάλτε το.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -64,7 +64,7 @@
       }
     }
   },
-  "seedsignerStep12": "Το πορτοφόλι Bitcoin Bull θα σας ζητήσει να σαρώσετε τον κωδικό QR στο SeedSigner. Βάλτε το.",
+  "seedsignerStep12": "Το πορτοφόλι Bitcoin Bitcoin Jungle θα σας ζητήσει να σαρώσετε τον κωδικό QR στο SeedSigner. Βάλτε το.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -128,11 +128,11 @@
   "@ledgerVerifyButton": {
     "description": "Button label to start address verification on Ledger"
   },
-  "kruxStep14": "Το πορτοφόλι Bitcoin Bull θα σας ζητήσει να σαρώσετε τον κωδικό QR στο Krux. Βάλτε το.",
+  "kruxStep14": "Το πορτοφόλι Bitcoin Bitcoin Jungle θα σας ζητήσει να σαρώσετε τον κωδικό QR στο Krux. Βάλτε το.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "passportStep12": "Το πορτοφόλι Bitcoin Bull θα σας ζητήσει να σαρώσετε τον κωδικό QR στο διαβατήριο. Βάλτε το.",
+  "passportStep12": "Το πορτοφόλι Bitcoin Bitcoin Jungle θα σας ζητήσει να σαρώσετε τον κωδικό QR στο διαβατήριο. Βάλτε το.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
@@ -140,11 +140,11 @@
   "@bitboxScreenEnterPasswordSubtext": {
     "description": "Subtext when waiting for password"
   },
-  "passportStep11": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
+  "passportStep11": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "passportStep13": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bull.",
+  "passportStep13": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -208,7 +208,7 @@
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
   },
-  "kruxStep15": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bull.",
+  "kruxStep15": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -272,11 +272,11 @@
   "@kruxStep2": {
     "description": "Krux instruction step 2"
   },
-  "kruxStep5": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
+  "kruxStep5": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bitcoin Jungle",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
-  "seedsignerStep11": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
+  "seedsignerStep11": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
@@ -300,7 +300,7 @@
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
   },
-  "seedsignerStep3": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
+  "seedsignerStep3": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bitcoin Jungle",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -396,7 +396,7 @@
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
   },
-  "keystoneStep13": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bull.",
+  "keystoneStep13": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -420,11 +420,11 @@
   "@ledgerSignButton": {
     "description": "Button label to start signing transaction with Ledger"
   },
-  "jadeStep14": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bull.",
+  "jadeStep14": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
-  "kruxStep13": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
+  "kruxStep13": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -546,7 +546,7 @@
   "@keystoneStep7": {
     "description": "Keystone troubleshooting tip 3"
   },
-  "passportStep3": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
+  "passportStep3": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bitcoin Jungle",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -558,7 +558,7 @@
   "@bitboxScreenTroubleshootingStep3": {
     "description": "Troubleshooting step 3"
   },
-  "keystoneStep12": "Το πορτοφόλι Bitcoin Bull θα σας ζητήσει να σαρώσετε τον κωδικό QR στο Keystone. Βάλτε το.",
+  "keystoneStep12": "Το πορτοφόλι Bitcoin Bitcoin Jungle θα σας ζητήσει να σαρώσετε τον κωδικό QR στο Keystone. Βάλτε το.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -626,7 +626,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
+  "keystoneStep3": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bitcoin Jungle",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -658,7 +658,7 @@
   "@bitboxActionImportWalletButton": {
     "description": "Button text for import wallet"
   },
-  "jadeStep4": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
+  "jadeStep4": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bitcoin Jungle",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -767,7 +767,7 @@
   "@bitboxErrorInvalidResponse": {
     "description": "Error when BitBox returns an invalid response"
   },
-  "jadeStep12": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
+  "jadeStep12": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -779,7 +779,7 @@
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
   },
-  "keystoneStep11": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
+  "keystoneStep11": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -843,7 +843,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bull.",
+  "seedsignerStep13": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -887,7 +887,7 @@
   "@ledgerSignTitle": {
     "description": "Title for signing a transaction with Ledger"
   },
-  "psbtFlowScanDeviceQr": "Το πορτοφόλι Bitcoin Bull θα σας ζητήσει να σαρώσετε τον κωδικό QR στο {device}. Βάλτε το.",
+  "psbtFlowScanDeviceQr": "Το πορτοφόλι Bitcoin Bitcoin Jungle θα σας ζητήσει να σαρώσετε τον κωδικό QR στο {device}. Βάλτε το.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -926,15 +926,15 @@
       }
     }
   },
-  "psbtFlowTransactionImported": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bull.",
+  "psbtFlowTransactionImported": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
-  "psbtFlowScanQrShown": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
+  "psbtFlowScanQrShown": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bitcoin Jungle",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
-  "psbtFlowClickDone": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
+  "psbtFlowClickDone": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bitcoin Jungle.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -973,7 +973,7 @@
   "psbtFlowColdcardQStep3": "Επιλέξτε την προτιμώμενη μέθοδο υπογραφής:",
   "psbtFlowColdcardQStep4": "Για κωδικό QR:",
   "psbtFlowColdcardQStep5": "   - Επιλέξτε «Scan any QR code» στο Coldcard Q σας",
-  "psbtFlowColdcardQStep6": "   - Σαρώστε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
+  "psbtFlowColdcardQStep6": "   - Σαρώστε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bitcoin Jungle",
   "psbtFlowColdcardQStep7": "   - Αν αντιμετωπίζετε πρόβλημα με τη σάρωση:",
   "psbtFlowColdcardQStep8": "     - Αυξήστε τη φωτεινότητα της οθόνης της συσκευής σας",
   "psbtFlowColdcardQStep9": "     - Μετακινήστε το κόκκινο λέιζερ πάνω-κάτω πάνω από τον κωδικό QR",
@@ -985,11 +985,11 @@
   "psbtFlowColdcardQStep15": "Μόλις η συναλλαγή εισαχθεί στο Coldcard Q σας, ελέγξτε τη διεύθυνση προορισμού και το ποσό.",
   "psbtFlowColdcardQStep16": "Πατήστε τα κουμπιά για να υπογράψετε τη συναλλαγή στο Coldcard Q σας.",
   "psbtFlowColdcardQStep17": "Το Coldcard Q θα εμφανίσει τότε έναν κωδικό QR της υπογεγραμμένης συναλλαγής ή θα προετοιμάσει τη μεταφορά μέσω NFC.",
-  "psbtFlowColdcardQStep18": "Αν υπογράψατε με QR, πατήστε «I'm done» στο πορτοφόλι Bull Bitcoin.",
-  "psbtFlowColdcardQStep19": "Το πορτοφόλι Bull Bitcoin θα σας ζητήσει να σαρώσετε τον κωδικό QR της υπογεγραμμένης συναλλαγής ή να χρησιμοποιήσετε NFC για να τη λάβετε.",
+  "psbtFlowColdcardQStep18": "Αν υπογράψατε με QR, πατήστε «I'm done» στο πορτοφόλι Bitcoin Jungle.",
+  "psbtFlowColdcardQStep19": "Το πορτοφόλι Bitcoin Jungle θα σας ζητήσει να σαρώσετε τον κωδικό QR της υπογεγραμμένης συναλλαγής ή να χρησιμοποιήσετε NFC για να τη λάβετε.",
   "psbtFlowColdcardQStep20": "   - Για QR: σαρώστε τον κωδικό QR στο Coldcard Q",
   "psbtFlowColdcardQStep21": "   - Για NFC: πλησιάστε το τηλέφωνό σας στο Coldcard Q",
-  "psbtFlowColdcardQStep22": "Η υπογεγραμμένη συναλλαγή θα εισαχθεί στο πορτοφόλι Bull Bitcoin.",
+  "psbtFlowColdcardQStep22": "Η υπογεγραμμένη συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Jungle.",
   "psbtFlowColdcardQStep23": "Είναι πλέον έτοιμη για μετάδοση. Μόλις πατήσετε μετάδοση, η συναλλαγή θα δημοσιευτεί στο δίκτυο Bitcoin.",
   "psbtFlowColdcardMk4Step1": "Συνδεθείτε στη συσκευή Coldcard Mk4",
   "psbtFlowColdcardMk4Step2": "Προσθέστε μια φράση πρόσβασης αν έχετε (προαιρετικό)",
@@ -999,10 +999,10 @@
   "psbtFlowColdcardMk4Step6": "Μόλις η συναλλαγή εισαχθεί στο Coldcard Mk4 σας, ελέγξτε τη διεύθυνση προορισμού και το ποσό.",
   "psbtFlowColdcardMk4Step7": "Πατήστε τα κουμπιά για να υπογράψετε τη συναλλαγή στο Coldcard Mk4 σας.",
   "psbtFlowColdcardMk4Step8": "Το Coldcard Mk4 θα προετοιμάσει τότε την υπογεγραμμένη συναλλαγή για μεταφορά μέσω NFC.",
-  "psbtFlowColdcardMk4Step9": "Στο πορτοφόλι Bull Bitcoin, πατήστε NFC στην οθόνη μετάδοσης.",
+  "psbtFlowColdcardMk4Step9": "Στο πορτοφόλι Bitcoin Jungle, πατήστε NFC στην οθόνη μετάδοσης.",
   "psbtFlowColdcardMk4Step10": "Πλησιάστε το τηλέφωνό σας στο Coldcard Mk4 για να λάβετε την υπογεγραμμένη συναλλαγή.",
-  "psbtFlowColdcardMk4Step11": "Η υπογεγραμμένη συναλλαγή θα εισαχθεί στο πορτοφόλι Bull Bitcoin.",
-  "psbtFlowColdcardMk4Step12": "Ελέγξτε τις λεπτομέρειες της συναλλαγής στο πορτοφόλι Bull Bitcoin.",
+  "psbtFlowColdcardMk4Step11": "Η υπογεγραμμένη συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Jungle.",
+  "psbtFlowColdcardMk4Step12": "Ελέγξτε τις λεπτομέρειες της συναλλαγής στο πορτοφόλι Bitcoin Jungle.",
   "psbtFlowColdcardMk4Step13": "Είναι πλέον έτοιμη για μετάδοση. Μόλις πατήσετε μετάδοση, η συναλλαγή θα δημοσιευτεί στο δίκτυο Bitcoin.",
   "bitboxErrorBluetoothPermissionDenied": "Απαιτείται άδεια Bluetooth για τη σύνδεση με το BitBox02 Nova σας.",
   "bitboxErrorBluetoothUnavailable": "Το Bluetooth δεν είναι διαθέσιμο. Ενεργοποιήστε το Bluetooth και δοκιμάστε ξανά.",

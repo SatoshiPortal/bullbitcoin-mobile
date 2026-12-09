@@ -104,7 +104,7 @@ void main() {
     expect(notification.title, 'Metadata backup needs attention');
     expect(
       notification.body,
-      'BULL could not save your latest wallet data. Open BULL to review your '
+      'Bitcoin Jungle could not save your latest wallet data. Open Bitcoin Jungle to review your '
       'backup.',
     );
     expect(notification.createdAt, DateTime.utc(2026, 12, 2, 10, 30));
@@ -121,8 +121,8 @@ void main() {
     );
     expect(
       notification.body,
-      'BULL n’a pas pu enregistrer les dernières données de votre portefeuille. '
-      'Ouvrez BULL pour vérifier votre sauvegarde.',
+      'Bitcoin Jungle n’a pas pu enregistrer les dernières données de votre portefeuille. '
+      'Ouvrez Bitcoin Jungle pour vérifier votre sauvegarde.',
     );
   });
 
@@ -143,7 +143,7 @@ void main() {
     expect(notification.title, 'Metadata backup needs attention');
     expect(
       notification.body,
-      'BULL could not save your latest wallet data. Open BULL to review your '
+      'Bitcoin Jungle could not save your latest wallet data. Open Bitcoin Jungle to review your '
       'backup.',
     );
     await Future<void>.delayed(Duration.zero);

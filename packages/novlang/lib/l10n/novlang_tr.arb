@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Transfer inceleniyor",
   "app__swapUnderReviewDescription_apple": "Bu transfer manuel inceleme gerektiriyor. Yardım için destekle iletişime geçin. Destek hesabınız yoksa yalnızca bir hesap oluşturmanız yeterlidir; KYC gerekmez.",
   "app__swapUnderReviewSupportMessage_apple": "Transfer inceleniyor\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning ödeme ve transfer hizmetini kullanmak için lütfen BULL mobil uygulamasını yeni sürüme güncelleyin.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning ödeme ve transfer hizmetini kullanmak için lütfen Bitcoin Jungle mobil uygulamasını yeni sürüme güncelleyin.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Bu transfer kullanılamıyor.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Transfer mnemoniği",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Transfer mnemoniği silinsin mi?",

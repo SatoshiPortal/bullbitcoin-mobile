@@ -159,14 +159,17 @@ class BullButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    // A secondary action is a primary-coloured outline, so it reads as the
+    // lighter choice beside a filled primary button.
+    final secondary = _role == _BullButtonRole.secondary;
     final fill = switch (_role) {
       _BullButtonRole.primary => colors.primary,
-      _BullButtonRole.secondary => colors.secondary,
+      _BullButtonRole.secondary => colors.transparent,
       null => bgColor,
     };
     final foreground = switch (_role) {
       _BullButtonRole.primary => colors.onPrimary,
-      _BullButtonRole.secondary => colors.onSecondary,
+      _BullButtonRole.secondary => colors.primary,
       null => textColor,
     };
     final radius = BorderRadius.circular(context.bullShapes.button);
@@ -239,7 +242,9 @@ class BullButton extends StatelessWidget {
                   : const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
                 color: fill,
-                border: outlined
+                border: secondary
+                    ? Border.all(color: colors.primary, width: 1.5)
+                    : outlined
                     ? Border.all(
                         color: borderColor ?? foreground ?? colors.text,
                       )

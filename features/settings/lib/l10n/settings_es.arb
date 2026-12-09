@@ -60,7 +60,7 @@
   "exchangeTestnetBasicAuthClearButton": "Borrar",
   "exchangeTestnetBasicAuthSaveButton": "Guardar",
   "currencySettingsDefaultFiatCurrencyLabel": "Moneda fiat predeterminada",
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "autoswapSettingsTitle": "Configuración de intercambio automático",
   "doneButton": "Hecho",
@@ -80,7 +80,7 @@
   "@errorReportingProgramTitle": {
     "description": "Title for the error reporting program explanation bottom sheet"
   },
-  "errorReportingProgramDescriptionP1": "Ayúdenos a mejorar Bull Bitcoin participando en nuestro programa de informes de errores. Nos ayuda directamente a hacer que Bull Bitcoin sea mejor para todos.",
+  "errorReportingProgramDescriptionP1": "Ayúdenos a mejorar Bitcoin Jungle participando en nuestro programa de informes de errores. Nos ayuda directamente a hacer que Bitcoin Jungle sea mejor para todos.",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

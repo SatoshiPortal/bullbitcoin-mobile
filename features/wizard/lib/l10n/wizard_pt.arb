@@ -1,8 +1,8 @@
 {
   "onboardingSplashDescription": "Soberana auto custódia Bitcoin carteira e serviço de troca apenas Bitcoin.",
   "settingsLanguageTitle": "Língua",
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "onboardingOwnYourMoney": "Possuir seu dinheiro",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
+  "onboardingOwnYourMoney": "Pura Vida",
   "getStartedButton": "Começar",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
@@ -11,13 +11,13 @@
   "wizardPageIndicator": "PÁGINA {current} / {total}",
   "wizardNextButton": "Seguinte",
   "wizardCustomizeTitle": "Personaliza a tua experiência",
-  "wizardCustomizeBody": "Usa o BULL à tua maneira com estas definições.",
+  "wizardCustomizeBody": "Usa o Bitcoin Jungle à tua maneira com estas definições.",
   "wizardCustomizeDefaultCurrency": "Moeda predefinida",
-  "wizardMissionTitle": "Apoia a missão da Bull",
+  "wizardMissionTitle": "Apoia a missão da Bitcoin Jungle",
   "wizardMissionBody1": "Para nos ajudares a melhorar o nosso software e garantir o mais alto nível de segurança, privacidade e usabilidade, a tua aplicação pode enviar-nos relatórios de erros que nos permitem detetar e corrigir rapidamente problemas nas próximas atualizações. Também podem ser enviados registos de diagnóstico.",
   "wizardMissionBody2": "Estes registos são anonimizados, não estão associados ao teu endereço IP e nunca partilham informações sobre as tuas transações ou identidade. São puramente técnicos e não te expõem a qualquer risco. É muito útil para nós e não te custa nada.",
   "wizardJourneyTitle": "Avança no teu percurso",
-  "wizardJourneyBody": "Se és novo na carteira BULL, eis algumas funcionalidades que podes aproveitar para melhorar a tua privacidade, segurança e experiência.",
+  "wizardJourneyBody": "Se és novo na carteira Bitcoin Jungle, eis algumas funcionalidades que podes aproveitar para melhorar a tua privacidade, segurança e experiência.",
   "wizardJourneyTip1": "Adiciona um PIN de segurança para desbloquear a tua carteira",
   "wizardJourneyTip2": "Experimenta o backup cifrado do cofre",
   "wizardJourneyTip3": "Liga-te ao teu próprio nó Bitcoin",

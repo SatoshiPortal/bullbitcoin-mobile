@@ -21,6 +21,18 @@ void main() {
           ),
         ))
         .load();
+    // The theme may name another family: load the DM Sans faces as well.
+    final dmSans = FontLoader('DM Sans');
+    for (final face in ['Regular', 'Medium', 'Bold']) {
+      dmSans.addFont(
+        Future.value(
+          ByteData.sublistView(
+            await File('../../assets/fonts/DMSans-$face.ttf').readAsBytes(),
+          ),
+        ),
+      );
+    }
+    await dmSans.load();
   });
 
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {

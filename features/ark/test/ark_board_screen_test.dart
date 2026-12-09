@@ -450,7 +450,9 @@ void main() {
       ),
     );
     await tester.pumpWidget(app(rig.screen));
-    await tester.pumpAndSettle();
+    // A loader is on screen and never settles: pump through instead.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.byType(BullSuccessScreen), findsNothing);
     expect(find.widgetWithText(BullButton, 'Refresh'), findsNothing);
     expect(

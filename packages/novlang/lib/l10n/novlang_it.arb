@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Trasferimento in revisione",
   "app__swapUnderReviewDescription_apple": "Questo trasferimento richiede una revisione manuale. Contatta l'assistenza. Se non hai un account di assistenza, ti basta crearne uno: non è richiesto il KYC.",
   "app__swapUnderReviewSupportMessage_apple": "Trasferimento in revisione\nID ordine: {orderId}\nID richiesta: {requestId}\nNumero d'ordine: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Per usare il servizio di pagamenti Lightning e di trasferimento, aggiorna l'app BULL alla nuova versione.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Per usare il servizio di pagamenti Lightning e di trasferimento, aggiorna l'app Bitcoin Jungle alla nuova versione.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Questo trasferimento non è disponibile.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Frase mnemonica dei trasferimenti",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Eliminare la frase mnemonica dei trasferimenti?",

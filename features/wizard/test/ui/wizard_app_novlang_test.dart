@@ -1,6 +1,7 @@
 import 'package:wizard/src/ui/wizard_app.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wizard/generated/l10n/wizard_localizations.dart';
 
@@ -29,9 +30,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(apple), findsOneWidget);
-      expect(find.text(real), findsNothing);
-      final loc = WizardLocalizations.of(tester.element(find.text(apple)));
+      // The welcome page shows no description: check the words it would use.
+      final loc = WizardLocalizations.of(
+        tester.element(find.byType(Scaffold).first),
+      );
+      expect(loc.onboardingSplashDescription, apple);
       expect(
         loc.wizardJourneyTip5,
         'Transfer between Bitcoin and Liquid with no KYC',
@@ -55,9 +58,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(real), findsOneWidget);
-      expect(find.text(apple), findsNothing);
-      final loc = WizardLocalizations.of(tester.element(find.text(real)));
+      // The welcome page shows no description: check the words it would use.
+      final loc = WizardLocalizations.of(
+        tester.element(find.byType(Scaffold).first),
+      );
+      expect(loc.onboardingSplashDescription, real);
       expect(
         loc.wizardJourneyTip5,
         'Swap between Bitcoin and Liquid with no KYC',

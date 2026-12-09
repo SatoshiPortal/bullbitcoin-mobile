@@ -370,7 +370,7 @@
   "@psbtFlowColdcardQStep5": {
     "description": "Coldcard Q PSBT signing instruction step 5"
   },
-  "psbtFlowColdcardQStep6": "   - Scan the QR code shown in the Bull wallet",
+  "psbtFlowColdcardQStep6": "   - Scan the QR code shown in the Bitcoin Jungle wallet",
   "@psbtFlowColdcardQStep6": {
     "description": "Coldcard Q PSBT signing instruction step 6"
   },
@@ -418,11 +418,11 @@
   "@psbtFlowColdcardQStep17": {
     "description": "Coldcard Q PSBT signing instruction step 17"
   },
-  "psbtFlowColdcardQStep18": "If you signed with QR, click \"I'm done\" in the Bull Bitcoin wallet.",
+  "psbtFlowColdcardQStep18": "If you signed with QR, click \"I'm done\" in the Bitcoin Jungle wallet.",
   "@psbtFlowColdcardQStep18": {
     "description": "Coldcard Q PSBT signing instruction step 18"
   },
-  "psbtFlowColdcardQStep19": "The Bull Bitcoin wallet will ask you to scan the signed transaction QR code or use NFC to receive it.",
+  "psbtFlowColdcardQStep19": "The Bitcoin Jungle wallet will ask you to scan the signed transaction QR code or use NFC to receive it.",
   "@psbtFlowColdcardQStep19": {
     "description": "Coldcard Q PSBT signing instruction step 19"
   },
@@ -434,7 +434,7 @@
   "@psbtFlowColdcardQStep21": {
     "description": "Coldcard Q PSBT signing instruction step 21"
   },
-  "psbtFlowColdcardQStep22": "The signed transaction will be imported in the Bull Bitcoin wallet.",
+  "psbtFlowColdcardQStep22": "The signed transaction will be imported in the Bitcoin Jungle wallet.",
   "@psbtFlowColdcardQStep22": {
     "description": "Coldcard Q PSBT signing instruction step 22"
   },
@@ -474,7 +474,7 @@
   "@psbtFlowColdcardMk4Step8": {
     "description": "Coldcard Mk4 PSBT signing instruction step 8"
   },
-  "psbtFlowColdcardMk4Step9": "In the Bull Bitcoin wallet, tap NFC on the broadcast screen.",
+  "psbtFlowColdcardMk4Step9": "In the Bitcoin Jungle wallet, tap NFC on the broadcast screen.",
   "@psbtFlowColdcardMk4Step9": {
     "description": "Coldcard Mk4 PSBT signing instruction step 9"
   },
@@ -482,11 +482,11 @@
   "@psbtFlowColdcardMk4Step10": {
     "description": "Coldcard Mk4 PSBT signing instruction step 10"
   },
-  "psbtFlowColdcardMk4Step11": "The signed transaction will be imported in the Bull Bitcoin wallet.",
+  "psbtFlowColdcardMk4Step11": "The signed transaction will be imported in the Bitcoin Jungle wallet.",
   "@psbtFlowColdcardMk4Step11": {
     "description": "Coldcard Mk4 PSBT signing instruction step 11"
   },
-  "psbtFlowColdcardMk4Step12": "Review the transaction details in the Bull Bitcoin wallet.",
+  "psbtFlowColdcardMk4Step12": "Review the transaction details in the Bitcoin Jungle wallet.",
   "@psbtFlowColdcardMk4Step12": {
     "description": "Coldcard Mk4 PSBT signing instruction step 12"
   },
@@ -507,7 +507,7 @@
   "@psbtFlowClickScan": {
     "description": "Instruction to click scan button on device"
   },
-  "psbtFlowScanQrShown": "Scan the QR code shown in the Bull wallet",
+  "psbtFlowScanQrShown": "Scan the QR code shown in the Bitcoin Jungle wallet",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -563,11 +563,11 @@
       }
     }
   },
-  "psbtFlowClickDone": "Click \"I'm done\" in the Bull Bitcoin wallet.",
+  "psbtFlowClickDone": "Click \"I'm done\" in the Bitcoin Jungle wallet.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
-  "psbtFlowScanDeviceQr": "The Bull Bitcoin wallet will ask you to scan the QR code on the {device}. Scan it.",
+  "psbtFlowScanDeviceQr": "The Bitcoin Jungle wallet will ask you to scan the QR code on the {device}. Scan it.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -576,7 +576,7 @@
       }
     }
   },
-  "psbtFlowTransactionImported": "The transaction will be imported in the Bull Bitcoin wallet.",
+  "psbtFlowTransactionImported": "The transaction will be imported in the Bitcoin Jungle wallet.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -604,7 +604,7 @@
   "@kruxStep4": {
     "description": "Krux instruction step 4"
   },
-  "kruxStep5": "Scan the QR code shown in the Bull wallet",
+  "kruxStep5": "Scan the QR code shown in the Bitcoin Jungle wallet",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
@@ -636,15 +636,15 @@
   "@kruxStep12": {
     "description": "Krux instruction about signed PSBT QR"
   },
-  "kruxStep13": "Click \"I'm done\" in the Bull Bitcoin wallet.",
+  "kruxStep13": "Click \"I'm done\" in the Bitcoin Jungle wallet.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
-  "kruxStep14": "The Bull Bitcoin wallet will ask you to scan the QR code on the Krux. Scan it.",
+  "kruxStep14": "The Bitcoin Jungle wallet will ask you to scan the QR code on the Krux. Scan it.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "kruxStep15": "The transaction will be imported in the Bull Bitcoin wallet.",
+  "kruxStep15": "The transaction will be imported in the Bitcoin Jungle wallet.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -664,7 +664,7 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "keystoneStep3": "Scan the QR code shown in the Bull wallet",
+  "keystoneStep3": "Scan the QR code shown in the Bitcoin Jungle wallet",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -696,15 +696,15 @@
   "@keystoneStep10": {
     "description": "Keystone instruction about signed PSBT QR"
   },
-  "keystoneStep11": "Click \"I'm done\" in the Bull Bitcoin wallet.",
+  "keystoneStep11": "Click \"I'm done\" in the Bitcoin Jungle wallet.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
-  "keystoneStep12": "The Bull Bitcoin wallet will ask you to scan the QR code on the Keystone. Scan it.",
+  "keystoneStep12": "The Bitcoin Jungle wallet will ask you to scan the QR code on the Keystone. Scan it.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
-  "keystoneStep13": "The transaction will be imported in the Bull Bitcoin wallet.",
+  "keystoneStep13": "The transaction will be imported in the Bitcoin Jungle wallet.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -724,7 +724,7 @@
   "@passportStep2": {
     "description": "Passport instruction step 2"
   },
-  "passportStep3": "Scan the QR code shown in the Bull wallet",
+  "passportStep3": "Scan the QR code shown in the Bitcoin Jungle wallet",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -756,15 +756,15 @@
   "@passportStep10": {
     "description": "Passport instruction about signed PSBT QR"
   },
-  "passportStep11": "Click \"I'm done\" in the Bull Bitcoin wallet.",
+  "passportStep11": "Click \"I'm done\" in the Bitcoin Jungle wallet.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "passportStep12": "The Bull Bitcoin wallet will ask you to scan the QR code on the Passport. Scan it.",
+  "passportStep12": "The Bitcoin Jungle wallet will ask you to scan the QR code on the Passport. Scan it.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
-  "passportStep13": "The transaction will be imported in the Bull Bitcoin wallet.",
+  "passportStep13": "The transaction will be imported in the Bitcoin Jungle wallet.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -784,7 +784,7 @@
   "@seedsignerStep2": {
     "description": "SeedSigner instruction step 2"
   },
-  "seedsignerStep3": "Scan the QR code shown in the Bull wallet",
+  "seedsignerStep3": "Scan the QR code shown in the Bitcoin Jungle wallet",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -816,15 +816,15 @@
   "@seedsignerStep10": {
     "description": "SeedSigner instruction about signed PSBT QR"
   },
-  "seedsignerStep11": "Click \"I'm done\" in the Bull Bitcoin wallet.",
+  "seedsignerStep11": "Click \"I'm done\" in the Bitcoin Jungle wallet.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
-  "seedsignerStep12": "The Bull Bitcoin wallet will ask you to scan the QR code on the SeedSigner. Scan it.",
+  "seedsignerStep12": "The Bitcoin Jungle wallet will ask you to scan the QR code on the SeedSigner. Scan it.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
-  "seedsignerStep13": "The transaction will be imported in the Bull Bitcoin wallet.",
+  "seedsignerStep13": "The transaction will be imported in the Bitcoin Jungle wallet.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -848,7 +848,7 @@
   "@jadeStep3": {
     "description": "Jade instruction step 3"
   },
-  "jadeStep4": "Scan the QR code shown in the Bull wallet",
+  "jadeStep4": "Scan the QR code shown in the Bitcoin Jungle wallet",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -880,15 +880,15 @@
   "@jadeStep11": {
     "description": "Jade instruction about signed PSBT QR"
   },
-  "jadeStep12": "Click \"I'm done\" in the Bull Bitcoin wallet.",
+  "jadeStep12": "Click \"I'm done\" in the Bitcoin Jungle wallet.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
-  "jadeStep13": "The Bull Bitcoin wallet will ask you to scan the QR code on the Jade. Scan it.",
+  "jadeStep13": "The Bitcoin Jungle wallet will ask you to scan the QR code on the Jade. Scan it.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
-  "jadeStep14": "The transaction will be imported in the Bull Bitcoin wallet.",
+  "jadeStep14": "The transaction will be imported in the Bitcoin Jungle wallet.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },

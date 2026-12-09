@@ -170,7 +170,7 @@
   "torSettingsDescNoInternetOrBlocked": "ამ ქსელს არ აქვს ინტერნეტთან წვდომა, ან ის ბლოკავს Tor-ს.",
   "recoverbullUseSnowflake": "Snowflake-ის გამოყენება",
   "recoverbullSnowflakeSlow": "გაფილტრულ ქსელში Snowflake-ს შეიძლება რამდენიმე წუთი დასჭირდეს. აპი ღია დატოვეთ.",
-  "torSettingsExternalProxyUnavailableDescription": "Bull-მა ვერ დაუკავშირდა კონფიგურირებულ SOCKS5 პროქსის.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle-მა ვერ დაუკავშირდა კონფიგურირებულ SOCKS5 პროქსის.",
   "recoverbullTorReady": "მზადაა",
   "recoverbullDiscardPendingBackup": "გაუქმება და თავიდან დაწყება",
   "recoverbullRecoveryIncompleteTitle": "საფულეები ჯერ არ შექმნილა",

@@ -182,7 +182,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -258,7 +258,7 @@
   "swapRestoreTitle": "Επαναφορά ανταλλαγών",
   "settingsErrorReportingTitle": "Αναφορά σφαλμάτων",
   "errorReportingProgramTitle": "Πρόγραμμα Αναφοράς Σφαλμάτων",
-  "errorReportingProgramDescriptionP1": "Βοηθήστε μας να βελτιώσουμε το Bull συμμετέχοντας στο πρόγραμμα αναφοράς σφαλμάτων μας.",
+  "errorReportingProgramDescriptionP1": "Βοηθήστε μας να βελτιώσουμε το Bitcoin Jungle συμμετέχοντας στο πρόγραμμα αναφοράς σφαλμάτων μας.",
   "errorReportingProgramDescriptionP2": "Η Bull Bitcoin στέλνει ανώνυμες αναφορές σφαλμάτων όταν κάτι δεν λειτουργεί σωστά. Ενδέχεται επίσης να αποστέλλονται αρχεία καταγραφής διαγνωστικών.",
   "errorReportingProgramDescriptionP3": "Αυτό μας επιτρέπει να δούμε πόσους χρήστες επηρεάζει κάθε σφάλμα και να ιεραρχήσουμε ανάλογα τις διορθώσεις· χωρίς αυτό, δεν έχουμε τρόπο να μετρήσουμε τον αντίκτυπο.",
   "errorReportingProgramDescriptionP4": "Οι αναφορές αποστέλλονται μόνο στον διακομιστή της Bull, ποτέ σε τρίτους.",

@@ -182,7 +182,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -258,7 +258,7 @@
   "swapRestoreTitle": "استعادة المبادلات",
   "settingsErrorReportingTitle": "الإبلاغ عن الأخطاء",
   "errorReportingProgramTitle": "برنامج الإبلاغ عن الأخطاء",
-  "errorReportingProgramDescriptionP1": "ساعدنا في تحسين Bull من خلال المشاركة في برنامج الإبلاغ عن الأخطاء.",
+  "errorReportingProgramDescriptionP1": "ساعدنا في تحسين Bitcoin Jungle من خلال المشاركة في برنامج الإبلاغ عن الأخطاء.",
   "errorReportingProgramDescriptionP2": "ترسل بول بيتكوين تقارير أخطاء مجهولة الهوية عند حدوث عطل ما. قد تُرسَل أيضًا سجلات تشخيصية.",
   "errorReportingProgramDescriptionP3": "يتيح لنا هذا معرفة عدد المستخدمين المتأثرين بكل خلل وتحديد أولويات الإصلاح وفقًا لذلك، وبدونه لا نملك وسيلة لقياس التأثير.",
   "errorReportingProgramDescriptionP4": "تُرسَل التقارير فقط إلى خادم بول، ولا تُرسَل أبدًا إلى أطراف ثالثة.",

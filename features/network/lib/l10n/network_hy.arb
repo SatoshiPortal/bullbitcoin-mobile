@@ -133,7 +133,7 @@
   "statusCheckResultsMayBeOutdated": "Արդյունքները կարող են հնացած լինել",
   "torSettingsStatusNoInternetOrBlocked": "Ինտերնետ չկա կամ ցանցը գրաքննված է",
   "torSettingsDescNoInternetOrBlocked": "Այս ցանցը ինտերնետ հասանելիություն չունի, կամ արգելափակում է Tor-ը։",
-  "torSettingsExternalProxyUnavailableDescription": "Bull-ը չկարողացավ միանալ կարգավորված SOCKS5 պրոքսիին։",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle-ը չկարողացավ միանալ կարգավորված SOCKS5 պրոքսիին։",
   "serverEncrypted": "Գաղտնագրված",
   "serverUnencrypted": "Չգաղտնագրված"
 }

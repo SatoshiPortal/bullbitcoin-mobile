@@ -72,7 +72,7 @@
   "@importQrDeviceSpecterStep1": {
     "description": "Specter instruction step 1"
   },
-  "importQrDeviceKeystoneStep10": "আপনার Keystone এখন সংযুক্ত এবং BULL Wallet-এ ব্যবহার করতে প্রস্তুত",
+  "importQrDeviceKeystoneStep10": "আপনার Keystone এখন সংযুক্ত এবং Bitcoin Jungle Wallet-এ ব্যবহার করতে প্রস্তুত",
   "@importQrDeviceKeystoneStep10": {
     "description": "Keystone instruction step 10"
   },
@@ -137,7 +137,7 @@
   "@importQrDevicePassportStep7": {
     "description": "Passport instruction step 7"
   },
-  "importQrDeviceKeystoneStep8": "BULL ওয়ালেটে, আপনার পছন্দসই ডিরিভেশন টাইপ বেছে নিন। নিশ্চিত না থাকলে, \"Segwit (BIP84)\" নির্বাচন করুন",
+  "importQrDeviceKeystoneStep8": "Bitcoin Jungle ওয়ালেটে, আপনার পছন্দসই ডিরিভেশন টাইপ বেছে নিন। নিশ্চিত না থাকলে, \"Segwit (BIP84)\" নির্বাচন করুন",
   "@importQrDeviceKeystoneStep8": {
     "description": "Keystone instruction step 8"
   },
